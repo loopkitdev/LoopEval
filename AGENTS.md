@@ -234,7 +234,7 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
-- `insulin_hole` / oracle metrics use **future** data — evaluation upper-bounds only,
+- Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.

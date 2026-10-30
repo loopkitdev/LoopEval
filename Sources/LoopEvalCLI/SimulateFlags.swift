@@ -41,7 +41,7 @@ struct SimulateDataFlags: ParsableArguments {
     @Option(name: .long, help: "Local timezone identifier")
     var localTimezone: String?
 
-    @Option(name: .long, help: "Output trace JSON path (compatible with tir_methodology_report.py)")
+    @Option(name: .long, help: "Output trace JSON path")
     var traceOut: String
 
     @Flag(name: .long, help: "Export the full baseline and candidate forecast curves per step (baselinePredCurve, candidatePredCurve) into the trace, for point-by-point comparison against field devicestatus predicted.values.")
@@ -261,9 +261,6 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Option(name: .long, help: "Pump temp-basal-rate increment (U/hr): round temp basal to this grid. 0 = none. Default 0.05.")
     var candidateTempBasalIncrement: Double = 0.05
 
-    @Option(name: .long, help: "Diagnostic: cap every candidate carb entry's absorptionTime to at most this many MINUTES (0 = no cap). Shorter time raises the modeled carb-absorption-rate ceiling, absorbing fast rises into carbs instead of RC.")
-    var candidateCarbAbsorptionCapMin: Double = 0
-
     @Flag(name: .long, help: "Candidate engine = OpenAPS (oref0-Swift) instead of Loop. Baseline always stays Loop. Lets you compare 'how would OpenAPS dose on this data?' against Loop's behavior on the same trace. Most Loop-specific candidate flags (asym momentum, IRC, ISF boost, etc.) are ignored on the OpenAPS leg.")
     var candidateOpenaps: Bool = false
 
@@ -359,12 +356,6 @@ struct SimulateBodyFlags: ParsableArguments {
 
     @Option(name: .long, help: "Dump per-step NIE (de-insulinized real BG change = realBGdelta − m·real_physical_insulin) + m + substrate BG to this CSV (requires --candidate-infer-sensitivity). Feeds the offline perfect-foresight dosing oracle.")
     var candidateDumpNieCsv: String? = nil
-
-    @Option(name: .long, help: "DEPRECATED — use --patient-insulin-model. This only sizes the effect LOOKBACK WINDOW; it does NOT reshape the plant's insulin curve, because Loop's glucoseEffects reads each dose's own stamped insulinType rather than a model passed alongside. Measured: peak 75→150 and DIA 6→9 move the counterfactual by 0.0001 mg/dL. Kept so existing invocations still parse.")
-    var insulinPhysicalPeak: Double?
-
-    @Option(name: .long, help: "DEPRECATED — see --insulin-physical-peak. Window sizing only; use --patient-insulin-model to change the body's insulin curve.")
-    var insulinPhysicalDia: Double?
 }
 
 // Body: external plant
@@ -485,9 +476,6 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
 
     @Option(name: .long, help: "Per-step FORECAST OFFSET CSV: (time, offset_mgdl) pairs. At each sim step the candidate ADDS the matching offset (mg/dL) to Loop's predicted-glucose trajectory, so Loop pre-doses for anticipated (unannounced) carb pressure. The meal-anticipation predictor produces this; values should be pre-scaled conservatively. Steps with no matching row get 0. Forecast-side modifier (AGENTS.md §2).")
     var candidateForecastOffsetCsv: String?
-
-    @Option(name: .long, help: "Time-matching tolerance for --candidate-isf-csv (seconds, default 150 = ±2.5min)")
-    var candidateIsfCsvToleranceSec: Double = 150.0
 
     @Option(name: .long, help: "Lows-protection gate for the ISF BOOST (mult<1 from --candidate-isf-csv). At each step, a boost is applied ONLY if the candidate's UNBOOSTED forecast PEAK (highest BG expected over the horizon = real headroom) exceeds this mg/dL threshold. Fires when BG is high or climbing (incl. unannounced-meal rises); suppresses the comfortable-and-falling case so the boost can't float into a developing low. The DAMP direction (mult>=1) is always kept. Unset = no gate.")
     var candidateIsfBoostGateEventual: Double?
@@ -834,14 +822,8 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Curve-split diagnostic: peak (min) of a second curve used by one part of the controller only (see --split-curve-part). 0 = off.")
     var splitCurvePeakMin: Double = 0
 
-    @Option(name: .long, help: "Curve-split diagnostic: duration (min) of the second curve (default 360).")
-    var splitCurveDurationMin: Double = 360
-
     @Option(name: .long, help: "Curve-split diagnostic: which part uses the second curve: ice (counteraction → RC, carb absorption), correction (dose sizing), projection-cob or projection-rise (forward projection of past doses, only while carbs are on board / glucose is rising).")
     var splitCurvePart: String = "ice"
-
-    @Option(name: .long, help: "Curve-split projection-rise: glucose rise over the last 15 min (mg/dL) that counts as rising (default 3).")
-    var splitRiseMgdl: Double = 3
     @Option(name: .long, help: "Experiment: plateau UAM (minutes). Project recent unexplained appearance (ICE minus modeled carbs) forward as tapering absorption, but only while BG is flat or falling (15-min slope ramps the term from full at <= 0.2 to off at >= 0.5 mg/dL/min) and BG >= 100 (ramp 100-130). 0 = off.")
     var candidatePlateauUamMinutes: Double = 0
     @Option(name: .long, help: "Experiment: plateau UAM gain on the projected appearance rate. Default 1.")
@@ -993,7 +975,6 @@ extension SimulateCommand {
     var candidateApplicationFactor: Double { get { candidate.candidateApplicationFactor } set { candidate.candidateApplicationFactor = newValue } }
     var candidateBolusIncrement: Double { get { candidate.candidateBolusIncrement } set { candidate.candidateBolusIncrement = newValue } }
     var candidateTempBasalIncrement: Double { get { candidate.candidateTempBasalIncrement } set { candidate.candidateTempBasalIncrement = newValue } }
-    var candidateCarbAbsorptionCapMin: Double { get { candidate.candidateCarbAbsorptionCapMin } set { candidate.candidateCarbAbsorptionCapMin = newValue } }
     var candidateOpenaps: Bool { get { candidate.candidateOpenaps } set { candidate.candidateOpenaps = newValue } }
     var candidateLoopMimicOaps: Bool { get { candidate.candidateLoopMimicOaps } set { candidate.candidateLoopMimicOaps = newValue } }
     var candidateExternalController: String? { get { candidate.candidateExternalController } set { candidate.candidateExternalController = newValue } }
@@ -1028,8 +1009,6 @@ extension SimulateCommand {
     var candidateInferSensitivitySmoothMin: Double { get { body.candidateInferSensitivitySmoothMin } set { body.candidateInferSensitivitySmoothMin = newValue } }
     var candidateInferSensitivitySmoothPrior: Double { get { body.candidateInferSensitivitySmoothPrior } set { body.candidateInferSensitivitySmoothPrior = newValue } }
     var candidateDumpNieCsv: String? { get { body.candidateDumpNieCsv } set { body.candidateDumpNieCsv = newValue } }
-    var insulinPhysicalPeak: Double? { get { body.insulinPhysicalPeak } set { body.insulinPhysicalPeak = newValue } }
-    var insulinPhysicalDia: Double? { get { body.insulinPhysicalDia } set { body.insulinPhysicalDia = newValue } }
     // Body: external plant
     var externalPlant: String? { get { plant.externalPlant } set { plant.externalPlant = newValue } }
     var plantBehavior: Bool { get { plant.plantBehavior } set { plant.plantBehavior = newValue } }
@@ -1045,7 +1024,6 @@ extension SimulateCommand {
     var candidateMomentumCap: Double? { get { loopExperiments.candidateMomentumCap } set { loopExperiments.candidateMomentumCap = newValue } }
     var candidateIsfCsv: String? { get { loopExperiments.candidateIsfCsv } set { loopExperiments.candidateIsfCsv = newValue } }
     var candidateForecastOffsetCsv: String? { get { loopExperiments.candidateForecastOffsetCsv } set { loopExperiments.candidateForecastOffsetCsv = newValue } }
-    var candidateIsfCsvToleranceSec: Double { get { loopExperiments.candidateIsfCsvToleranceSec } set { loopExperiments.candidateIsfCsvToleranceSec = newValue } }
     var candidateIsfBoostGateEventual: Double? { get { loopExperiments.candidateIsfBoostGateEventual } set { loopExperiments.candidateIsfBoostGateEventual = newValue } }
     var candidateIsfBoostVetoIce: Double? { get { loopExperiments.candidateIsfBoostVetoIce } set { loopExperiments.candidateIsfBoostVetoIce = newValue } }
     var candidateIsfBoostActiveOnly: Bool { get { loopExperiments.candidateIsfBoostActiveOnly } set { loopExperiments.candidateIsfBoostActiveOnly = newValue } }
@@ -1156,9 +1134,7 @@ extension SimulateCommand {
     var candidatePostExerciseFadeHours: Double { get { loopExperiments.candidatePostExerciseFadeHours } set { loopExperiments.candidatePostExerciseFadeHours = newValue } }
     var candidatePostExerciseRunwayOff: Bool { get { loopExperiments.candidatePostExerciseRunwayOff } set { loopExperiments.candidatePostExerciseRunwayOff = newValue } }
     var splitCurvePeakMin: Double { get { loopExperiments.splitCurvePeakMin } set { loopExperiments.splitCurvePeakMin = newValue } }
-    var splitCurveDurationMin: Double { get { loopExperiments.splitCurveDurationMin } set { loopExperiments.splitCurveDurationMin = newValue } }
     var splitCurvePart: String { get { loopExperiments.splitCurvePart } set { loopExperiments.splitCurvePart = newValue } }
-    var splitRiseMgdl: Double { get { loopExperiments.splitRiseMgdl } set { loopExperiments.splitRiseMgdl = newValue } }
     var candidatePlateauUamMinutes: Double { get { loopExperiments.candidatePlateauUamMinutes } set { loopExperiments.candidatePlateauUamMinutes = newValue } }
     var candidatePlateauUamGain: Double { get { loopExperiments.candidatePlateauUamGain } set { loopExperiments.candidatePlateauUamGain = newValue } }
     var candidateSigmaBandBaseline: Double { get { loopExperiments.candidateSigmaBandBaseline } set { loopExperiments.candidateSigmaBandBaseline = newValue } }

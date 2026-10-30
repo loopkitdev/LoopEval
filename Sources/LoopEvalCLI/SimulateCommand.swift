@@ -192,9 +192,7 @@ struct SimulateCommand: AsyncParsableCommand {
             runwayCobMaxG: candidateRunwayCobMaxG,
             runwayCobFadeG: candidateRunwayCobFadeG,
             splitCurvePeakMin: splitCurvePeakMin,
-            splitCurveDurationMin: splitCurveDurationMin,
             splitCurvePart: splitCurvePart,
-            splitRiseMgdl: splitRiseMgdl,
             descentRcRiseScale: candidateDescentRcRiseScale,
             sigmaBandDescentGate: candidateSigmaBandDescentGate,
             descentHighBgMin: candidateDescentHighBgMin,
@@ -244,7 +242,6 @@ struct SimulateCommand: AsyncParsableCommand {
             clipInProgressTempBasal: candidateClipInProgressTempBasal,
             useMidAbsorptionISF: candidateClass2 || midAbsorptionIsf,
             adaptiveCarbAbsorption: adaptiveCarbAbsorption,
-            carbAbsorptionTimeCapSec: candidateCarbAbsorptionCapMin * 60,
             carbRevisionsPath: carbRevisionsJson,
             overrideTargetsPath: overrideTargetsJson,
             sensitivityMultiplier: candidateSensitivityMultiplier ?? sensitivityMultiplier,
@@ -390,10 +387,10 @@ struct SimulateCommand: AsyncParsableCommand {
                 throw ValidationError("--split-curve-peak-min uses the custom2 curve slot; it cannot be combined with --controller-insulin-switch.")
             }
             guard ["ice", "correction", "projection-cob", "projection-rise"].contains(splitCurvePart) else { throw ValidationError("--split-curve-part must be ice, correction, projection-cob or projection-rise.") }
-            guard splitCurveDurationMin > 2 * splitCurvePeakMin else {
-                throw ValidationError("--split-curve-duration-min must exceed twice --split-curve-peak-min.")
+            guard candidateConfig.splitCurveDurationMin > 2 * splitCurvePeakMin else {
+                throw ValidationError("--split-curve-peak-min must be under half the second curve's \(Int(candidateConfig.splitCurveDurationMin))-min duration.")
             }
-            ExponentialInsulinModelPreset.custom2ActionDuration = splitCurveDurationMin * 60
+            ExponentialInsulinModelPreset.custom2ActionDuration = candidateConfig.splitCurveDurationMin * 60
             ExponentialInsulinModelPreset.custom2PeakActivity = splitCurvePeakMin * 60
         }
         // Dated controller curve changes. A `DURATION/PEAK` spec takes the first free custom slot.
@@ -453,15 +450,10 @@ struct SimulateCommand: AsyncParsableCommand {
         if let pm = parsedPatientInsulinModel, pm == baselinePreset {
             printStderr("note: --patient-insulin-model \(patientInsulinModel!) matches --insulin-type; plant and controller are the same model (a no-op).\n")
         }
-        if insulinPhysicalPeak != nil || insulinPhysicalDia != nil {
-            printStderr("WARNING: --insulin-physical-peak/--insulin-physical-dia only size the effect window; they do NOT change the plant's insulin curve. Use --patient-insulin-model.\n")
-        }
         guard let parsedBodyISF = BodyISF(argument: patientIsf) else {
             throw ValidationError("--patient-isf takes calculated, schedule, controller or a positive mg/dL/U; got \(patientIsf).")
         }
         candidateConfig.oapsDia = candidateOapsDia
-        candidateConfig.insulinPhysicalPeakMin = insulinPhysicalPeak
-        candidateConfig.insulinPhysicalDiaHours = insulinPhysicalDia
         candidateConfig.oapsSmoothGlucose = candidateOapsSmoothGlucose
         candidateConfig.oapsPumpPulse = candidateOapsPumpPulse
         if let pj = candidateOapsPrefsJson {

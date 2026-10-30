@@ -340,13 +340,7 @@ extension EvaluationEngine {
         // the effect windows; `patientInsulinPreset` is
         // what actually shapes the curve.
         let patientInsulinPreset = patientInsulinType ?? data.therapyTimeline.insulinType
-        let insulinModel: InsulinModel
-        if let pk = candidateConfig.insulinPhysicalPeakMin {
-            let diaSec = (candidateConfig.insulinPhysicalDiaHours ?? 6.0) * 3600.0
-            insulinModel = ExponentialInsulinModel(actionDuration: diaSec, peakActivityTime: pk * 60.0, delay: 600)
-        } else {
-            insulinModel = patientInsulinPreset.model
-        }
+        let insulinModel: InsulinModel = patientInsulinPreset.model
         // Re-stamp a dose list onto the patient's insulin model. nil preset ⇒ identity
         // (returns the input untouched) so default runs stay bit-identical.
         let plantStamp: ([EvalInsulinDose]) -> [EvalInsulinDose] = { doses in
@@ -857,20 +851,9 @@ extension EvaluationEngine {
             $0.values.contains(where: { abs($0 - 1.0) > 1e-9 })
         } ?? false
 
-        // Candidate carbs, optionally with each entry's absorptionTime capped
-        // (diagnostic: raises the modeled absorption-rate ceiling — see
-        // EvalConfig.carbAbsorptionTimeCapSec). Baseline always uses real carbs.
-        var candidateCarbs: [EvalCarbEntry] = {
-            let cap = candidateConfig.carbAbsorptionTimeCapSec
-            let real = (plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs).filter(thinKeepsCarb)
-            guard cap > 0 else { return real }
-            return real.map { c in
-                var c2 = c
-                let cur = c.absorptionTime ?? TimeInterval(3 * 3600)
-                c2.absorptionTime = Swift.min(cur, cap)
-                return c2
-            }
-        }()
+        // Candidate carbs; a plant-behavior run sees only those logged before the counterfactual starts.
+        var candidateCarbs: [EvalCarbEntry] = (plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs)
+            .filter(thinKeepsCarb)
 
         // One-tap entries: visible from the tap (entryDate = tap), dated to `dated` (startDate; the tap or the meal start), 3 h absorption. They bypass
         // --no-carb-entries (that flag hides the person's own entries, not these).

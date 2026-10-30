@@ -218,12 +218,6 @@ public struct EvalConfig: Codable, Sendable {
     /// Default false = the `.nonlinear` (non-adaptive, overrun 1.5) deployed default.
     public var adaptiveCarbAbsorption: Bool
 
-    /// Diagnostic: cap every carb entry's absorptionTime to at most this many
-    /// seconds (0 = no cap). Shortening the logged absorption time raises the
-    /// modeled absorption-rate ceiling, so a fast rise is absorbed into carbs
-    /// instead of spilling into RC. Used to confirm the ICE→carb/RC mechanism.
-    public var carbAbsorptionTimeCapSec: TimeInterval
-
     /// Carb absorption-time overrun (deployed stock = 1.5; the max/min-rate window is
     /// entered x overrun). Some custom builds ship a different constant — bddp04's field
     /// carb-forecast slope matches 2.0, not 1.5. Behavioral inference knob like GBAF.
@@ -436,13 +430,6 @@ public struct EvalConfig: Codable, Sendable {
     /// - `oapsMaxSmbBasalMinutes`: cap on single-SMB size in minutes of
     ///   current basal (maxSMBBasalMinutes and maxUAMSMBBasalMinutes). Default 30.
     public var oapsMaxSmbBasalMinutes: Double?
-    /// PHYSICAL insulin-model override (experiment): replaces the counter/ICE
-    /// exponential model's PEAK (minutes) and DIA (hours) — the "true" insulin
-    /// physiology the whole sim decomposes against and advances the counter with.
-    /// Pair with the candidate's dosing peak for a self-consistent world (e.g.
-    /// "insulin really peaks at 90"). nil = therapy insulinType preset.
-    public var insulinPhysicalPeakMin: Double? = nil
-    public var insulinPhysicalDiaHours: Double? = nil
     /// oref DIA (hours) = `insulin_action_curve`, which oref uses as the insulin
     /// curve END time (profile.dia). The adapter otherwise hardcodes 6; set this
     /// to the user's profile DIA (e.g. 9) so the IOB tail length matches — a too-
@@ -927,7 +914,6 @@ public struct EvalConfig: Codable, Sendable {
         useMidAbsorptionISF: Bool = true,
         carbAbsorptionModel: CarbAbsorptionModel = .piecewiseLinear,
         adaptiveCarbAbsorption: Bool = false,
-        carbAbsorptionTimeCapSec: TimeInterval = 0,
         carbRevisionsPath: String? = nil,
         overrideTargetsPath: String? = nil,
         sensitivityMultiplier: Double = 1.0,
@@ -1097,7 +1083,6 @@ public struct EvalConfig: Codable, Sendable {
         self.useMidAbsorptionISF            = useMidAbsorptionISF
         self.carbAbsorptionModel            = carbAbsorptionModel
         self.adaptiveCarbAbsorption         = adaptiveCarbAbsorption
-        self.carbAbsorptionTimeCapSec       = carbAbsorptionTimeCapSec
         self.carbRevisionsPath              = carbRevisionsPath
         self.overrideTargetsPath            = overrideTargetsPath
         self.sensitivityMultiplier          = sensitivityMultiplier
@@ -1129,7 +1114,7 @@ public struct EvalConfig: Codable, Sendable {
         case evalStep, includeFutureInsulin, includeFutureCarbs, insulinLookbackHours, glucoseLookbackHours
         case decisionTimesAreAuthoritative
         case useIntegralRC, useIntegralRCClamp, ircDropGainScale, ircRiseGainScale, asymmetricStandardRC, ircLowMemoryScale, ircDropDurationScale, ircRiseDurationScale, sensitiveModeTauSec, sensitiveModeGain, slowRcTauSec, slowRcGain, slowRcMin, slowRcMax, iceRiseBoostGain, iceRiseBoostBgLo, iceRiseBoostBgHi, iceRiseBoostTauSec, iceRiseBoostThresh, iceRiseBoostSensSuppress, iceRiseBoostIsfFadeLo, iceRiseBoostIsfFadeHi, bolusIncrement, tempBasalIncrement, basalPulseQuantum, correctionRangeOverrideLow, correctionRangeOverrideHigh, kalmanSmoothing, simRawGlucose, clipInProgressTempBasal, useTempBasalStrategy, horizons, includingPositiveVelocityAndRC, useLegacyRCDecay, correctionAnchor
-        case useMidAbsorptionISF, carbAbsorptionModel, adaptiveCarbAbsorption, carbAbsorptionTimeCapSec, carbAbsorptionOverrun, carbRevisionsPath, overrideTargetsPath, exerciseWindows, postExerciseIsfMult, postExerciseHours, postExerciseFadeHours, postExerciseRunwayOff
+        case useMidAbsorptionISF, carbAbsorptionModel, adaptiveCarbAbsorption, carbAbsorptionOverrun, carbRevisionsPath, overrideTargetsPath, exerciseWindows, postExerciseIsfMult, postExerciseHours, postExerciseFadeHours, postExerciseRunwayOff
         case sensitivityMultiplier, carbRatioMultiplier, basalRateMultiplier
         case targetLow, targetHigh, dangerLow, dangerHigh
         case positiveVelocityCap, useAsymmetricMomentum, momentumAlphaSlow, momentumAlphaFast
@@ -1190,7 +1175,6 @@ public struct EvalConfig: Codable, Sendable {
         self.useMidAbsorptionISF  = try c.decode(Bool.self,         forKey: .useMidAbsorptionISF)
         self.carbAbsorptionModel  = try c.decode(CarbAbsorptionModel.self, forKey: .carbAbsorptionModel)
         self.adaptiveCarbAbsorption = try c.decodeIfPresent(Bool.self, forKey: .adaptiveCarbAbsorption) ?? false
-        self.carbAbsorptionTimeCapSec = try c.decodeIfPresent(TimeInterval.self, forKey: .carbAbsorptionTimeCapSec) ?? 0
         self.carbAbsorptionOverrun = try c.decodeIfPresent(Double.self, forKey: .carbAbsorptionOverrun) ?? 1.5
         self.exerciseWindows = try c.decodeIfPresent([DateInterval].self, forKey: .exerciseWindows) ?? []
         self.postExerciseIsfMult = try c.decodeIfPresent(Double.self, forKey: .postExerciseIsfMult) ?? 1.0
@@ -1377,7 +1361,6 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(useMidAbsorptionISF, forKey: .useMidAbsorptionISF)
         try c.encode(carbAbsorptionModel, forKey: .carbAbsorptionModel)
         try c.encode(adaptiveCarbAbsorption, forKey: .adaptiveCarbAbsorption)
-        try c.encode(carbAbsorptionTimeCapSec, forKey: .carbAbsorptionTimeCapSec)
         try c.encode(carbAbsorptionOverrun, forKey: .carbAbsorptionOverrun)
         try c.encode(exerciseWindows, forKey: .exerciseWindows)
         try c.encode(postExerciseIsfMult, forKey: .postExerciseIsfMult)
