@@ -25,10 +25,10 @@ This role reads the other roles' output but does not change it. Candidate mechan
 
 ## What to read in the other roles
 
-- **frontier:** `docs/candidates/README.md` (the ledger), `docs/GOALS.md`, `docs/FRONTIERS.md`. The current ledger lives on the `algo` branch (`~/dev/loopeval-algo`).
+- **frontier:** `docs/candidates/README.md` (the ledger), `docs/GOALS.md`, `docs/FRONTIERS.md`. The current ledger lives on the `algo` branch.
 - **simulator:** `docs/simulator-guide/README.md`, `docs/loop-algo-classes.md`.
-- **eda:** `docs/agents/eda.md` on the `eda` branch (`~/dev/loopeval-eda`).
-- **Shared:** the working memory at `~/.claude/projects/-Users-pete-dev-LoopEval/memory/MEMORY.md`.
+- **eda:** `docs/agents/eda.md` on the `eda` branch.
+- **Shared:** the shared project memory index, `MEMORY.md`.
 
 ## Status (2026-10-08)
 
