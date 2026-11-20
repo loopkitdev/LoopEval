@@ -3257,3 +3257,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       that holds its level for hours makes long elevations (lesson 226) that added insulin cannot prevent, which is what
       the boost compensates for. Next: field background persistence with labeled meal pulses taken out, then the
       teacher-forced vs free-running persistence of the same network to see whether free running adds it.
+
+228. **Insulin's strength differs between people but no state we can see predicts it moment to moment; single corrections
+    measure it too noisily to find within-person variation. Correction to lesson 212.** Pete asked whether training can
+    pick up a changing ISF (2026-11-20). ivar.py, ivar2.py (runs/2026-11-19-ice-lowedit): carb-free corrections as lesson
+    212 from both pools (ice_v32, ice_e32; rapid-acting adult only), 328 events, 90 donors; per-event scale against the
+    TDD rule × Loop's curve, weighted by the model's size.
+    - Pooled scale 0.85 (lesson 212: 0.86). Per donor (≥ 4 events, n 26) median 0.80, IQR 0.62–1.00; between-donor SD
+      0.38; 39% of the weighted variance is between donors.
+    - Within a donor (donor intercepts, 90% donor bootstrap): 6-h mean glucose before, +50 mg/dL −0.01 [−0.09, +0.14];
+      night (0–6 h) −0.18 [−0.41, +0.14]; morning −0.11 [−0.32, +0.32]; a low in the 10 h before +0.15 [−0.02, +0.32];
+      starting glucose −0.01; dose (×2) −0.04; site age ≥ 2 days +0.18 (e pool, 77 events, no interval). None beyond noise.
+    - Per-event measurement SE (residual, effective n = bins / 6) is ~1.2, against an observed within-donor SD of 0.84:
+      single corrections cannot resolve within-person variation, whatever its size.
+    - Correction: lesson 212's "scale 0.55 when the 6-hour mean is above 200" split on glucose in the 6 h AFTER the bolus,
+      which is partly the outcome (a weak response leaves glucose high). Split on the 6 h before, the pooled scale rises
+      with glucose (0.71 below 170 → 0.95 above 200), and within donors it does not move. There is no evidence here that
+      insulin works more weakly during sustained highs.
+    - So a learned, state-dependent insulin factor would have nothing in these data to pin it, and in closed-loop data it
+      would absorb the controller confound. What is measurable is a per-person level (0.6–1.0 of the rule), which the
+      plant does not use (everyone gets the rule × gain; the person's own level sits inside their ICE).
