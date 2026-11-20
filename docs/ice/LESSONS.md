@@ -3215,3 +3215,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       learned response, not in the plant.
     - Plant: PATIENT_INSULIN_GAIN_BG_LO / _HI in plant_v3 (ice branch). Frozen trees: gamepc ~/frozen/ice-bgview-glo; Mac
       runs/2026-10-30-gr2-gen/plant_pss_glo (plant_pss plus this switch only).
+
+226. **What the boost stands in for: generated high time is the wrong shape. Real highs are mostly short excursions that
+    added insulin prevents; generated highs are fewer, long elevations that added insulin only trims.** Pete asked whether
+    the boost and its fade can be fixed at the source (2026-11-20). runs/2026-11-19-ice-lowedit (bandpb.py, highpb.py,
+    highshape.py), edit pool, pre windows; generator trainings 0 / 1.
+    - A per-glucose-band "push-back share" (ΔICE / Δinsulin effect at the same glucose, bandpb.py) is ~1 everywhere, field
+      and generator alike: averaged over time in a band, ICE minus insulin effect is the band's mean glucose velocity, so it
+      cannot show push-back. Not a usable measure.
+    - Highs (above 180, ≥ 15 min), own settings, pre window:
+      | | episodes / day | min above 180 / day | median duration | median peak | < 60 min / day | ≥ 3 h / day | share of high time in ≥ 3 h |
+      |---|---|---|---|---|---|---|---|
+      | field | 4.1 | 279 | 45 | 228 | 2.5 | 0.28 | 27% |
+      | gain 1 | 2.2 / 2.2 | 275 / 294 | 75 / 70 | 218 / 217 | 0.9 / 1.0 | 0.47 / 0.48 | 59% / 61% |
+      | new base | 2.2 / 2.3 | 266 / 283 | 70 / 70 | 217 / 216 | 0.9 / 1.0 | 0.44 / 0.46 | 56% / 58% |
+      Same total high time, half the episodes, twice the share in long elevations. The rise into an episode is the same
+      (+45–48 mg/dL in the hour before).
+    - After more-insulin edits (field drift removed, ≥ 30 min episodes, highpb.py): the field loses highs (−0.38 / day of
+      2.8, peak −3.5) with duration and fall rate unchanged (−2.4 min, +0.4 mg/dL/h); during the fall ICE rises as much as
+      the extra insulin (+5.2 vs +5.1). The generator keeps its highs (−0.01 to −0.09 / day) and shortens them (−14 to −16
+      min) with a faster fall (+2 to +3). Time 180–250 −1.9 field vs −1.0 / −1.2 gain 1; > 250 −1.7 vs −1.0 / −0.8.
+    - So real added insulin works by preventing excursions, Loop catching the rise; it does not speed the fall of one
+      already underway. The generator's high time sits in long elevations that prevention cannot reach, so its TIR gain
+      from added insulin is short and the boost makes it up by making insulin stronger everywhere. The fix belongs in the
+      generated ICE's hour-scale shape (too much persistent elevation, too few short excursions), not in insulin's
+      strength. Field short episodes include CGM jitter across 180; the long-episode share does not depend on it.
