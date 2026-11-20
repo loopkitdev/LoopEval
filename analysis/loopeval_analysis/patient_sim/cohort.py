@@ -34,6 +34,7 @@ def _one(args):
         # LESSONS 531) instead of drawing templates at random
         P = sample_person(T, seed, alias=(T.alias.iloc[seed % len(T)] if enable.get("tmpl_cycle") else None), isf_w=enable.get("isf_w") if _num(enable.get("isf_w")) else None,
                           csf_mult=enable.get("csf_mult", 1.0) if _num(enable.get("csf_mult")) else 1.0,
+                          csf_f_floor=float(enable["csf_f_floor"]) if _num(enable.get("csf_f_floor")) else 0.3,
                           sg_mult=enable.get("sg_mult", 1.0) if _num(enable.get("sg_mult")) else 1.0,
                           prof_w=enable.get("prof_w") if _num(enable.get("prof_w")) else None,
                           egp_share=enable.get("egp_share") if _num(enable.get("egp_share")) else None,
@@ -62,6 +63,8 @@ def _one(args):
                           csf_lvl=enable.get("csf_lvl") if _num(enable.get("csf_lvl")) else 1.05,   # LESSONS 401
                           csf_lvl_keepg=bool(enable.get("csf_lvl_keepg")),
                           csf_sd_w=float(enable["csf_sd_w"]) if _num(enable.get("csf_sd_w")) else 1.0,   # L 632
+                          strategy_ab=bool(enable.get("strategy_ab")),
+                          strategy_temp=bool(enable.get("strategy_temp")),
                           prof_np=bool(enable.get("prof_np")))   # default since 2026-10-19 (LESSONS 358)   # default since 2026-10-19 (LESSONS 300)   # per-person gastric emptying, default on (Pete 2026-10-16, LESSONS 88)
         if enable.get("settings_mismatch") is False:      # ablation: the person tells Loop the truth
             P.settings.update(isf=P.truth["isf"], cr=P.truth["cr"], basal_uh=P.truth["basal_uh"])
