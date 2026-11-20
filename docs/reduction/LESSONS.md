@@ -326,3 +326,7 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    the dial: +0.1 [−0.6, +0.9] (was +0.8). Every arm's t<70 rose about 0.6 points on this bed (gr2 ×1.0: 2.89 → 3.50,
    entries off), the opposite of the drop ice expected; TIR fell by 0.5–1. Loop Adaptive's extra t<70 over gr2 ×1.0
    stays about +1.0 / +0.65. runs/2026-11-20-adaptive-ns3-glo.
+   With PATIENT_INSULIN_GAIN_BG_POS=1 (the fade applies only to insulin above the typical rate; job 426: gr2 ×1.0, Loop
+   Adaptive, current setup, entries off / on) the rise is gone: gr2 ×1.0 t<70 2.89 / 3.50 / 2.85 (plant_pss / glo /
+   glo + pos), her current setup clean t<70 2.73 / 3.19 / 2.53 against the field's 0.89, and TIR back to the plant_pss
+   values within 0.4. Loop Adaptive against gr2 ×1.0 on glo + pos: ΔTIR +0.2, Δt<70 +0.9, as on plant_pss (+0.25, +0.96).
