@@ -3277,3 +3277,13 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - So a learned, state-dependent insulin factor would have nothing in these data to pin it, and in closed-loop data it
       would absorb the controller confound. What is measurable is a per-person level (0.6–1.0 of the rule), which the
       plant does not use (everyone gets the rule × gain; the person's own level sits inside their ICE).
+
+229. **Lesson 227's persistence is the long-known free-running drift of the background path (lessons 42–48, 107, 127–135);
+    what is new is its link to the boost (226).** Already established: the excess hour-scale persistence is made by the
+    background path feeding its own draws back through the previous-value input (129, 132b); three free-running
+    trainings scored on the real next value (43, 47, 107) each lost the 5-minute structure ("taught to trust its own
+    history less"); damping the slow drift in the plant cost TIR change prediction (135), and the closed-loop excess is
+    not mostly the background drift. So the teacher-forced vs free-running test planned in 227 is not needed. Untried: a
+    free-running objective that scores the free run's hour-scale statistics (variance-time at 1–3 h, high-episode
+    shape) against the real windows, beside the unchanged teacher-forced likelihood, so the 5-minute fit is kept while the
+    drift is penalised.
