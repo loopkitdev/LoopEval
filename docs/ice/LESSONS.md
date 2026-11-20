@@ -3240,3 +3240,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       from added insulin is short and the boost makes it up by making insulin stronger everywhere. The fix belongs in the
       generated ICE's hour-scale shape (too much persistent elevation, too few short excursions), not in insulin's
       strength. Field short episodes include CGM jitter across 180; the long-episode share does not depend on it.
+
+227. **The generated ICE is as variable as the field's hour to hour but twice as persistent; the background draw carries
+    most of it.** persist.py, persist2.py (runs/2026-11-19-ice-lowedit), pre windows, own settings, hourly mean ICE minus
+    the person's hour-of-day mean:
+    | | SD of hourly ICE | autocorrelation 1 h | 2 h | 3 h | 6 h |
+    |---|---|---|---|---|---|
+    | field | 43.7 | 0.14 | 0.09 | 0.03 | 0.03 |
+    | gain 1, trainings 0 / 1 | 43.9 / 43.4 | 0.33 / 0.35 | 0.18 / 0.19 | 0.08 / 0.08 | 0.00 / 0.02 |
+    | new base | 44.7 / 43.9 | 0.34 / 0.36 | 0.21 / 0.20 | 0.09 / 0.09 | 0.01 / 0.02 |
+    - Generated parts (gain 1, training 0): background draw 1-h autocorrelation 0.39, meal pulses 0.30. Meal durations
+      match the field's labeled meals (median 1.84 against 1.75 h, p75 2.64 against 2.67), so meal shape is not the cause.
+      During generated long highs (≥ 3 h) the background supplies 41 of 96 mg/dL/h against 30 of 98 in 1–3 h highs.
+    - Reading (not yet tested): the network is trained one step ahead on real past ICE and runs free on its own draws, which
+      it is fed back (bgice, bgice_ema). The same self-feedback carried most of the push-back (lesson 217). A background
+      that holds its level for hours makes long elevations (lesson 226) that added insulin cannot prevent, which is what
+      the boost compensates for. Next: field background persistence with labeled meal pulses taken out, then the
+      teacher-forced vs free-running persistence of the same network to see whether free running adds it.
