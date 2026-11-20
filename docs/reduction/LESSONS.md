@@ -319,3 +319,10 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    Lessons 25 and 26 are on plant_pss with a flat ×1.25 insulin gain. Since ice ee9ebdbb (ice LESSONS 225, 2026-11-20) the
    base ramps that gain to 1.0 between 160 and 90 mg/dL (plant_pss_glo), which brings Δt<70 from 1.7× to 1.4× the field;
    neither run has been repeated on it.
+
+27. **On the glo base ns3's gap widens slightly (2026-11-20).** Lesson 26 rerun with ice's low-side gain ramp (plant_pss_glo,
+   ×1.25 → 1.0 from 160 to 90 mg/dL), everything else equal (job 424). Gap at Loop Adaptive's t<70 on the gr2 dial:
+   −3.7 [−5.0, −2.3] without entries, −2.8 [−4.2, −1.4] with them (was −3.2 / −1.7). Her current setup is now level with
+   the dial: +0.1 [−0.6, +0.9] (was +0.8). Every arm's t<70 rose about 0.6 points on this bed (gr2 ×1.0: 2.89 → 3.50,
+   entries off), the opposite of the drop ice expected; TIR fell by 0.5–1. Loop Adaptive's extra t<70 over gr2 ×1.0
+   stays about +1.0 / +0.65. runs/2026-11-20-adaptive-ns3-glo.
