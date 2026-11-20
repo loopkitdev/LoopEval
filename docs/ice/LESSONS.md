@@ -3297,3 +3297,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     PATIENT_INSULIN_GAIN_BG_POS=1 (plant_v3, default off; gamepc ~/frozen/ice-bgview-glo and Mac plant_pss_glo patched in
     place, behaviour unchanged without it) ramps only act > act_typ. Running: change test on trainings 0 / 1
     (lane_glo.sh POS=1); frontier asked to rerun 421 with it.
+
+231. **The statistic-matching free-run objective (229) removes the hour-scale drift without losing 5-minute structure,
+    at a cost in held-out one-step fit.** Fine-tunes of v32oc0 / v32oc1 (500 iterations, lr 3e-4, free-run every batch;
+    runs/2026-11-19-ice-lowedit, train_v3_ft.py, frozen ice-cobt-vt FR_MODE=stats) scored open-loop on 24 hosts × 3 seeds
+    (ol_eval.sh), medians of the three seeds, field in brackets:
+
+    | | variance-time 12 steps (2.13) | 36 steps (3.60) | lag-6 autocorr (0.09) | SD (78.6) | lag-1 (0.44) | held-out NLL |
+    |---|---|---|---|---|---|---|
+    | base v32oc0 / oc1 | 3.10 / 2.98 | 5.65 / 5.35 | 0.18 / 0.15 | 78.9 / 76.2 | 0.39 / 0.39 | 0.602 / 0.610 |
+    | fine-tune, no stats term | 3.25 | 5.86 | 0.18 | 78.5 | 0.41 | 0.600 |
+    | weight 3 | 2.45 / 2.28 | 4.11 / 3.04 | 0.11 / 0.09 | 75.5 / 73.4 | 0.34 / 0.39 | 0.630 / 0.657 |
+    | weight 10 | 2.24 / 2.08 | 3.70 / 2.60 | 0.09 / 0.08 | 79.0 / 76.5 | 0.34 / 0.38 | 0.685 / 0.705 |
+
+    Fine-tuning alone changes nothing, so the stats term does the work. Weight 3 lands on the field at both hour scales; 10
+    overshoots on training 1. Unlike the earlier free-running trainings (43, 47, 107) the 5-minute SD and lag-1 hold. Cost:
+    held-out teacher-forced NLL +0.03 / +0.05 at weight 3 (between-training spread 0.008). Not yet known whether the
+    outcome predictions improve; that is the stage 2 test (full chain, change test without boost / fade).
