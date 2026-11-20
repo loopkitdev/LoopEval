@@ -3287,3 +3287,13 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     free-running objective that scores the free run's hour-scale statistics (variance-time at 1–3 h, high-episode
     shape) against the real windows, beside the unchanged teacher-forced likelihood, so the 5-minute fit is kept while the
     drift is penalised.
+
+230. **The gain ramp (225) lengthens lows when people make no carb entries; candidate fix: ramp only insulin above the
+    typical rate.** frontier job 421 (runs/2026-11-18-real-vs-sim, per_person{,_noentry}{,_glo}.csv), 166 gen.py donors,
+    both trainings, stock Loop, ramp against no ramp: with entries t<70 −0.24, t<54 −0.39, TIR unchanged; with no entries
+    t<70 +0.75 (median +0.34, IQR +0.10 to +0.81), TIR −0.8, mean −2.3. The gain scales act − act_typ both ways, so at ×1.25
+    a suspension raised glucose faster; the ramp takes that away at low glucose, and with no entries lows come mostly from
+    automatic dosing and end in suspension. The 337-edit test runs people with their entries, so it could not see this.
+    PATIENT_INSULIN_GAIN_BG_POS=1 (plant_v3, default off; gamepc ~/frozen/ice-bgview-glo and Mac plant_pss_glo patched in
+    place, behaviour unchanged without it) ramps only act > act_typ. Running: change test on trainings 0 / 1
+    (lane_glo.sh POS=1); frontier asked to rerun 421 with it.
