@@ -447,6 +447,26 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Slow RC form: ewma (default; multiplier = clamp(1 - gain*level)) or integral (log multiplier steps by -gain*residual every cycle until the residual averages zero, so it does not settle short of the shift; gain is per mg/dL per 5-min step, try 0.0005-0.002).")
     var candidateSlowRcMode: String = "ewma"
 
+    @Option(name: .long, help: "Habit forecast term (C39 in-engine): forecast offset = gain x the mean-zero same-clock 2-h residual (ICE minus carb effect) averaged over the previous habit-days days, clipped [-60, +80] mg/dL. 0 = off.")
+    var candidateHabitGain: Double = 0
+    @Option(name: .long, help: "Habit forecast term: apply its positive side only when CGM rose at least this much over the last 15 min (0 = ungated).")
+    var candidateHabitRiseGateMgdl: Double = 0
+    @Option(name: .long, help: "Habit priming: lower the correction target by up to this many mg/dL while the person's habit says an unexplained rise is due in the next 2 h (no carbs entered in 3 h, BG >= habit-prime-bg-min, no CGM < 70 in 2 h). 0 = off.")
+    var candidateHabitPrimeMgdl: Double = 0
+    @Option(name: .long, help: "Habit priming: the mean-zero 2-h habit (mg/dL) at which the target lowering reaches its full depth; linear from 0.")
+    var candidateHabitPrimeThresh: Double = 30
+    @Option(name: .long, help: "Habit priming: no target lowering below this BG (mg/dL).")
+    var candidateHabitPrimeBgMin: Double = 110
+    @Option(name: .long, help: "Habit memory: previous days averaged at the same clock window.")
+    var candidateHabitDays: Double = 7
+    @Option(name: .long, help: "Habit memory: days with a complete window needed before the habit is used.")
+    var candidateHabitMinDays: Double = 3
+    @Option(name: .long, help: "E6 primer, habit-gated: fire only when the mean-zero 2-h habit is at least this (mg/dL). Default -1e9 = ungated.")
+    var candidatePrimerHabitMin: Double = -1e9
+    @Option(name: .long, help: "Habit self-skill gate: scale the habit offset/aim by clamp(rho / this, 0, 1), rho = running correlation of the person's 2-h habit predictions with what followed (0 = off). Try 0.3.")
+    var candidateHabitSkillRef: Double = 0
+    @Option(name: .long, help: "Habit self-skill gate: EWMA half-life of that correlation, days.")
+    var candidateHabitSkillHalfLifeDays: Double = 7
     @Option(name: .long, help: "Slow RC: clip each step's residual to +/- this many mg/dL before it enters the level, so meal and rescue excursions count as at most this (0 = off). Try 2-3.")
     var candidateSlowRcClipMgdl: Double = 0
 
@@ -668,6 +688,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "sigma5 cold-start prior: number of 5-min increments over which the prior fades out (default 12 = 1 h).")
     var candidateSigmaPriorSteps: Double = 12
 
+    @Flag(name: .long, help: "Experiment: centre sigma5 on the recent trend (variance of 5-min increments around their own EWMA mean), so a steady meal rise reads calm. Affects every sigma5 consumer (guard band, runway reserve, calm-high). Off = shipped.")
+    var candidateSigmaCentered: Bool = false
+
     @Option(name: .long, help: "Runway reserve: band width in sigma5 units for the plausible fall (default 1).")
     var candidateRunwayZ: Double = 1.0
 
@@ -719,6 +742,14 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     var candidatePlateauUamMinutes: Double = 0
     @Option(name: .long, help: "Experiment: plateau UAM gain on the projected appearance rate. Default 1.")
     var candidatePlateauUamGain: Double = 1
+    @Option(name: .long, help: "Experiment: UAM glucose gate (mg/dL): the UAM projection is off below this and full 20 mg/dL above (rescue and anticipatory eating start low). 0 = off.")
+    var candidateUamBgMin: Double = 0
+    @Option(name: .long, help: "Experiment: UAM off within this many minutes of a reading < 70. 0 = off.")
+    var candidateUamPostlowMin: Double = 0
+    @Option(name: .long, help: "Experiment: UAM habit weight reference (mg/dL of the habit term at this clock for full weight). 0 = off.")
+    var candidateUamHabitRef: Double = 0
+    @Option(name: .long, help: "Experiment: UAM weight with no habit at this clock (0-1). Default 0.5.")
+    var candidateUamHabitFloor: Double = 0.5
 
     @Option(name: .long, help: "sigma-band BASELINE (mg/dL per 5 min): widen by k*max(0, sigma5 - baseline) instead of k*sigma5. Set to the donor's own median sigma5 so the band is zero in their typical state and carries no per-donor level offset. 0 = original absolute-sigma behaviour.")
     var candidateSigmaBandBaseline: Double = 0
@@ -930,6 +961,16 @@ extension SimulateCommand {
     var candidateSlowRcMin: Double { get { loopExperiments.candidateSlowRcMin } set { loopExperiments.candidateSlowRcMin = newValue } }
     var candidateSlowRcMax: Double { get { loopExperiments.candidateSlowRcMax } set { loopExperiments.candidateSlowRcMax = newValue } }
     var candidateSlowRcMode: String { get { loopExperiments.candidateSlowRcMode } set { loopExperiments.candidateSlowRcMode = newValue } }
+    var candidateHabitGain: Double { get { loopExperiments.candidateHabitGain } set { loopExperiments.candidateHabitGain = newValue } }
+    var candidateHabitRiseGateMgdl: Double { get { loopExperiments.candidateHabitRiseGateMgdl } set { loopExperiments.candidateHabitRiseGateMgdl = newValue } }
+    var candidateHabitPrimeMgdl: Double { get { loopExperiments.candidateHabitPrimeMgdl } set { loopExperiments.candidateHabitPrimeMgdl = newValue } }
+    var candidateHabitPrimeThresh: Double { get { loopExperiments.candidateHabitPrimeThresh } set { loopExperiments.candidateHabitPrimeThresh = newValue } }
+    var candidateHabitPrimeBgMin: Double { get { loopExperiments.candidateHabitPrimeBgMin } set { loopExperiments.candidateHabitPrimeBgMin = newValue } }
+    var candidateHabitDays: Double { get { loopExperiments.candidateHabitDays } set { loopExperiments.candidateHabitDays = newValue } }
+    var candidateHabitMinDays: Double { get { loopExperiments.candidateHabitMinDays } set { loopExperiments.candidateHabitMinDays = newValue } }
+    var candidatePrimerHabitMin: Double { get { loopExperiments.candidatePrimerHabitMin } set { loopExperiments.candidatePrimerHabitMin = newValue } }
+    var candidateHabitSkillRef: Double { get { loopExperiments.candidateHabitSkillRef } set { loopExperiments.candidateHabitSkillRef = newValue } }
+    var candidateHabitSkillHalfLifeDays: Double { get { loopExperiments.candidateHabitSkillHalfLifeDays } set { loopExperiments.candidateHabitSkillHalfLifeDays = newValue } }
     var candidateSlowRcClipMgdl: Double { get { loopExperiments.candidateSlowRcClipMgdl } set { loopExperiments.candidateSlowRcClipMgdl = newValue } }
     var candidateSlowRcLeakMin: Double { get { loopExperiments.candidateSlowRcLeakMin } set { loopExperiments.candidateSlowRcLeakMin = newValue } }
     var candidateSlowRcPostlowFreezeMin: Double { get { loopExperiments.candidateSlowRcPostlowFreezeMin } set { loopExperiments.candidateSlowRcPostlowFreezeMin = newValue } }
@@ -1004,6 +1045,7 @@ extension SimulateCommand {
     var candidateRunwayFraction: Double { get { loopExperiments.candidateRunwayFraction } set { loopExperiments.candidateRunwayFraction = newValue } }
     var candidateSigmaPrior: Double { get { loopExperiments.candidateSigmaPrior } set { loopExperiments.candidateSigmaPrior = newValue } }
     var candidateSigmaPriorSteps: Double { get { loopExperiments.candidateSigmaPriorSteps } set { loopExperiments.candidateSigmaPriorSteps = newValue } }
+    var candidateSigmaCentered: Bool { get { loopExperiments.candidateSigmaCentered } set { loopExperiments.candidateSigmaCentered = newValue } }
     var candidateRunwayZ: Double { get { loopExperiments.candidateRunwayZ } set { loopExperiments.candidateRunwayZ = newValue } }
     var candidateRunwayHorizonMin: Double { get { loopExperiments.candidateRunwayHorizonMin } set { loopExperiments.candidateRunwayHorizonMin = newValue } }
     var candidateRunwayMaxMgdl: Double { get { loopExperiments.candidateRunwayMaxMgdl } set { loopExperiments.candidateRunwayMaxMgdl = newValue } }
@@ -1022,6 +1064,10 @@ extension SimulateCommand {
     var splitRiseMgdl: Double { get { loopExperiments.splitRiseMgdl } set { loopExperiments.splitRiseMgdl = newValue } }
     var candidatePlateauUamMinutes: Double { get { loopExperiments.candidatePlateauUamMinutes } set { loopExperiments.candidatePlateauUamMinutes = newValue } }
     var candidatePlateauUamGain: Double { get { loopExperiments.candidatePlateauUamGain } set { loopExperiments.candidatePlateauUamGain = newValue } }
+    var candidateUamBgMin: Double { get { loopExperiments.candidateUamBgMin } set { loopExperiments.candidateUamBgMin = newValue } }
+    var candidateUamPostlowMin: Double { get { loopExperiments.candidateUamPostlowMin } set { loopExperiments.candidateUamPostlowMin = newValue } }
+    var candidateUamHabitRef: Double { get { loopExperiments.candidateUamHabitRef } set { loopExperiments.candidateUamHabitRef = newValue } }
+    var candidateUamHabitFloor: Double { get { loopExperiments.candidateUamHabitFloor } set { loopExperiments.candidateUamHabitFloor = newValue } }
     var candidateSigmaBandBaseline: Double { get { loopExperiments.candidateSigmaBandBaseline } set { loopExperiments.candidateSigmaBandBaseline = newValue } }
     var candidateSigmaBandFixedSigma: Double { get { loopExperiments.candidateSigmaBandFixedSigma } set { loopExperiments.candidateSigmaBandFixedSigma = newValue } }
     var candidateSigmaBandGuardOnly: Bool { get { loopExperiments.candidateSigmaBandGuardOnly } set { loopExperiments.candidateSigmaBandGuardOnly = newValue } }

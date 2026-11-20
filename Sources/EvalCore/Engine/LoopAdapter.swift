@@ -25,7 +25,8 @@ struct LoopAdapter: DosingEngine {
             isfBoostActiveOnly: req.isfBoostActiveOnly,
             egpPhysicalDecomposition: req.egpPhysicalDecomposition,
             timeBasedAFScale: req.timeBasedAFScale,
-            lastAutoBolusAt: req.lastAutoBolusAt
+            lastAutoBolusAt: req.lastAutoBolusAt,
+            aimShiftMgdl: req.aimShiftMgdl
         )
         return EngineStepResult(
             dose: r.dose,

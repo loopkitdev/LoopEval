@@ -567,6 +567,9 @@ public struct EvalConfig: Codable, Sendable {
     /// sigmaPriorSteps increments have accrued, sigma5 is pulled up toward sigmaPrior (linear fade). Raises only. 0 = off.
     public var sigmaPrior: Double
     public var sigmaPriorSteps: Double
+    /// sigma5 CENTERED on the recent trend (frontier 2026-11-13): variance of 5-min increments around their own EWMA mean,
+    /// so a steady rise or fall reads calm and only erratic glucose reads volatile. false = shipped (uncentered RMS).
+    public var sigmaCentered: Bool
     public var runwayZ: Double
     public var runwayHorizonMin: Double
     public var runwayMaxMgdl: Double
@@ -587,8 +590,37 @@ public struct EvalConfig: Codable, Sendable {
     public var plateauUamMinutes: Double = 0
     /// Experiment: plateau UAM gain on the projected appearance rate. Set post-construction.
     public var plateauUamGain: Double = 1
+    /// UAM gates (frontier 2026-11-13, donor meal-signal study). The UAM projection (uamProjectionMinutes) is scaled per cycle by
+    /// a glucose ramp (0 below uamBgMin, full 20 mg/dL above; 0 = off), switched off within uamPostlowMin of a reading < 70
+    /// (0 = off), and weighted by the habit term at this clock: floor + (1 - floor) * clamp(habitRel / uamHabitRef, 0, 1)
+    /// (uamHabitRef 0 = off). Set post-construction.
+    public var uamBgMin: Double = 0
+    public var uamPostlowMin: Double = 0
+    public var uamHabitRef: Double = 0
+    public var uamHabitFloor: Double = 0.5
     /// Slow RC integral form: log multiplier integrates -slowRcGain * residual each cycle. Set post-construction.
     public var slowRcIntegral: Bool = false
+    /// Habit forecast term (C39 in-engine): forecast offset = gain x the mean-zero same-clock 2-h residual (ICE minus carb effect) averaged over the previous habit-days days, clipped [-60, +80] mg/dL. 0 = off. Set post-construction.
+    public var habitGain: Double = 0
+    /// Habit forecast term: apply its positive side only when CGM rose at least this much over the last 15 min (0 = ungated). Set post-construction.
+    public var habitRiseGateMgdl: Double = 0
+    /// Habit priming: lower the correction target by up to this many mg/dL while the person's habit says an unexplained rise is due in the next 2 h (no carbs entered in 3 h, BG >= habit-prime-bg-min, no CGM < 70 in 2 h). 0 = off. Set post-construction.
+    public var habitPrimeMgdl: Double = 0
+    /// Habit priming: the mean-zero 2-h habit (mg/dL) at which the target lowering reaches its full depth; linear from 0. Set post-construction.
+    public var habitPrimeThresh: Double = 30
+    /// Habit priming: no target lowering below this BG (mg/dL). Set post-construction.
+    public var habitPrimeBgMin: Double = 110
+    /// Habit memory: previous days averaged at the same clock window. Set post-construction.
+    public var habitDays: Double = 7
+    /// Habit memory: days with a complete window needed before the habit is used. Set post-construction.
+    public var habitMinDays: Double = 3
+    /// E6 primer, habit-gated: fire only when the mean-zero 2-h habit is at least this (mg/dL). Default -1e9 = ungated. Set post-construction.
+    public var primerHabitMin: Double = -1e9
+    /// Habit self-skill gate: scale the habit offset and aim by clamp(rho / this, 0, 1), where rho is the running correlation
+    /// between each 2-h habit prediction and the residual that followed it (0 = off). Set post-construction.
+    public var habitSkillRef: Double = 0
+    /// Habit self-skill gate: EWMA half-life of the correlation, days. Set post-construction.
+    public var habitSkillHalfLifeDays: Double = 7
     /// Slow RC: per-step residual clip, mg/dL (0 = off). Set post-construction.
     public var slowRcClipMgdl: Double = 0
     /// Slow RC integral form: leak of the log multiplier toward 0, seconds (0 = none). Set post-construction.
@@ -760,6 +792,7 @@ public struct EvalConfig: Codable, Sendable {
         runwayFraction: Double = 0,
         sigmaPrior: Double = 0,
         sigmaPriorSteps: Double = 12,
+        sigmaCentered: Bool = false,
         runwayZ: Double = 1.0,
         runwayHorizonMin: Double = 180,
         runwayMaxMgdl: Double = 60,
@@ -927,6 +960,7 @@ public struct EvalConfig: Codable, Sendable {
         self.runwayFraction                 = runwayFraction
         self.sigmaPrior                     = sigmaPrior
         self.sigmaPriorSteps                = sigmaPriorSteps
+        self.sigmaCentered                  = sigmaCentered
         self.runwayZ                        = runwayZ
         self.runwayHorizonMin               = runwayHorizonMin
         self.runwayMaxMgdl                  = runwayMaxMgdl
@@ -1040,7 +1074,7 @@ public struct EvalConfig: Codable, Sendable {
         case applicationFactor
         case highCorrectionEnabled, highCorrectionRiseGain, highCorrectionEffectDurationMinutes, highCorrectionFastOffVelocity
         case oapsMaxSmbBasalMinutes, oapsDia, oapsPrefsJson, oapsAfScheduleCSV, oapsOverridePresets, oapsSmoothGlucose, oapsPumpPulse
-        case postlowSuppressMgdl, postlowWindowMin, postlowThresholdMgdl, postlowTrendGain, postlowIsfMult, postlowRcRiseScale, postlowRcBgMax, riseGateSlope, riseGateRcRiseScale, riseGateBgMax, sigmaBandK, sigmaBandHorizonMin, sigmaBandTaperMin, sigmaScalingH, sigmaEwmaLambda, sigmaNoiseMgdl, calmHighAfScale, calmHighBgMin, calmHighSigmaMax, sigmaBandCobGate, calmHighCobGate, calmHighMinSlope, calmHighTargetDelta, lowGateRiseDrop, lowGateRiseSlope, lowGateRiseBgMin, autoBolusMinIntervalMin, autoBolusPred30Min, primerMgdl, primerTempMin, runwayFraction, sigmaPrior, sigmaPriorSteps, runwayZ, runwayHorizonMin, runwayMaxMgdl, runwayBgMin, runwayCobGate, runwayCobMaxG, runwayCobFadeG, splitCurvePeakMin, splitCurveDurationMin, splitCurvePart, splitRiseMgdl, sigmaBandBaseline, sigmaBandFixedSigma, sigmaBandGuardOnly, negativeInsulinDamper, nidAnchorAlpha, nidMarginalSlope, nidLagMin, basalLockBg
+        case postlowSuppressMgdl, postlowWindowMin, postlowThresholdMgdl, postlowTrendGain, postlowIsfMult, postlowRcRiseScale, postlowRcBgMax, riseGateSlope, riseGateRcRiseScale, riseGateBgMax, sigmaBandK, sigmaBandHorizonMin, sigmaBandTaperMin, sigmaScalingH, sigmaEwmaLambda, sigmaNoiseMgdl, calmHighAfScale, calmHighBgMin, calmHighSigmaMax, sigmaBandCobGate, calmHighCobGate, calmHighMinSlope, calmHighTargetDelta, lowGateRiseDrop, lowGateRiseSlope, lowGateRiseBgMin, autoBolusMinIntervalMin, autoBolusPred30Min, primerMgdl, primerTempMin, runwayFraction, sigmaPrior, sigmaPriorSteps, sigmaCentered, runwayZ, runwayHorizonMin, runwayMaxMgdl, runwayBgMin, runwayCobGate, runwayCobMaxG, runwayCobFadeG, splitCurvePeakMin, splitCurveDurationMin, splitCurvePart, splitRiseMgdl, sigmaBandBaseline, sigmaBandFixedSigma, sigmaBandGuardOnly, negativeInsulinDamper, nidAnchorAlpha, nidMarginalSlope, nidLagMin, basalLockBg
         case descentRcRiseScale, descentHighBgMin, descentWindowMin, descentSlopeMax, sigmaBandDescentGate
         case sensDampWindowMin, sensDampThresholdRate, sensDampGain, sensDampMax
     }
@@ -1199,6 +1233,7 @@ public struct EvalConfig: Codable, Sendable {
         self.runwayFraction = try c.decodeIfPresent(Double.self, forKey: .runwayFraction) ?? 0
         self.sigmaPrior = try c.decodeIfPresent(Double.self, forKey: .sigmaPrior) ?? 0
         self.sigmaPriorSteps = try c.decodeIfPresent(Double.self, forKey: .sigmaPriorSteps) ?? 12
+        self.sigmaCentered = try c.decodeIfPresent(Bool.self, forKey: .sigmaCentered) ?? false
         self.runwayZ = try c.decodeIfPresent(Double.self, forKey: .runwayZ) ?? 1.0
         self.runwayHorizonMin = try c.decodeIfPresent(Double.self, forKey: .runwayHorizonMin) ?? 180
         self.runwayMaxMgdl = try c.decodeIfPresent(Double.self, forKey: .runwayMaxMgdl) ?? 60
@@ -1374,6 +1409,7 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(runwayFraction, forKey: .runwayFraction)
         try c.encode(sigmaPrior, forKey: .sigmaPrior)
         try c.encode(sigmaPriorSteps, forKey: .sigmaPriorSteps)
+        try c.encode(sigmaCentered, forKey: .sigmaCentered)
         try c.encode(runwayZ, forKey: .runwayZ)
         try c.encode(runwayHorizonMin, forKey: .runwayHorizonMin)
         try c.encode(runwayMaxMgdl, forKey: .runwayMaxMgdl)

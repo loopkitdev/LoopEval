@@ -768,6 +768,38 @@ extension EvaluationEngine {
         var slowRcLastLow: Date? = nil
         var slowRcResetIdx = 0
         var slowRcHistory: [(t: Date, r: Double, decay: Double)] = []   // stateless form: the residuals in the window
+        // Daily habit (C39 in-engine, habit priming, habit-gated primer): the candidate's own unexplained residual
+        // (ICE minus carb effect) summed into 30-min clock bins, read back at the same clock on previous days.
+        let habitOn = candidateConfig.habitGain != 0 || candidateConfig.habitPrimeMgdl > 0 || candidateConfig.primerHabitMin > -1e8 || candidateConfig.uamHabitRef > 0
+        var habitSum: [Int: Double] = [:], habitCnt: [Int: Int] = [:]
+        func habitBin(_ d: Date) -> Int { Int((d.timeIntervalSince1970 / 1800).rounded(.down)) }
+        func habitBinVal(_ b: Int) -> Double? { guard let n = habitCnt[b], n >= 4, let s = habitSum[b] else { return nil }; return s / Double(n) * 6 }
+        // Mean-zero habit for (t, t+2h]: the mean over valid previous days of the 2-h sum, minus the 2-h-equivalent of
+        // the mean bin over the same days. nil until habitMinDays days are available.
+        // Self-skill gate: predictions (t, rel, baseline) wait 2 h for the residual that followed; rho is an EWMA correlation.
+        var habitPreds: [(t: Date, p: Double, base: Double)] = [], habitFeeds: [(t: Date, v: Double)] = []
+        var hsPP = 0.0, hsRR = 0.0, hsPR = 0.0, hsN = 0
+        let hsDecay = pow(0.5, 1.0 / Swift.max(1, candidateConfig.habitSkillHalfLifeDays * 288))
+        func habitSkillMult() -> Double {
+            guard candidateConfig.habitSkillRef > 0 else { return 1 }
+            guard hsN >= 288 * 2, hsPP > 0, hsRR > 0 else { return 0 }
+            return Swift.max(0, Swift.min(1, hsPR / (hsPP * hsRR).squareRoot() / candidateConfig.habitSkillRef))
+        }
+        func habitRel(_ d: Date) -> Double? { habitParts(d).map { $0.rel } }
+        func habitParts(_ d: Date) -> (rel: Double, base: Double)? {
+            let b0 = habitBin(d), nd = Int(candidateConfig.habitDays)
+            var sums: [Double] = []
+            for k in 1...Swift.max(1, nd) {
+                let w = (1...4).map { habitBinVal(b0 - 48 * k + $0) }
+                if w.allSatisfy({ $0 != nil }) { sums.append(w.reduce(0) { $0 + $1! }) }
+            }
+            guard sums.count >= Int(candidateConfig.habitMinDays) else { return nil }
+            var tot = 0.0, n = 0
+            for b in (b0 - 48 * nd)..<b0 { if let v = habitBinVal(b) { tot += v; n += 1 } }
+            guard n > 0 else { return nil }
+            let base = 4 * tot / Double(n)
+            return (sums.reduce(0, +) / Double(sums.count) - base, base)
+        }
         var slowRcLastIceEnd: Date? = nil                                  // stateless form: the last interval counted
         let slowRcGated = !candidateConfig.slowRcGateWindows.isEmpty
         func slowRcMinAt(_ t: Date) -> Double {
@@ -1108,20 +1140,60 @@ extension EvaluationEngine {
                 // Needs form: the slow RC level scales basal and carb ratio with ISF, like an insulin-needs override.
                 let slowRcNeeds = candidateConfig.slowRcNeeds && slowRcOn ? 1.0 / slowRcMult : 1.0
                 var stepInput = Self.scaledNeeds(candidateInput, slowRcNeeds), stepOrefHist = orefHistDoses
+                let habitNowParts = habitOn ? habitParts(t) : nil
+                let habitNow: Double? = habitNowParts?.rel
+                var habitOffset = 0.0, habitAim = 0.0
+                if let hp = habitNowParts, candidateConfig.habitSkillRef > 0 {   // keyed by the start of the four bins it predicts
+                    habitPreds.append((Date(timeIntervalSince1970: Double(habitBin(t) + 1) * 1800), hp.rel, hp.base))
+                }
+                let habitSkill = habitSkillMult()
+                if let h = habitNow {
+                    let cg = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-7200 - 150) && $0.startDate <= t }
+                        .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
+                    if candidateConfig.habitGain != 0 {
+                        var o = Swift.max(-60, Swift.min(80, candidateConfig.habitGain * h))
+                        if o > 0, candidateConfig.habitRiseGateMgdl > 0 {
+                            let ref = cg.last(where: { $0.0 <= t.addingTimeInterval(-900 + 150) })
+                            if !(cg.last != nil && ref != nil && cg.last!.1 - ref!.1 >= candidateConfig.habitRiseGateMgdl) { o = 0 }
+                        }
+                        habitOffset = o * habitSkill
+                    }
+                    if candidateConfig.habitPrimeMgdl > 0, h > 0, let last = cg.last, last.1 >= candidateConfig.habitPrimeBgMin,
+                       !cg.contains(where: { $0.1 < 70 }),
+                       !candidateInput.carbs.contains(where: { $0.startDate > t.addingTimeInterval(-3 * 3600) && $0.startDate <= t }) {
+                        habitAim = candidateConfig.habitPrimeMgdl * Swift.min(1, h / Swift.max(1e-6, candidateConfig.habitPrimeThresh)) * habitSkill
+                    }
+                    if let raw = ProcessInfo.processInfo.environment["HABIT_LOG"] {   // "1" = stderr, else append to that file ({pid} = process id)
+                        let path = raw.replacingOccurrences(of: "{pid}", with: String(ProcessInfo.processInfo.processIdentifier))
+                        let line = "HABIT \(t) \(h) off \(habitOffset) aim \(habitAim) skill \(habitSkill)\n".data(using: .utf8)!
+                        if path == "1" { FileHandle.standardError.write(line) }
+                        else {
+                            if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
+                            if let fh = FileHandle(forWritingAtPath: path) { fh.seekToEndOfFile(); fh.write(line); fh.closeFile() }
+                        }
+                    }
+                }
                 func doStep(_ map: [Date: Double]?, isfMult: Double? = nil) -> EngineStepResult {
-                    candidateEngine.step(EngineStepRequest(
-                        t: t, input: stepInput, config: candidateConfig,
+                    var stepCfg = candidateConfig
+                    if candidateConfig.uamHabitRef > 0 {   // UAM habit weight: rises at habitual clock times are mostly meals
+                        let hw = Swift.max(0, Swift.min(1, (habitNow ?? 0) / candidateConfig.uamHabitRef))
+                        stepCfg.uamProjectionMinutes *= candidateConfig.uamHabitFloor + (1 - candidateConfig.uamHabitFloor) * hw
+                    }
+                    var req = EngineStepRequest(
+                        t: t, input: stepInput, config: stepCfg,
                         therapy: candTherapy, glucoseMgdl: candMomentumMgdl,
                         glucoseSamples: candMomentumSamples,
                         extraISFMultiplier: isfMult ?? sensModeMult * slowRcMult,
-                        forecastOffsetMgdl: iceRiseBoostOffset + anticipationOffset,
+                        forecastOffsetMgdl: iceRiseBoostOffset + anticipationOffset + habitOffset,
                         perStepIsfMultByTime: map,
                         isfBoostActiveOnly: isfBoostActiveOnly,
                         egpPhysicalDecomposition: egpPhysicalDecomposition,
                         tddDoses: data.doses,
                         orefPumpHistoryDoses: stepOrefHist,
                         timeBasedAFScale: timeBasedAFScale,
-                        lastAutoBolusAt: candLastAutoBolusAt))
+                        lastAutoBolusAt: candLastAutoBolusAt)
+                    req.aimShiftMgdl = habitAim
+                    return candidateEngine.step(req)
                 }
                 // Forecast-gated boost (lows-protection): a boost (mult<1) is only
                 // applied if the candidate's UNBOOSTED forecast PEAK (highest BG
@@ -1351,6 +1423,19 @@ extension EvaluationEngine {
                         }
                     }
                 }
+                if habitOn && rcResidualFeed.isFinite { let b = habitBin(t); habitSum[b, default: 0] += rcResidualFeed; habitCnt[b, default: 0] += 1 }
+                if habitOn && candidateConfig.habitSkillRef > 0 {
+                    if rcResidualFeed.isFinite { habitFeeds.append((t, rcResidualFeed)) }
+                    habitFeeds.removeAll { $0.t <= t.addingTimeInterval(-7200) }
+                    // A prediction for [p.t, p.t + 2 h) is scored once that window has closed.
+                    while let p = habitPreds.first, p.t <= t.addingTimeInterval(-7200 + 150) {
+                        habitPreds.removeFirst()
+                        let w = habitFeeds.filter { $0.t >= p.t }
+                        guard w.count >= 18 else { continue }
+                        let r = w.reduce(0) { $0 + $1.v } * 24 / Double(w.count) - p.base
+                        hsPP = hsDecay * hsPP + p.p * p.p; hsRR = hsDecay * hsRR + r * r; hsPR = hsDecay * hsPR + p.p * r; hsN += 1
+                    }
+                }
                 if sensModeOn && rcResidualFeed.isFinite {
                     sensModeLevel = sensModeDecayStep * sensModeLevel + (1.0 - sensModeDecayStep) * Swift.max(0.0, -rcResidualFeed)
                 }
@@ -1386,6 +1471,7 @@ extension EvaluationEngine {
 
             // ----- E6 PRIMER: one extra automatic bolus at a rise on the candidate's own CGM -----
             if candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay,
+               candidateConfig.primerHabitMin <= -1e8 || (habitRel(t).map { $0 >= candidateConfig.primerHabitMin } ?? false),
                candLastPrimerAt.map({ t.timeIntervalSince($0) >= 180 * 60 }) ?? true {
                 let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
                     .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
@@ -2296,7 +2382,8 @@ extension EvaluationEngine {
         isfBoostActiveOnly: Bool = false,
         egpPhysicalDecomposition: Bool = false,
         timeBasedAFScale: Double = 1.0,
-        lastAutoBolusAt: Date? = nil
+        lastAutoBolusAt: Date? = nil,
+        aimShiftMgdl: Double = 0
     ) -> (dose: Double, bolus: Double, tempRate: Double, prediction: LoopPrediction<EvalCarbEntry>, manualBolusRec: Double, tempAction: String, fixture: Data?) {
         let momentumCap: LoopQuantity? = config.positiveVelocityCap.map {
             LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: $0)
@@ -2505,6 +2592,18 @@ extension EvaluationEngine {
         } else {
             effectiveTarget = input.target
         }
+        // UAM gates (frontier 2026-11-13): glucose ramp and post-low off; the habit weight is applied by the caller.
+        var uamMinutesGated = config.uamProjectionMinutes
+        if uamMinutesGated > 0, let lastG = input.glucose.last, config.uamBgMin > 0 || config.uamPostlowMin > 0 {
+            let mgdlU = LoopUnit.milligramsPerDeciliter, bgNow = lastG.quantity.doubleValue(for: mgdlU)
+            if config.uamBgMin > 0 { uamMinutesGated *= Swift.max(0, Swift.min(1, (bgNow - config.uamBgMin) / 20)) }
+            if config.uamPostlowMin > 0 {
+                for s in input.glucose.reversed() {
+                    if lastG.startDate.timeIntervalSince(s.startDate) > config.uamPostlowMin * 60 { break }
+                    if s.quantity.doubleValue(for: mgdlU) < 70 { uamMinutesGated = 0; break }
+                }
+            }
+        }
         // Post-low-gated RC rise-cut (corner candidate): within postlowWindowMin of a
         // <postlowThresholdMgdl sample AND while BG < postlowRcBgMax, scale the POSITIVE
         // (unexplained-rise) discrepancy in standard RC by postlowRcRiseScale — treat the
@@ -2638,7 +2737,7 @@ extension EvaluationEngine {
             asymmetricStandardRC: gatedAsymStdRC,
             rcRetrospectionInterval: rcRetroInterval,
             rcEffectDuration: rcEffDuration,
-            uamProjectionMinutes: config.uamProjectionMinutes,
+            uamProjectionMinutes: uamMinutesGated,
             earlyRiseMinutes: config.earlyRiseMinutes,
             earlyRiseGain: config.earlyRiseGain,
             earlyRiseBgLow: config.earlyRiseBgLow,
@@ -2830,6 +2929,7 @@ extension EvaluationEngine {
             let floorVar = 2.0 * config.sigmaNoiseMgdl * config.sigmaNoiseMgdl
             var v = Double.nan
             var nInc = 0.0            // valid increments since the start of the window or the last gap
+            var mu = Double.nan       // EWMA mean increment (only for sigmaCentered)
             var prev: (Date, Double)? = nil
             for s in g {
                 let bg = s.quantity.doubleValue(for: unit)
@@ -2837,10 +2937,16 @@ extension EvaluationEngine {
                     let dtMin = s.startDate.timeIntervalSince(pt) / 60.0
                     if dtMin > 2.0 && dtMin <= 7.0 {
                         let d5 = (bg - pbg) * (5.0 / dtMin)
-                        v = v.isNaN ? max(d5 * d5, floorVar) : max(config.sigmaEwmaLambda * v + (1 - config.sigmaEwmaLambda) * d5 * d5, floorVar)
+                        var e = d5
+                        if config.sigmaCentered {   // deviation from the trend seen so far; a steady rise reads calm
+                            e = mu.isNaN ? 0 : d5 - mu
+                            mu = mu.isNaN ? d5 : config.sigmaEwmaLambda * mu + (1 - config.sigmaEwmaLambda) * d5
+                        }
+                        v = v.isNaN ? max(e * e, floorVar) : max(config.sigmaEwmaLambda * v + (1 - config.sigmaEwmaLambda) * e * e, floorVar)
                         nInc += 1
                     } else if dtMin > 7.0 {
                         v = Double.nan       // gap: restart the estimator
+                        mu = Double.nan
                         nInc = 0
                     }
                 }
@@ -3054,7 +3160,7 @@ extension EvaluationEngine {
         // factor above only scales an automatic BOLUS, so it is inert on a temp-basal donor (bddp02 and
         // bddp07 issue none). Lowering the correction target enlarges the correction whichever way it is
         // delivered. Suspend threshold untouched — the low guard is unchanged.
-        let aimShift = (config.calmHighTargetDelta > 0 && calmHighActive ? config.calmHighTargetDelta : 0) + runwayDelta
+        let aimShift = (config.calmHighTargetDelta > 0 && calmHighActive ? config.calmHighTargetDelta : 0) + runwayDelta + Swift.max(0, aimShiftMgdl)
         if aimShift > 0 {
             let d = aimShift
             doseInput = PredictionInput(

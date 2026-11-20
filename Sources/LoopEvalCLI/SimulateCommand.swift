@@ -181,6 +181,7 @@ struct SimulateCommand: AsyncParsableCommand {
             runwayFraction: candidateRunwayFraction,
             sigmaPrior: candidateSigmaPrior,
             sigmaPriorSteps: candidateSigmaPriorSteps,
+            sigmaCentered: candidateSigmaCentered,
             runwayZ: candidateRunwayZ,
             runwayHorizonMin: candidateRunwayHorizonMin,
             runwayMaxMgdl: candidateRunwayMaxMgdl,
@@ -261,6 +262,16 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcMax = candidateSlowRcMax
         candidateConfig.slowRcIntegral = candidateSlowRcMode == "integral"
         candidateConfig.slowRcClipMgdl = candidateSlowRcClipMgdl
+        candidateConfig.habitGain = candidateHabitGain
+        candidateConfig.habitRiseGateMgdl = candidateHabitRiseGateMgdl
+        candidateConfig.habitPrimeMgdl = candidateHabitPrimeMgdl
+        candidateConfig.habitPrimeThresh = candidateHabitPrimeThresh
+        candidateConfig.habitPrimeBgMin = candidateHabitPrimeBgMin
+        candidateConfig.habitDays = candidateHabitDays
+        candidateConfig.habitMinDays = candidateHabitMinDays
+        candidateConfig.primerHabitMin = candidatePrimerHabitMin
+        candidateConfig.habitSkillRef = candidateHabitSkillRef
+        candidateConfig.habitSkillHalfLifeDays = candidateHabitSkillHalfLifeDays
         candidateConfig.slowRcLeakSec = candidateSlowRcLeakMin * 60
         candidateConfig.slowRcPostlowFreezeSec = candidateSlowRcPostlowFreezeMin * 60
         candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
@@ -281,6 +292,10 @@ struct SimulateCommand: AsyncParsableCommand {
         guard candidatePlateauUamMinutes >= 0, candidatePlateauUamGain >= 0 else { throw ValidationError("--candidate-plateau-uam-minutes/-gain must be >= 0.") }
         candidateConfig.plateauUamMinutes = candidatePlateauUamMinutes
         candidateConfig.plateauUamGain = candidatePlateauUamGain
+        candidateConfig.uamBgMin = candidateUamBgMin
+        candidateConfig.uamPostlowMin = candidateUamPostlowMin
+        candidateConfig.uamHabitRef = candidateUamHabitRef
+        candidateConfig.uamHabitFloor = candidateUamHabitFloor
         // Set post-construction to keep the EvalConfig(...) literal under the
         // Swift type-checker's expression-complexity limit. Property assignment is
         // also order-free — prefer adding NEW candidate flags here rather than
