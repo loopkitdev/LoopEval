@@ -126,6 +126,9 @@ class PlantV3:
         # gain generated lows last twice the field's (insulin too strong where the person is defending a low) and the change in
         # t<70 after settings edits reads ~1.7x the field; 90 / 160 brings it to ~1.4x on five trainings (ice LESSONS 223, 225).
         self.gain_lo = float(os.environ.get("PATIENT_INSULIN_GAIN_BG_LO", "nan")); self.gain_hi = float(os.environ.get("PATIENT_INSULIN_GAIN_BG_HI", "nan"))
+        # PATIENT_INSULIN_GAIN_BG_POS=1: ramp only insulin above the typical rate; a cut or suspension keeps the full gain at
+        # every glucose. Ramping both sides weakened suspensions near a low and lengthened lows without carb entries (ice LESSONS 230, 232).
+        self.gain_pos = os.environ.get("PATIENT_INSULIN_GAIN_BG_POS") == "1"
         # PLANT_AUTO_AF=<f> (auto-bolus donors): the engine decides the automatic dose at a decision without that decision's
         # plant boluses, so a calculator bolus lands on top of ~f x the recommendation (handoff
         # 2026-10-15-simulator-plant-bolus-autodose). Until the engine orders them, ask for ratio - f so the step totals ~ratio x rec.
@@ -691,7 +694,7 @@ class PlantV3:
             ice += mc
             act = absorbed / dt_h
             g_ = self.ins_gain
-            if g_ != 1.0 and self.gain_lo == self.gain_lo:   # PATIENT_INSULIN_GAIN_BG_LO / _HI
+            if g_ != 1.0 and self.gain_lo == self.gain_lo and not (self.gain_pos and act <= self.act_typ):   # PATIENT_INSULIN_GAIN_BG_LO / _HI / _POS
                 g_ = 1.0 + (g_ - 1.0) * min(1.0, max(0.0, (self.bg - self.gain_lo) / (self.gain_hi - self.gain_lo)))
             if self.ins_gain != 1.0 and self.ins_gain_tau > 0:   # gain on the sustained part only (PATIENT_INSULIN_GAIN_TAU)
                 self.act_ema += (act - self.act_ema) * min(1.0, dt_h / self.ins_gain_tau)

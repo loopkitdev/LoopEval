@@ -3314,3 +3314,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     overshoots on training 1. Unlike the earlier free-running trainings (43, 47, 107) the 5-minute SD and lag-1 hold. Cost:
     held-out teacher-forced NLL +0.03 / +0.05 at weight 3 (between-training spread 0.008). Not yet known whether the
     outcome predictions improve; that is the stage 2 test (full chain, change test without boost / fade).
+
+232. **The positive-side-only ramp (230) is the base: it removes the extra lows without entries and costs nothing on
+    change prediction.** PATIENT_INSULIN_GAIN_BG_POS=1 with gain 1.25, ramp 90–160: a cut or suspension keeps the full gain
+    at every glucose, only extra insulin is faded. 337-edit change test on all five trainings (runs/2026-11-19-ice-lowedit
+    eval_pos_vs_glo_s*.txt; trainings 2–4 run on workmac, scored on gamepc), per-edit correlation with the field, fade base
+    → fix:
+
+    | training | TIR | t<70 | mean | Δt<70 when insulin is added (field +0.60) | own-settings TIR minus field, median / median abs |
+    |---|---|---|---|---|---|
+    | 0 | 0.31 → 0.32 | 0.32 → 0.31 | 0.47 → 0.47 | 0.99 → 0.98 | −0.4 / 4.6 → +0.3 / 4.6 |
+    | 1 | 0.30 → 0.31 | 0.32 → 0.36 | 0.44 → 0.47 | 0.67 → 0.68 | −0.7 / 5.4 → 0.0 / 5.3 |
+    | 2 | 0.26 → 0.27 | 0.31 → 0.28 | 0.44 → 0.47 | 0.86 → 0.86 | +0.6 / 4.9 → +1.1 / 4.4 |
+    | 3 | 0.25 → 0.26 | 0.36 → 0.40 | 0.42 → 0.42 | 0.76 → 0.80 | −0.1 / 5.4 → +0.4 / 4.8 |
+    | 4 | 0.27 → 0.29 | 0.37 → 0.39 | 0.26 → 0.27 | 0.87 → 0.85 | −0.2 / 4.9 → +0.3 / 4.6 |
+
+    Every difference sits inside its 90% interval; none is a regression. The fade's gain on the size of the low-side change
+    (1.7× → 1.4× field, 225) is kept. Frontier job 427: t<70 with entries 2.49 → 2.05 (field 1.79), no entries 1.92 → 1.11
+    (old no-ramp body 1.17). Adaptive job 426 (ns3): Loop Adaptive vs gr2 unchanged. Ported to plant_v3 (default off).
+    Method note: workmac's scipy 1.13 raises on the three edits with no clean field window, where gamepc's 1.15 prints nan;
+    the per-person scorer (ps_eval_k, 337 edits) drops them on both.
