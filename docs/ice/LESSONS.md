@@ -3334,3 +3334,24 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     (old no-ramp body 1.17). Adaptive job 426 (ns3): Loop Adaptive vs gr2 unchanged. Ported to plant_v3 (default off).
     Method note: workmac's scipy 1.13 raises on the three edits with no clean field window, where gamepc's 1.15 prints nan;
     the per-person scorer (ps_eval_k, 337 edits) drops them on both.
+
+233. **The statistic-matching model (231), run through the full base flow with no boost or fade, ranks edits a little
+    better on TIR but worse on lows and mean glucose, and predicts changes far too large; not kept.** Stage 2: weight-3
+    fine-tunes v32vt0–4 → i-pool chain → e enrol → level band → per-person spread (pssq9), 337-edit change test, no
+    insulin gain (runs/2026-11-19-ice-lowedit eval_vt_vs_*_s*.txt; edit tests on workmac). Per-edit correlation with the
+    field, base (POS, 232) → stage 2:
+
+    | training | TIR | t<70 | mean | ΔTIR when insulin is added (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR, median abs error |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0.32 → 0.31 | 0.31 → 0.31 | 0.47 → 0.27 | +2.19 → +3.61 | 0.98 → 1.42 | −6.6 → −14.6 | 4.6 → 5.6 |
+    | 1 | 0.31 → 0.35 | 0.36 → 0.31 | 0.47 → 0.44 | +2.17 → +3.32 | 0.68 → 1.17 | −6.1 → −9.1 | 5.3 → 4.6 |
+    | 2 | 0.27 → 0.32 | 0.28 → 0.26 | 0.47 → 0.41 | +1.91 → +3.43 | 0.86 → 1.53 | −5.6 → −10.1 | 4.4 → 5.6 |
+    | 3 | 0.26 → 0.32 | 0.40 → 0.29 | 0.42 → 0.46 | +1.69 → +2.06 | 0.80 → 1.36 | −5.5 → −7.0 | 4.8 → 5.3 |
+    | 4 | 0.29 → 0.32 | 0.39 → 0.30 | 0.27 → 0.17 | +2.23 → +3.13 | 0.85 → 1.41 | −7.6 → −13.2 | 4.6 → 5.1 |
+
+    Against the same flow without the new objective (pssq9, no gain) the TIR correlation gain is clear (0.19–0.26 → 0.31–0.35,
+    90% interval above zero on 3 of 5). So the free-run objective does what the boost was added for: the model now answers
+    an insulin change by itself, with no gain on the plant. It overshoots: the TIR change runs 1.4× the field, the t<70 change
+    2.3× (base 1.4×), the mean change 1.7×. The t<70 ranking is worse on 4 of 5 (interval below zero on training 4), and the
+    own-settings level is worse on 4 of 5. Next: the same models with a weaker plain gain (0.8 workmac, 0.67 gamepc;
+    vtg_mac.sh, lane_vtg.sh).
