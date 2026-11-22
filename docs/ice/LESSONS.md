@@ -3355,3 +3355,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     2.3× (base 1.4×), the mean change 1.7×. The t<70 ranking is worse on 4 of 5 (interval below zero on training 4), and the
     own-settings level is worse on 4 of 5. Next: the same models with a weaker plain gain (0.8 workmac, 0.67 gamepc;
     vtg_mac.sh, lane_vtg.sh).
+
+234. **A weaker plain insulin gain does not fix the stage-2 overshoot (233): it shrinks the TIR change but leaves the low
+    and mean-glucose changes too large, and drops the own-settings level.** Same v32vt0–4 pssq9 models, PATIENT_INSULIN_GAIN
+    0.8 (vtg_mac.sh on workmac; evals runs/2026-11-19-ice-lowedit eval_vtpssq9ig0.8_vs_{pos,vt}_s*.txt), gain 1 → 0.8:
+
+    | training | TIR corr | t<70 corr | mean corr | ΔTIR, more insulin (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR minus field, median |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0.31 → 0.32 | 0.31 → 0.22 | 0.27 → 0.24 | +3.61 → +2.93 | 1.42 → 1.37 | −14.6 → −14.6 | −2.4 → −5.8 |
+    | 1 | 0.35 → 0.29 | 0.31 → 0.33 | 0.44 → 0.42 | +3.32 → +2.90 | 1.17 → 1.02 | −9.1 → −8.0 | +0.3 → −1.3 |
+    | 2 | 0.32 → 0.32 | 0.26 → 0.30 | 0.41 → 0.37 | +3.43 → +2.44 | 1.53 → 1.49 | −10.1 → −9.0 | −0.1 → −2.4 |
+    | 3 | 0.32 → 0.29 | 0.29 → 0.32 | 0.46 → 0.43 | +2.06 → +1.20 | 1.36 → 1.34 | −7.0 → −5.4 | +0.6 → −1.5 |
+    | 4 | 0.32 → 0.21 | 0.30 → 0.32 | 0.17 → 0.12 | +3.13 → +1.60 | 1.41 → 1.37 | −13.2 → −12.1 | +0.4 → −2.4 |
+
+    The t<70 change barely moves, so the oversized low response is the network's own, learned through the free-run
+    objective, not the plant's. Gain 0.67 (gamepc) was stopped at a third of the way. Next: a lighter statistic-matching
+    weight. Fine-tunes at weight 1 cost about half the held-out fit of weight 3 (median-donor NLL 0.614 / 0.625 / 0.620 on
+    trainings 0–2, against 0.630 / 0.657 / 0.651 at weight 3 and 0.602 / 0.610 for the base).
