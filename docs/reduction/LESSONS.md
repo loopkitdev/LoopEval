@@ -311,7 +311,7 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    161 / 152 and TIR 66 / 67 against the field's 157 / 66). Job 417: two trainings × 10 seeds. Gap at Loop Adaptive's t<70
    on the gr2 dial (paired seed bootstrap): −3.2 [−4.2, −2.1] without entries, −1.7 [−3.1, −0.4] with them. At ×1.0 the
    trainings split (ΔTIR +2.5 / −2.0 off, +2.6 / −2.8 on), and both put Loop Adaptive's t<70 higher (+1.0 / +0.6 on
-   average). Her current setup (slow RC schedule feed, recorded settings) sits above the gr2 dial: +0.8 [+0.1, +1.5].
+   average). Their current setup (slow RC schedule feed, recorded settings) sits above the gr2 dial: +0.8 [+0.1, +1.5].
    In this window ns3 runs at 158–160 under gr2, not above 180: their Aug–Oct mean of 179 predates the 10-27 settings
    change. The pool's median for the 150–165 band is about +1, with about 30 % of people below 0, so ns3 is a low
    case but not an outlier. Replay gives the same sign at four times the size (−14, lesson 22), which fits replay's
@@ -322,11 +322,29 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
 
 27. **On the glo base ns3's gap widens slightly (2026-11-20).** Lesson 26 rerun with ice's low-side gain ramp (plant_pss_glo,
    ×1.25 → 1.0 from 160 to 90 mg/dL), everything else equal (job 424). Gap at Loop Adaptive's t<70 on the gr2 dial:
-   −3.7 [−5.0, −2.3] without entries, −2.8 [−4.2, −1.4] with them (was −3.2 / −1.7). Her current setup is now level with
+   −3.7 [−5.0, −2.3] without entries, −2.8 [−4.2, −1.4] with them (was −3.2 / −1.7). Their current setup is now level with
    the dial: +0.1 [−0.6, +0.9] (was +0.8). Every arm's t<70 rose about 0.6 points on this bed (gr2 ×1.0: 2.89 → 3.50,
    entries off), the opposite of the drop ice expected; TIR fell by 0.5–1. Loop Adaptive's extra t<70 over gr2 ×1.0
    stays about +1.0 / +0.65. runs/2026-11-20-adaptive-ns3-glo.
    With PATIENT_INSULIN_GAIN_BG_POS=1 (the fade applies only to insulin above the typical rate; job 426: gr2 ×1.0, Loop
    Adaptive, current setup, entries off / on) the rise is gone: gr2 ×1.0 t<70 2.89 / 3.50 / 2.85 (plant_pss / glo /
-   glo + pos), her current setup clean t<70 2.73 / 3.19 / 2.53 against the field's 0.89, and TIR back to the plant_pss
+   glo + pos), their current setup clean t<70 2.73 / 3.19 / 2.53 against the field's 0.89, and TIR back to the plant_pss
    values within 0.4. Loop Adaptive against gr2 ×1.0 on glo + pos: ΔTIR +0.2, Δt<70 +0.9, as on plant_pss (+0.25, +0.96).
+
+28. **On ice's final base the pool result holds (2026-11-23).** Lesson 25 rerun on GloPos (plant_pss_glo, gain ×1.25 →
+   1.0 from 160 to 90 mg/dL on above-typical insulin only, PATIENT_INSULIN_GAIN_BG_POS=1; ice's base from 2026-11-20).
+   Job 433: 163 scored donors, trainings oc0 / oc1, adPg, against frontier's gr2 dial on the same base (job 432,
+   ×0.85–1.30). Against gr2 ×1.0:
+
+   | | ΔTIR | Δt<70 | Δt<54 | pooled gap @t<70 |
+   |---|---|---|---|---|
+   | no entries, oc0 / oc1 | +6.0 / +5.5 | +0.23 / +0.17 | +0.07 / +0.06 | +4.5 [+3.3, +5.9] / +4.1 [+2.9, +5.4] |
+   | entries, oc0 / oc1 | +4.0 / +3.7 | −0.55 / −0.52 | −0.12 / −0.11 | +7.2 [+5.2, +8.8] / +7.7 [+5.9, +9.1] |
+
+   The no-entry row matches lesson 25 within 0.5. With entries the dial now reaches Loop Adaptive's t<70, so the pooled
+   gap is defined. Its t<70 lead over gr2 ×1.0 has halved (−1.0 → −0.5), because the base no longer lengthens lows
+   under suspension. Per person, against the person's own dial at no more t<70: median +1.3 / +0.8 without entries
+   (32 / 38 % below 0), +1.6 / +1.8 with entries (defined for 105 / 92; the rest sit below their whole dial on t<70).
+   The gain still follows how high the person runs under gr: median by gr mean, no entries, oc0 is −0.5 / −0.4 / +1.1
+   / +1.9 / +7.0 (≤135 … >180), so the tightest two bands are at or slightly below 0. Worst cases: i087 with entries
+   −14.5 / −10.1 TIR (Δt<70 +5.2 / +4.4), and i089 without −7 to −8. runs/2026-11-20-adaptive-glopos (score_all.txt).
