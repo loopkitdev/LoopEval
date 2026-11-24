@@ -3372,3 +3372,25 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     objective, not the plant's. Gain 0.67 (gamepc) was stopped at a third of the way. Next: a lighter statistic-matching
     weight. Fine-tunes at weight 1 cost about half the held-out fit of weight 3 (median-donor NLL 0.614 / 0.625 / 0.620 on
     trainings 0–2, against 0.630 / 0.657 / 0.651 at weight 3 and 0.602 / 0.610 for the base).
+
+235. **A lighter statistic-matching weight does not fix the stage-2 overshoot (233, 234): at weight 1 and 0.5 the low and
+    mean-glucose changes stay about twice the field's, nearly as large as at weight 3; the stage-2 fine-tune is not kept.**
+    Same stage-2 flow (233) on fine-tunes at free-run weight 1 (v32vl0–4) and 0.5 (v32vh0–4); evals
+    runs/2026-11-19-ice-lowedit eval_{vl,vh}_vs_pssq9ig1.25gl90_160p_s*.txt (edit tests on workmac and gamepc). Medians over
+    trainings 0–4 (range in brackets), base = POS (232):
+
+    | | held-out NLL | TIR corr | t<70 corr | mean corr | ΔTIR, more insulin (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR, median abs error |
+    |---|---|---|---|---|---|---|---|---|
+    | base | 0.602–0.610 | 0.29 | 0.36 | 0.47 | +2.17 | 0.85 [0.68–0.98] | −6.1 | 4.6 |
+    | weight 3 | 0.630–0.657 | 0.32 | 0.30 | 0.41 | +3.32 | 1.41 [1.17–1.53] | −10.1 | 5.3 |
+    | weight 1 | 0.614–0.625 | 0.32 | 0.35 | 0.31 | +3.55 | 1.22 [1.02–1.48] | −11.6 [−10.0 to −26.4] | 5.7 |
+    | weight 0.5 | 0.608–0.621 | 0.31 | 0.34 | 0.31 | +3.03 | 1.20 [0.95–1.27] | −9.7 | 5.4 |
+
+    Cutting the weight six-fold buys back most of the held-out fit but only a sixth of the t<70 overshoot, and the mean
+    correlation drops at both lighter weights. Without the plant gain the fine-tunes still overshoot (mean change −9 to −16
+    against −4 to −8 for the base flow at gain 1), so the overly strong insulin response is learned by the network
+    through the free-run objective at any weight: the objective matches statistics under the donor's own settings and
+    nothing in it pins how glucose answers a change in insulin. Weight-1 training 0 also runs 7 TIR points low on own
+    settings. Next: measure the learned insulin response directly before another fix (a fixed insulin step on training-window
+    days, base against fine-tune), then decide whether the free-run objective needs a change-response term from
+    training-window natural experiments (never the 337 held-out edits).
