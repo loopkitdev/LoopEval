@@ -199,6 +199,12 @@ class PlantV3:
         self.low_kernel = np.asarray(lk["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_SCALE", "1")) if lk else None
         self.lk_thr = float((lk or {}).get("thr", 70.0)); self.lk_ref = pd.Timedelta(minutes=(lk or {}).get("ref_min", 120))
         self.lk_t = None; self.lk_prev_bg = None
+        # calib_low_kernel_iob: an extra low-response kernel chosen at the entry below 70 by the insulin acting (by="effect": ISF x
+        # insulin activity, mg/dL/h) or by insulin on board (by="iob"); real people size their rescue to the insulin acting
+        # (calibrate_low_kernel_iob.py, ice LESSONS 236). PLANT_LOW_KERNEL_IOB=0 turns it off, _SCALE scales it.
+        lki = ck.get("calib_low_kernel_iob") if os.environ.get("PLANT_LOW_KERNEL_IOB", "1") != "0" else None
+        self.lki = (np.asarray(lki["edges"], float), np.asarray(lki["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_IOB_SCALE", "1"))) if lki else None
+        self.lki_row = None; self.lki_by = (lki or {}).get("by", "iob")   # by "effect": keyed on ISF x insulin activity at the crossing
         hk = ck.get("calib_high_kernel")   # the same after each crossing above 250 (calibrate_low_kernel.py HIGH=1)
         self.high_kernel = np.asarray(hk["k"], float) * float(os.environ.get("PLANT_HIGH_KERNEL_SCALE", "1")) if hk else None
         self.hk_thr = float((hk or {}).get("thr", 250.0)); self.hk_ref = pd.Timedelta(minutes=(hk or {}).get("ref_min", 120)); self.hk_t = None
@@ -675,6 +681,8 @@ class PlantV3:
                 if (self.low_kernel is not None and self.lk_prev_bg is not None and bg_in < self.lk_thr <= self.lk_prev_bg
                         and (self.lk_t is None or t - self.lk_t >= self.lk_ref)):
                     self.lk_t = t
+                    if self.lki is not None:
+                        self.lki_row = self.lki[1][int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))]
                 if (self.high_kernel is not None and self.lk_prev_bg is not None and bg_in >= self.hk_thr > self.lk_prev_bg
                         and (self.hk_t is None or t - self.hk_t >= self.hk_ref)):
                     self.hk_t = t
@@ -687,6 +695,10 @@ class PlantV3:
                 i_ = int((t - self.lk_t).total_seconds() // 300)
                 if i_ < len(self.low_kernel):
                     bgice += float(self.low_kernel[i_]) / ICE_SCALE
+            if self.lki_row is not None and self.lk_t is not None:
+                i_ = int((t - self.lk_t).total_seconds() // 300)
+                if i_ < len(self.lki_row):
+                    bgice += float(self.lki_row[i_]) / ICE_SCALE
             # glucose effectiveness (GE_SG, from the checkpoint; PLANT_GE_SG overrides, 0 = off): the network drew the residual
             ge = 60.0 * self.ge_sg * self.bg if self.ge_sg else 0.0
             ice = bgice * ICE_SCALE + u + pulse - ge

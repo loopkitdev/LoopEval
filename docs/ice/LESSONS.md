@@ -3394,3 +3394,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     settings. Next: measure the learned insulin response directly before another fix (a fixed insulin step on training-window
     days, base against fine-tune), then decide whether the free-run objective needs a change-response term from
     training-window natural experiments (never the 337 held-out edits).
+
+236. **A second low-response kernel, chosen by how hard insulin is acting when glucose crosses below 70, shortens generated
+    lows and brings the change in t<70 after settings edits closer to the field on all five trainings; kept in the base.**
+    Train-window rollouts of the base (28 days before the hold-out, 3 seeds, runs/2026-10-09-ice-gen-v1
+    rollouts_v32oc{S}…pssq9ig1.25gl90_160p_cfg_v32st_noslow_train) against the field over the same days. Grouped by insulin on
+    board at the crossing, the generated rescue in the first hour is already within a few mg/dL/h of the field's, so an
+    IOB-keyed kernel adds little (areas 3–25 mg/dL). Grouped by insulin action at the crossing (ISF × activity), the gap
+    shows: low and moderate action (< 60 mg/dL/h) occur about as often as in the field, strong action (> 100) about 1.8×
+    as often per run; in the strongest group the generated person dips to 58 (field 64) and is at 90 an hour later (field
+    118), and in every group the generated rescue sags at 75–90 min (5–25 mg/dL/h against 40–60). The kernel
+    (calibrate_low_kernel_iob.py BY=effect, edges 30/60/100 mg/dL/h; per group the median over donors of field minus
+    generated ICE after the crossing, nothing added in the first 15 min, cut once it returns near zero past 60 min) adds
+    12–37 mg/dL per low, mostly in the first 90 min. Change test: all 337 edits, evals
+    runs/2026-11-19-ice-lowedit eval_lki_vs_base_s*.txt; low diagnostic lowpp.py on the edits' pre windows.
+
+    | training | Δt<70, more insulin (field +0.60) | Δt<54 | t<70 level (field 2.16) | lows ≥ 60 min (field 9%) | t<70 corr | TIR corr |
+    |---|---|---|---|---|---|---|
+    | 0 | 0.98 → 0.83 | 0.43 → 0.35 | – → 2.79 | – → 16% | 0.31 → 0.32 | 0.32 → 0.34 |
+    | 1 | 0.68 → 0.65 | 0.26 → 0.29 | – → 2.73 | – → 17% | 0.36 → 0.34 | 0.31 → 0.30 |
+    | 2 | 0.86 → 0.80 | 0.41 → 0.36 | 3.04 → 2.63 | 19% → 15% | 0.28 → 0.32 | 0.27 → 0.29 |
+    | 3 | 0.80 → 0.68 | 0.44 → 0.30 | 3.49 → 2.84 | 25% → 18% | 0.40 → 0.36 | 0.26 → 0.26 |
+    | 4 | 0.85 → 0.79 | 0.36 → 0.32 | 2.98 → 2.56 | 20% → 16% | 0.39 → 0.33 | 0.29 → 0.30 |
+
+    Glucose 30 min after the entry rises +10 to +12 (base +7 to +8, field +17). Mean-glucose change and correlations
+    and own-settings TIR error are unchanged within noise (own-settings TIR median bias +0.3 → +0.9). Rebound peak rises
+    ~3 mg/dL (153–157 against field 142). Not fixed: generated people still enter about 1.8× as many lows with strong
+    insulin acting, and approach 90 less often (3.4–3.8 a day against 5.05); the extra strong-action lows point at how much
+    insulin reaches the person above 160 (the gain), which is part of A (high shape). Base arm suffix now
+    pssq9lkiig1.25gl90_160p (checkpoints icegen_v32oc{S}TcB2FGUCGLBGGSKaLKELpssq9lki.pt, frozen tree ice-bgview-lki).
