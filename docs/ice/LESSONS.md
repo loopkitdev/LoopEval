@@ -3468,5 +3468,8 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     0.82 / 0.74 / 0.82 (unchanged); clean highs 1.08 / 1.02 a day (field 1.02). Lows: t<70 2.53 on training 3 (base 2.62,
     field 2.16), lows ≥ 60 min 17% / 15% (unchanged, field 9%). Without the gain (training 4) levels land on the field
     (TIR 74.5, mean 144) but per-person r drops to 0.74 / 0.66 / 0.68 and the change in TIR shrinks by a third. The meal
-    shortfall comes partly from the stored training labels (an older labeler, 6.0 meals a day against 8.1 now); relabel
-    and retrain is the cleaner fix.
+    shortfall is not the stored training labels: today's labeler on the same 168 pilot donors finds 6.09 meals a day
+    against 5.99 stored (rescues 0.21 / 0.19; duration 1.52 / 1.83 h from the per-pulse shape fit), and on e donors over
+    the calibration window 6.0 against 5.6. The calibration's 8.0 comes from how it counts (per clean day, which divides by
+    0.86 of the days, and labeled without entries or boluses), the same way on both sides, so the generated shortfall it
+    measured stands; relabel and retrain is not a fix for it (runs/2026-11-25-ice-relabel, new labels in ice_v32r).
