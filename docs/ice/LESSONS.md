@@ -3423,3 +3423,25 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     insulin acting, and approach 90 less often (3.4–3.8 a day against 5.05); the extra strong-action lows point at how much
     insulin reaches the person above 160 (the gain), which is part of A (high shape). Base arm suffix now
     pssq9lkiig1.25gl90_160p (checkpoints icegen_v32oc{S}TcB2FGUCGLBGGSKaLKELpssq9lki.pt, frozen tree ice-bgview-lki).
+
+237. **Generated highs come at the field's rate and shape once both sides use the same clean mask; what is missing is
+    spike mass and the background rise into highs, not episodes.** Diagnostics that mask each side with its own clean
+    column are unfair: the field is unclean 17% of the time (23% inside highs: disruptions, site changes) and generated
+    runs carry almost no flags, so masking chops field highs and lows into short fragments. Among 60 sampled edit windows,
+    field highs above 180 for 15 min or more read 4.5 a day masked by the field's own flags, 3.5 a day unmasked, and 1.5 a day
+    when the hour before must be clean; generated 2.4–2.5 under all three. The A0 shape gap (field 4.1 highs a day,
+    median 45 min, against generated 2.3, 65 min) was mostly this. Under the field mask on both sides
+    (runs/2026-11-19-ice-lowedit highdecomp.py, lowpp.py; trainings 3–4, base with the 236 low kernel, own settings, pre
+    windows), fully clean highs: 1.02 a day field against 1.00–1.04 generated, in every duration class (< 60 min 0.59 / 0.57–0.60,
+    1–3 h 0.35 / 0.35–0.36, ≥ 3 h 0.08 / 0.08), median 45 against 50 min, peak 204 both. The glucose gap is real: TIR 75.0
+    against 76.9–77.2, t>180 22.1 against 18.5–19.1, t>250 6.0 against 4.3–4.5, mean 145 against 140–141 (per person r 0.80 /
+    0.74 / 0.84). Split of ICE (30-min smoothed; background = 4-h rolling 25th percentile, spikes = the rest; on generated runs
+    the spike part tracks the drawn meal pulses at r 0.72 and reads 8% over their area): spikes 7.0–7.2 a day against 8.5, a
+    little smaller (area 70–72 against 77 mg/dL), so about 20% less spike glucose a day; background level and the share of
+    hours with a raised background match (0.18 both). Inside highs (60 min before to the end) the background rise above the
+    person's level is about half the field's (short 2–3 against 10 mg/dL, 1–3 h 18–23 against 36, ≥ 3 h 91–97 against 138),
+    spikes 5–10% smaller, and insulin acting against them 10–15% less. Lows under the field mask: approaches below 90 match
+    (4.8–4.9 a day against 5.05, not 3.4–3.8 as 236 read with own masks); the 236 kernel still shortens lows (≥ 60 min
+    23% / 19% → 17% / 15%, field 9%; rise 30 min after entry +8 / +9 → +11 / +13, field +17; t<70 3.33 → 2.62 on training 3,
+    field 2.16), rebound 142–145 → 146–148 (field 142). Next for A: the spike rate (and the small background rise before
+    highs), calibrated per person on training-window days, tested with and without the gain.
