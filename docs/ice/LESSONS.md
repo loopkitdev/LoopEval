@@ -3445,3 +3445,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     23% / 19% → 17% / 15%, field 9%; rise 30 min after entry +8 / +9 → +11 / +13, field +17; t<70 3.33 → 2.62 on training 3,
     field 2.16), rebound 142–145 → 146–148 (field 142). Next for A: the spike rate (and the small background rise before
     highs), calibrated per person on training-window days, tested with and without the gain.
+
+238. **A per-person meal-rate shift brings generated glucose levels about halfway to the field and leaves lows as they
+    were, but ranks TIR changes a little worse on all five trainings (beyond noise on two); not kept on the strict rule,
+    put to Pete as a realism trade. Without the insulin gain it ranks clearly worse, so the gain keeps its place.**
+    Each person's meal-start logit is shifted so that their generated meal rate on training-window days matches the rate
+    the labeler finds in their field data (calibrate_meal_rate_labeled.py, runs/2026-11-19-ice-lowedit; checkpoints
+    icegen_v32oc{S}…pssq9lkim.pt = the 236 base plus calib_person["meal"]). Change test on all 337 edits against the 236
+    base (eval_pssq9lkim{ig1.25gl90_160p,}_vs_lki_s*.txt):
+
+    | training | TIR change corr, base → with gain → no gain | mean change corr | TIR change, more insulin (field +2.36) | own-settings TIR, median minus field |
+    |---|---|---|---|---|
+    | 0 | 0.34 → 0.32 → 0.25 | 0.46 → 0.48 → 0.40 | 2.39 → 2.44 → 1.89 | +1.0 → −0.5 → −1.9 |
+    | 1 | 0.30 → 0.27 → 0.26 | 0.46 → 0.45 → 0.29 | 2.33 → 2.04 → 1.75 | 0.0 → −0.4 → −1.7 |
+    | 2 | 0.29 → 0.23 → 0.15 | 0.45 → 0.42 → 0.36 | 1.99 → 1.81 → 1.29 | +1.1 → +0.3 → −0.1 |
+    | 3 | 0.26 → 0.25 → 0.21 | 0.39 → 0.38 → 0.34 | 1.77 → 1.76 → 1.07 | +0.9 → 0.0 → −0.9 |
+    | 4 | 0.30 → 0.23 → 0.22 | 0.27 → 0.27 → 0.18 | 2.22 → 2.33 → 1.61 | +0.9 → −0.7 → −1.6 |
+
+    t<70 change correlation and sizes are unchanged within noise with the gain. Under the field mask (highdecomp.py,
+    lowpp.py, pre windows, trainings 3–4 with the gain): TIR 76.0 / 75.2 (base 76.9–77.2, field 75.0), t>180 19.7 / 20.6
+    (18.5–19.1, field 22.1), t>250 4.6 / 5.1 (4.3–4.5, field 6.0), mean 142 / 144 (140–141, field 145), per-person r
+    0.82 / 0.74 / 0.82 (unchanged); clean highs 1.08 / 1.02 a day (field 1.02). Lows: t<70 2.53 on training 3 (base 2.62,
+    field 2.16), lows ≥ 60 min 17% / 15% (unchanged, field 9%). Without the gain (training 4) levels land on the field
+    (TIR 74.5, mean 144) but per-person r drops to 0.74 / 0.66 / 0.68 and the change in TIR shrinks by a third. The meal
+    shortfall comes partly from the stored training labels (an older labeler, 6.0 meals a day against 8.1 now); relabel
+    and retrain is the cleaner fix.
