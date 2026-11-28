@@ -3473,3 +3473,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the calibration window 6.0 against 5.6. The calibration's 8.0 comes from how it counts (per clean day, which divides by
     0.86 of the days, and labeled without entries or boluses), the same way on both sides, so the generated shortfall it
     measured stands; relabel and retrain is not a fix for it (runs/2026-11-25-ice-relabel, new labels in ice_v32r).
+
+239. **The "meals missing at high glucose" behind 237–238 is mostly a counting mismatch: with the same labeler on both
+    sides the generator makes 84% of the field's meal-like rises above 250; about two thirds of them come through the
+    background-ICE path, not the meal output. Matching a statistic by glucose band in a fine-tune, or weighting the
+    likelihood terms in a full training, moves the meal output but not outcomes beyond training noise.**
+    Field meal starts are labeler output; generated "meal-head starts" counted only the network's own meal draws.
+    Labeled the same way (hi_mix.py, training-1 control, raw network, train windows), starts per 24 h above 250 are
+    field 7.16 / generated 5.98; by minutes since the last meal start 0–60: 2.44 / 1.39, 60–120: 6.75 / 6.64, 120–240:
+    8.66 / 8.22, >240: 26.5 / 10.1. Generated time above 250 more than 4 h after any meal is 9.5% labeled (25% by meal
+    draws) against the field's 7%: more of the generated highs are slow background rises. Field starts labeled above
+    250 show no rise in the 30 min before the labeled onset (median 0 mg/dL), so the labels are not late; with the
+    training labels (ice_v32) the field rate above 250 is unchanged (5.42).
+    - Statistic matching by band in a 500-step fine-tune (statw.py, runs/2026-11-26-ice-statw, trainings 0–2, scored
+      at TcB2): meal-start or meal-mass matching raises meal draws above 250 by +0.8–1.4 a day, carb-entry matching
+      raises entries +0.1–0.4 a day; each costs +0.6–1.2 points of t>250 and up to −2.7 TIR. Background-ICE matching:
+      TIR −8 to −13, t<70 +2, held-out fit worse (0.626 vs 0.600). Parity check: the workmac mirror reproduces gamepc's
+      rollout scores exactly for the same checkpoint (120 of 120 runs).
+    - Likelihood weighting in full trainings (train_tw.py, runs/2026-11-27-ice-tw, ×3 on one term, or ×3 on meal /
+      meal+entry starts at real glucose ≥ 180): teacher-forced on held-out months, predicted meal starts above 250 rise
+      from 0.6× to up to 0.85× the actual rate (background ×3 steadiest, 3.54 / 3.20 / 3.35 against control 2.84 / 2.32
+      / 3.02), held-out fit unchanged except the high-glucose meal weight (mixed). In generation the raw network's meal
+      draws above 250 barely move (control 2.13 / 2.41, best 2.50 / 2.69); TIR and t<70 move ±1–2 against control in
+      different directions on different trainings. "bolus:3" matched no term (m21 scores b_with / b_alone) and came
+      out bit-identical to the control: a training seed reproduces exactly.
+    Next: judge the weighting rounds on outcomes and on labeler-on-both-sides statistics only; the high-side target is
+    the background path's slow rises far from meals (and spike mass, 237), not the meal output's rate.
