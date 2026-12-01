@@ -401,6 +401,7 @@ extension EvaluationEngine {
         var counterfactualDoses: [EvalInsulinDose] = []
         var candLastAutoBolusAt: Date? = nil   // Control-IQ reference arm's lockout
         var candLastPrimerAt: Date? = nil      // E6 primer lockout
+        var primerGiven: [(t: Date, u: Double)] = []   // smooth primer: doses, for primer insulin still on board
         var primerTempUntil: Date? = nil, primerTempRate = 0.0   // E6 retractable primer (temp-basal form)
         counterfactualDoses.reserveCapacity(2048)
         // The candidate's pump (CandidatePump.swift): temp expiry, basal pulses, disruptions.
@@ -1336,7 +1337,9 @@ extension EvaluationEngine {
                 while slowRcResetIdx < resets.count && resets[slowRcResetIdx] <= t { slowRcLevel = 0; slowRcResetIdx += 1 }
                 if slowRcOn && rcResidualFeed.isFinite && !slowRcFrozen {
                     let c = candidateConfig.slowRcClipMgdl
-                    let r = c > 0 ? Swift.max(-c, Swift.min(c, rcResidualFeed)) : rcResidualFeed
+                    let p = candidateConfig.slowRcClipP
+                    let r = c > 0 ? (p > 0 ? rcResidualFeed / pow(1 + pow(abs(rcResidualFeed) / c, p), 1 / p)
+                                           : Swift.max(-c, Swift.min(c, rcResidualFeed))) : rcResidualFeed
                     if candidateConfig.slowRcIntegral {
                         // Integral form: step the log multiplier against the residual until the residual averages
                         // zero; clamp it to [ln min, ln max] so it cannot wind up past the clamp.
@@ -1350,8 +1353,42 @@ extension EvaluationEngine {
                 }
             }
 
+            // ----- smooth primer (frontier 2026-12-01): logistic gates, top up to weight x dose net of primer IOB -----
+            if candidateConfig.primerSmooth, candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay {
+                let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
+                    .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
+                if let last = recent.last, let lo = recent.map({ $0.1 }).min(),
+                   let ref = recent.last(where: { $0.0 <= last.0.addingTimeInterval(-1800 + 150) }),
+                   last.0.timeIntervalSince(ref.0) >= 1200 {
+                    func gate(_ x: Double, _ w: Double) -> Double { w > 0 ? 1 / (1 + exp(-x / w)) : (x >= 0 ? 1 : 0) }
+                    let slope = (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60)
+                    let w = gate(slope - candidateConfig.primerSlope, candidateConfig.primerSlopeW)
+                        * gate(last.1 - lo - candidateConfig.primerRise, candidateConfig.primerRiseW)
+                        * gate(lo - 80, candidateConfig.primerLowW)
+                    let isfNow = (candidateInput.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
+                        ?? candidateInput.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
+                    if w > 0, isfNow > 0 {
+                        // exponential insulin model, peak 75 / duration 360 min: fraction still to act
+                        let pk = 75.0, du = 360.0, tau = pk * (1 - pk / du) / (1 - 2 * pk / du), a = 2 * tau / du
+                        let sN = 1 / (1 - a + (1 + a) * exp(-du / tau))
+                        func remaining(_ m: Double) -> Double {
+                            m <= 0 ? 1 : m >= du ? 0 : 1 - sN * (1 - a) * ((m * m / (tau * du * (1 - a)) - m / tau - 1) * exp(-m / tau) + 1)
+                        }
+                        primerGiven.removeAll { t.timeIntervalSince($0.t) >= du * 60 }
+                        let onBoard = primerGiven.reduce(0.0) { $0 + $1.u * remaining(t.timeIntervalSince($1.t) / 60) }
+                        let u = ((w * candidateConfig.primerMgdl / isfNow - onBoard) * 20).rounded(.down) / 20   // pump's 0.05 U steps
+                        if u >= 0.05 {
+                            candidateBolus += u; primerGiven.append((t, u))
+                            if ProcessInfo.processInfo.environment["PRIMER_LOG"] != nil {
+                                FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(last.1) w \(w)\n".data(using: .utf8)!)
+                            }
+                        }
+                    }
+                }
+            }
+
             // ----- E6 PRIMER: one extra automatic bolus at a rise on the candidate's own CGM -----
-            if candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay,
+            if !candidateConfig.primerSmooth, candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay,
                candLastPrimerAt.map({ t.timeIntervalSince($0) >= candidateConfig.primerLockoutMin * 60 }) ?? true {
                 let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
                     .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }

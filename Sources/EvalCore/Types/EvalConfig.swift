@@ -642,6 +642,17 @@ public struct EvalConfig: Codable, Sendable {
     public var slowRcIntegral: Bool = false
     /// Slow RC: per-step residual clip, mg/dL (0 = off). Set post-construction.
     public var slowRcClipMgdl: Double = 0
+    /// Slow RC soft clip (frontier 2026-12-01): 0 = hard clip; p > 0 = r = x / (1 + |x/c|^p)^(1/p), a smooth saturation
+    /// that tends to the hard clip as p grows. Set post-construction.
+    public var slowRcClipP: Double = 0
+    /// Smooth primer (frontier 2026-12-01): the three gates become logistic weights of width primerSlopeW / primerRiseW /
+    /// primerLowW around primerSlope / primerRise / 80 mg/dL (width 0 = a step), the target primer = weight x primerMgdl /
+    /// ISF, and the lockout is replaced by topping up to that target net of earlier primers' insulin still on board
+    /// (exponential model, peak 75 / duration 360 min). Set post-construction.
+    public var primerSmooth: Bool = false
+    public var primerSlopeW: Double = 0
+    public var primerRiseW: Double = 0
+    public var primerLowW: Double = 0
     /// Slow RC integral form: leak of the log multiplier toward 0, seconds (0 = none). Set post-construction.
     public var slowRcLeakSec: TimeInterval = 0
     /// Slow RC: no level updates for this long after counter glucose < 70, seconds (0 = off). Set post-construction.

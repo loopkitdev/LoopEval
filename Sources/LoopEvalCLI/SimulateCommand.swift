@@ -272,6 +272,11 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcMax = candidateSlowRcMax
         candidateConfig.slowRcIntegral = candidateSlowRcMode == "integral"
         candidateConfig.slowRcClipMgdl = candidateSlowRcClipMgdl
+        candidateConfig.slowRcClipP = loopExperiments.candidateSlowRcClipP
+        candidateConfig.primerSmooth = loopExperiments.candidatePrimerSmooth
+        candidateConfig.primerSlopeW = loopExperiments.candidatePrimerSlopeW
+        candidateConfig.primerRiseW = loopExperiments.candidatePrimerRiseW
+        candidateConfig.primerLowW = loopExperiments.candidatePrimerLowW
         candidateConfig.slowRcLeakSec = candidateSlowRcLeakMin * 60
         candidateConfig.slowRcPostlowFreezeSec = candidateSlowRcPostlowFreezeMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds

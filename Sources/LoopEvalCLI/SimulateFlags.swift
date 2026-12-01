@@ -450,6 +450,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Slow RC: clip each step's residual to +/- this many mg/dL before it enters the level, so meal and rescue excursions count as at most this (0 = off). Try 2-3.")
     var candidateSlowRcClipMgdl: Double = 0
 
+    @Option(name: .long, help: "Slow RC soft clip exponent: 0 = hard clip at --candidate-slow-rc-clip-mgdl; p > 0 = x / (1 + |x/c|^p)^(1/p) (smaller p = softer; large p = hard).")
+    var candidateSlowRcClipP: Double = 0
+
+    @Flag(name: .long, help: "Smooth primer: logistic gates (widths below), dose scales with the gate weight, lockout replaced by topping up net of earlier primers' insulin on board.")
+    var candidatePrimerSmooth = false
+    @Option(name: .long, help: "Smooth primer: slope gate width, mg/dL/min (0 = step).")
+    var candidatePrimerSlopeW: Double = 0
+    @Option(name: .long, help: "Smooth primer: rise gate width, mg/dL (0 = step).")
+    var candidatePrimerRiseW: Double = 0
+    @Option(name: .long, help: "Smooth primer: low gate width around 80 mg/dL on the 60-min minimum, mg/dL (0 = step).")
+    var candidatePrimerLowW: Double = 0
+
     @Option(name: .long, help: "Slow RC integral form: leak the log multiplier back toward 1 with this time constant, minutes (0 = no leak). A long leak (e.g. 10080 = 7 d) keeps it to day-scale shifts and leaves the person's level to settings.")
     var candidateSlowRcLeakMin: Double = 0
 
