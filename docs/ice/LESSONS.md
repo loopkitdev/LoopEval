@@ -3499,3 +3499,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       out bit-identical to the control: a training seed reproduces exactly.
     Next: judge the weighting rounds on outcomes and on labeler-on-both-sides statistics only; the high-side target is
     the background path's slow rises far from meals (and spike mass, 237), not the meal output's rate.
+
+240. **Likelihood weighting is closed: background ICE ×3, the steadiest arm of the screen, predicts the 337 held-out
+    edits no better than the base through the full chain, and worse on TIR and mean glucose. The reason is that the
+    network already matches the field's background ICE in well-covered states when fed the real history; the outcome
+    gap is in lows, in sparsely covered states and in free-running drift, which a one-step likelihood weight cannot reach.**
+    - Coverage (support2.py, training-1 control, runs/2026-11-27-ice-tw): state = glucose band × insulin on board × 30-min
+      change, scored against the person's own first half. Generated time in states the person never visited 7% (their
+      real second half 2%); in states visited under 1 h 31% (21%). Generated people stay mostly on their recorded path.
+    - Teacher-forced vs free-running (tf_state.py, same training, states with ≥ 5 h of the person's field data, about half
+      of generated time): background ICE mg/dL/h field / network fed the real history / rollout — 70–120: 28.2 / 28.6 /
+      30.4; 120–180: 27.5 / 28.0 / 29.0; 180–250: 33.1 / 32.3 / 30.2; >250: 37.3 / 38.3 / 34.7. Same with the state
+      taken 15 min earlier. A first version binned each step by glucose at the same step, which already contains the ICE
+      being measured, and showed a false 2–11 mg/dL/h gap: bin by the state when the prediction is made. No low state
+      reaches 5 h of field data per person even in the field (0.74% of time below 70): lows are learned by pooling.
+    - Screen at TcB2, change vs control on 5 trainings: background ×10 TIR +1.6 (per training +4.4 −0.2 −0.7 +1.4 +3.0),
+      t<70 −0.1; background ×9 TIR +0.5, t<70 −0.5, noise; meal ×9 at glucose ≥ 180 TIR +1.6 (+4.1 +0.5 +0.3 −0.6 +3.8),
+      t<70 −0.5. None beat background ×3, so only it went on.
+    - Full chain (all_twg.sh / twg_mac.sh, runs/2026-11-29-ice-twg, as the base was built: chain to LK, e enrollment,
+      level band, own-settings spread fit q 0.9, gain 1.25 ramped, low kernel keyed on insulin action) against the base
+      (oc + same chain; twc0 = oc0 to the decimal on train-window TIR). Change-prediction correlation, new minus base,
+      trainings 0 / 1 / 2 / 3 / 4: TIR −0.08 −0.01 −0.04 −0.01 −0.03 (mean −0.03, 5 of 5 below); t<70 +0.04 +0.02 +0.02
+      −0.04 +0.01 (+0.01, noise); mean glucose −0.01 −0.04 −0.06 −0.20 −0.15 (−0.09, 5 of 5 below). Mean predicted
+      change after edits adding insulin: mean glucose field −6.2, base −5.3 to −7.6, new −5.8 to −10.9; level TIR
+      (own settings minus field) unchanged (median +0.6 to +1.3 against +0.9 to +1.1). Not kept; the base stays.
+    - Compute: the own-settings change run ran about 8× slower on gamepc (3 lanes × 3 workers on 12 CPUs) than on workmac
+      (7 workers), cause not found; gamepc's WSL disk is capped at 1 TB, old change-test arms now live on D: behind
+      symlinks.
+    Next: the low side, where the gap is largest and the field thinnest — lows and the approach to them, generated
+    against field, and how the low response is shared across people.
