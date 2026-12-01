@@ -66,6 +66,23 @@ Families
            dn_hl days. Applied at t + dn_lead minutes as factor 1 + dn_k * clamp(rho / dn_ref, 0, 1) * (s - 1): b x f,
            ISF / f (as Loop's insulin-needs factor; carb ratio unchanged). A person whose day does not repeat (rotating
            shifts) gets low rho and so the flat profile; a stable night-shift pattern is learned like any other.
+           Guard + runway ports (gr's mechanisms, ClosedLoopSimulator.swift; all off by default):
+           pl_rc < 1: post-low RC cut, as --candidate-postlow-rc-rise-scale: while G < pl_bg_max and a reading in the
+           request below 70 lies within pl_win minutes, a positive RC is scaled by pl_rc (gr: 0.3, 720 min).
+           sigma5: as GlucoseVolatility.sigma5 (readings thinned to >= 4 min apart, the last 60, EWMA lambda sig_lam of the
+           squared 5-min increment, variance floored at 2 sig_noise^2, restarted at a gap > 7 min).
+           band_k > 0: the volatility band, guard-only (--candidate-sigma-band-k, -guard-only, -cob-gate): with no entered
+           carbs on board (band_cob_gate), the forecast over 5..band_tp min (momentum, RC, insulin above b, entered carbs)
+           is lowered by band_k sigma5 (tau/5)^band_H up to band_hz min, tapering to 0 at band_tp. The banded curve feeds the
+           low-side checks only: its minimum below L (the settings' suspend threshold, else band_L) stops all insulin; its
+           30-min point below t_low stops the temp, as G_h does; an automatic bolus is capped so the banded forecast with it
+           stays at or above L. The dose size (need, eventual) reads the unbanded forecast.
+           rw_f > 0: the runway (--candidate-runway-fraction, -z, -horizon-min, -max-mgdl, -bg-min, -cob-gate, -cob-fade-g):
+           with G >= rw_bg, eventual E = min(G_h, G + rise_cap) - (net - carb) ISF_T and excess = max(0, E - T), over
+           tau <= rw_h with d(tau) = 1 - remaining(tau) > 0.05: e = min (fc(tau) - excess d - rw_z sigma5 (tau/5)^band_H
+           + ISF_T withheld(tau) - L) / (ISF_T d), withheld = basal b not delivered from now (b/60 x the integral of d).
+           The aim T drops by min(rw_max, rw_f ISF_T max(0, e)), faded to 0 as entered COB goes from rw_cob_max to
+           rw_cob_max + rw_cob_fade g. The lowered aim sizes need and the temp taper; t_bolus does not move.
            guard: input guardrails (the Swift LoopAdaptive package has them on by default).
              - Readings that are not finite, <= 0 or dated after t + 60 s are dropped; readings are sorted; at a
                repeated time the last wins. Doses with non-finite or negative units, or that start after t + 60 s, are
@@ -190,6 +207,24 @@ def features(m, curve, manual_tau=0.0):
     return dict(G=G, s15=slope(15), s30=slope(30), iob=iob, iob_manual=iob_manual, cob=cob, age=(t - gt[-1]) / 60.0,
                 dG30=dG30, span30=span30, ab30=ab30, tg=float(gt[-1]), cens=bool(cens[-1]))
 
+def sigma5(m, lam=0.875, noise=1.4):
+    """Short-range volatility (mg/dL per 5 min), as LoopAlgorithm's GlucoseVolatility.sigma5."""
+    fv = 2.0 * noise * noise; kept = []
+    for x in m["glucose"]:
+        tt = ts(x[0])
+        if kept and tt - kept[-1][0] < 240: continue
+        kept.append((tt, float(x[1])))
+    v = None; prev = None
+    for tt, bg in kept[-60:]:
+        if prev is not None:
+            dt = (tt - prev[0]) / 60.0
+            if 2.0 < dt <= 7.0:
+                d5 = (bg - prev[1]) * 5.0 / dt
+                v = max(d5 * d5, fv) if v is None else max(lam * v + (1 - lam) * d5 * d5, fv)
+            elif dt > 7.0: v = None
+        prev = (tt, bg)
+    return math.sqrt(fv if v is None else v)
+
 def sanitize(m, p):
     """guard: a cleaned copy of the request (rules in the module docstring). Also returns the carb entries dated
     after t + 60 s, which automatic dosing leaves out."""
@@ -226,6 +261,9 @@ class TddPD:
                     gsl=0.0, gsl_settings=1, gsl_h=180.0,
                     hab_k=0.0, hab_ref=0.3, hab_days=7, hab_min_days=3, hab_hl=7.0, hab_lo=-60.0, hab_hi=80.0,
                     dn_k=0.0, dn_days=14, dn_min_days=5, dn_n0=4.0, dn_lo=0.75, dn_hi=1.33, dn_hl=7.0, dn_ref=0.3, dn_lead=60.0,
+                    pl_rc=1.0, pl_win=720.0, pl_bg_max=180.0, sig_lam=0.875, sig_noise=1.4,
+                    band_k=0.0, band_hz=60.0, band_tp=120.0, band_H=0.71, band_cob_gate=1, band_L=70.0,
+                    rw_f=0.0, rw_z=1.0, rw_h=180.0, rw_max=60.0, rw_bg=150.0, rw_cob_max=0.0, rw_cob_fade=20.0,
                     guard=0, g_stale_min=15.0, g_iob_mult=2.0, g_carb_max=250.0, g_jump=40.0, g_cgm_lo=40.0, g_cgm_hi=400.0)
     def __init__(self, **p):
         self.p = {**self.defaults, **p}
@@ -404,6 +442,9 @@ class TddPD:
             D = f["dG30"] + isf * (f["ab30"] - b * f["span30"] / 60.0)
             rc = max(-p["rc_cap"], min(p["rc_cap"], p["rc_k"] * D))
             if p["rc_rise_gate"] and rc > 0 and f["s15"] <= 0: rc = 0.0
+            if p["pl_rc"] != 1.0 and rc > 0 and f["G"] < p["pl_bg_max"]:
+                tn = ts(m["glucose"][-1][0])
+                if any(x[1] < 70 and tn - ts(x[0]) <= p["pl_win"] * 60 for x in m["glucose"]): rc *= p["pl_rc"]
         f["rc"] = rc
         Gh = Gh + rc
         carb_u = f["cob"] / (p["cr_k"] / (tdd * fac)) if p["cr_k"] > 0 else 0.0
@@ -417,9 +458,37 @@ class TddPD:
                 hab = max(p["hab_lo"], min(p["hab_hi"], p["hab_k"] * hp[0])) * sk
             f["hab_rel"] = hp[0] if hp else None; f["hab_skill"] = sk
         f["hab"] = hab
-        need0 = (min(Gh, f["G"] + p["rise_cap"]) - T) / isf - net + carb_u          # without the habit offset
+        # guard + runway ports: one forecast, the volatility band on it, the runway's lowered aim
+        Taim = T; fcb = kz = None
+        if p["band_k"] > 0 or p["rw_f"] > 0:
+            t_ = ts(m["t"]); L0 = st.get("suspend") or p["band_L"]
+            kz = np.arange(5.0, max(p["rw_h"], p["band_tp"]) + 1, 5.0)
+            ins2, cg2 = future(m, self.curve, t_, kz)
+            fc2 = f["G"] + s * np.minimum(kz, p["h"]) + rc * np.minimum(kz, p["h"]) / p["h"] - isf * (ins2 - b * kz / 60.0)
+            if p["cr_k"] > 0: fc2 = fc2 + isf * cg2 / (p["cr_k"] / (tdd * fac))
+            sig = sigma5(m, p["sig_lam"], p["sig_noise"]); f["sigma5"] = sig
+            grow = (np.maximum(kz, 5.0) / 5.0) ** p["band_H"]
+            if p["band_k"] > 0 and (not p["band_cob_gate"] or f["cob"] <= 0):
+                hz, tp = p["band_hz"], max(p["band_tp"], p["band_hz"] + 1)
+                sh = np.where(kz <= hz, grow, np.where(kz < tp, (max(hz, 5.0) / 5.0) ** p["band_H"] * (tp - kz) / (tp - hz), 0.0))
+                fcb = fc2 - p["band_k"] * sig * sh
+            if p["rw_f"] > 0 and f["G"] >= p["rw_bg"]:
+                c = f["cob"]; cm, cf = p["rw_cob_max"], p["rw_cob_fade"]
+                cobs = 1.0 if c <= cm else (max(0.0, 1 - (c - cm) / cf) if cf > 0 else 0.0)
+                if cobs > 0:
+                    E = min(Gh, f["G"] + p["rise_cap"]) - (net - carb_u) * isf
+                    excess = max(0.0, E - T)
+                    d = 1 - self.curve.remaining(kz)
+                    withheld = np.cumsum(b / 60.0 * (1 - self.curve.remaining(kz - 2.5)) * 5.0)
+                    ok = (kz <= p["rw_h"]) & (d > 0.05)
+                    if ok.any():
+                        path = fc2 - excess * d - p["rw_z"] * sig * grow
+                        e = float(((path + isf * withheld - L0) / (isf * np.maximum(d, 1e-9)))[ok].min())
+                        Taim = T - cobs * min(p["rw_max"], p["rw_f"] * isf * max(0.0, e))
+            f["runway"] = T - Taim
+        need0 = (min(Gh, f["G"] + p["rise_cap"]) - Taim) / isf - net + carb_u          # without the habit offset
         Ghh = Gh + hab
-        need = (min(Ghh, f["G"] + p["rise_cap"]) - T) / isf - net + carb_u
+        need = (min(Ghh, f["G"] + p["rise_cap"]) - Taim) / isf - net + carb_u
         bolus = 0.0
         if need > 0 and f["G"] >= p["t_bolus"] + dT and s > p["fall_gate"]:
             af = p["af_rise"] if p["af_rise"] > 0 and f["s15"] >= p["rise_s"] else p["af"]
@@ -431,13 +500,21 @@ class TddPD:
         if p["prop_temp"]:
             # basal in proportion to where the IOB-aware forecast lands between temp_floor_bg and target
             Gev = min(Ghh, f["G"] + p["rise_cap"]) - (net - carb_u) * isf
-            temp = b * min(1.0, max(0.0, (Gev - p["temp_floor_bg"]) / max(T - p["temp_floor_bg"], 5.0)))
+            temp = b * min(1.0, max(0.0, (Gev - p["temp_floor_bg"]) / max(Taim - p["temp_floor_bg"], 5.0)))
             if f["G"] < p["t_low"] or Gh < p["t_low"]: temp = 0.0
         else:
             temp = 0.0 if (Gh < p["t_low"] or need < -p["withhold_u"] or f["G"] < p["t_low"]) else b
         if stale:
             bolus = 0.0; temp = 0.0 if f["G"] < p["t_low"] else b
         f["stale"] = stale
+        if fcb is not None:   # guard-only band: the banded forecast feeds the low-side checks
+            L0 = st.get("suspend") or p["band_L"]; f["band_min"] = float(fcb.min())
+            if fcb.min() < L0: bolus, temp = 0.0, 0.0
+            else:
+                if float(np.interp(30.0, kz, fcb)) < p["t_low"]: temp = 0.0
+                if bolus > 0:
+                    fr = 1 - self.curve.remaining(kz); act = fr > 1e-6
+                    if act.any(): bolus = max(0.0, min(bolus, float(((fcb[act] - L0) / (isf * fr[act])).min())))
         gsl_hold = False
         if p["gsl"] > 0:
             L = st.get("suspend") if p["gsl_settings"] and st.get("suspend") else p["gsl"]
