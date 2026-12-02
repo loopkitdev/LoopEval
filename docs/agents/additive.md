@@ -608,12 +608,24 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
   (L 751).** The `resid_m` refit's sink costs **0.105 t70 points per mg/dL/h**, measured across THREE
   mechanistically unrelated interventions — a per-person fitted constant (`cz2`), a per-donor
   physiological rest point (`gb_own`), and a behavioural pump-suspend component (`pump_off`) — at
-  0.1020 / 0.1047 / 0.1066, a spread of 4.4%. So the low-side cost is a pure function of how much net
-  sink the refit adds and is **blind to what made it add it**. The +0.36 t70 guard (one between-draw
-  sd, L 609) therefore permits **3.45 mg/dL/h of sink whatever the mechanism**. This is the
-  quantitative form of L 597: level-mediated effects do not merely vanish at the refit, they are
-  CHARGED at a fixed and now known rate. **Screen a candidate on its unrefit level drift and decline
-  anything whose implied sink exceeds ~3.4 mg/dL/h without running the refit at all.** It also closes
+  0.1020 / 0.1047 / 0.1066, a spread of 4.4%. The +0.36 t70 guard (one between-draw sd, L 609)
+  therefore permits **3.45 mg/dL/h of sink**. This is the quantitative form of L 597: level-mediated
+  effects do not merely vanish at the refit, they are CHARGED at a fixed and now known rate. **Screen a
+  SINK-CARRYING candidate on its unrefit level drift and decline anything whose implied sink exceeds
+  ~3.4 mg/dL/h without running the refit at all.**
+  **SCOPED, AND IT IS NOT A CLEARANCE TEST (L 754).** This entry first read "a pure function of how much
+  net sink the refit adds, **blind to what made it add it**", which licensed the rule as a screen for ANY
+  candidate. That is false, and all three mechanisms above were sinks. `lvl_own` (L 752) is the model's
+  only level lever that adds NO sink — `resid_m` byte-identical, the intake budget dividing its multiplier
+  back out — and it costs **t70 +0.463 +- 0.037** over three paired draws against `cz2`'s +0.448 for the
+  same job done through a sink. The rule as first written would have CLEARED it at an implied sink of 0.0
+  and been wrong by the entire cost. **So: the 0.105 rate prices a candidate whose level effect is carried
+  by a sink, and says NOTHING about one that is not — a zero-sink reading is not a pass.** Four mechanisms
+  have now been measured (fitted drift, rest point, behavioural interruption, sensitivity offset) and every
+  one buys the level with low time, which is why L 750's closure is firmer than its own stated reason.
+  Why the cost appears without a sink is OPEN: in `lvl_own` the level correction is proportional to `log k`
+  by construction, so level-holding and the body being mis-set against Loop's unchanged settings are
+  collinear and this arm cannot separate them. It also closes
   the re-examination L 741 opened: `pump_off` re-run at the corrected gain of 0.60 fails WORSE
   (tier 1 +0.033 against +0.022 at gain 1.20), so the refit's GAIN was not what killed the gains of
   L 604 / 629 / 639 / 667 / 710 — their declines stand on their merits and no arm is owed to them.
@@ -624,9 +636,21 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
   not r**, both of which are dominated by trait-draw noise (L 744: per-instance deviation sd 18.37
   mg/dL against a template-error sd of 17.19, so a single twin sits as far from its own donor as two
   donors sit from each other); pool at least three draws, since the per-draw slope scatters 0.57-1.10.
-  **Two mechanisms have been measured against it and BOTH are declined on the guard, at the SAME
-  exchange rate**: refitting `resid_m` harder (`cz2`, slope -> 1.017) and keying the rest point to the
-  donor's quiet nights (`gw2` = `gb_own`, slope -> 1.075, the largest gain measured). Per mg/dL/h of
+  **The better-conditioned read is 0.724** — all 168 donors at four `tmpl_cycle` instances each, against
+  0.855 from three 112-person draws, which is consistent with those draws' own 0.57-1.10 scatter but far
+  better determined (L 752). Quote the instrument with the number: kd2 reads **0.6997** on odd donor blocks
+  there and **0.855** on the three-draw instrument, so a slope GAIN is only comparable within one of them.
+  **THREE mechanisms have been measured against it and ALL are declined on the guard**: refitting `resid_m`
+  harder (`cz2`, slope -> 1.017) and keying the rest point to the donor's quiet nights (`gw2` = `gb_own`,
+  slope -> 1.075, the largest gain measured), both of which add sink; and **`lvl_own`, a per-person BODY
+  SENSITIVITY offset that adds none** (L 752, 754) — t70 +0.463, tier 1 +0.071, score +0.026, against
+  TIR +1.93 and bg_mean −4.32. `lvl_own` is additionally BOUNDED short of the target: measured ceiling
+  **0.812** with 35 of 168 donors already at `person.py`'s [0.5, 2.0] clip, because compression is a TAIL
+  phenomenon (twins run +11.8 / +8.6 / +3.3 / −5.2 mg/dL against their donors by donor-level quartile,
+  needing k 1.51 / 1.35 / 1.12 / 0.835) and the tail needs 2.7-3.6x the donor's own ICE yardstick. Its one
+  real and held-out gain is the typical donor's level: even-block |gap| p50 **12.92 -> 5.48 mg/dL**, r
+  0.698 -> 0.907, on blocks never fitted. **Do not re-propose a level mechanism here without a route past
+  the low side; four unrelated ones have now paid for it.** Per mg/dL/h of
   added `resid_m` sink they agree to within 6% on the gain (0.0369 / 0.0349 slope points) and 3% on
   the cost (0.1020 / 0.1047 t70 points), so **the trade is a cohort property, not a choice of
   parameter** — L 727's "all on the same line" on the level side. The +0.36 t70 guard permits 3.44
