@@ -671,12 +671,23 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
   run**, held-out |gap| p50 12.92 -> 8.31, score **+0.0063** inside the floor, **tier 1 −0.0007** (the bar
   that killed cz2, po2, lz1 and ly1), t54 +0.029, TIR −0.33 +- 0.48 inside draw scatter. Read t70 +0.093 as
   small, not zero — the draws are −0.039 / +0.080 / +0.237.
-  **NOT YET THE REFERENCE, blocked on the two pools running different bodies.** `lvl_own` scales `se` AND
-  `si_d` — the insulin GAIN — and `templates_pilot_er3u.csv` has no `lvl` column, so `--enable lvl_own` is
-  **inert on the e pool** (verified bit-identical). Adopting it would gain-correct the cohort body and
-  leave the natural-experiment body alone: L 679/683's trap with a bigger lever, and L 743's
-  template-change exemption does not cover a gain change. **Fit `lvl_isf_mult` on `er3u` and re-measure
-  the change response before adopting.**
+  **DECLINED ON THE CHANGE HALF, MEASURED (L 758, job 486) — not left blocked.** `lvl_own` scales `se` AND
+  `si_d`, the insulin GAIN, so L 743's template-change exemption does not cover it; the e pool was given
+  its own fit (`lvl_isf_mult` on `er3u`, demeaned, treatment strength matched to within 3% of the pilot's)
+  and one change arm `lwe1` was run against the matched `rcl1e` control over the same 588 events. All
+  three gates passed (enable differs in `lvl_own` alone, **1176 of 1176** events differ, templates differ
+  in the new column only). Level-adjusted: mean 1.33 -> 1.38 and TIR 1.37 -> 1.39, both inside the
+  registered 0.10 bar, but **t70 0.97 -> 1.33** against a level-only expectation of 0.97, so the form
+  carries all of it; raw, the twins' t70 response falls +2.05 -> **+1.50** against the field's +2.00.
+  **That is the one row kd2 matches the field on, and the renal cut's entire benefit (t70 1.24 -> 0.98,
+  L 734), handed back.** CIs overlap heavily, so read it as best-estimate-clearly-worse rather than
+  significant — but t70 is a primary target, so `lw1` stays a PILOT-ONLY candidate and **kd2 stays the
+  reference**.
+  **So this direction is closed on BOTH halves, by two different failures**: one-signed corrections fail
+  the cohort t70 guard, and the mean-zero correction that passes every cohort bar fails the change half.
+  The open question worth one arm if anyone returns here: whether the t70 damping is caused by per-person
+  insulin-gain HETEROGENEITY as such — testable with a mean-zero, level-blind PERMUTATION of the same
+  `lvl_isf_mult` column, which keeps the heterogeneity and removes the level information. Not run.
   **Previously the closest: `ly1`** (`lvl_own` capped at |log k| <= 0.29, one sd of the
   ICE yardstick's own disagreement with `isf_true_tdd`) — **inside the guard at t70 +0.315 +- 0.055**,
   score +0.0090 inside the floor, TIR +0.887, bg_mean −3.56 toward the donors, and **40% of the per-person
