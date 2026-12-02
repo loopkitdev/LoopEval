@@ -240,6 +240,27 @@ session rather than me.
   per-person level better than that, which is L 737's four-fold range seen from its source. It also
   restates kd2's own convergence: its |gap| p50 **1.8** at rho 0.99 was in sample on 121 donors,
   where the same templates read **13.1** at rho 0.67 on fresh instances of all 168.
+  **DAMPED TO 0.60 WITH FOUR INSTANCES PER ROUND IT IS A REFERENCE CANDIDATE, `cz2`, AND THE
+  DECISION IS PETE'S (L 742, job 473).** The registered falsifier did not fire: t70 **+0.200** and
+  lows/day **+0.140** over three draws against cy2's +0.593 / +0.333, both inside the one-sd bars,
+  so two thirds of cy2's low-side cost was the over-correction. `cz2` is **score-level** with the
+  reference (five-draw mean **0.3824** against **0.3828**), improves the paired per-person
+  instrument **8.434 -> 6.541**, closes **81%** of the 47 unfitted donors' level error
+  (+7.23 -> −1.34) and holds the fitted 121 at +0.30. Against it: **tier 1 +0.005** worse (half the
+  0.01 floor, but job 221/230's bar was "mean tier 1 level or better"), t70 and lows the same sign on
+  all three draws, and **two registered gates failed as written** — the 47's bar was one-sided
+  [0.0, +2.5] and it crossed to −1.34 (the magnitude landed: 81% closed against 83% derived), and the
+  paired bar <= 6.5 came in at 6.541. Not re-read as passed. **The unifying read is the part to
+  carry forward: the level and the low side are two ends of `resid_m`'s SIZE** — both arms' t70 cost
+  tracks the sink added, in sign and order matching L 684's +0.118 t70 points per mg/dL/h of
+  |`resid_m`| — so a constant drift cannot hold a donor's level without buying low time, and L 735's
+  defect is only partly a fit defect. The rest is structural, and the way out is L 642's open
+  direction: a glucose-dependent level holder, with L 678's identity as the standing objection to it.
+  **No e-pool arm is owed for this change (L 743)**: `templates_pilot_er3u.csv` has 457 donors and
+  **0 aliases in common** with the pilot resid templates and its own `resid_m` column (mean −16.092,
+  p50 −14.23, no spike at zero, so the coverage lottery is a pilot problem only), so a pilot refit
+  cannot move any natural-experiment number — satisfied by construction, not left unmeasured.
+  Anything set through `--enable` / `--set` DOES reach both pools and still owes its change half.
 
 - **The state docs drift from the code and my own checks cannot see it** (L 666). LESSONS and this overlay
   are written when a result lands, so they are right about results; COMPONENTS and MODEL_GUIDE describe state,

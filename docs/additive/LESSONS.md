@@ -7787,3 +7787,78 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    deviation landing in [0.0, +2.5] as the discriminating gate and the registered falsifier that if
    the t70 cost survives the damping then the low side is the honest price of full coverage and kd2
    stays.
+
+742. **DAMPING THE REFIT GAIN TO THE MEASURED RELIABILITY CONFIRMS L 741 AND PRODUCES A REFERENCE
+   CANDIDATE — but it also shows the level and the low side are traded by `resid_m`'s MAGNITUDE, so
+   this defect is not fully fixable by a better fit.** Job 473(B): the same two `tmpl_cycle` rounds
+   from kd2's templates at **`LVL_GAIN=0.60`** instead of 1.20, with **four** instances per donor per
+   round instead of two (which raises the round's own target reliability from 0.586 to 0.74), then
+   the same five held-out draws as `cz2`.
+
+   **The diagnosis is confirmed and the registered falsifier did not fire.** The falsifier was "if
+   cz2's t70 cost is still >= +0.45, the low side is the price of ANY full-coverage refit and L 735's
+   fix is unadoptable as a class". Over three draws t70 went **+0.200** against cy2's +0.593 and lows
+   per day **+0.140** against +0.333, both inside the registered bars (one between-draw sd: 0.36 and
+   0.19), so **two thirds of cy2's low-side cost was the over-correction, exactly as L 741 said.**
+   `resid_m`'s cohort mean is −14.469 against cy2's −17.245 and kd2's −10.075.
+
+   | quantity | kd2 (reference) | cy2 (gain 1.20) | cz2 (gain 0.60, k = 4) |
+   |---|---|---|---|
+   | previously-UNfitted 47, level deviation | **+7.23** | −4.23 | **−1.34** |
+   | previously-fitted 121, level deviation | +0.74 | −1.08 | **+0.30** |
+   | t70 delta over 3 draws | — | +0.593 | **+0.200** |
+   | lows/day delta over 3 draws | — | +0.333 | **+0.140** |
+   | five-draw paired SUM|dev| | 8.434 | **5.582** | 6.541 |
+   | five-draw mean score | **0.3828** | 0.4150 | **0.3824** |
+   | five-draw mean tier 1 | **0.2006** | 0.2884 | 0.2054 |
+
+   **TWO REGISTERED GATES FAILED AND I AM NOT RE-READING EITHER AS PASSED.** (i) The discriminating
+   gate was the 47's deviation landing in **[0.0, +2.5]** — "closed but NOT crossed" — and it came in
+   at **−1.34**, so it crossed. (ii) The five-draw paired SUM|dev| bar was **<= 6.5** and it came in
+   at **6.541**, over by 0.041. **The method lesson is in (i): a magnitude prediction and a sign
+   condition are different claims, and I bolted the second onto the first.** My derivation was that
+   two rounds close `1 - (1-0.586)^2` = 83% of the true level error, and that landed — 7.23 to 1.34 is
+   **81% closed** — but nothing in it implies the approach is one-sided, because the conversion from a
+   level gap in mg/dL to a `resid_m` change in mg/dL/h is not exact. Written as `|dev| <= 2.5` the gate
+   would have passed with room. **Derive the bar from the arithmetic you actually did, and do not add
+   a direction the derivation does not contain.**
+
+   **THE UNIFYING READ, which is the part that matters beyond this job: the level and the low side are
+   two ends of `resid_m`'s size.** Both arms' t70 cost tracks the sink the fit added — cy2 added 7.17
+   mg/dL/h of cohort-mean drift for +0.593 t70, cz2 added 4.39 for +0.200 — same sign and the same
+   order as L 684's cross-sectional gradient of +0.118 t70 points per mg/dL/h of |`resid_m`| (two
+   points cannot establish a rate, so quote the direction, not a coefficient). So a constant drift
+   cannot hold a donor's level without buying low time, and **L 735's defect is only partly a fit
+   defect: the rest of it is structural to using a constant as the level holder.** That is L 642's
+   closing sentence reached from the level side — "the only live direction left is outside this
+   component: holding the donor's level with something glucose-dependent instead of `resid_m`'s
+   constant" — and L 684's tension restated: such a holder would raise `lam` and damp the change
+   response further (L 678's identity), so the escape is needing LESS residual, not a better form for
+   it.
+
+   **Disposition: `cz2` is a reference CANDIDATE and the decision is Pete's, not mine.** For it: the
+   weighted score is level (0.3824 against 0.3828, a twentieth of the 0.01 floor), the paired
+   per-person instrument improves 8.434 -> 6.541, and it removes two named defects — 28% of donors
+   carrying a level never fitted at the current renal value, and a fit gain twice what its own target
+   supports. Against it: tier 1 is +0.005 worse (half the floor, so effectively level, but the bar
+   job 221/230 used was "mean tier 1 level or better"), t70 and lows per day are the same sign on all
+   three draws, and two registered gates failed as written. **It is close to Pete's own 2026-11-01
+   rule — level on the measures but better explained is a win — and the precedent for overriding a
+   registered bar on soundness is job 230 itself.**
+
+743. **THE e POOL AND THE PILOT COHORT SHARE ZERO DONORS, so a `resid_m` refit of the pilot templates
+   cannot move any natural-experiment number — the two halves of this role's goal are independent for
+   that class of change.** Checked because job 473 needed to know whether `cz2`'s change response was
+   measurable: `templates_pilot_er3u.csv` has **457 donors and 0 aliases in common** with
+   `templates_pilot_resid_{rf1,kd2,cz2}.csv`, and it carries its **own** `resid_m` column (mean
+   **−16.092**, p50 **−14.23**). So the adoption rule's "natural-experiment response unchanged"
+   condition is satisfied by construction here rather than left unmeasured, and no e-pool arm is owed
+   for a pilot refit. **Do not generalise this to other candidates**: anything set through `--enable`
+   / `--set` DOES reach both pools, and for those the change half must still be measured (L 667's
+   standing caution). Two further notes. The e pool's `resid_m` distribution has **no spike at zero**,
+   unlike kd2's (p50 exactly 0.000, the signature of its 47 unfitted donors), so **the coverage
+   lottery of L 735 is a pilot-templates problem and the e pool does not have it** — but L 741's gain
+   finding is about the procedure, so whatever gain built those 457 values is open to the same
+   question. And the e pool's arms are all UNREFIT with respect to the renal cut, which is why
+   `rcl1e` carries its own +2.6 mg/dL level drift (L 734) and why the level correction is needed
+   there at all.
