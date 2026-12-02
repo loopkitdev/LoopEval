@@ -22,8 +22,9 @@ substitute for the identity checks on the Mac.
 
 The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the host name):
 
-1. **Push your inputs**: `psync.sh push <dir>` (add `L=1` to copy symlink targets). Each copy stream is capped at
-   ~40 Mb/s on the way in, so `psync.sh` splits a copy over 16 streams (~200 Mb/s; pulls ~260 Mb/s). Generator
+1. **Push your inputs**: `psync.sh push <dir>` (add `L=1` to copy symlink targets). For paths under `~/.loop-eval`
+   it talks to an rsync server on the box through the Tailscale tunnel (~140 Mb/s up, ~400 Mb/s down); anything else
+   goes over SSH, which caps each stream at ~40 Mb/s, so it splits over 16 streams (~200 Mb/s). Generator
    inputs on the box today: `ice_v32`, `frozen/{gen-v32,gen-v32-ifit2,ice-cobt}`, `plant_pss_glo`, and the top-level
    scripts and configs of the gr2 arms chain. Anything else, push first.
 2. **Build engines on the box**, from source: `swift build -c release --static-swift-stdlib` inside `sim` (~1 min).
