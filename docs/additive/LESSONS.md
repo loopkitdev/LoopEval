@@ -8480,3 +8480,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      The specification should have been about the cohort-mean sign of the correction, not about avoiding
      the gain. That is why the 3.3x of L 755 and this 3.4x are the same phenomenon seen twice: both
      contrasts differ in how one-signed the correction is.
+
+758. **`lw1` IS DECLINED ON THE CHANGE HALF: it gives back the one row the renal cut landed on the field
+     (job 486).** All three gates passed — the enable dict differs from `rcl1e` in `lvl_own` alone (read
+     from rcl1e's own meta.json, never retyped), all **1176 of 1176** events differ from the control, and
+     the fitted e templates differ from `er3u` in `lvl_isf_mult` only. So the arm is real and the read is
+     clean. Level-adjusted, against the matched `rcl1e` control over the same 588 events:
+
+     | row | rcl1e | lwe1 | delta | level-only expected | form carries |
+     |---|---|---|---|---|---|
+     | mean | 1.33 | 1.38 | +0.05 | 1.31 | +0.07 |
+     | TIR | 1.37 | 1.39 | +0.02 | 1.34 | +0.05 |
+     | **t70** | **0.97** | **1.33** | **+0.36** | 0.97 | **+0.36** |
+     | t54 | 0.74 | 0.84 | +0.10 | 0.74 | +0.10 |
+
+     Registered bar (U1) — |delta| <= 0.10 on mean and TIR — **PASSES**. Registered row (U2) — t70, not
+     barred but committed in advance as "an argument against adoption even though (U1) passes" — **FIRES
+     at +0.36**, more than three times its threshold. Its own level drift is only +1.3 mg/dL (147.9 ->
+     149.2), so the level-only expectation is 0.97 and **the whole move is the form**. Raw, the twins' t70
+     response to an edit falls from +2.05 to **+1.50** against the field's +2.00 — a 27% damping of the
+     one outcome row kd2 matches the field on. **So `lw1` stays a pilot-only candidate and kd2 stays the
+     reference.** Honest on strength: the raw CIs overlap heavily (rcl1e 0.99 [0.55, 1.54], lwe1 1.39
+     [0.74, 2.28]), so this is "best estimate clearly worse on t70, not individually significant" — L 656's
+     phrasing — and L 611's limit applies, the binding variance being one noisy field response per event.
+     Against adoption regardless: t70 is a primary target (AGENTS.md), the renal cut's entire benefit was
+     t70 1.24 -> 0.98 (L 734), and this hands that back.
+
+     **So the per-person level direction is now closed on BOTH halves, by two different failures.** Cohort
+     side: a one-signed correction fails the t70 guard (cz2, gw2, po2, lz1, ly1), and the mean-zero
+     correction that passes every cohort bar (lw1, L 757) fails the change half here. That is the seventh
+     sighting of L 597's pattern — a cohort gain dying on the other side of the model — and the first where
+     the casualty is the change response rather than the refit.
+     **Two caveats that make this weaker than a clean closure, both stated when the fit ran, not after.**
+     (1) **The e pool does not have the pilot's defect**: its compression slope against the donors' own
+     recorded level is **1.2261** (r 0.756), EXPANDED, where the pilot is 0.6997, so the demeaned
+     correction pushes the opposite way per donor on the two pools and the e arm is not "the same fix".
+     (2) The e pool's target is the templates' own `bg_mean` column (it has no 13-day block table) and its
+     cohort offset is −10.54 mg/dL against the pilot's −4.64, so more offset is deliberately left in.
+     Treatment strength WAS matched on purpose — gain swept to put realized mean |log k| at 0.2193 against
+     the pilot's 0.2264, within 3% — so the comparison is of equal-strength treatments on unequal defects.
+     **What would still be worth knowing**: whether the t70 damping is caused by per-person insulin-gain
+     HETEROGENEITY as such, which would make it a fact about any per-person gain term rather than about
+     this fit. That is testable with a mean-zero, level-blind permutation of the same `lvl_isf_mult` column
+     — same heterogeneity, no level information — and it is NOT run here.
