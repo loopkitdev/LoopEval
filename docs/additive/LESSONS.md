@@ -8145,3 +8145,52 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    stay. The asymmetry is harmless; the covariate itself is not optional. **Check an omitted
    covariate's correlation with the regressor before assuming a specification error matters, and
    check what dropping it from both sides does before assuming it does not.**
+
+750. **THE COMPRESSION DEFECT IS CLOSED STRUCTURALLY: holding a donor's level costs low time at a
+   FIXED exchange rate, whatever parameter holds it, and the guard budget cannot buy the repair.**
+   Job 479 put a donor-keyed SET POINT in place of a fitted DRIFT — `gb_own` (`person.py:292`, the
+   donor's median CGM 00-06 h local on quiet steps, 165 of 168 donors) with the level refit at the
+   corrected gain of 0.60 — and the pre-registered falsifier fired.
+
+   | arm | `resid_m` mean | compression slope | d t70 | d lows/day | slope per mg/dL/h of sink | t70 per mg/dL/h |
+   |---|---|---|---|---|---|---|
+   | kd2 (reference) | −10.075 | 0.855 +- 0.059 (r 0.621) | — | — | — | — |
+   | cz2 (fitted drift) | −14.469 | 1.017 +- 0.050 (r 0.745) | **+0.448** | +0.250 | **0.0369** | **0.1020** |
+   | gw2 (donor set point) | −16.387 | **1.075 +- 0.049** (r 0.769) | **+0.661** | +0.347 | **0.0349** | **0.1047** |
+
+   **Two unrelated instruments, one exchange rate.** A per-person fitted constant and a per-donor
+   physiological rest point agree to within 6% on what a mg/dL/h of added sink buys (0.0369 against
+   0.0349 slope points) and to within 3% on what it costs (0.1020 against 0.1047 t70 points). So the
+   compression-versus-lows trade is a property of the COHORT — of how much net glucose sink the twins
+   need in order to sit at their donors' levels — and not of the parameter chosen to supply it. This
+   is L 727's shape for the force cuts ("four shapes, one outside A1d, all on the same line") arriving
+   on the level side, and it is why no third instrument is worth trying.
+
+   **The guard budget cannot buy the repair.** At 0.1047 t70 points per mg/dL/h, the +0.36 bar (one
+   between-draw sd, L 609) permits **3.44 mg/dL/h** of extra sink, which buys slope **0.975** — about
+   85% of the way from 0.855 to 1.000. cz2 overspent that budget by 28% and gw2 by 84%. And an arm
+   tuned to sit exactly ON the bar is not adoptable, because the t70 cost's own between-draw scatter
+   is about +-0.35 (cz2 +0.829 / +0.437 / +0.077, gw2 +0.959 / +0.678 / +0.346), so a mean at the bar
+   exceeds it on roughly half of all draws. **There is no robust point on this line. Do not look for
+   the intermediate arm** — which supersedes L 748's gentler "would land essentially ON the bar".
+
+   **`gb_own`'s own premise was REFUTED, and the mechanism gate caught it before any outcome row was
+   read.** The registered gate was that a set point should let `resid_m` SHRINK; instead the refit
+   needed MORE sink than the drift-only route (−16.387 against cz2's −14.469). The reason is in the
+   column's distribution: `gb_own` is p25/p50/p75 **109 / 121 / 136** against the drawn N(119, 7.1),
+   so it roughly DOUBLES the rest point's spread while moving the median donor's set point by 2 mg/dL.
+   It redistributes across people without lowering the cohort's level, and the refit then pays for the
+   level as before. **A parameter that only changes a trait's SPREAD cannot relieve a cohort-mean
+   obligation** — worth stating generally, because the same reasoning applies to any per-donor keying
+   of a drawn trait.
+
+   **L 504's decline is upheld on a better instrument.** That lesson declined `gb_own` on lg12 in
+   October for costing 0.027-0.042 of score; here the score is level (+0.0063, inside the floor) and
+   what declines it is tier 1 (+0.0183) and the guard. Its compression gain is real and the largest
+   measured — slope 1.075, twin-donor r 0.769, the best of any arm — and it is simply not purchasable.
+
+   **Net for this body: the per-person level compression of ~0.86 is a STANDING LIMIT, not an open
+   candidate.** It is bounded below by the trait-draw noise floor (L 744/745: 18.37 mg/dL, of which
+   only 31% is linear in any drawn trait) and bounded above by this exchange rate. Closing it needs a
+   mechanism that moves a person's level WITHOUT net sink — which neither a drift nor a set point is,
+   and which nothing in the model currently supplies.
