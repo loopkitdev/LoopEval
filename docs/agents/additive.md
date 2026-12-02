@@ -659,7 +659,25 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
   CORRECTION, not on its sink**, at ~0.046 t70 per mg/dL if it acts through sensitivity and ~0.15 if it
   acts through a drift. The sentence this replaces — "the trade is a cohort property, not a choice of
   parameter" — generalised from three mechanisms that were all sinks.
-  **The closest any level mechanism has come: `ly1`** (`lvl_own` capped at |log k| <= 0.29, one sd of the
+  **A CANDIDATE NOW PASSES EVERY BAR: `lw1`, and the defect is TWO defects (L 757).** The per-donor level
+  gap has a cohort **OFFSET** (mean −4.64 mg/dL, twins run high) and a per-person **SPREAD** (compression).
+  Every arm before `lw1` corrected the full gap, so every correction was one-signed. Fitting the DEMEANED
+  gap corrects the spread alone (mean log k −0.0041 against `ly1`'s +0.0589 at equal magnitude) and
+  **the low-side cost is the net DIRECTION, not the magnitude**: size-matched, `ly1` cost t70 +0.315 and
+  `lw1` **+0.093 +- 0.080**, i.e. ~**0.014 t70 points per mg/dL** against 0.043-0.048 one-signed. So
+  **screen a level candidate on how ONE-SIGNED its correction is, not only on its size.**
+  `lw1` (templates `templates_pilot_resid_lw1.csv`, `--enable lvl_own`): held-out compression slope
+  **0.7163 -> 0.7716** on the donors' even 13-day blocks against **0.7721 +- 0.02 predicted before the
+  run**, held-out |gap| p50 12.92 -> 8.31, score **+0.0063** inside the floor, **tier 1 −0.0007** (the bar
+  that killed cz2, po2, lz1 and ly1), t54 +0.029, TIR −0.33 +- 0.48 inside draw scatter. Read t70 +0.093 as
+  small, not zero — the draws are −0.039 / +0.080 / +0.237.
+  **NOT YET THE REFERENCE, blocked on the two pools running different bodies.** `lvl_own` scales `se` AND
+  `si_d` — the insulin GAIN — and `templates_pilot_er3u.csv` has no `lvl` column, so `--enable lvl_own` is
+  **inert on the e pool** (verified bit-identical). Adopting it would gain-correct the cohort body and
+  leave the natural-experiment body alone: L 679/683's trap with a bigger lever, and L 743's
+  template-change exemption does not cover a gain change. **Fit `lvl_isf_mult` on `er3u` and re-measure
+  the change response before adopting.**
+  **Previously the closest: `ly1`** (`lvl_own` capped at |log k| <= 0.29, one sd of the
   ICE yardstick's own disagreement with `isf_true_tdd`) — **inside the guard at t70 +0.315 +- 0.055**,
   score +0.0090 inside the floor, TIR +0.887, bg_mean −3.56 toward the donors, and **40% of the per-person
   level error closed on donor blocks the fit never saw** (12.92 -> 7.77 mg/dL). It is declined only on
