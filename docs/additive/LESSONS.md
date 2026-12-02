@@ -7645,3 +7645,145 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    NO-OP" and FAILED the gates on four arms that were in fact fine. Re-run with `v*`: 112 of 112 differ,
    PASS. `sim_stats.csv` is written from a `v*` glob, so no number was affected. **A gate that greps for a
    known trap must not itself contain it: glob `v*`, never `v0*`, anywhere a seed can reach five digits.**
+
+739. **L 734's MECHANISM SURVIVES IN DIRECTION AND FAILS AS A MAGNITUDE LAW, AND THE PAIR REVERSES
+   OUTRIGHT — so do not build a force-cut arithmetic on the change half.** Job 471, the two
+   high-breakpoint arms on the e pool's 588 natural-experiment events against the matched `dye2`
+   control (`dye2` = the reference's own configuration before the renal cut, `day` ON, L 702).
+   Response ratio = the twins' median response to a settings edit over the field's, so 1.0 is the
+   field and above 1.0 is under-response. Gates passed: each arm's `enable` differs from the
+   control's by exactly the intended keys, and 120 of 120 sampled events differ bitwise, so no arm
+   is a silent no-op.
+
+   | arm | high-range force cut | mean | TIR | t70 | t54 | own pre-edit level |
+   |---|---|---|---|---|---|---|
+   | `dye2` control | — | 1.39 | 1.35 | **1.24** | 0.79 | 145.3 |
+   | `rcl1e` renal 1/6 (= kd2) | 11.5% | 1.33 | 1.37 | **0.97** | 0.74 | 147.9 |
+   | `sgb1e` `sg_g0` 180 | 14.0% | 1.34 | 1.40 | **1.07** | 0.60 | 148.4 |
+   | `pr1e` both | ~23.9% | **1.16** | 1.31 | **1.33** | 0.94 | 150.3 |
+
+   (Level-adjusted, i.e. each arm's own pre-edit glucose level divided out per L 638; raw t70 is
+   1.26 / 0.98 / 1.10 / 1.36.) **The registered ordering was t70 1.26 > 0.98 > ~0.88 [0.80, 0.95] >
+   ~0.70 [0.60, 0.80] and it FAILED on both new arms.** Three separate readings:
+
+   - **The direction claim survives.** The registered falsifier was `sgb1e`'s t70 landing within
+     ±0.05 of the control's 1.26; it came in at 1.10 raw, 0.16 away, so **the falsifier did not fire
+     and L 734's mechanism is NOT renal-specific**. Cutting the restoring force only above the band
+     where lows happen moves the t70 response toward the field whichever term supplies the cut.
+   - **The magnitude claim fails.** `sgb1e` removes 1.22x the force renal does and delivers 0.4x the
+     t70 gain (1.24 -> 1.07 against 1.24 -> 0.97). So the t70 response is not a function of
+     dwell-weighted force removed, and L 734's structural account cannot be turned into an exchange
+     rate. What differs between the two terms is WHERE in the high range they bite: renal is zero
+     below the person's own threshold and linear above it, while `sg_g0` 180 saturates the existing
+     linear term progressively (0.78 of the force at 236 mg/dL, 0.57 at 300, L 726), so it cuts
+     hardest at the very top where there is least dwell.
+   - **The pair does not compose — it REVERSES.** At ~23.9% of the force removed `pr1e`'s t70
+     response is 1.33, WORSE than the control's 1.24 and worse than either arm alone, against an
+     additive prediction of ~0.70. Its other rows move the opposite way: the mean response is the
+     best of any arm (1.16 against 1.39) and t54 the closest to the field (0.94 against 0.79).
+
+   **Read the pair's t70 with L 682 attached, not as a clean form effect.** `pr1e` drifts its own
+   pre-edit level +5.0 mg/dL, the largest of the four, and L 682 establishes that for a
+   force-CUTTING arm the level correction `ratio_ref x (level_ref/level_arm)` and the mechanism are
+   not separable, because that correction is derived for a fixed force. On top of that t70 is a
+   threshold-crossing statistic, so a level shift moves the density at the threshold in a way no
+   proportional correction captures (L 671 measured the same effect for CGM width). So the honest
+   statement is that the composition fails and this instrument cannot say why. **Nothing
+   operational hangs on it**: `sg_g0` 180 was already closed on dispersion at L 727 (bg_cv +1.91
+   against a registered "within ~1 point") and is not adopted, and the pair was never a candidate.
+   What job 471 buys is a bound on L 734 — quote it as a direction, never as a quantity.
+
+740. **THE REFIT COVERAGE DEFECT IS CONFIRMED AND THE FIX AS RUN IS DECLINED: full coverage closes the
+   level and pays for it on the low side, which is the guard.** Job 472, two `tmpl_cycle` refit
+   rounds from kd2's templates (`cyA0`/`cyA1` at seed0 0 and 168, n 168, so every donor gets exactly
+   two instances) then five held-out random draws `cy2` at seed0 1000 / 5000 / 9000 / 13000 / 17000.
+
+   **L 735's diagnosis is right, and every registered level gate passed.** Coverage 168 of 168
+   donors fitted against kd2's 121, with both refit logs now reading `twins 168`. Of the five draws'
+   per-person level deviations (median over people of twin bg_mean minus its own donor's, mg/dL),
+   the two worst at least halved as registered: draw 13000 **+3.896 -> +0.990** (bar <= +2.0) and
+   draw 17000 **+8.918 -> +3.788** (bar <= +4.5). The five-draw mean of SUM|median(twin - own donor)|
+   over TIR, bg_mean, t70, t54 and TDD fell **8.434 -> 5.582** (bar <= 6.0). Per draw the bg_mean
+   deviation moved −2.183 / −1.330 / −4.329 / −2.906 / −5.130, mean **−3.176 with SE 0.693**, so the
+   level effect is established and the falsifier — "if 13000 and 17000 do not improve, the uncovered
+   donors were not the cause" — did not fire.
+
+   **And `cy2` is not adoptable, on the row the cohort reference is not allowed to lose.** Over the
+   three scored draws, against kd2 on the same seeds:
+
+   | row | donors | kd2 | cy2 | delta (mean, SE over 3 draws) |
+   |---|---|---|---|---|
+   | t70 | 1.599 | 2.075 / 2.028 / 1.655 | 2.720 / 2.469 / 2.349 | **+0.593 (0.079)** |
+   | lows per day | 1.000 | 1.000 / 1.208 / 1.000 | 1.417 / 1.333 / 1.458 | **+0.333 (0.105)** |
+   | t54 | 0.190 | 0.219 / 0.240 / 0.150 | 0.243 / 0.236 / 0.291 | +0.054 (0.045) |
+   | bg_mean | 151.929 | 153.570 / 151.489 / 154.932 | 150.562 / 149.700 / 147.827 | −3.967 |
+   | TIR | 71.882 | 71.008 / 71.042 / 68.147 | 70.319 / 71.013 / 70.201 | +0.445 |
+
+   t70 and lows per day have the same sign on all three draws and both move AWAY from the donors;
+   t70's +0.593 is 1.7x its own between-draw sd of 0.358 (L 609), so it clears the n = 3 bar L 602
+   sets. t54 does not and should be quoted as not established. **The cohort level also overshoots in
+   the opposite direction**: kd2's median twin sat +1.4 mg/dL above the donors' 151.93 and cy2's sits
+   −2.5 below, so the per-person deviation improved while the cohort median crossed the target.
+
+   **The mechanism is explicit in the templates.** `resid_m`, the one constant drift per person the
+   refit fits, went from mean **−10.075 to −17.245** mg/dL/h with p10/p50/p90 **[−44.2, 0.0, 10.9] ->
+   [−62.4, −13.4, 22.3]** — a cohort-wide addition of 7.2 mg/dL/h of downward sink, and the median
+   person moved off zero for the first time. L 684 is the rest: a negative drift can only be opposed
+   by WITHHOLDING insulin and that saturates, so extra sink lands in low time. This is L 639's
+   finding from the other side — there the fit paid for a lost restoring force with constant drift
+   and doubled the lows; here it pays for a coverage gap and costs 0.59 t70 points.
+
+   **The score half of this job is NOT readable and the fault is mine**: my `run()` called `cohort`
+   and `validate` only, so `life_stats.csv` is absent on every `cy2` arm and `score.py` scored 37
+   rows instead of 51 — LESSONS 693's reduced-row-set trap, which that lesson records as having
+   reversed an arm's score sign once. On the 37-row set cy2 reads 0.325 / 0.338 / 0.365 against kd2's
+   0.279 / 0.303 / 0.310 with tier 1 much worse; **do not quote those**. The backfill is
+   post-processing only, no re-simulation, and runs as job 473(A). The level and guard rows above are
+   unaffected, because they are read from `sim_stats.csv` and `twin.csv` rather than from the scored
+   row set.
+
+741. **THE LEVEL REFIT'S TARGET IS NOISE-DOMINATED — reliability 0.586 — AND EVERY REFIT IN THIS
+   LINEAGE HAS RUN A GAIN OF 1.20 AGAINST IT, ROUGHLY TWICE THE SHRINKAGE-OPTIMAL VALUE.** This is
+   the cause of job 472's overshoot, it was measured for free off two arms already on disk, and it
+   is a standing property of the procedure rather than one job's tuning accident.
+
+   The two `tmpl_cycle` arms give every donor two instances that differ only in the trait draw, so
+   the per-donor level gap can be decomposed with no new compute. Over 168 donors, with the gap
+   defined as a twin's own bg_mean minus its donor's: the **per-instance** deviation has sd **19.97
+   mg/dL**, the **two-instance mean** has sd **21.96**, so the trait-noise variance is
+   `var(difference)/2` and the template-error (signal) sd is **16.81**. The reliability of the
+   quantity `lvl_resid.py` actually fits — the two-instance mean — is therefore
+   `signal / (signal + noise/2)` = **0.586**. Job 230 (which built kd2) and job 472 both exported
+   **`LVL_GAIN=1.20`**, rf2's inherited setting from job 134. So each round applies more than twice
+   the correction the evidence in its own target supports, and 41% of what it corrects is trait
+   noise.
+
+   **Directly demonstrated, both coverage groups crossed zero.** Splitting the per-person bg_mean
+   deviation over draws 1-3 by whether the donor's `resid_m` had ever been refitted at the renal
+   value (121 had, 47 had not):
+
+   | group | kd2 | cy2 | `resid_m` mean shift |
+   |---|---|---|---|
+   | previously fitted (121) | **+0.74** | **−1.08** | −13.989 -> −19.658 (−5.669) |
+   | previously UNfitted (47) | **+7.23** | **−4.23** | 0.000 -> −11.033 (−11.033) |
+
+   The 47 reproduce L 735's +7.23 exactly and then land at −4.23, so |error| fell only 42% where a
+   correctly damped fit lands near zero. And the cost is not confined to them: the previously-fitted
+   121 were pulled a further 5.67 mg/dL/h of sink for no good reason, and their t70 deviation rose
+   +0.33 against the 47's +0.41 — **the lows are the cohort-wide noise-fitting, not the newly
+   covered donors**.
+
+   **Three consequences for the record.** (1) kd2's apparent convergence to |gap| p50 **1.8** mg/dL
+   with twin-donor rho 0.99 is a fit to trait noise on the 121 donors it could see; measured on fresh
+   instances of all 168 the same templates read **13.1** at rho 0.67, worse than job 230's own first
+   round, and two rounds at gain 1.2 reach 3.2 / 0.93. (2) There is a floor no refit can beat: the
+   median |single-instance deviation| is **14.66 mg/dL**, so a fresh draw's per-person level will
+   never read better than about that, which is L 737's four-fold range on the paired instrument seen
+   from its source. (3) The gain should be set to the measured reliability, and more instances per
+   donor raise it — `signal/(signal + noise/k)` is 0.586 at k = 2, **0.74 at k = 4**, 0.81 at k = 6.
+   **Run the level rounds at a gain near the reliability of their own target, with at least four
+   instances per donor, and never read convergence on the draws the round was fitted on.** Job 473(B)
+   tests exactly this — gain 0.60, four instances per round — with the previously-unfitted 47's
+   deviation landing in [0.0, +2.5] as the discriminating gate and the registered falsifier that if
+   the t70 cost survives the damping then the low side is the honest price of full coverage and kd2
+   stays.

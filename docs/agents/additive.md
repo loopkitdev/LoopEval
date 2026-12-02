@@ -218,6 +218,28 @@ session rather than me.
   `seed mod len(T)`), added at L 531 for exactly this: one 168-person arm covers every donor, two at seed0 0 and
   168 give two instances of each. Adding random draws is not a substitute — five still leave 3.6% uncovered.
   **Fit the level rounds with `tmpl_cycle` and read convergence on a draw the fit never saw.**
+  **RUN AS JOBS 472 / 473 AND THE DIAGNOSIS IS CONFIRMED WHILE THE FIX AS FIRST RUN IS DECLINED
+  (L 740) — AND THE REASON IS A GAIN ERROR THAT AFFECTS EVERY REFIT IN THIS LINEAGE (L 741).**
+  `tmpl_cycle` does cover 168 of 168 donors (both refit logs now read `twins 168`) and it closes the
+  level: the two worst held-out draws' per-person bg_mean deviations at least halved as registered
+  (13000 **+3.896 -> +0.990**, 17000 **+8.918 -> +3.788**), the five-draw paired SUM|dev| fell
+  **8.434 -> 5.582**, and the paired bg_mean deviation moved **−3.176 +- 0.693**. But `cy2` costs the
+  GUARD: over three draws **t70 +0.593 +- 0.079** and **lows/day +0.333 +- 0.105**, same sign on all
+  three and both away from the donors (t70 donors 1.599, kd2 1.66-2.08, cy2 2.35-2.72), because
+  `resid_m` went from mean −10.075 to **−17.245** mg/dL/h and L 684's withholding saturates.
+  **THE CAUSE IS THE GAIN, measured off the two cycle arms with no new compute**: the per-donor level
+  gap has a per-instance sd of **19.97** mg/dL against a template-error sd of **16.81**, so the
+  two-instance mean the refit actually fits has reliability **0.586** — and job 230 and job 472 both
+  ran **`LVL_GAIN=1.20`**, rf2's inherited value, roughly twice the shrinkage-optimal gain. Both
+  coverage groups crossed zero (the previously-unfitted 47 **+7.23 -> −4.23**, the fitted 121
+  **+0.74 -> −1.08**), and the t70 cost is in BOTH groups, so the lows are cohort-wide noise-fitting
+  rather than the newly covered donors. Three rules follow. **Set the gain to the measured
+  reliability of its own target** (`signal/(signal + noise/k)`: 0.586 at k = 2 instances per donor,
+  **0.74 at k = 4**, 0.81 at k = 6), **use at least four instances per round**, and **treat
+  |single-instance deviation| p50 14.66 mg/dL as the floor** — no refit makes a fresh draw's
+  per-person level better than that, which is L 737's four-fold range seen from its source. It also
+  restates kd2's own convergence: its |gap| p50 **1.8** at rho 0.99 was in sample on 121 donors,
+  where the same templates read **13.1** at rho 0.67 on fresh instances of all 168.
 
 - **The state docs drift from the code and my own checks cannot see it** (L 666). LESSONS and this overlay
   are written when a result lands, so they are right about results; COMPONENTS and MODEL_GUIDE describe state,
@@ -267,6 +289,18 @@ session rather than me.
   (L 736): over five draws, refit-covered people, kd2's twins sit **+1.31 +- 0.30 mg/dL** further from their
   own donors than rf2's, the same sign on all five, while the composite paired SUM|dev| difference
   (+1.44 +- 0.86) is NOT established and TDD is marginally better. Do not quote the composite.
+  (3) **ITS CHANGE-RESPONSE MECHANISM IS BOUNDED TO A DIRECTION, NOT A QUANTITY (L 739, job 471).**
+  Two further high-breakpoint arms on the same 588 events: `sg_g0` 180 cuts 14.0% of the
+  dwell-weighted restoring force against renal's 11.5% and moves t70 only 1.24 -> **1.07**
+  level-adjusted, against renal's 1.24 -> 0.97 — so the registered ordering FAILED and the t70 gain
+  is **not** a function of force removed. The two together (~23.9%) **reverse**: t70 **1.33**, worse
+  than the control's 1.24, against an additive prediction of ~0.70, while their mean response is the
+  best of any arm (1.16) and t54 the closest to the field (0.94). The registered falsifier did not
+  fire (`sgb1e` t70 is 0.16 from the control, not within 0.05), so the mechanism is **not**
+  renal-specific and the direction holds for single cuts. Read the pair with L 682 attached — it
+  drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
+  are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
+  `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
 - **Current reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
   `templates_pilot_resid_kd2.csv`, `--set rcl_mult=0.16667,resid_mult=0.0`, binary pinned at
   runs/2026-11-07-additive-renal/loop-eval-renal, L 728). Score **0.340 / 0.382 / 0.396**, mean **0.373** against
