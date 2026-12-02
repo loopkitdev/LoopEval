@@ -32,8 +32,12 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
    `~/.loop-eval/jobq/`. Use **PAR=188**. The runner sets `PIN=1`, so each sim's engine and plant are pinned
    together to one 8-core group. For a new engine binary, point the arms at a `~/bin/pin-<name>` wrapper (copy
    an existing one) or pinning is skipped. Unpinned, 188 sims run slower than 144.
-4. **Wait and fetch**: `wait_job.sh NN_name.sh` (with `run_in_background`), then `psync.sh pull <run dir>`.
-   `status.sh` shows the queue.
+4. **Score in parallel**: in the job, replace `python gen.py score` with
+   `python ~/.loop-eval/jobq/pscore.py <path to gen.py>` (same environment variables, same output). The built-in
+   scorer uses 8 threads in one process and leaves the box idle for ~15 minutes per 4,000 runs; `pscore.py` takes
+   seconds. Run all trainings' sims before scoring any of them.
+5. **Wait and fetch**: `wait_job.sh NN_name.sh` (with `run_in_background`), then `psync.sh pull <run dir>`.
+   `status.sh` shows the queue; `loadreport.sh [hours]` summarizes the box's one-minute load log per job.
 
 ## Rules
 
