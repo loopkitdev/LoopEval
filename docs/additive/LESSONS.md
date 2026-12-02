@@ -8064,3 +8064,50 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    and a missing module look exactly alike. Assert the directory and test-import the package before
    doing any work, the same way the `--enable k=v` traps (L 554, 660) are caught by checking the
    built object rather than trusting the setting.
+
+748. **cz2 IS DECLINED ON A PROPERLY SPECIFIED PRE-REGISTRATION, AND THE TRADE IS NOW QUANTIFIED: it
+   removes per-person level compression ENTIRELY and costs the low side more than one draw-sd.**
+   Job 477, three draws neither arm had seen (seed0 21000 / 25000 / 29000; the refit used cycle seeds
+   0-671 and job 473 validated on 1000-17000), with the compression slope registered as the primary
+   fidelity bar and the adoption rule fixed in the script before any number existed. This exists
+   because job 473's two failing gates were BOTH badly specified by me — one demanded a sign its own
+   derivation never implied, the other used the paired deviation that L 744 then showed is
+   noise-dominated — and L 705's rule is that the answer to a bad bar is a new registration, never a
+   re-read of the old one.
+
+   | registered bar | kd2 | cz2 | result |
+   |---|---|---|---|
+   | **(P)** compression slope, diff >= +0.07 | **0.855 +- 0.059** (r 0.621) | **1.017 +- 0.050** (r 0.745) | **+0.162 PASS** |
+   | **(S)** weighted score, diff <= +0.010 | 0.366 / 0.382 / 0.376 -> 0.3747 | 0.397 / 0.375 / 0.347 -> 0.3730 | **−0.0017 PASS** |
+   | **(T)** tier 1, diff <= +0.010 | 0.203 / 0.219 / 0.227 -> 0.2163 | 0.288 / 0.180 / 0.200 -> 0.2227 | +0.0063 PASS |
+   | **(G1)** t70, diff <= +0.36 (1 draw-sd) | — | +0.829 / +0.437 / +0.077 | **+0.448 FAIL** |
+   | **(G2)** lows/day, diff <= +0.19 | — | +0.333 / +0.292 / +0.125 | **+0.250 FAIL** |
+
+   **The fidelity result is better than first measured and the cost is worse.** cz2's slope of
+   **1.017 +- 0.050** is 1.000 within error: the twins track their donors' levels one-for-one, which
+   no configuration of this body has done before, with twin-donor r 0.621 -> 0.745. The gain
+   replicates (+0.162 here against +0.143 on job 473's five draws) and it is score-POSITIVE. But t70
+   costs +0.448 against job 473's +0.200 — the earlier figure was the optimistic end of the draw
+   distribution — and the sign is now the same on **six of six draws across both tests**, so the cost
+   is established, not scatter. t70 is a primary target in AGENTS.md, not only a guard, so this is a
+   loss on an optimization target and the registered rule declines it. **kd2 remains the reference.**
+
+   **The exchange rate, which is the part worth keeping.** Between the two arms the refit adds 4.39
+   mg/dL/h of cohort-mean `resid_m` sink and buys +0.162 of slope for +0.448 t70 points and +0.250
+   lows/day. Interpolating linearly, the point that just meets the t70 bar sits at ~80% of cz2's sink
+   and would read slope ~0.985 — i.e. **a partial refit would land essentially ON the guard bar**,
+   which is not a robust place to adopt from, so do not go looking for the intermediate gain. This is
+   L 742's statement with numbers on it: the level and the low side are two ends of `resid_m`'s SIZE,
+   the trade between them is tight, and **the way out is not a better-tuned constant but L 642's open
+   direction — holding the donor's level with something glucose-dependent** — with L 678's identity
+   still the standing objection to that (such a holder raises `lam` and damps the change response).
+
+   **One caveat on the instrument itself**: kd2's own compression slope reads **0.855 +- 0.059** on
+   these three draws against **0.741 +- 0.037** on job 473's five. The slope is far more stable than
+   the paired deviation (L 744) but it is not draw-free, so quote it with its draw set and pool at
+   least three. The cz2 - kd2 DIFFERENCE is what replicated (+0.143, +0.162), not the levels.
+
+   **Procedure note, for the next candidate that looks like this.** The honest sequence here was:
+   register bars, fail them, discover the bars were wrong, register BETTER bars on NEW draws, and
+   accept the verdict. That cost one extra job and produced a defensible decline instead of a
+   contestable adoption. It is what L 705 is for.
