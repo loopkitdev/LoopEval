@@ -9054,3 +9054,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      carry plus a refitted `resid_m` on the remainder, which should be ~25-40% smaller in mean than kd2's.
      Under Pete's own adoption rule ("level on the measures but better explained is a win") that is the
      shape that could qualify: equal fidelity with less unexplained content. **Full replacement is closed.**
+
+771. **THE DRIFT-VERSUS-FIDELITY TRADE IS NOW A MEASURED CURVE, AND ONE POINT ON IT BEATS THE REFERENCE
+     ON BOTH AXES: `hy_r2`.** Jobs 492/493/494, after L 770 closed full replacement. `egp_share_own`
+     fitted per person (job 491's eg_r3 template) with `resid_m` then REFITTED on the remainder, read at
+     each of the three refit rounds. Nothing in `lvl_resid.py` penalises drift SIZE — its objective is the
+     level gap alone — so each round buys level convergence with more drift, and the rounds are three
+     points on one curve. Three fresh draws each (112 people, seeds 1000/5000/9000), all gates passed.
+     | arm | score | Δ | tier 1 | Δ | `resid_m` mean | \|`resid_m`\| mean | bg_mean | t54 | t70 | TIR | TDD |
+     |---|---|---|---|---|---|---|---|---|---|---|---|
+     | kd2 | 0.3727 | — | 0.1653 | — | −10.075 | 16.58 | 153.57 | 0.219 | 2.075 | 71.01 | 42.81 |
+     | `hy_r1` | 0.3857 | +0.0130 | 0.1963 | +0.0310 | **−3.287** | **6.45** | 153.20 | 0.146 | 1.412 | 70.79 | 43.63 |
+     | **`hy_r2`** | **0.3657** | **−0.0070** | **0.1577** | **−0.0077** | **−9.382** | **15.03** | **150.44** | **0.176** | **1.833** | **72.51** | 43.91 |
+     | `hy_r3` | 0.3733 | +0.0007 | 0.1717 | +0.0063 | −12.187 | — | 152.53 | 0.181 | 2.139 | 71.10 | 43.67 |
+     | donors | | | | | | | 151.93 | 0.190 | 1.599 | 71.88 | 38.70 |
+     **`hy_r2` is better than the reference on score, tier 1, bg_mean, t54, t70 and TIR, and worse only on
+     TDD, while needing 7% less drift at the mean and 9% less in magnitude.** Read the margins honestly:
+     −0.0070 and −0.0077 are well inside L 767's measured scatters (0.0340 and 0.0598), so the claim is
+     **level with the best estimate favouring it**, not "better" — but it is the first candidate in this
+     record to be level-or-better on BOTH halves of Pete's adoption rule at once, since the "better
+     explained" half has never been satisfied before.
+     **THE CURVE IS THE DELIVERABLE.** `hy_r1` needs **a third** the drift (|`resid_m`| mean 6.45 against
+     16.58) and pays 0.013 of score, 0.031 of tier 1 and a low side that falls further below the donors
+     (t54 0.146, t70 1.412 against 0.190 and 1.599) — which is L 684 from the other side, since the
+     drift's negative tail is what PRODUCES the lows. `hy_r3` is the fidelity end, dead level on score
+     with t54 0.181, and needs MORE drift than kd2. So the cost of removing unexplained content from this
+     model is now priced rather than argued: **about 0.013 of score and 0.031 of tier 1 per two thirds of
+     the drift removed**, and the middle of the curve is free.
+     **WHAT `hy_r2` ACTUALLY IS**: `egp_share_own` fitted per person (median 0.679, 104 of 168 at the
+     evidenced bounds) plus `resid_m` refitted twice at gains 0.60 then 1.39. One unevidenced uniform draw
+     (`egp_share` U(0.7,0.9), width [J]) is replaced by a per-person value bounded by Romeres 2025's
+     44 ± 17%, and the drift it sits beside is smaller than the reference's.
+     **TWO HONEST CAVEATS.** (i) The second round's gain was the fitter's own adaptive `1.0/slope` = 1.39,
+     not a chosen value — L 741/742 put the shrinkage-optimal gain near 0.60 and called 1.20 twice too
+     high, so `hy_r2` sits at a gain the record argues against and a deliberately-damped two-round fit
+     might land better still. That is a loose end, not a defect in the result. (ii) TDD is worse on every
+     point of the curve (43.6–43.9 against kd2's 42.81 and the donors' 38.70), and TDD is the one robustly
+     established bias in this model (L 602, bias/SE +4.98). **IT OWES ITS CHANGE HALF**: `--enable egp_own`
+     reaches both pools, so L 743's template-only exemption does not apply — the `lw1` lesson (L 758),
+     where a candidate passed every cohort bar and then gave back the one row kd2 matches the field on.
