@@ -381,3 +381,11 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    **Swift port** (LoopAlgorithm 6ecbce0, LoopEval bf9e7038; params pl_rc / band_k / rw_f in --candidate-loop-adaptive):
    parity fixture guard_runway within 1e-15 of the reference; on the generator (i001–i003, oc0) in-process equals the
    Python reference to every digit with the ports on, and equals job 433's c48eaa05 with them off.
+30. **gr's guard + runway values are a flat optimum for Loop Adaptive; keep them (2026-12-02).** One-setting sweep
+   around gr's values (runway fraction 0.4 / 1.0, runway start 130 / 170, band gain 0.5 / 1.5, post-low RC cut ×1 / ×0)
+   on the generator, GloPos, training 0, 163 donors, engine bf9e7038 on pete-simbox (job 474; its baselines reproduce
+   the Mac's job 466 within 0.05 of gap). Gap over the gr2 dial at equal t<70, no entries / entries: off +4.5 / +7.2, gr's
+   values +4.8 / +8.1, every variant +4.6–4.8 / +7.8–8.6. Paired against gr's values every change is within ±0.3 TIR;
+   weakening the runway (0.4, or from 130) or dropping the post-low cut costs 0.1–0.3, and the best variant (runway 1.0,
+   entries: ΔTIR +0.04, Δt<70 −0.05, Δt<54 −0.03) is noise-sized on one training. Pete chose gr's values, so Loop
+   Adaptive and LoopAlgorithm share one definition of guard + runway. runs/2026-12-02-adaptive-tune (score_oc0.txt).
