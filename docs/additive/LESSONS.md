@@ -8111,3 +8111,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    register bars, fail them, discover the bars were wrong, register BETTER bars on NEW draws, and
    accept the verdict. That cost one extra job and produced a defensible decline instead of a
    contestable adoption. It is what L 705 is for.
+
+749. **THE HEADLINE CHANGE-RESPONSE RATIO DOES VIOLATE L 680's OWN RULE, AND IT IS HARMLESS — the
+   published e-pool numbers stand and nothing needs restating.** Job 478, an estimator check with no
+   simulation. `score_change.py` fits the field slope on five covariates (`x`, `l_cr`, `dtgt`,
+   `d_ice`, `fieldpre_mean`) and the twin slope on three, so every ratio in this record pairs a
+   level-conditioned field slope with an unconditioned twin slope — exactly what L 680 forbids ("a
+   ratio of two regression slopes needs both conditioned on the same covariates"), and the twin side
+   has the analogue available, since `preds()` computes `own_mean` per event and never uses it.
+
+   **The gate passed**: the harness reproduces dye2 at 1.373 / 1.326 / 1.264 / 0.813 and rcl1e at
+   1.323 / 1.355 / 0.976 / 0.745 against the published 1.37 / 1.33 / 1.26 / 0.81 and
+   1.32 / 1.36 / 0.98 / 0.75. **And the registered null holds**, most importantly for the reference:
+
+   | arm | mean | TIR | t70 | t54 | largest move |
+   |---|---|---|---|---|---|
+   | **rcl1e (= kd2, the reference)** | 1.323 -> 1.331 | 1.355 -> 1.368 | 0.976 -> **0.966** | 0.745 -> 0.740 | **0.013 — all null** |
+   | dye2 (control) | 1.373 -> 1.386 | 1.326 -> 1.347 | 1.264 -> 1.235 | 0.813 -> 0.794 | 0.029 |
+   | sgb1e | 1.332 -> 1.340 | 1.383 -> 1.398 | 1.099 -> 1.073 | 0.605 -> 0.597 | 0.026 |
+   | pr1e | 1.147 -> 1.157 | 1.288 -> 1.308 | 1.355 -> 1.329 | 0.956 -> 0.937 | 0.026 |
+
+   **The reason is in the first line of the output and it is the general lesson: an omitted covariate
+   can only bias a slope through its correlation with the regressor, and `corr(x, own_mean)` is
+   +0.044 to +0.053** — essentially zero across all four arms. The twins' own pre-edit level simply
+   does not track the edit size, so conditioning on it changes nothing. Every row of the current
+   reference moves by at most 0.013, and the four rows that cross my 0.02 bar move 0.021-0.029, far
+   inside these ratios' own bootstrap CIs (±0.3 to ±0.6, L 471/680). So **L 734's "t70 lands on the
+   field" survives unchanged at 0.966-0.976, and no e-pool figure in this record needs redoing.**
+
+   **What the third column shows is worth keeping, because it is the opposite result.** Dropping the
+   level covariate from BOTH sides moves everything a lot — dye2 mean 1.373 -> 1.528, TIR 1.326 ->
+   1.554, rcl1e mean 1.323 -> 1.473 — so the FIELD-side level covariate is doing real work and must
+   stay. The asymmetry is harmless; the covariate itself is not optional. **Check an omitted
+   covariate's correlation with the regressor before assuming a specification error matters, and
+   check what dropping it from both sides does before assuming it does not.**
