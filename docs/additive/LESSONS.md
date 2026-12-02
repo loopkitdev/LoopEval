@@ -9010,3 +9010,47 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      collapse, not the mechanism. (iii) UNREFIT — `resid_m` still carries kd2's values, so by L 597 these
      level gains are not a verdict. But that is the POINT here rather than a flaw: the proposal is to
      REPLACE `resid_m`'s offset with a fitted `egp_share`, not to add one on top of the other.
+
+770. **`egp_own` DECLINED as a full replacement for the drift — in the registered failure mode — but the
+     mechanism is CONFIRMED and it absorbs 39% of the cohort offset. The binding constraint is the
+     EVIDENCED RANGE, not the mechanism.** Pete asked for the unexplained constant drift to be explained
+     by existing factors (2026-12-02) and approved this test. Job 491: `resid_m` zeroed for all 168 donors,
+     `egp_share_own` fitted in its place over three `tmpl_cycle` rounds at four instances per donor (so
+     every donor is covered — L 735/740's lottery closed, `twins 168` every round), gain 0.74 (L 741's
+     reliability at k=4), fitted on the donors' ODD blocks. Code `egp_own`, off by default, frozen at
+     a15e7656. Every gate passed: knob live in all four `cohort.json`s, `resid_m` zero and every other kd2
+     column untouched, and `truth.bg` differing for 112 of 112 against each matched reference draw.
+     **THE FIT WORKS AND THE LEVER'S AUTHORITY IS INDEPENDENTLY CONFIRMED.** |gap| p50
+     **15.78 -> 6.77 -> 6.75** with twin-donor rho **0.611 -> 0.817 -> 0.813**, converged. And the slope the
+     fit measures BETWEEN rounds is **+59.87 mg/dL per unit share** against job 490's independently
+     measured **+55.7** — agreement within 7% from two different instruments, which settles the magnitude.
+     On the comparable all-168 fresh-instance instrument kd2's own per-donor level reads |gap| p50 13.1 at
+     rho 0.67 (L 740), so **a named physiological parameter holds the donors' levels about twice as well as
+     the unexplained drift did** on that instrument.
+     **AND IT LOSES ON THE COHORT, consistently and outside the noise.** Score 0.3727 -> **0.4197**
+     (+0.047, worse on 3 of 3 draws, against L 767's score sd 0.0340); tier 1 0.1653 -> **0.2520**
+     (+0.087, worse on 3 of 3, against sd 0.0598). Both established, not unresolved. Draw 1 rows against
+     the donors: bg_mean 153.57 -> **158.30** (donors 151.93), TDD 42.81 -> **44.11** (38.70), TIR
+     71.01 -> **69.20** (71.88), t70 2.075 -> **1.090** (1.599), t54 0.219 -> **0.092** (0.190),
+     lows/day 1.000 -> **0.667** (1.000). **Every one of those moved the WRONG way against L 768's
+     established direction** (level down, insulin down, TIR up, lows up).
+     **WHY, and it is the registered reason (W5).** The evidenced range [0.62, 0.95] — Romeres 2025's
+     44 +- 17% mapped through L 195 — cannot reach the strong-sink tail. I predicted 68 of 168 at the clip
+     from `resid_m * 0.69 / 55.7`; the realised fit clips **104 of 168**, because the level gap with the
+     drift removed is wider than that arithmetic implied (gap p10 -36.1 against a predicted -30.5). So
+     62% of donors end at a bound carrying an uncorrected level error, the cohort ends HIGHER than kd2,
+     and the low side collapses — which is L 684 from the other side: `resid_m`'s negative tail is what
+     PRODUCES the lows (night t70 by |`resid_m`| quartile 0.54 / 0.21 / 1.29 / 7.58%), so removing the
+     drift removes them.
+     **WHAT IT IS WORTH, QUANTIFIED.** The cohort-wide offset went from a mean gap of **-8.61 to -5.24**
+     mg/dL across the fit, so `egp_share` absorbs **39%** of it, and the drift still needed on the
+     remainder is about **-7.6 mg/dL/h at the mean** against kd2's -10.075. Taken with the load — measured
+     1.10-1.14x the donors' and worth about -3.0 mg/dL of the ~8.4 the drift carries, i.e. ~35% (L 769) —
+     **the two named factors together could account for most of the COHORT OFFSET and none of the
+     per-person TAIL.** That is the precise answer to Pete's question: the half of `resid_m` that L 725
+     called "a cohort-wide offset dressed as per-person variation" is explainable by named factors; the
+     per-person spread is not, and it is the same half L 686 searched 111 and 102 columns for in vain.
+     **THE NEXT STEP, registered here before running: the HYBRID** — `egp_own` fitted for what it can
+     carry plus a refitted `resid_m` on the remainder, which should be ~25-40% smaller in mean than kd2's.
+     Under Pete's own adoption rule ("level on the measures but better explained is a win") that is the
+     shape that could qualify: equal fidelity with less unexplained content. **Full replacement is closed.**
