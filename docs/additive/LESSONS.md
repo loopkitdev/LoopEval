@@ -8609,3 +8609,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      and before any arm was spent on it** — which is L 694's rule working as intended. L 680's 0.63 and
      L 635-642's `sg_kappa` remain the only account of the damped change response, and `sg_kappa` remains
      unadoptable because it doubles the lows.
+
+761. **WHY THE PER-PERSON LEVEL SPACE IS EXHAUSTED, IN ONE DICHOTOMY (synthesis of L 744-760, no new
+     compute).** `calibrate` (`person.py:165`) fixes `ib` from the donor's own `basal_true`, so any
+     per-person term that moves a twin's level must do it either by adding glucose flux at a fixed insulin
+     effect, or by changing the insulin effect itself. There is no third place to put it, and both corners
+     are now priced on BOTH halves:
+
+     | | moves the level by | cohort t70 cost | change-half cost |
+     |---|---|---|---|
+     | **drift** (`resid_m`; `gb_own` lands here too, a rest point being a net sink) | adding flux | **0.152** t70 pts per mg/dL — `cz2`, `gw2`, `po2` all fail the +0.36 guard | **none by construction** — template-only, and the pools share zero donors (L 743) |
+     | **gain** (`lvl_own`; `ke`/`vi`/`sg` variants land here, all scaling dose response too) | scaling insulin effect | **0.046** one-signed, **0.014** mean-zero — `lw1` passes every cohort bar | **t70 0.97 -> 1.33**, and L 759 shows it is the HETEROGENEITY, not the level keying |
+
+     So the cheap corner on one half is the expensive corner on the other, and the two prices have
+     different causes: the drift exhausts Loop's withholding authority (L 684, suggestive), while the gain
+     term damps the t70 change response through per-person heterogeneity as such (L 759, registered and
+     fired). **A mechanism that beats both has to move the fasting balance without adding flux and without
+     scaling the dose response, and the ODE's deviation form forbids the first half of that** — L 678
+     already records that no knob raises the insulin-independent glucose INPUT, which is why `gb_own`
+     reduces to a sink. That is the closure, and it is structural rather than a tally of declined arms.
+     **Do not re-propose here without naming which corner the mechanism occupies and quoting the other
+     half's price.** The one genuinely open question left is narrower than the direction: whether the
+     change-half damping can be avoided at a heterogeneity small enough to still move the level usefully,
+     which L 755's rate (0.014 t70 per mg/dL mean-zero) and L 759's constraint together say is a question
+     about curvature in `log k` — testable in open loop against `physiology.Body` in the style of L 676,
+     with no controller in the path, and NOT run.
