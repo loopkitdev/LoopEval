@@ -604,6 +604,19 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
 
 **Status (Pete 2026-10-20): usable with LoopEval.** The limits below are documented, not blocking. They are:
 - **(t70 / excess shallow lows REMOVED as a limit, L 607: bias −0.004 at five draws.)**
+- **PRICE ANY CANDIDATE'S LOW-SIDE COST FROM ITS UNREFIT LEVEL DRIFT, BEFORE SPENDING A REFIT
+  (L 751).** The `resid_m` refit's sink costs **0.105 t70 points per mg/dL/h**, measured across THREE
+  mechanistically unrelated interventions — a per-person fitted constant (`cz2`), a per-donor
+  physiological rest point (`gb_own`), and a behavioural pump-suspend component (`pump_off`) — at
+  0.1020 / 0.1047 / 0.1066, a spread of 4.4%. So the low-side cost is a pure function of how much net
+  sink the refit adds and is **blind to what made it add it**. The +0.36 t70 guard (one between-draw
+  sd, L 609) therefore permits **3.45 mg/dL/h of sink whatever the mechanism**. This is the
+  quantitative form of L 597: level-mediated effects do not merely vanish at the refit, they are
+  CHARGED at a fixed and now known rate. **Screen a candidate on its unrefit level drift and decline
+  anything whose implied sink exceeds ~3.4 mg/dL/h without running the refit at all.** It also closes
+  the re-examination L 741 opened: `pump_off` re-run at the corrected gain of 0.60 fails WORSE
+  (tier 1 +0.033 against +0.022 at gain 1.20), so the refit's GAIN was not what killed the gains of
+  L 604 / 629 / 639 / 667 / 710 — their declines stand on their merits and no arm is owed to them.
 - **PER-PERSON LEVEL COMPRESSION ~0.86, AND IT IS A STANDING LIMIT RATHER THAN AN OPEN CANDIDATE
   (L 744, 748, 750).** Regress each twin's mean glucose on its own donor's: the slope is **0.855 +-
   0.059** (twin-donor r 0.621) pooled over three draws, where 1.000 is no compression — so twins of
