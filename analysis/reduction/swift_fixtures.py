@@ -94,5 +94,6 @@ run("gsl", dict(gsl=80.0, gsl_settings=1), 4, 0.5, False, None, 75.0, 3)
 run("habit", dict(hab_k=0.4, hab_ref=0.3), 9, 0.0, False, None, None, 4)
 run("habit_gsl_override", dict(hab_k=0.2, hab_ref=0.3, gsl=80.0, use_target=1, use_override=1), 8, 0.3, True, [105.0, 115.0], None, 5)
 run("guard", dict(guard=1), 4, 0.6, False, None, None, 6, artifacts=True, max_bolus=1.0)
+run("guard_runway", dict(guard=1, band_k=1.0, pl_rc=0.3, rw_f=0.7), 4, 0.5, False, None, 75.0, 8)
 run("guard_habit_gsl_override", dict(guard=1, hab_k=0.2, hab_ref=0.3, gsl=80.0, use_target=1, use_override=1), 8, 0.6, True,
     [105.0, 115.0], 75.0, 7, artifacts=True, max_bolus=1.5)
