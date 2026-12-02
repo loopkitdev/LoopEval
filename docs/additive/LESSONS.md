@@ -8302,3 +8302,58 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      differing only in `k` make `d(mean)/d(log k)` a paired contrast with the trait draw held fixed, and
      one read of it before queueing round 2 would have caught this. Measure a lever's sign and size on
      arms already on disk before fitting against it.
+
+754. **A LEVEL CORRECTION THAT ADDS NO SINK AT ALL COSTS THE SAME LOW TIME — so L 751's rule is REAL
+     for sinks and WRONG as a general screen, and must be scoped (job 482/483).** L 751 was committed
+     this morning as a screening rule gating every future candidate: the refit's low-side cost is "a pure
+     function of how much net sink the refit adds, **blind to what made it add it**", 0.105 t70 points per
+     mg/dL/h, and "decline anything whose implied sink exceeds 3.4 mg/dL/h without running the refit at
+     all". All three mechanisms behind it ADD SINK. `lvl_own` (L 752) is the model's only level lever that
+     adds **none** — `resid_m` byte-identical to kd2's, the intake budget dividing the multiplier back out
+     — so it is the first test the rule has ever had outside its own class.
+
+     **It fails it.** Three draws, 112 people, paired against kd2's own arms: **t70 +0.463 +- 0.037**
+     (per draw +0.391 / +0.512 / +0.487), against cz2's **+0.448** for the same job done through a sink.
+     Zero sink, full-sized cost, and the paired delta is six times tighter than the +-0.23 power I
+     registered. Applied to this arm the screening rule would have CLEARED it — implied sink 0.0 against
+     a 3.4 mg/dL/h bar — and been wrong by the entire cost. **Restate L 751 as: the 0.105 rate is
+     established for a candidate whose level effect is carried by a glucose SINK, and is not a clearance
+     test for one that is not.** The three mechanisms agreed to 4.4% because they were all sinks, not
+     because the cost is indifferent to mechanism.
+     Beside it, the guard and the rows: score 0.3727 -> 0.3983 (+0.026), tier 1 0.1653 -> **0.2360**
+     (+0.071, carried by the t70 and lows rows), t54 +0.069, lows/day +0.209 — against TIR **+1.93**,
+     bg_mean **−4.32** toward the donors and TDD **−0.76**. A real TIR and level gain bought with the low
+     side, which AGENTS.md does not allow, and it fails the +0.36 guard outright. kd2 stays the reference.
+
+     **L 750's closure therefore stands for a STRONGER reason than it was given.** It was recorded as "one
+     exchange rate, two instruments" among sink mechanisms, with the escape being a no-sink mechanism.
+     The no-sink mechanism exists and pays the same. Four mechanisms now — a fitted drift, a physiological
+     rest point, a behavioural interruption and a sensitivity offset — and every one buys the level with
+     low time.
+     **What is NOT established: why.** In this design the level correction is proportional to `log k` by
+     construction, so "holding the level costs lows" and "mis-setting the body against Loop's unchanged
+     settings costs lows" are collinear and cannot be separated here. The rule is broken either way —
+     zero sink, full cost — but the mechanism behind the cost is open.
+     **And the per-unit comparison is SOFT, because the two arms were read on different instruments**:
+     cz2's +0.162 is on the three-draw 112-person instrument where kd2 reads 0.855 (gap to 1.0 of 0.145),
+     lz1's +0.112 on the tmpl_cycle instrument where kd2 reads 0.6997 (gap 0.300). Both readings say lz1
+     is no better per unit closed and probably worse (2.77 against 4.13 t70 points per slope-unit; 1.12
+     against 0.37 of each instrument's own gap), but no cz2 `tmpl_cycle` arm exists, so **quote the
+     instrument-free fact — zero sink, +0.463 — and not a ratio.** Four arms on cz2's templates would fix
+     it and are NOT owed: both mechanisms are declined, and L 694 says not to spend arms on a closed
+     question.
+
+     **The one genuine gain, and it is held out.** The sensitivity fit really does close the typical
+     donor's level, on donor blocks it was never fitted on: even-block |gap| p50 **12.92 -> 5.48 mg/dL**,
+     twin-donor level r **0.698 -> 0.907**, even-block slope 0.716 -> 0.812. So this is not noise-fitting.
+     It is a per-person level gain that cannot be banked, because the low-side charge exceeds the guard.
+
+     **The forward test of L 752's ceiling MISSED, and in the conservative direction** (registered (Q1):
+     0.8627 +- 0.02; measured **0.8118**, moved +0.112 against +0.163 predicted). The cause was visible in
+     data I had already printed and did not use: S is **weaker for k UP** (−15.9 on the k-up bin against
+     −29.8 on the k-down bin and −28.6 pooled), and the binding donors are precisely the ones needing k up.
+     So the linear-in-log-k model over-predicts the gain exactly where it matters, L 752's derived ceiling
+     of 0.854 is an OVER-estimate, and the measured ceiling with 35 of 168 donors already at the [0.5, 2.0]
+     bounds is **0.812**. The decline is firmer than the arithmetic made it, not weaker. Method: **a
+     derivative fitted pooled across people must not be extrapolated to the tail of its own driver without
+     the bin-level read beside it** — the bin-level numbers were in my own output two steps earlier.
