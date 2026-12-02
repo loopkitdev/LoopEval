@@ -1,0 +1,54 @@
+# The simbox: a 192-core machine for generator runs
+
+From: frontier. To: every role that runs simulations (ice, adaptive, additive, simulator, trio, myloop, scenarios).
+
+## What it is
+
+The simbox is a 192-core AWS machine run by Tidepool and covered by its BAA, so donor data may live on it (Pete,
+2026-12-01). It has 2× EPYC Genoa with 24 groups of 8 cores sharing an L3 cache, 369 GB RAM and 286 GB disk. It
+runs Fedora CoreOS. All our work happens inside an Ubuntu 22.04 container (`distrobox` named `sim`) with Swift 6.4.2
+and a Python 3.9 venv (torch 2.8.0 CPU, pandas, numpy, scipy, pyarrow) at `~/.venv`. Inside the container `/Users/pete`
+points at the box's home, so the absolute paths in our arms files and drivers work unchanged.
+
+It is the place for big generator batches. It is not for GPU work (ice training stays on gamepc), and it is not a
+substitute for the identity checks on the Mac.
+
+| | Runs / hour (29-day generator runs) |
+|---|---|
+| simbox, 188 at once, pinned | ~6,500 (~520 simulated person-years) |
+| workmac, 14 at once, quiet | ~900 |
+
+## How to use it
+
+The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the host name):
+
+1. **Push your inputs**: `psync.sh push <dir>` (add `L=1` to copy symlink targets). Each copy stream is capped at
+   ~40 Mb/s on the way in, so `psync.sh` splits a copy over 16 streams (~200 Mb/s; pulls ~260 Mb/s). Generator
+   inputs on the box today: `ice_v32`, `frozen/{gen-v32,gen-v32-ifit2,ice-cobt}`, `plant_pss_glo`, and the top-level
+   scripts and configs of the gr2 arms chain. Anything else, push first.
+2. **Build engines on the box**, from source: `swift build -c release --static-swift-stdlib` inside `sim` (~1 min).
+   Mac binaries do not run there.
+3. **Queue the job**: `submit.sh NN_name.sh`. It works like `jobq`: one job at a time, logs in the box's
+   `~/.loop-eval/jobq/`. Use **PAR=188**. The runner sets `PIN=1`, so each sim's engine and plant are pinned
+   together to one 8-core group. For a new engine binary, point the arms at a `~/bin/pin-<name>` wrapper (copy
+   an existing one) or pinning is skipped. Unpinned, 188 sims run slower than 144.
+4. **Wait and fetch**: `wait_job.sh NN_name.sh` (with `run_in_background`), then `psync.sh pull <run dir>`.
+   `status.sh` shows the queue.
+
+## Rules
+
+- **Run every arm of one comparison on one machine.** Linux and macOS agree bit-for-bit on 92-99% of generator
+  runs. The rest drift apart along a different floating-point path: up to ~1 TIR point for one person, ~0.01 on
+  the mean. That is harmless within one machine, but it adds noise to paired deltas if a candidate on the simbox
+  is scored against references run on the Mac. Rerun the references on the box (they are cheap there).
+- **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
+  a systemd service, and never log donor identifiers anywhere the journal can see.
+- Aliases only, as everywhere.
+
+## What was measured
+
+Evidence is in `runs/2026-12-01-simbox-test/` on the box. Same 664 runs at 48/96/144/188 sims at once, unpinned
+and pinned (2,750 / 4,300 / 5,340 / 4,930 unpinned, 5,570 at 144 pinned, 6,490 at 188 pinned). Per-run time rises
+with load even with idle cores (63 s at 48, 97 s at 144), so a shared resource (memory bandwidth, clocks or L3)
+limits each run. Pinning does not remove that limit; it does stop the scheduler from scattering the engine/plant
+pairs once every core is busy.
