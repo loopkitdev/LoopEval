@@ -7909,3 +7909,47 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    templates leave a single twin 18.4 mg/dL from its donor and cap r at 0.791. Closing THAT needs the
    person sampler to draw traits conditioned on the donor rather than from the population, which is
    a different change from anything in this record.
+
+745. **THE NOISE FLOOR IS MOSTLY NOT THE TRAIT DRAW, SO L 744's PROPOSED FIX HAS A CEILING: conditioning
+   every drawn trait on the donor would take the floor from 18.4 to only 15.2 mg/dL.** The four
+   `tmpl_cycle` instances per donor make this the one place in the project where the exposure under
+   test is genuinely RANDOMIZED — the same donor, four independent trait draws — so a within-donor
+   correlation here is an experiment, not L 686's cross-sectional screen and not L 654's manufactured
+   dependence. 672 person-runs over 168 donors; each person's level deviation and each of its numeric
+   body and trait fields demeaned within donor, which removes the donor's own level and the template
+   error by construction and leaves exactly the draw.
+
+   (The demeaned sd reads **15.92** mg/dL against L 744's **18.37**; these are the same quantity, since
+   demeaning with k = 4 shrinks the sd by `sqrt(3/4)` = 0.866 and 18.37 x 0.866 = 15.91. Not a
+   discrepancy — quote 18.37 as the unbiased within-donor figure.)
+
+   **22 of 59 numeric fields vary within donor; 37 are donor-fixed and drop out** (the behavior rates
+   among them, since they come per donor from the templates — so none of them can be a driver here).
+   Against a Bonferroni threshold of |r| 0.135 at 22 tests, five survive:
+
+   | drawn field | r (within donor) | mg/dL per sd of its own draw |
+   |---|---|---|
+   | **`sg`** glucose effectiveness | **−0.442** | **−6.88** |
+   | `se` | +0.258 | +3.92 |
+   | `kappa` | −0.170 | −2.15 |
+   | `si_d` insulin sensitivity | −0.180 | −1.84 |
+   | `gb` basal glucose | +0.138 | +1.63 |
+
+   **`sg`'s draw alone is 19.5% of the floor's variance, and the five together are 31.2%** (full rank,
+   condition number 1.2 — the `matmul` warnings numpy emits here are the spurious kind L 726 already
+   documents, with every input verified finite). So the residual after perfectly conditioning all
+   five on the donor is **15.23 mg/dL**, against 18.37 now.
+
+   **Two consequences.** (1) **`sg` is the single biggest lever and the evidenced fix is nearly
+   worthless here**: L 635 reads the evidence as log-sd **0.39** against the live draw's **0.50**, and
+   narrowing it that far removes 7.6% of the floor's variance — 18.37 to **17.65** mg/dL, a 4% cut.
+   Its MEDIAN is the large term (0.0045 against the evidence's 0.00247) and that change is already
+   measured and rejected, since `sg_mult` 0.55 doubles the lows (L 639). So do not expect the SG
+   indictment to buy per-person level fidelity even when it is eventually acted on. (2) **69% of the
+   floor is not linear in any drawn trait**, and the most likely home for it is plain realization
+   noise over a 14-day window — different meal times, sensor noise and low events for the same person
+   — which no trait conditioning can touch and only a longer window shrinks. **That split is the open
+   question and it is NOT separable from any arm on disk**, because one seed drives the traits and the
+   realization together; it needs an arm that fixes traits per donor and varies only the realization
+   seed, which no current switch provides. Until that exists, treat "draw traits conditioned on the
+   donor" as worth at most 3 mg/dL of the 18.4 and price it accordingly before building it.
