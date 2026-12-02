@@ -7953,3 +7953,57 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    realization together; it needs an arm that fixes traits per donor and varies only the realization
    seed, which no current switch provides. Until that exists, treat "draw traits conditioned on the
    donor" as worth at most 3 mg/dL of the 18.4 and price it accordingly before building it.
+
+746. **L 708's THREE-PARAMETER "GLOBAL VELOCITY SCALE" IS NOT CONSTRUCTIBLE, AND THE REASON IS
+   STRONGER THAN THE ONE L 708 GAVE: the carb appearance per gram is ALGEBRAICALLY PINNED by the
+   per-donor carb-sensitivity fit, so `vg` cannot touch the meal path at all.** Checked at the call
+   sites with no compute, because L 708 is itself a withdrawal caused by not checking them.
+
+   L 708 left one construction standing — "scaling every velocity means scaling `sg`, `si_d` and
+   `1/vg` together" — and L 713 lists the short-scale / post-entry motion direction as closed with
+   "nothing in the model does this". The ODE at `physiology.py:519` confirms L 708's reading of the
+   structure: with the reference's switches off, `vg` divides ONLY the mass-flux group
+   (`egp - egp_b - uex + ra + util_drop`), never `ge` or the insulin term. But `person.py:365-367`
+   then calibrates bioavailability and volume together against the donor's measured meal response:
+
+       f_cal = csf_target * bw * bp.vg / 1000.0
+       if f_cal > 1.0: bp = bp.scaled(f=1.0, vg=1000.0 / (bw * csf_target))
+       else:           bp = bp.scaled(f=max(f_cal, csf_f_floor))
+
+   So where the floor does not bind, **`f / vg = csf_target * bw / 1000`, with no dependence on `vg`
+   whatever** — and carb appearance reaches glucose as `ra / vg` with `ra` proportional to `f`. A `vg`
+   multiplier therefore leaves the meal path EXACTLY unchanged. Measured over the 168 donors:
+
+   | branch | share | what a `vg` multiplier does |
+   |---|---|---|
+   | `f_cal > 1`: `vg` recomputed from `csf_target`, drawn `vg` discarded | **34%** | nothing at all — a complete no-op |
+   | `0.3 < f < 1`: `f` absorbs the calibration | **62%** | meal path exactly unchanged; EGP / exercise velocity does scale |
+   | `f` clipped at the 0.3 floor (L 716/717) | 4% | the clip breaks the pinning, so the meal path does scale |
+
+   **This CORRECTS L 708's reason.** That lesson withdrew the `vg` candidate on the ground that
+   "lowering `vg` speeds RISES and not falls and would WORSEN the asymmetry", treating appearance as
+   scaling with `1/vg`. It does not: the calibration cancels it for 96% of the cohort. The candidate
+   is still withdrawn, more firmly, and for a different reason. Note the side effect worth knowing
+   separately: the drawn `vg` — lnN(log 1.88, 0.15) — is **discarded for a third of the cohort**, and
+   realized `vg` is p10/p50/p90 **1.24 / 1.74 / 2.15** against a drawn median of 1.88, with a LARGER
+   spread among the overwritten people (0.358) than the lognormal supplies, because `csf_target` and
+   body weight drive it.
+
+   **What remains constructible is `sg` and `si_d` together, and it is response-neutral and
+   counter-evidenced in the useful direction.** Scaling both by k multiplies `lam` by k and the
+   insulin flux at the operating point by k, so L 678's `R = flux / lam` is EXACTLY unchanged — a
+   joint disposal scale cannot move the change response, which is the half that needs it. It does
+   move dispersion as `sigma / sqrt(2 lam)`, i.e. by `1 / sqrt(k)`, so k ~ 1.16 would bring kd2's
+   `bg_cv` 37.3 back onto the donors' 34.65 at no cost to prediction. **But raising `sg` is exactly
+   what L 635 indicts** (the draw is already ~1.8x the evidence's median), and the evidenced
+   direction — lowering it — raises dispersion, which is L 639's measured result from the other side.
+   **So the dispersion overshoot the renal adoption introduced cannot be repaired by any velocity
+   scaling in the evidenced direction**, which is a direct answer to the hypothesis Pete registered
+   in L 729: the "other factors" that might explain it are not here.
+
+   **Net: the short-scale / post-entry velocity direction is now closed structurally, not just
+   empirically.** The meal path's velocity is pinned by a per-donor fit, the disposal path's is
+   pinned by the dispersion identity, and no third path exists. Do not spend an arm on a velocity
+   lever; L 713's requirement — raise the 5-min increment while HOLDING `vol_cluster_60m` and
+   `bg_cv` — needs a new evidenced mechanism or new data, and now also needs one that does not act
+   through either pinned path.
