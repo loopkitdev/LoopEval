@@ -604,6 +604,23 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
 
 **Status (Pete 2026-10-20): usable with LoopEval.** The limits below are documented, not blocking. They are:
 - **(t70 / excess shallow lows REMOVED as a limit, L 607: bias −0.004 at five draws.)**
+- **PER-PERSON LEVEL COMPRESSION ~0.86, AND IT IS A STANDING LIMIT RATHER THAN AN OPEN CANDIDATE
+  (L 744, 748, 750).** Regress each twin's mean glucose on its own donor's: the slope is **0.855 +-
+  0.059** (twin-donor r 0.621) pooled over three draws, where 1.000 is no compression — so twins of
+  high-running donors run low and vice versa. **Use this slope, not the paired SUM|dev| of L 610 and
+  not r**, both of which are dominated by trait-draw noise (L 744: per-instance deviation sd 18.37
+  mg/dL against a template-error sd of 17.19, so a single twin sits as far from its own donor as two
+  donors sit from each other); pool at least three draws, since the per-draw slope scatters 0.57-1.10.
+  **Two mechanisms have been measured against it and BOTH are declined on the guard, at the SAME
+  exchange rate**: refitting `resid_m` harder (`cz2`, slope -> 1.017) and keying the rest point to the
+  donor's quiet nights (`gw2` = `gb_own`, slope -> 1.075, the largest gain measured). Per mg/dL/h of
+  added `resid_m` sink they agree to within 6% on the gain (0.0369 / 0.0349 slope points) and 3% on
+  the cost (0.1020 / 0.1047 t70 points), so **the trade is a cohort property, not a choice of
+  parameter** — L 727's "all on the same line" on the level side. The +0.36 t70 guard permits 3.44
+  mg/dL/h of sink, i.e. slope 0.975 at best, and the t70 cost's own between-draw scatter is ~+-0.35,
+  so an arm tuned to that boundary exceeds the bar on half of all draws. **Do not spend another arm
+  here.** Closing it needs a mechanism that moves a person's level WITHOUT net sink, which neither a
+  drift nor a set point is.
 - twins of tight-control donors run high, and twins need **3.5–4.4%** more insulin than their donors — **measured
   paired against each twin's own donor on the current reference (L 598): +1.40 / +1.40 / +1.67 U/day at a matched
   glucose level, where the long-standing "5–8%" and a cohort-median "+10%" both overstate it.** Basal withholding is
