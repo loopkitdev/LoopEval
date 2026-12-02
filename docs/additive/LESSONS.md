@@ -8007,3 +8007,60 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    lever; L 713's requirement — raise the 5-min increment while HOLDING `vol_cluster_60m` and
    `bg_cv` — needs a new evidenced mechanism or new data, and now also needs one that does not act
    through either pinned path.
+
+747. **A TWO-SLOPE RATIO CANNOT BE STRATIFIED AT THIS POOL'S SIZE: the test's own control failed, so
+   the `sg`-graded response question is INCONCLUSIVE — and my registered prediction was mis-derived
+   besides.** Job 476 (474 and 475 were the same job crashing; see the end of this entry). The idea
+   was good and cost no simulation: `sg` is drawn as `sg_mult * exp(N(log 0.0045, 0.5))` with no
+   template input (`person.py:270`), so within an arm it is random with respect to the donor, and
+   re-fitting `score_change.py`'s field/twin slope ratio within terciles of each twin's own `sg`
+   would adjudicate L 638 (closed loop: a uniform `sg` cut's gain was ENTIRELY its own level drift)
+   against L 682 (open loop, matched level: structurally x1.36). 580 events, both `dye2` and `rcl1e`,
+   the same events in each tercile because the arms share `ARM_EVSEED` and so draw identical traits.
+
+   **THE CONTROL FAILED AND THAT DECIDES IT.** The field slope is a property of the donor's real
+   record and cannot know about our draw, so it had to come out flat across terciles. It does not:
+
+   | row | field slope, low / mid / high `sg` | span |
+   |---|---|---|
+   | mean | −22.10 / −28.51 / −19.24 | 1.48x |
+   | TIR | +11.31 / +10.91 / **+5.33** | 2.12x |
+   | t70 | **+0.24** / +3.81 / +2.17 | **15.7x** |
+
+   So the three strata are not comparable, and the twin-side numbers cannot be read as an `sg`
+   effect. The bootstrap CIs say the same thing directly — the ratio intervals run [0.66, 2.00],
+   [−0.25, 2.35], [−0.44, 1.18] — because at ~193 events against 5 covariates the field slope is
+   simply too noisy. **This is L 611's limit in a new form: the natural-experiment half is bounded by
+   the FIELD, not by compute, and the 588 events support ONE pooled slope, not three.** More draws
+   cannot help and neither can stratification, so do not try to subset this instrument again — by
+   `sg`, by anything. Note also what the t70 row's 15.7x span means on its own: the e pool's FIELD
+   t70 response is wildly heterogeneous across events (one third of them average +0.24 against the
+   pooled +2.00), which strengthens L 614's rule to report a pool's own field response before using
+   it, and makes t70 the row least able to carry a subset analysis.
+
+   **MY REGISTERED PREDICTION WAS ALSO WRONG, AND SEPARATELY SO.** I derived it from the tercile
+   medians of a lognormal as x0.807 / 1.000 / 1.239 of the median, giving a 1.41x span. The REALIZED
+   tercile medians are 0.00279 / 0.00465 / 0.00761, i.e. **x0.62 / 1.03 / 1.69** — a 2.73x span, so
+   the identity actually predicts the high tercile's response at **0.420** of the low's, not 0.708.
+   **Derive a pre-registration from the REALIZED distribution, which is free to compute, never from
+   the nominal one**; I had the arms on disk and could have read the quantiles before registering.
+
+   **What the twin side suggests, held loosely and NOT to be cited while the control fails**: the
+   high-`sg` tercile's twin response is 0.661 (dye2) / 0.611 (rcl1e) of the low tercile's on the mean
+   row, and the high tercile also runs ~10 mg/dL lower (own pre-edit mean 139.0 against 149.7), so
+   level-adjusted the form carries **0.712 / 0.665** against the identity's 0.420 — the response
+   falls with `sg`, in the predicted direction, but roughly 1.6-1.7x less steeply than `R = flux/lam`
+   with `sg` at 80% of `lam` requires, and non-monotonically (the mid tercile is 0.900 / 1.166).
+   If that survived a valid design it would matter, because it would say `sg` is NOT 80% of the
+   restoring gain at the margin that sets the response. It needs an exogenous design — the open-loop
+   probe of L 676, swept over `sg` at a matched level — not a subset of this pool.
+
+   **Two self-inflicted faults in getting here, both worth the line.** (1) Job 474 ran its Python
+   heredoc with no status check, so the runner logged **`done`** on an analysis that had crashed on
+   its first event. A job whose measurement fails must FAIL; a green job with a traceback in its
+   output is worse than a red one. (2) Jobs 474 and 475 then failed IDENTICALLY because I exported
+   `PYTHONPATH=$EP/frozen655/analysis` while `$EP` is the `change_e` subdirectory and `frozen655` is
+   its SIBLING — and **Python ignores a nonexistent `PYTHONPATH` entry silently**, so a wrong path
+   and a missing module look exactly alike. Assert the directory and test-import the package before
+   doing any work, the same way the `--enable k=v` traps (L 554, 660) are caught by checking the
+   built object rather than trusting the setting.
