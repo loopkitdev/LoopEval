@@ -649,8 +649,24 @@ decision that moves it without new evidence is Pete's `ge_order` 3 trade.
   phenomenon (twins run +11.8 / +8.6 / +3.3 / −5.2 mg/dL against their donors by donor-level quartile,
   needing k 1.51 / 1.35 / 1.12 / 0.835) and the tail needs 2.7-3.6x the donor's own ICE yardstick. Its one
   real and held-out gain is the typical donor's level: even-block |gap| p50 **12.92 -> 5.48 mg/dL**, r
-  0.698 -> 0.907, on blocks never fitted. **Do not re-propose a level mechanism here without a route past
-  the low side; four unrelated ones have now paid for it.** Per mg/dL/h of
+  0.698 -> 0.907, on blocks never fitted.
+  **AND THE TRADE IS NOT A COHORT PROPERTY AFTER ALL — IT IS 3.3x CHEAPER THROUGH SENSITIVITY THAN
+  THROUGH A SINK (L 755), SO THIS DIRECTION IS OPEN.** Per mg/dL of per-person level correction the low
+  side charges **0.152** t70 points through a `resid_m` drift and **0.0456** through body sensitivity. The
+  sink figure is L 751's 0.105 per mg/dL/h divided by the sink-to-level gain, measured off `cz2` against
+  `kd2` over the same 336 people at **0.69 mg/dL of mean per mg/dL/h** (corr +0.856); the sensitivity
+  figure is two dose points on one mechanism (0.0431, 0.0482). **Screen a level candidate on its LEVEL
+  CORRECTION, not on its sink**, at ~0.046 t70 per mg/dL if it acts through sensitivity and ~0.15 if it
+  acts through a drift. The sentence this replaces — "the trade is a cohort property, not a choice of
+  parameter" — generalised from three mechanisms that were all sinks.
+  **The closest any level mechanism has come: `ly1`** (`lvl_own` capped at |log k| <= 0.29, one sd of the
+  ICE yardstick's own disagreement with `isf_true_tdd`) — **inside the guard at t70 +0.315 +- 0.055**,
+  score +0.0090 inside the floor, TIR +0.887, bg_mean −3.56 toward the donors, and **40% of the per-person
+  level error closed on donor blocks the fit never saw** (12.92 -> 7.77 mg/dL). It is declined only on
+  **tier 1 +0.0267** against job 221/230's "mean tier 1 level or better", a failure registered in advance.
+  Templates `templates_pilot_resid_ly1.csv`; usable at `--enable lvl_own` where per-person level fidelity
+  is the question, as `ex_abs` is for exercise. **A mechanism cheaper than 0.046 per mg/dL would land
+  this**, so re-propose here WITH an exchange rate, not without one. Per mg/dL/h of
   added `resid_m` sink they agree to within 6% on the gain (0.0369 / 0.0349 slope points) and 3% on
   the cost (0.1020 / 0.1047 t70 points), so **the trade is a cohort property, not a choice of
   parameter** — L 727's "all on the same line" on the level side. The +0.36 t70 guard permits 3.44
