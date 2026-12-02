@@ -8433,3 +8433,50 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      question for Pete, and the tier-1 bar (+0.0267) is the same verdict arrived at by arithmetic. What
      `ly1` IS, and what the overlay now records it as, is a usable switch where per-person level fidelity
      is the question — 40% of the held-out level error for a priced, guard-passing low-side cost.
+
+757. **THE PER-PERSON LEVEL DEFECT IS TWO DEFECTS, AND THE CHEAP HALF PASSES EVERY REGISTERED BAR
+     (job 485).** Every level arm before this one — `cz2`, `gw2`, `po2`, `lz1`, `ly1` — corrected the FULL
+     per-donor gap, whose cohort mean is **−4.64 mg/dL** (twins run high), so every correction was
+     ONE-SIGNED: net more sensitive, or net more sink. That bundles a cohort-wide **OFFSET** with a
+     per-person **SPREAD** (compression, the twin-on-donor slope, L 744's instrument). Fitting the
+     DEMEANED gap separates them: `lw1` has mean log k **−0.0041** against `ly1`'s **+0.0589** at the same
+     correction magnitude (mean |corr| 6.48 against 6.54 mg/dL), same yardstick-derived cap
+     (|log k| <= 0.29), `resid_m` byte-identical, 0 of 168 donors at the [0.5, 2.0] clip.
+
+     **The cost is the NET DIRECTION, not the magnitude.** Size-matched, `ly1` cost t70 **+0.315** and
+     `lw1` costs **+0.093 +- 0.080** — 3.4x apart at equal |correction|, which is the contrast the two arms
+     were built to make. So what buys low time is making the cohort net-more-sensitive (or net-more-sink);
+     correcting each person's deviation about the cohort mean is **~0.014 t70 points per mg/dL against
+     0.043-0.048 one-signed**. Read `+0.093` as SMALL, not zero: the draws are −0.039 / +0.080 / **+0.237**
+     and it only just clears the registered <= +0.10 window.
+     *(The reader's auto-branch printed "concentrated in the large corrections" — that label is wrong for
+     this design, since `ly1` and `lw1` are matched on size and differ in sign. The sign is the finding.)*
+
+     **All four registered bars pass, and the forward prediction landed.** Held-out compression on the
+     donors' EVEN 13-day blocks, which the fit never saw: slope **0.7163 -> 0.7716** against **0.7721 +-
+     0.02 predicted** before the run, and |gap| p50 12.92 -> 8.31 (36%); in sample 0.6997 -> 0.7590 against
+     0.7605 predicted. Score **+0.0063** inside the 0.010 floor; **tier 1 −0.0007**, level — the bar that
+     killed `cz2` (+0.005), `po2` (+0.033), `lz1` (+0.071) and `ly1` (+0.027). Guard: t54 +0.029,
+     lows/day +0.069. TIR **−0.329 +- 0.48** and bg_mean −1.09, both well inside the between-draw scatter
+     (TIR sd 2.19, L 609) — and bg_mean is NOT expected to move, since the offset is left in by design.
+     So this is Pete's "level on the measures but better explained is a win" case, on the measures.
+
+     **ADOPTION IS BLOCKED ON ONE THING, and it is not a bar.** `lvl_own` scales `se` AND `si_d` — the
+     body's insulin GAIN (verified: x1.1056 on both for the first pilot donor) — not merely its level. The
+     e-pool templates (`templates_pilot_er3u.csv`, 457 donors) carry **no `lvl` column**, and
+     `--enable lvl_own` there is **inert** (verified: `si_d` bit-identical with the switch on). So adopting
+     `lw1` as the reference would run a **gain-corrected body on the pilot cohort and the old body on the
+     natural-experiment pool** — L 679/683's trap (`day` ON for the cohort, OFF for the e pool, which
+     invalidated every e-pool number until L 724) with a bigger lever. L 743's rule does not rescue it:
+     that rule exempts a pilot TEMPLATE change because the pools share zero donors, and it is right about
+     the level, but a per-person insulin-gain change is not level-only. **Owed before adoption: fit
+     `lvl_isf_mult` on `er3u` and re-measure the change response.** Until then `lw1` is a passing candidate,
+     not the reference, and kd2 stays.
+
+     **Correction to L 755/756.** I wrote that anything cheaper must "shift the fasting balance WITHOUT
+     scaling the dose gain", and that no mechanism in the model does it. `lw1` does not do it either — it
+     still scales the gain. What it does is make the gain change **mean-zero across the cohort**, so the
+     dose overshoot cancels in aggregate while each person's level still moves toward their own donor's.
+     The specification should have been about the cohort-mean sign of the correction, not about avoiding
+     the gain. That is why the 3.3x of L 755 and this 3.4x are the same phenomenon seen twice: both
+     contrasts differ in how one-signed the correction is.
