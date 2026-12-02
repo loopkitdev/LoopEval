@@ -8573,3 +8573,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      L 755) bounds its NOISE, which widens an observed spread, so deconvolution could as easily say the
      true spread is NARROWER, and that arithmetic decides the sign of the whole idea; (2) whether a
      spread correction can avoid t70, since (V1) says the t70 cost follows the heterogeneity itself.
+
+760. **L 759's FORWARD CANDIDATE IS DEAD ON ARITHMETIC — THE SPREAD IS NOT TOO NARROW — AND WHAT SURVIVES
+     IS A CAUTION ABOUT THE INSTRUMENT (no compute, templates only).** L 759 proposed that `lwp1`'s gain
+     on the mean and TIR change response meant the twins' per-person sensitivity SPREAD is too narrow,
+     shrunk by the closed-loop attenuation the overlay records, and that a named correction keyed to that
+     would be the candidate. L 759 also named the arithmetic that decides the sign. It decides against:
+
+     | quantity (log scale, 168 donors) | sd |
+     |---|---|
+     | ICE yardstick `isf_true` | **0.619** |
+     | the person's OWN titrated setting `isf` | 0.512 |
+     | the 1800 rule on TDD `isf_true_tdd` | 0.369 |
+     | yardstick NOISE, from its 0.413 disagreement with the TDD rule, split evenly | 0.292 |
+     | **deconvolved TRUE spread** `sqrt(0.619^2 − 0.292^2)` | **0.546** |
+     | what the BODY actually carries (clipped ratio x setting, plus `j_isf` lognormal 0.10) | **0.600** |
+
+     So the yardstick is **already wider** than what these people titrated their own Loops to (0.619
+     against 0.512), and the body carries **0.600 against a deconvolved true spread of 0.546**. The spread
+     is at or above the estimate, not below it. `lwp1` added |log k| ~0.22 on top, taking the body to
+     ~0.66 — i.e. it improved the change-response ratio while making the per-person sensitivity
+     distribution **less** realistic. The attenuation reading does not rescue it either: `log yard` on
+     `log setting` has slope **0.896** with corr +0.741, which is not the strong shrinkage the story needs.
+
+     **What that means, and it is a caution rather than a candidate.** The two-slope change-response ratio
+     can be moved toward the field by adding per-person insulin-gain heterogeneity that is NOT real. This
+     is the same class of defect as L 638's level trap — there an arm's own pre-edit level inflated its
+     ratio, and the fix was to quote the level-only expectation beside it — but a second channel, and one
+     nothing in the record had noticed: **report an arm's per-person sensitivity SPREAD beside its change
+     response, and treat a ratio gained by widening that spread as an artefact until the spread is shown
+     to be right.** The plausible mechanism stays as L 759 left it (convexity in log k, so mean-zero
+     heterogeneity raises the mean response by Jensen) and stays untested; what is now measured is that
+     the heterogeneity which produces the gain is excess, not deficit.
+     **So the direction opened in L 759 is closed in the same session it was opened, on free arithmetic
+     and before any arm was spent on it** — which is L 694's rule working as intended. L 680's 0.63 and
+     L 635-642's `sg_kappa` remain the only account of the damped change response, and `sg_kappa` remains
+     unadoptable because it doubles the lows.
