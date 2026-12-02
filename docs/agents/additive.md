@@ -202,6 +202,22 @@ session rather than me.
   called the same change level (0.372 → 0.370). Every rejection of 2026-11-01 holds on this instrument
   (`cr_tau_off` 2.34, joint fit 2.40, `sg_h_lo` 2.93/3.57, `pro_g_own` 5.41), and `unl_mult` 0.70 + refit is confirmed
   as the only real TDD lever (paired TDD +0.40 against +1.49) at the cost of the level (bg_mean −1.63).
+  **BUT READ IT ON FIVE DRAWS AND READ THE ROWS, NOT THE SUM (L 737).** rf2's own SUM|dev| over five draws is
+  **2.47 / 2.57 / 3.04 / 7.10 / 9.85** — a four-fold range, because the instrument is dominated by how well a
+  per-donor fitted constant transfers to an unseen draw of that donor's other traits. One or three draws cannot
+  carry a verdict here, which is L 567 / 609's rule for the cohort rows, never before applied to this one. And
+  L 610's "removes the trait-draw variance entirely" is too strong: the paired TIR deviation's between-draw sd is
+  **1.69 / 1.81** against the cohort TIR's 2.19, a 17–23% reduction. Every pairwise SUM|dev| comparison quoted
+  above and below rests on one or two draws and should be re-read on five before it decides anything.
+- **THE LEVEL REFIT COVERS ITS DONORS BY LOTTERY — FIT IT WITH `tmpl_cycle` (L 735).** `resid_m` is fitted per
+  DONOR, and L 525's procedure ("three level rounds on two draws") draws donors WITH REPLACEMENT: two draws of
+  112 from 168 cover an expected 123.7, and job 230's logs say `twins 121` in every round, so **47 donors (28%)
+  still carry their pre-renal value**. A fresh draw is then ~26–30% unfitted and those people run **+7.23 mg/dL
+  above their own donors**. Worse, convergence is then read on the very draws it was fitted on, so L 729's
+  "a fourth round would not pay" is in sample. `cohort.py` honours **`tmpl_cycle`** (twin *i* takes template row
+  `seed mod len(T)`), added at L 531 for exactly this: one 168-person arm covers every donor, two at seed0 0 and
+  168 give two instances of each. Adding random draws is not a substitute — five still leave 3.6% uncovered.
+  **Fit the level rounds with `tmpl_cycle` and read convergence on a draw the fit never saw.**
 
 - **The state docs drift from the code and my own checks cannot see it** (L 666). LESSONS and this overlay
   are written when a result lands, so they are right about results; COMPONENTS and MODEL_GUIDE describe state,
@@ -239,6 +255,18 @@ session rather than me.
   the old templates were fitted at the old renal value. **Nothing else in this file has been re-measured against
   kd2**, so read every other figure here as rf2's and say which body a new number is on. A candidate screen
   already run on rf2 needs no redo, but it cannot be compared with one run on kd2.
+  **TWO THINGS ARE NOW MEASURED ON IT (2026-12-01, jobs 469 / 470).** (1) **Its CHANGE RESPONSE, and the renal
+  cut lands t70 on the field** (L 734): on the e pool's 588 events against the matched `dye2` control, mean
+  1.37 -> 1.32, TIR 1.33 -> 1.36, **t70 1.26 -> 0.98**, t54 0.81 -> 0.75, where the field is 1.0. Read row by
+  row: the mean gain is mostly its own +2.6 mg/dL level drift (level-only expectation 1.35), TIR is slightly
+  worse than its own level expectation, and **t70 is the whole result — the form carries 1.24 -> 0.98**. The
+  mechanism is that renal clearance acts ONLY above the renal threshold, so cutting it raises `flux` without
+  weakening the restoring gain in the range where lows happen, which is also why job 221's guard held where
+  every other force cut doubled the lows. So L 727's "all on the same line" is about COST; the BENEFIT is
+  localised to the glucose range the cut sits in. (2) **A per-person LEVEL cost the adoption did not price**
+  (L 736): over five draws, refit-covered people, kd2's twins sit **+1.31 +- 0.30 mg/dL** further from their
+  own donors than rf2's, the same sign on all five, while the composite paired SUM|dev| difference
+  (+1.44 +- 0.86) is NOT established and TDD is marginally better. Do not quote the composite.
 - **Current reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
   `templates_pilot_resid_kd2.csv`, `--set rcl_mult=0.16667,resid_mult=0.0`, binary pinned at
   runs/2026-11-07-additive-renal/loop-eval-renal, L 728). Score **0.340 / 0.382 / 0.396**, mean **0.373** against

@@ -7538,3 +7538,110 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
     cut). **And the cut is not a free TIR gain even here**: t70 goes UP +0.26, so it buys range and costs
     low time, and the arm is unrefit, so L 604 / 597 say the `resid_m` refit hands the level and the TDD
     back. Do not read `u85_gr2`'s absolute TIR of 72.46 against the reference.
+
+734. **THE CURRENT REFERENCE'S CHANGE RESPONSE, MEASURED AT LAST, AND IT LANDS t70 ON THE FIELD — THE
+   FIRST TIME ANY ARM HAS DONE THAT WITHOUT THE LOW-SIDE CATASTROPHE.** `kd2` became the reference on
+   2026-11-07 and every change-response figure on record was still rf2's. Job 469 ran the renal cut on the
+   e pool's 588 events against `dye2`, job 203's matched day-ON control, on one frozen tree (frozen655,
+   which HAS the knob), one pinned binary and the same per-event seeds; gates passed (enable diff exactly
+   `rcl_mult`, 120 of 120 events differing). It is the cut UNREFIT on purpose: the kd2 `resid_m` refit
+   exists only for the PILOT templates and the e pool has its own (er3u), so this is the force cut alone,
+   which is also what job 221's cohort arms were.
+
+   | row | dye2 | rcl1e | level-only expectation | field |
+   |---|---|---|---|---|
+   | mean | 1.37 | 1.32 | 1.35 | 1.0 |
+   | tir | 1.33 | 1.36 | 1.30 | 1.0 |
+   | t70 | 1.26 | **0.98** | 1.24 | 1.0 |
+   | t54 | 0.81 | 0.75 | 0.80 | 1.0 |
+
+   **Read row by row, because the identity predicts they move together and they do not.** The MEAN gain is
+   mostly its own +2.6 mg/dL level drift — observed 1.32 against a level-only 1.35, so the form carries
+   only 1.35 -> 1.32. TIR gets slightly WORSE than even its level expectation (1.30 against an observed
+   1.36). **t70 is the whole result: 1.26 -> 0.98 against a level-only 1.24, so the form carries
+   1.24 -> 0.98** and the twins' low-side response to a settings edit now sits on the field
+   (1.02 [0.53, 1.57] on the plain scorer, so best measured, not established — L 611's limit, which more
+   draws cannot narrow). Per-person ranking of the mean response improves too, rho +0.30 -> +0.34.
+
+   **WHY, and it is a structural claim with consequences.** The renal term acts ONLY above the person's
+   renal threshold. Cutting it raises the insulin-mediated share of disposal (`flux`, the numerator of
+   L 678's `R = flux / lam`) at the operating point while leaving the restoring gain BELOW the threshold
+   untouched. So it buys response where L 678 says response must be bought, and it does not weaken the
+   defense in the range where lows happen. **That explains what job 221 recorded and could not account
+   for** — the guard HELD for this cut (t54 0.188 against the donors' 0.190, t70 and lows/day flat) where
+   every other force cut doubled the lows — and it predicts precisely what job 469 found: the gain lands
+   on the low-side ROW, not spread across rows.
+
+   **So L 727's closure is about COST, not benefit.** "Four shapes, all on the same line" is true of the
+   dispersion price, which tracks total `lam` removed whatever supplies it. The BENEFIT side was never
+   measured for any of the four; it is now measured for one, and it is NOT proportional to total force
+   removed — it is localised to the glucose range the cut sits in. The cost/benefit ratio therefore CAN
+   differ between shapes of equal cost, which reopens one specific thing and nothing else:
+   **`sg_g0` 180 with `sg_km` 63.2 has the same high-range property (guard held, t54 0.178, L 727) and its
+   change response has never been measured.** That is the next arm. Do not read this as reopening
+   low-range force cuts, whose low-side cost is measured and large.
+   (`rcl1e`, job 469, `runs/2026-10-31-additive-gesplit/score_rcl1e_lvl.log`.)
+
+735. **THE `resid_m` REFIT COVERS ITS DONORS BY LOTTERY, AND ITS CONVERGENCE HAS ALWAYS BEEN READ IN
+   SAMPLE.** `resid_m` is fitted per DONOR. L 525's standing procedure is "three level rounds on two
+   draws", and job 230 followed it: `lvl <in> <out> $R/<arm> $R/<arm>_5k` at every round, draws 1000 and
+   5000 only. Donors are drawn WITH REPLACEMENT, so two draws of 112 from 168 donors cover an expected
+   `168*(1 - e^(-224/168))` = **123.7**; all three refit logs say **`twins 121`**. **47 donors (28%) never
+   moved from their pre-renal value**, which is what the procedure must leave, not an accident of these
+   seeds: a fresh draw is then ~26.4% unfitted and the three held-out draws measure 26.8 / 30.4 / 28.6%.
+   On draw 3 those people run **+7.23 mg/dL above their own donors** against +1.95 for the covered group.
+
+   And the published convergence — "|gap| p50 4.1 -> 1.9 -> 1.8, twin-donor rho 0.97 -> 0.98 -> 0.99, so a
+   fourth round would not pay" (L 729) — is measured over those same 121 donors on the two draws they were
+   fitted on. **It is an in-sample reading carried in the overlay as a model property**, L 666's drift
+   again. Out of sample the level is not held, and not only for kd2: rf2's own paired per-person level
+   deviation runs +0.32 / +0.82 / +3.59 on draws 9000 / 13000 / 17000 among covered people.
+
+   **The fix is already in the code and already in this record.** `cohort.py` honours `tmpl_cycle` — twin
+   *i* takes template row `seed mod len(T)` — added at L 531 for exactly this ("so a fitting round covers
+   every donor once"). One 168-person cycle arm covers every donor; two at seed0 0 and 168 give two
+   instances of every donor, strictly better coverage than today's 1.85 instances of 72% of them. Adding
+   random draws does not substitute: five draws still leave 3.6% uncovered. **Fit the level rounds with
+   `tmpl_cycle`, and read convergence on a draw the fit never saw.**
+
+736. **kd2 IS WORSE THAN rf2 PER PERSON ON THE LEVEL AND ONLY ON THE LEVEL — AND MY OWN THREE-DRAW READ
+   OVERSTATED IT.** Five draws (1000 / 5000 / 9000 / 13000 / 17000), restricted to the 78–112 refit-covered
+   people per draw, kd2 minus rf2 on the paired median deviation from each twin's own donor:
+
+   | row | mean | SE | t | verdict |
+   |---|---|---|---|---|
+   | bg_mean | **+1.305** | 0.299 | 4.37 | **ESTABLISHED, same sign on all five draws** |
+   | t70 | +0.098 | 0.045 | 2.17 | marginal, kd2 worse |
+   | tdd | −0.221 | 0.110 | −2.01 | marginal, kd2 **better** |
+   | tir | −0.842 | 0.488 | −1.73 | not established |
+   | t54 | −0.001 | 0.004 | −0.32 | nothing |
+   | SUM\|dev\| | +1.444 | 0.863 | 1.67 | **not established** |
+
+   So the adoption carries a consistent **+1.31 ± 0.30 mg/dL per-person level cost** that the refit did not
+   remove, and the composite SUM|dev| difference is not established. **On three draws I read that composite
+   as "+51% worse" and that was wrong** — draws 1 and 2 are in-sample for both references and draw 3 is one
+   of the two worst, so the three-draw set is not a sample of anything. Quote the bg_mean row, which is
+   clean and consistent; do not quote the composite. None of this revisits the adoption: Pete took kd2 on
+   evidence, "accept the worse match" (L 729). It prices a cost that was not on the table.
+
+737. **THE PAIRED PER-PERSON INSTRUMENT NEEDS FIVE DRAWS, AND L 610 OVERSTATES WHAT IT REMOVES.** rf2's own
+   SUM|dev| over five draws, covered people only, is **2.47 / 2.57 / 3.04 / 7.10 / 9.85** — a four-fold
+   range — because the instrument is dominated by how well a per-donor fitted constant transfers to an
+   unseen draw of that donor's other traits. A one- or three-draw read of it cannot carry a verdict, which
+   is L 567 / L 609's rule for the cohort rows now shown to apply here too and never before applied.
+   And "paired per-person differences remove the trait-draw variance entirely" (L 610) is too strong:
+   measured over five draws, the paired TIR deviation's between-draw sd is **1.69 (rf2) / 1.81 (kd2)**
+   against the cohort TIR's 2.19 — a 17–23% reduction, not elimination.
+
+738. **The two builds in the record are BIT-IDENTICAL for this workload, so L 728's cross-binary worry is
+   settled for the kd2 comparison — and I reproduced L 609's own glob trap in a gate written to catch
+   exactly this class of thing.** `rf2_13k` / `rf2_17k` (Oct-25 symlink build) against new `rf2b_13k` /
+   `rf2b_17k` (loop-eval-renal), same seeds, same rf1 templates, same config: every paired row agrees to
+   the third decimal and all 112 `truth.bg` series match, on two draws. Job 230 claimed inertness from ONE
+   person who never reaches their renal threshold; it is now 224 people over two draws, so the
+   kd2-against-rf2 comparison is NOT confounded by the build. Against that: job 470's own no-op gate
+   globbed **`v0*`**, which cannot match `v13000` — the trap L 609 records verbatim ("`lvl_resid.py` /
+   `tdd_isf.py` glob `v0*`, which misses seeds >= 10000 entirely") — so it printed "differ 0 of 0 ->
+   NO-OP" and FAILED the gates on four arms that were in fact fine. Re-run with `v*`: 112 of 112 differ,
+   PASS. `sim_stats.csv` is written from a `v*` glob, so no number was affected. **A gate that greps for a
+   known trap must not itself contain it: glob `v*`, never `v0*`, anywhere a seed can reach five digits.**
