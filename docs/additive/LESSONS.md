@@ -8523,3 +8523,53 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      HETEROGENEITY as such, which would make it a fact about any per-person gain term rather than about
      this fit. That is testable with a mean-zero, level-blind permutation of the same `lvl_isf_mult` column
      — same heterogeneity, no level information — and it is NOT run here.
+
+759. **THE t70 DAMPING IS PER-PERSON GAIN HETEROGENEITY AS SUCH — AND THE SAME HETEROGENEITY, LEVEL-BLIND,
+     IMPROVES THE TWO PRIMARY CHANGE-RESPONSE ROWS. First new lead on the damped change response since
+     `sg_kappa` (job 487).** `lwp1` is `lwe1`'s configuration on templates whose `lvl_isf_mult` column is a
+     PERMUTATION of lwe1's own fitted column (seed 486): bit-identical marginal distribution, identical
+     mean log k (−0.0363) and mean |log k| (0.2193), with the level information destroyed —
+     `corr(log k, the gap the fit used)` goes **−0.879 -> +0.008**. Same heterogeneity, no level
+     information. All four gates passed, including the new one: lwp1 differs from lwe1 on 1028 of 1176
+     events, so the permutation is not a silent reproduction of the fit.
+
+     | row (level-adjusted, field = 1.0) | rcl1e | lwe1 fitted | lwp1 permuted | lwp1 − ctrl | level-only exp | form |
+     |---|---|---|---|---|---|---|
+     | mean | 1.33 | 1.38 | **1.21** | **−0.12** | 1.32 | −0.11 |
+     | TIR | 1.37 | 1.39 | **1.15** | **−0.22** | 1.35 | −0.20 |
+     | t70 | 0.97 | 1.33 | 1.27 | +0.30 | 0.97 | +0.30 |
+     | t54 | 0.74 | 0.84 | 0.80 | +0.06 | 0.74 | +0.06 |
+
+     **(V1) FIRES as registered**: lwp1's t70 damping is +0.30 against lwe1's +0.36, |difference| 0.06
+     inside the registered +-0.12. So the t70 cost of a per-person insulin-gain term is a property of the
+     **heterogeneity itself**, not of keying it to the donor's level — which withdraws the implication in
+     L 758 that lw1's level fit caused it, and makes this a constraint on **any** per-person gain term
+     anyone proposes here.
+
+     **UNREGISTERED, and the part worth following.** The same level-blind heterogeneity moves the two
+     PRIMARY prediction rows TOWARD the field: mean **1.33 -> 1.21** and TIR **1.37 -> 1.15**, against
+     level-only expectations of 1.32 and 1.35 (own level drifts +0.4 mg/dL), so the form carries −0.11 and
+     −0.20. Raw CIs are narrower than the control's too (mean 1.23 [0.96, 1.53] against 1.34 [0.98, 1.75];
+     TIR 1.16 [0.81, 1.63] against 1.34 [0.90, 1.94]). A plausible mechanism, NOT tested: if the response
+     is convex in log k, mean-zero heterogeneity raises the mean response by Jensen and shrinks the
+     field/twin ratio, while t70's curvature differs and moves the other way. That is a hypothesis, not a
+     measurement, and it is the obvious next thing to check.
+
+     **`lwp1` IS NOT ADOPTABLE AND MUST NOT BE READ AS A CANDIDATE.** Its column is a random permutation —
+     the definition of an unnamed fitted term — and Pete's rule (2026-10-27) is that a divergence in the
+     evidenced core is closed by a NAMED component, never by an unnamed one. It also costs t70, a primary
+     target. Its value is diagnostic.
+     **What it establishes is a new account of a standing limit.** L 680 measured the twins moving **0.63**
+     of the field's glucose per unit delivered and L 635-642 left `sg_kappa` as the only mechanism that
+     ever closed the gap, at the cost of doubling the lows. This says a second thing is going on: the
+     twins' per-person insulin-sensitivity SPREAD is too narrow, and widening it by |log k| ~0.22 recovers
+     a third of the mean gap and more than half the TIR gap. **The named version of that is the candidate,
+     not the permutation**: the body's `isf_true` comes from the ICE yardstick, and the overlay already
+     records that closed-loop data attenuates any insulin-effect estimate (per-person fits "carry the
+     ranking", one cohort factor sets the level). If the yardstick's per-person spread is shrunk by that
+     attenuation, correcting it is a change keyed to a measured quantity rather than a mystery term.
+     **Before building it, two things must be measured**, and neither is done here: (1) whether the
+     yardstick's spread is actually too narrow — its disagreement with `isf_true_tdd` (log-sd 0.413,
+     L 755) bounds its NOISE, which widens an observed spread, so deconvolution could as easily say the
+     true spread is NARROWER, and that arithmetic decides the sign of the whole idea; (2) whether a
+     spread correction can avoid t70, since (V1) says the t70 cost follows the heterogeneity itself.
