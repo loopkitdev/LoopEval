@@ -8400,3 +8400,36 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      Predictions: t70 +0.282 predicted against +0.315 measured; held-out 46% against 40%; even-block slope
      0.7801 against **0.7557**, short in the same direction and for the same reason as L 754's miss — S is
      weaker for k UP (−15.9 against −28.6 pooled) and the binding donors are the k-up ones.
+
+756. **WHY SENSITIVITY MOVES THE LEVEL AND BUYS LOWS WITH ONE SCALAR — verified at the call site, which
+     specifies what a cheaper mechanism must do (no compute).** `calibrate` (`person.py:165`) sets
+     `ib` from the donor's own `basal_true` and then bisects a single `k` scaling **both** `se` (EGP
+     suppression) and `si_d` (disposal) until the effective ISF equals the target. `lvl_own` multiplies
+     that target, so `ib` is **untouched** (confirmed on a built person: only `body.si_d`, `body.se`,
+     `truth.isf` and `truth.cr` move, each exactly x the column) while the whole insulin-effect gain
+     rises. Two consequences follow from that one scalar and cannot be separated inside this mechanism:
+     the insulin effect **at the donor's own basal insulin concentration** rises, which moves the fasting
+     balance and is the level gain (S = −28.6 mg/dL per unit log k, L 752); and the gain on **every**
+     correction and meal bolus rises by the same factor, which overshoots and is the low-side cost.
+     **So the specification for anything cheaper than 0.046 t70 points per mg/dL (L 755) is: shift the
+     fasting balance WITHOUT scaling the dose gain.** The two mechanisms measured sit at the opposite
+     corners of exactly that — a constant drift shifts the balance and leaves the gain alone (0.152, the
+     expensive end), sensitivity does both (0.046) — and no third named mechanism in the model separates
+     them. `gb_own` looks like the missing corner and is not: keying the rest point to the donor's quiet
+     nights is itself a net sink (`gw2`, 0.0349 slope points per mg/dL/h, L 750), i.e. it lands back on
+     the drift's line.
+     **The obvious explanation for the 3.3x is only SUGGESTIVE, and I am not recording it as more.**
+     L 684's reading is that a negative drift can only be opposed by WITHHOLDING, which saturates at zero
+     delivery, whereas a more sensitive body just needs less insulin and Loop has room. Per mg/dL of level
+     moved, the change in Loop's zero-delivery share is **+0.184 for the drift (`cz2`) against +0.003
+     (`ly1`) and +0.095 (`lz1`) for sensitivity**, which has the right ordering. But it does not track the
+     cost WITHIN the mechanism — `ly1` and `lz1` charge the same 0.048 / 0.043 t70 per mg/dL with a 35x
+     difference in that share — and the per-draw signs flip. So the ordering is consistent with L 684 and
+     the quantity is not the mediator. Treat the 3.3x as measured and its cause as open.
+
+     **`ly1` is declined by AGENTS.md's own target, which is cleaner than its tier-1 failure.** The rule
+     is "TIR up AND time-below-70 down; a win on one metric that costs the other is not a win". `ly1` is
+     TIR **+0.887** and t70 **+0.315**: one up, the other up. That settles it without a which-row-to-spend
+     question for Pete, and the tier-1 bar (+0.0267) is the same verdict arrived at by arithmetic. What
+     `ly1` IS, and what the overlay now records it as, is a usable switch where per-person level fidelity
+     is the question — 40% of the held-out level error for a priced, guard-passing low-side cost.
