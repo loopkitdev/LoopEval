@@ -8194,3 +8194,49 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    only 31% is linear in any drawn trait) and bounded above by this exchange rate. Closing it needs a
    mechanism that moves a person's level WITHOUT net sink — which neither a drift nor a set point is,
    and which nothing in the model currently supplies.
+
+751. **THE REFIT'S SINK COSTS 0.105 t70 POINTS PER mg/dL/h, INVARIANT ACROSS THREE UNRELATED
+   MECHANISMS — which EXPLAINS the record's most repeated pattern instead of merely describing it,
+   and gives a predictive rule that prices a candidate before any refit is spent.** Job 480 asked
+   whether the over-relaxed gain L 741 found was itself destroying real gains, using `pump_off` (B16)
+   as the test case: evidenced on 7302 donor episodes, filling a gap the body has entirely (L 699),
+   and the largest of the five reversals. The registered falsifier fired.
+
+   **`pump_off` fails again at the corrected gain, and fails WORSE.** The refit converged (|gap| p50
+   11.8 -> 5.8, twin-donor rho 0.70 -> 0.90) and `resid_m` went −10.075 -> **−15.414**. Score
+   **+0.0160** against a +0.010 bar; tier 1 **+0.0330** against the "level or better" bar it failed
+   at L 710 (where it was +0.022 on rf2); t70 **+0.569** and lows/day **+0.278**, both failing, and
+   the registered directional prediction — that suspends prevent lows so t70 should come out NEGATIVE
+   — **did not hold**. So **the refit's GAIN was not what killed these gains.** L 710's decline stands
+   on its merits, and the "level-mediated death" of L 604 / 629 / 639 / 667 is not a gain artefact
+   either. **That closes the whole re-examination: no further arm is owed to it.**
+
+   **And here is why, measured.** Adding `po2` to L 750's pair gives three interventions with nothing
+   in common — a per-person fitted CONSTANT, a per-donor physiological REST POINT, and a BEHAVIOURAL
+   pump-suspend component:
+
+   | arm | mechanism | `resid_m` | sink added | compression slope | d t70 | **t70 per mg/dL/h of sink** |
+   |---|---|---|---|---|---|---|
+   | cz2 | fitted drift | −14.469 | 4.394 | 1.017 | +0.448 | **0.1020** |
+   | po2 | pump suspends (B16) | −15.414 | 5.339 | 1.016 | +0.569 | **0.1066** |
+   | gw2 | donor rest point | −16.387 | 6.312 | 1.075 | +0.661 | **0.1047** |
+
+   **Mean 0.1044, spread 4.4%.** The low-side cost is a pure function of how much net glucose sink the
+   refit adds, and is blind to what made the refit add it. The compression gain tracks the same sink
+   (0.0302-0.0369 slope points per mg/dL/h), which is why all three land near slope 1.02-1.08.
+
+   **The predictive rule, which is the usable part.** For any candidate: it raises the cohort level,
+   the refit answers with sink, and **t70 costs ~0.105 points per mg/dL/h of that sink**. The +0.36
+   guard (one between-draw sd, L 609) therefore permits **3.45 mg/dL/h of sink whatever the
+   mechanism** — so a candidate's unrefit level drift prices its low-side cost BEFORE the refit is
+   run. This is the quantitative form of L 597's rule ("judge every candidate AFTER the refit and
+   expect level-mediated effects to vanish"): they do not merely vanish, they are charged at a fixed
+   rate, and the rate is now known. **Screen on the unrefit level drift first and decline anything
+   whose implied sink exceeds 3.4 mg/dL/h without spending the refit at all.**
+
+   **What this does NOT say.** It does not say the five declined components are worthless — `pump_off`
+   remains usable at `--enable pump_off` where a pump-off excursion is the question (L 709), and its
+   compression gain (0.855 -> 1.016) is real. It says the cohort cannot be made to carry them at their
+   current level cost. The escape is unchanged and now has a price attached: a mechanism that moves a
+   person's level WITHOUT net sink, which neither a drift, nor a rest point, nor a behavioural
+   interruption is.
