@@ -8240,3 +8240,65 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    current level cost. The escape is unchanged and now has a price attached: a mechanism that moves a
    person's level WITHOUT net sink, which neither a drift, nor a rest point, nor a behavioural
    interruption is.
+
+752. **THE LAST MECHANISM CLASS L 750 ASKS FOR EXISTS, WORKS IN THE RIGHT DIRECTION, AND IS BOUNDED
+     WELL SHORT OF THE REQUIREMENT — so per-person level compression is closed on all three classes,
+     not two (job 481/482).** L 750's escape clause names "a mechanism that moves a person's level
+     WITHOUT net sink, which neither a drift nor a set point is". One exists, already wired and off:
+     `lvl_own` with the template column `lvl_isf_mult` (`person.py:244-249`, from L 446) — the body's
+     own insulin sensitivity scaled per person, with the intake budget dividing the multiplier back out
+     (`person.py:418`) so the donor's carb load is held. Verified on a built person: `body.si_d` and
+     `truth.cr` scale exactly with the column, nothing else moves, and it is an exact no-op with the
+     column present and the switch off. `resid_m` is byte-identical to kd2's throughout, so this adds
+     **no sink at all**.
+
+     **Its authority over the level is now MEASURED, and it is 3-4x weaker than L 446's prior assumed.**
+     `S = d(twin mean glucose)/d(log k) = ` **−28.6 mg/dL per unit log k**, from three dose points over
+     168 donors paired on the same `tmpl_cycle` seeds so the trait draws are identical and only `k`
+     differs (`cyA0-3` at k = 1, `lxA0-3`, `lxB0-3`): pairwise −25.2 / −29.0 / −27.6, within-donor
+     correlation **−0.78**, monotone across four bins of step size. L 446's recipe implies |S| = 80.
+     The sign is negative because a more sensitive body runs lower — which is the obvious direction and
+     is exactly what L 447 said it was doing.
+
+     **The CEILING, derived and then gated out of sample.** Fit the model "glucose linear in log k at S"
+     and it retrodicts the two arms it was not fitted on: predicted compression slope **0.654 / 0.606**
+     against observed **0.670 / 0.625**, per-donor error 1.85 / 2.51 mg/dL against level moves of
+     5-15 mg/dL. With that validated, the best achievable is arithmetic rather than opinion: give every
+     donor the `k` that closes its own level gap EXACTLY and confine `k` to `person.py`'s own [0.5, 2.0],
+     and the compression slope reaches only **0.854** — 0.830 using the weaker S measured on the k-UP
+     bin alone, which is where the binding donors sit. The registered bar was >= 0.936. **40 to 64 of
+     168 donors need `k` outside [0.5, 2.0]** (p90 2.66, p95 3.63), i.e. a body two to three and a half
+     times as sensitive as its own ICE yardstick.
+
+     **Why it is bounded, which also EXPLAINS L 447 rather than merely reproducing it.** Compression is
+     a TAIL phenomenon: by donor-level quartile the twins run **+11.8 / +8.6 / +3.3 / −5.2 mg/dL**
+     against their own donors, needing k = **1.51 / 1.35 / 1.12 / 0.835**. The typical donor closes
+     easily (|gap| p50 11.0 -> 1.1-2.4 mg/dL) and the slope does not follow, because the slope's
+     leverage is entirely in the extremes — which are the donors whose required deviation runs past any
+     credible bound. L 447 pinned 43 of 121 donors at the bounds and read it as instability; it is not,
+     it is the required correction growing faster in the tail than the ISF measurement permits. So
+     L 447's objection ("a body twice as sensitive as the donor's measured yardstick contradicts that
+     measurement") now has a number behind it and binds for a stated reason.
+
+     **Declined on the arithmetic, with no validation arm spent on the adoption question** — the L 694
+     discipline, that a candidate whose whole effect flows through one scalar is priced from arms already
+     on disk. What it IS good for: it closes the typical donor's level, and it is the only no-sink level
+     lever in the model, which is what made job 482's falsifier possible at all.
+
+753. **A MEASURED DERIVATIVE WHOSE SIGN CONTRADICTS THE PRIOR IS THE FINDING, NOT AN OUTLIER — and my
+     guard filtered it away for four arms (job 481).** The fitter took `gap = donor − twin` from
+     `lvl_resid.py`, which is right for a DRIFT (positive drift raises glucose), and combined it with
+     L 446's magnitude **+80**, whose gap convention is the opposite sign. So round 1 stepped every donor
+     the wrong way. The script then measured S between rounds, got **−20.8**, and a guard written as
+     `if s > 20.0: use it, else keep the prior` **rejected the correct value for being negative** and
+     kept pushing. Four arms went into it, and the damage was perfectly legible in the output the whole
+     time: compression slope **0.6997 -> 0.6696 -> 0.6245** and |gap| p50 **11.04 -> 12.65 -> 15.39**,
+     monotone, with the fit's own "measured S" line printing the answer each round.
+     Three rules. **(1) Write a plausibility guard on the MAGNITUDE only** (`abs(s) >= 5`, a near-zero
+     divisor), never on the sign, and print a loud line when the sign flips against the prior. **(2) A
+     borrowed update rule carries its SIGN CONVENTION with it**: `gap` is defined oppositely in L 446 and
+     in `lvl_resid.py`, and copying the magnitude across cost the error. State the convention next to the
+     formula — the patched script now does. **(3) The cheapest check was the one not run**: two arms
+     differing only in `k` make `d(mean)/d(log k)` a paired contrast with the trait draw held fixed, and
+     one read of it before queueing round 2 would have caught this. Measure a lever's sign and size on
+     arms already on disk before fitting against it.
