@@ -348,3 +348,36 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    The gain still follows how high the person runs under gr: median by gr mean, no entries, oc0 is −0.5 / −0.4 / +1.1
    / +1.9 / +7.0 (≤135 … >180), so the tightest two bands are at or slightly below 0. Worst cases: i087 with entries
    −14.5 / −10.1 TIR (Δt<70 +5.2 / +4.4), and i089 without −7 to −8. runs/2026-11-20-adaptive-glopos (score_all.txt).
+
+29. **gr's guard and runway, ported into Loop Adaptive, add +0.3 / +0.4 without entries and +0.9 / +1.2 with entries
+   at equal t<70 (2026-12-01).** Ports in adaptive.py 632abacd, off by default (fixtures unchanged): the volatility band
+   guard-only with gr's COB gate (its banded forecast feeds the stop at the suspend threshold, the 30-min stop of the
+   temp and a cap on the automatic bolus; dose size reads the unbanded forecast), the post-low RC cut (×0.3 for 720
+   min), and the runway (fraction 0.7, G ≥ 150, COB fade 20 g, lowered aim for need and the temp taper). Job 466:
+   GloPos, 163 donors, the Python reference for every arm (its baseline reproduces job 433's in-process adPg: +4.48 /
+   +7.18 on oc0). Pooled gap over the gr2 dial at equal t<70, oc0 / oc1:
+
+   | | no entries | entries |
+   |---|---|---|
+   | Loop Adaptive | +4.5 / +4.1 | +7.2 / +7.7 |
+   | + runway | +4.6 / +4.4 | +7.7 / +8.6 |
+   | + guard | +4.8 / +4.2 | +7.5 / +7.7 |
+   | + both | +4.8 / +4.5 | +8.1 / +8.9 |
+
+   Paired against Loop Adaptive, both ports: ΔTIR +0.98 / +1.12 (Δt<70 +0.14 / +0.12) without entries, +0.62 / +0.75
+   (Δt<70 −0.04 / −0.05) with. The runway carries the TIR: without entries it gives +1.3 U/d and buys its TIR with
+   lows (mostly a move along the dial); with entries it adds +0.65 / +0.84 at no change in t<70. The guard alone moves
+   TIR by ±0.1 and trims t<70 by 0.01–0.05. Per person, both ports: 34–53 % gain more than 1 TIR, 6–9 % lose more than
+   1 (worst i129 −3.5 with entries), t<70 up more than 1 for ≤ 1 %. The differences are inside each gap's interval;
+   they repeat on both trainings and in the pairing. With entries the GR arm sits partly below the dial's lowest t<70
+   (gap in range in 66–91 % of draws). runs/2026-12-01-adaptive-gr (score_oc0.txt, score_oc1.txt).
+   **Additive sim agrees, more strongly** (job 468, 112 people × 14 d, same per-person params as s_abPb12 plus guard 1;
+   adaptive.py 632abacd through the external controller): TIR minus the gr dial's at the arm's own t<70 is +3.3
+   [+1.6, +4.9] for Loop Adaptive, +3.3 with the runway, +3.5 with the guard and **+4.7 [+3.2, +6.1] with both**. Paired
+   against Loop Adaptive, both ports give ΔTIR +1.20 (median +1.41) at Δt<70 −0.04, Δt<54 +0.02, +0.7 U/d; the runway
+   alone +0.89 at Δt<70 +0.18. Here the two combine: the guard holds back the lows the runway alone adds. Per person
+   59 % gain more than 1 TIR, 19 % lose more than 1 (worst −10.2; per-person noise on this bed is about 2.3 TIR SD),
+   t<70 up more than 1 for 6 %. runs/2026-10-30-reduction-additive (score_gr_ports.txt, run_gr_ports.sh).
+   **Swift port** (LoopAlgorithm 6ecbce0, LoopEval bf9e7038; params pl_rc / band_k / rw_f in --candidate-loop-adaptive):
+   parity fixture guard_runway within 1e-15 of the reference; on the generator (i001–i003, oc0) in-process equals the
+   Python reference to every digit with the ports on, and equals job 433's c48eaa05 with them off.
