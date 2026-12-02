@@ -46,6 +46,12 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   runs. The rest drift apart along a different floating-point path: up to ~1 TIR point for one person, ~0.01 on
   the mean. That is harmless within one machine, but it adds noise to paired deltas if a candidate on the simbox
   is scored against references run on the Mac. Rerun the references on the box (they are cheap there).
+- **oref (Trio) is faithful on the box; on the Mac it is not, until the engine is fixed.** macOS `JSONSerialization`
+  writes doubles with 17 significant digits (0.7 → 0.69999999999999996); the oref adapter passes prefs, schedules and
+  the current temp through it into `Decimal`, so values sit just under rounding boundaries and SMBs floor one 0.1 U step
+  low (one user, 13 days: 144.6 U on the Mac vs 157.6 U on the box; real Trio's reason strings show exact decimals, the
+  Linux behaviour). Mac oref results to date carry that bias. Loop is unaffected (it works in `Double` throughout).
+  Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
 - Aliases only, as everywhere.
