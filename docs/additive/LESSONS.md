@@ -8357,3 +8357,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      bounds is **0.812**. The decline is firmer than the arithmetic made it, not weaker. Method: **a
      derivative fitted pooled across people must not be extrapolated to the tail of its own driver without
      the bin-level read beside it** — the bin-level numbers were in my own output two steps earlier.
+
+755. **THE LEVEL-FOR-LOW-TIME EXCHANGE RATE IS 3.3x CHEAPER THROUGH SENSITIVITY THAN THROUGH A SINK, so
+     L 750's "cohort property" and L 751's "blind to mechanism" are BOTH wrong and the level direction
+     REOPENS (job 484).** A per-person sensitivity correction bounded by the yardstick's own noise —
+     `lvl_own` with |log k| <= **0.29**, which is `sd(log(isf_true / isf_true_tdd)) = 0.413` over 168
+     donors divided by sqrt(2), i.e. one sd of what the ICE yardstick itself cannot resolve, derived
+     before any arm ran and NOT chosen to clear a bar; 0 of 168 donors anywhere near person.py's
+     [0.5, 2.0] clip — is **the first level mechanism measured INSIDE the guard**:
+     - **t70 +0.315 +- 0.055** against the +0.36 bar (L 609's one between-draw sd). **PASS**, where
+       `cz2` +0.448, `gw2`, `po2` and full-strength `lz1` +0.463 all failed it.
+     - **Held-out per-person level, on the donors' EVEN 13-day blocks which the fit never saw: |gap| p50
+       12.92 -> 7.77 mg/dL, a 40% reduction** (46% predicted), even-block slope 0.7163 -> 0.7557. In
+       sample 11.04 -> 4.73. So the gain is real and not noise-fitting.
+     - score **+0.0090**, inside the 0.010 floor. **PASS.**
+     - tier 1 **+0.0267**. **FAIL** against job 221/230's "mean tier 1 level or better" — and predicted
+       to fail at about +0.04 before the run, because t70 and lows/day are tier-1 rows and `bg_mean`'s
+       gain does not cover them. So **not the reference**, declined on a standing bar, not re-read.
+     - reported: TIR **+0.887**, bg_mean **−3.56** toward the donors, TDD −0.39, t54 +0.041, lows +0.139.
+
+     **The exchange rate, which is the part to carry forward.** Two dose points on one mechanism make the
+     cost proportional to the LEVEL CORRECTION made: lz1's 10.75 mg/dL mean correction cost +0.463 and
+     ly1's 6.54 cost +0.315, i.e. **0.0431 and 0.0482 t70 points per mg/dL**, agreeing to 12%. Converting
+     L 751's sink law into the same units needs the sink-to-level gain, measured directly off `cz2` against
+     `kd2` over the same 336 people (templates differing in `resid_m` alone): **0.69 mg/dL of mean per
+     mg/dL/h of drift**, median-of-ratios 0.66, corr +0.856, 324 movers. So a sink costs
+     `0.105 / 0.69 = ` **0.152 t70 points per mg/dL of level moved against sensitivity's 0.0456** — a
+     factor of **3.3**, not the common rate L 750 and L 751 both assumed.
+     **What that overturns.** L 750's "the trade is a cohort property, not a choice of parameter" is FALSE
+     as stated: it is substantially a choice of mechanism, and all three mechanisms it generalised from
+     were sinks. L 751's "blind to what made it add it" is false in the same way (already scoped at
+     L 754, now priced). L 754's "every one buys the level with low time" survives — nothing is free —
+     but **"do not spend another arm here" does not.** The right statement is: per mg/dL of per-person
+     level correction the low side charges 0.152 through a drift and 0.046 through sensitivity, so a
+     mechanism cheaper still is worth looking for, and the standing screen is **level correction, not
+     sink**.
+
+     **Open, and the honest limit on all of it.** ly1 cannot separate "holding the level costs lows" from
+     "a body mis-set against Loop's unchanged settings costs lows", because its correction is proportional
+     to `log k` by construction (L 754's confound, unchanged). The 3.3x says the two routes differ, which
+     is itself evidence the cost is not purely about the level — but it does not say which part is which.
+     Predictions: t70 +0.282 predicted against +0.315 measured; held-out 46% against 40%; even-block slope
+     0.7801 against **0.7557**, short in the same direction and for the same reason as L 754's miss — S is
+     weaker for k UP (−15.9 against −28.6 pooled) and the binding donors are the k-up ones.
