@@ -7862,3 +7862,50 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    question. And the e pool's arms are all UNREFIT with respect to the renal cut, which is why
    `rcl1e` carries its own +2.6 mg/dL level drift (L 734) and why the level correction is needed
    there at all.
+
+744. **THE RIGHT INSTRUMENT FOR PER-PERSON LEVEL FIDELITY IS THE SLOPE OF TWIN-ON-DONOR, NOT THE
+   PAIRED DEVIATION — because the slope is immune to trait-draw noise by construction and the
+   deviation is dominated by it. Measured, this body compresses each person's level by 26%, and both
+   refits halve that.** Prompted by adaptive's 2026-11-17 handoff to ice reporting the same
+   compression on the ICE generator; the four `tmpl_cycle` instances per donor that job 473 produced
+   are the only data in the project that can price the noise floor, because they are the same donor
+   run four times with nothing differing but the trait draw.
+
+   **The decomposition, 168 donors x 4 instances = 672 person-runs.** Writing a twin's level as
+   `donor's own level + template error + trait noise`: trait-draw (within-donor) sd **18.37 mg/dL**,
+   template-error sd **17.19**, so a SINGLE instance sits **25.16 mg/dL** from its own donor — about
+   the same as the **25.82** mg/dL spread BETWEEN donors. Reliability of a k-instance mean is
+   0.467 / **0.637** / 0.778 / 0.840 at k = 1 / 2 / 4 / 6. **This corrects L 741's 0.586 to 0.637**
+   (that was the two-instance estimate off two arms with one degree of freedom per donor; this has
+   three); the gain conclusion is unchanged, since job 230 and 472 ran 1.20, still ~1.9x it, and
+   job 473's 0.60 was mildly under-relaxed against the k = 4 target's 0.778.
+
+   **What follows for instruments.** Bed-side noise sits in Y when twin level is regressed on donor
+   level, so it does **not** attenuate the slope — but it does attenuate r and it inflates every
+   paired deviation. With NO compression at all, this draw gives slope 1.000, r at most **0.716**,
+   a difference sd of 25.2 mg/dL and **43%** of people more than 20 mg/dL from their own donor. So
+   r, the paired SUM|dev| of L 610 and any "share of people more than X off" are largely readings of
+   the trait draw, which is exactly L 737's four-fold range seen from its source. **Use the slope,
+   pooled over draws** — per draw it scatters 0.57-1.10 at n = 112, so one draw cannot carry it, but
+   five give an SE of ~0.035.
+
+   | arm | slope (1.000 = no compression) | r | five-draw score |
+   |---|---|---|---|
+   | kd2 (reference) | **0.741 +- 0.037** | 0.647 | 0.3828 |
+   | cy2 (refit, gain 1.20) | 0.881 +- 0.035 | 0.726 | 0.4150 |
+   | cz2 (refit, gain 0.60) | **0.884 +- 0.032** | **0.762** | 0.3824 |
+
+   **So the reference compresses by 25.9% and both refits cut that to ~11.6%, a ~3 sigma
+   improvement, and cz2 gets cy2's ENTIRE compression benefit at a third of its low-side cost**
+   (t70 +0.200 against +0.593) and at a third of its score cost (level against +0.032). That is the
+   strongest argument for `cz2` and the registered gates of job 473 did not contain it, because I
+   registered the paired instrument — the noise-dominated one — as the fidelity bar. By donor band
+   (<=130 / 130-150 / 150-170 / 170-190 / >190) the donors are 124 / 141 / 159 / 176 / 198 and the
+   reference is 127 / 145 / 160 / 179 / **191**, so the loss is concentrated at the top, where 17
+   donors carry the band.
+
+   **This is a NEW standing limit of this body, and it is not fixable by any refit**: the template
+   error (17.19) is what a refit can reduce and the trait draw (18.37) is not, so even perfect
+   templates leave a single twin 18.4 mg/dL from its donor and cap r at 0.791. Closing THAT needs the
+   person sampler to draw traits conditioned on the donor rather than from the population, which is
+   a different change from anything in this record.
