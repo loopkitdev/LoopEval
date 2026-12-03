@@ -9141,3 +9141,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      carries +55.7 mg/dL of level per unit at no flux and no potency cost. **NOT tested**: the per-person
      heterogeneity on the change half, which needs an e-pool fit of 457 donors — but since the CONSTANT
      version already fails the bar, that test can only make it worse.
+
+773. **NEW GOAL (Pete, 2026-12-02): get rid of `resid_m` by adjusting other named components. FIRST
+     RESULT, and it is positive where L 686 was null: about 35% of the core's per-donor level error IS
+     predictable from measured donor data, out of sample.** Job 491 ran the cohort with `resid_m` = 0 for
+     all 168 donors on `tmpl_cycle` at four instances each, so every donor has the realised level error of
+     the named core: gap = donor's own 13-day-block median minus the twin's, **mean −8.92, p50 −7.94,
+     p10 −36.6, p90 +15.8, sd 21.74 mg/dL** (against kd2's own `resid_m` mean −10.08, sd 25.41; the two
+     correlate at rho +0.490, so the fitted term and the realised error are related but not the same
+     quantity — which is why this is not L 686 again. L 686 searched for a correlate of `resid_m` ITSELF,
+     a fitted value carrying its own fit noise; this is the error a replacement must actually reproduce).
+     **RIDGE ON 91 NUMERIC TEMPLATE COLUMNS, 5-FOLD CROSS-VALIDATED: out-of-sample R^2 = +0.355** at
+     lambda 100 (+0.235 at 10, +0.187 at 1000, −0.127 at 1 where it overfits). Out of sample, so this is
+     signal and not the 91-column fit flattering itself.
+     **EIGHT COLUMNS CLEAR BONFERRONI** (alpha 5.49e-4 for 91 tests), and the sign convention is
+     gap = donor − twin, so NEGATIVE means the twin runs ABOVE its donor:
+     `t70` **−0.473**, `csf_sd_mult` **−0.472**, **`gb_own` +0.423**, `rescues_per_day` −0.385,
+     `t54` −0.360, `corr_bg_med` +0.322, `tir` −0.278, `free_boluses_per_day` −0.272.
+     Read them for what they are: `t70`, `t54`, `tir` and `rescues_per_day` are the donor's own OUTCOMES,
+     so they are symptoms — they say the core fails to reproduce low-prone donors' low levels, which is
+     L 445/598's standing "twins of tight-control donors run high" from the other side. **`gb_own` is the
+     one that is a CAUSE and a named component**: the donor's own measured glucose on quiet nights
+     (median CGM 00-06 h local, no carb entry or manual bolus in the prior 4 h, outside labelled pulses),
+     p10 99.0 / p50 121.0 / p90 146.6, sd 22.3 — a **47.6 mg/dL** per-person spread, ample for the ±30
+     mg/dL of level `resid_m` carries.
+     **AND ITS PREVIOUS DECLINE DOES NOT TRANSFER.** `gb_own` was run as `gw2` and declined on the guard
+     because it ADDS sink (L 744/750) — but that was on top of `resid_m`, which was already supplying
+     sink. With the drift removed its sink is not additive, it is the REPLACEMENT, and the net is
+     comparable or smaller. The arithmetic that declined it is not the arithmetic of this goal. It also had
+     the largest level gain ever measured here (compression slope → 1.075).
+     **So the direction for the new goal is a named per-person REST POINT rather than a fitted drift**, and
+     the first arm is `gb_own` with `resid_m` = 0. What that cannot be expected to do is the change half:
+     a rest point is a flux term, which L 761's trichotomy prices as cohort-expensive, and L 772 found the
+     change half objects to redistributing insulin's effect too — so this goal may end at "the cohort half
+     is explainable, the change half constrains which explanation is allowed".
