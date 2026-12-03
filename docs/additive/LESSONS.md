@@ -9925,3 +9925,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      L 778 / L 792 — 32 GB. **Check `df` before queueing a job that writes 8 GB, and delete a discarded arm
      when you discard it, not weeks later.** The job-511 arms had been formally declared invalid two hours
      earlier and were still occupying 7 GB; that alone would have let 528 finish.
+
+796. **CORRECTION: `egp_share` 0.62 is not "at its evidenced floor" — it is BELOW the evidenced range, and
+     I described it the other way round four times.** I have repeatedly told Pete that the four-term
+     replacement's `egp_share` 0.62 "sits AT its evidenced floor", offering it as a mild caveat. Read off
+     COMPONENTS A5/A6, the evidenced quantity is the **draw U(0.7, 0.9)**, which is what is *"centred on
+     Romeres 2025's meal EGP nadir (44 ± 17%)"* — share 0.8 maps to a tracer-comparable nadir of 0.50
+     against Romeres' 0.44 (L 195, Pete 2026-10-18; the earlier draw was U(0.5, 0.7)). The **[0.62, 0.95]
+     clip is one I added myself** when wiring `egp_own` (L 769), so it is not the evidence's boundary at
+     all. **0.62 is below the evidenced band**, in the direction that holds the cohort level.
+     **WHY IT MATTERS FOR THE GOAL.** The four-term configuration's claim is that `resid_m` is replaced by
+     NAMED, EVIDENCED terms. Of its three level-holding terms, `gb_own` is genuinely measured per donor
+     (the donor's own quiet-night glucose) and `unl_mult` 0.933 is openly a fitted cohort scalar — but
+     `egp_share` 0.62 was presented as evidenced and is instead **a fit in a physiological coordinate,
+     outside the range its own evidence supports**. That is still better than `resid_m`, which has no
+     mechanism, no range and no measurable counterpart: `egp_share` is a real quantity with a tracer
+     measurement behind it and a bounded plausible band, and it adds no flux (the `calibrate` step rescales
+     `se` and `si_d` by a common `k` so effective ISF is unchanged, `person.py:166-190`). But the honest
+     statement is "two named terms and one cohort fit, with the named pair's second member set below its
+     evidenced band", not "four named terms".
+     **THE CHECK THIS NEEDED, and the general rule**: a parameter's evidenced range is in its COMPONENTS
+     row and its evidence file, NOT in whatever clip the code applies — I wrote that clip, so reading my
+     own guard as the evidence was circular in the same way as L 779's fitted correlation. **Before calling
+     a value "at the edge of the evidence", find the number in the evidence, not in the code.** Pete should
+     read the adoption question with this attached: the lower `egp_share` is the price of the level, and
+     a configuration at the evidenced 0.7-0.9 would need the level held some other way.
