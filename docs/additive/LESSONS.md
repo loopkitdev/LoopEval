@@ -10255,3 +10255,85 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      run `review.py` against the donor targets and refit what drifted, each on its own evidence, before
      testing the next new component" (Pete 2026-10-18). The ordering above is that rule applied — measured
      terms hold, fitted-to-emergent-target terms refit, evidenced terms get re-read and not touched.
+
+806. **`sim_stats.csv` IS WRITTEN EVEN WHEN EVERY PERSON ERRORS, so it is worthless as a completion test —
+     count PERSON DIRECTORIES.** The first run of job 540 produced nothing: `templates_pilot_resid_nr2.csv`,
+     the new reference's own template, existed only on the Mac and was never pushed, so all 2,240 people
+     raised `FileNotFoundError`. `cohort.py` wrote each arm's summary CSVs anyway, so **7 of 10 arms LOOKED
+     complete** by my own `[ -d ]`-plus-summary test; only the 3 where post-processing then hit an empty
+     frame raised anything at all (`AttributeError: 'DataFrame' object has no attribute 'sensor'`). Had the
+     queue reached the `egp_hill` arms, a structural change to a core physiological term would have been
+     scored against NOTHING, with both halves of the comparison equally empty — which reads as "no
+     difference" and PASSES a bar written as "acceptable iff both CIs include 0". **This is L 795's
+     "count the artefact, not the directory" one level further in: the summary file is not an artefact of
+     success either.** `ok_arm()` now counts `v[0-9]*` directories and requires >= 110 of 112, and a
+     template pre-check aborts the job on the host. Third member of the family with L 687 (a cleaned arm's
+     stale summaries get scored) and L 603 (a pulled job that already ran).
+     **Also**: a safety check correctly refused `rm -rf $R/${p}_$s` because the shell variables could
+     expand to `/` — the removal was rewritten with literal absolute paths and a per-target check that each
+     was genuinely an empty arm first. And job numbers COLLIDE ACROSS ROLES: ice had its own 540, so
+     `runner.log` carries `540_ice_shape.sh` and `540_eghill.sh` back to back.
+
+807. **THE A6 RESTRUCTURE AS FIRST RUN REINTRODUCED A CONSTANT SINK — `resid_m` under another name, two
+     commits after deleting it — AND THAT, NOT THE DOSE-RESPONSE, IS WHAT JOB 540 CHARGED.** The job ran
+     `egp_hill` 3.0 / `egp_k` 25 over 20 arms and 10 paired draws at 112 people each and failed both
+     registered bars decisively: **tier 1 +0.1836 90% CI [+0.1238, +0.2408]** and **score +0.0658
+     [+0.0406, +0.0908]**, 9 of 10 draws the same sign, against (R3)'s "acceptable iff both include 0".
+     The guard failed too — **t54 0.405 against the donors' 0.215, lows/day 1.559 against 1.077, t70 3.179
+     against 1.673** — while (R4)'s registered prediction landed exactly: **t180 −3.935 and TIR +3.024**.
+     **THE WHOLE ARM IS ONE LEVEL DISPLACEMENT**, bg_mean −7.185, and the cause is in the implementation.
+     The glucose ODE is in DEVIATION form — `physiology.py` carries `(egp - egp_b)/vg` — so the old hepatic
+     form `u_h = (I - Ib)/Ib` is EXACTLY zero at the person's own basal insulin and the body rests at `gb`.
+     The Hill form `u_h = f_h(I)/se` instead settles at `f_h(Ib)`, holding a permanent suppression of the
+     person's own basal EGP: a constant sink of `egp_b * f_h(Ib) / vg`, **median 6.3 mg/dL/h over the
+     cohort, p90 ~24, tail 38**. Measured open loop (basal infusion only, no meals, 48 h, 112 people,
+     settled glucose against each body's own `gb`): the reference sits at **+0.0002** mg/dL and the
+     unanchored Hill form at **−13.6 median, −26.2 mean, −113 worst**. The closed loop showed only −7.2 of
+     that because Loop withholds insulin against it, and the doubled low time is L 751's exchange rate
+     charging the sink at ~0.105 t70 points per mg/dL/h.
+     **THE FIX IS THE ANCHOR, and it follows from what `egp_b` MEANS**: it is the person's EGP at `Ib`, so
+     zero-insulin EGP is `egp_b / (1 - f_h(Ib))` and the curve must read
+     **`EGP(I) = egp_b * (1 - f_h(I)) / (1 - f_h(Ib))`** — zero deviation at basal, zero EGP at full
+     suppression, monotone, and still a property of the LIVER and of ABSOLUTE insulin rather than of the
+     person's sensitivity, which was the entire point of the restructure. `xe = 0` becomes the correct
+     initial condition again. **Anchored, the equilibrium gate is level with the reference: 106 of 112
+     within 0.05 mg/dL on both, max 6.99 against 9.18** (the 6 stragglers are pre-existing and present with
+     the switch off).
+     **A SECOND-ORDER TRAP INSIDE MY OWN FIX, worth more than the fix itself.** The divisor `(1 - f_h(Ib))`
+     needs bounding, because a person whose derived basal insulin sits far above `egp_k` gets an
+     implausible zero-insulin EGP (7.4x basal for the cohort's worst, against the roughly 2x insulin
+     withdrawal produces). My first guard capped **the anchor** at 0.5 — which RE-BREAKS the equilibrium it
+     exists to hold, since `u_h(Ib) = (f_h(Ib) - cap)/(1 - cap)` is then non-zero, and one person settled
+     **116 mg/dL** off their own `gb`. Floor the **divisor** instead: the anchor stays exact, so the
+     equilibrium holds for everyone, and zero-insulin EGP is bounded at ~2.7x. It binds for 3-4 of 112, all
+     in the derived-basal-insulin tail (`ib` p99 34.7, max 49.0 µU/mL against a median of 10.5), who then
+     suppress incompletely at saturating insulin — an error on the safe side. **The lesson: a bound added to
+     keep a quantity physiological can destroy the invariant the surrounding structure rests on, and the
+     same probe that found the first bug is what caught it.** Run the gate again after the guard.
+     **ANCHORING CHANGES WHAT THE PARAMETERS MUST BE**, because the suppression the curve now has to
+     deliver is measured FROM BASAL rather than from zero insulin. Refitted to Gregory 2019's own falls —
+     **1.7 [1.4, 2.0] mg/kg FFM/min over 8.7 -> 21.1 µU/mL in controls, 1.9 [1.5, 2.2] over 21.2 -> 28.1 in
+     T1D** — with Rizza 1981's half-max 29 and completeness by ~60 as soft constraints: **`egp_k` 22.5 /
+     n 4.25** read as absolute falls against our own `egp_b`, **21.0 / 5.25** read as suppressed FRACTIONS,
+     and the pair is stable across FFM 0.65-0.75 and `egp_b` 2.2-2.9 (k 20.5-24.5, n 3.75-5.25). Hence
+     **22.0 / 4.5**, which lands the T1D arm inside both readings' CIs (0.539 against 0.528 [0.417, 0.611]
+     and 0.633 [0.500, 0.733]) and the control arm just under the fraction reading (0.445 against 0.472
+     [0.389, 0.556] and 0.567 [0.467, 0.667]). **L 804's "n ~ 2.7-4, `egp_k` ~ 19-29" was derived against
+     the UNANCHORED form, where those values under-suppress by 1.4-1.6x.**
+     **TWO RESIDUALS, stated rather than hidden.** (1) Every reading puts the half-max of
+     suppression-from-basal at **21-23 µU/mL against Rizza's 29** — and Rizza is abstract-only and in
+     normal rather than T1D subjects, which is why it is weighted as a soft constraint and not matched.
+     (2) **Gregory's absolute basal EGP is in Figure 5A and NOT in the text**, so the fraction reading rests
+     on taking it as ~3.0 mg/kg FFM/min; the absolute-fall reading needs only our own `egp_b` and the FFM
+     conversion, which is why both are reported. **And the two quantities must be kept apart**: L 804
+     compared the model's HEPATIC SHARE OF THE INSULIN EFFECT (0.579 / 0.578) against Gregory's EGP
+     SUPPRESSED FRACTION (~0.57 / 0.63). They are different things that happened to read alike; measured
+     separately under the anchored form at 22.0 / 4.5 the suppressed fraction is 0.434 at 21.1 µU/mL and
+     0.739 at 28.1, and complete (0.987) by 60.
+     **WHAT 540 ACTUALLY ESTABLISHED, then**: not that the restructure is wrong, but that a structural
+     change to a term the ODE references differentially must be checked against the invariant that term
+     carries, BEFORE a cohort arm. The open-loop basal-equilibrium probe is three lines of driver and would
+     have caught this for the price of nothing. **Add it to the gate list for any change to EGP, the
+     restoring force or insulin action.** Job 541 re-runs both parameter sets anchored, against job 540's
+     own controls, with the recovery share registered in advance from the measured sink: ~40-60% of the t70
+     cost and ~60% of the level at L 751/755's rates, the remainder being the dose-response's own doing.
