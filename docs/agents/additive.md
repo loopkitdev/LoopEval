@@ -328,7 +328,29 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
-- **Current reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
+- **Current reference** (2026-12-03): **nr4** — `nr3` with the **four life modulators switched ON** (B5
+  menstrual, B6 illness, B14 oral glucocorticoids, stress), i.e. `--disable` reduced to `act_frag` alone. In full,
+  exactly as its measured arms ran (`lm_*`'s own `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728).
+  **ADOPTED BY PETE 2026-12-03** ("Yes, adopt the modulators") — not self-adopted, because it passed every
+  registered per-step bar while the CUMULATIVE change-half drift did not (below).
+  **COHORT** (job 557, 10 paired draws against nr3's own `ta_*`, all out of sample): tier 1 **−0.0161**
+  [−0.0293, −0.0046] **excludes 0 IN ITS FAVOUR**, score −0.0038 [−0.0103, +0.0020]. Toward the donors on t70,
+  TIR, t180, bg_mean (149.19 → **150.07**, donors 151.41) and `bg_cv`; away on lows/day (1.054 → 1.004, donors
+  1.077), t54 and TDD (41.62 → 42.00, donors 38.83).
+  **CHANGE HALF** (level-adjusted, field = 1.0): mean **1.18**, TIR **1.19**, t70 **1.30**, t54 1.05.
+  **THE CUMULATIVE BAR, which is now the binding rule for the change half.** Each adoption passed 0.10 against
+  the reference before it, but TIR moved **1.03 (nr2) → 1.10 (nr3) → 1.19 (nr4)**, +0.16 in all — already 0.06
+  past a cumulative 0.10 from nr2. A per-step bar can pass every step while the row it protects drifts out from
+  under it. **From here: no candidate may take level-adjusted change TIR above 1.19, and anything that brings it
+  back toward 1.03 is a priority** (L 815). The CIs on these ratios are wide (~±0.3), so the drift is not
+  statistically resolved — it is being held as a constraint, not cited as a finding.
+  **Revert** by restoring `--disable stress,illness,menstrual,steroid,act_frag` (→ nr3).
+
+- **Previous reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
   sensitivity cut removed. In full, exactly as its measured arms ran (`ta_*`'s own `cohort.json`, L 665):
   templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
   `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`

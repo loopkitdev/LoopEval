@@ -10574,3 +10574,32 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      three new fields and a changed default that nothing reads while the switch is off; the behavioural
      version (trajectory hash, 40 people, rng stream checked) passed bit-identical. **Gate on the
      quantity that has to be invariant, not on a proxy that can differ harmlessly.**
+
+815. **`nr4`: THE FOUR LIFE MODULATORS ON, ADOPTED BY PETE — and the change half now needs a CUMULATIVE bar,
+     because per-step bars let it drift (job 557).** Stress, B6 illness, B5 menstrual and B14 steroids switched
+     on together over nr3 (`--disable` reduced to `act_frag`). Their only prior test (L 582) carried a
+     `resid_m` refit, so by L 813 its verdict had expired.
+     **COHORT** against nr3's own draws: tier 1 **−0.0161** [−0.0293, −0.0046] excluding 0 IN ITS FAVOUR,
+     score −0.0038 [−0.0103, +0.0020]. Toward the donors on t70, TIR, t180, bg_mean and `bg_cv`; away on
+     lows/day, t54 and TDD.
+     **THE PREDICTION, registered from the registry's own rates.** Time-averaged SI loss ~1.5-2% (stress
+     ~0.35, illness ~0.8-1.0, menstrual ~0.25, steroids ~0.03), so the level should recover +0.4 to +0.8
+     mg/dL of nr3's 2.2 overshoot. Observed **+0.89** — just past the top, the arithmetic roughly holds. TDD up
+     as predicted (+0.38 U/day). `bg_cv` predicted UP and came out DOWN (−0.09): wrong.
+     **WHAT IT SAYS ABOUT `si_norm` 0.92.** The modulators recover +0.89 of the −2.59 mg/dL that `si_norm` 1.0
+     took, so they are worth ~2.7% of sensitivity against the 8% that 0.92 stood in for — **0.92 was ~3x too
+     large a stand-in**, and L 516's "the level the old modulators held" was the `resid_m` level fit, not the
+     modulators.
+     **CHANGE HALF and the reason this went to Pete rather than self-adopting.** Level-adjusted TIR 1.19 against
+     nr3's 1.10 — +0.09, inside the 0.10 bar as registered. But that bar was PER STEP, and TIR has moved
+     **1.03 (nr2) -> 1.10 (nr3) -> 1.19 (nr4)**, +0.16 cumulatively, already 0.06 past a cumulative 0.10 from
+     nr2. In units: the field's TIR moves **+9.64 percentage points per log-unit of insulin** across 580 real
+     settings edits; nr2's twins +9.44, nr4's +8.21 — they now respond at ~84% of the field's size where nr2's
+     responded at ~97% (a 10% insulin increase: field +0.9 TIR points, nr4 twins +0.8). Same direction as the
+     standing potency gap, and not statistically resolved (the ratio's CI is ~+-0.3). I first told Pete the
+     next adoption would have "~0.06 of room" — backwards; nr4 is already 0.06 OVER a strict cumulative bar,
+     which Pete knowingly accepted.
+     **THE RULE FROM HERE: no candidate may take level-adjusted change TIR above 1.19, and anything that brings
+     it back toward 1.03 has priority.** A single-row bar applied step by step can pass every step while the
+     row it protects drifts — L 683's single-row-rule lesson, along the TIME axis rather than across rows.
+     Remaining L 813 candidates (`pump_off`, `kabs_m`, `unl_mult`) are re-based on nr4 and held to it.

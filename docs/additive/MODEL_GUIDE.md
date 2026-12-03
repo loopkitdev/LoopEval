@@ -8,9 +8,9 @@ is the twin's own (from its donor), drawn per person, redrawn per event, or one 
 `COMPONENTS.md` is the compact registry; `evidence/0x` holds the full citations; `LESSONS.md` holds every test behind a
 value (`L n` below). Code: `analysis/loopeval_analysis/patient_sim/`. Values are the code defaults except where the reference run sets
 them. **Read the reference's configuration from a run's own `cohort.json`, never from prose** — two switches have
-differed silently from what these docs implied (L 657, 665, 666). The reference is **nr3** (2026-12-03, runs/2026-10-31-additive-gesplit): 112 people x 14 days. In full:
+differed silently from what these docs implied (L 657, 665, 666). The reference is **nr4** (2026-12-03, runs/2026-10-31-additive-gesplit): 112 people x 14 days. In full:
 templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
-`--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+`--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
 `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`.
 Everything else runs its code default, which notably leaves **`day`, `circadian`, `dawn`, `sleep`, `gh` and
 `alcohol` ON** and `ppr_a` at **0.6**. Its lineage, every adoption's numbers and how to revert are in
@@ -22,14 +22,14 @@ It is the evidenced core with **NO RESIDUAL LAYER** — the first reference with
   fitters;
 - **low side:** the pre-emptive snack threshold relaxed 15 mg/dL (`pro_onset_add` −15, L 791-793), which takes
   over the low time the negative drift used to generate;
-- **cohort sensitivity at 1.0 of the yardstick** (`si_norm`, L 813): the 8% cut is gone. Both arguments that
-  kept it (L 597, 613) were properties of `resid_m`;
-- **core switched off:** stress, illness (B6), cycle (B5), steroids (B14), waking fragments (C7), grazing (F9)
-  and absorption fluctuation (A4c). The four life modulators and C7 are under re-test (L 813, 814): C7 is a
-  measured ALTERNATIVE to `si_norm` 1.0, not a companion.
+- **cohort sensitivity at 1.0 of the yardstick** (`si_norm`, L 813), with the four **life modulators ON** —
+  stress, illness (B6), cycle (B5), steroids (B14) — in place of the flat 8% cut that stood in for them
+  (L 815: they are worth ~2.7% of sensitivity, so 0.92 was ~3x too large a stand-in);
+- **core switched off:** waking fragments (C7 — a measured ALTERNATIVE to `si_norm` 1.0, not a companion,
+  L 814), grazing (F9) and absorption fluctuation (A4c).
 
-**§ 10 and the score narrative immediately below are still rf2 / kd2-era and are OWED a regeneration on nr3.**
-Quote nr3's numbers from LESSONS 813 and the overlay until then, never from this page.
+**§ 10 and the score narrative immediately below are still rf2 / kd2-era and are OWED a regeneration on nr4.**
+Quote nr4's numbers from LESSONS 815 and the overlay until then, never from this page.
 
 On the three instruments, in increasing order of power (§ 10): the cohort score is level with ov0 (0.370 against
 0.372); the **paired per-person deviation is cut 57%** (2.28 against 5.36); and the change response to a settings edit
@@ -473,7 +473,7 @@ min after a 60–70 nadir, mechanism unevidenced — L 559–563); the 6–8 MET
 the exercise-faithful configuration at a score cost — L 565, 566); `entry_fast_fall` (4.1–5.9 against 14.3, which is
 one defect with the potency gap and not an independent target — L 703); and TIR 71.0 / 71.0 / 68.1 against 71.9.
 
-**Running it** (the reference, nr3): `--templates templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`; `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,` `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`,
+**Running it** (the reference, nr4): `--templates templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`; `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,` `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`,
 with `--bin` pointing at an immutable copy of the binary (L 728). `day` is NOT disabled — it runs its code
 default, ON. The template file lives outside the repo, beside the others: it is the pilot templates with every
 `resid_*` column REMOVED and `gb_own` filled by `templates.add_gb_own` (L 798, 799). **`fit_resid.py`,
