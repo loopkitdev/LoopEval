@@ -9984,3 +9984,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      is a fitted cohort scalar now pushed above 1.0, and the weighted cohort comparison rests on 3 draws
      where ~20 would be needed (L 609). It is the strongest candidate this line has produced and it is
      still a candidate, not an adoption.
+
+798. **`nr2` IS THE REFERENCE: the residual layer is GONE, adopted by Pete 2026-12-03, and both halves
+     passed bars fixed before the runs.** Job 532 closed the last gap — 10 PAIRED draws against kd2 on the
+     weighted 70-row instrument, same seeds, same binary, same frozen tree, row set identical within each
+     pair (n 47 / 50 / 50 per pair; absolute scores NOT compared across pairs, L 692).
+     | row | paired difference (nr2 − kd2) | 90% CI | registered test |
+     |---|---|---|---|
+     | tier 1 | **−0.0067** | [−0.0344, +0.0201] | includes 0 — PASS |
+     | score | **−0.0125** | [−0.0265, +0.0003] | includes 0 — PASS |
+     Lower is better on both, so nr2 is **level-to-slightly-better**, and score very nearly excludes 0 in its
+     favour. **My own prediction was wrong in the candidate's favour**: I registered tier 1 **+0.012** and
+     score ~0.000, and got −0.0067 and −0.0125 — the sign on tier 1 was backwards. Per-seed the tier-1
+     difference runs −0.121 to +0.093, which is why 3 draws could never have settled it (L 767's sd 0.0598).
+     **WHAT THE REFERENCE NOW IS.** `resid_m` was doing two jobs (L 787): its LEVEL role goes to `gb_own`
+     (each donor's own MEASURED quiet-night glucose) plus cohort constants `egp_share` 0.62 and `unl_mult`
+     1.05; its LOW-SIDE role — the negative drift generated the lows — goes to relaxing the pre-emptive
+     snack threshold 15 mg/dL, which was **Pete's hypothesis** (L 791-793). Templates
+     `templates_pilot_resid_nr2.csv` carry no `resid_m` / `resid_f` / `resid_b` / `resid_d` column at all,
+     verified bit-identical to the measured arms with the columns present-and-gated.
+     **CHANGE HALF (job 530, 580 events, field = 1.0): best of every variant measured** — mean 1.09, median
+     1.10, TIR 1.03, t70 1.46, LBGI 1.47 [1.00, 2.08], against kd2's 1.34 / 1.31 / 1.38 / 0.98 / 1.27. So the
+     model now predicts a real settings change's effect on central tendency far better (TIR 1.38 -> 1.03)
+     and its effect on low time worse (t70 0.98 -> 1.46). Under Pete's own weighting — lean on TIR over TBR,
+     because lows are TREATED and so mix physiology with behaviour (2026-12-02) — that is the better side of
+     the trade, and it is the trade he adopted.
+     **WHAT IS NOT FIXED**: `egp_share` 0.62 is BELOW its evidenced band (L 796), `unl_mult` 1.05 is a fitted
+     cohort scalar above 1, `si_norm` 0.92 still proxies the four disabled life modulators, and the
+     per-person variability TRANSFER slope is unchanged at ~0.49 against a measurable ceiling of 0.666 that
+     kd2 already reached 87% of (L 780) — that half needs new data, not a new mechanism.
+     **OWED NEXT**: the residual-code cleanup Pete asked for — ~57 lines of engine code, 18 `resid_*` options,
+     248 lines of fitters (`fit_resid.py`, `lvl_resid.py`, `cv_resid.py`, `egp_fit.py`), and the now-inert
+     `resid_skew` / `resid_mult` from the reference's own `--set` string. The calibration rule then loses its
+     exception: "No mystery terms — **except the residual layer**" becomes unqualified, which is the sentence
+     Pete objected to when he set this goal.

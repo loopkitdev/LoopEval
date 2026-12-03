@@ -322,7 +322,42 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
-- **Current reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
+- **Current reference** (2026-12-03): **nr2** — the first reference of this model with **NO RESIDUAL LAYER**
+  (runs/2026-10-31-additive-gesplit; templates `templates_pilot_resid_nr2.csv`, which carries no `resid_m`,
+  `resid_f`, `resid_b` or `resid_d` column at all; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,resid_skew=0.7,resid_mult=0.0,si_norm=0.92,rcl_mult=0.16667,egp_share=0.62,`
+  `unl_mult=1.05,pro_onset_add=-15`; binary pinned at runs/2026-11-07-additive-renal/loop-eval-renal).
+  **ADOPTED BY PETE 2026-12-03** after he set the goal "get rid of `resid_m` by adjusting other components …
+  including how they respond to settings and algorithm changes" (2026-12-02) on the grounds that "a constant
+  drift has no physiological explanation".
+  **WHAT REPLACES THE DRIFT.** `resid_m` was doing TWO jobs (L 787). Its LEVEL role goes to **`gb_own`**, each
+  donor's own measured quiet-night glucose (median CGM 00–06 h, no carb entry or manual bolus in the prior 4 h,
+  outside labelled pulses — MEASURED per donor, not fitted), plus two cohort constants `egp_share` 0.62 and
+  `unl_mult` 1.05. Its LOW-SIDE role — the negative drift was what generated the lows — goes to **relaxing the
+  pre-emptive snack threshold** by 15 mg/dL (`pro_onset_add`), Pete's own hypothesis (L 791–793).
+  **BOTH HALVES PASSED BARS FIXED BEFORE THE RUNS.** Cohort, 10 PAIRED draws against kd2 on the weighted 70-row
+  instrument (job 532, same seeds/binary/tree, row set identical within each pair): tier 1 **−0.0067**
+  [−0.0344, +0.0201] and score **−0.0125** [−0.0265, +0.0003], both CIs including 0 with the point estimates
+  FAVOURING nr2 — the registered test was "acceptable iff both include 0". Change half, 580 e-pool events
+  (job 530): best of every variant measured — mean **1.09**, median **1.10**, TIR **1.03**, t70 **1.46**,
+  LBGI **1.47 [1.00, 2.08]**, against kd2's 1.34 / 1.31 / 1.38 / 0.98 / 1.27 where the field is 1.0. So nr2
+  predicts the field's response to a settings change far better on central tendency (TIR 1.38 → 1.03) and
+  worse on the low side (t70 0.98 → 1.46), and the registered bar it passed was "no worse than the four-term
+  variant on both low-side rows while holding mean/median/TIR within 0.10".
+  **THREE THINGS IT DOES NOT FIX, stated so they are not rediscovered.** (1) `egp_share` 0.62 is **BELOW** its
+  evidenced band — the evidenced quantity is the draw U(0.7, 0.9) centred on Romeres 2025's tracer EGP nadir,
+  and the [0.62, 0.95] clip is one I wrote (L 796) — so the level is held partly by a physiological parameter
+  outside the range its own evidence supports. (2) `unl_mult` 1.05 is a fitted cohort scalar, now above 1.
+  (3) `si_norm` 0.92 still stands in for the four disabled life modulators. The layer with no mechanism is
+  gone; the calibration constants are not.
+  **`resid_skew` and `resid_mult` in the `--set` string are now INERT** (the templates have no residual
+  columns; verified bit-identical with and without them) and are kept only so this reference reproduces the
+  measured arms exactly — they go in the residual-code cleanup, with ~57 lines of engine code, 18 `resid_*`
+  options and 248 lines of fitters (`fit_resid.py`, `lvl_resid.py`, `cv_resid.py`, `egp_fit.py`).
+  **Revert** to kd2: templates `templates_pilot_resid_kd2.csv` and `--set` without `egp_share`, `unl_mult`
+  and `pro_onset_add` (i.e. the block below), and `--enable` without `gb_own`.
+- **Previous reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
   `templates_pilot_resid_kd2.csv`, `--set rcl_mult=0.16667,resid_mult=0.0`, binary pinned at
   runs/2026-11-07-additive-renal/loop-eval-renal, L 728). **RE-MEASURED ON 13 DRAWS AND THE REFERENCE IS WORSE THAN THESE THREE NUMBERS SAY (L 767, job 489): score mean 0.3822 +- 0.0094 and tier 1 0.2195 +- 0.0166, against the 0.3727 / 0.1653 quoted throughout this file from its three development draws — tier 1 a THIRD worse.** The between-draw sd is 0.0340 on score and 0.0598 on tier 1, so the standing `tier 1 <= +0.000` bar needs ~400 draws to separate a 0.006 difference from zero and cannot be met or falsified at three; `lw1`'s pass and `cz2`'s and `act_frag`'s failures are all unresolved. Per-row sds say where a bar CAN go: `t54` 0.057 and `t70` 0.084 are the best-determined, while **`act_net20_hi` 0.227 and `act_net20` 0.211 are the noisiest rows in the tier-1 set** — and they are exactly where `act_frag`'s cost sat. Quote a candidate's tier 1 against 0.2195, never against 0.1653. Score **0.340 / 0.382 / 0.396**, mean **0.373** against
   rf2's **0.366** on the same three draws — so the adoption costs 0.007, HALF of job 221's unrefit 0.013, the refit
