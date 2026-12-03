@@ -9197,3 +9197,14 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      whole set is 2.6 MB. I discovered them one failure at a time; push the lot. The cohort itself
      completed fine on the first try — only the post-processing failed — so a missing donor-statistics file
      costs the validate step, not the sims.
+     **AND AN ADDITIVE ARM DOES NOT FILL THE BOX — MY JOB SHAPE WAS WRONG (frontier, 2026-12-03).** Job
+     502 ran 33 min at **18% CPU**, about 12 concurrent sims against the box's 188 target, for two reasons
+     both of which are mine: a draw is only 112 people so `--par 112` cannot fill 192 cores, and each
+     draw's `validate` / `meal_response` / `lifestats` ran SERIALLY with the box otherwise idle, which on a
+     30-draw chunk is most of the wall clock. On workmac neither matters — `--par 8` is the etiquette cap
+     and post-processing is a small share of an 8-wide job — so **the habit transfers badly and silently**.
+     Fix either way: send each draw's post-processing to the background (`( validate; meal_response;
+     lifestats ) &` with a `wait` before the gates) so the next draw's sims start immediately, or better,
+     run 2-3 draws at once (`xargs -P 3` over the seeds at `--par 62` each) so the sims themselves fill the
+     box. Roughly 3x on the chunk. **Check utilisation on a shared machine rather than assuming a job that
+     works locally scales** — `loadreport.sh` reports it per job and I had not looked.
