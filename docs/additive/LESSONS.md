@@ -9481,3 +9481,47 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      is not, because the information needed is not in the donation — L 688's pipeline limit, now with a
      number on it. Do not spend further arms looking for a named variability carrier in this cohort;
      closing that half needs new data (activity, heart rate, sleep, sex, illness), not a new mechanism.
+
+781. **`log_own` IS UNCONDITIONALLY DEAD ON THE CURRENT REFERENCE, AND THE OVERRIDE IS IN THE REFERENCE'S OWN
+     SET STRING — a fourth member of the L 554 / 655 / 660 family and the worst-placed yet.** Found while
+     answering Pete's question about whether the `resid` family is unexplained (L 779), by checking which
+     measured per-donor behavioural columns reach the person.
+     `world.py:450-467` already reads `low_entered_share` — the donor's own share of low-start labelled
+     pulses (< 75 mg/dL) that they entered as carbs — and sets `p_log_pro = p_log_rescue` from it, with
+     `treat_log_day / 1.4` as a fallback. But the explicit checks at `world.py:468-471` run AFTER that
+     block, so **the reference's own `--set p_log_pro=0.12,p_log_rescue=0.12` overwrites it**. Enabling
+     `log_own` alone therefore produces a bit-identical arm and would read as a null mechanism. The three
+     earlier members of this family were overrides in the ARM's configuration; this one is in the
+     REFERENCE's, so it silently disables a switch for every arm built on it. **Check the reference's own
+     set string for a key the candidate writes, not just the arm's.**
+     **AND THE CONSTANT IS MISCALIBRATED, not merely cohort-wide.** The donors' `low_entered_share` is p10
+     **0.000** / p50 **0.283** / p90 **0.667** (n 161) against the pinned **0.12** — the twins log under half
+     as often as their donors did, and a 0-to-0.667 per-donor spread is discarded. `treat_log_day` (p50
+     0.073, p90 0.86) is likewise measured and unreachable.
+     **WHICH LOW-SIDE BEHAVIOUR ALREADY TRANSFERS, for the record**: `rescues_per_day` (p10 0.039 / p50
+     0.188 / p90 0.58, a 15x spread), `rescue_size_med`, `rescue_bg_med`, `low_pro_g`, `abs_slow_s/l` all
+     reach the person. So the low-side RATE, SIZE and THRESHOLD are keyed per donor and only the LOGGING
+     share is not — which matters because whether Loop SEES a rescue changes its dosing through the low and
+     the rebound after it, the mechanism by which this can reach t70.
+     **Queued as job 511** on both bases (kd2 and the three-term `resid_m`-free base, 3 draws each) with the
+     wiring gate written as a hard abort — `log_own` in `enable` AND `p_log_pro` / `p_log_rescue` absent from
+     the set string — plus a bit-identity gate against the matched control, since an arm that fails either
+     is the dead configuration and must be discarded rather than interpreted. Registered expectation: more
+     logged rescue carbs means Loop withholds less into the rebound, so t70 and lows DOWN or flat; the
+     falsifier is the opposite sign on t70 on a majority of draws on BOTH bases.
+
+782. **`pkill -f <pattern>` MATCHES YOUR OWN COMMAND LINE, AND IT KILLED TWO SSH SESSIONS AND HID A RUNNING
+     JOB FROM ME.** Operational, cost ~20 minutes and 192 wasted cores. Stopping job 510 (the circular
+     fast-residual sweep, L 779), I ran `ssh box 'pkill -f "resid_mult_f="'`. That pattern is IN the ssh
+     command's own cmdline, so `pkill` terminated the remote shell executing it — before it reached the
+     cohort processes. The session died with `process died: signal: terminated`, which reads like a network
+     fault, and I took the subsequent empty `pending/` and `running/` listings as proof the job was stopped.
+     It was not: **192 sims were still running**, and the L 603 trap compounded it — removing a job from
+     `jobq/pending` does not stop it, because the runner had already moved it to `running/`, and my `rm` of
+     the marker removed only the evidence.
+     **The rule: kill from a script FILE whose own invocation cannot contain the pattern** (`bash
+     /tmp/kill_sweep.sh`), skip `$$` in the loop, TERM the children before the parent, KILL after a wait,
+     and then verify by counting processes — `pgrep -cf patient_sim.cohort` — never by listing the queue
+     directories. A queue marker is a record of intent; the process table is the fact. The same read also
+     caught that the job had created arm dirs, which were removed so the circular sweep could not be scored
+     later by name (L 687).
