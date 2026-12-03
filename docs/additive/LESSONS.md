@@ -9837,3 +9837,36 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      NOT a level artefact (the level moved 0.7%, far too little for an 8% shift). LBGI barely moved
      (1.60 -> 1.56, CI still excluding 1.0). The three-term version's change half (`pob1`) was still
      running when this was written.
+
+793. **THE PRE-EMPTIVE SNACKS ARE NOT SEPARABLE FROM THE LEVEL: both registered clauses failed, and the
+     route Pete's hypothesis opened is CLOSED at the derived size.** Job 527, three draws at n 112 on the
+     three-term `resid_m`-free body with `pro_onset_add` −15.
+     | arm | lows/day | t70 | t54 | TIR | bg_mean | bg_cv | SUM abs gap |
+     |---|---|---|---|---|---|---|---|
+     | DONORS | 1.077 | 1.673 | 0.215 | 71.655 | 151.413 | 34.751 | — |
+     | 4term (+`flow_sd`) | 1.083 | 1.815 | 0.233 | 70.682 | 152.051 | 36.135 | 3.161 |
+     | 3term + pro−15 | 1.028 | 1.771 | 0.205 | 72.996 | 148.316 | 35.262 | 5.106 |
+     | **+ unl 1.006** | **0.889** | 1.573 | **0.158** | 72.680 | **149.430** | 35.069 | 3.670 |
+     | + unl 1.05 (bracket) | 0.931 | 1.772 | 0.176 | 72.180 | 150.408 | 35.954 | **3.018** |
+     **(N3) FAILED**: predicted bg_mean 151.4 +- 1.0, observed **149.430** — only 1.1 of the 3.097 mg/dL
+     recovered. **(N4) FAILED**: the gate required lows/day > 0.98 and t54 > 0.18 with the level restored;
+     observed **0.889 / 0.158**, back near the 3term base's 0.878 / 0.146. So replacing the carbohydrate the
+     snacks supplied brings the SUPPRESSION back with it — the defense is over-aggressive AND load-bearing
+     for the level at the same time, and L 792's "one-knob problem with a known remedy" is withdrawn.
+     **THE BRACKET IS NOT PROMOTED.** `unl_mult` 1.05 has the lowest SUM abs gap of any configuration
+     measured (**3.018** against the four-term's 3.161) while holding more of the low side (0.931 / 0.176).
+     It was declared a bracket and not a candidate BEFORE the run, so reading it as a result now is post-hoc
+     selection on the outcome — the thing L 705 / L 784 / L 785 exist to prevent. Recorded as an observation
+     that the trade curve has a better interior point than either end, which would need its own registered
+     test (and the weighted 70-row score, which none of these six raw rows is).
+     **CALIBRATION CORRECTION, which is why the derived size missed**: `unl_mult`'s level sensitivity on
+     this body is **~15-18 mg/dL per unit** with meal announcements ON (1.1 mg/dL for +0.073, 2.09 for
+     +0.117), not the **~42** I derived from L 733 — whose measurement was with announcements **OFF** and
+     whose own text says the lever is about 2x stronger that way. **Quote L 733's load-lever size with its
+     announcement state attached**, as its entry already warns for the slow-scale question. My derivation
+     read the number without the condition.
+     **WHAT SURVIVES OF L 792.** The dispersion finding stands and is the durable part: supplying the lows
+     through BEHAVIOUR costs 0.5 `bg_cv` points where supplying them through A4c costs 1.4, so L 785's
+     fired falsifier is specific to absorption variability and not to lows as such. What does not survive
+     is the idea that the behavioural route is free — it is paid for in the level instead, and the two
+     cannot be held at once by this parameterisation.
