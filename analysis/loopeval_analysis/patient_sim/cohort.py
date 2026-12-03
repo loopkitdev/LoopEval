@@ -38,6 +38,8 @@ def _one(args):
                           sg_mult=enable.get("sg_mult", 1.0) if _num(enable.get("sg_mult")) else 1.0,
                           prof_w=enable.get("prof_w") if _num(enable.get("prof_w")) else None,
                           egp_share=enable.get("egp_share") if _num(enable.get("egp_share")) else None,
+                          egp_hill=float(enable["egp_hill"]) if _num(enable.get("egp_hill")) else 0.0,
+                          egp_k=float(enable["egp_k"]) if _num(enable.get("egp_k")) else 25.0,
                           isf_total=bool(enable.get("isf_total", True)),   # total-drop ISF + full intake budget, the base since 2026-10-18 (Pete; LESSONS 143)
                           kappa_mult=enable.get("kappa_mult", 1.0) if _num(enable.get("kappa_mult")) else 1.0,
                           ge_var=bool(enable.get("ge_var", True)), basal_own=bool(enable.get("basal_own", False)),

@@ -10177,3 +10177,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      rather than fixing it as a constant share, which is a structural change to A5/A6 needing its own arm,
      its own registered bar and the natural-experiment half. The numbers to hit are in the table above.
      **Not done, and not to be done quietly.**
+
+804. **THE STRUCTURAL FIX TO A6, BUILT AND MEASURED BUT NOT VALIDATED: the hepatic dose-response is now a
+     Hill curve on ABSOLUTE insulin (`egp_hill`), which halves the marginal-share error. Pete: "let's make
+     the structural fix" (2026-12-03). OFF BY DEFAULT; the cohort and change arms are NOT done.**
+     **THE DIAGNOSIS, from an open-loop euglycemic clamp against each person's own saved Body**
+     (`runs/2026-12-03-additive-split/`, decomposition verified against the clamp's own glucose requirement
+     to 0.1%): the old form keyed the hepatic saturation to **sE x (I − Ib)/Ib**, i.e. insulin TIMES the
+     person's sensitivity, and relative to the person's OWN basal. Three consequences, all wrong:
+     * the saturation threshold is `1 + 1.64/sE` x basal, and sE runs 0.17-0.64 across the cohort, so full
+       hepatic suppression landed at **10.4x / 5.6x / 3.5x** basal insulin at p10 / median / p90 — the
+       liver's dose-response became a function of the person's insulin sensitivity, which Gregory 2019
+       directly refutes ("almost no difference" in hepatic suppression between T1D, GCK-MODY and controls
+       while muscle sensitivity differs 22-29%);
+     * keying to the person's own basal means a T1D person whose basal insulin is already 21 µU/mL — 2.5x
+       normal — is treated as starting from zero when the physiology has them partway up the curve;
+     * Michaelis is too gradual for Rizza's half-max 29 / complete ~60 µU/mL, which imply a Hill exponent
+       near 3-4 (consistent with his own "spare receptors, maximal effect at 11% occupancy").
+     **WHAT IS BUILT.** `egp_hill` (exponent, 0 = the old form) and `egp_k` (half-max µU/mL, default 25):
+     the hepatic arm's target suppressed fraction is `I^n / (egp_k^n + I^n)` on ABSOLUTE plasma insulin, and
+     `calibrate()` then treats the liver as FIXED physiology and gives the whole per-person sensitivity to
+     the peripheral arm. Parameterised to span both papers: Gregory's points imply K ~ 19-22 with n ~ 2.7,
+     Rizza's half-max says K 29, so **K 25 / n 3**. Gates passed: bit-identical to `nr2` with the switch
+     OFF, and all 3 people differ with it on.
+     **MEASURED AT ABSOLUTE INSULIN (the axis both papers use; the first probe's multiples-of-own-basal
+     axis was wrong once the curve stopped scaling with the person):**
+     | insulin µU/mL | old form | **egp_hill 3 / K 25** | measured |
+     |---|---|---|---|
+     | 21.1 | 0.607 | **0.579** | ~0.57 |
+     | 28.1 | 0.592 | **0.578** | ~0.63 |
+     | 79.0 | 0.525 | **0.371** | — |
+     | marginal 28->79 (T1D) | **0.500** | **0.256** | **~0.15** |
+     So the low-insulin shares land on Gregory's measured 0.57-0.63, the hepatic arm now saturates by
+     60 µU/mL as Rizza has it rather than drifting to 120, and the marginal error halves. **It does not
+     close**: the residual is that the model's peripheral arm rises 2.83 mg/kg/min over P1->P2 where
+     Gregory measures 8.5 mg/kgFFM/min (~6.4 per kg body weight), so the peripheral arm is **~2.3x too weak
+     at clamp-level insulin**. That is total potency at high insulin — the ISF calibration anchors the total
+     at the OPERATING point — and belongs with L 575 / L 680's potency findings, not with A6.
+     **CORRECTION TO L 803's OWN TARGET.** I wrote the measured marginal share as "~0.02". That assumed EGP
+     had only ~0.2 mg/kg/min left to give at P1; FFM-corrected it has 35-50% of basal left, so the right
+     figure is **~0.15-0.16**. The model's 0.50 was 3x off, not 25x.
+     **WHAT IS NOT DONE, and it is the real test**: n = 3 on the probe; no cohort arm, no weighted score, no
+     natural-experiment arm. This changes a core term and will move everything, so it needs its own
+     registered bars on both halves before it goes anywhere near the reference. `nr2` is untouched.

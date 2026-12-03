@@ -176,6 +176,16 @@ class BodyParams:
                                    # v_eff = vs·v / (vs + v). 2.57 puts half suppression at v 0.62 and full at 1.64, the
                                    # 29 / 60 µU/mL of Rizza 1981 (half-max / complete HGO suppression) scaled to the T1D arm,
                                    # so clamp-level insulin no longer drives X_E far past full suppression (LESSONS 192–193)
+    egp_hill: float = 0.0          # A6 RESTRUCTURED (experiment, off; L 804). > 0 = the Hill exponent of the
+                                   # hepatic dose-response, which then runs on ABSOLUTE plasma insulin instead of
+                                   # `egp_vs`'s saturation of sE x relative insulin. The suppressed fraction is
+                                   # I^n / (egp_k^n + I^n), so it is a property of the LIVER and not of the person's
+                                   # sensitivity — Gregory 2019 measures hepatic suppression as "almost no difference"
+                                   # between T1D, GCK-MODY and controls while muscle sensitivity differs 22-29%, so
+                                   # per-person sensitivity belongs in the peripheral arm. Fitted to Rizza 1981
+                                   # (half-max 29 µU/mL, complete ~60) and Gregory 2019 (57-63% suppressed at
+                                   # 21-28 µU/mL, near-complete by ~80): n ~ 2.7-4, egp_k ~ 19-29. See L 804.
+    egp_k: float = 25.0            # µU/mL at half-maximal hepatic suppression (only used when egp_hill > 0)
     p2e_off: float = 0.0           # [NOT LIVE: person.py:404 sets 0.015 for EVERY person, unconditionally, so the
     #                                asymmetric off-rate is ALWAYS ON (L 722); evidence is LESSONS 193's 0.012-0.020.]
     #                              > 0: X_E's rate when the hepatic signal is falling (insulin withdrawn); p2e stays the onset
@@ -472,9 +482,19 @@ class Body:
         si = p.si_d * si_mult * si_d_mult * (1.0 + (0.0 if p.ex_post else ex_si_boost))   # si_d_mult: peripheral disposal only (LESSONS 410)
         self.xd += dt * p.p2 * (si * I - self.xd)
         se = p.se * si_mult
-        u_h = (I - p.ib) / p.ib
-        if p.egp_vs > 0 and u_h > 0 and p.se > 0:
-            v_h = p.se * u_h; u_h = p.egp_vs * v_h / (p.egp_vs + v_h) / p.se
+        if p.egp_hill > 0.0 and p.se > 0:
+            # A6 restructured (L 804): the hepatic arm's TARGET suppressed fraction is a Hill curve on ABSOLUTE
+            # plasma insulin. `egp_ins` below is egp_b*(1 - se*xe), so driving xe toward f/se makes se*xe -> f and
+            # the depth of suppression becomes independent of the person's sensitivity, which is what Gregory 2019
+            # measures. The old form keyed the saturation to sE x (I-Ib)/Ib, which put full suppression at
+            # 1 + 1.64/sE times the person's OWN basal - 3.5x to 10.4x across the cohort, against ~3x measured,
+            # and made the liver's dose-response a function of the person's insulin sensitivity.
+            f_h = I ** p.egp_hill / (p.egp_k ** p.egp_hill + I ** p.egp_hill)
+            u_h = f_h / p.se
+        else:
+            u_h = (I - p.ib) / p.ib
+            if p.egp_vs > 0 and u_h > 0 and p.se > 0:
+                v_h = p.se * u_h; u_h = p.egp_vs * v_h / (p.egp_vs + v_h) / p.se
         r_e = p.p2e_off if (p.p2e_off > 0 and u_h < self.xe) else p.p2e
         self.xe += dt * r_e * (u_h - self.xe)
         egp_ins = p.egp_b * egp_mult * min(max(1.0 - se * self.xe, 0.0), 1.0 + se)
