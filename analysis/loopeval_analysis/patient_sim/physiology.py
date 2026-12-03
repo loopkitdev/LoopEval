@@ -182,10 +182,23 @@ class BodyParams:
                                    # I^n / (egp_k^n + I^n), so it is a property of the LIVER and not of the person's
                                    # sensitivity — Gregory 2019 measures hepatic suppression as "almost no difference"
                                    # between T1D, GCK-MODY and controls while muscle sensitivity differs 22-29%, so
-                                   # per-person sensitivity belongs in the peripheral arm. Fitted to Rizza 1981
-                                   # (half-max 29 µU/mL, complete ~60) and Gregory 2019 (57-63% suppressed at
-                                   # 21-28 µU/mL, near-complete by ~80): n ~ 2.7-4, egp_k ~ 19-29. See L 804.
-    egp_k: float = 25.0            # µU/mL at half-maximal hepatic suppression (only used when egp_hill > 0)
+                                   # per-person sensitivity belongs in the peripheral arm. ANCHORED at the person's
+                                   # own Ib (L 807) — see `f_hb` in Body.__init__ for why, and for what the
+                                   # unanchored version cost on the cohort.
+                                   # REFITTED under the anchored form (L 807), where the suppression the curve has
+                                   # to deliver is measured FROM BASAL: Gregory 2019's own falls are 1.7 [1.4, 2.0]
+                                   # mg/kg FFM/min over 8.7 -> 21.1 µU/mL (controls) and 1.9 [1.5, 2.2] over
+                                   # 21.2 -> 28.1 (T1D), with Rizza 1981's half-max at 29 and completeness by ~60
+                                   # as the soft constraints. Read as absolute falls against our own egp_b the fit
+                                   # is egp_k 22.5 / n 4.25; read as suppressed FRACTIONS (Gregory's basal EGP is in
+                                   # Fig 5A only, taken as ~3.0 mg/kg FFM/min) it is 21.0 / 5.25, and the pair is
+                                   # stable over FFM 0.65-0.75 and egp_b 2.2-2.9 (k 20.5-24.5, n 3.75-5.25). Hence
+                                   # 22.0 / 4.5. L 804's "n ~ 2.7-4, egp_k ~ 19-29" was derived against the
+                                   # UNANCHORED form, where the same numbers under-suppress by 1.4-1.6x.
+                                   # RESIDUAL DISAGREEMENT, stated not hidden: every reading puts the half-max of
+                                   # suppression-from-basal at 21-23 µU/mL against Rizza's 29 (abstract only, and in
+                                   # normal rather than T1D subjects).
+    egp_k: float = 22.0            # µU/mL at half-maximal hepatic suppression (only used when egp_hill > 0)
     p2e_off: float = 0.0           # [NOT LIVE: person.py:404 sets 0.015 for EVERY person, unconditionally, so the
     #                                asymmetric off-rate is ALWAYS ON (L 722); evidence is LESSONS 193's 0.012-0.020.]
     #                              > 0: X_E's rate when the hepatic signal is falling (insulin withdrawn); p2e stays the onset
@@ -275,6 +288,23 @@ class Body:
         self.ip = p.ib * p.vi                # mU/kg
         self.xd = p.si_d * p.ib
         self.xe = 0.0
+        # A6 restructured (L 807): the Hill curve is ANCHORED at this person's own basal insulin, because
+        # `egp_b` IS their EGP at Ib. Unanchored, `u_h = f_h(I)/se` settles at f_h(Ib) at basal, and the
+        # deviation-form ODE (it carries `egp - egp_b`) then holds a permanent sink of egp_b*f_h(Ib)/vg --
+        # median 6.3 mg/dL/h over the cohort, p90 24, i.e. `resid_m` under another name, which is what
+        # job 540 actually charged (open loop the body settled a median 13.6 mg/dL BELOW its own gb).
+        # Anchored, EGP(I) = egp_b * (1 - f_h(I)) / (1 - f_h(Ib)): egp_b at basal, 0 at full suppression,
+        # and `xe = 0` is once again the correct initial condition.
+        # The anchor is f_h(Ib) EXACTLY -- capping it would re-break the very equilibrium it exists to
+        # hold, since u_h(Ib) = (f_h(Ib) - cap)/(1 - cap) is then non-zero (measured: one person settled
+        # 116 mg/dL off their own gb). What needs bounding is the DIVISOR (1 - f_h(Ib)), the share of
+        # basal EGP still suppressible: unbounded it gives a person whose derived basal insulin sits far
+        # above `egp_k` an implausible 7.4x basal EGP at zero insulin. Floored at 0.5 it is at most ~2.7x,
+        # against the roughly 2x that insulin withdrawal produces in T1D, and the floor binds for 3-4 of
+        # 112 people -- the derived-basal-insulin tail (ib p99 34.7, max 49.0 against a median of 10.5).
+        # Those few then suppress incompletely at saturating insulin, which errs on the safe side.
+        self.f_hb = p.ib ** p.egp_hill / (p.egp_k ** p.egp_hill + p.ib ** p.egp_hill) if p.egp_hill > 0.0 else 0.0
+        self.f_hd = max(1.0 - self.f_hb, 0.5)
         self.cr = 0.0
         self.haaf = 1.0
         self.basal = self._depot(1.0)
@@ -490,7 +520,7 @@ class Body:
             # 1 + 1.64/sE times the person's OWN basal - 3.5x to 10.4x across the cohort, against ~3x measured,
             # and made the liver's dose-response a function of the person's insulin sensitivity.
             f_h = I ** p.egp_hill / (p.egp_k ** p.egp_hill + I ** p.egp_hill)
-            u_h = f_h / p.se
+            u_h = (f_h - self.f_hb) / self.f_hd / p.se              # anchored at Ib (L 807)
         else:
             u_h = (I - p.ib) / p.ib
             if p.egp_vs > 0 and u_h > 0 and p.se > 0:
