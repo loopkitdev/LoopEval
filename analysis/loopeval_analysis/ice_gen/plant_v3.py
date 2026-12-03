@@ -235,6 +235,13 @@ class PlantV3:
             self.calib_band.update(ck["calib_band_person"][alias])
         cb = ck.get("calib_level_band", {})
         self.level_band = cb.get("_median") if self.drawn else cb.get(alias, cb.get("_median"))
+        # PLANT_HOUR_PERSON (ice LESSONS 241): per-person hour-of-day logit offsets for the meal / entry heads, so a person eats
+        # and logs at their own hours ({alias: {head: [24]}}, fit_hour.py); off when unset or the person is drawn
+        hp_ = os.environ.get("PLANT_HOUR_PERSON"); self.hour_person = (json.load(open(hp_)).get(alias) if (hp_ and not self.drawn) else None)
+        # PLANT_SIZE_HOUR (ice LESSONS 241): per-person meal-size-by-hour log offsets ({alias: [24]}, size_hour.py), applied to every
+        # pulse size; centered on the person's meal hours so their overall size (PLANT_SIZE_PERSON) is unchanged
+        sh_ = os.environ.get("PLANT_SIZE_HOUR"); self.size_hour = (json.load(open(sh_)).get(alias) if (sh_ and not self.drawn) else None)
+        self.hour_now = 12.0
         self.announce = float(os.environ.get("ANNOUNCE", "1")); self.rng_ann = np.random.default_rng(seed + 15485863)
         if self.drawn:
             with torch.no_grad():
@@ -385,7 +392,7 @@ class PlantV3:
     def _x(self, t):
         r = self.steps.t1.searchsorted(t)
         row = self.steps.iloc[min(max(r, 1), len(self.steps)) - 1]
-        hour = (float(row.hour) + (t - row.t1).total_seconds() / 3600) % 24; dow = float(row.dow)
+        hour = (float(row.hour) + (t - row.t1).total_seconds() / 3600) % 24; dow = float(row.dow); self.hour_now = hour
         n3 = sum(1 for a in self.anchor_times if (t - a) < pd.Timedelta(hours=3))
         F = self.F
         x = np.zeros(len(F), np.float32)
@@ -449,12 +456,15 @@ class PlantV3:
             return dict(units=u_)
         return dict(ratio=float(np.clip(np.exp(float(s[f"{prefix}_lr"][0])), 0.0, 5.0)), units_alt=u_)
 
+    def _size_hour(self):
+        return float(np.exp(self.size_hour[int(self.hour_now) % 24])) if self.size_hour else 1.0
+
     def _draw_m(self, s, t, x):
         """v3m: a meal pulse, a carb entry and a manual bolus, each its own draw (all due now)."""
         if self.real_meals:
             return
         if bool(s["meal"][0]):
-            size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250))
+            size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250)) * self._size_hour()
             lpk = float(s["m_lpeak"][0])
             if self.peak_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:
                 lpk += float(self.peak_state[1][int(np.searchsorted(self.peak_state[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))])
@@ -484,7 +494,7 @@ class PlantV3:
                     g_e = float(np.clip(np.exp(float(s["e_lg"][0])), 1, 250)); sm = self.size_map
                     u_ = float(np.clip(np.interp(size / g_e, sm["gen"], sm["q"]), 0.01, 0.99))
                     size = float(np.clip(g_e * np.interp(u_, sm["q"], sm["field"]), 5, 250))
-                size = float(np.clip(size * self.size_person, 5, 250))   # per-person pulse / entry scale (build_size_person.py)
+                size = float(np.clip(size * self.size_person, 5, 250)) * self._size_hour()   # per-person pulse / entry scale (build_size_person.py)
                 peak = float(np.clip(np.exp(float(s["e_lpeak"][0])), 5 / 60, 4)); dur = float(np.clip(np.exp(float(s["e_ldur"][0])), 0.25, 10))
                 m, sd = params(peak, dur)
                 off_ = float(np.clip(np.expm1(float(s["e_off"][0])), 0, 120))
@@ -530,6 +540,9 @@ class PlantV3:
                 out, self.h = self.net(x, self.pid, self.h)
                 self.xbuf.append(x); self.xbuf = self.xbuf[-WARMUP:]; self.since_rewarm += dt_h
                 cb_ = {k: v[min(int(hour // 6), 3)] for k, v in self.calib_band.items()}   # by clock band (calibrate_band.py)
+                if self.hour_person:   # the person's own hours (PLANT_HOUR_PERSON)
+                    for k_, v_ in self.hour_person.items():
+                        cb_[k_] = cb_.get(k_, 0.0) + float(v_[int(hour) % 24])
                 if self.entry_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:   # entry head by glucose x trend (LESSONS 122)
                     eb_, et_, eo_ = self.entry_state
                     ii = int(np.searchsorted(eb_, float(x[0, -1, self.F["bg"]]) * 100, side="right")); jj = int(np.searchsorted(et_, float(x[0, -1, self.F["bg_trend"]]) * 2, side="right"))
@@ -556,7 +569,7 @@ class PlantV3:
             if self.v3m:
                 self._draw_m(s, t, x)
             elif bool(s["meal"][0]):
-                size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250))
+                size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250)) * self._size_hour()
                 lpk = float(s["m_lpeak"][0])
                 if self.peak_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:
                     lpk += float(self.peak_state[1][int(np.searchsorted(self.peak_state[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))])

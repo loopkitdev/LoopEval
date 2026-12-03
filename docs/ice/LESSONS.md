@@ -3528,3 +3528,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       symlinks.
     Next: the low side, where the gap is largest and the field thinnest — lows and the approach to them, generated
     against field, and how the low response is shared across people.
+
+241. **Each generated person now eats at their own hours: per-person mealtime offsets, refit once without smoothing on
+    top of the base's rollouts, plus meal size by hour, lift the match of the person's hourly insulin need to the
+    field from 0.44–0.48 to 0.66–0.70 on all 5 trainings (meal part 0.24–0.32 to 0.59–0.63; perfect generator at this
+    data ≈ 0.8). Change prediction stays level on TIR and median glucose and slips slightly on t<70 (−0.03); Pete
+    accepted that cost on 2026-12-03 for the daily pattern, so this is the base recipe ("mu").**
+    - Need = ICE by local hour / ISF_tdd; personal shape = the person's hourly profile minus their own mean minus the
+      population shape; match = per-person correlation with their full field record (clean days, held-out post windows
+      out), median over 268 people (need_full.py / need_score.py, runs/2026-12-01-ice-levels, job 548).
+    - Recipe: PLANT_HOUR_PERSON = per-person hour-of-day logit offsets for the meal and entry heads (fit_hour.py,
+      SMOOTH=0 CLIP=2.5, from the base's own-settings pre-window rollouts of the same training: field share / generated
+      share by hour, shrunk to the population with K 20, centred so the daily total is unchanged); PLANT_SIZE_HOUR =
+      per-person meal size by hour (size_hour.py), centred so the person's overall size is unchanged. Off for drawn
+      people. Files hour_person_mu_s{S}.json, size_hour_s{S}.json in runs/2026-12-01-ice-levels.
+    - The plant code is plant_v3.py on this branch; ported from the tested tree and checked bit for bit (288 of 288
+      rollout files identical, training 3, 24 edits).
+    - Need rows, base → mu, range over 5 trainings: mealtime rhythms 8 h / 6 h 0.10–0.21 / 0.02–0.07 → 0.65–0.68 /
+      0.63–0.66 (field repeat 0.88 / 0.87); total run-to-run repeat 0.45–0.50 → 0.54–0.57 (field at 13 days 0.60);
+      meal run-to-run repeat 0.22–0.29 → 0.31–0.35 (field 0.49); background personal swing 1.2–1.3× field → 1.3–1.5×.
+    - Change prediction (ps_eval_k, 337 held-out edits, drift-removed field), mu minus base, trainings 0–4: TIR −0.02
+      −0.01 −0.08 0.00 +0.03; t<70 0.00 −0.02 −0.04 −0.07 −0.02; median glucose −0.01 −0.03 −0.03 +0.02 0.00. Pooled
+      over trainings, t<70 0.36 → 0.34. The per-edit mu-minus-base difference does not repeat between trainings (0–1 vs
+      2–4 correlation 0.03) and is smaller than the base's own spread between trainings (SD 0.37 vs 0.42), so the slip
+      is diffuse, not a group of edits mu gets wrong; basal edits carry most of the squared-error loss (−0.25 per edit
+      against −0.05 for ISF and −0.02 for CR). Level TIR unchanged.
+    - An earlier smoothed fit (mhghs, ±1 h) reached total match 0.58 on training 3; smoothing blurred the 6–8 h
+      mealtime rhythms the field shows.
+    Next: a version that also gains on t<70 — first the background swing overshoot (1.3–1.5× field), which moves
+    overnight insulin need and so the basal edits.

@@ -26,22 +26,23 @@ reacts to, insulin need and behavior; 3 = diagnostics.
 | t<70 | Time below 70 | next scorecard | next scorecard | as TIR |
 | Median glucose | Per person | next scorecard | next scorecard | as TIR |
 | t<54 | Guard only (LESSONS 147) | next scorecard | next scorecard | no unusually large rise |
-| Change: TIR, t<70, median | Predicted vs field change on held-out settings edits (`ps_eval_k.py`, 355 edits, drift-removed field) | — | job 546 | beats the base's correlation beyond training noise; accurate to about half a candidate lift |
+| Change: TIR, t<70, median | Predicted vs field change on held-out settings edits (`ps_eval_k.py`, 337 scored edits, drift-removed field), correlation pooled over 5 trainings | — | TIR 0.32, t<70 0.34, median ≈ 0.40 | beats the base's correlation beyond training noise; accurate to about half a candidate lift |
 | Schedule shape: own vs flat | Flat minus own schedule, TIR and t<70 by hour (`ownflat.py`) | replay: TIR −2.12, t<70 3–8 h +2.55 | TIR +0.10, t<70 3–8 h +0.66 | same sign as replay, smaller (replay assumes no compensation) |
 
 ## Tier 2: insulin need by hour and by day
 
-Measured 2026-12-03 (training 3, 275 people, field full record ~91 clean days; generator 13-day windows, 3 seeds).
-"Mealtime refit" = per-person mealtime offsets refit without smoothing on top of the first fit, plus meal size by hour
-(candidate, not kept yet).
+Measured 2026-12-03 (275 people, field full record ~91 clean days; generator 13-day windows, 3 seeds; training 3
+unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mealtime offsets plus meal size by hour
+(LESSONS 241): the base recipe since 2026-12-03. "Generator base" is the recipe before it.
 
 | Row | Definition | Field | Generator base | Mealtime refit | Bar |
 |---|---|---|---|---|---|
-| Hourly need pattern, total: match | Personal shape (hourly need minus own mean minus population shape), generator vs field full record | — | 0.44 | 0.68 | ≈ 0.8 (perfect generator at this data) |
-| Hourly need pattern, total: repeat | Seed vs seed, 13 days each | 0.60 at 13 days (0.84 over 45 vs 45) | 0.45 | 0.54 | field at 13 days |
+| Hourly need pattern, total: match | Personal shape (hourly need minus own mean minus population shape), generator vs field full record | — | 0.44–0.48 | 0.66–0.70 | ≈ 0.8 (perfect generator at this data) |
+| Hourly need pattern, total: repeat | Seed vs seed, 13 days each | 0.60 at 13 days (0.84 over 45 vs 45) | 0.45–0.50 | 0.54–0.57 | field at 13 days |
 | Background need pattern: match / repeat | Same, background ICE only | — / 0.45 at 13 days | 0.52 / 0.48 | 0.59 / 0.54 | as total |
-| Meal need pattern: match / repeat | Same, meal pulses only | — / 0.49 at 13 days | 0.24 / 0.22 | 0.61 / 0.31 | as total |
-| Mealtime rhythms (8 h, 6 h): match | Total need shape by daily rhythm | repeat 0.88 / 0.87 | 0.13 / 0.07 | 0.66 / 0.68 | field repeat at equal data |
+| Meal need pattern: match / repeat | Same, meal pulses only | — / 0.49 at 13 days | 0.24–0.32 / 0.22–0.29 | 0.59–0.63 / 0.31–0.35 | as total |
+| Mealtime rhythms (8 h, 6 h): match | Total need shape by daily rhythm | repeat 0.88 / 0.87 | 0.10–0.21 / 0.02–0.07 | 0.65–0.68 / 0.63–0.66 | field repeat at equal data |
+| Background personal swing | Size of the person's background need shape, one seed, vs field | 1 | 1.2–1.3× | 1.3–1.5× | field ± 10% |
 | Daily need between people | U/day, median (p10–p90) | 37 (18–64) | 35 (16–60) | 36 (17–63) | inside the field's spread |
 | Personal shape between people | SD of each 3-h block's share of the day | 0.021–0.028 | — | 0.023–0.029 | field ± 10% |
 | Day-to-day spread of daily need | CV of a person's daily need | 0.18 | 0.23 | 0.23 | field ± 10% |
