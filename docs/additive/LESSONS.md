@@ -10220,3 +10220,38 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **WHAT IS NOT DONE, and it is the real test**: n = 3 on the probe; no cohort arm, no weighted score, no
      natural-experiment arm. This changes a core term and will move everything, so it needs its own
      registered bars on both halves before it goes anywhere near the reference. `nr2` is untouched.
+
+805. **A SOUNDER MODEL MAY SCORE WORSE AND THAT IS NOT A REJECTION — it is a REFIT DEBT, and for the A6
+     restructure the debt is enumerable.** Pete, 2026-12-03, approving the derivation: "It's possible that
+     this will score worse, but I don't think that means it should be thrown out; this seems to be a good
+     fix, in terms of the model. It may mean that we have to re-fit other parts of the model in light of
+     this fix." That is L 303's precedent ("a sounder model may match fewer statistics"), the standing
+     "level on the measures but better explained is a win" rule, and L 729's renal cut where he took the
+     worse match on evidence and overrode a registered bar — now stated as a general procedure.
+     **WHAT IT CHANGES ABOUT JOB 540.** Its (R3) bar — paired tier-1 and score CIs including 0 — stops
+     being an accept/reject gate and becomes a MEASUREMENT OF THE DEBT. The arm is justified on evidence
+     (Rizza 1981 + Gregory 2019, L 803/804) independent of what the cohort score does, so a cost is a
+     statement about which fitted terms are now stale, not about whether the physiology is right. The bar
+     still gets reported exactly as registered — the discipline is in saying what happened, not in letting
+     the number decide a question evidence already decided.
+     **THE DEBT, ENUMERATED (the actionable part of Pete's point).**
+     * **`egp_share` 0.62 becomes INERT**: with `egp_hill` on, `calibrate()` sets `se = 1.0` and never reads
+       `egp_share` (`person.py`). So the parameter whose evidence I miscited (L 801), whose band I misread
+       (L 796) and whose value I argued three directions about (L 801 -> 802 -> 803) **ceases to be a free
+       parameter** — the split is now an output of the Hill curve and the person's own ISF. That is the
+       clearest illustration in this record of what "better explained" buys: not a better score, but one
+       fewer thing to fit. **Drop it from the reference's set string.**
+     * **`unl_mult` 1.05** is a fitted cohort scalar for the LEVEL and is the first refit — and its
+       sensitivity is now known, ~15-18 mg/dL per unit with announcements ON (L 793), so the refit is
+       derivable from the measured level drift rather than swept.
+     * **`pro_onset_add` −15** was chosen for the LOW SIDE (L 792-793), which is exactly what (R4) predicts
+       this change moves, so it is the second refit.
+     * **`kappa`** lnN(1.0, 0.4) is EVIDENCED (Best 1981) and must not be refitted — but its leverage GROWS
+       when more of the insulin effect is peripheral, so its value needs re-reading against its evidence
+       rather than adjusting against a statistic.
+     * **`gb_own`** is MEASURED per donor and cannot drift. **`si_norm` 0.92** remains the unexplained
+       stand-in for the four disabled life modulators, unchanged by this and still owed an answer.
+     **THE PROCEDURE, which the overlay already states and this makes concrete**: "after any adopted change,
+     run `review.py` against the donor targets and refit what drifted, each on its own evidence, before
+     testing the next new component" (Pete 2026-10-18). The ordering above is that rule applied — measured
+     terms hold, fitted-to-emergent-target terms refit, evidenced terms get re-read and not touched.
