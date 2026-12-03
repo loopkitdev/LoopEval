@@ -685,7 +685,10 @@ class World:
                           planned_days=self.beh_traits.site_days)
         if enable and _num(enable.get("site_cv")):
             site.site_cv = float(enable["site_cv"])
-        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"])
+        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"],
+                         flow_bank=bool((enable or {}).get("flow_bank", False)))   # NOT self.enable:
+                         # that is a 9-key whitelist (world.py:255-257), so a new switch read from it
+                         # is silently always False (L 791)
         self.sensor = Sensor(person.sensor, r_sen,
                              compression_rate=person.traits.get("compression_rate", float(r_misc.gamma(2.37, 1 / 75.7)))
                              if self.enable["compression"] else 0.0,

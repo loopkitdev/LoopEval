@@ -9759,3 +9759,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      live in its PARENT. Both were caught by gates in under a second, which is the argument for writing
      them: the arm cost nothing either time, and the second run's arm was reusable because only the gate's
      path was wrong.
+
+790. **`self.enable` IN `World` IS A NINE-KEY WHITELIST, so a new switch read from it is silently always
+     False — and my own `flow_bank` arm was inert because of it.** `world.py:255-257` builds
+     `self.enable = dict(exercise, site_failure, pump_faults, compression, behavior_defense, graze,
+     perfect_person, fat, lipohypertrophy)` and then merges the caller's dict with
+     `{k: v for k, v in enable.items() if k in self.enable and isinstance(v, bool)}` — **filtered on
+     membership**, so `self.enable` can never gain a key. Every other switch reads the LOCAL `enable`
+     parameter (`enable.get(name, default)`), which is what L 666 already noted from the other direction
+     ("I nearly recorded two live switches as dead because my grep matched `self.enable[name]`"). I wrote
+     `self.enable.get("flow_bank", False)` at the Pump construction and the arm reproduced its control
+     exactly, with `flow_bank` sitting in `cohort.json` looking live. **Read a new switch from `enable`,
+     never from `self.enable`, and smoke-test on/off for a bitwise difference before any real arm** — the
+     fifth member of the L 554 / 655 / 660 / 781 family and the first inside `World` itself.
+
+791. **`rescues_per_day` IS NOT LIKE FOR LIKE BETWEEN THE TWIN AND THE DONOR, and I published a 1.8x
+     over-treatment finding off it before catching that.** Pete asked (2026-12-03) whether the low-response
+     or PRE-EMPTIVE low-response behaviour is more aggressive than the donor's, suppressing the lows the
+     named mechanisms should supply. Measured paired, the twins' `rescues_per_day` came out +0.272
+     [+0.198, +0.353] above their own donors' on the four-term body, CI excluding 0 on all three
+     configurations — and it is INVALID. `validate.py:243` counts the twin's TRUE events
+     (`beh.kind in {rescue, retreat}`), `templates.py:144` counts the donor's LOGGED carb entries, and
+     `p_log_rescue` is **0.12**, so only an eighth of a twin's rescues could ever appear as an entry.
+     Scaled by each side's own logging share the direction REVERSES — the donors' true reactive rate is
+     roughly twice the twins'. This is AGENTS.md's own rule ("donors only show carb entries and labelled
+     pulses — never compare them with the sim's true eating events") and it cost a published number.
+     **THE VALID MEASUREMENT IS ALREADY IN THE RECORD and it splits Pete's hypothesis in two.** L 588, on
+     labelled pulses both sides: the twins' low-onset pulses run **1.23x the donors' rate at 0.80x the
+     size, with carbohydrate per hour below 80 already EQUAL**. So the frequency is ~23% too high, the
+     size ~20% too small, and the total mass is right — his "overly aggressive" holds for frequency and
+     not for mass.
+     **WHAT SURVIVES, AND IT IS THE BIGGEST UNCONSTRAINED LOW-SIDE LEVER IN THE MODEL.** The twins'
+     PRE-EMPTIVE rate is **1.44-1.58 events/day, 80-86% of all their low-side treatment volume** (kd2
+     1.438, 3term 1.500, 4term 1.583 against reactive rescues of 0.19-0.35), and `pro_onset` is
+     `N(60, 20)` whose own comment reads "fitted to the donors' lows (LESSONS 409; was [J])" — a COHORT fit,
+     made when the body's lows came from `resid_m`. A donor record cannot distinguish a pre-emptive snack
+     from any other unbolused entry, so that 1.5/day has **no donor counterpart at all**. Two consequences:
+     the parameter is stale for a body without the drift, by the same argument that made `flow_sd` correctly
+     sized again (L 785); and relaxing it would add low time **without** `flow_sd`'s dispersion cost, which
+     is the one established objection to the four-term configuration. **Next candidate, and it is Pete's.**
