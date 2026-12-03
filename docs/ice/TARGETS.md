@@ -42,7 +42,7 @@ unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mea
 | Background need pattern: match / repeat | Same, background ICE only | — / 0.45 at 13 days | 0.52 / 0.48 | 0.59 / 0.54 | as total |
 | Meal need pattern: match / repeat | Same, meal pulses only | — / 0.49 at 13 days | 0.24–0.32 / 0.22–0.29 | 0.59–0.63 / 0.31–0.35 | as total |
 | Mealtime rhythms (8 h, 6 h): match | Total need shape by daily rhythm | repeat 0.88 / 0.87 | 0.10–0.21 / 0.02–0.07 | 0.65–0.68 / 0.63–0.66 | field repeat at equal data |
-| Background personal swing | Size of the person's background need shape, one seed, vs field | 1 | 1.2–1.3× | 1.3–1.5× | field ± 10% |
+| Background personal swing | RMS of the person's background need shape, one seed (13 days) vs field scaled to 13 days (noise from odd/even halves) | 1 | 0.95–1.03× (night 1.01–1.06×) | 1.00–1.08× (night 1.00–1.11×) | field ± 10% |
 | Daily need between people | U/day, median (p10–p90) | 37 (18–64) | 35 (16–60) | 36 (17–63) | inside the field's spread |
 | Personal shape between people | SD of each 3-h block's share of the day | 0.021–0.028 | — | 0.023–0.029 | field ± 10% |
 | Day-to-day spread of daily need | CV of a person's daily need | 0.18 | 0.23 | 0.23 | field ± 10% |

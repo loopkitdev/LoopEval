@@ -3546,7 +3546,10 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       rollout files identical, training 3, 24 edits).
     - Need rows, base → mu, range over 5 trainings: mealtime rhythms 8 h / 6 h 0.10–0.21 / 0.02–0.07 → 0.65–0.68 /
       0.63–0.66 (field repeat 0.88 / 0.87); total run-to-run repeat 0.45–0.50 → 0.54–0.57 (field at 13 days 0.60);
-      meal run-to-run repeat 0.22–0.29 → 0.31–0.35 (field 0.49); background personal swing 1.2–1.3× field → 1.3–1.5×.
+      meal run-to-run repeat 0.22–0.29 → 0.31–0.35 (field 0.49). Background personal swing at equal data (one 13-day
+      seed vs the field scaled to 13 days, noise from odd/even halves; bg_swing13.py) 0.95–1.03× → 1.00–1.08×, night
+      1.01–1.06× → 1.00–1.11×. Against the field's full ~91-day record it read 1.3–1.5×: a shorter record's shape is
+      noisier and so looks bigger. Compare amplitudes at equal data.
     - Change prediction (ps_eval_k, 337 held-out edits, drift-removed field), mu minus base, trainings 0–4: TIR −0.02
       −0.01 −0.08 0.00 +0.03; t<70 0.00 −0.02 −0.04 −0.07 −0.02; median glucose −0.01 −0.03 −0.03 +0.02 0.00. Pooled
       over trainings, t<70 0.36 → 0.34. The per-edit mu-minus-base difference does not repeat between trainings (0–1 vs
@@ -3555,5 +3558,5 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       against −0.05 for ISF and −0.02 for CR). Level TIR unchanged.
     - An earlier smoothed fit (mhghs, ±1 h) reached total match 0.58 on training 3; smoothing blurred the 6–8 h
       mealtime rhythms the field shows.
-    Next: a version that also gains on t<70 — first the background swing overshoot (1.3–1.5× field), which moves
-    overnight insulin need and so the basal edits.
+    Next: a version that also gains on t<70. Not the background swing (on field at equal data); next the day-to-day
+    scatter of meal timing (meal repeat 0.33 vs field 0.49).
