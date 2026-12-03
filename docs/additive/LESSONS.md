@@ -9548,3 +9548,44 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      every arm at n 112 with both bases' own controls built in the same job. **Read the control's
      `cohort.json` for `n` and `seed0` before writing the arm's command line** — the same discipline L 728
      requires for `bin`, applied to the cohort definition.
+
+784. **`log_own` IS CLOSED: the registered falsifier fired, and the effect is inside draw noise on every row
+     anyway. My pre-registration was ALSO mis-specified, and I am recording that rather than using it to
+     rescue the candidate.** Job 513, nine arms at matched n 112, seeds 1000 / 5000 / 9000, both bases with
+     their own controls in the same job. Gates passed: wiring (`log_own` on, `p_log_pro` / `p_log_rescue`
+     absent from the set string) and effect (75-91% of the 112 names differ per draw).
+     | row | donors | kd2 | +log_own | 3term base | +log_own |
+     |---|---|---|---|---|---|
+     | t70 | 1.673 | 1.919 | 1.978 | 1.368 | 1.438 |
+     | t54 | 0.215 | 0.203 | 0.219 | 0.146 | 0.140 |
+     | lows/day | 1.077 | 1.069 | 1.111 | 0.878 | 0.861 |
+     | TIR | 71.655 | 70.065 | 70.488 | 73.882 | 73.717 |
+     | bg_mean | 151.413 | 153.330 | 152.678 | 149.198 | 149.219 |
+     | bg_cv | 34.751 | 37.278 | 37.138 | 34.661 | 34.738 |
+     **THE FALSIFIER, as written**: "t70 DOWN or flat; the falsifier is t70 UP on a majority of draws on
+     BOTH bases". Per draw, kd2 went 2.075 -> 2.058, 2.028 -> 2.061, 1.655 -> 1.814 and the three-term base
+     1.333 -> 1.425, 1.406 -> 1.393, 1.365 -> 1.495 — **2 of 3 UP on both**. So `log_own` is closed on its
+     own registered test.
+     **AND THE REGISTRATION WAS WRONG ABOUT THE DIRECTION FOR ONE BASE, which I state because the next
+     person will otherwise re-run it.** I derived "DOWN" from the CHANGE-half t70 ratio (1.83, over-
+     responding, L 778) and never checked the COHORT t70 LEVEL, where the three-term base sits at 1.368
+     against the donors' 1.673 — it has too FEW lows, so on that base "UP" is toward the donors, not away.
+     A falsifier has to be derived from the row the candidate is aimed at, on the instrument it will be
+     judged on; mine mixed the two halves. **This does not reopen the candidate.** Re-reading a fired
+     falsifier because the reasoning behind it was flawed is exactly what pre-registration exists to stop
+     (the job-221 / L 705 discipline), and the independent reason is decisive anyway: **every delta is
+     inside the between-draw scatter** — |d t70| <= 0.070 against a draw sd of 0.358, |d TIR| <= 0.42
+     against 2.19, |d TDD| <= 0.19 against 1.51 (L 609) — so `log_own` is a near-no-op whatever its sign,
+     and 3 draws cannot establish it in either direction. Testing it properly would need a fresh
+     registration and ~13 draws for t70 (L 609), which its measured size does not justify.
+     **TWO FACTS WORTH MORE THAN THE CANDIDATE, read off the same table.** (1) **The three-term
+     `resid_m`-free base's cohort dispersion is essentially EXACT**: `bg_cv` 34.661 against the donors'
+     34.751, where kd2 sits at 37.278 — so removing the residual layer FIXES the dispersion overshoot that
+     L 727 / L 729 priced as the renal cut's cost, and kd2's +2.5 points of excess `bg_cv` are the residual
+     layer's. Keep this distinct from L 777: the per-person TRANSFER slope is worse without `resid_m`
+     (0.495 against 0.615) while the COHORT LEVEL is much better. Those are different statistics and the
+     replacement wins one and loses the other. (2) **The replacement's low side is too GOOD, not too bad**:
+     t70 1.368 / t54 0.146 / lows 0.878 against the donors' 1.673 / 0.215 / 1.077, and TIR 73.882 against
+     71.655. So its cohort defect is UNDER-producing lows and over-producing TIR — the signature of having
+     removed `resid_m`'s negative drift, which is what generated them (L 684). A candidate for this base
+     should ADD low time toward the donors, which is the opposite of what I registered.
