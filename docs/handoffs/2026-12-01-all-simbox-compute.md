@@ -35,13 +35,22 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
    an existing one) or pinning is skipped. Unpinned, 188 sims run slower than 144.
    PAR=188 means 188 sims running at once, not a flag value. If your unit is an N-person cohort arm, run several
    arms at once (arms × per-arm parallelism ≈ 188), and send each arm's post-processing to the background so the
-   next arm starts at once. Check with `loadreport.sh 1` after your first job: the target is ≥ 85% CPU busy.
+   next arm starts at once. Run every arm's sims at full width first, then fan out post-processing as its own step;
+   post-processing inside each parallel slot leaves the cores idle while it runs. Check with `loadreport.sh 1` after
+   your first job: the target is ≥ 85% CPU busy.
 4. **Score in parallel**: in the job, replace `python gen.py score` with
    `python ~/.loop-eval/jobq/pscore.py <path to gen.py>` (same environment variables, same output). The built-in
    scorer uses 8 threads in one process and leaves the box idle for ~15 minutes per 4,000 runs; `pscore.py` takes
    seconds. Run all trainings' sims before scoring any of them.
 5. **Wait and fetch**: `wait_job.sh NN_name.sh` (with `run_in_background`), then `psync.sh pull <run dir>`.
-   `status.sh` shows the queue; `loadreport.sh [hours]` summarizes the box's one-minute load log per job.
+   Read the queue with `status.sh`, not by listing directories yourself: the queue is on the box
+   (`~/.loop-eval/jobq/`), and the guessable `~/.loop-eval/sbq/running` does not exist. `loadreport.sh [hours]`
+   summarizes the box's one-minute load log per job.
+6. **Clear your runs off the box when done** (it has 299 GB; one job filled it on 2026-12-03). Keep it under 75%.
+   Delete box folders that are already copied to workmac; archive the rest to the NAS with
+   `archive_box.sh <run folder name>`. It pulls the folder into a staging area on workmac, checks it against the box,
+   writes a verified `runs/simbox__<name>.tar.zst` to `/Volumes/loopeval`, then deletes both copies and leaves
+   `<name>.ARCHIVED.txt` on the box.
 
 ## Rules
 
