@@ -470,6 +470,16 @@ class World:
             self.beh_traits.p_log_pro = enable["p_log_pro"]
         if enable and _num(enable.get("p_log_rescue")):
             self.beh_traits.p_log_rescue = enable["p_log_rescue"]
+        if enable and _num(enable.get("pro_onset_add")):
+            # pro_onset_add (experiment, LESSONS 791, Pete 2026-12-03): shift the PRE-EMPTIVE onset, the
+            # projected glucose below which the person snacks before a low. mg/dL, NEGATIVE = acts later and
+            # less often = more low time. It is the largest low-side lever in the model (1.44-1.58 events/day,
+            # 80-86% of the twins' low-side treatment volume) and the least constrained: `pro_onset` is a
+            # COHORT fit N(60, 20) "fitted to the donors' lows" (L 409), made when those lows came from
+            # `resid_m`, and a donor record cannot tell a pre-emptive snack from any other unbolused entry,
+            # so it has no donor counterpart. Stale for a drift-free body by L 785's argument.
+            self.beh_traits = copy.deepcopy(self.beh_traits)
+            self.beh_traits.pro_onset = float(self.beh_traits.pro_onset) + float(enable["pro_onset_add"])
         if enable and _num(enable.get("unl_mult")):
             # direct refit hook (L 603): `unl_mult` was readable only through the off-by-default `unl_own`
             # experiment and only from the template, so `--set unl_mult` was a silent no-op
