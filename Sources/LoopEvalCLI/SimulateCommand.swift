@@ -612,6 +612,8 @@ struct SimulateCommand: AsyncParsableCommand {
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
+            baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
+            candidateConfig.decisionTimeline = baselineConfig.decisionTimeline
         }
 
         guard let anchor = EvalConfig.CorrectionAnchor(rawValue: correctionAnchor) else {
