@@ -9293,3 +9293,65 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      it: meal-size spread (`csf_sd_mult`) and the unannounced load are already per-donor, so the test is
      whether their MEASURED per-person spread is large enough to produce the missing deep lows in the right
      quartile. That is the next arm, and it is a measurement before it is a candidate.
+
+777. **`resid_m` WAS SECRETLY CARRYING PER-PERSON VARIABILITY AS WELL AS PER-PERSON LEVEL, and the named
+     replacement only replaces the level part. Per-person VARIABILITY is MORE compressed than per-person
+     LEVEL — a separate defect this record did not have.** Twin regressed on its own donor, 145 paired
+     donors over three draws (1.000 = no compression):
+     | arm | `bg_cv` slope | r | `bg_mean` slope | r |
+     |---|---|---|---|---|
+     | kd2 (fitted drift) | **+0.642** | 0.585 | +0.785 | 0.789 |
+     | three named terms (L 775) | **+0.495** | 0.526 | **+0.819** | 0.777 |
+     **So (a) `bg_cv` compression is worse than `bg_mean` compression even on the reference** — 0.642
+     against 0.785, where L 744 recorded only the level figure and no one had measured the variability one;
+     and **(b) the named replacement IMPROVES the level transfer (0.785 -> 0.819) and WORSENS the
+     variability transfer (0.642 -> 0.495).** The mechanism is plain once seen: a large per-person constant
+     drift does not only move a twin's mean, it makes that twin's glucose swing more, so `resid_m` was
+     doing double duty. `gb_own`, `egp_share` and the load are all SMOOTH — they shift a level without
+     adding per-person swing — so the replacement is a strictly partial substitution and the deficit it
+     leaves is exactly the half it never addressed.
+     **THIS IS THE CAUSE OF L 776's DEEP-LOW SPREAD DEFICIT, measured.** Donors split into quartiles by
+     their t54 deficit: the twins' own `bg_cv` is nearly CONSTANT across them (34.81 / 33.97 / 35.10 /
+     35.38) while the donors' runs 30.56 / 33.02 / 35.70 / 38.65. So low-variability donors get twins that
+     are too variable (Q1 cv deficit −4.25, and those twins have a t54 SURPLUS of 0.424) and
+     high-variability donors get twins that are not variable enough (Q4 +3.27, t54 deficit +0.598). The
+     deep lows follow the variability, in both directions. **That also means the deficit is not a low-side
+     defect at all** — it is the low-side symptom of a variability-transfer defect, which is why a low-side
+     mechanism was the wrong class of answer (L 776) and why `pump_off` was wrong twice over.
+     **WHAT THE GOAL NOW NEEDS, precisely.** To remove `resid_m` entirely, something must carry per-person
+     VARIABILITY from 0.495 toward 1.000, in addition to the level terms already found. The named
+     per-person candidates are `csf_sd_mult` (the donor's own meal-glucose spread, ALREADY fitted per donor
+     and at full weight `csf_sd_w` 1.0 — so it is in use and insufficient), the unannounced load's
+     per-person variability, and activity. **Measure the headroom in each before building**: a correlate
+     that is already in use at full strength means its GAIN is too small for those people, not that the
+     term is missing, and that is a different fix. The alternative carrier is the dynamic residual
+     (`resid_mult` / `resid_f`, 0 at this reference), which L 712 showed moves t54 the right way
+     (0.148 -> 0.411 at `resid_mult_f` 1.75) and overshoots `bg_cv` cohort-wide — the signature of a
+     cohort-wide setting of a per-person quantity. Keyed per person to the donor's own measured `bg_cv` it
+     would be the obvious fix, and it would also be a FITTED disturbance replacing a fitted drift, which is
+     not progress toward "get rid of `resid_m`" unless a named source can be shown insufficient first.
+     **WHICH IT IS, MEASURED: a GAIN problem on a channel that already exists, plus a structural reason
+     the model's variability does not track the donor.** Authority of each named per-donor input over the
+     twin's own `bg_cv` (Spearman, 145 donors, three draws), beside the same input's correlation with the
+     DONOR's `bg_cv`:
+     | input | per-donor spread | rho vs TWIN `bg_cv` | rho vs DONOR `bg_cv` |
+     |---|---|---|---|
+     | `resid_m` | 2.315 | **−0.404** | −0.376 |
+     | `csf_sd_mult` | 0.393 | +0.216 | +0.443 |
+     | `rescues_per_day` | 0.974 | +0.266 | +0.443 |
+     | the donor's own `bg_cv` | 0.169 | +0.590 | +0.981 |
+     **`resid_m` has the strongest authority of anything in the templates over a twin's variability** —
+     stronger than the meal-spread fit — which is the direct confirmation that it was the carrier.
+     `csf_sd_mult` IS keyed to the donor (+0.443 against the donor's `bg_cv`) and transmits about HALF of
+     that to the twin (+0.216), so this is a **gain** shortfall on a live channel, not a missing term — and
+     `csf_sd_w` is already at its ceiling of 1.0, the knob only going down (L 634). **The structural
+     reason the rest does not track**: most of this model's other per-person variability is DRAWN, not
+     keyed — `act_gain` lnN(0, 0.5), exercise rate and intensity, `ex_uptake`, the per-person sensor terms
+     — so the cohort has plenty of variability spread and almost none of it correlated with the donor's
+     own. That is why the twins' `bg_cv` has about the right middle (34.8-35.4 against the donors' 30.6-38.7
+     range) and the wrong slope. **The fix shape that follows is the same move `gb_own` makes for the
+     level: key an existing per-person variability source to the donor's MEASURED variability instead of
+     drawing it.** That is a named change using measured data, not a new unexplained term, and it is the
+     first candidate in this direction that is not a residual in disguise. It needs a knob that does not
+     exist (the meal-spread channel is at full weight), so it is a code change and a measurement of which
+     source has the headroom — not an arm that can be queued today.
