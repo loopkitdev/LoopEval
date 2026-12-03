@@ -530,10 +530,10 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         settings=settings,
         traits=dict(template_rates={k: (row[k] if not isinstance(row[k], float) or np.isfinite(row[k]) else np.nan)
                                     for k in BEHAVIOR_COLS if k in row.index},
-                    # the donor's own unexplained-drive amplitudes (mg/dL/h; templates add_residual), read by world's
-                    # data-driven residual (`resid`, LESSONS 514)
+                    # `si_var` only: the per-person intraday log-SI OU size for the `si_var_own` experiment
+                    # (LESSONS 543). The data-driven residual this dict was built for is GONE (L 799).
                     # the settings the person lives with (their donor's), kept before any experiment edits them: behaviour that
                     # adapts to a settings change reads the change against these (LESSONS 539)
                     settings0={k: float(settings[k]) for k in ("basal_uh", "isf", "cr", "target") if k in settings},
-                    resid={k: float(row[k]) for k in ("resid_f", "resid_b", "resid_d", "resid_m", "si_var")
+                    resid={k: float(row[k]) for k in ("si_var",)
                            if k in row.index and np.isfinite(float(row[k]))}))
