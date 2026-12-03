@@ -9093,3 +9093,51 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      established bias in this model (L 602, bias/SE +4.98). **IT OWES ITS CHANGE HALF**: `--enable egp_own`
      reaches both pools, so L 743's template-only exemption does not apply — the `lw1` lesson (L 758),
      where a candidate passed every cohort bar and then gave back the one row kd2 matches the field on.
+
+772. **`egp_own` DECLINED ON THE CHANGE HALF, my prediction refuted — and the closure now GENERALISES:
+     it is neither heterogeneity nor potency, but the DISTRIBUTION of insulin's effect in glucose.**
+     Job 495, the arm `hy_r2` owed (L 771). A constant `egp_share` = 0.679 (the pilot fit's median) on the
+     e pool's 588 events against the matched `rcl1e` control. Gates passed: the enable dict carries
+     `egp_share` as a JSON **float** (frozen655's `cohort.py:37` drops a non-float silently — L 655's trap,
+     checked explicitly) and `truth.bg` differs for **1176 of 1176** event-arms.
+     | row | `rcl1e` | `ege1` | level-only expectation | \|Δ−1\| control | \|Δ−1\| arm | worsening |
+     |---|---|---|---|---|---|---|
+     | mean | 1.33 | 1.33 | 1.37 | 0.33 | 0.33 | +0.00 |
+     | TIR | 1.37 | 1.45 | 1.40 | 0.37 | 0.45 | +0.08 |
+     | **t70** | **0.97** | **1.16** | **1.01** | 0.03 | 0.16 | **+0.13** |
+     | t54 | 0.74 | 0.67 | 0.77 | 0.26 | 0.33 | +0.07 |
+     **t70's distance from the field goes 0.03 -> 0.16 against a registered bar of 0.10: FAILS**, and the
+     level-only expectation is 1.01 against the observed 1.16, so the FORM carries it rather than the arm's
+     own −4.6 mg/dL level drift (L 638's correction). For scale, `lw1` worsened t70 by +0.30 and this is
+     **43% of that** — smaller, still over the bar. So `hy_r2` is a PILOT-ONLY candidate exactly as `lw1`
+     is, whatever its cohort numbers, and **kd2 stays the reference**.
+     **MY REGISTERED PREDICTION WAS THAT IT WOULD HOLD OR IMPROVE, and it is refuted** — which is the
+     valuable part, because the reason it was wrong closes more than this arm. L 759 attributed `lw1`'s
+     damping to per-person insulin-GAIN heterogeneity as such. That explanation **cannot** cover `ege1`:
+     the share here is a CONSTANT, so there is no heterogeneity at all, and `calibrate` pins every
+     person's total potency to their measured ISF, so the gain is unchanged. Two mechanistically different
+     interventions — one scaling total potency per person, one redistributing it at fixed potency and no
+     spread — damp the same row. **The common cause has to be that both change WHERE IN GLUCOSE insulin's
+     effect falls, and the t70 change response objects to that.**
+     **AND THERE IS A MECHANISM, not a mystery.** A lower `egp_share` moves effect from the hepatic channel
+     (bounded, but acting at any glucose) to the peripheral one (`xact * mm(g)`, proportional to glucose and
+     ∝ g below Gb under `low_prop`). So insulin's effect FADES as glucose falls, and an insulin increase
+     therefore buys less extra low time: the twins' t70 response drops +2.05 -> **+1.68** against the
+     field's +2.00. **That is the same property that made the cohort look better** — fewer lows, t54 and
+     t70 closer to the donors (job 490's es75, job 494's `hy_r2`) — so the cohort rewards a
+     self-protecting low end while the change half punishes it. The two-halves trade in its sharpest and
+     first mechanistically explained form.
+     **CONSEQUENCE FOR THE DIRECTION.** Three distinct per-person level mechanisms have now failed the
+     change half — `lvl_own` scaling potency (L 758), `gb_own` as a rest point (declined earlier on the
+     cohort guard), and `egp_own` redistributing at fixed potency — and the third failure is for a reason
+     that subsumes the first. **L 761's dichotomy should be read as a TRICHOTOMY that is closed anyway:**
+     add flux, scale the gain, or redistribute the gain in glucose; the first is cohort-expensive, the
+     second and third are change-half expensive. What is NOT ruled out is a level mechanism that leaves
+     insulin's glucose profile alone entirely — which, given `calibrate` pins the total and the ODE's
+     deviation form forbids raising insulin-independent input (L 678), there may be no room for.
+     **WHAT SURVIVES AND IS WORTH KEEPING**: the trade curve of L 771 (the price of removing unexplained
+     drift, now quantified), `egp_own` as a working switch for per-person level fidelity where that is the
+     question (as `ex_abs` is for exercise), and L 769's measurement that the hepatic/peripheral split
+     carries +55.7 mg/dL of level per unit at no flux and no potency cost. **NOT tested**: the per-person
+     heterogeneity on the change half, which needs an e-pool fit of 457 donors — but since the CONSTANT
+     version already fails the bar, that test can only make it worse.
