@@ -1,0 +1,70 @@
+# ICE generator: the statistics it must match
+
+The list every generator change is scored against, as additive scores its body against `MODEL_GUIDE.md` § 10. A change
+is kept only when it improves its target row beyond training noise (4–5 trainings) without a regression elsewhere beyond
+noise (`docs/agents/ice.md`). Update the values here when the base recipe changes; the reasoning behind each number lives
+in `LESSONS.md`.
+
+**How rows are measured.** The same code runs on the field and on the generator. The field side is the person's own
+clean days, never their held-out edits' post windows. The generator side is its own-settings rollouts of the same
+people (training 3 unless a row says otherwise). Insulin need by hour is ICE by local hour divided by the person's ISF
+(ISF from TDD): the insulin that would have held glucose steady. One ISF covers the whole day, so a real change of
+sensitivity with the hour is folded into the need shape. Correlations are per person, median across people.
+
+**Bars.** Where the field's own repeatability is known, a row passes when the generator is within the field's own
+variation at the same amount of data (odd vs even days, scaled to the generator's days). Outcome rows use the bars in
+`docs/agents/ice.md` (§ Acceptable levels).
+
+**Tiers** (as additive's): 1 = outcomes and the change prediction the generator exists for; 2 = what the controller
+reacts to, insulin need and behavior; 3 = diagnostics.
+
+## Tier 1: outcomes and change prediction
+
+| Row | Definition | Field | Generator (base) | Bar |
+|---|---|---|---|---|
+| TIR | Time 70–180, clean time, per person | next scorecard | next scorecard | field inside the person's generated p10–p90; pooled bias < week-to-week variation |
+| t<70 | Time below 70 | next scorecard | next scorecard | as TIR |
+| Median glucose | Per person | next scorecard | next scorecard | as TIR |
+| t<54 | Guard only (LESSONS 147) | next scorecard | next scorecard | no unusually large rise |
+| Change: TIR, t<70, median | Predicted vs field change on held-out settings edits (`ps_eval_k.py`, 355 edits, drift-removed field) | — | job 546 | beats the base's correlation beyond training noise; accurate to about half a candidate lift |
+| Schedule shape: own vs flat | Flat minus own schedule, TIR and t<70 by hour (`ownflat.py`) | replay: TIR −2.12, t<70 3–8 h +2.55 | TIR +0.10, t<70 3–8 h +0.66 | same sign as replay, smaller (replay assumes no compensation) |
+
+## Tier 2: insulin need by hour and by day
+
+Measured 2026-12-03 (training 3, 275 people, field full record ~91 clean days; generator 13-day windows, 3 seeds).
+"Mealtime refit" = per-person mealtime offsets refit without smoothing on top of the first fit, plus meal size by hour
+(candidate, not kept yet).
+
+| Row | Definition | Field | Generator base | Mealtime refit | Bar |
+|---|---|---|---|---|---|
+| Hourly need pattern, total: match | Personal shape (hourly need minus own mean minus population shape), generator vs field full record | — | 0.44 | 0.68 | ≈ 0.8 (perfect generator at this data) |
+| Hourly need pattern, total: repeat | Seed vs seed, 13 days each | 0.60 at 13 days (0.84 over 45 vs 45) | 0.45 | 0.54 | field at 13 days |
+| Background need pattern: match / repeat | Same, background ICE only | — / 0.45 at 13 days | 0.52 / 0.48 | 0.59 / 0.54 | as total |
+| Meal need pattern: match / repeat | Same, meal pulses only | — / 0.49 at 13 days | 0.24 / 0.22 | 0.61 / 0.31 | as total |
+| Mealtime rhythms (8 h, 6 h): match | Total need shape by daily rhythm | repeat 0.88 / 0.87 | 0.13 / 0.07 | 0.66 / 0.68 | field repeat at equal data |
+| Daily need between people | U/day, median (p10–p90) | 37 (18–64) | 35 (16–60) | 36 (17–63) | inside the field's spread |
+| Personal shape between people | SD of each 3-h block's share of the day | 0.021–0.028 | — | 0.023–0.029 | field ± 10% |
+| Day-to-day spread of daily need | CV of a person's daily need | 0.18 | 0.23 | 0.23 | field ± 10% |
+| Day-to-day spread of the day's shape | SD of each 3-h block's share | 0.025–0.055 | — | 0.032–0.065 | field ± 10% |
+| One day vs the person's usual day | Correlation of a day's 3-h shares with the person's other days | 0.69 | — | 0.63 | field ± 0.05 |
+| Day-to-day drift | Lag-1 correlation of daily need (consecutive days) | 0.42 (background 0.20) | — | 0.05 (background 0.11) | field ± 0.1 |
+| Overnight background need | Background 00–06 as a daily rate, U/day | 17 | 13 | 14 | field ± 10% |
+| ICE follows insulin | Instrumented slope of hourly ICE on scheduled-insulin change (`ice_iv.py`) | 0.65 [0.37, 0.88] all edits; 0.58 shape-only | 0.78 | — | inside the field's interval |
+
+## Tier 2: behavior
+
+Same labeler (21b2c3c, no entries or boluses) on field and generated ICE, field full record.
+
+| Row | Field | Generator (mealtime refit) | Bar |
+|---|---|---|---|
+| Meal events per day | 7.1 | 6.6 | field ± 10% |
+| Meal size, median / p90 | 26 / 56 g | 27 / 58 g | field ± 10% |
+| Meal grams per day | 223 | 222 | field ± 10% |
+| Day-to-day CV of meal grams | 0.23 | 0.27 | field ± 10% |
+| Meals per day between people, p10–p90 | 5.7–9.3 | 4.8–9.5 | inside the field's spread |
+
+## Tier 3: diagnostics (not scored)
+
+Personal glucose shape by hour, glucose and ICE by daily rhythm, delivery by hour. Delivery and glucose shapes follow
+from need and the person's settings: with well-tuned settings delivery tracks need and glucose stays flat, so a match
+there is a consequence, not a target.
