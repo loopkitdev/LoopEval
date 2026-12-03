@@ -1,6 +1,6 @@
 # 13 — Postprandial (paradoxical) glucagon in T1D: evidence and sizing for the additive simulator
 
-> **How this was used (2026-10-16).** Commissioned for the post-meal plateau gap (LESSONS 66). Paradoxical glucagon at its evidenced size explains ~0–10 mg/dL, so no glucagon term is built. The tracer EGP-suppression data (Romeres 2025: nadir 44 ± 17% at ~160 min) set the share of insulin acting on EGP (LESSONS 69).
+> **How this was used (2026-10-16).** Commissioned for the post-meal plateau gap (LESSONS 66). Paradoxical glucagon at its evidenced size explains ~0–10 mg/dL, so no glucagon term is built. The tracer EGP-suppression data set the share of insulin acting on EGP (LESSONS 69) — **but on a MISREAD number, corrected 2026-12-03 (L 801)**: the "−44 ± 17%" is Table 2's *suppression %* column, which the note under that table shows to be the 0–300 min WINDOW AVERAGE, while the NADIR is 4.2 from a baseline of 12.8 µmol/kgFFM/min = **32.8% of basal, 67% suppression** at ~160 min. The ND row settles it: nadir 2.1 from 16.5 is 87% suppression where the column reads 60%. Any use of this paper to set `egp_share` must say which of the two it targets.
 
 Written 2026-10-16. Tags: **[checked]** means I read the abstract or full text in this session. **[unverified]** means recalled or second-hand, not read here.
 Unit conversion used throughout: 1 µmol/kg/min of glucose = 0.180 mg/kg/min. FFM = fat-free mass. FFM-normalized rates are about 1.3× BW-normalized rates for a typical adult.
