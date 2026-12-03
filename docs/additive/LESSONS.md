@@ -9251,3 +9251,45 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      deep-low deficit, where the specification is now sharp — a named per-person mechanism with a heavy
      negative tail, which `pump_off` (B16, the person's own pump suspends, L 699/709) is the obvious
      candidate since an interruption is spiky by construction and is already wired and evidenced.
+
+776. **THE DEEP-LOW DEFICIT THAT THE NAMED REPLACEMENT LEAVES IS A SPREAD DEFECT IN A MINORITY, AND IT IS
+     PREDICTED BY THE DONOR'S OWN RESCUE RATE AND VARIABILITY — not by anything a sink or an interruption
+     supplies.** Derived from the per-donor deficit of job 504's three-term arm (gb_own + egp_share 0.62 +
+     unl_mult 0.933, `resid_m` = 0), 145 paired donors over three draws, against each donor's own 13-day
+     block medians:
+     | row | donor p50 | twin p50 | deficit p50 | worst 10% carry | worst 25% | share > 0 |
+     |---|---|---|---|---|---|---|
+     | `t54` | 0.214 | 0.178 | **0.000** | **64.3%** | 89.5% | 0.48 |
+     | `p_reach54` | 0.200 | 0.183 | 0.011 | 40.9% | 76.8% | 0.52 |
+     | `lows_per_day` | 1.077 | 0.944 | 0.003 | 45.7% | 80.2% | 0.50 |
+     **The median donor's low side is already right** (deficit 0.000) and HALF the donors have a SURPLUS;
+     the worst quartile carries 80-90% of the total. So the cohort reading that motivated this — "t54 0.118
+     against the donors' 0.190" — is a median-of-arm statistic concealing a spread defect, the same shape
+     as L 685's night-lows finding. **A cohort-wide low-side mechanism is therefore the wrong class of
+     answer regardless of its sign.**
+     **IT IS PREDICTABLE FROM MEASURED DATA**: 5-fold cross-validated ridge over 93 numeric template
+     columns gives out-of-sample R^2 **+0.233** for the t54 deficit and **+0.373** for lows/day, with the
+     same two columns leading both and clearing Bonferroni (alpha 5.4e-4): **`rescues_per_day` +0.504 /
+     +0.451** and **`bg_cv` +0.448 / +0.420**, then `csf_sd_mult`, `twin_isf_mult`, `rescue_bg_med` and
+     `resid_f`. So the donors whose deep lows the twins miss are the HIGH-VARIABILITY, FREQUENTLY-RESCUING
+     ones, and the missing ingredient is **per-person VARIABILITY**. That retrodicts L 712: `resid_mult_f`
+     1.75 took t54 from 0.148 to **0.411** — the right direction, rejected for overshooting `bg_cv`
+     cohort-wide — which is exactly what a cohort-wide setting of a per-person quantity does.
+     **AND IT CORRECTS MY OWN WRONG-SIGNED ARM.** L 775 specified "per-person variation with a heavy
+     negative tail" and I reasoned from the component list to `pump_off` (B16), queueing job 507. That is
+     wrong twice over: `pump_off` STOPS the pump (`world.py:1004` drops queued doses), so it REMOVES
+     insulin and produces FEWER lows — and it is an interruption, not a variability term. My own
+     pre-registration for that job said "`pump_off` adds sink, so it will also LOWER the level", the exact
+     opposite of what the component does. Killed and cleaned before it finished. **The lesson is the
+     method, not the component: when the target is a per-donor deficit, derive the mechanism from the
+     per-donor deficit vector** — as L 773 did for the level and this entry does for the low side — rather
+     than from the component registry, which carries each term's description but not its sign in context.
+     Fourth direction error of the session; the first three were caught by gates, this one by Pete asking
+     what the component was.
+     **THE OPEN TENSION, stated plainly because it is the goal's crux**: the obvious carrier of per-person
+     variability is the dynamic residual (`resid_mult` / `resid_f`, currently 0 at this reference), and that
+     is unexplained content of a different flavour — trading a fitted drift for a fitted disturbance is not
+     progress toward "get rid of `resid_m`". The question worth testing is whether a NAMED source can carry
+     it: meal-size spread (`csf_sd_mult`) and the unannounced load are already per-donor, so the test is
+     whether their MEASURED per-person spread is large enough to produce the missing deep lows in the right
+     quartile. That is the next arm, and it is a measurement before it is a candidate.
