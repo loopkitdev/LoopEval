@@ -10603,3 +10603,31 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      it back toward 1.03 has priority.** A single-row bar applied step by step can pass every step while the
      row it protects drifts — L 683's single-row-rule lesson, along the TIME axis rather than across rows.
      Remaining L 813 candidates (`pump_off`, `kabs_m`, `unl_mult`) are re-based on nr4 and held to it.
+
+816. **MY POST-PROCESSING RAN `lifestats` BEFORE THE MEAL LABELLER IN EVERY JOB FROM 540 TO 558, SO FOUR ROWS
+     SILENTLY LEFT THE SCORECARD — and the paired verdicts survived it, which is the lesson's other half.**
+     `lifestats` computes `unann_pulses_day`, `pulse_peak_h`, `pulse_dur_h` and `pulse_peak_per_g` from each
+     person's `meals_labeled.csv`, which `meal_response` writes. My `post()` ran them the other way round, so
+     `lifestats` found no labels and dropped the rows: 47 / 50 rows per draw instead of 51 / 54. Proved by file
+     times on nr4's draw 1 — `life_stats.csv` 20:10:59, the person's `meals_labeled.csv` 20:11:06. MODEL_GUIDE's
+     own "Running it" had the right order; the job template I copied forward did not, and **nothing failed** —
+     a missing row is not an error, it is just not scored. Found only because regenerating MODEL_GUIDE § 10
+     produced 63 rows where the guide documented 70.
+     **WHAT IT DID AND DID NOT DAMAGE.** Every comparison today was PAIRED within one `score.py` call, so both arms
+     lost the same rows and the verdicts stood as comparisons — on a reduced instrument, missing exactly the
+     meal-appearance rows the candidates could move. Re-checked on the full set (job 559, with nr2 re-simulated
+     because its traces had been dropped): nr3 vs nr2 tier 1 +0.0046 / score **−0.0105** (was −0.0091), nr4 vs nr3
+     tier 1 **−0.0161** / score −0.0024 (was −0.0038). **Neither adoption changes.** Absolute scores from 540-558
+     are NOT comparable to anything on the full set.
+     **THE GATE THAT WOULD HAVE CAUGHT IT AT JOB 540**: assert that every scored arm's `compare_life.csv` carries
+     the four pulse rows (job 559's G1). A scorecard that can lose rows without failing needs a ROW-COUNT gate,
+     not only a wiring gate — the same family as L 806 (a summary file is not proof of success) and L 692 (a
+     changed row set changes the score).
+     **AND THE AUDIT'S LAST THREE (job 559):** `unl_mult` 0.735 is CLOSED (tier 1 +0.0498, score +0.0141, level
+     −6.2 mg/dL as predicted); `pump_off` and `kabs_m` are OPEN TRADES — each brings change-response TIR back
+     toward the field (1.19 → 1.04 and 1.02), which ground rule 9 prioritises, and each pays for it (`pump_off`
+     a resolved +0.0072 on the cohort score; `kabs_m` a change-response t70 of 1.63 against 1.30). Both go to Pete.
+     **L 813's audit outcome in full:** of five candidates closed by a refit that no longer exists, two passed and
+     were adopted (`si_norm` 1.0, the life modulators), one is an unseparated alternative (`act_frag`), one failed
+     on its own merits (`unl_mult`), and two are trades (`pump_off`, `kabs_m`). None failed for the reason the
+     record had given.

@@ -349,6 +349,14 @@ session rather than me.
   back toward 1.03 is a priority** (L 815). The CIs on these ratios are wide (~±0.3), so the drift is not
   statistically resolved — it is being held as a constraint, not cited as a finding.
   **Revert** by restoring `--disable stress,illness,menstrual,steroid,act_frag` (→ nr3).
+  **THE L 813 AUDIT, CLOSED OUT (job 559, 10 paired draws against nr4, full row set):**
+  - `unl_mult` 0.735 — **CLOSED**: tier 1 +0.0498 and score +0.0141, both excluding 0 against it; mean glucose
+    −6.2 mg/dL as predicted (~5); change TIR unmoved at 1.19.
+  - `pump_off` (B16) — **OPEN, a trade for Pete**: tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
+    but change TIR **1.19 → 1.04** and mean glucose 151.40 against the donors' 151.41.
+  - `kabs_m` 1.14 — **OPEN, a trade for Pete**: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
+    but change t70 **1.30 → 1.63** and t54 1.05 → 1.39, a large low-side move away from the field.
+  Both open ones are what ground rule 9 asks for — change TIR back toward 1.0 — and neither is a clean pass.
 
 - **Previous reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
   sensitivity cut removed. In full, exactly as its measured arms ran (`ta_*`'s own `cohort.json`, L 665):
