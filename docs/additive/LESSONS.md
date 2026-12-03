@@ -9175,3 +9175,25 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      a rest point is a flux term, which L 761's trichotomy prices as cohort-expensive, and L 772 found the
      change half objects to redistributing insulin's effect too — so this goal may end at "the cohort half
      is explainable, the change half constrains which explanation is allowed".
+
+774. **ADDITIVE COHORT ARMS ARE BIT-IDENTICAL BETWEEN THE MAC AND THE SIMBOX, so frontier's
+     one-machine-per-comparison rule does NOT bind this role — simbox arms can be read straight against
+     this record's published numbers.** First additive arm on the box (jobs 497/499, kd2's exact
+     configuration at seed0 1000, 112 people, the Linux build `loop-eval-447d6869`): against the Mac's own
+     kd2 arm, **exact for 112 of 112 people on bg_mean, TIR, t70 and t54 — |diff| p50 and max both
+     0.000000.** Not 1e-6, zero.
+     That is far tighter than the handoff's 92-99% bit-agreement for GENERATOR runs and than adaptive's
+     ~1e-6 for theirs, and the reason is structural: this model's body and plant are pure Python/numpy
+     float64 and the controller is a deterministic Swift binary, so the whole chain reproduces. **The
+     practical consequence is large: no separate reference draws are needed on the box**, the Mac's 13 kd2
+     draws and every published figure here transfer, and the cost of using simbox for additive halves.
+     **Still check it per workload** — this is a 14-day closed-loop cohort arm; a different code path
+     (anything touching torch, threads or a different BLAS) has no claim on this result.
+     **SETUP NOTES so the next person does not rediscover them.** No Swift build is needed: the body is
+     Python and only the controller is the binary, so an existing Linux build serves if it accepts the
+     plant flags (`loop-eval-447d6869` does). What additive needs pushed, beyond the obvious templates and
+     a frozen tree, is **`runs/2026-08-25-distributions/*.csv`** — `validate` reads a dozen of them
+     (`wholerecord.csv`, `cohort.csv`, `compare*.csv`, `delivery.csv`, `meal_response*.csv`, …) and the
+     whole set is 2.6 MB. I discovered them one failure at a time; push the lot. The cohort itself
+     completed fine on the first try — only the post-processing failed — so a missing donor-statistics file
+     costs the validate step, not the sims.
