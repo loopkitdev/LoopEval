@@ -8,7 +8,7 @@ is the twin's own (from its donor), drawn per person, redrawn per event, or one 
 `COMPONENTS.md` is the compact registry; `evidence/0x` holds the full citations; `LESSONS.md` holds every test behind a
 value (`L n` below). Code: `analysis/loopeval_analysis/patient_sim/`. Values are the code defaults except where the reference run sets
 them. **Read the reference's configuration from a run's own `cohort.json`, never from prose** — two switches have
-differed silently from what these docs implied (L 657, 665, 666). The reference is **nr5** (2026-12-03, runs/2026-10-31-additive-gesplit): 112 people x 14 days. In full:
+differed silently from what these docs implied (L 657, 665, 666). The reference is **nr5** (2026-12-03): 112 people x 14 days, and since L 818 it is **the code's defaults** plus `--enable rc_own` (each person runs their donor's deployed controller, a per-run choice and never a patient trait). The full flag form it was measured under, which reproduces it bit for bit on the frozen trees:
 templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
 `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
 `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`.
@@ -381,10 +381,7 @@ yardstick reads a ONE-HOUR net fall, and over one hour the restoring force remov
 against these same seeds with 90% bootstrap CIs. How nr5 got here — each adoption and its paired numbers — is in
 `docs/agents/additive.md` (*Current reference*), not here.
 
-**Running it** (the reference, nr5): `--templates templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
-`--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,`
-`egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`, with `--bin` pointing at an immutable copy of the binary
-(L 728). `day` is NOT disabled — it runs its code default, ON. The template file lives outside the repo, beside the
+**Running it** (the reference, nr5): **the code's defaults** since L 818 — `python -m loopeval_analysis.patient_sim.cohort --n 112 --days 14 --enable rc_own --out <arm> --bin <binary>`, with `--bin` pointing at an immutable copy of the binary (L 728). `day` is NOT disabled — it runs its code default, ON. The template file lives outside the repo, beside the
 others: it is the pilot templates with every `resid_*` column REMOVED and `gb_own` filled by `templates.add_gb_own`
 (L 798, 799). `fit_resid.py`, `lvl_resid.py`, `cv_resid.py` and `egp_fit.py` no longer exist; the `resid_tools/`
 scripts that remain are diagnostics, not part of building the reference.

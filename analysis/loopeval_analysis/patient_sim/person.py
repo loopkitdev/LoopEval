@@ -408,8 +408,9 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     # nadir suppression 44 ± 17% (time 160 ± 110 min) after a mixed meal with the usual bolus (Romeres 2025). Read like-for-
     # like (each person's own nadir, the liver's part of SG included), U(0.5, 0.7) gave 0.34 on the total-drop base and 0.8
     # gives 0.50 (LESSONS 195; adopted by Pete 2026-10-18) [centre from evidence, width J]
-    egp_share_draw = float(rng.uniform(0.7, 0.9))
-    if egp_share is not None: egp_share_draw = float(egp_share)
+    _ = float(rng.uniform(0.7, 0.9))     # the old U(0.7, 0.9) draw: its VALUE is unused since L 818, but it is still TAKEN so every
+    #                                       later draw in this person stays where the measured arms had it (bit-parity)
+    egp_share_draw = float(egp_share) if egp_share is not None else 0.62   # the reference's 0.62, folded L 818 (L 796)
     if egp_own:
         # egp_own (experiment, LESSONS 769): the hepatic/peripheral split of insulin action taken PER PERSON from the
         # donor's own level instead of the U(0.7, 0.9) draw, whose width is [J] while Romeres 2025 measures the
@@ -445,6 +446,7 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     if egp_sat:                       # saturating hepatic signal + faster offset (LESSONS 193), before calibration
         bp = bp.scaled(egp_vs=2.57, p2e_off=0.015)
     bp = calibrate(bp, formulation, isf_true, basal_true, egp_share, total=isf_total, blend=isf_blend)
+    bp = bp.scaled(rcl=bp.rcl * 0.16667)   # renal at UVA/Padova's 0.0005 (L 729), AFTER calibration exactly where World applied rcl_mult (L 818)
     # true CR on the LINEAR part: the TDD constraint holds with it (cohort c35 TDD 36 vs donors 37); the effective
     # peak-probe CSF (_probe_csf_effective) fed people for 42 U/day (c36), and a whole-excursion balance is
     # degenerate under glucose effectiveness (LESSONS 40)

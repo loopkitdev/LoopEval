@@ -179,9 +179,6 @@ class World:
         if enable and _num(enable.get("ge_kcal")):
             person = copy.deepcopy(person)        # gastric-emptying energy ceiling, kcal/min (the body and behavior both read it)
             person.body = person.body.scaled(ge_kcal_max=enable["ge_kcal"])
-        if enable and _num(enable.get("rcl_mult")):
-            person = copy.deepcopy(person)        # renal clearance above threshold: Hovorka 0.003/min (default) vs UVA/Padova
-            person.body = person.body.scaled(rcl=person.body.rcl * enable["rcl_mult"])   # ke1 0.0005 on Gp ≈ ×1/6 (evidence/01 §4.3)
         if enable and _num(enable.get("ge_mult")):
             person = copy.deepcopy(person)        # scales the person's emptying (Vmax and kempt together, Km fixed): centre of
             b = person.body                       # the between-person distribution, inside evidence/09's 2–5 kcal/min
@@ -320,10 +317,11 @@ class World:
             self.beh_traits.corr_x_beta = float(enable["corr_x_beta"])     # experiment (LESSONS 539)
         if enable and enable.get("corr_rec_gate"):
             self.beh_traits.corr_rec_gate = True       # experiment (LESSONS 538)
-        if enable and enable.get("site_clock"):
-            self.beh_traits.site_clock = True          # experiment (LESSONS 523)
-        if enable and enable.get("pump_off"):
-            self.beh_traits.pump_off = True            # B16, the person's own pump suspend (L 700)
+        # both default ON since L 818; the switches remain so an ablation can turn each OFF
+        if enable is not None and "site_clock" in enable:
+            self.beh_traits.site_clock = bool(enable["site_clock"])      # LESSONS 523
+        if enable is not None and "pump_off" in enable:
+            self.beh_traits.pump_off = bool(enable["pump_off"])          # B16, the person's own pump suspend (L 700, 817)
         if enable and _num(enable.get("pump_off_rate")):
             self.beh_traits.pump_off_rate = float(enable["pump_off_rate"])
         if enable and _num(enable.get("announce_mult")):
@@ -470,16 +468,15 @@ class World:
             self.beh_traits.p_log_pro = enable["p_log_pro"]
         if enable and _num(enable.get("p_log_rescue")):
             self.beh_traits.p_log_rescue = enable["p_log_rescue"]
-        if enable and _num(enable.get("pro_onset_add")):
-            # pro_onset_add (experiment, LESSONS 791, Pete 2026-12-03): shift the PRE-EMPTIVE onset, the
-            # projected glucose below which the person snacks before a low. mg/dL, NEGATIVE = acts later and
-            # less often = more low time. It is the largest low-side lever in the model (1.44-1.58 events/day,
-            # 80-86% of the twins' low-side treatment volume) and the least constrained: `pro_onset` is a
-            # COHORT fit N(60, 20) "fitted to the donors' lows" (L 409), made when those lows came from
-            # `resid_m`, and a donor record cannot tell a pre-emptive snack from any other unbolused entry,
-            # so it has no donor counterpart. Stale for a drift-free body by L 785's argument.
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.pro_onset = float(self.beh_traits.pro_onset) + float(enable["pro_onset_add"])
+        # `rcl_mult` and `pro_onset_add` were FOLDED into the defaults on 2026-12-03 (L 818): renal clearance at
+        # UVA/Padova's level (x0.16667, applied after calibration in person.py, where this used to apply it) and the
+        # pre-emptive onset shifted -15 mg/dL in the draw (behavior.py). Keeping them as hooks would silently change
+        # their meaning -- 0.16667 on an already-cut default is 1/36. An old config carrying the value the reference
+        # ran is a no-op here; ANY OTHER value is a body this tree cannot build, so it fails instead of mis-running.
+        for k_, v_ in (("rcl_mult", 0.16667), ("pro_onset_add", -15.0)):
+            if enable and _num(enable.get(k_)) and float(enable[k_]) != v_:
+                raise ValueError(f"{k_}={enable[k_]} cannot run on this tree: it is folded into the default ({v_}) "
+                                 f"since L 818. Use the frozen tree that arm was measured on.")
         if enable and _num(enable.get("unl_mult")):
             # direct refit hook (L 603): `unl_mult` was readable only through the off-by-default `unl_own`
             # experiment and only from the template, so `--set unl_mult` was a silent no-op
@@ -553,7 +550,7 @@ class World:
             person.body = person.body.scaled(ex_abs=True)
         if (enable or {}).get("ex_post"):    # experiment (LESSONS 507): exercise boost on insulin's action, not its input
             person.body = person.body.scaled(ex_post=True)
-        self.act_frag = bool((enable or {}).get("act_frag", True))     # default since 2026-10-18 (Pete, LESSONS 163)
+        self.act_frag = bool((enable or {}).get("act_frag", False))    # OFF since L 818 (the reference ran it off; L 814: an ALTERNATIVE to si_norm 1.0, not a companion)
         # posture (LESSONS 163; --disable posture): insulin clamps, the PK's reference, are done supine; sitting up cuts
         # subcutaneous blood flow 29–47% and insulin absorption 19–44% (Hildebrandt 1985, 17 patients with diabetes).
         # Awake = upright: absorption × (1 − p), p per person U(0.19, 0.44) on its own stream; asleep = supine
@@ -775,7 +772,7 @@ class World:
         self.dawn_si = float(enable["dawn_si"]) if enable and _num(enable.get("dawn_si")) else 0.0
         _bpf = person.truth.get("basal_profile")
         self._bp_night = float(np.mean(_bpf[0:3])) if _bpf else 1.0
-        self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.5   # A4c, default since 2026-10-20 (Heinemann 2002; LESSONS 419)
+        self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.0   # A4c OFF since L 818 (the reference ran 0.0); 0.5 is Heinemann 2002's (LESSONS 419)
         self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)

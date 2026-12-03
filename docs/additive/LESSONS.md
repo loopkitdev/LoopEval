@@ -10656,3 +10656,19 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      Over 10 draws nr5 scores **0.384 ± 0.029**, tier 1 **0.195 ± 0.038** (`tools/scorecard.py`, which refuses an arm
      missing the pulse rows). MODEL_GUIDE regenerated on it; the regeneration of nr4 earlier the same day had deleted
      the guide's "Running it" block with the span it replaced, restored here.
+
+818. **THE REFERENCE IS THE CODE'S DEFAULTS.** Pete asked why `kabs` and `kabs_m` were two names: they are one
+     quantity, the second an experiment hook because `--set` cannot reach `BodyParams`. The same pattern meant the
+     defaults were NOT the reference — `rcl_mult` and `unl_mult` lived in nr5's `--set` string, `act_frag` and
+     `flow_sd` defaulted ON while the reference ran them off, and `pump_off`, `site_clock` and `gb_own` were opt-in —
+     so "run it with defaults" built a body nobody validates, and the reference had to be reassembled from an
+     18-name command line (how nr2 carried two inert residual keys). Folded: `egp_share` 0.62, `rcl` x0.16667 (applied
+     after calibration exactly where World applied it), `unl_mult` 1.05, `pro_onset` N(60, 20) − 15, `graze_keep` 0,
+     `flow_sd` 0, `act_frag` off, `site_clock` / `pump_off` / `gb_own` on, the nr2 templates as the default file.
+     **Two traps in a fold, both handled.** (1) A folded MULTIPLIER must not survive as a hook: 0.16667 on an
+     already-cut default is 1/36, so an old command would silently build a different body. `rcl_mult` and
+     `pro_onset_add` now accept only the reference's own value (a no-op) and raise on any other. (2) Replacing a random
+     draw by a constant shifts every later draw: the old U(0.7, 0.9) for `egp_share` is still TAKEN and discarded, so
+     each person's stream stays where the measured arms had it. **Gate: 16 of 16 people bit-identical in `truth.bg`**,
+     the frozen nr5 tree with its full command against the new tree with `--enable rc_own` alone. Next, separately
+     gated: delete the dead experiment hooks (`kabs_m` first).

@@ -133,7 +133,7 @@ class BehaviorTraits:
     entry_clock: bool = False            # switch: use snack_entry_w
     graze_unann: bool = True             # grazes on the donor's unannounced-pulse clock (LESSONS 230)
     unann_hours: Optional[object] = None
-    graze_keep: float = 0.25             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
+    graze_keep: float = 0.0  # the reference since 2026-12-03 (L 818); was             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
     announce_mult: float = 1.0           # scales every entry the person would make (meals and snacks); 0 = none (LESSONS 103)
     # Temporary Overrides, planned with the events they serve (LESSONS 40; templates.add_override_rates)
     ov_less_day: float = 0.0             # less-insulin overrides/day (activity, low prevention)
@@ -173,7 +173,7 @@ class BehaviorTraits:
     p_wake_alarm: float = 0.4            # asleep, per alarm (Buckingham 2005: 29% children / 53% adolescents)
     p_wake_unaided: float = 1.0 / 16     # per low episode (Schultes 2007)
     # defense
-    pro_onset: float = 60.0              # projected glucose (mg/dL) below which they act proactively (person draw N(60, 20), fitted to the donors' lows, LESSONS 409)
+    pro_onset: float = 45.0  # the reference since 2026-12-03 (L 818): N(60, 20) shifted -15 (`pro_onset_add`, L 791-793); was              # projected glucose (mg/dL) below which they act proactively (person draw N(60, 20), fitted to the donors' lows, LESSONS 409)
     meal_lag: float = 0.0                # gastric LAG PHASE before a meal's carbohydrate starts to empty, minutes.
                                          # Emptying of a mixed solid meal does not begin at once (Siegel 1988: a lag
                                          # of ~20-30 min for solids; it is what Elashoff's beta > 1 represents
@@ -186,7 +186,7 @@ class BehaviorTraits:
     pro_g_own: bool = False              # the donor's own pre-emptive low-side pulse size (`low_pro_g`), halved for
                                          # the labeller: a 12 g snack is labelled 24-26 g, so a donor labelled 31 g
                                          # corresponds to ~15 g eaten (L 588; same logic as the g-eq per entered gram)
-    unl_mult: float = 1.0                # unlogged eating × this (unl_own: from the donor's far-from-meal unannounced load, LESSONS 449)
+    unl_mult: float = 1.05  # the reference since 2026-12-03 (L 818); was                # unlogged eating × this (unl_own: from the donor's far-from-meal unannounced load, LESSONS 449)
     night_pro: bool = False              # woken by an alarm, the person may act proactively (LESSONS 442; on by default in World)
     uls: bool = False                    # Dexcom Urgent Low Soon predictive alert (LESSONS 442; on by default in World)
     pro_refractory: float = 45.0         # min
@@ -270,7 +270,7 @@ class BehaviorTraits:
     # site changes
     site_days: float = 3.0
     site_hour: float = 19.5
-    site_clock: bool = False             # experiment (LESSONS 523): site changes on whole days at the person's hour
+    site_clock: bool = True  # the reference since 2026-12-03 (L 818); was             # experiment (LESSONS 523): site changes on whole days at the person's hour
     # B16 the person's own PUMP SUSPEND (L 699, 700): the donors stop the pump themselves and the model had no
     # such behaviour at all - only `device.change_gap`, 15 min at a site change. Measured over 7302 episodes
     # >= 5 min across 202 donors (runs/2026-11-04-additive-suspendclass/rates.py): 0.234 episodes per
@@ -279,7 +279,7 @@ class BehaviorTraits:
     # quarter of the hours. It is NOT glucose-keyed: the low-episode association is x1.0 against a
     # shifted-time null and the paired onset enrichment is -0.75 points at p 0.42 (L 700, 701), so the clock
     # is the whole of it and there is no defence term here.
-    pump_off: bool = False               # off by default; the reference has never carried this behaviour
+    pump_off: bool = True                # B16 ON: the reference since 2026-12-03 (L 818), adopted by Pete as a measured behaviour (L 817)
     pump_off_rate: float = float("nan")  # episodes per person-day; NaN = draw it per person from B16's own
     #                                      stream in Behavior.__init__ (lnN(0.234, 0.60), donor median
     #                                      0.234 / mean 0.291). A real number here means an explicit
@@ -413,7 +413,8 @@ def sample_behavior_traits(rng: np.random.Generator, person) -> BehaviorTraits:
         glances_per_day=lj(6.0, 0.6),
         low_alert=float(rng.normal(76, 8)), high_alert=float(rng.normal(240, 25)),
         p_wake_alarm=float(np.clip(rng.normal(0.72, 0.2), 0.05, 0.98)),   # mean 0.45 -> 0.72: donors' night rescue timing and low duration (Buckingham 2005 measured children and adolescents; the mostly adult donors set it; LESSONS 274)
-        pro_onset=float(rng.normal(60, 20)), pro_grams=lj(12, 0.4),   # onset 80 -> 60: fitted to the donors' lows (LESSONS 409; was [J])
+        pro_onset=float(rng.normal(60, 20)) - 15.0, pro_grams=lj(12, 0.4),   # -15: L 791-793, folded L 818 (x - 15.0 == x + (-15.0) bit-exactly)
+          # onset 80 -> 60: fitted to the donors' lows (LESSONS 409; was [J])
         low_pro_g=_num(rates, 'low_pro_g'),
         treat_thr=float(np.clip(rbg - 5, 55, 85)) if np.isfinite(rbg) else float(rng.normal(70, 6)),
         treat_grams=float(np.clip(rsz, 8, 60)) if np.isfinite(rsz) else lj(25, 0.5),

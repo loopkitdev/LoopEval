@@ -54,7 +54,7 @@ def _one(args):
                           lvl_own=bool(enable.get("lvl_own", False)),
                           egp_own=bool(enable.get("egp_own", False)),   # L 769: per-person hepatic/peripheral split
                           basal_fit=bool(enable.get("basal_fit", False)),
-                          gb_own=bool(enable.get("gb_own", False)),
+                          gb_own=bool(enable.get("gb_own", True)),     # ON since L 818: each donor's MEASURED quiet-night glucose
                           ge_split=bool(enable.get("ge_split", False)),   # glucose effectiveness from named parts (LESSONS 548)
                           ge_spare=bool(enable.get("ge_spare", False)),   # A1c alone: uptake falling below 81 (LESSONS 561)
                           suspend_own=bool(enable.get("suspend_own", True)),   # default since 2026-10-19 (LESSONS 232)
@@ -95,7 +95,7 @@ def main():
     ap.add_argument("--seed0", type=int, default=1000)
     ap.add_argument("--par", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out", required=True)
-    ap.add_argument("--templates", default=str(Path.home() / ".loop-eval/runs/2026-10-15-additive-templates/templates.csv"))
+    ap.add_argument("--templates", default=str(Path.home() / ".loop-eval/runs/2026-10-15-additive-templates/templates_pilot_resid_nr2.csv"))   # the reference's (L 818)
     ap.add_argument("--bin", default=os.environ.get("LOOPEVAL_BIN", str(Path.home() / "dev/LoopEval/.build/release/loop-eval")))
     ap.add_argument("--controller", default="loop-main", choices=["loop-main", "loopalgorithm"])
     ap.add_argument("--disable", default="")
@@ -108,6 +108,8 @@ def main():
     # check fails, and the arm runs as its own control without a word (it voided the ex_surge_mets arms, 2026-11-01)
     bad = [k for k in (a.enable + "," + a.disable).split(",") if "=" in k]
     if bad: ap.error(f"--enable/--disable take switch names, not values: {bad}. Pass numeric overrides in --set.")
+    if "resid" in (a.enable + "," + a.disable).split(","):
+        ap.error("`resid` switches nothing: the residual layer was deleted on 2026-12-03 (L 798, 799). Drop it.")
     enable.update({k: True for k in a.enable.split(",") if k})
     enable.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.set.split(",") if "=" in kv})
     root = Path(a.out); root.mkdir(parents=True, exist_ok=True)

@@ -328,6 +328,10 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
+- **THE REFERENCE IS NOW THE CODE'S DEFAULTS (L 818)**: `cohort.py --n 112 --days 14 --enable rc_own --bin <pinned copy>`.
+  The flag string below is how nr5 was MEASURED and still reproduces it on the frozen trees; on the current tree `rcl_mult`
+  and `pro_onset_add` are folded hooks that accept only the reference's own value and raise on any other, and `resid` is
+  rejected. Gate: 16 of 16 people bit-identical in `truth.bg`, old tree full command against new tree defaults.
 - **Current reference** (2026-12-03): **nr5** — `nr4` with **`pump_off` ON** (B16, the person's own pump suspends:
   clock-keyed Poisson at lnN(0.234, 0.60)/day, duration log-hours N(−0.557, 1.272), onset from the donors' clock
   shares — all measured on 7,302 donor episodes, L 699-710). In full, exactly as its measured arms ran (`pr_*`'s own
