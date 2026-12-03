@@ -351,6 +351,14 @@ session rather than me.
   weighted score, but not nothing.
   **STILL NOT FULLY PRINCIPLED**: 0.92 was a stand-in for the four DISABLED life modulators, and 1.0
   removes the fudge without switching them on. One fewer unexplained scalar, not a closed question.
+  **`act_frag` IS A MEASURED, UNSEPARATED ALTERNATIVE, not a companion (jobs 553-556, L 814).** Alone
+  against nr2 it also passes (tier 1 −0.0046, score −0.0131 excluding 0 in its favour) and HOLDS the level
+  (bg_mean |gap| 0.228 against nr3's 2.224); ON TOP of nr3 it FAILS (tier 1 +0.0456 [+0.0250, +0.0675],
+  score +0.0101, lows and t70 past the donors). Head to head with nr3 it is not separated on tier 1
+  (−0.0092 [−0.0257, +0.0065]), score (−0.0040 [−0.0098, +0.0016]) or the change half (TIR 1.11 against
+  1.10; better on mean/median/t70, worse on t54 1.47 against 0.99). nr3 stands on a pre-registered
+  tie-break. **If the level overshoot becomes the binding problem, swap `si_norm` 1.0 for `act_frag` — do
+  not add it.**
   **OWED**: MODEL_GUIDE § 10's match-target table is still `kd2`-era and now two references stale.
   **Revert** by dropping `si_norm=1.0` back to `si_norm=0.92`.
 

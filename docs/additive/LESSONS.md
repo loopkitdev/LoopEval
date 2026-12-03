@@ -10542,3 +10542,35 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      new idea. And SEQUENCE them: `si_norm` 1.0 and `act_frag` both act by adding glucose disposal, so
      measuring each against the OLD reference and adopting both would double-count. `act_frag` is being
      re-based on `nr3`.
+
+814. **`act_frag` PASSES ALONE, FAILS ON TOP OF `si_norm`, AND THE TWO CANNOT BE SEPARATED — they are
+     alternatives, and I adopted one before the comparison existed (jobs 553-556).** Second confirmation
+     of L 813's audit: L 705 closed `act_frag` when a converged `resid_m` refit reversed its tier-1 gain,
+     and on a drift-free body it passes against nr2 (tier 1 −0.0046 [−0.0217, +0.0122], score **−0.0131**
+     [−0.0183, −0.0076] excluding 0 in its favour — a larger score win than `si_norm`'s −0.0091).
+     **NOT REDUNDANT, NOT ADDITIVE.** `si_norm` 1.0 LOWERS the level (bg_mean −2.59) and TDD (−0.91 U/day);
+     `act_frag` HOLDS the level (−0.14) and spends its effect on dispersion (`bg_cv` +0.56) and the low
+     side. Both add low time, and nr3 had already crossed the donors on t70 and lows, so ON TOP of nr3
+     `act_frag` FAILS: tier 1 **+0.0456** [+0.0250, +0.0675], score +0.0101 [+0.0024, +0.0184], worse on
+     7 of 8 |gap| rows, lows 1.142 and t70 2.086 against the donors' 1.077 / 1.673. I registered the
+     mechanism right ("the LOW SIDE the thing that fails") and the magnitude wrong ("score still
+     better"). **Once a reference has CROSSED the donors on a row, further movement the same way is a
+     cost — read the guard as |gap|, never as direction.**
+     **HEAD TO HEAD they are not separated** on tier 1 (−0.0092 [−0.0257, +0.0065]), score (−0.0040
+     [−0.0098, +0.0016]) or the change half (level-adjusted TIR 1.11 against 1.10; `act_frag` better on
+     mean 1.11/1.13, median 1.12/1.19, t70 1.34/1.38; `si_norm` far better on t54, 0.99 against 1.47).
+     nr3 stands on a pre-registered tie-break — which I drafted INCONSISTENTLY (one clause "replace iff
+     TIR <= 1.10", another implying a 0.05 tolerance) and resolved toward no change, the default an
+     ambiguous rule should take.
+     **TWO PROCESS LESSONS.** (1) I made `si_norm` the reference while an untested alternative with a
+     better score delta and a far better level was already queued. "It passed its bar" is not "it is
+     the best available": **when two candidates are in flight for the same slot, adopt neither until
+     they have been compared to EACH OTHER**, not only to the old reference. I was careful about
+     double-counting and not about selection. (2) **`python <<PY | tee LOG` takes its exit status from
+     `tee`, so a FAILED GATE DOES NOT FAIL THE JOB** — 554 reported "done" with its assertion unmet, and
+     every job in this series had that shape. `set -o pipefail` in every job script. 554's gate was
+     itself wrong as well: it compared `--set` as a STRING, and `--set` is an order-insensitive dict —
+     compare parsed key-value pairs. And a publish gate I wrote hashed BodyParams VALUES and failed on
+     three new fields and a changed default that nothing reads while the switch is off; the behavioural
+     version (trajectory hash, 40 people, rng stream checked) passed bit-identical. **Gate on the
+     quantity that has to be invariant, not on a proxy that can differ harmlessly.**
