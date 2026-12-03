@@ -427,6 +427,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: input.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -470,6 +471,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: input.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -518,6 +520,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: inputNoFuture.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -1155,4 +1158,15 @@ public actor EvaluationEngine {
 func loopEvalPredictionStart(t: Date, glucose: [EvalGlucoseSample], config: EvalConfig) -> Date {
     if config.decisionTimesAreAuthoritative { return t }
     return glucose.last?.startDate.addingTimeInterval(EvalConfig.momentumProcessingDelay) ?? t
+}
+
+/// End of the momentum window at a recorded decision `t`: the first recorded decision that saw the newest
+/// reading. Loop computes momentum when a reading arrives and keeps it on cycles that bring none (i058
+/// 2026-09-18 20:49 and 20:54 repeat 20:44's forecast). nil = the prediction start.
+func loopEvalMomentumStart(t: Date, glucose: [EvalGlucoseSample], config: EvalConfig) -> Date? {
+    guard config.decisionTimesAreAuthoritative, let last = glucose.last, !config.decisionTimeline.isEmpty else { return nil }
+    let seen = max(last.startDate, last.receivedDate ?? last.startDate)
+    var lo = 0, hi = config.decisionTimeline.count
+    while lo < hi { let m = (lo + hi) / 2; if config.decisionTimeline[m] < seen { lo = m + 1 } else { hi = m } }
+    return lo < config.decisionTimeline.count && config.decisionTimeline[lo] < t ? config.decisionTimeline[lo] : nil
 }
