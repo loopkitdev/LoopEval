@@ -10479,3 +10479,38 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      1.010) and the best change-half t70 (1.44 -> **1.01**, on the field). It fails the cohort bar at
      tier 1 +0.057 and the change bar at TIR 1.23, both through the level. **All of it stays OFF by
      default and nr2 remains the reference** pending the peripheral arm.
+
+812. **EVERY INSULIN NUMBER IN THIS MODEL COMES FROM A CLAMP, AND A CLAMP DIFFERS FROM A FREE-LIVING BODY
+     IN THREE WAYS — Pete, 2026-12-03.** "GIR curves and clamp studies have lags, and real world insulin
+     effects are faster, and people sitting or laying down for a clamp study are different than people
+     moving around." Written up as `evidence/01 §1.4`, since it bears on A5, A6 and `p2` together rather
+     than on one parameter. All three measured against this body the same day.
+     **(a) IT FOUND TWO DEFECTS IN MY OWN PROBE.** The GIR probe infused insulin SUBCUTANEOUSLY, so it
+     carried a `kd`/`ka2` absorption chain a clamp does not have, and it read a 600-min PLATEAU against
+     the clamp's 2-h step — and this body reaches only **34% of its own plateau by 120 min** (t90 223-255
+     min). Those were never the same quantity. Replicating the protocol properly (plasma insulin pinned
+     at `ip = I * vi`, 2 h at 28.1 then 2 h at 79.0 µU/mL, GIR over the last 30 min of each) the P1->P2
+     rise is **2.97** for nr2 and **3.41** for the A6 refit, against Gregory's **5.95 [4.27, 7.63]** per
+     kg body weight — and the plateau-after-SC numbers (2.93 / 3.81) were within 2% of those **because
+     the two errors nearly cancelled**, which is luck and not method. **Replicate the protocol; never
+     compare a plateau to a timed step.** This also supersedes L 804's "~2.3x too weak", measured at each
+     person's own `gb` rather than at the clamp's euglycemia.
+     **(b) CLAMP UPTAKE IS A FLOOR FOR A FREE-LIVING BODY, NOT A TARGET**, and that reopens something.
+     A clamp subject lies still for hours; in an additive model the base arm should match the resting
+     clamp and the activity components add on top — but the reference runs `--disable act_frag`, so
+     everyday movement contributes NOTHING in a twin's day and the base arm is asked to cover both. The
+     exercise path adds only +2.6% / +5.3% / +10.5% of GIR at intensity 0.05 / 0.10 / 0.20 and none of it
+     is live. **So the peripheral deficit is a LOWER bound, and `act_frag`'s dismissal needs re-reading:
+     L 658 judged it on whether it fixes short-scale glucose TEXTURE, which it does not. Whether it
+     carries UPTAKE is a different question and has never been asked.** A component can be correctly
+     rejected for one job and still be needed for another.
+     **(c) CLAMP TIMING IS NOT FREE-LIVING TIMING.** `p2` 0.025/min is a subcutaneous lispro clamp fit.
+     If real-world action is faster, every rate constant here is an upper bound on the lag and the twins
+     act LATE in a way no steady-state comparison can see. L 620/621 checked `p2` for DOSE dependence and
+     found it defensible; clamp-versus-free-living is a separate question with no evidence entry.
+     **AND THE ORDER OF WORK IS PETE'S (2026-12-03):** "your ISF probe sounds like something to look at
+     after we change the model." `calibrate()` matches the effective ISF with a 0.5 U probe at 180 mg/dL,
+     and matching ONE point does not hold the others once a curve's SHAPE changes — which the old linear
+     hepatic form could not expose and the Hill form does, and which is the live suspect for job 551's
+     7.6 mg/dL level drop. It is queued behind the A6 form rather than done now, because changing the
+     calibration while the body's form is still moving would confound both.
