@@ -140,10 +140,16 @@ session rather than me.
 - **The patient is independent of the controller** (2026-10-18): controller configuration (RC mode, GBAF, strategy) is
   never a patient trait; validation runs give each person their donor's deployed controller (`--enable rc_own`), the
   code default stays stock.
-- **No mystery terms — except the residual layer** (Pete 2026-10-27): a divergence in the evidenced core is closed by fixing
-  or adding a named component, never by an unnamed term. The variability the core cannot carry is modelled by the
-  data-driven residual (`resid`), fitted per person to the donor's own data and kept separate from the core; the core is
-  not retuned to chase a statistic.
+- **No mystery terms** (Pete 2026-10-27; the residual exception REMOVED 2026-12-03 when the layer was deleted, L 799): a divergence in the evidenced core is closed by fixing
+  or adding a named component, never by an unnamed term, and the core is not retuned to chase a statistic.
+  **There is no longer an unnamed term anywhere in the reference**: the data-driven residual that used to carry what the
+  core could not is deleted (L 798, 799), its level role taken by `gb_own` — the donor's own MEASURED quiet-night
+  glucose — and its low-side role by the pre-emptive-defense threshold. What the core still cannot carry now shows up
+  as a stated LIMIT rather than as a fitted drift: per-person variability transfer sits at ~0.49 against a
+  measurable ceiling of 0.666 (L 780), and closing it needs data the donation does not contain.
+  **Two calibration constants remain and are not mystery terms but are not fully evidenced either**: `egp_share` 0.62
+  sits BELOW its evidenced band (L 796) and `unl_mult` 1.05 is a fitted cohort scalar; `si_norm` 0.92 still proxies the
+  four disabled life modulators.
 - **Fit from literature first, then from our data** (2026-10-20): a named component's parameters come from the literature
   where it identifies them; where it does not, fitting them to the donor data is fine (the sensor included), kept inside
   the component's own evidence (e.g. a sensor fit keeps its FDA accuracy loss).
