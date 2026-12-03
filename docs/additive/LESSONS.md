@@ -9707,3 +9707,55 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      adoption rule ("level on the measures but better explained is a win") this qualifies on the cohort
      half — but the CHANGE half is what six previous arms failed, so job 521 measures it before this is put
      as a decision.
+
+788. **THE FOUR-TERM REPLACEMENT'S CHANGE HALF, and the registered prediction LANDED: `flow_sd` recovers a
+     third of the t70 gap and most of t54, leaving a clean symmetric trade.** Job 523 (`fwe2`, 580 events,
+     all 1176 event-arms differing from `fce1`), scored with the extended scorer that now carries median BG
+     and the risk indices (L 778's field-side extension).
+     | row (field = 1.0) | kd2 `rcl1e` | 3term `fce1` | **4term `fwe2`** |
+     |---|---|---|---|
+     | mean | 1.34 [0.98, 1.75] | 1.12 [0.84, 1.45] | **1.17 [0.86, 1.52]** |
+     | median | 1.31 **[1.03, 1.63]** | 1.11 [0.86, 1.39] | **1.14 [0.87, 1.47]** |
+     | TIR | 1.38 [0.89, 1.95] | 1.02 [0.68, 1.41] | **1.11 [0.73, 1.58]** |
+     | t70 | 0.98 [0.53, 1.47] | 1.83 [1.00, 2.90] | **1.54 [0.90, 2.43]** |
+     | t54 | 0.74 [0.33, 1.47] | 3.42 [−6.77, 25.41] | **1.62 [0.68, 3.81]** |
+     | LBGI | 1.27 [0.87, 1.77] | 1.79 **[1.17, 2.41]** | **1.63 [1.17, 2.17]** |
+     | HBGI | 1.09 [0.74, 1.53] | 0.84 [0.58, 1.21] | 0.89 [0.63, 1.23] |
+     **THE PREDICTION, registered before the run**: t70 1.83 -> **1.3-1.6** with mean and TIR within 0.10 of
+     1.12 / 1.02. Observed t70 **1.54**, mean +0.05, TIR +0.09 — all three inside the registered bounds, and
+     the falsifier (t70 UP, or mean/TIR degrading by more than 0.10) did not fire. t54's interval also
+     collapsed from [−6.77, 25.41] to [0.68, 3.81], i.e. the row became measurable. Derived from the
+     mechanism — `flow_sd` adds the low-side action the drift used to supply — with nothing fitted.
+     **WHAT IS ESTABLISHED (CI excluding 1.0), which is the whole result**: kd2 has a real under-response on
+     **median BG** (the best-conditioned row) and the four-term does NOT; the four-term has a real
+     under-response on **LBGI** and kd2 does not. **t70's difference is NOT established** — both CIs include
+     1.0 and overlap heavily — so "kd2's t70 is better" is a point estimate, not a finding, and the same
+     caution applies to L 734's t70 claim read against this arm.
+     **THE TRADE, on Pete's own weighting** (lean on TIR over TBR, 2026-12-02, since lows are TREATED and so
+     mix physiology with behaviour): on the rows he says to lean on the four-term is clearly better — median
+     1.31 -> 1.14, TIR 1.38 -> 1.11, mean 1.34 -> 1.17, with the best per-event correlations of any arm
+     (rho mean 0.37, t70 0.25) — and on TBR it is clearly worse (t70 0.98 -> 1.54, LBGI 1.27 -> 1.63).
+     **BOTH HALVES ARE NOW MEASURED FOR THE FIRST TIME.** Cohort: level with kd2 (tier 1 0.1627 against
+     0.1653, score 0.3797 against 0.3727, 3 draws) with the residual layer entirely absent, and `flow_sd`'s
+     own tier-1 contribution established over 10 paired draws (L 787). Change: better on central tendency,
+     worse on the low side, with `flow_sd` having roughly halved the low-side damage the 3term arm carried.
+     That is a decision for Pete, not a self-adoption: it changes the reference, and the two halves agree
+     on direction while disagreeing on which rows pay.
+
+789. **`truth.pkl` HAS NO `"bg"` KEY, AND A BARE `except Exception: continue` TURNED THAT INTO "nothing
+     differs" FOR 1176 FILES.** Its keys are `truth`, `cgm`, `behavior`, `entries`, `sent_overrides`,
+     `bolus_requests`, `pump`, `ex_boost`; the glucose series is **`t["truth"].bg`**, exactly as this
+     overlay already said ("compare `truth.pkl`'s `truth.bg` series"). I wrote `pickle.load(f)["bg"]`, which
+     raised `KeyError` on every file, and my `except Exception: continue` swallowed all 1176 — so the gate
+     reported `differ 0, identical 0, compared 0` and aborted the job AFTER the arm had already run.
+     **Three rules, each of which would have caught it alone.** (1) **Never swallow exceptions in a gate** —
+     count them and print the first one; `errors 1176` would have been unmissable where `compared 0` was
+     cryptic. (2) The `n_compared > 0` assertion added at L 783 DID fire and is what stopped a vacuous pass
+     from being read as identity — keep it, it earned its place twice in one session. (3) Verify the key
+     against the artefact once (`list(t.keys())`) before writing a loop over 1176 of them.
+     **Also two path traps in the same job, both mine.** `/Users/pete/...` resolves ONLY inside the
+     distrobox container, so an sbq job may use it but a direct `ssh` must use `$HOME` (`/var/home/pete`) —
+     and job 521 aborted at its first gate because I pointed `EP` at `change_e` while the e-pool templates
+     live in its PARENT. Both were caught by gates in under a second, which is the argument for writing
+     them: the arm cost nothing either time, and the second run's arm was reusable because only the gate's
+     path was wrong.
