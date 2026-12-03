@@ -9798,3 +9798,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      the parameter is stale for a body without the drift, by the same argument that made `flow_sd` correctly
      sized again (L 785); and relaxing it would add low time **without** `flow_sd`'s dispersion cost, which
      is the one established objection to the four-term configuration. **Next candidate, and it is Pete's.**
+
+792. **THE LOW SIDE CAN BE SUPPLIED BY BEHAVIOUR AT NEAR-EXACT DISPERSION — Pete's pre-emptive-defense
+     hypothesis confirmed, and it substantially answers L 785's fired falsifier.** Pete asked (2026-12-03)
+     whether the low-response or PRE-EMPTIVE low-response behaviour is more aggressive than the donor's,
+     suppressing the lows the named mechanisms should produce. Jobs 525 / 526 on the `resid_m`-free body,
+     `pro_onset_add` −15 mg/dL (new knob, L 791), 3 draws each at n 112.
+     | arm | lows/day | t70 | t54 | TIR | bg_mean | bg_cv | SUM abs gap |
+     |---|---|---|---|---|---|---|---|
+     | DONORS | 1.077 | 1.673 | 0.215 | 71.655 | 151.413 | 34.751 | — |
+     | 3term | 0.878 | 1.368 | 0.146 | 73.882 | 149.198 | **34.661** | 5.104 |
+     | 4term (+`flow_sd`) | 1.083 | 1.815 | 0.233 | 70.682 | 152.051 | 36.135 | **3.161** |
+     | 4term + pro−15 | 1.208 | 2.237 | 0.290 | 70.112 | 152.174 | 36.429 | 4.751 |
+     | **3term + pro−15** | **1.028** | 1.771 | **0.205** | 72.996 | 148.316 | **35.262** | 5.106 |
+     **THE PREDICTION LANDED ON ALL FOUR ROWS**, derived from job 525's own deltas before the run: lows
+     ~1.00 observed **1.028**, t54 ~0.20 observed **0.205**, t70 ~1.79 observed **1.771**, `bg_cv` ~34.95
+     observed **35.262**.
+     **WHY IT MATTERS: it is the first configuration whose low side comes from BEHAVIOUR rather than from
+     absorption variability, and it keeps the dispersion.** Its t54 gap is **0.010** and its lows gap 0.049
+     — the best low-side rows of any arm measured — at a `bg_cv` gap of **0.511** against `flow_sd`'s
+     **1.384**. So the dispersion cost that fired L 785's falsifier is not intrinsic to supplying the lows;
+     it is intrinsic to supplying them through A4c. L 678's identity is not violated: the defense removes a
+     glucose SINK rather than adding `sigma`.
+     **ITS COST IS THE LEVEL, and the cause is mechanical.** bg_mean 148.316 against the donors' 151.413 —
+     3.097 of its 5.106 total gap, which is what makes it score worse overall. 1.44-1.58 pre-emptive snacks
+     a day at ~12 g is real carbohydrate, so **the pre-emptive defense was partly acting as a level-holding
+     mechanism**; relax it and the level falls. That is a one-knob problem with a known remedy — `unl_mult`
+     is already a fitted cohort scalar at 0.933 and raising it replaces the carbohydrate the snacks
+     supplied — so this configuration should not be judged until that is refitted.
+     **ON THE FOUR-TERM BODY THE SAME CHANGE ONLY HURTS** (SUM gap 3.161 -> 4.751, every low-side row
+     overshooting), exactly as registered, because `flow_sd` had already filled the low side and there was
+     nothing left to relax into. **So `flow_sd` and the pre-emptive defense are substitutes, not
+     complements**, and the choice between them is which cost to pay: A4c costs 0.9 points of `bg_cv`, the
+     defense costs ~3 mg/dL of level (refittable).
+     **CHANGE HALF, job 525 on the four-term body**: the defense DOES damp the low-side response — t54
+     1.65 -> **0.87** (nearly exact) and t70 1.57 -> **1.36** — confirming Pete's mechanism directly. The
+     unregistered cost is central tendency: mean 1.17 -> 1.27, median 1.15 -> 1.26, TIR 1.11 -> 1.19, and
+     NOT a level artefact (the level moved 0.7%, far too little for an 8% shift). LBGI barely moved
+     (1.60 -> 1.56, CI still excluding 1.0). The three-term version's change half (`pob1`) was still
+     running when this was written.
