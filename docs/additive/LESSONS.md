@@ -9950,3 +9950,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      a value "at the edge of the evidence", find the number in the evidence, not in the code.** Pete should
      read the adoption question with this attached: the lower `egp_share` is the price of the level, and
      a configuration at the evidenced 0.7-0.9 would need the level held some other way.
+
+797. **THE BEST `resid_m`-FREE CONFIGURATION, and it PASSED a bar registered before it ran: three-term +
+     `pro_onset_add` −15 + `unl_mult` 1.05 is the best of every variant on the CHANGE half while level with
+     the four-term on the weighted cohort instrument.** Job 530 (`ubk2`, re-run of the disk-killed 528;
+     1176/1176 truth.pkl, 0 disk errors, 1138 of 1176 event-arms differing from `pob1`) plus job 531's
+     weighted scoring.
+     **CHANGE HALF (580 events, field = 1.0):**
+     | arm | mean | median | TIR | t70 | LBGI |
+     |---|---|---|---|---|---|
+     | kd2 — has `resid_m` | 1.34 | 1.31 | 1.38 | **0.98** | **1.27** |
+     | 4term (+`flow_sd`) | 1.17 | 1.15 | 1.11 | 1.57 | 1.60 [1.10, 2.19] |
+     | 3term + pro−15 | 1.14 | 1.17 | 1.10 | 1.46 | 1.54 |
+     | **+ `unl_mult` 1.05** | **1.09** | **1.10** | **1.03** | **1.46** | **1.47 [1.00, 2.08]** |
+     **THE REGISTERED BAR (P4, fixed before job 528 and unchanged for 530): no worse than the four-term on
+     BOTH low-side rows (t70 <= 1.57, LBGI <= 1.60) while holding mean/median/TIR within 0.10 of 1.17 /
+     1.15 / 1.11. PASSED on all five rows, and not marginally — every one is BETTER**, with LBGI's CI
+     including 1.0 for the first time in any `resid_m`-free variant.
+     **MY PREDICTION (P3) WAS WRONG**: I registered t70 1.55-1.70 and LBGI 1.60-1.72, reasoning that added
+     carbohydrate suppresses lows and would therefore damp the low-side response. Observed 1.46 and 1.47,
+     both below the range. Not a level artefact — own pre-edit levels +8.5 against +9.0, about 0.3%, far too
+     little for 4-7% moves (L 638's correction applied). **So the mechanism I used to size it is wrong or
+     dominated**, and the honest position is that the result is measured and its cause is not understood.
+     **WEIGHTED COHORT, and the caveat is load-bearing**: within one scoring call (n 47 / 50 / 50) the
+     four-term reads tier 1 **0.1627** / score **0.3620**, this arm **0.1773 / 0.3620**, and
+     `3term + pro−15` 0.1847 / 0.3583. **These are NOT comparable with the 0.3797 / 0.1627 quoted at
+     L 787**, which came from a call with n 51 / 54 / 54 — `score.py` scores only rows present for every run
+     passed, so changing the arm set changes the row set (L 692, third sighting). At 3 draws the SE is 0.035
+     on tier 1 and 0.020 on score, so **every difference in that table is inside sampling noise** and the
+     correct statement is "level".
+     **SO THE DISPOSITION IS: best change half of any variant, level cohort, no residual layer** — with
+     three caveats Pete should weigh: `egp_share` 0.62 is BELOW its evidenced band (L 796), `unl_mult` 1.05
+     is a fitted cohort scalar now pushed above 1.0, and the weighted cohort comparison rests on 3 draws
+     where ~20 would be needed (L 609). It is the strongest candidate this line has produced and it is
+     still a candidate, not an adoption.
