@@ -9398,3 +9398,48 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      than TIR and median, since lows get TREATED and so mix physiology with behaviour (2026-12-02).
      The level and ranking gains (L 775's held-out 10.45 against 13.1, rho 0.774 against 0.67) are
      statistically solid and point the same way, so the case does not rest on the change half alone.
+
+779. **THE WHOLE `resid` FAMILY IS ONE UNEXPLAINED LAYER, `resid_f` IS FITTED TO THE DONOR'S OWN CV, AND MY
+     JUSTIFICATION FOR A FAST-RESIDUAL ARM WAS CIRCULAR.** Pete asked (2026-12-02) whether `resid_f`,
+     `resid_a` and `resid_mult` are "more residual fitted terms that don't represent any underlying
+     physiology or behavior". They are, and the code says so in its own words.
+     `resid_tools/fit_resid.py`: *"Per-person amplitudes of the data-driven residual: **what the donor's
+     unexplained drive has that the core twin's does not**, at three time scales."* So `resid_m` is the
+     layer's CONSTANT part and `resid_f` / `resid_b` / `resid_d` are the SAME layer at tau 20 min, 180 min
+     and daily; `resid_mult` scales it; `resid_a` is the resulting per-person amplitude tuple
+     (`resid_mult x per-component multiplier x the person's own fitted amplitude`, `world.py:784-787`).
+     Raising `resid_f` to fix the variability deficit would remove `resid_m` by name while increasing
+     exactly what the goal says to eliminate.
+     **THE CIRCULARITY, which is the method lesson.** I justified job 510 by measuring `resid_f`'s
+     correlation with the donor's own `bg_cv` at **+0.514** and calling it "the strongest keyed link to
+     donor variability in the templates", above `csf_sd_mult`'s +0.443. But `resid_tools/cv_resid.py` is
+     titled *"One round of the per-person fast-residual size **fitted to the donor's glucose CV**:
+     `resid_f *= (donor CV / twin CV)^gain`"* (L 524). The correlation is there BECAUSE it was iteratively
+     fitted to be there. The sweep would have closed the transfer slope by construction and measured
+     nothing. **Before citing a per-person correlation as evidence of keying, grep for a fitter that
+     targets that same statistic** — third instance of the L 644 family (a quantity true by construction
+     read as a response), and the first where I nearly spent an arm on it. Killed before it ran.
+     **WHAT TRANSFER STRUCTURALLY REQUIRES, which bounds the remaining half.** A per-person transfer slope
+     needs per-DONOR information from that donor's record. `modulators.sample_mod_traits(rng, age, sex)` is
+     DRAWN, so the four disabled life modulators (`stress`, `illness`, `menstrual`, `steroid`) would add
+     cohort variability and CANNOT produce transfer — and BDDP has no sex field, so even `sex` is drawn.
+     The donation is the binding limit (L 688): no activity, heart rate or sleep for 131 of 168 donors, no
+     sex, no illness log. So the named route to variability transfer needs a per-donor MEASURABLE driver,
+     and the model already carries the main one it can measure (`csf_sd_mult`, the donor's meal spread).
+     **AND A ROUTE I TRIED FIRST IS REFUTED ON ITS OWN DISTRIBUTION, WITH NO ARM SPENT.** The `hy_*`
+     lineage carried the per-person level on a per-DONOR FITTED `egp_share_own` (`resid_tools/egp_fit.py`,
+     `egp_share_own += gain * gap / slope`). Read off its own templates, **104 of 168 donors (62%) sit AT
+     the [0.62, 0.95] clips** (76 at the floor, 28 at the ceiling) and the fitted spread is 0.736 +- 0.132
+     against Romeres 2025's 0.44 +- 0.17 — **L 606's signature exactly** ("do not fit a parameter against
+     an unreachable target: it runs to its clip bounds"), for the third time in this record. A named
+     physiological parameter pinned at its bounds for two thirds of the cohort is a fudge wearing the
+     name, not a person-specific value. `hy_r2` / `hy_r3` additionally RETAIN `resid_m` (mean -9.38 and
+     -12.19, all 168 nonzero), so that lineage was never a `resid_m`-free configuration.
+     **WHICH IS WHY THE PUBLISHED REPLACEMENT USES A COHORT CONSTANT, and it is verified clean**:
+     `templates_pilot_gb0.csv` (pilot) and `templates_pilot_er3u_gb0.csv` (e pool) carry `resid_m` = 0 for
+     **all 168 and all 457** donors with `gb_own` measured for 165 and 451, and the arms inherit kd2's
+     `resid_mult` = 0.0. **So the published arm is the first configuration of this model with the residual
+     layer entirely absent — no drift AND no dynamic part** — carried by ONE measured per-person term
+     (`gb_own`, the donor's own quiet-night level) plus TWO cohort constants (`egp_share` 0.62 at its
+     evidenced floor, `unl_mult` 0.933). L 775-778's claims are sound as published; this entry records what
+     the alternative coordinate would have cost.
