@@ -9208,3 +9208,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      run 2-3 draws at once (`xargs -P 3` over the seeds at `--par 62` each) so the sims themselves fill the
      box. Roughly 3x on the chunk. **Check utilisation on a shared machine rather than assuming a job that
      works locally scales** — `loadreport.sh` reports it per job and I had not looked.
+
+775. **`resid_m` CAN BE REPLACED BY THREE NAMED, MEASURED TERMS, and the replacement is BETTER than the
+     fitted drift on held-out per-donor level and on donor ranking. What it still under-produces is DEEP
+     lows.** Jobs 503/504 on the simbox, `resid_m` = 0 for all 168 donors throughout. The two halves of
+     the drift turned out to be complementary, which is what made this work:
+     * **WHO — `gb_own`**, the donor's own measured quiet-night rest point (median CGM 00-06 h, no carb
+       entry or manual bolus in the prior 4 h, outside labelled pulses). Alone it matches kd2's held-out
+       per-donor level (|gap| p50 **13.12** against 13.1) and RANKS donors better (rho **0.752** against
+       0.67) — a measured term equalling a fitted one — but leaves an **11.68 mg/dL cohort offset**
+       (bg_mean 163.61 against the donors' 151.93), which collapses the low side and costs +0.077 of score.
+     * **HOW MUCH — `egp_share` + the LOAD**, neither of which can reach the per-donor tail and both of
+       which act on exactly that offset: `egp_share` at +55.7 mg/dL per unit (L 769) and the load at
+       ~0.247 mg/dL per % cut (L 603/604). Sized with nothing fitted: `egp_share` 0.80 -> **0.62** (the
+       evidenced floor from Romeres 2025's 44 ± 17%) = 10.03 mg/dL, remainder 1.65 -> `unl_mult` **0.933**,
+       a 6.7% cut inside the measured 10-14% excess.
+     **THE HELD-OUT RESULT, which is what this direction exists for** (nothing in the arm is fitted —
+     a measured rest point, a constant at its evidenced floor, and a scalar):
+     | | held-out \|gap\| p50 | mean gap | rho | fitted drift |
+     |---|---|---|---|---|
+     | kd2 | 13.1 | — | 0.67 | yes, `resid_m` |
+     | `resid_m` = 0 alone | 15.78 | — | — | none |
+     | `gb_own` alone | 13.12 | −11.33 | 0.752 | none |
+     | **all three** | **10.45** | **−0.31** | **0.774** | **none** |
+     The offset closes to −0.31 mg/dL (the registered point prediction was the donors' 151.9) and the
+     per-donor level is **20% better than the fitted drift achieves**, on blocks nothing here has seen.
+     **THE COHORT COST: score +0.0103, tier 1 +0.0383.** Score is inside L 767's sd of 0.0340 and counts
+     as level; tier 1 is at the edge of what three draws resolve and is worse. **And the cost is ONE
+     THING** — draw-1 gaps: `t54` 0.152 -> 0.309 (0.118 against the donors' 0.190), `p_reach54`
+     0.142 -> 0.361 (0.156 against 0.212), `lows_per_day` 0.053 -> 0.205 (0.833 against 1.000), plus
+     `meal_d3h` 0.267 -> 0.427. Against that it WINS on `t70` (0.226 -> 0.157; 1.333 against kd2's 2.075),
+     `tir` (0.083 -> 0.071), `min_below70` (0.128 -> 0.023), `act_net20`, `bg_mean` and
+     `carb_entries_per_day`. **So the replacement gets the level, the ranking, TIR and t70 better than the
+     drift and under-produces DEEP lows** — L 684 read forward: the deep lows came from `resid_m`'s extreme
+     negative tail, and a rest point is SMOOTH where the drift was spiky. The missing ingredient is named
+     precisely: per-person variation with a HEAVY NEGATIVE TAIL, not more level authority.
+     **WHAT IS NOT TESTED AND SHOULD NOT BE ASSUMED: the change half.** `egp_share` at a constant 0.679
+     already worsened t70's distance from the field 0.03 -> 0.16 against a 0.10 bar (L 772), and 0.62 is a
+     BIGGER shift, so the most likely outcome is that this trades the cohort half for the change half
+     again. Until a change arm runs this is a pilot-only candidate however good the held-out level is.
+     **NEXT**, in order: (a) the change arm, because it can kill the whole thing; (b) if it survives, the
+     deep-low deficit, where the specification is now sharp — a named per-person mechanism with a heavy
+     negative tail, which `pump_off` (B16, the person's own pump suspends, L 699/709) is the obvious
+     candidate since an interruption is spiky by construction and is already wired and evidenced.
