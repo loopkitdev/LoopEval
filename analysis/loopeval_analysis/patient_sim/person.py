@@ -225,7 +225,8 @@ def _formulation(brand: str, rng) -> str:
 def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = None,
                   jitter: float = 0.10, name: Optional[str] = None, isf_w: Optional[float] = None,
                   csf_f_floor: float = 0.3, csf_mult: float = 1.0, sg_mult: float = 1.0, prof_w: float | None = None, egp_share: float | None = None, isf_total: bool = True,
-                  egp_hill: float = 0.0, egp_k: float = 22.0, egp_lo: float = 0.0,
+                  egp_hill: float = 0.0, egp_k: float = 22.0, egp_lo: float = 0.0, egp_ks: float = 0.0,
+                  egp_floor: float = 0.0,
                   kappa_mult: float = 1.0, ge_var: bool = True, basal_own: bool = False, egp_sat: bool = False, p2e: float | None = None, prof_deliv: bool = False, csf_own: bool = False, twin: bool = False, suspend_own: bool = False, night_own: bool = False, night_add: bool = False,
                   basal_share: float | None = 0.42, isf_blend: float = 0.0, csf_w: float | None = None, isf_level: float = 1.0, intake_own: bool = False, csf_geq: bool = False,
                   csf_lvl: float = 1.0, csf_lvl_keepg: bool = False, prof_np: bool = False, lvl_own: bool = False, basal_fit: bool = False, gb_own: bool = False, ge_split: bool = False, ge_spare: bool = False,
@@ -272,6 +273,24 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     if k_ is not None and np.isfinite(float(k_)): bw = float(k_) * math.exp(0.25 * z_bw)
     formulation = _formulation(row.insulin_brand, rng)
 
+    # A6's PER-PERSON hepatic potency (L 809, Pete 2026-12-03). Gregory 2019's null is across ETIOLOGIES
+    # (T1D vs GCK-MODY vs controls), which says nothing about the spread of hepatic insulin sensitivity
+    # AMONG T1D individuals -- T1D is a failure to SECRETE insulin, so a normal hepatic response to the
+    # insulin that arrives is close to expected. The Hill form as first run set `se` to 1.0 in
+    # `calibrate()` and so asserted ZERO between-person hepatic variation by fiat. A sensitivity is a
+    # POTENCY, i.e. a shift on the dose axis rather than a change in maximal effect (Rizza has suppression
+    # going to completion in everyone), so it enters as a per-person shift of `egp_k` and the clamp-fitted
+    # SHAPE is untouched. `calibrate()` needs no change: the peripheral arm absorbs the remainder of the
+    # person's measured ISF, so the hepatic/peripheral SPLIT now varies per person again.
+    # Anchor, measured on this reference rather than assumed: the old form's implied half-max insulin,
+    # Ib*(1 + 0.5/sE), runs p10 18.4 / p50 33.5 / p90 59.9 uU/mL over 336 people -- log-sd 0.492, a 3.25x
+    # spread, against Rizza's population half-max of 29. So the reference's CENTRE was about right and its
+    # spread is what the restructure deleted. 0.492 is an upper bound, since part of it is the wrong axis
+    # (log-sd of Ib alone is 0.403); the draw is only made when egp_ks > 0, so egp_ks 0 stays bit-identical
+    # to the arms of jobs 541-549.
+    if egp_hill > 0.0 and egp_ks > 0.0:
+        egp_k = float(egp_k) * float(np.exp(rng.normal(0.0, egp_ks)))
+
     # physiology priors (COMPONENTS §A)
     bp = BodyParams(
         bw=bw,
@@ -280,7 +299,7 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         # insulin-independent glucose effectiveness: median 0.0045/min, inside the 0.0013–0.0047 UVA/Padova range Pete allowed
         # for calibration (2026-10-16); 0.003 left the evidence base's level +6 and its excursions too persistent (LESSONS 208)
         sg=float(sg_mult * np.exp(rng.normal(math.log(0.0045), 0.5))),
-        egp_hill=float(egp_hill), egp_k=float(egp_k), egp_lo=float(egp_lo),   # A6 restructured (L 804, 807, 808);
+        egp_hill=float(egp_hill), egp_k=float(egp_k), egp_lo=float(egp_lo), egp_floor=float(egp_floor),   # A6 (L 804, 807, 808, 810);
         #                                              egp_hill 0 = the old egp_vs form
         gb=float(np.clip(rng.normal(119, 7.1), 95, 150)),
         egp_b=float(np.clip(rng.normal(2.5, 0.33), 1.5, 3.5)),

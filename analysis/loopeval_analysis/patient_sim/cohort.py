@@ -41,6 +41,8 @@ def _one(args):
                           egp_hill=float(enable["egp_hill"]) if _num(enable.get("egp_hill")) else 0.0,
                           egp_k=float(enable["egp_k"]) if _num(enable.get("egp_k")) else 22.0,
                           egp_lo=float(enable["egp_lo"]) if _num(enable.get("egp_lo")) else 0.0,
+                          egp_ks=float(enable["egp_ks"]) if _num(enable.get("egp_ks")) else 0.0,
+                          egp_floor=float(enable["egp_floor"]) if _num(enable.get("egp_floor")) else 0.0,
                           isf_total=bool(enable.get("isf_total", True)),   # total-drop ISF + full intake budget, the base since 2026-10-18 (Pete; LESSONS 143)
                           kappa_mult=enable.get("kappa_mult", 1.0) if _num(enable.get("kappa_mult")) else 1.0,
                           ge_var=bool(enable.get("ge_var", True)), basal_own=bool(enable.get("basal_own", False)),

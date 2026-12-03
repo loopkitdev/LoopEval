@@ -199,6 +199,16 @@ class BodyParams:
                                    # suppression-from-basal at 21-23 µU/mL against Rizza's 29 (abstract only, and in
                                    # normal rather than T1D subjects).
     egp_k: float = 22.0            # µU/mL at half-maximal hepatic suppression (only used when egp_hill > 0)
+    egp_floor: float = 0.0         # A6's NON-SUPPRESSIBLE share of basal EGP (only when egp_hill > 0; L 810).
+                                   # The Hill form as written drives EGP to zero, and two clamp datasets say it
+                                   # does not go there: INTIMET 2025's own Fig 1D retains ~5% of basal EGP at
+                                   # ~140 uU/mL in BOTH its control and T1D arms. Fitted jointly with egp_k and
+                                   # egp_hill on that figure's control dose-response (retain 0.200 at ~50 uU/mL,
+                                   # 0.055 at ~140, unit-free fractions of its own basal), where the three are
+                                   # DEGENERATE on two points -- floor 0.00 / 0.03 / 0.05 all fit exactly, at
+                                   # k 11.0 / 21.0 / 30.5 and n 1.35 / 2.00 / 3.40. The 0.05 solution is picked
+                                   # because it alone reproduces Rizza 1981's half-max of 29 uU/mL, landing at
+                                   # 30.7 without being fitted to it.
     egp_lo: float = 0.0            # A6's RELEASE limb below basal insulin, as a fraction of basal EGP at ZERO
                                    # insulin (only used when egp_hill > 0; L 808). 0 = the pure Hill form, whose
                                    # sub-basal limb is nearly flat and which job 541 charged almost entirely on
@@ -527,7 +537,7 @@ class Body:
             # and made the liver's dose-response a function of the person's insulin sensitivity.
             if I >= p.ib or p.egp_lo <= 0.0:
                 f_h = I ** p.egp_hill / (p.egp_k ** p.egp_hill + I ** p.egp_hill)
-                u_h = (f_h - self.f_hb) / self.f_hd / p.se          # anchored at Ib (L 807)
+                u_h = (1.0 - p.egp_floor) * (f_h - self.f_hb) / self.f_hd / p.se   # anchored at Ib (L 807/810)
             else:
                 # The RELEASE limb (L 808). The clamps constrain 12-80 µU/mL and say nothing below basal,
                 # and the two forms extrapolate it very differently: measured at half-basal insulin the
