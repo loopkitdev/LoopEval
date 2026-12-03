@@ -9870,3 +9870,35 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      fired falsifier is specific to absorption variability and not to lows as such. What does not survive
      is the idea that the behavioural route is free — it is paid for in the level instead, and the two
      cannot be held at once by this parameterisation.
+
+794. **THE TRADE SURFACE, COMPLETE: three `resid_m`-free configurations, each best on a different axis, and
+     no single winner.** Job 526's change half (`pob1`, 580 events, 1133 of 1176 event-arms differing)
+     closes the last open measurement of this line.
+     | | cohort SUM abs gap | tier 1 | change mean | median (rho) | TIR | t70 | LBGI |
+     |---|---|---|---|---|---|---|---|
+     | **kd2** — has `resid_m` | — | 0.1653 | 1.34 | 1.31 (0.31) | 1.38 | **0.98** | **1.27** |
+     | 3term | 5.104 | 0.2037 | **1.12** | **1.11** (0.36) | **1.02** | 1.83 | 1.79 |
+     | **4term** (+`flow_sd`) | **3.161** | **0.1627** | 1.17 | 1.15 (0.33) | 1.11 | 1.57 | 1.60 |
+     | 3term + pro−15 | 5.106 | — | 1.14 | 1.17 (**0.40**) | 1.10 | **1.46** | **1.54** |
+     | 3term + pro−15 + unl 1.05 | **3.018** | — | not measured | — | — | — | — |
+     **WHAT EACH IS BEST AT.** `4term` wins the cohort instrument (SUM gap 3.161, tier 1 0.1627 — level with
+     kd2's 0.1653) and is the only one scored on the weighted 70 rows. `3term` wins central-tendency
+     prediction (mean 1.12, TIR 1.02). **`3term + pro−15` wins the low-side change response among the
+     resid_m-free arms** (t70 **1.46** against 1.57 and 1.83; LBGI **1.54** against 1.60 and 1.79) and has
+     the **best per-event correlation of any arm measured** (median rho **0.40**), at the cost of the worst
+     cohort level. And the `unl 1.05` bracket has the best cohort SUM gap of all (3.018) with its change
+     half **unmeasured** — the interior point of L 793, still not a candidate because it was declared a
+     bracket in advance.
+     **WHAT IS AND IS NOT SETTLED.** Settled: a body with NO residual layer exists and is level with the
+     reference on the cohort instrument; it predicts central tendency BETTER than kd2 on every variant
+     (mean 1.34 -> 1.12-1.17, median 1.31 -> 1.11-1.17, TIR 1.38 -> 1.02-1.11) and the LOW SIDE worse
+     (t70 0.98 -> 1.46-1.83, LBGI 1.27 -> 1.54-1.79, the latter CI-excluding-1.0 on every variant). Not
+     settled: which trade to take, and the three remaining calibration constants (`egp_share` AT its
+     evidenced floor, fitted `unl_mult`, `si_norm` 0.92).
+     **THE THREE ROUTES TO THE LOW SIDE ARE NOW PRICED, which is the transferable result**: A4c `flow_sd`
+     costs **1.4 `bg_cv` points** (L 785); relaxing the pre-emptive defense costs **~3 mg/dL of level** and
+     cannot be refunded, because the snacks are load-bearing for the level (L 793); and per-donor keying is
+     blocked outright, because a donor record cannot distinguish a pre-emptive snack from any other
+     unbolused entry (L 791) and the measurable-covariate ceiling is already 87% reached (L 780). **A
+     fourth route would have to supply low time without adding `sigma`, without removing a glucose sink,
+     and without per-donor information** — and nothing in the model or the donation does that.
