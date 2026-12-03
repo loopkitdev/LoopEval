@@ -329,8 +329,13 @@ session rather than me.
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
 - **Current reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
-  sensitivity cut removed. Everything else is `nr2` exactly, so its description below is the configuration
-  bar that one number (`--set ... si_norm=1.0`).
+  sensitivity cut removed. In full, exactly as its measured arms ran (`ta_*`'s own `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728). `si_norm`'s CODE default is
+  already 1.0 (`world.py`), so nr3 is nr2 with its explicit 0.92 override removed — no code change was needed.
+  The residual-era keys `resid_skew` / `resid_mult` that nr2's string still carried are gone from this one.
   **SELF-ADOPTED under "level on the measures but better explained is a win"** (job 552, 10 paired draws,
   all out of sample): tier 1 **+0.0046** [−0.0160, +0.0251] includes 0, score **−0.0091**
   [−0.0172, −0.0009] **excludes 0 IN ITS FAVOUR**, and the change half holds — level-adjusted mean
