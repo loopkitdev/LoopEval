@@ -10631,3 +10631,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      were adopted (`si_norm` 1.0, the life modulators), one is an unseparated alternative (`act_frag`), one failed
      on its own merits (`unl_mult`), and two are trades (`pump_off`, `kabs_m`). None failed for the reason the
      record had given.
+
+817. **`nr5`: THE PERSON'S OWN PUMP SUSPENDS ON, ADOPTED BY PETE BECAUSE IT IS MEASURED — and it puts the change half
+     back inside the original cumulative bar.** Pete, 2026-12-03: "we should adopt pump off because it's a real
+     measured thing". `pump_off` (B16) is clock-keyed Poisson suspends at lnN(0.234, 0.60)/day with duration and
+     onset from the donors' own clock shares, measured on 7,302 donor episodes (L 699-710). Closed at L 710 because a
+     `resid_m` refit reversed its tier-1 gain; that refit no longer exists (L 813).
+     **IT FAILS THE OVERALL-FIT BAR AND THE COST IS IN GLUCOSE SHAPE, NOT OUTCOMES.** Against nr4 over 10 paired draws
+     on the full row set (job 559): tier 1 −0.0016 [−0.0124, +0.0098] level, score **+0.0072 [+0.0006, +0.0141]
+     worse**. Decomposed per row, paired within seed: tier 1 net slightly BETTER (weighted −0.064; 8 rows closer, 5
+     further), tier 2 the whole cost (+0.673; 19 rows further, 13 closer), tier 3 +0.136, mostly small-n Libre 3.
+     Suspends withhold insulin and inject high excursions, so `bg_cv` 35.70 → 36.13 against the donors' 34.65 (worse
+     on 9 of 10 draws), with `bg_skew` and day-to-day structure following. **State a match on ONE row as one row:**
+     I first summarised it as "matches the donors but worse on the cohort", which read as two different targets to
+     Pete — both are twins against donors, one statistic against the weighted 67.
+     **WHAT IT BUYS.** Mean glucose **151.40** against the donors' 151.41 (nr4 150.07) — partly mechanical, since
+     suspends withhold insulin and nr4 ran 1.3 low, but the behaviour that does it is the donors' own. And the change
+     half: level-adjusted mean **1.10**, TIR **1.04**, t70 1.40, t54 1.03 against nr4's 1.18 / 1.19 / 1.30 / 1.05 —
+     the twins now move TIR ~96% as much as the field for the same settings edit, where nr4's moved ~84%.
+     **THE CUMULATIVE BAR GOES BACK TO 1.13, not forward to 1.19.** L 815 loosened the ceiling to the level nr4
+     reached. nr5 is back inside the original bar (within 0.10 of nr2's 1.03), so the ceiling is restored rather than
+     the loosened one ratcheted forward — a ceiling that only ever moves to wherever the last adoption landed is no
+     ceiling.
+     Over 10 draws nr5 scores **0.384 ± 0.029**, tier 1 **0.195 ± 0.038** (`tools/scorecard.py`, which refuses an arm
+     missing the pulse rows). MODEL_GUIDE regenerated on it; the regeneration of nr4 earlier the same day had deleted
+     the guide's "Running it" block with the span it replaced, restored here.

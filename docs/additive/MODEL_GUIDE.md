@@ -8,8 +8,8 @@ is the twin's own (from its donor), drawn per person, redrawn per event, or one 
 `COMPONENTS.md` is the compact registry; `evidence/0x` holds the full citations; `LESSONS.md` holds every test behind a
 value (`L n` below). Code: `analysis/loopeval_analysis/patient_sim/`. Values are the code defaults except where the reference run sets
 them. **Read the reference's configuration from a run's own `cohort.json`, never from prose** — two switches have
-differed silently from what these docs implied (L 657, 665, 666). The reference is **nr4** (2026-12-03, runs/2026-10-31-additive-gesplit): 112 people x 14 days. In full:
-templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+differed silently from what these docs implied (L 657, 665, 666). The reference is **nr5** (2026-12-03, runs/2026-10-31-additive-gesplit): 112 people x 14 days. In full:
+templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
 `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
 `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`.
 Everything else runs its code default, which notably leaves **`day`, `circadian`, `dawn`, `sleep`, `gh` and
@@ -25,21 +25,22 @@ It is the evidenced core with **NO RESIDUAL LAYER** — the first reference with
 - **cohort sensitivity at 1.0 of the yardstick** (`si_norm`, L 813), with the four **life modulators ON** —
   stress, illness (B6), cycle (B5), steroids (B14) — in place of the flat 8% cut that stood in for them
   (L 815: they are worth ~2.7% of sensitivity, so 0.92 was ~3x too large a stand-in);
+- **the person's own pump suspends ON** (`pump_off`, B16; measured on 7,302 donor episodes, L 699-710);
 - **core switched off:** waking fragments (C7 — a measured ALTERNATIVE to `si_norm` 1.0, not a companion,
   L 814), grazing (F9) and absorption fluctuation (A4c).
 
-§ 10 gives nr4's full scorecard on ten draws.
+§ 10 gives nr5's full scorecard on ten draws.
 
 **On the three instruments, in increasing order of power:**
-- **Cohort score** (§ 10): **0.376 ± 0.024** over ten draws on the full row set, tier 1 **0.196 ± 0.023**. Every tier-1
-  row is within 0.26 of the donors except the meal's 3-h change (`meal_d3h`, gap 0.41).
-- **Paired per-person deviation** (`twin.csv`): **not yet measured on nr4.** The last figure on record is rf2's and
+- **Overall fit to the donors** (§ 10): **0.384 ± 0.029** over ten draws on the full row set, tier 1
+  **0.195 ± 0.038**. The outcome rows are close; the current reference pays in the SHAPE of glucose
+  (variability and skew run a little high, L 817).
+- **Paired per-person deviation** (`twin.csv`): **not yet measured on nr5.** The last figure on record is rf2's and
   belongs to a body with a residual layer, so it is not quoted here.
-- **Change response to a settings edit** (580 e-pool natural experiments, level-adjusted, field = 1.0): mean **1.18**,
-  TIR **1.19**, t70 1.30, t54 1.05. So the twins move TIR about **84%** as much as the field does for the same edit
-  (field +9.64 TIR points per log-unit of insulin, nr4 +8.21). Our Loop's DELIVERY reaction to an edit matches the
-  real deployment's (L 677), so what is left is glucose moved per delivered unit — 0.63 of the field's, CI
-  [0.39, 0.98] (L 680). TIR is held to a cumulative ceiling of 1.19 (ground rule 9).
+- **Change response to a settings edit** (580 e-pool natural experiments, level-adjusted, field = 1.0): mean **1.10**,
+  TIR **1.04**, t70 1.40, t54 1.03. So the twins move TIR about **96%** as much as the field does for the same edit.
+  Our Loop's DELIVERY reaction to an edit matches the real deployment's (L 677); what is left is glucose moved per
+  delivered unit (L 680). TIR is held to a cumulative ceiling of 1.13 (ground rule 9).
 
 Delivery is scored by record rate, as eda reads the donors' records (L 455).
 
@@ -77,9 +78,9 @@ Delivery is scored by record rate, as eda reads the donors' records (L 455).
    them are simulated.
 8. **Review before adding** (Pete 2026-10-18): after an adopted change, re-check every component against its own target
    (`review.py`) before adding the next.
-9. **Change prediction is held to a CUMULATIVE bar** (L 815): level-adjusted change-response TIR may not rise above
-   1.19, the level `nr4` reached, and anything that brings it back toward the field's 1.0 is a priority. A per-step
-   bar passed every step while TIR drifted 1.03 → 1.19 over two adoptions.
+9. **Change prediction is held to a CUMULATIVE bar** (L 815, 817): level-adjusted change-response TIR may not rise
+   above **1.13** — within 0.10 of `nr2`'s 1.03 — and anything that brings it toward the field's 1.0 is a priority.
+   A per-step bar passed every step while TIR drifted 1.03 → 1.19 over two adoptions; nr5 is back at 1.04.
 
 ---
 
@@ -318,7 +319,7 @@ yardstick reads a ONE-HOUR net fall, and over one hour the restoring force remov
 
 ## 10. Validation: the weighted match score (`validate.py`, `lifestats.py`, `score.py`)
 
-> **Every number in this section is nr4's** (2026-12-03), on ten draws and the full row set. A number from an
+> **Every number in this section is nr5's** (2026-12-03), on ten draws and the full row set. A number from an
 > earlier reference or a reduced row set does not mix with these; the overlay carries those.
 
 **How a run is scored.**
@@ -358,105 +359,114 @@ yardstick reads a ONE-HOUR net fall, and over one hour the restoring force remov
   <run> [<run> ...] --detail`. **The order is load-bearing:** the labeller must run BEFORE `lifestats`, or the four
   pulse rows silently drop (L 816). Scores from before L 494's rows do not compare with later ones.
 
-**Status at the reference nr4** (2026-12-03; configuration at the top of this guide). Ten draws of 112 people,
+**Status at the reference nr5** (2026-12-03; configuration at the top of this guide). Ten draws of 112 people,
 **scored on the full row set — 51 / 54 rows per draw, 67 distinct rows across the sensor split**:
 
 | draw (seed0) | Tier 1 | Tier 2 | Tier 3 | Score | Close |
 |---|---|---|---|---|---|
-| 1000 | 0.163 | 0.455 | 0.469 | **0.348** | 20 of 51 |
-| 5000 | 0.181 | 0.463 | 0.440 | **0.362** | 24 of 54 |
-| 9000 | 0.173 | 0.532 | 0.540 | **0.406** | 21 of 54 |
-| 13000 | 0.221 | 0.461 | 0.435 | **0.369** | 18 of 51 |
-| 17000 | 0.206 | 0.469 | 0.416 | **0.372** | 27 of 54 |
-| 21000 | 0.197 | 0.467 | 0.419 | **0.368** | 23 of 54 |
-| 25000 | 0.177 | 0.473 | 0.496 | **0.371** | 24 of 54 |
-| 29000 | 0.194 | 0.422 | 0.481 | **0.347** | 25 of 54 |
-| 33000 | 0.220 | 0.518 | 0.451 | **0.407** | 24 of 54 |
-| 37000 | 0.232 | 0.523 | 0.453 | **0.414** | 23 of 54 |
-| **mean ± sd** | **0.196** ± 0.023 | 0.478 ± 0.035 | 0.460 ± 0.038 | **0.376** ± 0.024 | |
+| 1000 | 0.147 | 0.452 | 0.492 | **0.343** | 24 of 51 |
+| 5000 | 0.205 | 0.501 | 0.444 | **0.392** | 20 of 54 |
+| 9000 | 0.162 | 0.532 | 0.534 | **0.402** | 22 of 54 |
+| 13000 | 0.234 | 0.472 | 0.439 | **0.380** | 20 of 51 |
+| 17000 | 0.194 | 0.485 | 0.466 | **0.381** | 25 of 54 |
+| 21000 | 0.202 | 0.489 | 0.433 | **0.383** | 23 of 54 |
+| 25000 | 0.161 | 0.475 | 0.486 | **0.365** | 25 of 54 |
+| 29000 | 0.181 | 0.428 | 0.474 | **0.346** | 25 of 54 |
+| 33000 | 0.187 | 0.518 | 0.522 | **0.402** | 24 of 54 |
+| 37000 | 0.275 | 0.537 | 0.506 | **0.442** | 16 of 54 |
+| **mean ± sd** | **0.195** ± 0.038 | 0.489 ± 0.035 | 0.480 ± 0.035 | **0.384** ± 0.029 | |
 
-**Read a candidate against these draws PAIRED, never against this table.** The between-draw sd is 0.024 on the score and
-0.023 on tier 1, so a 3-draw mean moves by more than most candidates do (L 767); the standing test is 10 paired draws
-against these same seeds with 90% bootstrap CIs. How nr4 got here — each adoption and its paired numbers — is in
+**Read a candidate against these draws PAIRED, never against this table.** The between-draw sd is 0.029 on the score and
+0.038 on tier 1, so a 3-draw mean moves by more than most candidates do (L 767); the standing test is 10 paired draws
+against these same seeds with 90% bootstrap CIs. How nr5 got here — each adoption and its paired numbers — is in
 `docs/agents/additive.md` (*Current reference*), not here.
+
+**Running it** (the reference, nr5): `--templates templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
+`--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,`
+`egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`, with `--bin` pointing at an immutable copy of the binary
+(L 728). `day` is NOT disabled — it runs its code default, ON. The template file lives outside the repo, beside the
+others: it is the pilot templates with every `resid_*` column REMOVED and `gb_own` filled by `templates.add_gb_own`
+(L 798, 799). `fit_resid.py`, `lvl_resid.py`, `cv_resid.py` and `egp_fit.py` no longer exist; the `resid_tools/`
+scripts that remain are diagnostics, not part of building the reference.
 
 **A score computed with the four meal-pulse rows missing is not comparable to this one** (L 816). `lifestats` reads
 each person's `meals_labeled.csv`, which the labeller (`meal_response`) writes; run in the wrong order it finds none
 and `unann_pulses_day`, `pulse_peak_h`, `pulse_dur_h` and `pulse_peak_per_g` silently leave the scorecard (47 / 50
 rows). The three workout-detail rows (`workout_dur`, `workout_mets`, `workout_after_meal`) drop legitimately: only
-2 twins per draw have a recording donor, under the 3 a row needs.
+2 twins per draw have a recording donor, under the 3 a row needs. Regenerate this section with
+`runs/2026-12-03-additive-split/tools/scorecard.py`, which refuses an arm missing the pulse rows.
 
-**Every scored row**, nr4 on the three standard draws, against the donors' block medians (gap = |median gap| + ½|log
+**Every scored row**, nr5 on the three standard draws, against the donors' block medians (gap = |median gap| + ½|log
 spread ratio|, in donor between-person SDs; below 0.25 is close):
 
-| tier | row | group | donors | nr4 1000 | nr4 5000 | nr4 9000 | gap (mean) |
+| tier | row | group | donors | nr5 1000 | nr5 5000 | nr5 9000 | gap (mean) |
 |---|---|---|---|---|---|---|---|
-| 1 | `meal_d3h` | all | 38.010 | 30.000 | 30.000 | 31.000 | 0.41 |
-| 1 | `tdd` | all | 38.700 | 43.156 | 42.502 | 42.196 | 0.25 |
-| 1 | `carb_entries_per_day` | all | 2.961 | 3.167 | 3.667 | 3.125 | 0.21 |
-| 1 | `t70` | all | 1.599 | 1.567 | 1.793 | 2.170 | 0.21 |
-| 1 | `t180` | all | 25.884 | 25.734 | 22.775 | 22.905 | 0.17 |
-| 1 | `bg_mean` | all | 151.929 | 152.267 | 145.323 | 147.356 | 0.16 |
-| 1 | `p_reach54` | all | 0.212 | 0.200 | 0.212 | 0.177 | 0.15 |
-| 1 | `act_net20` | all | -5.710 | -9.225 | -5.778 | -5.962 | 0.15 |
-| 1 | `lows_per_day` | all | 1.000 | 0.958 | 1.125 | 1.042 | 0.14 |
-| 1 | `act_net20_hi` | all | -12.600 | -15.473 | -12.328 | -12.298 | 0.12 |
-| 1 | `tir` | all | 71.882 | 71.471 | 73.788 | 73.459 | 0.12 |
-| 1 | `t54` | all | 0.190 | 0.177 | 0.196 | 0.232 | 0.09 |
-| 1 | `min_below70` | all | 19.996 | 20.000 | 20.000 | 20.000 | 0.06 |
-| 2 | `v_sd` | Libre 3 | 5.723 | 5.628 | 6.447 | 5.992 | 1.10 |
-| 2 | `pulse_peak_per_g` | all | 1.195 | 1.042 | 1.022 | 1.018 | 1.09 |
-| 2 | `entry_fast_fall` | all | 14.286 | 6.250 | 5.556 | 6.066 | 0.97 |
-| 2 | `pulse_dur_h` | all | 1.588 | 1.882 | 1.971 | 1.932 | 0.96 |
-| 2 | `fast_fall_share` | Dexcom G7 | 2.802 | 1.385 | 1.490 | 1.584 | 0.91 |
-| 2 | `sigma_disp` | all | 3.574 | 3.097 | 3.082 | 3.206 | 0.87 |
-| 2 | `v_sd` | Dexcom G7 | 7.191 | 6.273 | 6.232 | 6.293 | 0.85 |
-| 2 | `fast_fall_share` | Libre 3 | 2.629 | 3.435 | 2.634 | 2.336 | 0.82 |
-| 2 | `fast_fall_share` | Dexcom G6 | 2.407 | 2.014 | 1.562 | 1.494 | 0.79 |
-| 2 | `ice_dip_day_share` | all | 0.660 | 0.500 | 0.500 | 0.542 | 0.75 |
-| 2 | `ice_dip_day` | all | 0.692 | 1.083 | 1.167 | 1.125 | 0.68 |
+| 1 | `meal_d3h` | all | 38.010 | 31.000 | 31.000 | 32.000 | 0.36 |
+| 1 | `tdd` | all | 38.700 | 42.257 | 42.876 | 42.279 | 0.24 |
+| 1 | `min_below70` | all | 19.996 | 20.000 | 22.500 | 22.500 | 0.22 |
+| 1 | `carb_entries_per_day` | all | 2.961 | 3.208 | 3.667 | 3.083 | 0.21 |
+| 1 | `act_net20` | all | -5.710 | -8.489 | -6.843 | -7.107 | 0.20 |
+| 1 | `t180` | all | 25.884 | 24.863 | 23.424 | 23.237 | 0.17 |
+| 1 | `t70` | all | 1.599 | 1.686 | 1.719 | 1.759 | 0.15 |
+| 1 | `bg_mean` | all | 151.929 | 152.631 | 146.361 | 148.649 | 0.15 |
+| 1 | `lows_per_day` | all | 1.000 | 0.917 | 1.083 | 1.000 | 0.13 |
+| 1 | `t54` | all | 0.190 | 0.206 | 0.240 | 0.205 | 0.11 |
+| 1 | `tir` | all | 71.882 | 72.379 | 73.413 | 73.354 | 0.11 |
+| 1 | `p_reach54` | all | 0.212 | 0.217 | 0.200 | 0.200 | 0.10 |
+| 1 | `act_net20_hi` | all | -12.600 | -13.406 | -13.743 | -12.616 | 0.07 |
+| 2 | `pulse_peak_per_g` | all | 1.195 | 1.044 | 1.024 | 1.042 | 1.03 |
+| 2 | `v_sd` | Libre 3 | 5.723 | 5.703 | 6.422 | 5.822 | 1.03 |
+| 2 | `entry_fast_fall` | all | 14.286 | 6.897 | 5.000 | 5.882 | 0.94 |
+| 2 | `pulse_dur_h` | all | 1.588 | 1.874 | 1.937 | 1.932 | 0.91 |
+| 2 | `ice_dip_day_share` | all | 0.660 | 0.469 | 0.474 | 0.517 | 0.90 |
+| 2 | `fast_fall_share` | Libre 3 | 2.629 | 3.818 | 2.634 | 2.189 | 0.87 |
+| 2 | `fast_fall_share` | Dexcom G7 | 2.802 | 1.488 | 1.557 | 1.473 | 0.87 |
+| 2 | `v_sd` | Dexcom G7 | 7.191 | 6.314 | 6.203 | 6.293 | 0.85 |
+| 2 | `sigma_disp` | all | 3.574 | 3.121 | 3.115 | 3.222 | 0.81 |
+| 2 | `fast_fall_share` | Dexcom G6 | 2.407 | 1.921 | 1.480 | 1.544 | 0.77 |
+| 2 | `ice_dip_day` | all | 0.692 | 1.083 | 1.167 | 1.083 | 0.67 |
+| 2 | `pulse_peak_h` | all | 0.622 | 0.720 | 0.671 | 0.622 | 0.56 |
+| 2 | `circadian_amp` | all | 0.128 | 0.144 | 0.158 | 0.168 | 0.55 |
 | 2 | `workouts_week` | all | 1.615 | 1.750 | 2.333 | 0.583 | 0.53 |
-| 2 | `circadian_amp` | all | 0.128 | 0.147 | 0.152 | 0.166 | 0.53 |
-| 2 | `unl_rise_rate` | all | 54.872 | 48.089 | 49.739 | 47.623 | 0.47 |
-| 2 | `ac1` | all | 0.091 | -0.071 | 0.030 | -0.053 | 0.43 |
-| 2 | `between_day_frac` | all | 0.105 | 0.127 | 0.117 | 0.114 | 0.42 |
-| 2 | `bg_skew` | all | 0.873 | 0.922 | 0.955 | 1.016 | 0.37 |
-| 2 | `day_night` | all | 2.000 | 1.831 | 1.898 | 1.746 | 0.31 |
-| 2 | `pulse_peak_h` | all | 0.622 | 0.696 | 0.622 | 0.622 | 0.31 |
-| 2 | `med_nonzero` | all | 0.085 | 0.095 | 0.096 | 0.096 | 0.29 |
-| 2 | `zero_frac` | all | 32.486 | 28.811 | 32.557 | 30.460 | 0.29 |
-| 2 | `night_cv` | all | 35.364 | 31.952 | 33.921 | 30.273 | 0.27 |
-| 2 | `bg_cv` | all | 34.647 | 35.034 | 35.783 | 36.666 | 0.26 |
-| 2 | `unl_rises_day` | all | 1.615 | 1.625 | 1.583 | 1.583 | 0.26 |
-| 2 | `v_sd` | Dexcom G6 | 6.371 | 6.302 | 6.147 | 6.272 | 0.23 |
-| 2 | `user_boluses_per_day` | all | 4.578 | 4.958 | 5.083 | 4.917 | 0.22 |
-| 2 | `unann_pulses_day` | all | 3.615 | 3.833 | 3.583 | 3.583 | 0.20 |
-| 2 | `conc1` | all | 28.048 | 27.979 | 30.149 | 28.554 | 0.18 |
-| 2 | `manual_u_day` | all | 12.180 | 13.221 | 14.489 | 12.216 | 0.17 |
-| 2 | `vol_cluster_60m` | all | 0.122 | 0.113 | 0.125 | 0.125 | 0.16 |
-| 2 | `p99` | all | 1.834 | 1.806 | 2.010 | 1.669 | 0.15 |
-| 2 | `tdd_cv` | all | 15.926 | 16.085 | 15.921 | 15.596 | 0.15 |
-| 3 | `acf_min` | Libre 3 | -0.143 | -0.261 | -0.158 | -0.215 | 1.78 |
-| 3 | `acf_zero_min` | all | 40.000 | 57.500 | 60.000 | 60.000 | 1.59 |
-| 3 | `v_kurtosis` | Libre 3 | 2.346 | 3.761 | 3.015 | 3.639 | 1.37 |
-| 3 | `sigma_meas` | Libre 3 | 1.272 | 1.267 | 0.726 | 1.795 | 1.09 |
-| 3 | `sd_over_mad` | Libre 3 | 1.380 | 1.442 | 1.382 | 1.407 | 1.06 |
-| 3 | `v_skew` | Libre 3 | 0.086 | 0.248 | 0.324 | 0.315 | 1.03 |
-| 3 | `hurst_short` | Libre 3 | 0.800 | 0.822 | 0.800 | 0.828 | 0.78 |
-| 3 | `v_kurtosis` | Dexcom G7 | 2.510 | 3.245 | 2.895 | 3.113 | 0.69 |
-| 3 | `v_kurtosis` | Dexcom G6 | 3.298 | 3.850 | 3.507 | 4.880 | 0.68 |
-| 3 | `sd_over_mad` | Dexcom G7 | 1.410 | 1.391 | 1.389 | 1.389 | 0.64 |
-| 3 | `v_skew` | Dexcom G6 | 0.257 | 0.278 | 0.377 | 0.412 | 0.58 |
-| 3 | `hurst_short` | Dexcom G7 | 0.735 | 0.765 | 0.760 | 0.771 | 0.57 |
-| 3 | `hurst_short` | Dexcom G6 | 0.746 | 0.753 | 0.767 | 0.774 | 0.46 |
-| 3 | `sigma_meas` | Dexcom G6 | 1.244 | 0.952 | 1.387 | 1.353 | 0.46 |
-| 3 | `sd_over_mad` | Dexcom G6 | 1.439 | 1.442 | 1.428 | 1.457 | 0.41 |
-| 3 | `hurst_long` | all | 0.253 | 0.283 | 0.280 | 0.291 | 0.27 |
-| 3 | `acf_min` | Dexcom G7 | -0.110 | -0.125 | -0.120 | -0.118 | 0.26 |
-| 3 | `acf_min` | Dexcom G6 | -0.110 | -0.097 | -0.112 | -0.125 | 0.25 |
-| 3 | `boxcox_lambda` | all | 0.000 | 0.000 | -0.050 | -0.100 | 0.21 |
-| 3 | `sigma_meas` | Dexcom G7 | 1.356 | 1.240 | 1.321 | 1.237 | 0.20 |
-| 3 | `v_skew` | Dexcom G7 | 0.331 | 0.332 | 0.289 | 0.343 | 0.10 |
+| 2 | `ac1` | all | 0.091 | -0.099 | -0.032 | -0.038 | 0.50 |
+| 2 | `between_day_frac` | all | 0.105 | 0.129 | 0.128 | 0.109 | 0.48 |
+| 2 | `bg_skew` | all | 0.873 | 0.958 | 0.966 | 1.032 | 0.46 |
+| 2 | `unl_rise_rate` | all | 54.872 | 49.824 | 49.333 | 48.260 | 0.44 |
+| 2 | `bg_cv` | all | 34.647 | 35.598 | 35.962 | 36.959 | 0.33 |
+| 2 | `day_night` | all | 2.000 | 1.831 | 1.885 | 1.718 | 0.33 |
+| 2 | `zero_frac` | all | 32.486 | 29.043 | 32.355 | 30.098 | 0.30 |
+| 2 | `med_nonzero` | all | 0.085 | 0.096 | 0.096 | 0.096 | 0.30 |
+| 2 | `unl_rises_day` | all | 1.615 | 1.667 | 1.500 | 1.625 | 0.28 |
+| 2 | `v_sd` | Dexcom G6 | 6.371 | 6.270 | 6.107 | 6.300 | 0.23 |
+| 2 | `user_boluses_per_day` | all | 4.578 | 4.667 | 5.208 | 4.958 | 0.20 |
+| 2 | `unann_pulses_day` | all | 3.615 | 3.750 | 3.583 | 3.750 | 0.20 |
+| 2 | `conc1` | all | 28.048 | 27.364 | 30.320 | 28.561 | 0.20 |
+| 2 | `manual_u_day` | all | 12.180 | 13.147 | 14.880 | 12.348 | 0.19 |
+| 2 | `night_cv` | all | 35.364 | 34.025 | 34.687 | 31.276 | 0.19 |
+| 2 | `p99` | all | 1.834 | 1.764 | 1.989 | 1.621 | 0.15 |
+| 2 | `vol_cluster_60m` | all | 0.122 | 0.120 | 0.126 | 0.128 | 0.13 |
+| 2 | `tdd_cv` | all | 15.926 | 15.936 | 16.128 | 15.632 | 0.13 |
+| 3 | `v_kurtosis` | Libre 3 | 2.346 | 4.097 | 3.610 | 4.076 | 1.91 |
+| 3 | `acf_zero_min` | all | 40.000 | 60.000 | 60.000 | 60.000 | 1.64 |
+| 3 | `sd_over_mad` | Libre 3 | 1.380 | 1.446 | 1.382 | 1.415 | 1.31 |
+| 3 | `hurst_short` | Libre 3 | 0.800 | 0.809 | 0.800 | 0.821 | 0.85 |
+| 3 | `v_kurtosis` | Dexcom G6 | 3.298 | 3.929 | 3.609 | 5.101 | 0.82 |
+| 3 | `acf_min` | Libre 3 | -0.143 | -0.203 | -0.158 | -0.176 | 0.82 |
+| 3 | `sigma_meas` | Libre 3 | 1.272 | 1.300 | 1.181 | 1.266 | 0.75 |
+| 3 | `v_kurtosis` | Dexcom G7 | 2.510 | 3.188 | 2.903 | 3.123 | 0.68 |
+| 3 | `v_skew` | Libre 3 | 0.086 | 0.125 | 0.172 | 0.288 | 0.62 |
+| 3 | `hurst_short` | Dexcom G7 | 0.735 | 0.765 | 0.760 | 0.768 | 0.59 |
+| 3 | `sd_over_mad` | Dexcom G7 | 1.410 | 1.394 | 1.390 | 1.395 | 0.51 |
+| 3 | `hurst_short` | Dexcom G6 | 0.746 | 0.753 | 0.769 | 0.776 | 0.47 |
+| 3 | `sigma_meas` | Dexcom G6 | 1.244 | 0.983 | 1.271 | 1.331 | 0.44 |
+| 3 | `v_skew` | Dexcom G6 | 0.257 | 0.253 | 0.358 | 0.372 | 0.44 |
+| 3 | `sd_over_mad` | Dexcom G6 | 1.439 | 1.440 | 1.423 | 1.451 | 0.37 |
+| 3 | `boxcox_lambda` | all | 0.000 | -0.050 | -0.050 | -0.150 | 0.31 |
+| 3 | `hurst_long` | all | 0.253 | 0.289 | 0.276 | 0.306 | 0.31 |
+| 3 | `sigma_meas` | Dexcom G7 | 1.356 | 1.298 | 1.177 | 1.189 | 0.27 |
+| 3 | `acf_min` | Dexcom G6 | -0.110 | -0.097 | -0.111 | -0.126 | 0.25 |
+| 3 | `acf_min` | Dexcom G7 | -0.110 | -0.122 | -0.119 | -0.114 | 0.17 |
+| 3 | `v_skew` | Dexcom G7 | 0.331 | 0.305 | 0.282 | 0.337 | 0.14 |
 | 3 | `wear` | all | 0.974 | 0.976 | 0.972 | 0.976 | 0.09 |
 
 **The pulse rows are scored like for like** (L 695): `lifestats.py` reads ice's regenerated `ice_v32/meals_fit/`, the
@@ -465,30 +475,26 @@ reads ~16% early and ~10% short against twin ground truth on isolated pulses (L 
 labelled-to-labelled only, and **the body is never calibrated to a labelled target** (L 628).
 
 **Where the gaps are** (mean gap ≥ 0.5, or tier 1 ≥ 0.3):
-- **Tier 1 is close everywhere but one row.** The largest is `meal_d3h`, the meal's 3-h change, **30–31
-  against the donors' 38.0** (gap 0.41); then TDD 42.6 against 38.7
-  (0.25). Level, TIR, t70, t54 and lows/day are all under 0.25.
-- **Dispersion is back near the donors:** `bg_cv` 35.83 against 34.65 (gap 0.26) —
-  the renal adoption's cost (kd2's 0.51) is no longer among the gaps.
-- **Meal appearance is too flat and too long:** `pulse_peak_per_g` 1.027 against 1.195
-  (1.09) and `pulse_dur_h` 1.93 against 1.588 h (0.96),
-  while time to peak is on the donors' 0.622 on two of three draws. The only lever that moves
-  them is appearance dispersion (`ge_order` 3), blocked on TIR and the guard (L 617, 696).
-- **Fast falls:** `entry_fast_fall` 6.0 against 14.3% (0.97), and
-  `fast_fall_share` low on G7 and G6. **Not an independent target** — the row magnifies a 26–28% error in the
-  underlying fall rate into a ~2.5x share deficit and closes only if the potency gap closes (L 703).
-- **Short-scale motion:** `sigma_disp` 3.13 against 3.57 (0.87), G7 `v_sd`
-  6.27 against 7.19 (0.85), and `acf_zero_min` 59 against
-  40 min (1.59) — the twins' 5-min moves are smaller and turn later. **This direction is
-  CLOSED**; read L 713 before spending an arm on any of these.
-- **Unexplained falls:** `ice_dip_day` 1.12 against 0.69 per day (0.68), with
-  the daytime share 0.51 against 0.66 — the surplus sits at night, the dawn / night-lows
-  limit (L 438, 495).
-- **`circadian_amp`** 0.155 against 0.128 (0.53), and `workouts_week`
-  (0.53), which on most donors measures a recording habit rather than exercise (L 496).
+- **Tier 1 is close everywhere but one row.** The largest is `meal_d3h`, the meal's 3-h change, **31.3 against the
+  donors' 38.0** (gap 0.36); the next is `tdd` (0.24). TIR, t70, t54 and
+  lows/day are all under 0.25.
+- **Dispersion is where the reference pays** (L 817): `bg_cv` 36.17 against 34.65 (gap 0.33) and `bg_skew`
+  0.985 against 0.873 (0.46). Pump suspends inject high excursions; that is nr5's adoption cost.
+- **Meal appearance is too flat and too long:** `pulse_peak_per_g` 1.037 against 1.195
+  (1.03) and `pulse_dur_h` 1.91 against 1.588 h (0.91). The only lever that
+  moves them is appearance dispersion (`ge_order` 3), blocked on TIR and the guard (L 617, 696).
+- **Fast falls:** `entry_fast_fall` 5.9 against 14.3% (0.94), and `fast_fall_share` low on G7
+  and G6. **Not an independent target** — the row magnifies a 26–28% error in the underlying fall rate into a ~2.5x
+  share deficit and closes only if the potency gap closes (L 703).
+- **Short-scale motion:** `sigma_disp` 3.15 against 3.57 (0.81), G7 `v_sd` 6.27 against
+  7.19 (0.85), and `acf_zero_min` 60 against 40 min
+  (1.64) — the twins' 5-min moves are smaller and turn later. **This direction is CLOSED**; read L 713
+  before spending an arm on any of these.
+- **Unexplained falls:** `ice_dip_day` 1.11 against 0.69 per day (0.67), with the daytime share
+  0.49 against 0.66 — the surplus sits at night, the dawn / night-lows limit (L 438, 495).
 - **Tier 3** is mostly the **Libre 3** cells, which carry a handful of donors and move in both directions between
   draws — read them as small-n. On G6 / G7 the twins' 5-min increments are more kurtotic (`v_kurtosis`
-  3.08 against 2.51 on G7).
+  3.07 against 2.51 on G7).
 
 **Component targets** (`review.py`) check each component against the donors with the same code: low nadirs and depths,
 meal drops and the 3-h change, behaviour rates. The measure scripts sit beside each run.

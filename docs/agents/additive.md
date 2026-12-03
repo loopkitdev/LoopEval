@@ -328,7 +328,30 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
-- **Current reference** (2026-12-03): **nr4** — `nr3` with the **four life modulators switched ON** (B5
+- **Current reference** (2026-12-03): **nr5** — `nr4` with **`pump_off` ON** (B16, the person's own pump suspends:
+  clock-keyed Poisson at lnN(0.234, 0.60)/day, duration log-hours N(−0.557, 1.272), onset from the donors' clock
+  shares — all measured on 7,302 donor episodes, L 699-710). In full, exactly as its measured arms ran (`pr_*`'s own
+  `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
+  `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728).
+  **ADOPTED BY PETE 2026-12-03** ("we should adopt pump off because it's a real measured thing") — not
+  self-adopted, because it FAILS the overall-fit bar: against nr4 over 10 paired draws (job 559, full row set)
+  tier 1 −0.0016 [−0.0124, +0.0098] is level but score **+0.0072 [+0.0006, +0.0141] is worse**.
+  **WHERE THAT COST SITS (L 817):** tier 1 net slightly BETTER (8 rows closer, 5 further, weighted −0.064); the cost
+  is tier 2, the SHAPE of glucose (+0.673; 19 rows further, 13 closer) — suspends withhold insulin and inject extra
+  high excursions, so `bg_cv` 35.70 → 36.13 against the donors' 34.65 (worse on 9 of 10 draws), with `bg_skew` and
+  day-to-day structure moving the same way. Tier 3 +0.136, mostly the small-n Libre 3 cells.
+  **WHAT IT BUYS:** mean glucose **151.40** against the donors' 151.41 (nr4 150.07), and the change half — level-adjusted
+  mean **1.10**, TIR **1.04**, t70 1.40, t54 1.03 (nr4 1.18 / 1.19 / 1.30 / 1.05): the twins now move TIR about
+  **96%** as much as the field does for the same settings edit, where nr4's moved about 84%.
+  **THE CUMULATIVE BAR IS RESTORED TO 1.13.** It was always "within 0.10 of nr2's 1.03"; nr4 overshot it to 1.19 and
+  the ceiling was loosened to match. nr5 is back inside at 1.04, so the ceiling returns to **1.13** rather than
+  ratcheting the loosened one forward.
+  **Revert** by dropping `pump_off` from `--enable` (→ nr4).
+
+- **Previous reference** (2026-12-03): **nr4** — `nr3` with the **four life modulators switched ON** (B5
   menstrual, B6 illness, B14 oral glucocorticoids, stress), i.e. `--disable` reduced to `act_frag` alone. In full,
   exactly as its measured arms ran (`lm_*`'s own `cohort.json`, L 665):
   templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
@@ -352,7 +375,7 @@ session rather than me.
   **THE L 813 AUDIT, CLOSED OUT (job 559, 10 paired draws against nr4, full row set):**
   - `unl_mult` 0.735 — **CLOSED**: tier 1 +0.0498 and score +0.0141, both excluding 0 against it; mean glucose
     −6.2 mg/dL as predicted (~5); change TIR unmoved at 1.19.
-  - `pump_off` (B16) — **OPEN, a trade for Pete**: tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
+  - `pump_off` (B16) — **ADOPTED by Pete as nr5** (above): tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
     but change TIR **1.19 → 1.04** and mean glucose 151.40 against the donors' 151.41.
   - `kabs_m` 1.14 — **OPEN, a trade for Pete**: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
     but change t70 **1.30 → 1.63** and t54 1.05 → 1.39, a large low-side move away from the field.
