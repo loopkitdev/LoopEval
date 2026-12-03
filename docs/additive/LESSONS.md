@@ -8634,3 +8634,510 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      which L 755's rate (0.014 t70 per mg/dL mean-zero) and L 759's constraint together say is a question
      about curvature in `log k` — testable in open loop against `physiology.Body` in the style of L 676,
      with no controller in the path, and NOT run.
+
+762. **C2's exercise response is PROPORTIONALLY RIGHT against Davey's clamp, the absolute comparison is
+     void, and no exercise-size candidate is indicated — a conclusion reached only after my own first
+     reading of this said the opposite and a pre-registered cohort arm refuted it.** Both halves of C2 are
+     sized from two clamp papers and had never been read back in those papers' units, so I read them open
+     loop against each twin's own `physiology.Body` with glucose pinned at `gb` and the exercise component
+     driven in lockstep (112 `kd2` people, `runs/2026-12-02-additive-exdelay/`).
+     **WHAT THE FIRST READING SAID, AND WHY IT WAS WRONG.** Bisecting each person's clamp insulin so the
+     BASELINE infusion matched Davey 2013's reported 9.8 g/h per 70 kg needed **×4.08 basal** and gave a
+     during-session increment of 0.34–0.40× of Davey's +20.8 g/h, with the late 7–11 h phase at 0.57–0.93×
+     of McMahon 2007's +10 g. I reported that as "the acute half is short by ~2.5–3×". **It is an artefact
+     of the forced baseline.** Davey reports BOTH numbers, so their RATIO (30.6 / 9.8 = **3.12**) is a
+     target needing no insulin reconstruction at all — and the model meets it exactly, at **×1.90 basal**.
+     At that insulin the implied figures are **3.44 and 10.75 g/h against Davey's 9.8 and 30.6: both low by
+     the SAME 2.85×.** So the exercise response is proportionally correct and the whole clamp SCALE differs.
+     The model's achievable during/baseline ratio FALLS with insulin toward a limit of **1.63** (p10–p90
+     1.52–1.75), so forcing the baseline to 9.8 at ×4.08 put the arm where the ratio had already collapsed;
+     the "short acute half" was that collapse, read as a defect in the exercise term.
+     **THE COHORT ARM REFUTED THE CANDIDATE INDEPENDENTLY (job 488, two dose points × three draws).** The
+     first reading pointed at C1's `ex_uptake` (a [J] 3.0 mg/kg/min) and `ex_up_mult` was bisected to 2.97
+     to land Davey's increment. Run at 3.0 and 2.0, the registered falsifier — the tier-1 activity-response
+     rows, which are the donors' own workout response — fired hard in the direction of OVERSHOOT, not
+     shortfall: `act_net20` gap **0.354 → 2.605** and `act_net20_hi`, whose 10-draw mean gap is
+     **0.297** (L 767; draw 1's 0.019 is one lucky draw, sd 0.227), → **2.840**, with the twins' response −8.78 → **−28.30** against the donors' −5.71. Score
+     0.3727 → **0.5203** at mult 3.0 and 0.4467 at 2.0, tier 1 0.1653 → **0.585** and 0.384, monotone in
+     dose, every bar failed by a wide margin; the guard went too (t70 2.075 → 2.640, t54 0.219 → 0.349,
+     lows/day 1.000 → 1.417 on draw 1). The smoke gate passed first (knob live, `truth.bg` differing for
+     3 of 3 at a fresh seed), so this is the mechanism, not the wiring.
+     **WHAT STANDS.** (a) The model's exercise response is proportionally right against Davey and already
+     right-to-slightly-strong against the donors' own activity rows, which are the primary test
+     (AGENTS.md). **No exercise-size candidate is indicated and L 631 / L 688's account of the exercise
+     limit is UNCHANGED** — my overlay edit claiming otherwise is withdrawn with this entry. (b) The
+     absolute clamp comparison is unusable without Davey's actual insulin infusion rate, which our notes do
+     not carry: at a matched insulin the model's clamp scale is 2.85× below the paper's, which is a
+     statement about basal turnover and insulin sensitivity scale in adolescents, not about exercise. (c)
+     McMahon's absolute +10 g read (0.57–0.93×) is void for the same reason — it was taken at ×4.08 — and
+     our own notes already flag that figure as secondary-source. (d) The during:late shape ratio
+     (3.6–5.1 against the papers' 8.3) was measured at the same wrong insulin, so its NUMBER is void;
+     whether its direction survives at ×1.90 is untested and is the only piece worth re-reading here.
+     **DO NOT size an exercise term from a clamp increment again without the paper's insulin rate.**
+
+763. **A closed form for an insulin-term flux needs `vg` and a mass-flux form does not, and the gate I
+     registered against my own algebra is the only reason it was caught.** The extra disposal from C2's
+     delayed state has an exact steady-state form, `Z * si_d * ib * gb`, since `mm(gb) = gb`. I derived it,
+     treated it as mg/kg/min, and it came out **1.97x** below a simulated clamp of the same quantity. The
+     cause is L 708's own note read too late: `physiology.py:526` divides the mass-flux group (`egp`, `uex`,
+     `ra`) by `vg` and leaves the insulin term and `ge` alone, because `si_d` comes from the ICE yardstick
+     and has already absorbed V_G. So that rate is **mg/dL/min**, and grams needed `* vg * bw`, with
+     `vg` 1.52 accounting for 1.52 of the 1.97 and Z's decay across the window plus `risk(g)` the rest.
+     Two rules. **Carry the units of the term you are differentiating, not of the equation it sits in** —
+     this ODE mixes two unit systems by design and the insulin term is the exception, not the rule. And
+     **a closed form is worth registering a simulated gate against even when the algebra is three lines**:
+     the gate cost one extra loop over the same pickles and converted a wrong number into a known one, where
+     reporting (A) alone would have put a 4x error into the record under a derivation that looked exact.
+
+764. **A forced match on one reported number can manufacture a defect in another, and a two-number claim
+     must be tested on its RATIO first.** Davey 2013 reports a clamp baseline (9.8 g/h) and a during-exercise
+     value (30.6 g/h). I matched the baseline, read the increment, and concluded the exercise term was 2.5–3×
+     short — a conclusion I reported to Pete and wrote into three documents before testing it. The ratio test
+     costs one extra bisection over the same pickles and shows the model meets 30.6 / 9.8 = 3.12 exactly at a
+     different insulin, with both absolutes low by one common factor. **The defect was in the constraint I
+     chose, not in the model.** Two rules. **When a source gives two numbers, fit the dimensionless one and
+     let the absolutes fall out** — a ratio cannot be gamed by the free parameter you used to match a level,
+     and here the free parameter (clamp insulin) moves the two reported numbers in opposite directions
+     relative to each other, so matching either one alone determines the other's error. And **when a derived
+     quantity has a LIMIT in the matching parameter, compute it before matching**: the model's achievable
+     during/baseline ratio falls to 1.63 as insulin grows, so the ×4.08 the baseline match demanded was past
+     the point where Davey's 3.12 was reachable at all — one line of arithmetic that would have stopped the
+     whole chain. The cohort arm (job 488) was not wasted: it refuted the candidate against the donors' own
+     activity rows independently and the two refutations agree, which is what a registered falsifier on
+     independent data is for. But the arm was queued on a conclusion the ratio test could have killed first,
+     and the ordering — cheap reconstruction-free test before the compute — is the lesson.
+
+765. **L 761's last open question is probably MIS-SPECIFIED, on an argument rather than a measurement, and
+     the attempt to confirm it by splitting events was a bad instrument.** L 761 leaves one question open and
+     calls it "a question about curvature in `log k`, testable open-loop against `physiology.Body` in the
+     style of L 676, with no controller in the path". Two reasons to doubt that framing, the first of which
+     needs no data at all. **(a) STRUCTURAL.** The mean response to an insulin edit is
+     `R(k) = -kA / (B + kC)`, with `A` the insulin flux per log-unit, `B` the insulin-INdependent restoring
+     gain and `C` the insulin-dependent part. Where `C` is small against `B` — which is this body, since
+     `sg` is ~80% of `lam` (L 678) — that is near-exponential in `log k`, i.e. **CONVEX**, so a mean-zero
+     spread in `log k` RAISES the cohort mean response. Convexity cannot produce damping, so curvature of
+     the mean response is the wrong place to look. **(b) THE ROW THAT ACTUALLY MOVED.** L 758 has mean
+     1.33 -> 1.38 and TIR 1.37 -> 1.39, both inside the registered 0.10 bar, against t70 0.97 -> 1.33. A
+     curvature effect in the mean response has to move the MEAN row, and it did not. The damped row is a
+     THRESHOLD statistic, which responds to heterogeneity through its tail. **The consequence for anyone
+     returning here: an open-loop probe with no controller in the path cannot produce t70 at all**, so it
+     would come back null on the mean row and that null would be misread as "no damping". Re-specify the
+     question before spending the probe L 761 recommends.
+     **MY OWN ATTEMPT TO CONFIRM (b) FAILED AND THE INSTRUMENT IS THE LESSON.** I split the per-event
+     response difference (`lwe1` minus the matched `rcl1e`) by the person's own `lvl_isf_mult` tercile,
+     using `score_change.py`'s own outcome extractor so the METRICS were the recorded ones — and then
+     hand-rolled the AGGREGATION as a sum of per-event differences. That is not the published quantity:
+     every ratio in this record is a regression SLOPE against the field's edit magnitude with its
+     covariates, so summing raw differences measures something else, and the sums came out dominated by
+     cancellation (`lwe1` t70 terciles -10.64 / +7.22 / -11.71 on a total of -15.14) with the permutation
+     arm `lwp1` landing at **+4.72, the opposite sign to `lwe1`'s -15.14**. My registered condition (C) —
+     that the two arms must agree on the pattern or neither reading is supported — therefore FIRED, and
+     (b) stands as an argument from the published rows, not as a measurement. **Using the recorded tool for
+     the metric does not make a hand-rolled aggregation of it the recorded quantity** — the L 663 trap one
+     level up from where I was watching for it, and the second time in one day that I built a reader whose
+     statistic was not the one the record quotes.
+
+766. **A clamp isolates FLUX from `lam`, which no instrument in this record could do before — and the
+     potency direction it points at is closed anyway, by the controller's own compensation.** Worth writing
+     down because the isolation is new and because I nearly spent an arm on the conclusion it suggests.
+     **THE NEW PART.** The response per unit insulin is `R = flux / lam`, and L 678's identity ties `lam` to
+     dispersion, so every closed-loop read of `R` confounds the two and every route to raising `R` has cost
+     `bg_cv`. A CLAMP pins glucose, so `lam` drops out entirely: the glucose requirement per unit of excess
+     insulin measures **flux alone**, free of both the dispersion identity and L 674's Wald problem (the
+     field ratio divides two endogenous outcomes of the same edit; a clamp does not). Davey's two numbers
+     jointly imply this body's flux is about **2.85×** low — the model reaches his 9.8 g/h baseline only at
+     ×4.08 basal insulin, where its during/baseline ratio has collapsed past his 3.12, whereas at the ×1.90
+     where the ratio is exact the requirement is 3.44 (L 762). **Three routes then agree in SIGN**: this
+     clamp 2.85×, L 680's glucose-moved-per-delivered-unit 0.63 (so 1.59×) and L 575's post-meal potency at
+     matched spend 0.72–0.75 (1.33–1.39×). If the deficit really is flux and not `lam`, raising it costs no
+     dispersion, which would break the trap that has blocked the prediction half since L 678.
+     **WHY IT IS CLOSED REGARDLESS, and the evidence is already spent.** `si_norm` 1.0 IS this experiment:
+     it raises cohort potency 8.7% and was measured on the e pool's 580 events, where it is **more damped on
+     every outcome** — mean 1.55 against 1.33, TIR 1.54 against 1.28, t70 1.33 against 1.15, TIR rho halved
+     to 0.09 (L 613). And that verdict SURVIVES L 702's control correction, which is worth stating since I
+     checked it hoping otherwise: L 702/698's contamination was ARMS carrying `si_norm` 1.0 against a 0.92
+     control, whereas in L 613's arm `si_norm` was the deliberate variable, so its comparison is the one
+     place that pairing was correct. The structural reason is L 677/680 read together: Loop's DELIVERY
+     response to an edit already matches the field's, so a more potent body simply gets delivered less
+     insulin for the same target and the glucose response per log-unit of EDIT does not grow. **The
+     controller absorbs a uniform potency gain exactly as `resid_m`'s refit absorbs a level gain** —
+     L 597's lesson on the other axis, and the fifth structural reason this half resists a body change.
+     **WHAT WOULD BE DIFFERENT**: a potency change the controller cannot absorb, i.e. one that does not
+     move the body's steady-state insulin requirement. That is L 761's drift-versus-gain dichotomy again,
+     and both corners are priced there, so nothing new is open. **The 2.85× is a FLAG, not a measurement**:
+     Davey's subjects are adolescents, per-kg normalization of a clamp requirement across ages is not
+     something this data settles, and our notes carry no insulin infusion rate for the study. Do not quote
+     it as this body's potency error; quote it as a third sign-consistent route and as the reason a clamp is
+     the right instrument if a potency question is ever reopened with better evidence.
+
+767. **THE TIER-1 ADOPTION BAR IS UNUSABLE AT ANY AFFORDABLE DRAW COUNT, THE REFERENCE'S OWN QUOTED
+     QUALITY IS OPTIMISTIC BY A THIRD, AND THE TWO ROWS THAT KILLED `act_frag` ARE THE NOISIEST IN THE
+     SET.** Measured, not estimated: ten fresh kd2 draws (job 489, seeds 21000-49000 plus 13000/17000
+     re-run because their cleaned dirs had lost `meal_response_labeled.csv` and scored on 46 rows against
+     the others' 51), scored beside the three existing ones, **13 draws all on n = 51, zero excluded**.
+     | quantity | mean over 13 draws | sd (12 df) | SE at n=3 | draws for 0.006 / 0.010 / 0.027 |
+     |---|---|---|---|---|
+     | tier-1 composite | **0.2195** | **0.0598** | 0.0345 | **397 / 143 / 20** |
+     | weighted score | **0.3822** | **0.0340** | 0.0196 | 128 / 46 / 6 |
+     **(1) THE REFERENCE IS WORSE THAN THIS OVERLAY SAYS.** Everything in the record is quoted against
+     kd2's **0.3727 / 0.1653**, which are its three development draws. Over 13 draws it is
+     **0.3822 / 0.2195** — tier 1 a third worse. Those three draws were a favorable sample, so **every
+     candidate difference quoted against 0.1653 is quoted against a baseline 0.054 better than the
+     reference's own expectation.** Re-quote the reference as 0.3822 +- 0.0094 and 0.2195 +- 0.0166 (SE at
+     13 draws), and never compare a new arm's absolute tier 1 with the old 0.1653.
+     **(2) THE BAR CANNOT BE MET OR FALSIFIED.** The standing bar is `tier 1 <= +0.000` and the differences
+     candidates were declined on are `lw1` **-0.0007**, `cz2` **+0.005**, `act_frag` **+0.006**, `ly1`
+     **+0.0267**. The first three need **~400 draws** to separate from zero; only `ly1`'s is affordable
+     (20 draws, about an hour here). So `lw1`'s cohort PASS and `cz2`'s and `act_frag`'s FAILURES are not
+     established in either direction, and writing a bar at the 0.000-0.010 scale on this composite was a
+     pre-registration defect of mine. **Set a bar no finer than 2 sd / sqrt(planned draws).**
+     **(3) WRITE BARS ON ROWS, NOT ON THE COMPOSITE — and know which rows are usable.** Per tier-1 row,
+     sd over 10 draws, with the smallest difference resolvable at n = 3 beside it:
+     `act_net20_hi` **0.227 (0.26)**, `act_net20` **0.211 (0.24)**, `tir` 0.167 (0.19), `meal_d3h` 0.152
+     (0.18), `t180` 0.143 (0.17), `p_reach54` 0.124 (0.14), `bg_mean` 0.117 (0.14), `tdd` 0.113 (0.13),
+     `lows_per_day` 0.106 (0.12), `min_below70` 0.096 (0.11), `t70` **0.084 (0.10)**, `carb_entries_per_day`
+     0.077 (0.09), `t54` **0.057 (0.07)**. **The two ACTIVITY-RESPONSE rows are the noisiest in the whole
+     tier-1 set**, and they are exactly where `act_frag`'s +0.048 draw-1 cost sat (L 705) — a contribution
+     four times smaller than those rows' own between-draw sd. The guard rows `t54` and `t70` are the
+     best-determined and are the right place for a pre-registered bar; the activity rows cannot carry one at
+     any draw count this project will run.
+     **(4) WHAT IT COSTS TO FIX A VERDICT.** At ~3 min per 112-person arm with post-processing, 143 draws
+     (the 0.010 scale) is ~7 h of arms on this Mac and 397 (the 0.006 scale) is ~20 h. The simbox handoff
+     (`docs/handoffs/2026-12-01-all-simbox-compute.md`, ~7x, donor data permitted under BAA) makes the
+     latter ~3 h. **NOT STARTED: additive cohorts run on the Mac by Pete's standing instruction and a
+     peer's handoff is not authority to move them.** The registered falsifier for this job was "an sd below
+     ~0.020 would bring a re-decision inside this machine's reach"; it did **not** fire — the sd came in
+     **1.7x LARGER** than L 767's own 2-df estimate of 0.0356, so the situation is worse than first
+     recorded, not better.
+     **(5) THE 2-df ESTIMATE WAS THE WHOLE PROBLEM, AND SO WAS MY READER.** The first version of this
+     lesson carried sd 0.0356 and "141 draws", from three draws. Two degrees of freedom gives a 90%
+     interval of roughly x0.4 to x2.0 on an sd, so that number could not bear the rule built on it — **do
+     not quote a scatter from three draws as if it set a requirement.** And the per-row table above was
+     wrong on first read: every row came out at sd exactly 0.0000, because I offset the header index by
+     two in the very function whose comment says it keys on header names (L 663). Sd exactly zero across
+     ten distinct draws is impossible, which is what caught it. **Third reader bug in one day** (L 765 has
+     the other two): when a reader returns a degenerate statistic, suspect the reader before the data.
+     **(6) THE `v0*` GLOB TRAP EXTENDS TO CLEANUP, and it bit this job's own tidy-up.** L 611 records that
+     `lvl_resid.py` / `tdd_isf.py` glob `v0*` and so miss seeds >= 10000 entirely. Per-person dirs are
+     `v{seed:05d}`, so a seed0 of 13000 writes `v13000...` and `rm -rf <arm>/v0*` matches **nothing** — it
+     would have left ~8 GB of traces behind while reporting success, and under a looser glob could have
+     matched the wrong thing. Use `v[0-9]*`. The trap is not confined to those two scripts: any tool,
+     reader or shell line assuming `v0*` is wrong for every draw this lesson's own 10-draw design creates.
+     The post-processing chain is clean of it — all 13 draws scored on n = 51, which is the gate that would
+     have caught a partial `life_stats.csv` — so only the refit tools and hand-written cleanup are affected.
+     **(7) THE CORRECTED TIER-1 PROFILE — where this reference is actually weak.** Mean gap over the 10
+     fresh draws, largest first, with each row's own between-draw sd: `act_net20` 0.307 (0.211),
+     `p_reach54` 0.300 (0.124), `act_net20_hi` 0.297 (0.227), `tir` 0.284 (0.167), `tdd` 0.283 (0.113),
+     `lows_per_day` 0.273 (0.106), `t180` 0.234 (0.143), `t54` 0.233 (0.057), `bg_mean` 0.220 (0.117),
+     `t70` 0.210 (0.084), `meal_d3h` 0.203 (0.152), `carb_entries_per_day` 0.151 (0.077), `min_below70`
+     0.073 (0.096). **This replaces every three-draw characterisation of where the reference stands**, and
+     it corrects a claim I committed earlier the same day: that kd2 "matches `act_net20_hi` almost exactly
+     at 0.019". That was draw 1 alone; the 10-draw mean is 0.297, so the activity response has real
+     headroom and the reference does not nail it. The error does not touch job 488's verdict — 2.840
+     against a mean of 0.297 at sd 0.227 is still a tenfold blowout — but it is the same single-draw
+     mistake this lesson is about, made while writing it. **The two rows with the most headroom are also
+     the two with the most noise**, which is why they are a poor target despite the gap: closing 0.3 on
+     `act_net20` would need ~8 draws to see at 2 SE, which is affordable, but any candidate whose effect
+     there is under ~0.24 is unresolvable at three.
+
+768. **AT TEN DRAWS THE CURRENT REFERENCE HAS AN ESTABLISHED, COHERENT COHORT DEFECT THAT THREE DRAWS
+     CALLED NOISE: the twins run HIGH, spend MORE insulin, and produce TOO FEW LOWS and LESS TIME IN
+     RANGE.** Signed normalized deviation from the donors, mean over job 489's ten fresh kd2 draws, with
+     SE = sd / sqrt(10) and the deviation in SE units:
+     | row | donors | twins p50 | signed d50 | SE | SE units |
+     |---|---|---|---|---|---|
+     | `t54` | 0.190 | **0.127** | **-0.124** | 0.024 | **5.2** |
+     | `p_reach54` | 0.212 | **0.167** | **-0.256** | 0.041 | **6.3** |
+     | `lows_per_day` | 1.000 | **0.862** | **-0.135** | 0.041 | **3.3** |
+     | `t70` | 1.599 | **1.357** | **-0.107** | 0.033 | **3.2** |
+     | `tir` | 71.88 | **68.95** | **-0.201** | 0.062 | **3.2** |
+     | `tdd` | 38.70 | 42.98 | +0.252 | 0.032 | 7.9 |
+     | `bg_mean` | 151.93 | 155.96 | +0.155 | 0.039 | 4.0 |
+     | `act_net20` | -5.71 | -8.38 | -0.307 | 0.067 | 4.6 |
+     | `act_net20_hi` | -12.60 | -12.40 | +0.021 | 0.122 | 0.2 |
+     **ONE PICTURE, NOT SEVEN ROWS**: higher level, more insulin, fewer lows, less time in range — a body
+     that needs more insulin to sit higher and still does not go low, which is the shape of a POTENCY
+     deficit and is the same sign as L 575's 0.72-0.75 at matched spend, L 680's 0.63 per delivered unit
+     and L 766's clamp 0.35. `act_net20_hi` is the one row that is NOT established (0.2 SE at sd 0.386).
+     **IT CONTRADICTS TWO LOAD-BEARING ENTRIES, BOTH OF WHICH WERE POWER STATEMENTS.** L 607 removed
+     "excess shallow lows" as a limit on a five-draw t70 bias of -0.004 at 0.02 SE; at ten draws on this
+     reference t70 is established at **3.2 SE with the OPPOSITE sign to the original limit** — too FEW
+     lows, not too many. And L 609 called the TIR deficit "not a defect: it is trait-draw sampling" from a
+     between-draw sd of 2.19 at five draws; that sd is right and the conclusion was arithmetic about n, so
+     at ten draws the same -2.9 TIR deficit is **3.2 SE and established**. Neither entry was wrong about
+     its own numbers; both generalized "not resolved at n=5" into "not a defect", which is the error this
+     lesson's neighbours are all about.
+     **IT ALSO UNDERCUTS THE CURRENT REFERENCE'S OWN ADOPTION RATIONALE.** L 729 justified the renal cut
+     partly on "the guard holds and converges on the donors: t54 0.168 -> **0.203** against their 0.190".
+     That is a three-draw value. Over ten draws kd2's t54 is **0.127**, well BELOW the donors, so the
+     convergence claim does not survive the draw count — the adoption still stands on its three
+     independent evidence lines (L 729), but the guard sentence should be read as unrepresentative rather
+     than as a check that passed.
+     **WHAT TO DO WITH IT.** This is an established fidelity defect on the current reference and it is
+     DIRECTIONAL, which is more than most rows here give: a candidate should RAISE the low side and TIR
+     while LOWERING level and insulin, and the guard rows are the best-determined in the whole tier-1 set
+     (`t54` sd 0.057, `t70` 0.084, L 767), so a bar can actually be written on them. Note the trap that
+     makes this harder than it looks: the low-side rows are where every previous candidate was CHARGED,
+     because the record read them as "twins already have too many lows". On these numbers that premise is
+     inverted, so **re-read any candidate declined for adding low time against this table before assuming
+     the decline holds** — `lw1`'s t70 +0.093 and `ly1`'s +0.315 were charged against a reference that
+     is itself 3.2 SE BELOW the donors on t70.
+     **(a) THE CONSEQUENCE FOR `cz2`, WHICH IS THE LIVE ONE.** In raw units the donors' t70 is 1.599 and
+     kd2's ten-draw twins p50 is 1.357, so the reference sits **0.242 BELOW** them. Re-read the declined
+     candidates' t70 moves against that: `lw1` +0.093 lands at 1.450, `cz2` +0.200 at 1.557 and `ly1`
+     +0.315 at 1.672 — so **`lw1` and `cz2` move t70 TOWARD the donors and only `ly1` overshoots** (by
+     0.073). The +0.36 guard is NOT mis-signed — it permits the full 0.242 correction with room — but the
+     prose around it, and my own reporting, treated any positive t70 as a cost, which on these numbers it
+     is not. **`cz2` is the candidate this re-opens** (L 742): score-level on five draws (0.3824 against
+     0.3828), paired per-person instrument 8.434 -> 6.541, 81% of the 47 refit-uncovered donors' level
+     error closed, against a tier 1 of +0.005 that L 767 shows needs ~400 draws to separate from zero and
+     two registered gates that failed by hair's breadths (the 47's one-sided bar crossed to -1.34 where
+     the magnitude landed, and the paired bar <= 6.5 came in at 6.541). Its t70 +0.200 and lows/day +0.140
+     were the substantive reservation, and both now read as movement toward the donors. **L 742 already
+     records that decision as Pete's; this strengthens the case rather than deciding it.** Two honest
+     caveats: every candidate delta above was measured on three draws where t70's own between-draw sd is
+     0.358, so +0.093 and +0.200 are not themselves established; and `cz2` deepens `resid_m`'s negative
+     tail, which L 684 ties to the nocturnal-lows spread, so "toward the donors on the cohort median" is
+     not the same as "right per person".
+     **(b) THE ESTABLISHED LEVEL EXCESS IS MOSTLY THE REFIT'S COVERAGE LOTTERY, which is a derived
+     prediction and it lands.** L 735 / L 740 measured that `resid_m`'s refit draws donors WITH
+     REPLACEMENT, so **47 of 168 (28%) carry their pre-refit value and run +7.23 mg/dL above their own
+     donors**, while the covered 121 sit at +0.74. That predicts a cohort level excess of
+     0.28 x 7.23 + 0.72 x 0.74 = **+2.56 mg/dL** with nothing fitted. The independently measured ten-draw
+     excess is **+4.03** (155.96 against 151.93), so the lottery accounts for about **64%** of it — the
+     right order from an entirely separate measurement, with a third left over for the fitted group's own
+     residual and for L 639's tail-widening. **So the established defect of (a) is not a new mystery: its
+     level half is largely a known fit defect with a known fix**, and `cz2` is that fix (81% of the 47's
+     error closed, L 742). It is also why the three-draw record missed it — the overlay reports kd2's
+     median as "+1.4 ABOVE the donors" (L 729) where ten draws say +4.03, the same favorable-sample
+     effect L 767 found in the composite.
+
+769. **L 761's drift-or-gain dichotomy HAS A THIRD CORNER, and it is an existing, named, currently
+     UNEVIDENCED factor: `egp_share`, the hepatic/peripheral split of insulin action.** Pete asked
+     (2026-12-02) whether an existing factor could explain `resid_m`'s per-person offset, since a constant
+     drift has no physiological account. The answer is yes for the offset and probably for much of the
+     spread, and it needs no new term.
+     **WHY IT IS A THIRD CORNER, verified at the call site.** `calibrate` (`person.py:166-176`) sets
+     `se = egp_share * isf / isf_e1` and `si_d = (1 - egp_share) * isf / isf_d1`, then scales **both by a
+     common `k` so the body's effective ISF still equals the person's MEASURED ISF**. So moving
+     `egp_share` (a) adds no flux — nothing enters the glucose ODE as a source, so L 751's 0.105 t70 per
+     mg/dL/h of sink does not apply; (b) changes no total potency, so it is NOT the insulin-gain
+     heterogeneity L 759 measured as the cause of `lw1`'s change-half damping; and (c) is not a set-point
+     shift. L 761's "no third place" was derived for terms that add a drift or scale the gain, and a
+     REDISTRIBUTION between two insulin pathways with different glucose-dependence and different
+     saturation is neither.
+     **IT WORKS THROUGH AN ASYMMETRY, AND THAT BOUNDS IT.** Hepatic suppression saturates
+     (`egp_ins = egp_b * min(max(1 - se*xe, 0), 1 + se)`, bounded at full suppression) while peripheral
+     uptake keeps scaling with glucose (`xact * mm(g)`). **MEASURED (gate B, passed decisively): the
+     FASTING level is insensitive to it — spread 0.000 mg/dL at p50 and 0.006 at p90 across the grid** —
+     exactly as the ODE requires, since at `g = gb` and `I = ib` every deviation term vanishes. So it is a
+     DYNAMIC lever on how well insulin clears excursions, never an equilibrium shift, which is also why no
+     fasting-based probe will ever see it.
+     **PROVISIONAL MAGNITUDE, with the gate failure now DIAGNOSED to my own metric.** Sweeping the ratio
+     `se/si_d` and reproducing `k` operationally — bisecting a common multiplier until the body's own 1 U
+     glucose drop is unchanged, because `calibrate`'s real inputs `isf_true` / `basal_true` are not in
+     `person.pkl` — **`egp_share` 0.7 -> 0.9 is worth about +24 mg/dL of mean glucose at p50 [p10 +6.6,
+     p90 +54.9]** over a fixed 3-meal day at unchanged potency. That is ample: `resid_m` is worth about
+     -5.3 mg/dL of level at the cohort mean and -30 at p10 (mean -7.69 and p10 -43.8 mg/dL/h x L 755's
+     0.69). Read it as a best estimate, not a registered result, for a reason a third probe pinned down:
+     - **No saturation ceiling exists in the plausible range.** My hypothesis was that past some share the
+       hepatic route saturates and the measured ISF becomes undeliverable (the shape of L 752's clip).
+       **Refuted**: the person's own potency is reachable at shares 0.60 / 0.70 / 0.80 / 0.90 / 0.95 for
+       **28, 28, 28, 28 and 27 of 30** people, and the two that fail, fail at their OWN share too, so they
+       are pathological rather than ceiling-limited.
+     - **The renormalization is well behaved and tight**: m = 1.331 / 1.194 / 1.000 / 0.721 / 0.515 across
+       those shares, with p10-p90 inside about +-8%, and the identity at the person's own share is exact
+       (m = 1.00000 for every reachable person).
+     - **What actually broke the earlier gates is my POTENCY METRIC.** The 1 U max glucose drop is
+       **non-monotone in the common multiplier for 3 of 30 people** (checked, not assumed), because a
+       body pushed hard enough craters into counter-regulation and the realised drop plateaus or reverses.
+       So it is unusable as a calibration target for ~10% of the cohort. `calibrate`'s own `k` does not
+       have this problem — it is solved against `isf_e1` / `isf_d1` at a defined operating point, not
+       against a simulated trajectory. **The registered magnitude therefore needs the probe rebuilt on
+       calibrate's own ISF definition, reading `isf_true` and `basal_true` from the TEMPLATES.** Three
+       iterations of this probe failed in three different ways (fabricated inputs, then a bracket, then a
+       non-monotone target); the lesson is that **a renormalization target must be checked for
+       monotonicity before it is bisected on**, which is one cheap loop.
+     **WHY THIS IS A REDUCTION IN UNEXPLAINED CONTENT, which is the point.** `egp_share` is drawn
+     `U(0.7, 0.9)` with the code comment marking the width `[J]` — judged, no evidence — while its own
+     source gives a per-person spread: **Romeres 2025, nadir EGP suppression 44 +- 17%** after a mixed meal
+     with the usual bolus. So fitting it per person to the donor's level would replace an unevidenced
+     uniform draw AND a physiologically meaningless constant drift with ONE named, data-fitted,
+     literature-bounded physiological parameter. L 686's null search for a measured cause of `resid_m`
+     (111 and 102 candidate columns) does not count against it: that searched measured COLUMNS, and this is
+     a latent parameter that was not among them.
+     **THE OTHER HALF OF PETE'S ANSWER: the LOAD carries about a third of the cohort offset.** The twins'
+     labelled glucose load is 1.10-1.14x the donors', in the unannounced part (104-110 g-eq/day against
+     94.7, L 603), their TDD excess is +11% at ten draws (42.98 against 38.70) — the same size — and from
+     L 604's dose point (a 30% cut moved the level ~7.4 mg/dL) cutting load to the donors' measured level
+     is worth about **-3.0 mg/dL** against the ~8.4 that `resid_m` carries (L 725). Every previous load
+     test kept `resid_m` fitted so the refit handed the gain back (L 604, 629), which is circular when the
+     point is to REPLACE it.
+     **WHAT STILL CANNOT BE EXPLAINED**: about a quarter of people have POSITIVE `resid_m` and need glucose
+     ADDED, and L 678 established that no knob raises the insulin-independent glucose input — the ODE's
+     deviation form forbids it. Load can only come down. `egp_share` moves both ways, which is one more
+     reason it is the better candidate. **NOT RUN: the real test is a cohort arm with `egp_share` fitted
+     per person to the donor's level and `resid_m` dropped, which is a reference-level change and Pete's.**
+     **MEASURED ON THE REAL CODE PATH (job 490) AND THE REGISTERED PREDICTION LANDED: it carries the
+     cohort offset and NOT the tail.** Three 112-person arms at fixed `egp_share` 0.65 / 0.75 / 0.85
+     through `cohort.py:40`, all gates passed (knob in every `cohort.json`; `truth.bg` differs for 112 of
+     112 between every pair of arms and against the reference). Cohort medians, seed0 1000:
+     | arm | bg_mean | TDD | TIR | t70 | t54 | bg_cv |
+     |---|---|---|---|---|---|---|
+     | donors | 151.93 | 38.70 | 71.88 | 1.599 | 0.190 | 34.65 |
+     | kd2 (U(0.7,0.9)) | 153.57 | 42.81 | 71.01 | 2.075 | 0.219 | 37.29 |
+     | `es65` | 145.77 | 40.20 | 74.11 | 2.200 | 0.270 | 36.21 |
+     | `es75` | 149.55 | 41.30 | 72.76 | **1.858** | **0.183** | 36.18 |
+     | `es85` | 156.91 | 42.67 | 68.17 | 1.973 | 0.231 | 36.76 |
+     **d(level)/d(egp_share) = +55.7 mg/dL per unit**, with d(TDD) +12.35 U/day and d(TIR) -29.7 points
+     per unit. Against the bars registered before the run: carrying the ten-draw cohort level excess of
+     4.03 mg/dL needs a share change of **0.072**, inside half the evidenced range (0.165) — **PASSES**;
+     carrying the p10 tail person's 30 mg/dL needs **0.539** — **FAILS**, as predicted. So `egp_share`
+     explains the cohort-wide offset half of `resid_m` and cannot reach the tail.
+     **THE UNREGISTERED FINDING, and it is the interesting one: the level, TDD, TIR and both guard rows
+     move TOGETHER toward the donors as the share falls.** `es75` beats the reference on five rows at once
+     — bg_mean 153.57 -> 149.55, TDD 42.81 -> 41.30, TIR 71.01 -> 72.76, t70 2.075 -> **1.858** and t54
+     0.219 -> **0.183** against the donors' 0.190 — which is the triple L 605 / L 629 declared unreachable
+     ("TDD cannot be moved by any component while `resid_m` is fitted to the level alone", five sightings).
+     It is reachable here because `egp_share` is not fighting the fit: it changes how effectively the
+     SAME calibrated potency clears excursions, so Loop needs less insulin for a lower level rather than
+     the fit handing the insulin back.
+     **THREE CAVEATS, two of them registered.** (i) ONE DRAW (seed0 1000), and L 767 measured the
+     reference's own tier-1 sd at 0.0598 — so the absolute rows are a single sample and only the
+     DERIVATIVE, a within-draw paired contrast, is well determined. (ii) These arms COLLAPSE the per-person
+     draw to a constant, removing the trait variance `egp_share` currently contributes, which is registered
+     confound (Z4) and is visible as `bg_cv` 37.29 -> 36.2-36.8; part of the spread-row gain is that
+     collapse, not the mechanism. (iii) UNREFIT — `resid_m` still carries kd2's values, so by L 597 these
+     level gains are not a verdict. But that is the POINT here rather than a flaw: the proposal is to
+     REPLACE `resid_m`'s offset with a fitted `egp_share`, not to add one on top of the other.
+
+770. **`egp_own` DECLINED as a full replacement for the drift — in the registered failure mode — but the
+     mechanism is CONFIRMED and it absorbs 39% of the cohort offset. The binding constraint is the
+     EVIDENCED RANGE, not the mechanism.** Pete asked for the unexplained constant drift to be explained
+     by existing factors (2026-12-02) and approved this test. Job 491: `resid_m` zeroed for all 168 donors,
+     `egp_share_own` fitted in its place over three `tmpl_cycle` rounds at four instances per donor (so
+     every donor is covered — L 735/740's lottery closed, `twins 168` every round), gain 0.74 (L 741's
+     reliability at k=4), fitted on the donors' ODD blocks. Code `egp_own`, off by default, frozen at
+     a15e7656. Every gate passed: knob live in all four `cohort.json`s, `resid_m` zero and every other kd2
+     column untouched, and `truth.bg` differing for 112 of 112 against each matched reference draw.
+     **THE FIT WORKS AND THE LEVER'S AUTHORITY IS INDEPENDENTLY CONFIRMED.** |gap| p50
+     **15.78 -> 6.77 -> 6.75** with twin-donor rho **0.611 -> 0.817 -> 0.813**, converged. And the slope the
+     fit measures BETWEEN rounds is **+59.87 mg/dL per unit share** against job 490's independently
+     measured **+55.7** — agreement within 7% from two different instruments, which settles the magnitude.
+     On the comparable all-168 fresh-instance instrument kd2's own per-donor level reads |gap| p50 13.1 at
+     rho 0.67 (L 740), so **a named physiological parameter holds the donors' levels about twice as well as
+     the unexplained drift did** on that instrument.
+     **AND IT LOSES ON THE COHORT, consistently and outside the noise.** Score 0.3727 -> **0.4197**
+     (+0.047, worse on 3 of 3 draws, against L 767's score sd 0.0340); tier 1 0.1653 -> **0.2520**
+     (+0.087, worse on 3 of 3, against sd 0.0598). Both established, not unresolved. Draw 1 rows against
+     the donors: bg_mean 153.57 -> **158.30** (donors 151.93), TDD 42.81 -> **44.11** (38.70), TIR
+     71.01 -> **69.20** (71.88), t70 2.075 -> **1.090** (1.599), t54 0.219 -> **0.092** (0.190),
+     lows/day 1.000 -> **0.667** (1.000). **Every one of those moved the WRONG way against L 768's
+     established direction** (level down, insulin down, TIR up, lows up).
+     **WHY, and it is the registered reason (W5).** The evidenced range [0.62, 0.95] — Romeres 2025's
+     44 +- 17% mapped through L 195 — cannot reach the strong-sink tail. I predicted 68 of 168 at the clip
+     from `resid_m * 0.69 / 55.7`; the realised fit clips **104 of 168**, because the level gap with the
+     drift removed is wider than that arithmetic implied (gap p10 -36.1 against a predicted -30.5). So
+     62% of donors end at a bound carrying an uncorrected level error, the cohort ends HIGHER than kd2,
+     and the low side collapses — which is L 684 from the other side: `resid_m`'s negative tail is what
+     PRODUCES the lows (night t70 by |`resid_m`| quartile 0.54 / 0.21 / 1.29 / 7.58%), so removing the
+     drift removes them.
+     **WHAT IT IS WORTH, QUANTIFIED.** The cohort-wide offset went from a mean gap of **-8.61 to -5.24**
+     mg/dL across the fit, so `egp_share` absorbs **39%** of it, and the drift still needed on the
+     remainder is about **-7.6 mg/dL/h at the mean** against kd2's -10.075. Taken with the load — measured
+     1.10-1.14x the donors' and worth about -3.0 mg/dL of the ~8.4 the drift carries, i.e. ~35% (L 769) —
+     **the two named factors together could account for most of the COHORT OFFSET and none of the
+     per-person TAIL.** That is the precise answer to Pete's question: the half of `resid_m` that L 725
+     called "a cohort-wide offset dressed as per-person variation" is explainable by named factors; the
+     per-person spread is not, and it is the same half L 686 searched 111 and 102 columns for in vain.
+     **THE NEXT STEP, registered here before running: the HYBRID** — `egp_own` fitted for what it can
+     carry plus a refitted `resid_m` on the remainder, which should be ~25-40% smaller in mean than kd2's.
+     Under Pete's own adoption rule ("level on the measures but better explained is a win") that is the
+     shape that could qualify: equal fidelity with less unexplained content. **Full replacement is closed.**
+
+771. **THE DRIFT-VERSUS-FIDELITY TRADE IS NOW A MEASURED CURVE, AND ONE POINT ON IT BEATS THE REFERENCE
+     ON BOTH AXES: `hy_r2`.** Jobs 492/493/494, after L 770 closed full replacement. `egp_share_own`
+     fitted per person (job 491's eg_r3 template) with `resid_m` then REFITTED on the remainder, read at
+     each of the three refit rounds. Nothing in `lvl_resid.py` penalises drift SIZE — its objective is the
+     level gap alone — so each round buys level convergence with more drift, and the rounds are three
+     points on one curve. Three fresh draws each (112 people, seeds 1000/5000/9000), all gates passed.
+     | arm | score | Δ | tier 1 | Δ | `resid_m` mean | \|`resid_m`\| mean | bg_mean | t54 | t70 | TIR | TDD |
+     |---|---|---|---|---|---|---|---|---|---|---|---|
+     | kd2 | 0.3727 | — | 0.1653 | — | −10.075 | 16.58 | 153.57 | 0.219 | 2.075 | 71.01 | 42.81 |
+     | `hy_r1` | 0.3857 | +0.0130 | 0.1963 | +0.0310 | **−3.287** | **6.45** | 153.20 | 0.146 | 1.412 | 70.79 | 43.63 |
+     | **`hy_r2`** | **0.3657** | **−0.0070** | **0.1577** | **−0.0077** | **−9.382** | **15.03** | **150.44** | **0.176** | **1.833** | **72.51** | 43.91 |
+     | `hy_r3` | 0.3733 | +0.0007 | 0.1717 | +0.0063 | −12.187 | — | 152.53 | 0.181 | 2.139 | 71.10 | 43.67 |
+     | donors | | | | | | | 151.93 | 0.190 | 1.599 | 71.88 | 38.70 |
+     **`hy_r2` is better than the reference on score, tier 1, bg_mean, t54, t70 and TIR, and worse only on
+     TDD, while needing 7% less drift at the mean and 9% less in magnitude.** Read the margins honestly:
+     −0.0070 and −0.0077 are well inside L 767's measured scatters (0.0340 and 0.0598), so the claim is
+     **level with the best estimate favouring it**, not "better" — but it is the first candidate in this
+     record to be level-or-better on BOTH halves of Pete's adoption rule at once, since the "better
+     explained" half has never been satisfied before.
+     **THE CURVE IS THE DELIVERABLE.** `hy_r1` needs **a third** the drift (|`resid_m`| mean 6.45 against
+     16.58) and pays 0.013 of score, 0.031 of tier 1 and a low side that falls further below the donors
+     (t54 0.146, t70 1.412 against 0.190 and 1.599) — which is L 684 from the other side, since the
+     drift's negative tail is what PRODUCES the lows. `hy_r3` is the fidelity end, dead level on score
+     with t54 0.181, and needs MORE drift than kd2. So the cost of removing unexplained content from this
+     model is now priced rather than argued: **about 0.013 of score and 0.031 of tier 1 per two thirds of
+     the drift removed**, and the middle of the curve is free.
+     **WHAT `hy_r2` ACTUALLY IS**: `egp_share_own` fitted per person (median 0.679, 104 of 168 at the
+     evidenced bounds) plus `resid_m` refitted twice at gains 0.60 then 1.39. One unevidenced uniform draw
+     (`egp_share` U(0.7,0.9), width [J]) is replaced by a per-person value bounded by Romeres 2025's
+     44 ± 17%, and the drift it sits beside is smaller than the reference's.
+     **TWO HONEST CAVEATS.** (i) The second round's gain was the fitter's own adaptive `1.0/slope` = 1.39,
+     not a chosen value — L 741/742 put the shrinkage-optimal gain near 0.60 and called 1.20 twice too
+     high, so `hy_r2` sits at a gain the record argues against and a deliberately-damped two-round fit
+     might land better still. That is a loose end, not a defect in the result. (ii) TDD is worse on every
+     point of the curve (43.6–43.9 against kd2's 42.81 and the donors' 38.70), and TDD is the one robustly
+     established bias in this model (L 602, bias/SE +4.98). **IT OWES ITS CHANGE HALF**: `--enable egp_own`
+     reaches both pools, so L 743's template-only exemption does not apply — the `lw1` lesson (L 758),
+     where a candidate passed every cohort bar and then gave back the one row kd2 matches the field on.
+
+772. **`egp_own` DECLINED ON THE CHANGE HALF, my prediction refuted — and the closure now GENERALISES:
+     it is neither heterogeneity nor potency, but the DISTRIBUTION of insulin's effect in glucose.**
+     Job 495, the arm `hy_r2` owed (L 771). A constant `egp_share` = 0.679 (the pilot fit's median) on the
+     e pool's 588 events against the matched `rcl1e` control. Gates passed: the enable dict carries
+     `egp_share` as a JSON **float** (frozen655's `cohort.py:37` drops a non-float silently — L 655's trap,
+     checked explicitly) and `truth.bg` differs for **1176 of 1176** event-arms.
+     | row | `rcl1e` | `ege1` | level-only expectation | \|Δ−1\| control | \|Δ−1\| arm | worsening |
+     |---|---|---|---|---|---|---|
+     | mean | 1.33 | 1.33 | 1.37 | 0.33 | 0.33 | +0.00 |
+     | TIR | 1.37 | 1.45 | 1.40 | 0.37 | 0.45 | +0.08 |
+     | **t70** | **0.97** | **1.16** | **1.01** | 0.03 | 0.16 | **+0.13** |
+     | t54 | 0.74 | 0.67 | 0.77 | 0.26 | 0.33 | +0.07 |
+     **t70's distance from the field goes 0.03 -> 0.16 against a registered bar of 0.10: FAILS**, and the
+     level-only expectation is 1.01 against the observed 1.16, so the FORM carries it rather than the arm's
+     own −4.6 mg/dL level drift (L 638's correction). For scale, `lw1` worsened t70 by +0.30 and this is
+     **43% of that** — smaller, still over the bar. So `hy_r2` is a PILOT-ONLY candidate exactly as `lw1`
+     is, whatever its cohort numbers, and **kd2 stays the reference**.
+     **MY REGISTERED PREDICTION WAS THAT IT WOULD HOLD OR IMPROVE, and it is refuted** — which is the
+     valuable part, because the reason it was wrong closes more than this arm. L 759 attributed `lw1`'s
+     damping to per-person insulin-GAIN heterogeneity as such. That explanation **cannot** cover `ege1`:
+     the share here is a CONSTANT, so there is no heterogeneity at all, and `calibrate` pins every
+     person's total potency to their measured ISF, so the gain is unchanged. Two mechanistically different
+     interventions — one scaling total potency per person, one redistributing it at fixed potency and no
+     spread — damp the same row. **The common cause has to be that both change WHERE IN GLUCOSE insulin's
+     effect falls, and the t70 change response objects to that.**
+     **AND THERE IS A MECHANISM, not a mystery.** A lower `egp_share` moves effect from the hepatic channel
+     (bounded, but acting at any glucose) to the peripheral one (`xact * mm(g)`, proportional to glucose and
+     ∝ g below Gb under `low_prop`). So insulin's effect FADES as glucose falls, and an insulin increase
+     therefore buys less extra low time: the twins' t70 response drops +2.05 -> **+1.68** against the
+     field's +2.00. **That is the same property that made the cohort look better** — fewer lows, t54 and
+     t70 closer to the donors (job 490's es75, job 494's `hy_r2`) — so the cohort rewards a
+     self-protecting low end while the change half punishes it. The two-halves trade in its sharpest and
+     first mechanistically explained form.
+     **CONSEQUENCE FOR THE DIRECTION.** Three distinct per-person level mechanisms have now failed the
+     change half — `lvl_own` scaling potency (L 758), `gb_own` as a rest point (declined earlier on the
+     cohort guard), and `egp_own` redistributing at fixed potency — and the third failure is for a reason
+     that subsumes the first. **L 761's dichotomy should be read as a TRICHOTOMY that is closed anyway:**
+     add flux, scale the gain, or redistribute the gain in glucose; the first is cohort-expensive, the
+     second and third are change-half expensive. What is NOT ruled out is a level mechanism that leaves
+     insulin's glucose profile alone entirely — which, given `calibrate` pins the total and the ODE's
+     deviation form forbids raising insulin-independent input (L 678), there may be no room for.
+     **WHAT SURVIVES AND IS WORTH KEEPING**: the trade curve of L 771 (the price of removing unexplained
+     drift, now quantified), `egp_own` as a working switch for per-person level fidelity where that is the
+     question (as `ex_abs` is for exercise), and L 769's measurement that the hepatic/peripheral split
+     carries +55.7 mg/dL of level per unit at no flux and no potency cost. **NOT tested**: the per-person
+     heterogeneity on the change half, which needs an e-pool fit of 457 donors — but since the CONSTANT
+     version already fails the bar, that test can only make it worse.

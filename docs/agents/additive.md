@@ -324,7 +324,7 @@ session rather than me.
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
 - **Current reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
   `templates_pilot_resid_kd2.csv`, `--set rcl_mult=0.16667,resid_mult=0.0`, binary pinned at
-  runs/2026-11-07-additive-renal/loop-eval-renal, L 728). Score **0.340 / 0.382 / 0.396**, mean **0.373** against
+  runs/2026-11-07-additive-renal/loop-eval-renal, L 728). **RE-MEASURED ON 13 DRAWS AND THE REFERENCE IS WORSE THAN THESE THREE NUMBERS SAY (L 767, job 489): score mean 0.3822 +- 0.0094 and tier 1 0.2195 +- 0.0166, against the 0.3727 / 0.1653 quoted throughout this file from its three development draws — tier 1 a THIRD worse.** The between-draw sd is 0.0340 on score and 0.0598 on tier 1, so the standing `tier 1 <= +0.000` bar needs ~400 draws to separate a 0.006 difference from zero and cannot be met or falsified at three; `lw1`'s pass and `cz2`'s and `act_frag`'s failures are all unresolved. Per-row sds say where a bar CAN go: `t54` 0.057 and `t70` 0.084 are the best-determined, while **`act_net20_hi` 0.227 and `act_net20` 0.211 are the noisiest rows in the tier-1 set** — and they are exactly where `act_frag`'s cost sat. Quote a candidate's tier 1 against 0.2195, never against 0.1653. Score **0.340 / 0.382 / 0.396**, mean **0.373** against
   rf2's **0.366** on the same three draws — so the adoption costs 0.007, HALF of job 221's unrefit 0.013, the refit
   having given the rest back. **Tier 1 is BETTER**: 0.174 -> **0.165**, carried by the two activity-response rows
   (gap 0.227 -> 0.155, 0.162 -> 0.095) and `meal_d3h` (31.7 -> 33.3 against the donors' 38.0). **The guard holds
@@ -1429,6 +1429,27 @@ Measured like for like against the donors (LESSONS 282–299); read a candidate'
   while the MAX is frequency-confounded (+0.783) and must never be used — but it reaches only **22 of 168 donors**, so
   `met_own` moves 6 of 112 twins and the cohort mean METmax by ×1.0047: a measured no-op, not run. This band needs
   workout records for most of the cohort, not a new mechanism.
+  **TESTED AGAINST THE CLAMP PAPERS AND THE ACCOUNT ABOVE SURVIVES (L 762, 764; jobs on 2026-12-02).**
+  C2's two halves were read back in Davey 2013's and McMahon 2007's own units for the first time — open loop
+  against each twin's own `physiology.Body`, glucose pinned at `gb`, exercise component driven in lockstep,
+  112 `kd2` people (`runs/2026-12-02-additive-exdelay/`). **The exercise response is PROPORTIONALLY RIGHT**:
+  the model meets Davey's during/baseline ratio of **3.12 exactly at ×1.90 basal clamp insulin**, where both
+  of his absolute figures are low by the same **2.85×** (3.44 and 10.75 against 9.8 and 30.6). So the absolute
+  clamp comparison measures basal turnover and insulin-sensitivity scale in adolescents, not exercise, and it
+  is unusable without the paper's own insulin rate, which our notes do not carry. **An earlier reading that
+  forced the BASELINE to 9.8 g/h (needing ×4.08) made the acute half look 0.34–0.40× short, and that was an
+  artefact** — the model's achievable during/baseline ratio falls toward a limit of 1.63 as insulin grows, so
+  that match sat past where 3.12 is reachable. **The candidate it implied was refuted independently (job 488)**:
+  `ex_up_mult` 3.0 and 2.0 blew out the tier-1 activity-response rows, which are the donors' own workout
+  response — `act_net20` gap 0.354 → 2.605, `act_net20_hi` **0.019 → 2.840** on draw 1 (whose 0.019 is one
+  lucky draw: the 10-draw mean gap is 0.297 at sd 0.227, L 767) —
+  twins' response −8.78 → −28.30 against the donors' −5.71 — with score 0.3727 → 0.5203 / 0.4467 and tier 1
+  0.1653 → 0.585 / 0.384, monotone in dose, guard failing too. Smoke gate passed first, so it is the
+  mechanism and not the wiring. **So no exercise-size candidate is indicated, this band's account is
+  unchanged, and `ex_up_mult` is CLOSED as a direction.** McMahon's absolute read is void for the same
+  insulin reason (and our notes flag its +10 g as secondary-source); the only piece worth re-reading is
+  whether the during:late shape direction survives at ×1.90, which is untested.
+
 - Off-by-default experiments with their verdicts: **`clk_sd_mult` 0.5 / 0.0 (the WITHIN-person meal-clock SD
   multiplier, added 2026-11-07 for the peer's day-to-day meal-rhythm question, L 731: the twins' carb appearance
   scores 0.350 on the peer's same-clock habit metric against the donors' real ICE 0.54, and the gap is ~36%
