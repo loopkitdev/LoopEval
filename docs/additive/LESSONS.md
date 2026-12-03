@@ -9637,3 +9637,32 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      evidenced, and at least one of them — `flow_sd` — was suppressed because it over-produced lows **on a
      base whose lows came from the residual drift**. Removing `resid_m` changes what every one of those
      suppressions is worth, so they should be re-tested as a set rather than individually inherited.
+
+786. **THE WEIGHTED SCORER ON `flow_sd`, and it SPLITS FROM MY OWN FALSIFIER: tier 1 improves on all three
+     draws while tier 2 worsens on all three, netting to level on score.** Jobs 514 + 519 (the
+     post-processing), scored paired — same seeds, same templates, same frozen post-processing tree, same
+     row count within each pair (n 51 / 54 / 54), so L 692's row-set trap does not apply.
+     | | tier 1 | tier 2 | tier 3 | score |
+     |---|---|---|---|---|
+     | 3term base | 0.2037 | 0.4780 | 0.5087 | 0.3830 |
+     | 3term + `flow_sd` | **0.1627** | 0.5007 | 0.4967 | 0.3797 |
+     | delta | **−0.0410** | **+0.0227** | −0.0120 | −0.0033 |
+     Per draw, tier 1 goes −0.010 / −0.036 / −0.077 and tier 2 +0.040 / +0.001 / +0.027 — **tier 1 better on
+     all three, tier 2 worse on all three**, score inside the 0.01 floor on two of three.
+     **SO THE TWO INSTRUMENTS DISAGREE, and I am reporting that rather than picking the one I prefer.** My
+     own pre-registered falsifier (L 785) was a single raw row, `bg_cv` above 35.75, and it FIRED (36.135).
+     The project's standing adoption bar is "mean tier 1 level or better" at score parity — the bar that
+     closed `cz2`, `po2`, `lz1`, `ly1` and `act_frag` — and on that bar `flow_sd` **passes**, by 0.041 with
+     the sign consistent on every draw. **The falsifier was not measuring nothing**: the dispersion cost it
+     caught is exactly what tier 2 is made of (CV, skew, rate spread), and tier 2 worsens on all three
+     draws, so both instruments see the same physical effect and weight it differently — tier 1 carries
+     weight 3 and tier 2 weight 2, which is why the net is level. **This is a which-row-to-spend question
+     for Pete, like `sg_h_lo` (L 596), not something to self-adopt.**
+     **DO NOT quote this against kd2's published numbers.** kd2's 0.3822 / 0.2195 (L 767, 13 draws) came
+     from a different post-processing tree, and the comparison is indicative only: `flow_sd`'s tier 1
+     0.1627 is +0.057 better, which at the 0.0598 between-draw sd is **1.6 SE on 3 draws** — not
+     established, and L 767's own lesson is that this bar needs ~400 draws to separate 0.006. The PAIRED
+     tb2-vs-tf2 comparison above is the sound one; the kd2 row needs its arms re-post-processed on one tree
+     before it means anything.
+     **WHAT WOULD SETTLE IT**: re-post-process kd2's three draws on this same tree and re-score, which is
+     post-processing only and costs no simulation — the single cheapest open step in this line.
