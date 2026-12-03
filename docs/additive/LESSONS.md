@@ -9355,3 +9355,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      first candidate in this direction that is not a residual in disguise. It needs a knob that does not
      exist (the meal-spread channel is at full weight), so it is a code change and a measurement of which
      source has the headroom — not an arm that can be queued today.
+
+778. **THE CHANGE HALF IS MEASURED AND IT IS A CLEAN, SYMMETRIC, STATISTICALLY ESTABLISHED TRADE: the named
+     replacement FIXES the reference's under-response on central tendency and BREAKS its low-risk response.
+     Removing `resid_m` IMPROVES change prediction — the opposite of what every previous level candidate
+     did, and of what I predicted.** Jobs 505/506 (simbox, `--par 96`, both gates passed: knobs present as
+     floats, `truth.bg` differing for 1176 of 1176 event-arms, templates differing only as intended).
+     **The full three-term arm (`fce1` = gb_own + egp_share 0.62 + unl_mult 0.933, `resid_m` = 0) against
+     the matched `rcl1e` control, 580 events, level-adjusted, with the 90% CIs that decide it:**
+     | row | control | arm | verdict |
+     |---|---|---|---|
+     | mean | 1.34 [0.98, 1.75] | **1.12 [0.84, 1.45]** | improves |
+     | **median** | **1.31 [1.03, 1.63]** | **1.11 [0.86, 1.39]** | **control EXCLUDES 1.0, arm INCLUDES it** |
+     | TIR | 1.38 [0.89, 1.95] | **1.02 [0.68, 1.41]** | improves, ~1 SE |
+     | t70 | 0.98 [0.53, 1.47] | 1.83 [1.00, 2.90] | worsens |
+     | **LBGI** | 1.27 [0.87, 1.77] | **1.79 [1.17, 2.41]** | **arm EXCLUDES 1.0, control INCLUDES it** |
+     | HBGI | 1.09 [0.74, 1.53] | 0.84 [0.58, 1.21] | fine in both |
+     | BGRI | 1.05 [0.66, 1.61] | 0.76 [0.49, 1.14] | fine in both |
+     **The two established statements are the result**: the reference has a real under-response on MEDIAN BG
+     and the replacement removes it; the replacement has a real under-response on LBGI and the reference
+     does not. Everything else is within one SE. **Median BG is the best-conditioned row in this
+     instrument** — the tightest CI of the eight and the highest per-event correlation on the arm
+     (rho +0.36 against TIR's +0.20) — which is why Pete asked for it (2026-11-09) and why it, not TIR,
+     carries the verdict.
+     **MECHANISM, and it was already in the record where I had read past it.** L 577: `resid_m` "does not
+     scale with insulin". A constant per-person drift is INERT to a settings edit, so it dilutes every
+     measured response; removing it restores them. That is why `si_norm` 1.0 + a refit was historically the
+     "least damped" arm anyone had run, and it predicts exactly the asymmetry seen here — central tendency
+     recovers, the low side does not, because the drift's negative tail was also what produced the lows
+     (L 684, L 775, L 777).
+     **REGISTERED BARS FAILED AND I AM NOT RE-READING THEM AS PASSES.** The bar was |t70 − 1.0| worsening
+     <= 0.10; `oce1` (offset terms alone, `resid_m` untouched) gave **+0.11** and `fce1` **+0.77**. By the
+     rule fixed before the run, both fail. What the rule did not watch is where the gain was — the L 683
+     trap inverted: a single-row bar can FAIL while the rows it ignores improve decisively. State both.
+     **ATTRIBUTION, which is why two arms were run**: `oce1` moves mean/TIR hardly at all (1.36/1.37) while
+     `fce1` moves them to 1.12/1.02, and the only difference is `gb_own` plus `resid_m` = 0. **So the gain
+     is NOT the offset terms — it is removing the drift and keying the level per person.** `egp_share`
+     0.62's own damage to t70 is +0.11, essentially the +0.13 L 772 measured at 0.679, so that cost is
+     flat in the shift rather than growing with it.
+     **DISPOSITION.** Pilot-only on the registered bar, but this is the first candidate in this record to
+     improve change prediction at all, and the costs sit in TBR and LBGI — which Pete rules softer evidence
+     than TIR and median, since lows get TREATED and so mix physiology with behaviour (2026-12-02).
+     The level and ranking gains (L 775's held-out 10.45 against 13.1, rho 0.774 against 0.67) are
+     statistically solid and point the same way, so the case does not rest on the change half alone.
