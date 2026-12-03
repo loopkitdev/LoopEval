@@ -218,7 +218,8 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
                   kappa_mult: float = 1.0, ge_var: bool = True, basal_own: bool = False, egp_sat: bool = False, p2e: float | None = None, prof_deliv: bool = False, csf_own: bool = False, twin: bool = False, suspend_own: bool = False, night_own: bool = False, night_add: bool = False,
                   basal_share: float | None = 0.42, isf_blend: float = 0.0, csf_w: float | None = None, isf_level: float = 1.0, intake_own: bool = False, csf_geq: bool = False,
                   csf_lvl: float = 1.0, csf_lvl_keepg: bool = False, prof_np: bool = False, lvl_own: bool = False, basal_fit: bool = False, gb_own: bool = False, ge_split: bool = False, ge_spare: bool = False,
-                  csf_sd_w: float = 1.0, strategy_ab: bool = False, strategy_temp: bool = False) -> Person:
+                  csf_sd_w: float = 1.0, strategy_ab: bool = False, strategy_temp: bool = False,
+                  egp_own: bool = False) -> Person:
     rng = np.random.default_rng(seed)
     row = templates[templates.alias == alias].iloc[0] if alias else templates.iloc[rng.integers(len(templates))]
     lj = lambda: float(np.exp(rng.normal(0.0, jitter)))
@@ -377,6 +378,15 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     # gives 0.50 (LESSONS 195; adopted by Pete 2026-10-18) [centre from evidence, width J]
     egp_share_draw = float(rng.uniform(0.7, 0.9))
     if egp_share is not None: egp_share_draw = float(egp_share)
+    if egp_own:
+        # egp_own (experiment, LESSONS 769): the hepatic/peripheral split of insulin action taken PER PERSON from the
+        # donor's own level instead of the U(0.7, 0.9) draw, whose width is [J] while Romeres 2025 measures the
+        # per-person spread (nadir EGP suppression 44 ± 17%). calibrate() scales se and si_d by a common k so the
+        # body's EFFECTIVE ISF still equals the person's measured ISF, so this adds no flux and changes no total
+        # potency — it changes how effectively that potency clears excursions (job 490: +55.7 mg/dL of mean glucose
+        # per unit share). Clipped to the evidenced range; the column is iterated from cohort rounds like lvl_isf_mult.
+        s_ = row.get("egp_share_own") if hasattr(row, "get") else None
+        if s_ is not None and np.isfinite(float(s_)): egp_share_draw = float(np.clip(float(s_), 0.62, 0.95))
     egp_share = egp_share_draw
     # INSULIN BALANCE (TDD is the measured constraint): a true basal share [J prior around the scheduled
     # share 0.43–0.51, eda L9], and the carbs EATEN are what the rest of TDD covers at the true CR
@@ -520,10 +530,10 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         settings=settings,
         traits=dict(template_rates={k: (row[k] if not isinstance(row[k], float) or np.isfinite(row[k]) else np.nan)
                                     for k in BEHAVIOR_COLS if k in row.index},
-                    # the donor's own unexplained-drive amplitudes (mg/dL/h; templates add_residual), read by world's
-                    # data-driven residual (`resid`, LESSONS 514)
+                    # `si_var` only: the per-person intraday log-SI OU size for the `si_var_own` experiment
+                    # (LESSONS 543). The data-driven residual this dict was built for is GONE (L 799).
                     # the settings the person lives with (their donor's), kept before any experiment edits them: behaviour that
                     # adapts to a settings change reads the change against these (LESSONS 539)
                     settings0={k: float(settings[k]) for k in ("basal_uh", "isf", "cr", "target") if k in settings},
-                    resid={k: float(row[k]) for k in ("resid_f", "resid_b", "resid_d", "resid_m", "si_var")
+                    resid={k: float(row[k]) for k in ("si_var",)
                            if k in row.index and np.isfinite(float(row[k]))}))

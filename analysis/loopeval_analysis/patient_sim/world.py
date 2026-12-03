@@ -470,6 +470,16 @@ class World:
             self.beh_traits.p_log_pro = enable["p_log_pro"]
         if enable and _num(enable.get("p_log_rescue")):
             self.beh_traits.p_log_rescue = enable["p_log_rescue"]
+        if enable and _num(enable.get("pro_onset_add")):
+            # pro_onset_add (experiment, LESSONS 791, Pete 2026-12-03): shift the PRE-EMPTIVE onset, the
+            # projected glucose below which the person snacks before a low. mg/dL, NEGATIVE = acts later and
+            # less often = more low time. It is the largest low-side lever in the model (1.44-1.58 events/day,
+            # 80-86% of the twins' low-side treatment volume) and the least constrained: `pro_onset` is a
+            # COHORT fit N(60, 20) "fitted to the donors' lows" (L 409), made when those lows came from
+            # `resid_m`, and a donor record cannot tell a pre-emptive snack from any other unbolused entry,
+            # so it has no donor counterpart. Stale for a drift-free body by L 785's argument.
+            self.beh_traits = copy.deepcopy(self.beh_traits)
+            self.beh_traits.pro_onset = float(self.beh_traits.pro_onset) + float(enable["pro_onset_add"])
         if enable and _num(enable.get("unl_mult")):
             # direct refit hook (L 603): `unl_mult` was readable only through the off-by-default `unl_own`
             # experiment and only from the template, so `--set unl_mult` was a silent no-op
@@ -685,7 +695,10 @@ class World:
                           planned_days=self.beh_traits.site_days)
         if enable and _num(enable.get("site_cv")):
             site.site_cv = float(enable["site_cv"])
-        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"])
+        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"],
+                         flow_bank=bool((enable or {}).get("flow_bank", False)))   # NOT self.enable:
+                         # that is a 9-key whitelist (world.py:255-257), so a new switch read from it
+                         # is silently always False (L 791)
         self.sensor = Sensor(person.sensor, r_sen,
                              compression_rate=person.traits.get("compression_rate", float(r_misc.gamma(2.37, 1 / 75.7)))
                              if self.enable["compression"] else 0.0,
@@ -765,56 +778,6 @@ class World:
         self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.5   # A4c, default since 2026-10-20 (Heinemann 2002; LESSONS 419)
         self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
-        # data-driven residual (experiment, off; Pete 2026-10-27, LESSONS 514): the variability the named core does not carry,
-        # as an exogenous glucose rate with no causal source, sized per person on the donor's own unexplained drive (ICE by
-        # time scale). Fast and block parts are OU processes, the day part one level per local day (04:00), ramped in over 2 h.
-        # Amplitudes (mg/dL/h SD) from the template (resid_f / resid_b / resid_d) or cohort-wide floats, × resid_mult
-        rz = person.traits.get("resid") or {}
-        en_ = enable or {}
-        self.resid_on = bool(en_.get("resid"))
-        mult_ = float(en_["resid_mult"]) if _num(en_.get("resid_mult")) else 1.0
-        # PER-TIMESCALE multipliers (experiment, off): `resid_mult` scales the fast, block and day parts
-        # TOGETHER, which is what L 592 rejected as a bundle at 0.6 - and the three have opposite costs. The
-        # FAST part (tau 20 min, already L 650's measured 15-20 min band) is the only one that can supply
-        # L 648's missing 4.31 mg/dL of 5-min increment rms, and by the OU identity a short correlation time
-        # contributes little STATIONARY variance, so it is cheap on `bg_cv` - the row with no headroom
-        # (L 697). The BLOCK part (tau 180 min) is the reverse: it buys stationary spread, which raises the
-        # damping through L 678's identity. So the bundle confounds the benefit with the cost, and these
-        # separate them. 1.0 each leaves `resid_mult` exactly as it was.
-        mf_ = float(en_["resid_mult_f"]) if _num(en_.get("resid_mult_f")) else 1.0
-        mb_ = float(en_["resid_mult_b"]) if _num(en_.get("resid_mult_b")) else 1.0
-        md_ = float(en_["resid_mult_d"]) if _num(en_.get("resid_mult_d")) else 1.0
-        self.resid_a = tuple(mult_ * mm_ * float(rz.get(k, en_.get(k, 0.0)) if _num(rz.get(k, en_.get(k, 0.0))) else 0.0)
-                             for k, mm_ in (("resid_f", mf_), ("resid_b", mb_), ("resid_d", md_)))
-        self.resid_tau = (float(en_["resid_tf"]) if _num(en_.get("resid_tf")) else 20.0,
-                          float(en_["resid_tb"]) if _num(en_.get("resid_tb")) else 180.0)
-        # a constant per-person drive (mg/dL/h) fitted to the donor's own glucose level (LESSONS 515): the unlogged load far
-        # from meals that separates a tight donor from a loose one at the same settings (LESSONS 448), source unnamed
-        self.resid_m = float(rz["resid_m"]) if "resid_m" in rz else (float(en_["resid_m"]) if _num(en_.get("resid_m")) else 0.0)
-        # the residual's down side (experiment; LESSONS 521): after a carb entry (>= 5 g), with probability resid_drop_p, a
-        # sharp negative drive from 40-90 min after it (the donors' fast falls come a median 61 min after an entry, at the
-        # end of the rise; LESSONS 509-511), amplitude resid_drop_a x lnN(0, 0.3) mg/dL/h decaying with tau resid_drop_tau
-        f_ = lambda k, d: float(en_[k]) if _num(en_.get(k)) else d
-        # resid_m's SHAPE over the day (experiment, off; LESSONS 684-685). The level above is constant over 24 h, and for
-        # the 310 of 408 e-pool people whose fit is NEGATIVE that is a glucose sink Loop can only oppose by withholding
-        # insulin - which saturates at zero. Measured: the night zero-delivery share runs 23.9 -> 42.8% across |resid_m|
-        # quartiles, the twin's night 2-h structure function tracks |resid_m| at rho +0.313 (DAY flat at -0.016) and night
-        # t70 is graded 14-22x. Weight it by the same cosine peaking at 15:00 that resid_diurnal (LESSONS 568) already
-        # applies to the residual's fast and block parts, but MEAN-preserving rather than variance-preserving, since this
-        # is a drift and not an amplitude: cos has zero mean over the day, so (1 + k*cos) has a daily mean of EXACTLY 1
-        # and the per-person level fit still holds by construction - which is what should stop the resid_m refit handing
-        # the gain back as it did to five level-mediated candidates (LESSONS 604, 629). It adds no glucose dependence, so
-        # `lam` is unchanged and the change response should be unmoved - the escape from LESSONS 684's tension, where a
-        # glucose-KEYED level-holder would raise lam and damp the response further.
-        self.resid_m_diurnal = f_("resid_m_diurnal", 0.0)
-        self.drop_p, self.drop_a, self.drop_tau = f_("resid_drop_p", 0.0), f_("resid_drop_a", 100.0), f_("resid_drop_tau", 25.0)
-        self._drop_rng = np.random.default_rng(int(person.seed) + 5141); self._drop_seen = 0; self._drops: list = []
-        self.resid_skew = float(en_["resid_skew"]) if _num(en_.get("resid_skew")) else 0.0
-        self.resid_diurnal = float(en_["resid_diurnal"]) if _num(en_.get("resid_diurnal")) else 0.9   # default since 2026-11-01 (L 568)
-        self.resid_meal = float(en_["resid_meal"]) if _num(en_.get("resid_meal")) else 0.0   # L 569
-        self.resid_day_ar = float(en_["resid_day_ar"]) if _num(en_.get("resid_day_ar")) else 0.0   # L 581
-        self._resid_rng = np.random.default_rng(int(person.seed) + 5137)
-        self._resid_x = [0.0, 0.0]; self._resid_last = None; self._resid_day = {}
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)
         # per person: Wolpert 2013 measured +42% insulin (mean) after a 60 g-fat dinner; 1 − ρ·60/50 at mean ρ 0.35 gives that,
         # with a wide individual spread (evidence/01 §6.3). U(0, 0.35) gave the median person half of it (LESSONS 46)
@@ -958,7 +921,6 @@ class World:
                 ud = self.sleep_util * 1.0 * min(1.0, (m - self._sleep_since) / 30.0)
             else:
                 self._sleep_since = None
-        if self.resid_on: ud += self._resid(m) * self.body.p.vg        # mg/dL/min → mg/kg/min, as util_drop enters
         gm = 1.0
         if self.ge_circ:
             # circadian gastric emptying (Goo 1987: evening half-time ~54% longer than morning for the same solid meal):
@@ -1035,71 +997,6 @@ class World:
             tb = self.beh.minutes_to_bed(m)
             if tb < 180.0: return 1.0 - self.posture_p * tb / 180.0
         return 1.0 - self.posture_p
-
-    def _resid(self, m: float) -> float:
-        """The data-driven residual's glucose rate at minute m, mg/dL/min (0 when off)."""
-        if not self.resid_on or not (any(self.resid_a) or self.resid_m or self.drop_p): return 0.0
-        drop = 0.0
-        if self.drop_p > 0:
-            while self._drop_seen < len(self.entries):
-                e = self.entries[self._drop_seen]; self._drop_seen += 1
-                if e[1] >= 5 and self._drop_rng.random() < self.drop_p:
-                    self._drops.append((e[0] + float(self._drop_rng.uniform(40, 90)),
-                                        self.drop_a * float(np.exp(self._drop_rng.normal(0, 0.3)))))
-            self._drops = [d for d in self._drops if m - d[0] < 8 * self.drop_tau]
-            drop = sum(a * math.exp(-(m - t0) / self.drop_tau) for t0, a in self._drops if m >= t0)
-        if self._resid_last is None or m > self._resid_last:
-            dt = 1.0 if self._resid_last is None else m - self._resid_last
-            for i, tau in enumerate(self.resid_tau):
-                a = math.exp(-dt / tau)
-                self._resid_x[i] = a * self._resid_x[i] + math.sqrt(1 - a * a) * float(self._resid_rng.normal())
-            self._resid_last = m
-        def lvl(d):
-            # The day part was drawn INDEPENDENTLY per day, so nothing in the twin's unexplained drive carries from one
-            # day to the next and TDD has no day-to-day persistence (ac1 ~0 against the donors' 0.09, a row failing on
-            # both draws). resid_day_ar makes it AR(1): x_d = rho*x_{d-1} + sqrt(1-rho^2)*eps, which is exactly
-            # variance-preserving, so the per-person amplitudes fitted on whole-record SD still hold and only the
-            # day-to-day DEPENDENCE changes — the class of fix that worked for the diurnal shape (L 568, 581)
-            if d not in self._resid_day:
-                r_ = self.resid_day_ar
-                prev = self._resid_day.get(d - 1)
-                e_ = float(self._resid_rng.normal())
-                self._resid_day[d] = e_ if (r_ <= 0 or prev is None) else r_ * prev + math.sqrt(1 - r_ * r_) * e_
-            return self._resid_day[d]
-        x = (m - 240.0) / DAY; d = int(math.floor(x)); w = min(1.0, (x - d) * DAY / 120.0)
-        day = w * lvl(d) + (1 - w) * lvl(d - 1)
-        af, ab, ad = self.resid_a
-        if self.resid_diurnal > 0.0:
-            # The residual's fast and block parts ran flat over 24 h, but the donors' unexplained drive lives in waking
-            # hours — eating and movement are most of it. Flat, the twins get night dips the donors do not have:
-            # ice_dip_day 1.42 / 1.67 against 0.692, with only 44.9% of them by day against the donors' 66%
-            # (LESSONS 494, 568). Weight by a cosine peaking at 15:00, variance-preserving over the day (the mean of
-            # w^2 is 1), so the per-person amplitudes fitted on whole-record SD still hold.
-            # cos has zero mean over the day, so mean(w^2) = 1 exactly and no renormalisation is needed
-            w = math.sqrt(max(0.0, 1.0 + self.resid_diurnal * math.cos(2 * math.pi * ((m % DAY) / DAY - 15.0 / 24.0))))
-            af, ab = af * w, ab * w
-        if self.resid_meal > 0.0:
-            # The same distributional argument as resid_diurnal (L 568), now across the MEAL cycle: much of a donor's
-            # unexplained drive is the food they did not log, so the fast part belongs in the hours after an entry.
-            # Flat, the twins' entries end in a fast fall a third as often as the donors' (entry_fast_fall 5.3 against
-            # 14.3). Variance-preserving: dividing by (1 + k·p), with p the long-run share of time in-window, keeps
-            # mean(w^2) = 1, so the per-person amplitudes fitted on whole-record SD still hold (L 569)
-            k = self.resid_meal
-            ent = [e[0] for e in self.entries if e[1] >= 5]
-            inw = any(0.0 <= m - t0 <= 180.0 for t0 in ent)
-            # p, the share of time within 3 h of an entry, estimated from THIS person's own entries so far (they
-            # accumulate as the run proceeds); the 0.375 prior only applies before the first few
-            p_ = min(0.9, len(ent) * 180.0 / max(m - 2880.0, 1440.0)) if len(ent) >= 3 else 0.375
-            af *= math.sqrt((1.0 + k * (1.0 if inw else 0.0)) / (1.0 + k * p_))
-        z = self._resid_x[0]
-        s = self.resid_skew
-        if s > 0:    # standardised lognormal of the OU state: mean 0, SD 1, skewed toward rises as the donors' drive is
-            z = (math.exp(s * z) - math.exp(s * s / 2)) / math.sqrt((math.exp(s * s) - 1) * math.exp(s * s))
-        rm = self.resid_m
-        if self.resid_m_diurnal > 0.0:
-            # mean-preserving over the day: mean(1 + k*cos) = 1 exactly, so the fitted daily-mean drift is untouched
-            rm *= 1.0 + self.resid_m_diurnal * math.cos(2 * math.pi * ((m % DAY) / DAY - 15.0 / 24.0))
-        return (rm + af * z + ab * self._resid_x[1] + ad * day - drop) / 60.0
 
     def _flow_mult(self, m: float) -> float:
         """A4c subcutaneous blood-flow fluctuation (experiment, off): absorption rate × exp(z − sd²/2), z a log-OU (sd, τ)
