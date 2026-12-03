@@ -33,6 +33,9 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
    `~/.loop-eval/jobq/`. Use **PAR=188**. The runner sets `PIN=1`, so each sim's engine and plant are pinned
    together to one 8-core group. For a new engine binary, point the arms at a `~/bin/pin-<name>` wrapper (copy
    an existing one) or pinning is skipped. Unpinned, 188 sims run slower than 144.
+   PAR=188 means 188 sims running at once, not a flag value. If your unit is an N-person cohort arm, run several
+   arms at once (arms × per-arm parallelism ≈ 188), and send each arm's post-processing to the background so the
+   next arm starts at once. Check with `loadreport.sh 1` after your first job: the target is ≥ 85% CPU busy.
 4. **Score in parallel**: in the job, replace `python gen.py score` with
    `python ~/.loop-eval/jobq/pscore.py <path to gen.py>` (same environment variables, same output). The built-in
    scorer uses 8 threads in one process and leaves the box idle for ~15 minutes per 4,000 runs; `pscore.py` takes
@@ -46,11 +49,14 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   runs. The rest drift apart along a different floating-point path: up to ~1 TIR point for one person, ~0.01 on
   the mean. That is harmless within one machine, but it adds noise to paired deltas if a candidate on the simbox
   is scored against references run on the Mac. Rerun the references on the box (they are cheap there).
-- **oref (Trio) is faithful on the box; on the Mac it is not, until the engine is fixed.** macOS `JSONSerialization`
-  writes doubles with 17 significant digits (0.7 → 0.69999999999999996); the oref adapter passes prefs, schedules and
-  the current temp through it into `Decimal`, so values sit just under rounding boundaries and SMBs floor one 0.1 U step
-  low (one user, 13 days: 144.6 U on the Mac vs 157.6 U on the box; real Trio's reason strings show exact decimals, the
-  Linux behaviour). Mac oref results to date carry that bias. Loop is unaffected (it works in `Double` throughout).
+  How far the two machines agree depends on the workload. Additive cohort arms (Python/numpy plant, Swift controller
+  only) are bit-identical between workmac and the box (112 of 112 people, additive, 2026-12-03), so Mac references
+  carry over for that role. Check your own workload once before relying on that.
+- **oref (Trio) results from the Mac before main `d6d961f8` are biased low on SMBs.** macOS `JSONSerialization` wrote
+  doubles with 17 significant digits (0.7 → 0.69999999999999996); the oref adapter passed prefs, schedules and the
+  current temp through it into `Decimal`, so values sat just under rounding boundaries and SMBs floored one 0.1 U step
+  low (one user, 13 days: 144.6 U on the Mac vs 157.6 U on the box). Fixed in `d6d961f8` (OpenAPSSwift `d04b036`;
+  run `git submodule update` after merging): Mac and Linux oref now agree. Loop was never affected.
   Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
