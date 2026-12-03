@@ -328,7 +328,33 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
-- **Current reference** (2026-12-03): **nr2** — the first reference of this model with **NO RESIDUAL LAYER**
+- **Current reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
+  sensitivity cut removed. Everything else is `nr2` exactly, so its description below is the configuration
+  bar that one number (`--set ... si_norm=1.0`).
+  **SELF-ADOPTED under "level on the measures but better explained is a win"** (job 552, 10 paired draws,
+  all out of sample): tier 1 **+0.0046** [−0.0160, +0.0251] includes 0, score **−0.0091**
+  [−0.0172, −0.0009] **excludes 0 IN ITS FAVOUR**, and the change half holds — level-adjusted mean
+  1.09 → 1.13 and TIR 1.03 → 1.10, inside the 0.10 bar, with t70 1.44 → 1.38 and t54 1.25 → 0.99 both
+  moving TOWARD the field.
+  **WHY IT CAME BACK, and the lesson generalises (L 813).** `si_norm` 0.92 is an unevidenced cut and the
+  overlay has called it "still owed an answer" for weeks. It was closed TWICE and both closures were
+  properties of `resid_m`, which was deleted on 2026-12-03: L 597 ("the level refit raises `resid_m` to
+  hold the donor's level and the insulin comes straight back") and L 613 (more damped on the e pool,
+  mean 1.55 against 1.33 — measured on `rf2`, which had the drift). On a drift-free body the damping is
+  **a quarter** of what L 613 recorded.
+  **WHAT IT BUYS**: |gap| to the donors on lows/day **0.181 → 0.023** (1.054 against 1.077, essentially
+  exact), t54 **0.066 → 0.030**, and TDD **3.705 → 2.791** (−0.91 U/day toward the donors' 38.83) —
+  the direction L 577 derived, though well short of the ~3.1 U/day it predicted.
+  **WHAT IT COSTS, stated rather than buried**: the level-linked rows OVERSHOOT, each crossing from just
+  below the donors to further above — t70 1.603 → 1.862 (donors 1.673), TIR 71.28 → 72.86 (71.66),
+  bg_mean 151.78 → 149.19 (151.41), t180 25.73 → 24.16 (25.58). One displacement, absorbed by the
+  weighted score, but not nothing.
+  **STILL NOT FULLY PRINCIPLED**: 0.92 was a stand-in for the four DISABLED life modulators, and 1.0
+  removes the fudge without switching them on. One fewer unexplained scalar, not a closed question.
+  **OWED**: MODEL_GUIDE § 10's match-target table is still `kd2`-era and now two references stale.
+  **Revert** by dropping `si_norm=1.0` back to `si_norm=0.92`.
+
+- **Previous reference** (2026-12-03): **nr2** — the first reference of this model with **NO RESIDUAL LAYER**
   (runs/2026-10-31-additive-gesplit; templates `templates_pilot_resid_nr2.csv`, which carries no `resid_m`,
   `resid_f`, `resid_b` or `resid_d` column at all; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
   `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`

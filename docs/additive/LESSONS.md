@@ -10514,3 +10514,31 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      hepatic form could not expose and the Hill form does, and which is the live suspect for job 551's
      7.6 mg/dL level drop. It is queued behind the A6 form rather than done now, because changing the
      calibration while the body's form is still moving would confound both.
+
+813. **FIVE CANDIDATES WERE CLOSED BY THE `resid_m` REFIT AND THE REFIT NO LONGER EXISTS — audit the
+     declines, do not re-propose them one at a time.** L 725 states it in the overlay's own words: "the
+     `resid_m` refit that has killed seven gains (L 604, 629, 639, 667, 710) is handing back a fifth of
+     the score". `resid_m` was deleted on 2026-12-03 (L 798, 799), so for every one of those the RECORDED
+     reason for decline is now unavailable. That is not the same as the candidate passing — several may
+     fail on their own merits — but it means the record's verdict cannot be cited against them.
+     | candidate | recorded reason | transfers to a drift-free body? |
+     |---|---|---|
+     | `si_norm` 1.0 (L 597, 613) | the refit takes the insulin straight back; damped change half | **NO — re-run as job 552 and it PASSES, now the reference `nr3`** |
+     | `act_frag` (L 705) | tier-1 gain reversed after a converged refit, "the fourth gain to die" | **NO — job 553** |
+     | `pump_off` (B16, L 710) | tier 1 better on all three draws unrefit, "the gain REVERSED" | **NO** |
+     | `kabs_m` 1.14 (L 629) | the paired TDD gain "is level-mediated and returns on refit" | **NO** |
+     | `unl_mult` 0.70 (L 604) | "the refit restores the level and the insulin both" | **NO** |
+     | `act_k` 1.5 (L 667) | paired fidelity, AFTER a refit that held the level | partly — weakest case |
+     | `sg_kappa` 0.15 (L 639) | holding the mean cost `resid_m` −20.43 mg/dL/h of drift, widening both tails and doubling the lows | **NO — and it is the one that matters most** |
+     **`sg_kappa` IS THE ONE TO RUN.** The overlay calls it "the only mechanism that has ever closed the
+     damped change response" (e-pool mean 1.33 -> 1.06, TIR 1.28 -> 1.06). It was declined because the
+     refit paid for the lost restoring force with 12.7 mg/dL/h of EXTRA CONSTANT DRIFT. On a drift-free
+     body there is no drift to deepen: the arm would run high instead, a different and possibly cheaper
+     failure — and what it buys is exactly the row every A6 configuration has been losing.
+     **THE METHOD LESSON, which is the durable part.** When a fitted layer is REMOVED, every verdict that
+     the layer mediated expires with it, and the expiry is invisible because the lesson text still reads
+     as a finding. Before proposing anything new after deleting a fitted term, **re-read the declines
+     first** — two of the three things worth running today came out of this audit rather than out of a
+     new idea. And SEQUENCE them: `si_norm` 1.0 and `act_frag` both act by adding glucose disposal, so
+     measuring each against the OLD reference and adopting both would double-count. `act_frag` is being
+     re-based on `nr3`.
