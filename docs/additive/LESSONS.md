@@ -9589,3 +9589,51 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      71.655. So its cohort defect is UNDER-producing lows and over-producing TIR — the signature of having
      removed `resid_m`'s negative drift, which is what generated them (L 684). A candidate for this base
      should ADD low time toward the donors, which is the opposite of what I registered.
+
+785. **A4c `flow_sd` 0.5 — THE DIFFERENTIAL PREDICTION LANDED EXACTLY, AND THE REGISTERED FALSIFIER FIRED ON
+     DISPERSION. The component is correctly sized and L 522's rejection was BASE-SPECIFIC, not a fault of
+     the component.** Job 514, six arms at matched n 112, seeds 1000 / 5000 / 9000, both bases against their
+     own controls. Gates passed: `flow_sd` absent from every arm's set string so `world.py:765`'s evidenced
+     0.5 default applies, and a majority of the 112 names differ per draw.
+     | row | donors | kd2 | kd2+flow | 3term | 3term+flow |
+     |---|---|---|---|---|---|
+     | lows/day | 1.077 | 1.069 | 1.222 | 0.878 | **1.083** |
+     | t70 | 1.673 | 1.919 | 2.168 | 1.368 | 1.815 |
+     | t54 | 0.215 | 0.203 | 0.294 | 0.146 | 0.233 |
+     | TIR | 71.655 | 70.065 | 67.997 | 73.882 | 70.682 |
+     | bg_mean | 151.413 | 153.330 | 156.150 | 149.198 | 152.051 |
+     | bg_cv | 34.751 | 37.278 | 37.757 | **34.661** | 36.135 |
+     | TDD | 38.830 | 42.857 | 43.360 | 42.907 | 44.328 |
+     **THE DIFFERENTIAL PREDICTION — registered in advance and the strongest claim here**: the SAME
+     component should HELP the `resid_m`-free base and HURT kd2, because the two sit on opposite sides of
+     the donors on the low side. Observed: **3term 5 of 7 rows closer to the donors, kd2 0 of 7.** And the
+     sizes were derived before the run from L 522's own +0.13 to +0.29 lows/day: predicted lows 1.01-1.17
+     and observed **1.083** against the donors' 1.077 (a gap of 0.006), predicted t70 1.57-1.82 and observed
+     1.815. t54 (0.233 against a predicted 0.17-0.19) and TIR (70.682 against 72-73) landed just outside.
+     So A4c at its own evidenced value is correctly sized for a body without the residual drift, and
+     L 522's rejection was about the BASE it was tested on — which carried `resid_m`, whose negative drift
+     already supplied the lows (L 684, L 784).
+     **THE FALSIFIER FIRED, and the two clauses are NOT of equal quality — stated so the next reader can
+     see which to keep.** (a) **Dispersion: well-specified and genuinely failed.** `bg_cv` 34.661 ->
+     **36.135** against a registered bar of 35.75, taking its gap to the donors from **0.090 to 1.384** —
+     the three-term base's one essentially-exact row, broken. Same sign on all three draws (35.567 /
+     36.364 / 36.476). This is L 678's identity again: added `sigma` with `lam` untouched. (b) **Overshoot:
+     mis-specified.** I wrote "any low-side row overshooting past the donors' value", and lows/day crossed
+     by **0.006** — landing on the target, not overshooting it — with t70 over by 0.142 (inside the 0.358
+     draw sd) and t54 by 0.018, every one of them CLOSER than before. A falsifier must not penalise hitting
+     the target; the right form is "overshooting by more than the prior gap, or more than the draw sd".
+     **I am not using (b) to rescue the candidate**: (a) is decisive on its own, TDD moves away (gap 4.077
+     -> 5.498, and TDD is the one established bias, L 602), and the bar was set in advance.
+     **NOT AN ADOPTION, AND THE CAVEAT MATTERS: these are seven RAW cohort medians, not the weighted score**
+     (70 rows, tier weights) that adoptions are judged on, which was not run. On this partial instrument the
+     summed |gap| is 3term+flow **8.659** < 3term **9.181** < kd2 **10.328** < kd2+flow 16.650 — so the
+     `resid_m`-free base plus a restored evidenced default is the closest of the four to the donors on these
+     rows, with FEWER unexplained terms than the reference. That is a reason to run the real scorer on it,
+     not a result that replaces it.
+     **WHAT THE REFERENCE'S `--set` STRING IS DOING, which is the generalisable point.** It zeroes
+     `flow_sd` (evidenced, A4c, an adopted default since 2026-10-20), zeroes `graze_keep`, holds `si_norm`
+     at 0.92 as a stand-in for the four disabled life modulators, and pins `p_log_pro` / `p_log_rescue` at
+     0.12 over a measured per-donor column (L 781). Each is an unexplained suppression of something
+     evidenced, and at least one of them — `flow_sd` — was suppressed because it over-produced lows **on a
+     base whose lows came from the residual drift**. Removing `resid_m` changes what every one of those
+     suppressions is worth, so they should be re-tested as a set rather than individually inherited.
