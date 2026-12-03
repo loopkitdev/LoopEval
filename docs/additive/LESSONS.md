@@ -10059,3 +10059,36 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      by which it buys the level rests on behaviour Romeres does not speak to. **State which paper constrains
      which property** — a citation that fixes a parameter's CENTRAL VALUE is routinely read, by me here, as
      if it also fixed the shape around it.
+
+801. **WE CITE THE WRONG COLUMN OF ROMERES' TABLE 2, AND `egp_share`'s EVIDENCE IS OVER-APPLIED IN FOUR
+     WAYS.** Pete asked (2026-12-03) whether we may have been over-applying the Romeres evidence. We were,
+     and the first of the four is a straight citation error visible in the paper's own numbers.
+     **(1) THE NUMBER UNDER THE NAME "NADIR" IS THE WINDOW AVERAGE.** `evidence/13` and COMPONENTS A5/A6
+     both read "meal EGP nadir (44 ± 17%)". In Romeres' Table 2 (µmol/kgFFM/min) the T1D adults go
+     **baseline 12.8 ± 2.5 -> nadir 4.2 ± 2.4**, so the nadir is **32.8% of basal = 67% suppression**, and
+     the "−44 ± 17" sits in a separate *suppression %* column. The non-diabetic row proves the two are not
+     the same quantity: nadir 2.1 from 16.5 is **87%** suppression while that column reads **60%**. Our own
+     file states the resolution a few lines below the table without connecting it — "average suppression
+     over 0–300 min is 1711/300 = 1.03 mg/kgFFM/min, about 45% of basal" — i.e. a WINDOW AVERAGE.
+     **The consequence points the opposite way to the current reference.** The model is tuned so its
+     "tracer-comparable nadir" reads **0.50** at `egp_share` 0.8, compared against "Romeres 0.44". If 0.50
+     is the fraction of basal EGP remaining at the nadir, the target is **0.33**, so the model
+     UNDER-suppresses and a correct match would push the share **UP**, not down — while `nr2` runs it at
+     **0.62**, below even the old band (L 796). The reference's measured behaviour is unaffected (it passed
+     its bars on outcomes), but the justification for 0.62 does not hold.
+     **(2) A NADIR IS ONE POINT OF ONE PATHWAY UNDER ONE CONDITION** — post-meal with a prandial bolus, so
+     high insulin — used to fix a structural split that governs insulin action across the whole operating
+     range, including basal and hypoglycaemia, where the hepatic/peripheral balance is known to differ
+     (hepatic dominates at low insulin, peripheral at high).
+     **(3) MATCHING A NADIR BY TUNING THE SHARE IS UNDER-DETERMINED**: the depth depends jointly on
+     `egp_share`, `p2E`, the saturation offset, the clip and the insulin exposure, so several combinations
+     reproduce the same nadir and hitting it identifies none of them.
+     **(4) THE SATURATION IT TRADES AGAINST IS NOT ROMERES-EVIDENCED** (L 800) — Hovorka's structure with an
+     internally fitted offset — yet the saturation asymmetry is exactly the mechanism by which the share
+     moves the glucose level.
+     **WHAT WOULD ACTUALLY CONSTRAIN IT**: tracer clamp studies measure the hepatic/peripheral split
+     directly at several insulin levels, which would pin the share AND its insulin-dependence instead of one
+     post-meal endpoint. That is the evidence request to commission before touching `egp_share` again.
+     **METHOD RULE: when a citation fixes a parameter, quote the paper's own row and column and check it
+     against a second row of the same table.** One division (nadir / baseline) on the ND row would have
+     caught this at the time, and the number has been carried in two state documents since 2026-10-16.
