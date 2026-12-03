@@ -9443,3 +9443,41 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      (`gb_own`, the donor's own quiet-night level) plus TWO cohort constants (`egp_share` 0.62 at its
      evidenced floor, `unl_mult` 0.933). L 775-778's claims are sound as published; this entry records what
      the alternative coordinate would have cost.
+
+780. **THE VARIABILITY HALF OF `resid_m`'s JOB IS NEAR THE MEASURABLE CEILING ALREADY, AND THE GAP TO 1.000
+     IS NOT CLOSABLE FROM THIS COHORT — a bound on the GOAL, not on a candidate.** Measured with no new
+     compute (`runs/2026-12-03-additive-noresid/timing_power.py`, `var_ceiling.py`).
+     **(1) The target is real, not noise.** The donors' own `bg_cv` is a highly reliable per-person trait:
+     half-vs-half over their 13-day blocks gives **r +0.945** (n 206), full-record reliability 0.972. So
+     the transfer deficit is a genuine target and not measurement noise — worth establishing before
+     spending anything on it.
+     **(2) But donor-MEASURABLE covariates cannot explain much of it.** Ridge with 5-fold CV, 20 random
+     fold splits, 54 donor-measured covariates (all of `BEHAVIOR_COLS` plus the measured physiology, with
+     every column fitted to a glucose statistic EXCLUDED — `resid_*`, `csf_sd_mult`, `csf_geq_mult`,
+     `egp_share_own`, `lvl_isf_mult`): held-out **R2 0.443 +- 0.029** against an in-sample 0.691, so the
+     best twin-donor correlation ANY term keyed to this data could reach is **sqrt(R2) = 0.666**.
+     (Unwinsorised it reads 0.348; winsorising the covariates at 1/99 is what lifts it, so quote 0.443 and
+     note the extremes were hurting the fit. The matmul warnings are the spurious ones of L 726 — finiteness
+     asserted, max |z| 7.6.)
+     **(3) kd2 already achieves 87% of that ceiling.** On its own four `tmpl_cycle` arms (`cyA0-3`, all 168
+     donors, 4 instances each) the twin-donor `bg_cv` correlation is **r +0.576** with slope 0.615 — against
+     the measurable ceiling of 0.666. So there is roughly **13% of headroom for any measured named term**,
+     and `resid_m` is currently supplying a large share of what is achieved. **Keep the two statistics
+     distinct**: slope 1.000 is a SCALE target and `r` is the ACCURACY one, and since slope = r x
+     (sd_twin / sd_donor) a term could hit slope 1.0 at low `r` purely by inflating twin variance — which
+     is noisy transfer dressed as accurate transfer, and is what a residual amplitude would buy.
+     **(4) The measured behavioural drivers are already roughly right-sized, so there is no mis-sizing
+     lever.** Regressing each side's `bg_cv` on the SAME measured driver: `clk_d_sd` (dinner timing
+     irregularity) donors 4.638 [2.88, 6.38] against twins 2.999 [1.21, 4.80] (ratio 0.647), `clk_l_sd`
+     4.728 against 5.477 (1.158), `clk_b_sd` 2.862 against 0.849 (0.297). **Every CI overlaps and the
+     directions are inconsistent** — lunch is OVER-sized — so nothing is established as mis-sized.
+     `meal_size_logsd`'s ratio of 10.05 is meaningless: both slopes straddle zero (donors 0.827
+     [-10.58, +12.28]). Note which family carries donor variability at all: meal TIMING does (rho vs donor
+     `bg_cv` +0.381 / +0.295 / +0.187 for dinner / lunch / breakfast) and meal SIZE does not
+     (**-0.006**, spread only 1.38x p90/p10) — so a meal-size-variability component would be aimed at
+     nothing.
+     **CONSEQUENCE FOR THE GOAL.** `resid_m`'s LEVEL role is replaceable by named measured terms (L 775,
+     778: held-out per-donor level 10.45 against 13.1, and the change half IMPROVES). Its VARIABILITY role
+     is not, because the information needed is not in the donation — L 688's pipeline limit, now with a
+     number on it. Do not spend further arms looking for a named variability carrier in this cohort;
+     closing that half needs new data (activity, heart rate, sleep, sex, illness), not a new mechanism.
