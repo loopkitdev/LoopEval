@@ -10092,3 +10092,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **METHOD RULE: when a citation fixes a parameter, quote the paper's own row and column and check it
      against a second row of the same table.** One division (nadir / baseline) on the ND row would have
      caught this at the time, and the number has been carried in two state documents since 2026-10-16.
+
+802. **RIZZA 1981's DOSE-RESPONSE SAYS `egp_share` IS ~3x TOO HEPATIC, WHICH REVERSES WHAT L 801 CONCLUDED
+     ABOUT THE DIRECTION.** Pete asked (2026-12-03) whether we have tracer clamp studies measuring the
+     hepatic/peripheral split. We did not; this is the canonical one and it was never in the evidence base.
+     **Rizza RA, Mandarino LJ, Gerich JE. "Dose-response characteristics for effects of insulin on
+     production and utilization of glucose in man." Am J Physiol 1981;240(6):E630-9
+     [checked, ABSTRACT only — full text NOT read].** 15 healthy subjects, insulin infused 8 h at sequential
+     rates 0.2 -> 5.0 mU/kg/min (2 h per rate), production and utilization measured isotopically:
+     * glucose PRODUCTION fully suppressed at ~**60 µU/mL**, half-maximal at **29 µU/mL**;
+     * glucose UTILIZATION maximal **10-11 mg/kg/min**, reached only at **200-700 µU/mL**, half-maximal at
+       **55 µU/mL**;
+     * maximal effects at 11% (production) and 49% (utilization) receptor occupancy — "the liver is more
+       sensitive to insulin than peripheral tissue".
+     **THE DERIVATION [MINE, not the paper's].** Sensitivity and amplitude pull opposite ways and amplitude
+     wins. The hepatic arm can contribute at most all of basal EGP (~2.25 mg/kg/min); the insulin-stimulable
+     peripheral arm is ~8.5 (10.5 max less ~2.0 basal), **3.8x larger**. Reading the half-maximal values as
+     Michaelis constants, the hepatic share of the MARGINAL effect `d(effect)/dI` is **0.303 / 0.279 / 0.246
+     / 0.225 / 0.189** at 5 / 10 / 20 / 30 / 60 µU/mL, and the total-effect share is 0.31 / 0.28 / 0.26 at
+     10 / 30 / 60. The model's `egp_share` is defined "on the linear part" with `si_d` calibrated so the
+     total per-unit drop equals the person's ISF, so the marginal share is the comparable quantity. **Our
+     draw U(0.70, 0.90) is therefore ~3x the literature value.**
+     **THIS REVERSES L 801's DIRECTIONAL CONCLUSION.** There I argued that reading Romeres' nadir correctly
+     (0.33 of basal, not 0.44) means the model UNDER-suppresses and the share should go UP. On this far
+     better-targeted evidence the share should go substantially DOWN, and `nr2`'s **0.62 moves TOWARD the
+     literature** — just nowhere near far enough. The L 801 argument was calibrating one under-determined
+     endpoint; this calibrates the quantity itself. **The T1D case points the same way and further**:
+     Romeres' post-meal EGP floors at 33% of basal where Rizza's IV insulin abolished production by
+     60 µU/mL, which is hepatic under-insulinization from the subcutaneous route (Gregory 2020, already in
+     `evidence/13`) — so a T1D hepatic share should sit BELOW Rizza's healthy figure.
+     **CAVEATS, because this is a core component and the claim is large**: abstract-level reading, full text
+     not obtained; the Michaelis form is my interpretation of "half-maximal" rather than the paper's stated
+     curve; basal EGP 2.25 and basal utilization 2.0 are my assumptions (the conclusion is robust because
+     the amplitude ratio dominates); healthy subjects on IV insulin, not T1D on subcutaneous. **Get the full
+     text before changing the parameter** — and note that moving `egp_share` from ~0.8 to ~0.25 is a large
+     change to a core term that will move everything, so it needs its own arm, its own registered bar, and
+     a re-run of the natural-experiment half, not a quiet edit.

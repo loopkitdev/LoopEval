@@ -39,6 +39,17 @@ The deciding argument is the error budget. Over-parameterised physiology (UVA/Pa
 glucose kinetics, hepatic insulin extraction, glucagon kinetics) cannot be identified from
 real-world data. It therefore adds parameters that come from priors, not from the donor, and its
 fidelity gains are small next to carb-count error, meal-timing error and day-to-day SI variability
+> **The hepatic/peripheral SPLIT of insulin action is evidenced and we are ~3x off it (added 2026-12-03,
+> L 802).** Rizza RA, Mandarino LJ, Gerich JE, *Am J Physiol* 1981;240(6):E630-9, doi:10.1152/ajpendo.1981.240.6.E630
+> **[checked, abstract only]** — 15 healthy adults, insulin 0.2→5.0 mU/kg/min in 2-h steps, isotopic
+> production and utilization. **Half-maximal EGP suppression 29 µU/mL vs half-maximal utilization 55 µU/mL;
+> production fully suppressed by ~60 µU/mL; utilization maximal 10-11 mg/kg/min only at 200-700 µU/mL.** The
+> liver is the more SENSITIVE arm but much the smaller in AMPLITUDE (at most ~2.25 mg/kg/min of basal EGP
+> against ~8.5 of insulin-stimulable uptake), so the hepatic share of the marginal effect works out at
+> **0.22-0.28** across 10-60 µU/mL against the model's draw of **U(0.70, 0.90)**. T1D on subcutaneous
+> insulin should sit lower still (hepatic under-insulinization, Gregory 2020; `evidence/13`). Full text not
+> yet obtained — see L 802 for the derivation and its assumptions before acting on this.
+
 (CV 17–31%, §5.2). Some parts of the model decide the low tail, though: the EGP floor, saturating
 disposal, the insulin-action tail and the counter-regulation and rescue-carb kinetics. A purely
 linear model (Loop's effect model, Tidepool's SimpleMetabolismModel) gets those wrong in the
