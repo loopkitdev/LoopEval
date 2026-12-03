@@ -55,8 +55,6 @@ def _one(args):
                           egp_own=bool(enable.get("egp_own", False)),   # L 769: per-person hepatic/peripheral split
                           basal_fit=bool(enable.get("basal_fit", False)),
                           gb_own=bool(enable.get("gb_own", True)),     # ON since L 818: each donor's MEASURED quiet-night glucose
-                          ge_split=bool(enable.get("ge_split", False)),   # glucose effectiveness from named parts (LESSONS 548)
-                          ge_spare=bool(enable.get("ge_spare", False)),   # A1c alone: uptake falling below 81 (LESSONS 561)
                           suspend_own=bool(enable.get("suspend_own", True)),   # default since 2026-10-19 (LESSONS 232)
                           night_add=bool(enable.get("night_add", True)),   # night need added on top; default since 2026-10-19 (LESSONS 263)
                           night_own=bool(enable.get("night_own", False)),   # body night need from the donor's steady nights (LESSONS 251); off since 2026-10-19: the evening's own fat carries it (LESSONS 370)
@@ -88,6 +86,12 @@ def _one(args):
         return seed, f"FAIL {e}"[:200]
 
 
+# experiment switches deleted on 2026-12-03 with their code (L 819); each arm stays reproducible from its own frozen tree
+REMOVED = set("""kabs_m meal_lag ge_beta sg_rate sg_rate_tau sg_km sg_g0 sg_h_lo sg_h_lo_ins pro_g_own pro_shift ov_dur_own act_rho
+meal_slow meal_wave2 meal_wave2_delay ge_spare ge_split ex_dur_cap unent_light unent_split entry_size_b kappa_ins ex_up_mult
+cr_tau_off met_own""".split())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20)
@@ -110,6 +114,9 @@ def main():
     if bad: ap.error(f"--enable/--disable take switch names, not values: {bad}. Pass numeric overrides in --set.")
     if "resid" in (a.enable + "," + a.disable).split(","):
         ap.error("`resid` switches nothing: the residual layer was deleted on 2026-12-03 (L 798, 799). Drop it.")
+    gone = sorted(set(k.split("=")[0] for k in (a.enable + "," + a.disable + "," + a.set).split(",") if k) & REMOVED)
+    if gone: ap.error(f"removed in L 819 (declined / null experiments): {gone}. A removed key would run as its own control "
+                      f"without a word; use the frozen tree that arm was measured on.")
     enable.update({k: True for k in a.enable.split(",") if k})
     enable.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.set.split(",") if "=" in kv})
     root = Path(a.out); root.mkdir(parents=True, exist_ok=True)

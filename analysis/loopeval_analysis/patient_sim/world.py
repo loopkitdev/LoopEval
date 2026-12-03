@@ -154,9 +154,6 @@ class World:
         _db = float(enable["dose_beta"]) if enable and _num(enable.get("dose_beta")) else 0.1
         if _db != person.body.dose_beta:
             person = copy.copy(person); person.body = person.body.scaled(dose_beta=_db)
-        if enable and enable.get("kappa_ins"):
-            # experiment (LESSONS 292): insulin-dependent κ (Best 1981)
-            person = copy.copy(person); person.body = person.body.scaled(kappa_ins=1.0)
         if enable and enable.get("ceiling_speed"):
             # experiment (LESSONS 150): the meal's own speed scales the stomach's energy ceiling
             person = copy.copy(person); person.body = person.body.scaled(ge_cap_speed=1.0)
@@ -167,15 +164,6 @@ class World:
             # experiment (LESSONS 301): the energy ceiling × m for everyone, the person's spread kept (Km fixed, so kempt follows)
             person = copy.deepcopy(person); m_ = enable["ge_kcal_mult"]
             person.body = person.body.scaled(ge_kcal_max=person.body.ge_kcal_max * m_, kempt=person.body.kempt * m_)
-        if enable and _num(enable.get("ge_beta")):   # Elashoff power-exponential emptying shape (L 591)
-            person = copy.copy(person); person.body = person.body.scaled(ge_beta=float(enable["ge_beta"]))
-        if enable and _num(enable.get("kabs_m")):
-            # GUT absorption alone, unlike `meal_k` which scales emptying with it (L 627). The default 0.05 was
-            # calibrated to the donors' LABELLED small pulses, a target the stale-label fix moved (L 626); Dalla Man
-            # identifies 0.057 and UVA/Padova 0.21 +/- 0.21. kabs sets the appearance TAIL, so it is the lever for
-            # the corrected duration and peak-height rows that gastric order barely touches.
-            person = copy.deepcopy(person)
-            person.body = person.body.scaled(kabs=person.body.kabs * float(enable["kabs_m"]))
         if enable and _num(enable.get("ge_kcal")):
             person = copy.deepcopy(person)        # gastric-emptying energy ceiling, kcal/min (the body and behavior both read it)
             person.body = person.body.scaled(ge_kcal_max=enable["ge_kcal"])
@@ -274,17 +262,10 @@ class World:
         person.traits["entry_win"] = bool((enable or {}).get("entry_win", True))      # default since 2026-10-19 (LESSONS 345)
         # per-person aerobic capacity from the donor's own recorded workout intensity instead of the lnN(9, 0.25)
         # prior, for the donors who record them (templates.add_metmax_own; L 631)
-        person.traits["met_own"] = bool((enable or {}).get("met_own", False))
         self.beh_traits = person.traits.get("behavior") or sample_behavior_traits(r_beh, person)
         if person.traits.get("beh_set"):     # diagnostic trait overrides carried on the Person (the plant runs in its own process)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             for k_, v_ in person.traits["beh_set"].items(): setattr(self.beh_traits, k_, v_)
-        if enable and _num(enable.get("meal_slow")):
-            self.beh_traits.meal_slow_frac = enable["meal_slow"]
-        if enable and _num(enable.get("meal_wave2")):      # A10c second gastric wave (L 573)
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.meal_wave2 = float(enable["meal_wave2"])
-        if enable and _num(enable.get("meal_wave2_delay")):
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.meal_wave2_delay = float(enable["meal_wave2_delay"])
         if enable and _num(enable.get("main_w")):
             self.beh_traits.main_weight = enable["main_w"]
         if enable and _num(enable.get("meal_fast")):
@@ -301,8 +282,6 @@ class World:
             self.beh_traits.meal_drink_share = float(enable["meal_drink_share"])
         if (enable or {}).get("count_brazeau", True):   # default since 2026-10-19 (Brazeau 2013; LESSONS 304); --disable count_brazeau
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.count_size = "brazeau"   # LESSONS 146
-        if enable and _num(enable.get("pro_shift")):
-            self.beh_traits.pro_onset = self.beh_traits.pro_onset + float(enable["pro_shift"])   # LESSONS 126
         if enable and enable.get("own_clock"):
             self.beh_traits.own_clock = True
         if enable and _num(enable.get("clk_sd_mult")):      # within-person meal-clock regularity (L 731)
@@ -364,47 +343,16 @@ class World:
             self.beh_traits.pro_glc = enable["pro_glc"]
         if enable and enable.get("ge_full_kcal"):
             self.beh_traits.ge_full_kcal = True
-        if enable and enable.get("unent_light"):
-            self.beh_traits.unent_light = True
-        if enable and enable.get("unent_split"):
-            self.beh_traits.unent_split = True
-        if enable and _num(enable.get("entry_size_b")):
-            self.beh_traits.entry_size_b = enable["entry_size_b"]
         if enable and enable.get("ex_mets"):
             self.beh_traits.ex_mets = True
-        if enable and enable.get("ex_dur_cap"):      # C5 intensity capped by session length (LESSONS 554)
-            self.beh_traits.ex_dur_cap = True
         if enable and "ex_cap_fit" in enable:        # that cap + METmax raised to what the person's sessions need.
             # Honour an explicit False: the trait defaults True since 2026-11-01, and a set-True-only branch made
             # `--disable ex_cap_fit` a silent no-op, so the previous reference could not be reproduced (L 580)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             self.beh_traits.ex_cap_fit = bool(enable["ex_cap_fit"])
-        if enable and _num(enable.get("meal_lag")):    # gastric lag phase, minutes (L 595)
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.meal_lag = float(enable["meal_lag"])
-        if enable and enable.get("pro_g_own"):       # proactive snack size from the donor's own low-onset pulse (L 588)
-            # the assignment happens HERE, not in sample_behavior_traits: that has already returned by now, so a
-            # flag-only branch there would never fire (the ex_cap_fit / ov_dur_own wiring bug, L 580, 586)
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.pro_g_own = True
-            if np.isfinite(self.beh_traits.low_pro_g):
-                from .behavior import LABEL_PRO_F
-                g0 = self.beh_traits.pro_grams
-                self.beh_traits.pro_grams = float(np.clip(self.beh_traits.low_pro_g * LABEL_PRO_F, 6.0, 40.0))
-                # the donors eat bigger AND less often at a low (0.548 pulses/h below 80 at 30 g against the twins'
-                # 0.672 at 24 g), holding ~16.4 g/h; sizing alone raised the carbohydrate ~25% and the TDD gap with
-                # it (L 588), so the refractory stretches by the same factor to conserve grams per hour below 80
-                if self.beh_traits.pro_carb_fix and g0 > 0:
-                    self.beh_traits.pro_refractory = float(np.clip(
-                        self.beh_traits.pro_refractory * self.beh_traits.pro_grams / g0, 10.0, 240.0))
-        if enable and "ov_dur_own" in enable:        # override length from the donor's own spread (L 586); default True
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.ov_dur_own = bool(enable["ov_dur_own"])
         if enable and _num(enable.get("ex_min")):        # usual session length, minutes (L 567)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             self.beh_traits.ex_minutes = float(self.beh_traits.ex_minutes * enable["ex_min"] / 40.0)
-        if enable and _num(enable.get("act_rho")):       # day-to-day persistence of everyday activity (L 584)
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.act_rho = float(enable["act_rho"])
         if enable and _num(enable.get("ex_headroom")):   # METs of capacity above the usual session (L 564)
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.ex_headroom = float(enable["ex_headroom"])
         if enable and enable.get("sleep_own"):
@@ -540,8 +488,6 @@ class World:
         # C1 / C2 sizes against T1DEXI (experiment, off; LESSONS 494): ex_up_mult scales the insulin-independent uptake
         # (ex_uptake, a [J] median), ex_alpha sets the acute SI boost per unit intensity (Romeres 2021: 2.0). Both reach the
         # activity-carbs probe, so the person still eats for the activity their body now spends
-        if enable and _num(enable.get("ex_up_mult")):
-            person.body = person.body.scaled(ex_uptake=person.body.ex_uptake * enable["ex_up_mult"])
         self.ex_alpha = float(enable["ex_alpha"]) if enable and _num(enable.get("ex_alpha")) else None
         # C2 saturating in intensity, k 0.1 (default since 2026-10-23, LESSONS 495; --set ex_sat=0 restores the linear α·Y)
         self.ex_sat = float(enable["ex_sat"]) if enable and _num(enable.get("ex_sat")) else 0.1
@@ -725,14 +671,7 @@ class World:
         if enable and enable.get("counterreg") is False: bp = bp.scaled(cr_max=0.0)
         if enable and _num(enable.get("cr_mult")): bp = bp.scaled(cr_max=bp.cr_max * enable["cr_mult"])   # LESSONS 166
         if enable and _num(enable.get("ge_order")): bp = bp.scaled(ge_order=int(enable["ge_order"]))  # L 617
-        if enable and _num(enable.get("sg_h_lo")): bp = bp.scaled(sg_h_lo=float(enable["sg_h_lo"]))  # A1b below basal (L 596)
         if enable and _num(enable.get("sg_kappa")): bp = bp.scaled(sg_kappa=float(enable["sg_kappa"]))  # insulin-independent uptake saturation (L 637)
-        if enable and _num(enable.get("sg_km")): bp = bp.scaled(sg_km=float(enable["sg_km"]))            # smooth (MM) form of the same term (L 641)
-        if enable and _num(enable.get("sg_g0")): bp = bp.scaled(sg_g0=float(enable["sg_g0"]))            # its full-strength threshold (L 641)
-        if enable and _num(enable.get("sg_rate")): bp = bp.scaled(sg_rate=float(enable["sg_rate"]))      # A1e rate-keyed restoring force (L 642)
-        if enable and _num(enable.get("sg_rate_tau")): bp = bp.scaled(sg_rate_tau=float(enable["sg_rate_tau"]))  # its averaging window (L 642)
-        if enable and "sg_h_lo_ins" in enable: bp = bp.scaled(sg_h_lo_ins=bool(enable["sg_h_lo_ins"]))   # L 599
-        if enable and _num(enable.get("cr_tau_off")): bp = bp.scaled(cr_tau_off=float(enable["cr_tau_off"]))  # L 601
         if enable and _num(enable.get("cr_g")): bp = bp.scaled(cr_g=float(enable["cr_g"]))   # A9 half-activation glucose (L 559)
         if enable and _num(enable.get("cr_tau")): bp = bp.scaled(cr_tau=enable["cr_tau"])   # experiment, LESSONS 274
         # X12 thyrotoxicosis (scenario, off): plasma insulin clearance × thyro_clear — 1.41 measured (1144 vs 812 ml/min,

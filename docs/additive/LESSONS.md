@@ -10672,3 +10672,16 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      each person's stream stays where the measured arms had it. **Gate: 16 of 16 people bit-identical in `truth.bg`**,
      the frozen nr5 tree with its full command against the new tree with `--enable rc_own` alone. Next, separately
      gated: delete the dead experiment hooks (`kabs_m` first).
+
+819. **26 DEAD EXPERIMENT SWITCHES DELETED WITH THEIR CODE — ~280 lines, 248 → 218 options, bit-identical at the
+     defaults.** The rule for what goes: an off-by-default branch whose experiment is recorded as declined, null or
+     closed — `kabs_m`, `meal_lag`, `ge_beta`, `sg_rate`(+tau), `sg_km`/`sg_g0`, `sg_h_lo`(+ins), `cr_tau_off`,
+     `kappa_ins`, `ge_split`, `ge_spare`, `ex_up_mult`, `meal_slow`, `meal_wave2`(+delay), `pro_g_own`, `pro_shift`,
+     `ov_dur_own`, `act_rho`, `unent_light`, `unent_split`, `entry_size_b`, `ex_dur_cap`, `met_own` — and the fields,
+     ODE branches and trait plumbing only they used. What stays: every ablation switch for an on-by-default component
+     (switchability is this role's goal, not clutter) and the hooks the overlay documents as usable tools. Gate: 16 of
+     16 people bit-identical in `truth.bg` against the published L 818 tree. **A deleted switch must be REFUSED, not
+     ignored**: `--set kabs_m=1.14` on the new tree would otherwise run as its own control with no error — the L 554 /
+     655 signature — so `cohort.py` carries a `REMOVED` set and stops with a pointer to the frozen tree. The open
+     `kabs_m` trade survives as a question about `kabs`'s DEFAULT (0.05 against Dalla Man's 0.057), one name for one
+     quantity.

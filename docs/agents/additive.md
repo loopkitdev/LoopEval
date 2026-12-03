@@ -328,6 +328,9 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
+- **26 DEAD EXPERIMENT SWITCHES ARE DELETED WITH THEIR CODE (L 819)** and `cohort.py` refuses their names; reproduce any of
+  those arms from the frozen tree it ran on. Kept: every ablation switch for an on-by-default component, and the documented
+  tools (`ex_abs`, `act_k`, `sg_kappa`, `ge_order`, `lvl_own`, `clk_sd_mult`, scenarios, strategy, `tmpl_cycle`, A6).
 - **THE REFERENCE IS NOW THE CODE'S DEFAULTS (L 818)**: `cohort.py --n 112 --days 14 --enable rc_own --bin <pinned copy>`.
   The flag string below is how nr5 was MEASURED and still reproduces it on the frozen trees; on the current tree `rcl_mult`
   and `pro_onset_add` are folded hooks that accept only the reference's own value and raise on any other, and `resid` is
@@ -381,7 +384,7 @@ session rather than me.
     −6.2 mg/dL as predicted (~5); change TIR unmoved at 1.19.
   - `pump_off` (B16) — **ADOPTED by Pete as nr5** (above): tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
     but change TIR **1.19 → 1.04** and mean glucose 151.40 against the donors' 151.41.
-  - `kabs_m` 1.14 — **OPEN, a trade for Pete**: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
+  - `kabs_m` 1.14 (the hook is REMOVED, L 819; adopting it now means setting `kabs`'s default to 0.057) — **OPEN, a trade for Pete**: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
     but change t70 **1.30 → 1.63** and t54 1.05 → 1.39, a large low-side move away from the field.
   Both open ones are what ground rule 9 asks for — change TIR back toward 1.0 — and neither is a clean pass.
 
