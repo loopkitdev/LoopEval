@@ -9902,3 +9902,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      unbolused entry (L 791) and the measurable-covariate ceiling is already 87% reached (L 780). **A
      fourth route would have to supply low time without adding `sigma`, without removing a glucose sink,
      and without per-donor information** — and nothing in the model or the donation does that.
+
+795. **I FILLED THE SHARED SIMBOX DISK AND KILLED MY OWN RUNNING JOB — 100% of 299 GB, 156 KB free, with
+     170 GB of it mine.** Job 528 (`ubk1`, the registered change-half test of the best-cohort-scoring
+     configuration) died with `OSError: [Errno 28] No space left on device` writing a `template.csv`,
+     having completed **1083 of 1176** sims. It never reached its gate and produced no score, so the arm
+     was deleted rather than scored — **1083 of 1176 would have scored silently on a 92% sample.**
+     **THE MISREAD THAT HID IT.** I checked progress with `ls <arm> | wc -l` and watched it climb to
+     1176/1176, and read that as done. `arm2.py` creates every event directory up front, so that count
+     measures DIRECTORIES CREATED, not sims finished. The honest counter is
+     `ls <arm>/*/*/truth.pkl | wc -l`, which read 1083. **Count the ARTEFACT, not the directory** — the
+     same rule as L 783's "assert you compared something", one level up.
+     **WHAT MADE IT POSSIBLE.** Six change arms at 8.3 GB each (`rcl1e`, `fce1`, `fwe2`, `oce1`, `poe1`,
+     `pob1`) plus 112 GB of cohort arms in one run dir. The overlay already carries the remedy — "keep the
+     summary CSVs, drop the traces; a cohort arm is ~814 MB, of which the `v0*` dirs are ~95%" — and
+     records that a full disk stops a running job mid-arm. I had read that entry and did not apply it,
+     because every arm I created still looked like one I might re-score. **A change arm has NO summary
+     CSVs**, so the trace IS the artefact and the rule above does not cover it: for those, the result lives
+     in the score log and LESSONS, and the traces are reproducible from the frozen tree.
+     **WHAT I FREED, and the rule going forward**: the invalid job-511 arms (discarded at L 783 and still
+     on disk), three smoke runs, the corrupted `ubk1`, and `oce1` / `poe1` whose numbers are recorded in
+     L 778 / L 792 — 32 GB. **Check `df` before queueing a job that writes 8 GB, and delete a discarded arm
+     when you discard it, not weeks later.** The job-511 arms had been formally declared invalid two hours
+     earlier and were still occupying 7 GB; that alone would have let 528 finish.
