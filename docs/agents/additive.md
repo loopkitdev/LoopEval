@@ -384,7 +384,7 @@ session rather than me.
     −6.2 mg/dL as predicted (~5); change TIR unmoved at 1.19.
   - `pump_off` (B16) — **ADOPTED by Pete as nr5** (above): tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
     but change TIR **1.19 → 1.04** and mean glucose 151.40 against the donors' 151.41.
-  - `kabs_m` 1.14 (the hook is REMOVED, L 819; adopting it now means setting `kabs`'s default to 0.057) — **OPEN, a trade for Pete**: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
+  - `kabs` 0.057 — **CLOSED, Pete kept 0.05 (L 820)**: measured as the new default in job 560, cohort level but change TIR 1.04 → 1.14, past the 1.13 ceiling. The `kabs_m` 1.14 arm below applied it after calibration and is NOT the same body: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
     but change t70 **1.30 → 1.63** and t54 1.05 → 1.39, a large low-side move away from the field.
   Both open ones are what ground rule 9 asks for — change TIR back toward 1.0 — and neither is a clean pass.
 

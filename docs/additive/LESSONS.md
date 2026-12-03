@@ -10685,3 +10685,22 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      655 signature — so `cohort.py` carries a `REMOVED` set and stops with a pointer to the frozen tree. The open
      `kabs_m` trade survives as a question about `kabs`'s DEFAULT (0.05 against Dalla Man's 0.057), one name for one
      quantity.
+
+820. **`kabs` STAYS 0.05: Dalla Man's 0.057 as the code default is cohort-level and moves the change response AWAY
+     from the field, and the published value is too weak an anchor to outweigh that (Pete 2026-12-03).** Job 560,
+     frozen tree with `kabs` 0.057 as the dataclass default against nr5, 10 paired draws: tier 1 +0.0022
+     [−0.0087, +0.0122], score −0.0030 [−0.0089, +0.0030], both including 0; mean glucose 151.40 → 150.70, t70
+     1.70 → 1.75. Change half, 588 e-pool events against `pqe1`, level-adjusted: mean 1.10 → 1.16, TIR 1.04 →
+     **1.14** (past the 1.13 ceiling), t70 1.40 → 1.51, t54 1.03 → 1.03 — every row that moves, moves away.
+     **It does NOT reproduce the `kabs_m` arm (L 813: change TIR 1.02)**, because a dataclass default also reaches
+     `person.py`'s calibration probes (`_probe_csf_effective` / `_probe_cr_true` build a `Parcel` from `bp.kabs`),
+     where the hook applied after calibration — so the carb sensitivity is calibrated against the faster gut and
+     the two are different bodies. A post-calibration hook and the default it stands for are not interchangeable;
+     measure the default itself before adopting. **Why the literature value does not win by default:** it was
+     identified in non-diabetic adults on a standardized lab meal, it is the gut step after Dalla Man's own
+     nonlinear stomach (two first-order steps in series trade off, so it is meaningful only beside their kmax
+     0.056, not beside our kcal-saturating stomach), our notes carry it "[unverified against Table 1]", and the
+     same model family's T1D simulator uses 0.021–0.58 (median 0.155) while ReplayBG's T1D prior is 0.0043 — a
+     ~100x range in which 0.05 against 0.057 is invisible. 0.05 is no better identified (fitted to labels since
+     redefined, L 626; the labelled duration moves x0.999 between them, L 627), so the change half is the only
+     discriminating measurement and it favors 0.05. The code comment now says so.

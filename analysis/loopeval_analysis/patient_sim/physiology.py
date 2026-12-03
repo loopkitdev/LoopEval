@@ -92,7 +92,7 @@ class BodyParams:
     #    1.0. L 715 reported a live median of 0.498 and that was an ARTEFACT of sampling people
     #    without the reference's enable dict - read the arm's own person.pkl, never re-sample.]
     kempt: float = 0.05            # initial (small-meal) emptying rate = Vmax/Km with Km 60 kcal (evidence/09)
-    kabs: float = 0.05             # gut absorption; a 25 g snack peaks at ~45 min as the donor pool's small pulses do
+    kabs: float = 0.05             # gut absorption: a calibration inside a ~100x literature range (Dalla Man 0.057 healthy, UVA/Padova T1D 0.021-0.58, ReplayBG 0.0043), not identified by our meal labels; kept over 0.057 on the change response (L 627, 820)
     hypo_empty_gain: float = 1.5   # φ_hypo = 1 + gain·σ((70 − G)/5)
     ge_kcal_max: float = 3.0       # Vmax, kcal/min, of saturating gastric emptying E = Vmax·S/(Km + S) with Km = Vmax/kempt
                                    # (0 = off, plain first-order): emptying is energy-rate limited, so a big meal empties
