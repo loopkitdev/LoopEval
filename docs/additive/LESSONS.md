@@ -9666,3 +9666,44 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      before it means anything.
      **WHAT WOULD SETTLE IT**: re-post-process kd2's three draws on this same tree and re-score, which is
      post-processing only and costs no simulation — the single cheapest open step in this line.
+
+787. **`resid_m` WAS DOING TWO JOBS, AND FOUR NAMED TERMS REPLACE BOTH: the four-term configuration is
+     LEVEL with kd2 on the weighted instrument with NO residual layer at all.** Pete's question — "after
+     removing the residual term and finding 3 other terms that replace it, we are still lacking lows?" —
+     is what located the second job. Jobs 514 / 520 / 522, scored on ONE post-processing tree.
+     **THE TWO JOBS.** `resid_m` held each donor's LEVEL, which `gb_own` + `egp_share` 0.62 + `unl_mult`
+     0.933 replace (L 775). But the fitted drift is mostly NEGATIVE (mean −10.075 mg/dL/h), so it was also
+     a persistent downward pull that MANUFACTURED the lows — and removing it takes them with it:
+     lows/day 0.878 against the donors' 1.077, t70 1.368 against 1.673, t54 0.146 against 0.215 (L 784).
+     **A4c `flow_sd` 0.5 supplies them from evidenced physiology instead**: lows/day **1.083** against
+     1.077, a gap of 0.006, at a size derived before the run from L 522's own +0.13 to +0.29 (L 785).
+     **LIKE FOR LIKE AGAINST THE REFERENCE — and kd2 reproduces its published numbers EXACTLY** (score
+     0.340 / 0.382 / 0.396 mean 0.3727, tier 1 0.1653 against the published 0.165), which is what makes
+     this comparison sound where L 786's was not:
+     | config | tier 1 | tier 2 | score |
+     |---|---|---|---|
+     | kd2 — **has `resid_m`** | 0.1653 | 0.4820 | 0.3727 |
+     | 3term — no residual layer | 0.2037 | 0.4780 | 0.3830 |
+     | **4term — + `flow_sd`** | **0.1627** | 0.5007 | 0.3797 |
+     Tier 1 −0.0027 and score +0.0070 against kd2, both inside the floor and far inside the draw scatter
+     (tier 1 sd 0.0598, score 0.0340, L 767). **"Level" is the honest word: neither better nor worse is
+     established at three draws.** `flow_sd`'s gain over the 3term base IS established — 10 paired draws,
+     tier 1 **−0.0507 [−0.0663, −0.0344]**, better on 9 of 10, with tier 2 **+0.0185 [+0.0096, +0.0283]**
+     and score −0.0075 [−0.0142, −0.0003] (job 520, pre-registered CI-excludes-0 test, passed).
+     **PER-PERSON TRANSFER, which corrects two things this record carried.** Twin statistic regressed on its
+     own donor's (1.000 = no compression), 3 draws, 145 donors: **LEVEL transfer is BETTER without the
+     residual** — `bg_mean` 0.785 [0.648, 0.923] for kd2 against **0.835** [0.703, 0.959] for the 4term,
+     which is where `gb_own` should show. And the DISPERSION difference is **NOT established**: `bg_cv`
+     0.642 [0.498, 0.795] against 0.493 [0.372, 0.619], CIs overlapping substantially — so L 777's "worse
+     variability transfer" is a point estimate, not a finding, and should be quoted that way. **`flow_sd`
+     does NOT restore it** (0.495 -> 0.493), exactly as its form predicts: a cohort-constant sd on a
+     per-person random stream raises the dispersion LEVEL without keying it to the donor. Closing the
+     transfer slope needs per-donor measured drivers, which L 780 bounds at 87%-of-ceiling already.
+     **WHAT IS AND IS NOT CLEAN ABOUT IT.** Gone: the residual layer entirely — `resid_m` 0 for all 168
+     pilot and all 457 e-pool donors, `resid_mult` 0, so neither the drift nor the fast/block/day parts.
+     Remaining calibration constants, stated so this is not oversold: `egp_share` 0.62 sits **AT** its
+     evidenced floor, which is a boundary and the L 606 warning sign in miniature; `unl_mult` 0.933 is a
+     fitted cohort scalar; `si_norm` 0.92 still stands in for the four disabled life modulators. By Pete's
+     adoption rule ("level on the measures but better explained is a win") this qualifies on the cohort
+     half — but the CHANGE half is what six previous arms failed, so job 521 measures it before this is put
+     as a decision.
