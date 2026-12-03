@@ -10128,3 +10128,52 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      text before changing the parameter** — and note that moving `egp_share` from ~0.8 to ~0.25 is a large
      change to a core term that will move everything, so it needs its own arm, its own registered bar, and
      a re-run of the natural-experiment half, not a quiet edit.
+
+803. **THE HEPATIC/PERIPHERAL SPLIT IS STRONGLY INSULIN-DEPENDENT: ~0.65 near basal and ~0.02 at bolus
+     levels, so a CONSTANT `egp_share` is the wrong FORM — and this corrects L 802, which corrected
+     L 801. I was wrong twice; the reasoning errors are the reusable part.** Pete commissioned the workup
+     (2026-12-03) after asking whether we had tracer clamp studies for the split. We did not; now we do.
+     **THE SOURCE THAT SETTLES IT. Gregory JM, Smith TJ, Slaughter JC, et al. "Iatrogenic Hyperinsulinemia,
+     Not Hyperglycemia, Drives Insulin Resistance in Type 1 Diabetes as Revealed by Comparison With
+     GCK-MODY." Diabetes 2019;68(8):1565-76, doi:10.2337/db19-0324, PMC6692813 [checked, full text]** —
+     two-step hyperinsulinaemic-euglycaemic clamp, n = 10 per group (control / GCK-MODY / T1D), insulin at
+     12 then 40 mU/m²/min, **both arms in the same units (mg/kg FFM/min)**, which is what Rizza's abstract
+     could not supply. Companion review: Gregory JM, Cherrington AD, Moore DJ, Diabetes 2020;69(5):837-47,
+     doi:10.2337/dbi19-0026, PMC7171956 [checked, partial].
+     | group | basal insulin µU/mL | P1 insulin | P1 EGP fall | P1->P2 Rd rise |
+     |---|---|---|---|---|
+     | control | 8.7 ± 2.9 | 21.1 | **1.7** [1.4, 2.0] | **12.1** [10.3, 14.0] |
+     | GCK-MODY | 8.5 ± 4.6 | 20.5 | 2.1 [1.7, 2.4] | 11.0 [9.1, 13.0] |
+     | **T1D** | **21.2 ± 10.5** | 28.1 | **1.9** [1.5, 2.2] | **8.5** [6.1, 10.9] |
+     **TWO REGIMES, in the paper's own words.** At P1 (~21-28 µU/mL) EGP falls 1.7-2.1 while Rd is "similar
+     across groups and only slightly increased" — the hepatic arm does nearly all the work, implying a
+     hepatic share of **~0.63-0.68**. From P1 to P2 (~75-80 µU/mL) Rd rises 8.5-12.1 while EGP is already
+     "near-complete" — the marginal hepatic share collapses to **~0.02**. So the model's `U(0.70, 0.90)` is
+     roughly defensible at basal-to-low insulin, where a Loop user spends most of their time, and badly
+     wrong at post-bolus levels. **`nr2`'s 0.62 sits near the low-insulin figure.** The defect is the
+     constant, not the value.
+     **MY TWO WRONG TURNS, both worth keeping.** (a) **L 801** argued from the corrected Romeres nadir that
+     the share should go UP. That was calibrating one under-determined endpoint. (b) **L 802** argued from
+     Rizza's "half-maximal utilization 55 µU/mL" read as a MICHAELIS CONSTANT that the marginal share is
+     0.22-0.28 and the model ~3x too hepatic. **That is refuted by direct measurement**: Michaelis with
+     K = 55 predicts 8.5 x 28/(55+28) = **2.9 mg/kg/min** of peripheral uptake at P1, against Gregory's
+     measured "only slightly increased". The real peripheral curve is far more THRESHOLD-LIKE than
+     Michaelis — which is Rizza's own "spare receptors, maximal effect at 49% receptor occupancy" — so a
+     Michaelis fit over-predicts the low-insulin peripheral arm and understates the hepatic share. **Do not
+     turn a reported half-maximal concentration into a Michaelis constant without a second point to check
+     the shape.** One directly measured low-dose step would have caught it, and did.
+     **AND THE T1D DIRECTION IS OPPOSITE TO WHAT I TOLD PETE.** T1D's hepatic share is HIGHER than
+     controls' — not because the liver does more (1.9 against 1.7, inside the CIs) but because muscle
+     resistance shrinks the peripheral arm (8.5 against 12.1, P = 0.018 vs control). Gregory 2020 agrees:
+     with sinusoidal insulin controlled, hepatic suppression shows "almost no difference" between T1D and
+     controls, while muscle sensitivity is 22-29% lower. So "subcutaneous insulin under-insulinizes the
+     liver, therefore the hepatic share is lower in T1D" — which I asserted at L 801 and L 802 — is wrong
+     on this evidence: the route raises PERIPHERAL insulin 2.5-fold and the resulting muscle resistance
+     RAISES the hepatic fraction.
+     **WHAT THIS MEANS FOR THE MODEL, and it is not a parameter edit.** The evidenced form is an
+     insulin-dependent split: hepatic-dominated near basal, saturating by ~60 µU/mL (Rizza), peripheral
+     taking over above that. The model already HAS a saturating hepatic signal (A6's
+     `clip(1 − sE·X_E, 0, 1+sE)`) — so the right change is to let the SPLIT follow from that saturation
+     rather than fixing it as a constant share, which is a structural change to A5/A6 needing its own arm,
+     its own registered bar and the natural-experiment half. The numbers to hit are in the table above.
+     **Not done, and not to be done quietly.**

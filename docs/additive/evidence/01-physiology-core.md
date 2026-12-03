@@ -39,8 +39,19 @@ The deciding argument is the error budget. Over-parameterised physiology (UVA/Pa
 glucose kinetics, hepatic insulin extraction, glucagon kinetics) cannot be identified from
 real-world data. It therefore adds parameters that come from priors, not from the donor, and its
 fidelity gains are small next to carb-count error, meal-timing error and day-to-day SI variability
-> **The hepatic/peripheral SPLIT of insulin action is evidenced and we are ~3x off it (added 2026-12-03,
-> L 802).** Rizza RA, Mandarino LJ, Gerich JE, *Am J Physiol* 1981;240(6):E630-9, doi:10.1152/ajpendo.1981.240.6.E630
+> **The hepatic/peripheral SPLIT of insulin action is evidenced and is strongly INSULIN-DEPENDENT; a
+> constant `egp_share` is the wrong form (added 2026-12-03, L 803; the "~3x off" reading of L 802 is
+> RETRACTED — it came from reading a half-maximal concentration as a Michaelis constant, which direct
+> measurement refutes).** The settling source is **Gregory JM, Smith TJ, Slaughter JC, et al., *Diabetes*
+> 2019;68(8):1565-76, doi:10.2337/db19-0324, PMC6692813 [checked, full text]** — two-step clamp, n=10 per
+> group, insulin 12 then 40 mU/m²/min, both arms in mg/kg FFM/min. At ~21-28 µU/mL EGP falls 1.7-2.1 while
+> Rd is "only slightly increased" (hepatic share **~0.65**); from there to ~80 µU/mL Rd rises 8.5-12.1
+> while EGP is already near-complete (marginal hepatic share **~0.02**). T1D's hepatic share is HIGHER
+> than controls' because muscle resistance shrinks the peripheral arm (Rd rise 8.5 vs 12.1, P=0.018), not
+> because the liver does more. See L 803 for the derivation, the retraction and what a structural fix
+> would have to hit.
+>
+> Healthy-IV anchor, consistent with the above: Rizza RA, Mandarino LJ, Gerich JE, *Am J Physiol* 1981;240(6):E630-9, doi:10.1152/ajpendo.1981.240.6.E630
 > **[checked, abstract only]** — 15 healthy adults, insulin 0.2→5.0 mU/kg/min in 2-h steps, isotopic
 > production and utilization. **Half-maximal EGP suppression 29 µU/mL vs half-maximal utilization 55 µU/mL;
 > production fully suppressed by ~60 µU/mL; utilization maximal 10-11 mg/kg/min only at 200-700 µU/mL.** The
