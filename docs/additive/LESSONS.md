@@ -10018,3 +10018,44 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      `resid_skew` / `resid_mult` from the reference's own `--set` string. The calibration rule then loses its
      exception: "No mystery terms — **except the residual layer**" becomes unqualified, which is the sentence
      Pete objected to when he set this goal.
+
+799. **THE RESIDUAL LAYER IS DELETED — 372 lines out, and the calibration rule loses its exception.** Pete,
+     2026-12-03, after adopting `nr2` (L 798): "do the cleanup". Removed from the live tree:
+     `world.py` **1291 -> 1175 lines** (the setup block, the application in the glucose ODE, and the 65-line
+     `_resid` method); the four dead fitters `fit_resid.py`, `lvl_resid.py`, **`cv_resid.py`** (which fitted
+     `resid_f` to the donor's own CV and made L 779's correlation circular) and **`egp_fit.py`** (the
+     per-donor `egp_share` route, refuted at L 796 for pinning 62% of donors at the clips); `person.py`'s
+     `traits["resid"]`, now `si_var` only for the separate `si_var_own` experiment; the inert `resid_skew`
+     and `resid_mult` from the reference's own `--set` string; and 18 `resid_*` options off the knob surface.
+     **VERIFIED INERT**: `nr2` runs bit-identically after the removal — 3 of 3 people to 1e-12 against the
+     pre-cleanup tree at the same configuration — and the templates had already been verified bit-identical
+     with the `resid_*` columns dropped rather than zeroed.
+     **THE ONE REAL COST, and it needed a safeguard rather than a note**: kd2, rf2, ov0 and every earlier
+     reference's templates still carry `resid_m`, and nothing in the live tree would read it, so **those
+     references can no longer be reproduced from HEAD** — a flag-level revert became a tree-level one. Pinned
+     `runs/2026-12-03-additive-noresid/frozen_preclean_00163c3c` before removing anything, and the overlay's
+     revert instructions point at it. This is the frozen-tree discipline paying for itself: without it the
+     cleanup would have been unsafe.
+     **WHAT THE RULE NOW SAYS.** "No mystery terms — **except the residual layer**" is unqualified, which is
+     the sentence Pete objected to when he set the goal ("a constant drift has no physiological
+     explanation"). And the thing the exception existed for is now stated as a LIMIT instead of carried as a
+     fit: per-person variability transfer sits at ~0.49 against a measurable ceiling of 0.666 that kd2
+     already reached 87% of (L 780), and closing it needs data the donation does not contain. Two
+     calibration constants remain and are honestly labelled: `egp_share` 0.62 below its evidenced band
+     (L 796) and `unl_mult` 1.05 fitted; `si_norm` 0.92 still proxies the four disabled life modulators.
+
+800. **ROMERES 2025 DOES NOT EVIDENCE THE HEPATIC SATURATION, so `egp_share`'s level mechanism is weaker
+     than I told Pete.** He asked (2026-12-03) whether the Romeres evidence accounts for saturation of the
+     liver. It does not. Romeres measures ONE point — the meal EGP **nadir, 44 ± 17% of basal at ~160 min**,
+     with the usual prandial bolus — and `evidence/13` is explicit that this "set the SHARE of insulin acting
+     on EGP (LESSONS 69)". It constrains neither the dose-response SHAPE, nor where the floor is, nor whether
+     hepatic suppression saturates at all. The saturation in the model is Hovorka 2004's structure with the
+     offset fitted internally (A6: `clip(1 − sE·X_E, 0, 1+sE)`, `p2E` 0.012 and offset 0.015, L 193), plus
+     the F01c uptake rule below 80 mg/dL.
+     **WHY IT MATTERS.** I had explained `egp_share` as a level lever BY the saturation asymmetry between the
+     hepatic and peripheral arms — the liver can only turn down to zero, peripheral uptake scales with
+     glucose. That asymmetry is real in the code and **not Romeres-evidenced**. So setting `egp_share` to
+     0.62 is unevidenced twice over: the value sits below the band Romeres centres (L 796), and the mechanism
+     by which it buys the level rests on behaviour Romeres does not speak to. **State which paper constrains
+     which property** — a citation that fixes a parameter's CENTRAL VALUE is routinely read, by me here, as
+     if it also fixed the shape around it.
