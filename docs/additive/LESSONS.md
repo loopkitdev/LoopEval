@@ -9525,3 +9525,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      directories. A queue marker is a record of intent; the process table is the fact. The same read also
      caught that the job had created arm dirs, which were removed so the circular sweep could not be scored
      later by name (L 687).
+
+783. **THREE WAYS A DIFFERENCE GATE LIED TO ME IN ONE JOB, all cheap to prevent.** Job 511 ran `log_own`
+     (L 781) and its gate aborted with "lo_k1000 is bit-identical to kd2 - the override still wins". It was
+     not bit-identical; the gate was broken three times over, and the arms were fine.
+     **(a) A gate must assert it COMPARED something.** The output read `differ 0, identical 0` and my test
+     was `if d == 0: raise`, which fires both when everything matches AND when nothing was examined. The
+     controls (`kd2`, `kd2_5k`, `gb0_*`) are MAC arms and do not exist on the box, so the glob found no
+     files and the gate reported identity. **Assert `n_compared > 0` before interpreting any difference
+     count** — and remember that a control built on another machine is not present just because the
+     reference is "the reference". (L 774's bit-identity makes cross-machine comparison VALID, but the files
+     still have to be where the script looks.)
+     **(b) `template` is NOT a per-person id in `sim_stats.csv` — `name` is.** Templates REPEAT: kd2's own
+     arm has 78 unique templates across 112 rows (34 duplicates), because `cohort.py` picks each twin's
+     template by hash from `seed0 + i`. Matching on `template` with `.loc[sorted(k)]` cross-joins the
+     duplicates, which printed the impossible **"78 people compared, 212 differ"** — the only reason I
+     caught any of this. **A count of differences exceeding the count of comparisons is the signature;**
+     match per-person statistics on `name`.
+     **(c) An arm must match its control's `--n`.** I ran the arms at `--n 168` while the kd2 reference arms
+     are `--n 112`, so they were different cohorts with only ~80 people in common and the cohort medians
+     were not comparable at all. Job 511's numbers are DISCARDED, not reinterpreted, and job 513 re-runs
+     every arm at n 112 with both bases' own controls built in the same job. **Read the control's
+     `cohort.json` for `n` and `seed0` before writing the arm's command line** — the same discipline L 728
+     requires for `bin`, applied to the cohort definition.
