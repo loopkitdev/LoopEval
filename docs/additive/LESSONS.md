@@ -10337,3 +10337,145 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      restoring force or insulin action.** Job 541 re-runs both parameter sets anchored, against job 540's
      own controls, with the recovery share registered in advance from the measured sink: ~40-60% of the t70
      cost and ~60% of the level at L 751/755's rates, the remainder being the dose-response's own doing.
+
+808. **A6's SUB-BASAL RELEASE LIMB IS UNEVIDENCED, AND IT IS NOT WHAT THE RESTRUCTURE COSTS — my own
+     registered attribution was wrong (jobs 544, 545).** Job 541 ran the anchored curve at both parameter
+     sets against job 540's controls. The inert gate passed (112 of 112 bit-identical with `egp_hill`
+     off, which is what licenses reusing those controls), and the anchoring recovered **58-73%** of 540's
+     cost, landing both figures registered in advance from the measured sink — bg_mean within 1.95 of nr2
+     against a registered ~3, t70 +0.561 against ~0.9. Both bars still failed: tier 1 **+0.0771**
+     [+0.0439, +0.1082] and score **+0.0256** at `egp_hill` 3.0 / `egp_k` 25, and **+0.1692** / **+0.0575**
+     at 4.5 / 22. Decomposed per row over 10 paired draws the residual is the LOW SIDE — weighted, t70
+     +0.77 and `min_below70` +0.72 of a +3.71 total at 3.0/25, and t70 +1.73 / `min_below70` +1.18 /
+     lows +1.13 / t54 +1.03 of +6.51 at 4.5/22.
+     **THE HYPOTHESIS, AND THE FALSIFIER FIRING.** The clamps constrain 12-80 µU/mL and say NOTHING below
+     basal, and the two forms extrapolate that limb very differently: measured per person at half-basal
+     insulin the reference releases **+11.6%** of basal EGP and the pure Hill form **+6.0%** (3.0/25) or
+     **+3.1%** (4.5/22) — 0.51x and 0.26x — because the cohort's basal insulin sits on the Hill curve's
+     flat FOOT (f_h(Ib) p50 0.03-0.07) so there is almost nothing left to release. `egp_lo` names that
+     limb as the release at ZERO insulin (0.233 reproduces this reference at every probe point,
+     1.0 is the doubling insulin withdrawal produces in T1D). **Registered: if the release limb is the
+     cause, t70 comes back within ~0.2 at `egp_lo` 0.233 and goes negative at 1.0.** It did not: 0.233
+     gave t70 **+0.607** against lo 0's +0.561 on the same seeds, and even the full doubling only reached
+     +0.359. The limb is real and monotone and carries at most ~40% of the low side and almost none of the
+     score (+0.039 -> +0.037 -> +0.036). **The sub-basal attribution is refuted.**
+     **WHAT THAT BOUGHT ANYWAY, which is why it was worth running**: `egp_lo` 1.0 nearly closes the level
+     drift (−3.12 instead of −6.33 on the evidenced curve), and it is what licensed the behaviour refit —
+     `pro_onset_add` back to 0 — since the hepatic limb had then been PRICED and exonerated rather than
+     assumed innocent. Using a behaviour knob to hide a hepatic limb that had just got worse is the "no
+     mystery terms" failure in costume, and the ordering matters.
+     **THE REFIT'S OWN PREDICTION LANDED ON BOTH SIDES (job 545)**: `pro_onset_add` 0 took t70 DOWN
+     (+0.359 -> −0.116 at 3.0/25, +0.851 -> +0.585 at 4.5/22) and RAISED the level (+1.0 and +2.2 mg/dL
+     against a registered ~+3 from job 527). And the refit is NET-NEGATIVE in fitted parameters:
+     `pro_onset_add` stops being a knob at all, `egp_share` is inert under the Hill form, and what
+     replaces them is fitted to clamp literature. Two fitted terms out, one evidenced curve in.
+     **A BOUND ON THE LEVER, found by a gate written to check instead of assert (job 549).** `pro_onset_add`
+     left **63 of 1176** change-half event-arms bit-identical. My first gate demanded all 1176 differ —
+     right for a hepatic curve (which passed 1176/1176) and wrong for a behaviour knob. My second
+     explanation was "structural zeros with no pre-emptive snack", and checking it, only **37** of the 63
+     have none; **26 DO**, one of them 96. The firing rule is `proj < pro_onset AND cgm < pro_onset + 50
+     AND trend <= 0` with a refractory, and the logged 4th element IS `proj`, so a trigger at proj P
+     proves that person's threshold exceeds P: those arms fire at median projections of −11.3, 51.1 and
+     40.5 against thresholds of at least 60, 76.8 and 66.6 — margins of **26-71 mg/dL against a 15 mg/dL
+     shift**. **`pro_onset_add` is MARGIN-LIMITED: it moves only a person whose projection crosses the
+     threshold narrowly.** State a no-op gate as "the knob reached the arms it can act on", never as
+     "every arm moved" (L 664's rule, one domain over), and check the explanation rather than writing it.
+
+809. **GREGORY'S NULL IS ACROSS ETIOLOGIES AND SAYS NOTHING ABOUT SPREAD AMONG T1D INDIVIDUALS — Pete,
+     2026-12-03, correcting the restructure.** "T1D is not an issue with insulin sensitivity, generally.
+     It's a failure to produce insulin. So hepatic suppression being the same in T1D makes sense. That
+     doesn't mean that insulin sensitivity doesn't vary between T1D individuals, or vary over time."
+     This is **L 659 inverted**, and it is my own lesson: a cross-group null excludes only what VARIES
+     across the groups, and T1D / GCK-MODY / controls are a sample of ETIOLOGY, not of hepatic
+     sensitivity within a population. A normal hepatic response to the insulin that arrives is close to
+     expected for a secretion defect.
+     **CHECKED AT THE CALL SITE, and the two halves of his point come out differently.** OVER TIME:
+     RETAINED — `si_mult` still scales hepatic depth, because `p.se` cancels out of the steady state
+     while `si_mult` does not (`se*xe -> si_mult*(f(I) - f(Ib))/(1 - f(Ib))`). BETWEEN PEOPLE: DESTROYED —
+     `calibrate()` sets `se = 1.0` under the Hill form and gives the whole per-person sensitivity to the
+     peripheral arm, so the model asserted ZERO hepatic variation by fiat.
+     **AND THE FORM I FIRST CHOSE WAS WRONG IN A SECOND WAY.** A sensitivity is a POTENCY — a shift on the
+     dose axis — not a change in maximal effect, since Rizza has suppression going to completion in
+     everyone. Measured support, found afterwards: AJP Endocrinol Metab 2000's non-steady-state
+     dose-response estimates each person's own EC50 and finds maximal responses alike between lean and
+     obese while **EC50 differs and drives the correlation with sensitivity**. So `egp_ks` enters as a
+     per-person shift of `egp_k`, the clamp-fitted shape untouched, and `calibrate()` needs no change —
+     the peripheral arm absorbs the remainder of the measured ISF, so the hepatic/peripheral SPLIT varies
+     per person again. The draw is taken only when `egp_ks > 0`, so every arm already run stays
+     bit-reproducible.
+     **SIZE.** The reference's own implied half-max insulin, `Ib*(1 + 0.5/sE)`, runs p10 18.4 / p50 33.5 /
+     p90 59.9 µU/mL over 336 people — log-sd **0.492**, a 3.25x spread, against Rizza's population
+     half-max of 29. So the old form's CENTRE was about right and its SPREAD is what the restructure
+     deleted. But that 0.492 is a CONTINUITY anchor, not evidence, and the evidence says far narrower:
+     INTIMET's between-person CV of low-dose EGP is **0.373**, which is unit-free and so survives the
+     scale problem of L 810; net of our own `egp_b` spread (0.132) the hepatic part is 0.349, and at the
+     fitted sensitivity that is a log-sd of **~0.12** — about 4x narrower than the old form implied, and
+     an UPPER bound, since a measured SD carries measurement error. **`egp_ks` 0.12 earns its place on the
+     cohort** (job 551: tier 1 +0.0771 -> **+0.0567** against nr2, better on nearly every row) and costs
+     the change half (TIR 1.23 -> 1.36) — the two halves disagree about it.
+
+810. **A TEXT NUMBER THAT DISAGREES WITH ITS OWN FIGURE BY 8x, CAUGHT ONE STEP BEFORE IT BECAME A
+     COMPONENT.** Searching for the spread Pete asked about turned up INTIMET (Snaith 2025, Nat Commun
+     16:9884; n = 40 T1D + 20 controls, two-step clamp with 6,6-²H₂-glucose), whose TEXT gives low-dose
+     EGP as **5.9 ± 2.2** (T1D) and **3.6 ± 1.7** (controls) µmol/kgFFM/min. Its own **Fig 1D**, on an axis
+     labelled the same way and topping out at 3.0, puts those at **~0.70 and ~0.45**. The ratios agree
+     (1.64 against 1.56, and the abstract's "64% higher"), so both describe the same comparison, but the
+     scale differs ~8x and I cannot reconcile it. **I had already derived a non-suppressible EGP floor of
+     0.22-0.25 from the text number and was about to add it as a component. Withdrawn.** Use a figure's
+     INTERNAL RATIOS, which are unit-free, over a text number whose scale cannot be checked — and when a
+     paper's full text is paywalled, the Europe PMC REST API (`.../webservices/rest/PMC<id>/fullTextXML`
+     and `/supplementaryFiles`) serves both the text and the FIGURES, which is how the discrepancy was
+     found at all.
+     **THE CONSTRAINT SET THE FIGURE GIVES, which is the first measured hepatic dose-response this model
+     has been fitted to.** Achieved insulin (panel B): basal ~5-10 (controls) / ~45 falling to ~20 (T1D,
+     the washout infusion, which is why INTIMET dropped basal Ra as an endpoint and why only the CONTROL
+     arm is usable), low-dose **~50-55**, high-dose **~135-150 µU/mL** — the number the text omits and
+     that my earlier bracket was guessing at. EGP retained (panel D): controls **0.200** at ~50 and
+     **0.055** at ~140. So suppression is ~95% complete at high insulin and the floor is **~0.05**, not
+     0.22.
+     **THE FIT IS DEGENERATE ON TWO POINTS AND RIZZA BREAKS THE TIE.** floor 0.00 / 0.03 / 0.05 all fit
+     exactly, at `egp_k` 11.0 / 21.0 / 30.5 and `egp_hill` 1.35 / 2.00 / 3.40. **The 0.05 solution is
+     chosen because it alone reproduces Rizza 1981's half-max of 29 µU/mL, landing at 30.7 unfitted.**
+     Verified on the built bodies: retain **0.205** at 50 and **0.057** at 140, basal equilibrium level
+     with the reference. **The OLD form retains 0.073 at 50 against 0.200 — over-suppressing by 2.7x — so
+     this defect PREDATES the restructure.** Gregory stays out of sample and disagrees (predicted falls
+     0.72 / 0.91 against his 1.7 / 1.9), but his fractions need a basal EGP his text does not give, while
+     INTIMET's are internal to one figure. **Two earlier fits ran to a grid BOUNDARY** (n to 8.0 with the
+     floor free, 6.0 with it fixed) and only a grid swept to 20 showed that the well-posed fit is
+     interior — L 703's "a search can converge to a boundary and report it as a finding", twice in one
+     afternoon.
+
+811. **THE CHANGE-HALF DAMPING IS CONTROLLER-SIDE FOR ONE ARM AND BODY-SIDE FOR ANOTHER, AND THE
+     DIFFERENCE IS THE WHOLE RESULT.** Open loop against `physiology.Body` with no Loop in the path, 40
+     people, each configuration bisected to a matched mean glucose of 150 mg/dL (which removes L 638's
+     level confound by construction) and insulin stepped x1.2:
+     | configuration | body response, ratio to nr2 | change TIR |
+     |---|---|---|
+     | nr2 | 1.000 | 1.03 |
+     | hill 3.0/25 `egp_lo` 1.0 | **1.004** | 1.28 |
+     | INTIMET 3.4/30.5 floor .05 | **1.148** | 1.23 |
+     | + `egp_ks` 0.12 | **1.231** | 1.36 |
+     **I generalised from the first two rows and was wrong.** 3.0/25's damping IS controller-side — its
+     body answers insulin identically while its change TIR moves 0.25 — which is L 676's signature. The
+     INTIMET curve's is NOT: that body genuinely responds ~15% less, `egp_ks` adds another 8%, and the
+     ordering now tracks. So the evidenced curve's change-half cost is REAL and cannot be discounted as
+     an instrument artefact. **Run the open-loop probe per ARM; "this class of change is controller-side"
+     does not transfer between arms.**
+     **AND IT OPENS THE TENSION THAT IS THE SESSION'S ACTUAL RESULT.** The clamp data says the liver
+     suppresses LESS than this model has it (0.200 measured against the reference's 0.073). L 680 says the
+     twins already move only **0.63** of the field's glucose per unit delivered — the body responds TOO
+     LITTLE. Both cannot be fixed inside A6. They reconcile through the thing L 804 measured and set
+     aside: **the peripheral arm is ~2.3x too weak at clamp insulin** (Rd rising 8.5 [6.1, 10.9]
+     mg/kgFFM/min over Gregory's P1->P2 against our 2.83), the standing L 575 / L 680 potency gap. With
+     the hepatic arm wrongly OVER-suppressing, the total came out closer to right by compensation; fix
+     the liver and the peripheral deficit binds. **That is why jobs 540-551 kept finding one symptom at a
+     time, and it makes the peripheral arm the next lever — not A6, and not `unl_mult`.**
+     **DO NOT buy the level back with `unl_mult`**: job 551's level sits 7.6 mg/dL low, which at L 793's
+     ~15-18 mg/dL per unit needs `unl_mult` ~1.50, trading a well-evidenced term for a larger unevidenced
+     scalar and hiding the deficit instead of closing it. **The state to carry forward**: A6 at
+     `egp_hill` 3.4 / `egp_k` 30.5 / `egp_floor` 0.05 / `egp_lo` 1.0 / `egp_ks` 0.12 / `pro_onset_add` 0
+     is the best-evidenced this component has been and produces the best guard rows this model has shown
+     (|gap| to the donors: lows **0.015**, t54 **0.028**, `bg_cv` **0.067**, against nr2's 0.181 / 0.066 /
+     1.010) and the best change-half t70 (1.44 -> **1.01**, on the field). It fails the cohort bar at
+     tier 1 +0.057 and the change bar at TIR 1.23, both through the level. **All of it stays OFF by
+     default and nr2 remains the reference** pending the peripheral arm.
