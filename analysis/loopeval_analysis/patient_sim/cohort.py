@@ -47,6 +47,7 @@ def _one(args):
                           csf_own=bool(enable.get("csf_own", False)),
                           twin=bool(enable.get("twin", False)),
                           lvl_own=bool(enable.get("lvl_own", False)),
+                          egp_own=bool(enable.get("egp_own", False)),   # L 769: per-person hepatic/peripheral split
                           basal_fit=bool(enable.get("basal_fit", False)),
                           gb_own=bool(enable.get("gb_own", False)),
                           ge_split=bool(enable.get("ge_split", False)),   # glucose effectiveness from named parts (LESSONS 548)

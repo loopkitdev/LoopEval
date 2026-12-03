@@ -265,8 +265,7 @@ struct OpenAPSAdapter: DosingEngine {
             }
             if let af = active ?? firstAf { prefs["adjustmentFactor"] = af }
         }
-        let preferencesJSON = String(data: try JSONSerialization.data(withJSONObject: prefs),
-                                     encoding: .utf8)!
+        let preferencesJSON = try orefJSON(prefs)
 
         // ── Pump settings ─────────────────────────────────────────────────────
         // Use the user's REAL maxBasal so the temp-basal cap binds exactly as on
@@ -276,8 +275,7 @@ struct OpenAPSAdapter: DosingEngine {
             "maxBolus": req.therapy.maxBolus(at: req.t),
             "maxBasal": req.therapy.maxBasalRate(at: req.t)
         ]
-        let pumpSettingsJSON = String(data: try JSONSerialization.data(withJSONObject: pumpSettings),
-                                      encoding: .utf8)!
+        let pumpSettingsJSON = try orefJSON(pumpSettings)
 
         // ── 24h-cyclic schedules ──────────────────────────────────────────────
         let basalProfileJSON = encodeBasalSchedule(req.input.basal, calendar: cal)
@@ -354,8 +352,7 @@ struct OpenAPSAdapter: DosingEngine {
             "temp": "absolute",
             "timestamp": iso.string(from: req.t)
         ]
-        let currentTempJSON = String(data: try JSONSerialization.data(withJSONObject: currentTemp),
-                                     encoding: .utf8)!
+        let currentTempJSON = try orefJSON(currentTemp)
 
         // ── TDD computation (needed for Dynamic ISF) ──────────────────────────
         // Dynamic ISF gates on `tdd > 0` (DynamicISF.swift:38). The TDD is
@@ -424,8 +421,7 @@ struct OpenAPSAdapter: DosingEngine {
             trioCustom["smbIsOff"] = ov.smbIsOff
             trioCustom["isfAndCr"] = ov.isfAndCr
         }
-        let trioCustomJSON = String(data: try JSONSerialization.data(withJSONObject: trioCustom),
-                                    encoding: .utf8)!
+        let trioCustomJSON = try orefJSON(trioCustom)
 
         return InputBundle(
             preferences: preferencesJSON,
@@ -509,7 +505,7 @@ struct OpenAPSAdapter: DosingEngine {
             : sorted.map { mins in
                 ["start": startString(minutes: mins), "minutes": mins, "rate": byMinutes[mins]!.1]
             }
-        return String(data: try! JSONSerialization.data(withJSONObject: items), encoding: .utf8)!
+        return try! orefJSON(items)
     }
 
     private func encodeISFSchedule(
@@ -535,7 +531,7 @@ struct OpenAPSAdapter: DosingEngine {
             "user_preferred_units": "mg/dL",
             "sensitivities": items
         ]
-        return String(data: try! JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
+        return try! orefJSON(payload)
     }
 
     private func encodeCRSchedule(
@@ -556,7 +552,7 @@ struct OpenAPSAdapter: DosingEngine {
                 ["start": startString(minutes: mins), "offset": mins, "ratio": byMinutes[mins]!.1]
             }
         let payload: [String: Any] = ["units": "grams", "schedule": items]
-        return String(data: try! JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
+        return try! orefJSON(payload)
     }
 
     private func encodeTargetSchedule(
@@ -588,7 +584,7 @@ struct OpenAPSAdapter: DosingEngine {
             "user_preferred_units": "mg/dL",
             "targets": items
         ]
-        return String(data: try! JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
+        return try! orefJSON(payload)
     }
 
     // MARK: – History encoders
@@ -711,7 +707,7 @@ struct OpenAPSAdapter: DosingEngine {
                 "noise": 1
             ]
         }
-        return String(data: try! JSONSerialization.data(withJSONObject: entries), encoding: .utf8)!
+        return try! orefJSON(entries)
     }
 
     private func encodeCarbs(_ carbs: [EvalCarbEntry], iso: ISO8601DateFormatter) -> String {
@@ -724,7 +720,7 @@ struct OpenAPSAdapter: DosingEngine {
                 "enteredBy": "loopeval"
             ]
         }
-        return String(data: try! JSONSerialization.data(withJSONObject: entries), encoding: .utf8)!
+        return try! orefJSON(entries)
     }
 
     private func encodePumpHistory(
@@ -770,7 +766,7 @@ struct OpenAPSAdapter: DosingEngine {
                 ])
             }
         }
-        return String(data: try! JSONSerialization.data(withJSONObject: events), encoding: .utf8)!
+        return try! orefJSON(events)
     }
 
     // Native twins of encodeGlucose / encodeCarbs / encodePumpHistory: the same fields, with dates
@@ -952,4 +948,24 @@ struct OpenAPSAdapter: DosingEngine {
             prediction: prediction
         )
     }
+}
+
+/// oref's JSON for an input object, with every floating-point number written in its shortest round-trip form.
+/// oref decodes these numbers into `Decimal`, as Trio stores them. macOS `JSONSerialization` writes a `Double`
+/// with 17 significant digits (0.7 → 0.69999999999999996) and Linux writes the shortest form (0.7), so without
+/// this the Mac fed oref values just under a rounding boundary: SMBs floored one pump step low.
+func orefJSON(_ object: Any) throws -> String {
+    func shortest(_ v: Any) -> Any {
+        switch v {
+        case let d as [String: Any]: return d.mapValues(shortest)
+        case let a as [Any]: return a.map(shortest)
+        case is String, is Bool: return v
+        case let n as NSNumber:
+            let t = String(cString: n.objCType)
+            guard t == "d" || t == "f", n.doubleValue.isFinite else { return v }
+            return NSDecimalNumber(string: "\(n.doubleValue)")
+        default: return v
+        }
+    }
+    return String(data: try JSONSerialization.data(withJSONObject: shortest(object)), encoding: .utf8)!
 }
