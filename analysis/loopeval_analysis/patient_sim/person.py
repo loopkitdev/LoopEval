@@ -225,7 +225,7 @@ def _formulation(brand: str, rng) -> str:
 def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = None,
                   jitter: float = 0.10, name: Optional[str] = None, isf_w: Optional[float] = None,
                   csf_f_floor: float = 0.3, csf_mult: float = 1.0, sg_mult: float = 1.0, prof_w: float | None = None, egp_share: float | None = None, isf_total: bool = True,
-                  egp_hill: float = 0.0, egp_k: float = 25.0,
+                  egp_hill: float = 0.0, egp_k: float = 22.0, egp_lo: float = 0.0,
                   kappa_mult: float = 1.0, ge_var: bool = True, basal_own: bool = False, egp_sat: bool = False, p2e: float | None = None, prof_deliv: bool = False, csf_own: bool = False, twin: bool = False, suspend_own: bool = False, night_own: bool = False, night_add: bool = False,
                   basal_share: float | None = 0.42, isf_blend: float = 0.0, csf_w: float | None = None, isf_level: float = 1.0, intake_own: bool = False, csf_geq: bool = False,
                   csf_lvl: float = 1.0, csf_lvl_keepg: bool = False, prof_np: bool = False, lvl_own: bool = False, basal_fit: bool = False, gb_own: bool = False, ge_split: bool = False, ge_spare: bool = False,
@@ -280,7 +280,8 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         # insulin-independent glucose effectiveness: median 0.0045/min, inside the 0.0013–0.0047 UVA/Padova range Pete allowed
         # for calibration (2026-10-16); 0.003 left the evidence base's level +6 and its excursions too persistent (LESSONS 208)
         sg=float(sg_mult * np.exp(rng.normal(math.log(0.0045), 0.5))),
-        egp_hill=float(egp_hill), egp_k=float(egp_k),   # A6 restructured (L 804); 0 = the old egp_vs form
+        egp_hill=float(egp_hill), egp_k=float(egp_k), egp_lo=float(egp_lo),   # A6 restructured (L 804, 807, 808);
+        #                                              egp_hill 0 = the old egp_vs form
         gb=float(np.clip(rng.normal(119, 7.1), 95, 150)),
         egp_b=float(np.clip(rng.normal(2.5, 0.33), 1.5, 3.5)),
         vg=float(np.exp(rng.normal(math.log(1.88), 0.15))),

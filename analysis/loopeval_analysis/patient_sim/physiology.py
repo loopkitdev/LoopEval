@@ -199,6 +199,12 @@ class BodyParams:
                                    # suppression-from-basal at 21-23 µU/mL against Rizza's 29 (abstract only, and in
                                    # normal rather than T1D subjects).
     egp_k: float = 22.0            # µU/mL at half-maximal hepatic suppression (only used when egp_hill > 0)
+    egp_lo: float = 0.0            # A6's RELEASE limb below basal insulin, as a fraction of basal EGP at ZERO
+                                   # insulin (only used when egp_hill > 0; L 808). 0 = the pure Hill form, whose
+                                   # sub-basal limb is nearly flat and which job 541 charged almost entirely on
+                                   # the low side; 0.233 = what this reference releases; 1.0 = the doubling
+                                   # insulin withdrawal produces in T1D. UNEVIDENCED by the clamps, which never
+                                   # go below basal — so it is a bracket to be priced, not a fitted value.
     p2e_off: float = 0.0           # [NOT LIVE: person.py:404 sets 0.015 for EVERY person, unconditionally, so the
     #                                asymmetric off-rate is ALWAYS ON (L 722); evidence is LESSONS 193's 0.012-0.020.]
     #                              > 0: X_E's rate when the hepatic signal is falling (insulin withdrawn); p2e stays the onset
@@ -519,8 +525,20 @@ class Body:
             # measures. The old form keyed the saturation to sE x (I-Ib)/Ib, which put full suppression at
             # 1 + 1.64/sE times the person's OWN basal - 3.5x to 10.4x across the cohort, against ~3x measured,
             # and made the liver's dose-response a function of the person's insulin sensitivity.
-            f_h = I ** p.egp_hill / (p.egp_k ** p.egp_hill + I ** p.egp_hill)
-            u_h = (f_h - self.f_hb) / self.f_hd / p.se              # anchored at Ib (L 807)
+            if I >= p.ib or p.egp_lo <= 0.0:
+                f_h = I ** p.egp_hill / (p.egp_k ** p.egp_hill + I ** p.egp_hill)
+                u_h = (f_h - self.f_hb) / self.f_hd / p.se          # anchored at Ib (L 807)
+            else:
+                # The RELEASE limb (L 808). The clamps constrain 12-80 µU/mL and say nothing below basal,
+                # and the two forms extrapolate it very differently: measured at half-basal insulin the
+                # reference releases +11.6% of basal EGP and the pure Hill form only +6.0% (egp_hill 3 /
+                # egp_k 25) or +3.1% (4.5 / 22), because the cohort's basal insulin sits on the Hill
+                # curve's flat foot (f_h(Ib) p50 0.03-0.07) so there is almost nothing left to release.
+                # `egp_lo` is that release as a fraction of basal EGP at ZERO insulin: 0.0 leaves the pure
+                # Hill form, 0.233 reproduces what this reference does, 1.0 is the doubling that insulin
+                # withdrawal produces in T1D. A `se` of 1.0 would make the old relative form give 1.0
+                # implicitly, so it is named rather than inherited.
+                u_h = p.egp_lo * (I - p.ib) / p.ib / p.se
         else:
             u_h = (I - p.ib) / p.ib
             if p.egp_vs > 0 and u_h > 0 and p.se > 0:
