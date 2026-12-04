@@ -10722,3 +10722,23 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      not on additions (−0.20, twin +1.51) — which may be treatment behavior or selection; not separable here.
      No component is indicated; a candidate would have to raise per-person low-side spread, and TIR (1.03) is the
      row Pete weights for change prediction.
+
+822. **Pre-emptive low defense is a measurable personal trait, the twins carry about a third of its spread, and it
+     explains little of their low-side compression** (Pete 2026-12-03: "reaction to lows and how aggressively people
+     try to prevent them is very much an individual trait"; job 561, `runs/2026-12-03-additive-defense/`). In code the
+     REACTIVE traits come from the donor (`treat_thr`, `treat_grams`) and every PRE-EMPTIVE one is a population draw
+     (`pro_onset`, `pro_grams`, `p_retreat`, `low_alert`, `p_wake_alarm`, `behavior.py:378-385`). Instrument: quiet
+     falls (no carb entry or user bolus in 2 h, CGM crossing down through 110 with a 15-min change <= -10, one per
+     hour), and per fall the mean ICE over the next 30 min — the BRAKE, unlogged eating plus counter-regulation — and
+     whether CGM reaches < 70 within 45 min. Twins use the donors' own ICE recipe (`ice_gen/extract.py`: v +
+     ISF_tdd x absorbed, ISF from the person's own TDD); Loop's `candidateICE` uses the settings ISF and is NOT
+     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** brake p10/50/90
+     17.7 / 35.4 / 52.8 mg/dL/h, split-half rho **0.85** (odd / even days), against own t70 −0.29 (−0.31 partial on
+     TDD; −0.30 cross-half). Dividing by ISF over-corrects (rho −0.86 with ISF), so keep mg/dL/h. **Twins (one nr5
+     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** brake median 30.7 against 36.0; twin vs own donor rho +0.36,
+     **+0.29 partial on TDD**. By donor-brake tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
+     about a third of the spread. But the low-time consequence is small: t70 donors 2.26 / 2.65 / 0.87 against twins
+     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's brake.
+     So keying `pro_onset` to the donor would sharpen a real trait and close little of L 821's per-person low-side
+     compression (twin-donor t70 rho 0.38 here). The brake is not pure behavior — counter-regulation and insulin-model
+     error sit in the same ICE — so a fitted `pro_onset` would also absorb those.
