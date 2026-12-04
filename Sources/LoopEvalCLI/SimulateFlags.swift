@@ -375,6 +375,12 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "C32 descent rise-cut: scale the POSITIVE RC discrepancy by this when BG reached --candidate-descent-high-bg-min within --candidate-descent-window-min AND the trailing 60-min slope is <= --candidate-descent-slope-max. Targets the descent off a corrected high, which carries 35% of severe lows. 1.0 = off (default).")
     var candidateDescentRcRiseScale: Double = 1.0
 
+    @Option(name: .long, help: "Post-meal descent damper: in the descent state (see --candidate-descent-high-bg-min/-window-min/-slope-max) the forecast uses ISF x this. > 1 = Loop expects more drop from insulin on board and backs off. 1.0 = off.")
+    var candidateDescentIsfScale: Double = 1.0
+
+    @Option(name: .long, help: "Post-meal descent damper: raise the correction range by this many mg/dL in the descent state. 0 = off.")
+    var candidateDescentTargetRaise: Double = 0
+
     @Option(name: .long, help: "C32: BG level that counts as the preceding high (mg/dL). Default 180.")
     var candidateDescentHighBgMin: Double = 180
 

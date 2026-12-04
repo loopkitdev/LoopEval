@@ -628,6 +628,11 @@ public struct EvalConfig: Codable, Sendable {
     public var slowRcNeeds: Bool = false
     /// Slow RC: at each low onset (< 70 after >= 30 min above) the level is multiplied by this (1 = off). Set post-construction.
     public var slowRcLowShrink: Double = 1
+    /// Post-meal descent damper (frontier 2026-12-04): in the descent state (descentHighBgMin / descentWindowMin /
+    /// descentSlopeMax), the forecast's ISF x descentIsfScale and the correction range + descentTargetRaise mg/dL.
+    /// 1 / 0 = off. Set post-construction.
+    public var descentIsfScale: Double = 1
+    public var descentTargetRaise: Double = 0
     /// DESCENT-gated RC rise-cut (C32). When BG reached >= descentHighBgMin within
     /// descentWindowMin AND the trailing 60-min slope is <= descentSlopeMax (falling),
     /// scale the POSITIVE (unexplained-rise) RC discrepancy by descentRcRiseScale.

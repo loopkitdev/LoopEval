@@ -2635,14 +2635,49 @@ extension EvaluationEngine {
                 if slope >= config.riseGateSlope { gatedRiseScale = config.riseGateRcRiseScale; gatedAsymStdRC = true }
             }
         }
+        // Post-meal descent damper (frontier 2026-12-04): while BG reached descentHighBgMin within
+        // descentWindowMin and the trailing 60-min slope is <= descentSlopeMax, the forecast uses ISF x
+        // descentIsfScale and the correction range is raised by descentTargetRaise mg/dL. Inputs, not output:
+        // Loop expects the insulin on board to carry BG further down and backs off for as long as the state holds.
+        // Treated like the post-low ISF reduction: EGP credit stays at the scheduled ISF (physicalDelivery split).
+        var descentDamp = false
+        var dampedSensitivity = effectiveSensitivity
+        var dampedTarget = effectiveTarget
+        if config.descentIsfScale != 1.0 || config.descentTargetRaise != 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let bgNow = lastG.quantity.doubleValue(for: mg)
+            let windowSec = config.descentWindowMin * 60.0
+            var sawHigh = false, haveSlope = false, slope = 0.0
+            for sm in input.glucose.reversed() {
+                let age = lastG.startDate.timeIntervalSince(sm.startDate)
+                if age <= windowSec, sm.quantity.doubleValue(for: mg) >= config.descentHighBgMin { sawHigh = true }
+                if !haveSlope, age >= 3600 { slope = (bgNow - sm.quantity.doubleValue(for: mg)) / (age / 60.0); haveSlope = true }
+                if age > windowSec, haveSlope { break }
+            }
+            if sawHigh, haveSlope, slope <= config.descentSlopeMax {
+                if config.descentIsfScale != 1.0 {
+                    descentDamp = true
+                    dampedSensitivity = effectiveSensitivity.map {
+                        AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                              value: LoopQuantity(unit: mg, doubleValue: $0.value.doubleValue(for: mg) * config.descentIsfScale)) }
+                }
+                if config.descentTargetRaise != 0 {
+                    let r = config.descentTargetRaise
+                    dampedTarget = effectiveTarget.map {
+                        AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                              value: LoopQuantity(unit: mg, doubleValue: $0.value.lowerBound.doubleValue(for: mg) + r)
+                                                ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
+                }
+            }
+        }
         let effectiveInput = PredictionInput(
             glucose: input.glucose,
             doses: input.doses,
             carbs: input.carbs,
             basal: input.basal,
-            sensitivity: effectiveSensitivity,
+            sensitivity: dampedSensitivity,
             carbRatio: input.carbRatio,
-            target: effectiveTarget
+            target: dampedTarget
         )
 
         // Phase-1 decomposition: when `isfBoostActiveOnly` is on, pass the
@@ -2661,7 +2696,7 @@ extension EvaluationEngine {
         // the schedule like the needs dial (classic split). Under the physical split, scheduled basal itself carried a
         // (f − 1)·ISF·volume effect against an unscaled EGP credit: a sensitive factor made Loop forecast a fall from
         // ordinary basal and suspend (pinned f = 1.25: mean 203 vs 170 for plain ISF × 1.25, 23 donors, 2026-10-29).
-        let postlowActive = abs(extraISFMultiplier * dampFactor - extraISFMultiplier) > 1e-12
+        let postlowActive = abs(extraISFMultiplier * dampFactor - extraISFMultiplier) > 1e-12 || descentDamp
         let scheduleBaseline: [AbsoluteScheduleValue<LoopQuantity>]? =
             (isfBoostActiveOnly || postlowActive) ? input.sensitivity : nil
         // Phase-2: with `egpPhysicalDecomposition`, the active-insulin term is
