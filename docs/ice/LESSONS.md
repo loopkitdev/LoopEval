@@ -3618,3 +3618,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     level of the moment; the slow drift between windows matters only for runs much longer than two weeks. What does
     differ at this scale is spread: within-window CV of daily need field 0.15, mu 0.22 (meal pulse 0.22 vs 0.33,
     background 0.26 vs 0.34). Generated days are about 1.5× as variable as real ones and just as independent.
+
+246. **The generator's extra day-to-day spread of daily need is mostly background, not meals; real people show no daily
+    intake regulation the generator lacks.** Training 3, mu, the edits' 13-day pre windows, days demeaned per window
+    (spread.py, spread2.py, intake*.py, night.py; runs/2026-12-01-ice-levels). Variance of daily need (U/day)², field / mu:
+    42 / 86. Split with the same labeler on both (labeled meals ≥ 15 g at TDD/500 U per g; rest = need − meals): meals
+    16.7 / 27.6, rest 37.4 / 51.8, twice the covariance −11.9 / +6.4. The field's negative meal–rest covariance does not
+    reach the night (a day's meals vs that night's 00–06 need −0.04 / −0.02), so it is most likely how the labeler splits
+    daytime ICE, not physiology; not built on. Meals: per-meal log-size SD within a window 0.46 / 0.48, meals-per-day SD
+    1.41 / 1.45, count–size coupling −0.25 / −0.24, a meal's size against grams eaten so far today vs usual −0.05 / −0.04;
+    daily grams CV 0.25 / 0.29, a small excess. Background: overnight (00–06) need varies night to night SD/mean 0.37 /
+    0.49 with no meals in it, and follows the day's glucose less (+0.37 / +0.20). The excess day-scale background
+    variation of LESSONS 47–50 and 127–135 is still the gap; band-pass damping (135) cost TIR change prediction.
