@@ -10767,3 +10767,25 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      estimators already cannot separate. **Rule: per-person fits stop at the response size; timing, emptying and the
      zero-insulin balance stay population draws with their evidence.** Recheck if a record ever carries an exogenous
      perturbation (a clamp, a standardized meal test, a deliberate suspend).
+
+824. **On the same edits with one scorer, the additive model is the weakest of the three tools at RANKING edits and
+     sits between the others on SIZE; replay ranks best and overstates size most** (Pete 2026-12-03;
+     `runs/2026-12-03-additive-identify/three_tools.py`). 269 e-pool settings edits on 227 donors common to nr5
+     (`pqe1`), ice's current base generator (`pssq9lkimuig1.25gl90_160pB`, five trainings averaged, predicted from
+     the pre-edit window) and fixed-ICE replay (from the same ice files). The two scorers' field changes agree
+     exactly (r 1.00). Size is additive's structural design (field response per log-unit insulin with need shift,
+     CR, target and pre level as covariates, over the tool's), 1 = right, > 1 = the tool moves too little:
+     | | Pearson r: additive / generator / replay | size field/tool: additive / generator / replay |
+     |---|---|---|
+     | mean | 0.35 / 0.38 / **0.51** | 1.44 / **0.97** / 0.58 |
+     | TIR | 0.14 / 0.25 / **0.34** | **0.99** / 0.79 / 0.62 |
+     | t70 | 0.23 / 0.41 / **0.46** | 1.95 / **1.20** / 0.43 |
+     | t54 | 0.12 / 0.20 / **0.29** | **0.91** / 0.34 / 0.11 |
+     Paired on the same donor-bootstrap draws (90% CI), additive ranks below replay on every row (mean −0.16
+     [−0.23, −0.09], TIR −0.20, t70 −0.22, t54 −0.16) and below the generator on t70 (−0.18 [−0.31, −0.05]), with
+     TIR (−0.12 [−0.25, +0.01]) borderline. On size it is the closest on TIR and t54 and under-moves mean and t70; the
+     generator is closest on mean and t70; replay overstates every row, t54 ~9x. **This subset reads nr5's size
+     worse than the full 580 edits do** (mean 1.11 / TIR 1.03 / t70 1.47 there), so quote a pool's own ratio with
+     its event set. Why additive ranks worst: its prediction comes from a twin rebuilt from the donor's traits, while
+     the generator and replay both start from the donor's own pre-edit weeks — per-person information additive does
+     not carry (L 744, 821, 823). The lever for its ranking is therefore per-person state, not the body's response.
