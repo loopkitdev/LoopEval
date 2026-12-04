@@ -3638,3 +3638,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     t<70 +0.40 / +0.50 / +0.55. Spearman of |error| on the ratio: TIR −0.14 (the same as |field change| on the ratio, −0.14),
     t<70 +0.01. The same holds for the glucose-SD ratio. The day-level fix (a slow state learned from real days, a
     retraining project) waits; work goes back to the hourly pattern (mealtime concentration, LESSONS 243–244).
+
+248. **Mealtime concentration is already right at the event level after the first fit pass (mu); the labeled-meal gap
+    (1.31 vs 1.48, LESSONS 243–244) is mostly how the labeler reads generated pulses.** Training 3 (hour_conv.py,
+    peak_true.py, peak_fitdef.py, peak_record.py; runs/2026-12-01-ice-levels). Per person, the fit's own events over the
+    record (unannounced pulse starts, carb entries), concentration 24·Σp² unbiased for sample size, field / base / mu:
+    meals 1.11 / 1.01 / 1.12, entries 1.65 / 1.35 / 1.56; hour-share distance to the field 0.23 → 0.13 (meals, sampling
+    floor 0.14) and 0.23 → 0.10 (entries, floor 0.10). Habits do not shift over the record (full record 1.45, pre windows
+    1.46, 13-day stretches 1.44 on the same events), so fitting the record is right. On generated rollouts the labeler
+    lowers concentration from true onsets 1.38 to 1.31 (labeled onset a median 29 min from the nearest true one); on the
+    window measure that mixes both heads the generator is 1.32 against 1.44, the remainder being entries a little short
+    and a slightly larger share of the flatter unannounced meals (40% vs 35% of events). A second pass (mu2) had nothing
+    left to correct beyond sampling noise, which is why it moved the labeled numbers by nothing (244).
