@@ -3560,3 +3560,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       mealtime rhythms the field shows.
     Next: a version that also gains on t<70. Not the background swing (on field at equal data); next the day-to-day
     scatter of meal timing (meal repeat 0.33 vs field 0.49).
+
+242. **Flat vs own schedules: replay's TIR cost (−2.1) does not appear on the generator, base or mealtime refit (+0.04
+    [−0.15, +0.24], frontier job 561, 5 trainings). The held-out edits do not contradict the generator: on real edits
+    that mostly reshape the day's basal, the field moved about a quarter of what replay predicted (0.25 [−0.01, 0.61])
+    and the generator predicts about 0.4 of replay. People compensate for how insulin is spread over the day; replay,
+    which holds the measured ICE fixed, cannot.**
+    - Frontier 561 (runs/2026-12-03-ownflat-mu): 341 edits from 268 people, pre window, 3 seeds, flat minus own, 95%
+      CIs over people. Lows 03–08 h move the replay's way but smaller (mu +0.65, base +0.62, replay +2.55). Per edit
+      the generator's TIR change correlates 0.07 (mu) / 0.10 (base) with replay's. Matching each person's hourly need
+      (LESSONS 241) did not bring the cost back.
+    - Held-out edits (shape_edits.py, runs/2026-12-01-ice-levels, 295 edits with a basal schedule, 5 trainings pooled):
+      reshaping share = mean |hourly change − its mean| / (that + |mean change|), thirds. Slope of the drift-removed field
+      change on replay's predicted change, and the generator's predicted change as a fraction of replay's:
+      TIR mostly level 0.34 [0.12, 0.55] / 0.58–0.60; mixed 0.41 [0.26, 0.57] / 0.18–0.19; mostly reshape 0.25
+      [−0.01, 0.61] / 0.37–0.42. t<70: 0.10 / 0.22, 0.20 / 0.15, 0.15 / 0.22. Edits that reshape with almost no level
+      change are rare (11), too few to tell whether the field keeps more of replay's change there than the generator.
+    - ICE follows scheduled insulin with an instrumented slope of 0.65 [0.37, 0.88] in the field and 0.78 in the
+      generator: inside the field's interval, on its upper side.
+    A flat schedule reshapes more than any edit in the data, so the generator's ~0 is an extrapolation. The field
+    bounds it only loosely: a quarter of replay's −2.1 is about −0.5, inside the uncertainty of both.
