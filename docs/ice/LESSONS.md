@@ -3630,3 +3630,11 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     daily grams CV 0.25 / 0.29, a small excess. Background: overnight (00–06) need varies night to night SD/mean 0.37 /
     0.49 with no meals in it, and follows the day's glucose less (+0.37 / +0.20). The excess day-scale background
     variation of LESSONS 47–50 and 127–135 is still the gap; band-pass damping (135) cost TIR change prediction.
+
+247. **The generator's excess day-to-day spread does not hurt change prediction, so it is parked.** spread_err.py
+    (runs/2026-12-01-ice-levels): per edit, generated / field SD of daily need within the pre window (training 3, 3 seeds;
+    median 1.44), against mu's change prediction pooled over 5 trainings (164 edits with ≥ 8 complete days). Tertiles of
+    the ratio, low / mid / high (0.96 / 1.44 / 2.23): TIR correlation +0.23 / +0.43 / +0.38, median |error| 3.2 / 2.9 / 2.3;
+    t<70 +0.40 / +0.50 / +0.55. Spearman of |error| on the ratio: TIR −0.14 (the same as |field change| on the ratio, −0.14),
+    t<70 +0.01. The same holds for the glucose-SD ratio. The day-level fix (a slow state learned from real days, a
+    retraining project) waits; work goes back to the hourly pattern (mealtime concentration, LESSONS 243–244).
