@@ -3650,3 +3650,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     window measure that mixes both heads the generator is 1.32 against 1.44, the remainder being entries a little short
     and a slightly larger share of the flatter unannounced meals (40% vs 35% of events). A second pass (mu2) had nothing
     left to correct beyond sampling noise, which is why it moved the labeled numbers by nothing (244).
+
+249. **Tier-1 outcome levels for mu: TIR and median glucose on the field, lows 1.6× (t<70) and 4.5× (t<54) the field's.**
+    scorecard_mu.py / score_sum.py (runs/2026-12-01-ice-levels): the edits' 13-day pre windows, own settings, field clean
+    mask on both sides, 247 people, 313 windows, 5 trainings × 3 seeds. TIR 77.9 vs 77.9 (bias −1.2..+0.3 by training),
+    median glucose 131.6 vs 133.1, both well inside the field's week-to-week variation (half-window SD median 3.2 TIR,
+    5.7 mg/dL). t<70 4.12 vs 2.55 (+1.45..+1.73 on every training; field below the window's 15-run p10 in 33% of
+    windows, above p90 in 6%); t<54 1.55 vs 0.34. The pre-mu base has the same excess (training 3: t<70 +1.57, t<54
+    +1.22), so it is not from the mealtime refit. Coverage of the field by the 15-run p10–p90 is 60–68% (80% if the run
+    spread were right and unbiased). Anatomy (per person medians): lows a day 1.03 vs 0.85, duration 29 vs 25 min,
+    insulin activity at the crossing 1.97 vs 1.26 U/h, back to 90 in 62 vs 49 min; next-hour glucose change per SD of
+    insulin activity −4.1 vs +3.3 mg/dL (in the field insulin mostly arrives with food that outweighs it; generated
+    insulin outruns what it meets). This is the gain's known cost (209–211, 225, 236): lows entered with strong insulin
+    action, from how much insulin reaches the person above 160.
