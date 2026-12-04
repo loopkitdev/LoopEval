@@ -36,6 +36,22 @@ mostly confirms it. This role starts from the other end:
 - Replay fidelity of the beds the fleet relies on (pilot `ice_v32`, bddp, NS sites), on the current
   simulator, by verification.md's procedure.
 
+## Simplify and unify
+
+The project grows by exploration, and exploration leaves residue: parallel harnesses that build the same thing
+differently, flags no arm uses, copies of a script that have drifted apart, rules stated in two docs that disagree.
+Each costs every later session time, and a second copy that differs is a source of wrong numbers. So beside every
+review, this role looks for what can be removed, merged or made one:
+
+- **Repeated:** two implementations of one thing (window rules, σ files, harness drivers, scorers, plant env blocks).
+  Propose the one to keep and what moves onto it.
+- **Conflicting:** two documents, defaults or files that give different answers to the same question. Say which one
+  is current, and which owner fixes the other.
+- **Unused:** flags, arms, modules, overlays and run-dir artefacts that nothing reads any more, and docs about them.
+
+A finding names the duplicates, the evidence that they differ or are unused, and the owner who would change it. This
+role proposes the change; the owner makes it, or Pete assigns it. Removing is a result worth as much as adding.
+
 ## Checklist
 
 1. **The claim follows from the numbers.** Recompute the headline from rows. Is the stated direction,
@@ -62,6 +78,8 @@ mostly confirms it. This role starts from the other end:
    event shows it firing as described (verification.md § case studies).
 10. **Deployed, not just scored.** A rule that re-reads its own effect (needs from recent CGM, an
     adapter) is checked for what repeated application does, not only for one static window.
+11. **One copy.** Does the result rest on a private copy of shared code or data (a forked harness, a local σ file, a
+    re-typed flag list)? If so, does the copy match the shared one, and could the shared one have been used?
 
 ## How results are reported
 
@@ -81,8 +99,8 @@ the owner; the owner changes their own files.
 
 | Check | Last run | State |
 |---|---|---|
-| Golden suite (`scripts/golden.py check`) | 2026-10-29, clean main 7c3eae3a | 19 / 19 identical. References recorded 2026-10-24 from dirty builds (8fa8411 / 9b522d8 / 07d91f3). |
-| DTR forecast vs field, NS next-dev site (rloop, gr) | 2026-10-29, after 398cb426 | median 0.50, p99 2.65 mg/dL, 1,655 uploads; two open (5.7, 8.4), unproven. |
+| Golden suite (`scripts/golden.py check`) | 2026-11-01, clean main 4260125b | 23 / 23 identical. `runs/2026-11-01-review-golden/`. |
+| DTR forecast vs field, NS next-dev site (ns3, gr) | 2026-10-29, after 398cb426 | median 0.50, p99 2.65 mg/dL, 1,655 uploads; two open (5.7, 8.4), unproven. |
 | DTR forecast vs field, bddp cohort | 2026-08 (ETL v14–v15) | worst-case table; residuals open on several donors. Not re-run on the current engine. |
 | DTR forecast vs field, pilot `ice_v32` (the beds frontier / ice / myloop score on) | 2026-10-29, 6 donors × 3 days, main 7c3eae3a | **fails worst case**: median 0.6–2.4 mg/dL, but 7–19 % of IOB-aligned cycles > 5, p99 15–38, worst 17–74; t0 agrees on 99 %, so the residual is in glucose history or insulin inputs. Unexplained; simulator's to chase. `runs/2026-10-29-review-gr/fidelity/`. |
 | Shipped LoopAlgorithm ≡ LoopEval gr flags | 2026-10-29, main e3f5e3c | constants and formulas match; per-cycle equivalence unproven (the harnesses build different stock inputs). `runs/2026-10-29-review-gr/xcheck/`. |

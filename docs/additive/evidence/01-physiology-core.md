@@ -39,6 +39,28 @@ The deciding argument is the error budget. Over-parameterised physiology (UVA/Pa
 glucose kinetics, hepatic insulin extraction, glucagon kinetics) cannot be identified from
 real-world data. It therefore adds parameters that come from priors, not from the donor, and its
 fidelity gains are small next to carb-count error, meal-timing error and day-to-day SI variability
+> **The hepatic/peripheral SPLIT of insulin action is evidenced and is strongly INSULIN-DEPENDENT; a
+> constant `egp_share` is the wrong form (added 2026-12-03, L 803; the "~3x off" reading of L 802 is
+> RETRACTED — it came from reading a half-maximal concentration as a Michaelis constant, which direct
+> measurement refutes).** The settling source is **Gregory JM, Smith TJ, Slaughter JC, et al., *Diabetes*
+> 2019;68(8):1565-76, doi:10.2337/db19-0324, PMC6692813 [checked, full text]** — two-step clamp, n=10 per
+> group, insulin 12 then 40 mU/m²/min, both arms in mg/kg FFM/min. At ~21-28 µU/mL EGP falls 1.7-2.1 while
+> Rd is "only slightly increased" (hepatic share **~0.65**); from there to ~80 µU/mL Rd rises 8.5-12.1
+> while EGP is already near-complete (marginal hepatic share **~0.02**). T1D's hepatic share is HIGHER
+> than controls' because muscle resistance shrinks the peripheral arm (Rd rise 8.5 vs 12.1, P=0.018), not
+> because the liver does more. See L 803 for the derivation, the retraction and what a structural fix
+> would have to hit.
+>
+> Healthy-IV anchor, consistent with the above: Rizza RA, Mandarino LJ, Gerich JE, *Am J Physiol* 1981;240(6):E630-9, doi:10.1152/ajpendo.1981.240.6.E630
+> **[checked, abstract only]** — 15 healthy adults, insulin 0.2→5.0 mU/kg/min in 2-h steps, isotopic
+> production and utilization. **Half-maximal EGP suppression 29 µU/mL vs half-maximal utilization 55 µU/mL;
+> production fully suppressed by ~60 µU/mL; utilization maximal 10-11 mg/kg/min only at 200-700 µU/mL.** The
+> liver is the more SENSITIVE arm but much the smaller in AMPLITUDE (at most ~2.25 mg/kg/min of basal EGP
+> against ~8.5 of insulin-stimulable uptake), so the hepatic share of the marginal effect works out at
+> **0.22-0.28** across 10-60 µU/mL against the model's draw of **U(0.70, 0.90)**. T1D on subcutaneous
+> insulin should sit lower still (hepatic under-insulinization, Gregory 2020; `evidence/13`). Full text not
+> yet obtained — see L 802 for the derivation and its assumptions before acting on this.
+
 (CV 17–31%, §5.2). Some parts of the model decide the low tail, though: the EGP floor, saturating
 disposal, the insulin-action tail and the counter-regulation and rescue-carb kinetics. A purely
 linear model (Loop's effect model, Tidepool's SimpleMetabolismModel) gets those wrong in the
@@ -127,6 +149,49 @@ good identification data, so they carry wide priors and are flagged as the physi
 largest open uncertainties.
 
 ---
+
+## 1.4 Reading a CLAMP against a free-living body — three caveats that apply to A5, A6 and `p2` together
+
+Pete, 2026-12-03: "GIR curves and clamp studies have lags, and real world insulin effects are faster, and
+people sitting or laying down for a clamp study are different than people moving around." Every insulin
+number in this file comes from a clamp, so this is a caveat on the whole section, not on one parameter.
+All three were measured against this model on 2026-12-03 (L 812).
+
+**(a) Replicate the PROTOCOL, not just the insulin level.** A clamp is INTRAVENOUS and reads a 2-hour
+step. A probe that infuses subcutaneously carries a `kd`/`ka2` absorption chain the clamp does not have,
+and one that settles to a plateau is reading a different quantity: this body reaches only **34% of its
+own GIR plateau by 120 minutes** (t90 223-255 min after a subcutaneous step). Measured both ways the two
+errors nearly cancelled — a plateau-after-SC rise of 2.93 against a protocol-replicating 2.97 for the
+reference — which is luck, not method. The protocol-replicating form is: pin plasma insulin
+(`ip = I * vi`), 2 h at 28.1 µU/mL then 2 h at 79.0, read GIR over the last 30 min of each.
+
+**(b) Clamp uptake is a FLOOR for a free-living body, not a target.** A clamp subject lies still for
+hours. In an additive model that is harmless — the base arm matches the resting clamp and the activity
+components add on top — but the reference runs `--disable act_frag`, so everyday movement contributes
+NOTHING in a twin's day and the base arm is asked to cover both. The exercise path adds +2.6% / +5.3% /
++10.5% of GIR at intensity 0.05 / 0.10 / 0.20, and none of it is live. So matching a sedentary clamp
+leaves the free-living body short by the whole difference, and the peripheral deficit below is a LOWER
+bound. Note what this does to `act_frag`'s standing dismissal: L 658 judged it on whether it fixes
+short-scale glucose TEXTURE and it failed that; whether it carries UPTAKE is a different question that
+has never been asked.
+
+**(c) Clamp TIMING is not free-living timing.** `p2` 0.025/min is fitted to a subcutaneous lispro clamp.
+If real-world action is faster than clamp curves show, every rate constant here is an upper bound on the
+lag and the twins act late in a way no steady-state comparison can detect. LESSONS 620/621 checked `p2`
+for DOSE dependence (Gagnon-Auger 2010: no documented delay between ~4 and 15 U in T1D) and found it
+defensible; clamp-versus-free-living is a separate question with no evidence entry yet.
+
+**The peripheral number as it stands**, protocol-replicated, at euglycemia 99 mg/dL, mg/kg body weight/min:
+the P1->P2 Rd rise is **2.97** for `nr2` and **3.41** for the A6 refit, against Gregory 2019's
+**8.5 [6.1, 10.9] mg/kgFFM/min = 5.95 [4.27, 7.63]** per kg body weight — so ~2.0x and ~1.74x too weak,
+and by (b) those are floors. This supersedes LESSONS 804's "~2.3x", which was measured at each person's
+own `gb` rather than at the clamp's euglycemia.
+
+**QUEUED, and deliberately after the model form settles (Pete, 2026-12-03).** `calibrate()` matches the
+EFFECTIVE ISF with a 0.5 U probe at 180 mg/dL (`_probe_isf_effective`). Matching one point does not hold
+the others once a curve's SHAPE changes, which the old linear hepatic form could not expose and the Hill
+form does — so the calibration POINT is the next thing to examine. It is not being changed while A6 is
+still moving: doing both at once would confound them.
 
 ## 2. Candidate model families
 
@@ -391,15 +456,69 @@ UVA/Padova delay-based fast-analogue model (n = 116).
 - **EGP cannot go negative.** At low insulin it rises back toward EGP0. This is the "floor" that
   makes a suspended pump stop a fall, and linear models lack it.
 
+### 4.1a How insulin's effect splits between the liver and the periphery (`egp_share`)
+
+`person.calibrate` splits the body's insulin effect between the EGP-suppression arm (`se`) and the
+disposal arm (`si_d`) by `egp_share`, then rescales BOTH so the effective ISF of the full body equals
+the per-person yardstick. So `egp_share` does not set how much insulin lowers glucose — the yardstick
+pins that — it sets HOW: the hepatic arm acts on production and the peripheral arm on disposal, which
+is glucose-dependent through `mm(g)`. It therefore changes the response's timing and its
+glucose-dependence, which is why it bears on the change-response question (L 680) and on meal shape.
+It routes about 65% of each twin's insulin response (L 678).
+
+**No source pins it, and that is the state of the evidence rather than a gap waiting on one search.**
+Searched 2026-11-04 for the hepatic-versus-peripheral split of insulin's glucose-lowering effect at
+near-physiological insulin in T1D, and for a published ratio in the UVA/Padova family:
+
+- There is **no T1D clamp-with-tracer study at insulin-replacement doses** that reports the split. The
+  clamp literature that does separate the two components mostly uses supraphysiological insulin, and
+  mostly in people without diabetes or with obesity, so it does not transfer to basal replacement.
+- The **direction is agreed and supports a HIGH hepatic share at the doses that matter here**: hepatic
+  glucose output is more sensitive to insulin than peripheral uptake, so at basal and correction-sized
+  insulin — the range basal rates and correction boluses live in — suppression of production carries
+  more of the effect than stimulation of disposal, with the periphery taking over as insulin rises
+  (Edgerton/Cherrington, Cell Metab 2021; Sindelar 1998 in dogs, where both routes contribute and
+  peripheral insulin is the more potent per unit; Ter Horst 2006 on the relative sensitivities).
+- **UVA/Padova does not publish the ratio.** It carries hepatic and peripheral insulin sensitivity as
+  two independent free parameters (`kp3` on `EGP = kp1 − kp2·Gp − kp3·XL`, and `Vmx` on
+  insulin-dependent utilisation), fitted per subject; their relative contribution to glucose lowering
+  is not reported, so our `egp_share` is a derived quantity that family does not state.
+
+**It is also a measured WEAK lever in this model, which is why the missing prior has not cost
+anything.** Both ends have been tried: `egp_share` 0.4 (archive c143) moved the tracer EGP nadir the
+right way and made the entry-anchored trajectory worse, with the recorded conclusion "the timing
+matters, not the share"; and `egp_share` 0.95 was ruled out for raising the meal and the level
+(LESSONS 481). L 678's derivation says the same structurally: `sg` is ~80% of the total restoring gain
+`lam`, so the split can only move the remainder.
+
+**Status: unevidenced by literature, directionally defensible, measured weak at both ends.** Current
+draw `uniform(0.7, 0.9)` (`person.py:374`). **Caveat for anyone reading the history:** the archive
+records the default as `U(0.5, 0.7)` and later `U(0.3, 0.5)`, and **no lesson records the move to
+`U(0.7, 0.9)`** — it is the one parameter known to have drifted without a recorded decision (L 666's
+drift problem in the largest unevidenced term). The current value is defensible on the direction above,
+not on a decision anyone wrote down.
+
+
 ### 4.2 Glucose effectiveness
 - ReplayBG prior SG median 0.022 min⁻¹ (log-sd 0.5) (verified code). Kanderian GEZI varied across
   windows (values per subject, Table 1).
 - In linear-effect terms, SG damps every perturbation with a time constant of about 45 min. A fixed
   rescue-carb effect fades, which matches LoopEval's ICE finding that "treatment kernel is
   transient". This is the term that makes rescue kernels non-permanent.
-- Non-insulin-dependent uptake (brain) is about 1–1.2 mg/kg/min (F01 ≈ 0.0097–0.0111 mmol/kg/min).
+- Non-insulin-dependent uptake: about 1 mg/kg/min for the brain (Best 1981's fixed term; UVA/Padova Fsnc 1).
+  Hovorka's F01 0.0097–0.0111 mmol/kg/min is 1.75–2.0 mg/kg/min, his total non-insulin-dependent flux.
   It *saturates and falls* below about 80 mg/dL (Hovorka F01c rule), which slightly slows falls into
   hypo.
+- **Parts of glucose effectiveness in T1D** (used by `ge_split`, LESSONS 548):
+  - Peripheral, at basal insulin: Del Prato 1997 (doi:10.1007/s001250050735), +4.4 µmol/kg/min of disposal per
+    +11.2 mmol/L in T1D (controls +13.2), i.e. 0.0039 dL/kg/min; abstract: hepatic output fell with glucose similarly in
+    all groups [full text not read].
+  - Liver, above basal: UVA/Padova T1D adults' kp2 median 0.0038 /min (0.0024–0.0080, log-SD 0.40; simglucose
+    `vpatient_params.csv`). Healthy: G 90 → 180 at basal hormones cut EGP 42% (Mevorach 1998, JCI 102:744). T1D at
+    constant basal insulin: glucose infusion gave only partial, transient EGP suppression (Bruce 2025, Diabetes
+    74:898, doi:10.2337/db24-0388) [abstract only].
+  - Liver, below basal: the hormone-independent EGP rise at 3.9 mmol/L seen in healthy subjects (×2) is absent in T1D
+    (Mevorach 2000, Am J Physiol 278:E421, doi:10.1152/ajpendo.2000.278.3.e421; hyperinsulinaemic clamp).
 
 ### 4.3 Renal glucose excretion
 - The threshold is about 160–200 mg/dL:
@@ -416,7 +535,14 @@ UVA/Padova delay-based fast-analogue model (n = 116).
     ~180 mg/dL. That gives near-zero excretion at the threshold, rising to GFR-limited slopes well above it
     [textbook, unverified].
   This bounds prolonged highs and matters for TIR comparisons of high-running arms (LESSONS 93).
-- **Prior:** Rthr ~ N(180, 25²) mg/dL; Rcl ~ lognormal(median 0.003 min⁻¹ in Hovorka units, CV 30%).
+- **Prior:** Rthr ~ N(180, 25²) mg/dL; Rcl ~ lognormal(median **0.0005** min⁻¹, CV 30%).
+- **Resolved 2026-11-07 (L 729):** the 6× disagreement above is settled in favour of **UVA/Padova's
+  0.0005**, by Pete, on this disagreement plus the field's 440 carbless corrections (Hovorka's value
+  explains them +17.9% worse by SSE than Loop's own curve, UVA/Padova's +12.8, every CI excluding 0)
+  plus the restoring-force profile. Hovorka's 0.003 was ours until then and was always marked
+  `[unverified]` here. The cohort match is WORSE for it (`bg_cv` 34.9 → 36.7 against the donors' 34.65,
+  TIR −1.7, score +0.013) and the guard holds (t<54 0.188 against 0.190); the trade was taken
+  deliberately, on the LESSONS 303 principle that a sounder model may match fewer statistics.
 
 ### 4.4 Counter-regulation in T1D, HAAF, rebound
 - **Glucagon** response to hypoglycaemia is lost early in T1D. In adolescents (n = 28), the peak was

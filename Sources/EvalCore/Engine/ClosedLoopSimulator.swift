@@ -94,6 +94,8 @@ public struct ClosedLoopSimResult: Codable, Sendable {
     /// the ground-truth candidate delivery — use it for the delivery stream so
     /// manual boluses (automatic == false) are represented, not just auto-boluses.
     public var counterfactualDoses: [EvalInsulinDose] = []
+    /// The counterfactual body's ISF (nil without a counterfactual).
+    public var bodyISF: BodyISFInfo? = nil
 }
 
 extension EvaluationEngine {
@@ -199,21 +201,16 @@ extension EvaluationEngine {
         // at candidate==real, stepDelta==realBGdelta so the advance lands on the
         // actual anyway ⇒ no-op at identity. 0 disables (legacy).
         cfGapReanchorSec: TimeInterval = 1800,
-        // PATIENT ISF as an ABSOLUTE, FLAT value in mg/dL/U, referencing no therapy
-        // configuration at all — not the donor's schedule shape, not its time-of-day
-        // variation, not its dated settings eras. The simulated body is an independent
-        // object from the settings the controller runs.
+        // PATIENT (body) ISF: the gain that turns a candidate-vs-field insulin difference into
+        // glucose in the counterfactual. It is the body's, not the controller's: the controller
+        // still runs the configured schedule (`scaledSensitivity`). See `BodyISF`.
         //
-        // The invariant this exists to test: the patient model is a DIFFERENCE form
-        // (see the counter advance below), so with the controller left at the field's
-        // own settings, candidate doses == field doses makes the insulin bracket vanish
-        // and the counter reproduces the substrate for ANY patient ISF. Dosing is
-        // therefore patient-ISF-INVARIANT at identity, and measured sensitivity to it
-        // is a readout of replay infidelity, amplified by the ISF gain.
-        //
-        // The only thing borrowed from the schedule is its DATE SPAN, which is coverage
-        // (glucoseEffects preconditions on closestPrior(dose.startDate)), not therapy.
-        patientISF: Double? = nil,
+        // The patient model is a DIFFERENCE form (see the counter advance below), so with the
+        // controller left at the field's own settings, candidate doses == field doses makes the
+        // insulin bracket vanish and the counter reproduces the substrate for ANY body ISF.
+        // Dosing is patient-ISF-invariant at identity; away from it the body ISF sets how much
+        // each unit of difference costs.
+        bodyISF: BodyISF = .calculated,
         // PATIENT-side insulin model: the pharmacodynamics of the SIMULATED BODY,
         // used to strip the field's insulin out of the observed trace (ICE) and to
         // put the candidate's insulin back in. Distinct from the controller's model
@@ -241,6 +238,12 @@ extension EvaluationEngine {
         // advance with a patient model in another process (see ExternalPlant.swift).
         // nil = the ICE replay, unchanged.
         externalPlant: ExternalPlant? = nil,
+        // EXTERNAL CONTROLLER: the candidate's dose decision comes from another process
+        // (ExternalControllerAdapter.swift). nil = the engine chosen by the flags above.
+        externalController: ExternalController? = nil,
+        // LOOP ADAPTIVE in-process: the same decision as adaptive.py through externalController, from the
+        // LoopAdaptive module (LoopAdaptiveController.swift). Exclusive with externalController.
+        loopAdaptive: LoopAdaptiveController? = nil,
         // PLANT BEHAVIOR (protocol v2): the plant's person makes the carb entries and manual
         // boluses. From cfActiveStart the candidate ignores the REAL ones; carbs the plant returns
         // join the candidate's carb store, boluses are delivered at the next decision as
@@ -289,7 +292,11 @@ extension EvaluationEngine {
         // candidate to share the SAME engine instance.
         let baselineEngine: DosingEngine = LoopAdapter()
         let candidateEngine: DosingEngine
-        if useLoopMimicForCandidate {
+        if let controller = externalController {
+            candidateEngine = ExternalControllerAdapter(controller: .external(controller))
+        } else if let controller = loopAdaptive {
+            candidateEngine = ExternalControllerAdapter(controller: .loopAdaptive(controller))
+        } else if useLoopMimicForCandidate {
             candidateEngine = LoopMimicViaOpenAPSAdapter()
         } else if useOpenAPSForCandidate {
             candidateEngine = OpenAPSAdapter()
@@ -447,16 +454,42 @@ extension EvaluationEngine {
         // insulin back in. Distinct from the controller's ISF BELIEF, which is always
         // `scaledSensitivity` (generatePrediction).
         //
-        // Three cases, in precedence order:
-        //   1. `patientISF` set -> plant at a FLAT ABSOLUTE ISF, independent of every
-        //      therapy setting. The body becomes its own object.
-        //   2. sensitivity-inference (fidelity) mode -> plant at SCHEDULED ISF, with
-        //      the inferred per-step m(t) correcting it.
-        //   3. default -> COUPLED to the controller (`scaledSensitivity`), i.e. an
-        //      ISF-multiplier / insulin-needs sweep moves the body along with the
-        //      belief. Preserved as the default so existing sweeps are unchanged.
+        // Body ISF (`BodyISF`). With --candidate-infer-sensitivity the inferred m(t) scales
+        // whichever base is chosen here.
+        let schedLo = data.therapyTimeline.sensitivity.map { $0.value.doubleValue(for: mgdlUnit) }.min() ?? 0
+        let schedHi = data.therapyTimeline.sensitivity.map { $0.value.doubleValue(for: mgdlUnit) }.max() ?? 0
+        var bodyISFInfo = BodyISFInfo(source: "controller", isf: nil, tdd: nil, tddDays: nil, tddWindow: nil)
+        let flatISF: Double? = {
+            switch bodyISF {
+            case .flat(let v):
+                bodyISFInfo = BodyISFInfo(source: "flat", isf: v, tdd: nil, tddDays: nil, tddWindow: nil)
+                return v
+            case .calculated:
+                guard counterfactualMode, externalPlant == nil else { return nil }
+                let pre = Self.measuredTDD(doses: data.doses, basal: data.tddBasal, from: interval.start.addingTimeInterval(-BodyISF.tddDays * 86400), to: interval.start)
+                let (tdd, window) = pre.map { ($0, "before") }
+                    ?? (Self.measuredTDD(doses: data.doses, basal: data.therapyTimeline.basal, from: interval.start, to: interval.end).map { ($0, "window") } ?? (nil, "none"))
+                guard let t = tdd else {
+                    FileHandle.standardError.write(Data("WARNING: body ISF: under \(Int(BodyISF.minTDDDays)) days of dose history before or in the window; the body falls back to the configured schedule (\(String(format: "%.0f", schedLo))-\(String(format: "%.0f", schedHi)) mg/dL/U).\n".utf8))
+                    bodyISFInfo = BodyISFInfo(source: "schedule (no TDD)", isf: nil, tdd: nil, tddDays: nil, tddWindow: nil)
+                    return nil
+                }
+                let v = BodyISF.startRule(tdd: t.tdd)
+                bodyISFInfo = BodyISFInfo(source: "calculated", isf: v, tdd: t.tdd, tddDays: t.days, tddWindow: window)
+                if window == "window" {
+                    FileHandle.standardError.write(Data("WARNING: body ISF: under \(Int(BodyISF.minTDDDays)) days of dose history before the window; TDD taken from the window itself.\n".utf8))
+                }
+                FileHandle.standardError.write(Data("body ISF: calculated \(String(format: "%.1f", v)) mg/dL/U = \(BodyISF.startRuleK) / TDD^\(BodyISF.startRuleB), TDD \(String(format: "%.2f", t.tdd)) U/day over \(String(format: "%.1f", t.days)) days \(window == "before" ? "before" : "of") the window (configured schedule \(String(format: "%.0f", schedLo))-\(String(format: "%.0f", schedHi)) runs the controller only)\n".utf8))
+                return v
+            case .schedule:
+                bodyISFInfo = BodyISFInfo(source: "schedule", isf: nil, tdd: nil, tddDays: nil, tddWindow: nil)
+                return nil
+            case .controller:
+                return nil
+            }
+        }()
         let physiologySensitivity: [AbsoluteScheduleValue<LoopQuantity>] = {
-            if let absISF = patientISF {
+            if let absISF = flatISF {
                 // One entry spanning the schedule's full coverage. Borrowing the span
                 // (not the values) keeps the dose filter below unchanged, so the same
                 // doses are modelled as in every other arm.
@@ -467,11 +500,10 @@ extension EvaluationEngine {
                     value: LoopQuantity(unit: mgdlUnit, doubleValue: absISF)
                 )]
             }
-            return inferSensitivity ? data.therapyTimeline.sensitivity : scaledSensitivity
+            if case .controller = bodyISF { return scaledSensitivity }
+            return data.therapyTimeline.sensitivity
         }()
-        if let absISF = patientISF {
-            let schedLo = data.therapyTimeline.sensitivity.map { $0.value.doubleValue(for: mgdlUnit) }.min() ?? 0
-            let schedHi = data.therapyTimeline.sensitivity.map { $0.value.doubleValue(for: mgdlUnit) }.max() ?? 0
+        if case .flat(let absISF) = bodyISF {
             FileHandle.standardError.write(Data("patient ISF INDEPENDENT of configuration: plant = FLAT \(String(format: "%.4f", absISF)) mg/dL/U (configured schedule \(String(format: "%.2f", schedLo))-\(String(format: "%.2f", schedHi)) is NOT used for the plant; controller still runs it)\n".utf8))
         }
 
@@ -768,6 +800,8 @@ extension EvaluationEngine {
         var slowRcLevel = 0.0          // ewma: EWMA of the residual; integral: log of the ISF multiplier
         var slowRcLastLow: Date? = nil
         var slowRcResetIdx = 0
+        var slowRcHistory: [(t: Date, r: Double, decay: Double)] = []   // stateless form: the residuals in the window
+        var slowRcLastIceEnd: Date? = nil                                  // stateless form: the last interval counted
         let slowRcGated = !candidateConfig.slowRcGateWindows.isEmpty
         func slowRcMinAt(_ t: Date) -> Double {
             candidateConfig.slowRcGateWindows.first { $0.start <= t && t < $0.end }?.min ?? candidateConfig.slowRcMin
@@ -1107,12 +1141,12 @@ extension EvaluationEngine {
                 // Needs form: the slow RC level scales basal and carb ratio with ISF, like an insulin-needs override.
                 let slowRcNeeds = candidateConfig.slowRcNeeds && slowRcOn ? 1.0 / slowRcMult : 1.0
                 var stepInput = Self.scaledNeeds(candidateInput, slowRcNeeds), stepOrefHist = orefHistDoses
-                func doStep(_ map: [Date: Double]?) -> EngineStepResult {
+                func doStep(_ map: [Date: Double]?, isfMult: Double? = nil) -> EngineStepResult {
                     candidateEngine.step(EngineStepRequest(
                         t: t, input: stepInput, config: candidateConfig,
                         therapy: candTherapy, glucoseMgdl: candMomentumMgdl,
                         glucoseSamples: candMomentumSamples,
-                        extraISFMultiplier: sensModeMult * slowRcMult,
+                        extraISFMultiplier: isfMult ?? sensModeMult * slowRcMult,
                         forecastOffsetMgdl: iceRiseBoostOffset + anticipationOffset,
                         perStepIsfMultByTime: map,
                         isfBoostActiveOnly: isfBoostActiveOnly,
@@ -1324,6 +1358,32 @@ extension EvaluationEngine {
                 // in carb-active steps; C08 results before pinned10 were measured with that feed.)
                 let rcResidualFeed = candidateICE.isFinite
                     ? candidateICE - (candidateCarbEffect.isFinite ? candidateCarbEffect : 0.0) : Double.nan
+                // Stateless slow RC (the LoopAlgorithm port): a recompute from history cannot know past multipliers,
+                // so its residual is the scheduled-ISF forecast's, read from a second step at the scheduled ISF (no
+                // per-step boost map). Each counteraction interval counts once, as change per 5 min weighted by its
+                // duration: a step with no new CGM interval adds nothing (the running form re-reads the last one).
+                var slowRcFeed = rcResidualFeed
+                var slowRcFeedDuration = stepDur
+                let slowRcStateless = candidateConfig.slowRcScheduleFeed || candidateConfig.slowRcWindowSec > 0
+                if slowRcOn && slowRcStateless {
+                    let effects = candidateConfig.slowRcScheduleFeed && abs(slowRcMult - 1.0) > 1e-12
+                        ? doStep(nil, isfMult: sensModeMult).prediction.effects : result.prediction.effects
+                    var carb = Double.nan
+                    if let ki = effects.carbs.lastIndex(where: { $0.startDate <= tEps }), ki > effects.carbs.startIndex {
+                        carb = effects.carbs[ki].quantity.doubleValue(for: mgdlUnit) - effects.carbs[ki - 1].quantity.doubleValue(for: mgdlUnit)
+                    }
+                    slowRcFeed = .nan
+                    if let m = effects.insulinCounteraction.last(where: { $0.endDate <= tEps }),
+                       slowRcLastIceEnd.map({ m.endDate > $0 }) ?? true {
+                        let duration = m.endDate.timeIntervalSince(m.startDate)
+                        let ice = m.effect.quantity.doubleValue(for: mgdlUnit)
+                        if duration > 0, ice.isFinite {
+                            slowRcFeed = (ice - (carb.isFinite ? carb : 0.0)) * 300 / duration
+                            slowRcFeedDuration = duration
+                            slowRcLastIceEnd = m.endDate
+                        }
+                    }
+                }
                 if sensModeOn && rcResidualFeed.isFinite {
                     sensModeLevel = sensModeDecayStep * sensModeLevel + (1.0 - sensModeDecayStep) * Swift.max(0.0, -rcResidualFeed)
                 }
@@ -1335,12 +1395,18 @@ extension EvaluationEngine {
                     && slowRcLastLow.map { t.timeIntervalSince($0) < candidateConfig.slowRcPostlowFreezeSec } == true
                 let resets = candidateConfig.slowRcResets
                 while slowRcResetIdx < resets.count && resets[slowRcResetIdx] <= t { slowRcLevel = 0; slowRcResetIdx += 1 }
-                if slowRcOn && rcResidualFeed.isFinite && !slowRcFrozen {
+                if slowRcOn && slowRcFeed.isFinite && !slowRcFrozen {
                     let c = candidateConfig.slowRcClipMgdl
                     let p = candidateConfig.slowRcClipP
-                    let r = c > 0 ? (p > 0 ? rcResidualFeed / pow(1 + pow(abs(rcResidualFeed) / c, p), 1 / p)
-                                           : Swift.max(-c, Swift.min(c, rcResidualFeed))) : rcResidualFeed
-                    if candidateConfig.slowRcIntegral {
+                    let r = c > 0 ? (p > 0 ? slowRcFeed / pow(1 + pow(abs(slowRcFeed) / c, p), 1 / p)
+                                           : Swift.max(-c, Swift.min(c, slowRcFeed))) : slowRcFeed
+                    if candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral {
+                        // Stateless form: the EWMA of the window's residuals, from 0 at its start.
+                        slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec)))
+                        let from = slowRcHistory.firstIndex { t.timeIntervalSince($0.t) < candidateConfig.slowRcWindowSec } ?? slowRcHistory.count
+                        slowRcHistory.removeFirst(from)
+                        slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
+                    } else if candidateConfig.slowRcIntegral {
                         // Integral form: step the log multiplier against the residual until the residual averages
                         // zero; clamp it to [ln min, ln max] so it cannot wind up past the clamp.
                         let leak = candidateConfig.slowRcLeakSec > 0 ? exp(-stepDur / candidateConfig.slowRcLeakSec) : 1.0
@@ -1763,7 +1829,8 @@ extension EvaluationEngine {
             candidateLabel: candidateLabel,
             intervalStart: evalStart,
             intervalEnd: interval.end,
-            counterfactualDoses: counterfactualDoses
+            counterfactualDoses: counterfactualDoses,
+            bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil
         )
     }
 
@@ -1823,7 +1890,7 @@ extension EvaluationEngine {
             out.append(EvalGlucoseSample(
                 startDate: g.startDate,
                 quantity: .init(unit: unit, doubleValue: v),
-                provenanceIdentifier: "raw-grid",
+                provenanceIdentifier: g.provenanceIdentifier,   // a second source turns Loop's momentum off
                 receivedDate: g.receivedDate))
         }
         return out
@@ -2658,6 +2725,7 @@ extension EvaluationEngine {
             momentumVelocityMaximum: momentumCap,
             momentumProjectionDuration: momProjDuration,
             momentumDataInterval: momDataIntervalSec,
+            momentumStart: loopEvalMomentumStart(t: t, glucose: effectiveInput.glucose, config: config),
             useAsymmetricMomentum: config.useAsymmetricMomentum,
             momentumAlphaSlow: config.momentumAlphaSlow,
             momentumAlphaFast: config.momentumAlphaFast,
@@ -3120,7 +3188,8 @@ extension EvaluationEngine {
         let fixture: Data? = config.algorithmInputExportDir == nil ? nil : algorithmInputFixtureJSON(
             t: t, predictionStart: predStart, input: effectiveInput, config: config, therapy: therapy,
             applicationFactor: appFactor, prediction: prediction, bolus: doseRec?.bolus ?? 0,
-            tempRate: doseRec?.tempBasalRate ?? 0, deltaU: doseRec?.deltaU ?? 0, tempAction: doseRec?.tempAction ?? "set")
+            tempRate: doseRec?.tempBasalRate ?? 0, deltaU: doseRec?.deltaU ?? 0, tempAction: doseRec?.tempAction ?? "set",
+            scheduledSensitivity: input.sensitivity, isfMultiplier: effExtraISF)
         return (
             dose: doseRec?.deltaU ?? 0,
             bolus: doseRec?.bolus ?? 0,

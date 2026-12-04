@@ -46,6 +46,17 @@ def _count_size_err(t, grams: float) -> float:
     return -0.1 * math.log(max(grams, 5) / 45.0)
 
 
+EX_MET_HEADROOM = 0.0   # METs of capacity above the person's usual session (`ex_headroom`). 1.5 = the within-donor
+                        # per-session SD, which restores the upper tail of sessions and validates C4's size, at a score
+                        # cost on both draws (L 564); 0 keeps the reference ad2's behaviour
+
+
+def _sus(minutes: float) -> float:
+    """The fraction of aerobic reserve a person holds for a whole session of this length (LESSONS 554): about all of
+    it for a few minutes, ~0.87 for 20 min, ~0.77 for 40, ~0.72 for an hour (the intensity-duration relation) [J]."""
+    return float(min(1.0, max(0.6, 1.0 - 0.14 * math.log(max(minutes, 8.0) / 8.0))))
+
+
 @dataclass
 class BehaviorTraits:
     # sleep
@@ -111,10 +122,15 @@ class BehaviorTraits:
     meal_clock: Optional[tuple] = None   # donor's own (b_med, b_sd, l_med, l_sd, d_med, d_sd), hours (LESSONS 123)
     own_clock: bool = True               # main meals on the donor's own clock (default since 2026-10-18: day/night insulin
                                          # ratio 2.03 vs donors 2.06; LESSONS 206)
+    clk_sd_mult: float = 1.0             # experiment (L 731): multiplies the WITHIN-person meal-clock SDs above, so 0.5 is
+                                         # a person who keeps their own meal times twice as regularly. The donors' own SDs
+                                         # (median 1.03 / 1.22 / 1.56 h for breakfast / lunch / dinner) are mostly real --
+                                         # the labeler's ~0.45 h onset noise is ~10% of them in quadrature -- so this is a
+                                         # COUNTERFACTUAL, not a correction. Label any arm that uses it accordingly
     entry_clock: bool = False            # switch: use snack_entry_w
     graze_unann: bool = True             # grazes on the donor's unannounced-pulse clock (LESSONS 230)
     unann_hours: Optional[object] = None
-    graze_keep: float = 0.25             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
+    graze_keep: float = 0.0  # the reference since 2026-12-03 (L 818); was             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
     announce_mult: float = 1.0           # scales every entry the person would make (meals and snacks); 0 = none (LESSONS 103)
     # Temporary Overrides, planned with the events they serve (LESSONS 40; templates.add_override_rates)
     ov_less_day: float = 0.0             # less-insulin overrides/day (activity, low prevention)
@@ -148,9 +164,9 @@ class BehaviorTraits:
     p_wake_alarm: float = 0.4            # asleep, per alarm (Buckingham 2005: 29% children / 53% adolescents)
     p_wake_unaided: float = 1.0 / 16     # per low episode (Schultes 2007)
     # defense
-    pro_onset: float = 60.0              # projected glucose (mg/dL) below which they act proactively (person draw N(60, 20), fitted to the donors' lows, LESSONS 409)
+    pro_onset: float = 45.0  # the reference since 2026-12-03 (L 818): N(60, 20) shifted -15 (`pro_onset_add`, L 791-793); was              # projected glucose (mg/dL) below which they act proactively (person draw N(60, 20), fitted to the donors' lows, LESSONS 409)
     pro_grams: float = 12.0              # proactive snack size [J]
-    unl_mult: float = 1.0                # unlogged eating × this (unl_own: from the donor's far-from-meal unannounced load, LESSONS 449)
+    unl_mult: float = 1.05  # the reference since 2026-12-03 (L 818); was                # unlogged eating × this (unl_own: from the donor's far-from-meal unannounced load, LESSONS 449)
     night_pro: bool = False              # woken by an alarm, the person may act proactively (LESSONS 442; on by default in World)
     uls: bool = False                    # Dexcom Urgent Low Soon predictive alert (LESSONS 442; on by default in World)
     pro_refractory: float = 45.0         # min
@@ -166,17 +182,19 @@ class BehaviorTraits:
     # corrections
     corr_thr: float = 200.0              # glance-time CGM above which they may correct [J]
     ex_mets: bool = True                 # session intensity from donors' workout METs (LESSONS 247; default 2026-10-19)
+    ex_headroom: float = EX_MET_HEADROOM   # METs of capacity above the usual session (L 564)
+    ex_cap_fit: bool = True              # that cap, plus METmax raised to what the person's own sessions need.
+                                         # Default since 2026-11-01 (LESSONS 554, 556): without it 19% of sessions ran at
+                                         # 1.00 of reserve for a median 39 min and their glucose fall was cancelled outright
     ex_no_eat: bool = False              # no meals, snacks or grazes inside a structured session (LESSONS 244)
     ex_time: bool = False                # sessions timed as the donors' recorded workouts (LESSONS 497): a share start 0–120 min after a
                                          # carb entry (own, else the recorders' 0.51), the rest on the person's own workout clock (own,
                                          # else the recorders' pooled clock), outside those 2 h
     ex_am: float = 0.51
     ex_hours: Optional[list] = None      # the donor's recorded workout start hours (local), or None for the pooled clock
-    entry_size_b: float = 0.0            # main-meal entry chance × (grams / the person's usual meal)^b (experiment, LESSONS 289)
     entry_b: float = 0.0                 # entry_size_own: the person's own size preference in what they enter — within each eating window and
                                          # kind, entry chance ∝ (grams / the window's usual grams)^entry_b, the window's expected entries kept (LESSONS 491)
     entry_norm: Optional[dict] = None    # (kind, window) -> (usual grams, normaliser), solved by World on a dry run of the plan
-    unent_split: bool = False            # an unentered, unbolused main meal eaten as ~20 g portions over 3 h (experiment, LESSONS 285)
     course_p: float = 0.0                # experiment (LESSONS 320): P(unentered later course per logged main meal)
     course_f: float = 0.3                # its size as a fraction of the meal
     main_speed: float = 1.0              # experiment (LESSONS 319): main (solid) parcel emptying / absorption speed × this
@@ -184,7 +202,6 @@ class BehaviorTraits:
     pro_glc: float = 0.3                 # 0.1 until 2026-10-19 (LESSONS 373). g glucose per g dietary protein (late parcel). Elleri 2013: the LG meal (+15 g protein,
                                          # +22 g fat) appeared ~18 g beyond its carbohydrate, ~0.4-0.5 g/g (experiment, LESSONS 305)
     ge_full_kcal: bool = False           # experiment (LESSONS 305): the meal's whole fat / protein energy on the main parcel
-    unent_light: bool = False            # a main meal eaten unentered and unbolused carries snack composition (experiment, LESSONS 284)
     corr_trend: bool = True              # correction hazard weighted by the CGM trend, donors' measured ratios (LESSONS 237; default 2026-10-19)
     p_correct: float = 0.002             # per awake minute above the correction level (exposure-sized from the donor)
     corr_over_share: float = 0.0         # with corr_own: share of corrections dosed BEYOND Loop's recommendation (donor lone boluses:
@@ -227,7 +244,30 @@ class BehaviorTraits:
     # site changes
     site_days: float = 3.0
     site_hour: float = 19.5
-    site_clock: bool = False             # experiment (LESSONS 523): site changes on whole days at the person's hour
+    site_clock: bool = True  # the reference since 2026-12-03 (L 818); was             # experiment (LESSONS 523): site changes on whole days at the person's hour
+    # B16 the person's own PUMP SUSPEND (L 699, 700): the donors stop the pump themselves and the model had no
+    # such behaviour at all - only `device.change_gap`, 15 min at a site change. Measured over 7302 episodes
+    # >= 5 min across 202 donors (runs/2026-11-04-additive-suspendclass/rates.py): 0.234 episodes per
+    # person-day (p10 0.055, p90 0.484, max 2.33), duration log-hours N(-0.557, 1.272) so a median of 34 min
+    # with 47% under 30 min and 18% over 2 h, and a WAKING action - 14.7% of episodes fall 00-06 against a
+    # quarter of the hours. It is NOT glucose-keyed: the low-episode association is x1.0 against a
+    # shifted-time null and the paired onset enrichment is -0.75 points at p 0.42 (L 700, 701), so the clock
+    # is the whole of it and there is no defence term here.
+    pump_off: bool = True                # B16 ON: the reference since 2026-12-03 (L 818), adopted by Pete as a measured behaviour (L 817)
+    pump_off_rate: float = float("nan")  # episodes per person-day; NaN = draw it per person from B16's own
+    #                                      stream in Behavior.__init__ (lnN(0.234, 0.60), donor median
+    #                                      0.234 / mean 0.291). A real number here means an explicit
+    #                                      override via `--set pump_off_rate=`, which suppresses the draw.
+    pump_off_rate_lsd: float = 0.60      # log-sd of the per-person rate. 0.60 is the compromise: it gives a
+    #                                      cohort MEAN of 0.280/day against the donors' 0.291 and a p90 of
+    #                                      0.505 against 0.484, both within 4%. The one miss is the low tail
+    #                                      (p10 0.108 against 0.055): the donors' rates are more peaked than
+    #                                      log-normal with 2% of them near zero, so a few twins who should
+    #                                      almost never suspend will suspend occasionally. The MEAN is what
+    #                                      sets the cohort's pump-off time share, so it is matched first.
+    pump_off_lmu: float = -0.557         # log-hours mean of the duration
+    pump_off_lsd: float = 1.272          # log-hours sd of the duration
+    pump_off_cap_h: float = 24.0         # a safety cap; the measured p99 is 10 h [J]
 
 
 # no-entry user boluses per hour at CGM 180–280, by 30-min trend (falling < −10 / flat / +10–30 / > +30 mg/dL): donors
@@ -258,6 +298,14 @@ def _num(rates, k):
 
 
 POOLED_ESTIMATE_RATIO = 0.77      # ice pilot median entered grams per pulse g-eq (pulse/entered 1.30, ice L54)
+
+
+def _metmax(rng, person, rates, lj) -> float:
+    """The person's aerobic ceiling. Prior: lnN(9, 0.25) with an age decline (T1D adults VO2max 32 +/- 9, so
+    METmax ~ 9; Munoz-Hernandez 2025). (The per-person anchor `met_own` was a measured no-op, 22 of 168 donors, L 631; removed L 819.)
+    """
+    draw = float(np.clip(lj(9.0, 0.25) * (1 - 0.0075 * max(0.0, person.age - 30)), 4.0, 16.0))
+    return draw
 
 
 def sample_behavior_traits(rng: np.random.Generator, person) -> BehaviorTraits:
@@ -329,7 +377,9 @@ def sample_behavior_traits(rng: np.random.Generator, person) -> BehaviorTraits:
         glances_per_day=lj(6.0, 0.6),
         low_alert=float(rng.normal(76, 8)), high_alert=float(rng.normal(240, 25)),
         p_wake_alarm=float(np.clip(rng.normal(0.72, 0.2), 0.05, 0.98)),   # mean 0.45 -> 0.72: donors' night rescue timing and low duration (Buckingham 2005 measured children and adolescents; the mostly adult donors set it; LESSONS 274)
-        pro_onset=float(rng.normal(60, 20)), pro_grams=lj(12, 0.4),   # onset 80 -> 60: fitted to the donors' lows (LESSONS 409; was [J])
+        pro_onset=float(rng.normal(60, 20)) - 15.0, pro_grams=lj(12, 0.4),   # -15: L 791-793, folded L 818 (x - 15.0 == x + (-15.0) bit-exactly)
+          # onset 80 -> 60: fitted to the donors' lows (LESSONS 409; was [J])
+       
         treat_thr=float(np.clip(rbg - 5, 55, 85)) if np.isfinite(rbg) else float(rng.normal(70, 6)),
         treat_grams=float(np.clip(rsz, 8, 60)) if np.isfinite(rsz) else lj(25, 0.5),
         treat_latency=lj(5, 0.6), p_retreat=float(np.clip(rng.normal(0.34, 0.1), 0, 1)),
@@ -355,7 +405,7 @@ def sample_behavior_traits(rng: np.random.Generator, person) -> BehaviorTraits:
         ex_minutes=lj(40, 0.4), ex_intensity=float(np.clip(rng.normal(0.5, 0.12), 0.2, 0.85)),
         ex_anaerobic=float(np.clip(rng.beta(1.2, 6), 0, 1)), ex_hour=float(rng.choice([7.0, 12.5, 17.5, 19.0])),
         site_days=float(np.clip(rng.normal(3.0, 0.4), 2.0, 4.0)),
-        act_rate=lj(2.0, 0.55), metmax=float(np.clip(lj(9.0, 0.25) * (1 - 0.0075 * max(0.0, person.age - 30)), 4.0, 16.0)),
+        act_rate=lj(2.0, 0.55), metmax=_metmax(rng, person, rates, lj),
         act_bg=lj(0.06, 0.4), act_gain=lj(1.0, 0.5),
         # unlogged small intake (drinks, sweets): 5–15 g each (Piernas & Popkin 2010: 97% of adults snack daily, 24% of
         # energy; Groat 2017: carbs logged on 77% of pump-user days); per-person rate heavy-tailed, a minority grazes a lot
@@ -527,9 +577,20 @@ class Behavior:
         self.r_exmet = np.random.default_rng(int(getattr(person, "seed", 0)) + 5003)     # session intensity (ex_mets)
         self.r_extime = np.random.default_rng(int(getattr(person, "seed", 0)) + 5107)    # session timing (ex_time)
         self.ex_met_person = float(np.exp(np.random.default_rng(int(getattr(person, "seed", 0)) + 5011).normal(1.657, 0.357)))
+        if self.t.ex_cap_fit:
+            # C5 × capacity, the consistent version (LESSONS 554): the person's habitual session METs are MEASURED
+            # (donors' workouts) while METmax is only a prior, so raise the prior to what their own sessions need
+            # rather than squeezing the sessions into it. A 40-min session sits at ~0.775 of reserve (`_sus`), so
+            # someone whose usual workout is 8.6 METs has a METmax of at least 10.8 — capping intensity alone instead
+            # left almost no session above 8 METs, against the donors' 30% of workouts.
+            # Headroom of one per-session SD (1.5 METs, the within-donor spread): tuning METmax to the MEAN session
+            # exactly meant every session above the mean was clipped back to it, so the upper tail vanished — the
+            # twins ran 18% of sessions at >= 7 METs against the donors' 37%, and the >= 8 MET band held too few
+            # bouts to refit C4's size (LESSONS 557, 564)
+            need = 1.0 + (self.ex_met_person + self.t.ex_headroom - 1.0) / _sus(self.t.ex_minutes)
+            self.t.metmax = float(min(16.0, max(self.t.metmax, need)))
         self.r_ann = np.random.default_rng(int(getattr(person, "seed", 0)) + 1213)        # announce_mult drops
         self.r_gz = np.random.default_rng(int(getattr(person, "seed", 0)) + 1409)         # graze_keep thinning
-        self.r_usplit = np.random.default_rng(int(getattr(person, "seed", 0)) + 2851)     # unent_split portion times
         self.r_course = np.random.default_rng(int(getattr(person, "seed", 0)) + 3119)     # unentered later course
         self.r_drink = np.random.default_rng(int(getattr(person, "seed", 0)) + 1601)      # meal_drink draws
         self.r_clock = np.random.default_rng(int(getattr(person, "seed", 0)) + 1709)      # own_clock meal times
@@ -551,6 +612,30 @@ class Behavior:
         self.next_site = (rng.uniform(0, traits.site_days) * DAY // DAY) * DAY + traits.site_hour * 60
         self.r_site = np.random.default_rng(int(getattr(person, "seed", 0)) + 1517)     # site_clock's own stream
         self.site_hour_p = float(np.clip(self.r_site.normal(19.5, 1.5), 16.0, 23.0))    # the person's habitual hour
+        # B16 pump suspends: a clock-keyed Poisson process on its OWN stream, so turning it on cannot shift
+        # any other behaviour's draws (the arm would otherwise differ from its control in more than one way).
+        # B16's own stream. The rate was ORIGINALLY drawn in `sample_behavior_traits` from the shared
+        # `rng`, which consumed one draw UNCONDITIONALLY and so shifted every trait sampled after it -
+        # `act_rate`, `metmax`, `act_bg`, `act_gain` and the rest - for every person, whether `pump_off`
+        # was on or off. That silently broke comparability with every arm simulated before the change
+        # (L 718). A new per-person trait must never touch a stream another trait reads.
+        self.r_poff = np.random.default_rng(int(getattr(person, "seed", 0)) + 2711)
+        if not np.isfinite(getattr(traits, "pump_off_rate", float("nan"))) or traits.pump_off_rate <= 0:
+            traits.pump_off_rate = float(np.exp(self.r_poff.normal(np.log(0.234), 0.60)))
+        self.pump_off_plan = []
+        if getattr(traits, "pump_off", False) and traits.pump_off_rate > 0:
+            # clock shares measured over the donors' episodes: 00-06 14.7%, 06-12 25.1%, 12-18 30.0%, 18-24 30.1%
+            edges = np.array([0.0, 6.0, 12.0, 18.0, 24.0]); share = np.array([0.147, 0.251, 0.300, 0.301])
+            share = share / share.sum()        # the measured shares round to 0.999 and `choice` demands exactly 1
+            for day in range(0, 60):                       # covers any window this model runs
+                for _ in range(int(self.r_poff.poisson(traits.pump_off_rate))):
+                    k = int(self.r_poff.choice(4, p=share))
+                    hour = float(self.r_poff.uniform(edges[k], edges[k + 1]))
+                    dur = float(np.exp(self.r_poff.normal(traits.pump_off_lmu, traits.pump_off_lsd)) * 60.0)
+                    self.pump_off_plan.append((day * DAY + hour * 60.0,
+                                               min(dur, traits.pump_off_cap_h * 60.0)))
+            self.pump_off_plan.sort()
+        self.pump_off_i = 0
         self.log = []                           # ground truth of every behavior event
 
     # ------------------------------------------------------------------ helpers
@@ -636,6 +721,7 @@ class Behavior:
             # the donor's own meal clock, on its own stream (the gap draws above were still taken: other draws stay
             # paired). Within-person SDs include the labeler's onset noise (~0.45 h), so they are upper bounds [J]
             bm, bs, lm, ls, dm, ds = t.meal_clock
+            if t.clk_sd_mult != 1.0: bs, ls, ds = (bs * t.clk_sd_mult, ls * t.clk_sd_mult, ds * t.clk_sd_mult)
             rc = self.r_clock
             zb, zl, zd = rc.normal(size=3)
             b_new = (bm + bs * zb) * 60 + shift if np.isfinite(bm) and np.isfinite(bs) else b
@@ -680,11 +766,6 @@ class Behavior:
                 grams *= (full_share - sB / 0.286 * main_w) / max(full_share, 1e-9)
             grams = max(3.0, grams)
             p_e = min(1.0, t.p_entry_meal * t.slot_ann[k]) if kind == "meal" else t.p_entry_snack
-            if t.entry_size_b > 0 and kind == "meal":
-                # experiment: a bigger meal is likelier to be entered (missed boluses are most common for small eating,
-                # PMC2827497); the donors' evening entries track their night insulin, the twins' did not (LESSONS 288–289)
-                ref_g = t.carbs_day * carb_scale * float(np.mean([sh_ for kd_, _, sh_, _ in slots if kd_ == "meal"])) / max(total_share, 1e-9)
-                p_e = min(1.0, p_e * (grams / max(ref_g, 1.0)) ** t.entry_size_b)
             if kind == "snack" and t.entry_clock and t.snack_entry_w is not None:
                 p_e = min(1.0, p_e * t.snack_entry_w[int(((mt + base) % DAY) // 60) % 24])
             G.append(grams); PE.append(p_e)
@@ -733,10 +814,6 @@ class Behavior:
                 f_day, p_day = 0.69 * (e_ - ec) / 9.0 / cg, 0.31 * (e_ - ec) / 4.0 / cg
                 if kind == "meal": fat_r, pro_r = f_day, p_day
                 else: fat_r, pro_r = 0.2 * f_day / 0.44, 0.2 * p_day / 0.45
-            if t.unent_light and kind == "meal" and entered is None:
-                # experiment: what goes unentered is lighter food, as snacks are (missed boluses run highest for snacks,
-                # PMC2827497); tests whether the meal's fat / protein tail is what keeps unannounced rises up (LESSONS 284)
-                fat_r, pro_r = 0.2, 0.2
             if t.slot_comp and kind == "meal" and k in (0, 1, 2):
                 # breakfasts are the most carbohydrate-heavy meal, dinners the most fat- and protein-heavy. Measured: Vetrani 2022
                 # (Diabetologia, doi:10.1007/s00125-021-05587-0, Table 1; 1,264 7-day-record meals, 25 adults on hybrid closed loop):
@@ -777,18 +854,6 @@ class Behavior:
                 off = self._bolus_off(r)
                 if units >= 0.5:
                     self.planned.append((base + mt + off, ("free_bolus", units)))
-            if t.unent_split and kind == "meal" and entered is None and not dropped and grams >= 30 \
-                    and not any(x[1][0] == "free_bolus" for x in self.planned[n_pl:]):
-                # experiment: what goes unentered is eaten in small portions, not as one meal — the donors' unannounced
-                # rises last like the sim's < 24 g eating (LESSONS 285); same grams and composition, own RNG stream
-                k_ = int(max(2, round(grams / 20.0)))
-                ts_ = np.sort(self.r_usplit.uniform(0.0, 180.0, k_)); ts_[0] = 0.0
-                self.planned[n_pl] = (base + mt, ("eat_meal", Meal(base + mt, grams / k_, kind, speed, None, base + mt, None,
-                                                                  fat=fat / k_, protein=protein / k_)))
-                for dt_ in ts_[1:]:
-                    self.planned.append((base + mt + float(dt_), ("eat_meal", Meal(base + mt + float(dt_), grams / k_, kind, speed,
-                                                                                    None, base + mt + float(dt_), None,
-                                                                                    fat=fat / k_, protein=protein / k_))))
         # everyday activity episodes (evidence/10 §7.2): day-level gamma noise (shape 3) on the person's rate; start
         # times on the UK Biobank day profile (00–06 / 06–12 / 12–18 / 18–24: 0.04 / 0.34 / 0.39 / 0.23), awake only,
         # a share after eating [J]; duration lnN(18 min, 0.75) in 5–150; intensity = (MET − 1)/(METmax − 1) × duty 0.7
@@ -867,7 +932,16 @@ class Behavior:
                 # (within-donor SD), as %VO2-reserve on the person's METmax; own streams, other draws stay paired
                 rm_ = self.r_exmet
                 met = max(1.5, self.ex_met_person + float(rm_.normal(0, 1.5)))
-                it_ = float(np.clip((met - 1.0) / max(t.metmax - 1.0, 1.0), 0.1, 1.0))
+                hi_ = 1.0
+                if t.ex_cap_fit:
+                    # C5 × the person's capacity (LESSONS 554): METs are drawn from the donor's own workouts but
+                    # converted on THIS twin's METmax, which is drawn independently, so a low-capacity twin was given
+                    # sessions at or above its ceiling — 19% of sessions sat at 1.00 of reserve for a median 39 min,
+                    # which no one sustains, and every one of them fired C4's surge. The intensity a person holds for
+                    # a whole session falls with its length (the intensity-duration relation: about all of the reserve
+                    # for a few minutes, ~0.85 for 20 min, ~0.75 for 40) [J constants]
+                    hi_ = _sus(dur)
+                it_ = float(np.clip((met - 1.0) / max(t.metmax - 1.0, 1.0), 0.1, hi_))
             self.planned.append((st, ("exercise", st, dur, it_, t.ex_anaerobic)))
             if r.random() < t.p_ex_carbs:
                 self.planned.append((st - 10, ("ex_carbs", t.ex_carbs)))
@@ -917,7 +991,7 @@ class Behavior:
                 # the linear chain keeps the fast phase, a slow fraction carries the tail (LESSONS 27) [J size]
                 sf = t.meal_slow_frac
                 if sf > 0:
-                    acts.append(("eat", Parcel(m, meal.grams * sf, kempt=t.meal_slow_k * meal.speed, kabs=bp.kabs,
+                    acts.append(("eat", Parcel(m, meal.grams * sf, kempt=t.meal_slow_k * meal.speed, kabs=bp.kabs, delay=0.0,
                                                f=bp.f, label=meal.kind + "_tail")))
                 # the liquid part of a mixed meal empties first and fast (nutrient liquids: early delivery 3–8 kcal/min,
                 # glucose t½ ~9 min; Calbet 1997, Hunt 1985): a share of the carbohydrate bypasses the energy-limited
@@ -929,7 +1003,7 @@ class Behavior:
                 if t.meal_drink_p > 0 and meal.kind == "meal" and self.r_drink.random() < t.meal_drink_p:
                     ff = t.meal_drink_share + (1 - t.meal_drink_share) * ff     # a sugary drink with the food (LESSONS 119)
                 if ff > 0:
-                    acts.append(("eat", Parcel(m, meal.grams * (1 - sf) * ff, kempt=0.08 * meal.speed, kabs=0.08 * meal.speed,
+                    acts.append(("eat", Parcel(m, meal.grams * (1 - sf) * ff, kempt=0.08 * meal.speed, kabs=0.08 * meal.speed, delay=0.0,
                                                f=bp.f, label=meal.kind + "_liquid", kcal_per_g=0.0)))
                 g_main = meal.grams * (1 - sf) * (1 - ff)
                 if t.ge_full_kcal and g_main > 0:
@@ -938,7 +1012,7 @@ class Behavior:
                     # to the energy ceiling (Hunt & Stubbs 1975: per kcal, fat and protein slow emptying as carbohydrate; LESSONS 305)
                     kcal_g = 4.0 + (9.0 * meal.fat + 4.0 * meal.protein) / g_main
                 ms_ = t.main_speed                       # experiment (LESSONS 319): the solid main parcel only; liquid share unchanged
-                acts.append(("eat", Parcel(m, g_main, kempt=bp.kempt * meal.speed * phi_fat * ms_, kabs=bp.kabs * meal.speed * ms_,
+                acts.append(("eat", Parcel(m, g_main, kempt=bp.kempt * meal.speed * phi_fat * ms_, kabs=bp.kabs * meal.speed * ms_, delay=0.0,
                                            f=bp.f, label=meal.kind, kcal_per_g=kcal_g, speed=meal.speed)))
                 # protein → late glucose appearance: 0.1 g glucose per g protein, delayed ~90 min, peak 3–5 h
                 # (Smart 2013; Paterson 2017; evidence/01 §6.3); it is glucose, so fast-glucose bioavailability
@@ -1011,6 +1085,9 @@ class Behavior:
             elif kind == "ex_carbs":
                 acts.append(("eat", Parcel(m, rest[0], kempt=0.06, kabs=0.06, f=self._f_glucose(), label="ex_carbs")))
                 self.log.append((m, "ex_carbs", rest[0], None))
+        while self.pump_off_i < len(self.pump_off_plan) and m >= self.pump_off_plan[self.pump_off_i][0]:
+            _t, _d = self.pump_off_plan[self.pump_off_i]; self.pump_off_i += 1
+            acts.append(("pump_off", m, _d)); self.log.append((m, "pump_off", _d, None))
         if m >= self.next_site:
             acts.append(("site_change", m)); self.log.append((m, "site_change", 0, None))
             if getattr(t, "site_clock", False):

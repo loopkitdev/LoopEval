@@ -147,15 +147,7 @@ struct SimulateCommand: AsyncParsableCommand {
             highCorrectionRiseGain: candidateHighCorrectionRiseGain,
             highCorrectionEffectDurationMinutes: candidateHighCorrectionEffectMin,
             highCorrectionFastOffVelocity: candidateHighCorrectionFastOffVelocity,
-            oapsThresholdSetting: candidateOapsThreshold,
-            oapsSmbDeliveryRatio: candidateOapsSmbRatio,
             oapsMaxSmbBasalMinutes: candidateOapsMaxSmbMin,
-            oapsUseNewFormula: candidateOapsDynamicIsf ? true : nil,
-            oapsSigmoid: candidateOapsSigmoid ? true : nil,
-            oapsAdjustmentFactor: candidateOapsAdjustmentFactor,
-            oapsAdjustmentFactorSigmoid: candidateOapsAdjustmentFactorSigmoid,
-            oapsEnableUAM: candidateOapsNoUam ? false : nil,
-            oapsEnableSMB: candidateOapsNoSmb ? false : nil,
             postlowSuppressMgdl: candidatePostlowSuppress,
             postlowWindowMin: candidatePostlowWindow,
             postlowThresholdMgdl: candidatePostlowThreshold,
@@ -279,6 +271,8 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.primerLowW = loopExperiments.candidatePrimerLowW
         candidateConfig.slowRcLeakSec = candidateSlowRcLeakMin * 60
         candidateConfig.slowRcPostlowFreezeSec = candidateSlowRcPostlowFreezeMin * 60
+        candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
+        candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
         if let path = candidateSlowRcGateJson {
@@ -425,17 +419,12 @@ struct SimulateCommand: AsyncParsableCommand {
         if insulinPhysicalPeak != nil || insulinPhysicalDia != nil {
             printStderr("WARNING: --insulin-physical-peak/--insulin-physical-dia only size the effect window; they do NOT change the plant's insulin curve. Use --patient-insulin-model.\n")
         }
-        if let v = patientIsf, !(v > 0) {
-            throw ValidationError("--patient-isf must be positive (mg/dL per U); got \(v).")
+        guard let parsedBodyISF = BodyISF(argument: patientIsf) else {
+            throw ValidationError("--patient-isf takes calculated, schedule, controller or a positive mg/dL/U; got \(patientIsf).")
         }
-        candidateConfig.oapsAutosensMax = candidateOapsAutosensMax
-        candidateConfig.oapsAutosensMin = candidateOapsAutosensMin
-        candidateConfig.oapsInsulinPeakTime = candidateOapsInsulinPeak
         candidateConfig.oapsDia = candidateOapsDia
         candidateConfig.insulinPhysicalPeakMin = insulinPhysicalPeak
         candidateConfig.insulinPhysicalDiaHours = insulinPhysicalDia
-        candidateConfig.oapsCurve = candidateOapsCurve
-        candidateConfig.oapsMaxIob = candidateOapsMaxIob
         candidateConfig.oapsSmoothGlucose = candidateOapsSmoothGlucose
         candidateConfig.oapsPumpPulse = candidateOapsPumpPulse
         if let pj = candidateOapsPrefsJson {
@@ -468,11 +457,6 @@ struct SimulateCommand: AsyncParsableCommand {
             }
             let client = NightscoutClient(baseURL: baseURL, apiSecret: apiSecret, token: token)
             let cache = try DataCache(cacheDir: cacheDir)
-            var presetTargets: [String: Double] = [:]
-            for spec in oapsPresetTarget {
-                let parts = spec.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-                if parts.count == 2, let tgt = Double(parts[1]) { presetTargets[parts[0]] = tgt }
-            }
             var trioAsLoop: [String: NightscoutEvalDataSource.TrioPresetAsLoop] = [:]
             if let spec = loopTrioOverrides {
                 guard !candidateOpenaps else {
@@ -487,7 +471,7 @@ struct SimulateCommand: AsyncParsableCommand {
                                              percentage: (d["percentage"] as? NSNumber)?.doubleValue)
                 }
             }
-            dataSource = NightscoutEvalDataSource(client: client, cache: cache, insulinType: baselinePreset, applyOverrides: applyOverrides, presetTargets: presetTargets,
+            dataSource = NightscoutEvalDataSource(client: client, cache: cache, insulinType: baselinePreset, applyOverrides: applyOverrides,
                                                   trioOverrides: candidateOapsOverridePresets != nil,
                                                   trioOverridesAsLoop: trioAsLoop)
         }
@@ -511,14 +495,14 @@ struct SimulateCommand: AsyncParsableCommand {
                 var x = d; x.insulinType = cm; return x
             }
             data = PreloadedData(glucose: data.glucose, doses: restamped,
-                                 carbs: data.carbs, therapyTimeline: tl)
+                                 carbs: data.carbs, therapyTimeline: tl, tddBasal: data.tddBasal)
             printStderr("controller insulin model: \(was) -> \(cm) (therapy belief + \(restamped.count) dose stamps); plant unaffected\n")
         }
         if !insulinTypeChanges.isEmpty {
             var tl = data.therapyTimeline
             tl.insulinTypeChanges = insulinTypeChanges
             data = PreloadedData(glucose: data.glucose, doses: data.doses,
-                                 carbs: data.carbs, therapyTimeline: tl)
+                                 carbs: data.carbs, therapyTimeline: tl, tddBasal: data.tddBasal)
         }
 
         // Optional per-step ISF multiplier CSV (time → multiplier).
@@ -636,6 +620,8 @@ struct SimulateCommand: AsyncParsableCommand {
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
+            baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
+            candidateConfig.decisionTimeline = baselineConfig.decisionTimeline
         }
 
         guard let anchor = EvalConfig.CorrectionAnchor(rawValue: correctionAnchor) else {
@@ -685,6 +671,32 @@ struct SimulateCommand: AsyncParsableCommand {
         } else {
             guard !plantBehavior else { throw ValidationError("--plant-behavior requires --external-plant") }
             plant = nil
+        }
+        let controller: ExternalController?
+        if let cmd = candidateExternalController {
+            guard candidateCounterfactual else {
+                throw ValidationError("--candidate-external-controller requires --candidate-counterfactual")
+            }
+            guard !candidateOpenaps && !candidateLoopMimicOaps else {
+                throw ValidationError("--candidate-external-controller replaces the candidate engine; drop --candidate-openaps / --candidate-loop-mimic-oaps")
+            }
+            controller = try ExternalController(command: cmd)
+            printStderr("External controller: \(cmd)\n")
+        } else {
+            controller = nil
+        }
+        let loopAdaptive: LoopAdaptiveController?
+        if let json = candidateLoopAdaptive {
+            guard candidateCounterfactual else {
+                throw ValidationError("--candidate-loop-adaptive requires --candidate-counterfactual")
+            }
+            guard controller == nil && !candidateOpenaps && !candidateLoopMimicOaps else {
+                throw ValidationError("--candidate-loop-adaptive replaces the candidate engine; drop --candidate-external-controller / --candidate-openaps / --candidate-loop-mimic-oaps")
+            }
+            do { loopAdaptive = try LoopAdaptiveController(json: json) } catch { throw ValidationError("\(error)") }
+            printStderr("Loop Adaptive (in-process): \(json)\n")
+        } else {
+            loopAdaptive = nil
         }
         printStderr("Running closed-loop simulation (sequential, ~10× slower than bench)...\n")
         var candidateTherapy: TherapyTimeline? = nil
@@ -740,7 +752,7 @@ struct SimulateCommand: AsyncParsableCommand {
             counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: glucoseEffectiveness,
             cfGapReanchorSec: cfGapReanchorMin * 60,
-            patientISF: patientIsf,
+            bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
             inferSensitivity: candidateInferSensitivity,
             inferSensitivityMax: candidateInferSensitivityMax,
@@ -752,6 +764,8 @@ struct SimulateCommand: AsyncParsableCommand {
             useLoopMimicForCandidate: candidateLoopMimicOaps,
             sensorCapMgdl: sensorCapMgdl,
             externalPlant: plant,
+            externalController: controller,
+            loopAdaptive: loopAdaptive,
             plantBehavior: plantBehavior,
             candidateTherapy: candidateTherapy,
             lowResponse: lowResponse,
@@ -760,6 +774,7 @@ struct SimulateCommand: AsyncParsableCommand {
             progress: Self.makeProgressReporter()
         )
         plant?.finish()
+        controller?.finish()
         printStderr("Progress: 100%\n")
 
         // Emit trace JSON in the same shape as bench --trace-out so the
@@ -933,6 +948,7 @@ struct SimulateCommand: AsyncParsableCommand {
             let closedLoop: Bool
             let exportDataVersion: Int?          // --data-dir export's manifest version (nil = unstamped)
             let provenanceWarnings: [String]     // stale export / missing donor flags; empty = clean
+            let bodyISF: BodyISFInfo?            // counterfactual body's ISF (nil: no counterfactual / external plant)
         }
 
         let preds = simResult.steps.map {
@@ -1097,7 +1113,8 @@ struct SimulateCommand: AsyncParsableCommand {
             insulinActivityCurve: curve,
             closedLoop: true,
             exportDataVersion: exportDataVersion,
-            provenanceWarnings: provenanceWarnings
+            provenanceWarnings: provenanceWarnings,
+            bodyISF: simResult.bodyISF
         )
 
         let encoder = JSONEncoder()

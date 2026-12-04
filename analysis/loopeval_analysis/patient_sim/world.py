@@ -35,7 +35,7 @@ from .sensor import Sensor
 EPOCH = pd.Timestamp("2026-01-05T00:00:00Z")      # a Monday; local time = UTC in the simulation
 AUTOBOLUS_AF = 0.4                                 # LoopEval's default auto-bolus application factor (SimulateCommand)
 import os as _os
-NET_AF = _os.environ.get("PLANT_NET_AF") == "1"     # workaround for binaries older than main 8e86860
+NET_AF = _os.environ.get("PLANT_NET_AF") == "1"     # workaround for binaries older than main 8e86860 -> ead37028 (post-2026-10-25-rewrite hash; the old one is NOT an ancestor of current main, so test against ead37028)
 DAY = 1440.0
 
 
@@ -46,6 +46,20 @@ DAY = 1440.0
 OUTAGE_HOURS = [0.03, 0.027, 0.018, 0.017, 0.017, 0.019, 0.027, 0.037, 0.041, 0.045, 0.046, 0.047, 0.05, 0.05, 0.05,
                 0.056, 0.054, 0.06, 0.06, 0.058, 0.055, 0.056, 0.046, 0.033]
 
+
+
+
+def _num(v) -> bool:
+    """True for a real number passed through `--set` or an ARM_ENABLE JSON dict.
+
+    The guard used to be `isinstance(v, float)`, which silently DROPPED integers:
+    `"ge_order": 3` in a JSON arm file is an int, `isinstance(3, float)` is False, and the
+    knob never reached the body - the arm then ran as its own control and scored
+    bit-identical to it (LESSONS 655; it cost the `ge_order` change-response verdict, which
+    was recorded as "prediction neutral" on the strength of a no-op). bool is excluded
+    because `True` is an int in Python and a switch must not be read as the number 1.
+    """
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 def plan_outages(person, days: int, rng, missed: bool = False) -> list:
     """[(start_min, end_min, reason)] for the whole run, at the donor's own rates (templates.add_disruption_rates).
@@ -137,45 +151,39 @@ class World:
     def __init__(self, person, days: int, seed: Optional[int] = None, enable: Optional[dict] = None):
         # A4d dose-dependent bolus absorption, default since 2026-10-20 (LESSONS 155, 433, 437): Heise 2017 aspart tmax 65.7 /
         # 72.1 / 75.2 min at 0.1 / 0.2 / 0.4 U/kg → β ≈ 0.1; --set dose_beta=0 turns it off
-        _db = float(enable["dose_beta"]) if enable and isinstance(enable.get("dose_beta"), float) else 0.1
+        _db = float(enable["dose_beta"]) if enable and _num(enable.get("dose_beta")) else 0.1
         if _db != person.body.dose_beta:
             person = copy.copy(person); person.body = person.body.scaled(dose_beta=_db)
-        if enable and enable.get("kappa_ins"):
-            # experiment (LESSONS 292): insulin-dependent κ (Best 1981)
-            person = copy.copy(person); person.body = person.body.scaled(kappa_ins=1.0)
         if enable and enable.get("ceiling_speed"):
             # experiment (LESSONS 150): the meal's own speed scales the stomach's energy ceiling
             person = copy.copy(person); person.body = person.body.scaled(ge_cap_speed=1.0)
-        if enable and isinstance(enable.get("meal_k"), float):
+        if enable and _num(enable.get("meal_k")):
             person = copy.deepcopy(person)        # calibration override: meal absorption speed multiplier
             person.body = person.body.scaled(kempt=person.body.kempt * enable["meal_k"], kabs=person.body.kabs * enable["meal_k"])
-        if enable and isinstance(enable.get("ge_kcal_mult"), float):
+        if enable and _num(enable.get("ge_kcal_mult")):
             # experiment (LESSONS 301): the energy ceiling × m for everyone, the person's spread kept (Km fixed, so kempt follows)
             person = copy.deepcopy(person); m_ = enable["ge_kcal_mult"]
             person.body = person.body.scaled(ge_kcal_max=person.body.ge_kcal_max * m_, kempt=person.body.kempt * m_)
-        if enable and isinstance(enable.get("ge_kcal"), float):
+        if enable and _num(enable.get("ge_kcal")):
             person = copy.deepcopy(person)        # gastric-emptying energy ceiling, kcal/min (the body and behavior both read it)
             person.body = person.body.scaled(ge_kcal_max=enable["ge_kcal"])
-        if enable and isinstance(enable.get("rcl_mult"), float):
-            person = copy.deepcopy(person)        # renal clearance above threshold: Hovorka 0.003/min (default) vs UVA/Padova
-            person.body = person.body.scaled(rcl=person.body.rcl * enable["rcl_mult"])   # ke1 0.0005 on Gp ≈ ×1/6 (evidence/01 §4.3)
-        if enable and isinstance(enable.get("ge_mult"), float):
+        if enable and _num(enable.get("ge_mult")):
             person = copy.deepcopy(person)        # scales the person's emptying (Vmax and kempt together, Km fixed): centre of
             b = person.body                       # the between-person distribution, inside evidence/09's 2–5 kcal/min
             person.body = b.scaled(ge_kcal_max=b.ge_kcal_max * enable["ge_mult"], kempt=b.kempt * enable["ge_mult"])
-        if enable and (isinstance(enable.get("ins_p2"), float) or isinstance(enable.get("ins_p2e"), float)):
+        if enable and (_num(enable.get("ins_p2")) or _num(enable.get("ins_p2e"))):
             person = copy.deepcopy(person)        # insulin-action rates (ablation: clamp-fitted vs Loop-curve action)
             person.body = person.body.scaled(p2=enable.get("ins_p2", person.body.p2), p2e=enable.get("ins_p2e", person.body.p2e))
-        if enable and isinstance(enable.get("ge_gamma"), float):
+        if enable and _num(enable.get("ge_gamma")):
             person.body = person.body.scaled(ge_gamma=enable["ge_gamma"])
-        if enable and isinstance(enable.get("ge_hyper"), float):
+        if enable and _num(enable.get("ge_hyper")):
             person = copy.deepcopy(person)
             person.body = person.body.scaled(ge_hyper=enable["ge_hyper"])
         self.person = person
         self.days = days
         # per-bolus absorption spread (A4): 0.15 net of SI from repeat clamps (Heise 2017); free-living estimates are wider
         # (Schiavon ATTD 2020: intra-individual CV of absorption parameters 34–94% under closed loop) (LESSONS 209)
-        self.dose_cv = float(enable["dose_cv"]) if enable and isinstance(enable.get("dose_cv"), float) else 0.15
+        self.dose_cv = float(enable["dose_cv"]) if enable and _num(enable.get("dose_cv")) else 0.15
         seed = person.seed if seed is None else seed
         ss = np.random.SeedSequence(seed)
         r_mod, r_beh, r_sen, r_pump, r_abs, r_misc = [np.random.default_rng(s) for s in ss.spawn(6)]
@@ -189,11 +197,11 @@ class World:
             self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.dawn = False
         if enable:
             self.mod_traits.enabled.update({k: v for k, v in enable.items() if k in self.mod_traits.enabled})
-            if isinstance(enable.get("heat_a"), float) or isinstance(enable.get("heat_T"), float):
+            if _num(enable.get("heat_a")) or _num(enable.get("heat_T")):
                 self.mod_traits = copy.deepcopy(self.mod_traits)
-                if isinstance(enable.get("heat_a"), float): self.mod_traits.heat_a = enable["heat_a"]; self.mod_traits.enabled["heat"] = True
-                if isinstance(enable.get("heat_T"), float): self.mod_traits.heat_T = enable["heat_T"]
-            if isinstance(enable.get("day_rho"), float):
+                if _num(enable.get("heat_a")): self.mod_traits.heat_a = enable["heat_a"]; self.mod_traits.enabled["heat"] = True
+                if _num(enable.get("heat_T")): self.mod_traits.heat_T = enable["heat_T"]
+            if _num(enable.get("day_rho")):
                 # experiment (LESSONS 457): persistence of the intrinsic day-level SI (B3, sd from repeat clamps), which no
                 # controlled study sizes; fitted to the donors' TDD day-to-day autocorrelation (Pete 2026-10-20: fit from data)
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.day_rho = enable["day_rho"]
@@ -202,30 +210,30 @@ class World:
                 self.mod_traits.enabled["menstrual"] = True
             if "steroid" in enable and "steroid" not in self.mod_traits.enabled:      # persons sampled before B14
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.enabled["steroid"] = bool(enable["steroid"])
-            if isinstance(enable.get("preg_week"), float) and getattr(self.mod_traits, "menstruating", False):
+            if _num(enable.get("preg_week")) and getattr(self.mod_traits, "menstruating", False):
                 # scenario X9: menstruating people are pregnant at this gestational week from day 0; no menstrual cycle
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.preg_week = enable["preg_week"]
                 self.mod_traits.menstruating = False
             if enable.get("gh_pulse_net"):
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.gh_pulse_net = True
-            if isinstance(enable.get("gh_pulse_amp"), float):
+            if _num(enable.get("gh_pulse_amp")):
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.gh_pulse_amp = enable["gh_pulse_amp"]
             if "gh_pulse" in enable and "gh_pulse" not in self.mod_traits.enabled:      # persons sampled before B2b
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.enabled["gh_pulse"] = bool(enable["gh_pulse"])
-            if isinstance(enable.get("ultra_amp"), float) or isinstance(enable.get("ultra_per"), float):
+            if _num(enable.get("ultra_amp")) or _num(enable.get("ultra_per")):
                 self.mod_traits = copy.deepcopy(self.mod_traits)
-                if isinstance(enable.get("ultra_amp"), float): self.mod_traits.ultra_amp = enable["ultra_amp"]
-                if isinstance(enable.get("ultra_per"), float): self.mod_traits.ultra_per = enable["ultra_per"]
+                if _num(enable.get("ultra_amp")): self.mod_traits.ultra_amp = enable["ultra_amp"]
+                if _num(enable.get("ultra_per")): self.mod_traits.ultra_per = enable["ultra_per"]
             if "ultradian" in enable and "ultradian" not in self.mod_traits.enabled:   # persons sampled before B4b
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.enabled["ultradian"] = bool(enable["ultradian"])
-            if isinstance(enable.get("day_tau"), float):
+            if _num(enable.get("day_tau")):
                 self.mod_traits = copy.deepcopy(self.mod_traits); self.mod_traits.day_tau = enable["day_tau"]
-            if isinstance(enable.get("circ_uniform"), float) and enable["circ_uniform"] > 0:
+            if _num(enable.get("circ_uniform")) and enable["circ_uniform"] > 0:
                 # experiment: the seven Visentin classes equally likely (Hinshaw 2013: no population B/L/D pattern in T1D)
                 from .modulators import VISENTIN
                 self.mod_traits = copy.deepcopy(self.mod_traits)
                 self.mod_traits.circ_class = VISENTIN[int(np.random.default_rng(person.seed + 11).integers(len(VISENTIN)))][0]
-            if isinstance(enable.get("circ_swing"), float):
+            if _num(enable.get("circ_swing")):
                 self.mod_traits = copy.deepcopy(self.mod_traits)
                 self.mod_traits.circ_swing = enable["circ_swing"]
                 self.mod_traits.circ_low = float(np.clip(1.0 - enable["circ_swing"] * (1.0 - self.mod_traits.circ_raw), 0.4, 1.0))
@@ -243,7 +251,7 @@ class World:
             # scenario: one glucocorticoid course starting on day 3 (B14), whatever the person's own draw
             self.mods.gc = self.mods._glucocorticoid(self.mod_traits, force_day=3)
             self.mod_traits.enabled["steroid"] = True
-        if enable and isinstance(enable.get("snack_minus"), float):
+        if enable and _num(enable.get("snack_minus")):
             person.traits["snack_minus"] = float(enable["snack_minus"])   # labeled pulses that are not eating (LESSONS 127)
         # window g-eq → grams by the donor's labelled-per-entered ratio: the donor's labelled morning load holds body-made
         # dawn rises the twin's own body adds again; default since 2026-10-19 (LESSONS 346); --disable slot_true
@@ -252,52 +260,57 @@ class World:
         # the donor's own meal / snack split of carb entries, default since 2026-10-19 (LESSONS 280); --disable entry_split
         person.traits["entry_split"] = bool(enable.get("entry_split", True)) if enable else True
         person.traits["entry_win"] = bool((enable or {}).get("entry_win", True))      # default since 2026-10-19 (LESSONS 345)
+        # per-person aerobic capacity from the donor's own recorded workout intensity instead of the lnN(9, 0.25)
+        # prior, for the donors who record them (templates.add_metmax_own; L 631)
         self.beh_traits = person.traits.get("behavior") or sample_behavior_traits(r_beh, person)
         if person.traits.get("beh_set"):     # diagnostic trait overrides carried on the Person (the plant runs in its own process)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             for k_, v_ in person.traits["beh_set"].items(): setattr(self.beh_traits, k_, v_)
-        if enable and isinstance(enable.get("meal_slow"), float):
-            self.beh_traits.meal_slow_frac = enable["meal_slow"]
-        if enable and isinstance(enable.get("main_w"), float):
+        if enable and _num(enable.get("main_w")):
             self.beh_traits.main_weight = enable["main_w"]
-        if enable and isinstance(enable.get("meal_fast"), float):
+        if enable and _num(enable.get("meal_fast")):
             self.beh_traits.meal_fast_frac = enable["meal_fast"]
-        if enable and isinstance(enable.get("lead_shift"), float):
+        if enable and _num(enable.get("lead_shift")):
             self.beh_traits.lead_shift = enable["lead_shift"]
         if enable and enable.get("lead_own") is False:      # back to the four category windows
             self.beh_traits.lead_own = False
-        if enable and isinstance(enable.get("lead_sd"), float):
+        if enable and _num(enable.get("lead_sd")):
             self.beh_traits.lead_sd = enable["lead_sd"]
-        if enable and isinstance(enable.get("meal_drink_p"), float):
+        if enable and _num(enable.get("meal_drink_p")):
             self.beh_traits.meal_drink_p = float(enable["meal_drink_p"])
-        if enable and isinstance(enable.get("meal_drink_share"), float):
+        if enable and _num(enable.get("meal_drink_share")):
             self.beh_traits.meal_drink_share = float(enable["meal_drink_share"])
         if (enable or {}).get("count_brazeau", True):   # default since 2026-10-19 (Brazeau 2013; LESSONS 304); --disable count_brazeau
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.count_size = "brazeau"   # LESSONS 146
-        if enable and isinstance(enable.get("pro_shift"), float):
-            self.beh_traits.pro_onset = self.beh_traits.pro_onset + float(enable["pro_shift"])   # LESSONS 126
         if enable and enable.get("own_clock"):
             self.beh_traits.own_clock = True
+        if enable and _num(enable.get("clk_sd_mult")):      # within-person meal-clock regularity (L 731)
+            self.beh_traits.clk_sd_mult = float(max(0.0, enable["clk_sd_mult"]))
         if enable and enable.get("entry_clock"):
             self.beh_traits.entry_clock = True
         if enable and "graze_fast" in enable:
             self.beh_traits.graze_fast = bool(enable["graze_fast"])      # default on (LESSONS 158); --disable graze_fast
-        if enable and isinstance(enable.get("graze_keep"), float):
+        if enable and _num(enable.get("graze_keep")):
             self.beh_traits.graze_keep = float(np.clip(enable["graze_keep"], 0.0, 1.0))
-        if enable and isinstance(enable.get("corr_x_beta"), float):
+        if enable and _num(enable.get("corr_x_beta")):
             self.beh_traits.corr_x_beta = float(enable["corr_x_beta"])     # experiment (LESSONS 539)
         if enable and enable.get("corr_rec_gate"):
             self.beh_traits.corr_rec_gate = True       # experiment (LESSONS 538)
-        if enable and enable.get("site_clock"):
-            self.beh_traits.site_clock = True          # experiment (LESSONS 523)
-        if enable and isinstance(enable.get("announce_mult"), float):
+        # both default ON since L 818; the switches remain so an ablation can turn each OFF
+        if enable is not None and "site_clock" in enable:
+            self.beh_traits.site_clock = bool(enable["site_clock"])      # LESSONS 523
+        if enable is not None and "pump_off" in enable:
+            self.beh_traits.pump_off = bool(enable["pump_off"])          # B16, the person's own pump suspend (L 700, 817)
+        if enable and _num(enable.get("pump_off_rate")):
+            self.beh_traits.pump_off_rate = float(enable["pump_off_rate"])
+        if enable and _num(enable.get("announce_mult")):
             self.beh_traits.announce_mult = float(np.clip(enable["announce_mult"], 0.0, 1.0))
         if enable and enable.get("meal_gap_gev") is False:
             self.beh_traits.meal_gap_gev = False
-        if enable and isinstance(enable.get("count_sd_mult"), float):
+        if enable and _num(enable.get("count_sd_mult")):
             # per-meal mismatch between the grams dosed for and the glucose delivered (ablation, LESSONS 149)
             self.beh_traits.count_sd = self.beh_traits.count_sd * enable["count_sd_mult"]
-        if enable and isinstance(enable.get("graze_split"), float):
+        if enable and _num(enable.get("graze_split")):
             # experiment (LESSONS 162): the same daily grazing grams as k times as many sips and bites, 1/k the size
             k_ = float(enable["graze_split"])
             self.beh_traits.graze_per_day = self.beh_traits.graze_per_day * k_
@@ -318,26 +331,30 @@ class World:
             self.beh_traits.corr_trend = True
         if enable and enable.get("ex_no_eat"):
             self.beh_traits.ex_no_eat = True
-        if enable and isinstance(enable.get("course_p"), float):
+        if enable and _num(enable.get("course_p")):
             self.beh_traits.course_p = enable["course_p"]
-        if enable and isinstance(enable.get("course_f"), float):
+        if enable and _num(enable.get("course_f")):
             self.beh_traits.course_f = enable["course_f"]
-        if enable and isinstance(enable.get("main_speed"), float):
+        if enable and _num(enable.get("main_speed")):
             self.beh_traits.main_speed = enable["main_speed"]
-        if enable and isinstance(enable.get("count_shift"), float):
+        if enable and _num(enable.get("count_shift")):
             self.beh_traits.count_shift = enable["count_shift"]
-        if enable and isinstance(enable.get("pro_glc"), float):
+        if enable and _num(enable.get("pro_glc")):
             self.beh_traits.pro_glc = enable["pro_glc"]
         if enable and enable.get("ge_full_kcal"):
             self.beh_traits.ge_full_kcal = True
-        if enable and enable.get("unent_light"):
-            self.beh_traits.unent_light = True
-        if enable and enable.get("unent_split"):
-            self.beh_traits.unent_split = True
-        if enable and isinstance(enable.get("entry_size_b"), float):
-            self.beh_traits.entry_size_b = enable["entry_size_b"]
         if enable and enable.get("ex_mets"):
             self.beh_traits.ex_mets = True
+        if enable and "ex_cap_fit" in enable:        # that cap + METmax raised to what the person's sessions need.
+            # Honour an explicit False: the trait defaults True since 2026-11-01, and a set-True-only branch made
+            # `--disable ex_cap_fit` a silent no-op, so the previous reference could not be reproduced (L 580)
+            self.beh_traits = copy.deepcopy(self.beh_traits)
+            self.beh_traits.ex_cap_fit = bool(enable["ex_cap_fit"])
+        if enable and _num(enable.get("ex_min")):        # usual session length, minutes (L 567)
+            self.beh_traits = copy.deepcopy(self.beh_traits)
+            self.beh_traits.ex_minutes = float(self.beh_traits.ex_minutes * enable["ex_min"] / 40.0)
+        if enable and _num(enable.get("ex_headroom")):   # METs of capacity above the usual session (L 564)
+            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.ex_headroom = float(enable["ex_headroom"])
         if enable and enable.get("sleep_own"):
             # experiment (LESSONS 499): the sleep window centred on the donor's own quietest hours of user actions
             # (templates.add_sleep_mid), keeping the person's drawn sleep length
@@ -362,10 +379,10 @@ class World:
             if _f("ex_dur_own") is not None: bt_.ex_minutes = _f("ex_dur_own")
             hs = tr_.get("ex_hours_own")
             if isinstance(hs, str) and hs.strip(): bt_.ex_hours = [float(x) for x in hs.split()]
-        if enable and isinstance(enable.get("wake_mult"), float):
+        if enable and _num(enable.get("wake_mult")):
             # experiment (LESSONS 274): the chance a night alarm wakes the person, scaled
             self.beh_traits.p_wake_alarm = float(min(0.98, self.beh_traits.p_wake_alarm * enable["wake_mult"]))
-        if enable and isinstance(enable.get("ex_surge"), float):
+        if enable and _num(enable.get("ex_surge")):
             # C4 calibration: catecholamine EGP surge, mg/kg/min at intensity 1 for fully anaerobic work (LESSONS 247)
             person = copy.deepcopy(person); person.body = person.body.scaled(ex_egp_surge=enable["ex_surge"]); self.person = person
         if (enable or {}).get("skip_own", True):
@@ -395,10 +412,24 @@ class World:
                         self.beh_traits.p_log_pro = self.beh_traits.p_log_rescue = float(np.clip(r_ / 1.4, 0.0, 1.0))
                 except (TypeError, ValueError):
                     pass
-        if enable and isinstance(enable.get("p_log_pro"), float):
+        if enable and _num(enable.get("p_log_pro")):
             self.beh_traits.p_log_pro = enable["p_log_pro"]
-        if enable and isinstance(enable.get("p_log_rescue"), float):
+        if enable and _num(enable.get("p_log_rescue")):
             self.beh_traits.p_log_rescue = enable["p_log_rescue"]
+        # `rcl_mult` and `pro_onset_add` were FOLDED into the defaults on 2026-12-03 (L 818): renal clearance at
+        # UVA/Padova's level (x0.16667, applied after calibration in person.py, where this used to apply it) and the
+        # pre-emptive onset shifted -15 mg/dL in the draw (behavior.py). Keeping them as hooks would silently change
+        # their meaning -- 0.16667 on an already-cut default is 1/36. An old config carrying the value the reference
+        # ran is a no-op here; ANY OTHER value is a body this tree cannot build, so it fails instead of mis-running.
+        for k_, v_ in (("rcl_mult", 0.16667), ("pro_onset_add", -15.0)):
+            if enable and _num(enable.get(k_)) and float(enable[k_]) != v_:
+                raise ValueError(f"{k_}={enable[k_]} cannot run on this tree: it is folded into the default ({v_}) "
+                                 f"since L 818. Use the frozen tree that arm was measured on.")
+        if enable and _num(enable.get("unl_mult")):
+            # direct refit hook (L 603): `unl_mult` was readable only through the off-by-default `unl_own`
+            # experiment and only from the template, so `--set unl_mult` was a silent no-op
+            self.beh_traits = copy.deepcopy(self.beh_traits)
+            self.beh_traits.unl_mult = float(enable["unl_mult"])
         if enable and enable.get("unl_own"):
             # unl_own (experiment, LESSONS 449): unlogged eating sized from the donor's own unannounced load more than 6 h from
             # a logged meal (labelled, like for like): the twins' far load is ~16 g-eq/day of body-made rises plus ~56 of
@@ -428,13 +459,13 @@ class World:
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.macro_own = True
         if enable and "slot_comp" in enable:
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.slot_comp = bool(enable["slot_comp"])
-        if enable and isinstance(enable.get("snack_fast"), float):
+        if enable and _num(enable.get("snack_fast")):
             self.beh_traits.snack_fast_frac = enable["snack_fast"]          # snacks' fast share (LESSONS 159)
-        if enable and isinstance(enable.get("gi_cv"), float):
+        if enable and _num(enable.get("gi_cv")):
             self.beh_traits.gi_cv = enable["gi_cv"]            # per-meal emptying-speed spread (ablation, LESSONS 147)
-        if enable and isinstance(enable.get("meal_fast_sd"), float):
+        if enable and _num(enable.get("meal_fast_sd")):
             self.beh_traits.meal_fast_sd = enable["meal_fast_sd"]
-        if enable and isinstance(enable.get("meal_slow_k"), float):
+        if enable and _num(enable.get("meal_slow_k")):
             self.beh_traits.meal_slow_k = enable["meal_slow_k"]
         if enable and enable.get("perfect_person"):
             # diagnostic: every meal entered exactly and bolused at the meal; no snacks, no exercise
@@ -444,7 +475,7 @@ class World:
             t.ex_per_week = 0.0; t.p_free_bolus = 0.0
         if not self.enable["graze"]: self.beh_traits.graze_per_day = 0.0
         if enable and enable.get("act_day_var") is False: self.beh_traits.act_day_var = False
-        if enable and isinstance(enable.get("act_after_meal"), float): self.beh_traits.act_after_meal = enable["act_after_meal"]   # experiment (LESSONS 303)
+        if enable and _num(enable.get("act_after_meal")): self.beh_traits.act_after_meal = enable["act_after_meal"]   # experiment (LESSONS 303)
         if enable and enable.get("intake_var") is False: self.beh_traits.intake_cv = 1e-6
         self.beh = Behavior(self.beh_traits, person, r_beh)
         self.beh.defense = self.enable["behavior_defense"]      # rescues and proactive snacks (switch was unwired before)
@@ -453,26 +484,26 @@ class World:
         if enable and enable.get("reactive_overrides") is False:
             self.beh_traits.p_more = 0.0
         from .exercise import ExerciseParams
-        self.ex_b = (enable.get("ex_b"), enable.get("ex_zp", 1.0)) if enable and isinstance(enable.get("ex_b"), float) else None
+        self.ex_b = (enable.get("ex_b"), enable.get("ex_zp", 1.0)) if enable and _num(enable.get("ex_b")) else None
         # C1 / C2 sizes against T1DEXI (experiment, off; LESSONS 494): ex_up_mult scales the insulin-independent uptake
         # (ex_uptake, a [J] median), ex_alpha sets the acute SI boost per unit intensity (Romeres 2021: 2.0). Both reach the
         # activity-carbs probe, so the person still eats for the activity their body now spends
-        if enable and isinstance(enable.get("ex_up_mult"), float):
-            person.body = person.body.scaled(ex_uptake=person.body.ex_uptake * enable["ex_up_mult"])
-        self.ex_alpha = float(enable["ex_alpha"]) if enable and isinstance(enable.get("ex_alpha"), float) else None
+        self.ex_alpha = float(enable["ex_alpha"]) if enable and _num(enable.get("ex_alpha")) else None
         # C2 saturating in intensity, k 0.1 (default since 2026-10-23, LESSONS 495; --set ex_sat=0 restores the linear α·Y)
-        self.ex_sat = float(enable["ex_sat"]) if enable and isinstance(enable.get("ex_sat"), float) else 0.1
+        self.ex_sat = float(enable["ex_sat"]) if enable and _num(enable.get("ex_sat")) else 0.1
         if self.ex_sat <= 0: self.ex_sat = None
+        if (enable or {}).get("ex_abs"):     # C1 keyed to absolute work rate (LESSONS 565)
+            person.body = person.body.scaled(ex_abs=True)
         if (enable or {}).get("ex_post"):    # experiment (LESSONS 507): exercise boost on insulin's action, not its input
             person.body = person.body.scaled(ex_post=True)
-        self.act_frag = bool((enable or {}).get("act_frag", True))     # default since 2026-10-18 (Pete, LESSONS 163)
+        self.act_frag = bool((enable or {}).get("act_frag", False))    # OFF since L 818 (the reference ran it off; L 814: an ALTERNATIVE to si_norm 1.0, not a companion)
         # posture (LESSONS 163; --disable posture): insulin clamps, the PK's reference, are done supine; sitting up cuts
         # subcutaneous blood flow 29–47% and insulin absorption 19–44% (Hildebrandt 1985, 17 patients with diabetes).
         # Awake = upright: absorption × (1 − p), p per person U(0.19, 0.44) on its own stream; asleep = supine
         # half of Hildebrandt's sitting-vs-flat-supine contrast by default: real evenings include reclining and real
         # sleep is not constant flat supine, so the full step at bedtime overstated the night/day contrast [J]
         # (LESSONS 169: night lows 53% -> 46%, CV and Hurst pass, 37 of 51)
-        self.posture_p = (float(enable["posture_mult"]) if enable and isinstance(enable.get("posture_mult"), float) else 0.5) \
+        self.posture_p = (float(enable["posture_mult"]) if enable and _num(enable.get("posture_mult")) else 0.5) \
             * float(np.random.default_rng(int(person.seed) + 1907).uniform(0.19, 0.44)) \
             if (enable or {}).get("posture", True) else 0.0                   # default since 2026-10-18 (Pete, LESSONS 163)
         self.posture_ramp = bool((enable or {}).get("posture_ramp", False))   # experiment (LESSONS 172)
@@ -484,25 +515,29 @@ class World:
             if (enable or {}).get("sleep_util", True) else 0.0     # default since 2026-10-18 (LESSONS 214)
         self._sleep_since = None
         self.ex_gut = bool((enable or {}).get("ex_gut", False))      # experiment (LESSONS 344)
-        self.potency = float(enable["insulin_potency"]) if enable and isinstance(enable.get("insulin_potency"), float) else 1.0
-        self.niacin_si = float(enable["niacin_si"]) if enable and isinstance(enable.get("niacin_si"), float) else 1.0
-        self.ge_am = float(enable["ge_am"]) if enable and isinstance(enable.get("ge_am"), float) else 1.25
-        self.ge_pm = float(enable["ge_pm"]) if enable and isinstance(enable.get("ge_pm"), float) else 0.8
+        self.cr_sleep = float(enable["cr_sleep"]) if enable and _num(enable.get("cr_sleep")) else 0.0   # A9 × sleep (L 550)
+        self.potency = float(enable["insulin_potency"]) if enable and _num(enable.get("insulin_potency")) else 1.0
+        self.niacin_si = float(enable["niacin_si"]) if enable and _num(enable.get("niacin_si")) else 1.0
+        self.ge_am = float(enable["ge_am"]) if enable and _num(enable.get("ge_am")) else 1.25
+        self.ge_pm = float(enable["ge_pm"]) if enable and _num(enable.get("ge_pm")) else 0.8
         self.ge_circ = bool((enable or {}).get("ge_circ", True))     # default since 2026-10-19 (LESSONS 339)
         self.ex = Exercise(ExerciseParams(gain=self.beh_traits.act_gain, background=self.beh_traits.act_bg,
                                           frag=self.act_frag, frag_seed=int(person.seed) + 1811,
-                                          **({"frag_on_med": float(enable["frag_on"])} if enable and isinstance(enable.get("frag_on"), float) else {}),
+                                          **({"frag_on_med": float(enable["frag_on"])} if enable and _num(enable.get("frag_on")) else {}),
                                           **({} if self.ex_b is None else dict(b=self.ex_b[0], z_power=self.ex_b[1])),
                                           **({} if self.ex_alpha is None else dict(alpha=self.ex_alpha)),
                                           **({} if self.ex_sat is None else dict(sat_k=self.ex_sat)),
                                           # experiment (LESSONS 497): the C4 surge threshold, share of reserve (default 0.6)
-                                          **({"surge_thr": float(enable["ex_surge_thr"])} if enable and isinstance(enable.get("ex_surge_thr"), float) else {})))
+                                          metmax=float(self.beh_traits.metmax),
+                                          **({"surge_mets": float(enable["ex_surge_mets"])} if enable and _num(enable.get("ex_surge_mets")) else {}),
+                                          **({"surge_width": float(enable["ex_surge_width"])} if enable and _num(enable.get("ex_surge_width")) else {}),
+                                          **({"surge_thr": float(enable["ex_surge_thr"])} if enable and _num(enable.get("ex_surge_thr")) else {})))
         # energy balance: a person eats for their activity. The donor's TDD (the measured constraint, G4) was spent
         # in a life that included it, so the glucose their everyday activity uses is added to what they eat
         # (activity_carbs: clamp probe, active day vs rest day; LESSONS 34)
         if self.enable["exercise"] and not (enable or {}).get("perfect_person") and "act_carbs" not in person.traits:
             person.traits["act_carbs"] = activity_carbs(person, self.beh_traits, ex_b=self.ex_b, frag=self.act_frag, alpha=self.ex_alpha, sat_k=self.ex_sat,
-                                                        frag_on=float(enable["frag_on"]) if enable and isinstance(enable.get("frag_on"), float) else None)
+                                                        frag_on=float(enable["frag_on"]) if enable and _num(enable.get("frag_on")) else None)
         if self.enable["exercise"]:
             self.beh_traits.carbs_day += person.traits.get("act_carbs", 0.0)
         if (enable or {}).get("budget_all", True) and not (enable or {}).get("perfect_person"):
@@ -534,7 +569,7 @@ class World:
                     e_ = 30.0 * bt.bw; ec = float(np.clip(4.0 * bt.carbs_day, 0.15 * e_, 0.65 * e_))
                     pr_ = 0.87 * 0.31 * (e_ - ec) / 4.0 / (ec / 4.0)
                 bt.carbs_day /= 1.0 + bt.pro_glc * pr_
-            if enable and isinstance(enable.get("meal_budget"), float):
+            if enable and _num(enable.get("meal_budget")):
                 bt.carbs_day *= enable["meal_budget"]       # experiment (LESSONS 327): meals' share of the TDD budget × this
             self.beh.t = bt                                  # the Behavior was built above with the old traits
         # every day planned now: the export writes the planned Temporary Overrides into the therapy timeline, and
@@ -544,11 +579,11 @@ class World:
         self.glp1 = None
         if (enable or {}).get("glp1"):
             from .glp1 import GLP1, sample_glp1
-            wk = enable.get("glp1_weeks") if isinstance(enable.get("glp1_weeks"), float) else None
+            wk = enable.get("glp1_weeks") if _num(enable.get("glp1_weeks")) else None
             ag = ("semaglutide" if enable.get("glp1_sema") else "tirzepatide" if enable.get("glp1_tirz")
                   else "liraglutide" if enable.get("glp1_lira") else None)
             gt = sample_glp1(np.random.default_rng(person.seed + 41), weeks=wk, agent=ag)
-            if isinstance(enable.get("glp1_hour"), float): gt.inj_hour = enable["glp1_hour"]
+            if _num(enable.get("glp1_hour")): gt.inj_hour = enable["glp1_hour"]
             self.glp1 = GLP1(gt)
             if self.glp1.t.retuned and self.glp1.t.weeks_at_start >= 11:
                 # people re-tune on the drug: basal −8%, ISF +11%, CR +4% by day 77 (Pasqua 2025)
@@ -601,9 +636,12 @@ class World:
         site = SiteTraits(lh_person=lh, p_fail=SiteTraits.p_fail * youth if self.enable["site_failure"] else 0.0,
                           p_full=SiteTraits.p_full * youth, p_dislodge=SiteTraits.p_dislodge * youth,
                           planned_days=self.beh_traits.site_days)
-        if enable and isinstance(enable.get("site_cv"), float):
+        if enable and _num(enable.get("site_cv")):
             site.site_cv = float(enable["site_cv"])
-        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"])
+        self.pump = Pump(site, r_pump, family=person.pump, faults=self.enable["pump_faults"],
+                         flow_bank=bool((enable or {}).get("flow_bank", False)))   # NOT self.enable:
+                         # that is a 9-key whitelist (world.py:255-257), so a new switch read from it
+                         # is silently always False (L 791)
         self.sensor = Sensor(person.sensor, r_sen,
                              compression_rate=person.traits.get("compression_rate", float(r_misc.gamma(2.37, 1 / 75.7)))
                              if self.enable["compression"] else 0.0,
@@ -631,13 +669,16 @@ class World:
         bp = person.body
         if enable and enable.get("risk") is False: bp = bp.scaled(risk_lambda=0.0)
         if enable and enable.get("counterreg") is False: bp = bp.scaled(cr_max=0.0)
-        if enable and isinstance(enable.get("cr_mult"), float): bp = bp.scaled(cr_max=bp.cr_max * enable["cr_mult"])   # LESSONS 166
-        if enable and isinstance(enable.get("cr_tau"), float): bp = bp.scaled(cr_tau=enable["cr_tau"])   # experiment, LESSONS 274
+        if enable and _num(enable.get("cr_mult")): bp = bp.scaled(cr_max=bp.cr_max * enable["cr_mult"])   # LESSONS 166
+        if enable and _num(enable.get("ge_order")): bp = bp.scaled(ge_order=int(enable["ge_order"]))  # L 617
+        if enable and _num(enable.get("sg_kappa")): bp = bp.scaled(sg_kappa=float(enable["sg_kappa"]))  # insulin-independent uptake saturation (L 637)
+        if enable and _num(enable.get("cr_g")): bp = bp.scaled(cr_g=float(enable["cr_g"]))   # A9 half-activation glucose (L 559)
+        if enable and _num(enable.get("cr_tau")): bp = bp.scaled(cr_tau=enable["cr_tau"])   # experiment, LESSONS 274
         # X12 thyrotoxicosis (scenario, off): plasma insulin clearance × thyro_clear — 1.41 measured (1144 vs 812 ml/min,
         # 7 thyrotoxic patients vs controls, sensitivity unchanged; Horm Metab Res 1985 / PubMed 3887944); insulin-treated
         # people need 25–100% more insulin while hyperthyroid (mean 50%, 11 of 48; Arch Intern Med 1980). The settings stay
         # the person's euthyroid ones (LESSONS 336)
-        if enable and isinstance(enable.get("thyro_clear"), float): bp = bp.scaled(ke=bp.ke * enable["thyro_clear"])
+        if enable and _num(enable.get("thyro_clear")): bp = bp.scaled(ke=bp.ke * enable["thyro_clear"])
         self.body = Body(bp, person.formulation)
         br = self.body.basal_rate_u_per_h()
         self.body.prime(br)
@@ -655,55 +696,32 @@ class World:
         self.fat_events: list = []                         # (minute, fat g) — transient fat-induced insulin resistance
         self.fat_log: list = []                            # every fat event, kept for the truth file (LESSONS 288)
         self.ppr_events: list = []                         # main-meal times for the post-meal insulin-action window (LESSONS 321)
-        self.ppr_a = float(enable["ppr_a"]) if enable and isinstance(enable.get("ppr_a"), float) else 0.4   # Pete 2026-10-20: meal shape over lows (LESSONS 408); 0.4 relative since 2026-10-20 (LESSONS 436)
-        self.ppr_shift = float(enable["ppr_shift"]) if enable and isinstance(enable.get("ppr_shift"), float) else 0.0
+        self.ppr_a = float(enable["ppr_a"]) if enable and _num(enable.get("ppr_a")) else 0.6   # Pete 2026-10-20: meal shape over lows (LESSONS 408); 0.4 relative since 2026-10-20 (LESSONS 436);
+        # 0.6 since 2026-11-01 (LESSONS 558): A12b on its OWN target, meal_d3_p50 ratio 0.58 -> 0.97. Costs TIR on both draws
+        self.ppr_shift = float(enable["ppr_shift"]) if enable and _num(enable.get("ppr_shift")) else 0.0
         self.ppr_periph = bool((enable or {}).get("ppr_periph", False))   # experiment (LESSONS 410)
         self.fat_periph = bool((enable or {}).get("fat_periph", False))   # experiment (LESSONS 481): fat resistance on disposal only
-        self.ppr_end = float(enable["ppr_end"]) if enable and isinstance(enable.get("ppr_end"), float) else 240.0   # window out by (min; LESSONS 423)
-        self.ppr_w = tuple(float(enable[k]) if enable and isinstance(enable.get(k), float) else 1.0 for k in ("ppr_b", "ppr_l", "ppr_d"))   # per-slot window weights (LESSONS 429)
+        self.ppr_end = float(enable["ppr_end"]) if enable and _num(enable.get("ppr_end")) else 240.0   # window out by (min; LESSONS 423)
+        self.ppr_w = tuple(float(enable[k]) if enable and _num(enable.get(k)) else 1.0 for k in ("ppr_b", "ppr_l", "ppr_d"))   # per-slot window weights (LESSONS 429)
         # si_norm: the ISF yardstick measures the donor's average sensitivity across their real life (stress, sleep loss,
         # illness, cycle, glucose-induced resistance included), so the life-factor modulators should average 1 around it;
         # c446_npu's twins average 0.919 (LESSONS 468). Cohort-level test of the size; the per-person form is the next step
-        self.si_norm = float(enable["si_norm"]) if enable and isinstance(enable.get("si_norm"), float) else 1.0
-        self.night_si = float(enable["night_si"]) if enable and isinstance(enable.get("night_si"), float) else 1.0
-        self.dawn_si = float(enable["dawn_si"]) if enable and isinstance(enable.get("dawn_si"), float) else 0.0
+        self.si_norm = float(enable["si_norm"]) if enable and _num(enable.get("si_norm")) else 1.0
+        self.night_si = float(enable["night_si"]) if enable and _num(enable.get("night_si")) else 1.0
+        self.dawn_si = float(enable["dawn_si"]) if enable and _num(enable.get("dawn_si")) else 0.0
         _bpf = person.truth.get("basal_profile")
         self._bp_night = float(np.mean(_bpf[0:3])) if _bpf else 1.0
-        self.flow_sd = float(enable["flow_sd"]) if enable and isinstance(enable.get("flow_sd"), float) else 0.5   # A4c, default since 2026-10-20 (Heinemann 2002; LESSONS 419)
-        self.flow_tau = float(enable["flow_tau"]) if enable and isinstance(enable.get("flow_tau"), float) else 60.0
+        self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.0   # A4c OFF since L 818 (the reference ran 0.0); 0.5 is Heinemann 2002's (LESSONS 419)
+        self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
-        # data-driven residual (experiment, off; Pete 2026-10-27, LESSONS 514): the variability the named core does not carry,
-        # as an exogenous glucose rate with no causal source, sized per person on the donor's own unexplained drive (ICE by
-        # time scale). Fast and block parts are OU processes, the day part one level per local day (04:00), ramped in over 2 h.
-        # Amplitudes (mg/dL/h SD) from the template (resid_f / resid_b / resid_d) or cohort-wide floats, × resid_mult
-        rz = person.traits.get("resid") or {}
-        en_ = enable or {}
-        self.resid_on = bool(en_.get("resid"))
-        mult_ = float(en_["resid_mult"]) if isinstance(en_.get("resid_mult"), float) else 1.0
-        self.resid_a = tuple(mult_ * float(rz.get(k, en_.get(k, 0.0)) if isinstance(rz.get(k, en_.get(k, 0.0)), (int, float)) else 0.0)
-                             for k in ("resid_f", "resid_b", "resid_d"))
-        self.resid_tau = (float(en_["resid_tf"]) if isinstance(en_.get("resid_tf"), float) else 20.0,
-                          float(en_["resid_tb"]) if isinstance(en_.get("resid_tb"), float) else 180.0)
-        # a constant per-person drive (mg/dL/h) fitted to the donor's own glucose level (LESSONS 515): the unlogged load far
-        # from meals that separates a tight donor from a loose one at the same settings (LESSONS 448), source unnamed
-        self.resid_m = float(rz["resid_m"]) if "resid_m" in rz else (float(en_["resid_m"]) if isinstance(en_.get("resid_m"), float) else 0.0)
-        # the residual's down side (experiment; LESSONS 521): after a carb entry (>= 5 g), with probability resid_drop_p, a
-        # sharp negative drive from 40-90 min after it (the donors' fast falls come a median 61 min after an entry, at the
-        # end of the rise; LESSONS 509-511), amplitude resid_drop_a x lnN(0, 0.3) mg/dL/h decaying with tau resid_drop_tau
-        f_ = lambda k, d: float(en_[k]) if isinstance(en_.get(k), float) else d
-        self.drop_p, self.drop_a, self.drop_tau = f_("resid_drop_p", 0.0), f_("resid_drop_a", 100.0), f_("resid_drop_tau", 25.0)
-        self._drop_rng = np.random.default_rng(int(person.seed) + 5141); self._drop_seen = 0; self._drops: list = []
-        self.resid_skew = float(en_["resid_skew"]) if isinstance(en_.get("resid_skew"), float) else 0.0
-        self._resid_rng = np.random.default_rng(int(person.seed) + 5137)
-        self._resid_x = [0.0, 0.0]; self._resid_last = None; self._resid_day = {}
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)
         # per person: Wolpert 2013 measured +42% insulin (mean) after a 60 g-fat dinner; 1 − ρ·60/50 at mean ρ 0.35 gives that,
         # with a wide individual spread (evidence/01 §6.3). U(0, 0.35) gave the median person half of it (LESSONS 46)
         self.fat_rho = float(r_misc.uniform(0.1, 0.6))
-        if enable and isinstance(enable.get("fat_rho_mult"), float): self.fat_rho *= enable["fat_rho_mult"]   # experiment (LESSONS 508)
+        if enable and _num(enable.get("fat_rho_mult")): self.fat_rho *= enable["fat_rho_mult"]   # experiment (LESSONS 508)
         # onset of the fat resistance, hours after the meal (default 2, ramp to full over 1 h): Laxminarayan 2015 (DTT,
         # doi:10.1089/dia.2015.0118) found SI 17% lower already in the high-fat DINNER window (LESSONS 352)
-        self.fat_on = float(enable["fat_on"]) if enable and isinstance(enable.get("fat_on"), float) else 0.5   # default since 2026-10-19 (was 2)
+        self.fat_on = float(enable["fat_on"]) if enable and _num(enable.get("fat_on")) else 0.5   # default since 2026-10-19 (was 2)
         # fat_rel (default 2026-10-18 to 2026-10-19, Pete; LESSONS 151, 370; --enable fat_rel): the fat resistance relative to the person's own usual diet. Their ISF, CR and
         # TDD were tuned on their ordinary meals, average fat included, so the term is normalised to a mean of 1 over the
         # planned days (as caffeine is, relative to the person's habitual intake); fattier than usual still dips SI
@@ -734,12 +752,12 @@ class World:
                 self.ppr_norm = float((1.0 - self.ppr_a * w).mean())
         # hyperglycaemia-induced insulin resistance (B11): 24 h at ~360 mg/dL lowers insulin-stimulated glucose uptake by
         # 26% in T1D (Vuorinen-Markkola 1992; Yki-Järvinen 1987). State H relaxes toward 0.26·clip((G − 140)/220, 0, 1)
-        # with τ 12 h [J, both ways]; insulin sensitivity × (1 − H) (LESSONS 43)
+        # building with τ 6 h, fading with τ 24 h (below); insulin sensitivity × (1 − H) (LESSONS 43, 80)
         self.hyper_res = 0.0
         self.hyper_on = not (enable and enable.get("glucotox") is False)
         # size at 360 mg/dL: 0.26 fits the T1D clamps (Vuorinen-Markkola 1992, Yki-Järvinen 1987); Boden 1996 measured −55%
         # after 68 h at 227 mg/dL in healthy people (evidence/15)
-        self.hyper_max = enable.get("glucotox_max") if enable and isinstance(enable.get("glucotox_max"), float) else 0.26
+        self.hyper_max = enable.get("glucotox_max") if enable and _num(enable.get("glucotox_max")) else 0.26
 
     # ------------------------------------------------------------------ one minute
     # ------------------------------------------------------------------ stress scenarios (candidates.py; LESSONS 85)
@@ -749,7 +767,7 @@ class World:
         """Ground-truth events on day SCENARIO_DAY, switched on with --enable scenario_<name>; identical across arms."""
         d0 = self.SCENARIO_DAY * DAY
         self.scenario_at = {}
-        L = float(enable.get("scenario_level", 1.0)) if isinstance(enable.get("scenario_level"), float) else 1.0
+        L = float(enable.get("scenario_level", 1.0)) if _num(enable.get("scenario_level")) else 1.0
         self.scenario_level = L
         if enable.get("scenario_illness"):
             # non-gastrointestinal illness: SI −30%, EGP +10% (inside the B6 ranges), 3 days with ramps
@@ -839,7 +857,6 @@ class World:
                 ud = self.sleep_util * 1.0 * min(1.0, (m - self._sleep_since) / 30.0)
             else:
                 self._sleep_since = None
-        if self.resid_on: ud += self._resid(m) * self.body.p.vg        # mg/dL/min → mg/kg/min, as util_drop enters
         gm = 1.0
         if self.ge_circ:
             # circadian gastric emptying (Goo 1987: evening half-time ~54% longer than morning for the same solid meal):
@@ -859,8 +876,14 @@ class World:
             # it follows the filtered intensity, so emptying resumes as a session ends
             I_ = float(ex["ex_intensity"])
             gm *= (1.0 + 0.15 * min(I_ / 0.3, 1.0)) if I_ <= 0.6 else float(np.interp(I_, [0.6, 0.8], [1.15, 0.5]))
+        crm = 1.0
+        if self.cr_sleep > 0 and self.beh.asleep(m):
+            # A9 × sleep (experiment, off; LESSONS 550): asleep, the counter-regulatory answer to a low is roughly
+            # halved — epinephrine responses are markedly reduced and people are much less likely to wake (Banarer &
+            # Cryer 2003, Diabetes 52:1195, sleep-related HAAF in T1D). The only driver on A9 besides its own history.
+            crm = 1.0 - self.cr_sleep
         self.body.step(1.0, si_mult=si, si_d_mult=si_d_only, egp_mult=egp, util_drop=ud, ge_mult=gm, ex_intensity=ex["ex_intensity"],
-                       ex_anaerobic=ex["ex_anaerobic"], ex_si_boost=ex["ex_si_boost"],
+                       ex_anaerobic=ex["ex_anaerobic"], ex_si_boost=ex["ex_si_boost"], cr_mult=crm, ex_work=ex.get("ex_work", 0.0),
                        abs_mult=absm_env * absm_site * ex["abs_mult"] * self._posture_mult(m) * self._flow_mult(m), bio=bio)
         if int(m) % 5 == 0: self.ex_log.append((m, ex["ex_si_boost"]))     # exercise sensitivity, saved as truth ex_boost
         asleep = self.beh.asleep(m)
@@ -876,6 +899,14 @@ class World:
                 self.body.eat(a[1])
             elif kind == "exercise": self.ex.add(*a[1:])
             elif kind == "site_change": self.pump.change_site(m)
+            elif kind == "pump_off":
+                # B16 (L 700): the person stops the pump. The existing gap mechanism IS a suspend - no
+                # delivery, and queued doses are DROPPED rather than caught up, which is what a real pump
+                # does. Extend the window rather than replacing it, so overlapping episodes do not shorten
+                # one another. LIMIT: deployed Loop stops auto-dosing while suspended, whereas our Loop keeps
+                # commanding into a pump that delivers nothing - the insulin delivered is the same (zero),
+                # the recorded recommendations are not.
+                self.pump.gap_until = max(self.pump.gap_until, m + float(a[2]))
             elif kind == "fat": self.fat_events.append((a[1], a[2])); self.fat_log.append((a[1], a[2]))
             elif kind == "ppr": self.ppr_events.append(a[1])
             else: pending_actions.append(a)
@@ -902,36 +933,6 @@ class World:
             tb = self.beh.minutes_to_bed(m)
             if tb < 180.0: return 1.0 - self.posture_p * tb / 180.0
         return 1.0 - self.posture_p
-
-    def _resid(self, m: float) -> float:
-        """The data-driven residual's glucose rate at minute m, mg/dL/min (0 when off)."""
-        if not self.resid_on or not (any(self.resid_a) or self.resid_m or self.drop_p): return 0.0
-        drop = 0.0
-        if self.drop_p > 0:
-            while self._drop_seen < len(self.entries):
-                e = self.entries[self._drop_seen]; self._drop_seen += 1
-                if e[1] >= 5 and self._drop_rng.random() < self.drop_p:
-                    self._drops.append((e[0] + float(self._drop_rng.uniform(40, 90)),
-                                        self.drop_a * float(np.exp(self._drop_rng.normal(0, 0.3)))))
-            self._drops = [d for d in self._drops if m - d[0] < 8 * self.drop_tau]
-            drop = sum(a * math.exp(-(m - t0) / self.drop_tau) for t0, a in self._drops if m >= t0)
-        if self._resid_last is None or m > self._resid_last:
-            dt = 1.0 if self._resid_last is None else m - self._resid_last
-            for i, tau in enumerate(self.resid_tau):
-                a = math.exp(-dt / tau)
-                self._resid_x[i] = a * self._resid_x[i] + math.sqrt(1 - a * a) * float(self._resid_rng.normal())
-            self._resid_last = m
-        def lvl(d):
-            if d not in self._resid_day: self._resid_day[d] = float(self._resid_rng.normal())
-            return self._resid_day[d]
-        x = (m - 240.0) / DAY; d = int(math.floor(x)); w = min(1.0, (x - d) * DAY / 120.0)
-        day = w * lvl(d) + (1 - w) * lvl(d - 1)
-        af, ab, ad = self.resid_a
-        z = self._resid_x[0]
-        s = self.resid_skew
-        if s > 0:    # standardised lognormal of the OU state: mean 0, SD 1, skewed toward rises as the donors' drive is
-            z = (math.exp(s * z) - math.exp(s * s / 2)) / math.sqrt((math.exp(s * s) - 1) * math.exp(s * s))
-        return (self.resid_m + af * z + ab * self._resid_x[1] + ad * day - drop) / 60.0
 
     def _flow_mult(self, m: float) -> float:
         """A4c subcutaneous blood-flow fluctuation (experiment, off): absorption rate × exp(z − sd²/2), z a log-OU (sd, τ)
@@ -1037,7 +1038,7 @@ class World:
         bg = next((v for k, v in sorted(self.readings.items(), reverse=True) if v), st["target"])
         if self.enable.get("perfect_person"):
             # the diagnostic person doses each meal's own carbs exactly; netting the previous meal's bolus as IOB
-            # (the calculator's way) under-doses stacked meals and reads as a units fault in selfcheck (LESSONS 40)
+            # (the calculator's way) under-doses stacked meals and reads as a units fault in the self-consistency check (LESSONS 40)
             return max(0.0, carbs / st["cr"])
         return max(0.0, carbs / st["cr"] + (bg - st["target"]) / st["isf"] - max(self._calc_iob(m), 0.0))
 
@@ -1064,7 +1065,7 @@ class World:
                     carbs.append(dict(t=ts(a[1]), grams=float(a[2]), absorption_s=float(a[3])))
                     self.entries.append((a[1], a[2], a[3]))
                 elif a[0] == "bolus":
-                    # LoopEval before main 8e86860 decided the automatic dose WITHOUT the plant bolus (~1.4x
+                    # LoopEval before main 8e86860 -> ead37028 decided the automatic dose WITHOUT the plant bolus (~1.4x
                     # every meal; LESSONS 21). Fixed in the engine; PLANT_NET_AF=1 restores the old workaround
                     # (ask for ratio - AF) only for runs on an older binary.
                     r = float(a[2])
