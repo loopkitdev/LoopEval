@@ -10789,3 +10789,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      its event set. Why additive ranks worst: its prediction comes from a twin rebuilt from the donor's traits, while
      the generator and replay both start from the donor's own pre-edit weeks — per-person information additive does
      not carry (L 744, 821, 823). The lever for its ranking is therefore per-person state, not the body's response.
+
+825. **Starting each twin from its donor's pre-edit settings and recent state does NOT close the ranking gap of
+     L 824** (Pete 2026-12-04; job 566, `change_e/arm3.py`, `runs/2026-12-03-additive-identify/state_cols.py`).
+     Two arms against nr5's `pqe1` on the 588 e-pool events, same seeds, tree and templates, every run different
+     from `pqe1` (1176 of 1176): `sse1` runs the twin at the settings actually in force before the edit (the
+     template's differ by > 10% for 18-20% of edits), and `ste1` adds the donor's state over the 28 days before
+     the edit — TDD, carb grams and entries per day, user boluses per day as ratios to the whole record (clipped
+     0.5-2), and the quiet-night glucose shift added to `gb_own` (582 of 588 events usable). Full 580 edits, size
+     field/twin (1 = right) and rho:
+     | | mean | TIR | t70 | t54 |
+     |---|---|---|---|---|
+     | pqe1 | 1.11 / +0.33 | 1.03 / +0.18 | 1.47 / +0.16 | 1.04 / +0.13 |
+     | sse1 | 1.37 / +0.31 | 1.27 / +0.15 | 1.44 / +0.18 | 1.07 / +0.05 |
+     | ste1 | 1.14 / +0.33 | 1.10 / +0.15 | 1.21 / +0.14 | 1.22 / +0.06 |
+     On L 824's 269 common edits, Pearson r for pqe1 / sse1 / ste1 is mean 0.35 / 0.38 / 0.41, TIR 0.14 / 0.17 /
+     0.18, t70 0.23 / 0.20 / 0.17, t54 0.12 / 0.07 / 0.07. Paired on the same bootstrap draws, ste1 − pqe1 is mean
+     +0.06 [−0.02, +0.13], TIR +0.04 [−0.04, +0.14], t70 −0.07 [−0.15, +0.03], t54 −0.05: no row excludes 0, the
+     central-tendency rows gain a little and the low-side rows lose a little. Against the generator ste1 ties on
+     mean (+0.03) and stays below on TIR (−0.07) and clearly on t70 (−0.25 [−0.35, −0.12]); replay still leads on
+     every row. Settings alone (`sse1`) move the size AWAY from the field (TIR 1.03 -> 1.27, past the 1.13
+     ceiling) and the state brings it back (1.10). **So L 824's "the lever is per-person state" is refuted for
+     state as summary rates**: what the generator and replay carry that the twin does not is the donor's actual
+     pre-edit glucose and ICE trajectory, not their settings or their 28-day averages. `arm3.py` stays as a tool
+     (`ARM_ABSSET`, `ARM_STATE`; both off reproduces `pqe1` bit for bit); nothing is adopted.
