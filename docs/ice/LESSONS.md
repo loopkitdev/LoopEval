@@ -3580,3 +3580,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       generator: inside the field's interval, on its upper side.
     A flat schedule reshapes more than any edit in the data, so the generator's ~0 is an extrapolation. The field
     bounds it only loosely: a quarter of replay's −2.1 is about −0.5, inside the uncertainty of both.
+
+243. **Real mealtimes are a fixed daily habit, not a memory of yesterday, and sharpening the generator's mealtime peaks
+    overshoots without helping change prediction. Not kept.**
+    - Same labeler, same 13-day pre windows, training 3 (meal_regular.py / meal_regular2.py, runs/2026-12-01-ice-levels,
+      meals ≥ 15 g on clean days): nearest meal at the same clock the next day field 54 min, base 65, mu 63; 3–6 days
+      later 54 / 65 / 65. Neither the field nor the generator has day-to-day persistence beyond habit. Against meals
+      drawn from the person's own hour mix the ratio is field 0.81, generator 0.83–0.84: the gap is in how concentrated
+      meals are in the person's hours (field 1.47, base 1.32, mu 1.31; 1 = flat). Who eats regularly is not reproduced
+      (per-person correlation −0.01 to +0.13).
+    - mu15 = mu with each person's mealtime offsets ×1.5 (job 563, 5 trainings). Total need match 0.66 against mu's 0.70
+      (training 3); run-to-run repeat 0.70, above the field's 0.60 at 13 days; shape size 1.58× field against 1.25×.
+      Change prediction, mu15 minus mu, trainings 0–4: TIR −0.06 +0.04 +0.03 −0.02 −0.08; t<70 −0.06 −0.01 −0.01
+      +0.04 −0.01; median glucose within ±0.02.
