@@ -3606,3 +3606,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Change prediction, mu2 minus mu, trainings 0–4: TIR −0.05 −0.01 +0.02 −0.03 −0.07 (two with 90% intervals below
       zero); t<70 +0.01 −0.03 +0.02 +0.06 +0.02; median glucose within ±0.02. A +0.03 need gain does not pay for a
       TIR slip of that size. Mealtime regularity stays open; day-to-day drift (TARGETS lag-1 0.42 vs 0.05) is next.
+
+245. **The day-to-day drift gap (field lag-1 0.42 vs generator 0.05) was a measurement mismatch: the field's persistence is
+    a weeks-to-months level drift, and within the generator's 13-day windows the field has almost none.** drift.py /
+    drift_full.py (runs/2026-12-01-ice-levels). Field daily need over the full record (275 people, median 54 complete days),
+    lag-1 / 2 / 7 / 14 / 28 by how days are demeaned: per person +0.40 / +0.30 / +0.24 / +0.19 / +0.12; per 91-day block
+    +0.32 / +0.20 / +0.14 / +0.08 / +0.04; per 28-day block +0.19 / +0.06 / +0.01; per 13-day block +0.05 / −0.09 / −0.02.
+    On the edits' 13-day pre windows (170 field windows, mu training 3, 3 seeds), days demeaned per window, lag-1 field /
+    mu: need +0.08 / −0.02, background +0.09 / +0.03, meal pulse −0.01 / −0.02, glucose +0.07 / +0.17; no weekday or trend
+    structure beyond chance in either. Each generated window starts from the person's real history, so it inherits the
+    level of the moment; the slow drift between windows matters only for runs much longer than two weeks. What does
+    differ at this scale is spread: within-window CV of daily need field 0.15, mu 0.22 (meal pulse 0.22 vs 0.33,
+    background 0.26 vs 0.34). Generated days are about 1.5× as variable as real ones and just as independent.

@@ -45,10 +45,10 @@ unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mea
 | Background personal swing | RMS of the person's background need shape, one seed (13 days) vs field scaled to 13 days (noise from odd/even halves) | 1 | 0.95–1.03× (night 1.01–1.06×) | 1.00–1.08× (night 1.00–1.11×) | field ± 10% |
 | Daily need between people | U/day, median (p10–p90) | 37 (18–64) | 35 (16–60) | 36 (17–63) | inside the field's spread |
 | Personal shape between people | SD of each 3-h block's share of the day | 0.021–0.028 | — | 0.023–0.029 | field ± 10% |
-| Day-to-day spread of daily need | CV of a person's daily need | 0.18 | 0.23 | 0.23 | field ± 10% |
+| Day-to-day spread of daily need | CV of a person's daily need; within 13-day pre windows (`drift.py`) | 0.18 full record; 0.15 in 13-day windows | 0.23 | 0.23; 0.22 in 13-day windows (meal pulse 0.33 vs 0.22, background 0.34 vs 0.26) | field ± 10% |
 | Day-to-day spread of the day's shape | SD of each 3-h block's share | 0.025–0.055 | — | 0.032–0.065 | field ± 10% |
 | One day vs the person's usual day | Correlation of a day's 3-h shares with the person's other days | 0.69 | — | 0.63 | field ± 0.05 |
-| Day-to-day drift | Lag-1 correlation of daily need (consecutive days) | 0.42 (background 0.20) | — | 0.05 (background 0.11) | field ± 0.1 |
+| Day-to-day drift | Lag-1 correlation of daily need, days demeaned within each 13-day pre window (`drift.py`) | 0.08 (background 0.09); over the full record, demeaned per person, 0.40 (lag 28 still 0.12: weeks-to-months level drift) | — | −0.02 mu (background 0.03) | field ± 0.1 |
 | Overnight background need | Background 00–06 as a daily rate, U/day | 17 | 13 | 14 | field ± 10% |
 | ICE follows insulin | Instrumented slope of hourly ICE on scheduled-insulin change (`ice_iv.py`) | 0.65 [0.37, 0.88] all edits; 0.58 shape-only | 0.78 | — | inside the field's interval |
 
