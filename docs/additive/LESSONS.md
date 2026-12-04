@@ -10704,3 +10704,21 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      ~100x range in which 0.05 against 0.057 is invisible. 0.05 is no better identified (fitted to labels since
      redefined, L 626; the labelled duration moves x0.999 between them, L 627), so the change half is the only
      discriminating measurement and it favors 0.05. The code comment now says so.
+
+821. **nr5's t70 change ratio 1.40 means the twins' low time moves LESS than the field's (field / twin: +2.00
+     against +1.43 per log-unit of insulin), it is not resolved (90% CI [0.74, 2.35]), and what there is of it
+     sits with the donors who have the most lows, not with one kind of edit.** Read off `pqe1` on disk, no new
+     compute (`runs/2026-12-03-additive-split/t70_split.py`, `t70_rtm.py`). (1) **Not regression to the mean**:
+     edits react to the recent past (corr(x, pre t70) −0.145), but adding each row's own pre value to the field fit
+     moves t70 1.40 → 1.32 and TIR 1.03 → 1.11 — small, and TIR's goes the other way. (2) **Not one edit type**:
+     every split is > 1 — basal/ISF-only 1.16, CR 1.66, target 2.08 (n 111) — with CIs that overlap. (3) **By the
+     donor's pre-edit low time the two sides differ in shape**: the field's t70 response is +0.37 / +1.78 / +4.15
+     across terciles (×11), the twins' +1.16 / +1.38 / +1.85 (×1.6), and the twins' own baseline is compressed
+     toward the middle in the same terciles (1.06 / 1.73 / 3.39 against the donors' 0.32 / 1.76 / 4.34). So twins
+     of low-prone donors are not low-prone enough and respond too little, twins of rarely-low donors have too many
+     lows and respond too much — L 744's per-person compression, on the low side. The field's terciles are sorted on
+     its own noisy pre value, which exaggerates their spread, so read the ×11 as an upper bound. (4) Direction is
+     asymmetric the opposite way on the two sides — the field's t70 moves on insulin CUTS (+1.91, twin +0.63) and
+     not on additions (−0.20, twin +1.51) — which may be treatment behavior or selection; not separable here.
+     No component is indicated; a candidate would have to raise per-person low-side spread, and TIR (1.03) is the
+     row Pete weights for change prediction.
