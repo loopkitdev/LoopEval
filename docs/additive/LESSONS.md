@@ -10742,3 +10742,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      So keying `pro_onset` to the donor would sharpen a real trait and close little of L 821's per-person low-side
      compression (twin-donor t70 rho 0.38 here). The brake is not pure behavior — counter-regulation and insulin-model
      error sit in the same ICE — so a fitted `pro_onset` would also absorb those.
+
+823. **Per-person body parameters below ISF are NOT recoverable from a closed-loop record; ISF's magnitude is.**
+     (Pete 2026-12-03 asked whether the twins should take the body's specific parameters fitted from each donor's
+     record instead of going through surrogates like ISF and carb sensitivity. Tested on the twins first, where truth
+     is known: `runs/2026-12-03-additive-identify/`, jobs 564-565, the nr5 `tmpl_cycle` arm `df_nr5`, 168 x 28 days.)
+     Every estimator reads only what a donor record holds — CGM, delivered insulin, logged entries, user boluses — and
+     is compared with the twin's own body by an open-loop probe. Spearman rho against truth, split-half odd/even day:
+     | quantity (true spread) | estimator | vs truth | split-half |
+     |---|---|---|---|
+     | insulin response SIZE (ISF) | 30-min fasting blocks, dG on Loop-curve activity | **+0.82** | — |
+     | insulin action timing (peak 106 +- 14 min) | same blocks, best-fitting curve peak | +0.19 | +0.65 |
+     | same | carbless user corrections (L 726's field route) | +0.01 (n 15) | — |
+     | gastric emptying (`kempt`; ra peak 66 +- 14 min) | ICE centroid after isolated entries >= 20 g | +0.23 | +0.36 |
+     | rise at zero insulin (18.5 +- 8.6 mg/dL/h) | zero-delivery runs >= 90 min, raw / ICE-adjusted | −0.08 / +0.01 | +0.49 |
+     The failures are VALIDITY failures, not sample size: the timing estimator is stable (split-half 0.65) and still
+     tracks truth at 0.19, i.e. it converges on something else — it rises with the number of fasting blocks (+0.41),
+     which is behavior. Within formulation it is +0.02 / +0.25 / +0.47 (fiasp / lispro / lyumjev). Corrected for its
+     own reliability the ceiling at unlimited data is ~0.21 for timing and ~0.32 for emptying, so a donor's four
+     months instead of 28 days does not rescue either. Carbless user corrections are too rare to fit per person (15 of
+     168 twins have >= 3 in 28 days). Zero-delivery runs are mostly Loop's own zero temps at glucose ~85
+     (window median), selected by falling glucose, so they measure the controller's response, not the body at rest.
+     And these are the EASY case: the twins have no model error, and real donors add unlogged-eating structure the
+     estimators already cannot separate. **Rule: per-person fits stop at the response size; timing, emptying and the
+     zero-insulin balance stay population draws with their evidence.** Recheck if a record ever carries an exogenous
+     perturbation (a clamp, a standardized meal test, a deliberate suspend).
