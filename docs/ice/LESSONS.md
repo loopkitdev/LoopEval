@@ -3593,3 +3593,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       (training 3); run-to-run repeat 0.70, above the field's 0.60 at 13 days; shape size 1.58× field against 1.25×.
       Change prediction, mu15 minus mu, trainings 0–4: TIR −0.06 +0.04 +0.03 −0.02 −0.08; t<70 −0.06 −0.01 −0.01
       +0.04 −0.01; median glucose within ±0.02.
+
+244. **A second per-person pass of the mealtime fit (mu2) lifts the hourly-need match a little but leaves mealtime
+    concentration and regularity where they were, and costs a little TIR change prediction. Not kept.**
+    - mu2 = fit_hour.py re-run on mu's own rollouts (PREV = mu offsets, SMOOTH 0, CLIP 2.5, K 20), job 564, 5 trainings.
+      Total-need match, mu → mu2, trainings 0–4: 0.69→0.72, 0.69→0.73, 0.66→0.70, 0.70→0.71, 0.69→0.71; meal-need match
+      0.60→0.63, 0.62→0.63, 0.59→0.63, 0.59→0.62, 0.63→0.65. Run-to-run repeat and shape size unchanged.
+    - Training 3, same labeler as 243: hour peakedness mu 1.31, mu2 1.31 (field 1.47); next day 63 / 64 min (field 54);
+      against own-hour-mix 0.84 / 0.81 (field 0.79); who eats regularly still not reproduced (corr +0.01 / −0.07).
+      The second pass corrects each person's hour shares by a shrunk ratio, which moves the need profile but not how
+      tightly meals cluster in those hours: concentration is not set by the per-hour logit offsets at this shrinkage.
+    - Change prediction, mu2 minus mu, trainings 0–4: TIR −0.05 −0.01 +0.02 −0.03 −0.07 (two with 90% intervals below
+      zero); t<70 +0.01 −0.03 +0.02 +0.06 +0.02; median glucose within ±0.02. A +0.03 need gain does not pay for a
+      TIR slip of that size. Mealtime regularity stays open; day-to-day drift (TARGETS lag-1 0.42 vs 0.05) is next.
