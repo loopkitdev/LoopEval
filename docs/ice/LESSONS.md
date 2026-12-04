@@ -3663,3 +3663,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     insulin activity −4.1 vs +3.3 mg/dL (in the field insulin mostly arrives with food that outweighs it; generated
     insulin outruns what it meets). This is the gain's known cost (209–211, 225, 236): lows entered with strong insulin
     action, from how much insulin reaches the person above 160.
+
+250. **The generator's extra lows come after meal boluses: more insulin reaches the person than in the field, and the gain
+    adds to it. Food is not too small.** runs/2026-12-01-ice-levels (lowsrc.py, lowbolus.py, eaten_entered.py, mealpath.py,
+    mealgain.py), mu training 3, the edits' 13-day pre windows, field clean mask on both sides.
+    - Lows by insulin activity at the crossing (× typical, TDD/24), field / generated per day: ≤ 1× 0.66 / 0.61,
+      1–1.5× 0.28 / 0.33, 1.5–2.5× 0.20 / 0.36, > 2.5× 0.03 / 0.14. The excess is all insulin-heavy lows; of those, after a
+      meal bolus with carbs entered 0.18 / 0.39, a bolus without carbs 0.04 / 0.07, no manual bolus in 4 h 0.01 / 0.04.
+    - After a meal bolus (≥ 30 g entered within 15 min; 4,273 field, 8,579 generated, people medians), glucose 0 / 60 /
+      120 / 180 / 240 min: field 141 / 157 / 154 / 153 / 148, generated 141 / 146 / 126 / 125 / 133; a low within 5 h 30% /
+      48% (starting < 100: 48% / 69%). ICE (food and the rest) after the bolus is as large or slightly larger in the
+      generator (2.84–3.01 vs 2.49–2.81 U/h-eq at 30–120 min), raw insulin activity 12–15% higher (2.03 vs 1.79× typical
+      at 60 min). Over 4 h, insulin above typical is worth 222 vs 176 mg/dL (mean), and the gain (ramped 90–160) adds
+      28 mg/dL more on the generated side: the two together outweigh the slightly larger meals and leave glucose ~25 lower.
+    - Grams eaten vs entered per entry are too loosely tied on both sides to build on (within-person log correlation 0.17 /
+      0.07; the field labels find no meal after 30% of ≥ 30 g entries); the generator eats more per entered gram (1.45 vs
+      1.30) and boluses less per entered gram (1.19 vs 1.54 g-eq, corrections included).
+    - Next: why more raw insulin follows a generated meal bolus (the person's bolus or Loop's automatic dosing on the
+      generated glucose and ICE), which decides the fix.
