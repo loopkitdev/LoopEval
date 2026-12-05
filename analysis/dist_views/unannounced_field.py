@@ -59,7 +59,7 @@ def frame(alias: str) -> dict:
         u=((p.basal_eff / 12 + p.bolus_u.fillna(0)) / (unit / 12)).to_numpy(float),
         carb=np.r_[0, np.diff(p.cob.fillna(0).to_numpy())] > 0,
         ice=p.ice_net.to_numpy(float), isf=p.isf.to_numpy(float), cr=p.cr.to_numpy(float),
-        hour=(p.tod_min.to_numpy() // 60), n=len(p))
+        hour=(p.tod_min.to_numpy() // 60), n=len(p), idx=p.index)
 
 
 def excursions(f: dict) -> list[dict]:
@@ -89,10 +89,38 @@ def excursions(f: dict) -> list[dict]:
         e = min(pk + 12, n)
         isf = np.nanmedian(f["isf"][i:e]); cr = np.nanmedian(f["cr"][i:e])
         grams = np.nansum(f["ice"][i:e]) * cr / isf if isf > 0 else np.nan
-        out.append(dict(i=i, pk=pk, cls=cls, trough=bg[i], peak=bg[pk], rise=bg[pk] - bg[i],
+        out.append(dict(i=i, pk=pk, cls=cls, **causes(f, i, pk), trough=bg[i], peak=bg[pk], rise=bg[pk] - bg[i],
                         t_rise=k * 5, grams_eq=grams, hour=int(f["hour"][i])))
         i = pk + 1
     return out
+
+
+SITES: dict = {}
+
+
+def causes(f: dict, i: int, pk: int) -> dict:
+    """Non-meal explanations an unannounced excursion may have, from data up to its peak.
+    low90     a reading < 70 within 90 min before the trough (rebound / rescue carbs)
+    withheld  delivery over the 60 min before the trough <= 25% of schedule (post-suspend rebound)
+    compress  night (22-07 h) trough reached by a fall of >= 30 mg/dL in the prior 60 min, and the
+              peak back within 15 mg/dL of the pre-fall level (compression-low recovery)
+    slow      night (00-09 h) rise whose steepest 15-min velocity stays < 1.0 mg/dL/min (dawn-type ramp)
+    site      a cannula prime from 12 h before the trough to 6 h after (twiist only; Omnipod uploads none)"""
+    bg, u = f["bg"], f["u"]
+    h = int(f["hour"][i]); night_c = h >= 22 or h < 7
+    pre = bg[max(i - 18, 0):i + 1]
+    low90 = bool(np.nanmin(pre) < 70) if np.isfinite(pre).any() else False
+    uu = u[max(i - 12, 0):i]
+    withheld = bool(np.nanmean(uu) <= 0.25) if np.isfinite(uu).any() else False
+    b60 = bg[max(i - 12, 0):i]
+    pre_lvl = np.nanmax(b60) if np.isfinite(b60).any() else np.nan
+    compress = bool(night_c and np.isfinite(pre_lvl) and pre_lvl - bg[i] >= 30 and bg[pk] - pre_lvl <= 15)
+    v = (bg[i + 3:pk + 1] - bg[i:pk - 2]) / 15 if pk - i >= 3 else np.array([np.nan])
+    slow = bool(h < 9 and np.isfinite(v).any() and np.nanmax(v) < 1.0)
+    st = SITES.get(f.get("alias"))
+    t0 = f["idx"][i]
+    site = bool(st is not None and len(st) and (((st >= t0 - pd.Timedelta(hours=12)) & (st <= t0 + pd.Timedelta(hours=6))).any()))
+    return dict(c_low90=low90, c_withheld=withheld, c_compress=compress, c_slow=slow, c_site=site)
 
 
 def alarm_feats(f: dict, i: int) -> dict:
@@ -151,10 +179,14 @@ def main() -> int:
     UOUT.mkdir(exist_ok=True)
     co = S.cohort("modelling")
     W = pd.read_csv(S.OUT / "rep_weights.csv").set_index("alias")
+    tc = pd.read_pickle(S.OUT / "twiist_changes.pkl")
+    tc = tc[tc.subType.eq("prime") & tc.target.eq("cannula")]
+    for a_, g_ in tc.groupby("alias"):
+        SITES[a_] = pd.DatetimeIndex(g_.t).sort_values()
     exc, alm, att, days = [], [], [], {}
     for a in co.alias:
         try:
-            f = frame(a)
+            f = frame(a); f["alias"] = a
         except Exception as ex:                       # noqa: BLE001
             print(f"  {a}: {type(ex).__name__} {ex}"); continue
         ok = np.isfinite(f["bg"]) & ~f["dis"]
@@ -162,13 +194,17 @@ def main() -> int:
         E = excursions(f)
         for e in E:
             e["alias"] = a
+            e["sub"] = e["cls"]
+            if e["cls"] == "unannounced":
+                e["sub"] = ("unann_nonmeal" if (e["c_compress"] or e["c_slow"] or e["c_low90"])
+                            else "unann_withheld" if e["c_withheld"] else "unann_meal")
         exc += E
         # (a) attribution of time above 180
         lab = np.full(f["n"], "none", dtype=object)
         for e in sorted(E, key=lambda z: z["i"]):
-            lab[e["i"]:min(e["i"] + 48, f["n"])] = e["cls"]
+            lab[e["i"]:min(e["i"] + 48, f["n"])] = e["sub"]
         hi = ok & (f["bg"] > 180)
-        for k in ("announced", "unannounced", "rebound", "none"):
+        for k in ("announced", "unann_meal", "unann_withheld", "unann_nonmeal", "rebound", "none"):
             att.append(dict(alias=a, cls=k, min_hi=5 * int((hi & (lab == k)).sum()),
                             min_ok=5 * int(ok.sum())))
         # (b) alarms at a low trigger, with features and truth
@@ -230,10 +266,13 @@ def summarize() -> None:
     for g, idx in groups.items():
         w = W.weight.reindex(idx).to_numpy() if g == "weighted cohort" else np.ones(len(idx))
         r = {"n": int(len(idx))}
-        for k in ["unannounced", "announced", "rebound", "none"]:
+        sh["unannounced"] = sh[["unann_meal", "unann_withheld", "unann_nonmeal"]].sum(1)
+        sh["meal_like"] = sh[["unann_meal", "unann_withheld"]].sum(1)
+        for k in ["unannounced", "meal_like", "unann_meal", "unann_withheld", "unann_nonmeal", "announced", "rebound", "none"]:
             r[f"share_hi_{k}"] = round(wmed(sh[k].reindex(idx).fillna(0), w), 3)
         r["pct_time_above180"] = round(wmed(hi_pct.reindex(idx), w), 2)
-        r["tir_pts_lost_to_unann_highs"] = round(wmed((hi_pct * sh["unannounced"]).reindex(idx).fillna(0), w), 2)
+        for k in ["unannounced", "meal_like", "unann_meal"]:
+            r[f"tir_pts_lost_{k}"] = round(wmed((hi_pct * sh[k]).reindex(idx).fillna(0), w), 2)
         for k in ["unann_per_day", "ann_per_day"]:
             r[k] = round(wmed(per[k].reindex(idx), w), 2)
         Ug = U[U.alias.isin(idx)]
@@ -249,6 +288,15 @@ def summarize() -> None:
                                     {"00-06": (0, 6), "06-11": (6, 11), "11-15": (11, 15), "15-20": (15, 20), "20-24": (20, 24)}.items()}
         # (b) detection at +15/+30/+45 and false alarms per day, for unannounced excursions
         Ag = A[A.alias.isin(idx)]; Dg = D.reindex(idx)
+        Xg = X[X.alias.isin(idx)]
+        for tag, keep in [("all_unannounced", ["unann_meal", "unann_withheld", "unann_nonmeal"]),
+                          ("meal_like", ["unann_meal", "unann_withheld"]), ("strict_meal", ["unann_meal"])]:
+            Ux = Xg[Xg["sub"].isin(keep)]
+            wx = W.weight.reindex(Ux.alias).to_numpy() / Ux.groupby("alias").alias.transform("size").to_numpy() \
+                if g == "weighted cohort" else np.ones(len(Ux))
+            r[f"night_share_{tag}"] = round(float(wx[Ux.hour.to_numpy() < 6].sum() / wx.sum()), 3)
+            r[f"per_day_{tag}"] = round(wmed((Ux.groupby("alias").size() / D).reindex(idx).fillna(0), w), 2)
+            r[f"grams_eq_median_{tag}"] = round(wmed(Ux.grams_eq.fillna(0), wx), 1)
         det = {}
         rules = [("velocity>=%.1f" % th, Ag.v15 >= th) for th in (0.6, 1.0, 1.5, 2.0)]
         for q in (0.2, 0.3, 0.4, 0.5):
@@ -258,6 +306,18 @@ def summarize() -> None:
             fired = {a: fire(g.i.to_numpy()) for a, g in sel.groupby("alias")}
             real = {a: set(g.i[g.real].tolist()) for a, g in sel.groupby("alias")}
             carb = {a: set(g.i[g.carb].tolist()) for a, g in sel.groupby("alias")}
+            nonmeal = {a: set(g.i.tolist()) for a, g in Xg[Xg["sub"].eq("unann_nonmeal")].groupby("alias")}
+            Um = Xg[Xg["sub"].isin(["unann_meal", "unann_withheld"])]
+            mh = {15: 0, 30: 0, 45: 0}
+            for a, ue in Um.groupby("alias"):
+                ai = fired.get(a, np.zeros(0, int))
+                for t0 in ue.i.to_numpy():
+                    j = np.searchsorted(ai, t0)
+                    if j < len(ai):
+                        for L in mh:
+                            mh[L] += (ai[j] - t0) * 5 <= L
+            fa_nm = sum(sum(1 for i in v if (i not in real[a] and i not in carb[a]) or
+                            any(0 <= i - t <= 15 // 5 + 12 for t in nonmeal.get(a, ()))) for a, v in fired.items()) / Dg.sum()
             hits = {15: 0, 30: 0, 45: 0}
             for a, ue in Ug.groupby("alias"):
                 ai = fired.get(a, np.zeros(0, int))
@@ -270,6 +330,8 @@ def summarize() -> None:
             fa = sum(sum(1 for i in v if i not in real[a] and i not in carb[a]) for a, v in fired.items()) / Dg.sum()
             det[name] = {f"+{L}": round(hits[L] / max(len(Ug), 1), 3) for L in hits}
             det[name]["false_per_day"] = round(float(fa), 2)
+            det[name]["meal_like"] = {f"+{L}": round(mh[L] / max(len(Um), 1), 3) for L in mh}
+            det[name]["meal_like"]["false_per_day_incl_nonmeal_rises"] = round(float(fa_nm), 2)
         r["detection"] = det
         out[g] = r
     (UOUT / "summary.json").write_text(json.dumps(out, indent=2))

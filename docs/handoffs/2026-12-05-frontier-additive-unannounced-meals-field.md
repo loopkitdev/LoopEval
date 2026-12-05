@@ -127,3 +127,55 @@ come with *less* insulin in the last hour.
 - **The field record is closed-loop.** Every excursion's size already includes Loop's response
   with entries on, so with entries suppressed the rises would be larger.
 - **2026-09 panels.** These figures are recomputed when the v33 export lands.
+
+## Addendum: unannounced rises split by likely cause
+
+Requested by loopeval to check the night share. Each unannounced excursion is flagged from data
+up to its peak (`causes()` in the script):
+
+| Flag | Definition | Share of unannounced | Rate at random same-person, same-hour times |
+|---|---|---|---|
+| **low90** | a reading < 70 within 90 min before the trough | 0.8% | 4.1% |
+| **compress** | night (22–07), trough reached by a ≥ 30 mg/dL fall in the prior hour, peak back within 15 of the pre-fall level | 14.8% (39% at night) | — |
+| **slow** | 00–09 rise whose steepest 15-min velocity stays < 1.0 (dawn-type ramp) | 3.5% (10% at night) | — |
+| **withheld** | delivery over the hour before ≤ 25% of schedule (a post-suspend rise) | 23.4% | 9.6% |
+| **site** | a twiist cannula prime from 12 h before to 6 h after the trough | 10.3% | 11.0% |
+
+- **Site changes explain nothing beyond chance**, so they are kept as meals.
+  - Omnipod uploads no site events, so this covers twiist users only.
+- **A rise after a suspension is 2.4× more common than chance, but ambiguous.**
+  - It may be a rebound after Loop stopped insulin.
+  - Or Loop may have suspended on a dip that a meal then reversed (the earlier eda lead: withholding comes before bigger rises).
+  - It is kept as its own column.
+
+Three subsets follow from the flags:
+- **non-meal:** low90, compress or slow;
+- **meal-like:** everything else;
+- **strict meal:** meal-like and not withheld.
+
+| | Weighted | <3 | 3–4 | 4–6 | >6 |
+|---|---|---|---|---|---|
+| TIR points lost, all unannounced | 3.9 | 11.6 | 5.4 | 4.0 | 1.8 |
+| TIR points lost, **meal-like** | **3.2** | **10.2** | 4.8 | 3.2 | 1.3 |
+| TIR points lost, strict meal | 2.4 | 8.0 | 4.2 | 2.3 | 0.9 |
+| Per day, meal-like | 0.73 | 1.57 | 1.11 | 0.70 | 0.52 |
+| Night share (00–06), all unannounced | 0.32 | 0.21 | 0.27 | 0.29 | 0.36 |
+| Night share, **meal-like** | **0.23** | 0.14 | 0.18 | 0.18 | 0.26 |
+| Carb-equivalent, meal-like, median g | 21 | 28 | 23 | 23 | 19 |
+
+**The night share falls from 0.32 to 0.23 but does not collapse.** About a fifth of meal-like
+rises still start between midnight and 06:00. Most of what was removed is compression-shaped. The
+remainder may include late snacks and remaining artefacts.
+
+**Detectability of meal-like rises is unchanged.** Below, "false/day" also counts an alarm at a
+non-meal rise as false.
+
+| Weighted, meal-like | +15 | +30 | +45 | False/day |
+|---|---|---|---|---|
+| velocity ≥ 1.5 | 0.09 | 0.28 | 0.39 | 1.62 |
+| velocity ≥ 2.0 | 0.05 | 0.17 | 0.24 | 1.04 |
+| gated ≥ 0.3 | 0.26 | 0.47 | 0.55 | 1.94 |
+| gated ≥ 0.4 | 0.18 | 0.35 | 0.40 | 1.13 |
+
+Every stratum is in `unann/summary.json` (`detection.<rule>.meal_like`, `tir_pts_lost_*`,
+`night_share_*`). The **meal-like** row is what the M2 headroom should be sized on.
