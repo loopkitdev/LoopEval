@@ -78,11 +78,18 @@ class SiteTraits:
 
 class Pump:
     def __init__(self, traits: SiteTraits, rng: np.random.Generator, family: str = "Omnipod",
-                 faults: bool = True):
+                 faults: bool = True, flow_bank: bool = False):
         self.t = traits
         self.f = PUMPS.get(family, PUMPS["Omnipod"])
         self.rng = rng
         self.faults = faults
+        # flow_bank (experiment, LESSONS 790, Pete 2026-12-03): the AR(1) flow error CONSERVES mass -
+        # insulin the path withholds is banked and delivered when the error reverses, instead of being
+        # destroyed and then created. The fluid-path fraction already conserves (`missed` -> `release_pending`,
+        # E7); this makes the continuous error behave the same way. Pete's mechanism: static friction holds
+        # insulin back and it then arrives at once.
+        self.flow_bank_on = flow_bank
+        self.FLOW_BANK_REL = 1.0 - math.exp(-1.0 / 60.0)   # per-minute release fraction, tau 60 min [J]
         self.bias = float(rng.normal(0, 0.015))
         # its own stream for the per-site speed draw, seeded from a value already drawn, so other draws stay paired
         self.r_site = np.random.default_rng(int(abs(self.bias) * 1e12) % (2 ** 32))
@@ -92,6 +99,7 @@ class Pump:
         self.delivered = 0.0
         self.commanded = 0.0
         self.missed = 0.0                      # units commanded but not delivered by the fluid path
+        self.flow_bank = 0.0                   # units withheld by the AR(1) flow error, awaiting release
         self.alarm = False
         self.log = []
         self._new_site(-rng.uniform(0, 2) * DAY, initial=True)
@@ -119,6 +127,7 @@ class Pump:
         self.bubble_at = draw(t.p_bubble)
         self.bubble_left = float(np.clip(np.exp(r.normal(math.log(0.5), 0.6)), 0.1, 3.0)) if self.bubble_at else 0.0
         self.missed = 0.0
+        self.flow_bank = 0.0
         self.release_pending = 0.0
         self.alarm = False
         self.log.append((start, "site", dict(lh=self.site_lh, fail_at=self.fail_at, full_at=self.full_at, dislodge_at=self.dislodge_at)))
@@ -194,7 +203,30 @@ class Pump:
             a = math.exp(-1 / 45.0)
             self.flow_e = a * self.flow_e + math.sqrt(1 - a * a) * r.normal(0, min(sd1 / 0.82, 0.6))
             startup = self.startup * math.exp(-max(0.0, m - self.site_start) / 240.0)
-            u *= max(0.0, 1.0 + self.bias + self.flow_e + startup)
+            if self.flow_bank_on:
+                # the calibration bias and the start-up transient stay LOSSY (a mis-calibrated pump does not
+                # bank what it never pushed); only the mean-zero flow fluctuation conserves.
+                u_base = u * max(0.0, 1.0 + self.bias + startup)
+                d = u_base * self.flow_e           # <0 withholding, >0 catching up
+                if d < 0.0:
+                    self.flow_bank += -d
+                    u = u_base + d
+                else:
+                    take = min(d, self.flow_bank)  # never CREATE insulin: only release what was banked
+                    self.flow_bank -= take
+                    u = u_base + take
+                # the bank MUST drain: insulin held by friction eventually flows. Without this the bank is
+                # bounded below at 0, so it reflects and drifts UPWARD - measured 2.4 U still held after 20
+                # days and a systematic -0.68% under-delivery, which is a slow leak, not conservation.
+                # tau 60 min [J], the order of the flow error's own 45 min; peak bank then ~0.29 U and the
+                # net mass error 0.014% against the LOSSY path's 0.88% sd (LESSONS 790).
+                if self.flow_bank > 0.0:
+                    rel = self.flow_bank * self.FLOW_BANK_REL
+                    self.flow_bank -= rel
+                    u += rel
+                u = max(0.0, u)
+            else:
+                u *= max(0.0, 1.0 + self.bias + self.flow_e + startup)
         out = u + ub
         if self.faults:
             frac = self._path_fraction(m)
