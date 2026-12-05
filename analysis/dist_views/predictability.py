@@ -17,7 +17,7 @@ Validation: 3 folds BY PERSON. Inside the training people a calibration slice of
   is held back for split-conformal: the quantile models' 10/90% bounds are shifted so the
   calibration people hit 80% coverage, then coverage is reported on the test people:
   marginal, by glucose band, by meal state, per dosing stratum, and weighted (weight_cal).
-Writes ~/.loop-eval/broad_bed/predict/{point.csv, bounds.csv, summary.json}.
+Writes ~/.loop-eval/broad_bed/predict/{trend,loop}/{point.pkl, bounds.pkl, summary.json}.
 Run:  OMP_NUM_THREADS=6 nice -n 10 python3 predictability.py
 """
 from __future__ import annotations
@@ -41,6 +41,7 @@ HH = [f"h{k:02d}" for k in range(24)]
 U = [f"u{k:02d}" for k in range(24)]
 TARGETS = {"d30": (0.1, 0.9), "d60": (0.1, 0.9), "d120": (0.1, 0.9), "mx240": (None, 0.9), "mn240": (0.1, None)}
 MAXTRAIN = 700_000
+MIN_FC_PEOPLE = 50                                       # run the Loop-baseline comparison from this many
 
 
 def features(t: pd.DataFrame) -> list[str]:
@@ -60,16 +61,26 @@ def features(t: pd.DataFrame) -> list[str]:
 
 
 def attach_forecast(t: pd.DataFrame) -> bool:
-    fdir = BED / "forecasts"
-    if not fdir.exists() or len(list(fdir.glob("*.parquet"))) < 0.9 * t.alias.nunique():
-        return False                                     # wait for the full replay set
+    fdir, cdir = BED / "forecasts", BED / "forecasts_csv"
+    if not fdir.exists() or len(list(fdir.glob("*.parquet"))) < MIN_FC_PEOPLE:
+        return False
+    # this interpreter has no parquet engine; ~/.venv has pyarrow, so convert there once
+    cdir.mkdir(exist_ok=True)
+    todo = [f for f in fdir.glob("*.parquet") if not (cdir / f"{f.stem}.csv.gz").exists()
+            or (cdir / f"{f.stem}.csv.gz").stat().st_mtime < f.stat().st_mtime]
+    if todo:
+        import subprocess
+        code = ("import sys,pandas as pd\n"
+                "for f in sys.argv[2:]:\n"
+                "    pd.read_parquet(f).to_csv(sys.argv[1]+'/'+f.split('/')[-1].replace('.parquet','.csv.gz'),index=False)")
+        subprocess.run([os.path.expanduser("~/.venv/bin/python"), "-c", code, str(cdir)] + [str(f) for f in todo], check=True)
     parts = []
     for a, g in t.groupby("alias"):
-        f = fdir / f"{a}.parquet"
+        f = cdir / f"{a}.csv.gz"
         if not f.exists():
             continue
-        fc = pd.read_parquet(f).sort_values("t")
-        fc["t"] = pd.to_datetime(fc.t, utc=True)
+        fc = pd.read_csv(f).sort_values("t")
+        fc["t"] = pd.to_datetime(fc.t, utc=True, format="ISO8601")
         m = pd.merge_asof(g.sort_values("t")[["t"]].reset_index(), fc, on="t", direction="backward",
                           tolerance=pd.Timedelta("6min"))
         parts.append(m.set_index("index"))
@@ -77,15 +88,15 @@ def attach_forecast(t: pd.DataFrame) -> bool:
         return False
     F = pd.concat(parts)
     for c in F.columns:
-        if c not in ("t",):
-            t.loc[F.index, f"lf_{c}"] = F[c]
+        if c not in ("t", "rc"):
+            t.loc[F.index, f"lf_{c}"] = F[c].astype(float)
     return t.filter(like="lf_").notna().any(axis=None)
 
 
 def baseline(t: pd.DataFrame, tgt: str, loop: bool) -> np.ndarray:
     tr = t.tr15.to_numpy()
     if loop:
-        col = {"d30": "lf_fc30", "d60": "lf_fc60", "d120": "lf_fc120", "mx240": "lf_fc_max", "mn240": "lf_fc_min"}[tgt]
+        col = {"d30": "lf_fc30", "d60": "lf_fc60", "d120": "lf_fc120", "mx240": "lf_fc_max240", "mn240": "lf_fc_min240"}[tgt]
         return t[col].to_numpy() - t.g036.to_numpy()
     if tgt in ("d30", "d60", "d120"):
         return tr * 30                                   # trend held for 30 min, then flat
@@ -98,7 +109,8 @@ def main() -> int:
     t = t[t.k % 2 == 0].reset_index(drop=True)           # one window per hour
     F = features(t)
     loop = bool(attach_forecast(t))
-    LF = [c for c in t.columns if c.startswith("lf_") and c not in ("lf_rc_mode",)] if loop else []
+    od = OUT / ("loop" if loop else "trend"); od.mkdir(exist_ok=True)
+    LF = [c for c in t.columns if c.startswith("lf_") and c != "lf_rc"] if loop else []
     W = pd.read_csv(BED / "weights.csv").set_index("alias")
     t["w"] = t.alias.map(W.weight_cal) / t.groupby("alias").alias.transform("size")
     t["dosing"] = t.alias.map(W.dosing)
@@ -144,9 +156,9 @@ def main() -> int:
                                              target=tgt, q=q, y=y, bound=pq, base=bl)))
             print(f"fold {k} {tgt} done", flush=True)
     P = pd.concat(pts); B = pd.concat(bnd)
-    P.to_pickle(OUT / "point.pkl"); B.to_pickle(OUT / "bounds.pkl")
+    P.to_pickle(od / "point.pkl"); B.to_pickle(od / "bounds.pkl")
     S = summarize(P, B, loop)
-    (OUT / "summary.json").write_text(json.dumps(S, indent=1))
+    (od / "summary.json").write_text(json.dumps(S, indent=1))
     print(json.dumps(S, indent=1))
     return 0
 
