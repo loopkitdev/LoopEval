@@ -140,6 +140,8 @@ class BehaviorTraits:
     oracle_typ_snack: float = 20.0
     oracle_abs_h: float = 3.0            # absorption time on the oracle's entry (Loop's default)
     oracle_p: float = 1.0                # share of eligible meals the oracle catches (eda field: 28-48% at +30, 38-56% at +45)
+    oracle_fa_day: float = 0.0           # detector false alarms per day: a phantom entry, nothing eaten (eda: 1.1-1.9 / day)
+    oracle_fa_g: float = 21.0            # grams a false alarm reports, dated oracle_k min before it fires
     oracle_from: float = 1800.0          # only meals from the end of the export burn-in (loopeval_io burn_end), so every
                                          # arm shares its history with the no-announcement baseline
     # Temporary Overrides, planned with the events they serve (LESSONS 40; templates.add_override_rates)
@@ -607,6 +609,7 @@ class Behavior:
         self.r_logp = np.random.default_rng(int(getattr(person, "seed", 0)) + 2113)       # proactive logging draws
         self.r_oracle = np.random.default_rng(int(getattr(person, "seed", 0)) + 2203)     # oracle size error (own stream)
         self.r_oracle_p = np.random.default_rng(int(getattr(person, "seed", 0)) + 2207)   # oracle catch draws (own stream)
+        self.r_oracle_fa = np.random.default_rng(int(getattr(person, "seed", 0)) + 2209)  # false-alarm times (own stream)
         self.oracle_q: list = []                                                          # (emit minute, start minute, grams)
         self.readings: list[tuple[float, float]] = []
         self.planned: list = []                 # (minute, action) sorted
@@ -1107,6 +1110,8 @@ class Behavior:
             elif kind == "ex_carbs":
                 acts.append(("eat", Parcel(m, rest[0], kempt=0.06, kabs=0.06, f=self._f_glucose(), label="ex_carbs")))
                 self.log.append((m, "ex_carbs", rest[0], None))
+        if t.oracle_fa_day > 0 and m >= t.oracle_from and float(self.r_oracle_fa.random()) < t.oracle_fa_day / 1440.0:
+            acts.append(("carb", m - max(t.oracle_k, 0.0), float(round(t.oracle_fa_g)), t.oracle_abs_h * 3600))
         while self.oracle_q and self.oracle_q[0][0] <= m:     # the oracle's late entry, dated to the meal's true start
             _, m0, g_rep = self.oracle_q.pop(0)
             if g_rep > 0: acts.append(("carb", m0, float(g_rep), t.oracle_abs_h * 3600))
