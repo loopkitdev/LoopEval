@@ -27,7 +27,7 @@ and targeted are not weighting variables.
 
 | Target | Value | Source |
 |---|---|---|
-| Users bolusing <4 per day vs ≥4 per day | **33.26% / 66.74%** | Forlenza 2024 (Omnipod 5 real world, 110 mg/dL-target subset): 12,519 vs 25,121 of 37,640 users. The only published engagement proportion. |
+| Users bolusing <4 per day vs ≥4 per day | **33.26% / 66.74%** | Forlenza 2024 (Omnipod 5 real world, 110 mg/dL-target subset): 12,519 vs 25,121 of 37,640 users, **as reported in the manufacturer's summary** of the paper. The only engagement proportion available. |
 | `<3` vs `3-4`, `4-6` vs `>6`, and the settings bins inside each half | the **core** stratum's composition, plus a 0.5 pseudocount per cell | No published reference. Core is the hash-ordered, pool-matched subset; the pseudocount keeps every occupied cell above zero. |
 
 ## Field outcomes, with the donors' real entries
@@ -56,7 +56,7 @@ TIR, t<70 and t<54. Every result should carry it beside the weighted figure.
 
 The engagement cells keep the same shares, and each bolus half is tilted on field TIR until its
 weighted median matches Forlenza's 110 mg/dL-target subset: **59.9** for under 4 boluses a day,
-**72.4** for 4 or more.
+**72.4** for 4 or more. Both figures are **manufacturer-reported**, from Insulet's summary of the paper.
 
 **Method.**
 - **Tilt:** one exponential tilt per half, applied within every cell, so each cell's total
@@ -74,8 +74,10 @@ weighted median matches Forlenza's 110 mg/dL-target subset: **59.9** for under 4
 | Kish effective n | 121 | **110** |
 | Largest weight, × mean | 2.1 | 3.6 |
 
-The calibrated overall median, 69.1, lands on Forlenza's whole 110-target figure (69%), which the
-calibration did not target. That is a consistency check on the method.
+**Check against the peer-reviewed figure.** The calibrated overall median, 69.1, lands on the
+**peer-reviewed** 110 mg/dL-target median, **68.8%** (Forlenza 2024, doi:10.1089/dia.2023.0578,
+abstract). The calibration did not target it, and it is the one number here from the paper itself,
+so it is the check that matters.
 
 **The reference is the field record, with entries.** Under estimator 2, today's population sits
 just under 70 with meals entered. A no-entry M1 baseline will sit well below it.

@@ -39,7 +39,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import style as S                                            # noqa: E402
 
 REF = {"source": "Forlenza GP et al., Diabetes Technol Ther 2024; Omnipod 5 real-world, "
-                 "110 mg/dL-target subset (n = 37,640)",
+                 "110 mg/dL-target subset (n = 37,640); bolus split and 59.9/72.4 as reported in "
+                 "the manufacturer's summary. Peer-reviewed check: 110-target median TIR 68.8% (abstract)",
        "n_lt4": 12519, "n_ge4": 25121}
 LOW = ("<3", "3-4")
 PSEUDO = 0.5
