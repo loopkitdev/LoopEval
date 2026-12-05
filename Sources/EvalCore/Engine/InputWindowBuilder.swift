@@ -436,11 +436,23 @@ struct InputWindowBuilder: Sendable {
         // force-unwraps `correctionRange.closestPrior(to: predictionPoint)`, so every
         // considered point (incl. the now-point) must be covered or it crashes.
         let targetStart = min(t, glucoseSlice.last?.startDate ?? t)
-        var targetSlice = sliceTarget(
-            srcTgt,
-            from: targetStart,
-            to: t.addingTimeInterval(6 * 3600)
-        )
+        let targetEnd = t.addingTimeInterval(6 * 3600)
+        var targetSlice = sliceTarget(srcTgt, from: targetStart, to: targetEnd)
+        // Cover the whole window, as the carb-ratio slice does: a dataset's target timeline can
+        // start after the first decision (Tidepool keeps settings from the first pumpSettings
+        // record on, while Loop dosed before it) or end before the last. Extend the nearest
+        // known range rather than leave a gap; `insulinCorrection` traps on an uncovered point.
+        if targetSlice.isEmpty, let near = srcTgt.last(where: { $0.startDate <= targetStart }) ?? srcTgt.first {
+            targetSlice = [AbsoluteScheduleValue(startDate: targetStart, endDate: targetEnd, value: near.value)]
+        } else if !targetSlice.isEmpty {
+            if targetSlice[0].startDate > targetStart {
+                targetSlice[0] = AbsoluteScheduleValue(startDate: targetStart, endDate: targetSlice[0].endDate, value: targetSlice[0].value)
+            }
+            let lt = targetSlice.count - 1
+            if targetSlice[lt].endDate < targetEnd {
+                targetSlice[lt] = AbsoluteScheduleValue(startDate: targetSlice[lt].startDate, endDate: targetEnd, value: targetSlice[lt].value)
+            }
+        }
         // Apply decision-time-gated overrides to the target slice (range ← override).
         if applyOv { targetSlice = TemporaryOverrides.applyTargets(targetSlice, gatedTargetWindows) }
 
