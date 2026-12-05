@@ -426,6 +426,32 @@ extension EvaluationEngine {
         // Manual boluses (user-initiated) sorted by startDate, for in-loop
         // pass-through into counterfactualDoses.
         var realManualBoluses: [EvalInsulinDose] = []
+        // Thinned announcing (EvalConfig.carbKeepFraction): which logged meals the candidate drops, and the
+        // [from, to] windows whose manual boluses go with them.
+        let thinDroppedKeys: Set<String>
+        var thinBolusWindows: [(Date, Date)] = []
+        if candidateConfig.carbKeepFraction < 1 {
+            func mealKey(_ c: EvalCarbEntry) -> String { c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)) }
+            func unit(_ key: String) -> Double {   // FNV-1a 64 of key + seed -> [0, 1); deterministic across runs and hosts
+                var h: UInt64 = 0xcbf29ce484222325
+                for b in Array("\(key)|\(candidateConfig.carbKeepSeed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
+                return Double(h >> 11) / Double(UInt64(1) << 53)
+            }
+            var dropped = Set<String>()
+            for c in data.carbs where unit(mealKey(c)) >= candidateConfig.carbKeepFraction { dropped.insert(mealKey(c)) }
+            thinDroppedKeys = dropped
+            for c in data.carbs where dropped.contains(mealKey(c)) {
+                let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)
+                thinBolusWindows.append((a.addingTimeInterval(-candidateConfig.carbThinBolusBeforeMin * 60),
+                                         b.addingTimeInterval(candidateConfig.carbThinBolusAfterMin * 60)))
+            }
+        } else { thinDroppedKeys = [] }
+        func thinKeepsCarb(_ c: EvalCarbEntry) -> Bool {
+            thinDroppedKeys.isEmpty || !thinDroppedKeys.contains(c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)))
+        }
+        func thinKeepsBolus(_ d: EvalInsulinDose) -> Bool {
+            !thinBolusWindows.contains { d.startDate >= $0.0 && d.startDate <= $0.1 }
+        }
         // REAL IOB at each manual bolus (excluding the bolus itself), for IOB-aware passthrough.
         var realManualBolusRealIOB: [Double] = []
         // Plant behavior (v2): the plant's person (CandidatePerson.swift).
@@ -559,6 +585,7 @@ extension EvaluationEngine {
                 .filter { dose in
                     dose.deliveryType != .basal && !dose.automatic
                     && dose.startDate >= cfActiveStart && dose.startDate < interval.end
+                    && thinKeepsBolus(dose)
                 }
                 .sorted { $0.startDate < $1.startDate }
 
@@ -776,7 +803,7 @@ extension EvaluationEngine {
         // EvalConfig.carbAbsorptionTimeCapSec). Baseline always uses real carbs.
         var candidateCarbs: [EvalCarbEntry] = {
             let cap = candidateConfig.carbAbsorptionTimeCapSec
-            let real = plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs
+            let real = (plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs).filter(thinKeepsCarb)
             guard cap > 0 else { return real }
             return real.map { c in
                 var c2 = c

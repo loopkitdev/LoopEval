@@ -381,6 +381,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Post-meal descent damper: raise the correction range by this many mg/dL in the descent state. 0 = off.")
     var candidateDescentTargetRaise: Double = 0
 
+    @Option(name: .long, help: "Thinned announcing: the candidate keeps each logged meal with this probability (deterministic per meal and seed); the person's manual boluses near a dropped meal are dropped with it. Baseline unchanged. 1 = off.")
+    var candidateCarbKeepFraction: Double = 1
+
+    @Option(name: .long, help: "Thinned announcing: seed for which meals are kept. Default 0.")
+    var candidateCarbKeepSeed: Int = 0
+
+    @Option(name: .long, help: "Thinned announcing: manual boluses from this many minutes before a dropped meal count as its meal bolus. Default 30.")
+    var candidateCarbThinBolusBeforeMin: Double = 30
+
+    @Option(name: .long, help: "Thinned announcing: manual boluses up to this many minutes after a dropped meal count as its meal bolus. Default 60.")
+    var candidateCarbThinBolusAfterMin: Double = 60
+
     @Option(name: .long, help: "IOB-cover hedge: active while BG >= --candidate-cover-bg-min and IOB x ISF >= this x (BG - target midpoint). 0 = off.")
     var candidateCoverK: Double = 0
 

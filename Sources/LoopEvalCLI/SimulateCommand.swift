@@ -278,6 +278,10 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
         candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
         candidateConfig.coverK = loopExperiments.candidateCoverK
+        candidateConfig.carbKeepFraction = loopExperiments.candidateCarbKeepFraction
+        candidateConfig.carbKeepSeed = loopExperiments.candidateCarbKeepSeed
+        candidateConfig.carbThinBolusBeforeMin = loopExperiments.candidateCarbThinBolusBeforeMin
+        candidateConfig.carbThinBolusAfterMin = loopExperiments.candidateCarbThinBolusAfterMin
         candidateConfig.coverBgMin = loopExperiments.candidateCoverBgMin
         candidateConfig.coverIsfScale = loopExperiments.candidateCoverIsfScale
         candidateConfig.coverRcRiseScale = loopExperiments.candidateCoverRcRiseScale

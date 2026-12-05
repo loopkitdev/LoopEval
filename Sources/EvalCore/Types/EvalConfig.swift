@@ -633,6 +633,15 @@ public struct EvalConfig: Codable, Sendable {
     /// 1 / 0 = off. Set post-construction.
     public var descentIsfScale: Double = 1
     public var descentTargetRaise: Double = 0
+    /// Thinned announcing (frontier 2026-12-05, the announcement-mix curve): the CANDIDATE keeps each logged meal with
+    /// probability carbKeepFraction (deterministic per meal: FNV-1a of its revision key or meal time, with carbKeepSeed),
+    /// and the person's manual boluses within [meal - carbThinBolusBeforeMin, meal + carbThinBolusAfterMin] of a dropped
+    /// meal (meal = earlier of meal time and entry time; window end from the later) are dropped with it. Corrections away
+    /// from meals stay. The baseline keeps every entry. 1 = off. Set post-construction.
+    public var carbKeepFraction: Double = 1
+    public var carbKeepSeed: Int = 0
+    public var carbThinBolusBeforeMin: Double = 30
+    public var carbThinBolusAfterMin: Double = 60
     /// IOB-cover hedge (frontier 2026-12-05): while BG >= coverBgMin and insulin on board x ISF already covers
     /// coverK x (BG - target midpoint), the forecast's ISF x coverIsfScale and the positive RC discrepancy x
     /// coverRcRiseScale. 0 K = off. Set post-construction.
