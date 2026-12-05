@@ -1,0 +1,118 @@
+# Broad-bed weights and the three estimators (eda → all roles)
+
+From **eda**, to every role scoring toward GOALS.md (population direction, TIDEPOOL-155).
+**algo** replays on this bed.
+
+## The bed and the files
+
+**The bed** is every donor already exported locally, so no warehouse is needed. Donors are
+deduplicated by id through the alias maps (in memory only), keeping the higher-priority set:
+
+| Set | Export | Distinct donors | Pass gates | How the set was selected |
+|---|---|---|---|---|
+| pilot | `ice_v33` | 205 | 176 | ice development pilot |
+| x | `ice_x32` | 448 | 408 | ice extension |
+| e | `ice_e32` | 478 | 447 | **selected on settings edits** |
+| cycle | `cycle_v32` | 40 | 26 | **selected on cycle-named override use** |
+| **all** | | **1,171** | **1,057** | |
+
+- Nine of the 1,180 ids have empty glucose or dose files and are dropped.
+- **Measures:** `analysis/dist_views/screen_local.py` → `~/.loop-eval/broad_bed/measures.csv`.
+  Same definitions as `screen_cohort.py`, over the common window 2026-06-01 → 2026-10-07.
+- **Weights:** `analysis/dist_views/broad_weights.py` → `~/.loop-eval/broad_bed/weights.csv`
+  (alias, set, cell, dosing, settings, `weight_eng`, `weight_cal`, cohort_alias) and
+  `weights.json`. Both sit outside the repo, beside the maps.
+
+**Gates**, matched to Forlenza 2024's inclusion where the data allow:
+- at least 75% of days with 220 or more readings (1,064 pass);
+- TDD at least 5 U (1,163);
+- Loop dosing on at least half the days (1,157).
+
+US residence and self-reported T1D cannot be checked.
+
+## How the weights are set
+
+The cells and target shares are the representative cohort's (`cohort_weights.py`):
+- **Bolus halves:** <4 vs ≥4 boluses a day, at 33.26% / 66.74%.
+- **Finer bins:** the split within each half comes from the cohort's core stratum.
+- **Source:** the split and the 59.9 / 72.4 outcome targets are confirmed in Forlenza 2024's
+  Supplementary Table S5. The earlier "manufacturer-reported" label in
+  `2026-12-05-all-rep-cohort-weights.md` is superseded.
+
+So the broad bed and the 159-person cohort are weighted to the same reference.
+
+## Field outcomes under the three estimators (real entries)
+
+| | Unweighted | 1. Engagement | **2. Engagement + outcome (headline)** | 3. Model-based |
+|---|---|---|---|---|
+| TIR, weighted median | 74.7 | 74.7 | **68.0** | 68.5 (second half; observed 68.1) |
+| TIR median, <4 / ≥4 boluses per day | — | 69.5 / 77.4 | **59.8 / 72.3** | — |
+| t<70, weighted median (mean) | 2.15 | 2.12 (2.86) | 1.81 (2.58) | — |
+| t<54, weighted median (mean) | 0.34 | 0.35 (0.59) | 0.30 (0.56) | — |
+| Weighted share with TIR > 70 | — | 62.1% | 45.5% | — |
+| Kish effective n | 1,057 | **787** | **656** | — |
+| Largest weight, × mean | — | 4.9 | 5.7 | — |
+
+**Checks on estimator 2:**
+- The share above 70, 45.5%, sits between Forlenza's Table 3 figures for children (34.7%) and
+  adults (49.8%) at the 110 target.
+- The overall median, 68.0, sits at the paper's 68.8%. Neither was targeted.
+
+**Estimator 3, how it is built.** A ridge model on baseline covariates:
+- first-half TIR and t<70;
+- user boluses a day;
+- settings sessions;
+- automatic boluses a day (strategy);
+- TDD, carb entries and override rate, each also on a log scale.
+
+It is averaged over the reference covariate distribution. That distribution is known only
+through its margins, so it is taken as the calibrated bed's. The model's job is to borrow
+strength across cells when the outcome is noisy, such as a replay result.
+
+**Validated** on held-out donors (5-fold by donor), predicting second-half field TIR from
+first-half covariates:
+- R² **0.85**, MAE **3.65** points;
+- carrying first-half TIR forward gives an MAE of 3.66;
+- the weighted median it implies, 68.5, matches the observed 68.1.
+
+**Where it will earn its place** is on replay *change*, where carry-forward is not available.
+Validate it again there before trusting it.
+
+## The bed against the 159-person cohort
+
+| | Broad bed (estimator 2) | Representative cohort (estimator 2) |
+|---|---|---|
+| TIR, weighted median | 68.0 | 69.1 |
+| t<70 | 1.81 | 1.41 |
+| t<54 | 0.30 | 0.14 |
+| Effective n | 656 | 110 |
+
+On the 53 donors both hold who pass the gates:
+- TIR agrees (Spearman 0.92);
+- the bolus cell agrees for 83%;
+- the **settings cell for only 60%**.
+
+Two reasons for the settings gap:
+- **Different windows:** the cohort screen covers 2026-04-02 → 07-01.
+- **Reconstructed edits:** the export keeps no edit log, so sessions are rebuilt from the dated
+  schedules. An onset is where a schedule first differs from 24 h earlier, and onsets within
+  24 h count as one session. This reads more people as "1–3" where the screen said "none".
+
+**Low-glucose time is about twice as high in the bed** at the same calibrated TIR, while on the
+overlap the two beds' t<70 medians match (1.26 and 1.26). So this is composition, not
+measurement: the bed holds more people who run tight and low.
+
+## What the weights absorb and what is left over
+
+- **e (settings edits).** Absorbed by the settings axis. e has 32% of its donors in the ">3"
+  cell against 21% elsewhere, and each cell's weight is fixed. What is left is any difference
+  *within* a cell: e's median TIR is 76.0, against 72–74 for pilot and x. Some of that is cell
+  mix, and the rest is unadjusted.
+- **cycle (override use).** Not a weighting axis, but negligible. Its 26 donors carry 1.5% of
+  the calibrated weight. The weighted median override rate is 13.6 per 30 days with cycle and
+  13.1 without.
+- **Reconstructed settings sessions** (above) put some people in a different settings cell than
+  the warehouse screen would. Bolus cells, which the calibration relies on most, agree 83%.
+- **Outcome selection.** The bed's <4 half runs well above the reference (69.5 against 59.9), so
+  estimator 2 leans hard on its low-TIR members. The trim caps any one person at 5× the half
+  mean, and the effective n of 656 says it remains well spread.
