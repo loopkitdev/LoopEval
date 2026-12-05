@@ -922,6 +922,37 @@ glucose, not the story of how it was measured. Therefore:
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
 
+55. **Predictability from history, first pass (2026-12-05, goal item 3).** `lowdim.py` builds
+    30-min windows. `predictability.py` evaluates them on the broad bed: 1,057 donors, local
+    exports, hourly windows, 3 folds BY PERSON, weighted with `broad_bed/weights.csv`
+    weight_cal.
+    - **The low-dimensional view.** On the 159 cohort, 5 PCs rebuild a 3-h glucose window to
+      5.5 mg/dL (99.3% variance). But the leading PCs are level and slow shape, and they
+      forecast WORSE than now + 15-min trend: compression that is good for reconstruction is
+      bad for prediction. Delivery has no low-dimensional structure (8 PCs explain 41%), so
+      summarise it as exp-weighted memory.
+    - **What carries the 4-h excursion.** Clock hour and the person's typical level take the
+      R² for the future max from 0.20 to 0.39. Insulin memory and additive-named mechanism
+      states (B11 resistance, A9 HAAF, time since meal, low-3h, need) add ≤ 0.01. As MODIFIERS,
+      though, they weaken the apparent insulin slope by ~20% per SD, in the signs the
+      mechanisms predict.
+    - **The additive sim** (state_log): knowing the true body state adds ≤ 0.04 R², mostly on
+      the low side. Knowing the next 2 h of carbs adds 0.28. The edge is meal detection, not
+      body regimes.
+    - **First broad-bed result, against now + 15-min trend held 30 min (a WEAK baseline).**
+      GBM on 3-h glucose, 24-h hourly means, hour, insulin memory, volatility, mechanism states
+      and the person's own expanding history.
+      - Weighted MAE: Δ30 15.7 vs 23.7; Δ60 25.2 vs 34.7; Δ120 32.9 vs 47.4; 4-h max 29.4 vs
+        45.5; 4-h min 19.9 vs 40.8. Uniform across dosing strata.
+      - Split-conformal 90% one-sided bounds, calibrated on other people, cover 89–90% on
+        held-out people, and hold in every glucose band (<80, 80–180, >180).
+      - **The one failure:** the upper bounds under-cover when a carb entry follows within
+        2 h (81% for the 4-h max). The unseen meal is what breaks them.
+      - These are not yet gains over LOOP. Re-run with the replayed Loop forecast as baseline
+        (`predict/loop/`) and with the residual as target (research's check). Treat any edge
+        smaller than the replay-vs-field gap (5–15% of decisions > 5 mg/dL) as unproven until
+        recorded forecasts return.
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
