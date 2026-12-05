@@ -2233,6 +2233,10 @@ the usual guard.
   engine's field-state forecast reproduces the training `lf_*` (median |Δ| 0.0 mg/dL, corr 0.999–1.000; one donor −4 at
   2 h from the RC-mode rule, so faithful arms use the per-day RC eras the models trained on). Each arm logs its model
   inputs so eda can flag candidate states outside the training range.
+- **Bar for (a), from additive's headroom (O4):** with no entries, on gr2 exact detection beats raising the needs
+  setting only if it arrives within ~30 min (+0.8 at 15 min, +0.1 at 30, below from 45); false alarms, not misses, bind
+  (eda's detector A at 1.9 a day sits −1.3 below gr2's dial). So (a) runs the detector at a high threshold, scored
+  against gr2's dial at matched t<70, and pairs naturally with (b), which spends confident no-rise decisions.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
