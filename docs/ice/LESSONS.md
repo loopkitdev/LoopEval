@@ -3706,3 +3706,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       are 3 h in 75% of ≥ 30 g entries, the same as the generator's fixed 3 h, so that isn't the cause.
     - Next: why Loop's forecast before a generated meal sits higher (less negative correction), and whether drawing the
       field's carb-entry timing (early entries, split entries) brings the front-loading and the after-meal lows down.
+
+252. **Moving the gain's glucose ramp up removes only a sixth of the excess lows: the gain is not the main cause. Not
+    kept.** Job 572 (runs/2026-12-01-ice-levels, scorecard_arms.py, score_sum2.py), mu with ramp 130–200 and 160–250
+    instead of 90–160, trainings 0–4 × 3 seeds, own-settings pre windows of the 337 held-out edits.
+    | | mu (90–160) | 130–200 | 160–250 | field |
+    |---|---|---|---|---|
+    | t<70 pooled | 4.12 | 3.94 | 3.87 | 2.55 |
+    | t<54 pooled | 1.55 | 1.48 | 1.45 | 0.34 |
+    | TIR pooled | 77.9 | 77.7 | 77.0 | 77.9 |
+    | per donor, field t<70 inside generated p10–p90 | 62% | 64% | 68% | |
+    | per donor, field TIR inside generated p10–p90 | 61% | 62% | 62% | |
+    - Change prediction (ps_eval_k against mu): no difference beyond noise on 9 of 10 training × arm pairs. On 160–250
+      training 4 the TIR correlation fell (−0.13..−0.04) and the t<70 correlation rose (+0.02..+0.10).
+    - 251's open-loop estimate (the gain adds ~28 mg/dL after a meal) overstated its closed-loop share: Loop answers the
+      lower glucose. Turning the gain off below 160 takes t<70 from 1.62× to 1.52× the field and t<54 from 4.5× to 4.3×.
+    - The 80% per-donor bar on t<70 (milestone 2026-12-05) also measures the spread of runs, not only bias: TIR has no
+      pooled bias, yet the field falls inside the generated p10–p90 for only 61% of donors. The generated runs for one
+      person may vary less than one person's real weeks do.
