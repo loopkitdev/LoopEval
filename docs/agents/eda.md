@@ -958,6 +958,19 @@ glucose, not the story of how it was measured. Therefore:
         smaller than the replay-vs-field gap (5–15% of decisions > 5 mg/dL) as unproven until
         recorded forecasts return.
 
+56. **An event's own definition can leak through "time since the last event"** (2026-12-05, item 3).
+    `predict_v2.py` and `predict_detect.py` gave the expectation model "minutes since the last
+    meal-like rise", counted from the rise's TROUGH. But a rise only counts as meal-like once it has
+    climbed 40 mg/dL. At a decision 20 min into a rise, the feature already said "a meal-like rise
+    started 20 min ago", which is the label.
+    - **Size of the leak.** Unannounced-meal detection by +30 min at 1 false alarm a day read
+      **65%**; causally it is **45%**. The evidence model, which has no such feature, was
+      unchanged at 37%.
+    - **The tell I missed:** the leaky model detected better at 1 false alarm a day than at 2.
+    - **Rule.** Any feature built from detected events is stamped at the moment the detection
+      becomes possible (the confirmation time), never at the event's start. Check it the same way
+      as a future-data feature: where would this number come from at the decision?
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and

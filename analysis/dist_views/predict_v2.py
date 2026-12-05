@@ -68,7 +68,15 @@ def person_events(a: str) -> dict:
     return {"alias": a,
             "troughs": idx[[e["i"] for e in meal]] if meal else pd.DatetimeIndex([], tz="UTC"),
             "unann": idx[[e["i"] for e in meal if e["cls"] == "unannounced"]] if meal else pd.DatetimeIndex([], tz="UTC"),
-            "carbs": idx[np.flatnonzero(f["carb"])]}
+            "carbs": idx[np.flatnonzero(f["carb"])],
+            # a rise is KNOWN to be meal-like only once it has risen 40 mg/dL: causal features use this time
+            "confirmed": idx[sorted(confirm_i(f["bg"], e) for e in meal)] if meal else pd.DatetimeIndex([], tz="UTC")}
+
+
+def confirm_i(bg: np.ndarray, e: dict) -> int:
+    """First step after the trough where glucose is >= trough + 40 (the excursion's own threshold)."""
+    seg = bg[e["i"]:e["pk"] + 1]
+    return int(e["i"] + np.argmax(seg >= bg[e["i"]] + 40))
 
 
 def add_context(t: pd.DataFrame, ev: dict) -> None:
@@ -80,7 +88,7 @@ def add_context(t: pd.DataFrame, ev: dict) -> None:
         if e is None:
             continue
         tt = pd.DatetimeIndex(g.t)
-        tr = e["troughs"].sort_values(); cb = e["carbs"].sort_values()
+        tr = e["troughs"].sort_values(); cb = e["carbs"].sort_values(); cf = e["confirmed"].sort_values()
         def nxt(ix, x):
             if not len(ix):
                 return np.full(len(x), np.inf)
@@ -95,13 +103,26 @@ def add_context(t: pd.DataFrame, ev: dict) -> None:
         t.loc[g.index, "onset30"] = (nr <= 30).astype(float)
         t.loc[g.index, "onset60"] = (nr <= 60).astype(float)
         t.loc[g.index, "nomeal4h"] = ((nr > 240) & (nc > 240)).astype(float)
-        t.loc[g.index, "since_rise"] = np.minimum(prv(tr, tt), 1440)
+        t.loc[g.index, "since_rise"] = np.minimum(prv(cf, tt), 1440)   # causal: since the last CONFIRMED rise
         t.loc[g.index, "since_carb"] = np.minimum(prv(cb, tt), 1440)
         p = _load(a)
-        ice = p.ice_net.reindex(tt, method="nearest", tolerance=pd.Timedelta("3min"))
-        r = p.ice_net.rolling(6, min_periods=4).mean().reindex(tt, method="nearest", tolerance=pd.Timedelta("3min"))
-        r2 = p.ice_net.rolling(12, min_periods=8).mean().reindex(tt, method="nearest", tolerance=pd.Timedelta("3min"))
+        ice = p.ice_net.reindex(tt, method="ffill", tolerance=pd.Timedelta("5min"))
+        r = p.ice_net.rolling(6, min_periods=4).mean().reindex(tt, method="ffill", tolerance=pd.Timedelta("5min"))
+        r2 = p.ice_net.rolling(12, min_periods=8).mean().reindex(tt, method="ffill", tolerance=pd.Timedelta("5min"))
         t.loc[g.index, "ice30"] = r.to_numpy(); t.loc[g.index, "ice60"] = r2.to_numpy()
+
+
+def finish(t: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Shape relative to now and Loop's forecast deltas; returns the evidence and expectation columns."""
+    for j, c in enumerate(PR.G):
+        t[f"s{j:03d}"] = t[c] - t.g036                         # shape relative to now (level-free)
+    t["lf_dch60"] = t.lf_fc60 - t.g036; t["lf_dch120"] = t.lf_fc120 - t.g036
+    t["lf_dmin"] = t.lf_fc_min240 - t.g036; t["lf_dmax"] = t.lf_fc_max240 - t.g036
+    SH = [f"s{j:03d}" for j in range(36)]
+    EV = SH + ["g036", "tr15", "vol3h", "vol1h", "ice30", "ice60", "ins30", "ins60", "ins120", "ins240", "ins_last30",
+               "lf_dch60", "lf_dch120", "lf_dmin", "lf_dmax"]
+    EXP = ["hour"] + PR.HH + ["p_mean", "p_sd", "since_rise", "since_carb"] + MECH
+    return EV, EXP
 
 
 def bias_corrected(tr: pd.DataFrame, te: pd.DataFrame, tgt: str) -> np.ndarray:
@@ -146,15 +167,7 @@ def main() -> int:
     W = pd.read_csv(PR.BED / "weights.csv").set_index("alias")
     t["w"] = t.alias.map(W.weight_cal) / t.groupby("alias").alias.transform("size")
     t["dosing"] = t.alias.map(W.dosing)
-    G = PR.G
-    for j, c in enumerate(G):
-        t[f"s{j:03d}"] = t[c] - t.g036                         # shape relative to now (level-free)
-    t["lf_dch60"] = t.lf_fc60 - t.g036; t["lf_dch120"] = t.lf_fc120 - t.g036
-    t["lf_dmin"] = t.lf_fc_min240 - t.g036; t["lf_dmax"] = t.lf_fc_max240 - t.g036
-    SH = [f"s{j:03d}" for j in range(36)]
-    EV = SH + ["g036", "tr15", "vol3h", "vol1h", "ice30", "ice60", "ins30", "ins60", "ins120", "ins240", "ins_last30",
-               "lf_dch60", "lf_dch120", "lf_dmin", "lf_dmax"]
-    EXP = ["hour"] + PR.HH + ["p_mean", "p_sd", "since_rise", "since_carb"] + MECH
+    EV, EXP = finish(t)
     XS = EV + EXP
     rng = np.random.default_rng(0)
     fold = dict(zip(ppl, rng.integers(0, 3, len(ppl)))); t["fold"] = t.alias.map(fold)

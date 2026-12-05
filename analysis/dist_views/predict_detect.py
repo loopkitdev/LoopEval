@@ -80,7 +80,9 @@ def person(a: str):
         C[f"lf_d{c[2:]}"] = m[c].to_numpy() - C.bg.to_numpy()
     # expectation: time since last rise / carb entry, level so far
     prev = lambda ev: np.where(np.searchsorted(ev, ii) > 0, (ii - ev[np.maximum(np.searchsorted(ev, ii) - 1, 0)]) * 5, 1440) if len(ev) else np.full(len(ii), 1440)
-    C["since_rise"] = np.minimum(prev(anyx), 1440)
+    # causal: a rise is known only once it has risen 40 mg/dL (its trough time would leak the label)
+    conf = np.array(sorted(int(e["i"] + np.argmax(x[e["i"]:e["pk"] + 1] >= x[e["i"]] + 40)) for e in E), int)
+    C["since_rise"] = np.minimum(prev(conf), 1440)
     C["since_carb"] = np.minimum(prev(np.flatnonzero(f["carb"])), 1440)
     C["p_level"] = pd.Series(x).expanding(288).mean().to_numpy()[ii]
     C["dy60"] = np.r_[x[12:] - x[:-12], [np.nan] * 12][ii]
