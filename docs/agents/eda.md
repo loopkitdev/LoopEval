@@ -36,10 +36,15 @@ Both feed docs/GOALS.md.
    does today.
    - **Data:** the real-world data at full breadth: the broad bed (`~/.loop-eval/broad_bed/`,
      1,057 donors) and the window dataset (`lowdim.py`).
-   - **The baseline to beat is Loop's own recorded forecast** at the same decision
-     (`decision_times.csv`), not a naive model, because that forecast is what the controller
-     acts on. Report the forecast error and the coverage of the excursion bounds (the future
-     max and min, as quantiles) against it, by horizon, per engagement stratum, and weighted.
+   - **The baseline to beat is Loop's forecast plus its expected disturbance.** Loop's forecast
+     is, by design, conditional on no future disturbance, and disturbances skew strongly positive,
+     so it under-predicts on average (Pete, 2026-12-05). Beating it raw only measures that skew.
+     The bar is Loop's forecast with a calibrated bias added: per person, by glucose band, Loop's
+     predicted change and hour of day, fit on training people. The edge that counts is what a
+     pattern predicts *beyond* that: when a disturbance is starting or under way (meal-like rises
+     early, for detection), when one is unlikely (for withholding), and bounds on the future
+     max and min. Report the forecast error and bound coverage against both baselines, raw and
+     bias-corrected, by horizon, per engagement stratum, and weighted.
    - **Methods** suited to aperiodic, disturbance-driven series, not periodic ones:
      - low-dimensional representations (how few dimensions keep the prediction; what the
        coordinates mean);
@@ -51,8 +56,8 @@ Both feed docs/GOALS.md.
      research supplies a methods brief, and additive's simulator supplies ground truth: its
      known latent states (`truth.pkl` state_log) test whether a representation or regime
      recovers a real mechanism.
-   - *Done when* a handoff gives frontier each pattern that beats Loop's forecast on held-out
-     people, with the signal, the horizon, how often it applies, and the size of the gain. A
+   - *Done when* a handoff gives frontier each pattern that beats the bias-corrected Loop
+     forecast on held-out people, with the signal, the horizon, how often it applies, and the size of the gain. A
      pattern that doesn't beat it is a lesson.
 
 ## The distribution study — FOUR live documents
