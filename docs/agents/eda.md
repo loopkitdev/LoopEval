@@ -811,7 +811,10 @@ glucose, not the story of how it was measured. Therefore:
     median 0.2 U) at every site change and a `reservoirChange` with 91% of them — 2,581 site
     changes in 86 people, median 72 h apart (19–120 p10–p90). **Omnipod-via-Loop uploads
     neither** (no deviceId either); pod changes are only inferable from ~70 h-spaced manual
-    suspends. Changes cluster at 17:00–22:00, so every value is taken against the same person
+    suspends. **This changes with Loop next-dev (merged 2026-11-23, LoopWorkspace 94ba909)**: Omnipod
+    Pod Changes upload a `reservoirChange` + `prime` events (componentIdentifier "<lot>-<seq>"; sent on
+    setup completion or setup fault, primes [] on a fault; abandoned setups send nothing). Donors on
+    that build will have dated pod changes; simulator-generated pod data has a bogus previous.stopDate. Changes cluster at 17:00–22:00, so every value is taken against the same person
     at the same local hour.
     - **Routine change** (old site ≥ 48 h, 1,900): glucose rises in the last ~2 h, peaks about
       **+28 mg/dL** in hours 0–3 (TIR ~49%), insulin 1.5× usual in the first hour, baseline by
