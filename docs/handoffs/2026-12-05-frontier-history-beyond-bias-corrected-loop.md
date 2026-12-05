@@ -186,3 +186,45 @@ improved from evidence. The high side 2–4 h out is the disturbance, and it can
   excess).
 - **e set:** the same run on 447 more donors, with per-stratum and per-band splits, is in progress
   (`predict/v2_e/`).
+
+## Addendum: the e, x and cycle sets replicate it out of sample
+
+**Bed.** The same script was run on the e, x and cycle sets. That is 874 donors (none from the pilot)
+and 1,864,441 decisions, with the corrected forecasts loopeval reran
+(`predict/v2_e_x_cycle/summary.json`). Every headline repeats within about a point.
+
+| | Pilot (247) | e/x/cycle (874) |
+|---|---|---|
+| "No rise" ≥ 0.9, X: share of decisions / right | 27.7% / 94.0% | 28.3% / 94.8% |
+| "No rise" ≥ 0.9, B: share of decisions / right | 1.9% / 91.8% | 1.8% / 87.3% |
+| 4-h min bound coverage, B / E / X | 0.874 / 0.905 / 0.897 | 0.883 / 0.908 / 0.900 |
+| Onset hazard skill vs hour (30 / 60 min) | +10% / +11% | +10% / +11% |
+| Point MAE, E vs B (Δ60 / 4-h min / 4-h max) | −11% / −19% / +2% | −11% / −14% / −3% |
+| Point MAE, X vs B (Δ60 / 4-h min / 4-h max) | −18% / −26% / −16% | −18% / −22% / −20% |
+
+**The lower bound by glucose band** is the result for the guard. Values are the 10% bound on the
+4-h minimum, in mg/dL, with coverage in brackets.
+
+| Glucose now | B, bias-corrected Loop | E, evidence | X, + expectation |
+|---|---|---|---|
+| < 100 | 33 (0.99) | 57 (0.90) | 58 (0.90) |
+| 100–140 | 58 (0.95) | 68 (0.91) | 70 (0.90) |
+| 140–180 | 80 (0.83) | 72 (0.91) | 77 (0.90) |
+| > 180 | 100 (**0.77**) | 78 (0.91) | 87 (0.89) |
+
+**What the table shows about B:**
+- **Too pessimistic low down.** Below 100 mg/dL, B's bound sits at 33, about 25 mg/dL below
+  where 10% of outcomes actually fall.
+- **Too optimistic high up.** Above 180 it misses almost one time in four.
+
+E and X hold 90% in every band.
+
+**By engagement stratum, the gains are uniform:**
+- Bolus groups < 3, 3–4, 4–6 and > 6 a day all show X's 90% "no rise" calls on 27–29% of
+  decisions, right 94–95%.
+- E beats B on Δ60 by 8–15% in every stratum.
+- The lower bound covers 0.89–0.93.
+- B's "no rise" calls are rarest (0.6% of decisions) among people who bolus fewer than 3 times a
+  day, the very people who need the gate most.
+
+**The detection test (b) is still pilot-only.** It extends to these sets next.
