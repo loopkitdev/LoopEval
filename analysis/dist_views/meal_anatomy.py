@@ -26,6 +26,9 @@ Per meal:
   low6h             any reading < 70 in the 6 h after entry
   ice2h/4h, ia2h/4h  summed ICE_net (non-insulin appearance) and net insulin action over 2 / 4 h, mg/dL;
                     g(+4h) - g0 = ice4h - ia4h, so demand = (ice4h + g0 - target) / ISF and supplied = ia4h / ISF
+  rise60            g0 - the lowest glucose in the 60 min up to the entry
+  kind              meals entered > 180: late_on_rise if rise60 >= 40, else flat_high (research's C48 split)
+  low2_5h, t70_2_5h any reading < 70 / minutes < 70 (and < 54) from 2 to 5 h after the entry
   need3h            max(0, (g(+3h) - target) / ISF - iob_net(+3h)): insulin still missing at +3 h by
                     Loop's own accounting (a lower bound on the shortfall)
 Weights: a meal carries weight_cal / (person's days of CGM), so the weighted meal mix is the population's
@@ -132,7 +135,10 @@ def person(a: str) -> pd.DataFrame | None:
             g2h=bg[j + 24], g4h=bg[j + 48], sd_entry=(r.te - r.ts).total_seconds() != 0,
             ice2h=np.nansum(ice[j:j + 24]), ice4h=np.nansum(ice[j:j + 48]),
             ia2h=np.nansum(ia[j:j + 24]), ia4h=np.nansum(ia[j:j + 48]),
-            ice_ok=np.isfinite(ice[j:j + 48]).mean()))
+            ice_ok=np.isfinite(ice[j:j + 48]).mean(),
+            rise60=g0 - np.nanmin(bg[j - 12:j + 1]),
+            low2_5h=bool(np.nanmin(bg[j + 24:j + 61]) < 70), low54_2_5h=bool(np.nanmin(bg[j + 24:j + 61]) < 54),
+            t70_2_5h=5 * int(np.nansum(bg[j + 24:j + 61] < 70)), t54_2_5h=5 * int(np.nansum(bg[j + 24:j + 61] < 54))))
     return pd.DataFrame(rows) if rows else None
 
 
@@ -154,6 +160,10 @@ def main() -> int:
     M["announce"] = pd.cut(A.announced_share.reindex(M.alias), [-0.01, 0.25, 0.75, 1.01],
                            labels=["rare", "partial", "full"]).astype(str).to_numpy()
     M["high"] = M.g0 > 180
+    # research's split for C48 / C48c: a trough-to-entry rise of >= 40 mg/dL within 60 min = a late entry on a
+    # rise under way; otherwise a meal on a flat or falling high. prior_meal: another entry in those 60 min + 45.
+    M["kind"] = np.where(~M.high, "", np.where(M.rise60 >= 40, "late_on_rise", "flat_high"))
+    M["prior_meal"] = M.prev_carb_min < 105
     M.to_parquet(OUT / "meals.parquet")
     print(len(M), "meals", M.alias.nunique(), "people", M.high.mean().round(3), "high")
     summarize(M)
@@ -204,6 +214,15 @@ def summarize(M: pd.DataFrame) -> None:
                    "top10pct_carry": float(np.interp(.1, cw, c)), "top25pct_carry": float(np.interp(.25, cw, c))}
     S["p_high_by_hour"] = M.assign(h=M.high.astype(float)).groupby("hour").apply(
         lambda d: float((d.h * d.w).sum() / d.w.sum())).to_dict()
+    K = H.copy(); K["kind2"] = K.kind + np.where(K.prior_meal, "+prior_meal", "")
+    kk = []
+    for col in ("kind", "kind2"):
+        for k, d in K.groupby(col):
+            kk.append(dict(split=col, kind=k, meals=d.w.sum() / K.w.sum(), tar=hiw[d.index].sum() / hiw.sum(),
+                           **{x: wm(d, x) for x in ["g0", "tr15", "rise60", "hi_pre_min", "grams", "bolus", "meal_u",
+                                                    "corr_u", "iob0", "auto2h", "hi4h_min", "hi_after_min", "to180_2h",
+                                                    "low2_5h", "low54_2_5h", "t70_2_5h", "t54_2_5h", "low6h"]}))
+    pd.DataFrame(kk).to_csv(OUT / "kinds.csv", index=False)
     (OUT / "summary.json").write_text(json.dumps(S, indent=1, default=float))
 
 

@@ -18,7 +18,7 @@ dosed, what follows, and who enters them. It gives C48 a gate and an insulin amo
 - **Shortfall at +2 h** = max(0, glucose at +2 h − 180) ÷ ISF: the insulin, at the scheduled ISF,
   that would have had the meal back at 180 by then.
 - **Code:** `analysis/dist_views/meal_anatomy.py`.
-- **Evidence:** `~/.loop-eval/broad_bed/meal_anatomy/` (`meals.parquet`, `summary.json`, `cells.csv`).
+- **Evidence:** `~/.loop-eval/broad_bed/meal_anatomy/` (`meals.parquet`, `summary.json`, `cells.csv`, `kinds.csv`).
 
 **28% of weighted meals are entered above 180** (18% at 180–250, 9% above 250).
 
@@ -119,6 +119,52 @@ their minutes above 180 in the 4 h after entry.
 - **Do not gate on trend alone.** Fast-rising entries have the most lows (23%).
 - **Do not give the extra to recent, short highs.** Entries ≤ 30 min into a high go low 23% of the
   time.
+
+## Late on a rise, or a meal on a flat high (C48c vs C48d)
+
+Research's split, tagged per meal (`kind` in `meals.parquet`, table in `kinds.csv`):
+- **late_on_rise:** a rise of at least 40 mg/dL from the lowest reading in the 60 min up to the entry.
+  The meal was eaten before it was entered, so part of it has already been absorbed.
+- **flat_high:** any other entry above 180, so glucose is flat or falling.
+
+`prior_meal` marks another entry within 105 min. In that case part of the rise may belong to the earlier
+meal.
+
+| | late_on_rise | flat_high |
+|---|---|---|
+| Share of meals entered above 180 (weighted) | 49% | 51% |
+| Of those, with another entry within 105 min | 43% | 31% |
+| Glucose at entry (mg/dL) | 245 | 235 |
+| Trend (mg/dL/min) | +1.6 | −0.4 |
+| Rise in the 60 min to the entry (mg/dL) | 89 | 12 |
+| Minutes above 180 before the entry | 70 | 194 |
+| Bolus / carbs ÷ CR (U) | 3.6 / 3.3 | 3.5 / 3.7 |
+| Loop's automatic insulin, next 2 h (U) | 0.25 | 0.37 |
+| Minutes above 180 in 4 h | 149 | 152 |
+| Shortfall at +2 h (U) | 0.78 | 0.79 |
+| **Low (< 70) 2–5 h after the entry** | **16.2%** | **12.1%** |
+| Below 54, 2–5 h | 5.7% | 4.1% |
+| Minutes < 70 / < 54, 2–5 h (mean per meal) | 5.0 / 1.1 | 3.8 / 0.9 |
+
+- **The two types cost the same and are short by the same amount.** Each holds half of the time
+  above 180 and is short about 0.8 U at +2 h.
+- **They differ in lows. A late entry on a rise goes low 2–5 h later a third more often.** Part of
+  that meal has already been absorbed when its full bolus goes in, which is C48c's premise.
+  - Flat highs without a recent meal go low least often: 11.1%.
+  - Flat highs that are falling at the entry go low 13.5% of the time, against 11.1% for flat ones.
+- **Crossed with the item-5 gate** (≥ 60 min above 180 and not falling):
+
+  | | Share of high-start meals | Minutes above 180 in 4 h | Low 2–5 h | Shortfall (U) |
+  |---|---|---|---|---|
+  | late_on_rise, in gate | 14% | 178 | 14.6% | 1.18 |
+  | late_on_rise, outside | 35% | 138 | 16.8% | 0.61 |
+  | flat_high, in gate | 23% | 165 | 11.2% | 0.95 |
+  | flat_high, outside | 28% | 141 | 12.8% | 0.66 |
+
+  The gate picks the larger shortfall and the lower low rate within each type.
+  - The safest pool for added insulin is the flat high inside the gate.
+  - A late entry on a rise that has not yet been high for an hour (35% of the pool) has the most
+    lows and the smallest shortfall. Extra insulin there buys the least.
 
 ## Who and when
 
