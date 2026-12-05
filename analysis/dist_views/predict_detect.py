@@ -16,11 +16,12 @@ Three detectors, each firing with a 2-h refractory period:
 Thresholds are set per detector to give 1 and 2 false alarms per day; hit rates are by +15 and
 +30 min from the trough. 3 folds by person; pooled over people, unweighted.
 Writes ~/.loop-eval/broad_bed/predict/v2/detect.json.
-Run:  OMP_NUM_THREADS=6 nice -n 10 python3 predict_detect.py
+Run:  [SETS=e,x,cycle] OMP_NUM_THREADS=6 nice -n 10 python3 predict_detect.py   (default SETS=pilot)
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -32,6 +33,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier as HC
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import predictability as PR                                  # noqa: E402
 import unannounced_field as UF                               # noqa: E402
+import predict_v2 as V                                       # noqa: E402
 
 OUT = PR.OUT / "v2"
 
@@ -80,7 +82,9 @@ def person(a: str):
         C[f"lf_d{c[2:]}"] = m[c].to_numpy() - C.bg.to_numpy()
     # expectation: time since last rise / carb entry, level so far
     prev = lambda ev: np.where(np.searchsorted(ev, ii) > 0, (ii - ev[np.maximum(np.searchsorted(ev, ii) - 1, 0)]) * 5, 1440) if len(ev) else np.full(len(ii), 1440)
-    C["since_rise"] = np.minimum(prev(anyx), 1440)
+    # causal: a rise is known only once it has risen 40 mg/dL (its trough time would leak the label)
+    conf = V.confirmed_rises(x)
+    C["since_rise"] = np.minimum(prev(conf), 1440)
     C["since_carb"] = np.minimum(prev(np.flatnonzero(f["carb"])), 1440)
     C["p_level"] = pd.Series(x).expanding(288).mean().to_numpy()[ii]
     C["dy60"] = np.r_[x[12:] - x[:-12], [np.nan] * 12][ii]
@@ -119,7 +123,10 @@ def fire_eval(d: pd.DataFrame, score: str, th: float) -> tuple[dict, float]:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    ppl = sorted(f.name.replace(".csv.gz", "") for f in (PR.BED / "forecasts_csv").glob("i*.csv.gz"))
+    sets = [x for x in os.environ.get("SETS", "pilot").split(",") if x]
+    st = pd.read_csv(PR.BED / "weights.csv").set_index("alias")["set"]
+    ppl = sorted(a for a in (f.name.replace(".csv.gz", "") for f in (PR.BED / "forecasts_csv").glob("*.csv.gz"))
+                 if st.get(a) in sets)
     with ProcessPoolExecutor(6) as ex:
         res = [r for r in ex.map(person, ppl, chunksize=4) if r is not None]
     D = pd.concat([r[0] for r in res], ignore_index=True)
@@ -157,7 +164,7 @@ def main() -> int:
             hits, fa = fire_eval(D, c, hi)
             r[f"fa_{target_fa:g}_per_day"] = {"hits": hits, "false_per_day": round(fa, 2)}
         out[c] = r
-    (OUT / "detect.json").write_text(json.dumps(out, indent=1))
+    (OUT / ("detect.json" if sets == ["pilot"] else "detect_" + "_".join(sets) + ".json")).write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
     return 0
 
