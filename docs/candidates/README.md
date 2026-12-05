@@ -109,6 +109,9 @@ hash have no surviving traces.
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
 | [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
 | [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | early look done (100 pilot donors); full pilot + version study queued (job 580) | **Early look:** fully automated current Loop weighted median TIR 47.2 (field with entries 64.7); sc3g10 ×0.90 +1.3 at equal t<70; the frozen needs rule fails the guard; >6 boluses/day cells lose 30+ points |
+| [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Refit rule: central +3.0, bound +2.7 vs current Loop (weighted median, pilot, provisional); burden condition narrowly fails |
+| [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
+| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | proposed (after the broad-bed M1) | — |
 
 ---
 
@@ -2100,4 +2103,44 @@ Raw replay unless marked; weighted with the broad bed's `weight_cal`.
   entries is about 177, so it picks ×1.05–1.10 for 55 % of people; t<70 4.79 raw, 3.45 calibrated, against 2.78, and
   32 % newly over 4 %. Next: refit it on automated-period BG with the per-person guard, on job 580's full pilot.
 - Run dir `runs/2026-12-05-m1/early` (`EARLY_LOOK.txt`, `persons_early.csv`).
+
+## C45 · Quiet-period inputs for the needs rule and slow RC
+The no-entry M1 bed showed why the inputs matter: the needs rule fitted with entries read the previous month's mean BG,
+which without entries is meal-inflated (all-step median 178 against a quiet-period 131), so it raised needs for 55 % of
+people and failed the guard. Both learned terms now read **quiet-period** input only: steps at least 4 h after a meal-like
+rise on CGM (≥ 30 mg/dL above the trailing hour's minimum, ≥ 1.5 mg/dL/min over 20–30 min, the primer's test), 42 % of
+steps. A per-person needs scale is a sensitivity change, compliant with the AGENTS forecast rule; fed the meal-inflated
+mean, it would carry the average disturbance as a sensitivity.
+- **Needs rule refit** (job 580's pilot, fully automated previous month at sc3g10 ×1.00; needs = clip(1 + a(qmean −
+  M0)/100 − b(qt70 − T0), 0.9, NMAX), fit on odd donors under the guard, `runs/2026-12-05-m1/refit_rule.py`):
+  (0.1, 0.1, 110, 0, 1.2) on the calc body, mostly ×0.90 (159 of 185), higher where quiet BG is high. Held-out half
+  +1.94 TIR, t<70 −0.02, 2 % newly over 4 % (unweighted); weighted and field-calibrated +0.97…+1.09, t<70 +0.04…+0.07.
+  On the GOALS cases (pilot, `weight_cal`): central 66.6 / t<70 2.61 against current Loop 63.6 / 2.77; bound 49.9 / 2.92
+  against 47.2 / 2.80. The burden condition fails narrowly (automated gain +2.7 < central gain +3.0). Provisional: about
+  a fifth of the pilot's automatic-bolus donors are probably GBAF users replayed with constant AF (simulator's screen).
+- **Quiet slow RC** (`--candidate-slow-rc-quiet-min`, engine 91f912a7 on the frontier branch): freezes the slow-RC update
+  for N minutes after a meal-like rise. Lift test against plain sc3g10 and against no slow RC is queued after the
+  broad-bed M1.
+
+## C46 · oref UAM + SMB vs Loop, no meal entries
+Research's top no-entry candidate (`docs/handoffs/2026-12-05-frontier-meal-detection-candidates.md`): the only design
+with outpatient near-parity without announcement. Our Loop-vs-oref result exists only with entries. Plan
+(`runs/2026-12-05-oref-noentry/PLAN.txt`): the M1 bed, fully automated and central; oref
+(`--candidate-openaps`, trio's `prefs_oref.json`, dynamic ISF on via `useNewFormula`) on its own dial ×0.8–1.6 against
+Loop's needs dial, interpolated at equal t<70; an SMB-120 variant; UAM and SMB ablations matched to the headline prefs;
+`--local-timezone` on every oref arm. Misfires per day and lows after misfires beside the headline.
+
+## C47 · History-model candidates: detection, withholding, guard bound
+From eda's handoffs (`2026-12-05-frontier-history-vs-loop-forecast.md`,
+`2026-12-05-frontier-history-beyond-bias-corrected-loop.md`; 247 held-out people). Proposed for after the broad-bed M1,
+scored on full-window replay (skipped and late meals at their real frequency) in the central and no-entry cases under
+the usual guard.
+- **(a) Detection-triggered primer:** eda's model with evidence and expectation catches 65 % of unannounced rises by
+  +30 min at 1 false alarm a day, against 37 % on evidence only and 18 % for bias-corrected Loop. Compare a primer
+  triggered by it with the current CGM rise test at the same false-alarm rate.
+- **(b) Confident withholding:** "no rise ≥ 30 in 2 h" at ≥ 90 % confidence holds on 28 % of decisions and is right 94 %
+  of the time. Trim or delay insulin on those decisions. It targets t<70, where C45's rule misses the burden condition.
+- **(c) Risk-priced primer:** the 4-h-minimum 10 % lower bound covers 0.90 in every band, and the no-meal version is only
+  about 1 mg/dL deeper, so a primer bounded by it should cost little on the low side.
+- The burden condition favors (a) and (b): people who don't announce gain most from detection.
 
