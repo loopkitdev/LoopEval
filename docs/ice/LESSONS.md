@@ -3746,3 +3746,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       background ICE, parked because it does not hurt change prediction): it now matters for absolute lows. Open
       question: whether these people's field lows are avoided by anticipatory action (eating or suspending while falling
       through 100–130) that the generator lacks for them, or whether their generated background is simply too variable.
+
+254. **For the people with the most excess lows, the generator lacks the field's response when glucose falls through
+    110: field ICE rises, generated ICE does not.** falls.py, runs/2026-12-01-ice-levels, mu training 3, edits' pre
+    windows, field clean mask on both sides. A fall = glucose crossing below 110 with a 15-min slope ≤ −1 mg/dL/min.
+    | per fall | top-error quarter, field | top-error quarter, generated | rest, field | rest, generated |
+    |---|---|---|---|---|
+    | falls per 13-day window | 13.8 | 17.9 | 12.1 | 9.7 |
+    | low within 60 min | 25% | 48% | 27% | 29% |
+    | median nadir in 60 min | 83 | 71 | 83 | 82 |
+    | ICE change, 30 min after vs before (U/h-eq) | +0.18 | −0.06 | +0.26 | +0.20 |
+    | insulin activity at the crossing (× typical) | 1.08 | 1.22 | 1.01 | 1.21 |
+    | carbs entered within 30 min | 13% | 13% | 13% | 12% |
+    - For the other three quarters, the generated defense matches the field (+0.20 vs +0.26) and so does the share of
+      falls that turn into lows.
+    - Entered carbs don't differ, so the missing response is unrecorded: eating without logging, or the body's
+      counter-response, as the learned defense ramp (71) models it.
+    - Top-error people are tight (field median 117, 253). Their field response starts above the range where the
+      generator's defense acts for them. Next: these people's learned defense against the field's, by glucose and
+      slope; then a per-person fit of the defense onset (low_response traits).
