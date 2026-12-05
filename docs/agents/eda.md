@@ -860,8 +860,14 @@ glucose, not the story of how it was measured. Therefore:
     (2026-09-29, `site_change.py`, figure 29). twiist uploads a `prime` (target cannula,
     median 0.2 U) at every site change and a `reservoirChange` with 91% of them — 2,581 site
     changes in 86 people, median 72 h apart (19–120 p10–p90). **Omnipod-via-Loop uploads
-    neither** (no deviceId either); pod changes are only inferable from ~70 h-spaced manual
-    suspends. **This changes with Loop next-dev (merged 2026-11-23, LoopWorkspace 94ba909)**: Omnipod
+    neither** (no deviceId either), but **pod changes ARE detectable**: between deactivating
+    one pod and pairing the next, every Loop cycle records `dosingDecision.errors` =
+    pumpManagerError with `metadata.detail = "configuration"` ("No pod paired", localised, so
+    match the detail, not the text). Runs of them give 2,146 pod changes in 70 Omnipod users,
+    median pod life 74 h (`ice/pull_pod_changes.py` → `ice/pod_changes.pkl`; a swap inside one
+    5-min cycle leaves no error, so a few lives read double). I forgot this existed on
+    2026-12-05 and called Omnipod site changes undetectable in a handoff: check `ice/` first.
+    **This changes with Loop next-dev (merged 2026-11-23, LoopWorkspace 94ba909)**: Omnipod
     Pod Changes upload a `reservoirChange` + `prime` events (componentIdentifier "<lot>-<seq>"; sent on
     setup completion or setup fault, primes [] on a fault; abandoned setups send nothing). Donors on
     that build will have dated pod changes; simulator-generated pod data has a bogus previous.stopDate. Changes cluster at 17:00–22:00, so every value is taken against the same person

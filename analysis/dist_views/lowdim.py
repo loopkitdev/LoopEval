@@ -15,12 +15,14 @@ are usable and nothing is disrupted from -3 h to +4 h. Each row holds:
 
 Delivery is basal_eff/12 + bolus_u (lesson 45). Interpolates CGM gaps of at most
 15 min only. Writes OUT/lowdim/windows.pkl (float32).
-Run:  nice -n 10 python3 lowdim.py
+Run:  nice -n 10 python3 lowdim.py [cohort|broad]   (broad: ~/.loop-eval/broad_bed/lowdim/)
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import os
 
 import numpy as np
 import pandas as pd
@@ -73,8 +75,15 @@ def mechanisms(bg: np.ndarray, u: np.ndarray, dcob: np.ndarray) -> np.ndarray:
                             lo3h, need12, need24])
 
 
-def windows(alias: str) -> pd.DataFrame:
-    p = S.load(alias)
+BED = Path(os.path.expanduser("~/.loop-eval/broad_bed"))
+
+
+def _load(alias: str, bed: str) -> pd.DataFrame:
+    return S.load(alias) if bed == "cohort" else pd.read_pickle(BED / "panels" / f"{alias}.pkl")
+
+
+def windows(alias: str, bed: str = "cohort") -> pd.DataFrame:
+    p = _load(alias, bed)
     p = p[~p.index.duplicated()]
     p = p.reindex(pd.date_range(p.index[0], p.index[-1], freq="5min"))
     bg = p["bg"].interpolate(limit=3, limit_area="inside").to_numpy()
@@ -91,7 +100,7 @@ def windows(alias: str) -> pd.DataFrame:
     n = len(bg)
     hourly = pd.Series(bg).rolling(12, min_periods=8).mean().to_numpy()
     mech = mechanisms(bg, u, dcob)
-    rows = []
+    rows, idx = [], []
     for i in range(max(UPAST, 288), n - FUT, STEP):
         if dis[i - PAST:i + FUT + 1].any():
             continue
@@ -112,7 +121,7 @@ def windows(alias: str) -> pd.DataFrame:
             np.nanmax(f) - bg[i], np.nanmin(f) - bg[i],
             cob[i], dcob[i + 1:i + 25].sum(), hr[i], raw_ok[i - PAST:i + 1].mean()],
             mech[i]])
-        rows.append(rec)
+        rows.append(rec); idx.append(i)
     if not rows:
         return pd.DataFrame()
     cols = ([f"g{k:03d}" for k in range(PAST + 1)] + [f"u{k:02d}" for k in range(24)]
@@ -121,15 +130,21 @@ def windows(alias: str) -> pd.DataFrame:
                "cob_now", "carb_next2h", "hour", "raw_frac"] + MECH)
     t = pd.DataFrame(np.asarray(rows, dtype=np.float32), columns=cols)
     t["alias"] = alias
+    t["t"] = p.index[[int(x) for x in idx]]
     return t
 
 
 def main() -> int:
-    LOUT.mkdir(exist_ok=True)
+    bed = sys.argv[1] if len(sys.argv) > 1 else "cohort"
+    od = LOUT if bed == "cohort" else BED / "lowdim"
+    od.mkdir(exist_ok=True)
+    aliases = S.cohort().alias if bed == "cohort" else pd.read_csv(BED / "weights.csv").alias
     out = []
-    for a in S.cohort().alias:
+    for a in aliases:
+        if bed != "cohort" and not (BED / "panels" / f"{a}.pkl").exists():
+            continue
         try:
-            w = windows(a)
+            w = windows(a, bed)
         except Exception as ex:                       # noqa: BLE001
             print(f"  {a}: {type(ex).__name__} {ex}")
             continue
@@ -137,7 +152,7 @@ def main() -> int:
             w["k"] = np.arange(len(w), dtype=np.int32)   # time order within person
             out.append(w)
     t = pd.concat(out, ignore_index=True)
-    t.to_pickle(LOUT / "windows.pkl")
+    t.to_pickle(od / "windows.pkl")
     print(f"windows.pkl — {len(t):,} windows, {t.alias.nunique()} people")
     return 0
 
