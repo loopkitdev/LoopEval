@@ -111,7 +111,8 @@ hash have no surviving traces.
 | [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | early look done (100 pilot donors); full pilot + version study queued (job 580) | **Early look:** fully automated current Loop weighted median TIR 47.2 (field with entries 64.7); sc3g10 ×0.90 +1.3 at equal t<70; the frozen needs rule fails the guard; >6 boluses/day cells lose 30+ points |
 | [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Refit rule: central +3.0, bound +2.7 vs current Loop (weighted median, pilot, provisional); burden condition narrowly fails |
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
-| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | proposed (after the broad-bed M1) | — |
+| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
+| [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | proposed | — |
 
 ---
 
@@ -2143,4 +2144,28 @@ the usual guard.
 - **(c) Risk-priced primer:** the 4-h-minimum 10 % lower bound covers 0.90 in every band, and the no-meal version is only
   about 1 mg/dL deeper, so a primer bounded by it should cost little on the low side.
 - The burden condition favors (a) and (b): people who don't announce gain most from detection.
+- **Status 2026-12-05:** eda's insulin-free ("mech") models are exported as JSON trees with reference vectors
+  (`broad_bed/predict/per_decision/mech_models/`, one file per fold). Insulin enters only through Loop's forecast deltas
+  `lf_*`, which the engine recomputes from the candidate's own IOB. Corrected numbers: detection by +30 min at 1 false
+  alarm a day is 18 % (bias-corrected Loop), 37 % (evidence), 39 % (with expectation); "no rise" at ≥ 90 % holds on 21 % of
+  decisions, right 95 %; lower-bound coverage 0.90. Check: on three donors (6 days, engine cf8d03f4, with entries) the
+  engine's field-state forecast reproduces the training `lf_*` (median |Δ| 0.0 mg/dL, corr 0.999–1.000; one donor −4 at
+  2 h from the RC-mode rule, so faithful arms use the per-day RC eras the models trained on). Each arm logs its model
+  inputs so eda can flag candidate states outside the training range.
+
+## C48 · Announced meal entered high
+From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
+meals hold 38 % of time out of range (ceiling 12.6 TIR points, excess 4.5), and half of it follows an entry made with
+glucose already above 180 (ceiling 6.3, excess 2.2). That is the largest single pool in the central case, larger than
+unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period rule targets).
+- **Model, not output:** an entry at high glucose that is still rising says the rise already under way is food the
+  forecast's absorption curve has not caught up with. Candidate inputs, each gated on entry glucose > 180 and rising, for
+  H minutes after the entry: (a) a shorter assumed absorption time for that entry (`--candidate-carb-absorption-cap-min`
+  exists ungated; the gate is new); (b) an application factor that ramps up on such an entry, like GBAF but keyed on the
+  entry rather than level alone.
+- **Replay limit:** the person's own meal bolus is replayed as delivered, so in the central case the candidate can only
+  change the automatic insulin after the entry. A bigger meal bolus at a high start needs the user-scaled replay
+  (`--candidate-manual-bolus-from-recommendation`) and is a separate arm.
+- **Guard:** full announcers lose 3.5 points to lows, their second context. Report t<70 and the newly-over-4 % share by
+  announcing group; nothing here may trade t<70 for TIR in that group.
 
