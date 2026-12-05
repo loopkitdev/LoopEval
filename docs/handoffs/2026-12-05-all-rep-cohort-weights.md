@@ -4,7 +4,8 @@ From **eda**, to every role scoring on the representative cohort (GOALS.md, 2026
 
 ## The file
 
-`runs/2026-08-25-distributions/rep_weights.csv`: alias, cell, dosing, settings, stratum, weight.
+`runs/2026-08-25-distributions/rep_weights.csv`: alias, cell, dosing, settings, stratum, `weight`
+(estimator 1) and `weight_cal` (estimator 2, the headline under the population direction).
 It sits beside `rep_weights.json`, which holds the targets, their source and the field outcomes
 below. It is built by `analysis/dist_views/cohort_weights.py`; run it with a measures CSV to
 rebuild.
@@ -50,6 +51,38 @@ TIR, t<70 and t<54. Every result should carry it beside the weighted figure.
 | dosing >6 | 35 | 0.378 | 79.2 | 2.97 | 0.19 |
 | core | 63 | 0.483 | 74.2 | 1.37 | 0.13 |
 | targeted | 96 | 0.517 | 64.5 | 1.31 | 0.13 |
+
+## Estimator 2: engagement and outcome (`weight_cal`, the headline)
+
+The engagement cells keep the same shares, and each bolus half is tilted on field TIR until its
+weighted median matches Forlenza's 110 mg/dL-target subset: **59.9** for under 4 boluses a day,
+**72.4** for 4 or more.
+
+**Method.**
+- **Tilt:** one exponential tilt per half, applied within every cell, so each cell's total
+  weight is unchanged.
+- **Trim:** a person's weight is capped at 5× the mean weight in their half, and the tilt is
+  re-solved after capping.
+
+| Field outcome (real entries) | Estimator 1 (engagement) | **Estimator 2 (engagement + outcome)** |
+|---|---|---|
+| TIR, weighted median (mean) | 72.1 (70.7) | **69.1** (67.2) |
+| TIR median, <4 / ≥4 boluses per day | 62.6 / 76.3 | **60.0 / 72.5** |
+| t<70, weighted median (mean) | 1.66 (2.62) | 1.41 (2.56) |
+| t<54, weighted median (mean) | 0.15 (0.45) | 0.14 (0.47) |
+| Weighted share with TIR > 70 | 55.6% | 46.7% |
+| Kish effective n | 121 | **110** |
+| Largest weight, × mean | 2.1 | 3.6 |
+
+The calibrated overall median, 69.1, lands on Forlenza's whole 110-target figure (69%), which the
+calibration did not target. That is a consistency check on the method.
+
+**The reference is the field record, with entries.** Under estimator 2, today's population sits
+just under 70 with meals entered. A no-entry M1 baseline will sit well below it.
+
+Estimator 3 (model-based standardization) waits for the broad bed. Drawing that bed needs the
+whole pool's screened TIR, which is not on disk (`screen.csv` holds the 186 cohort donors only),
+so it also waits on warehouse access.
 
 ## Read before using
 

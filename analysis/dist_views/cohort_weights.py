@@ -68,6 +68,56 @@ def weights(c: pd.DataFrame) -> pd.DataFrame:
     return c
 
 
+CAL = {"lt4": 59.9, "ge4": 72.4}       # Forlenza 2024, 110-target subset, median TIR by bolus half
+TRIM = 5.0                              # cap: a person's weight <= TRIM x the mean weight in their half
+
+
+def calibrate(c: pd.DataFrame) -> pd.Series:
+    """Estimator 2: engagement AND outcome. Within each bolus half one tilt lambda,
+    w_i = (cell target) * exp(lambda * TIR_i) / sum_cell exp(lambda * TIR), so every cell keeps
+    its engagement share while the half's weighted median TIR moves to the reference. Weights
+    above TRIM x the half's mean are capped and the tilt re-solved (5 rounds)."""
+    w = pd.Series(0.0, index=c.index)
+    for h, tgt in CAL.items():
+        g = c[c.half.eq(h)]
+        x = g.tir.to_numpy(float)
+        cap = np.full(len(g), np.inf)
+        for _ in range(5):
+            def wts(lam):
+                e = np.exp(lam * (x - x.mean()) / 10)
+                ww = np.zeros(len(g))
+                for cell, idx in g.groupby(["dosing", "settings"]).indices.items():
+                    ww[idx] = g.target.iloc[idx[0]] * e[idx] / e[idx].sum()
+                return np.minimum(ww, cap)
+            lo, hi = -20.0, 20.0
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                if wmedian(x, wts(mid)) > tgt:
+                    hi = mid
+                else:
+                    lo = mid
+            ww = wts((lo + hi) / 2)
+            ww *= g.target.groupby([g.dosing, g.settings]).first().sum() / ww.sum()
+            new_cap = TRIM * ww.mean()
+            if (ww <= new_cap + 1e-12).all():
+                break
+            cap = np.full(len(g), new_cap)
+        w.loc[g.index] = ww
+    return w / w.sum()
+
+
+def outcomes(c: pd.DataFrame, w: np.ndarray) -> dict:
+    o = {m: {"median": round(wmedian(c[m].to_numpy(float), w), 3),
+             "mean": round(float((c[m].to_numpy(float) * w).sum() / w.sum()), 3)} for m in ("tir", "t70", "t54")}
+    o["share_tir_gt70"] = round(float(w[c.tir.to_numpy() > 70].sum() / w.sum()), 3)
+    o["kish_ess"] = round(float(w.sum() ** 2 / (w ** 2).sum()), 1)
+    o["max_weight_x_mean"] = round(float(w.max() / w.mean()), 2)
+    for h in ("lt4", "ge4"):
+        m = c.half.eq(h).to_numpy()
+        o[f"tir_median_{h}"] = round(wmedian(c.tir.to_numpy(float)[m], w[m]), 2)
+    return o
+
+
 def main() -> int:
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else S.OUT / "cohort.csv"
     c = pd.read_csv(src)
@@ -89,8 +139,13 @@ def main() -> int:
     for k, g in c.groupby("stratum"):
         out["by_stratum"][k] = {"n": int(len(g)), "weight": round(float(g.weight.sum()), 3),
                                 **{m: round(float(g[m].median()), 3) for m in ("tir", "t70", "t54")}}
+    c["weight_cal"] = calibrate(c)
+    out["estimator_1_engagement"] = outcomes(c, c.weight.to_numpy())
+    out["estimator_2_engagement_outcome"] = {"targets_tir_median_by_half": CAL, "trim": f"{TRIM}x half mean",
+                                            **outcomes(c, c.weight_cal.to_numpy())}
+    out["by_dosing_weight_cal"] = {k: round(float(g.weight_cal.sum()), 3) for k, g in c.groupby("dosing")}
     c["cell"] = c.dosing + "|" + c.settings
-    c[["alias", "cell", "dosing", "settings", "stratum", "weight"]].sort_values("alias").to_csv(
+    c[["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]].sort_values("alias").to_csv(
         S.OUT / "rep_weights.csv", index=False)
     (S.OUT / "rep_weights.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
