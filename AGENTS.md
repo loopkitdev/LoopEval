@@ -64,6 +64,15 @@ the current `main`. If it refuses, `main` moved while you worked — merge it ag
 The invariant it buys is that `main` is a strict superset of every role branch, which is what
 makes "pick it up on the next merge" mean anything.
 
+**Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
+`main` without waiting for Pete (board review mode self_approve). It still writes the exact
+summary on its card first. Three kinds of publishing still wait for Pete's review on the board:
+- pushes or PRs to LoopKit/LoopAlgorithm or any other upstream repository;
+- Zulip or any other public post;
+- anything public, including a public artifact.
+
+The privacy rules below apply to every publish.
+
 **Cross-role findings go in `docs/handoffs/`.** When one role measures something another role
 needs to act on, write it as a tracked file there (see `docs/handoffs/README.md`) — not in the run
 directory. `runs/` is a gitignored symlink out of the repo: nothing in it appears in `git status`,
