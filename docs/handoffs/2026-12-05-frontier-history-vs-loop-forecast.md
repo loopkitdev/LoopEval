@@ -134,3 +134,42 @@ is weighted.
   check it against recorded forecasts when the warehouse returns.
 - **Every comparison is open-loop.** A better forecast inside a closed loop changes the dosing,
   and with it the trajectory being forecast. Only frontier's replay can price that.
+
+## Addendum: is the edge just Loop's own later reaction? No, the reaction runs the other way
+
+loopeval raised the confound. Loop's forecast assumes no dosing change beyond the running temp,
+and the actual glucose includes Loop's later reaction. If Loop mostly *cut* insulin after its
+decisions, that alone would produce a low bias that grows with horizon, and a model could learn
+the controller's response, which would be circular for dosing.
+
+**Test** (`analysis/dist_views/predict_fair.py`, the same pilot and folds):
+- From the insulin actually delivered after each decision (above schedule, skipping the first
+  30 min of the running temp), compute the effect it had realised by each horizon. Use the
+  person's own Loop insulin curve and Loop's scheduled ISF.
+- Add that effect to Loop's forecast. This approximates re-running Loop's forecast with the
+  delivered insulin.
+
+| Weighted, mg/dL | Δ60 | Δ120 | 4-h max | 4-h min |
+|---|---|---|---|---|
+| Actual − Loop | +12.1 | +27.3 | +37.7 | +2.0 |
+| Actual − Loop *corrected for later delivery* | **+12.3** | **+35.8** | **+46.2** | +10.5 |
+| MAE: Loop / corrected Loop | 34.3 / 34.5 | 47.1 / 55.5 | 45.6 / 54.2 | 28.4 / 35.2 |
+| MAE: history model (no future information) | **26.5** | **34.5** | **31.0** | **20.5** |
+
+**On net, Loop's later reaction ADDS insulin.** It responds to the rises its forecast didn't
+expect. Taking that insulin into account makes Loop's forecast *more* biased low, not less
+(+27 → +36 at 2 h). So the low bias is **not** the controller's reaction; it exists in spite of
+it. What Loop's model leaves out is the disturbance itself: meals and endogenous drift. That
+disturbance is also what drew the extra insulin.
+
+The history model's edge over Loop therefore stands: 22–32% here, and larger against the
+corrected forecast.
+
+**Two caveats:**
+- **Scheduled ISF may be too strong.** Our yardstick is about 0.5× schedule (lesson 53). Halving
+  the adjustment still leaves the corrected bias above the uncorrected one, so the direction
+  holds.
+- **Future delivery must NOT be a model input.** Given the future delivered insulin, the model's
+  error falls a further 30–45% (Δ120 MAE 23.3). That is leakage: Loop's later insulin is its
+  response to the coming rise, so it encodes the future glucose. It is circular for dosing, and
+  it is not part of the edge reported above.
