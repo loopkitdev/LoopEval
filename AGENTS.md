@@ -201,17 +201,20 @@ Corollary for datasets from Loop users: a persistent forecast residual is eviden
 **model** was wrong at that step — the leverage is in inputs and model, not in
 second-guessing the dose.
 
-**The dosing forecast never assumes a disturbance that hasn't shown up (Pete, 2026-12-05).**
-Loop doses from its forecast, and that forecast is conditional on no future disturbance. Real
-disturbances skew positive, so it under-predicts on average. That is by design, not a model error
-to correct: insulin aimed at a meal that may never come is how a controller causes lows. A forecast
-change is admissible only when it rests on evidence already in the data at the decision: a rise
-under way, a detected meal, a measured change in sensitivity. Never on the average disturbance to
-come (a bias term, mean reversion toward a person's typical level, or "they usually eat now").
-Predictability results reach the controller as detection of what is already happening, as
-confidence that nothing is coming (for withholding), and as bounds for the guard, never as an
-expected future disturbance. The persistent-residual corollary above applies to residuals that
-aren't explained by those disturbances.
+**Loop's forecast leaves out future disturbances on purpose (Pete, 2026-12-05).** Loop doses from
+a forecast that is conditional on no future disturbance. Real disturbances skew positive, so it
+under-predicts on average. That is a design choice, not a model error: insulin aimed at a meal
+that never comes causes lows. Read a raw "beats Loop's forecast" result with that in mind.
+Candidates that anticipate possible meals (habit, hour, a person's typical level) are open to
+exploration; the evaluation, not a design rule, decides whether they are safe. Two conditions
+make that work:
+- **Score them over the days the meal didn't come.** Use the full window, so skipped, late and
+  smaller meals appear at their real frequency. Never score on selected meal days.
+- **Hold them to the same guard:** t<70, the newly-over-4% share, and t<54 reported beside every
+  result. The risk of a meal not eaten shows up there.
+
+The persistent-residual corollary above applies to residuals that aren't explained by
+disturbances.
 
 ## Traps (each of these has burned a session)
 
