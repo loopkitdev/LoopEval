@@ -108,7 +108,7 @@ hash have no surviving traces.
 | [E61](#e61--switching-from-irc--gbaf-to-guard--runway) | *Experiment*: what a person running IRC + GBAF sees if they move to guard + runway (189 donors) | — | done | **With gr: IRC off, GBAF on, needs ×1.05–1.10 unless already tight.** Above gr's dial: gr + GBAF +0.45, IRC + GBAF −0.82 in the middle tertile |
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
 | [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
-| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | running (pilot part + v32/v33 version study, job 580) | — |
+| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | early look done (100 pilot donors); full pilot + version study queued (job 580) | **Early look:** fully automated current Loop weighted median TIR 47.2 (field with entries 64.7); sc3g10 ×0.90 +1.3 at equal t<70; the frozen needs rule fails the guard; >6 boluses/day cells lose 30+ points |
 
 ---
 
@@ -2077,4 +2077,27 @@ per-person rule, field-calibrated) and h070 were replayed with the donors' carb 
 - **Driver check:** on 12 pilot donors, current Loop with entries reproduces job 456 exactly on the sched body
   (12/12); the calc body differs by ≤ 0.15 TIR only because TDD now comes from the export's doses.
 - Run dir `runs/2026-12-05-m1` (build.py).
+
+**Early look (2026-12-05, 100 pilot donors stratified by `weight_cal` cell, v33, calc body; 97 with every arm).**
+Raw replay unless marked; weighted with the broad bed's `weight_cal`.
+
+| | weighted median TIR | weighted mean TIR | weighted t<70 | weighted t<54 | share > 70 |
+|---|---|---|---|---|---|
+| Field record, real entries | 64.7 | 65.3 | 2.29 | — | 37 % |
+| Current Loop ×1.00, no entries | 47.2 | 46.4 | 2.78 | 0.95 | 6 % |
+| sc3g10 ×0.90 | 49.0 | 47.7 | 2.78 | 1.03 | — |
+| sc3g10 ×1.00 | 52.4 | 50.9 | 4.17 | 1.51 | 8 % |
+| sc3g10 + frozen needs rule | 54.5 | 52.2 | 4.79 | 1.77 | 8 % |
+| … field-calibrated | 51.2 | 49.7 | 3.45 | — | 5 % |
+
+- **The gap:** fully automated current Loop sits about 23 points below 70 and 17 below the same people's field record.
+  With `weight_eng` it is 50.3 against a field 69.8.
+- **By cell, the people who bolus most lose most:** with more than 6 user boluses a day, field 65–83 becomes 32–53
+  automated (median Loop TIR 31.9 in the >6 | 1–3 settings-edits cell against 64.7 in the field). Fewer than 3 a day:
+  field 57–75, automated 52–53. Closing the >6 cells is the headline M2 has to reach.
+- **Inside the guard:** only sc3g10 ×0.90, which matches current Loop's t<70 at +1.3 TIR (median +1.8), 5 % newly over 4 %.
+- **The per-person rule does not transfer:** fitted with entries, it reads the previous month's mean BG, which without
+  entries is about 177, so it picks ×1.05–1.10 for 55 % of people; t<70 4.79 raw, 3.45 calibrated, against 2.78, and
+  32 % newly over 4 %. Next: refit it on automated-period BG with the per-person guard, on job 580's full pilot.
+- Run dir `runs/2026-12-05-m1/early` (`EARLY_LOOK.txt`, `persons_early.csv`).
 
