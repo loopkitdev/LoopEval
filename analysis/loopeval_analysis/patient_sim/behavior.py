@@ -132,6 +132,16 @@ class BehaviorTraits:
     unann_hours: Optional[object] = None
     graze_keep: float = 0.0  # the reference since 2026-12-03 (L 818); was             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
     announce_mult: float = 1.0           # scales every entry the person would make (meals and snacks); 0 = none (LESSONS 103)
+    oracle_k: float = -1.0               # meal-detection headroom (goal 2026-12-05): an oracle tells Loop of each meal / snack
+                                         # >= oracle_min_g, k min after it started, backdated to the true start; < 0 = off
+    oracle_size: str = "exact"           # exact | e30 | e50 (uniform multiplicative error +-30 / 50%) | typ (population size)
+    oracle_min_g: float = 10.0           # snacks below this go unannounced; meals are always announced
+    oracle_typ_meal: float = 50.0        # 'typ': grams reported for any meal / snack (set from the cohort's medians)
+    oracle_typ_snack: float = 20.0
+    oracle_abs_h: float = 3.0            # absorption time on the oracle's entry (Loop's default)
+    oracle_p: float = 1.0                # share of eligible meals the oracle catches (eda field: 28-48% at +30, 38-56% at +45)
+    oracle_from: float = 1800.0          # only meals from the end of the export burn-in (loopeval_io burn_end), so every
+                                         # arm shares its history with the no-announcement baseline
     # Temporary Overrides, planned with the events they serve (LESSONS 40; templates.add_override_rates)
     ov_less_day: float = 0.0             # less-insulin overrides/day (activity, low prevention)
     ov_less_f: float = 0.6
@@ -595,6 +605,9 @@ class Behavior:
         self.r_drink = np.random.default_rng(int(getattr(person, "seed", 0)) + 1601)      # meal_drink draws
         self.r_clock = np.random.default_rng(int(getattr(person, "seed", 0)) + 1709)      # own_clock meal times
         self.r_logp = np.random.default_rng(int(getattr(person, "seed", 0)) + 2113)       # proactive logging draws
+        self.r_oracle = np.random.default_rng(int(getattr(person, "seed", 0)) + 2203)     # oracle size error (own stream)
+        self.r_oracle_p = np.random.default_rng(int(getattr(person, "seed", 0)) + 2207)   # oracle catch draws (own stream)
+        self.oracle_q: list = []                                                          # (emit minute, start minute, grams)
         self.readings: list[tuple[float, float]] = []
         self.planned: list = []                 # (minute, action) sorted
         self.planned_day = -1
@@ -1024,6 +1037,15 @@ class Behavior:
                 if meal.fat > 0:
                     acts.append(("fat", m, meal.fat))
                 self.log.append((m, meal.kind, meal.grams, meal.entered))
+                caught = float(self.r_oracle_p.random()) < t.oracle_p if t.oracle_k >= 0 else False   # own stream: p arms nest
+                if caught and m >= t.oracle_from and (meal.kind == "meal" or meal.grams >= t.oracle_min_g):
+                    if t.oracle_size == "typ":
+                        g_rep = t.oracle_typ_meal if meal.kind == "meal" else t.oracle_typ_snack
+                    else:
+                        w = {"exact": 0.0, "e30": 0.3, "e50": 0.5}[t.oracle_size]
+                        u = float(self.r_oracle.uniform(-1.0, 1.0))   # e30 / e50 share each meal's draw
+                        g_rep = meal.grams * (1.0 + w * u)
+                    self.oracle_q.append((m + t.oracle_k, m, round(g_rep)))
             elif kind == "enter_meal":
                 meal = rest[0]
                 k = 0 if meal.entered <= 20 else 1
@@ -1085,6 +1107,9 @@ class Behavior:
             elif kind == "ex_carbs":
                 acts.append(("eat", Parcel(m, rest[0], kempt=0.06, kabs=0.06, f=self._f_glucose(), label="ex_carbs")))
                 self.log.append((m, "ex_carbs", rest[0], None))
+        while self.oracle_q and self.oracle_q[0][0] <= m:     # the oracle's late entry, dated to the meal's true start
+            _, m0, g_rep = self.oracle_q.pop(0)
+            if g_rep > 0: acts.append(("carb", m0, float(g_rep), t.oracle_abs_h * 3600))
         while self.pump_off_i < len(self.pump_off_plan) and m >= self.pump_off_plan[self.pump_off_i][0]:
             _t, _d = self.pump_off_plan[self.pump_off_i]; self.pump_off_i += 1
             acts.append(("pump_off", m, _d)); self.log.append((m, "pump_off", _d, None))

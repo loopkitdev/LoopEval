@@ -305,6 +305,11 @@ class World:
             self.beh_traits.pump_off_rate = float(enable["pump_off_rate"])
         if enable and _num(enable.get("announce_mult")):
             self.beh_traits.announce_mult = float(np.clip(enable["announce_mult"], 0.0, 1.0))
+        for k_ in ("oracle_k", "oracle_min_g", "oracle_typ_meal", "oracle_typ_snack", "oracle_abs_h", "oracle_from", "oracle_p"):
+            if enable and _num(enable.get(k_)):          # meal-detection headroom (goal 2026-12-05)
+                setattr(self.beh_traits, k_, float(enable[k_]))
+        if enable and enable.get("oracle_size") is not None:
+            self.beh_traits.oracle_size = {0: "exact", 30: "e30", 50: "e50", -1: "typ"}[int(enable["oracle_size"])]
         if enable and enable.get("meal_gap_gev") is False:
             self.beh_traits.meal_gap_gev = False
         if enable and _num(enable.get("count_sd_mult")):
