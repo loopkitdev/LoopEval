@@ -277,6 +277,10 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
         candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
+        candidateConfig.coverK = loopExperiments.candidateCoverK
+        candidateConfig.coverBgMin = loopExperiments.candidateCoverBgMin
+        candidateConfig.coverIsfScale = loopExperiments.candidateCoverIsfScale
+        candidateConfig.coverRcRiseScale = loopExperiments.candidateCoverRcRiseScale
         if let path = candidateSlowRcGateJson {
             let obj = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
             let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

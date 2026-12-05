@@ -381,6 +381,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Post-meal descent damper: raise the correction range by this many mg/dL in the descent state. 0 = off.")
     var candidateDescentTargetRaise: Double = 0
 
+    @Option(name: .long, help: "IOB-cover hedge: active while BG >= --candidate-cover-bg-min and IOB x ISF >= this x (BG - target midpoint). 0 = off.")
+    var candidateCoverK: Double = 0
+
+    @Option(name: .long, help: "IOB-cover hedge: BG at/above which the hedge can act (mg/dL). Default 180.")
+    var candidateCoverBgMin: Double = 180
+
+    @Option(name: .long, help: "IOB-cover hedge: forecast ISF x this while covered (> 1 = Loop expects IOB to carry BG further down). 1 = off.")
+    var candidateCoverIsfScale: Double = 1
+
+    @Option(name: .long, help: "IOB-cover hedge: positive RC discrepancy x this while covered (0 = drop upward RC). 1 = off.")
+    var candidateCoverRcRiseScale: Double = 1
+
     @Option(name: .long, help: "C32: BG level that counts as the preceding high (mg/dL). Default 180.")
     var candidateDescentHighBgMin: Double = 180
 

@@ -2635,6 +2635,24 @@ extension EvaluationEngine {
                 if slope >= config.riseGateSlope { gatedRiseScale = config.riseGateRcRiseScale; gatedAsymStdRC = true }
             }
         }
+        // IOB-cover hedge (frontier 2026-12-05): BG high but the insulin already on board, at the current ISF, covers
+        // coverK x the excursion above the target midpoint. Then the upward forecast terms are discounted: positive RC x
+        // coverRcRiseScale, forecast ISF x coverIsfScale (EGP credit held at the scheduled ISF, like the damper).
+        var coverDamp = false
+        if config.coverK > 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let bgNow = lastG.quantity.doubleValue(for: mg)
+            if bgNow >= config.coverBgMin,
+               let isfNow = effectiveSensitivity.first(where: { $0.startDate <= t && t < $0.endDate }) ?? effectiveSensitivity.last,
+               let tgNow = effectiveTarget.first(where: { $0.startDate <= t && t < $0.endDate }) ?? effectiveTarget.last {
+                let iob = input.doses.annotated(with: input.basal, fillBasalGaps: true).insulinOnBoard(at: t)
+                let mid = 0.5 * (tgNow.value.lowerBound.doubleValue(for: mg) + tgNow.value.upperBound.doubleValue(for: mg))
+                if iob * isfNow.value.doubleValue(for: mg) >= config.coverK * max(bgNow - mid, 1) {
+                    coverDamp = true
+                    if config.coverRcRiseScale != 1.0 { gatedRiseScale = config.coverRcRiseScale; gatedAsymStdRC = true }
+                }
+            }
+        }
         // Post-meal descent damper (frontier 2026-12-04): while BG reached descentHighBgMin within
         // descentWindowMin and the trailing 60-min slope is <= descentSlopeMax, the forecast uses ISF x
         // descentIsfScale and the correction range is raised by descentTargetRaise mg/dL. Inputs, not output:
@@ -2669,6 +2687,13 @@ extension EvaluationEngine {
                                                 ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
                 }
             }
+        }
+        if coverDamp, config.coverIsfScale != 1.0 {
+            let mg = LoopUnit.milligramsPerDeciliter
+            descentDamp = true
+            dampedSensitivity = dampedSensitivity.map {
+                AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                      value: LoopQuantity(unit: mg, doubleValue: $0.value.doubleValue(for: mg) * config.coverIsfScale)) }
         }
         let effectiveInput = PredictionInput(
             glucose: input.glucose,
