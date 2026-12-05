@@ -116,3 +116,58 @@ measurement: the bed holds more people who run tight and low.
 - **Outcome selection.** The bed's <4 half runs well above the reference (69.5 against 59.9), so
   estimator 2 leans hard on its low-TIR members. The trim caps any one person at 5× the half
   mean, and the effective n of 656 says it remains well spread.
+
+## Addendum: estimator-2 diagnostics (requested by research)
+
+These come from `broad_weights.py` → `weights.json` `diagnostics`, with weight histograms in
+`~/.loop-eval/broad_bed/weights_hist.png`.
+
+**Effective sample size and trimming:**
+
+| | Kish ESS | Σw / max w | At the 5× trim cap: people, share of weight | Per-half TIR median after trimming |
+|---|---|---|---|---|
+| Est. 1, <4 half | 292 | 203 | 0, 0% | 69.5 |
+| Est. 1, ≥4 half | 500 | 144 | 17, 11.8% | 77.4 |
+| **Est. 2, <4 half** | **183** | **62** | 2, 3.2% | **59.8** (target 59.9) |
+| **Est. 2, ≥4 half** | **484** | **145** | 8, 5.5% | **72.3** (target 72.4) |
+| Est. 2, all | 656 | 187 | | |
+
+The <4 half carries the strain. Its Σw/max of 62 means one person can count for as much as 1/62
+of that half.
+
+**Balance on covariates that were not calibrated** (weighted medians under est. 2):
+
+| | t<70 | Forlenza S5 t<70 | TDD | Carb entries/day | User boluses/day |
+|---|---|---|---|---|---|
+| <4 half | **1.43** | 0.85 | 39.5 | 1.9 | 2.7 |
+| ≥4 half | **2.10** | 1.28 | 37.7 | 4.5 | 6.6 |
+
+**Lows stay about 1.7× the reference after calibration.** Calibrating on TIR does not bring t<70
+down to Omnipod 5's level: these Loop donors run tighter and lower at the same TIR. For the guard,
+read any weighted t<70 against this, not against 1%.
+
+**Known-answer test.** Design:
+- 30 repetitions;
+- each time, a 25% subset drawn toward low TIR (p ∝ exp(−(TIR − 70)/12)) plays the reference;
+- the other 75% are weighted to its cell shares, plus its per-half TIR medians for estimator 2;
+- the table gives the error against the subset's true value, as bias with RMSE in brackets.
+
+| | Unweighted | Est. 1 | **Est. 2** |
+|---|---|---|---|
+| TIR median | +14.9 (15.0) | +13.5 (13.5) | **−0.08 (0.68)** |
+| **Second-half TIR median** (not calibrated) | +14.7 (14.7) | +13.2 (13.3) | **+0.02 (0.73)** |
+| Share with TIR > 70 | +0.45 | +0.41 | **−0.07 (0.08)** |
+| t<70 median | +0.93 | +0.81 | **+0.13 (0.24)** |
+| t<54 median | +0.12 | +0.13 | +0.03 (0.06) |
+| TDD median | −3.4 | −2.7 | +0.7 (2.8) |
+
+**Reading.**
+- **Estimator 2 recovers a held-back median to within about 0.7 points.** That includes the
+  second-half TIR median, which it never saw, so the result is not only by construction.
+- **Estimator 1 misses by 13 points** when the reference differs in outcome mix, which is our
+  situation.
+- **Estimator 2's weak spot is the tails.** It matches one quantile per half, so the share above
+  70% comes out about 7 points low. If the share above 70 is to be a headline, calibrate on it
+  too, as a second moment per half.
+- This is a test on field TIR. It does not cover selection on response to a new algorithm, which
+  needs research's sensitivity analysis on M1's own output.
