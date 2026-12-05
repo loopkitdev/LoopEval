@@ -84,6 +84,7 @@ hash have no surviving traces.
 | [O2](#o2-carb-foreknowledge-oracle) | Oracle: carbs visible 30 min early | oracle | scored | +6–8 TIR at ≈0 t54, gentle end (bddp07) |
 | [C19](#c19-learned-causal-60-min-ice-forecaster) | Learned causal 60-min ICE forecaster (per patient) | learned (dose-more/pull-back) | scored (bddp11, holdout; **reviewed on 9 beds, [E54](#e54--review-of-c12-and-c19-on-every-90-day-bed)**) | **WORSE on holdout** on bddp11 (R² 0.16 isn't enough; bar ≈ R² 0.7) — closure stands for hands-off beds. **Review reopens it for announcers**: residual-target, half strength, holdout on 5 announcer beds: @op +0.55 TIR / −0.19 t54, setting beaten with margin on 4 / 5, mean +0.071 [−0.037, +0.195], 1 IMPROVES / 0 WORSE; in-sample ≈ holdout |
 | [O1](#o1-future-ice-forecast-oracle-headroom-bound-not-deployable) | Oracle: perfect 60-min exogenous (ICE) forecast | oracle | scored (bddp11) | **+10.0 TIR / −0.31 t54 at op**; half-strength still +3.9 TIR; noisy R²=0.5 already WORSE |
+| [O4](#o4--meal-detection-oracle-loop-learns-of-an-unannounced-meal-k-min-late) | Oracle: Loop learns of each unannounced meal k min after it starts, size exact to typical (additive's 168 virtual people, stock Loop and gr2, four announcing levels) | oracle | done (additive) | **No entries: ΔTIR +4.1 / +4.3 at k = 0, +2.2 / +2.4 at 30, +0.8 at 90 (stock / gr2), Δt<70 +0.5 → +0.2.** Beats the needs dial to ~90 min on stock Loop, only to ~30 min on gr2; eda's detector A (47 % caught, 1.9 false/day) loses to the dial on both. Size error barely matters |
 | [M7](#m7--the-realized-forecast-error-table) | *Measurement*: the deployed forecast's realized error by horizon × σ5, 4 hands-off donors × 90 d | — | **measured** | k=1 at 60 min IS the realized 10 % downside on every bed; on the lows donors the downside PLATEAUS at ~5–6 σ5 to 6 h while the band tapers to 0 by 120; σ5 separates dispersion 2× but low-probability barely |
 | [E41](#e41--the-calm-high-bg-threshold-swept) | C23's BG threshold, swept 160–200 | dose-more, state-gated | scored (3 beds) | **WASH across 160–190**, 200 loses exposure; 180 stays. Δt54 = 0 at every threshold — the σ gate carries the safety, the level gate only sets exposure |
 | [C34](#c34--soft-low-gate-graded-predicted-min-guard) | Soft low gate (ramp instead of the predicted-min cliff) | actuator | scored (3 beds) | **NOT A DEFAULT** — on 6 beds the ramp arms lead on lift but Δt54 ≥ 0 on the mean (bddp08 +0.14…+0.16, hooked-curve lift; bddp05 +0.05); efficient only where the cliff wasted band depth (bddp11, b11_90d). Per-patient at most |
@@ -1131,6 +1132,75 @@ meal-detection work on a hands-off donor.
 
 ## O3 · Perfect retrospective-ISF oracle
 Planned in REVIEW Part 3, never run; bounds all adaptation/autotune (C12/C14).
+
+## O4 · Meal-detection oracle: Loop learns of an unannounced meal k min late
+Pete's question (2026-12-05): if Loop learned of an unannounced meal k minutes after it started, with its size known
+only roughly, how much TIR comes back, and at what cost in t<70? Headroom bound on additive's virtual people, never
+deployable. Handoff: `docs/handoffs/2026-12-05-frontier-eda-meal-detection-headroom.md`.
+- **People:** the 168 pilot twins, one per donor, on the nr5 reference body; 2 draws × 14 days, first 2 days dropped.
+  Weighted with `weight_cal` (eda's calibration, run on each twin's donor field TIR inside the dosing × settings
+  cells), engagement weights and unweighted beside it.
+- **Oracle:** the person's plant sends Loop a carb entry k min after each meal (and snack ≥ 10 g) they did not
+  enter, dated to the true start, absorption 3 h; Loop doses on its own automation, no user bolus. Size exact,
+  ×U[0.7, 1.3], ×U[0.5, 1.5], or population-typical (33 g meal / 19 g snack). Achievable points: eda's detector A
+  (47 % of meals caught, 1.9 false alarms a day) and B (35 %, 1.1), as catch share + phantom entries.
+- **Announcing levels:** none, a quarter, half, or all of each person's own entries (entries dropped at random).
+  Stress mix as in E63: 29 % none / 19 % half / 52 % all, least-announcing first on cumulative weight.
+- **Controllers:** stock = each donor's deployed Loop (`rc_own`); gr2 = guard + runway 2.
+- **Pairing and gate:** every arm against the same controller, level and draw without detection; `truth.bg`
+  bit-identical until the first oracle entry on every person of every arm (0 failures). Run dir
+  `runs/2026-12-05-additive-headroom` (`headroom.py`, `compose.py`, `stress_ci.py`, `plot_levels.py`,
+  `headroom_levels.png`; jobs 582, 583, 585, 587, 588).
+
+**Result, no entries** (weighted mean paired Δ, 90 % CI; Δt<54 ≤ 0.12 on every arm):
+
+| k (min) | stock ΔTIR | stock Δt<70 | gr2 ΔTIR | gr2 Δt<70 |
+|---|---|---|---|---|
+| 0 | +4.05 [3.47, 4.68] | +0.53 | +4.32 [3.81, 4.85] | +0.46 |
+| 15 | +3.25 | +0.47 | +3.25 | +0.41 |
+| 30 | +2.19 [1.64, 2.74] | +0.40 | +2.41 [1.92, 2.90] | +0.38 |
+| 45 | +1.86 | +0.32 | +1.88 | +0.31 |
+| 60 | +1.48 | +0.32 | +1.64 | +0.27 |
+| 90 | +0.79 [0.43, 1.15] | +0.21 | +0.79 [0.46, 1.10] | +0.13 |
+| detector A at 30 / 45 | +1.45 / +1.29 | +0.48 / +0.47 | +1.39 / +1.25 | +0.45 / +0.38 |
+
+- **Where it stops paying.** Against the insulin-needs dial on the same people (×1.05 / 1.10 / 1.20), TIR above
+  what the dial buys at the same Δt<70: stock +2.0 at k = 0, +0.8 at 30, +0.4 at 60, +0.1 at 90; gr2 +1.6 at 0,
+  +0.8 at 15, +0.1 at 30, −0.2 at 45 and 60. gr2 already buys with its dial (7 TIR per point of t<70, stock 3.4)
+  most of what late knowledge of a meal adds. Detector A sits below the dial on both (stock −0.3, gr2 −1.3 at 30):
+  its false alarms alone cost +0.3 t<70 for ≈ 0 TIR. A detector that catches half the meals with no false alarms
+  stays above it (+0.4 stock, +0.7 gr2).
+- **Size error barely matters:** ±30 % and ±50 % sit inside the exact arm's CI at every k; a typical size gives
+  0.5–0.8 less at k = 0 and the same from 30 min on, at lower t<70.
+- **By announcing level** (exact, k = 30, ΔTIR stock / gr2): none +2.2 / +2.4, a quarter +2.5 / +2.5, half
+  +1.9 / +1.5, all of today's +0.8 / +0.6. The people who stop announcing gain most.
+- **By boluses a day** (unweighted, no entries, k = 30): < 3 +1.8 / +1.9, 3–4 +3.2 / +3.2, 4–6 +2.1 / +2.5,
+  > 6 +2.7 / +2.6. Temp-basal people gain about 70 % of what automatic-bolus people gain.
+
+**GOALS mixes** (weighted median TIR, `weight_cal`, both draws pooled; gain with a 90 % person bootstrap):
+
+| | today | stress | none |
+|---|---|---|---|
+| stock, no detection | 70.9 | 69.1 | 63.1 |
+| stock, exact at 30 min | 72.1 (+1.2 [−0.6, +2.9]) | 70.4 (+1.3 [−0.7, +2.9]) | 66.1 (+3.0 [+1.5, +5.5]) |
+| stock, detector A at 30 | 71.9 (+1.0) | 70.8 (+1.7 [−0.3, +2.4]) | 65.5 (+2.4 [+0.8, +4.0]) |
+| gr2, no detection | 71.6 | 69.7 | 62.9 |
+| gr2, exact at 30 min | 72.7 (+1.2) | 71.7 (+1.9 [+0.1, +3.2]) | 67.1 (+4.2 [+1.2, +5.9]) |
+| gr2, detector A at 30 | 72.5 (+0.9) | 71.0 (+1.2 [−0.8, +2.5]) | 64.9 (+2.0 [+0.6, +3.7]) |
+
+Engagement weights put every cell about 5 points higher.
+
+- **Body dependence** (no entries, draw 0, k = 0 / 30 / 60): meal appearance ×0.7 or ×1.4 moves ΔTIR by at most
+  ±0.8 at any k. Insulin potency ×1.3 (toward the field's per-unit response) leaves ΔTIR within ±0.5 and raises
+  Δt<70 by ~0.2. The TIR headroom does not depend on these; the t<70 cost is a lower bound.
+- **Limit: the twins lose less to unannounced meals than replay does.** From today's entries to none the twins
+  lose 7.8 points (70.9 → 63.1); E63's replay of the broad bed loses 18.8 (67.5 → 48.7), and its stress case
+  sits at 63.9 against the twins' 69.1. Read every ΔTIR here as a lower bound and the absolute levels as
+  optimistic; the ranking (k, size error, controller, detector against dial) is what transfers.
+
+**Verdict.** Knowing a meal at its start is worth about 4 TIR points to a person who enters nothing, and half of
+it is gone by 30 min. A detector at eda's quality (A) buys no more than raising insulin needs, on either
+controller. On stock Loop exact knowledge pays out to ~90 min; on gr2 only to ~30 min.
 
 ## M7 · The realized forecast-error table
 `runs/2026-09-17-uncertainty/forecast_error.py` (2026-09-17): the DTR replay of deployed Loop, run with

@@ -15,7 +15,7 @@ confound.
 
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md**.
 
-## Current goal (set 2026-12-05, Pete): the meal-detection headroom question
+## Current goal (set 2026-12-05, Pete): the meal-detection headroom question (delivered: ledger O4, L 826)
 
 The 2026-10-15 goal below is met (usable, Pete 2026-10-20). The current goal is one question only a simulator with
 known ground truth can answer, and it serves docs/GOALS.md directly.
@@ -43,7 +43,7 @@ state, endogenous glucose production, absorption and gastric emptying, and exerc
 For each mechanism: can its true state (`state_log`) be recovered from CGM and insulin history alone; how much
 does knowing it improve the 30–120 min forecast (against Loop's own logged forecast); give eda the recoverable ones
 as regimes to look for in the field.
-*Done when* a handoff to eda and frontier lists each mechanism with whether it is recoverable
+*Done* (L 827, `docs/handoffs/2026-12-05-eda-frontier-mechanisms-as-regimes.md`) when a handoff lists each mechanism, recoverable or not,
 and what it is worth to the forecast.
 
 **How the late announcement is injected** (plant-side, no engine change; `behavior.py`, off by default):
