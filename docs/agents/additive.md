@@ -15,7 +15,37 @@ confound.
 
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md**.
 
-## Goal (set 2026-10-15, Pete)
+## Current goal (set 2026-12-05, Pete): the meal-detection headroom question
+
+The 2026-10-15 goal below is met: Pete called the simulator usable on 2026-10-20. The current
+goal is one question that only a simulator with known ground truth can answer, and it serves
+docs/GOALS.md directly.
+
+**If Loop learned of an unannounced meal *k* minutes after it started, with its size known only
+roughly, how much TIR comes back, and at what cost in t<70?**
+
+- **Arms:**
+  - no announcement (the baseline);
+  - an oracle announcement at k ∈ {0, 15, 30, 45, 60, 90} min after the true meal start;
+  - size known exactly, ±30%, ±50%, or "a meal" at a population-typical size.
+
+  Run each arm on current Loop and on gr2.
+- **People:** virtual people matched to the representative cohort's engagement strata (cohort
+  list in docs/GOALS.md), reported per stratum and weighted.
+- **Output:**
+  - a headroom curve: ΔTIR and Δt<70 against k and size error;
+  - the delay past which detection stops paying;
+  - a ledger entry;
+  - a handoff to frontier and eda.
+- **Scope:** change the body only where the headroom result depends on it, and show that
+  dependence. No general refinement until this is delivered.
+- **Housekeeping:** cut this overlay to under 200 lines. The detail already lives in
+  `docs/additive/LESSONS.md`, and a reader needs the current position and the traps.
+
+*Done when* the curve, the ledger entry and the handoff exist.
+
+
+## Original goal (set 2026-10-15, Pete; met 2026-10-20)
 
 Build a patient simulator usable with LoopEval, by additive modeling.
 
@@ -140,10 +170,16 @@ session rather than me.
 - **The patient is independent of the controller** (2026-10-18): controller configuration (RC mode, GBAF, strategy) is
   never a patient trait; validation runs give each person their donor's deployed controller (`--enable rc_own`), the
   code default stays stock.
-- **No mystery terms — except the residual layer** (Pete 2026-10-27): a divergence in the evidenced core is closed by fixing
-  or adding a named component, never by an unnamed term. The variability the core cannot carry is modelled by the
-  data-driven residual (`resid`), fitted per person to the donor's own data and kept separate from the core; the core is
-  not retuned to chase a statistic.
+- **No mystery terms** (Pete 2026-10-27; the residual exception REMOVED 2026-12-03 when the layer was deleted, L 799): a divergence in the evidenced core is closed by fixing
+  or adding a named component, never by an unnamed term, and the core is not retuned to chase a statistic.
+  **There is no longer an unnamed term anywhere in the reference**: the data-driven residual that used to carry what the
+  core could not is deleted (L 798, 799), its level role taken by `gb_own` — the donor's own MEASURED quiet-night
+  glucose — and its low-side role by the pre-emptive-defense threshold. What the core still cannot carry now shows up
+  as a stated LIMIT rather than as a fitted drift: per-person variability transfer sits at ~0.49 against a
+  measurable ceiling of 0.666 (L 780), and closing it needs data the donation does not contain.
+  **Two calibration constants remain and are not mystery terms but are not fully evidenced either**: `egp_share` 0.62
+  sits BELOW its evidenced band (L 796) and `unl_mult` 1.05 is a fitted cohort scalar; `si_norm` 0.92 still proxies the
+  four disabled life modulators.
 - **Fit from literature first, then from our data** (2026-10-20): a named component's parameters come from the literature
   where it identifies them; where it does not, fitting them to the donor data is fine (the sensor included), kept inside
   the component's own evidence (e.g. a sensor fit keeps its FDA accuracy loss).
@@ -322,7 +358,141 @@ session rather than me.
   drifts its own level +5.0 mg/dL and for a force-cutting arm the level correction and the mechanism
   are not separable — and **quote L 734 as a direction only**. Nothing operational turns on it:
   `sg_g0` 180 stays closed on dispersion (L 727) and the pair was never a candidate.
-- **Current reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
+- **26 DEAD EXPERIMENT SWITCHES ARE DELETED WITH THEIR CODE (L 819)** and `cohort.py` refuses their names; reproduce any of
+  those arms from the frozen tree it ran on. Kept: every ablation switch for an on-by-default component, and the documented
+  tools (`ex_abs`, `act_k`, `sg_kappa`, `ge_order`, `lvl_own`, `clk_sd_mult`, scenarios, strategy, `tmpl_cycle`, A6).
+- **THE REFERENCE IS NOW THE CODE'S DEFAULTS (L 818)**: `cohort.py --n 112 --days 14 --enable rc_own --bin <pinned copy>`.
+  The flag string below is how nr5 was MEASURED and still reproduces it on the frozen trees; on the current tree `rcl_mult`
+  and `pro_onset_add` are folded hooks that accept only the reference's own value and raise on any other, and `resid` is
+  rejected. Gate: 16 of 16 people bit-identical in `truth.bg`, old tree full command against new tree defaults.
+- **Current reference** (2026-12-03): **nr5** — `nr4` with **`pump_off` ON** (B16, the person's own pump suspends:
+  clock-keyed Poisson at lnN(0.234, 0.60)/day, duration log-hours N(−0.557, 1.272), onset from the donors' clock
+  shares — all measured on 7,302 donor episodes, L 699-710). In full, exactly as its measured arms ran (`pr_*`'s own
+  `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own,pump_off`;
+  `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728).
+  **ADOPTED BY PETE 2026-12-03** ("we should adopt pump off because it's a real measured thing") — not
+  self-adopted, because it FAILS the overall-fit bar: against nr4 over 10 paired draws (job 559, full row set)
+  tier 1 −0.0016 [−0.0124, +0.0098] is level but score **+0.0072 [+0.0006, +0.0141] is worse**.
+  **WHERE THAT COST SITS (L 817):** tier 1 net slightly BETTER (8 rows closer, 5 further, weighted −0.064); the cost
+  is tier 2, the SHAPE of glucose (+0.673; 19 rows further, 13 closer) — suspends withhold insulin and inject extra
+  high excursions, so `bg_cv` 35.70 → 36.13 against the donors' 34.65 (worse on 9 of 10 draws), with `bg_skew` and
+  day-to-day structure moving the same way. Tier 3 +0.136, mostly the small-n Libre 3 cells.
+  **WHAT IT BUYS:** mean glucose **151.40** against the donors' 151.41 (nr4 150.07), and the change half — level-adjusted
+  mean **1.10**, TIR **1.04**, t70 1.40, t54 1.03 (nr4 1.18 / 1.19 / 1.30 / 1.05): the twins now move TIR about
+  **96%** as much as the field does for the same settings edit, where nr4's moved about 84%.
+  **THE CUMULATIVE BAR IS RESTORED TO 1.13.** It was always "within 0.10 of nr2's 1.03"; nr4 overshot it to 1.19 and
+  the ceiling was loosened to match. nr5 is back inside at 1.04, so the ceiling returns to **1.13** rather than
+  ratcheting the loosened one forward.
+  **Revert** by dropping `pump_off` from `--enable` (→ nr4).
+
+- **Previous reference** (2026-12-03): **nr4** — `nr3` with the **four life modulators switched ON** (B5
+  menstrual, B6 illness, B14 oral glucocorticoids, stress), i.e. `--disable` reduced to `act_frag` alone. In full,
+  exactly as its measured arms ran (`lm_*`'s own `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728).
+  **ADOPTED BY PETE 2026-12-03** ("Yes, adopt the modulators") — not self-adopted, because it passed every
+  registered per-step bar while the CUMULATIVE change-half drift did not (below).
+  **COHORT** (job 557, 10 paired draws against nr3's own `ta_*`, all out of sample): tier 1 **−0.0161**
+  [−0.0293, −0.0046] **excludes 0 IN ITS FAVOUR**, score −0.0038 [−0.0103, +0.0020]. Toward the donors on t70,
+  TIR, t180, bg_mean (149.19 → **150.07**, donors 151.41) and `bg_cv`; away on lows/day (1.054 → 1.004, donors
+  1.077), t54 and TDD (41.62 → 42.00, donors 38.83).
+  **CHANGE HALF** (level-adjusted, field = 1.0): mean **1.18**, TIR **1.19**, t70 **1.30**, t54 1.05.
+  **THE CUMULATIVE BAR, which is now the binding rule for the change half.** Each adoption passed 0.10 against
+  the reference before it, but TIR moved **1.03 (nr2) → 1.10 (nr3) → 1.19 (nr4)**, +0.16 in all — already 0.06
+  past a cumulative 0.10 from nr2. A per-step bar can pass every step while the row it protects drifts out from
+  under it. **From here: no candidate may take level-adjusted change TIR above 1.19, and anything that brings it
+  back toward 1.03 is a priority** (L 815). The CIs on these ratios are wide (~±0.3), so the drift is not
+  statistically resolved — it is being held as a constraint, not cited as a finding.
+  **Revert** by restoring `--disable stress,illness,menstrual,steroid,act_frag` (→ nr3).
+  **THE L 813 AUDIT, CLOSED OUT (job 559, 10 paired draws against nr4, full row set):**
+  - `unl_mult` 0.735 — **CLOSED**: tier 1 +0.0498 and score +0.0141, both excluding 0 against it; mean glucose
+    −6.2 mg/dL as predicted (~5); change TIR unmoved at 1.19.
+  - `pump_off` (B16) — **ADOPTED by Pete as nr5** (above): tier 1 level (−0.0016), score **+0.0072 [+0.0006, +0.0141] WORSE**,
+    but change TIR **1.19 → 1.04** and mean glucose 151.40 against the donors' 151.41.
+  - `kabs` 0.057 — **CLOSED, Pete kept 0.05 (L 820)**: measured as the new default in job 560, cohort level but change TIR 1.04 → 1.14, past the 1.13 ceiling. The `kabs_m` 1.14 arm below applied it after calibration and is NOT the same body: cohort level on both (−0.0031 / −0.0001), change TIR **1.19 → 1.02**,
+    but change t70 **1.30 → 1.63** and t54 1.05 → 1.39, a large low-side move away from the field.
+  Both open ones are what ground rule 9 asks for — change TIR back toward 1.0 — and neither is a clean pass.
+
+- **Previous reference** (2026-12-03): **nr3** — `nr2` with **`si_norm` 1.0**, i.e. the 8% cohort-wide
+  sensitivity cut removed. In full, exactly as its measured arms ran (`ta_*`'s own `cohort.json`, L 665):
+  templates `templates_pilot_resid_nr2.csv`; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,rcl_mult=0.16667,egp_share=0.62,unl_mult=1.05,pro_onset_add=-15,si_norm=1.0`;
+  112 people x 14 days, `--bin` at an immutable copy of the binary (L 728). `si_norm`'s CODE default is
+  already 1.0 (`world.py`), so nr3 is nr2 with its explicit 0.92 override removed — no code change was needed.
+  The residual-era keys `resid_skew` / `resid_mult` that nr2's string still carried are gone from this one.
+  **SELF-ADOPTED under "level on the measures but better explained is a win"** (job 552, 10 paired draws,
+  all out of sample): tier 1 **+0.0046** [−0.0160, +0.0251] includes 0, score **−0.0091**
+  [−0.0172, −0.0009] **excludes 0 IN ITS FAVOUR**, and the change half holds — level-adjusted mean
+  1.09 → 1.13 and TIR 1.03 → 1.10, inside the 0.10 bar, with t70 1.44 → 1.38 and t54 1.25 → 0.99 both
+  moving TOWARD the field.
+  **WHY IT CAME BACK, and the lesson generalises (L 813).** `si_norm` 0.92 is an unevidenced cut and the
+  overlay has called it "still owed an answer" for weeks. It was closed TWICE and both closures were
+  properties of `resid_m`, which was deleted on 2026-12-03: L 597 ("the level refit raises `resid_m` to
+  hold the donor's level and the insulin comes straight back") and L 613 (more damped on the e pool,
+  mean 1.55 against 1.33 — measured on `rf2`, which had the drift). On a drift-free body the damping is
+  **a quarter** of what L 613 recorded.
+  **WHAT IT BUYS**: |gap| to the donors on lows/day **0.181 → 0.023** (1.054 against 1.077, essentially
+  exact), t54 **0.066 → 0.030**, and TDD **3.705 → 2.791** (−0.91 U/day toward the donors' 38.83) —
+  the direction L 577 derived, though well short of the ~3.1 U/day it predicted.
+  **WHAT IT COSTS, stated rather than buried**: the level-linked rows OVERSHOOT, each crossing from just
+  below the donors to further above — t70 1.603 → 1.862 (donors 1.673), TIR 71.28 → 72.86 (71.66),
+  bg_mean 151.78 → 149.19 (151.41), t180 25.73 → 24.16 (25.58). One displacement, absorbed by the
+  weighted score, but not nothing.
+  **STILL NOT FULLY PRINCIPLED**: 0.92 was a stand-in for the four DISABLED life modulators, and 1.0
+  removes the fudge without switching them on. One fewer unexplained scalar, not a closed question.
+  **`act_frag` IS A MEASURED, UNSEPARATED ALTERNATIVE, not a companion (jobs 553-556, L 814).** Alone
+  against nr2 it also passes (tier 1 −0.0046, score −0.0131 excluding 0 in its favour) and HOLDS the level
+  (bg_mean |gap| 0.228 against nr3's 2.224); ON TOP of nr3 it FAILS (tier 1 +0.0456 [+0.0250, +0.0675],
+  score +0.0101, lows and t70 past the donors). Head to head with nr3 it is not separated on tier 1
+  (−0.0092 [−0.0257, +0.0065]), score (−0.0040 [−0.0098, +0.0016]) or the change half (TIR 1.11 against
+  1.10; better on mean/median/t70, worse on t54 1.47 against 0.99). nr3 stands on a pre-registered
+  tie-break. **If the level overshoot becomes the binding problem, swap `si_norm` 1.0 for `act_frag` — do
+  not add it.**
+  **OWED**: MODEL_GUIDE § 10's match-target table is still `kd2`-era and now two references stale.
+  **Revert** by dropping `si_norm=1.0` back to `si_norm=0.92`.
+
+- **Previous reference** (2026-12-03): **nr2** — the first reference of this model with **NO RESIDUAL LAYER**
+  (runs/2026-10-31-additive-gesplit; templates `templates_pilot_resid_nr2.csv`, which carries no `resid_m`,
+  `resid_f`, `resid_b` or `resid_d` column at all; `--enable rc_own,night_pro,uls,resid,site_clock,gb_own`;
+  `--disable stress,illness,menstrual,steroid,act_frag`; `--set ex_sat=0.1,p_log_pro=0.12,p_log_rescue=0.12,`
+  `graze_keep=0.0,flow_sd=0.0,resid_skew=0.7,resid_mult=0.0,si_norm=0.92,rcl_mult=0.16667,egp_share=0.62,`
+  `unl_mult=1.05,pro_onset_add=-15`; binary pinned at runs/2026-11-07-additive-renal/loop-eval-renal).
+  **ADOPTED BY PETE 2026-12-03** after he set the goal "get rid of `resid_m` by adjusting other components …
+  including how they respond to settings and algorithm changes" (2026-12-02) on the grounds that "a constant
+  drift has no physiological explanation".
+  **WHAT REPLACES THE DRIFT.** `resid_m` was doing TWO jobs (L 787). Its LEVEL role goes to **`gb_own`**, each
+  donor's own measured quiet-night glucose (median CGM 00–06 h, no carb entry or manual bolus in the prior 4 h,
+  outside labelled pulses — MEASURED per donor, not fitted), plus two cohort constants `egp_share` 0.62 and
+  `unl_mult` 1.05. Its LOW-SIDE role — the negative drift was what generated the lows — goes to **relaxing the
+  pre-emptive snack threshold** by 15 mg/dL (`pro_onset_add`), Pete's own hypothesis (L 791–793).
+  **BOTH HALVES PASSED BARS FIXED BEFORE THE RUNS.** Cohort, 10 PAIRED draws against kd2 on the weighted 70-row
+  instrument (job 532, same seeds/binary/tree, row set identical within each pair): tier 1 **−0.0067**
+  [−0.0344, +0.0201] and score **−0.0125** [−0.0265, +0.0003], both CIs including 0 with the point estimates
+  FAVOURING nr2 — the registered test was "acceptable iff both include 0". Change half, 580 e-pool events
+  (job 530): best of every variant measured — mean **1.09**, median **1.10**, TIR **1.03**, t70 **1.46**,
+  LBGI **1.47 [1.00, 2.08]**, against kd2's 1.34 / 1.31 / 1.38 / 0.98 / 1.27 where the field is 1.0. So nr2
+  predicts the field's response to a settings change far better on central tendency (TIR 1.38 → 1.03) and
+  worse on the low side (t70 0.98 → 1.46), and the registered bar it passed was "no worse than the four-term
+  variant on both low-side rows while holding mean/median/TIR within 0.10".
+  **THREE THINGS IT DOES NOT FIX, stated so they are not rediscovered.** (1) `egp_share` 0.62 is **BELOW** its
+  evidenced band — the evidenced quantity is the draw U(0.7, 0.9) centred on Romeres 2025's tracer EGP nadir,
+  and the [0.62, 0.95] clip is one I wrote (L 796) — so the level is held partly by a physiological parameter
+  outside the range its own evidence supports. (2) `unl_mult` 1.05 is a fitted cohort scalar, now above 1.
+  (3) `si_norm` 0.92 still stands in for the four disabled life modulators. The layer with no mechanism is
+  gone; the calibration constants are not.
+  **`resid_skew` and `resid_mult` in the `--set` string are now INERT** (the templates have no residual
+  columns; verified bit-identical with and without them) and are kept only so this reference reproduces the
+  measured arms exactly — they go in the residual-code cleanup, with ~57 lines of engine code, 18 `resid_*`
+  options and 248 lines of fitters (`fit_resid.py`, `lvl_resid.py`, `cv_resid.py`, `egp_fit.py`).
+  **Revert** to kd2: templates `templates_pilot_resid_kd2.csv` and `--set` without `egp_share`, `unl_mult`
+  and `pro_onset_add` (i.e. the block below), and `--enable` without `gb_own`.
+- **Previous reference** (2026-11-07): **kd2** (runs/2026-10-31-additive-gesplit; templates
   `templates_pilot_resid_kd2.csv`, `--set rcl_mult=0.16667,resid_mult=0.0`, binary pinned at
   runs/2026-11-07-additive-renal/loop-eval-renal, L 728). **RE-MEASURED ON 13 DRAWS AND THE REFERENCE IS WORSE THAN THESE THREE NUMBERS SAY (L 767, job 489): score mean 0.3822 +- 0.0094 and tier 1 0.2195 +- 0.0166, against the 0.3727 / 0.1653 quoted throughout this file from its three development draws — tier 1 a THIRD worse.** The between-draw sd is 0.0340 on score and 0.0598 on tier 1, so the standing `tier 1 <= +0.000` bar needs ~400 draws to separate a 0.006 difference from zero and cannot be met or falsified at three; `lw1`'s pass and `cz2`'s and `act_frag`'s failures are all unresolved. Per-row sds say where a bar CAN go: `t54` 0.057 and `t70` 0.084 are the best-determined, while **`act_net20_hi` 0.227 and `act_net20` 0.211 are the noisiest rows in the tier-1 set** — and they are exactly where `act_frag`'s cost sat. Quote a candidate's tier 1 against 0.2195, never against 0.1653. Score **0.340 / 0.382 / 0.396**, mean **0.373** against
   rf2's **0.366** on the same three draws — so the adoption costs 0.007, HALF of job 221's unrefit 0.013, the refit

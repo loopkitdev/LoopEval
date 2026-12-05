@@ -1939,7 +1939,7 @@ extension EvaluationEngine {
             out.append(EvalGlucoseSample(
                 startDate: g.startDate,
                 quantity: .init(unit: unit, doubleValue: v),
-                provenanceIdentifier: "raw-grid",
+                provenanceIdentifier: g.provenanceIdentifier,   // a second source turns Loop's momentum off
                 receivedDate: g.receivedDate))
         }
         return out
@@ -2787,6 +2787,7 @@ extension EvaluationEngine {
             momentumVelocityMaximum: momentumCap,
             momentumProjectionDuration: momProjDuration,
             momentumDataInterval: momDataIntervalSec,
+            momentumStart: loopEvalMomentumStart(t: t, glucose: effectiveInput.glucose, config: config),
             useAsymmetricMomentum: config.useAsymmetricMomentum,
             momentumAlphaSlow: config.momentumAlphaSlow,
             momentumAlphaFast: config.momentumAlphaFast,

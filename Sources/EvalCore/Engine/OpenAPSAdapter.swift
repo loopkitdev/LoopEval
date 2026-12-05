@@ -193,6 +193,12 @@ struct OpenAPSAdapter: DosingEngine {
         let tz = req.therapy.scheduleTimeZone ?? req.config.localTimezone
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
+        // OpenAPSSwift reads wall-clock time through TimeZone.current / Calendar.current (schedule lookup, the
+        // midnight and profile-break splits of temp basals in IOB history, the hour gate). Real Trio runs in the
+        // phone's zone; here that is the schedule zone, so the replay no longer depends on the host's TZ.
+        // Process-global, but one replay runs one person in one zone. TimeZone.current ignores
+        // NSTimeZone.default, so set the process zone itself.
+        Self.useProcessTimeZone(tz)
 
         let scheduledBasalUhr = activeBasal(at: req.t, req: req)
 
@@ -444,6 +450,19 @@ struct OpenAPSAdapter: DosingEngine {
     }
 
     // MARK: – Schedule encoders
+
+    private static let processZoneLock = NSLock()
+    nonisolated(unsafe) private static var processZoneID: String?
+
+    /// Point TimeZone.current and Calendar.current at `tz` (TZ env + tzset + Foundation reset). No-op once set.
+    private static func useProcessTimeZone(_ tz: TimeZone) {
+        processZoneLock.lock(); defer { processZoneLock.unlock() }
+        guard processZoneID != tz.identifier else { return }
+        setenv("TZ", tz.identifier, 1)
+        tzset()
+        NSTimeZone.resetSystemTimeZone()
+        processZoneID = tz.identifier
+    }
 
     private func minutesFromMidnight(_ date: Date, _ cal: Calendar) -> Int {
         let comps = cal.dateComponents([.hour, .minute], from: date)
