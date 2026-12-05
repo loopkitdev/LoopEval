@@ -66,7 +66,7 @@ to frontier.
 
 - The review is current to 2026-12-05 and pointed at the goal; Pete has it for review.
 - Every §7 reference was checked against its source (Crossref, Europe PMC, publisher abstracts; full text where noted in the check). The one remaining † is a conference paper with no DOI.
-- Next: the meal-detection and fully-closed-loop brief, `docs/research/MEAL_DETECTION_BRIEF.md`, and its frontier handoff.
+- Goal items 2 and 3 are delivered: `docs/research/MEAL_DETECTION_BRIEF.md` with its frontier handoff (`docs/handoffs/2026-12-05-frontier-meal-detection-candidates.md`), and the predictability methods handoff to eda (`docs/handoffs/2026-12-05-eda-predictability-methods.md`).
 
 ## Conventions
 
