@@ -45,6 +45,12 @@ to frontier.
    handoff to eda and frontier says which estimator the literature would lead with, what
    diagnostic each one owes, and how large a hidden selection effect would have to be to move
    M1's weighted TIR across 70%.
+5. **Late and high-start meal boluses (2026-12-05).** The biggest recoverable loss on the broad
+   bed is announced meals entered with glucose already above 180. How do commercial and academic
+   systems handle a meal bolus given late or with glucose already high? Cover Control-IQ, Omnipod 5,
+   780G, CamAPS FX and oref/Trio, plus "super-bolus" and the clinical guidance. Note what each does
+   to the following automatic insulin and what it costs in lows. *Done when* a handoff to frontier
+   maps each approach to C48.
 
 
 ## Where the work lives
