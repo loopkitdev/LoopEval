@@ -77,6 +77,8 @@ to frontier.
 - Every §7 reference was checked against its source (Crossref, Europe PMC, publisher abstracts; full text where noted in the check). The one remaining † is a conference paper with no DOI.
 - Goal items 2 and 3 are delivered: `docs/research/MEAL_DETECTION_BRIEF.md` with its frontier handoff (`docs/handoffs/2026-12-05-frontier-meal-detection-candidates.md`), and the predictability methods handoff to eda (`docs/handoffs/2026-12-05-eda-predictability-methods.md`).
 
+- Goal item 4 is delivered: `docs/handoffs/2026-12-05-eda-frontier-population-estimators.md` (lead with estimator 2 plus an outcome model; per-estimator diagnostics; Hartman–Huang sensitivity, on field TIR the weighted median flips at a hidden effect 0.27× the outcome margin).
+
 ## Conventions
 
 - Label every claim as measured, published, or hypothesized.
