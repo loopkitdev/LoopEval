@@ -83,6 +83,7 @@ low-risk: above about 120, with IOB not high, at an hour where lows are rare.
   giving the 0.4 U would have blunted the following rise, or caused lows, is a counterfactual.
   That needs the generator and replay, not this table. Within a person, rises after larger
   withholding are only slightly bigger (r = 0.09).
-- **Hidden meals.** "No carb entry" does not mean no carbs, so some lows followed by "no low"
-  outcomes hide unentered treatments.
+- **Hidden meals.** "No carb entry" does not mean no carbs. Unentered rescue carbs can
+  turn a near-low into a "rise, no low" outcome, which overstates the rise column at low
+  starting glucose.
 - **2026-09 panels.** These figures are recomputed when the v33 export lands.
