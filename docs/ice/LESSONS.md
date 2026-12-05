@@ -3765,3 +3765,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Top-error people are tight (field median 117, 253). Their field response starts above the range where the
       generator's defense acts for them. Next: these people's learned defense against the field's, by glucose and
       slope; then a per-person fit of the defense onset (low_response traits).
+
+255. **Correction to 254: the generator's defense against falls is not missing. The top-error people's spread fit is
+    held at its floor.** runs/2026-12-01-ice-levels (defcurve2.py, fallcurve.py, fallact.py, respins.py, floorck.py),
+    mu, edits' pre windows, field clean mask on both sides.
+    - 254 compared ICE 30 min after the fall with 30 min before. The generated falls start from higher ICE, so the
+      difference looked like a missing response. Averaged over events, total ICE after a fall through 110 is as high as
+      the field's or higher (top-error quarter, 30–60 min: generated 2.4–2.6, field 2.0–2.2 U/h-eq; field events from
+      days outside every edit window). At the crossing, field ICE dips (−0.8): field falls are mostly ICE drops.
+      Generated ICE stays high (+0.65): generated falls are mostly insulin.
+    - By projected glucose, the low side of the defense matches or beats the field in both groups (total ICE, heading
+      below 0: 3.0 vs 2.7). Background ICE looked too low at projected 100–160 in the top quarter, but on total ICE most
+      of that gap disappears. The rest is how meal tails are split between pulse and background.
+    - Generated falls in the top quarter turn into lows more often at every level of insulin activity (≤ typical: 35%
+      vs 19%; 1.5–2.5×: 59% vs 32%). Their 30-min falls are sharper than the field's (5th percentile −40.8 vs −36.0
+      mg/dL), while the other quarters' are gentler (−35.6 vs −40.0). CV 0.367 vs 0.315.
+    - Response to insulin (resp_ins, next-60-min change per SD of activity) is +3 in the field and −3 to −6 in the
+      generator for everyone. Its per-person gap barely tracks the t<70 error (Spearman −0.20). Excess CV (0.51) and
+      sharper falls (−0.42) do.
+    - The per-person spread (pssq9, 205–207) sits at its 0.6 floor for 30–39% of the top-error quarter on all five
+      trainings, against 2–13% of the other quarters. The low-side floor (0.9) is spread evenly (16–39% in every
+      quarter). Median excess t<70 (training 4): +0.56 off both floors, +0.55 at the low-side floor only, +1.86 at the
+      spread floor only, +4.54 at both. The fit wants these people narrower than the clip allows. 208 found the same
+      for frontier's held-out donors.
+    - Caution from 205: a second linear step that let spread fall further (pss2, 98 people at 0.6) was worse on every
+      change ranking and doubled the response to added insulin. Lowering the floor has to be judged on the change bar,
+      not only on levels. The pssq9 fit uses the pre-window levels, so per-donor coverage on those same windows is
+      partly in-sample. A fit for the absolute bar should come from the 28 days before (208's WIN_SHIFT_DAYS).
+    - Next: refit spread below 0.6 only for people at the floor, fitted on the 28 days before each pre window. Score on
+      5 trainings: per-donor t<70 coverage on the pre windows, and the change ranking against mu.
