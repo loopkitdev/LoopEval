@@ -3721,6 +3721,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       training 4 the TIR correlation fell (−0.13..−0.04) and the t<70 correlation rose (+0.02..+0.10).
     - 251's open-loop estimate (the gain adds ~28 mg/dL after a meal) overstated its closed-loop share: Loop answers the
       lower glucose. Turning the gain off below 160 takes t<70 from 1.62× to 1.52× the field and t<54 from 4.5× to 4.3×.
-    - The 80% per-donor bar on t<70 (milestone 2026-12-05) also measures the spread of runs, not only bias: TIR has no
-      pooled bias, yet the field falls inside the generated p10–p90 for only 61% of donors. The generated runs for one
-      person may vary less than one person's real weeks do.
+    - The 80% per-donor bar on t<70 (milestone 2026-12-05) is held back by per-person error, not by pooled bias or narrow
+      runs (covcheck.py, mu). Per person, the SD of generated runs is 1.32 points of t<70 (field half-window noise 0.73),
+      but the field-minus-generated difference has an SD of 3.18 across people. Scaling the generator to the field's
+      pooled t<70 lowers coverage (62% → 55%); removing each person's own bias would give 100%. TIR is the same: no
+      pooled bias, run SD 4.3, per-person difference SD 7.0, coverage 61%. Passing the bar means getting each person's
+      low level right, not the pool's.
