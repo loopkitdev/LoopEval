@@ -614,6 +614,10 @@ public struct EvalConfig: Codable, Sendable {
     public var slowRcLeakSec: TimeInterval = 0
     /// Slow RC: no level updates for this long after counter glucose < 70, seconds (0 = off). Set post-construction.
     public var slowRcPostlowFreezeSec: TimeInterval = 0
+    /// Quiet-period slow RC (frontier 2026-12-05, AGENTS forecast rule): freeze the slow-RC update for this long after a
+    /// meal-like rise on the candidate's own CGM (>= 30 mg/dL above the last hour's minimum, rising >= 1.5 mg/dL/min over
+    /// 20-30 min: the primer's test), so the level learns from quiet-period residual only. 0 = off.
+    public var slowRcQuietSec: TimeInterval = 0
     /// Slow RC, stateless form (the LoopAlgorithm port): the residual is read from a forecast at the SCHEDULED ISF
     /// (no slow-RC multiplier), as a recompute from history must, instead of from this cycle's scaled forecast. Set post-construction.
     public var slowRcScheduleFeed: Bool = false

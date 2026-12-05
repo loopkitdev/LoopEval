@@ -381,6 +381,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Post-meal descent damper: raise the correction range by this many mg/dL in the descent state. 0 = off.")
     var candidateDescentTargetRaise: Double = 0
 
+    @Option(name: .long, help: "Quiet-period slow RC: freeze the slow-RC update for this many minutes after a meal-like rise on the candidate's CGM (>= 30 mg/dL above the last hour's minimum, >= 1.5 mg/dL/min over 20-30 min), so it learns from quiet-period residual only. 0 = off.")
+    var candidateSlowRcQuietMin: Double = 0
+
     @Option(name: .long, help: "Thinned announcing: the candidate keeps each logged meal with this probability (deterministic per meal and seed); the person's manual boluses near a dropped meal are dropped with it. Baseline unchanged. 1 = off.")
     var candidateCarbKeepFraction: Double = 1
 

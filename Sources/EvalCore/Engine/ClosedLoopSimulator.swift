@@ -824,6 +824,7 @@ extension EvaluationEngine {
         // discrepancy over hours; positive level (BG running above forecast) lowers
         // effective ISF, negative raises it, clamped to [slowRcMin, slowRcMax]. Off when tau==0 or gain==0.
         let slowRcOn = (candidateConfig.slowRcTauSec > 0 || candidateConfig.slowRcIntegral) && candidateConfig.slowRcGain != 0
+        var slowRcLastRise: Date? = nil   // quiet-period slow RC: last meal-like rise on the candidate's CGM
         var slowRcLevel = 0.0          // ewma: EWMA of the residual; integral: log of the ISF multiplier
         var slowRcLastLow: Date? = nil
         var slowRcResetIdx = 0
@@ -1418,8 +1419,22 @@ extension EvaluationEngine {
                     if slowRcLastLow.map({ t.timeIntervalSince($0) >= 1800 }) ?? true { slowRcLevel *= candidateConfig.slowRcLowShrink }
                     slowRcLastLow = t
                 }
-                let slowRcFrozen = candidateConfig.slowRcPostlowFreezeSec > 0
-                    && slowRcLastLow.map { t.timeIntervalSince($0) < candidateConfig.slowRcPostlowFreezeSec } == true
+                if slowRcOn && candidateConfig.slowRcQuietSec > 0, !counterMgdl.isEmpty {
+                    // meal-like rise test on the candidate's CGM (counter), as the primer's
+                    let iNow = Self.latestGlucoseIndex(at: t, in: counterGlucose)
+                    var j = iNow; var lo = Double.infinity; var ref: (Date, Double)? = nil
+                    let tNow = counterGlucose[iNow].startDate, last = counterMgdl[iNow]
+                    while j >= 0 && counterGlucose[j].startDate > tNow.addingTimeInterval(-3600 - 150) {
+                        lo = Swift.min(lo, counterMgdl[j])
+                        if ref == nil && counterGlucose[j].startDate <= tNow.addingTimeInterval(-1800 + 150) { ref = (counterGlucose[j].startDate, counterMgdl[j]) }
+                        j -= 1
+                    }
+                    if let r = ref, last - lo >= 30, tNow.timeIntervalSince(r.0) >= 1200,
+                       (last - r.1) / (tNow.timeIntervalSince(r.0) / 60) >= 1.5 { slowRcLastRise = t }
+                }
+                let slowRcFrozen = (candidateConfig.slowRcPostlowFreezeSec > 0
+                    && slowRcLastLow.map { t.timeIntervalSince($0) < candidateConfig.slowRcPostlowFreezeSec } == true)
+                    || (candidateConfig.slowRcQuietSec > 0 && slowRcLastRise.map { t.timeIntervalSince($0) < candidateConfig.slowRcQuietSec } == true)
                 let resets = candidateConfig.slowRcResets
                 while slowRcResetIdx < resets.count && resets[slowRcResetIdx] <= t { slowRcLevel = 0; slowRcResetIdx += 1 }
                 if slowRcOn && slowRcFeed.isFinite && !slowRcFrozen {
