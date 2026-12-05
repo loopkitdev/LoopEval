@@ -105,7 +105,8 @@ def causes(f: dict, i: int, pk: int) -> dict:
     compress  night (22-07 h) trough reached by a fall of >= 30 mg/dL in the prior 60 min, and the
               peak back within 15 mg/dL of the pre-fall level (compression-low recovery)
     slow      night (00-09 h) rise whose steepest 15-min velocity stays < 1.0 mg/dL/min (dawn-type ramp)
-    site      a cannula prime from 12 h before the trough to 6 h after (twiist only; Omnipod uploads none)"""
+    site      a site change from 12 h before the trough to 6 h after: twiist cannula primes, and Omnipod
+              pod changes inferred from runs of Loop's 'No pod paired' errors (ice/pull_pod_changes.py)"""
     bg, u = f["bg"], f["u"]
     h = int(f["hour"][i]); night_c = h >= 22 or h < 7
     pre = bg[max(i - 18, 0):i + 1]
@@ -183,6 +184,11 @@ def main() -> int:
     tc = tc[tc.subType.eq("prime") & tc.target.eq("cannula")]
     for a_, g_ in tc.groupby("alias"):
         SITES[a_] = pd.DatetimeIndex(g_.t).sort_values()
+    # Omnipod: pod changes inferred from runs of Loop's 'No pod paired' errors (ice/pull_pod_changes.py);
+    # the new pod is paired at the end of the run
+    pc = pd.read_pickle(S.OUT / "ice" / "pod_changes.pkl")
+    for a_, g_ in pc.groupby("alias"):
+        SITES[a_] = SITES.get(a_, pd.DatetimeIndex([], tz="UTC")).append(pd.DatetimeIndex(g_.t_end)).sort_values()
     exc, alm, att, days = [], [], [], {}
     for a in co.alias:
         try:

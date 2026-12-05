@@ -36,6 +36,15 @@ to frontier.
    Include any use in glucose forecasting. For each method, give what it needs and the
    evidence that it works on series like ours. *Done when* there is a handoff to eda (its
    predictability track) with a short, ranked list.
+4. **Defending the representative estimate (2026-12-05).** GOALS.md reaches its population by
+   reweighting a convenience sample (the broad local bed) to Forlenza 2024's split, with three
+   estimators: engagement post-stratification, outcome raking within bolus halves, and model-based
+   standardization. Review how other fields generalize from a non-random sample to a target
+   population: transportability, raking and its failure modes, doubly robust estimators, effective
+   sample size, and sensitivity analysis for an unmeasured selection variable. *Done when* a
+   handoff to eda and frontier says which estimator the literature would lead with, what
+   diagnostic each one owes, and how large a hidden selection effect would have to be to move
+   M1's weighted TIR across 70%.
 
 
 ## Where the work lives
