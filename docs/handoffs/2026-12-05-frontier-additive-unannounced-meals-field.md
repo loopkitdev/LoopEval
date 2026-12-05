@@ -139,10 +139,13 @@ up to its peak (`causes()` in the script):
 | **compress** | night (22–07), trough reached by a ≥ 30 mg/dL fall in the prior hour, peak back within 15 of the pre-fall level | 14.8% (39% at night) | — |
 | **slow** | 00–09 rise whose steepest 15-min velocity stays < 1.0 (dawn-type ramp) | 3.5% (10% at night) | — |
 | **withheld** | delivery over the hour before ≤ 25% of schedule (a post-suspend rise) | 23.4% | 9.6% |
-| **site** | a twiist cannula prime from 12 h before to 6 h after the trough | 10.3% | 11.0% |
+| **site** | a site change from 12 h before to 6 h after the trough: twiist cannula primes, and Omnipod pod changes inferred from runs of Loop's "No pod paired" errors (`ice/pull_pod_changes.py`, 2,146 changes in 70 people) | twiist 16.9%, Omnipod 10.2% | twiist 18.6%, Omnipod 11.9% |
 
-- **Site changes explain nothing beyond chance**, so they are kept as meals.
-  - Omnipod uploads no site events, so this covers twiist users only.
+- **Site changes explain nothing beyond chance, on either pump.**
+  - On twiist, 16.9% of unannounced rises fall near a site change, against 18.6% at random times. On Omnipod it is 10.2% against 11.9%.
+  - Random times use the same person and hour, with the same disruption exclusion as the excursions.
+  - The hours around the change itself are disrupted and excluded by design, so this speaks to the 12 h before and 6 h after, not the change event (lesson 52 covers that).
+  - Site-change rises are kept as meals.
 - **A rise after a suspension is 2.4× more common than chance, but ambiguous.**
   - It may be a rebound after Loop stopped insulin.
   - Or Loop may have suspended on a dip that a meal then reversed (the earlier eda lead: withholding comes before bigger rises).
