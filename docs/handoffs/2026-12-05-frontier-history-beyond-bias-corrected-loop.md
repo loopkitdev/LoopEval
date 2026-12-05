@@ -72,6 +72,19 @@ Both are hourly decisions on field data 2026-06-01 → 10-07, with replayed fore
 | **E: evidence** | **17 / 17%** | **37 / 36%** | **32 / 32%** | **52 / 50%** |
 | X: evidence + expectation | 20 / 20% | 39 / 39% | 34 / 34% | 54 / 52% |
 
+**At low false-alarm rates** (where additive's headroom says a detector has to sit to beat the needs
+dial on gr2), same layout:
+
+| Detector | +15 min (0.25 false/day) | +30 min (0.25 false/day) | +15 min (0.5 false/day) | +30 min (0.5 false/day) |
+|---|---|---|---|---|
+| B | 2 / 1% | 2 / 2% | 4 / 4% | 6 / 6% |
+| **E** | **4 / 2%** | **15 / 13%** | **8 / 7%** | **24 / 23%** |
+| X | 6 / 4% | 15 / 15% | 11 / 9% | 26 / 26% |
+
+At a quarter of a false alarm a day, evidence catches one meal in seven by +30 min, and Loop's own
+forecast almost none. Catch share falls roughly in proportion to the false-alarm budget, so no
+detector here comes near "half the meals with no false alarms".
+
 **The detection edge is evidence.** E doubles bias-corrected Loop's hit rate by +30 min at the
 same false-alarm rate. It gets there from the shape of the last readings, acceleration and ICE.
 Expectation adds about 2 points, so knowing when someone usually eats does little for spotting

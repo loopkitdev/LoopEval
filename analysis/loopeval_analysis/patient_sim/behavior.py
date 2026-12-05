@@ -132,8 +132,8 @@ class BehaviorTraits:
     unann_hours: Optional[object] = None
     graze_keep: float = 0.0  # the reference since 2026-12-03 (L 818); was             # share of planned grazes kept: 0.25 puts unannounced labelled load (97.3 vs donors 94.7 g-eq/day) and the labelled g-eq per entered gram (1.18 vs 1.19) on the donors' (LESSONS 382; was 1.0, thinning tested in LESSONS 109)
     announce_mult: float = 1.0           # scales every entry the person would make (meals and snacks); 0 = none (LESSONS 103)
-    oracle_k: float = -1.0               # meal-detection headroom (goal 2026-12-05): an oracle tells Loop of each meal / snack
-                                         # >= oracle_min_g, k min after it started, backdated to the true start; < 0 = off
+    oracle_k: float = -1.0               # meal-detection headroom (goal 2026-12-05): an oracle tells Loop of each UNENTERED meal /
+                                         # snack >= oracle_min_g, k min after it started, backdated to the true start; < 0 = off
     oracle_size: str = "exact"           # exact | e30 | e50 (uniform multiplicative error +-30 / 50%) | typ (population size)
     oracle_min_g: float = 10.0           # snacks below this go unannounced; meals are always announced
     oracle_typ_meal: float = 50.0        # 'typ': grams reported for any meal / snack (set from the cohort's medians)
@@ -1041,7 +1041,7 @@ class Behavior:
                     acts.append(("fat", m, meal.fat))
                 self.log.append((m, meal.kind, meal.grams, meal.entered))
                 caught = float(self.r_oracle_p.random()) < t.oracle_p if t.oracle_k >= 0 else False   # own stream: p arms nest
-                if caught and m >= t.oracle_from and (meal.kind == "meal" or meal.grams >= t.oracle_min_g):
+                if caught and not meal.entered and m >= t.oracle_from and (meal.kind == "meal" or meal.grams >= t.oracle_min_g):
                     if t.oracle_size == "typ":
                         g_rep = t.oracle_typ_meal if meal.kind == "meal" else t.oracle_typ_snack
                     else:
