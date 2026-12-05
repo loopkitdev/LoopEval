@@ -7,8 +7,10 @@ identity checks, case studies) — every frontier claim rests on those.
 
 ## Current goal (set 2026-12-05, Pete)
 
-Serve **docs/GOALS.md** directly: the representative cohort above 70% weighted median TIR with no
-meal entries, under the guard. Everything below this section is method; this is the work.
+Serve **docs/GOALS.md** directly: the representative cohort above 70% weighted median TIR under the
+guard, at today's announcing (central case) and at the high-drift mix (stress case), with
+non-announcers gaining most; no entries at all is the stretch. `mixcurve.py`
+(runs/2026-12-05-m1) scores all three. Everything below this section is method; this is the work.
 
 1. **M1, the baseline**, starts as soon as `~/.loop-eval/rep_v33/full` is complete. Run a no-entry,
    field-calibrated replay of the cohort for two arms: current Loop (stock, the person's own
