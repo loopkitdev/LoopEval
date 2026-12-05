@@ -52,7 +52,7 @@ Both are hourly decisions on field data 2026-06-01 → 10-07, with replayed fore
 - **Method:** 3 folds **by person**; bounds conformal-calibrated on a further held-out fifth of
   the training people; weighted with `broad_bed/weights.csv` `weight_cal`.
 - **Code:** `analysis/dist_views/predict_v2.py` and `predict_detect.py`.
-- **Evidence:** `~/.loop-eval/broad_bed/predict/v2_pilot/`, `v2_e_x_cycle/` and `v2/detect.json`.
+- **Evidence:** `~/.loop-eval/broad_bed/predict/v2_pilot/`, `v2_e_x_cycle/`, `v2/detect.json` and `v2/detect_e_x_cycle.json`.
 
 ## (b) A rise under way: early detection of unannounced meals
 
@@ -64,13 +64,13 @@ Both are hourly decisions on field data 2026-06-01 → 10-07, with replayed fore
   rebounds removed).
 - **Firing:** each detector fires with a 2-h refractory period, at thresholds that give 1 or 2
   false alarms a day. A false alarm is a fire with no excursion of any kind.
-- **Bed:** pilot only, 719,685 steps, unweighted.
+- **Bed:** pilot (719,685 steps) and e/x/cycle (874 people, 3,094,065 steps), unweighted. The first figure in each cell is the pilot's, the second e/x/cycle's.
 
 | Detector | Hits by +15 min (1 false/day) | Hits by +30 min (1 false/day) | Hits by +15 min (2 false/day) | Hits by +30 min (2 false/day) |
 |---|---|---|---|---|
-| B: Loop's predicted 60-min change, cell-calibrated | 11% | 18% | 22% | 34% |
-| **E: evidence** | **17%** | **37%** | **32%** | **52%** |
-| X: evidence + expectation | 20% | 39% | 34% | 54% |
+| B: Loop's predicted 60-min change, cell-calibrated | 11 / 11% | 18 / 17% | 22 / 21% | 34 / 32% |
+| **E: evidence** | **17 / 17%** | **37 / 36%** | **32 / 32%** | **52 / 50%** |
+| X: evidence + expectation | 20 / 20% | 39 / 39% | 34 / 34% | 54 / 52% |
 
 **The detection edge is evidence.** E doubles bias-corrected Loop's hit rate by +30 min at the
 same false-alarm rate. It gets there from the shape of the last readings, acceleration and ICE.
@@ -184,4 +184,4 @@ ways.
   closed-loop replay prices it.
 - **"Meal-like rise" is a detector's label, not ground truth.** Hazard, detection and no-meal
   results inherit its errors.
-- **Detection is pilot-only and unweighted.**
+- **Detection is unweighted.**
