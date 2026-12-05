@@ -108,7 +108,7 @@ hash have no surviving traces.
 | [E61](#e61--switching-from-irc--gbaf-to-guard--runway) | *Experiment*: what a person running IRC + GBAF sees if they move to guard + runway (189 donors) | — | done | **With gr: IRC off, GBAF on, needs ×1.05–1.10 unless already tight.** Above gr's dial: gr + GBAF +0.45, IRC + GBAF −0.82 in the middle tertile |
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
 | [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
-| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs on eda's representative cohort, fully automated (no carbs, no user boluses), weighted | — | planned (export pending) | — |
+| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | running (pilot part + v32/v33 version study, job 580) | — |
 
 ---
 
@@ -2053,13 +2053,18 @@ a multiplier on each donor's own guard band k, the post-low RC rise weight, and 
 - Run dir `runs/2026-12-05-curveopt` (opt.py, opt.log, opt_hist.csv).
 
 ## E63 · M1 baseline on the representative cohort, no meal entries
-GOALS.md M1. Planned 2026-12-05; runs once the rep_v33 export and simulator's deployed-config screen
-(`rep_v33/config.csv`, `rc_mode.csv`, `donor_extra_flags.json`) are in.
+GOALS.md M1. The rep_v33 export is blocked on Databricks access, so M1 runs first on the broad bed of locally exported
+donors (`~/.loop-eval/broad_bed/weights.csv`, 1,057 eligible: pilot 176 at v33; x 408, e 447 and cycle 26 at v32).
+**Provisional:** mostly v32, to be redone at v33 when access returns. The version effect is measured on the pilot
+(job 580: every M1 arm on the same days at v32 and at v33). The non-pilot sets run once simulator's deployed-config
+screen (`broad_bed/rc_mode.csv`, `config.csv`, `donor_extra_flags.json`, `controller_curves.json`) is in.
 **This is the first no-entry replay on real donors.** goal5's real-data result (+1.5…+2.5 TIR for sc3g10 + the
 per-person rule, field-calibrated) and h070 were replayed with the donors' carb entries and boluses passing through.
-- **Cohort:** eda's representative cohort, 159 donors, 2026-04-01…10-07; headline weighted with
-  `rep_weights.csv` (weighted median TIR and share above 70), every dosing × settings cell and core/targeted beside it,
-  with the field record (real entries: weighted median 72.1, mean 70.7) alongside.
+- **Estimators:** eda's engagement + outcome calibration (`weight_cal`) is the headline; engagement weights
+  (`weight_eng`) and unweighted beside it; model-based standardization from the per-person table (baseline covariates
+  and no-entry outcomes, `persons_<bed>.csv`). Weighted median TIR and share above 70, every dosing × settings cell
+  beside them, and the field record with real entries alongside (broad bed, `weight_cal`: TIR 68.0, t<70 1.81).
+- **Guard:** judged against current Loop on the same bed (the broad bed runs about twice the cohort's lows).
 - **Window:** last 28 full days; the previous 28 days feed the per-person rule, the guard-band σ5 and the calc-body TDD,
   so nothing in the scored window configures the run.
 - **Regimes:** fully automated (`--no-carb-entries --no-user-boluses`, the headline); carbs hidden with the person's
