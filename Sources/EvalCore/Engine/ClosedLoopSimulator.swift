@@ -66,6 +66,9 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         // Sensitive Mode state: the ISF multiplier applied this step (1.0 = inactive;
         // >1 = active, raising effective ISF from accumulated recent negative discrepancies).
         public var candidateSensModeMult: Double = .nan
+        // Slow RC this step: the EWMA level and the clamped ISF multiplier it produced (nan = off).
+        public var candidateSlowRcLevel: Double = .nan
+        public var candidateSlowRcMult: Double = .nan
         public var candidateManualBolusRecOut: Double = .nan
         // Plant behavior (v2): bolus delivered this step at the plant person's request, and
         // carbs the plant person entered during this step (0 when not in plant-behavior mode).
@@ -1057,6 +1060,8 @@ extension EvaluationEngine {
             var candidateCarbEffect = Double.nan
             var candidateDiscrepancy = Double.nan
             var candidateSensModeMult = Double.nan
+            var candidateSlowRcLevel = Double.nan
+            var candidateSlowRcMult = Double.nan
             do {
                 let csvIsfMult: Double
                 if let m = isfMultiplierByStep, !m.isEmpty {
@@ -1075,6 +1080,7 @@ extension EvaluationEngine {
                 let slowRcMult = slowRcOn
                     ? Swift.max(slowRcGated ? slowRcMinAt(t) : candidateConfig.slowRcMin, Swift.min(candidateConfig.slowRcMax, slowRcRaw))
                     : 1.0
+                if slowRcOn { candidateSlowRcLevel = slowRcLevel; candidateSlowRcMult = slowRcMult }
                 // ICE RISE-BOOST (rise side of the unified ICE-response term): attack a
                 // SUSTAINED, actively-driven high. A positive forecast offset when BG is
                 // high AND the trailing ICE rate is positive (BG being pushed up = a real
@@ -1682,6 +1688,8 @@ extension EvaluationEngine {
                 candidateCarbEffect: candidateCarbEffect,
                 candidateDiscrepancy: candidateDiscrepancy,
                 candidateSensModeMult: candidateSensModeMult,
+                candidateSlowRcLevel: candidateSlowRcLevel,
+                candidateSlowRcMult: candidateSlowRcMult,
                 candidateManualBolusRecOut: candidateManualBolusRec,
                 plantBolusU: stepPlantBolusU,
                 plantCarbsG: stepPlantCarbsG,
