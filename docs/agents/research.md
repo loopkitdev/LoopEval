@@ -52,13 +52,11 @@ to frontier.
 - **eda:** `docs/agents/eda.md` on the `eda` branch.
 - **Shared:** the shared project memory index, `MEMORY.md`.
 
-## Status (2026-10-08)
+## Status (2026-12-05)
 
-- The review is drafted. Pete has not reviewed it and it is not published.
-- Two corrections are already folded into the review (§6):
-  - Report 05 calls LoopEval dose-only. It also simulates counterfactual glucose.
-  - Report 01 calls the counter-regulation term "a hard 54 floor". It is a gated defense-velocity term.
-- Two key citations have been spot-verified: Vettoretti 2016 (doi:10.1089/dia.2016.0148) and Lee et al. 2024 TBME (doi:10.1109/TBME.2024.3424665). Other citations marked † should be checked before external use.
+- The review is current to 2026-12-05 and pointed at the goal; Pete has it for review.
+- Every §7 reference was checked against its source (Crossref, Europe PMC, publisher abstracts; full text where noted in the check). The one remaining † is a conference paper with no DOI.
+- Next: the meal-detection and fully-closed-loop brief, `docs/research/MEAL_DETECTION_BRIEF.md`, and its frontier handoff.
 
 ## Conventions
 
