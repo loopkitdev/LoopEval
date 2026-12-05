@@ -27,6 +27,16 @@ entries.
 *Done when* both are delivered and the mapped candidates are in a `docs/handoffs/` file addressed
 to frontier.
 
+3. **A methods brief for predictability (Pete, 2026-12-05).** Cover methods from other fields
+   for short-horizon prediction and bounding of *aperiodic, disturbance-driven* time series,
+   which rules out periodicity-based signal processing. Candidate fields: rare-event and
+   disturbance modeling, regime-switching and hidden semi-Markov models, change-point
+   detection, conformal prediction, extreme-value theory, hazard and survival models,
+   low-dimensional and functional representations, Koopman/DMD, and process monitoring.
+   Include any use in glucose forecasting. For each method, give what it needs and the
+   evidence that it works on series like ours. *Done when* there is a handoff to eda (its
+   predictability track) with a short, ranked list.
+
 
 ## Where the work lives
 
