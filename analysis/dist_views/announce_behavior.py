@@ -73,6 +73,7 @@ def person(alias: str) -> dict | None:
     r["announced_frac"] = a / (a + u + bo) if a + u + bo >= 10 else np.nan
     r["acted_frac"] = (a + bo) / (a + u + bo) if a + u + bo >= 10 else np.nan
     r["bolus_only_per_day"] = bo / days
+    r["n_meal_rises"] = int(a + u + bo)
     r["meal_like_per_day"] = u / days
     v = f["bg"][ok]
     r["tir"] = 100 * np.mean((v >= 70) & (v <= 180)); r["t70"] = 100 * np.mean(v < 70)
@@ -114,6 +115,9 @@ def main() -> int:
     P["taper"] = (P.ent_b3 < 0.75 * P.ent_b0) & (P.ent_b0 >= 1)
     P["rise"] = (P.ent_b3 > 1.25 * P.ent_b0) & (P.ent_b3 >= 1)
     P.to_csv(OUT / "per_person.csv")
+    # the per-person file other roles order by (algo's mixcurve.py)
+    P.reset_index()[["alias", "announced_frac", "entries_per_day", "n_meal_rises", "acted_frac"]].rename(
+        columns={"announced_frac": "announced_share", "acted_frac": "acting_share"}).to_csv(BED / "announce.csv", index=False)
     wm = lambda x, w: CW.wmedian(np.asarray(x, float), np.asarray(w, float))
     out = {"n": int(len(P)), "weights": "weight_cal (engagement + outcome calibrated to Forlenza 2024)"}
     for g in ("grp_frac", "grp_acted", "grp_ent"):
