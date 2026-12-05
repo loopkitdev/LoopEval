@@ -10813,3 +10813,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      state as summary rates**: what the generator and replay carry that the twin does not is the donor's actual
      pre-edit glucose and ICE trajectory, not their settings or their 28-day averages. `arm3.py` stays as a tool
      (`ARM_ABSSET`, `ARM_STATE`; both off reproduces `pqe1` bit for bit); nothing is adopted.
+
+826. **Meal-detection headroom (Pete 2026-12-05, ledger O4; jobs 582, 583, 585, 587, 588;
+     `runs/2026-12-05-additive-headroom`).** A plant-side oracle (`behavior.py`: `oracle_k`, `oracle_size`, `oracle_p`,
+     `oracle_fa_day`) enters each meal the person did not enter, k min late, dated to the true start; Loop doses on its
+     own. On the 168 pilot twins × 2 draws, `weight_cal`, no entries: ΔTIR +4.1 / +4.3 at k = 0 (stock / gr2), +2.2 /
+     +2.4 at 30, +0.8 at 90, Δt<70 +0.5 → +0.2; size error up to ±50 % or a typical size is inside the CI from 30 min.
+     Against the needs dial (job 588) at equal Δt<70, detection pays to ~90 min on stock and ~30 min on gr2, whose dial
+     is twice as cheap; eda's detector A loses to the dial on both because of its false alarms (alone: ≈ 0 TIR, +0.3
+     t<70). Body dependence (job 587): meal speed ×0.7 / ×1.4 and insulin potency ×1.3 move ΔTIR ≤ 0.8; potency adds
+     ~0.2 to Δt<70. **Traps met:** the oracle first entered already-announced meals a second time (fixed 512652c0: only
+     `not meal.entered`); an arm script that never created its output dirs ran no arms and exited 0 (578 / 579 → 582 /
+     583); the scorer's `d*` glob caught the body-dependence dirs (`HR_DGLOB`, default `d[0-9]*`). **Limit:** the twins
+     lose 7.8 TIR from today's entries to none, the broad-bed replay 18.8 (E63): every ΔTIR here is a lower bound and
+     the twins' absolute GOALS levels (stress 69.1 stock) are optimistic against E63's 63.9.
+
+827. **Mechanisms as regimes (Pete 2026-12-05, TIDEPOOL-176; jobs 584, 589; `runs/2026-12-05-additive-statelog`).**
+     Held out by person, from CGM and insulin history: the hyperglycemia sensitivity drop (R² 0.88), insulin absorption
+     (0.79) and plasma insulin (0.58) are recoverable; meal appearance, total and post-meal sensitivity, fat sensitivity
+     and EGP partly (0.2–0.5); circadian, day-to-day, menstrual, illness, exercise and life drift not at all; HAAF only
+     between people. Loop's IOB / COB / RC / ICE add ≤ 0.05 R². Loop's own forecast (RMSE 32 / 54 / 88 at 30 / 60 /
+     120 min, reading low by +4.5 / +15 / +34, as in eda's field result) loses 23–39 % of its error to a correction
+     from history; every true state together removes only 3–4 mg/dL more, the best single ones ≤ 1 (meal appearance at
+     30 min, total sensitivity at 60–120, EGP at 60). The forecast headroom is in history, not hidden physiology.
+     `--export-forecast-curve` leaves `truth.bg` bit-identical (112 / 112).

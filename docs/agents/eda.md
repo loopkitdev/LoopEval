@@ -71,6 +71,17 @@ Both feed docs/GOALS.md.
    Split it per engagement stratum and announcing group, and attach the TIR each context would
    return if it were fixed. *Done when* a handoff to frontier ranks the contexts by recoverable
    weighted TIR, so M2's candidates aim at the biggest one.
+5. **Anatomy of the announced meal that starts high (2026-12-05).** It is the biggest recoverable
+   context (item 4: 6.3 points from meals entered above 180), and frontier's C48 targets it.
+   For those meals, weighted on the broad bed, measure:
+   - how late the entry is relative to the rise's start;
+   - the glucose and its trend at entry;
+   - the bolus relative to carbs × CR, and what Loop delivered automatically in the next 2 h;
+   - how long the excursion stays above 180, and how often a low follows;
+   - who does it, and when (person, hour, meal size).
+
+   *Done when* a handoff to frontier gives C48 its gate (glucose, trend, timing) and the
+   insulin shortfall to aim at.
 
 ## The distribution study — FOUR live documents
 
