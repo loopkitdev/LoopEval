@@ -3727,3 +3727,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       pooled t<70 lowers coverage (62% → 55%); removing each person's own bias would give 100%. TIR is the same: no
       pooled bias, run SD 4.3, per-person difference SD 7.0, coverage 61%. Passing the bar means getting each person's
       low level right, not the pool's.
+
+253. **The per-person t<70 error is concentrated in tightly controlled people, whose generated glucose varies more than
+    theirs does. One quarter of people carry most of the excess.** runs/2026-12-01-ice-levels (persondiff.py,
+    persondiff2.py, persondiff3.py), mu, 15 runs per person, the edits' pre windows, 247 people.
+    - Generated vs field per person, Spearman: t<70 0.74, TIR 0.80. Field − generated t<70 is roughly additive across
+      field low levels (median +0.4 to +0.9 points in each field t<70 quartile). The log ratio is largest for people who
+      are rarely low; that is mostly the floor.
+    - By quartile of the person's error (generated − field t<70), the top quarter (error > 2 points): field median
+      glucose 117 (others 129–136), field TIR 85. Their generated median is 3.6 lower and their CV 0.05 higher. They
+      have 1.1 more lows a day, of every kind: per 13-day window, +4.5 after meal boluses, +1.9 after corrections,
+      +3.4 with no bolus in 4 h. The bottom quarter has fewer lows than the field. The error tracks excess CV
+      (Spearman 0.51) more than a lower median (−0.28).
+    - Traits explain little of the error on their own (multivariable R² 0.27 on the log ratio). Announcing more goes
+      with more excess (announced-share quartiles: +1.15 / +1.34 / +1.48 / +2.45 points per window); so does TDD (0.20).
+      Schedule-to-yardstick ISF ratio does not (−0.08).
+    - So the 80% bar needs each tight person's variability right. This ties to 246 (excess day-to-day spread of
+      background ICE, parked because it does not hurt change prediction): it now matters for absolute lows. Open
+      question: whether these people's field lows are avoided by anticipatory action (eating or suspending while falling
+      through 100–130) that the generator lacks for them, or whether their generated background is simply too variable.
