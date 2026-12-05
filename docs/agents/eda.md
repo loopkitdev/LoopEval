@@ -30,6 +30,31 @@ Both feed docs/GOALS.md.
    only when Pete asks.
 
 
+3. **Predictability: patterns that give the controller an edge** (Pete, 2026-12-05). This is
+   the exploratory track, run beside 1–2. The question is which reliable patterns, regimes or
+   bounds in recent glucose and insulin history predict the next 30 min–4 h better than Loop
+   does today.
+   - **Data:** the real-world data at full breadth: the broad bed (`~/.loop-eval/broad_bed/`,
+     1,057 donors) and the window dataset (`lowdim.py`).
+   - **The baseline to beat is Loop's own recorded forecast** at the same decision
+     (`decision_times.csv`), not a naive model, because that forecast is what the controller
+     acts on. Report the forecast error and the coverage of the excursion bounds (the future
+     max and min, as quantiles) against it, by horizon, per engagement stratum, and weighted.
+   - **Methods** suited to aperiodic, disturbance-driven series, not periodic ones:
+     - low-dimensional representations (how few dimensions keep the prediction; what the
+       coordinates mean);
+     - regime and state-switching models (hidden semi-Markov, change-point detection);
+     - conformal or quantile bounds;
+     - hazard models for disturbance onset;
+     - extreme-value tails.
+
+     research supplies a methods brief, and additive's simulator supplies ground truth: its
+     known latent states (`truth.pkl` state_log) test whether a representation or regime
+     recovers a real mechanism.
+   - *Done when* a handoff gives frontier each pattern that beats Loop's forecast on held-out
+     people, with the signal, the horizon, how often it applies, and the size of the gain. A
+     pattern that doesn't beat it is a lesson.
+
 ## The distribution study — FOUR live documents
 
 The standing description of what the data looks like, split by subject since 2026-09-16.
@@ -836,7 +861,10 @@ glucose, not the story of how it was measured. Therefore:
     median 0.2 U) at every site change and a `reservoirChange` with 91% of them — 2,581 site
     changes in 86 people, median 72 h apart (19–120 p10–p90). **Omnipod-via-Loop uploads
     neither** (no deviceId either); pod changes are only inferable from ~70 h-spaced manual
-    suspends. Changes cluster at 17:00–22:00, so every value is taken against the same person
+    suspends. **This changes with Loop next-dev (merged 2026-11-23, LoopWorkspace 94ba909)**: Omnipod
+    Pod Changes upload a `reservoirChange` + `prime` events (componentIdentifier "<lot>-<seq>"; sent on
+    setup completion or setup fault, primes [] on a fault; abandoned setups send nothing). Donors on
+    that build will have dated pod changes; simulator-generated pod data has a bogus previous.stopDate. Changes cluster at 17:00–22:00, so every value is taken against the same person
     at the same local hour.
     - **Routine change** (old site ≥ 48 h, 1,900): glucose rises in the last ~2 h, peaks about
       **+28 mg/dL** in hours 0–3 (TIR ~49%), insulin 1.5× usual in the first hour, baseline by
