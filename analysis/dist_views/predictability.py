@@ -72,7 +72,10 @@ def attach_forecast(t: pd.DataFrame) -> bool:
         import subprocess
         code = ("import sys,pandas as pd\n"
                 "for f in sys.argv[2:]:\n"
-                "    pd.read_parquet(f).to_csv(sys.argv[1]+'/'+f.split('/')[-1].replace('.parquet','.csv.gz'),index=False)")
+                "    try:\n"
+                "        pd.read_parquet(f).to_csv(sys.argv[1]+'/'+f.split('/')[-1].replace('.parquet','.csv.gz'),index=False)\n"
+                "    except Exception as e:\n"
+                "        print('skip', f, type(e).__name__)")   # a file being rewritten by the replay job
         subprocess.run([os.path.expanduser("~/.venv/bin/python"), "-c", code, str(cdir)] + [str(f) for f in todo], check=True)
     parts = []
     for a, g in t.groupby("alias"):
@@ -93,11 +96,14 @@ def attach_forecast(t: pd.DataFrame) -> bool:
     return t.filter(like="lf_").notna().any(axis=None)
 
 
-def baseline(t: pd.DataFrame, tgt: str, loop: bool) -> np.ndarray:
+def baseline(t: pd.DataFrame, tgt: str, loop: bool, clip: bool = False) -> np.ndarray:
     tr = t.tr15.to_numpy()
     if loop:
         col = {"d30": "lf_fc30", "d60": "lf_fc60", "d120": "lf_fc120", "mx240": "lf_fc_max240", "mn240": "lf_fc_min240"}[tgt]
-        return t[col].to_numpy() - t.g036.to_numpy()
+        fc = t[col].to_numpy(float)
+        if clip:          # Loop does not clamp its forecast; the CGM floor is 39
+            fc = np.clip(fc, 39, 401)
+        return fc - t.g036.to_numpy()
     if tgt in ("d30", "d60", "d120"):
         return tr * 30                                   # trend held for 30 min, then flat
     return np.where(tgt == "mx240", np.maximum(tr * 30, 0), np.minimum(tr * 30, 0))
@@ -136,6 +142,8 @@ def main() -> int:
             y = te[tgt].to_numpy(); pr = m.predict(te[feats]); bl = baseline(te, tgt, loop)
             res = dict(alias=te.alias, w=te.w, dosing=te.dosing, band=te.band, meal=te.meal,
                        target=tgt, y=y, model=pr, base=bl)
+            if loop:
+                res["base_clip"] = baseline(te, tgt, True, clip=True)
             if loop:   # research's check: fit the RESIDUAL against Loop's forecast, not the change
                 rt = tr.loc[ok_tr, tgt] - baseline(tr.loc[ok_tr], tgt, True)
                 okr = rt.notna()
@@ -170,6 +178,8 @@ def summarize(P: pd.DataFrame, B: pd.DataFrame, loop: bool) -> dict:
     S = {"baseline": "Loop forecast (replayed)" if loop else "now + 15-min trend held 30 min", "point": {}, "bounds": {}}
     for tgt, d in P.groupby("target"):
         r = {"weighted_mae_model": round(mae(d, "model"), 2), "weighted_mae_baseline": round(mae(d, "base"), 2)}
+        if "base_clip" in d:
+            r["weighted_mae_loop_clipped_39"] = round(mae(d, "base_clip"), 2)
         if "model_resid" in d:
             r["weighted_mae_model_on_residual"] = round(mae(d, "model_resid"), 2)
         for s, q in d.groupby("dosing"):

@@ -201,6 +201,21 @@ Corollary for datasets from Loop users: a persistent forecast residual is eviden
 **model** was wrong at that step — the leverage is in inputs and model, not in
 second-guessing the dose.
 
+**Loop's forecast leaves out future disturbances on purpose (Pete, 2026-12-05).** Loop doses from
+a forecast that is conditional on no future disturbance. Real disturbances skew positive, so it
+under-predicts on average. That is a design choice, not a model error: insulin aimed at a meal
+that never comes causes lows. Read a raw "beats Loop's forecast" result with that in mind.
+Candidates that anticipate possible meals (habit, hour, a person's typical level) are open to
+exploration; the evaluation, not a design rule, decides whether they are safe. Two conditions
+make that work:
+- **Score them over the days the meal didn't come.** Use the full window, so skipped, late and
+  smaller meals appear at their real frequency. Never score on selected meal days.
+- **Hold them to the same guard:** t<70, the newly-over-4% share, and t<54 reported beside every
+  result. The risk of a meal not eaten shows up there.
+
+The persistent-residual corollary above applies to residuals that aren't explained by
+disturbances.
+
 ## Traps (each of these has burned a session)
 
 - `predictions[].baselineDose` is a **recommendation**, not delivery. For what was

@@ -608,6 +608,16 @@ struct SimulateCommand: AsyncParsableCommand {
                         + (parsedNoDoseGuardTimes.isEmpty ? "" : " (\(parsedNoDoseGuardTimes.count) no-dose-guard cycles skipped)")
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
+            // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
+            // stopped dosing: pumpless, or Loop no longer in use). The run still "succeeds" with no
+            // predictions, so say so loudly and record it on the trace.
+            let inWindow = parsedDecisionTimes.filter { interval.contains($0) }
+            if !inWindow.isEmpty, inWindow.allSatisfy({ parsedNoDoseGuardTimes.contains($0) }) {
+                let w = "no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing); choose a window where it was"
+                printStderr("PROVENANCE WARNING: \(w)\n")
+                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
+                exportProvenance?.warnings.append(w)
+            }
             // These instants ARE the controller's real decision timestamps — anchor
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
             baselineConfig.decisionTimesAreAuthoritative = true
@@ -894,6 +904,8 @@ struct SimulateCommand: AsyncParsableCommand {
             let candidateCarbEffect: Double     // ICE portion absorbed by dynamic carbs (mg/dL)
             let candidateDiscrepancy: Double    // ICE − carbEffect = RC-bound remainder (mg/dL)
             let candidateSensModeMult: Double   // Sensitive Mode ISF multiplier (1.0 = inactive)
+            let candidateSlowRcLevel: Double?   // slow RC EWMA level this step (nil = slow RC off)
+            let candidateSlowRcMult: Double?    // slow RC clamped ISF multiplier this step (nil = off)
             let candidateManualBolusRecOut: Double // candidate recommended MANUAL bolus this step (pre-factor full correction)
             let plantBolusU: Double             // --plant-behavior: bolus delivered this step at the plant person's request
             let plantCarbsG: Double             // --plant-behavior: carbs the plant person entered during this step
@@ -972,6 +984,8 @@ struct SimulateCommand: AsyncParsableCommand {
                  candidateCarbEffect: $0.candidateCarbEffect.isFinite ? $0.candidateCarbEffect : 0.0,
                  candidateDiscrepancy: $0.candidateDiscrepancy.isFinite ? $0.candidateDiscrepancy : 0.0,
                  candidateSensModeMult: $0.candidateSensModeMult.isFinite ? $0.candidateSensModeMult : 1.0,
+                 candidateSlowRcLevel: $0.candidateSlowRcLevel.isFinite ? $0.candidateSlowRcLevel : nil,
+                 candidateSlowRcMult: $0.candidateSlowRcMult.isFinite ? $0.candidateSlowRcMult : nil,
                  candidateManualBolusRecOut: $0.candidateManualBolusRecOut.isFinite ? $0.candidateManualBolusRecOut : 0.0,
                  plantBolusU: $0.plantBolusU,
                  plantCarbsG: $0.plantCarbsG,
