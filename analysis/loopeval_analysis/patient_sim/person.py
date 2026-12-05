@@ -28,12 +28,11 @@ from .insulins import BRAND_TO_FORMULATION, FORMULATIONS
 BEHAVIOR_COLS = ["far_unann", "corr_rec0", "carb_entries_per_day", "user_boluses_per_day", "carb_g_day", "archetype", "meals_per_day",
                  "meal_hours", "meal_size_med", "meal_size_logsd", "announced_share", "estimate_ratio",
                  "bolus_lead_min", "p_bolus_ann", "bolus_ratio", "corrections_per_day", "corr_bg_med", "corr_ratio",
-                 "rescues_per_day", "rescue_size_med", "rescue_bg_med", "low_pro_g", "free_boluses_per_day",
+                 "rescues_per_day", "rescue_size_med", "rescue_bg_med", "free_boluses_per_day",
                  "free_bolus_u_med", "true_corrections_per_day", "tir", "t70",
                  "entries_raw", "entered_g_raw", "corr_over_share", "corr_over_u", "corr_u_med", "corr_u_lsd", "corr_p_mult", "corr_thr_adj", "stack_p", "unann_hours", "boluses_raw", "bolus_entry_raw", "topups_raw", "lone_raw", "manual_u_day",
                  "abs_fast_s", "abs_slow_s", "abs_fast_l", "abs_slow_l", "gap_short", "gap_long", "entry_hours",
-                 "clk_b_med", "clk_b_sd", "clk_l_med", "clk_l_sd", "clk_d_med", "clk_d_sd",
-                 "metmax_p90", "metmax_anchor"] + \
+                 "clk_b_med", "clk_b_sd", "clk_l_med", "clk_l_sd", "clk_d_med", "clk_d_sd"] + \
                 [f"ov_{c}_{k}" for c in ("less", "more", "tgt") for k in ("day", "f", "lo", "hi", "h", "s")] + \
                 ["edit_basal_day", "edit_isf_day", "edit_cr_day", "corr_exposure", "slot_g", "slot_ann", "ent_win", "slot_lr", "night_need_ratio", "meal_e_day", "snack_e_day", "snack_e_hours", "offline_day", "perr_day",
                  "treat_log_day", "low_entered_share", "skip_bfast", "miss1_day", "miss23_day", "entry_b", "unl_mult",
@@ -78,7 +77,7 @@ def linear_part(bp: BodyParams) -> BodyParams:
     the hypo risk amplification and counter-regulation. ISF and CSF are DEFINED on this linear
     part — the same bookkeeping ISF the eda yardstick estimates (ICE = velocity + ISF·activity) —
     and the full body then adds those terms on top."""
-    return bp.scaled(sg=0.0, sg_p=0.0, sg_h=0.0, f_ii=0.0, ge_spare=False, kappa=0.0, risk_lambda=0.0, cr_max=0.0, low_prop=False)
+    return bp.scaled(sg=0.0, kappa=0.0, risk_lambda=0.0, cr_max=0.0, low_prop=False)
 
 
 def _probe_isf(bp: BodyParams, formulation: str, dose: float = 0.1, minutes: int = 900) -> float:
@@ -172,8 +171,18 @@ def calibrate(bp: BodyParams, formulation: str, isf: float, basal_uh: float,
     tiny = 1e-7
     isf_e1 = _probe_isf(bp.scaled(se=1.0, si_d=tiny), formulation)        # EGP arm per unit sE
     isf_d1 = _probe_isf(bp.scaled(se=0.0, si_d=1e-3), formulation)        # disposal arm per 1e-3 SI_D
-    se = egp_share * isf / max(isf_e1, 1e-9)
-    sid = (1 - egp_share) * isf / max(isf_d1, 1e-9) * 1e-3
+    if getattr(bp, "egp_hill", 0.0) > 0.0:
+        # A6 restructured (L 804): the hepatic arm is a FIXED physiological Hill curve on absolute insulin, so
+        # it is not a tunable share of the person's ISF. `se` only normalises the curve (the driver divides by
+        # it, so se*xe -> the suppressed fraction regardless), and the PERIPHERAL arm alone carries this
+        # person's sensitivity — which is what Gregory 2019 measures, hepatic suppression differing "almost
+        # not at all" between T1D, GCK-MODY and controls while muscle sensitivity differs 22-29%.
+        se = 1.0
+        isf_hep = _probe_isf(bp.scaled(se=se, si_d=tiny), formulation)    # what the fixed liver already gives
+        sid = max(isf - isf_hep, 0.0) / max(isf_d1, 1e-9) * 1e-3
+    else:
+        se = egp_share * isf / max(isf_e1, 1e-9)
+        sid = (1 - egp_share) * isf / max(isf_d1, 1e-9) * 1e-3
     if total:
         # opt-in (LESSONS 72): ISF as the TOTAL drop per unit on the linear part (Loop's meaning), independent of how fast
         # each arm acts; the default below matches the full body's PEAK drop at ~180 mg/dL
@@ -214,11 +223,13 @@ def _formulation(brand: str, rng) -> str:
 
 def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = None,
                   jitter: float = 0.10, name: Optional[str] = None, isf_w: Optional[float] = None,
-                  csf_mult: float = 1.0, sg_mult: float = 1.0, prof_w: float | None = None, egp_share: float | None = None, isf_total: bool = True,
+                  csf_f_floor: float = 0.3, csf_mult: float = 1.0, sg_mult: float = 1.0, prof_w: float | None = None, egp_share: float | None = None, isf_total: bool = True,
+                  egp_hill: float = 0.0, egp_k: float = 22.0, egp_lo: float = 0.0, egp_ks: float = 0.0,
+                  egp_floor: float = 0.0,
                   kappa_mult: float = 1.0, ge_var: bool = True, basal_own: bool = False, egp_sat: bool = False, p2e: float | None = None, prof_deliv: bool = False, csf_own: bool = False, twin: bool = False, suspend_own: bool = False, night_own: bool = False, night_add: bool = False,
                   basal_share: float | None = 0.42, isf_blend: float = 0.0, csf_w: float | None = None, isf_level: float = 1.0, intake_own: bool = False, csf_geq: bool = False,
-                  csf_lvl: float = 1.0, csf_lvl_keepg: bool = False, prof_np: bool = False, lvl_own: bool = False, basal_fit: bool = False, gb_own: bool = False, ge_split: bool = False, ge_spare: bool = False,
-                  csf_sd_w: float = 1.0) -> Person:
+                  csf_lvl: float = 1.0, csf_lvl_keepg: bool = False, prof_np: bool = False, lvl_own: bool = False, basal_fit: bool = False, gb_own: bool = False, csf_sd_w: float = 1.0, strategy_ab: bool = False, strategy_temp: bool = False,
+                  egp_own: bool = False) -> Person:
     rng = np.random.default_rng(seed)
     row = templates[templates.alias == alias].iloc[0] if alias else templates.iloc[rng.integers(len(templates))]
     lj = lambda: float(np.exp(rng.normal(0.0, jitter)))
@@ -260,6 +271,24 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     if k_ is not None and np.isfinite(float(k_)): bw = float(k_) * math.exp(0.25 * z_bw)
     formulation = _formulation(row.insulin_brand, rng)
 
+    # A6's PER-PERSON hepatic potency (L 809, Pete 2026-12-03). Gregory 2019's null is across ETIOLOGIES
+    # (T1D vs GCK-MODY vs controls), which says nothing about the spread of hepatic insulin sensitivity
+    # AMONG T1D individuals -- T1D is a failure to SECRETE insulin, so a normal hepatic response to the
+    # insulin that arrives is close to expected. The Hill form as first run set `se` to 1.0 in
+    # `calibrate()` and so asserted ZERO between-person hepatic variation by fiat. A sensitivity is a
+    # POTENCY, i.e. a shift on the dose axis rather than a change in maximal effect (Rizza has suppression
+    # going to completion in everyone), so it enters as a per-person shift of `egp_k` and the clamp-fitted
+    # SHAPE is untouched. `calibrate()` needs no change: the peripheral arm absorbs the remainder of the
+    # person's measured ISF, so the hepatic/peripheral SPLIT now varies per person again.
+    # Anchor, measured on this reference rather than assumed: the old form's implied half-max insulin,
+    # Ib*(1 + 0.5/sE), runs p10 18.4 / p50 33.5 / p90 59.9 uU/mL over 336 people -- log-sd 0.492, a 3.25x
+    # spread, against Rizza's population half-max of 29. So the reference's CENTRE was about right and its
+    # spread is what the restructure deleted. 0.492 is an upper bound, since part of it is the wrong axis
+    # (log-sd of Ib alone is 0.403); the draw is only made when egp_ks > 0, so egp_ks 0 stays bit-identical
+    # to the arms of jobs 541-549.
+    if egp_hill > 0.0 and egp_ks > 0.0:
+        egp_k = float(egp_k) * float(np.exp(rng.normal(0.0, egp_ks)))
+
     # physiology priors (COMPONENTS §A)
     bp = BodyParams(
         bw=bw,
@@ -268,6 +297,8 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         # insulin-independent glucose effectiveness: median 0.0045/min, inside the 0.0013–0.0047 UVA/Padova range Pete allowed
         # for calibration (2026-10-16); 0.003 left the evidence base's level +6 and its excursions too persistent (LESSONS 208)
         sg=float(sg_mult * np.exp(rng.normal(math.log(0.0045), 0.5))),
+        egp_hill=float(egp_hill), egp_k=float(egp_k), egp_lo=float(egp_lo), egp_floor=float(egp_floor),   # A6 (L 804, 807, 808, 810);
+        #                                              egp_hill 0 = the old egp_vs form
         gb=float(np.clip(rng.normal(119, 7.1), 95, 150)),
         egp_b=float(np.clip(rng.normal(2.5, 0.33), 1.5, 3.5)),
         vg=float(np.exp(rng.normal(math.log(1.88), 0.15))),
@@ -295,16 +326,6 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         # what their Loop delivered is the fasting body's need; the population prior N(119, 7) is still drawn above
         k_ = row.get("gb_own") if hasattr(row, "get") else None
         if k_ is not None and np.isfinite(float(k_)): bp = bp.scaled(gb=float(np.clip(float(k_), 90.0, 170.0)))
-    if ge_spare and not ge_split:
-        bp = bp.scaled(ge_spare=True)      # A1c alone (LESSONS 561): f_ii / g_ii keep their defaults
-    if ge_split:
-        # glucose effectiveness from its named parts (A1a–c, LESSONS 548), own stream so the other draws do not shift.
-        # A1a: Del Prato 1997's T1D clamp at basal insulin, +4.4 µmol/kg/min of disposal per +11.2 mmol/L = 0.0039 dL/kg/min,
-        # less the body's own insulin-mediated part at basal (κ·SI_D·Ib·VG, median 0.0017) = 0.0022 dL/kg/min [J spread].
-        # A1b: UVA/Padova T1D adults' kp2, median 0.0038 /min, log-SD 0.40 (simglucose vpatient_params), above Gb only.
-        rg = np.random.default_rng(seed + 517)
-        bp = bp.scaled(ge_split=True, sg_p=float(0.0022 * np.exp(rg.normal(0.0, 0.5)) / bp.vg),
-                       sg_h=float(0.0038 * np.exp(rg.normal(0.0, 0.40))))
     if ge_var:
         # between-person gastric emptying (evidence/09 §parameters): Vmax lognormal CV 30% (Samsom 2003 SDs 28% controls,
         # 36% diabetes; Hellmig 2006), and the 28% of T1D adults with delayed emptying at ×0.6–0.8 (Samsom 2003). Km stays
@@ -366,13 +387,27 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     if f_cal > 1.0:
         bp = bp.scaled(f=1.0, vg=float(1000.0 / (bw * csf_target)))
     else:
-        bp = bp.scaled(f=float(max(f_cal, 0.3)))
+        # the 0.3 floor BINDS for 9% of the cohort - small, insulin-sensitive, low-TDD donors whose
+        # carb-sensitivity target is unreachable at any physiological bioavailability (L 716). The floor
+        # is exposed so the clip's cost can be PRICED on the same people (L 717); values below ~0.3 are
+        # not physiological, so a lowered floor is a DIAGNOSTIC and never an adoption candidate.
+        bp = bp.scaled(f=float(max(f_cal, csf_f_floor)))
     # share of insulin's effect through EGP suppression on the linear part, centred on T1D meal tracer data: per-person
     # nadir suppression 44 ± 17% (time 160 ± 110 min) after a mixed meal with the usual bolus (Romeres 2025). Read like-for-
     # like (each person's own nadir, the liver's part of SG included), U(0.5, 0.7) gave 0.34 on the total-drop base and 0.8
     # gives 0.50 (LESSONS 195; adopted by Pete 2026-10-18) [centre from evidence, width J]
-    egp_share_draw = float(rng.uniform(0.7, 0.9))
-    if egp_share is not None: egp_share_draw = float(egp_share)
+    _ = float(rng.uniform(0.7, 0.9))     # the old U(0.7, 0.9) draw: its VALUE is unused since L 818, but it is still TAKEN so every
+    #                                       later draw in this person stays where the measured arms had it (bit-parity)
+    egp_share_draw = float(egp_share) if egp_share is not None else 0.62   # the reference's 0.62, folded L 818 (L 796)
+    if egp_own:
+        # egp_own (experiment, LESSONS 769): the hepatic/peripheral split of insulin action taken PER PERSON from the
+        # donor's own level instead of the U(0.7, 0.9) draw, whose width is [J] while Romeres 2025 measures the
+        # per-person spread (nadir EGP suppression 44 ± 17%). calibrate() scales se and si_d by a common k so the
+        # body's EFFECTIVE ISF still equals the person's measured ISF, so this adds no flux and changes no total
+        # potency — it changes how effectively that potency clears excursions (job 490: +55.7 mg/dL of mean glucose
+        # per unit share). Clipped to the evidenced range; the column is iterated from cohort rounds like lvl_isf_mult.
+        s_ = row.get("egp_share_own") if hasattr(row, "get") else None
+        if s_ is not None and np.isfinite(float(s_)): egp_share_draw = float(np.clip(float(s_), 0.62, 0.95))
     egp_share = egp_share_draw
     # INSULIN BALANCE (TDD is the measured constraint): a true basal share [J prior around the scheduled
     # share 0.43–0.51, eda L9], and the carbs EATEN are what the rest of TDD covers at the true CR
@@ -399,6 +434,7 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     if egp_sat:                       # saturating hepatic signal + faster offset (LESSONS 193), before calibration
         bp = bp.scaled(egp_vs=2.57, p2e_off=0.015)
     bp = calibrate(bp, formulation, isf_true, basal_true, egp_share, total=isf_total, blend=isf_blend)
+    bp = bp.scaled(rcl=bp.rcl * 0.16667)   # renal at UVA/Padova's 0.0005 (L 729), AFTER calibration exactly where World applied rcl_mult (L 818)
     # true CR on the LINEAR part: the TDD constraint holds with it (cohort c35 TDD 36 vs donors 37); the effective
     # peak-probe CSF (_probe_csf_effective) fed people for 42 U/day (c36), and a whole-excursion balance is
     # degenerate under glucose effectiveness (LESSONS 40)
@@ -425,6 +461,20 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
     sh = row.get("auto_day_share") if hasattr(row, "get") else None
     if sh is not None and np.isfinite(float(sh)):
         strategy = "autobolus" if np.random.default_rng(seed + 331).random() < float(sh) else "temp"
+    # strategy_ab / strategy_temp (experiment, both off): put the WHOLE cohort in one dosing regime, overriding the
+    # donor draw above. Strategy is controller configuration, not a patient trait (Pete 2026-10-18), so forcing it does
+    # not corrupt the person — but it discards LESSONS 331's calibration (the draw is what put the twins' automated
+    # total at 1.04x their donors'), so such a cohort ranks candidates and no longer reproduces the donors. Needed
+    # because anything acting on the AUTOMATIC BOLUS is inert under --temp-basal-strategy (loopeval_io.py:138), which
+    # 51 of the 112 standard-draw people run: a GBAF or application-factor arm is then bit-identical to its control for
+    # them. Label any result "uniform autobolus"/"uniform temp-basal" and never read it against the reference's own
+    # numbers. One side effect to watch: rc_own's GBAF is gated on strategy == "autobolus" (loopeval_io.py:195), so
+    # forcing autobolus can switch a donor's deployed GBAF ON for someone who would have drawn temp, CREATING a flag
+    # collision that the standard draw did not have. Both switches on is a contradiction, so it is refused.
+    if strategy_ab and strategy_temp:
+        raise ValueError("strategy_ab and strategy_temp are mutually exclusive")
+    if strategy_ab: strategy = "autobolus"
+    elif strategy_temp: strategy = "temp"
     # the donor's tuned 24-h basal shape (local hour, mean 1): Loop's schedule uses it as is; the body's basal need
     # follows it shrunk halfway (log), the same weight as ISF and CSF — people tune it on their body (LESSONS 48)
     prof = np.ones(24)
@@ -502,10 +552,10 @@ def sample_person(templates: pd.DataFrame, seed: int, alias: Optional[str] = Non
         settings=settings,
         traits=dict(template_rates={k: (row[k] if not isinstance(row[k], float) or np.isfinite(row[k]) else np.nan)
                                     for k in BEHAVIOR_COLS if k in row.index},
-                    # the donor's own unexplained-drive amplitudes (mg/dL/h; templates add_residual), read by world's
-                    # data-driven residual (`resid`, LESSONS 514)
+                    # `si_var` only: the per-person intraday log-SI OU size for the `si_var_own` experiment
+                    # (LESSONS 543). The data-driven residual this dict was built for is GONE (L 799).
                     # the settings the person lives with (their donor's), kept before any experiment edits them: behaviour that
                     # adapts to a settings change reads the change against these (LESSONS 539)
                     settings0={k: float(settings[k]) for k in ("basal_uh", "isf", "cr", "target") if k in settings},
-                    resid={k: float(row[k]) for k in ("resid_f", "resid_b", "resid_d", "resid_m", "si_var")
+                    resid={k: float(row[k]) for k in ("si_var",)
                            if k in row.index and np.isfinite(float(row[k]))}))
