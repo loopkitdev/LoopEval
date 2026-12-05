@@ -5,6 +5,31 @@
 Observational, summative, factual. Candidate mechanisms and therapy proposals are the
 **frontier** role's job — findings go to the live document, not to a dosing change.
 
+## Current goal (set 2026-12-05, Pete)
+
+eda owns the population the project goal is scored on, and measures unannounced meals in it.
+Both feed docs/GOALS.md.
+
+1. **Refresh the representative cohort (first).**
+   - Recompute `cohort.csv`'s measures over the v33 export window (`~/.loop-eval/rep_v33/full`,
+     2026-04-01 → 10-07).
+   - Fix the reweighting to the reference engagement proportions (Cohort Justification §7),
+     stating the weights and their source.
+   - Write one weights file every role uses.
+
+   *Done when* the weights file exists and a handoff gives its path and the weighted field
+   TIR, t<70 and t<54.
+2. **Unannounced meals in the field**, on the cohort and per stratum, causal features only:
+   - (a) what share of time above 180 and of TIR lost comes from unannounced rises;
+   - (b) detectability: detection rate against false alarms per day for a rise detector at +15,
+     +30 and +45 min after onset;
+   - (c) the size and timing distribution of unannounced meals, which is what a detector has to
+     cover.
+
+   *Done when* the numbers are in a handoff to frontier and additive. The live documents change
+   only when Pete asks.
+
+
 ## The distribution study — FOUR live documents
 
 The standing description of what the data looks like, split by subject since 2026-09-16.

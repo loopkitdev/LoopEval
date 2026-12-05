@@ -219,7 +219,17 @@ from . import cgm_streams as _cgm
 #      forecast +95 mg/dL RC with them, matches Loop to 0.6 mg/dL without). Donors with no
 #      Loop-uploaded readings (glucose from Health) are unchanged. Manifest `cgm_late_received`.
 #      no_dose_guard also on missingDataError(glucose): Loop had no reading (i008 09-17).
-DATA_VERSION = 32
+#  33  CGM as Loop held it, for donors whose Loop uploads its own CGM (_loop_view): Loop's own copy of each
+#      reading (another app's twin of it dropped: v32 kept the late Dexcom/G7 copy, post-dating readings Loop
+#      had, or kept both as two live streams); a reading only another app had carries provenanceIdentifier
+#      "other" (a second source turns Loop's momentum off) and is visible from the first cycle whose forecast
+#      starts at it; Loop's own backfill after a gap is visible from the first cycle after its upload; "Loop
+#      running" counts guard cycles. Pilot beds (6 x 3 d) >5 mg/dL forecast cycles: i001 12.4 -> 7.9 %,
+#      i058 8.2 -> 3.6, i065 10.8 -> 5.8. Edited carbs: the record is the chain's final version only if grams
+#      AND absorption match (an absorption-only edit left it on the original; 565 chains; i009 p99 forecast
+#      error 94.6 -> 18.7 mg/dL). Boluses carry the pump's delivery time as endDate (payload.duration).
+#      therapy.json `scheduleTimeZoneIdentifier` (the phone's zone; oref replays run their clock in it).
+DATA_VERSION = 33
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -740,6 +750,75 @@ def _stale_cgm_decisions(user, s_ms, e_ms, glucose, tol_mgdl=2.0):
     return out
 
 
+
+def _dedup_minute(glucose):
+    """First reading per 1-min bucket (Tidepool has duplicate uploads; dupes break the velocity/ICE grid)."""
+    seen, out = set(), []
+    for x in sorted(glucose, key=lambda x: (x["startDate"], "provenanceIdentifier" in x)):
+        k = _iso_to_ms(x["startDate"]) // 60000
+        if k in seen:
+            continue
+        seen.add(k); out.append(x)
+    return out
+
+
+LOOP_TWIN_MS = 30_000      # another upload of a reading Loop holds: within 30 s ...
+LOOP_TWIN_MGDL = 2.0       # ... and 2 mg/dL (mmol rounding)
+LATE_UPLOAD_MS = 120_000   # an upload > 2 min after the reading is a backfill
+RUNNING_MS = 390_000       # Loop was running if it cycled within 6.5 min after the reading
+ANCHOR_MATCH_MS = 10_000
+
+
+def _loop_view(g, kept, cycles, fc_anchor):
+    """Glucose as Loop held it (DATA_VERSION 33), for donors whose Loop uploads its own CGM.
+
+    - Loop's own copy of each reading (origin loopkit.Loop), at its own timestamp and value. Where a reading also
+      reached Tidepool from another app (Dexcom/G7 app, HealthKit), that copy is dropped: it is the same reading
+      seconds off and was kept as a second live stream (i058) or post-dated in Loop's place (i065).
+    - An own copy uploaded > 2 min late with no loop cycle within 6.5 min after it is a backfill after a gap
+      (phone away): visible from the first cycle triggered by a reading newer than the upload (i058).
+    - A reading of the kept sensor that Loop has no copy of came from another app (Loop reads HealthKit where
+      its own CGM missed one: i001). It carries provenanceIdentifier "other" -- a second source in
+      the momentum window turns Loop's momentum off -- and is visible from the first cycle whose forecast starts
+      at it, else from Tidepool's createdTime.
+    """
+    import bisect
+    own = {}
+    for r in g.itertuples():
+        v = _fin(r.mmol)
+        if v is None or not bool(r.loop_origin):
+            continue
+        own.setdefault(int(r.t_ms), (round(v * MMOL, 2), _fin(r.created_ms)))
+    ot = sorted(own)
+    at = [a for a, _ in fc_anchor]
+    out = []
+    for t in ot:
+        v, c = own[t]
+        x = {"startDate": _iso(t), "quantity": v}
+        k = bisect.bisect_left(cycles, t)
+        running = k < len(cycles) and cycles[k] <= t + RUNNING_MS
+        if not running and c is not None and c - t > LATE_UPLOAD_MS:
+            j = bisect.bisect_right(at, int(c))
+            if j < len(fc_anchor) and fc_anchor[j][0] != t:
+                x["receivedDate"] = _iso(max(t, fc_anchor[j][1] - 1000))
+        out.append(x)
+    created = {}
+    for r in g.itertuples():
+        if not bool(r.loop_origin) and _fin(r.created_ms) is not None:
+            created.setdefault(int(r.t_ms), int(r.created_ms))
+    for t, v in kept:
+        k = bisect.bisect_left(ot, t - LOOP_TWIN_MS)
+        if any(ot[q] <= t + LOOP_TWIN_MS and abs(own[ot[q]][0] - v) <= LOOP_TWIN_MGDL for q in range(k, min(k + 3, len(ot)))):
+            continue
+        i, j = bisect.bisect_left(at, t - ANCHOR_MATCH_MS), bisect.bisect_right(at, t + ANCHOR_MATCH_MS)
+        c = min((fc_anchor[q][1] for q in range(i, j)), default=None)
+        recv = max(t, c - 1000) if c is not None else max(t, created.get(t, t))
+        x = {"startDate": _iso(t), "quantity": v, "provenanceIdentifier": "other"}
+        if recv > t:
+            x["receivedDate"] = _iso(recv)
+        out.append(x)
+    return _dedup_minute(out)
+
 def _decision_times(user, s_ms, e_ms):
     """Every reason='loop' dosingDecision: its instant plus the recorded automatic
     recommendation (bolus U / temp rate+duration), for decision_times.csv.
@@ -1027,12 +1106,16 @@ def _carb_revisions(win, carbs):
     for k, ch in enumerate(chains):
         if len(ch) < 2:
             continue
-        (t_last, g_last, _), vis_last = ch[-1]
-        cands = [e for e in by_sec.get(t_last // 1000, []) if e["grams"] == g_last]
+        (t_last, g_last, a_last), vis_last = ch[-1]
+        # The record is the final version only if grams AND absorption match: an edit that changed only the
+        # absorption time leaves the record on the original (v33; i009).
+        same = lambda e, g, a: e["grams"] == g and (a is None or e.get("absorptionTime") is None
+                                                    or abs(e["absorptionTime"] - a) < 1)
+        cands = [e for e in by_sec.get(t_last // 1000, []) if same(e, g_last, a_last)]
         exact = bool(cands)
         if not cands:   # the record kept an EARLIER version (the later saves never reached it)
-            cands = [e for (t, g, _), v in reversed(ch[:-1]) for e in by_sec.get(t // 1000, [])
-                     if e["grams"] == g]
+            cands = [e for (t, g, a), v in reversed(ch[:-1]) for e in by_sec.get(t // 1000, [])
+                     if same(e, g, a)]
             stale = bool(cands)
         else:
             stale = False
@@ -1173,39 +1256,28 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     anc = query(f"SELECT {_TMS} AS t_ms, "
                 f"COALESCE(CAST(get_json_object(bgForecast,'$[0].value.$numberDouble') AS DOUBLE), "
                 f"         CAST(get_json_object(bgForecast,'$[0].value.$numberInt') AS DOUBLE), "
-                f"         CAST(get_json_object(bgForecast,'$[0].value') AS DOUBLE)) AS v "
+                f"         CAST(get_json_object(bgForecast,'$[0].value') AS DOUBLE)) AS v, "
+                f"CAST(get_json_object(bgForecast,'$[0].time.$date.$numberLong') AS BIGINT) AS a_ms, "
+                f"CASE WHEN bgForecast IS NULL THEN 0 ELSE 1 END AS has_fc "
                 f"FROM {TBL} WHERE _userId='{user}' AND type='dosingDecision' "
-                f"AND CAST(reason AS STRING)='loop' AND bgForecast IS NOT NULL "
+                f"AND CAST(reason AS STRING)='loop' "
                 f"AND {_TMS} BETWEEN {int(s_ms)} AND {int(e_ms)}")
+    import bisect as _bis
+    cycles = sorted(int(r.t_ms) for r in anc.itertuples())          # every loop cycle, guard cycles included
+    anc = anc[anc.has_fc == 1]
     anchors = [(int(r.t_ms), v * MMOL if v < 40 else v) for r in anc.itertuples()
                for v in [_fin(r.v)] if v is not None]
-    import bisect as _bis
-    dec = sorted(int(r.t_ms) for r in anc.itertuples())
+    # (time of the reading a cycle's forecast starts from, decision time), for cycles that forecast
+    fc_anchor = sorted((int(a), int(r.t_ms)) for r in anc.itertuples() for a in [_fin(r.a_ms)] if a is not None)
     has_loop_cgm = bool(g["loop_origin"].fillna(False).astype(bool).any()) if len(g) else False
-    recv_ms = {}
-    for r in g.itertuples():
-        c = _fin(r.created_ms)
-        if not has_loop_cgm or bool(r.loop_origin) or c is None or c - r.t_ms <= 120000 or _fin(r.mmol) is None:
-            continue
-        k = _bis.bisect_right(dec, int(r.t_ms)) - 1
-        if k >= 0 and dec[k] >= r.t_ms - 390000:
-            continue                                  # Loop was running: it had this reading
-        recv_ms[int(r.t_ms)] = int(c)
     kept, cgm_report, cgm_summary = _cgm.select(readings, anchors)
-    # dedup by timestamp (Tidepool has duplicate uploads; dupes break the velocity/ICE grid):
-    # first per 1-min bucket of the kept sensor
-    seen = set(); glucose = []
-    for t_ms, mgdl in kept:
-        key = t_ms // 60000  # 1-min bucket
-        if key in seen: continue
-        seen.add(key)
-        glucose.append({"startDate": _iso(t_ms), "quantity": mgdl})
-        if t_ms in recv_ms:
-            glucose[-1]["receivedDate"] = _iso(recv_ms[t_ms])
+    glucose = (_loop_view(g, kept, cycles, fc_anchor) if has_loop_cgm
+               else _dedup_minute([{"startDate": _iso(t), "quantity": v} for t, v in kept]))
     late_received = sum("receivedDate" in x for x in glucose)
-    if late_received:
-        print(f"{user}: {late_received} CGM reading(s) taken while Loop was not running, visible to the "
-              f"replay from when Tidepool received them")
+    other_source = sum("provenanceIdentifier" in x for x in glucose)
+    if late_received or other_source:
+        print(f"{user}: CGM as Loop held it: {other_source} reading(s) only another app had, "
+              f"{late_received} visible later than their timestamp")
     cgm_report += [dict(hour_ms=q["start_ms"], kind=q["kind"], sensors="", kept="", reason=q["detail"],
                         anchors="", readings=_iso(q["end_ms"])) for q in _cgm.quality(kept)]
 
@@ -1213,7 +1285,9 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     b = query(_dedup([f"{_TMS} AS t_ms", "subType",
         "get_json_object(CAST(origin AS STRING),'$.name') AS orig",
         "COALESCE(CAST(get_json_object(normal,'$.$numberDouble') AS DOUBLE), "
-        "CAST(get_json_object(normal,'$.$numberInt') AS DOUBLE)) AS units"], win, "bolus"))
+        "CAST(get_json_object(normal,'$.$numberInt') AS DOUBLE)) AS units",
+        "COALESCE(CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberDouble') AS DOUBLE), "
+        "CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberInt') AS DOUBLE)) AS dur_ms"], win, "bolus"))
     # Loop mirrors every bolus to HealthKit, so each real bolus has TWO records
     # (origin com.<team>.loopkit.Loop + com.apple.HealthKit) with different `id`s but the
     # same time+amount — id-dedup can't catch them. Collapse by (second, amount).
@@ -1295,7 +1369,12 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         bseen.add(key)
         auto = (r.subType == "automated")
         if not auto: manual_ms.append(int(r.t_ms))   # manual meal/correction boluses
-        doses.append({"deliveryType": "bolus", "startDate": _iso(int(r.t_ms)), "endDate": _iso(int(r.t_ms)),
+        # The pump's delivery time (v33; Omnipod 0.025 U/s: 6-7 min for 9-11 U). Loop counts a dose longer than
+        # 5.25 min as continuous delivery, which moves its IOB and effect later (i008: IOB decisions > 0.1 U off
+        # the field 80 -> 51 of 805). HealthKit mirrors carry none; the native record sorts first.
+        dur = _fin(r.dur_ms)
+        end_ms = int(r.t_ms) + (int(dur) if dur and 0 < dur < 3_600_000 else 0)
+        doses.append({"deliveryType": "bolus", "startDate": _iso(int(r.t_ms)), "endDate": _iso(end_ms),
                       "volume": round(u, 4), "insulinType": insulin_type, "automatic": auto})
     # UNRECORDED BOLUSES (v30): delivered and counted by Loop, never uploaded as a bolus record.
     unrecorded = _unrecorded_boluses(user, s_ms, e_ms, [_iso_to_ms(d["startDate"]) for d in doses],
@@ -1647,6 +1726,15 @@ def _tz_timeline(user, s_ms, e_ms):
     if pts:
         pts[0] = (int(s_ms), pts[0][1])   # first tz prevails from window start
     return pts
+
+
+def _main_tz(tzline, e_ms):
+    """The zone in force longest over a _tz_timeline."""
+    dur = {}
+    for i, (t0, tz) in enumerate(tzline):
+        t1 = tzline[i + 1][0] if i + 1 < len(tzline) else e_ms
+        dur[tz] = dur.get(tz, 0) + max(0, t1 - t0)
+    return max(dur, key=dur.get)
 
 
 def _expand_tzline(daily, s_ms, e_ms, valfn, tzline, fallback_tz):
@@ -2019,6 +2107,9 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
             "rawBasal": basal, "rawSensitivity": sens, "rawCarbRatio": cr, "rawTarget": tgt,
             "overrideWindows": override_windows,
             "scheduleShifts": [{"start": _iso(a), "end": _iso(b), "shiftMin": d} for a, b, d in shifts],
+            # The zone the schedules repeat in (v33): the phone's, longest in force in the window. Oref replays run
+            # their wall clock in it (midnight temp splits, schedule lookup, hour gate); Loop replays don't read it.
+            **({"scheduleTimeZoneIdentifier": _main_tz(tzline, e_ms)} if tzline else {}),
             "suspendThreshold": round(safety * MMOL, 1) if safety else 70.0,
             # Delivery limits from the deployed pumpSettings (last record ≤ window
             # end). These were hard-coded 12.0/8.0 for every donor, which SATURATED

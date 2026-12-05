@@ -30,6 +30,11 @@ public struct EvalConfig: Codable, Sendable {
     /// reproduce bit-for-bit.
     public var decisionTimesAreAuthoritative: Bool
 
+    /// Every recorded decision time, sorted (set with `decisionTimesAreAuthoritative`; not encoded).
+    /// Loop computes momentum and RC when a new reading arrives and reuses them on cycles that bring
+    /// none, so a decision's windows are anchored at the first decision that saw its newest reading.
+    public var decisionTimeline: [Date] = []
+
     /// How often to advance the prediction start (seconds).  Default: 5 min.
     public var evalStep: TimeInterval
 
