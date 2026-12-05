@@ -84,6 +84,89 @@ def model_std(b: pd.DataFrame) -> dict:
             "weighted_mean_model_h2": round(float((p * w).sum() / w.sum()), 2)}
 
 
+FORLENZA_T70 = {"lt4": 0.85, "ge4": 1.28}   # Supplementary Table S5, 110 target (an uncalibrated check)
+
+
+def ess(w: np.ndarray) -> dict:
+    return {"kish": round(float(w.sum() ** 2 / (w ** 2).sum()), 1), "sum_over_max": round(float(w.sum() / w.max()), 1)}
+
+
+def reweight(b: pd.DataFrame, cell_share: pd.Series, half_tir: dict | None) -> np.ndarray:
+    """Estimator 1 (half_tir None) or 2 on b, to arbitrary cell shares and per-half TIR medians."""
+    d = b.copy()
+    d["target"] = d.cell.map(cell_share).fillna(0)
+    d = d[d.target > 0]
+    n = d.groupby("cell").cell.transform("size")
+    w = pd.Series(0.0, index=b.index)
+    if half_tir is None:
+        w.loc[d.index] = d.target / n
+        return (w / w.sum()).to_numpy()
+    old = dict(CW.CAL); CW.CAL.clear(); CW.CAL.update(half_tir)
+    try:
+        w.loc[d.index] = CW.calibrate(d).to_numpy()
+    finally:
+        CW.CAL.clear(); CW.CAL.update(old)
+    return (w / w.sum()).to_numpy()
+
+
+def diagnostics(b: pd.DataFrame) -> dict:
+    out = {}
+    for est, col in (("eng", "weight_eng"), ("cal", "weight_cal")):
+        w = b[col].to_numpy()
+        r = {"all": ess(w)}
+        for h in ("lt4", "ge4"):
+            m = b.half.eq(h).to_numpy(); wh = w[m]
+            cap = CW.TRIM * wh.mean()
+            r[h] = {**ess(wh), "people_at_trim_cap": int((wh >= cap * (1 - 1e-9)).sum()),
+                    "weight_share_at_cap": round(float(wh[wh >= cap * (1 - 1e-9)].sum() / wh.sum()), 3),
+                    "tir_median": round(CW.wmedian(b.tir.to_numpy()[m], wh), 2)}
+            # balance on covariates the calibration did not use
+            for c in ("t70", "tdd", "carb_entries_per_day", "user_boluses_per_day"):
+                r[h][f"{c}_median"] = round(CW.wmedian(b[c].to_numpy(float)[m], wh), 2)
+            r[h]["t70_reference_forlenza_S5"] = FORLENZA_T70[h]
+        out[est] = r
+    out["unweighted_by_half"] = {h: {c: round(float(b.loc[b.half.eq(h), c].median()), 2)
+                                     for c in ("tir", "t70", "tdd", "carb_entries_per_day")} for h in ("lt4", "ge4")}
+    # known-answer test: a low-TIR-tilted 25% subset plays the reference; calibrate the rest to its margins
+    rng = np.random.default_rng(7)
+    rows = []
+    for rep in range(30):
+        p = np.exp(-(b.tir.to_numpy() - 70) / 12); p = p / p.sum()
+        sub = rng.choice(len(b), size=len(b) // 4, replace=False, p=p)
+        S_ = b.iloc[sub]; R = b.drop(b.index[sub])
+        cell_share = S_.cell.value_counts(normalize=True)
+        half_tir = {h: float(S_.loc[S_.half.eq(h), "tir"].median()) for h in ("lt4", "ge4")}
+        truth = {"tir_median": S_.tir.median(), "share_gt70": (S_.tir > 70).mean(),
+                 "t70_median": S_.t70.median(), "t54_median": S_.t54.median(), "tdd_median": S_.tdd.median(),
+                 "tir2_median": S_.tir_h2.median()}
+        for est, ht in (("unweighted", None), ("eng", None), ("cal", half_tir)):
+            w = np.ones(len(R)) / len(R) if est == "unweighted" else reweight(R, cell_share, ht)
+            got = {"tir_median": CW.wmedian(R.tir.to_numpy(), w), "share_gt70": float(w[R.tir.to_numpy() > 70].sum()),
+                   "t70_median": CW.wmedian(R.t70.to_numpy(), w), "t54_median": CW.wmedian(R.t54.to_numpy(), w),
+                   "tdd_median": CW.wmedian(R.tdd.to_numpy(), w), "tir2_median": CW.wmedian(R.tir_h2.to_numpy(float), w)}
+            rows.append({"rep": rep, "est": est, **{f"err_{k}": got[k] - truth[k] for k in truth}})
+    K = pd.DataFrame(rows)
+    out["known_answer"] = {"design": "30 reps; reference = a 25% subset drawn with p ~ exp(-(TIR-70)/12); "
+                                     "the other 75% weighted to its cell shares (+ per-half TIR medians for cal)",
+                           **{est: {c.replace("err_", ""): {"bias": round(float(g[c].mean()), 3),
+                                                             "rmse": round(float(np.sqrt((g[c] ** 2).mean())), 3)}
+                                    for c in K.columns if c.startswith("err_")} for est, g in K.groupby("est")}}
+    try:
+        import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+        for a, h in zip(ax, ("lt4", "ge4")):
+            m = b.half.eq(h)
+            for col, lab in (("weight_eng", "engagement"), ("weight_cal", "engagement + outcome")):
+                ww = b.loc[m, col] / b.loc[m, col].mean()
+                a.hist(ww, bins=40, alpha=0.6, label=lab)
+            a.set_title(f"{'<4' if h == 'lt4' else '>=4'} boluses/day: weight / half mean", loc="left", fontsize=10)
+            a.set_xlabel("relative weight"); a.legend(fontsize=8)
+        fig.tight_layout(); fig.savefig(BED / "weights_hist.png", dpi=130); plt.close(fig)
+    except Exception as ex:                           # noqa: BLE001
+        out["hist_error"] = str(ex)
+    return out
+
+
 def main() -> int:
     m = pd.read_csv(BED / "measures.csv")
     gate = (m.days_220 >= 0.75) & (m.tdd >= 5) & (m.loop_frac >= 0.5)
@@ -125,6 +208,7 @@ def main() -> int:
     out["overlap_with_rep_cohort"] = {"n": int(len(ov)), "tir_spearman": round(float(ov.tir.corr(c.loc[ov.cohort_alias, "tir"].reset_index(drop=True).set_axis(ov.index), method="spearman")), 2),
                                       "dosing_cell_agreement": round(float((ov.dosing.to_numpy() == c.loc[ov.cohort_alias, "dosing"].to_numpy()).mean()), 2),
                                       "settings_cell_agreement": round(float((ov.settings.to_numpy() == c.loc[ov.cohort_alias, "settings"].to_numpy()).mean()), 2)}
+    out["diagnostics"] = diagnostics(b)
     b[["alias", "set", "cell", "dosing", "settings", "weight_eng", "weight_cal", "cohort_alias"]].to_csv(BED / "weights.csv", index=False)
     (BED / "weights.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))
