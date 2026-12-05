@@ -691,6 +691,7 @@ class World:
         self.loop_state = dict(iob=0.0, rec_bolus=0.0, cob=0.0, bg=np.nan)
         # internal controller state
         self.int_doses: list = []                          # exported history: (type, start_m, end_m, units, automatic)
+        self.state_log = [] if (enable or {}).get("state_log") else None
         self.ex_log: list = []
         self.received: list = []                           # every dose LoopEval sent, as received: (type, start, end, U)
         self.fat_events: list = []                         # (minute, fat g) — transient fat-induced insulin resistance
@@ -797,6 +798,7 @@ class World:
         elif ev == "false_low":
             self.sensor.comp = dict(start=m, dur=45.0, depth=40.0 * self.scenario_level, kind="dip", tau=8.0)
         si, egp, absm_env = self.mods.at(m)
+        si_life = si
         bprof = self.person.truth.get("basal_profile")
         if bprof:                                   # basal need by local hour (EGP at basal insulin), LESSONS 48
             hh = (m % DAY) / 60.0; k = int(hh) % 24; f = hh - int(hh)
@@ -824,8 +826,9 @@ class World:
             si *= self.niacin_si
         si_d_only = fat_m if self.fat_periph else 1.0   # fat_periph (experiment, LESSONS 481): lipid resistance on disposal only
         if self.ppr_a > 0:
-            if self.ppr_periph: si_d_only *= self._ppr_si(m)      # disposal only: the liver stays suppressed (Romeres 2025; LESSONS 410)
-            else: si *= self._ppr_si(m)
+            ppr_m = self._ppr_si(m)
+            if self.ppr_periph: si_d_only *= ppr_m      # disposal only: the liver stays suppressed (Romeres 2025; LESSONS 410)
+            else: si *= ppr_m
         if self.glp1 is not None: si *= self.glp1.si_mult(m)
         if self.hyper_on:
             target = self.hyper_max * min(1.0, max(0.0, (self.body.g - 140.0) / 220.0))
@@ -886,6 +889,18 @@ class World:
                        ex_anaerobic=ex["ex_anaerobic"], ex_si_boost=ex["ex_si_boost"], cr_mult=crm, ex_work=ex.get("ex_work", 0.0),
                        abs_mult=absm_env * absm_site * ex["abs_mult"] * self._posture_mult(m) * self._flow_mult(m), bio=bio)
         if int(m) % 5 == 0: self.ex_log.append((m, ex["ex_si_boost"]))     # exercise sensitivity, saved as truth ex_boost
+        if self.state_log is not None and int(m) % 5 == 0:
+            # state_log (tool, off): per-5-min true latent state for predictability studies (eda, 2026-12-05). Reads
+            # only; no RNG is drawn, so a run with it on is bit-identical in truth.bg to one without.
+            md = self.mods; en = md.t.enabled
+            self.state_log.append((m, self.body.g, si, si_d_only, si_life, egp,
+                                   md.circadian(m) if en["circadian"] else 1.0, math.exp(md.day_log(m)),
+                                   md.menstrual(m), md.steroid(m) if (en.get("steroid", True) and md.gc) else 1.0,
+                                   md.illness(m)[0] if en["illness"] else 1.0,
+                                   1.0 - self.hyper_res if self.hyper_on else 1.0,
+                                   ppr_m if self.ppr_a > 0 else 1.0, fat_m, float(ex["ex_si_boost"]),
+                                   float(ex["ex_intensity"]), self.body.haaf, self.body.plasma_insulin(),
+                                   self.body.ra, self.body.egp, u, self.body.insulin_absorbed * self.person.bw / 1000.0))
         asleep = self.beh.asleep(m)
         reading = self.sensor.step(m, self.body.g, asleep=asleep, activity=float(ex["ex_intensity"]))
         if reading is not False:
