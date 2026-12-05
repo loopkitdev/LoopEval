@@ -17,7 +17,10 @@ since Loop's forecast already holds it):
 
 Pilot donors with replayed forecasts; 3 folds by person; weighted with weight_cal.
 Writes ~/.loop-eval/broad_bed/predict/fair/summary.json.
-Run:  OMP_NUM_THREADS=6 nice -n 10 python3 predict_fair.py
+With AUTO_ONLY=1 the correction uses Loop's automatic delivery only (temps + automatic
+boluses): a user's meal bolus comes with carbs the forecast also lacks, so adding its insulin
+alone would inflate the corrected bias.
+Run:  [AUTO_ONLY=1] OMP_NUM_THREADS=6 nice -n 10 python3 predict_fair.py
 """
 from __future__ import annotations
 
@@ -39,9 +42,13 @@ HOR = {"d30": 6, "d60": 12, "d120": 24, "mx240": 48, "mn240": 48}
 SKIP = 6                 # the running temp's first 30 min is already in Loop's forecast
 
 
+AUTO_ONLY = os.environ.get("AUTO_ONLY") == "1"   # Loop's own reaction only: temps + automatic boluses
+
+
 def future_effect(alias: str, times: pd.Series) -> pd.DataFrame:
     p = pd.read_pickle(PR.BED / "panels" / f"{alias}.pkl")
-    ex = ((p.basal_eff - p.basal_sched) / 12 + p.bolus_u.fillna(0)).fillna(0).to_numpy()
+    bol = p.auto_bolus_u if AUTO_ONLY else p.bolus_u
+    ex = ((p.basal_eff - p.basal_sched) / 12 + bol.fillna(0)).fillna(0).to_numpy()
     isf = p.isf.ffill().bfill().to_numpy()
     ins = "rapidActingAdult"
     for root in ("ice_v33/full", "ice_x32/full", "ice_e32/full", "cycle_v32/full"):
@@ -71,7 +78,7 @@ def future_effect(alias: str, times: pd.Series) -> pd.DataFrame:
 
 
 def main() -> int:
-    od = PR.OUT / "fair"; od.mkdir(parents=True, exist_ok=True)
+    od = PR.OUT / ("fair_auto" if AUTO_ONLY else "fair"); od.mkdir(parents=True, exist_ok=True)
     t = pd.read_pickle(PR.BED / "lowdim" / "windows.pkl")
     t = t[t.k % 2 == 0].reset_index(drop=True)
     F = PR.features(t)
