@@ -16,10 +16,11 @@ second half of burden; the Loop Adaptive role (`docs/agents/adaptive.md`) carrie
 
 **The reference** is the commercial AID population. Omnipod 5's median TIR is 69% at the common
 110 mg/dL target (61% at 120, 54% at 130–150; Forlenza 2024, doi:10.1089/dia.2023.0578, abstract);
-the manufacturer's summary gives 64% overall. Insulet's materials, drawn from the same dataset,
-split the 110-target group into 59.9% for under 4 boluses a day and 72.4% for 4 or more (12,519
-against 25,121 people). That split is **manufacturer-reported, not in the peer-reviewed abstract**,
-so treat it as approximate until the full text is checked. Control-IQ's
+the overall median across all targets is 64.2%. In the 110-target group, the paper's results
+(text, from its Supplementary Table S5) give a median TIR of 59.9% for people bolusing under 4
+times a day and 72.4% for 4 or more, with t<70 at 0.85% and 1.28%. Of that group, 34.7% of
+children and 49.8% of adults run above 70% TIR (Table 3). The 12,519 / 25,121 group sizes come
+from Insulet's summary. Control-IQ's
 mean TIR is 70.5% over the first 3 months after switching (Kovatchev 2022,
 doi:10.2337/dc22-1217). The BDDP pool's median is about 75%, and its least-engaged users still run
 about 72%. A result on the pool, or on the ice pilot (i001–i207, field TIR about 74%), is a
@@ -45,7 +46,7 @@ target is reached when all three agree; where they disagree, the disagreement is
 1. **Engagement post-stratification.** Weight the dosing × settings cells to the reference
    engagement mix (eda's `rep_weights.csv`, Forlenza's <4 / ≥4 split).
 2. **Engagement and outcome calibration (the headline).** Rake the weights so the weighted field
-   TIR in each engagement half matches the reference (59.9 / 72.4, manufacturer-reported). Trim
+   TIR in each engagement half matches the reference (59.9 / 72.4). Trim
    extreme weights and report the effective sample size. Check it against the peer-reviewed
    figure: the weighted overall median should come out near 68.8% (the 110 target). On the
    159-person cohort it gives 69.1%, without that figure being targeted.
