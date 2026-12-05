@@ -201,6 +201,18 @@ Corollary for datasets from Loop users: a persistent forecast residual is eviden
 **model** was wrong at that step — the leverage is in inputs and model, not in
 second-guessing the dose.
 
+**The dosing forecast never assumes a disturbance that hasn't shown up (Pete, 2026-12-05).**
+Loop doses from its forecast, and that forecast is conditional on no future disturbance. Real
+disturbances skew positive, so it under-predicts on average. That is by design, not a model error
+to correct: insulin aimed at a meal that may never come is how a controller causes lows. A forecast
+change is admissible only when it rests on evidence already in the data at the decision: a rise
+under way, a detected meal, a measured change in sensitivity. Never on the average disturbance to
+come (a bias term, mean reversion toward a person's typical level, or "they usually eat now").
+Predictability results reach the controller as detection of what is already happening, as
+confidence that nothing is coming (for withholding), and as bounds for the guard, never as an
+expected future disturbance. The persistent-residual corollary above applies to residuals that
+aren't explained by those disturbances.
+
 ## Traps (each of these has burned a session)
 
 - `predictions[].baselineDose` is a **recommendation**, not delivery. For what was
