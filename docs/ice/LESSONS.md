@@ -3681,3 +3681,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       1.30) and boluses less per entered gram (1.19 vs 1.54 g-eq, corrections included).
     - Next: why more raw insulin follows a generated meal bolus (the person's bolus or Loop's automatic dosing on the
       generated glucose and ICE), which decides the fix.
+
+251. **The extra insulin after a generated meal is Loop's bigger meal recommendation, taken in full and delivered up front.
+    It is neither the person over-bolusing nor extra automatic dosing.** runs/2026-12-01-ice-levels (mealsplit.py,
+    mealrec.py, mealrec2.py), mu training 3, the edits' 13-day pre windows; generated delivery from the rollouts'
+    doses.json (a generated bolus within 6 min of a person's bolus action counts as manual), field from steps and
+    bolus_decisions.
+    - Delivered after a meal bolus (≥ 30 g entered within 15 min), per 50 g entered, fraction of TDD, field / generated:
+      2 h before 0.076 / 0.084, the bolus (−5..15 min) 0.116 / 0.135, 15–60 min 0.027 / 0.030, 1–2 h 0.033 / 0.028,
+      2–4 h 0.087 / 0.076. Total insulin per entered gram is about equal (0.252 vs 0.276 of TDD per event, 46 vs 50 g
+      entered). The generator delivers it earlier: in the bolus and before the meal, where the field gives more later
+      (automatic boluses as glucose rises). Its automatic insulin plus basal matches the field's (0.090 vs 0.096) while
+      its glucose runs ~30 lower.
+    - The person matches the field: both take Loop's recommendation in full (median ratio 1.00; < 0.9 in 4% of events
+      on both sides). Loop recommends more: 0.84 vs 0.76 of the carb part (entered grams / scheduled CR), per-person
+      medians. The rest of the recommendation (forecast correction less insulin on board) is −0.16 vs −0.25 of the carb
+      part.
+    - Entry timing explains part of it. Generated carbs go in with the bolus in 79% of meal boluses vs 32% in the field.
+      The field enters carbs earlier in 26% (recommendation then 0.43 of the carb part, the meal partly covered already)
+      or splits entries. At the same entry timing the generated recommendation is still higher (0.98 vs 0.89).
+    - Corrects 250's "boluses less per entered gram": that used insulin-on-board jumps for ratio boluses. Delivered
+      doses give 1.25 vs 1.02 g-eq per entered gram for the meal bolus itself.
+    - Glucose and ICE at the moment of the bolus match (141 vs 141; ICE 1.9 vs 1.7 U/h-eq). Field carb absorption times
+      are 3 h in 75% of ≥ 30 g entries, the same as the generator's fixed 3 h, so that isn't the cause.
+    - Next: why Loop's forecast before a generated meal sits higher (less negative correction), and whether drawing the
+      field's carb-entry timing (early entries, split entries) brings the front-loading and the after-meal lows down.
