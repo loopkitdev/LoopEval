@@ -113,6 +113,7 @@ hash have no surviving traces.
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
 | [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | proposed | — |
+| [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
 
 ---
 
@@ -2179,3 +2180,23 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
 - **Guard:** full announcers lose 3.5 points to lows, their second context. Report t<70 and the newly-over-4 % share by
   announcing group; nothing here may trade t<70 for TIR in that group.
 
+## E64 · GBAF on gr2 + slow RC
+Pete's question via loopeval (2026-12-05): with gr2 and slow RC as shipped, should automatic-bolus users turn GBAF on?
+Pilot automatic-bolus donors (107 with every arm, v33, calc body, engine cf8d03f4), deployed GBAF flags stripped from
+every arm. Bases: gr2 on its needs dial ×0.90–1.20; g2s = gr2 + slow RC (τ 24 h, gain 0.05, 72-h stateless window);
+g2sG = g2s + GBAF with Loop's ramp (0.2 at lower target + 10 → 0.8 at 200), each ×0.95/1.00/1.05. Lift = TIR above
+gr2's dial at the arm's t<70, bootstrap 95 % CI over donors. Announcing thinned to f = 1 / 0.5 / 0.25 / 0
+(`--candidate-carb-keep-fraction`, corrections kept).
+
+| f | g2s ×0.95 | g2s ×1.00 | g2sG ×0.95 | g2sG ×1.00 | g2sG Δt<54 vs gr2 ×1.00 |
+|---|---|---|---|---|---|
+| 1 (own entries) | +0.71 [+0.14, +1.35] | +1.36 [+0.88, +1.73] | +0.54 [−0.36, +1.32] | +1.15 [+0.35, +1.84] | +0.42 / +0.74 |
+| 0.5 | +0.05 | +0.30 | −0.22 | +0.38 | +0.88 / +1.25 |
+| 0.25 | −0.08 | +0.12 | −0.14 | +0.18 | +1.07 / +1.46 |
+| 0 | −0.23 | −0.01 | −0.08 | −0.02 | +1.23 / +1.65 |
+
+- **GBAF is a slider on gr2 + slow RC**, and a steep one on t<54: it never lifts above g2s inside its CI, and its one
+  positive cell (f = 0, ×1.05, +0.73) sits at t<70 +4.6, t<54 +2.05. More TIR is cheaper from the needs setting.
+- **Slow RC's lift lives in announced data:** +0.7…+1.4 with entries (largest at 1–3 entries a day, +1.2…+1.6), gone
+  without them. Consistent with C38's one-signed-feed finding: without entries the feed is mostly meals.
+- Run dir `runs/2026-12-05-m1/bed_gbaf` (`gbaf_score.txt`; job 589).
