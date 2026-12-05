@@ -44,6 +44,17 @@ roughly, how much TIR comes back, and at what cost in t<70?**
 
 *Done when* the curve, the ledger entry and the handoff exist.
 
+**Next question (Pete, 2026-12-05): mechanisms as regimes.** After the headroom curve, use the
+simulator's evidenced mechanisms to find situations where glucose follows a known pattern, and
+to say how much insulin will move glucose in the near future. Examples: insulin sensitivity
+state, endogenous glucose production, absorption and gastric emptying, and exercise after-effects.
+For each mechanism:
+- test whether its true state (`state_log`) can be recovered from CGM and insulin history alone;
+- measure how much knowing it improves the 30–120 min forecast;
+- give eda the recoverable ones as regimes to look for in the field.
+*Done when* a handoff to eda and frontier lists each mechanism with whether it is recoverable
+and what it is worth to the forecast.
+
 **How the late announcement is injected** (plant-side, no engine change; `behavior.py`, off by default):
 `--set announce_mult=0,oracle_k=K` makes the person's plant send Loop a carb entry K min after each meal (and each
 snack >= `oracle_min_g` 10 g) started, DATED to the true start, absorption 3 h. Loop doses on its own automation; no

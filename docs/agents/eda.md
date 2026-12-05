@@ -30,6 +30,31 @@ Both feed docs/GOALS.md.
    only when Pete asks.
 
 
+3. **Predictability: patterns that give the controller an edge** (Pete, 2026-12-05). This is
+   the exploratory track, run beside 1–2. The question is which reliable patterns, regimes or
+   bounds in recent glucose and insulin history predict the next 30 min–4 h better than Loop
+   does today.
+   - **Data:** the real-world data at full breadth: the broad bed (`~/.loop-eval/broad_bed/`,
+     1,057 donors) and the window dataset (`lowdim.py`).
+   - **The baseline to beat is Loop's own recorded forecast** at the same decision
+     (`decision_times.csv`), not a naive model, because that forecast is what the controller
+     acts on. Report the forecast error and the coverage of the excursion bounds (the future
+     max and min, as quantiles) against it, by horizon, per engagement stratum, and weighted.
+   - **Methods** suited to aperiodic, disturbance-driven series, not periodic ones:
+     - low-dimensional representations (how few dimensions keep the prediction; what the
+       coordinates mean);
+     - regime and state-switching models (hidden semi-Markov, change-point detection);
+     - conformal or quantile bounds;
+     - hazard models for disturbance onset;
+     - extreme-value tails.
+
+     research supplies a methods brief, and additive's simulator supplies ground truth: its
+     known latent states (`truth.pkl` state_log) test whether a representation or regime
+     recovers a real mechanism.
+   - *Done when* a handoff gives frontier each pattern that beats Loop's forecast on held-out
+     people, with the signal, the horizon, how often it applies, and the size of the gain. A
+     pattern that doesn't beat it is a lesson.
+
 ## The distribution study — FOUR live documents
 
 The standing description of what the data looks like, split by subject since 2026-09-16.
