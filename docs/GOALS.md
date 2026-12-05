@@ -6,10 +6,13 @@ meals are unannounced), which this one sharpens into a target on a named populat
 ## The goal
 
 **A Loop dosing algorithm with which a representative population of people with type 1 diabetes
-reaches time in range above 70% without announcing meals.**
+reaches time in range above 70% while announcing meals as much or as little as they choose, and
+still holds that when far fewer meals are announced.** No meal announcements at all is the
+stretch target. (Pete, 2026-12-05: announcing stays available, and most people will keep using
+it.)
 
 It serves two aims at once: handling unannounced meals, and reducing burden. With no meal
-entries, the algorithm has to find the meal on its own. Needing fewer settings to manage is the
+entries the algorithm has to find the meal on its own, and every meal left unannounced is one it must handle. Needing fewer settings to manage is the
 second half of burden; the Loop Adaptive role (`docs/agents/adaptive.md`) carries it.
 
 ### The population: representative, estimated from the breadth of the BDDP
@@ -60,25 +63,40 @@ describes nobody.
 
 ### The target
 
-- **Regime:** no meal entries. Carb entries and meal boluses are suppressed (`--no-carb-entries`,
-  plus `--no-user-boluses` for the fully automated case); see *How to evaluate*. Correction
-  boluses are the person's own behavior and stay where the harness can keep them.
-- **Headline:** **weighted median TIR > 70%**, with the weighted share of people above 70%
-  beside it.
+When announcing is optional, about 12% of people stop (range 5–20%), 25–35% announce some meals
+and 50–68% keep announcing most of them. Our broad bed today is 13 / 27 / 60 by entries per day,
+and announcing does not taper over months (research and eda handoffs, 2026-12-05,
+`docs/handoffs/2026-12-05-frontier-eda-announcement-mix.md`,
+`docs/handoffs/2026-12-05-frontier-announcement-mix.md`). The target is set on that mix, with a
+burden condition so it can't be met by helping announcers alone.
+
+- **Target, central case:** **weighted median TIR > 70%** with each person announcing as they do
+  today (the replayed with-entries arm), the weighted share of people above 70% beside it.
+- **Burden condition, both required:**
+  - *Stress case:* the target still holds at a high-drift mix of 29% stop / 19% partial / 52%
+    full, with the least-announcing people stopping first. Stop = fully automated; partial = each
+    person's entries thinned to half (`--candidate-carb-keep-fraction 0.5`; 0.25 reported beside).
+  - *Non-announcers gain most:* in the fully automated regime (no carb entries, no user
+    boluses), the candidate's gain over current Loop is larger than its gain in the central case.
+- **Stretch:** weighted median TIR > 70% with no meal entries at all (`--no-carb-entries`, plus
+  `--no-user-boluses` for the fully automated case), reported beside every result as the bound.
+  Correction boluses are the person's own behavior and stay where the harness can keep them.
 - **Guard:** weighted t<70 no higher than current Loop in the same regime, and at most 5% of
   people newly over 4% t<70. t<54 is reported beside every result, and an unusually large rise in
   it disqualifies a candidate.
-- **Baselines, both reported:** current Loop (stock, the person's own settings) with no entries,
-  which is what the candidate must beat. And the person's field record with their real entries,
-  which is what they have today.
+- **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
+  regime, which is what the candidate must beat. And the person's field record with their real
+  entries, which is what they have today. Under current Loop the central case is short of 70
+  (field with entries 64.7% weighted on the pilot, 68.0% on the broad bed), so the candidate has
+  to lift announcers as well.
 
 ### Milestones
 
 | | Milestone | Owner |
 |---|---|---|
-| M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort, no entries, under all three estimators and per stratum | frontier, after the export |
-| M2 | Halfway from the M1 baseline to 70%, under the guard | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
-| M3 | Weighted median TIR > 70% with no entries, under the guard, on field-calibrated replay and the natural-experiment holdout | all |
+| M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum | frontier, after the export |
+| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
+| M3 | Central and stress cases above 70% under the guard, non-announcers gaining most, on field-calibrated replay and the natural-experiment holdout; the no-entry stretch reported | all |
 
 ### What counts as evidence
 

@@ -107,6 +107,8 @@ hash have no surviving traces.
 | [C43](#c43--outcome-keyed-insulin-needs-rule-r2) | Outcome-keyed insulin needs (R2): per-person needs ×0.95–1.10 from the prior 28 days' CGM, on gr | personalisation, dial-like per person | scored (189 donors replay; 166 donors ICE generator, two versions) | **Passes the scaled guard; confirm on the meal-aware generator** — retrain +1.15 TIR, t<54 +0.085 against scaled lines ~0.10–0.12 (crosses the unscaled +0.05); first generator +1.29 TIR, t<54 +0.034; tight t<70 flat on both; replay +1.98 TIR [+1.59, +2.40], t<54 +0.16 [+0.08, +0.24] vs gr: fails the pre-registered replay bar (≤ +0.02), but +1.2 TIR above the uniform dial at equal t<54; gains are in the middle/high tertiles, tight ≈ 0 / 0. Field edits by eligible people agree in direction |
 | [E61](#e61--switching-from-irc--gbaf-to-guard--runway) | *Experiment*: what a person running IRC + GBAF sees if they move to guard + runway (189 donors) | — | done | **With gr: IRC off, GBAF on, needs ×1.05–1.10 unless already tight.** Above gr's dial: gr + GBAF +0.45, IRC + GBAF −0.82 in the middle tertile |
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
+| [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
+| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1. Current Loop vs sc3g10 + per-person needs, fully automated (no carbs, no user boluses), on the broad bed (1,057 eligible local donors, mostly v32: **provisional**), three estimators | — | early look done (100 pilot donors); full pilot + version study queued (job 580) | **Early look:** fully automated current Loop weighted median TIR 47.2 (field with entries 64.7); sc3g10 ×0.90 +1.3 at equal t<70; the frozen needs rule fails the guard; >6 boluses/day cells lose 30+ points |
 
 ---
 
@@ -2029,4 +2031,73 @@ On gr (vs `ovr_gr`): strip −7.01 [−9.31, −5.23] on; strip + slow RC 24 h �
 it). Slow RC recovers a third and pays for it on the days the override is off: the 6 h form trips the t<54 guard flag
 in replay, the 24 h form stays inside it. Neither replaces the override. The field run-up (ramp TIR −2.1 before
 switch-on) is predictable and is where an adapter or a cycle-aware schedule has room.
+
+## C44 · Joint curve tuning on gr2
+Pete 2026-12-01: the candidates with lift all switch at hard thresholds while glucose and IOB are continuous, so
+parameterize them as curves and tune the curves together. Smoothing alone (2026-12-01, jobs 442/443) costs nothing:
+the smooth primer is within ±0.1 TIR of the hard one, and the soft slow-RC cap is within −0.10…+0.07 at matched
+strength. Here CMA-ES (population 12, 14 generations) tunes eight continuous parameters at once on gr2:
+the dose-sizing ISF factor m with its ramp start and width (`--candidate-dynisf-*`), the runway fraction and BG floor,
+a multiplier on each donor's own guard band k, the post-low RC rise weight, and the primer size (0 = off).
+- **Data:** pilot replay v33, last 28 days, calc body, fully automated (`--no-carb-entries --no-user-boluses`, the
+  GOALS regime), with the gr2 needs dial re-run in that regime as the reference. 127 training donors; the
+  natural-experiment holdout (55) is left out of the search.
+- **Objective:** mean lift over the gr2 needs dial at equal t<70 at needs ×0.95 and ×1.00, less 10 × any t<54 above the
+  dial at that t<70 and 0.2 per point of newly-over-4% above 5%.
+- **Start:** h070 (ISF ×0.7 ramped in from 180 to 250 mg/dL, the best single mechanism, lift +0.35…+0.44 over the gr2
+  dial on all donors, held-out +0.40…+0.48).
+- **Identity:** plain gr2 through the optimizer reproduces the stored gr2 results on 254 of 254 replays (with entries,
+  job 577, stopped after one generation to move the search to the no-entry regime).
+- **Then:** the top four distinct candidates on all donors, held-out included, needs ×0.90–1.10; the best also on the
+  sched body; the gr2 dial in the same regime on every donor.
+- Run dir `runs/2026-12-05-curveopt` (opt.py, opt.log, opt_hist.csv).
+
+## E63 · M1 baseline on the representative cohort, no meal entries
+GOALS.md M1. The rep_v33 export is blocked on Databricks access, so M1 runs first on the broad bed of locally exported
+donors (`~/.loop-eval/broad_bed/weights.csv`, 1,057 eligible: pilot 176 at v33; x 408, e 447 and cycle 26 at v32).
+**Provisional:** mostly v32, to be redone at v33 when access returns. The version effect is measured on the pilot
+(job 580: every M1 arm on the same days at v32 and at v33). The non-pilot sets run once simulator's deployed-config
+screen (`broad_bed/rc_mode.csv`, `config.csv`, `donor_extra_flags.json`, `controller_curves.json`) is in.
+**This is the first no-entry replay on real donors.** goal5's real-data result (+1.5…+2.5 TIR for sc3g10 + the
+per-person rule, field-calibrated) and h070 were replayed with the donors' carb entries and boluses passing through.
+- **Estimators:** eda's engagement + outcome calibration (`weight_cal`) is the headline; engagement weights
+  (`weight_eng`) and unweighted beside it; model-based standardization from the per-person table (baseline covariates
+  and no-entry outcomes, `persons_<bed>.csv`). Weighted median TIR and share above 70, every dosing × settings cell
+  beside them, and the field record with real entries alongside (broad bed, `weight_cal`: TIR 68.0, t<70 1.81).
+- **Guard:** judged against current Loop on the same bed (the broad bed runs about twice the cohort's lows).
+- **Window:** last 28 full days; the previous 28 days feed the per-person rule, the guard-band σ5 and the calc-body TDD,
+  so nothing in the scored window configures the run.
+- **Regimes:** fully automated (`--no-carb-entries --no-user-boluses`, the headline); carbs hidden with the person's
+  own boluses kept; natural (does it hurt people who announce?).
+- **Arms:** current Loop (stock, own settings) and sc3g10, each on the needs dial ×0.90–1.30 in the headline regime.
+  The per-person rule is frozen from the pilot fit (calc body: needs = clip(1 + 0.2(mean − 160)/100, 0.9, 1.1), decided
+  from the previous month) and is not refitted on the cohort.
+- **Field calibration:** replay deltas vs current Loop divided as in `runs/2026-12-03-rule-field/calib_rule.py`
+  (t<70 and t<54 by 2–4, >180 by 2).
+- **Driver check:** on 12 pilot donors, current Loop with entries reproduces job 456 exactly on the sched body
+  (12/12); the calc body differs by ≤ 0.15 TIR only because TDD now comes from the export's doses.
+- Run dir `runs/2026-12-05-m1` (build.py).
+
+**Early look (2026-12-05, 100 pilot donors stratified by `weight_cal` cell, v33, calc body; 97 with every arm).**
+Raw replay unless marked; weighted with the broad bed's `weight_cal`.
+
+| | weighted median TIR | weighted mean TIR | weighted t<70 | weighted t<54 | share > 70 |
+|---|---|---|---|---|---|
+| Field record, real entries | 64.7 | 65.3 | 2.29 | — | 37 % |
+| Current Loop ×1.00, no entries | 47.2 | 46.4 | 2.78 | 0.95 | 6 % |
+| sc3g10 ×0.90 | 49.0 | 47.7 | 2.78 | 1.03 | — |
+| sc3g10 ×1.00 | 52.4 | 50.9 | 4.17 | 1.51 | 8 % |
+| sc3g10 + frozen needs rule | 54.5 | 52.2 | 4.79 | 1.77 | 8 % |
+| … field-calibrated | 51.2 | 49.7 | 3.45 | — | 5 % |
+
+- **The gap:** fully automated current Loop sits about 23 points below 70 and 17 below the same people's field record.
+  With `weight_eng` it is 50.3 against a field 69.8.
+- **By cell, the people who bolus most lose most:** with more than 6 user boluses a day, field 65–83 becomes 32–53
+  automated (median Loop TIR 31.9 in the >6 | 1–3 settings-edits cell against 64.7 in the field). Fewer than 3 a day:
+  field 57–75, automated 52–53. Closing the >6 cells is the headline M2 has to reach.
+- **Inside the guard:** only sc3g10 ×0.90, which matches current Loop's t<70 at +1.3 TIR (median +1.8), 5 % newly over 4 %.
+- **The per-person rule does not transfer:** fitted with entries, it reads the previous month's mean BG, which without
+  entries is about 177, so it picks ×1.05–1.10 for 55 % of people; t<70 4.79 raw, 3.45 calibrated, against 2.78, and
+  32 % newly over 4 %. Next: refit it on automated-period BG with the per-person guard, on job 580's full pilot.
+- Run dir `runs/2026-12-05-m1/early` (`EARLY_LOOK.txt`, `persons_early.csv`).
 
