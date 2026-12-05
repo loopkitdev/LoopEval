@@ -17,30 +17,22 @@ Read with **AGENTS.md** (shared) and **docs/agents/verification.md**.
 
 ## Current goal (set 2026-12-05, Pete): the meal-detection headroom question
 
-The 2026-10-15 goal below is met: Pete called the simulator usable on 2026-10-20. The current
-goal is one question that only a simulator with known ground truth can answer, and it serves
-docs/GOALS.md directly.
+The 2026-10-15 goal below is met (usable, Pete 2026-10-20). The current goal is one question only a simulator with
+known ground truth can answer, and it serves docs/GOALS.md directly.
 
 **If Loop learned of an unannounced meal *k* minutes after it started, with its size known only
 roughly, how much TIR comes back, and at what cost in t<70?**
 
-- **Arms:**
-  - no announcement (the baseline);
-  - an oracle announcement at k ∈ {0, 15, 30, 45, 60, 90} min after the true meal start;
-  - size known exactly, ±30%, ±50%, or "a meal" at a population-typical size.
-
-  Run each arm on current Loop and on gr2.
+- **Arms:** no announcement (the baseline); an oracle announcement at k ∈ {0, 15, 30, 45, 60, 90} min after the
+  true meal start, with the size known exactly, ±30%, ±50%, or as "a meal" at a population-typical size. Run each
+  arm on current Loop and on gr2.
 - **People:** virtual people matched to the representative cohort's engagement strata (cohort
   list in docs/GOALS.md), reported per stratum and weighted.
-- **Output:**
-  - a headroom curve: ΔTIR and Δt<70 against k and size error;
-  - the delay past which detection stops paying;
-  - a ledger entry;
-  - a handoff to frontier and eda.
+- **Output:** a headroom curve (ΔTIR and Δt<70 against k and size error); the delay past which detection stops
+  paying; a ledger entry; a handoff to frontier and eda.
 - **Scope:** change the body only where the headroom result depends on it, and show that
   dependence. No general refinement until this is delivered.
-- **Housekeeping:** cut this overlay to under 200 lines. The detail already lives in
-  `docs/additive/LESSONS.md`, and a reader needs the current position and the traps.
+- **Housekeeping:** keep this overlay under 200 lines; the detail lives in `docs/additive/LESSONS.md`.
 
 *Done when* the curve, the ledger entry and the handoff exist.
 
@@ -48,10 +40,9 @@ roughly, how much TIR comes back, and at what cost in t<70?**
 simulator's evidenced mechanisms to find situations where glucose follows a known pattern, and
 to say how much insulin will move glucose in the near future. Examples: insulin sensitivity
 state, endogenous glucose production, absorption and gastric emptying, and exercise after-effects.
-For each mechanism:
-- test whether its true state (`state_log`) can be recovered from CGM and insulin history alone;
-- measure how much knowing it improves the 30–120 min forecast;
-- give eda the recoverable ones as regimes to look for in the field.
+For each mechanism: can its true state (`state_log`) be recovered from CGM and insulin history alone; how much
+does knowing it improve the 30–120 min forecast (against Loop's own logged forecast); give eda the recoverable ones
+as regimes to look for in the field.
 *Done when* a handoff to eda and frontier lists each mechanism with whether it is recoverable
 and what it is worth to the forecast.
 
@@ -70,10 +61,8 @@ announcement only with temp basals.
 
 ## Original goal (set 2026-10-15, Pete; met 2026-10-20)
 
-A patient simulator usable with LoopEval, composed from named, evidenced factors ranked by impact (carbs, insulin,
-exercise, illness, cycle, sensor per model, behavior as traits), physiology at the depth where it still beats the
-behavior and sensor errors, every component with a literature or BDDP reference, and the donors' measured shape of
-glucose, insulin and behavior as the primary test.
+A patient simulator usable with LoopEval, composed from named, evidenced factors ranked by impact, every component
+with a literature or BDDP reference, judged on the donors' measured shape of glucose, insulin and behavior.
 
 ## Where the work lives
 
