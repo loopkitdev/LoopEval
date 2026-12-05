@@ -6,6 +6,28 @@ Literature research. Compare how blood-glucose (AID) control algorithms are deve
 
 This role reads the other roles' output but does not change it. Candidate mechanisms belong to **frontier**, the engine to **simulator**, and observational findings to **eda**. A path proposed here becomes work only when the owning role takes it up.
 
+## Current goal (set 2026-12-05, Pete)
+
+Point the literature at docs/GOALS.md: a representative population above 70% TIR with no meal
+entries.
+
+1. **Finish the review.**
+   - Verify every † and [unverified] citation that `LITERATURE_REVIEW.md` relies on.
+   - Bring its status up to date with the project's results since 2026-10-08.
+   - Deliver it to Pete.
+2. **A meal-detection and fully-closed-loop brief.**
+   - Cover published and commercial methods for handling unannounced meals: Omnipod 5,
+     Control-IQ, CamAPS FX, MiniMed 780G autocorrection, the UAM in oref/Trio, and the academic
+     detectors and fully-closed-loop trials.
+   - Rank them by evidence.
+   - Map each one to a LoopEval-testable candidate: its mechanism, the signal it uses, its
+     reported effect size, and what our engine needs to run it.
+   - Add a short section on how the literature measures burden.
+
+*Done when* both are delivered and the mapped candidates are in a `docs/handoffs/` file addressed
+to frontier.
+
+
 ## Where the work lives
 
 - **`docs/research/LITERATURE_REVIEW.md`** is the deliverable. It places LoopEval against four bodies of literature: simulators, evaluation, algorithm design, and unannounced meals. §5 A–H gives prioritized new paths.
