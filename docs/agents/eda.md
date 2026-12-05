@@ -59,6 +59,18 @@ Both feed docs/GOALS.md.
    - *Done when* a handoff gives frontier each pattern that beats the bias-corrected Loop
      forecast on held-out people, with the signal, the horizon, how often it applies, and the size of the gain. A
      pattern that doesn't beat it is a lesson.
+4. **Where the last points to 70% are lost (2026-12-05).** Broad-bed M1 puts current Loop at
+   67.6% weighted TIR at today's announcing (field 68.1%), 2.4 short. Decompose the weighted
+   time outside 70–180, in the field on the broad bed (weight_cal), by context:
+   - unannounced meal-like rises;
+   - announced meals that still go high (late or under-sized boluses);
+   - overnight and fasting drift;
+   - post-correction and rebound highs;
+   - lows and post-low rebounds;
+   - sensor artifacts and pump disruptions.
+   Split it per engagement stratum and announcing group, and attach the TIR each context would
+   return if it were fixed. *Done when* a handoff to frontier ranks the contexts by recoverable
+   weighted TIR, so M2's candidates aim at the biggest one.
 
 ## The distribution study — FOUR live documents
 
