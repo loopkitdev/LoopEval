@@ -70,13 +70,28 @@ def person_events(a: str) -> dict:
             "unann": idx[[e["i"] for e in meal if e["cls"] == "unannounced"]] if meal else pd.DatetimeIndex([], tz="UTC"),
             "carbs": idx[np.flatnonzero(f["carb"])],
             # a rise is KNOWN to be meal-like only once it has risen 40 mg/dL: causal features use this time
-            "confirmed": idx[sorted(confirm_i(f["bg"], e) for e in meal)] if meal else pd.DatetimeIndex([], tz="UTC")}
+            "confirmed": idx[confirmed_rises(f["bg"])]}
 
 
-def confirm_i(bg: np.ndarray, e: dict) -> int:
-    """First step after the trough where glucose is >= trough + 40 (the excursion's own threshold)."""
-    seg = bg[e["i"]:e["pk"] + 1]
-    return int(e["i"] + np.argmax(seg >= bg[e["i"]] + 40))
+def confirmed_rises(bg: np.ndarray) -> np.ndarray:
+    """Causal rise confirmations, as 5-min grid indices: the input to 'since_rise'.
+
+    A rise is confirmed at step j when glucose is >= 40 mg/dL above the lowest reading since the
+    later of (j - 150 min) and the previous confirmation, that low is >= 70, and there is no
+    reading < 70 in the 45 min before the low (a rebound). Uses readings up to j only, so a
+    controller can compute it live; a meal-like rise's TROUGH time would leak the label (lesson 56)."""
+    out, start = [], 0
+    for j in range(len(bg)):
+        if not np.isfinite(bg[j]):
+            continue
+        lo0 = max(start, j - 30)
+        w = bg[lo0:j + 1]
+        m = int(np.nanargmin(w)); low = w[m]
+        if bg[j] - low >= 40 and low >= 70:
+            pre = bg[max(lo0 + m - 9, 0):lo0 + m]
+            if not (np.isfinite(pre).any() and np.nanmin(pre) < 70):
+                out.append(j); start = j
+    return np.array(out, int)
 
 
 def add_context(t: pd.DataFrame, ev: dict) -> None:

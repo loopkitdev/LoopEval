@@ -32,6 +32,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier as HC
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import predictability as PR                                  # noqa: E402
 import unannounced_field as UF                               # noqa: E402
+import predict_v2 as V                                       # noqa: E402
 
 OUT = PR.OUT / "v2"
 
@@ -81,7 +82,7 @@ def person(a: str):
     # expectation: time since last rise / carb entry, level so far
     prev = lambda ev: np.where(np.searchsorted(ev, ii) > 0, (ii - ev[np.maximum(np.searchsorted(ev, ii) - 1, 0)]) * 5, 1440) if len(ev) else np.full(len(ii), 1440)
     # causal: a rise is known only once it has risen 40 mg/dL (its trough time would leak the label)
-    conf = np.array(sorted(int(e["i"] + np.argmax(x[e["i"]:e["pk"] + 1] >= x[e["i"]] + 40)) for e in E), int)
+    conf = V.confirmed_rises(x)
     C["since_rise"] = np.minimum(prev(conf), 1440)
     C["since_carb"] = np.minimum(prev(np.flatnonzero(f["carb"])), 1440)
     C["p_level"] = pd.Series(x).expanding(288).mean().to_numpy()[ii]

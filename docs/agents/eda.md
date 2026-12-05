@@ -964,12 +964,17 @@ glucose, not the story of how it was measured. Therefore:
     climbed 40 mg/dL. At a decision 20 min into a rise, the feature already said "a meal-like rise
     started 20 min ago", which is the label.
     - **Size of the leak.** Unannounced-meal detection by +30 min at 1 false alarm a day read
-      **65%**; causally it is **45%**. The evidence model, which has no such feature, was
-      unchanged at 37%.
+      **65%**; with a fully past-only definition it is **39%**. The evidence model, which has no
+      such feature, was unchanged at 37%. "No rise in 2 h" at ≥ 90% confidence fell from 28% of
+      decisions to 21–23%.
     - **The tell I missed:** the leaky model detected better at 1 false alarm a day than at 2.
     - **Rule.** Any feature built from detected events is stamped at the moment the detection
-      becomes possible (the confirmation time), never at the event's start. Check it the same way
-      as a future-data feature: where would this number come from at the decision?
+      becomes possible, never at the event's start. The event's DEFINITION must also be
+      computable at that moment. Stamping meal-like rises at their +40 crossing still leaked:
+      "meal-like" was decided with cause flags and a disruption check that look to the peak and
+      beyond. `predict_v2.confirmed_rises` is past-only: ≥ 40 above the low of the last 150 min
+      (low ≥ 70, no reading < 70 in the 45 min before it). Ask where the number would come from
+      at the decision, and whether a controller could compute it live.
 
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
