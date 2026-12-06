@@ -3963,3 +3963,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Read: the episode itself is reproduced; what differs is the state it starts from (lower glucose, less insulin) and
       Loop's larger answer from that state. This points back at the generated top quarter's lower glucose level between
       meals (L249–L257), not at the rise. The field's ICE dip after rises is a separate feature the generator lacks.
+
+264. **For edits that add insulin, generated Loop delivers about twice the field's extra insulin and glucose falls less;
+    the generated background ICE rises to absorb it. This is a learned reaction in the generator, and it is what the
+    plant gain has been offsetting.** editins.py (simbox job 611; 341 holdout edits; field = post 14 d − pre 13 d on clean
+    steps; generated = pre window, after − before settings, same seed, mean over five trainings; insulin effect = isf_tdd ×
+    activity, mu with the plant gain). Edits grouped by the sign of their insulin change in mu.
+    | | Δ insulin effect | Δ ICE | Δ mean glucose | Δ TIR | glucose per unit insulin | ICE per mg/dL glucose |
+    |---|---|---|---|---|---|---|
+    | more, field | +1.86 | +1.19 | −7.05 | +2.98 | −3.8 | −0.17 |
+    | more, mu | +4.01 | +3.92 | −5.74 | +1.90 | −1.4 | −0.68 |
+    | more, g1 | +3.80 | +3.68 | −4.78 | +1.32 | −1.3 | −0.77 |
+    | less, field | −2.59 | −2.16 | +4.01 | −0.84 | −1.5 | −0.54 |
+    | less, mu | −3.19 | −3.11 | +4.90 | −1.89 | −1.5 | −0.63 |
+    | less, g1 | −3.05 | −2.99 | +4.19 | −1.36 | −1.4 | −0.71 |
+    - Over two weeks mean ICE equals mean insulin effect up to the glucose drift, on both sides, so job 607's slope of 0.98
+      (ΔICE on Δinsulin) was an identity and says nothing. The informative part is the split: how much glucose moves for
+      the insulin delivered.
+    - Training 3, same seed: the generated ΔICE for insulin-adding edits is +1.1 meal pulse and +3.4 background (ge and
+      slow are off in mu). The background stream, which is conditioned on glucose / IOB / ICE history, answers lower
+      glucose and more insulin with more ICE; Loop then delivers more, and the edit's glucose effect is diluted.
+    - Field caveat: post − pre includes drift and regression after the edit (people edit after a bad stretch), not
+      removed here. The field "less" side matches the generator; only the "more" side differs, by 4× in ICE per mg/dL.
+    - Per-edit Spearman of generated with field change (training mean): Δinsulin +0.25 / +0.23, Δglucose +0.45 / +0.42,
+      ΔTIR +0.25 / +0.19 (mu / g1).
+    - Read (hypothesis to test): the generator learned a correlation that runs the other way in the field (insulin follows
+      rises), and in closed loop it acts as a cause. The training-side candidate is to cut that path: train the
+      background stream without insulin-history inputs (keep glucose, entered carbs and boluses), five trainings, then
+      judge ranking and t<70 coverage with gain 1.0 and 1.25.
