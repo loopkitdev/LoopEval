@@ -112,7 +112,7 @@ hash have no surviving traces.
 | [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1 on the broad bed (1,055 local donors, mostly v32: **provisional**): current Loop and sc3g10 in the central, stress and bound cases, weighted | — | done (model-based estimator pending) | **Current Loop central 67.7, stress 63.8, bound 48.7 (gap to 70: 2.3).** sc3g10 ×0.95 inside the guard: 67.8 / 64.2 / 51.6, burden ok; ×1.00 reaches 69.9 but fails the guard |
 | [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Pilot refit: central +3.0, bound +2.7, burden narrowly fails. **Full broad bed: no rule meets the guard; best is uniform ×0.90, +0.87 TIR at equal t<70** |
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
-| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
+| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | (a), (b) screened on field-state signals (job 597): no lift; port not built; (c) open | **No lift: detector primer +0.01, withholding −0.1 to −0.9; under 1 entry a day −0.2 to −0.3** |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
 | [C49](#c49--slow-rc-fed-only-on-orefs-non-meal-steps) | Slow RC fed only on steps oref's autosens would count as non-meal (no COB, no deviation run begun during absorption or at high IOB, 45 min after entries; positive residual below 80 counts 0), optional median form | adaptive dial, forecast-side | proposed (trio, Pete) | — |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
@@ -2266,6 +2266,22 @@ the usual guard.
   correction range +20 or +40 mg/dL while P(no rise ≥ 30 in 2 h) ≥ 0.9 (expectation model; about 10 % of decisions);
   (a) + (b). The no-entry case is left out of the screen: field-state signals around meals the person bolused would
   mislead withholding there.
+- **Screen result (job 597, 2026-12-06; 1,023 donors, weight_cal; control identical to C48 on all 1,023): no lift, and
+  none for the people it was aimed at.** Lift over the as-deployed dial at equal t<70, needs ×0.95 / 1.00 / 1.05:
+
+  | Arm | All | Under 1 entry a day (99 people, 12 %) | 3+ entries a day (672, 60 %) |
+  |---|---|---|---|
+  | Primer on the CGM rise test (27 mg/dL) | −0.22 / +0.11 / +0.18 | −0.91 / −0.42 / −0.04 | −0.10 / +0.12 / +0.17 |
+  | Primer on eda's detector ≥ 0.25 | −0.08 / +0.01 / +0.03 | −0.33 / −0.26 / −0.16 | −0.04 / +0.00 / +0.01 |
+  | Primer on eda's detector ≥ 0.35 | −0.03 / +0.01 / +0.02 | −0.31 / −0.21 / −0.09 | −0.00 / +0.01 / +0.01 |
+  | Withhold: range +20 while P(no rise) ≥ 0.9 | +0.04 / −0.12 / −0.14 | −0.06 / −0.08 / −0.06 | +0.12 / −0.09 / −0.11 |
+  | Withhold: range +40 | −0.89 / −0.87 / −0.77 | −0.81 / −0.70 / −0.64 | −0.82 / −0.81 / −0.71 |
+  | Detector primer + withhold +20 | −0.44 / −0.36 / −0.22 | −0.58 / −0.48 / −0.38 | −0.26 / −0.28 / −0.19 |
+
+  The detector primer fires too rarely to matter for announcers and loses where it fires most (under 1 entry a day: about
+  1.5 alarms a day). Withholding trades TIR for t<70 at the dial's rate or worse. With field-state signals showing
+  nothing, the in-engine port is not worth building for (a) or (b). Not yet rescored against the stock dial (job 598).
+  Evidence: `runs/2026-12-06-c47/` (`c47_score.txt`).
 
 ## C49 · Slow RC fed only on oref's non-meal steps
 Proposed by trio for Pete (2026-12-06). Slow RC and oref's autosens start from the same per-5-min signal (glucose change
