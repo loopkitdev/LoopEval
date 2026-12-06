@@ -55,6 +55,20 @@ public struct LowResponseModel: Codable, Sendable {
     /// Effect per unit of size = scheduled ISF (insulin-like defenses: unlogged or regenerated corrections) instead of CSF.
     public var useISF: Bool? = nil
 
+    /// Rate form (defense v2, ice's per-person field traits): the defense is an ICE rate, not hazard × size.
+    /// r(state) = max(k · max(0, onset − proj), push if 70 ≤ CGM < 100 and trend ≤ −1) mg/dL/h, with
+    /// proj = CGM − isf · (IOB − iobBase), clamped at proj ≥ onset − maxDepth. Expected mode only: each step adds
+    /// r(counterfactual) − r(field), spread by `kernel` (which should integrate to 1).
+    public var hinge: Hinge? = nil
+    public struct Hinge: Codable, Sendable {
+        public var onset: Double
+        public var k: Double            // mg/dL/h per mg/dL of projected departure below onset
+        public var push: Double         // mg/dL/h while 70-100 and falling >= 1 mg/dL/min
+        public var isf: Double          // isf_tdd (mg/dL/U)
+        public var iobBase: Double      // basal-level IOB (U)
+        public var maxDepth: Double     // mg/dL below onset where the ramp stops growing
+    }
+
     public struct Anticipation: Codable, Sendable {
         public var a: Double
         public var p0: Double
@@ -136,7 +150,22 @@ final class LowResponseState {
     /// Decide at step `t` from the counterfactual's own state.
     func step(t: Date, bg: Double, trend: Double, iobn: Double, night: Bool, csf: Double,
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
-              fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan) {
+              fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
+              iob: Double = .nan, fieldIob: Double = .nan) {
+        if let hg = model.hinge {
+            func rate(_ bg: Double, _ tr: Double, _ iob: Double) -> Double {
+                guard bg.isFinite, iob.isFinite, bg < model.gateBg else { return 0 }
+                let proj = max(bg - hg.isf * (iob - hg.iobBase), hg.onset - hg.maxDepth)
+                var r = hg.k * max(0, hg.onset - proj)
+                if bg >= 70 && bg < 100 && tr.isFinite && tr <= -1 { r = max(r, hg.push) }
+                return r
+            }
+            let dtH = 5.0 / 60.0
+            let a = rate(bg, trend, iob) * dtH, f = rate(fieldBg, fieldTrend, fieldIob) * dtH
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
         if model.expected ?? false {
             guard let m = model.meanSize else { return }
             let unit = (model.useISF ?? false) ? isf : (model.mgdlPerGram ?? csf)
