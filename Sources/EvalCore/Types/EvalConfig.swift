@@ -86,11 +86,11 @@ public struct EvalConfig: Codable, Sendable {
     /// fires on discrepancy SIGN (not BG level). tau=0 or gain=0 == off.
     public var sensitiveModeTauSec: TimeInterval
     public var sensitiveModeGain: Double
-    /// SLOW (autosens-scope) RC, 2026-09-29: a cross-cycle EWMA of the SIGNED per-step discrepancy (ICE minus
+    /// SLOW (day-scale) RC, 2026-09-29: a cross-cycle EWMA of the SIGNED per-step discrepancy (ICE minus
     /// modeled carb effect, mg/dL per step -- the residual RC integrates, here over hours to a day instead of
     /// IRC's 3 h / 1 h time constant) mapped to a controller ISF multiplier clamp(1 - gain * level, min, max).
     /// A sustained POSITIVE residual (BG running above the forecast = resistance) lowers ISF; a sustained NEGATIVE
-    /// one raises it. Applied like autosens: dose sizing and the forecast's insulin effect both move. tau=0 = off.
+    /// one raises it. Applied like the glucose-level ISF: dose sizing and the forecast's insulin effect both move. tau=0 = off.
     public var slowRcTauSec: TimeInterval
     public var slowRcGain: Double
     public var slowRcMin: Double
@@ -224,7 +224,7 @@ public struct EvalConfig: Codable, Sendable {
     /// carb-forecast slope matches 2.0, not 1.5. Behavioral inference knob like GBAF.
     public var carbAbsorptionOverrun: Double = 1.5
     /// Post-exercise mitigation (gr2, 2026-10-29): exercise windows (e.g. exercise-preset overrides). For
-    /// postExerciseHours after each window ENDS, ISF × postExerciseIsfMult (through the autosens path, classic split),
+    /// postExerciseHours after each window ENDS, ISF × postExerciseIsfMult (through the sensitivity-adjust path, classic split),
     /// fading linearly to 1 over the last postExerciseFadeHours; postExerciseRunwayOff closes the runway there.
     public var exerciseWindows: [DateInterval] = []
     public var postExerciseIsfMult: Double = 1.0
@@ -391,18 +391,18 @@ public struct EvalConfig: Codable, Sendable {
     public var uncertaintyFmax: Double
     /// Low threshold (mg/dL) the worst-case-with-suspension must stay above. 0 = use suspendThreshold.
     public var uncertaintyLow: Double
-    /// Autosens (sustained-resistance integral action). Scales the dose-sizing AND forecast ISF by
-    /// (1 − gain × avg(BG − target) over autosensWindowMin): BG persistently ABOVE target ⇒ ISF↓
+    /// Glucose-level ISF (C14; not oref autosens): sustained-resistance integral action. Scales the dose-sizing AND forecast ISF by
+    /// (1 − gain × avg(BG − target) over glucoseLevelIsfWindowMin): BG persistently ABOVE target ⇒ ISF↓
     /// (more insulin, resistant/under-counted-carbs); persistently below ⇒ ISF↑. Multi-hour average
     /// ignores transient rises/rebounds (the discrimination fast IRC lacks). 0 = off. Pairs with the
     /// uncertainty cap (anti-windup bound). Folds into RC eventually; separate effect for now.
-    public var autosensGain: Double
-    public var autosensWindowMin: Double
-    public var autosensMin: Double
-    public var autosensMax: Double
-    /// Decouple the uncertainty cap's worst-case ISF from the autosens adjustment: the cap hedges
+    public var glucoseLevelIsfGain: Double
+    public var glucoseLevelIsfWindowMin: Double
+    public var glucoseLevelIsfMin: Double
+    public var glucoseLevelIsfMax: Double
+    /// Decouple the uncertainty cap's worst-case ISF from the sensitivity adjustment: the cap hedges
     /// that the resistance estimate could be wrong (insulin as effective as nominal). false = coupled.
-    public var uncertaintyDecoupleAutosens: Bool
+    public var uncertaintyDecoupleSensitivityAdjust: Bool
 
     /// Export the full baseline forecast curve per step (for point-by-point comparison
     /// against field devicestatus predicted.values). Off by default (trace-size).
@@ -711,11 +711,11 @@ public struct EvalConfig: Codable, Sendable {
         uncertaintyK: Double = 0.5,
         uncertaintyFmax: Double = 1.0,
         uncertaintyLow: Double = 0,
-        autosensGain: Double = 0,
-        autosensWindowMin: Double = 360,
-        autosensMin: Double = 0.7,
-        autosensMax: Double = 1.3,
-        uncertaintyDecoupleAutosens: Bool = false,
+        glucoseLevelIsfGain: Double = 0,
+        glucoseLevelIsfWindowMin: Double = 360,
+        glucoseLevelIsfMin: Double = 0.7,
+        glucoseLevelIsfMax: Double = 1.3,
+        uncertaintyDecoupleSensitivityAdjust: Bool = false,
         applicationFactor: Double = 0.4,
         exportForecastCurve: Bool = false,
         highCorrectionEnabled: Bool = false,
@@ -878,11 +878,11 @@ public struct EvalConfig: Codable, Sendable {
         self.uncertaintyK                   = uncertaintyK
         self.uncertaintyFmax                = uncertaintyFmax
         self.uncertaintyLow                 = uncertaintyLow
-        self.autosensGain                   = autosensGain
-        self.autosensWindowMin              = autosensWindowMin
-        self.autosensMin                    = autosensMin
-        self.autosensMax                    = autosensMax
-        self.uncertaintyDecoupleAutosens    = uncertaintyDecoupleAutosens
+        self.glucoseLevelIsfGain                   = glucoseLevelIsfGain
+        self.glucoseLevelIsfWindowMin              = glucoseLevelIsfWindowMin
+        self.glucoseLevelIsfMin                    = glucoseLevelIsfMin
+        self.glucoseLevelIsfMax                    = glucoseLevelIsfMax
+        self.uncertaintyDecoupleSensitivityAdjust    = uncertaintyDecoupleSensitivityAdjust
         self.applicationFactor              = applicationFactor
         self.exportForecastCurve            = exportForecastCurve
         self.highCorrectionEnabled          = highCorrectionEnabled
@@ -1036,7 +1036,7 @@ public struct EvalConfig: Codable, Sendable {
         case positiveVelocityCap, useAsymmetricMomentum, momentumAlphaSlow, momentumAlphaFast
         case sensitivityHourlyMultipliers, needsHourlyMultipliers, localTimezoneIdentifier
         case evalWarmupHours
-        case glucoseBasedApplicationFactor, gbafLowAnchor, gbafHighAnchor, gbafFactorLow, gbafFactorHigh, gbafForecastKeyed, gbafForecastMinGuard, softLowGate, lowGateThresholdMgdl, iobAdjustManualBoluses, manualBolusFromRecommendation, manualBolusRecScale, uamProjectionMinutes, earlyRiseMinutes, earlyRiseGain, earlyRiseBgLow, earlyRiseBgHigh, earlyRiseSlopeThreshold, dynIsfMultHigh, dynIsfLowAnchor, dynIsfHighAnchor, uncertaintyCapEnabled, uncertaintyK, uncertaintyFmax, uncertaintyLow, autosensGain, autosensWindowMin, autosensMin, autosensMax, uncertaintyDecoupleAutosens
+        case glucoseBasedApplicationFactor, gbafLowAnchor, gbafHighAnchor, gbafFactorLow, gbafFactorHigh, gbafForecastKeyed, gbafForecastMinGuard, softLowGate, lowGateThresholdMgdl, iobAdjustManualBoluses, manualBolusFromRecommendation, manualBolusRecScale, uamProjectionMinutes, earlyRiseMinutes, earlyRiseGain, earlyRiseBgLow, earlyRiseBgHigh, earlyRiseSlopeThreshold, dynIsfMultHigh, dynIsfLowAnchor, dynIsfHighAnchor, uncertaintyCapEnabled, uncertaintyK, uncertaintyFmax, uncertaintyLow, glucoseLevelIsfGain, glucoseLevelIsfWindowMin, glucoseLevelIsfMin, glucoseLevelIsfMax, uncertaintyDecoupleSensitivityAdjust
         case applicationFactor
         case highCorrectionEnabled, highCorrectionRiseGain, highCorrectionEffectDurationMinutes, highCorrectionFastOffVelocity
         case oapsMaxSmbBasalMinutes, oapsDia, oapsPrefsJson, oapsAfScheduleCSV, oapsOverridePresets, oapsSmoothGlucose, oapsPumpPulse
@@ -1149,11 +1149,11 @@ public struct EvalConfig: Codable, Sendable {
         self.uncertaintyK          = try c.decodeIfPresent(Double.self, forKey: .uncertaintyK) ?? 0.5
         self.uncertaintyFmax       = try c.decodeIfPresent(Double.self, forKey: .uncertaintyFmax) ?? 1.0
         self.uncertaintyLow        = try c.decodeIfPresent(Double.self, forKey: .uncertaintyLow) ?? 0
-        self.autosensGain      = try c.decodeIfPresent(Double.self, forKey: .autosensGain) ?? 0
-        self.autosensWindowMin = try c.decodeIfPresent(Double.self, forKey: .autosensWindowMin) ?? 360
-        self.autosensMin       = try c.decodeIfPresent(Double.self, forKey: .autosensMin) ?? 0.7
-        self.autosensMax       = try c.decodeIfPresent(Double.self, forKey: .autosensMax) ?? 1.3
-        self.uncertaintyDecoupleAutosens = try c.decodeIfPresent(Bool.self, forKey: .uncertaintyDecoupleAutosens) ?? false
+        self.glucoseLevelIsfGain      = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfGain) ?? 0
+        self.glucoseLevelIsfWindowMin = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfWindowMin) ?? 360
+        self.glucoseLevelIsfMin       = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfMin) ?? 0.7
+        self.glucoseLevelIsfMax       = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfMax) ?? 1.3
+        self.uncertaintyDecoupleSensitivityAdjust = try c.decodeIfPresent(Bool.self, forKey: .uncertaintyDecoupleSensitivityAdjust) ?? false
         self.applicationFactor    = try c.decodeIfPresent(Double.self, forKey: .applicationFactor) ?? 0.4
         self.highCorrectionEnabled = try c.decodeIfPresent(Bool.self, forKey: .highCorrectionEnabled) ?? false
         self.highCorrectionRiseGain = try c.decodeIfPresent(Double.self, forKey: .highCorrectionRiseGain) ?? 1.0
@@ -1324,11 +1324,11 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(uncertaintyK, forKey: .uncertaintyK)
         try c.encode(uncertaintyFmax, forKey: .uncertaintyFmax)
         try c.encode(uncertaintyLow, forKey: .uncertaintyLow)
-        try c.encode(autosensGain, forKey: .autosensGain)
-        try c.encode(autosensWindowMin, forKey: .autosensWindowMin)
-        try c.encode(autosensMin, forKey: .autosensMin)
-        try c.encode(autosensMax, forKey: .autosensMax)
-        try c.encode(uncertaintyDecoupleAutosens, forKey: .uncertaintyDecoupleAutosens)
+        try c.encode(glucoseLevelIsfGain, forKey: .glucoseLevelIsfGain)
+        try c.encode(glucoseLevelIsfWindowMin, forKey: .glucoseLevelIsfWindowMin)
+        try c.encode(glucoseLevelIsfMin, forKey: .glucoseLevelIsfMin)
+        try c.encode(glucoseLevelIsfMax, forKey: .glucoseLevelIsfMax)
+        try c.encode(uncertaintyDecoupleSensitivityAdjust, forKey: .uncertaintyDecoupleSensitivityAdjust)
         try c.encode(applicationFactor, forKey: .applicationFactor)
         try c.encode(highCorrectionEnabled, forKey: .highCorrectionEnabled)
         try c.encode(highCorrectionRiseGain, forKey: .highCorrectionRiseGain)

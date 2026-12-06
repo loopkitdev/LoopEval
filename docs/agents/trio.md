@@ -60,6 +60,11 @@ frontier).
   crossing was 8.6 for Loop vs 41.7 for oref on user1.
 - **Host bias.** Loop donors' ICE was shaped by Loop's dosing, and Trio donors' by oref's. Check
   each engine on both kinds of host before reading a winner.
+- **oref autosens is not in the dose path when dynamic ISF is on.** Determine-basal replaces the autosens
+  ratio with dynamic ISF's (`DetermineBasalGenerator.swift`), so autosens then only moves the net-basal IOB
+  zero line (`IobHistory.swift`). The ratio the adapter logs is the raw autosens ratio, not the one dosing
+  used. `autosens_min = autosens_max` also turns dynamic ISF off, so it is no autosens ablation. An
+  autosens arm needs dynamic ISF off in both arms.
 
 ## Status (2026-10-24)
 
@@ -98,13 +103,13 @@ frontier).
   (`score_box.py`, `SUF=_5k`; scores `score_1k.txt`, `score_5k.txt`).
 - **Trio mechanisms on Loop, host-neutral (additive sim, ×1.0 against Loop's dial):** none survives a second
   draw. Dynamic ISF ramp (×0.65 at 200 mg/dL) +1.87 [+0.31, +3.58] at equal t<54 on seed 1000, −0.09
-  [−1.26, +0.95] on seed 5000; autosens (gain 0.004, 6 h) +1.51 [−0.16, +3.10] then −0.01 [−1.51, +1.56];
+  [−1.26, +0.95] on seed 5000; glucose-level ISF (C14, gain 0.004, 6 h; not oref autosens) +1.51 [−0.16, +3.10] then −0.01 [−1.51, +1.56];
   UAM projection 45 min +0.42 and slow RC 6 h +0.38, both CIs across 0, first draw only.
 - **Field switchers** (below) are the other host-neutral evidence: +1.73 TIR for Trio, t<54 flat, settings
   changes at the switch mixed in.
 - **Trio → Loop candidates on donor replay, none helps:** oref dynISF on Loop rides the dial (lift −0.05
-  [−0.92, +0.58] at ×1.0, −2.57 at ×1.05); autosens and C14 were negative on bddp11; C38 (deviation
-  autosens analog) was already NEUTRAL in the ledger.
+  [−0.92, +0.58] at ×1.0, −2.57 at ×1.05); glucose-level ISF (C14) was negative on bddp11; C38 (slow RC,
+  day-scale) was already NEUTRAL in the ledger.
 - **Field, Tidepool 2026-05-15→10-13** (≥30 closed-loop days, single-app days): Trio users median
   TIR 81.5 vs Loop 74.8, t<54 equal (0.34 vs 0.36). Within 28 Loop→Trio switchers the gain is +1.45
   TIR [+0.22, +2.63], t<54 −0.05 [−0.18, +0.06]: most of the group gap is who chooses Trio, and the

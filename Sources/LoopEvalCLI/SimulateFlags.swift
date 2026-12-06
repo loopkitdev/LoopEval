@@ -432,7 +432,7 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Cross-cycle sensitive-mode time constant (MINUTES): an EWMA of recent NEGATIVE discrepancies decays at this tau and raises effective ISF on future cycles to prevent a delayed SECOND low. 0 = off. Try 60-360.")
     var candidateSensitiveModeTauMin: Double = 0
 
-    @Option(name: .long, help: "SLOW (autosens-scope) RC time constant, minutes: EWMA of the SIGNED per-step forecast residual (the quantity RC integrates over 3 h) over hours to a day. 0 = off. Try 360 (6 h) or 1440 (24 h).")
+    @Option(name: .long, help: "SLOW (day-scale) RC time constant, minutes: EWMA of the SIGNED per-step forecast residual (the quantity RC integrates over 3 h) over hours to a day. 0 = off. Try 360 (6 h) or 1440 (24 h).")
     var candidateSlowRcTauMin: Double = 0
 
     @Option(name: .long, help: "Slow RC gain: controller ISF multiplier = clamp(1 - gain * level, min, max), level in mg/dL per 5-min step. Sustained +1 mg/dL/step (BG above forecast = resistance) at gain 0.1 -> ISF x0.9. Try 0.1-0.2.")
@@ -543,19 +543,19 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Uncertainty cap low threshold (mg/dL) the worst-case-with-suspension must stay above. 0 = use the suspend threshold.")
     var candidateUncertaintyLow: Double = 0
 
-    @Option(name: .long, help: "Autosens gain: scale dose-sizing AND forecast ISF by (1 − gain × avg(BG−target) over the autosens window). Sustained high → ISF↓ (more insulin, resistance/under-counted carbs); sustained low → ISF↑. Multi-hour average ignores transient rises (the discrimination IRC lacks). 0 = off. Try ~0.002-0.006.")
-    var candidateAutosensGain: Double = 0
+    @Option(name: .long, help: "Glucose-level ISF gain (C14; not oref autosens): scale dose-sizing AND forecast ISF by (1 − gain × avg(BG−target) over the window). Sustained high → ISF↓ (more insulin, resistance/under-counted carbs); sustained low → ISF↑. Multi-hour average ignores transient rises (the discrimination IRC lacks). 0 = off. Try ~0.002-0.006.")
+    var candidateGlucoseLevelIsfGain: Double = 0
 
-    @Option(name: .long, help: "Autosens window (minutes) for the sustained BG−target average. Default 360 (6h). Longer = slower/more-sustained.")
-    var candidateAutosensWindowMin: Double = 360
+    @Option(name: .long, help: "Glucose-level ISF window (minutes) for the sustained BG−target average. Default 360 (6h). Longer = slower/more-sustained.")
+    var candidateGlucoseLevelIsfWindowMin: Double = 360
 
-    @Option(name: .long, help: "Autosens min ISF ratio (most resistant). Default 0.7.")
-    var candidateAutosensMin: Double = 0.7
+    @Option(name: .long, help: "Glucose-level ISF min ratio (most resistant). Default 0.7.")
+    var candidateGlucoseLevelIsfMin: Double = 0.7
 
-    @Option(name: .long, help: "Autosens max ISF ratio (most sensitive). Default 1.3.")
-    var candidateAutosensMax: Double = 1.3
+    @Option(name: .long, help: "Glucose-level ISF max ratio (most sensitive). Default 1.3.")
+    var candidateGlucoseLevelIsfMax: Double = 1.3
 
-    @Flag(name: .long, help: "Decouple the uncertainty cap's worst-case from autosens: when autosens lowers ISF (resistant), the cap still hedges that insulin could be as effective as nominal (the resistance estimate may be wrong) — refuses dangerous doses while letting autosens be aggressive where it's safe even if wrong.")
+    @Flag(name: .long, help: "Decouple the uncertainty cap's worst-case from the glucose-level ISF: when it lowers ISF (resistant), the cap still hedges that insulin could be as effective as nominal (the resistance estimate may be wrong) — refuses dangerous doses while letting it be aggressive where it's safe even if wrong.")
     var candidateUncertaintyDecouple: Bool = false
 
     @Flag(name: .long, help: "Enable candidate asymmetric HIGH correction: rise-only BG-addition driven by the positive retrospective discrepancy, with a fast-off velocity gate (turns off fast on a downtrend).")
@@ -962,10 +962,10 @@ extension SimulateCommand {
     var candidateUncertaintyK: Double { get { loopExperiments.candidateUncertaintyK } set { loopExperiments.candidateUncertaintyK = newValue } }
     var candidateUncertaintyFmax: Double { get { loopExperiments.candidateUncertaintyFmax } set { loopExperiments.candidateUncertaintyFmax = newValue } }
     var candidateUncertaintyLow: Double { get { loopExperiments.candidateUncertaintyLow } set { loopExperiments.candidateUncertaintyLow = newValue } }
-    var candidateAutosensGain: Double { get { loopExperiments.candidateAutosensGain } set { loopExperiments.candidateAutosensGain = newValue } }
-    var candidateAutosensWindowMin: Double { get { loopExperiments.candidateAutosensWindowMin } set { loopExperiments.candidateAutosensWindowMin = newValue } }
-    var candidateAutosensMin: Double { get { loopExperiments.candidateAutosensMin } set { loopExperiments.candidateAutosensMin = newValue } }
-    var candidateAutosensMax: Double { get { loopExperiments.candidateAutosensMax } set { loopExperiments.candidateAutosensMax = newValue } }
+    var candidateGlucoseLevelIsfGain: Double { get { loopExperiments.candidateGlucoseLevelIsfGain } set { loopExperiments.candidateGlucoseLevelIsfGain = newValue } }
+    var candidateGlucoseLevelIsfWindowMin: Double { get { loopExperiments.candidateGlucoseLevelIsfWindowMin } set { loopExperiments.candidateGlucoseLevelIsfWindowMin = newValue } }
+    var candidateGlucoseLevelIsfMin: Double { get { loopExperiments.candidateGlucoseLevelIsfMin } set { loopExperiments.candidateGlucoseLevelIsfMin = newValue } }
+    var candidateGlucoseLevelIsfMax: Double { get { loopExperiments.candidateGlucoseLevelIsfMax } set { loopExperiments.candidateGlucoseLevelIsfMax = newValue } }
     var candidateUncertaintyDecouple: Bool { get { loopExperiments.candidateUncertaintyDecouple } set { loopExperiments.candidateUncertaintyDecouple = newValue } }
     var candidateHighCorrection: Bool { get { loopExperiments.candidateHighCorrection } set { loopExperiments.candidateHighCorrection = newValue } }
     var candidateHighCorrectionRiseGain: Double { get { loopExperiments.candidateHighCorrectionRiseGain } set { loopExperiments.candidateHighCorrectionRiseGain = newValue } }

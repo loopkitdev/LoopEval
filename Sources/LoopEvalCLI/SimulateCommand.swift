@@ -137,11 +137,11 @@ struct SimulateCommand: AsyncParsableCommand {
             uncertaintyK: candidateUncertaintyK,
             uncertaintyFmax: candidateUncertaintyFmax,
             uncertaintyLow: candidateUncertaintyLow,
-            autosensGain: candidateAutosensGain,
-            autosensWindowMin: candidateAutosensWindowMin,
-            autosensMin: candidateAutosensMin,
-            autosensMax: candidateAutosensMax,
-            uncertaintyDecoupleAutosens: candidateUncertaintyDecouple,
+            glucoseLevelIsfGain: candidateGlucoseLevelIsfGain,
+            glucoseLevelIsfWindowMin: candidateGlucoseLevelIsfWindowMin,
+            glucoseLevelIsfMin: candidateGlucoseLevelIsfMin,
+            glucoseLevelIsfMax: candidateGlucoseLevelIsfMax,
+            uncertaintyDecoupleSensitivityAdjust: candidateUncertaintyDecouple,
             applicationFactor: effCandidateAppFactor,
             highCorrectionEnabled: candidateHighCorrection,
             highCorrectionRiseGain: candidateHighCorrectionRiseGain,
@@ -254,7 +254,7 @@ struct SimulateCommand: AsyncParsableCommand {
             momentumAlphaSlow: candidateMomentumAlphaSlow,
             momentumAlphaFast: candidateMomentumAlphaFast
         )
-        // Slow (autosens-scope) RC: set post-construction for the same reason as the block below.
+        // Slow (day-scale) RC: set post-construction for the same reason as the block below.
         candidateConfig.slowRcTauSec = candidateSlowRcTauMin * 60
         candidateConfig.slowRcGain = candidateSlowRcGain
         candidateConfig.slowRcMin = candidateSlowRcMin
