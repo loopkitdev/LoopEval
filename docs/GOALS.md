@@ -94,7 +94,7 @@ burden condition so it can't be met by helping announcers alone.
 
 | | Milestone | Owner |
 |---|---|---|
-| M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum. **Done 2026-12-05 on the broad bed** (E63, `docs/handoffs/2026-12-05-all-m1-baseline.md`): current Loop 67.7 central / 63.8 stress / 48.7 no-entry (re-pooled after the window fix, 58bd2cae); the model-based estimator is still owed | frontier |
+| M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum. **Done 2026-12-05 on the broad bed** (E63, `docs/handoffs/2026-12-05-all-m1-baseline.md`): Current Loop (stock: pre-gr2, standard RC, no slow RC, no GBAF) 66.6 central / 62.0 stress / 45.4 no-entry; as deployed (each donor's own IRC/GBAF) 67.7 / 63.8 / 48.7 (feabe56f); the model-based estimator is still owed | frontier |
 | M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
 | M3 | Central and stress cases above 70% under the guard, non-announcers gaining most, on field-calibrated replay and the natural-experiment holdout; the no-entry stretch reported | all |
 
