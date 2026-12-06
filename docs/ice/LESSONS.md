@@ -3897,3 +3897,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       moments come from automatic dosing away from the person's boluses (Loop answering rises nobody bolused for) and
       fewer from boluses. To check: high-automatic episodes with no person bolus in the 2 h before, per day, and the lows
       after them, field vs generated, top quarter vs rest.
+
+261. **In the top quarter, generated rises that nobody bolused for start lower and turn over sooner; a third of them end
+    in a low against an eighth in the field. They make up about a third of that quarter's excess lows.** unbol.py
+    (runs/2026-12-01-ice-levels, simbox job 601; mu training 3, the edits' 13-day pre windows, clean mask both sides).
+    Episode: 30-min mean automatic delivery ≥ 2× typical (TDD/24), no person bolus in the prior 2 h, 2 h refractory; a
+    low follows if glucose < 70 within 3 h. Per person per clean day, median person, field / generated:
+    | | episodes / day | share ending in a low | lows after episodes / day | lows / day | lows with an episode in the prior 3 h |
+    |---|---|---|---|---|---|
+    | top quarter | 1.09 / 1.79 | 12% / 32% | 0.11 / 0.51 | 1.13 / 2.28 | 13% / 21% |
+    | rest | 1.09 / 1.24 | 6% / 9% | 0.09 / 0.10 | 1.09 / 0.85 | 8% / 13% |
+    - Episode start, top quarter field / generated (mean): glucose 161 / 140, 30-min rise +37 / +40, IOB 2.35 / 1.72×
+      typical, automatic 2.37 / 2.65×; nadir in the next 3 h 108 / 83. The rest: 177 / 160, +41 / +37, nadir 120 / 113.
+    - Per-person gap in episode rate tracks excess t<70: Spearman +0.34 (247 people). At 1.5× typical the same picture
+      (share ending in a low 12% / 27% top, 8% / 8% rest; ρ +0.24).
+    - Read: Loop answers these rises the same way on both sides (lesson 260). The generated ones in the top quarter start
+      from lower glucose and do not carry on: glucose turns down while the automatic insulin is still acting, so the dose
+      that matched the rise becomes a low. That accounts for about 0.4 of the 1.15 extra lows a day. Not yet shown whether
+      the generated rise is shorter in ICE (a smaller or briefer unannounced meal) or the same ICE starting lower. Next: ICE
+      over the 3 h after each episode start, field vs generated.
