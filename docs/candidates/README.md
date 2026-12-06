@@ -57,7 +57,7 @@ hash have no surviving traces.
 | [C11](#c11-uncertainty-cap-dosing) | Uncertainty-cap dosing | pull-back (risk-bounded) | scored (bddp11) | **WORSE** at every k (−0.11 … −0.16) — closed |
 | [C12](#c12-learned-circadian-needs-schedule-hourly-insulin-needs) | Learned circadian needs schedule | learned | scored (bddp11, holdout; **reviewed on 9 beds, [E54](#e54--review-of-c12-and-c19-on-every-90-day-bed)**) | **WORSE** in-sample and holdout (k=1: −5.3 TIR / +0.96 t54 on holdout). Review: WORSE on holdout on 5 of 7 scoreable beds, 0 IMPROVES; −4…−9 TIR at op on announcers — **closure confirmed on every bed type** |
 | [C13](#c13-basal--isf-decoupling) | Basal × ISF decoupling | dial-like (2-D) | scored once (ns3) | small lift band (+0.056 max), unfollowed |
-| [C14](#c14-autosens-term) | Autosens (multi-hour BG-vs-target) | learned (short memory) | built, unswept | — |
+| [C14](#c14--glucose-level-isf-multi-hour-mean-bg-vs-target) | Glucose-level ISF (multi-hour mean BG vs target) | learned (short memory) | built, unswept | — |
 | [C15](#c15-rc-window-knobs) | RC window knobs (retro / duration) | dial-like | scored (panel) | no lift; dur120 harmful |
 | [C16](#c16-manual-bolus-rec-scaling) | Manual-bolus rec scaling | announcer behaviour | scored | +0.185 ISF-dial → +0.036 needs-dial (cautionary case) |
 | [C17](#c17-oref-as-candidate-engine) | oref/OpenAPS as candidate engine | engine | scored (40 pilot donors, 2 Trio hosts, 112 additive people) | **Host-dependent in replay** — each engine wins on its own host (Loop donors −4.1 TIR at equal t<54; Trio hosts +18.2 / +15.6). Host-neutral: additive sim **oref 3–5 TIR behind at equal t<54** (Trio 1.0.2 defaults; replicated on a second draw); field Loop→Trio switchers +1.7 TIR, t<54 flat |
@@ -94,7 +94,7 @@ hash have no surviving traces.
 | [C36](#c36--basal-lock-loop-and-learn) | Basal Lock (Loop and Learn): above 220 / 250 mg/dL a sub-scheduled temp basal is raised to scheduled | dose-more, level-gated, output-side | scored (9 beds) | **NEUTRAL / dial-like** — +0.001, Δt54@op +0.04 for +0.3 TIR; where it fires it adds severe lows (bddp08 +0.17 [+0.04,+0.27], bddp10 +0.05) — closed |
 | [C37](#c37--negative-insulin-damper-loop-and-learn) | Negative Insulin Damper (Loop and Learn): forecast rises damped by the predicted rise from negative insulin | pull-back, state-driven, forecast-side | scored (9 beds) | **largest mean severe-lows reduction of any single mechanism (Δt54@op −0.079 at −0.17 TIR), 2 IMPROVES / 0 WORSE, and it does NOT carry the band's announcer harm (bddp06 −0.15)**; CI on the mean +0.0225 [−0.0014,+0.0608], P 0.91 — one bed short of clearing. Stack + 90 d running (E48) |
 | [M10](#m10--lift-as-per-setting-dominance-petes-definition) | *Method*: lift as per-setting dominance — for each stock setting, does SOME candidate setting sit strictly below-and-right of it | — | **measured; verdict rule open** | reorders the ledger: stack / C20 / aIRC / stack+damper beat the person's setting on 5 beds each with margin; licence and damper 4; the σ band (C22/C29/C35) 2; basal lock 0. Point-only counts under-read at 0.05 steps; interpolation over-claims hairlines → interpolate + margin + densify |
-| [C38](#c38--slow-autosens-scope-rc) | Slow (autosens-scope) RC: signed EWMA of the RC residual over 6–24 h → controller ISF multiplier clamp(1 − gain·level, 0.7, 1.3) | adaptive dial, forecast-side | scored (9 beds, E51) | **NEUTRAL on the cohort as a mechanism; IMPROVES with margin on the two beds whose residual is two-sided (bddp06 +0.215, bddp05 +0.074).** On one-signed beds it is the needs dial applied adaptively (bddp11 @op +4.4 TIR / +0.16 t54 along the reference). Cohort mean src6g05 +0.038 [+0.001, +0.090], 3 IMPROVES / 0 WORSE, 2/9 settings beaten with margin. Next: mean-zero (relative) form |
+| [C38](#c38--slow-day-scale-rc) | Slow (day-scale) RC: signed EWMA of the RC residual over 6–24 h → controller ISF multiplier clamp(1 − gain·level, 0.7, 1.3) | adaptive dial, forecast-side | scored (9 beds, E51) | **NEUTRAL on the cohort as a mechanism; IMPROVES with margin on the two beds whose residual is two-sided (bddp06 +0.215, bddp05 +0.074).** On one-signed beds it is the needs dial applied adaptively (bddp11 @op +4.4 TIR / +0.16 t54 along the reference). Cohort mean src6g05 +0.038 [+0.001, +0.090], 3 IMPROVES / 0 WORSE, 2/9 settings beaten with margin. Next: mean-zero (relative) form |
 | [E51](#e51--slow-rc-sweep-and-the-two-bugs-behind-it) | *Experiment*: slow RC, five gain/tau arms, nine beds — after two engine bugs (patch never landed; residual NaN without carbs) and a gain re-calibration | — | done | lift tracks how two-sided the level is (corr 0.73 across 8 beds); the C08 sensitive-mode feed shares the NaN guard — decision pending |
 | [E52](#e52--c08-re-run-with-the-corrected-residual-feed) | *Experiment*: C08 sensitive mode re-run on nine beds + b11_90d after its feed was fixed to update on every cycle, not only carb-active ones | — | done | verdict unchanged: no lift, WORSE on bddp05 / bddp06 / bddp08 at the stronger setting; the fix moved b11_90d's sens from −0.007 to −0.001 (Δt54@op −0.04 → −0.08) |
 | [C39](#c39--daily-habit-forecast-term) | Daily-habit forecast term: g × the mean unexplained 2-h change over the same clock window on the previous 1–7 days, as a forecast offset (mean-zero form primary) | learned-lite (model-free, 7-day memory), forecast-side | scored (9 beds, E53) | **NEUTRAL on the cohort** — evidence-gated mean-zero form 0.000 [−0.017, +0.018], 2 IMPROVES / 1 WORSE; **IMPROVES with margin on bddp05 only** (+0.045; positive-side-only +0.096, best +2.1 TIR / −0.60 t54). The absolute, ungated form is WORSE (−0.107, 5 beds WORSE): pre-dosing on habit makes lows. The strongest-habit bed (bddp09) gets nothing — its dial is free |
@@ -109,12 +109,15 @@ hash have no surviving traces.
 | [E61](#e61--switching-from-irc--gbaf-to-guard--runway) | *Experiment*: what a person running IRC + GBAF sees if they move to guard + runway (189 donors) | — | done | **With gr: IRC off, GBAF on, needs ×1.05–1.10 unless already tight.** Above gr's dial: gr + GBAF +0.45, IRC + GBAF −0.82 in the middle tertile |
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
 | [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
-| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1 on the broad bed (1,055 local donors, mostly v32: **provisional**): current Loop and sc3g10 in the central, stress and bound cases, weighted | — | done (model-based estimator pending) | **Current Loop central 67.7, stress 63.8, bound 48.7 (gap to 70: 2.3).** sc3g10 ×0.95 inside the guard: 67.8 / 64.2 / 51.6, burden ok; ×1.00 reaches 69.9 but fails the guard |
+| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1 on the broad bed (1,055 local donors, mostly v32: **provisional**): current Loop and sc3g10 in the central, stress and bound cases, weighted | — | done (model-based estimator pending) | **Current Loop (stock) central 66.6, stress 62.0, bound 45.4 (gap to 70: 3.4).** sc3g10 lifts +3.5 over the stock dial with entries; ×0.95 inside the guard: 67.8 / 64.2 / 51.6, burden ok; ×1.00 reaches 69.9 but fails the guard |
 | [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Pilot refit: central +3.0, bound +2.7, burden narrowly fails. **Full broad bed: no rule meets the guard; best is uniform ×0.90, +0.87 TIR at equal t<70** |
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
-| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
+| [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | (a), (b) screened on field-state signals (job 597): no lift; port not built; (c) open | **No lift: detector primer +0.01, withholding −0.1 to −0.9; under 1 entry a day −0.2 to −0.3** |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
+| [C49](#c49--slow-rc-fed-only-on-orefs-non-meal-steps) | Slow RC fed only on steps oref's autosens would count as non-meal (no COB, no deviation run begun during absorption or at high IOB, 45 min after entries; positive residual below 80 counts 0), optional median form | adaptive dial, forecast-side | proposed (trio, Pete) | — |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
+| [E66](#e66--broad-bed-rescreen-of-older-candidates-on-gr2) | *Experiment*: 12 older mechanisms on gr2, broad bed (1,028 donors), own entries and no entries | — | done | **Slow RC strongest: +1.1 over gr2 with entries, +0.8 without; with the primer +1.1 / +1.25.** Integral RC +0.7 with entries, −0.5 without; GBAF, UAM, dynamic ISF +0.4…+1.0 in both; glucose-level ISF lifts but concentrates lows. None alone reaches M2 |
+| [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | planned | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -378,8 +381,8 @@ r = 0.76, split-half (even/odd days) r = 0.76, month-1 vs month-2 fitted profile
 30 d grid (`runs/2026-07-18-ns3-basal-isf-grid`): max lift +0.056 at B1.00/S0.80; every
 "more basal" cell negative. Small real band, never followed on other donors.
 
-## C14 · Autosens term
-`--candidate-autosens-gain/-min/-max/-window-min`: scale ISF by (1 − gain·avg(BG−target)) over
+## C14 · Glucose-level ISF (multi-hour mean BG vs target)
+`--candidate-glucose-level-isf-gain/-window-min/-min/-max` (formerly `--candidate-autosens-*`): scale ISF by (1 − gain·avg(BG−target)) over
 a multi-hour window. Built (`c8058d0`), off by default, never swept. Learned-lite (hours of
 memory, no fitting) — a natural "data-needed" baseline for C12.
 
@@ -1587,9 +1590,9 @@ the combination is no better than either alone; under the polyline lift `aircnid
 ledger. The two statistics disagree exactly where a mechanism trades TIR for lows — the same pattern as the damper.
 Combining the two therefore buys the deepest lows reduction on offer, priced in TIR; it is not additional dominance.
 
-## C38 · Slow (autosens-scope) RC
+## C38 · Slow (day-scale) RC
 `--candidate-slow-rc-tau-min T --candidate-slow-rc-gain g` (clamps `--candidate-slow-rc-min/-max`, default 0.7 / 1.3).
-Pete's ask (2026-09-29): aIRC remembers hours at most; consider an autosens-scope RC that can carry a sensitivity shift
+Pete's ask (2026-09-29): aIRC remembers hours at most; consider a day-scale RC that can carry a sensitivity shift
 seen a day ago. Mechanism: every cycle the residual RC integrates — insulin counteraction over the last interval minus
 the carb model's share, zero when no carbs are on board — feeds a signed EWMA with time constant T. The level maps to a
 controller ISF multiplier clamp(1 − g·level, 0.7, 1.3) applied as `extraISFMultiplier`, so it scales the forecast's
@@ -1640,7 +1643,7 @@ Nine beds × five arms (320 traces), E50 multipliers, binary `loop-eval-pinned9`
    and ignored them; the smoke showed 0 / 16 347 dose differences and the gate (identity only) launched anyway. All 252
    traces were `std` under another name — deleted. The gate now requires identity **and** a smoke that differs from std.
 2. **pinned8 — the feed was NaN without carbs.** `candidateDiscrepancy` (ICE − carbEffect) is only finite when the
-   carb-effect curve has a bracket at t; on bddp11 that is 2.6 % of cycles (COB>0 on 1.0 %). An "autosens-scope" level that
+   carb-effect curve has a bracket at t; on bddp11 that is 2.6 % of cycles (COB>0 on 1.0 %). A day-scale level that
    updates during meals only. Fixed (pinned9) by feeding ICE − (carbEffect finite ? carbEffect : 0). Identity for every
    other arm unchanged (gate: counter / delivery / dose 0.0 vs archived).
    **Open decision for Pete:** the C08 sensitive-mode level (`--candidate-sensitive-mode-*`, arms `sens`/`sens2`/`uam90sens`)
@@ -1991,8 +1994,8 @@ The same shift right as E59's frontier, slightly larger. At needs ×1.05 runway 
 ## C41 · oref-style dynISF ramp on Loop
 `--candidate-dynisf-mult-high 0.65`: Trio's dose-sizing dynISF as a level ramp on Loop's ISF (trio role, 40 v32 pilot
 donors, `runs/2026-10-24-trio-pilot/`). Lift −0.05 [−0.92, +0.58] at ×1.0, −2.57 [−4.25, −1.48] at ×1.05: it moves
-along the needs dial. **NEUTRAL.** Autosens and C14 were negative on bddp11; C38 is already NEUTRAL. Host-neutral check on the additive simulator
-(2 draws × 112 people): dynISF +1.87 [+0.31, +3.58] and autosens +1.51 on the first draw, −0.09 / −0.01 on the second —
+along the needs dial. **NEUTRAL.** Glucose-level ISF (C14) was negative on bddp11; C38 is already NEUTRAL. Host-neutral check on the additive simulator
+(2 draws × 112 people): dynISF +1.87 [+0.31, +3.58] and glucose-level ISF (C14) +1.51 on the first draw, −0.09 / −0.01 on the second —
 NEUTRAL there too; UAM projection (C05) and slow RC neutral.
 
 ## C42 · Faster carb expiry on guard + runway
@@ -2180,18 +2183,23 @@ Weighted median TIR / weighted t<70, `weight_cal`. Central = each person's own e
 | | central | stress | bound | GOALS |
 |---|---|---|---|---|
 | Field record, real entries | 68.0 / 2.54 | — | — | — |
-| Current Loop | 67.7 / 2.90 | 63.8 / 2.9 | 48.7 / 2.84 | — |
-| sc3g10 ×0.95 | 67.8 / 2.53 | 64.2 / 2.7 | 51.6 / 3.49 | guard ok, burden ok (+2.8 automated vs +0.1 central); below 70 |
+| Current Loop (stock: standard RC, no integral RC, no GBAF) | 66.6 / 2.74 | 62.0 / 2.6 | 45.4 / 2.13 | — |
+| Loop as deployed (each donor's config: integral RC for ~300, GBAF for ~240) | 67.7 / 2.90 | 63.8 / 2.9 | 48.7 / 2.84 | fails the guard (t<70 above stock) |
+| sc3g10 ×0.95 | 67.8 / 2.53 | 64.2 / 2.7 | 51.6 / 3.49 | guard ok, burden ok (+6.2 automated vs +1.2 central); below 70 |
 | sc3g10 ×1.00 | 69.9 / 3.56 | 66.5 / 3.7 | 53.6 / 4.23 | fails the guard |
 
-- **The gap:** current Loop at today's announcing is 2.3 points below 70; the replay with entries sits 0.3 below the
-  field record. M2 (halfway) is 68.9 in the central case with the burden condition met.
+- **The gap:** current Loop at today's announcing is 3.4 points below 70 (stress 8.0). M2 (halfway) is 68.3 in the
+  central case with the burden condition met. Loop as deployed with entries sits 0.3 below the field record.
+- **Lift over the stock dial** (TIR at equal weighted t<70, job 598's dial ×0.90–1.10; `stocklift.txt`): with entries,
+  Loop as deployed +1.84 [+1.52, +2.22] and sc3g10 +3.46 [+2.94, +3.95] at ×0.95, +3.49 at ×1.00; without entries, Loop
+  as deployed +0.3 and sc3g10 +1.5 / +3.1 / +4.3 at ×0.95 / 1.00 / 1.05. Spent at the guard (t<70 2.74), sc3g10's
+  central case reaches about M2.
 - **Shift curve** (everyone keeps a fraction f of their own entries), current Loop: f = 1 / 0.5 / 0.25 / 0 gives
-  67.7 / 57.7 / 54.0 / 48.7. Half the entries cost 10 points; the last quarter 5.
-- **By boluses a day** (central / bound, current Loop): < 3: 60.4 / 52.6; 3–4: 62.6 / 47.3; 4–6: 67.9 / 48.8;
-  > 6: 73.9 / 46.2. Without entries everyone lands near 46–53; the people who bolus most lose 28 points.
+  66.6 / 55.3 / 51.1 / 45.4. Half the entries cost 11 points; the last quarter 6.
+- **By boluses a day** (central / bound, current Loop): < 3: 55.8 / 48.0; 3–4: 61.9 / 46.1; 4–6: 67.3 / 45.8;
+  > 6: 73.1 / 43.0. Without entries everyone lands near 43–48; the people who bolus most lose 30 points.
 - **Other weights:** with `weight_eng` every number is about 5 points higher (central current Loop 73.9).
-- **Selection sensitivity** (research's `sens.py` / `hh.py`): the central median below 70 is fragile, Γ* 1.27 (a hidden
+- **Selection sensitivity** (on Loop as deployed; research's `sens.py` / `hh.py`): the central median below 70 is fragile, Γ* 1.27 (a hidden
   selection tilting the odds of being above 70 by 1.27 would carry it over), against an implied Γ of 1.84 for the
   outcome calibration itself. The bound (Γ* 10.6) and the automated gain of sc3g10 ×0.95 (+2.6 median, Γ* 5.4, RV 0.67)
   are robust. sc3g10 ×0.95's central gain (+0.06 median) is not distinguishable from zero.
@@ -2257,6 +2265,105 @@ the usual guard.
   setting only if it arrives within ~30 min (+0.8 at 15 min, +0.1 at 30, below from 45); false alarms, not misses, bind
   (eda's detector A at 1.9 a day sits −1.3 below gr2's dial). So (a) runs the detector at a high threshold, scored
   against gr2's dial at matched t<70, and pairs naturally with (b), which spends confident no-rise decisions.
+- **Screen running (job 597, 2026-12-06):** eda's out-of-fold per-decision outputs on the FIELD state (not yet the in-engine
+  models) fed to the engine as a time series (`--candidate-signal-csv`, engine 57a95bf8). Current Loop, own entries
+  (the central case), needs ×0.95–1.05, 1,023 broad-bed donors, scored against current Loop's dial (C48's) and reported by
+  entries a day. Arms: (a) the 27 mg/dL primer triggered by eda's detector score ≥ 0.25 or ≥ 0.35 (median 0.6 and 0.2
+  alarms a day; 1.5 and 0.8 for people under 1 entry a day), against the same primer on the CGM rise test; (b) the
+  correction range +20 or +40 mg/dL while P(no rise ≥ 30 in 2 h) ≥ 0.9 (expectation model; about 10 % of decisions);
+  (a) + (b). The no-entry case is left out of the screen: field-state signals around meals the person bolused would
+  mislead withholding there.
+- **Screen result (job 597, 2026-12-06; 1,023 donors, weight_cal; control identical to C48 on all 1,023): no lift, and
+  none for the people it was aimed at.** Lift over the as-deployed dial at equal t<70, needs ×0.95 / 1.00 / 1.05:
+
+  | Arm | All | Under 1 entry a day (99 people, 12 %) | 3+ entries a day (672, 60 %) |
+  |---|---|---|---|
+  | Primer on the CGM rise test (27 mg/dL) | −0.22 / +0.11 / +0.18 | −0.91 / −0.42 / −0.04 | −0.10 / +0.12 / +0.17 |
+  | Primer on eda's detector ≥ 0.25 | −0.08 / +0.01 / +0.03 | −0.33 / −0.26 / −0.16 | −0.04 / +0.00 / +0.01 |
+  | Primer on eda's detector ≥ 0.35 | −0.03 / +0.01 / +0.02 | −0.31 / −0.21 / −0.09 | −0.00 / +0.01 / +0.01 |
+  | Withhold: range +20 while P(no rise) ≥ 0.9 | +0.04 / −0.12 / −0.14 | −0.06 / −0.08 / −0.06 | +0.12 / −0.09 / −0.11 |
+  | Withhold: range +40 | −0.89 / −0.87 / −0.77 | −0.81 / −0.70 / −0.64 | −0.82 / −0.81 / −0.71 |
+  | Detector primer + withhold +20 | −0.44 / −0.36 / −0.22 | −0.58 / −0.48 / −0.38 | −0.26 / −0.28 / −0.19 |
+
+  The detector primer fires too rarely to matter for announcers and loses where it fires most (under 1 entry a day: about
+  1.5 alarms a day). Withholding trades TIR for t<70 at the dial's rate or worse. With field-state signals showing
+  nothing, the in-engine port is not worth building for (a) or (b). Not yet rescored against the stock dial (job 598).
+  Evidence: `runs/2026-12-06-c47/` (`c47_score.txt`).
+
+## C49 · Slow RC fed only on oref's non-meal steps
+Proposed by trio for Pete (2026-12-06). Slow RC and oref's autosens start from the same per-5-min signal (glucose change
+minus insulin effect), but slow RC subtracts Loop's modelled carb effect and keeps every step, so unannounced meals and
+slower-than-modelled absorption read as resistance: C38/E51's one-signed feed (+1.75 to +2.07 mg/dL per step on two
+beds), which makes the multiplier a dial in disguise there. Autosens counts a step only outside a meal
+(OpenAPSSwift `AutosensGenerator.advanceSimulationState`).
+- **Mechanism:** feed slow RC's residual only on steps where (1) modelled COB < 0.5 g; (2) not inside a positive-deviation
+  run that began while carbs were absorbing (excluded until the first non-positive deviation after COB reaches 0, at
+  most 5 h); (3) not within 45 min of a carb entry; (4) IOB not above 2 × scheduled basal, and not inside a
+  positive-deviation run that began while it was (oref's unannounced-meal sign); optionally (5) a positive residual at
+  glucose < 80 counts as 0 (rescue carbs). Optional median over the window's non-meal steps in place of the EWMA.
+  Clamp and gain as slow RC's (0.7–1.3, 0.05). C45's quiet-period gate (CGM rise test) is the cruder relative.
+- **Arms:** beside the current slow RC, not instead of it (Pete: meal content in the feed seems to help some people,
+  e.g. ns3). Read by person: where the residual is one-signed from unannounced meals the level should move toward 0;
+  where meal content helps, the variant should lose part of that gain. A per-person choice, or the meal-free level for
+  sensitivity with meal handling left to RC and guard + runway, are the possible outcomes.
+- **Scoring:** on gr2, against gr2's dial at equal t<70, central and no-entry cases, by entries a day.
+- **Side note for C46:** with dynamic ISF on, Trio replaces autosens's ratio for dosing (autosens only shifts the
+  net-basal zero line), so no oref arm with dynamic ISF on tests autosens; autosens_min = autosens_max also turns
+  dynamic ISF off, so it is not a clean ablation either.
+
+## E66 · Broad-bed rescreen of older candidates on gr2
+Pete's request (2026-12-06): most older candidates were scored on 4–9 single-donor beds or the ~190-donor pilot, never on
+the 1,066-donor representative bed. Registered before the run (job 600, engine 8abe6e5b).
+- **Base:** stock Loop (each donor's deployed strategy, curve, increments and limits; no integral RC, no GBAF) plus gr2
+  with the donor's own σ-band k. Cases: own entries and no entries, calc body.
+- **Arms**, each at needs ×0.95 and ×1.00: asymmetric integral RC (C01, drop 1.5 / rise 0.5), asymmetric standard RC
+  (C18), slow RC (C38: τ 1440 min, gain 0.1, clip 3), primer 20 mg/dL, slow RC + primer (sc3g10), UAM 30 min (C05),
+  dynamic ISF ×0.8 when high, sensitive mode (C08), descent rise-cut (C32), GBAF with Loop's ramp (C03), glucose-level ISF
+  (C14: gain 0.003, 8-h window, 0.7–1.3; never swept before), calm-high licence with COB gate (C23/C25, σ ceiling = the
+  donor's own σ5).
+- **Scoring:** lift over gr2's dial (×0.90–1.10) at equal weighted t<70 (the mechanism's own lift), and over the stock
+  dial (job 598) for the total; by entries a day; t<54 and newly over 4 % beside every number.
+- **Result (job 600, 2026-12-06; 1,028 donors with every arm, weight_cal).** Lift = weighted mean TIR above the dial at the
+  arm's weighted t<70, bootstrap 95 % CI over donors, at ×0.95 / ×1.00. "At the guard" interpolates each arm between ×0.95
+  and ×1.00 to current Loop's weighted t<70 (central 2.74; † = extrapolated past the tested range) and gives the weighted
+  median TIR there (current Loop 66.6, gr2 alone 67.6) and the share newly over 4 % t<70.
+
+  | Mechanism | Central lift over gr2 | No-entry lift over gr2 | Central lift over stock (×0.95) | Central median at the guard | newly > 4 % |
+  |---|---|---|---|---|---|
+  | slow RC (C38) | **+1.14 / +1.08** | **+0.84 / +0.80** | +3.18 [+2.85, +3.63] | 67.9 | 2.2 % |
+  | slow RC + primer (sc3g10) | **+1.14 / +1.26** | **+1.25 / +1.23** | +3.11 [+2.73, +3.54] | 68.0 | 4.0 % |
+  | glucose-level ISF (C14) | +1.13 / +1.54 | +0.16 / +1.67 | +2.66 | 67.3† | 6.5 % |
+  | asymmetric integral RC (C01) | +0.69 / +0.66 | −0.55 / −0.51 | +3.14 [+2.58, +3.68] | 68.9† | 3.3 % |
+  | GBAF, Loop's ramp (C03) | +0.63 / +0.72 | +0.90 / +0.82 | +2.67 | 67.5 | 3.1 % |
+  | UAM 30 min (C05) | +0.53 / +1.22 | +0.95 / +0.97 | +2.39 | 67.8 | 4.0 % |
+  | dynamic ISF ×0.8 high | +0.44 / +0.51 | +0.53 / +0.51 | +2.51 | 67.8 | 2.7 % |
+  | calm-high licence (C23/C25) | +0.24 / +0.26 | +0.25 / +0.19 | +2.34 | 67.6 | 2.6 % |
+  | primer 20 (E6) | +0.14 / +0.25 | +0.38 / +0.42 | +2.22 | 67.6 | 3.4 % |
+  | descent rise-cut (C32) | −0.03 / −0.00 | +0.12 / +0.08 | +2.25 | 67.7† | 3.0 % |
+  | sensitive mode (C08) | −0.02 / −0.21 | −0.13 / −0.07 | +2.35 | 67.4† | 2.6 % |
+  | asymmetric standard RC (C18) | −0.19 / −0.70 | −0.94 / −0.98 | +2.42 | 68.2† | 3.0 % |
+
+  CIs on lift over gr2 are about ±0.1–0.3 (`score.txt`). gr2 alone is +2.28 / +1.81 over the stock dial (central),
+  +1.36 / +1.22 (no entries).
+- **Slow RC is the strongest single mechanism on the broad bed and holds without entries** (+0.8), unlike the pilot's
+  E64 (gain 0.05 there, 0.1 here). With the primer it is the only arm above +1 in both cases inside the guard.
+- **Integral RC helps announcers only:** +0.7 with entries, −0.5 without. It reaches the highest central median at the
+  guard (68.9, at an extrapolated ×1.04) but fails the burden condition.
+- **Glucose-level ISF buys TIR with concentrated lows:** at equal mean t<70 it lifts, but 6.5 % of people go newly over
+  4 % at the guard and t<54 rises most (+0.11). Fails the newly-over-4 % guard as tuned.
+- **GBAF, UAM and dynamic ISF are smaller but positive in both cases**; GBAF's is larger without entries (+0.9 vs +0.6),
+  the burden direction, and UAM's and dynamic ISF's about equal. Calm-high and the primer alone are small; descent rise-cut, sensitive mode and asymmetric
+  standard RC are no lift.
+- **No single mechanism reaches M2's 68.3** inside the guard with the burden condition met. By entries a day every arm's
+  lift over the stock dial is largest under 1 a day, but none has more lift over the stock dial in the no-entry case than
+  with entries (gr2 itself: +1.4 vs +2.3). Stacks are E67. Run dir `runs/2026-12-06-rescreen` (`score.txt`, `guardpt.txt`).
+
+## E67 · Stacks on gr2 + slow RC
+From E66: each positive mechanism added to gr2 + slow RC (C38), to see which lifts add. Registered before the run.
+- **Base:** E66's (stock Loop + gr2, own σ-band k) plus slow RC (τ 1440, gain 0.1, clip 3). Own entries and no entries Job 604, engine 8abe6e5b.
+- **Arms**, each at needs ×0.95 / ×1.00 / ×1.05: base; + GBAF (Loop's ramp); + UAM 30; + dynamic ISF ×0.8 high;
+  + primer 20; + asymmetric integral RC; + GBAF + UAM 30 + dynamic ISF ×0.8 high + primer 20.
+- **Scoring:** as E66, against gr2's and the stock dial; the stack's lift against the sum of its parts' E66 lifts.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
@@ -2305,6 +2412,9 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
   the whole window. The rule has no minimum trough-to-entry rise; meals with a rise of 40 mg/dL or more lose the most TIR
   (−2.5 over 0–5 h, against −1.3 below 10), so adding that minimum would not rescue it. Evidence: `runs/2026-12-05-m1/c48/`
   (`c48_score.txt`, `c48c_checks.txt`, `c48c_timing.txt`).
+- **On the stock base** (job 599: integral RC and GBAF stripped, against the stock dial of job 598, 1,017 donors): c13
+  +0.04 [−0.03, +0.10] (ΔTIR +0.33, Δt<70 +0.19, Δt<54 +0.07); bd60 −0.31 [−0.37, −0.24]. The verdict holds under
+  either base (`runs/2026-12-05-m1/c48s/score.txt`).
 
 ## E64 · GBAF on gr2 + slow RC
 Pete's question via loopeval (2026-12-05): with gr2 and slow RC as shipped, should automatic-bolus users turn GBAF on?
