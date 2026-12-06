@@ -520,6 +520,40 @@ have taken at 35. The floor stands in for that. Two known limitations of the cur
 > until then, read deep-`t<54` deltas as mildly optimistic. *(Characterization:
 > `runs/2026-06-07-creg-recovery/`.)*
 
+### 8a. Dynamic low response and glucose effectiveness (opt-in)
+
+Frozen ICE carries the person's reactions to the glucose they really had. A counterfactual that
+moves glucose keeps those reactions at the old times and sizes, so a static replay overstates every
+change. Two opt-in terms replace the floor above when you want the response to follow the
+counterfactual. **Both are off by default; no standard result uses them yet.**
+
+- **`--glucose-effectiveness SG`** (1/min): each minute adds `−SG × (counter − real)`. This is the
+  body's extra uptake at a different glucose. It also stands in for glucose-proportional insulin
+  action, which the fixed-ISF insulin model leaves out. It is zero at identity.
+- **`--low-response-model FILE.json`** with a `curve` block: the expected low response as an ICE rate
+  (mg/dL/h) by CGM level, local day or night. It includes unlogged rescues and counter-regulation,
+  so run it with `--counter-reg-onset 0`. Each step adds `r(counter) − r(real)`, spread by `kernel`
+  (which integrates to 1). It is zero at identity and needs no detection of the real rescues.
+
+```json
+{"expected": true, "beta": [0,0,0,0,0], "gateBg": 140, "refractoryMin": 5, "kernel": [0.0333,0.0333,0.0333,0.0333,0.0333,0.0333],
+ "doses": [1], "seed": 1,
+ "curve": {"bg": [50,57,65,75,85,95,110], "day": [79,68,56,32,15,6,0], "night": [45,33,19,6,0,0,0],
+           "utcOffsetMin": -360, "dayStartHour": 7, "dayEndHour": 22}}
+```
+
+The curve is the forward 30-min ICE above each person's steady baseline, measured across 637 donors.
+`utcOffsetMin` is the donor's own offset: exports are UTC and the host zone must not decide day or
+night. An optional `scale` scales the curve per person.
+
+**How well it predicts change.** This uses `SG 0.010` with the curve above. On additive's twins
+(known truth) it right-sizes TIR change and cuts the over-statement of t<70 change from 8× to about
+2×. On 82 real settings edits, the drift-controlled coefficient of field change on predicted change
+is: TIR 1.25 (static replay 0.55), mean glucose 0.73 (0.25), t<70 0.25 (0.08). So t<70 change is
+still overstated about 4×, and t<54 change isn't predicted. The SG value isn't settled: 1.25 says
+0.010 is slightly strong, and the field's ICE-per-glucose from settings edits points to ~0.005–0.008.
+Evidence: `runs/2026-12-05-defense-v2/` (README).
+
 ---
 
 ## 9. Sensitivity-inference (the "fidelity" model)
