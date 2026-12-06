@@ -3916,3 +3916,27 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       that matched the rise becomes a low. That accounts for about 0.4 of the 1.15 extra lows a day. Not yet shown whether
       the generated rise is shorter in ICE (a smaller or briefer unannounced meal) or the same ICE starting lower. Next: ICE
       over the 3 h after each episode start, field vs generated.
+
+262. **Without the 1.25 plant gain the generator ranks settings edits worse on TIR and has more lows, not fewer. The gain
+    stays until a training-side change replaces it.** Simbox job 602: mu with PATIENT_INSULIN_GAIN=1 (g1) against mu, the
+    same five trainings, 341 edits (pre windows), 313 field windows / 247 people.
+    | | mu (gain 1.25) | g1 (no gain) |
+    |---|---|---|
+    | per donor t<70 field inside gen p10–p90 | 62% (below 33%, above 5%) | 65% (below 34%, above 1%) |
+    | pooled t<70 gen / field | 1.62 | 1.74 |
+    | pooled t<54 gen / field | 4.54 | 4.50 |
+    | TIR gen mean (field 77.9) | 77.9 | 77.0 |
+    | median glucose bias, mean of trainings | −1.2 | −4.4 |
+    - Edit ranking, Spearman with the field's change, all edits, by training 0–4: TIR mu +0.32 +0.29 +0.21 +0.26 +0.33,
+      g1 +0.26 +0.26 +0.16 +0.23 +0.19 (lower on 5 of 5; 90% CI of the difference excludes 0 on trainings 0 and 4).
+      Mean glucose lower on 4 of 5. t<70 mixed: g1 higher on 1, 3, 4, lower on 0, about equal on 2; beyond noise only
+      for edits that cut insulin on training 4.
+    - Size of the change, edits that cut insulin, mean TIR change: field −1.67 (drift removed), mu −1.80 to −2.13,
+      g1 −1.27 to −1.53. Without the gain the generator under-answers a settings change.
+    - Why lows rise without the gain: the gain multiplies insulin below the person's typical rate by 1.25 too, so the
+      plant's glucose answers Loop's suspensions more strongly. Removing it removes that defense; the t<70 coverage gain
+      to 65% comes from the generated spread moving up (above 5% → 1%), not from the bias closing (pooled 1.62 → 1.74).
+    - Read: the gain is doing two jobs, a larger glucose answer to settings-driven insulin changes (ranking, change
+      size) and a stronger answer to suspensions (lows). Neither is the cause of the top quarter's excess lows (L261).
+      Next, on the training side: whether generated ICE rises when an edit adds insulin (same pre window and seed,
+      before vs after settings), which would cancel part of the edit's effect and explain why a plant gain was needed.
