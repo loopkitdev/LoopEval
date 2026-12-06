@@ -118,7 +118,9 @@ hash have no surviving traces.
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
 | [E66](#e66--broad-bed-rescreen-of-older-candidates-on-gr2) | *Experiment*: 12 older mechanisms on gr2, broad bed (1,028 donors), own entries and no entries | — | done | **Slow RC strongest: +1.1 over gr2 with entries, +0.8 without; with the primer +1.1 / +1.25.** Integral RC +0.7 with entries, −0.5 without; GBAF, UAM, dynamic ISF +0.4…+1.0 in both; glucose-level ISF lifts but concentrates lows. None alone reaches M2 |
 | [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | first pass | **Lifts add in part:** GBAF or dynamic ISF on slow RC +1.3 central, +1.4 / +1.2 no entries; integral RC cancels slow RC's without entries. The full stack doses past the dial; E67b places it |
-| [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | planned | |
+| [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | done | **The full stack trades announcers for non-announcers; no single setting meets the guard in every case.** Gated by case (slow RC with entries, + UAM without): central 67.9 / stress 63.1 / no entries 47.5, burden condition met |
+| [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | planned | |
+| [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | — | planned | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2396,6 +2398,44 @@ reference dials. Registered before the run (job 608).
   mix): gr2's dial ×0.90–1.10, slow RC ×0.95 / 1.00, the full stack ×0.80–1.00.
 - **Scoring:** lift over gr2's and the stock dial inside their range; the stack at stock's t<70 in the central, stress and
   no-entry cases (GOALS), with newly over 4 % and t<54.
+- **Result (job 608, 2026-12-06; 1,028 donors, weight_cal).** Each arm placed at stock Loop's weighted t<70 in its case (the
+  GOALS guard), interpolating across the needs points; weighted median TIR there.
+
+  | Arm | Own entries: needs, median (stock 66.6), newly > 4 % | Half entries (stock 55.3) | No entries (stock 45.4) |
+  |---|---|---|---|
+  | gr2 | ×1.00, 67.4, 2.6 % | ×1.00, 56.2 | ×0.98, 46.5 |
+  | gr2 + slow RC | ×0.99, **67.9**, 2.2 % | ×0.96, **56.7** | below ×0.95 (E67c) |
+  | + UAM 30 | ×0.93, 67.8, 6.3 % | below ×0.80 (E67c) | ×0.83, **47.5**, 2.6 % |
+  | + GBAF + UAM + dynamic ISF + primer | ×0.84, 66.0, 9.8 % | below ×0.80 (E67c) | below ×0.80 (E67c) |
+
+- **The full stack trades announcers for non-announcers.** Inside the dial its lift over stock is +2.9 / +3.0 with no entries
+  (×0.80 / ×0.85) but −1.7 / −0.7 over gr2 with entries at the same settings; placed at the central guard it loses 0.6 of
+  median TIR and puts 9.8 % newly over 4 % t<70. As one setting for everyone it fails.
+- **One setting cannot meet the guard in every case.** Slow RC at the central guard (×0.99) runs t<70 2.97 with no entries
+  against stock's 2.13, and +8 % newly over 4 %. The automation that helps without entries needs a lower needs setting than
+  people who enter meals can afford.
+- **A case-gated candidate meets the burden condition:** slow RC with entries (and at half entries), slow RC + UAM with none,
+  each at its own guard: central 67.9 (+1.3), stress 63.1 (+1.2, t<70 2.49 vs 2.64), no entries 47.5 (+2.0, newly over 4 %
+  2.6 %). The fully automated gain exceeds the central gain. It assumes the gate knows the case (C50 makes it a rolling
+  entry-rate gate) and is still short of M2 (68.3). Run dir `runs/2026-12-06-stacks` (`score2.txt`, `gated.txt`).
+
+## E67c · Lower needs to place the remaining arms
+From E67b: the full stack and slow RC alone could not reach stock's t<70 with no entries, nor the full stack and slow RC +
+UAM at half entries, within the needs tested. Registered before the run (job 613).
+- **Arms:** no entries: full stack ×0.65 / 0.70 / 0.75, slow RC ×0.85 / 0.90, slow RC + UAM ×0.75. Half entries: full stack
+  ×0.70 / 0.75, slow RC + UAM ×0.80 / 0.85 / 0.90.
+- **Scoring:** as E67b's placement; the best arm per case feeds C50.
+
+## C50 · Entry-rate gated automation
+From E67b: the mechanisms and needs setting that help most without entries cost people who enter meals. The candidate
+switches configuration on the person's own recent entry rate: with entries, gr2 + slow RC at their needs; when entries are
+sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its lower needs factor.
+- **Model, not output:** the gate changes what the controller believes about unannounced meals (UAM, GBAF) and how much
+  insulin the person needs, never the dose itself.
+- **Gate:** entries per day over the prior N days (N swept, 3–14), threshold swept; causal by construction. A person who
+  stops entering moves to the automation arm after the window fills, so the stress case is scored with the transition.
+- **Upper bound already measured:** with the case known (E67b), central 67.9 / stress 63.1 / no entries 47.5.
+- **Scoring:** GOALS cases at each case's guard; the transition cost against the case-known bound; per announcing group.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
