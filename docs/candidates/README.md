@@ -109,12 +109,13 @@ hash have no surviving traces.
 | [E61](#e61--switching-from-irc--gbaf-to-guard--runway) | *Experiment*: what a person running IRC + GBAF sees if they move to guard + runway (189 donors) | — | done | **With gr: IRC off, GBAF on, needs ×1.05–1.10 unless already tight.** Above gr's dial: gr + GBAF +0.45, IRC + GBAF −0.82 in the middle tertile |
 | [E62](#e62--cycle-override-cohort-what-loop-recovers-without-the-override) | *Experiment*: menstrual-cycle override cohort — replay each cycle run with the person's insulin-up cycle override removed, on stock and on gr, with slow RC (C38) as the stand-in adapter (194 runs, 61 people) | — | done | **Loop does not recover the override: TIR −7.6 [−10.3, −5.5] on override days without it.** Slow RC recovers about a third (24 h: −5.2; 6 h: −4.7, but t<54 +0.12 on every other phase — guard flag). On gr the same: −7.0 → −5.0 with 24 h. Not a substitute; the 3-day run-up (field TIR −2.1) is the opening |
 | [C44](#c44--joint-curve-tuning-on-gr2) | Joint tuning of gr2's curves: dose-sizing ISF ramp vs BG, runway fraction and floor, guard band scale, post-low RC weight, primer size (CMA-ES) | dose-more + pull-back, tuned | queued (job 578, 127 pilot donors, fully automated replay) | — |
-| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1 on the broad bed (1,055 local donors, mostly v32: **provisional**): current Loop and sc3g10 in the central, stress and bound cases, weighted | — | done (model-based estimator pending) | **Current Loop central 67.5, stress 63.9, bound 48.7 (gap to 70: 2.5).** sc3g10 ×0.95 inside the guard: 67.6 / 64.2 / 51.6, burden ok; ×1.00 reaches 69.9 but fails the guard |
+| [E63](#e63--m1-baseline-on-the-representative-cohort-no-meal-entries) | *Experiment*: GOALS M1 on the broad bed (1,055 local donors, mostly v32: **provisional**): current Loop and sc3g10 in the central, stress and bound cases, weighted | — | done (model-based estimator pending) | **Current Loop central 67.7, stress 63.8, bound 48.7 (gap to 70: 2.3).** sc3g10 ×0.95 inside the guard: 67.8 / 64.2 / 51.6, burden ok; ×1.00 reaches 69.9 but fails the guard |
 | [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Pilot refit: central +3.0, bound +2.7, burden narrowly fails. **Full broad bed: no rule meets the guard; best is uniform ×0.90, +0.87 TIR at equal t<70** |
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
 | [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
+| [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
 
@@ -2178,15 +2179,15 @@ Weighted median TIR / weighted t<70, `weight_cal`. Central = each person's own e
 
 | | central | stress | bound | GOALS |
 |---|---|---|---|---|
-| Field record, real entries | 67.9 / 2.54 | — | — | — |
-| Current Loop | 67.5 / 2.89 | 63.9 / 2.9 | 48.7 / 2.83 | — |
-| sc3g10 ×0.95 | 67.6 / 2.52 | 64.2 / 2.7 | 51.6 / 3.48 | guard ok, burden ok (+2.9 automated vs +0.1 central); below 70 |
-| sc3g10 ×1.00 | 69.9 / 3.55 | 66.6 / 3.7 | 53.5 / 4.22 | fails the guard |
+| Field record, real entries | 68.0 / 2.54 | — | — | — |
+| Current Loop | 67.7 / 2.90 | 63.8 / 2.9 | 48.7 / 2.84 | — |
+| sc3g10 ×0.95 | 67.8 / 2.53 | 64.2 / 2.7 | 51.6 / 3.49 | guard ok, burden ok (+2.8 automated vs +0.1 central); below 70 |
+| sc3g10 ×1.00 | 69.9 / 3.56 | 66.5 / 3.7 | 53.6 / 4.23 | fails the guard |
 
-- **The gap:** current Loop at today's announcing is 2.5 points below 70; the replay with entries sits 0.4 below the
-  field record. M2 (halfway) is 68.8 in the central case with the burden condition met.
+- **The gap:** current Loop at today's announcing is 2.3 points below 70; the replay with entries sits 0.3 below the
+  field record. M2 (halfway) is 68.9 in the central case with the burden condition met.
 - **Shift curve** (everyone keeps a fraction f of their own entries), current Loop: f = 1 / 0.5 / 0.25 / 0 gives
-  67.5 / 57.6 / 53.9 / 48.7. Half the entries cost 10 points; the last quarter 5.
+  67.7 / 57.7 / 54.0 / 48.7. Half the entries cost 10 points; the last quarter 5.
 - **By boluses a day** (central / bound, current Loop): < 3: 60.4 / 52.6; 3–4: 62.6 / 47.3; 4–6: 67.9 / 48.8;
   > 6: 73.9 / 46.2. Without entries everyone lands near 46–53; the people who bolus most lose 28 points.
 - **Other weights:** with `weight_eng` every number is about 5 points higher (central current Loop 73.9).
@@ -2325,3 +2326,31 @@ gr2's dial at the arm's t<70, bootstrap 95 % CI over donors. Announcing thinned 
 - **Slow RC's lift lives in announced data:** +0.7…+1.4 with entries (largest at 1–3 entries a day, +1.2…+1.6), gone
   without them. Consistent with C38's one-signed-feed finding: without entries the feed is mostly meals.
 - Run dir `runs/2026-12-05-m1/bed_gbaf` (`gbaf_score.txt`; job 589).
+
+## E65 · Curve optimizer on gr2, no entries
+Pete's request (2026-12-05). CMA-ES (12 per generation, 14 generations) over eight continuous parameters of gr2 and its
+add-ons, fully automated (no carb entries, no user boluses), on real-data replay v33 (last 28 days, calc body), 127 training
+donors at needs ×0.95 and ×1.00. Objective: lift over the gr2 needs dial re-run in the same regime, minus penalties for t<54
+above the dial and for newly over 4 %. The best four were verified on all donors including the held-out 55 (×0.90–1.10, both
+bodies). 14 pilot donors fail in every arm, gr2 included (empty traces), and are left out. Engine 8abe6e5b. Evidence:
+`runs/2026-12-05-curveopt/` (`opt.log`, `score_verify.txt`, `score_abl.txt`).
+
+**Optimum (v0):** dose-sizing ISF ×0.77 ramped in from 142 to 248 mg/dL; runway fraction 0.60 from 143 mg/dL; guard band ×0.79
+of each donor's own k; RC rise weight after lows 0.55 (gr2 0.30); primer 27 mg/dL (slope 1.0, rise 15; gr2 has none). The search
+was still improving at the last generation.
+
+| No entries, all 182 donors | TIR | t<70 | t<54 | Lift [95% CI] | newly > 4 % |
+|---|---|---|---|---|---|
+| gr2 ×1.00 | 51.6 | 2.95 | 0.94 | — | — |
+| v0 ×0.95 | 51.6 | 2.70 | 0.85 | +1.00 [+0.71, +1.26] | 1.6 % |
+| v0 ×1.00 | 53.8 | 3.41 | 1.06 | +1.22 [+0.96, +1.51] | 5.5 % |
+
+Held-out: +1.09 [+0.58, +1.60] at ×0.95. Schedule body: +0.94. t<54 sits at or below the dial at every setting.
+
+**With entries (the GOALS central case) it does not carry.** Against the gr2 dial with entries, v0 ×0.95 gives −0.01
+[−0.36, +0.32] (held-out −0.33); ×1.00 gives +0.55 [+0.28, +0.77] but at t<70 3.48 against 2.62, with 11.5 % newly over 4 %.
+The gain is for people who don't announce.
+
+**Ablation (no entries, one parameter back to gr2, lift at ×0.95 / ×1.00):** primer off +0.36 / +0.66 (costs 0.6); ISF factor off
++0.66 / +0.93 (costs 0.3); runway fraction, runway start, guard band and RC after lows each cost 0.2 or less. The working
+candidate is gr2 + primer + the high-glucose ISF factor.
