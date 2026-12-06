@@ -677,6 +677,17 @@ struct SimulateCommand: AsyncParsableCommand {
         } else {
             lowResponse = nil
         }
+        var entryGate: EntryGate? = nil
+        if let spec = loopExperiments.candidateEntryGate {
+            let txt = spec.hasPrefix("@") ? try String(contentsOfFile: String(spec.dropFirst()), encoding: .utf8) : spec
+            var g = try JSONDecoder().decode(EntryGate.self, from: Data(txt.utf8))
+            g.baseNeeds = candidateInsulinNeeds ?? 1
+            guard g.windowDays > 0, g.rampHours >= 0, g.hysteresis >= 0, (g.auto.insulinNeeds ?? 1) > 0 else {
+                throw ValidationError("--candidate-entry-gate: window_days > 0, ramp_hours >= 0, hysteresis >= 0, insulin_needs > 0")
+            }
+            entryGate = g
+            printStderr("Entry gate: window \(g.windowDays) d, threshold \(g.thresholdPerDay)/d (+\(g.hysteresis)), base needs \(g.baseNeeds), auto needs \(g.auto.insulinNeeds.map { String($0) } ?? "base")\n")
+        }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
@@ -806,6 +817,7 @@ struct SimulateCommand: AsyncParsableCommand {
             lowResponse: lowResponse,
             highResponse: highResponse,
             lowResponseSubtract: lrSubtract,
+            entryGate: entryGate,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()
@@ -948,6 +960,8 @@ struct SimulateCommand: AsyncParsableCommand {
             let patientIOBCandidate: Double
             let baselinePredCurve: [Double]?       // full baseline forecast curve (mg/dL, 5-min spaced from t); nil unless --export-forecast-curve
             let candidatePredCurve: [Double]?      // the candidate's, same spacing and flag
+            let candidateEntryRate: Double?        // C50 entry gate: entries/day at this decision; nil unless --candidate-entry-gate
+            let candidateGateAuto: Int?            // C50 entry gate: 1 = auto config, 0 = entries config
         }
         struct ActualSample: Codable { let t: String; let bg: Double }
         struct CounterSample: Codable { let t: String; let bg: Double? }   // nil: the plant's CGM gave no reading
@@ -1021,7 +1035,8 @@ struct SimulateCommand: AsyncParsableCommand {
                  patientIOBField: $0.patientIOBField.isFinite ? $0.patientIOBField : 0.0,
                  patientIOBCandidate: $0.patientIOBCandidate.isFinite ? $0.patientIOBCandidate : 0.0,
                  baselinePredCurve: $0.baselinePredCurve.isEmpty ? nil : $0.baselinePredCurve,
-                 candidatePredCurve: $0.candidatePredCurve.isEmpty ? nil : $0.candidatePredCurve)
+                 candidatePredCurve: $0.candidatePredCurve.isEmpty ? nil : $0.candidatePredCurve,
+                 candidateEntryRate: $0.candidateEntryRate, candidateGateAuto: $0.candidateGateAuto)
         }
         let actualOut = data.glucose.sorted { $0.startDate < $1.startDate }.map {
             ActualSample(t: formatter.string(from: $0.startDate),

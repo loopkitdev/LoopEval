@@ -535,6 +535,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     var candidatePrimerSmooth = false
     @Option(name: .long, help: "Smooth primer: slope gate width, mg/dL/min (0 = step).")
     var candidatePrimerSlopeW: Double = 0
+
+    @Option(name: .long, help: "C50 entry-rate gate (JSON, inline or @path): switch the candidate between its base flags (\"entries\") and the base flags plus `auto` options (\"auto\") by the person's own rate of carb entries the candidate sees, per day over the trailing window_days. To auto when rate < threshold_per_day, back when rate >= threshold_per_day + hysteresis. auto: insulin_needs (absolute, replaces --candidate-insulin-needs; ramps over ramp_hours), gbaf, uam_minutes, dynisf_mult_high, primer {mgdl, slope, rise}. Defaults {\"window_days\":3,\"threshold_per_day\":1,\"hysteresis\":0.25,\"ramp_hours\":0,\"auto\":{\"insulin_needs\":0.76,\"gbaf\":true,\"uam_minutes\":30,\"dynisf_mult_high\":0.8,\"primer\":{\"mgdl\":20,\"slope\":1,\"rise\":15}}}; a given auto block replaces the default one. Trace: candidateEntryRate, candidateGateAuto per step. Absent = off.")
+    var candidateEntryGate: String? = nil
     @Option(name: .long, help: "Smooth primer: rise gate width, mg/dL (0 = step).")
     var candidatePrimerRiseW: Double = 0
     @Option(name: .long, help: "Smooth primer: low gate width around 80 mg/dL on the 60-min minimum, mg/dL (0 = step).")

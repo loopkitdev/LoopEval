@@ -83,6 +83,8 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         public var baselinePredCurve: [Double] = []
         // The candidate's forecast curve, same spacing; empty unless requested.
         public var candidatePredCurve: [Double] = []
+        public var candidateEntryRate: Double? = nil   // C50 entry gate: entries/day at this decision (nil = gate off)
+        public var candidateGateAuto: Int? = nil       // C50 entry gate: 1 = auto config, 0 = entries config
     }
     public let steps: [Step]
     public let baselineLabel: String
@@ -263,6 +265,8 @@ extension EvaluationEngine {
         // The field's own low responses per CGM sample (mg/dL, whole Unix seconds), removed from the field's
         // glucose change in the ICE replay. nil = off.
         lowResponseSubtract: [Int: Double]? = nil,
+        // C50 entry-rate gate (EntryGate.swift): switch the candidate config by the person's own entry rate. nil = off.
+        entryGate: EntryGate? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -887,6 +891,11 @@ extension EvaluationEngine {
         }
         // Plant carbs entered during a catch-up call, counted into the step that made it.
         var catchUpPlantCarbsG = 0.0
+        // C50 entry-rate gate state. The base and auto configs are fixed here; each decision picks one and sets its needs.
+        let gateBaseConfig = candidateConfig
+        let gateAutoConfig = entryGate.map { $0.autoOptions(candidateConfig) }
+        var gateStarted = false, gateAuto = false, gateRate = Double.nan
+        var gateSwitchAt: Date? = nil, gateRampFrom = entryGate?.baseNeeds ?? 1, gateNeedsNow = entryGate?.baseNeeds ?? 1
         for stepIdx in 0..<timing.stepTimes.count {
             let t = timing.stepTimes[stepIdx]
             // Interval to the next decision (= next CGM in CGM-driven mode).
@@ -900,6 +909,24 @@ extension EvaluationEngine {
                 let li = Self.latestGlucoseIndex(at: through, in: counterGlucose)
                 st["bg"] = counterMgdl[li]
                 catchUpPlantCarbsG += try advancePlant(through: t, now: t, state: st)
+            }
+            // C50: entry rate -> state -> this decision's candidate config (before the strategy override below).
+            if let g = entryGate, let autoCfg = gateAutoConfig {
+                gateRate = g.rate(at: t, carbs: suppressCarbs ? [] : candidateCarbs, start: interval.start)
+                let was = gateAuto
+                let first = !gateStarted
+                if first { gateAuto = gateRate < g.thresholdPerDay; gateStarted = true }   // starts in its state, no ramp
+                else if !gateAuto && gateRate < g.thresholdPerDay { gateAuto = true }
+                else if gateAuto && gateRate >= g.thresholdPerDay + g.hysteresis { gateAuto = false }
+                if gateAuto != was && !first { gateSwitchAt = t; gateRampFrom = gateNeedsNow }
+                let target = gateAuto ? (g.auto.insulinNeeds ?? g.baseNeeds) : g.baseNeeds
+                if g.rampHours > 0, let s0 = gateSwitchAt {
+                    let f = Swift.min(1.0, Swift.max(0.0, t.timeIntervalSince(s0) / (g.rampHours * 3600)))
+                    gateNeedsNow = gateRampFrom + (target - gateRampFrom) * f
+                } else { gateNeedsNow = target }
+                var gc = g.withNeeds(gateAuto ? autoCfg : gateBaseConfig, gateNeedsNow)
+                gc.useTempBasalStrategy = candidateConfig.useTempBasalStrategy   // keep the per-cycle strategy state
+                candidateConfig = gc
             }
             // Per-cycle dosing strategy (mixed-strategy donors).
             if let tempMode = timing.useTempBasalStrategy(at: t) {
@@ -1772,6 +1799,7 @@ extension EvaluationEngine {
                 candidatePredCurve: candidatePredCurve
             ))
             steps[steps.count - 1].candidateBasalDeliveredU = delivered?.basal ?? .nan
+            if entryGate != nil { steps[steps.count - 1].candidateEntryRate = gateRate; steps[steps.count - 1].candidateGateAuto = gateAuto ? 1 : 0 }
         }
 
         progress?(1.0)
