@@ -117,7 +117,8 @@ hash have no surviving traces.
 | [C49](#c49--slow-rc-fed-only-on-orefs-non-meal-steps) | Slow RC fed only on steps oref's autosens would count as non-meal (no COB, no deviation run begun during absorption or at high IOB, 45 min after entries; positive residual below 80 counts 0), optional median form | adaptive dial, forecast-side | proposed (trio, Pete) | — |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
 | [E66](#e66--broad-bed-rescreen-of-older-candidates-on-gr2) | *Experiment*: 12 older mechanisms on gr2, broad bed (1,028 donors), own entries and no entries | — | done | **Slow RC strongest: +1.1 over gr2 with entries, +0.8 without; with the primer +1.1 / +1.25.** Integral RC +0.7 with entries, −0.5 without; GBAF, UAM, dynamic ISF +0.4…+1.0 in both; glucose-level ISF lifts but concentrates lows. None alone reaches M2 |
-| [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | planned | |
+| [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | first pass | **Lifts add in part:** GBAF or dynamic ISF on slow RC +1.3 central, +1.4 / +1.2 no entries; integral RC cancels slow RC's without entries. The full stack doses past the dial; E67b places it |
+| [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | planned | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2313,7 +2314,8 @@ beds), which makes the multiplier a dial in disguise there. Autosens counts a st
 
 ## E66 · Broad-bed rescreen of older candidates on gr2
 Pete's request (2026-12-06): most older candidates were scored on 4–9 single-donor beds or the ~190-donor pilot, never on
-the 1,066-donor representative bed. Registered before the run (job 600, engine 8abe6e5b).
+the 1,066-donor representative bed. Registered before the run (job 600). Each donor's arms run on the engine its M1 stock
+  arms used (57a95bf8, or 8abe6e5b for 150 pilot donors), so every comparison is paired on one engine.
 - **Base:** stock Loop (each donor's deployed strategy, curve, increments and limits; no integral RC, no GBAF) plus gr2
   with the donor's own σ-band k. Cases: own entries and no entries, calc body.
 - **Arms**, each at needs ×0.95 and ×1.00: asymmetric integral RC (C01, drop 1.5 / rise 0.5), asymmetric standard RC
@@ -2332,7 +2334,7 @@ the 1,066-donor representative bed. Registered before the run (job 600, engine 8
   |---|---|---|---|---|---|
   | slow RC (C38) | **+1.14 / +1.08** | **+0.84 / +0.80** | +3.18 [+2.85, +3.63] | 67.9 | 2.2 % |
   | slow RC + primer (sc3g10) | **+1.14 / +1.26** | **+1.25 / +1.23** | +3.11 [+2.73, +3.54] | 68.0 | 4.0 % |
-  | glucose-level ISF (C14) | +1.13 / +1.54 | +0.16 / +1.67 | +2.66 | 67.3† | 6.5 % |
+  | glucose-level ISF (C14) | +1.13 / +1.54 | out of range‡ | +2.66 | 67.3† | 6.5 % |
   | asymmetric integral RC (C01) | +0.69 / +0.66 | −0.55 / −0.51 | +3.14 [+2.58, +3.68] | 68.9† | 3.3 % |
   | GBAF, Loop's ramp (C03) | +0.63 / +0.72 | +0.90 / +0.82 | +2.67 | 67.5 | 3.1 % |
   | UAM 30 min (C05) | +0.53 / +1.22 | +0.95 / +0.97 | +2.39 | 67.8 | 4.0 % |
@@ -2343,6 +2345,7 @@ the 1,066-donor representative bed. Registered before the run (job 600, engine 8
   | sensitive mode (C08) | −0.02 / −0.21 | −0.13 / −0.07 | +2.35 | 67.4† | 2.6 % |
   | asymmetric standard RC (C18) | −0.19 / −0.70 | −0.94 / −0.98 | +2.42 | 68.2† | 3.0 % |
 
+  ‡ Its no-entry t<70 (3.7 / 4.5) is past the top of gr2's dial (3.6), where lift reads against the endpoint and overstates.
   CIs on lift over gr2 are about ±0.1–0.3 (`score.txt`). gr2 alone is +2.28 / +1.81 over the stock dial (central),
   +1.36 / +1.22 (no entries).
 - **Slow RC is the strongest single mechanism on the broad bed and holds without entries** (+0.8), unlike the pilot's
@@ -2360,10 +2363,39 @@ the 1,066-donor representative bed. Registered before the run (job 600, engine 8
 
 ## E67 · Stacks on gr2 + slow RC
 From E66: each positive mechanism added to gr2 + slow RC (C38), to see which lifts add. Registered before the run.
-- **Base:** E66's (stock Loop + gr2, own σ-band k) plus slow RC (τ 1440, gain 0.1, clip 3). Own entries and no entries Job 604, engine 8abe6e5b.
+- **Base:** E66's (stock Loop + gr2, own σ-band k) plus slow RC (τ 1440, gain 0.1, clip 3). Own entries and no entries. Job 604,
+  engines as E66.
 - **Arms**, each at needs ×0.95 / ×1.00 / ×1.05: base; + GBAF (Loop's ramp); + UAM 30; + dynamic ISF ×0.8 high;
   + primer 20; + asymmetric integral RC; + GBAF + UAM 30 + dynamic ISF ×0.8 high + primer 20.
 - **Scoring:** as E66, against gr2's and the stock dial; the stack's lift against the sum of its parts' E66 lifts.
+- **Result, first pass (job 604, 2026-12-06; 1,028 donors, weight_cal).** Lift over gr2's dial at ×0.95, bootstrap 95 % CI;
+  "sum" is slow RC's E66 lift plus the added mechanism's. Arms whose weighted t<70 runs past the top of the reference dial
+  (central 5.6, no entries 3.6) are out of range and not read; that is the full stack at ×1.00 and above, and with no entries
+  the full stack and UAM at every point.
+
+  | On gr2 + slow RC | Central ×0.95 | sum | No entries ×0.95 | sum | Central lift over stock ×0.95 |
+  |---|---|---|---|---|---|
+  | (base) | +1.14 [+0.99, +1.31] | — | +0.84 [+0.69, +0.99] | — | +3.18 |
+  | + GBAF | +1.33 [+1.02, +1.57] | +1.77 | +1.38 [+1.14, +1.62] | +1.74 | +3.24 |
+  | + dynamic ISF ×0.8 high | +1.30 [+1.09, +1.54] | +1.58 | +1.22 [+1.04, +1.40] | +1.37 | +3.26 |
+  | + UAM 30 | +1.32 [+1.01, +1.60] | +1.67 | out of range | | +2.84 |
+  | + primer | +1.14 [+0.93, +1.35] | +1.28 | +1.25 [+1.07, +1.43] | +1.22 | +3.11 |
+  | + asymmetric integral RC | +0.83 [+0.60, +1.09] | +1.83 | +0.04 [−0.19, +0.29] | +0.29 | +2.94 |
+  | + GBAF + UAM + dynamic ISF + primer | +1.74 [+1.32, +2.11] | +2.88 | out of range | | +2.91 |
+
+- **Lifts add only in part.** Each added mechanism keeps +0.2 to +0.5 of its own lift on top of slow RC; integral RC loses
+  part of slow RC's lift with entries (+0.83 vs +1.14) and all of it without. GBAF and dynamic ISF each add about +0.4–0.5
+  without entries and +0.2 with them, the burden direction.
+- **The full stack doses past the dial**: at ×0.95 with no entries its t<70 is 4.9 against stock's 2.1. Placing it at the
+  guard needs ×0.80–0.90, which E67b runs. Run dir `runs/2026-12-06-stacks` (`score.txt`).
+
+## E67b · Full stack inside the dial, and the stress case
+From E67: the full stack (slow RC + GBAF + UAM 30 + dynamic ISF ×0.8 + primer, on gr2) and slow RC + UAM ran past the
+reference dials. Registered before the run (job 608).
+- **Arms:** both at needs ×0.80 / 0.85 / 0.90, own entries and no entries. Half entries (t50, for the 29 / 19 / 52 stress
+  mix): gr2's dial ×0.90–1.10, slow RC ×0.95 / 1.00, the full stack ×0.80–1.00.
+- **Scoring:** lift over gr2's and the stock dial inside their range; the stack at stock's t<70 in the central, stress and
+  no-entry cases (GOALS), with newly over 4 % and t<54.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced

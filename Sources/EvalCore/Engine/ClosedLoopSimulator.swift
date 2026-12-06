@@ -795,7 +795,7 @@ extension EvaluationEngine {
             ? exp(-candidateConfig.evalStep / candidateConfig.sensitiveModeTauSec) : 0.0
         let sensModeOn = candidateConfig.sensitiveModeTauSec > 0 && candidateConfig.sensitiveModeGain > 0
         var sensModeLevel = 0.0
-        // Slow (autosense-scope) RC (EvalConfig.slowRc*): EWMA of the SIGNED per-step
+        // Slow (day-scale) RC (EvalConfig.slowRc*): EWMA of the SIGNED per-step
         // discrepancy over hours; positive level (BG running above forecast) lowers
         // effective ISF, negative raises it, clamped to [slowRcMin, slowRcMax]. Off when tau==0 or gain==0.
         let slowRcOn = (candidateConfig.slowRcTauSec > 0 || candidateConfig.slowRcIntegral) && candidateConfig.slowRcGain != 0
@@ -2417,16 +2417,16 @@ extension EvaluationEngine {
                 }
             }
         }
-        // Autosens (sustained-resistance integral action): scale ISF DOWN when BG has run
+        // Glucose-level ISF (C14; sustained-resistance integral action, not oref autosens): scale ISF DOWN when BG has run
         // persistently ABOVE the correction target over a multi-hour window (sustained
         // resistance / under-counted carbs → need more insulin), UP when persistently below.
         // The multi-hour average ignores transient rises/rebounds — the discrimination fast
         // IRC lacks. Causal (candidate's own glucose history). Pairs with the uncertainty cap,
         // which is the anti-windup bound for this integral term.
-        var autosensFactor = 1.0
-        if config.autosensGain > 0, let lastG = input.glucose.last,
+        var sensitivityAdjustFactor = 1.0
+        if config.glucoseLevelIsfGain > 0, let lastG = input.glucose.last,
            let tgt = (input.target.closestPrior(to: t)?.value ?? input.target.first?.value) {
-            let winSec = config.autosensWindowMin * 60.0
+            let winSec = config.glucoseLevelIsfWindowMin * 60.0
             let target = (tgt.lowerBound.doubleValue(for: unit) + tgt.upperBound.doubleValue(for: unit)) / 2.0
             var sum = 0.0, cnt = 0.0
             for s in input.glucose.reversed() {
@@ -2437,12 +2437,12 @@ extension EvaluationEngine {
             }
             if cnt > 0 {
                 let avgErr = sum / cnt                          // sustained BG − target (mg/dL)
-                let f = 1.0 - config.autosensGain * avgErr      // resistant (avgErr>0) → f<1 → lower ISF
-                autosensFactor = Swift.max(config.autosensMin, Swift.min(config.autosensMax, f))
+                let f = 1.0 - config.glucoseLevelIsfGain * avgErr      // resistant (avgErr>0) → f<1 → lower ISF
+                sensitivityAdjustFactor = Swift.max(config.glucoseLevelIsfMin, Swift.min(config.glucoseLevelIsfMax, f))
             }
         }
         // Post-exercise mitigation: inside postExerciseHours after the latest exercise window that has ended, ISF × mult
-        // (fading to 1 over the last postExerciseFadeHours). It joins autosens: a whole-body sensitivity change, classic split.
+        // (fading to 1 over the last postExerciseFadeHours). It joins the glucose-level ISF factor: a whole-body sensitivity change, classic split.
         var postExerciseActive = false
         if config.postExerciseHours > 0, !config.exerciseWindows.isEmpty,
            let last = config.exerciseWindows.last(where: { $0.end <= t }) {
@@ -2451,10 +2451,10 @@ extension EvaluationEngine {
                 postExerciseActive = true
                 let fadeStart = config.postExerciseHours - config.postExerciseFadeHours
                 let w = h <= fadeStart ? 1.0 : Swift.max(0, (config.postExerciseHours - h) / Swift.max(config.postExerciseFadeHours, 1e-9))
-                autosensFactor *= 1.0 + (config.postExerciseIsfMult - 1.0) * w
+                sensitivityAdjustFactor *= 1.0 + (config.postExerciseIsfMult - 1.0) * w
             }
         }
-        let effExtraISF = extraISFMultiplier * dampFactor * autosensFactor
+        let effExtraISF = extraISFMultiplier * dampFactor * sensitivityAdjustFactor
         let effectiveSensitivity: [AbsoluteScheduleValue<LoopQuantity>]
 
         // Fast-path: even if a map is set, if no boost falls within [t, t+DIA]
@@ -2648,7 +2648,7 @@ extension EvaluationEngine {
         // the scheduled ISF (physicalDelivery split) so the reduction scales
         // ONLY the active-insulin term — never amplifies the sub-basal EGP
         // credit (per the asym-IRC low-side "preserve EGP separately" design).
-        // Autosens is NOT a boost-active case: it estimates a sustained whole-body sensitivity change, so it rescales
+        // The glucose-level ISF factor is NOT a boost-active case: it estimates a sustained whole-body sensitivity change, so it rescales
         // the schedule like the needs dial (classic split). Under the physical split, scheduled basal itself carried a
         // (f − 1)·ISF·volume effect against an unscaled EGP credit: a sensitive factor made Loop forecast a fall from
         // ordinary basal and suspend (pinned f = 1.25: mean 203 vs 170 for plain ISF × 1.25, 23 donors, 2026-10-29).
@@ -3165,7 +3165,7 @@ extension EvaluationEngine {
             lowGateThreshold: riseLowGate ?? config.lowGateThresholdMgdl,
             uncertaintyCap: config.uncertaintyCapEnabled
                 ? (k: config.uncertaintyK, fmax: config.uncertaintyFmax, low: config.uncertaintyLow,
-                   autosensFactor: config.uncertaintyDecoupleAutosens ? autosensFactor : 1.0)
+                   sensitivityAdjustFactor: config.uncertaintyDecoupleSensitivityAdjust ? sensitivityAdjustFactor : 1.0)
                 : nil,
             bolusIncrement: config.bolusIncrement,
             tempBasalIncrement: config.tempBasalIncrement,

@@ -29,7 +29,7 @@ SMB and temp caps scale with basal.
 
 **Result 2: no Trio feature measured improves Loop.** oref-style dose-sizing dynISF ramp on Loop
 (`--candidate-dynisf-mult-high 0.65`): lift −0.05 [−0.92, +0.58] at ×1.0, −2.57 [−4.25, −1.48] at
-×1.05; it is the dial. Autosens and C14 were negative on bddp11; C38 is already NEUTRAL in the ledger.
+×1.05; it is the dial. Glucose-level ISF (C14; not oref autosens) was negative on bddp11; C38 is already NEUTRAL in the ledger.
 Suggest C17 records the frontier number above and the dynISF ramp goes in as NEUTRAL.
 
 **Limits.** Loop-era ICE (host bias favours Loop; on orefuser2, a Trio host, oref ≫ Loop). Trio users'
