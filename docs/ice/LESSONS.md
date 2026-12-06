@@ -3833,3 +3833,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       fewer than 3 field meal boluses carry more excess (median 1.46 vs 0.49).
     - The timing gap can still raise the pooled level (251's front-loading); it does not set the per-person error that
       holds back the 80% bar (252).
+
+258. **The generator's ICE answers insulin as the field's does; the whole gap in the glucose response to insulin is the
+    plant's 1.25 gain. The gain is the same for everyone, so it sets the pooled excess of lows but not who has it.**
+    respice.py (runs/2026-12-01-ice-levels; simbox job 595, field and mu trainings 0–4, the edits' 13-day pre windows,
+    field clean mask both sides, compression artifacts out). resp_ins's regression (30-min trend and level controlled)
+    with three outcomes over the next 60 min: glucose change, ICE (mean over the hour), insulin effect (ISF_tdd × mean
+    activity; generated also with the plant's gain: 1.25 on activity away from TDD/24, the part above typical ramped
+    on glucose 90–160). Per SD of insulin activity, mg/dL, median person:
+
+    | | field (247) | mu, trainings 0–4 (245) |
+    |---|---|---|
+    | ICE | +39.7 | +38.3 to +39.4 |
+    | insulin effect, raw | 35.3 | 35.1 to 36.9 |
+    | insulin effect with the gain | – | 41.2 to 43.0 |
+    | glucose | +3.3 | −3.4 to −4.3 |
+
+    - The split is exact: field glucose = ICE − insulin to −0.03; generated to +0.03 once the gain is counted (−5.8
+      without it).
+    - So the learned coupling of ICE to insulin (meals absorbing under meal boluses, and whatever else rises with
+      dosing) survives the rollout, and generated insulin varies as much as the field's. 209's trade is the whole
+      open-loop gap; 211 (gain on sustained insulin only) already showed that removing it from bolus pulses restores lows
+      and costs the ranking.
+    - Per person (Spearman with excess t<70, trainings 0–4): the gain's share is flat across people (+0.01..+0.07; about
+      6 per SD in every quartile). The per-person excess tracks the coverage gap, ICE minus insulin generated minus field
+      (−0.20..−0.26), mostly through generated insulin swinging more than the person's field insulin (+0.09..+0.30; top
+      quarter +4.6 per SD, bottom +1.9) and people whose field insulin swings more (+0.11..+0.26). Direction not known:
+      more variable generated glucose (253, excess CV +0.43) also draws more variable dosing.
+    - A floored-people-only first pass (gamepc, arm fl runs) read ICE +50.7 vs insulin 48.2: that subset is not the cohort.
