@@ -114,6 +114,7 @@ hash have no surviving traces.
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
 | [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
+| [C49](#c49--slow-rc-fed-only-on-orefs-non-meal-steps) | Slow RC fed only on steps oref's autosens would count as non-meal (no COB, no deviation run begun during absorption or at high IOB, 45 min after entries; positive residual below 80 counts 0), optional median form | adaptive dial, forecast-side | proposed (trio, Pete) | — |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
@@ -2265,6 +2266,27 @@ the usual guard.
   correction range +20 or +40 mg/dL while P(no rise ≥ 30 in 2 h) ≥ 0.9 (expectation model; about 10 % of decisions);
   (a) + (b). The no-entry case is left out of the screen: field-state signals around meals the person bolused would
   mislead withholding there.
+
+## C49 · Slow RC fed only on oref's non-meal steps
+Proposed by trio for Pete (2026-12-06). Slow RC and oref's autosens start from the same per-5-min signal (glucose change
+minus insulin effect), but slow RC subtracts Loop's modelled carb effect and keeps every step, so unannounced meals and
+slower-than-modelled absorption read as resistance: C38/E51's one-signed feed (+1.75 to +2.07 mg/dL per step on two
+beds), which makes the multiplier a dial in disguise there. Autosens counts a step only outside a meal
+(OpenAPSSwift `AutosensGenerator.advanceSimulationState`).
+- **Mechanism:** feed slow RC's residual only on steps where (1) modelled COB < 0.5 g; (2) not inside a positive-deviation
+  run that began while carbs were absorbing (excluded until the first non-positive deviation after COB reaches 0, at
+  most 5 h); (3) not within 45 min of a carb entry; (4) IOB not above 2 × scheduled basal, and not inside a
+  positive-deviation run that began while it was (oref's unannounced-meal sign); optionally (5) a positive residual at
+  glucose < 80 counts as 0 (rescue carbs). Optional median over the window's non-meal steps in place of the EWMA.
+  Clamp and gain as slow RC's (0.7–1.3, 0.05). C45's quiet-period gate (CGM rise test) is the cruder relative.
+- **Arms:** beside the current slow RC, not instead of it (Pete: meal content in the feed seems to help some people,
+  e.g. ns3). Read by person: where the residual is one-signed from unannounced meals the level should move toward 0;
+  where meal content helps, the variant should lose part of that gain. A per-person choice, or the meal-free level for
+  sensitivity with meal handling left to RC and guard + runway, are the possible outcomes.
+- **Scoring:** on gr2, against gr2's dial at equal t<70, central and no-entry cases, by entries a day.
+- **Side note for C46:** with dynamic ISF on, Trio replaces autosens's ratio for dosing (autosens only shifts the
+  net-basal zero line), so no oref arm with dynamic ISF on tests autosens; autosens_min = autosens_max also turns
+  dynamic ISF off, so it is not a clean ablation either.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
