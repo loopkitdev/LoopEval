@@ -999,6 +999,19 @@ glucose, not the story of how it was measured. Therefore:
       (low ≥ 70, no reading < 70 in the 45 min before it). Ask where the number would come from
       at the decision, and whether a controller could compute it live.
 
+57. **A low rate observed under today's dosing says nothing about the margin for more insulin**
+    (2026-12-05, item 5, scored by algo in job 592). The item-5 gate (>= 60 min above 180, not falling)
+    picked high-start meals that went low LEAST often in the field (11-15% at 2-5 h) and were short a
+    mean 1 U at the scheduled ISF, so I called it the safest pool for added insulin. In closed-loop
+    replay it is the opposite: +0.27 U in the first 2 h (c13) raised t<70 2-5 h after by +3.6 to +4.1
+    points and the share of meals with any low by 8-9 points, against +0.6 to +1.4 outside the gate.
+    The person's own bolus is about enough there. Two reasons the observational numbers misled:
+    a low rate is the outcome of the dose people actually chose, not the slope of lows against dose;
+    and "shortfall = (g at +2 h - 180) / ISF" assumes glucose would not have turned by itself, which
+    on these meals it mostly does. **Never hand frontier an observed low rate as a safety margin or a
+    glucose excess as an insulin deficit; give them as cells to score, and say only replay prices a
+    dose.**
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
