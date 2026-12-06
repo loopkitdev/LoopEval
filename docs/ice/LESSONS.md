@@ -3794,3 +3794,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       partly in-sample. A fit for the absolute bar should come from the 28 days before (208's WIN_SHIFT_DAYS).
     - Next: refit spread below 0.6 only for people at the floor, fitted on the 28 days before each pre window. Score on
       5 trainings: per-donor t<70 coverage on the pre windows, and the change ranking against mu.
+
+256. **Refitting the per-person spread below 0.6 for the people held at the floor does not lower their lows. The floor
+    marks where the earlier fit ran out of room, not the cause of the excess. Not kept.** gamepc (runs/2026-12-01-ice-levels:
+    prep_fl.py, fit_fl.py, eval_fl.py, lane_fl.sh), trainings 0–4, mu otherwise unchanged.
+    - Who: people whose pssq9 spread sits at 0.6, 35–44 per training (49–58 of the held-out edits). Fit out of sample on
+      the 13 days before each scored pre window (window start ≥ 2026-06-02; 31–38 people per training have one). Field
+      t<70 there vs runs at spread 0.6 and 0.4 (2 seeds), secant to the field, clipped 0.3–0.6; 0.6 kept unless t<70
+      falls from 0.6 to 0.4 by > 0.5 point per unit spread and the field window has ≥ 5 clean days. One fit window
+      (e121_0709) fails in the plant on every training and is left out.
+    - Narrowing the spread does not move their lows. Fit windows, median person, generated t<70 at 0.6 → 0.4 by training:
+      5.16 → 4.91, 4.15 → 4.91, 4.97 → 4.75, 3.82 → 4.30, 4.03 → 3.81; field 1.99–2.54. Only 12–13 people per training
+      pass the slope test, and most of those go to 0.3 (7–10 per training).
+    - Scored pre windows, floored people, median t<70 mu → refit: 4.72 → 4.93, 5.24 → 5.29, 5.02 → 5.00, 4.90 → 4.56,
+      4.40 → 4.59. Per-donor coverage of field t<70 in the generated p10–p90: 62% → 63% of 245; TIR 61% → 61%; pooled
+      t<70 1.62× → 1.62×, t<54 4.54× → 4.54×.
+    - Change ranking (ps_eval_k against mu, 337 edits): no difference beyond noise on any training for TIR, t<70 or
+      mean (largest: training 1, t<70 "less" −0.08..+0.00).
+    - Reading of 255: the floor occupancy tracks the excess lows because the pssq9 fit tried to remove them by narrowing
+      the spread and hit its limit. Spread is not the lever for these people.
+    - Next: the per-person source of the excess. 251 left one open: generated people enter carbs with the bolus in 79%
+      of meal boluses against 32% in the field, so Loop front-loads the meal insulin and lows follow. Test first whether
+      each person's entry-timing gap (share of meal boluses with carbs entered at the bolus, field minus generated, and
+      the recommendation per carb part) tracks their excess t<70 across people on training 3; if it does, draw each
+      person's field entry timing (early and split entries) in the generator and score coverage and change ranking
+      against mu on 5 trainings.
