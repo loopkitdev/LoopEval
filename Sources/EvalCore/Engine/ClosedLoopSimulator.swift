@@ -1625,8 +1625,10 @@ extension EvaluationEngine {
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
                         ?? data.therapyTimeline.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
-                    let proj = lr.projected(bg: bgNow, trend: trend, iob: candidateIOB, cob: candidateCOB, isf: isfS, cr: crv)
-                    let fproj = lr.projected(bg: fNow, trend: fTrend, iob: baselineIOB, cob: baselineCOB, isf: isfS, cr: crv)
+                    let proj = lr.usesForecast ? lr.projected(forecast: candidatePredCurve)
+                        : lr.projected(bg: bgNow, trend: trend, iob: candidateIOB, cob: candidateCOB, isf: isfS, cr: crv)
+                    let fproj = lr.usesForecast ? lr.projected(forecast: baselinePredCurve)
+                        : lr.projected(bg: fNow, trend: fTrend, iob: baselineIOB, cob: baselineCOB, isf: isfS, cr: crv)
                     lr.step(t: t, bg: bgNow, trend: trend, iobn: candidateIOB / max(sched, 0.1), night: night,
                             csf: crv > 0 ? isfP / crv : 0, fieldBg: fNow, fieldTrend: fTrend, projected: proj,
                             fieldIobn: baselineIOB / max(sched, 0.1), fieldProjected: fproj, isf: isfS)

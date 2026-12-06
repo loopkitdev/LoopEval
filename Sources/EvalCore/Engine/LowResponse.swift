@@ -59,6 +59,10 @@ public struct LowResponseModel: Codable, Sendable {
         public var a: Double
         public var p0: Double
         public var horizonMin: Double
+        /// "forecast" = P is the minimum of Loop's own forecast over the next `horizonMin` minutes (the candidate's
+        /// forecast for the counterfactual, the field arm's for the field): what the person's app shows them.
+        /// nil = the CGM + trend − ISF·IOB + CSF·COB projection.
+        public var source: String? = nil
     }
 
     public struct FieldEvent: Codable, Sendable {
@@ -118,6 +122,16 @@ final class LowResponseState {
         return bg + a.horizonMin * (trend.isFinite ? trend : 0) - isf * (iob.isFinite ? iob : 0)
             + isf / cr * (cob.isFinite ? cob : 0)
     }
+
+    /// Projected glucose from a forecast curve (5-min grid from now): its minimum over `horizonMin`. nan when empty.
+    func projected(forecast curve: [Double]) -> Double {
+        guard let a = model.anticipation, !curve.isEmpty else { return .nan }
+        let n = min(curve.count, Int(a.horizonMin / 5) + 1)
+        let m = curve.prefix(n).filter { $0.isFinite }.min()
+        return m ?? .nan
+    }
+
+    var usesForecast: Bool { model.anticipation?.source == "forecast" }
 
     /// Decide at step `t` from the counterfactual's own state.
     func step(t: Date, bg: Double, trend: Double, iobn: Double, night: Bool, csf: Double,
