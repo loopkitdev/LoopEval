@@ -2459,6 +2459,11 @@ sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its l
   b 1.00, a 0.75: 7 d and 14 d at 1/day, 3 d at 0.5 and 2/day. This measures the gate acting on each person's own entry
   rate within a case (people who enter under 1 a day go automated in the central case too). The switch when someone stops
   entering mid-window is not in this run.
+- **Transition run (job 616), registered before it ran:** own entries until day 7, none after
+  (`--candidate-stop-entries-after-days 7`, loopeval's 79eafb7b = d780b8cc + that off-by-default option). Arms: stock dial
+  ×0.90–1.10; gr2 + slow RC ×1.00; the gate (b 1.00, a 0.75) with window 3 d and 7 d; the full stack at ×0.75 throughout
+  (the case-known automated arm). Scored on the steps after the stop, split into the gate's first window (the transition)
+  and the rest.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
