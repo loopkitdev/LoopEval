@@ -120,7 +120,7 @@ hash have no surviving traces.
 | [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | first pass | **Lifts add in part:** GBAF or dynamic ISF on slow RC +1.3 central, +1.4 / +1.2 no entries; integral RC cancels slow RC's without entries. The full stack doses past the dial; E67b places it |
 | [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | done | **The full stack trades announcers for non-announcers; no single setting meets the guard in every case.** Gated by case (slow RC with entries, + UAM without): central 67.9 / stress 63.1 / no entries 47.5, burden condition met |
 | [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | done | **Case-gated: slow RC with entries, full stack at ×0.76 without: +1.3 / +1.4 / +3.0 (central / stress / no entries)**, burden met, central 67.9 vs M2 68.3 |
-| [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | — | planned | |
+| [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2464,6 +2464,43 @@ sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its l
   ×0.90–1.10; gr2 + slow RC ×1.00; the gate (b 1.00, a 0.75) with window 3 d and 7 d; the full stack at ×0.75 throughout
   (the case-known automated arm). Scored on the steps after the stop, split into the gate's first window (the transition)
   and the rest.
+- **Result (job 615, 2026-12-06; 1,028 donors, weight_cal, every arm on d780b8cc).** One setting, the gate deciding for
+  each person from their own entries: central = own entries, stress = 29 / 19 / 52 (least announcing stop first, partial =
+  half entries), bound = none. Base needs b placed at the central guard by interpolating between the b 0.95 and 1.00 runs;
+  gains in weighted median TIR over stock in the same case, bootstrap 95 % CI over people:
+
+  | | Central (stock 66.6) | Stress (stock 62.0) | No entries (stock 45.4) |
+  |---|---|---|---|
+  | Gate, a 0.75, b ×0.994 | **67.8 (+1.3 [+0.9, +2.0])**, t<70 2.74 / 2.74, newly > 4 % 3.1 % | **63.3 (+1.3 [+0.8, +2.5])**, t<70 2.59 / 2.64 | **47.9 (+2.5 [+1.4, +3.3])**, t<70 2.03 / 2.13 |
+  | Case-known reference (E67c, re-run on this engine) | 67.9 (+1.3) | 63.3 (+1.4) | 48.4 (+3.0) |
+  | Gate, a 0.70, b ×0.998 | 67.9 (+1.3) | 63.1 (+1.1) | 45.0 (−0.5) |
+  | Gate, a 0.80, b ×0.990 | 67.8 (+1.2) | 63.9 (+1.9), t<70 2.70 / 2.64 | 50.4 (+5.0), t<70 2.63 / 2.13, newly > 4 % 7.9 % |
+
+  Δt<54 against stock at a 0.75: +0.04 / +0.04 / +0.06. **The gate costs nothing against knowing the case** in the central
+  and stress cases; the no-entries gap to the reference is the needs setting (a 0.75 sits just under the guard, the
+  reference's ×0.76 at it). The burden condition is met; the central case is 0.5 short of M2 (68.3).
+- **Who the gate automates** (central case, b 1.00, a 0.75; weighted share of steps in auto): under 1 entry a day 92 %, 1–3
+  a day 14 %, 3 or more 1 %. With half entries: 98 / 50 / 6 %.
+- **Window and threshold barely matter** (b 1.00, a 0.75, unplaced): central 68.1–68.2 for 3, 7 and 14 days at 1 a day and
+  3 days at 0.5 a day; stress 63.5–63.9. A threshold of 2 a day automates too many announcers (central 67.5, stress 62.8).
+  Evidence: `runs/2026-12-06-c50/score.txt`.
+- **Transition (job 616; 1,026 donors).** Own entries until day 7, none after; lift is TIR above this job's stock dial at
+  equal weighted t<70 in each period:
+
+  | Period | Stock ×1.00 TIR / t<70 | Slow RC ×1.00 | Gate, 3-day window | Gate, 7-day window | Full stack ×0.75 throughout |
+  |---|---|---|---|---|---|
+  | Days 0–7 (entering) | 60.9 / 2.58 | +2.56 | +2.08 (17 % auto) | +2.10 | −0.09 |
+  | Days 7–10 | 47.2 / 2.35 | +1.35, t<70 3.49 | +1.53 (79 % auto) | +1.10 (24 %) | +2.01 |
+  | Days 7–14 | 46.8 / 2.35 | +1.61, t<70 3.37 | +2.18 (91 %) | +1.60 (58 %) | +2.43 |
+  | After day 14 | 46.4 / 2.22 | +1.81, t<70 3.27 | +2.43 (100 %) | +2.44 (100 %) | +2.43 |
+  | All after the stop | 46.5 / 2.27 | +1.74, t<70 3.31 | **+2.34**, t<70 2.31 | +2.15, t<70 2.44 | +2.42, t<70 2.28 |
+
+  **The switch costs about 0.5 of lift for the three days after someone stops, and 0.1 over the three weeks after.** The
+  3-day window switches sooner and holds t<70 at stock's; the 7-day window spends four more days on slow RC at its needs,
+  where t<70 runs a point above stock's. Evidence: `runs/2026-12-06-c50/score_tr.txt`.
+- **Verdict: the leading candidate so far, deployable as one setting.** It reaches the case-known bound and meets the burden
+  condition, but is 0.5 short of M2 in the central case. The central gain comes from slow RC; raising it needs a mechanism
+  that helps people who enter meals.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
