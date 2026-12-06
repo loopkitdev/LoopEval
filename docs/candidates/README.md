@@ -2327,7 +2327,6 @@ gr2's dial at the arm's t<70, bootstrap 95 % CI over donors. Announcing thinned 
   without them. Consistent with C38's one-signed-feed finding: without entries the feed is mostly meals.
 - Run dir `runs/2026-12-05-m1/bed_gbaf` (`gbaf_score.txt`; job 589).
 
-
 ## E65 · Curve optimizer on gr2, no entries
 Pete's request (2026-12-05). CMA-ES (12 per generation, 14 generations) over eight continuous parameters of gr2 and its
 add-ons, fully automated (no carb entries, no user boluses), on real-data replay v33 (last 28 days, calc body), 127 training
