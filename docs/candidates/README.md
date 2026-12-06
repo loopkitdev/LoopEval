@@ -115,6 +115,7 @@ hash have no surviving traces.
 | [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
 | [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
+| [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
 
@@ -2325,3 +2326,32 @@ gr2's dial at the arm's t<70, bootstrap 95 % CI over donors. Announcing thinned 
 - **Slow RC's lift lives in announced data:** +0.7…+1.4 with entries (largest at 1–3 entries a day, +1.2…+1.6), gone
   without them. Consistent with C38's one-signed-feed finding: without entries the feed is mostly meals.
 - Run dir `runs/2026-12-05-m1/bed_gbaf` (`gbaf_score.txt`; job 589).
+
+
+## E65 · Curve optimizer on gr2, no entries
+Pete's request (2026-12-05). CMA-ES (12 per generation, 14 generations) over eight continuous parameters of gr2 and its
+add-ons, fully automated (no carb entries, no user boluses), on real-data replay v33 (last 28 days, calc body), 127 training
+donors at needs ×0.95 and ×1.00. Objective: lift over the gr2 needs dial re-run in the same regime, minus penalties for t<54
+above the dial and for newly over 4 %. The best four were verified on all donors including the held-out 55 (×0.90–1.10, both
+bodies). 14 pilot donors fail in every arm, gr2 included (empty traces), and are left out. Engine 8abe6e5b. Evidence:
+`runs/2026-12-05-curveopt/` (`opt.log`, `score_verify.txt`, `score_abl.txt`).
+
+**Optimum (v0):** dose-sizing ISF ×0.77 ramped in from 142 to 248 mg/dL; runway fraction 0.60 from 143 mg/dL; guard band ×0.79
+of each donor's own k; RC rise weight after lows 0.55 (gr2 0.30); primer 27 mg/dL (slope 1.0, rise 15; gr2 has none). The search
+was still improving at the last generation.
+
+| No entries, all 182 donors | TIR | t<70 | t<54 | Lift [95% CI] | newly > 4 % |
+|---|---|---|---|---|---|
+| gr2 ×1.00 | 51.6 | 2.95 | 0.94 | — | — |
+| v0 ×0.95 | 51.6 | 2.70 | 0.85 | +1.00 [+0.71, +1.26] | 1.6 % |
+| v0 ×1.00 | 53.8 | 3.41 | 1.06 | +1.22 [+0.96, +1.51] | 5.5 % |
+
+Held-out: +1.09 [+0.58, +1.60] at ×0.95. Schedule body: +0.94. t<54 sits at or below the dial at every setting.
+
+**With entries (the GOALS central case) it does not carry.** Against the gr2 dial with entries, v0 ×0.95 gives −0.01
+[−0.36, +0.32] (held-out −0.33); ×1.00 gives +0.55 [+0.28, +0.77] but at t<70 3.48 against 2.62, with 11.5 % newly over 4 %.
+The gain is for people who don't announce.
+
+**Ablation (no entries, one parameter back to gr2, lift at ×0.95 / ×1.00):** primer off +0.36 / +0.66 (costs 0.6); ISF factor off
++0.66 / +0.93 (costs 0.3); runway fraction, runway start, guard band and RC after lows each cost 0.2 or less. The working
+candidate is gr2 + primer + the high-glucose ISF factor.
