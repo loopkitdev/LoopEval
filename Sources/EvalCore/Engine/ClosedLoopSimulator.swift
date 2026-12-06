@@ -1500,10 +1500,14 @@ extension EvaluationEngine {
                candLastPrimerAt.map({ t.timeIntervalSince($0) >= candidateConfig.primerLockoutMin * 60 }) ?? true {
                 let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
                     .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
-                if let last = recent.last, let lo = recent.map({ $0.1 }).min(), lo >= 80, last.1 - lo >= candidateConfig.primerRise,
+                var primerTrig: (Double, Double)? = nil   // (bg, lo)
+                if candidateConfig.primerDetThreshold > 0 {   // C47(a): eda's detector instead of the CGM rise test
+                    if let s = candidateConfig.signal(at: t), s.det >= candidateConfig.primerDetThreshold, let last = recent.last { primerTrig = (last.1, 0) }
+                } else if let last = recent.last, let lo = recent.map({ $0.1 }).min(), lo >= 80, last.1 - lo >= candidateConfig.primerRise,
                    let ref = recent.last(where: { $0.0 <= last.0.addingTimeInterval(-1800 + 150) }),
                    last.0.timeIntervalSince(ref.0) >= 1200,
-                   (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60) >= candidateConfig.primerSlope {
+                   (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60) >= candidateConfig.primerSlope { primerTrig = (last.1, lo) }
+                if let (lastBg, _) = primerTrig {
                     let isfNow = (candidateInput.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
                         ?? candidateInput.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
                     if isfNow > 0 {
@@ -1514,7 +1518,7 @@ extension EvaluationEngine {
                             primerTempRate = u / (candidateConfig.primerTempMin / 60)
                         } else { candidateBolus += u }
                         if ProcessInfo.processInfo.environment["PRIMER_LOG"] != nil {
-                            FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(last.1)\n".data(using: .utf8)!)
+                            FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(lastBg)\n".data(using: .utf8)!)
                         }
                     }
                 }
@@ -2729,6 +2733,15 @@ extension EvaluationEngine {
                                                 ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
                 }
             }
+        }
+        // C47(b) confident withholding: while eda's model says no rise >= 30 mg/dL within 2 h with P >= withholdNoRiseP, the
+        // correction range is raised by withholdRaise (the goal changes for that state; the forecast does not).
+        if config.withholdNoRiseP > 0, config.withholdRaise != 0, let s = config.signal(at: t), s.noRise >= config.withholdNoRiseP {
+            let mg = LoopUnit.milligramsPerDeciliter, r = config.withholdRaise
+            dampedTarget = dampedTarget.map {
+                AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                      value: LoopQuantity(unit: mg, doubleValue: $0.value.lowerBound.doubleValue(for: mg) + r)
+                                        ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
         }
         if coverDamp, config.coverIsfScale != 1.0 {
             let mg = LoopUnit.milligramsPerDeciliter

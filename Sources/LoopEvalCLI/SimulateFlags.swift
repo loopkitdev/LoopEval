@@ -435,6 +435,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "C48c: glucose level above which an entry may be backdated (mg/dL).")
     var candidateEntryBackdateBg: Double = 180
 
+    @Option(name: .long, help: "C47 screen: CSV of per-decision signals (t ISO-8601, det, norise; empty = NaN) from eda's history models.")
+    var candidateSignalCsv: String?
+
+    @Option(name: .long, help: "C47(a): the primer fires when the signal's det >= this, instead of the CGM rise test. 0 = off.")
+    var candidatePrimerDetThreshold: Double = 0
+
+    @Option(name: .long, help: "C47(b): while the signal's P(no rise in 2 h) >= this, raise the correction range by --candidate-withhold-raise. 0 = off.")
+    var candidateWithholdP: Double = 0
+
+    @Option(name: .long, help: "C47(b): mg/dL added to the correction range while withholding.")
+    var candidateWithholdRaise: Double = 0
+
     @Option(name: .long, help: "C32: BG level that counts as the preceding high (mg/dL). Default 180.")
     var candidateDescentHighBgMin: Double = 180
 

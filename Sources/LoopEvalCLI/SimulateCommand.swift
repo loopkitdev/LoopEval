@@ -295,6 +295,21 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.entryHighCarbScale = loopExperiments.candidateEntryHighCarbScale
         candidateConfig.entryBackdateMinutes = loopExperiments.candidateEntryBackdateMin
         candidateConfig.entryBackdateBg = loopExperiments.candidateEntryBackdateBg
+        candidateConfig.primerDetThreshold = loopExperiments.candidatePrimerDetThreshold
+        candidateConfig.withholdNoRiseP = loopExperiments.candidateWithholdP
+        candidateConfig.withholdRaise = loopExperiments.candidateWithholdRaise
+        if let path = loopExperiments.candidateSignalCsv {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let isoPlain = ISO8601DateFormatter()
+            var rows: [(Date, Double, Double)] = []
+            for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").dropFirst() {
+                let f = line.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+                guard f.count >= 3, let d = iso.date(from: f[0]) ?? isoPlain.date(from: f[0]) else { continue }
+                rows.append((d, Double(f[1]) ?? .nan, Double(f[2]) ?? .nan))
+            }
+            rows.sort { $0.0 < $1.0 }
+            candidateConfig.signalTimes = rows.map { $0.0 }; candidateConfig.signalDet = rows.map { $0.1 }; candidateConfig.signalNoRise = rows.map { $0.2 }
+        }
         if let path = candidateSlowRcGateJson {
             let obj = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
             let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

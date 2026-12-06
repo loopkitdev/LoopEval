@@ -674,6 +674,25 @@ public struct EvalConfig: Codable, Sendable {
     /// of the entryHigh gate.
     public var entryBackdateMinutes: Double = 0
     public var entryBackdateBg: Double = 180
+    /// C47 screen (frontier 2026-12-06): per-decision signals from eda's history models, evaluated out of fold on the
+    /// FIELD state (broad_bed/predict/per_decision), sorted by time. det = P(this rising step is an unannounced meal-like
+    /// rise) on detector steps, else NaN; noRise = P(no rise >= 30 mg/dL within 2 h), NaN out of domain.
+    public var signalTimes: [Date] = []
+    public var signalDet: [Double] = []
+    public var signalNoRise: [Double] = []
+    /// (a) > 0: the E6 primer fires when det >= this, instead of on the CGM rise test (lockout still applies).
+    public var primerDetThreshold: Double = 0
+    /// (b) > 0: while noRise >= this, the correction range is raised by withholdRaise mg/dL (an input, not the output).
+    public var withholdNoRiseP: Double = 0
+    public var withholdRaise: Double = 0
+    /// The latest signal row in (t - 330 s, t + 30 s], or nil.
+    public func signal(at t: Date) -> (det: Double, noRise: Double)? {
+        var lo = 0, hi = signalTimes.count
+        let tt = t.addingTimeInterval(30)
+        while lo < hi { let m = (lo + hi) / 2; if signalTimes[m] <= tt { lo = m + 1 } else { hi = m } }
+        guard lo > 0, t.timeIntervalSince(signalTimes[lo - 1]) < 330 else { return nil }
+        return (signalDet[lo - 1], signalNoRise[lo - 1])
+    }
     /// DESCENT-gated RC rise-cut (C32). When BG reached >= descentHighBgMin within
     /// descentWindowMin AND the trailing 60-min slope is <= descentSlopeMax (falling),
     /// scale the POSITIVE (unexplained-rise) RC discrepancy by descentRcRiseScale.
