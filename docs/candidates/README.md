@@ -2369,6 +2369,9 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
   the whole window. The rule has no minimum trough-to-entry rise; meals with a rise of 40 mg/dL or more lose the most TIR
   (−2.5 over 0–5 h, against −1.3 below 10), so adding that minimum would not rescue it. Evidence: `runs/2026-12-05-m1/c48/`
   (`c48_score.txt`, `c48c_checks.txt`, `c48c_timing.txt`).
+- **On the stock base** (job 599: integral RC and GBAF stripped, against the stock dial of job 598, 1,017 donors): c13
+  +0.04 [−0.03, +0.10] (ΔTIR +0.33, Δt<70 +0.19, Δt<54 +0.07); bd60 −0.31 [−0.37, −0.24]. The verdict holds under
+  either base (`runs/2026-12-05-m1/c48s/score.txt`).
 
 ## E64 · GBAF on gr2 + slow RC
 Pete's question via loopeval (2026-12-05): with gr2 and slow RC as shipped, should automatic-bolus users turn GBAF on?
