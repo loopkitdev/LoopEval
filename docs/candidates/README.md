@@ -84,7 +84,7 @@ hash have no surviving traces.
 | [O2](#o2-carb-foreknowledge-oracle) | Oracle: carbs visible 30 min early | oracle | scored | +6–8 TIR at ≈0 t54, gentle end (bddp07) |
 | [C19](#c19-learned-causal-60-min-ice-forecaster) | Learned causal 60-min ICE forecaster (per patient) | learned (dose-more/pull-back) | scored (bddp11, holdout; **reviewed on 9 beds, [E54](#e54--review-of-c12-and-c19-on-every-90-day-bed)**) | **WORSE on holdout** on bddp11 (R² 0.16 isn't enough; bar ≈ R² 0.7) — closure stands for hands-off beds. **Review reopens it for announcers**: residual-target, half strength, holdout on 5 announcer beds: @op +0.55 TIR / −0.19 t54, setting beaten with margin on 4 / 5, mean +0.071 [−0.037, +0.195], 1 IMPROVES / 0 WORSE; in-sample ≈ holdout |
 | [O1](#o1-future-ice-forecast-oracle-headroom-bound-not-deployable) | Oracle: perfect 60-min exogenous (ICE) forecast | oracle | scored (bddp11) | **+10.0 TIR / −0.31 t54 at op**; half-strength still +3.9 TIR; noisy R²=0.5 already WORSE |
-| [O4](#o4--meal-detection-oracle-loop-learns-of-an-unannounced-meal-k-min-late) | Oracle: Loop learns of each unannounced meal k min after it starts, size exact to typical (additive's 168 virtual people, stock Loop and gr2, four announcing levels) | oracle | done (additive) | **No entries: ΔTIR +4.1 / +4.3 at k = 0, +2.2 / +2.4 at 30, +0.8 at 90 (stock / gr2), Δt<70 +0.5 → +0.2.** Beats the needs dial to ~90 min on stock Loop, only to ~30 min on gr2; eda's detector A (47 % caught, 1.9 false/day) loses to the dial on both. Size error barely matters |
+| [O4](#o4--meal-detection-oracle-loop-learns-of-an-unannounced-meal-k-min-late) | Oracle: Loop learns of each unannounced meal k min after it starts, size exact to typical (additive's 168 virtual people, stock Loop and gr2, four announcing levels) | oracle | done (additive) | **No entries: ΔTIR +4.1 / +4.3 at k = 0, +2.2 / +2.4 at 30, +0.8 at 90 (stock / gr2), Δt<70 +0.5 → +0.2.** Beats the needs dial to ~90 min on stock Loop, only to ~30 min on gr2; eda's detector A (47 % caught, 1.9 false/day) loses to the dial on both. Size error barely matters. Fully automated (no hand boluses either, E63's case): +4.8 / +4.5 at k = 0, +3.2 / +2.7 at 30, past the dial to ~60 / ~30 min |
 | [M7](#m7--the-realized-forecast-error-table) | *Measurement*: the deployed forecast's realized error by horizon × σ5, 4 hands-off donors × 90 d | — | **measured** | k=1 at 60 min IS the realized 10 % downside on every bed; on the lows donors the downside PLATEAUS at ~5–6 σ5 to 6 h while the band tapers to 0 by 120; σ5 separates dispersion 2× but low-probability barely |
 | [E41](#e41--the-calm-high-bg-threshold-swept) | C23's BG threshold, swept 160–200 | dose-more, state-gated | scored (3 beds) | **WASH across 160–190**, 200 loses exposure; 180 stays. Δt54 = 0 at every threshold — the σ gate carries the safety, the level gate only sets exposure |
 | [C34](#c34--soft-low-gate-graded-predicted-min-guard) | Soft low gate (ramp instead of the predicted-min cliff) | actuator | scored (3 beds) | **NOT A DEFAULT** — on 6 beds the ramp arms lead on lift but Δt54 ≥ 0 on the mean (bddp08 +0.14…+0.16, hooked-curve lift; bddp05 +0.05); efficient only where the cliff wasted band depth (bddp11, b11_90d). Per-patient at most |
@@ -1164,6 +1164,19 @@ deployable. Handoff: `docs/handoffs/2026-12-05-frontier-eda-meal-detection-headr
 | 90 | +0.79 [0.43, 1.15] | +0.21 | +0.79 [0.46, 1.10] | +0.13 |
 | detector A at 30 / 45 | +1.45 / +1.29 | +0.48 / +0.47 | +1.39 / +1.25 | +0.45 / +0.38 |
 
+**Result, fully automated** (no entries and no bolus of any kind, E63's `fa`; `no_user_bolus`; job 593, dial job 596;
+weighted mean paired Δ against the same person without detection, 90 % person bootstrap; Δt<54 ≤ 0.09):
+
+| k (min) | stock ΔTIR | stock Δt<70 | over dial | gr2 ΔTIR | gr2 Δt<70 | over dial |
+|---|---|---|---|---|---|---|
+| 0 | +4.81 [4.21, 5.42] | +0.52 | +2.0 | +4.47 [3.90, 5.05] | +0.52 | +1.7 |
+| 30 | +3.17 [2.61, 3.78] | +0.38 | +0.9 | +2.71 [2.24, 3.22] | +0.35 | +0.6 |
+| 60 | +2.05 [1.55, 2.56] | +0.30 | +0.2 | +1.58 [1.22, 1.95] | +0.28 | −0.3 |
+| 90 | +1.27 [0.87, 1.66] | +0.22 | −0.1 | +0.65 [0.33, 0.97] | +0.17 | −0.1 |
+
+Weighted median TIR without detection 60.2 stock / 60.7 gr2; exact at 30 min 64.7 / 65.2. With hand boluses gone
+the oracle buys ~0.5–0.8 more at k ≤ 30 than with them kept, and stops paying a little sooner (~60 min stock, ~30 gr2).
+
 - **Where it stops paying.** Against the insulin-needs dial on the same people (×1.05 / 1.10 / 1.20), TIR above
   what the dial buys at the same Δt<70: stock +2.0 at k = 0, +0.8 at 30, +0.4 at 60, +0.1 at 90; gr2 +1.6 at 0,
   +0.8 at 15, +0.1 at 30, −0.2 at 45 and 60. gr2 already buys with its dial (7 TIR per point of t<70, stock 3.4)
@@ -1193,10 +1206,16 @@ Engagement weights put every cell about 5 points higher.
 - **Body dependence** (no entries, draw 0, k = 0 / 30 / 60): meal appearance ×0.7 or ×1.4 moves ΔTIR by at most
   ±0.8 at any k. Insulin potency ×1.3 (toward the field's per-unit response) leaves ΔTIR within ±0.5 and raises
   Δt<70 by ~0.2. The TIR headroom does not depend on these; the t<70 cost is a lower bound.
-- **Limit: the twins lose less to unannounced meals than replay does.** From today's entries to none the twins
-  lose 7.8 points (70.9 → 63.1); E63's replay of the broad bed loses 18.8 (67.5 → 48.7), and its stress case
-  sits at 63.9 against the twins' 69.1. Read every ΔTIR here as a lower bound and the absolute levels as
-  optimistic; the ranking (k, size error, controller, detector against dial) is what transfers.
+- **Limit: the twins lose less to no entries than replay does, and no part of the twin explains it.** Fully
+  automated, the twins lose 10.7 points (70.8 → 60.2, paired −8.5 stock / −8.0 gr2); E63's replay of the broad bed
+  loses 18.8. Per unannounced meal the twins match the field on eda's own excursion measure (TIR lost to unannounced
+  meal-like rises 3.1 against the field's 3.2; 10.6 against 10.2 in the < 3 boluses/day stratum), and for a rise of a
+  given size their Loop gives at least the field's extra insulin over 4 h with the same return. Turning off
+  glucose-dependent insulin action, halving insulin-independent uptake, insulin potency ×1.3, no post-meal resistance
+  or meal speed ×1.4 moves the cost between −7.0 and −9.0. In the replay insulin stays flat (43.3 → 42.0 U/day) while
+  mean glucose rises 61 mg/dL; in the twins insulin falls 18 % and glucose rises 18. Read every ΔTIR here as a lower
+  bound against the replay and the absolute levels as optimistic against it; the ranking (k, size error,
+  controller, detector against dial) is what transfers.
 
 **Verdict.** Knowing a meal at its start is worth about 4 TIR points to a person who enters nothing, and half of
 it is gone by 30 min. A detector at eda's quality (A) buys no more than raising insulin needs, on either
