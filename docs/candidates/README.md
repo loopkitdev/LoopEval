@@ -2298,9 +2298,12 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
 
   The gate finds the meals where the person's own bolus plus current Loop already deliver about enough insulin. The
   backdate buys back about half of the added lows (bd60c13 − c13: in the gate, t<70 −2.2 and −2.8 per meal) at a whole-window
-  cost of −0.47 TIR. Through the meal bolus (user-scaled pair, us_bd60 − us_stock), the backdate gives a larger bolus (+0.3
-  to +0.9 U in 0–2 h) with fewer lows (t<70 −0.5 to −2.3 per meal) but −1.53 TIR. Evidence: `runs/2026-12-05-m1/c48/`
-  (`c48_score.py`, `c48_score.txt`).
+  cost of −0.47 TIR. Through the meal bolus (user-scaled pair, us_bd60 − us_stock), the backdate shrinks the meal bolus by
+  0.78 U per meal entered high, as in the Tandem result research mapped. Glucose then runs 8–22 mg/dL higher for 5 h, and
+  Loop adds back about 1 U of automatic insulin late. Lows fall (t<70 −0.4 to −1.8 per meal), but TIR falls 1.53 over
+  the whole window. The rule has no minimum trough-to-entry rise; meals with a rise of 40 mg/dL or more lose the most TIR
+  (−2.5 over 0–5 h, against −1.3 below 10), so adding that minimum would not rescue it. Evidence: `runs/2026-12-05-m1/c48/`
+  (`c48_score.txt`, `c48c_checks.txt`, `c48c_timing.txt`).
 
 ## E64 · GBAF on gr2 + slow RC
 Pete's question via loopeval (2026-12-05): with gr2 and slow RC as shipped, should automatic-bolus users turn GBAF on?
