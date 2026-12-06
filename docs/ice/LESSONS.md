@@ -3881,3 +3881,19 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       act, where the field's Loop holds back. This is the same controller and settings on both sides, so the difference is
       in what Loop sees: generated glucose, trend, carbs on board or insulin on board at those moments. Not yet shown which.
     - One person fails in the generated pass (AttributeError on the actions log) and is left out.
+
+260. **Correction to 259: at the same glucose, trend and insulin on board, generated Loop gives the same automatic insulin
+    after a person's bolus as the field's Loop. The dosing path is not the difference.** autostate.py (runs/2026-12-01-ice-
+    levels, simbox; mu training 3, the edits' 13-day pre windows, clean mask both sides). Each 5-min cycle in the 90 min
+    after a person's bolus: automatic delivery (× typical, TDD/24), glucose, 30-min trend, IOB (× typical); cells of glucose
+    × trend × IOB bands with ≥ 20 cycles on both sides, generated minus field weighted by field cycles (all covered).
+    - Top quarter of excess t<70: matched-state gap −0.04× typical (raw 0.49 generated vs 0.57 field); the rest +0.00
+      (0.46 vs 0.46). By minutes since the bolus, top quarter field / generated: 0–30 0.61 / 0.56, 30–60 0.52 / 0.44, 60–90
+      0.57 / 0.46.
+    - State after the bolus, top quarter field / generated: glucose 145 / 138, trend +2.4 / −0.8, IOB 3.32 / 3.36: the
+      generated glucose falls after a bolus where the field's still rises, at the same insulin on board.
+    - So 259's automatic coefficient is not Loop adding insulin while boluses act. A regression on total insulin activity
+      also counts automatic insulin's own part of that activity: in the generated top quarter more of the high-activity
+      moments come from automatic dosing away from the person's boluses (Loop answering rises nobody bolused for) and
+      fewer from boluses. To check: high-automatic episodes with no person bolus in the 2 h before, per day, and the lows
+      after them, field vs generated, top quarter vs rest.
