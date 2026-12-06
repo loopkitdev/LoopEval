@@ -57,7 +57,7 @@ hash have no surviving traces.
 | [C11](#c11-uncertainty-cap-dosing) | Uncertainty-cap dosing | pull-back (risk-bounded) | scored (bddp11) | **WORSE** at every k (−0.11 … −0.16) — closed |
 | [C12](#c12-learned-circadian-needs-schedule-hourly-insulin-needs) | Learned circadian needs schedule | learned | scored (bddp11, holdout; **reviewed on 9 beds, [E54](#e54--review-of-c12-and-c19-on-every-90-day-bed)**) | **WORSE** in-sample and holdout (k=1: −5.3 TIR / +0.96 t54 on holdout). Review: WORSE on holdout on 5 of 7 scoreable beds, 0 IMPROVES; −4…−9 TIR at op on announcers — **closure confirmed on every bed type** |
 | [C13](#c13-basal--isf-decoupling) | Basal × ISF decoupling | dial-like (2-D) | scored once (ns3) | small lift band (+0.056 max), unfollowed |
-| [C14](#c14-autosens-term) | Autosens (multi-hour BG-vs-target) | learned (short memory) | built, unswept | — |
+| [C14](#c14--glucose-level-isf-multi-hour-mean-bg-vs-target) | Glucose-level ISF (multi-hour mean BG vs target) | learned (short memory) | built, unswept | — |
 | [C15](#c15-rc-window-knobs) | RC window knobs (retro / duration) | dial-like | scored (panel) | no lift; dur120 harmful |
 | [C16](#c16-manual-bolus-rec-scaling) | Manual-bolus rec scaling | announcer behaviour | scored | +0.185 ISF-dial → +0.036 needs-dial (cautionary case) |
 | [C17](#c17-oref-as-candidate-engine) | oref/OpenAPS as candidate engine | engine | scored (40 pilot donors, 2 Trio hosts, 112 additive people) | **Host-dependent in replay** — each engine wins on its own host (Loop donors −4.1 TIR at equal t<54; Trio hosts +18.2 / +15.6). Host-neutral: additive sim **oref 3–5 TIR behind at equal t<54** (Trio 1.0.2 defaults; replicated on a second draw); field Loop→Trio switchers +1.7 TIR, t<54 flat |
@@ -94,7 +94,7 @@ hash have no surviving traces.
 | [C36](#c36--basal-lock-loop-and-learn) | Basal Lock (Loop and Learn): above 220 / 250 mg/dL a sub-scheduled temp basal is raised to scheduled | dose-more, level-gated, output-side | scored (9 beds) | **NEUTRAL / dial-like** — +0.001, Δt54@op +0.04 for +0.3 TIR; where it fires it adds severe lows (bddp08 +0.17 [+0.04,+0.27], bddp10 +0.05) — closed |
 | [C37](#c37--negative-insulin-damper-loop-and-learn) | Negative Insulin Damper (Loop and Learn): forecast rises damped by the predicted rise from negative insulin | pull-back, state-driven, forecast-side | scored (9 beds) | **largest mean severe-lows reduction of any single mechanism (Δt54@op −0.079 at −0.17 TIR), 2 IMPROVES / 0 WORSE, and it does NOT carry the band's announcer harm (bddp06 −0.15)**; CI on the mean +0.0225 [−0.0014,+0.0608], P 0.91 — one bed short of clearing. Stack + 90 d running (E48) |
 | [M10](#m10--lift-as-per-setting-dominance-petes-definition) | *Method*: lift as per-setting dominance — for each stock setting, does SOME candidate setting sit strictly below-and-right of it | — | **measured; verdict rule open** | reorders the ledger: stack / C20 / aIRC / stack+damper beat the person's setting on 5 beds each with margin; licence and damper 4; the σ band (C22/C29/C35) 2; basal lock 0. Point-only counts under-read at 0.05 steps; interpolation over-claims hairlines → interpolate + margin + densify |
-| [C38](#c38--slow-autosens-scope-rc) | Slow (autosens-scope) RC: signed EWMA of the RC residual over 6–24 h → controller ISF multiplier clamp(1 − gain·level, 0.7, 1.3) | adaptive dial, forecast-side | scored (9 beds, E51) | **NEUTRAL on the cohort as a mechanism; IMPROVES with margin on the two beds whose residual is two-sided (bddp06 +0.215, bddp05 +0.074).** On one-signed beds it is the needs dial applied adaptively (bddp11 @op +4.4 TIR / +0.16 t54 along the reference). Cohort mean src6g05 +0.038 [+0.001, +0.090], 3 IMPROVES / 0 WORSE, 2/9 settings beaten with margin. Next: mean-zero (relative) form |
+| [C38](#c38--slow-day-scale-rc) | Slow (day-scale) RC: signed EWMA of the RC residual over 6–24 h → controller ISF multiplier clamp(1 − gain·level, 0.7, 1.3) | adaptive dial, forecast-side | scored (9 beds, E51) | **NEUTRAL on the cohort as a mechanism; IMPROVES with margin on the two beds whose residual is two-sided (bddp06 +0.215, bddp05 +0.074).** On one-signed beds it is the needs dial applied adaptively (bddp11 @op +4.4 TIR / +0.16 t54 along the reference). Cohort mean src6g05 +0.038 [+0.001, +0.090], 3 IMPROVES / 0 WORSE, 2/9 settings beaten with margin. Next: mean-zero (relative) form |
 | [E51](#e51--slow-rc-sweep-and-the-two-bugs-behind-it) | *Experiment*: slow RC, five gain/tau arms, nine beds — after two engine bugs (patch never landed; residual NaN without carbs) and a gain re-calibration | — | done | lift tracks how two-sided the level is (corr 0.73 across 8 beds); the C08 sensitive-mode feed shares the NaN guard — decision pending |
 | [E52](#e52--c08-re-run-with-the-corrected-residual-feed) | *Experiment*: C08 sensitive mode re-run on nine beds + b11_90d after its feed was fixed to update on every cycle, not only carb-active ones | — | done | verdict unchanged: no lift, WORSE on bddp05 / bddp06 / bddp08 at the stronger setting; the fix moved b11_90d's sens from −0.007 to −0.001 (Δt54@op −0.04 → −0.08) |
 | [C39](#c39--daily-habit-forecast-term) | Daily-habit forecast term: g × the mean unexplained 2-h change over the same clock window on the previous 1–7 days, as a forecast offset (mean-zero form primary) | learned-lite (model-free, 7-day memory), forecast-side | scored (9 beds, E53) | **NEUTRAL on the cohort** — evidence-gated mean-zero form 0.000 [−0.017, +0.018], 2 IMPROVES / 1 WORSE; **IMPROVES with margin on bddp05 only** (+0.045; positive-side-only +0.096, best +2.1 TIR / −0.60 t54). The absolute, ungated form is WORSE (−0.107, 5 beds WORSE): pre-dosing on habit makes lows. The strongest-habit bed (bddp09) gets nothing — its dial is free |
@@ -379,8 +379,8 @@ r = 0.76, split-half (even/odd days) r = 0.76, month-1 vs month-2 fitted profile
 30 d grid (`runs/2026-07-18-ns3-basal-isf-grid`): max lift +0.056 at B1.00/S0.80; every
 "more basal" cell negative. Small real band, never followed on other donors.
 
-## C14 · Autosens term
-`--candidate-autosens-gain/-min/-max/-window-min`: scale ISF by (1 − gain·avg(BG−target)) over
+## C14 · Glucose-level ISF (multi-hour mean BG vs target)
+`--candidate-glucose-level-isf-gain/-window-min/-min/-max` (formerly `--candidate-autosens-*`): scale ISF by (1 − gain·avg(BG−target)) over
 a multi-hour window. Built (`c8058d0`), off by default, never swept. Learned-lite (hours of
 memory, no fitting) — a natural "data-needed" baseline for C12.
 
@@ -1588,9 +1588,9 @@ the combination is no better than either alone; under the polyline lift `aircnid
 ledger. The two statistics disagree exactly where a mechanism trades TIR for lows — the same pattern as the damper.
 Combining the two therefore buys the deepest lows reduction on offer, priced in TIR; it is not additional dominance.
 
-## C38 · Slow (autosens-scope) RC
+## C38 · Slow (day-scale) RC
 `--candidate-slow-rc-tau-min T --candidate-slow-rc-gain g` (clamps `--candidate-slow-rc-min/-max`, default 0.7 / 1.3).
-Pete's ask (2026-09-29): aIRC remembers hours at most; consider an autosens-scope RC that can carry a sensitivity shift
+Pete's ask (2026-09-29): aIRC remembers hours at most; consider a day-scale RC that can carry a sensitivity shift
 seen a day ago. Mechanism: every cycle the residual RC integrates — insulin counteraction over the last interval minus
 the carb model's share, zero when no carbs are on board — feeds a signed EWMA with time constant T. The level maps to a
 controller ISF multiplier clamp(1 − g·level, 0.7, 1.3) applied as `extraISFMultiplier`, so it scales the forecast's
@@ -1641,7 +1641,7 @@ Nine beds × five arms (320 traces), E50 multipliers, binary `loop-eval-pinned9`
    and ignored them; the smoke showed 0 / 16 347 dose differences and the gate (identity only) launched anyway. All 252
    traces were `std` under another name — deleted. The gate now requires identity **and** a smoke that differs from std.
 2. **pinned8 — the feed was NaN without carbs.** `candidateDiscrepancy` (ICE − carbEffect) is only finite when the
-   carb-effect curve has a bracket at t; on bddp11 that is 2.6 % of cycles (COB>0 on 1.0 %). An "autosens-scope" level that
+   carb-effect curve has a bracket at t; on bddp11 that is 2.6 % of cycles (COB>0 on 1.0 %). A day-scale level that
    updates during meals only. Fixed (pinned9) by feeding ICE − (carbEffect finite ? carbEffect : 0). Identity for every
    other arm unchanged (gate: counter / delivery / dose 0.0 vs archived).
    **Open decision for Pete:** the C08 sensitive-mode level (`--candidate-sensitive-mode-*`, arms `sens`/`sens2`/`uam90sens`)
@@ -1992,8 +1992,8 @@ The same shift right as E59's frontier, slightly larger. At needs ×1.05 runway 
 ## C41 · oref-style dynISF ramp on Loop
 `--candidate-dynisf-mult-high 0.65`: Trio's dose-sizing dynISF as a level ramp on Loop's ISF (trio role, 40 v32 pilot
 donors, `runs/2026-10-24-trio-pilot/`). Lift −0.05 [−0.92, +0.58] at ×1.0, −2.57 [−4.25, −1.48] at ×1.05: it moves
-along the needs dial. **NEUTRAL.** Autosens and C14 were negative on bddp11; C38 is already NEUTRAL. Host-neutral check on the additive simulator
-(2 draws × 112 people): dynISF +1.87 [+0.31, +3.58] and autosens +1.51 on the first draw, −0.09 / −0.01 on the second —
+along the needs dial. **NEUTRAL.** Glucose-level ISF (C14) was negative on bddp11; C38 is already NEUTRAL. Host-neutral check on the additive simulator
+(2 draws × 112 people): dynISF +1.87 [+0.31, +3.58] and glucose-level ISF (C14) +1.51 on the first draw, −0.09 / −0.01 on the second —
 NEUTRAL there too; UAM projection (C05) and slow RC neutral.
 
 ## C42 · Faster carb expiry on guard + runway
