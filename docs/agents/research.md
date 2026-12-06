@@ -85,7 +85,7 @@ to frontier.
 
 - Goal item 4 is delivered: `docs/handoffs/2026-12-05-eda-frontier-population-estimators.md` (lead with estimator 2 plus an outcome model; per-estimator diagnostics; Hartman–Huang sensitivity, on field TIR the weighted median flips at a hidden effect 0.27× the outcome margin).
 - Announcement mix delivered: `docs/handoffs/2026-12-05-frontier-eda-announcement-mix.md` (stop 5–20%, central ~12%; partial 25–35%; full 50–68%; low bolus frequency and high HbA1c predict stopping).
-- Goal item 5 delivered: `docs/handoffs/2026-12-05-frontier-high-start-meal-bolus.md` (systems dose full carbs then hold automation back; the RCT-backed lever is crediting carbs eaten before a late entry, C48c; C48a/b only beside it, scored on 2–5 h lows).
+- Goal item 5 delivered: `docs/handoffs/2026-12-05-frontier-high-start-meal-bolus.md` (systems dose full carbs then hold automation back; the RCT-backed lever is crediting carbs eaten before a late entry, C48c; C48a/b only beside it, scored on 2–5 h lows). Frontier's test (job 592, 2026-12-05) found the Brown direction in Loop: a smaller bolus and fewer lows, but more TIR lost than the lows saved (lift −0.33 over the needs dial). C48c is closed for Loop.
 
 ## Conventions
 
