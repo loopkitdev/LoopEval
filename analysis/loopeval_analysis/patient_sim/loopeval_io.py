@@ -170,7 +170,17 @@ def save_truth(world: World, path: Path):
                      bolus_requests=world.bolus_requests, pump=world.pump.log, ex_boost=world.ex_log,
                      illness=world.mods.ill, sensor_log=None, received=world.received,
                      person=world.person.name, fat_log=world.fat_log, fat_rho=world.fat_rho,
-                     metmax=float(world.beh_traits.metmax)), open(path, "wb"))
+                     metmax=float(world.beh_traits.metmax),
+                     state=None if world.state_log is None else pd.DataFrame(world.state_log, columns=STATE_COLS)),
+                open(path, "wb"))
+
+
+# state_log (tool, off): per-5-min true state; si = the total SI multiplier the body ran, si_life = the B-series
+# product from Modulators.at (circadian, day, menstrual, steroid, illness, stress, sleep, alcohol, ...), the si_* parts
+# are each factor alone (1.0 = neutral); haaf_a9 is A9's counter-regulatory capacity, plasma_insulin in mU/L
+STATE_COLS = ["m", "bg", "si", "si_d_only", "si_life", "egp_mult", "si_circ_b1", "si_day_b3", "si_menstrual_b5",
+              "si_steroid_b14", "si_illness_b6", "si_hyper_b11", "si_ppr_a12b", "si_fat", "ex_si_boost_c2",
+              "ex_intensity", "haaf_a9", "plasma_insulin", "ra", "egp", "delivered", "absorbed"]
 
 
 # ------------------------------------------------------------------------------------------ run

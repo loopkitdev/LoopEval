@@ -411,8 +411,8 @@ struct SimulateCommand: AsyncParsableCommand {
         if insulinPhysicalPeak != nil || insulinPhysicalDia != nil {
             printStderr("WARNING: --insulin-physical-peak/--insulin-physical-dia only size the effect window; they do NOT change the plant's insulin curve. Use --patient-insulin-model.\n")
         }
-        if let v = patientIsf, !(v > 0) {
-            throw ValidationError("--patient-isf must be positive (mg/dL per U); got \(v).")
+        guard let parsedBodyISF = BodyISF(argument: patientIsf) else {
+            throw ValidationError("--patient-isf takes calculated, schedule, controller or a positive mg/dL/U; got \(patientIsf).")
         }
         candidateConfig.oapsDia = candidateOapsDia
         candidateConfig.insulinPhysicalPeakMin = insulinPhysicalPeak
@@ -487,14 +487,14 @@ struct SimulateCommand: AsyncParsableCommand {
                 var x = d; x.insulinType = cm; return x
             }
             data = PreloadedData(glucose: data.glucose, doses: restamped,
-                                 carbs: data.carbs, therapyTimeline: tl)
+                                 carbs: data.carbs, therapyTimeline: tl, tddBasal: data.tddBasal)
             printStderr("controller insulin model: \(was) -> \(cm) (therapy belief + \(restamped.count) dose stamps); plant unaffected\n")
         }
         if !insulinTypeChanges.isEmpty {
             var tl = data.therapyTimeline
             tl.insulinTypeChanges = insulinTypeChanges
             data = PreloadedData(glucose: data.glucose, doses: data.doses,
-                                 carbs: data.carbs, therapyTimeline: tl)
+                                 carbs: data.carbs, therapyTimeline: tl, tddBasal: data.tddBasal)
         }
 
         // Optional per-step ISF multiplier CSV (time → multiplier).
@@ -608,10 +608,22 @@ struct SimulateCommand: AsyncParsableCommand {
                         + (parsedNoDoseGuardTimes.isEmpty ? "" : " (\(parsedNoDoseGuardTimes.count) no-dose-guard cycles skipped)")
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
+            // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
+            // stopped dosing: pumpless, or Loop no longer in use). The run still "succeeds" with no
+            // predictions, so say so loudly and record it on the trace.
+            let inWindow = parsedDecisionTimes.filter { interval.contains($0) }
+            if !inWindow.isEmpty, inWindow.allSatisfy({ parsedNoDoseGuardTimes.contains($0) }) {
+                let w = "no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing); choose a window where it was"
+                printStderr("PROVENANCE WARNING: \(w)\n")
+                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
+                exportProvenance?.warnings.append(w)
+            }
             // These instants ARE the controller's real decision timestamps — anchor
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
+            baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
+            candidateConfig.decisionTimeline = baselineConfig.decisionTimeline
         }
 
         guard let anchor = EvalConfig.CorrectionAnchor(rawValue: correctionAnchor) else {
@@ -661,6 +673,32 @@ struct SimulateCommand: AsyncParsableCommand {
         } else {
             guard !plantBehavior else { throw ValidationError("--plant-behavior requires --external-plant") }
             plant = nil
+        }
+        let controller: ExternalController?
+        if let cmd = candidateExternalController {
+            guard candidateCounterfactual else {
+                throw ValidationError("--candidate-external-controller requires --candidate-counterfactual")
+            }
+            guard !candidateOpenaps && !candidateLoopMimicOaps else {
+                throw ValidationError("--candidate-external-controller replaces the candidate engine; drop --candidate-openaps / --candidate-loop-mimic-oaps")
+            }
+            controller = try ExternalController(command: cmd)
+            printStderr("External controller: \(cmd)\n")
+        } else {
+            controller = nil
+        }
+        let loopAdaptive: LoopAdaptiveController?
+        if let json = candidateLoopAdaptive {
+            guard candidateCounterfactual else {
+                throw ValidationError("--candidate-loop-adaptive requires --candidate-counterfactual")
+            }
+            guard controller == nil && !candidateOpenaps && !candidateLoopMimicOaps else {
+                throw ValidationError("--candidate-loop-adaptive replaces the candidate engine; drop --candidate-external-controller / --candidate-openaps / --candidate-loop-mimic-oaps")
+            }
+            do { loopAdaptive = try LoopAdaptiveController(json: json) } catch { throw ValidationError("\(error)") }
+            printStderr("Loop Adaptive (in-process): \(json)\n")
+        } else {
+            loopAdaptive = nil
         }
         printStderr("Running closed-loop simulation (sequential, ~10× slower than bench)...\n")
         var candidateTherapy: TherapyTimeline? = nil
@@ -716,7 +754,7 @@ struct SimulateCommand: AsyncParsableCommand {
             counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: glucoseEffectiveness,
             cfGapReanchorSec: cfGapReanchorMin * 60,
-            patientISF: patientIsf,
+            bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
             inferSensitivity: candidateInferSensitivity,
             inferSensitivityMax: candidateInferSensitivityMax,
@@ -728,6 +766,8 @@ struct SimulateCommand: AsyncParsableCommand {
             useLoopMimicForCandidate: candidateLoopMimicOaps,
             sensorCapMgdl: sensorCapMgdl,
             externalPlant: plant,
+            externalController: controller,
+            loopAdaptive: loopAdaptive,
             plantBehavior: plantBehavior,
             candidateTherapy: candidateTherapy,
             lowResponse: lowResponse,
@@ -736,6 +776,7 @@ struct SimulateCommand: AsyncParsableCommand {
             progress: Self.makeProgressReporter()
         )
         plant?.finish()
+        controller?.finish()
         printStderr("Progress: 100%\n")
 
         // Emit trace JSON in the same shape as bench --trace-out so the
@@ -863,6 +904,8 @@ struct SimulateCommand: AsyncParsableCommand {
             let candidateCarbEffect: Double     // ICE portion absorbed by dynamic carbs (mg/dL)
             let candidateDiscrepancy: Double    // ICE − carbEffect = RC-bound remainder (mg/dL)
             let candidateSensModeMult: Double   // Sensitive Mode ISF multiplier (1.0 = inactive)
+            let candidateSlowRcLevel: Double?   // slow RC EWMA level this step (nil = slow RC off)
+            let candidateSlowRcMult: Double?    // slow RC clamped ISF multiplier this step (nil = off)
             let candidateManualBolusRecOut: Double // candidate recommended MANUAL bolus this step (pre-factor full correction)
             let plantBolusU: Double             // --plant-behavior: bolus delivered this step at the plant person's request
             let plantCarbsG: Double             // --plant-behavior: carbs the plant person entered during this step
@@ -909,6 +952,7 @@ struct SimulateCommand: AsyncParsableCommand {
             let closedLoop: Bool
             let exportDataVersion: Int?          // --data-dir export's manifest version (nil = unstamped)
             let provenanceWarnings: [String]     // stale export / missing donor flags; empty = clean
+            let bodyISF: BodyISFInfo?            // counterfactual body's ISF (nil: no counterfactual / external plant)
         }
 
         let preds = simResult.steps.map {
@@ -940,6 +984,8 @@ struct SimulateCommand: AsyncParsableCommand {
                  candidateCarbEffect: $0.candidateCarbEffect.isFinite ? $0.candidateCarbEffect : 0.0,
                  candidateDiscrepancy: $0.candidateDiscrepancy.isFinite ? $0.candidateDiscrepancy : 0.0,
                  candidateSensModeMult: $0.candidateSensModeMult.isFinite ? $0.candidateSensModeMult : 1.0,
+                 candidateSlowRcLevel: $0.candidateSlowRcLevel.isFinite ? $0.candidateSlowRcLevel : nil,
+                 candidateSlowRcMult: $0.candidateSlowRcMult.isFinite ? $0.candidateSlowRcMult : nil,
                  candidateManualBolusRecOut: $0.candidateManualBolusRecOut.isFinite ? $0.candidateManualBolusRecOut : 0.0,
                  plantBolusU: $0.plantBolusU,
                  plantCarbsG: $0.plantCarbsG,
@@ -1073,7 +1119,8 @@ struct SimulateCommand: AsyncParsableCommand {
             insulinActivityCurve: curve,
             closedLoop: true,
             exportDataVersion: exportDataVersion,
-            provenanceWarnings: provenanceWarnings
+            provenanceWarnings: provenanceWarnings,
+            bodyISF: simResult.bodyISF
         )
 
         let encoder = JSONEncoder()

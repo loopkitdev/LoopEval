@@ -15,558 +15,185 @@ confound.
 
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md**.
 
-## Goal (set 2026-10-15, Pete)
+## Current goal (set 2026-12-05, Pete): the meal-detection headroom question (delivered: ledger O4, L 826)
 
-Build a patient simulator usable with LoopEval, by additive modeling.
+The 2026-10-15 goal below is met (usable, Pete 2026-10-20). The current goal is one question only a simulator with
+known ground truth can answer, and it serves docs/GOALS.md directly.
 
-- **Breadth of factors**, ranked by impact: start from the large lists (diaTribe's 42 factors)
-  and model the big ones first — carbs, insulin, exercise, illness, menstrual cycle.
-- **Physiology at the right depth**: beyond Loop's own effect model and Tidepool's
-  SimpleMetabolismModel, but not maximal fidelity — past a point, physiology gains are tiny
-  next to the real-world (behavior, sensor) errors.
-- **Traits, not scripts**: much of the variation is the person — how closely they monitor,
-  how proactively they act on a predicted low, how they eat and bolus. A virtual person is a
-  trait vector drawn from population distributions.
-- **Sensors simulated per model** (G6, G7, Libre 3 via twiist, …) from as much data as we have.
-- **Evidence for every component**: a reference (literature) or a measurement (BDDP data) for
-  each mechanism and parameter, kept in `docs/additive/evidence/` and the component registry.
-- **Real-world comparison is the primary test**: the simulated cohort must reproduce eda's
-  measured statistical shape of glucose (and insulin, and behavior). A divergence means a
-  missing or wrong component.
+**If Loop learned of an unannounced meal *k* minutes after it started, with its size known only
+roughly, how much TIR comes back, and at what cost in t<70?**
+
+- **Arms:** no announcement (the baseline); an oracle announcement at k ∈ {0, 15, 30, 45, 60, 90} min after the
+  true meal start, with the size known exactly, ±30%, ±50%, or as "a meal" at a population-typical size. Run each
+  arm on current Loop and on gr2.
+- **People:** virtual people matched to the representative cohort's engagement strata (cohort
+  list in docs/GOALS.md), reported per stratum and weighted.
+- **Output:** a headroom curve (ΔTIR and Δt<70 against k and size error); the delay past which detection stops
+  paying; a ledger entry; a handoff to frontier and eda.
+- **Scope:** change the body only where the headroom result depends on it, and show that
+  dependence. No general refinement until this is delivered.
+- **Housekeeping:** keep this overlay under 200 lines; the detail lives in `docs/additive/LESSONS.md`.
+
+*Done when* the curve, the ledger entry and the handoff exist.
+
+**Next question (Pete, 2026-12-05): mechanisms as regimes.** After the headroom curve, use the
+simulator's evidenced mechanisms to find situations where glucose follows a known pattern, and
+to say how much insulin will move glucose in the near future. Examples: insulin sensitivity
+state, endogenous glucose production, absorption and gastric emptying, and exercise after-effects.
+For each mechanism: can its true state (`state_log`) be recovered from CGM and insulin history alone; how much
+does knowing it improve the 30–120 min forecast (against Loop's own logged forecast); give eda the recoverable ones
+as regimes to look for in the field.
+*Done* (L 827, `docs/handoffs/2026-12-05-eda-frontier-mechanisms-as-regimes.md`) when a handoff lists each mechanism, recoverable or not,
+and what it is worth to the forecast.
+
+**How the late announcement is injected** (plant-side, no engine change; `behavior.py`, off by default):
+`--set announce_mult=0,oracle_k=K` makes the person's plant send Loop a carb entry K min after each meal (and each
+snack >= `oracle_min_g` 10 g) started, DATED to the true start, absorption 3 h. Loop doses on its own automation; no
+user bolus. `oracle_size` 0 / 30 / 50 / -1 = exact, uniform x[0.7, 1.3], x[0.5, 1.5], population-typical grams
+(`oracle_typ_meal` 33 / `oracle_typ_snack` 19, the nr5 twins' medians); `oracle_p` the share caught;
+`oracle_fa_day` / `oracle_fa_g` false alarms (a phantom entry, nothing eaten). Only meals after the export burn-in
+(`oracle_from` 1800) are announced, and every draw is on its own RNG stream, so an arm is bit-identical in `truth.bg`
+to its no-announcement baseline until its first oracle entry — check that gate on every arm. People: the 168 pilot
+templates, one twin per donor (`tmpl_cycle`), reweighted to eda's engagement cells (`dosing` x `settings` from
+`cohort.csv`; weights `rep_weights.csv`, eda's) until the representative export can be templated. Runs:
+`runs/2026-12-05-additive-headroom/`. Report results split by drawn strategy: temp-basal people can answer an
+announcement only with temp basals.
+
+## Original goal (set 2026-10-15, Pete; met 2026-10-20)
+
+A patient simulator usable with LoopEval, composed from named, evidenced factors ranked by impact, every component
+with a literature or BDDP reference, judged on the donors' measured shape of glucose, insulin and behavior.
 
 ## Where the work lives
 
 | Path | What |
 |---|---|
-| `analysis/loopeval_analysis/patient_sim/` | The simulator (Python): components, person sampler, plant server. Shared code → `main` when a piece is finished. |
-| `docs/additive/evidence/` | Literature notes per area (00–16) and `17-measured.md`, the donor-data measurements behind each component's parameters. |
-| `docs/additive/COMPONENTS.md` | The component registry: every factor, its model form, parameters, evidence and status. |
-| `docs/additive/LESSONS.md` | This role's standing lessons (original numbers; new ones from 548). The full record of 1–547 is `docs/additive/archive/LESSONS-001-547.md`, where every "LESSONS N" citation resolves. |
+| `analysis/loopeval_analysis/patient_sim/` | The simulator: components, person sampler, plant server. Shared code goes to `main` when finished. |
+| `docs/additive/evidence/` | Literature notes per area (00–16) and `17-measured.md`, the donor measurements behind each parameter. |
+| `docs/additive/COMPONENTS.md` | The component registry: every factor, its form, parameters, evidence and status. |
+| `docs/additive/MODEL_GUIDE.md` | How the model works; § 10 is the scored-row table (stale: `kd2`-era). |
+| `docs/additive/LESSONS.md` | The standing lessons from 548 on; 1–547 in `docs/additive/archive/LESSONS-001-547.md`. Every "L N" resolves there. |
 | `runs/YYYY-MM-DD-additive-*/` | Experiment outputs, with the driving script beside them. |
+
+The long form of this overlay (every adoption record, every closed direction argued): `git show 5e05baa4:<this file>`.
 
 ## How a virtual person runs in LoopEval
 
-Through the existing external-plant protocol v2 (`Sources/EvalCore/Engine/ExternalPlant.swift`,
-`docs/ice/plant-protocol-v2.md`) — no engine change. `simulate` takes its sample times from the
-field glucose file, so the simulator first writes a synthetic data dir (therapy settings, a
-burn-in history, the sensor's sample schedule), then `simulate --candidate-counterfactual
---external-plant '<plant server>' --plant-behavior` hands every step after burn-in to the plant:
-LoopEval doses, the plant's body responds, the plant's person eats, boluses and treats lows.
+Through the external-plant protocol v2 (`Sources/EvalCore/Engine/ExternalPlant.swift`, `docs/ice/plant-protocol-v2.md`),
+no engine change. The simulator writes a synthetic data dir (therapy, a burn-in history, the sensor's sample schedule);
+`simulate --candidate-counterfactual --external-plant '<server>' --plant-behavior` then hands every step after burn-in to
+the plant: LoopEval doses, the body responds, the person eats, boluses and treats lows.
+
+## The reference: nr5 (2026-12-03, adopted by Pete)
+
+**It is the code's defaults**: `python -m loopeval_analysis.patient_sim.cohort --n 112 --days 14 --enable rc_own
+--bin <pinned copy>` (L 818). nr5 = nr4 + `pump_off` (B16, the person's own pump suspends, measured on 7,302 donor
+episodes). Read any run's configuration from its own `cohort.json`, never from prose (L 657, 665, 679).
+
+- **Cohort** (10 paired draws against nr4, job 559): tier 1 level, score +0.0072 worse (tier 2: `bg_cv` 36.13 against
+  the donors' 34.65); mean glucose 151.40 against the donors' 151.41.
+- **Change half** (e pool, level-adjusted, field = 1.0): mean 1.10, TIR 1.04, t70 1.40, t54 1.03. **Binding rule: no
+  candidate may take change TIR above 1.13** (0.10 of nr2's 1.03; L 815, 817).
+- **No unnamed term remains** (the residual layer was deleted 2026-12-03, L 798, 799); `gb_own` holds the level.
+  Calibration constants still not fully evidenced: `egp_share` 0.62 (below its band, L 796), `unl_mult` 1.05.
+- **Revert chain**, each one step: nr5 -> drop `pump_off` = nr4 -> disable stress, illness, menstrual, steroid = nr3 ->
+  `si_norm` 0.92 = nr2 (first with no residual) -> `kd2` (renal clearance at UVA/Padova's 0.0005/min, Pete 2026-11-07,
+  L 729) -> `rf2`. Reproduce an old reference only on its own frozen tree; on the current tree `rcl_mult` and
+  `pro_onset_add` accept only the reference value and `resid` is rejected. 26 dead switches were deleted (L 819).
+- **Per unit delivered the twins move 0.63 of the field's glucose** [0.39, 0.98] while Loop's delivery response matches
+  the field (L 677, 680): rank candidates on this body, read magnitude as a lower bound.
 
 ## Calibration rules (Pete)
 
-- **The body follows the data, not the user's entered settings** (2026-10-19). Where a donor has a data-fitted value —
-  ISF from their own glucose response, basal-need shape and night level from their delivered insulin, insulin type from
-  Loop's recorded IOB — the body takes it (ISF_W 1.0). Settings stay what the person's Loop is configured with.
-- **Realism, not agreement with Loop** (2026-10-17): calibrate the body to physiological evidence and donor data, never
-  to Loop's curves or forecasts.
-- **Level on the measures but better explained is a win** (Pete 2026-11-01): a change that leaves the weighted score and
-  the natural-experiment response unchanged, but removes a defect or keys a term to the quantity its evidence is measured
-  in, is adopted. Record both sides and keep it revertible. (Extends LESSONS 303; the case is LESSONS 554, 556.)
-- **The patient is independent of the controller** (2026-10-18): controller configuration (RC mode, GBAF, strategy) is
-  never a patient trait; validation runs give each person their donor's deployed controller (`--enable rc_own`), the
-  code default stays stock.
-- **No mystery terms — except the residual layer** (Pete 2026-10-27): a divergence in the evidenced core is closed by fixing
-  or adding a named component, never by an unnamed term. The variability the core cannot carry is modelled by the
-  data-driven residual (`resid`), fitted per person to the donor's own data and kept separate from the core; the core is
-  not retuned to chase a statistic.
-- **Fit from literature first, then from our data** (2026-10-20): a named component's parameters come from the literature
-  where it identifies them; where it does not, fitting them to the donor data is fine (the sensor included), kept inside
-  the component's own evidence (e.g. a sensor fit keeps its FDA accuracy loss).
-- **Publishing**: updates to this model are self-approved (merge to `main`, move the board task to Done); changes to
-  general LoopEval code still go to Pete first.
+- **The body follows the data, not the entered settings** (2026-10-19): data-fitted ISF, basal shape and insulin type
+  go to the body; settings stay what the person's Loop is configured with.
+- **Realism, not agreement with Loop** (2026-10-17). **Level on the measures but better explained is a win** (2026-11-01).
+- **The patient is independent of the controller** (2026-10-18): RC mode, GBAF and strategy are never patient traits;
+  validation runs give each person their donor's deployed controller (`--enable rc_own`).
+- **No mystery terms** (2026-10-27): close a divergence with a named component, never an unnamed term, and never retune
+  the core to chase a statistic.
+- **Literature first, then our data** (2026-10-20), kept inside the component's own evidence.
+- **Publishing**: model updates are self-approved (merge to `main`, board task to Done); general LoopEval code goes to
+  Pete. Check `git diff --cached --submodule` shows no `LoopAlgorithm` pointer change before every publish (1d916cfa).
 
-## Running and comparing a cohort
+## Running and judging
 
-- **Reference run**: `python -m loopeval_analysis.patient_sim.cohort --n 112 --days 14 --templates
-  templates_pilot_logs.csv --enable rc_own --out runs/<arm>` on gamepc from frozen code (`git archive <sha> analysis` into
-  `~/frozen/<sha>`, launched through an ssh held in a Mac `tmux -L fast` session). Templates live outside the repo
-  (`~/.loop-eval/runs/2026-10-15-additive-templates/`) and must be copied to gamepc after every change; template columns
-  are built by `templates.py` (`add_isf_yardstick`, `add_insulin_from_iob`, `add_delivered_profile`, …).
-- **Scoring**: `compare_runs.py` (eda's 51 statistics, KS against the donors; see Match targets below), `review.py` (each component against its own
-  target), plus the measure scripts beside the run. A different draw of people (seed0) moves the count by up to 6 (LESSONS 444): score an arm whose
-  effect is within that scatter on two draws (seed0 1000 and 5000) before adopting it.
-- **Exercise-faithful configuration** (L 565; not the default, because every step toward it costs the weighted score):
-  `--enable ex_abs --set ex_headroom=1.5,ex_surge_width=0.75` on the reference. It reproduces C4's own by-METs table —
-  the ≥ 8 MET band reads +0.9 against the donors' +1.2 where the band has enough bouts — against the reference's +12.8 / −5.1.
-  Use it whenever the response to a workout matters; the reference keeps the score-optimal settings.
-- **rf2 on the prediction half: response SIZE replicated on two pools; RANKING consistent but not established**
-  (L 612, 614, 616) — pooled by Fisher z over the 643 well-conditioned events (pilot + e; the x pool excluded for a
-  NEGATIVE field t70 response), rf2 leads on all three correlations (mean 0.326 against 0.265, TIR 0.165 against
-  0.132, t70 0.187 against 0.157) at 0.5-1.2 SE each: against ov0 it is better on all four
-  response ratios and all three correlations — mean 1.35 [1.04, 1.69] against 1.60, TIR 1.27 against 1.37, **t70 1.14
-  against 1.43** (the field is 1.0), rho 0.33 / 0.16 / 0.17 against 0.26 / 0.13 / 0.15 — and starts nearer the field's
-  pre-edit level (+3.3 against +5.4). No single comparison is individually significant; the consistency across seven
-  is. Caveat: t54 goes 0.91 -> 0.58, the one row moving away from the field. Ratios are pool-specific (the e pool's
-  field t70 response is +2.00 against the pilot pool's +4.46) — quote them with their pool. **The x pool (152 events)
-  replicates the ratio ordering but reverses the correlation ordering, and is poorly conditioned for change
-  questions — its field responses are a third of the e pool's and its field t70 response is NEGATIVE (−0.57), so
-  prefer the e pool and report a pool's FIELD response before using it (L 614).**
+- **Compute**: simbox first (`EST=… OWNER=additive ~/.loop-eval/sbq/submit.sh`, inputs via `psync.sh push`); frozen
+  code (`git archive <sha> analysis` outside the checkout); `--bin` at an immutable copy, always (L 728). Keep simbox
+  disk under 75%. Templates live outside the repo (`~/.loop-eval/runs/2026-10-15-additive-templates/`).
+- **A controller candidate on this body** (for other roles): `cohort.py --flags-json {"*": [...]}`, flags appended last;
+  copy `runs/2026-10-30-reduction-additive/`. ~75 s per 112-person arm. Score with `candidates.py` (paired deltas, CIs
+  on CGM and truth, `dial_lift` against an insulin-needs dial); drop the first two days. Run your own control on the
+  same binary. Read only the candidate arm.
+- **Check what the candidate can act on**: temp-basal people get no automatic boluses, so a GBAF / application-factor
+  candidate has structural zeros (51 of 112 at seed0 1000); score the subgroup or force the regime with
+  `--enable strategy_ab` / `strategy_temp` and label it (forced autobolus is +2.3 TIR / +0.4 t70 for the switched
+  people, L 733). `rc_own` already gives 19 of 112 integral RC, so an RC candidate is a mixture.
+- **Five stress scenarios** (`scenario_illness`, `_exercise`, `_missed_bolus`, `_site_failure`, `_sensor_fault`,
+  severity `scenario_level`) inject one event on day 4, identical across arms.
+- **Scoring**: `score.py` (weighted gap, tier 1 = outcomes x3, tier 2 = dynamics x2, tier 3 = sensor x1), `compare_runs.py`
+  (KS), `review.py` (each component against its target), `score_change.py` on the e pool (level-adjust every ratio,
+  L 638). Judge adoptions on PAIRED draws (10 for a tier-1 bar; between-draw sd TIR 2.19, t70 0.36, TDD 1.51, L 609, 767),
+  and on the change half too: a cohort gain that damps the change response is declined (L 702). Exercise-faithful
+  configuration (L 565): `--enable ex_abs --set ex_headroom=1.5,ex_surge_width=0.75`.
 
-- **Judge adoptions on PAIRED per-person differences** (L 610): on the sum of |median(twin − its own donor)| over
-  TIR, bg_mean, t70, t54 and TDD, **rf2 scores 2.28 against ov0's 5.36 — a 57% improvement**, where the cohort score
-  called the same change level (0.372 → 0.370). Every rejection of 2026-11-01 holds on this instrument
-  (`cr_tau_off` 2.34, joint fit 2.40, `sg_h_lo` 2.93/3.57, `pro_g_own` 5.41), and `unl_mult` 0.70 + refit is confirmed
-  as the only real TDD lever (paired TDD +0.40 against +1.49) at the cost of the level (bg_mean −1.63).
+## Known limits of the reference (state them with any result)
 
-- **Current reference** (2026-11-01): **rf2** (runs/2026-10-31-additive-gesplit; templates
-  `templates_pilot_resid_rf1.csv`, `--set resid_mult=0.0`) — ov0 with the residual's DYNAMIC part off, keeping only its
-  per-person level `resid_m` (L 592). Score **0.332 / 0.371 / 0.406**, mean **0.370** against ov0's 0.372 — level —
-  with **tier 1 better on all three draws** (0.135 / 0.209 / 0.178 against 0.178 / 0.218 / 0.197), twin-donor rho
-  better on five of six outcome rows (TIR 0.815 / 0.830, bg_mean 0.885 / 0.896, t70 0.631 / 0.484, t54 0.526, bg_cv
-  0.616), and the **t70 change response 3.51 -> 2.17 with its ranking +0.22 -> +0.34**, both the best of any arm. The
-  dynamic residual was adopted for per-person spread and was doing the opposite, while contributing almost nothing to
-  the volatility rows (bg_cv, sigma_disp, vol_cluster_60m all level without it). Costs: TDD a little worse on every
-  draw, and draw 2 keeps a level drift the refit does not fully remove. Revert with `--set resid_mult=0.6` and the
-  `ov1` templates.
-- **Previous reference** **ov0** (runs/2026-10-31-additive-gesplit; templates
-  `templates_pilot_resid_ov1.csv`) — ad3 with each Temporary Override class's duration fitted over the windows the
-  model can actually produce. A donor record under 5 min is a cancellation (the ETL keeps an edit-version per change),
-  and `_override` clips at 15 min, so including those in the per-class median systematically understated the length of
-  every window the twins did run; dropping them lifts `ov_less_h` from 1.42 to 1.88 h and realized length from 72 to
-  83 min against the donors' comparable 79 (L 586). Score **0.332 / 0.394 / 0.391** against ad3's 0.321 / 0.425 /
-  0.410 — better on both fresh draws, worse only on draw 1, mean **0.372 against 0.385**; tier 2 improves on both
-  (0.497 / 0.505 against 0.505 / 0.555). The gain is where the mechanism predicts: more time at reduced needs, so Loop
-  commands less — bg_mean 0.263 → 0.119 and TDD 0.262 → 0.177 on draw 2. On the natural experiments it is level with
-  ad3 within the sampling error (mean ratio 2.32 vs 2.25, t70 3.61 vs 3.38, t54 **4.64 vs 6.22**; the rho differences
-  at n = 63 are inside their CIs). Revert by rebuilding the templates without the filter.
-- **Previous reference** **ad3** (runs/2026-10-31-additive-gesplit) — ad2 with the residual's fast and block parts
-  weighted to waking hours (`resid_diurnal` 0.9, LESSONS 568; variance-preserving, so the per-person amplitudes still hold).
-  Score **0.321 / 0.425 / 0.410** on seed0 1000 / 5000 / 9000, tier 1 0.108 / 0.291 / 0.161. Against sd3 (0.370 / 0.454 / 0.420)
-  the gain shrinks from the development draw to the fresh one — 0.049 / 0.029 / **0.010** — so the out-of-sample gain is
-  ~0.010-0.029; tier 1 holds up better (0.135 / 0.110 / 0.075). Quote those, not draw 1's (L 580). **Decomposed on the fresh
-  draw: the soundness adoptions (C4 keying + `ppr_a`) cost 0.010 of score while cutting tier 1 from 0.236 to 0.154; the
-  distributional one (`resid_diurnal`) pays 0.020 and leaves tier 1 flat.** Components more correct, aggregate barely moved.
-  On the natural experiments it is level with ad2 and clearly better than sd3: tight − rest TIR −1.63 and mean +0.93 (both the
-  closest of any arm to the field's −7.18 / +1.65), t70 +0.74 [+0.12, +1.39] against ad2's +1.03 (L 568).
-  Revert with `--set resid_diurnal=0`.
-- **Previous reference** **ad2** (runs/2026-10-31-additive-gesplit) — ad0 with A12b's post-meal window at its own
-  target (`ppr_a` 0.6, LESSONS 558): score 0.340 / 0.444, tier 1 0.146 / 0.312. The meal tail is now calibrated
-  (meal_d3_p50 ratio 0.97) and the 3-h meal change 33 / 31 against the donors' 38; the cost is TIR 68.9 / 70.2 against
-  71.9, because the twins' excess time below range is amplified as the spread grows. **Best arm yet on change prediction**:
-  t70 tight − rest +1.03 [+0.40, +1.64] against the field's +4.27 (sd3 +0.51, ad0 +0.63), though the pooled t70 response is
-  smaller (3.21× under vs 2.61×). Revert with `--set ppr_a=0.4`.
-- **Previous reference** **ad0** (runs/2026-10-31-additive-gesplit) — st9 plus the three exercise fixes of LESSONS 554, 556:
-  session intensity capped by its length with METmax raised to match (`ex_cap_fit`), and C4's surge keyed to 8 absolute METs
-  (`ex_surge_mets`). Score 0.364 / 0.416, tier 1 0.229 / 0.294. Adopted on soundness: neutral on the cohort score AND on the natural experiments (L 556).
-  Kept (Pete 2026-11-01: level on the statistics and on prediction power, but better explained, is a win). Revert with
-  `ex_cap_fit` off and `--set ex_surge_mets=0`.
-- **Previous reference** st9 — sd3 with C4's surge threshold at 0.9 of VO2-reserve (LESSONS 553): score 0.353 / 0.437,
-  tier 1 0.203 / 0.353. sd3's own numbers now need `--set ex_surge_thr=0.6,ex_surge_mets=0` and `--disable ex_cap_fit`.
-- **Previous reference** (2026-10-28): **sd3** (draw 2 sd3_5k; runs/2026-10-27-additive-natexp) — lg13's evidenced core with a
-  data-driven residual (per-person level and fast drive) and each person's meal glucose fitted to their donor's spread
-  (MODEL_GUIDE § 9–10, LESSONS 513–532). Score 0.370 / 0.454; held-out twin–donor TIR ρ 0.89, CV 0.63 (lg13 0.45 / 0.11).
-  Natural experiments (pilot, x, e pools; 790 edits): twins start at their donor's pre-edit level and the tight / rest
-  split has the field's sign, but the TIR response to an edit is ~2/3 of the field's and ranks no better than lg13 (L 532).
-  Change-test arms need per-event seeds (ARM_EVSEED, L 531). For the SIZE of a change use lg13's settings (TIR field /
-  twin 0.95 / 0.64 / 1.03 on pilot / x / e with the corrected scorer), or f4 (level-only residual, 0.76 / 1.27) when the
-  twin must start at its donor's level; sd3 under-responds (1.32 / 1.29 / 1.39; L 542). Ruled out as the cause of sd3's smaller response: the residual, the correction habit, the
-  sensitivity level (L 534–540); the spread fit damps it (L 534). Open: meal tail 24–27 (38), site-change cost.
-- **Previous reference** lg13 (2026-10-25; runs/2026-10-25-additive-rebuild) — lg12's model on the engine that
-  keeps delivering through skipped and sensor-less cycles (main 8fa8411 → 4c80c60c; LESSONS 505). Score 0.376 / 0.415,
-  tier 1 0.233 / 0.305; mean 154.1 / 157.2, TIR 71.2 / 67.5, t54 0.180 / 0.208%, lows 0.92 / 0.96 per day.
-- **lg12** (2026-10-23; runs/2026-10-23-additive-falls) — c446_npu with the saturating
-  acute exercise sensitivity (C2, k 0.1; LESSONS 495) and treatment carbs logged at 0.12 (LESSONS 500). Score 0.371 / 0.400; lows 0.88 / 1.00 per day, t54
-  0.197 / 0.176%, TIR 71.0 / 67.8. Open: the activity response (−4.2 / −4.8 vs −12.6 at high IOB; eating around sessions, LESSONS 497), entries ending in a fast
-  fall (7 vs 14%), slow unlogged rises, dawn unexplained falls. Run additive cohorts on the Mac (Pete 2026-10-23).
-- **Previous reference** (2026-10-20): c446_npu, rescored with delivery read by record rate as the donors' statistics are (LESSONS 455): 39 of 51 (draw 2, c447_rs: 34), zero_frac 29.6 vs 32.5%, TDD 41.8 vs 38.7 (twins command 8–14% more insulin than their donors). c446_npu — c440_db with the night alarm defence (LESSONS 442–443): a person an alarm has woken may act before the low (`night_pro`), and Dexcom's predictive Urgent Low Soon alert (`uls`): 40 of 51, minutes per low 20 vs 20 (passing), night share of lows 31% (donors 22), night low duration p50 35 min (35), t54 0.148 vs 0.190%, lows 0.79 vs 1.00 / day (passing), mean 155.5; open: night share, G7 short-scale, between-day share, zero_frac, the meal tail (+13.6 here, +16.9 on c440_db). c440_db — c439_pr4 with dose-dependent bolus absorption on (A4d, β 0.1, Heise 2017; LESSONS 437): 40 of 51, lows 1.00 / day on the donors', t54 0.223 vs 0.190%, mean 155.6, 3-h meal change +16.9 (donors +21); open: night share of lows (36 vs 22%), minutes per low, zero_frac, short-scale structure. c439_pr4 — c436_mofr with the post-meal insulin-action window relative to the person's own meals (`ppr_rel`, mean 1 over the planned days) at `ppr_a` 0.4 (LESSONS 435–436): 38 of 51, mean 155.7, 3-h meal change +17.9 (donors +21), lunch +21–25 over 60–150 min, t54 0.237 vs 0.190% and lows 1.13 vs 1.00 / day (passing, now slightly over), 03–06 h on the donors'; failing zero_frac, vol_cluster_60m. c436_mofr — c418_f5 with each person's own carb / fat / protein mix (`macro_own`, energy 30 kcal/kg, the rest 69 / 31% fat / protein; Pete: the mix is a personal trait) and the fat resistance relative to the person's own usual fat (`fat_rel`; LESSONS 432, 434): 39 of 51, mean 156.7, pre-dawn trough and 24-h amplitude on the donors', t54 0.181 vs 0.190%, 3-h meal change +13.6 (donors +21; the lunch tail is the main open meal gap). c418_f5 — c417_st with the within-curve subcutaneous absorption fluctuation on (A4c `flow_sd` 0.5, Heinemann 2002; LESSONS 419): 40 of 51, t54 0.175 vs 0.190%, lows 0.92 vs 1.00 / day, 3-h meal change +17.4 (+21); open: minutes per low, night share of lows (39 vs 22%), the fast-fall tail, short-scale structure. c417_st — c409_ps20 with stress SI −18% over 1–6 h (Moberg 1994 full text, LESSONS 415, 418): 39 of 51, 3-h meal change +18.2. c409_ps20 — c407_pp2 with the proactive-snack onset lowered to N(60, 20) mg/dL, fitted to the donors' lows (LESSONS 409): 39 of 51, 3-h meal change +17.5 (donors +21), t54 0.118 vs 0.190% and P(reach 54) passing, lows 0.79 vs 1.00 / day. c407_pp2 — c403_cl105 with the post-meal insulin-action window on (`ppr_a` 0.2; Pete: meal shape over lows, LESSONS 408): 37 of 51, 3-h meal change +17.6 (donors +21), t54 0.089 vs 0.190%, lows 0.71 vs 1.00 / day; next the low-side components (behavioural defense). c403_cl105, scored 40 of 51 since delivery is scored as pump records (LESSONS 406: zero-delivery share 36.9 vs 32.5% now failing, the twins' Loop withholding more as after meals) — c396_cr7 with meal glucose × 1.05 (`csf_lvl`, default), set between the labelled g-eq per gram and the post-meal ICE integral, which disagree by ~10% (LESSONS 401): 41 of 51, t54 0.118 vs 0.190%, P(reach 54) and lows passing. c396_cr7 — c395_joint with counter-regulation refitted on the honest sensor (CRmax median 0.137, LESSONS 394): 40 of 51; t54 0.092 vs 0.190% (passes narrowly), P(reach 54) and lows / day passing; true lows still about half the donors'. c395_joint — the G7 sensor refitted to its FDA accuracy tables with the donor-fitted wander kept where it fits both, G6 noise scale on its FDA table (LESSONS 393): 37 of 51. The CGM lows now come from true glucose and run short (t54 0.074 vs 0.190%, P(reach 54) 0.14 vs 0.21): the earlier references from c384 on matched the lows partly through false sensor lows (G7 CGM < 54 bias −23.5 vs FDA −9.3). Read absolute t < 54 as a lower bound; the open target is the body's true lows and fast motion. c391_flag — c390_trev with the G7 interstitial lag × 1.5 while glucose falls, sized on G7 MARD by rate of change (Garg 2022; LESSONS 391): 42 of 51, lows on the donors'; open as c390_trev. c390_trev — c384_sB with each sensor family's transient biases sized on its own donors' quiet reversals (G6 65% low first, G7 55%; LESSONS 390): 43 of 51, G6 step skew passing, every low statistic passing; failing G7 sd/mad and skew, acf_zero_min (LESSONS 385–389: no body lever moves it), sigma_disp, med_nonzero, and borderline Box-Cox λ / between-day / ac1. c384_sB — c382_gk25 with the sensors' noise-level wander (G6, G7) and G7 co-located error fitted to the donors' 5-min steps (LESSONS 384): 45 of 51, every low statistic passing with low depths on the donors', volatility clustering, ac1 and between-day share passing; failing G7 sd/mad, v_skew G6 / G7, acf_zero_min, sigma_disp, med_nonzero. c382_gk25 — c378_bpro with grazing at a quarter of its judged rate (`graze_keep` 0.25, LESSONS 382): unannounced labelled load 97.3 vs 94.7 g-eq/day, g-eq per entered gram 1.18 vs 1.19, 38 of 51, hourly RMS 6.2, circadian amplitude and minutes per low passing; P(reach 54) fails (p 0.039). c378_bpro — c376_miss with the TDD budget paying for protein glucose (`budget_pro`, LESSONS 378): mean 152.7 / TDD 38.75 / TIR 72.6 on the donors' (151.9 / 38.7 / 71.9), 34 of 51; t54 and P(reach 54) pass narrowly, minutes per low fails; 00–06 h −10 mg/dL. c376_miss — c374_pro3 with the donors' short missed Loop cycles (`missed_own`, LESSONS 377): 36 of 51, bg_mean 158.8 (p 0.045) now fails and minutes per low passes. c374_pro3 — c371_nofrel with protein glucose 0.3 g per g (LESSONS 373): 36 of 51, day / night and night CV passing, every low statistic passing, night trough halved (00–06 h −5 mg/dL), evenings on the donors', hourly RMS 8.1. c371_nofrel — c369_skip with no fixed night bump (`night_own` off) and the fat resistance absolute (`fat_rel` off), so the evening's own fat carries the night need (LESSONS 370): day / night insulin 2.02 and night CV 34.8 on the donors', dinners up +12–18 for 4.5 h, 3-h meal change +11.7 (donors +21), every low statistic passing, 35 of 51; open: 03–06 h 12–18 mg/dL under the donors', circadian_amp. c369_skip — c365_p2025 with each twin skipping breakfast on its donor's measured share of days (`skip_own`, LESSONS 368): lunches and dinners rise twice as far and stay up through 3 h, 3-h meal change +6.2 (donors +21), 35 of 51, every low statistic passing. c365_p2025 — c362_g6s with insulin action back at the lispro clamp fit (p2 0.025, LESSONS 365): 37 of 51, every low statistic passing. c362_g6s: c361_hq with G6 white noise 1.0 from the donors' measurement noise (LESSONS 362): 35 of 51, every low statistic passing. c361_hq: c360_cr065 with G6 / G7 low-range sensor noise refitted to their FDA tables (LESSONS 361): 35 of 51, every low statistic passing. c360_cr065: c359_csfp with counter-regulation refitted to the low depths (CRmax median 0.195, LESSONS 360): t54 and P(reach 54) pass, 33 of 51. c359_csfp: c358 with the per-donor carb sensitivity pooled over two rounds (LESSONS 359): 34 of 51. c358_csfgeq: c352_fat05 with each body's carb sensitivity set from its donor's measured meal response (`csf_geq`, LESSONS 358): 35 of 51, low-runners' day 6–11 mg/dL lower. c352_fat05: c346_st with fat-induced resistance starting 0.5 h after the meal (Laxminarayan 2015; LESSONS 352): 35 of 51. c346_st: c341_entwin with `slot_true` on by default (the donor's labelled morning load converted to grams, removing double-counted dawn rises; LESSONS 346): hourly profile RMS 7.7 mg/dL against the donors', night on the donors', 34 of 51. c341_entwin: c339_gecirc with each window's entry chance calibrated on the donor's entered grams (`entry_win`, LESSONS 341, 345): 36 of 51, evening entries and carb entries per day on the donors', day / night insulin 1.73 vs 2.0 fails. c339_gecirc: c338_slotv with circadian gastric emptying on by default (Goo 1987; 38 of 51, night level and 24-h amplitude on the donors'; LESSONS 339). c338_slotv: c331_strat with the meal-slot composition measured by Vetrani 2022 (LESSONS 338). c331_strat: each twin draws its donor's dosing strategy by the donor's share of autobolus days (`auto_day_share`, LESSONS 331; Loop then doses twins as it dosed their donors, automated total 1.04×); 37 of 51 under block scoring (LESSONS 330: donors scored one 13-day block at a time, `real_pilot_blocks.csv`). Before it c321_p2a — insulin disposal-action rate p2 0.04 (LESSONS 324): t54, p_reach54, CV, TIR and mean pass; 34 of 51 (38 re-scored). On c306_brz — Brazeau's size-dependent carb counting error on (LESSONS 304): TIR 72.4 vs 71.7, time > 180 and lows / day on the donors', 31 of 51, t54 0.09% vs 0.22%, CV 36.7 fails. On c305_k1 — κ median 1.0 from Best 1981 read in full (LESSONS 303; Pete: a sounder model may match fewer statistics), TIR 71.5 vs 71.7, mean / CV pass, 28 of 51, t54 0.09% vs 0.22% (lows under-read further). On c300_csfw0.5 — the body's carb sensitivity weighted halfway between the data branch and the settings (`csf_w` 0.5) while its ISF stays on the data (LESSONS 300); 32 of 51, p_reach54 on the donors', bg_mean 157 vs 151 now fails. Built on c289_split — carb entries split into meals and snacks as each donor does (LESSONS 280), and c287_wake's night alarm-wake chance from the donors' night lows (LESSONS 274), counter-regulation refitted (CRmax median 0.3, LESSONS 272), meal fast-emptying share 0.35 with per-meal SD 0.40, G7 white noise 1.8 (LESSONS 268–271), yardstick ISF × the body-model sensitivity fit (`fit_body --regression`), night need added on top of the day (`night_add`), delivered-shape basal need with the night level from steady
-  nights, donor-MET exercise intensity with the C4 surge.
+- **Damped change response**: per delivered unit 0.63 of the field (above); change t70 reads 1.40.
+- **Shape of glucose**: `bg_cv` above the donors since the renal cut and `pump_off`; response and spread are one number
+  (spread = sigma / sqrt(2 lam), L 678), so a force cut buys response with dispersion.
+- **TDD** +3.4 U/day (+1.4 to 1.7 paired, L 598), the only robust outcome bias; no body parameter reaches it (L 605).
+- **Per-person level compression** ~0.72 (held-out, L 752); every level mechanism tried buys level with t70 (L 754–758).
+- **Daytime short-scale motion** ~19% too smooth at 5–15 min with the sensor exonerated (L 648); post-entry fall rate
+  0.74 of the donors' (L 703, 707); no adoptable mechanism (L 713).
+- **Meal tail** short (`meal_d3h` ~33 against 38); only `ge_order` 3 closes it, at a TIR and guard cost (L 617, 696).
+- **Night lows** too spread across people (L 684, 685); **6–8 MET band** shallow, needs data we lack (L 631, 688).
+- **Per-edit ranking** is the worst of three tools (L 824, 825). **Absolute t<54** is soft: rank on deltas.
 
-## Match targets
+## Closed directions (do not spend another arm without new evidence)
 
-The primary test, kept in one place: **`docs/additive/MODEL_GUIDE.md` § 10** lists every scored row (51 statistics,
-with the sensor-split rows), its tier and weight, the donors' value, the reference's value on both draws and the gap.
-Runs are ranked by the weighted gap score (`score.py`, LESSONS 492). Tier 1 has weight 3: outcomes, what Loop sees, and
-the activity response. Tier 2 has weight 2: dynamics, plus meal absorption, unlogged rises, falls and workouts
-(LESSONS 494). Tier 3 has weight 1: the sensor fingerprint. The KS count is secondary. Update § 10's table when the
-reference changes.
-
-## Known limits of the current reference (read before using its numbers)
-
-**Status (Pete 2026-10-20): usable with LoopEval.** The limits below are documented, not blocking. They are:
-- **(t70 / excess shallow lows REMOVED as a limit, L 607: bias −0.004 at five draws.)**
-- twins of tight-control donors run high, and twins need **3.5–4.4%** more insulin than their donors — **measured
-  paired against each twin's own donor on the current reference (L 598): +1.40 / +1.40 / +1.67 U/day at a matched
-  glucose level, where the long-standing "5–8%" and a cohort-median "+10%" both overstate it.** Basal withholding is
-  not the cause (delivered / scheduled basal 0.74 donors against 0.73 / 0.68 twins) (LESSONS 445–456) —
-  **both now quantified and attributed (L 593)**: `resid_m`'s mean is a glucose SINK worth −3.0 U/day, masking half
-  the core excess (observed +3.9 U/day, underlying ~+6.9 = +18%), and it is −4.47 mg/dL/h for the tight third of
-  donors against 0.00 for the rest. The 8% `si_norm` cut predicts +3.1 U/day, essentially the whole observed
-  excess — but **`si_norm` 1.0 is NOT the fix (L 597)**: the level refit raises `resid_m` to hold the donor's level
-  and the insulin comes straight back (TDD 41.6 -> 42.1 with it on). A reference that fits `resid_m` to the level
-  cannot improve TDD through a sensitivity scalar; it needs a mechanism that lowers insulin need AT that level;
-- night lows build toward dawn: 31% of lows fall at night, against the donors' 22% (LESSONS 438–441, 458);
-- **The low side's one defect is excursion DURATION, not depth or frequency** (L 600): rf2 already matches the donors'
-  excursion count below 80 (1.67 against 1.75) and their penetration rate to 70 (60% against 57%); only the duration
-  is wrong (25 min against 20). Every `sg_h_lo` variant fixes duration and breaks penetration, because a
-  (Gb − G)-proportional term peaks AT the nadir and lifts it. **The requirement is a term acting AFTER the nadir,
-  during the climb** — the same time-asymmetry L 575 and L 594 ask for. Do not propose level-proportional low-side
-  terms; they cannot meet it.
-
-- **`acf_zero_min` and the meal ratio are ONE defect, but NOT the same one as low-side recovery** (L 594, corrected
-  by L 615): `cr_tau_off` fixes the recovery rows (t54 0.124/0.232 -> 0.175/0.177, nadir dwell 20 -> 15 min, the
-  donors' exactly) and leaves `acf_zero_min` at 60 and the meal ratio at 0.61-0.65. So counter-regulatory TIMING
-  moves recovery; only gastric emptying SHAPE has ever moved `acf_zero_min` (60 -> 55, `ge_beta`). Two targets,
-  two levers, neither adoptable. The reversal rows need something in the APPEARANCE path that sharpens the finish
-  without compressing the pulse — not `meal_lag` (shift-invariant, L 595) and not `ge_beta` (compressing, L 591).
-- **(superseded framing)** `acf_zero_min` as a reversal-speed row (L 594): it is the ACF of the 5-min increments, so it measures when
-  glucose MOMENTUM reverses — donors 40 min, twins 60, about 40% too slow — which is the same defect as the
-  post-meal fall / rise ratio and the fast-fall tail. Of every arm run, only the Elashoff emptying shape moves it
-  (60 -> 55, gap 1.59 -> 1.22), which corrects L 385–389's "no body lever moves it". Its blocker is that
-  `ge_beta`'s score penalty is prohibitive, so look for a mechanism that speeds reversals WITHOUT compressing the
-  meal pulse.
-- failing on both draws: G7 short-scale rows, acf_zero_min, sigma_disp, med_nonzero, ac1, day / night and Box-Cox λ
-  (**read `ac1` against the independent-day null of −0.086, not 0**, and against **+0.118, not +0.18**: half the donors'
-  persistence is their SETTINGS — a basal / ISF edit or a multi-day override persists by construction, and on day pairs
-  free of both, the basal limb falls from +0.189 to +0.063 above null while the bolus limb stays at +0.166. A twin holding
-  one era cannot and should not reproduce the rest. **CLOSED as a body target** (L 585): the twins carry +0.064 of the
-  reproducible +0.118, the genuine remainder is day-level glucose persistence (donors +0.168 above null, twins +0.105,
-  gap ~+0.06), and five mechanisms are null — the residual's day level, the life modulators with B3's own AR(1),
-  everyday activity, `intake_rho` (carbs only) and `day_rho`, whose ceiling is **+0.02** of delivered-insulin persistence
-  whatever ρ is, since the day factor is half of daily-mean SI variance and that series reaches delivered insulin at
-  r −0.32. Closing it by amplitude would need a day-to-day SI CV near 25%, far outside the 6–15% clamp evidence; L 583–585).
-  **The last named candidate is now measured and refuted too** (L 624, `resid_tools/twin_limb_ac.py`): the twins' basal
-  is NOT near-constant — within 13-day blocks its day-to-day CV is 0.170 / 0.172 against the donors' 0.176, and the
-  bolus limb varies MORE than the donors' (0.329 against 0.289). Amplitude is right in both limbs and the whole deficit
-  is persistence, so there is nothing left to try (LESSONS 457);
-- **the excess low-side EATING is downstream of this same gap, not a behaviour defect** (L 588): per low episode the
-  twins' low-side eating is about the donors' (0.62 / 0.64 events against 0.50, two-or-more rare on both sides); what
-  differs is the share of episodes treated at all (0.60 against 0.49), and that follows from episode DURATION — median
-  25 min against 20, x1.25 against the treated-share's x1.23. Four arms on the eating side (size, refractory, onset
-  −10 / −20) were all rejected. Do not spend more there.
-- **the sub-basal gap was a missing CODE BRANCH, not missing evidence** (L 596): A1b's `hep` is gated on `g > gb`, so
-  the liver never released extra glucose in a low. Extending it symmetrically below basal (`sg_h_lo`, off by default)
-  supplies 0.386 mg/kg/min at G 65 against the ~0.34 L 589 derived independently, and at HALF symmetry it closes the
-  t70 limit — draw 2 gap 0.325 -> **0.034** with the insulin suppression of L 599, draw 1 1.764 -> 1.319. **It must
-  carry basal EGP's insulin suppression** (`sg_h_lo_ins`, default on): unsuppressed it acts on the DESCENT and prevents
-  lows (counts 1.000 -> 0.750, t54 0.124 -> 0.091), suppressed it acts at the NADIR and shortens them (counts 0.833 /
-  1.042, t54 0.181 against the donors' 0.190). Still not adopted: it helps where the reference is weak (draw 2) and
-  overshoots where it is strong (draw 1, where rf2 is already near-perfect), so the weighted mean reads
-  level-to-worse — a genuine which-row-to-spend question for Pete, not a defect. **Its CHANGE response is
-  UNMEASURED** (L 632): the e-pool arm that was thought to settle it (`hl_e`, "neutral") was a silent no-op, because
-  the change harness pinned a frozen tree with no `sg_h_lo` in it. Re-run queued; the cohort result above is
-  unaffected.
-- **the shallow-low recovery gap is down to one named, unevidenced mechanism** (L 563, sized L 589): a
-  glucose-dependent hepatic response below Gb, worth ~0.34 mg/kg/min at G 65 — **about 3x either of the two sub-basal
-  mechanisms the model has**, both now measured too small (A9 counter-regulation 2.4 mg/dL per 30 min, L 559–560; A1c
-  sparing 3.7, L 589). Quote that bracket in any evidence request: the study needed lowers glucose below basal at basal
-  insulin in T1D. Insulin is ruled out (the twins carry LESS IOB at the nadir, 1.09 vs
-  1.59 U, and still climb out slower), as are A9 and rescue behaviour. Bruce 2025 and Del Prato 1997 do NOT size it — both
-  RAISE glucose above basal (they are A1b's and A1a's evidence); this needs a study that lowers glucose below basal at basal
-  insulin in T1D, which only Mevorach 2000 approaches, under a hyperinsulinaemic clamp.
-- **TDD, not bg_mean, is the diagnostic for a core sensitivity error** (L 577): `resid_m` is fitted to each donor's glucose
-  level, so it absorbs core level errors — a potency deficit shows up as the insulin surplus, not as a level gap. Read
-  `resid_m`'s size as what the core is missing. `si_norm` 1.0 + a level refit improves the mean score (0.372 vs 0.385),
-  level and TIR on all three draws, and gives the LEAST DAMPED change response of any arm (t70 ratio 2.09 vs ad3's 3.32,
-  L 577) — because resid_m does not scale with insulin. It hands back the TDD gain and some control-level heterogeneity.
-  Awaiting Pete: the core carries how MUCH a person responds, resid_m sharpens WHO does. **It is bigger than one flag**:
-  `si_norm` 0.92 stands in for the DISABLED life modulators, and those carry B3's day-to-day sensitivity persistence —
-  whose absence was thought to explain `ac1` — **tested and refuted** (L 582): the package (modulators on + `si_norm` 1.0 +
-  refit) leaves `ac1` unmoved, because `day_rho` is 0 so it restores day-to-day VARIATION without PERSISTENCE, and it scores
-  0.386 against `si_norm` 1.0 alone at 0.372. It does give the best glucose level of any arm (bg_mean gap 0.015 / 0.094 /
-  0.019). The si_norm choice is therefore unchanged and the modulators are a separate question.
-  The trade is roughly LINEAR, so the
-  intermediate (0.96) does not dominate and tuning the value will not settle it (L 577); 1.0 is the principled end, since
-  `si_norm` only stands in for life modulators that are off in this reference and should be 1.0 if they are switched on.
-- **superseded by L 577** (L 577): `si_norm` 1.0 (undoing the deliberate cohort-wide 8% sensitivity cut)
-  improves TDD and TIR on all three draws, confirming that the post-meal potency deficit and the twins' 5–8% insulin surplus
-  share one cause. It drops the glucose level because `resid_m` was fitted at 0.92, so it needs `lvl_resid.py` re-run after
-  it (three rounds per draw, L 525) before it can be judged. One cause behind three documented limits.
-- **the fall / rise ratio has no named mechanism left** (L 591): absorption SHAPE was the last class on L 575's list
-  and it is eliminated — the shape fix works and the ratio does not follow. What remains is a post-peak fall of 52
-  against 57 mg/dL at a matched rise, about 5 mg/dL, with the sensor amplifying a fall ~27% against a rise ~7% on top.
-  Treat it as artefact-bounded unless a mechanism OUTSIDE the meal pathway is proposed.
-- **the shallow post-meal trough is 72% potency, not dose** (L 575): after a meal peak the twins spend nearly the donors'
-  insulin (1.78 against 1.98 U over 90 min) but fall 41 against 57 mg/dL — 80% of the donors' mg/dL per unit. Appearance
-  (A10c), A12b, and κ (an 80% steepening leaves the fall unmoved and lowers the peak) are all ruled out, as are dose and Loop compensation
-  (L 575: raising ppr_a made Loop spend LESS, not more). At MATCHED spend — ad0 and the donors both 1.98 U — the twins fall
-  43 against 57, a pure 75% potency gap. Every GLUCOSE-localised lever lowers the peak instead of deepening the fall, so the
-  effect must be TIME-localised — but p2 (action timing) is unmoved too, so EVERY candidate of L 512's list is eliminated.
-  The sensor adds 24-35% of the apparent fall on BOTH sides (G7 most), so it inflates the level but NOT the gap: family-matched
-  the deficit is 9-16 mg/dL in CGM terms and 10-13 in estimated truth terms, so the nulls are genuine (L 575). Always split
-  this statistic by sensor family - G7 amplifies ~3x G6 on one draw and the family mixes differ. **The deficit is in the
-  fall / rise RATIO: donors 0.89, every twin arm 0.70-0.78 whatever is changed** (L 575). Appearance scale, emptying speed,
-  Vmax, uptake glucose-dependence, insulin-action timing, post-meal sensitivity and dose are all ratio-preserving. The
-  missing term must act asymmetrically in TIME around the peak and not be mean-preserving. Read the RATIO, not the fall.
-  The incretin / portal routes are set aside analytically (they point the wrong way in T1D, L 575), so start from measurement:
-  the donors' own ratio by meal size, clock hour, bolus timing and insulin type. **It tracks BOLUS TIMING hard**: 0.90 when
-  pre-bolused 20-60 min, 0.79 at the meal, 0.68 late, 0.62 unbolused — a spread of 0.28 against the twins' 0.11-0.19 deficit
-  (L 575). Stratified, the gap is **essentially all physiology**: the twins' unbolused share is 5-6% against the donors' 3%
-  (by `bolus_requests`; a delivered-stream threshold over-counted it as 11-13%), contributing ~0.004 of the 0.11-0.16 gap.
-  The within-stratum residual at the meal is 0.71 / 0.67 against 0.79, so a ratio-breaking mechanism is genuinely needed —
-  but the sensor amplifies the FALL (+27%) far more than the RISE (+7%) and more steeply the faster the fall, so the CGM
-  comparison exaggerates the gap by an amount only donor truth could pin down. Size nothing to the CGM number (L 575).
-- **Never detect boluses in a sim run from the delivered stream by threshold** — use `truth["bolus_requests"]` (L 575).
-- **the excess lows are shallow ones that linger, and counter-regulation cannot fix them** (L 559, 560): at a 60–70 nadir
-  the twins rise +21 in 30 min against the donors' +26 and dwell 15 min against 10. A9 can supply at most 2.4 mg/dL over
-  that window, so the lever is the sub-basal shape of glucose disposal (A5's M(G) / κ below basal, or A1c brain sparing),
-  not A9. Deep lows already rebound harder than the donors', so rescue behaviour is not it either.
-- **the excess lows are the binding limit on TIR** (L 558): the meal tail is calibrated and CV is on the donors', so
-  as the spread grows the twins' extra time below range (t70 1.97 / 2.16 vs 1.60) is what holds TIR at 68.9 / 70.2 against
-  71.9. Work the low side next, not the meal shape.
-- response to a settings change is damped (mean half the field's, lows 4–8× under) and twins of tight donors are not
-  tight, so control-level heterogeneity is wrong in the tight group (frontier handoff 2026-10-24, LESSONS 493, 503).
-
-**Which limits are REAL — final state (L 602, 607, 609).** Over five draws (seed0 1000 / 5000 / 9000 / 13000 / 17000),
-by bias / SE:
-
-| row | bias | bias / SE | status |
-|---|---|---|---|
-| **TDD** | +3.36 U/day | **+4.98** | **the only robust outcome bias** — and unreachable by any body parameter (L 605) |
-| TIR | −2.08 | −2.12 | **not a defect**: it is trait-draw sampling (L 609), between-draw sd 2.19 |
-| t70 | −0.004 | −0.02 | **no bias — "excess shallow lows" is REMOVED as a limit** |
-| t54 | −0.048 | −1.96 | twins slightly UNDER the donors |
-| P(reach 54) | −0.028 | −2.61 | small, twins under |
-| lows / day | −0.050 | −0.60 | nothing |
-
-Three rules follow. **(1) Check bias / SE before building a mechanism** — at n = 3 a 0.2-point t70 gap and a zero gap
-are indistinguishable, and every low-side arm of 2026-11-01 was chasing a gap that is not there. **(2) A band gap
-cannot be decomposed by comparing medians**: `tir`, `t70` and `t180` are exhaustive per block but the scored values are
-medians, which are not additive — that is why they do not sum to 100 and why TIR's deficit appeared unattributable
-(L 608, 609). **(3) Prefer paired per-person differences** (`twin.csv`), which remove the trait-draw variance entirely
-(L 610).
-
-**Superseded, kept for the method (L 602).** Across seed0 1000 / 5000 / 9000 the reference's own tier-1 rows have a draw scatter
-LARGER than their gap to the donors for **t54** (bias −0.022, sd 0.057), **t70** (+0.199, 0.306), **lows/day** (+0.042,
-0.191) and **TIR** (−0.996, 1.484). Only **TDD** is a clear bias (+3.69 at 8x the sd; quote the paired +1.4–1.7 U/day
-of L 598), and **it is a LOAD bias (L 603)**: the twins' labelled glucose load is 1.10 / 1.14 / 1.10 x the donors'
-(against a +9.5% TDD excess), carried by the UNANNOUNCED part (104.2 / 101.8 / 110.5 against 94.7 g-eq/day) which
-was calibrated at c378 and has DRIFTED. **REFUTED (L 604)**: load is level-mediated too. Cutting unlogged eating 30% brings TDD
-within 0.9–2.1 U/day of the donors with the level 6 mg/dL low, and the refit restores the level and the insulin
-both. **TDD cannot be moved by any component while `resid_m` is fitted to the level alone** — the fit restores
-whatever net glucose a candidate removes (sensitivity, dynamics, the pair, load: four sightings). The limit's real
-statement is an insulin-to-glucose EXCHANGE-RATE error of 3.5–4.4% paired. **SETTLED as unreachable, on five
-sightings** (sensitivity, dynamics, the pair, load, and gut absorption — L 629, where `kabs` 0.057 improved paired TDD
-on all three draws and the `resid_m` refit handed every bit of it back, as predicted before the run). **The
-two-parameter fit is NOT the route left**: it was run in L 605 and rejected in L 606, because a fit pointed at an
-unreachable target drove `twin_isf_mult` to its clips and cost `acf_zero_min`, `circadian_amp` and `night_cv` on all
-three draws. **And no replacement target exists among the outcome rows** (L 630, `resid_tools/target_screen.py`):
-t54's leverage is BELOW the draw noise (ratio 0.89) and TIR's high leverage (3.88) is 59% the level (r −0.768 with
-`bg_mean`), which `resid_m` already owns. Do not spend further arms on TDD, and do not add a second fitted parameter. A fixed-magnitude term cannot improve a row whose scatter exceeds its bias — it helps on the heavy draw and
-overshoots on the light one, which is what `sg_h_lo`, `cr_tau_off` and `pro_g_own` each did. **Do not spend further arms
-on t54 / t70 / lows-per-day without more draws first**; three draws give an sd with two degrees of freedom, so this
-means "not established as a bias at n = 3", not "zero".
-
-**The natural-experiment half is limited by the FIELD, not by compute (L 611).** With 63 edit events the field / twin
-response ratios carry CIs like [1.22, 3.79], so `rf2`'s t70 improvement (3.51 -> 2.17) is "best measured, not
-established", and MORE DRAWS CANNOT HELP — the limiting variance is one noisy field response per event. Narrowing it
-needs more EVENTS (the x and e pools, 790 edits, L 532). Do NOT try to replace `score_change.py`'s two-slope design
-with a paired twin-on-field regression: the field change is a noisy regressor and the slope attenuates to ~0.00 for
-every arm (regression dilution, L 611).
-
-**POWER: three draws is not enough for the rows that matter (L 609).** Between-draw sd over five draws is 2.19 for
-TIR, 0.358 for t70 and 1.51 U/day for TDD, so resolving a 1-point TIR effect needs **20 draws**, a 0.2-point t70 effect
-**13**, and a 1 U/day TDD effect **10**. TDD is the only row whose bias (+3.36) exceeds its own between-draw sd. The
-cheap alternative is to judge candidates on **paired per-person differences** (`twin.csv`), which remove the trait-draw
-variance by construction. Also: `lvl_resid.py` / `tdd_isf.py` glob `v0*`, which misses seeds >= 10000 entirely.
-
-**Score close calls on THREE draws — seed0 1000, 5000 and 9000 — and read the mean (L 567).** Draws 2 and 3 agree with each
-other while draw 1 is the reference lineage's own development draw and scores anomalously well on it (ad2: 0.340 vs 0.444 /
-0.430), so a candidate that gives up draw-1 fit looks worse than it is. Where the three disagree, discount 1000.
-The two-draw rule (LESSONS 444) still rejects noise, but with 1000 as one of the two it also protects that fit.
-
-Measured like for like against the donors (LESSONS 282–299); read a candidate's result against them.
-
-- **Lows run short** (c395_joint: t54 0.074% vs 0.190%, P(reach 54) 0.14 vs 0.21, LESSONS 393). c384–c391 matched them partly through false sensor lows. Earlier: t54 0.147% vs 0.215%, lows 0.83 vs 1.08 / day. The missing part is the early low after a
-  bolused meal from a steady start (< 70 within 60 min: 0.3% vs 3.3% of flat-start meals at 100–140 mg/dL) and a slower
-  fall after any peak (matched-height fall in the hour after the maximum −26 vs −37 mg/dL). Treat absolute
-  hypoglycaemia as a lower bound; rank candidates on deltas.
-- **Faster insulin absorption removes lows under Loop.** Heat (B15) and posture-off both lower hypo-day odds (paired OR
-  0.59–0.78). A candidate that speeds absorption will read safer here than the evidence may support.
-- **The insulin response itself matches**: pooled lone corrections per U per ISF equal the donors' at 60–180 min
-  (LESSONS 294).
-- **Short-scale shape is now fitted on the sensor side** (LESSONS 384): the donors' fast 5-min moves could be body or
-  co-located sensor error (LESSONS 299); the sensor's noise wander was fitted to them, so a candidate that only changes
-  the body's fast motion will read against a sensor that already carries it. G6 skew, the ACF zero crossing and
-  volatility dispersion still differ.
-- **`pulse_peak_h` and `pulse_dur_h`'s DONOR VALUES in the scorecard are the stale pre-`fit_shapes` definition**
-  (L 625, 626): the stored donor labels carry the raw 5-min argmax peak and the run length, the twins' carry the fitted
-  lognormal mode and 90th percentile. ice has regenerated all 168 donors as `ice_v32/meals_fit/`; scored like for like,
-  **`pulse_peak_h` is EXACT** (0.622 both sides — the scored gap of 1.04 was entirely the definition) while
-  **`pulse_dur_h` is a real ~19% defect** (donors 1.577, twins 1.876) that the stale target scored as near-passing, and
-  `pulse_peak_per_g` (~10% low) was always real. **No appearance arm closes the duration gap** — `ge_order` 3 plus
-  `kabs` 0.057 reaches 1.775 and is the worst-scoring arm tried (L 627). The labeller itself reads ~16% early against
-  twin ground truth on isolated pulses, so **never calibrate the body's appearance to a labelled target** (L 628:
-  the duration half of that instrument check is withdrawn — `ra` is never zero between meals, so a cumulative-90%
-  measure is a statistic about the window).
-- **the meal tail has a NAMED lever now** (L 617): the stomach's Erlang transit order. At order 3-4 `meal_d3h` goes
-  31.0 -> 37.0-39.0 against the donors' 38.0 (gap 0.373 -> 0.053), `acf_zero_min` 60 -> 50 (its best ever) and the
-  fall / rise ratio 0.63 -> 0.69 — four standing limits moving together, which is what a shared cause looks like. The
-  cost is high-side: TIR 72.2 -> 68.6, t180 25.8 -> 28.1, because less dispersion delivers the same carbohydrate in a
-  shorter window and Loop cannot cover the peak, so the score rejects it. **The appearance evidence is insulin-free (L 619)**: the labeller builds every pulse from `ice`,
-  not glucose, so the donors' 60-min decay against the twins' 67 IS an appearance difference and `ge_order` 3-4 moves
-  toward measured truth. The cost is therefore an INSULIN-ACTION mismatch: `p2` 0.025 is fitted to a 0.2 U/kg
-  (~15 U) SUBCUTANEOUS lispro clamp while meal boluses are ~0.05 U/kg, and while A4d already dose-corrects
-  ABSORPTION (normalised at that clamp dose), nothing dose-corrects the ACTION rate — a limitation `p2`'s own
-  comment records as "direction known, size not found for analogues" (L 620). **ANSWERED and refuted (L 621)**: Gagnon-Auger 2010 (lispro 10 / 30 / 50 U under clamp) finds
-  10 U comparable to controls with the delay appearing only at 30-50 U, in obese T2D — so there is no documented
-  action delay between ~4 and 15 U in T1D and `p2` 0.025 is defensible for meal doses. **Order 3 is the fitted
-  order** (labelled decay 59 min against the donors' 60) and costs 0.009 of score and 3.7 TIR points, which is no
-  longer attributable to any evidenced component — so the open question is now why matching the donors' measured
-  appearance dispersion costs time in range, which points at the controller's response rather than the body. If yes, `ge_order` 3 + a faster `p2` is a pair of evidenced changes that close the meal tail,
-  `acf_zero_min` and the fall / rise ratio together. **NOT a behaviour refit (L 618)**: `bolus_lead_min`, `p_bolus_ann` and
-  `bolus_ratio` are already per-donor, so the twins already dose like their donors. The cost is a clash between two
-  independently calibrated components — appearance dispersion against insulin action (`p2` 0.025, the lispro clamp)
-  — which the cohort cannot adjudicate; it needs simultaneous appearance and insulin kinetics after a mixed meal.
-- **Meals still come down sooner than the donors'**: 3-h meal change +11.7 vs +21 (was +2 before breakfast skipping, the dinner fat carrying the night, LESSONS 368–370). Loop's delivery at each glucose band matches the donors' (LESSONS 368); adding meal glucose by carb sensitivity, slow share or protein is answered at the meal (LESSONS 366–367). The hourly profile runs 5 mg/dL low at 00–06 h and 8 high at 06–12 h (basal-need shape, LESSONS 371, 373); TDD day-to-day persistence (ac1) is ~0 against the donors' 0.09. Candidates acting after meals are read here as a second opinion.
-- **Night-to-night insulin varies less** (night CV 29 vs 36) and does not follow evening entries as the donors' does
-  (LESSONS 288–289).
-- **The exercise side is limited by a missing measurement, not a missing mechanism** (L 551, 556, 557, 564): per-person
-  aerobic capacity is a prior (METmax lnN(9, 0.25)), and without it C1 / C2's size at moderate intensity cannot be settled —
-  the 6–8 MET band is still −13 against the donors' −21.5. C4's threshold and size ARE settled (8 absolute METs, 28
-  mg/kg/min): the ≥ 8 MET band reads +1.8 against the donors' +1.2 once `ex_headroom` gives it enough bouts (L 554).
-  The 6–8 shortfall is now understood as a REGIME SWITCH the smooth terms cannot make (L 565): the donors fall deepest at
-  6–8 METs and rise at ≥ 8, so any setting that deepens one deepens the other. **Both remaining routes are shut** (L 631).
-  The obvious form change — plasma-glucose uptake falling off as the anaerobic share rises — is counter-evidenced:
-  Romijn 1993 has plasma glucose uptake INCREASING across 25 / 65 / 85% VO2max, so the crossover is
-  fat-versus-carbohydrate and the model's monotone-uptake structure is already right. And the missing per-person
-  capacity IS measurable from the donors' own `HKAverageMETs` — p90 bout METs is a stable trait (split-half +0.790),
-  while the MAX is frequency-confounded (+0.783) and must never be used — but it reaches only **22 of 168 donors**, so
-  `met_own` moves 6 of 112 twins and the cohort mean METmax by ×1.0047: a measured no-op, not run. This band needs
-  workout records for most of the cohort, not a new mechanism.
-- Off-by-default experiments with their verdicts: `kabs_m` 1.14 (gut absorption at Dalla Man's identified 0.057
-  instead of 0.05: a NULL on the labelled duration it was aimed at, x0.999, against a single-parcel prediction of
-  x0.96 that two corrections could not rescue; scores marginally better than the reference on two draws of three and
-  its one consistent gain — paired TDD on all three — is level-mediated and returns on refit, L 627, 629),
-  `met_own` (per-person aerobic capacity from the donor's own p90 workout METs: sound for the 22 of 168 donors who
-  record workouts, a measured no-op for the cohort, L 631), `csf_sd_w` (a weight on the per-person meal-spread fit,
-  for reading L 544's spread-versus-change-response trade on the current reference), `meal_lag` 10 / 20 (the gastric lag phase, genuinely missing — every
-  carb parcel had delay 0 against Siegel 1988's ~20–30 min for solids. It works on an isolated parcel and does
-  nothing on the cohort, because `peak_h` is onset-relative and so shift-invariant; the ratio drifts the wrong way,
-  0.63 -> 0.59. Score level, tier 1 a little better at lag 20. L 595), `ge_beta` 1.3 / 1.6 (Elashoff power-exponential gastric emptying,
-  with and without the mean emptying time kept: the twins' labelled pulses ARE the wrong shape — peak 37 min against
-  the donors' 50, decay/peak 1.44 against 1.21 — and beta fixes that (1.25–1.33) while the fall / rise ratio does not
-  follow at all (0.67 -> 0.70 against 0.89) and the score explodes (0.332 -> 0.43–0.55). Keeping the PARCEL's mean
-  emptying time does not keep the GLUCOSE pulse's duration, which still falls to 102 min against 125. L 591), `pro_g_own` / `pro_carb_fix` / `pro_shift` (the low-side eating
-  granularity: the twins' labelled low-onset pulses run 1.23x the donors' rate at 0.80x the size with the
-  carbohydrate per hour below 80 already equal. Sizing from the donor improves TIER 1 on all three draws — t70
-  1.803 -> 1.597 against the donors' 1.599, P(reach 54) and t54 toward them — and costs the dip-dynamics rows and
-  the weighted score; the refractory does not bind at ~1 event per hour below 80, and lowering the onset only
-  delays the response into a deeper low. The untried lever is how many events ONE low episode produces
-  (`p_retreat` 0.34, the 20-min rescue gate), L 588), `ov_dur_own` (each override class's own log-duration SD, 0.70-0.78,
-  instead of the fixed 0.6: score-neutral at mean 0.374 against 0.372, slightly worse on change prediction, and it
-  halves the share of twins who never override — 42% to 27% against the donors' 42% — so better explained is not
-  enough here, L 586), `day_rho` 0.45 (B3's intrinsic day-level sensitivity as AR(1):
-  level on score and its delivered-insulin persistence ceiling is +0.02, a fifth of what `ac1` would need, L 585),
-  `act_rho` 0.4 (day-to-day persistence of everyday activity: raises CARB persistence +0.04, no effect on insulin or
-  `ac1`, L 584), `resid_day_ar` 0.35 (the residual's day level as AR(1):
-  variance-preserving and level on score, but `ac1` does not move at all — TDD's day-to-day persistence is driven by eating
-  and dosing, not by the residual, so the route to it is day-to-day persistence in EATING, L 581), `meal_wave2` (A10c delayed gastric pulse: preserves the peak where a slow
-  tail destroys it and lifts the second rise, but the trough is unmoved — it is not limited by appearance, L 571),
-  `meal_slow` 0.30 (A10's slow share cannot make the second wave — it lowers
-  the peak instead of deepening the trough, because kmin 0.008 dribbles rather than pulsing, L 571), `resid_meal` (redistributing the residual across the meal cycle: null, and
-  rise-skewed variance cannot reach a one-sided target, L 568), `resid_drop_p` (moves entry_fast_fall on all three draws but
-  spends ~5 points of the nearly-closed meal tail to buy ~2.4 of it, L 568), `ex_abs` (C1 keyed to absolute work rate: the 6–8 MET band improves on both
-  draws, −14 → −18 against the donors' −21.5, but the ≥ 8 band goes negative where the donors rise; the two bands trade, L 565),
-  `ex_headroom` 1.5 (restores the session-intensity tail and validates C4's
-  size of 28 — the ≥ 8 MET band reads +1.8 vs the donors' +1.2 at n 40; costs score on both draws, use it for
-  exercise-focused work, L 554), `si_norm` 1.0 (**RESOLVED off, L 613**: its TDD rationale fell in L 597 and its change-response
-  rationale fell on the e pool's 580 events — more damped on every outcome, mean 1.55 against the reference's 1.33,
-  TIR 1.54 against 1.28, t70 1.33 against 1.15, TIR rho halved to 0.09. Stays at 0.92),
-  `ge_spare` (A1c alone — **RESOLVED off, L 589**: re-run on the ov0 base it loses on
-  score (mean 0.380 against 0.372; its L 561 t70 gain was on ad3, whose t70 ov0 has since partly fixed) and it does
-  not move the target L 588 created for it — low-episode duration stays 25 min against the donors' 20, events per
-  episode 0.62 → 0.61, low-side eating rate unchanged. At G 65 its sparing is 0.20 mg/kg/min, ~3.7 mg/dL per 30 min,
-  the same too-small class as A9's 2.4; the missing hepatic term is ~3x either), `ge_split` (glucose effectiveness from named parts; too many lows, and superseded by the C4 threshold fix on change prediction too, L 548, 555), `ex_dur_cap` (the cap without the METmax fit — leaves almost no hard session, L 554), `prof_deliv` off, `unent_light`, `unent_split`, `ge_var` off,
-  `entry_size_b`, `heat_a`, posture off, `kappa_ins` (needs Best 1981's insulin levels), G7 common error 1.0.
+A1d force shape (`sg_kappa`, smooth form, `sg_g0` 180: total force removed sets the cost, L 640–642, 727); uniform
+`sg_mult` (L 638, 682); `sg_rate` (L 649); `sg_h_lo` (L 634); `ge_order` 3 / 4 (damps the change response, L 656, 676);
+`act_frag` (L 705; swap for `si_norm` 1.0, never add); `act_k` (L 667, 702); `resid_mult_f` and any rate-driven fast term
+(L 712); `vg` (L 708); `meal_lag`, `ge_beta` (L 591, 595); `unl_mult` as a slow-scale lever (L 681); `ex_up_mult`
+(L 764); `kabs` 0.057 (L 820); `unl_mult` 0.735 (job 559); low-side eating and pump suspends as a glucose defense
+(L 588, 700, 701); `lvl_own` / `lw1` (L 758); `ac1` as a body target (L 585, 624). Off-by-default tools that ARE usable
+for their own question: `ex_abs`, `act_k` 1.5, `pump_off_rate`, `clk_sd_mult`, `lvl_own`, `strategy_*`, `state_log`.
 
 ## Analysis traps (each cost a session)
 
-- **`truth["sent_overrides"]` is the REACTIVE override class only** (world.py:728). The person's PLANNED overrides
-  reach the controller through `loopeval_io._override_windows`, which writes `beh.overrides` into the twin's own
-  synthetic `therapy.json` — the same field a donor measurement reads, so compare there. Counting the pickle field
-  against a donor record overstated the gap 4× (L 586). A donor override record under 5 min is a cancellation, not
-  therapy: left in the fit it reads as a log-duration SD of 2.01 instead of 0.83.
-
-- **A donor statistic must be measured over the twins' OWN window length.** A lag-1 autocorrelation over a 128-day donor
-  record contains the drift between blocks and reads 3–4× the within-13-day value (TDD +0.251 against +0.085); chasing
-  the long-record figure sent five mechanisms after a target that did not exist (L 585). Block the donor series to the
-  twins' length first, and where the statistic can be moved by the donor's SETTINGS, split it by whether a settings
-  change or override falls on those days (`resid_tools/tdd_clean_ac.py`) — a twin holds one era and runs no overrides.
-
-- **Do not fit a parameter against an unreachable target** (L 606): it runs to its clip bounds and damages the rows it
-  CAN affect. Re-targeting `twin_isf_mult` to TDD improved four tier-1 rows but widened the per-person ISF spread from
-  [0.88, 1.33] to its clips [0.70, 1.43] and consistently worsened `acf_zero_min` (+0.243), `circadian_amp`, `night_cv`
-  and `ice_dip_day_share` on all three draws. TDD is unreachable by a body parameter (L 605); t70, its current target,
-  is reachable but noise-dominated (L 602). A second fitted parameter needs a target that is both.
-
-- **Use `twin.csv`'s paired diff for anything per-person** (L 598): a cohort median compares 112 sampled twins with the
-  206 donors who have step tables, so it measures composition, not the model — it inflated the insulin surplus from
-  +1.4 U/day paired to +3.9, and a ratio of medians turned a matching basal-withholding ratio (0.74 against 0.73) into
-  a fictitious 67%-against-83% defect.
-
-- **Judge every candidate AFTER the `resid_m` refit, and expect level-mediated effects to vanish** (L 597): the refit
-  holds the donor's glucose level, so any gain that runs through the mean is converted back. Three gains died this way
-  — `rs0`'s TIR response (1.22 -> 1.69), `cb2`'s whole response, `si_norm`'s TDD. What survives is a change acting on
-  something the level fit cannot see: dynamics (`rf2`'s t70 response) or the shape of excursions below a threshold
-  (`sg_h_lo`'s t70).
-
-- **A statistic conditioned on an event the candidate changes the INCIDENCE of cannot measure that candidate**
-  (L 596): `sg_h_lo` prevents the easy lows, so nadir counts fell 1874 -> 1607 and the surviving 60-70 nadirs were a
-  harder, insulin-driven subset — the recovery statistic moved the wrong way while the unconditional rows (t70,
-  episode duration) showed the real effect. Prefer unconditional rows when a candidate changes event rates.
-
-- **`peak_h` and `dur_h` in the labelled-meal tables are measured from the LABELLER'S detected onset, not from the
-  carb entry**, so both are invariant to a pure time shift: a gastric lag moved them not at all (peak 43 min at lag 0,
-  10 and 20 alike), and the twins' "peak at 43 against the donors' 50" is a RISE-SHAPE difference, not a timing offset
-  (L 595). Check what a statistic is referenced to before building a component to move it.
-
-- **Donor carb entries are keyed `grams` in `carbs.json`, not `carbInput`** — the wrong key gives 0 g for every entry, and
-  any size filter then drops them all with no error (L 571).
-
-- **A `score --detail` log's first arm is the first ARGUMENT, not the donors**, so fixed awk column indices are off by one
-  arm and silently report the wrong arm's numbers (it happened three times on 2026-11-01). Read them with
-  `resid_tools/score_read.py`, which keys on the header names.
-
-- **Keep the summary CSVs, drop the traces.** A cohort arm is ~814 MB, of which the `v0*` per-person directories are
-  ~95%; `compare_pilot.csv`, `sim_stats.csv` and the other summaries are a few MB and are all `score.py` reads. A full
-  Mac stops a running job mid-arm (`OSError: No space left on device` writing a person's `.err`), so clear superseded
-  arms with `rm -rf <arm>/v0*` — every arm stays re-scorable and re-comparable, and the traces are reproducible from
-  the frozen tree. This recovered 141 GB from one run dir (177 G to 36 G) on 2026-11-01.
-
-- **`trace.json`'s md5 is NOT an identity check.** Two identical invocations of the same frozen code produce
-  byte-different `trace.json` (key order and float formatting) with content and trajectory identical. Compare
-  `truth.pkl`'s `truth.bg` series instead — that IS bit-stable, and it is stable across `--n` and `--par` too, since
-  every person is drawn and seeded from `seed0 + i` alone. An md5 mismatch "proved" a reversal had failed (L 586).
-
-- **A new template column needs adding to `person.BEHAVIOR_COLS`** — that allowlist is what reaches the person as
-  `traits["template_rates"]`, so a column the templates carry and `sample_behavior_traits` reads is silently absent
-  without it, and the arm runs as its own control (`ov_dur_own` scored bit-identical to its `--disable` control
-  before this, L 586). Same signature as the `--enable k=v` trap: check a built person's trait, not the CSV.
-
-- **Removing a job from `jobq/pending` does NOT stop it** — the runner may already have moved it to `running/`. Check
-  `jobq/running` and the runner log before assuming a pulled job did not execute: a hookless first version of an arm
-  ran, populated its output dirs, and the corrected re-queue then read them from CACHE and scored bit-identical to its
-  control (L 603). Use fresh arm names for the corrected run.
-
-- **An arm rerun into an existing output dir returns the CACHED previous run** (`v0… cached` in its log), so a fixed
-  arm can come back byte-identical to the broken one it replaces. Use a fresh arm name, or clear the dir.
-- **A numeric override passed to `--enable` is a switch named `k=v`, so the component keeps its default and the arm
-  silently runs as its own control** (L 554). Numeric values go in `--set`; `cohort.py` now rejects `=` in `--enable`.
-  An arm that reproduces its control exactly is the signature — check `cohort.json` in the run dir.
-
-- `truth.pkl` `bolus_requests`: **+ = a ratio of Loop's recommendation, − = absolute units**. Count user boluses with
-  `f > 0 or f <= -0.05`; `f > 0` drops every hand-dialled bolus.
-- `meals_labeled.csv` onsets are datetimes from **world.EPOCH** (2026-01-05); convert as `(onset − EPOCH)` minutes, not
-  from the first onset's midnight.
-- **Like for like**: donors only show carb entries and labeled pulses — never compare them with the sim's true eating
-  events. Donor ice steps carry a bolus from the start of its 5-min step.
-- The templates' original `isf_true` was the 1800 rule on TDD, not a per-person fit (now the ICE yardstick, the TDD value
-  kept as `isf_true_tdd`). Closed-loop data attenuates any insulin-effect estimate (Loop answers the glucose's own
-  drivers): per-person fits carry the ranking, one cohort factor sets the level.
+- **Arm names lie.** An arm rerun into an existing dir returns CACHED people; a dir whose `v0*` were cleaned keeps stale
+  summary CSVs and `cohort.json`. Pre-flight with `[ -e <dir> ]`, use fresh names, and label arms from their own
+  `cohort.json` in the script that reads them (L 603, 663, 672, 681, 687).
+- **Identity is `truth.pkl`'s `truth.bg`**, never `trace.json`'s md5 (byte-unstable). Run the bitwise check on every arm
+  against its control before reading a number; an arm that reproduces its control means the knob never arrived.
+- **Numeric knobs go in `--set`**: `--enable k=v` makes a switch named `k=v`; JSON integers are fine since `_num`. A new
+  template column must be added to `person.BEHAVIOR_COLS` or it never reaches the person (L 554, 586, 655, 660).
+- **Never read a live parameter from a dataclass default**: `person.py` and `world.py` override per person (`kappa` median
+  1.0 not 0.15; `dose_beta` 0.1 at run time, 0 in `person.pkl`) (L 640, 726).
+- **A smoke run needs n >= 3** (the post-run validate fails harmlessly on short runs). **Removing a job from pending
+  does not stop it**: check `running/` and the runner log.
+- **Read every change-response ratio beside its arm's own pre-edit level** (L 638); a ratio of two endogenous outcomes has
+  no mechanism to find, build the exogenous experiment (L 674, 676).
+- **Pair per person** (`twin.csv`): cohort medians measure composition (L 598, 610). Every conditional rate needs a
+  shifted-time placebo, every "against the donors' X%" a per-person pairing (L 700, 701).
+- **A thresholded share is a lever-arm** on the quantity under it; quote the quantity (L 703). A masked share's correction
+  is not the mass removed (L 699).
+- **Measure a donor statistic over the twins' own window length** (L 585); a running gate's warm-up is not
+  window-invariant either.
+- **A cross-group null excludes only what varies across the groups** (L 659). State falsifiers as "no more than draw
+  noise" for anything downstream of the controller (L 664). Quote an unmeasured mechanism as an observation (L 669).
+- **Score rows must match**: `score.py` scores only rows present in both runs; regenerate post-processing on the current
+  analysis tree (L 692, 693). A `score --detail` log's first arm is the first argument, not the donors.
+- **Data keys**: donor carbs are `grams`, not `carbInput`; `bolus_requests` + = ratio, − = units (count user boluses with
+  `f > 0 or f <= -0.05`); detect boluses from `bolus_requests`, never from delivery thresholds; labelled `peak_h` /
+  `dur_h` are relative to the labeller's onset; `meals_labeled.csv` onsets are from `world.EPOCH`;
+  `truth["sent_overrides"]` is the reactive class only; `candidateDiscrepancy` is not ICE minus carb effect.
+- **Before any cleanup of a run dir, read `bin` from every live arm's `cohort.json`** (L 728). Keep summary CSVs, drop
+  traces (`find <arm> -name trace.json -delete`).
 
 ## Standing cautions
 
-- **Statistical resemblance is the test, not the goal of a single knob.** Calibrate a component
-  from its own evidence first; use cohort statistics to find what is missing, not to tune a
-  free parameter until a number matches (see memory: *understand before patching*).
-- **Compare like with like**: split every cohort comparison by sensor family (eda lesson 33) and
-  by dosing strategy (lesson 9); compute statistics with eda's own functions (`traits.block_features`).
-- **Review the existing components before adding another** (Pete 2026-10-18). Every component fitted to an emergent
-  target (meal EGP nadir, low depths, meal outcomes, realized behaviour rates) drifts as other components change. After
-  any adopted change, run `python -m loopeval_analysis.patient_sim.review <run>` against the donor targets
-  (`review ... donors` builds them with the same code) and refit what drifted, each on its own evidence, before testing
-  the next new component.
-- **Lows are where simulators fail** (UVA S2008, replay validations): counter-regulation, rescue
-  behavior and sensor bias in the low range get explicit evidence, and time-below results are
-  reported with the uncertainty of those components.
+Resemblance is the test, not one knob's goal: calibrate a component on its own evidence first. Compare like with like
+(sensor family, dosing strategy, eda's functions). Run `review.py` after any adoption, before adding another component.
+Lows are where simulators fail: report time-below with the uncertainty of counter-regulation, rescue and sensor.

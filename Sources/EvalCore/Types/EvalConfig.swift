@@ -30,6 +30,11 @@ public struct EvalConfig: Codable, Sendable {
     /// reproduce bit-for-bit.
     public var decisionTimesAreAuthoritative: Bool
 
+    /// Every recorded decision time, sorted (set with `decisionTimesAreAuthoritative`; not encoded).
+    /// Loop computes momentum and RC when a new reading arrives and reuses them on cycles that bring
+    /// none, so a decision's windows are anchored at the first decision that saw its newest reading.
+    public var decisionTimeline: [Date] = []
+
     /// How often to advance the prediction start (seconds).  Default: 5 min.
     public var evalStep: TimeInterval
 
@@ -158,8 +163,8 @@ public struct EvalConfig: Codable, Sendable {
     /// still running at the prediction instant as ENDED at t (only the elapsed portion
     /// counts; scheduled resumes after) — this MATCHES deployed Loop-main, which trims
     /// every non-bolus dose to `basalDosingEnd = now()` before forecasting (LoopKit
-    /// DoseStore.getGlucoseEffects → DoseEntry.trimmed(to:)). Verified in
-    /// /Users/pete/dev/LoopWorkspace 2026-08-10. false: project the running temp forward
+    /// DoseStore.getGlucoseEffects → DoseEntry.trimmed(to:)). Verified against
+    /// LoopWorkspace (Loop main) 2026-08-10. false: project the running temp forward
     /// for its recorded duration — matches the recorded dosingDecision.bgForecast (an
     /// UNTRUNCATED display variant) but NOT Loop's dosing forecast; opt out only to
     /// reproduce that display curve. When a dose carries `tempRate` the truncation is
