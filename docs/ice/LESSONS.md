@@ -3987,6 +3987,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       removed here. The field "less" side matches the generator; only the "more" side differs, by 4× in ICE per mg/dL.
     - Per-edit Spearman of generated with field change (training mean): Δinsulin +0.25 / +0.23, Δglucose +0.45 / +0.42,
       ΔTIR +0.25 / +0.19 (mu / g1).
+    - Drift-free version: the edit's direction (set by its settings alone, read from mu) as the instrument, more − less
+      edits, so drift common to both cancels; 90% CI by bootstrap over edits. ICE per mg/dL of mean glucose: field −0.30
+      [−0.54, −0.12], mu −0.66 [−0.76, −0.58], g1 −0.74 [−0.89, −0.63]. Insulin effect per mg/dL: field −0.40 [−0.67,
+      −0.22], mu −0.68, g1 −0.76. Glucose difference more − less: field −11.1, mu −10.6, g1 −9.0. So the field moves
+      glucose as far with about 60% of the insulin, and its ICE answers a lower level about half as strongly.
+    - What in v3m21 can answer the level: the recurrent background path sees glucose (bg, bg_ok) and its own deviation
+      from the exogenous baseline; the defense ramp reads projected glucose bg − iob_net, so it sees insulin directly. The
+      exogenous baseline and the behavior heads (meal pulse +1.1 of the +3.9) see neither level nor pending insulin
+      except through behavior inputs.
     - Read (hypothesis to test): the generator learned a correlation that runs the other way in the field (insulin follows
       rises), and in closed loop it acts as a cause. The training-side candidate is to cut that path: train the
       background stream without insulin-history inputs (keep glucose, entered carbs and boluses), five trainings, then
