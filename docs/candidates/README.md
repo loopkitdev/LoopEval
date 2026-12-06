@@ -119,7 +119,7 @@ hash have no surviving traces.
 | [E66](#e66--broad-bed-rescreen-of-older-candidates-on-gr2) | *Experiment*: 12 older mechanisms on gr2, broad bed (1,028 donors), own entries and no entries | — | done | **Slow RC strongest: +1.1 over gr2 with entries, +0.8 without; with the primer +1.1 / +1.25.** Integral RC +0.7 with entries, −0.5 without; GBAF, UAM, dynamic ISF +0.4…+1.0 in both; glucose-level ISF lifts but concentrates lows. None alone reaches M2 |
 | [E67](#e67--stacks-on-gr2--slow-rc) | *Experiment*: E66's positive mechanisms stacked on gr2 + slow RC | — | first pass | **Lifts add in part:** GBAF or dynamic ISF on slow RC +1.3 central, +1.4 / +1.2 no entries; integral RC cancels slow RC's without entries. The full stack doses past the dial; E67b places it |
 | [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | done | **The full stack trades announcers for non-announcers; no single setting meets the guard in every case.** Gated by case (slow RC with entries, + UAM without): central 67.9 / stress 63.1 / no entries 47.5, burden condition met |
-| [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | planned | |
+| [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | done | **Case-gated: slow RC with entries, full stack at ×0.76 without: +1.3 / +1.4 / +3.0 (central / stress / no entries)**, burden met, central 67.9 vs M2 68.3 |
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | — | planned | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
@@ -2425,6 +2425,19 @@ UAM at half entries, within the needs tested. Registered before the run (job 613
 - **Arms:** no entries: full stack ×0.65 / 0.70 / 0.75, slow RC ×0.85 / 0.90, slow RC + UAM ×0.75. Half entries: full stack
   ×0.70 / 0.75, slow RC + UAM ×0.80 / 0.85 / 0.90.
 - **Scoring:** as E67b's placement; the best arm per case feeds C50.
+- **Result (job 613, 2026-12-06; 1,028 donors, weight_cal).** At stock's t<70 in each case (weighted median TIR, newly over
+  4 % t<70):
+
+  | Arm | Half entries (stock 55.3) | No entries (stock 45.4) |
+  |---|---|---|
+  | gr2 + slow RC | ×0.96, **56.7**, 2.6 % | ×0.92, 47.0, 1.6 % |
+  | + UAM 30 | ×0.87, 56.0, 4.7 % | ×0.83, 47.5, 2.6 % |
+  | full stack (+ GBAF, UAM, dynamic ISF, primer) | ×0.78, 55.6, 5.6 % | ×0.76, **48.4**, 3.4 % |
+
+- **Best case-gated combination:** gr2 + slow RC with entries and at half entries, the full stack at ×0.76 with none. Gains
+  in weighted median TIR over stock, bootstrap 95 % CI over people: central **+1.3 [+1.0, +2.2]** (67.9), stress **+1.4
+  [+0.5, +2.1]** (63.3; t<70 2.51 vs 2.64), no entries **+3.0 [+1.9, +3.8]** (48.4). Burden condition met; central short of
+  M2 (68.3). The full stack is the no-entries arm only: with entries it costs announcers (E67b). `gated.txt`.
 
 ## C50 · Entry-rate gated automation
 From E67b: the mechanisms and needs setting that help most without entries cost people who enter meals. The candidate
@@ -2434,7 +2447,8 @@ sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its l
   insulin the person needs, never the dose itself.
 - **Gate:** entries per day over the prior N days (N swept, 3–14), threshold swept; causal by construction. A person who
   stops entering moves to the automation arm after the window fills, so the stress case is scored with the transition.
-- **Upper bound already measured:** with the case known (E67b), central 67.9 / stress 63.1 / no entries 47.5.
+- **Upper bound already measured:** with the case known (E67c), central 67.9 / stress 63.3 / no entries 48.4, with the full
+  stack as the no-entries arm at needs ×0.76.
 - **Scoring:** GOALS cases at each case's guard; the transition cost against the case-known bound; per announcing group.
 
 ## C48 · Announced meal entered high
