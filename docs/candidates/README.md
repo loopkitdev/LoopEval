@@ -113,7 +113,7 @@ hash have no surviving traces.
 | [C45](#c45--quiet-period-inputs-for-the-needs-rule-and-slow-rc) | Quiet-period inputs: the per-person needs rule and slow RC learn only from steps ≥ 4 h after a meal-like CGM rise | personalisation / learned | needs rule refit scored (pilot); quiet slow RC built (`--candidate-slow-rc-quiet-min`), queued | Pilot refit: central +3.0, bound +2.7, burden narrowly fails. **Full broad bed: no rule meets the guard; best is uniform ×0.90, +0.87 TIR at equal t<70** |
 | [C46](#c46--oref-uam--smb-vs-loop-no-meal-entries) | oref UAM + SMB vs Loop with no meal entries, each on its own dial (research's top no-entry candidate) | engine | planned | — |
 | [C47](#c47--history-model-candidates-detection-withholding-guard-bound) | eda's history model as controller input: (a) primer triggered by its rise detection, (b) trimmed insulin on confident no-rise decisions, (c) a risk-priced primer bounded by its 4-h-minimum lower bound | dose-more / pull-back | unblocked: eda's insulin-free models delivered and checked against the engine's forecasts; engine port next | — |
-| [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | proposed | — |
+| [C48](#c48--announced-meal-entered-high) | Announced meal entered with glucose already high: treat the entry as evidence of a stacked rise (faster assumed absorption, entry-gated application factor) | dose-more | rejected | −0.01 [−0.06, +0.06] |
 | [E64](#e64--gbaf-on-gr2--slow-rc) | *Experiment*: should gr2 + slow RC users turn GBAF on? 107 pilot automatic-bolus donors, with entries through none (f = 1 / 0.5 / 0.25 / 0) | — | done | **No: GBAF adds no lift over slow RC and costs t<54 (+0.4…+0.7 at ×0.95–1.00).** Slow RC itself lifts +0.7…+1.4 with entries, fading to 0 without them |
 
 ---
@@ -2252,6 +2252,10 @@ the usual guard.
   engine's field-state forecast reproduces the training `lf_*` (median |Δ| 0.0 mg/dL, corr 0.999–1.000; one donor −4 at
   2 h from the RC-mode rule, so faithful arms use the per-day RC eras the models trained on). Each arm logs its model
   inputs so eda can flag candidate states outside the training range.
+- **Bar for (a), from additive's headroom (O4):** with no entries, on gr2 exact detection beats raising the needs
+  setting only if it arrives within ~30 min (+0.8 at 15 min, +0.1 at 30, below from 45); false alarms, not misses, bind
+  (eda's detector A at 1.9 a day sits −1.3 below gr2's dial). So (a) runs the detector at a high threshold, scored
+  against gr2's dial at matched t<70, and pairs naturally with (b), which spends confident no-rise decisions.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
@@ -2268,6 +2272,35 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
   (`--candidate-manual-bolus-from-recommendation`) and is a separate arm.
 - **Guard:** full announcers lose 3.5 points to lows, their second context. Report t<70 and the newly-over-4 % share by
   announcing group; nothing here may trade t<70 for TIR in that group.
+- **REJECTED (job 592, 2026-12-06; 1,023 donors, entries replayed, weight_cal, engine 66acfa02).** The gate: an entry at
+  least 60 min into a stretch above 180 with a 15-min trend above −0.5 (`--candidate-entry-high-min 60`). The backdate (C48c,
+  research): the entry moves back to the glucose trough within 60 min (`--candidate-entry-backdate-min 60`). Lift is TIR
+  above current Loop's needs dial (x0.90–1.10) at equal weighted t<70; the deltas are against current Loop x1.00.
+
+  | Arm | Lift [95% CI] | ΔTIR | Δt<70 | Δt<54 | newly > 4 % |
+  |---|---|---|---|---|---|
+  | c13: gated entry grams x1.3 | −0.01 [−0.06, +0.06] | +0.24 | +0.20 | +0.08 | 2.3 % |
+  | c16: grams x1.6 | −0.23 [−0.35, −0.13] | +0.37 | +0.49 | +0.22 | 5.2 % |
+  | bc13: gated AF x2.5 + grams x1.3 | −0.00 [−0.08, +0.08] | +0.32 | +0.26 | +0.10 | 3.0 % |
+  | a60c13: gated absorption 60 min + grams x1.3 | +0.01 [−0.02, +0.03] | +0.07 | +0.05 | +0.02 | 0.8 % |
+  | bd60: backdate alone (C48c) | −0.33 [−0.40, −0.27] | −0.44 | −0.04 | −0.01 | 0.3 % |
+  | bd60c13: backdate + c13 | −0.32 [−0.38, −0.26] | −0.23 | +0.07 | +0.03 | 0.9 % |
+
+  **Extra insulin on meals entered high causes lows, not TIR.** Per meal entered above 180 (eda's
+  `meal_anatomy/meals.parquet`), t<70 over 2–5 h after the entry, with c13 against current Loop:
+
+  | Cell | Meals | Current Loop t<70 / any low | c13 insulin 0–2 h | c13 Δt<70 | c13 Δ any low |
+  |---|---|---|---|---|---|
+  | in the gate, flat high | 2,094 | 3.74 / 15.3 % | +0.27 U | +4.09 | +9.1 pts |
+  | in the gate, late on the rise | 1,189 | 3.34 / 17.2 % | +0.27 U | +3.60 | +8.2 pts |
+  | outside the gate, flat high | 2,791 | 2.94 / 14.1 % | +0.07 U | +1.38 | +3.4 pts |
+  | outside the gate, late on the rise | 3,820 | 3.17 / 17.4 % | +0.06 U | +0.56 | +1.5 pts |
+
+  The gate finds the meals where the person's own bolus plus current Loop already deliver about enough insulin. The
+  backdate buys back about half of the added lows (bd60c13 − c13: in the gate, t<70 −2.2 and −2.8 per meal) at a whole-window
+  cost of −0.47 TIR. Through the meal bolus (user-scaled pair, us_bd60 − us_stock), the backdate gives a larger bolus (+0.3
+  to +0.9 U in 0–2 h) with fewer lows (t<70 −0.5 to −2.3 per meal) but −1.53 TIR. Evidence: `runs/2026-12-05-m1/c48/`
+  (`c48_score.py`, `c48_score.txt`).
 
 ## E64 · GBAF on gr2 + slow RC
 Pete's question via loopeval (2026-12-05): with gr2 and slow RC as shipped, should automatic-bolus users turn GBAF on?
