@@ -4000,3 +4000,36 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       rises), and in closed loop it acts as a cause. The training-side candidate is to cut that path: train the
       background stream without insulin-history inputs (keep glucose, entered carbs and boluses), five trainings, then
       judge ranking and t<70 coverage with gain 1.0 and 1.25.
+265. **On real inputs the generator's background ICE answers a lower glucose level only weakly, but it carries about 73%
+    of its own previous deviation into the next step, so in closed loop a sustained response grows about 3.7-fold. That
+    amplified response explains about half of the closed-loop −0.66 per mg/dL and follows it across trainings; a
+    near-constant ~0.3 per mg/dL is still unexplained.** levelsens.py / levelsens2.py (simbox jobs 612, 614), mu
+    checkpoints, five trainings × 80 people, teacher-forced over the last 60 days, read over the last 28, per 10 mg/dL.
+    | Training | defense | recurrent rest | bg-band calibration | meals/day | previous value +10 → next | amplified, per mg/dL | closed loop, per mg/dL |
+    |---|---|---|---|---|---|---|---|
+    | 0 | +0.61 | +0.05 | +0.28 | +0.08 | +7.52 | 0.29 | 0.60 |
+    | 1 | +0.58 | +0.71 | +0.51 | +0.10 | +7.09 | 0.50 | 0.71 |
+    | 2 | +0.61 | +0.23 | +0.40 | +0.03 | +7.12 | 0.33 | 0.72 |
+    | 3 | +0.68 | +0.37 | +0.44 | +0.06 | +7.31 | 0.44 | 0.78 |
+    | 4 | +0.63 | −0.06 | +0.56 | +0.14 | +7.44 | 0.28 | 0.53 |
+    - Static arm "both": glucose input −10 and pending insulin (iob_net) +10 at every step, previous value kept real. The
+      exogenous baseline does not move (it sees neither). About half the defense's +0.6 comes through pending insulin.
+    - Persistence: the previous-value input +10 at every step (teacher-forced, so the recurrent state accumulates it)
+      raises the next mean by 7.1–7.5, s = 0.71–0.75. In v3m21 that input is the previous draw minus the previous
+      baseline, so it carries the previous step's defense and rest; with `PLANT_BGBAND_AFTER=1` the bg-band offset and
+      the low kernels are added after the draw is fed back and are not amplified. Amplified = (defense + rest) / (1 − s)
+      + bg-band, read as linear.
+    - This is not double counting by construction: fit teacher-forced, the explicit defense is learned as about (1 − s)
+      of the total, and the feedback restores the rest. Lesson 183 found the background's 15–60 min autocorrelation at
+      the field's, so the amplifier itself is not shown to be wrong. The amplified total, 0.37 on average, sits inside
+      the field's instrumented −0.30 [−0.54, −0.12] (264).
+    - Closed loop per training is the instrumented ratio from 611 (more − less edits). The amplified ranking follows it
+      (Spearman 0.7 over five), and the gap is 0.21–0.39 in every training.
+    - Ruled out: the exogenous baseline does not respond to Loop's automatic insulin. Its bolus inputs are the person's
+      own bolus decisions only.
+    - Correction to 264: the behavior heads do see glucose and pending insulin (meal starts +0.03 to +0.14 a day per 10
+      mg/dL in the "both" arm).
+    - Next: the unexplained ~0.3 per mg/dL. Candidates are the meal pulse (+1.1 of +3.9 in 264) and the low-side terms
+      that act only near lows (bg-band offsets, low kernels), which a uniform −10 shift on real data barely reaches.
+      editpulse.py (job 618) splits the field's change after each edit into meal pulse and background, as 264 did for
+      the generator.
