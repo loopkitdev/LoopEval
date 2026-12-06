@@ -3861,3 +3861,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       quarter +4.6 per SD, bottom +1.9) and people whose field insulin swings more (+0.11..+0.26). Direction not known:
       more variable generated glucose (253, excess CV +0.43) also draws more variable dosing.
     - A floored-people-only first pass (gamepc, arm fl runs) read ICE +50.7 vs insulin 48.2: that subset is not the cohort.
+
+259. **The top quarter's extra insulin swing is Loop's automatic delivery, not the person's boluses: in the generator,
+    automatic insulin rises with insulin activity where in the field it barely moves.** respsrc.py (runs/2026-12-01-ice-
+    levels, simbox; field and mu trainings 0–4, the edits' 13-day pre windows). Each source's delivery convolved with Loop's
+    exponential curve for the person's insulin, then 258's regression on each source's insulin effect over the next hour;
+    the sources add to the total (rebuilt total 32 vs logged 35 per SD, mean activity ratio 1.00). Generated doses.json logs
+    all automatic delivery as one 5-min volume per cycle, so automatic boluses and temp basal are counted together on both
+    sides ("automatic"); boluses within 6 min of a person's bolus action count as the person's.
+    - Pooled, per SD of insulin activity, mg/dL, median person: the person's boluses field 29.7, generated 26.4–28.4;
+      automatic field +0.6 (automatic boluses +1.4, basal −0.8: Loop cuts basal while boluses act), generated +3.5–4.4.
+      Delivery by source matches (automatic 0.58 vs 0.60 of TDD; the person's boluses 0.41 vs 0.33–0.35).
+    - By quartile of excess t<70 (median person, mean over trainings), automatic field / generated: 2.4 / 3.0, 1.3 / 3.2,
+      0.7 / 4.4, 1.6 / 6.2; the person's boluses 27.2 / 25.3, 27.8 / 28.4, 32.2 / 27.8, 32.7 / 29.1. The top quarter's
+      +2.9 extra total swing is +4.6 automatic and −2.4 the person's.
+    - Spearman with excess t<70, trainings 0–4: automatic gap +0.16, +0.16, +0.18, +0.27, +0.28; the person's-bolus gap
+      +0.02, −0.13, −0.05, −0.15, −0.07. Delivered amounts by source do not track it (|ρ| ≤ 0.13).
+    - Read: in the people with the most excess lows, generated Loop keeps adding automatic insulin while earlier boluses
+      act, where the field's Loop holds back. This is the same controller and settings on both sides, so the difference is
+      in what Loop sees: generated glucose, trend, carbs on board or insulin on board at those moments. Not yet shown which.
+    - One person fails in the generated pass (AttributeError on the actions log) and is left out.
