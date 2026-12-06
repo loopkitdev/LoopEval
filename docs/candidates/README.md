@@ -2450,6 +2450,15 @@ sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its l
 - **Upper bound already measured:** with the case known (E67c), central 67.9 / stress 63.3 / no entries 48.4, with the full
   stack as the no-entries arm at needs ×0.76.
 - **Scoring:** GOALS cases at each case's guard; the transition cost against the case-known bound; per announcing group.
+- **Engine:** `--candidate-entry-gate <json>` (loopeval, d780b8cc on branch sim/entry-gate, parent 57a95bf8; identity: off =
+  golden, threshold 0 = base flags, threshold 1e9 = base + auto flags). Rate = distinct meals with grams > 0 entered in the
+  trailing window since replay start, over clamp(elapsed, 1 d, window); pre-start history not counted.
+- **Run (job 615), registered before it ran:** every arm on d780b8cc, own / half / no entries, 1,066 donors: stock dial
+  ×0.90–1.10; gr2 + slow RC ×0.90 / 0.95 / 1.00; the gate (gr2 + slow RC at needs b, the full stack at needs a in auto;
+  window 3 d, threshold 1/day, hysteresis 0.25) at b ∈ {0.95, 1.00} × a ∈ {0.70, 0.75, 0.80}; window / threshold sweep at
+  b 1.00, a 0.75: 7 d and 14 d at 1/day, 3 d at 0.5 and 2/day. This measures the gate acting on each person's own entry
+  rate within a case (people who enter under 1 a day go automated in the central case too). The switch when someone stops
+  entering mid-window is not in this run.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
