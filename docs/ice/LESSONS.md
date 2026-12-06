@@ -3940,3 +3940,26 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       size) and a stronger answer to suspensions (lows). Neither is the cause of the top quarter's excess lows (L261).
       Next, on the training side: whether generated ICE rises when an edit adds insulin (same pre window and seed,
       before vs after settings), which would cancel part of the edit's effect and explain why a plant gain was needed.
+
+263. **The top quarter's generated unbolused rises are not shorter in ICE. They start from lower glucose with less insulin
+    on board, Loop then delivers more, and the low comes from insulin. The field's lows after such rises come from a drop
+    in ICE instead.** unbolice.py (simbox job 606, the episodes of L261; mu training 3; ICE, glucose and insulin effect =
+    isf_tdd × activity, generated with the plant gain; 15-min bins; median person, mean over that person's episodes).
+    Top quarter, field / generated:
+    | minutes from start | −60 | −15 | 0 | 30 | 60 | 90 | 120 | 165 |
+    |---|---|---|---|---|---|---|---|---|
+    | glucose | 112 / 101 | 142 / 122 | 161 / 146 | 160 / 160 | 148 / 148 | 143 / 133 | 142 / 122 | 135 / 116 |
+    | ICE | 75 / 56 | 154 / 138 | 120 / 110 | 67 / 82 | 68 / 78 | 84 / 81 | 92 / 91 | 80 / 89 |
+    | insulin effect | 82 / 68 | 65 / 51 | 63 / 49 | 80 / 77 | 93 / 103 | 96 / 111 | 92 / 103 | 83 / 90 |
+    - ICE after the peak is as large or larger in the generated rises; the meal pulse stays at ~40 mg/dL/h for 3 h. The
+      generated net (ICE − insulin effect) runs about −30 at 75–90 min against about −12 in the field.
+    - Before the rise the generated top-quarter person sits ~10–20 mg/dL lower and Loop has cut insulin (effect 49–68 vs
+      63–82). Starting with less on board, Loop delivers more into the rise (L261: 2.65 vs 2.37× typical).
+    - Episodes that end in a low, top quarter: field ICE falls to ~7 at 30 min and recovers by 2 h (an ICE dip with glucose
+      from 145); generated ICE stays at 57–64 and the low comes from glucose starting at 130 and insulin. The rest of the
+      cohort shows the same contrast (field ICE ~9 at 30 min; generated 61).
+    - Part of the generated insulin excess at 60–120 min is the plant gain (ramp ~1.2 at these glucose levels); rough
+      estimate, not separated here: about half of the ~10–15 mg/dL/h gap.
+    - Read: the episode itself is reproduced; what differs is the state it starts from (lower glucose, less insulin) and
+      Loop's larger answer from that state. This points back at the generated top quarter's lower glucose level between
+      meals (L249–L257), not at the rise. The field's ICE dip after rises is a separate feature the generator lacks.
