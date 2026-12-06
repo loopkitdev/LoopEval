@@ -1692,6 +1692,23 @@ extension EvaluationEngine {
                 while advIdx < counterGlucose.count && counterGlucose[advIdx].startDate <= t {
                     advIdx += 1
                 }
+                // Loop's IOB is net of the SCHEDULED basal, so a candidate with a different basal schedule (the needs
+                // dial) reports IOB on a different basis than the field. Rate-form defenses compare the two, so put the
+                // candidate's IOB on the field's basis: + IOB of (candidate scheduled − field scheduled) basal.
+                func basalOffsetIOB(_ t: Date) -> Double {
+                    let model = patientInsulinPreset.model; let dur = model.effectDuration
+                    var acc = 0.0, tau = 0.0
+                    while tau < dur {
+                        let ts = t.addingTimeInterval(-tau - 150)
+                        let c = candTherapy.basal.first(where: { $0.startDate <= ts && $0.endDate > ts })?.value
+                            ?? candTherapy.basal.closestPrior(to: ts)?.value ?? 0
+                        let f = data.therapyTimeline.basal.first(where: { $0.startDate <= ts && $0.endDate > ts })?.value
+                            ?? data.therapyTimeline.basal.closestPrior(to: ts)?.value ?? 0
+                        if c != f { acc += (c - f) * (300.0 / 3600.0) * model.percentEffectRemaining(at: tau + 150) }
+                        tau += 300
+                    }
+                    return acc
+                }
                 for lr in [lrState, hrState].compactMap({ $0 }) {
                     // Decide from the counterfactual's own state at t (CGM, 15-min trend, IOB, local night).
                     let ci = Self.latestGlucoseIndex(at: t, in: counterGlucose)
@@ -1711,11 +1728,14 @@ extension EvaluationEngine {
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
                         ?? data.therapyTimeline.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
-                    let proj = lr.projected(bg: bgNow, trend: trend, iob: candidateIOB, cob: candidateCOB, isf: isfS, cr: crv)
-                    let fproj = lr.projected(bg: fNow, trend: fTrend, iob: baselineIOB, cob: baselineCOB, isf: isfS, cr: crv)
+                    let proj = lr.usesForecast ? lr.projected(forecast: candidatePredCurve)
+                        : lr.projected(bg: bgNow, trend: trend, iob: candidateIOB, cob: candidateCOB, isf: isfS, cr: crv)
+                    let fproj = lr.usesForecast ? lr.projected(forecast: baselinePredCurve)
+                        : lr.projected(bg: fNow, trend: fTrend, iob: baselineIOB, cob: baselineCOB, isf: isfS, cr: crv)
                     lr.step(t: t, bg: bgNow, trend: trend, iobn: candidateIOB / max(sched, 0.1), night: night,
                             csf: crv > 0 ? isfP / crv : 0, fieldBg: fNow, fieldTrend: fTrend, projected: proj,
-                            fieldIobn: baselineIOB / max(sched, 0.1), fieldProjected: fproj, isf: isfS)
+                            fieldIobn: baselineIOB / max(sched, 0.1), fieldProjected: fproj, isf: isfS,
+                            iob: candidateIOB + (lr.model.hinge != nil ? basalOffsetIOB(t) : 0), fieldIob: baselineIOB)
                 }
                 if let pb = plantBody {
                     // The plant, not the ICE replay, decides what the candidate's insulin does.
