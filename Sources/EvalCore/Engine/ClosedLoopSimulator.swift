@@ -2737,10 +2737,54 @@ extension EvaluationEngine {
                 AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
                                       value: LoopQuantity(unit: mg, doubleValue: $0.value.doubleValue(for: mg) * config.coverIsfScale)) }
         }
+        // C48 meal entered high (EvalConfig.entryHigh*): gate each recent carb entry on the candidate's own CGM before it.
+        var entryHighActive = false
+        var gatedCarbs = input.carbs
+        if config.entryHighMinutes > 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let now = lastG.startDate
+            let win = config.entryHighWindowMin * 60, need = config.entryHighMinutes * 60
+            func gated(_ s: Date) -> Bool {
+                let pre = input.glucose.filter { $0.startDate > s.addingTimeInterval(-need - 150) && $0.startDate <= s.addingTimeInterval(150) }
+                guard let first = pre.first, let last = pre.last,
+                      first.startDate <= s.addingTimeInterval(-need + 450),            // covered back to the start (± 7.5 min)
+                      Double(pre.count) >= 0.6 * need / 300,                           // at least 60 % of the 5-min readings
+                      pre.allSatisfy({ $0.quantity.doubleValue(for: mg) >= config.entryHighBg }) else { return false }
+                guard let ref = pre.last(where: { last.startDate.timeIntervalSince($0.startDate) >= 13 * 60 }) else { return false }
+                let dt = last.startDate.timeIntervalSince(ref.startDate) / 60
+                return dt > 0 && (last.quantity.doubleValue(for: mg) - ref.quantity.doubleValue(for: mg)) / dt > config.entryHighTrendMin
+            }
+            gatedCarbs = input.carbs.map { c in
+                let s = c.entryDate   // the gate reads glucose up to when the entry was made
+                guard s <= now, now.timeIntervalSince(s) <= win, gated(s) else { return c }
+                entryHighActive = true
+                var c2 = c
+                if config.entryHighAbsorptionMin > 0 { c2.absorptionTime = Swift.min(c.absorptionTime ?? TimeInterval(3 * 3600), config.entryHighAbsorptionMin * 60) }
+                if config.entryHighCarbScale != 1 { c2.quantity = LoopQuantity(unit: .gram, doubleValue: c.quantity.doubleValue(for: .gram) * config.entryHighCarbScale) }
+                return c2
+            }
+        }
+        // C48c: credit carbs already eaten - a late entry on a rise is moved back to the trough before it.
+        if config.entryBackdateMinutes > 0, input.glucose.count > 3 {
+            let mg = LoopUnit.milligramsPerDeciliter, look = config.entryBackdateMinutes * 60
+            gatedCarbs = gatedCarbs.map { c in
+                let e = c.entryDate
+                let pre = input.glucose.filter { $0.startDate >= e.addingTimeInterval(-look - 150) && $0.startDate <= e.addingTimeInterval(150) }
+                guard let last = pre.last, last.quantity.doubleValue(for: mg) > config.entryBackdateBg,
+                      let ref = pre.last(where: { last.startDate.timeIntervalSince($0.startDate) >= 13 * 60 }),
+                      last.quantity.doubleValue(for: mg) > ref.quantity.doubleValue(for: mg),
+                      let trough = pre.min(by: { $0.quantity.doubleValue(for: mg) < $1.quantity.doubleValue(for: mg) }),
+                      trough.startDate < c.startDate,
+                      trough.startDate >= Swift.max(input.sensitivity.first?.startDate ?? .distantFuture, input.carbRatio.first?.startDate ?? .distantFuture)   // the schedules must cover the new meal time
+                else { return c }
+                var c2 = c; c2.startDate = trough.startDate; return c2
+            }
+            gatedCarbs.sort { $0.startDate < $1.startDate }   // the carb math expects entries in meal-time order
+        }
         let effectiveInput = PredictionInput(
             glucose: input.glucose,
             doses: input.doses,
-            carbs: input.carbs,
+            carbs: gatedCarbs,
             basal: input.basal,
             sensitivity: dampedSensitivity,
             carbRatio: input.carbRatio,
@@ -3214,6 +3258,9 @@ extension EvaluationEngine {
             && curBG >= config.calmHighBgMin && sigma5 <= config.calmHighSigmaMax
         if config.calmHighAfScale != 1.0, calmHighActive {
             appFactor = min(1.0, appFactor * config.calmHighAfScale)
+        }
+        if config.entryHighAfScale != 1.0, entryHighActive {
+            appFactor = min(1.0, appFactor * config.entryHighAfScale)
         }
         // Control-IQ reference arm: an automatic bolus only when the 30-min forecast exceeds the
         // trigger, and never within the interval after the candidate's last bolus. Output-side by

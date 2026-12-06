@@ -408,6 +408,33 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "IOB-cover hedge: positive RC discrepancy x this while covered (0 = drop upward RC). 1 = off.")
     var candidateCoverRcRiseScale: Double = 1
 
+    @Option(name: .long, help: "Meal entered high (C48): minutes glucose must have been >= --candidate-entry-high-bg before a carb entry for the entry to be gated. 0 = off.")
+    var candidateEntryHighMin: Double = 0
+
+    @Option(name: .long, help: "Meal entered high (C48): glucose level of the gate (mg/dL).")
+    var candidateEntryHighBg: Double = 180
+
+    @Option(name: .long, help: "Meal entered high (C48): the 15-min trend at the entry must exceed this (mg/dL/min).")
+    var candidateEntryHighTrendMin: Double = -0.5
+
+    @Option(name: .long, help: "Meal entered high (C48): minutes after a gated entry that the effects last.")
+    var candidateEntryHighWindowMin: Double = 120
+
+    @Option(name: .long, help: "Meal entered high (C48): cap a gated entry's absorption time at this many minutes. 0 = off.")
+    var candidateEntryHighAbsorptionMin: Double = 0
+
+    @Option(name: .long, help: "Meal entered high (C48): automatic-bolus application factor x this while a gated entry is active (capped at 1). 1 = off.")
+    var candidateEntryHighAfScale: Double = 1
+
+    @Option(name: .long, help: "Meal entered high (C48): a gated entry's grams x this in the forecast. 1 = off.")
+    var candidateEntryHighCarbScale: Double = 1
+
+    @Option(name: .long, help: "C48c: a carb entry made above --candidate-entry-backdate-bg and rising is moved back to the glucose trough within this many minutes before it. 0 = off.")
+    var candidateEntryBackdateMin: Double = 0
+
+    @Option(name: .long, help: "C48c: glucose level above which an entry may be backdated (mg/dL).")
+    var candidateEntryBackdateBg: Double = 180
+
     @Option(name: .long, help: "C32: BG level that counts as the preceding high (mg/dL). Default 180.")
     var candidateDescentHighBgMin: Double = 180
 

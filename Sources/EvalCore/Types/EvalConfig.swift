@@ -653,6 +653,27 @@ public struct EvalConfig: Codable, Sendable {
     public var coverBgMin: Double = 180
     public var coverIsfScale: Double = 1
     public var coverRcRiseScale: Double = 1
+    /// Announced meal entered high (C48, frontier 2026-12-05; gate from eda's high-start meals handoff): a carb entry
+    /// whose glucose had been >= entryHighBg for at least entryHighMinutes before the entry and whose 15-min trend at the
+    /// entry was > entryHighTrendMin is "gated". For entryHighWindowMin after a gated entry (from its entry time),
+    /// (a) its absorption time is capped at entryHighAbsorptionMin (the forecast sees the food
+    /// sooner) and (b) the automatic-bolus application factor is multiplied by entryHighAfScale (capped at 1). Inputs
+    /// from the candidate's own CGM. entryHighMinutes 0 = off. Set post-construction.
+    public var entryHighMinutes: Double = 0
+    public var entryHighBg: Double = 180
+    public var entryHighTrendMin: Double = -0.5
+    public var entryHighWindowMin: Double = 120
+    public var entryHighAbsorptionMin: Double = 0
+    public var entryHighAfScale: Double = 1
+    /// (c) the gated entry's grams x entryHighCarbScale in the forecast (eda: non-insulin glucose appearance after high-start
+    /// entries runs 1.8-2.0x the entered carbs). 1 = off.
+    public var entryHighCarbScale: Double = 1
+    /// C48c, credit carbs already eaten (research 2026-12-05, after Tandem's late-bolus RCT): a carb entry made with glucose
+    /// > entryBackdateBg and rising (15-min trend > 0) has its meal time moved back to the lowest glucose within
+    /// entryBackdateMinutes before the entry, so dynamic absorption credits the rise already seen. 0 = off. Independent
+    /// of the entryHigh gate.
+    public var entryBackdateMinutes: Double = 0
+    public var entryBackdateBg: Double = 180
     /// DESCENT-gated RC rise-cut (C32). When BG reached >= descentHighBgMin within
     /// descentWindowMin AND the trailing 60-min slope is <= descentSlopeMax (falling),
     /// scale the POSITIVE (unexplained-rise) RC discrepancy by descentRcRiseScale.
