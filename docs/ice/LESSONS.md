@@ -3819,3 +3819,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       the recommendation per carb part) tracks their excess t<70 across people on training 3; if it does, draw each
       person's field entry timing (early and split entries) in the generator and score coverage and change ranking
       against mu on 5 trainings.
+
+257. **The carb-entry timing gap of 251 is large but the same for everyone, so it cannot explain who has the excess lows.
+    Not pursued as the per-person cause.** mealrec2.parquet (251) and scorecard_572 (mu training 3, the edits' 13-day pre
+    windows), 245 people; excess t<70 = generated minus field, per person.
+    - Share of meal boluses (≥ 30 g within 15 min) with carbs entered at the bolus: field 0.33, generated 0.79 (per-person
+      medians); the gap is the same in every quartile of excess t<70 (generated 0.78–0.80, field 0.32–0.35). Spearman with
+      excess t<70 across the 227 people with ≥ 3 field meal boluses: entry gap −0.03, Loop's recommendation per carb part
+      +0.01, grams per entry −0.01.
+    - Neither does the plant's ISF rule: schedule ISF over the TDD-rule ISF (median 1.22) has Spearman −0.03.
+    - What does track the excess: excess CV +0.43 (253), deeper generated low nadirs −0.40, TDD +0.18, meal boluses per day
+      +0.20, and the gap in the response to insulin (resp_ins, generated minus field, median −8.0) −0.18. The 17 people with
+      fewer than 3 field meal boluses carry more excess (median 1.46 vs 0.49).
+    - The timing gap can still raise the pooled level (251's front-loading); it does not set the per-person error that
+      holds back the 80% bar (252).
