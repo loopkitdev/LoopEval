@@ -110,7 +110,7 @@ generator is a hypothesis until replay agrees: on goal5, the generator's +4.5 be
 
 | Role | Current milestone |
 |---|---|
-| frontier | Candidates toward M2: late or high-start announced meals (C48), daytime drift (C45), detection and withholding for low-engagement people (C47); see eda's `2026-12-05-frontier-where-tir-is-lost.md` |
+| frontier | Candidates toward M2: daytime drift (C45), detection and withholding for low-engagement people (C47); late or high-start announced meals (C48) were rejected (no lift, extra lows on meals entered high); see eda's `2026-12-05-frontier-where-tir-is-lost.md` |
 | eda | The three estimators' weights and model; the broad ~1,000-donor sample drawn; cohort refreshed on v33 |
 | additive | Meal-detection headroom: TIR and t<70 recovered against detection delay and meal-size error |
 | ice | Tier-3 t<70 passes; the cohort enrolled and scored per stratum |
