@@ -10837,3 +10837,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      from history; every true state together removes only 3–4 mg/dL more, the best single ones ≤ 1 (meal appearance at
      30 min, total sensitivity at 60–120, EGP at 60). The forecast headroom is in history, not hidden physiology.
      `--export-forecast-curve` leaves `truth.bg` bit-identical (112 / 112).
+
+828. **Why the twins lose less to no entries than E63's replay (TIDEPOOL-185; jobs 593, 595, 596;
+     `runs/2026-12-05-additive-headroom/mac`, Mac, the box's pinned engine).** Of the gap (twins 7.8, replay 18.8),
+     about 2.2 was definition: O4's "none" kept the person's corrections and hand-dosed boluses, E63's `fa` drops every
+     user bolus. The new switch `no_user_bolus` (off by default, `world.py`; draws unchanged, actions dropped after the
+     decision, so the gate holds: 0 failures) gives the fully automated twin: 70.8 → 60.2 weighted median, paired −8.5
+     (stock) / −8.0 (gr2), TDD 39.9 → 32.0. The rest is not on the twin, as far as five tests reach. (1) Per event the
+     twins match the field on eda's excursion measure (`unannounced_field.py`): TIR lost to unannounced meal-like rises
+     3.13 against 3.2 weighted, 10.6 against 10.2 in the < 3 boluses/day stratum; rises per day and their size match,
+     the twins peak ~25 min later. (2) For an unannounced rise of a given size, the twins' Loop gives at least the
+     field's extra insulin above schedule over 4 h (in ISF mg/dL: 175 against 150 at a 60–80 rise) with the same
+     return. (3) Ablation, a1 → fully automated, paired: reference −8.46; no glucose-dependent insulin action
+     (`kappa_mult` 0) −8.19; `sg_mult` 0.5 −8.95; `insulin_potency` 1.3 −7.00; `ppr_a` 0 −7.44; `meal_k` 1.4 −8.43.
+     Glucose rises 2.5–3.0 mg/dL per U/day of insulin lost in every arm. Glucose-dependent clearance is NOT the
+     explanation I expected it to be; closing the 0.63 per-unit gap (potency) makes no entries cheaper, not dearer.
+     (4) The person's low-side eating halves (rescue + proactive 30 → 15 g/day), offsetting ~1.5 of the 7 U/day
+     removed. (5) E63's replay keeps insulin flat (43.3 → 42.0 U/day) while mean glucose rises 61 mg/dL; the twins' Loop
+     gives 18 % less with glucose up 18. Unmeasured, stated as the observation it is: the replay counterfactual keeps
+     the donor's realized ICE, which carries no clearance response to the higher glucose it produces. O4's headline on
+     the fully automated person: ΔTIR +4.8 / +4.5 at k = 0, +3.2 / +2.7 at 30, +2.1 / +1.6 at 60, +1.3 / +0.7 at 90
+     (stock / gr2); over the needs dial +2.0 / +1.7, +0.9 / +0.6, +0.2 / −0.3, −0.1 / −0.1. **Trap met:** an arm
+     queued on another machine "for speed" (10 min assumed, 2 min actual) splits arms from their control; time one arm
+     before splitting. Scorers: `nub_score.py`, `dial_ablate.py`, `field_excins.py`, `twin_excins.py`.

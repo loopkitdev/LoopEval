@@ -13,7 +13,7 @@ Three detectors, each firing with a 2-h refractory period:
   E  classifier on evidence at the step (glucose shape relative to now, level, 5/15-min
      velocity, acceleration, ICE over 30/60 min, insulin so far, Loop's forecast deltas)
   X  E + expectation (hour, time since the person's last rise and carb entry, their level so far)
-Thresholds are set per detector to give 1 and 2 false alarms per day; hit rates are by +15 and
+Thresholds are set per detector to give 0.25, 0.5, 1 and 2 false alarms per day; hit rates are by +15 and
 +30 min from the trough. 3 folds by person; pooled over people, unweighted.
 Writes ~/.loop-eval/broad_bed/predict/v2/detect.json.
 Run:  [SETS=e,x,cycle] OMP_NUM_THREADS=6 nice -n 10 python3 predict_detect.py   (default SETS=pilot)
@@ -155,7 +155,7 @@ def main() -> int:
     out = {"n_people": int(D.alias.nunique()), "n_steps": int(len(D))}
     for c in ("B", "E", "X"):
         r = {}
-        for target_fa in (1.0, 2.0):
+        for target_fa in (0.25, 0.5, 1.0, 2.0):
             lo, hi = float(D[c].min()), float(D[c].max())
             for _ in range(25):
                 mid = (lo + hi) / 2
