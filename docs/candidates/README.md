@@ -121,6 +121,7 @@ hash have no surviving traces.
 | [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | done | **The full stack trades announcers for non-announcers; no single setting meets the guard in every case.** Gated by case (slow RC with entries, + UAM without): central 67.9 / stress 63.1 / no entries 47.5, burden condition met |
 | [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | done | **Case-gated: slow RC with entries, full stack at ×0.76 without: +1.3 / +1.4 / +3.0 (central / stress / no entries)**, burden met, central 67.9 vs M2 68.3 |
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
+| [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | planned (job 619) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2501,6 +2502,34 @@ sparse, the automation arm (slow RC + UAM, or the full stack from E67c) at its l
 - **Verdict: the leading candidate so far, deployable as one setting.** It reaches the case-known bound and meets the burden
   condition, but is 0.5 short of M2 in the central case. The central gain comes from slow RC; raising it needs a mechanism
   that helps people who enter meals.
+
+## C51 · Per-person announced-entry scale on C50
+From C50: the gate reaches the case-known bound but leaves the central case 0.5 short of M2, and its central gain is slow
+RC's. eda's context breakdown puts the largest pool in announced meals (ceiling 12.6, excess 4.5); C48 took the half
+entered high and was rejected, since extra insulin for every such meal causes lows. This takes the other route: a
+per-person correction to how much each announced meal raises glucose in Loop's forecast, learned from that person's own
+earlier meals, so people whose meals run high get more automatic insulin and people with lows after meals get less.
+- **Model, not output:** every announced entry's grams x k in the forecast (the person's meal bolus is replayed as
+  delivered, so k changes only Loop's automatic insulin after the entry). Engine: the C48 entry gate opened to every entry
+  (glucose >= 0 for 20 min, trend > -1000, window 720 min) with `--candidate-entry-high-carb-scale k`, on d780b8cc; k = 1
+  reproduces the base trace (checked on one donor).
+- **Rules, fitted only on field meals before each donor's replay start** (eda's `meal_anatomy/meals.parquet`, grams >= 10,
+  ICE valid, at least 20 meals, else k = 1; 946 of 1,066 donors fitted):
+  - *k_pi (absorbed effect):* r = median over meals of the 4-h ICE / (grams x ISF / CR); k = clip(1 + 0.5 (r / 1.555 − 1),
+    0.85, 1.20), 1.555 being the bed's median r. r is stable per person: Spearman 0.79 between meals before and during the
+    replay window (867 donors).
+  - *k_po (outcome-keyed):* L = share of meals with a low 2–5 h after, H = share of the 4 h after above 180. k = 0.90 if L
+    is at or above the bed's 75th percentile; else 1.15 if L is at or below the median and H at or above the 75th
+    percentile, 1.075 if L at or below the median and H at or above the median; otherwise 1.
+  - Controls: uniform k 0.90 and 1.10 (a carb-ratio-only dial).
+- **Leakage audit:** k uses only meals entered before the replay start (CGM, entries, ISF/CR as set then); the two
+  population cut points are computed from the same pre-start meals. Nothing from the replay window enters k.
+- **Run (job 619), registered before it ran:** each arm on C50's gate (window 3 d, 1/day, full stack at needs 0.75 in
+  auto) at base needs b 0.95 and 1.00, own entries and half entries; 1,066 donors, 17,056 replays. No entries is unchanged
+  (job 615's arms). Paired with job 615's stock dial and gate arms on the same engine.
+- **Scoring:** as C50: the gate placed at the central guard by b, GOALS cases from one setting (stress = 29 / 19 / 52),
+  gain over stock with bootstrap CIs; lift over the stock dial per case; per announcing group; t<54 and newly over 4 %
+  beside each. The per-person arms count only if they beat both the C50 base and the uniform controls at equal t<70.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
