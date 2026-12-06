@@ -60,6 +60,32 @@ public struct LowResponseModel: Codable, Sendable {
     /// proj = CGM − isf · (IOB − iobBase), clamped at proj ≥ onset − maxDepth. Expected mode only: each step adds
     /// r(counterfactual) − r(field), spread by `kernel` (which should integrate to 1).
     public var hinge: Hinge? = nil
+    /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
+    /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
+    /// baseline (runs/2026-12-05-defense-v2/pushfit). Includes counter-regulation: run with the counter-reg term off.
+    /// Expected mode: each step adds r(counterfactual) - r(field), spread by `kernel`. Takes precedence over `hinge`.
+    public var curve: Curve? = nil
+    public struct Curve: Codable, Sendable {
+        public var bg: [Double]          // ascending knots (mg/dL)
+        public var day: [Double]         // push at knots, local day
+        public var night: [Double]       // push at knots, local night
+        public var utcOffsetMin: Double
+        public var dayStartHour: Double
+        public var dayEndHour: Double
+        public var scale: Double? = nil
+        func at(_ g: Double, _ t: Date) -> Double {
+            guard g.isFinite, !bg.isEmpty else { return 0 }
+            let h = ((t.timeIntervalSince1970 / 60 + utcOffsetMin).truncatingRemainder(dividingBy: 1440) + 1440)
+                .truncatingRemainder(dividingBy: 1440) / 60
+            let v = (h >= dayStartHour && h < dayEndHour) ? day : night
+            var r: Double
+            if g <= bg[0] { r = v[0] } else if g >= bg[bg.count - 1] { r = v[v.count - 1] } else {
+                var i = 0; while bg[i + 1] < g { i += 1 }
+                let w = (g - bg[i]) / (bg[i + 1] - bg[i]); r = v[i] + w * (v[i + 1] - v[i])
+            }
+            return max(0, r) * (scale ?? 1)
+        }
+    }
     public struct Hinge: Codable, Sendable {
         public var onset: Double
         public var k: Double            // mg/dL/h per mg/dL of projected departure below onset
@@ -152,6 +178,14 @@ final class LowResponseState {
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
               fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
               iob: Double = .nan, fieldIob: Double = .nan) {
+        if let cv = model.curve {
+            let dtH = 5.0 / 60.0
+            let a = (bg < model.gateBg ? cv.at(bg, t) : 0) * dtH
+            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(fieldBg, t) : 0) * dtH
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
         if let hg = model.hinge {
             func rate(_ bg: Double, _ tr: Double, _ iob: Double) -> Double {
                 guard bg.isFinite, iob.isFinite, bg < model.gateBg else { return 0 }
