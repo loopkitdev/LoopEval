@@ -644,6 +644,9 @@ public struct EvalConfig: Codable, Sendable {
     /// from meals stay. The baseline keeps every entry. 1 = off. Set post-construction.
     public var carbKeepFraction: Double = 1
     public var carbKeepSeed: Int = 0
+    /// Stop entering (C50 test): the CANDIDATE drops every logged meal entered at or after replay start + this many
+    /// days, with its nearby manual boluses as in thinning. Baseline unchanged. 0 = off. Set post-construction.
+    public var carbStopAfterDays: Double = 0
     public var carbThinBolusBeforeMin: Double = 30
     public var carbThinBolusAfterMin: Double = 60
     /// IOB-cover hedge (frontier 2026-12-05): while BG >= coverBgMin and insulin on board x ISF already covers

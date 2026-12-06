@@ -434,15 +434,20 @@ extension EvaluationEngine {
         // [from, to] windows whose manual boluses go with them.
         let thinDroppedKeys: Set<String>
         var thinBolusWindows: [(Date, Date)] = []
-        if candidateConfig.carbKeepFraction < 1 {
+        if candidateConfig.carbKeepFraction < 1 || candidateConfig.carbStopAfterDays > 0 {
             func mealKey(_ c: EvalCarbEntry) -> String { c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)) }
+            let seed = candidateConfig.carbKeepSeed
             func unit(_ key: String) -> Double {   // FNV-1a 64 of key + seed -> [0, 1); deterministic across runs and hosts
                 var h: UInt64 = 0xcbf29ce484222325
-                for b in Array("\(key)|\(candidateConfig.carbKeepSeed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
+                for b in Array("\(key)|\(seed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
                 return Double(h >> 11) / Double(UInt64(1) << 53)
             }
             var dropped = Set<String>()
-            for c in data.carbs where unit(mealKey(c)) >= candidateConfig.carbKeepFraction { dropped.insert(mealKey(c)) }
+            let keep = candidateConfig.carbKeepFraction, stopDays = candidateConfig.carbStopAfterDays
+            let stopAt = interval.start.addingTimeInterval(stopDays * 86400)
+            for c in data.carbs where (keep < 1 && unit(mealKey(c)) >= keep) || (stopDays > 0 && c.entryDate >= stopAt) {
+                dropped.insert(mealKey(c))
+            }
             thinDroppedKeys = dropped
             for c in data.carbs where dropped.contains(mealKey(c)) {
                 let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)

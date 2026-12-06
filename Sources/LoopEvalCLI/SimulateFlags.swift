@@ -390,6 +390,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Thinned announcing: seed for which meals are kept. Default 0.")
     var candidateCarbKeepSeed: Int = 0
 
+    @Option(name: .long, help: "Stop entering (C50 test): the candidate drops every logged meal entered at or after --start + this many days, with the person's manual boluses near it (as thinning does). Baseline unchanged. Combines with --candidate-carb-keep-fraction. 0 = off.")
+    var candidateStopEntriesAfterDays: Double = 0
+
     @Option(name: .long, help: "Thinned announcing: manual boluses from this many minutes before a dropped meal count as its meal bolus. Default 30.")
     var candidateCarbThinBolusBeforeMin: Double = 30
 
