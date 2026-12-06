@@ -2304,6 +2304,19 @@ beds), which makes the multiplier a dial in disguise there. Autosens counts a st
   net-basal zero line), so no oref arm with dynamic ISF on tests autosens; autosens_min = autosens_max also turns
   dynamic ISF off, so it is not a clean ablation either.
 
+## E66 · Broad-bed rescreen of older candidates on gr2
+Pete's request (2026-12-06): most older candidates were scored on 4–9 single-donor beds or the ~190-donor pilot, never on
+the 1,066-donor representative bed. Registered before the run (job 600, engine 57a95bf8).
+- **Base:** stock Loop (each donor's deployed strategy, curve, increments and limits; no integral RC, no GBAF) plus gr2
+  with the donor's own σ-band k. Cases: own entries and no entries, calc body.
+- **Arms**, each at needs ×0.95 and ×1.00: asymmetric integral RC (C01, drop 1.5 / rise 0.5), asymmetric standard RC
+  (C18), slow RC (C38: τ 1440 min, gain 0.1, clip 3), primer 20 mg/dL, slow RC + primer (sc3g10), UAM 30 min (C05),
+  dynamic ISF ×0.8 when high, sensitive mode (C08), descent rise-cut (C32), GBAF with Loop's ramp (C03), glucose-level ISF
+  (C14: gain 0.003, 8-h window, 0.7–1.3; never swept before), calm-high licence with COB gate (C23/C25, σ ceiling = the
+  donor's own σ5).
+- **Scoring:** lift over gr2's dial (×0.90–1.10) at equal weighted t<70 (the mechanism's own lift), and over the stock
+  dial (job 598) for the total; by entries a day; t<54 and newly over 4 % beside every number.
+
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
 meals hold 38 % of time out of range (ceiling 12.6 TIR points, excess 4.5), and half of it follows an entry made with
