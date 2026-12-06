@@ -2257,6 +2257,14 @@ the usual guard.
   setting only if it arrives within ~30 min (+0.8 at 15 min, +0.1 at 30, below from 45); false alarms, not misses, bind
   (eda's detector A at 1.9 a day sits −1.3 below gr2's dial). So (a) runs the detector at a high threshold, scored
   against gr2's dial at matched t<70, and pairs naturally with (b), which spends confident no-rise decisions.
+- **Screen running (job 597, 2026-12-06):** eda's out-of-fold per-decision outputs on the FIELD state (not yet the in-engine
+  models) fed to the engine as a time series (`--candidate-signal-csv`, engine 57a95bf8). Current Loop, own entries
+  (the central case), needs ×0.95–1.05, 1,023 broad-bed donors, scored against current Loop's dial (C48's) and reported by
+  entries a day. Arms: (a) the 27 mg/dL primer triggered by eda's detector score ≥ 0.25 or ≥ 0.35 (median 0.6 and 0.2
+  alarms a day; 1.5 and 0.8 for people under 1 entry a day), against the same primer on the CGM rise test; (b) the
+  correction range +20 or +40 mg/dL while P(no rise ≥ 30 in 2 h) ≥ 0.9 (expectation model; about 10 % of decisions);
+  (a) + (b). The no-entry case is left out of the screen: field-state signals around meals the person bolused would
+  mislead withholding there.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
