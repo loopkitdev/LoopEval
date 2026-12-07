@@ -30,7 +30,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | Role | Overlay | Job |
 |---|---|---|
 | frontier | `docs/agents/frontier.md` | Does a candidate change actually help? Lift, scoring, the ledger. |
-| simulator | `docs/agents/simulator.md` | Building LoopEval itself — engine, adapters, CLI, analysis package. |
+| simulator | `docs/agents/simulator.md` | The replay simulator, owned by agent `loopeval-replay`: engine, dosing adapters, CLI, analysis package, replay fidelity and the ETL fixes that divergences lead to. |
 | eda | `docs/agents/eda.md` | Observational analysis of the data; the live distribution study. |
 | scenarios | `docs/agents/scenarios.md` | Synthetic scenarios: hand-built cycles with no donor record behind them. Overlay still a placeholder. |
 | research | `docs/agents/research.md` | Literature review: how the field builds and evaluates AID algorithms, set against our work; proposes new paths. |
