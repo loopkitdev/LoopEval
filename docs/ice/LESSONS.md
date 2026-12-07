@@ -4080,3 +4080,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       starts come from elsewhere. Candidates: the meal-state calibration (calib_meal_state, meal-start offsets per glucose
       band × trend, fit after training) and the glucose inputs. The bigger shares are still the compounded background
       response (265) and the ~0.13 low-side part.
+268. **Registered before running (2026-12-07): mu against two field targets of the edit anatomy.** Targets from
+    runs/2026-12-06-edit-anatomy (analyze.py section 3, 436 edits, field days 1–14 against the 13 days before):
+    (a) delivered insulin, slope of Δ log TDD on the settings' implied change dI = Δlog basal − Δlog ISF − Δlog CR:
+    field 0.14 (basal 0.18, CR 0.17, ISF 0.10); (b) manual boluses per day, drift-adjusted: −0.78 after insulin-adding
+    edits, +0.73 after insulin-cutting ones. Generator side (gentdd.py): the five mu trainings and g1, pre window, after −
+    before settings, same seed; delivered insulin as Δ log of mean absorbed insulin (no plant gain; over 13 days absorbed ≈
+    delivered); manual boluses = the generated person's bolus actions per day. Field recomputed on the same 341 e edits.
+    - Predictions: (a) mu slope well above 0.14, about 2× (Loop delivers 2.2× the field's extra insulin, 264); g1 similar.
+      (b) the generated person's bolus count should move little: before and after share the seed and the behavior path
+      sees only glucose, insulin and its own actions, so a fall like the field's would have to come from state.
+    - Read: if (a) holds and (b) does not, the field's insulin response is partly behavior (people bolus less after
+      adding insulin) that the generator lacks, so its extra delivery is in part a missing behavioral response, not
+      only the push-back. Which behavior inputs carry it is the next cause.
