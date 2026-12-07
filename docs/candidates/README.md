@@ -128,6 +128,7 @@ hash have no surviving traces.
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
 | [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
 | [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
+| [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | registered (job 632) | — |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -2829,6 +2830,20 @@ deployed. This entry also measures how far the M2 stack's base moves when its sl
     passes 5 %). With no entries it gains about +2 more, at extrapolated needs.
   - **Next:** the M2 stack's components above (E68c rule, C54) sat on sc3g10; with the shipped slow RC they need placing
     again. `predicted_change.csv` (research's field join) now carries the shipped form, with the sc3g10 columns beside it.
+
+## E68e · Daily needs rule placed again on the shipped slow RC
+E69 found the M2 stack's base ran slow RC as M1's sc3g10, not as shipped, and that the shipped form is stronger at the
+same needs. The stack's daily needs rule (E68c, d −0.0062) was placed on sc3g10, so it is placed again here.
+- **Run (job 632), registered before it ran:** C54's no-tap commands (gr2 + slow RC + the E68c rule with 8 days of
+  pre-start CGM, engine f5fed685) with the slow RC flags swapped for the shipped form (E69). The rule's offset d is swept
+  over −0.12, −0.09, −0.06, −0.03 and 0.00. Own, half and no entries; 1,066 donors, 15,990 replays. Each bed's own
+  disruption files.
+- **Scoring:** against stock (job 615) in central, stress and no entries. Per case, d placed by bisection so weighted t<70
+  equals stock's (per-person outcomes interpolated along d), flagged where it falls outside the swept range. Then:
+  weighted median TIR with bootstrap 300 (people resampled), t<54, newly over 4 %. Also d placed once at the stress guard
+  and read in all three cases, as M2 was placed. The burden condition (no-entry gain above central gain) is checked.
+- **Rescoring:** E68, E68c, C54 and E68d stats are recomputed with each bed's disruption exclusion (E69's fix) before
+  their numbers are compared with this entry.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
