@@ -4061,3 +4061,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Test-time check first (job 622): iob_net hidden from the behavior path only (plant PLANT_BEH_IOBNET_SCALE=0, frozen
       tree ice-mu-bi on the simbox), five trainings, gain 1.25. If the extra 90–140 meals go and ranking holds, retrain with
       iob_net in the behavior path's drop list (training side), five trainings.
+267. **Hiding pending insulin from the behavior path at test time removes about a third of the extra meal pulse but
+    only 0.05 of the 0.36 per mg/dL excess; the extra 90–140 meal starts mostly stay. Not worth a retrain on its own.**
+    Simbox job 622: mu with iob_net zeroed in the behavior path only (plant PLANT_BEH_IOBNET_SCALE=0, frozen tree
+    ice-mu-bi), five trainings, gain 1.25, 341 e edits, more − less by direction (editpulse.py, mealresp.py, ps_eval_k).
+    | | field | mu | behavior path without iob_net |
+    |---|---|---|---|
+    | ICE per mg/dL, pooled | −0.29 | −0.66 | −0.61 |
+    | ICE per mg/dL, trainings 0–4 | | −0.60 −0.71 −0.72 −0.78 −0.53 | −0.54 −0.63 −0.67 −0.75 −0.48 |
+    | meal pulse, mg/dL/h | +0.37 | +1.77 | +1.12 |
+    | meal starts/day, all / 90–140 | +0.12 / +0.04 | +0.29 / +0.29 | +0.22 / +0.26 |
+    | meal grams/day, all / 90–140 | +3.0 / −0.9 | +12.0 / +9.4 | +7.5 / +7.7 |
+    - Ranking (per-edit r against mu, five trainings): TIR all −0.01, +0.02, +0.04, +0.02, −0.06; t<70 all +0.03, −0.06,
+      +0.02, +0.01, +0.01. Within training noise.
+    - Level gets worse, as expected when an input the calibrations were fit with is hidden: pooled t<70 1.62 → 1.80× the
+      field, per-donor t<70 coverage 62% → 55%, mean glucose −2.3 mg/dL.
+    - Reading: the meal heads' read of pending insulin carries part of the meal excess, but most of the extra 90–140
+      starts come from elsewhere. Candidates: the meal-state calibration (calib_meal_state, meal-start offsets per glucose
+      band × trend, fit after training) and the glucose inputs. The bigger shares are still the compounded background
+      response (265) and the ~0.13 low-side part.
