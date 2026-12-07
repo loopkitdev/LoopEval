@@ -125,6 +125,7 @@ hash have no surviving traces.
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
+| [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | planned (job 627) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2649,6 +2650,26 @@ gives them, on all donors, for the M2 number.
     is not yet a GOALS pass.
   - The excess comes from people without entries: one needs setting serves both groups, and the no-entries arm runs
     0.87 over stock there.
+
+## E68c · Needs rule recomputed daily from the replay's own CGM
+E68b fixed each person's needs at the replay start, so in the stress case people who never enter keep a needs set while they
+were entering, and the stress case's t<70 ends above stock's (2.75 against 2.64). This runs the rule as a deployed Loop
+would: recomputed from the CGM the candidate's own Loop has seen, so a person's needs follow their state without any
+entry gate.
+- **Engine:** `--candidate-needs-rule` (branch `sim/needs-rule`, b58921af = d780b8cc + stop-entries + the rule). Every 24 h from the
+  replay start, needs = clip(1 + 0.1 (m − 150)/100 − 0.01 (t<70 − 5) + d, 0.85, 1.10). m is the quiet-period mean and
+  t<70 comes from the trailing 7 days: field CGM before the replay start, the replay's own counterfactual CGM after. The
+  quiet test is the same as E68's inputs. It is applied as the needs dial. Rule held at a constant needs gives traces
+  identical to the plain dial (i001 at x1.00 and x0.95, Mac and box), and the day-0 needs matches the offline 7-day value
+  (i001 1.028 against 1.027).
+- **Run (job 627), registered before it ran:** gr2 + slow RC (job 615's commands), own, half and no entries, d ∈ {−0.06,
+  −0.04, −0.02, 0, +0.02}. 1,066 donors, 15,990 replays.
+- **Expected (hypothesis, not measured):** people without entries run higher in the replay, so their quiet mean rises and
+  the rule gives them more insulin, not less. If so, the daily form raises the stress case's t<70 rather than lowering it.
+- **Scoring:** d interpolated to stock's central weighted t<70 (2.74), the same d in every case: central median and gain
+  over stock, stress t<70 against stock's 2.64, newly over 4 %, t<54, with bootstrap CIs. Then d interpolated to the
+  stress case's t<70 = 2.64, with the central median it gives (the cost of holding stress). Against E68b's fixed rule and
+  uniform x0.990 (same engine lineage). Needs trajectories for people without entries over the first two weeks.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
