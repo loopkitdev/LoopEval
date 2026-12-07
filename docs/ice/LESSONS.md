@@ -4115,3 +4115,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       extra is mostly Loop's automatic delivery (259/260).
     - Next: the excess is on the insulin-adding side only, where generated Loop adds automatic insulin that the field's
       Loop does not. Compare automatic, basal and manual units per side for mu, from the runs' doses.json.
+269. **The generator's extra insulin after insulin-adding edits is about 1.0 U/day of Loop's automatic delivery and 0.4
+    U/day of the person's manual boluses; after insulin-cutting edits both are close to the field's.** gendose.py
+    (simbox, 341 e edits; field from step records, all time, 14 d after − 13 d before; mu pre window, after − before
+    settings, five trainings; Loop automatic = basal incl. temps + automatic boluses, because the generated dose records
+    file most automatic delivery as basal; manual = a bolus within 6 min after a person bolus action). U/day, 90%
+    bootstrap CI over edits:
+    | | Loop automatic, adding | manual, adding | Loop automatic, cutting | manual, cutting |
+    |---|---|---|---|---|
+    | field | +0.62 [0.11, 1.11] (pre 23.0) | +0.06 [−0.51, 0.58] (pre 17.7) | −0.72 [−1.62, 0.11] | −0.41 [−1.14, 0.43] |
+    | mu | +1.58 [1.32, 1.86] (pre 24.1) | +0.45 [0.31, 0.61] (pre 13.9) | −1.17 [−1.35, −0.99] | −0.36 [−0.51, −0.21] |
+    - Every training agrees within 0.15 on the automatic change (+1.45 to +1.67 basal-side) and 0.13 on manual.
+    - Manual: the generated person keeps bolusing at its usual rate, and a ratio bolus scales with the new settings, so
+      manual units rise. Field people bolus less often after an insulin-adding edit (268: −0.66/day vs −0.26) and their
+      manual units stay flat. That is about 0.4 of the 1.35 U/day excess, a behavior the generator lacks.
+    - Automatic: about 1.0 U/day is generated Loop fighting the generated person's rising ICE, the push-back of 264/265.
+    - Generated people also give about 3.8 U/day fewer manual units at baseline (13.9 vs 17.7) with about the same
+      automatic, a level gap noted here, not chased.
