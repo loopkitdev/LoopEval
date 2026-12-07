@@ -128,6 +128,7 @@ hash have no surviving traces.
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
+| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | planned (job 628) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2711,8 +2712,8 @@ entry gate.
 ize: the effect is negligible.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
-M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c) they are 68.4 and
-65.1, so the gaps are 1.6 central and 4.9 stress. Most of the stress gap is in people who rarely enter meals.
+M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
+65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
 - **Why not more needs personalization.** On the E68 arms (x0.85–1.10), each person's best needs chosen with
   hindsight (own t<70 at most max(stock's, 4 %)) reaches central 70.4 but stress only 66.7. Even that runs over the
   guard (t<70 3.21 against 2.64). Needs alone cannot close the stress gap.
@@ -2752,7 +2753,7 @@ M3 needs central and stress above 70 under the guard. With the needs rule at the
   - *What this means for M3:* additive's O4 puts detection's value over gr2's needs dial at +0.8 at 15 min, +0.1 at 30
     and below zero from 45 on, and a meal is only visible on CGM from about 45 min. So CGM-only detection of
     unannounced meals has no room left on gr2 + slow RC + the needs rule. An ICE-residual detector removes the insulin
-    effect but not the onset delay, so it is not expected to change this. The stress gap (4.9) has to come from
+    effect but not the onset delay, so it is not expected to change this. The stress gap (4.8) has to come from
     elsewhere.
 
 ## C53 · Per-person time-of-day needs, outcome-keyed (M3)
@@ -2806,6 +2807,37 @@ The run dir is `runs/2026-12-07-c52/` (`drift_size.py`, `tod_size.py`, and their
     the meal, and placing at the guard takes the TIR back.
   - *Why stop here:* replay already overstates shape changes about 2×, so a replay is not expected to turn a held-out
     loss into a gain. The engine extension was not built.
+
+## C54 · One-tap meal entries of a typical size (sizing for the one-tap flag)
+Automation on this base does not reach stress 70 (C52, C53; needs level capped at 66.7). This sizes the behavioral route
+for Pete's open one-tap meal flag decision: what rough entries of unentered meals return in the GOALS cases.
+- **Base, the M2 stack:** gr2 + slow RC + E68c's daily needs rule at d −0.0062, engine f5fed685. That is b58921af plus
+  `--candidate-extra-carbs-csv`, branch `sim/needs-rule`. Own, half and no entries (job 615's commands).
+- **Meals per person** (`runs/2026-12-07-c54/meals.py`), 5.4 a day on average:
+  - logged entries of at least 10 g, not rescue carbs;
+  - unlogged meal-like rises on field CGM: +40 within 150 min, no entry nearby, not a rebound, dated to the trough.
+    Rises are a proxy: some are not meals.
+- **Tap:** a candidate-only entry of the person's median logged meal size (cohort 30 g), 3 h absorption, no bolus,
+  visible from meal start + k. It is dropped when Loop already sees an entry within 60 min of the meal start, so in each
+  case only the meals not entered there are tapped.
+- **Arms:**
+  - dated to the meal start, delay k ∈ {0, 15, 30, 45} min × share {25, 50, 100} % of meals (fixed nested subsets);
+  - dated to the tap time, k ∈ {15, 30, 45} at 100 %;
+  - no taps.
+
+  16 arms × 3 cases × 1,066 donors = 51,168 replays.
+- **Identity:** an empty tap file gives a trace identical to the engine without the flag (i001).
+- **Smoke (i001, one person, not evidence):** no entries, every meal tapped at +30 min:
+  - dated to the tap: TIR 71.9 → 74.0, t<70 3.15 → 7.71;
+  - dated to the meal start: TIR 75.8, t<70 4.75.
+
+  Own entries with unlogged rises tapped, dated to the meal start: TIR 88.6 → 87.7, t<70 2.65 → 4.16. Hypothesis: an
+  entry dated late tells Loop the carbs are still to come while glucose already peaks.
+- **Scoring:** GOALS cases composed (central, stress, partial, no entries) at the M2 setting as run: weighted median TIR
+  and gain over the no-tap arm and over stock, t<70 and t<54 against stock in each case and regime, newly over 4 %,
+  bootstrap CIs. Taps add insulin, so each arm is also reported at equal t<70 by the needs dial's exchange rate from
+  E68c (TIR per point of t<70, stress case). That correction is approximate and labeled. Results are broken down by
+  delay, share and dating.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
