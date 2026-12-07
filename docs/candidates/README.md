@@ -125,7 +125,7 @@ hash have no surviving traces.
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
-| [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | planned (job 627) | |
+| [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627) | **Placed at the stress guard (d −0.006): central 68.4 (+1.8 [+1.3, +2.7]), stress t<70 2.64 = stock's, newly over 4 % ≤ 3.4 %, fully automated +5.1.** Burden condition met, central at M2 as a point estimate. Daily recompute ≈ fixed at start (needs move < 0.01) |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2670,6 +2670,34 @@ entry gate.
   over stock, stress t<70 against stock's 2.64, newly over 4 %, t<54, with bootstrap CIs. Then d interpolated to the
   stress case's t<70 = 2.64, with the central median it gives (the cost of holding stress). Against E68b's fixed rule and
   uniform x0.990 (same engine lineage). Needs trajectories for people without entries over the first two weeks.
+- **RESULT (job 627, 2026-12-07; 1,028 donors with a weight and every arm, weight_cal).** Outcomes are interpolated per
+  person in d between runs. Gain is weighted median TIR over stock x1.00 in the same case, bootstrap 300 with people
+  resampled.
+
+  | Placement | Case | Median TIR | Gain over stock [95% CI] | t<70 rule / stock | t<54 rule / stock | Newly > 4 % |
+  |---|---|---|---|---|---|---|
+  | central guard, d +0.0024 | central | 68.6 | +2.05 [+1.52, +2.98] | 2.74 / 2.74 | 0.680 / 0.665 | 2.2 % |
+  | | stress | 65.5 | +3.54 [+2.60, +4.26] | **2.77 / 2.64** | 0.726 / 0.653 | 3.8 % |
+  | | no entries | 50.8 | +5.39 [+4.64, +6.26] | 3.01 / 2.13 | 0.909 / 0.584 | 8.4 % |
+  | **stress guard, d −0.0062** | **central** | **68.4** | **+1.82 [+1.33, +2.73]** | 2.60 / 2.74 | 0.648 / 0.665 | 1.8 % |
+  | | stress | 65.1 | +3.17 [+2.17, +3.88] | 2.64 / 2.64 | 0.695 / 0.653 | 3.4 % |
+  | | half entries | 58.5 | +3.25 [+2.44, +3.94] | 2.82 / 2.39 | 0.801 / 0.632 | 5.4 % |
+  | | no entries | 50.6 | +5.14 [+4.42, +6.00] | 2.92 / 2.13 | 0.881 / 0.584 | 7.5 % |
+
+  **Holding the stress case at stock's t<70 costs 0.2 of central median TIR (68.6 to 68.4).** At that placement:
+  - The central median is 68.4, at or just past M2 (68.3) as a point estimate; the CI on the gain spans 1.3 to 2.7.
+  - Central t<70 is under stock's (2.60) and central t<54 is under stock's (0.648 against 0.665).
+  - At most 3.4 % of people are newly over 4 % in the central and stress cases.
+  - The fully automated gain (+5.14) exceeds the central gain (+1.82).
+
+  **The daily form changes almost nothing; the placement does.** E68b's rule fixed at the start, placed the same way
+  (d −0.0068), gives central 68.5 (+1.89). Daily minus fixed, central median: −0.07 [−0.26, +0.35]; mean +0.05. The
+  daily form puts fewer people newly over 4 % (1.8 % against 3.6 % central).
+
+  Recomputed needs barely move. People who never enter run near 200–230 mg/dL in the replay, yet their needs change by
+  under 0.01 over four weeks: in the d = 0 run the least-announcing 29 % go from 1.021 to 1.022 and the rest from 0.998
+  to 1.004. The quiet mean moves little, and the rule's slope (0.001 per mg/dL) is small. The registered expectation
+  (more insulin for people who stop entering, raising stress t<70) was wrong in size: the effect is negligible.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
