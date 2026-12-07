@@ -229,7 +229,11 @@ from . import cgm_streams as _cgm
 #      AND absorption match (an absorption-only edit left it on the original; 565 chains; i009 p99 forecast
 #      error 94.6 -> 18.7 mg/dL). Boluses carry the pump's delivery time as endDate (payload.duration).
 #      therapy.json `scheduleTimeZoneIdentifier` (the phone's zone; oref replays run their clock in it).
-DATA_VERSION = 33
+#  34  therapy.json `timeZoneTimeline` [{start, identifier}]: every zone change Loop recorded in the window, from
+#      the per-decision `timezone` (_tz_timeline). scheduleTimeZoneIdentifier is the zone in force longest,
+#      wrong for a traveler's other stints; local clock-hour analyses read the timeline. Inferred zones put
+#      about half the broad-bed donors 1-2 h off (eda lesson 58). Replays don't read it: no replay number moves.
+DATA_VERSION = 34
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -2110,6 +2114,8 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
             # The zone the schedules repeat in (v33): the phone's, longest in force in the window. Oref replays run
             # their wall clock in it (midnight temp splits, schedule lookup, hour gate); Loop replays don't read it.
             **({"scheduleTimeZoneIdentifier": _main_tz(tzline, e_ms)} if tzline else {}),
+            # Every zone change in the window (v34), for analyses that need the local hour at each record.
+            "timeZoneTimeline": [{"start": _iso(t), "identifier": tz} for t, tz in tzline],
             "suspendThreshold": round(safety * MMOL, 1) if safety else 70.0,
             # Delivery limits from the deployed pumpSettings (last record ≤ window
             # end). These were hard-coded 12.0/8.0 for every donor, which SATURATED
