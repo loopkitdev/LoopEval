@@ -2924,6 +2924,8 @@ running). Asked by loopeval with Pete's approval: does the clip alone close the 
     so some difference is expected.
   - **Limits:** n = 2 clean. K's pre window replays at t<70 19.7, which needs checking before its row is read. P's
     before arm matches poorly in replay's screen.
+- **Extension (job 634), registered before it ran:** A's placement (d +0.0070) lies past the swept range. A is rerun at
+  d +0.02 and +0.04 (6,396 replays, same commands) so the placement is interpolated, then rescored at both placements.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
