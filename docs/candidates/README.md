@@ -126,7 +126,7 @@ hash have no surviving traces.
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
-| [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | planned (job 630) | |
+| [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -2754,6 +2754,28 @@ on day one.
   - The helper is about 60 lines (`NeedsRule.compute`) and can be unit-tested against the simulator's traces
     (`candidateRuleNeeds`).
   - Upstreaming it is a PR to LoopKit/LoopAlgorithm and goes to Pete.
+- **RESULT (job 630, 2026-12-07; 1,028 donors, weight_cal, d −0.0062).** `runs/2026-12-07-e68d/score.py`, `score.txt`.
+  Difference from the reference (7-day window with pre-start CGM), bootstrap 300 with people resampled:
+
+  | Case | Arm | Median TIR | Δ median [95% CI] | Δ mean [95% CI] | t<70 (stock) | t<54 | newly > 4 % |
+  |---|---|---|---|---|---|---|---|
+  | central | reference | 68.32 | — | — | 2.60 (2.74) | 0.647 | 1.8 % |
+  | central | cold start | 68.37 | +0.06 [−0.22, +0.16] | +0.01 [−0.00, +0.03] | 2.60 | 0.648 | 1.9 % |
+  | central | 3-day window | 68.31 | −0.01 [−0.33, +0.16] | −0.05 [−0.09, −0.01] | 2.61 | 0.650 | 1.9 % |
+  | stress | reference | 65.17 | — | — | 2.64 (2.64) | 0.696 | 3.2 % |
+  | stress | cold start | 65.04 | −0.13 [−0.31, +0.30] | +0.02 [−0.00, +0.04] | 2.64 | 0.697 | 2.9 % |
+  | stress | 3-day window | 65.08 | −0.09 [−0.37, +0.24] | −0.05 [−0.08, −0.01] | 2.65 | 0.697 | 3.1 % |
+  | no entries | reference | 50.59 | — | — | 2.92 (2.13) | 0.882 | 7.6 % |
+  | no entries | cold start | 50.61 | +0.02 [−0.21, +0.19] | +0.03 [+0.02, +0.05] | 2.92 | 0.882 | 7.0 % |
+  | no entries | 3-day window | 50.27 | −0.33 [−0.59, +0.21] | −0.03 [−0.06, −0.00] | 2.91 | 0.878 | 7.3 % |
+
+  **The rule is deployable as specified:**
+  - A new user needs no history. Cold-start needs differ from the reference by 0.02 on day 0 (40 % of people at 0.02 or
+    more), by 0.010 on day 3 and by 0.003 from day 5. The outcome matches within ±0.13 median in every case.
+  - A 3-day window costs a small, clear 0.05 of mean TIR, so the window stays 7 days.
+  - Leakage, drift and the interface are above.
+  - Open beyond this entry, and Pete's calls: whether the guard applies per regime (E68c review: no-entry t<70 2.92
+    against 2.13); upstreaming.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
@@ -2948,6 +2970,16 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
   - **Central:** own entries already see every logged meal, so logged-only arms equal no taps.
   - **Limits:** logged meals are the announcers' meals, so the no-entry row shows what entries of announcers' meals return
     with no bolus. Whether non-announcers' unlogged meals behave the same is not measured. Every tap is +15 min.
+- **Where else a size could come from (offline screens, 2026-12-07; `runs/2026-12-07-c54/diag/size_by_*.py`; no run
+  registered).** Mean |error| against the entry's grams, on logged meals:
+  - one typical size: 14.3–14.5 g;
+  - the median in the meal's 3-h or 6-h local block (28 days before the start): 14.0–14.2 g;
+  - the early CGM rise after the meal, on the no-entry replay (unbolused, so the rise a tap would see): within-person
+    Spearman 0.06 / 0.11 / 0.16 at +30 / 45 / 60 min. Sizing by it gives 25–28 g; blended half with the typical size,
+    17–18 g. On field CGM (bolused) the correlation is 0.06–0.08.
+
+  Neither clock time nor the early rise carries the size, so an automatic size is not a candidate. The own-grams gain needs
+  the person's input: an S/M/L choice (C54c) is the next arm, and it waits on Pete.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
