@@ -127,7 +127,7 @@ hash have no surviving traces.
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
 | [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
-| [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | registered (job 631) | — |
+| [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -2797,6 +2797,38 @@ deployed. This entry also measures how far the M2 stack's base moves when its sl
   lowers TIR by 0.15–0.20 on both stock and gr2 + slow RC, and their paired difference by 0.02 (mean). Against stock, those
   entries' candidate arms are understated by roughly 0.15 TIR (conservative). Job 631 reads each bed's own files; the
   earlier entries are rescored with the right exclusion before their numbers are used again.
+- **Source:** the constants are from LoopAlgorithm e692e770 (LoopKit main head and the submodule LoopWorkspace dev builds).
+- **Result (job 631, 1,028 weighted donors; the 11 donors that always fail dropped):**
+
+  | Case | Arm | Needs | Median TIR | vs stock | t<70 (stock) | t<54 (stock) | Newly > 4 % |
+  |---|---|---|---|---|---|---|---|
+  | central | sc3g10 | ×1.00 | 68.53 | +1.95 [+1.48, +2.77] | 2.93 (2.74) | 0.744 (0.665) | 3.6 % |
+  | central | shipped | ×1.00 | 69.14 | +2.56 [+2.10, +3.43] | 3.31 (2.74) | 0.872 (0.665) | 8.5 % |
+  | central | shipped | ×0.95 | 66.85 | +0.26 [−0.14, +1.09] | 2.35 (2.74) | 0.638 (0.665) | 2.8 % |
+  | stress | sc3g10 | ×1.00 | 64.77 | +2.80 [+2.23, +3.75] | 2.96 (2.64) | 0.785 (0.653) | 4.0 % |
+  | stress | shipped | ×1.00 | 65.93 | +3.96 [+3.10, +4.63] | 3.47 (2.64) | 0.969 (0.653) | 11.7 % |
+  | no entries | sc3g10 | ×1.00 | 50.66 | +5.25 [+4.56, +6.02] | 3.10 (2.13) | 0.956 (0.584) | 9.6 % |
+  | no entries | shipped | ×1.00 | 53.63 | +8.22 [+7.23, +9.03] | 4.14 (2.13) | 1.374 (0.584) | 24.6 % |
+
+  At equal t<70 (needs interpolated linearly between ×0.95 and ×1.00, one value per case):
+
+  | Case | sc3g10 needs, vs stock | shipped needs, vs stock | shipped − sc3g10 | Newly > 4 % (sc3g10 / shipped) |
+  |---|---|---|---|---|
+  | central | ×0.990, +1.31 [+0.96, +2.20] | ×0.970, +1.14 [+0.64, +1.97] | −0.17 [−0.51, +0.14] | 2.2 / 4.3 % |
+  | stress | ×0.982, +1.65 [+1.16, +2.62] | ×0.955, +1.66 [+0.89, +2.59] | +0.02 [−0.72, +0.29] | 2.5 / 5.1 % |
+  | no entries | ×0.921*, +1.99 [+1.37, +2.63] | ×0.857*, +3.95 [+3.19, +4.84] | +1.96 [+1.40, +2.56] | 1.9 / 4.8 % |
+
+  \* needs outside the run range, extrapolated.
+  - **The shipped form is the stronger setting:** with no clip, meal and rescue excursions enter the level in full, so at
+    the same needs it doses more. At the person's own settings (×1.00) it raises t<70 above stock in every case, and the
+    newly-over-4 % share passes 5 % (central 8.5 %, no entries 24.6 %). This is replay's prediction for the field testers
+    who run it at their own settings; replay has overstated Δt<70 against the field before, and research's field check
+    tests this.
+  - **At equal t<70 the M2 base does not move with entries:** central and stress are within ±0.2 of sc3g10, but the
+    shipped form spends more of the low budget on the newly-over-4 % share (4.3 / 5.1 % against 2.2 / 2.5 %; stress
+    passes 5 %). With no entries it gains about +2 more, at extrapolated needs.
+  - **Next:** the M2 stack's components above (E68c rule, C54) sat on sc3g10; with the shipped slow RC they need placing
+    again. `predicted_change.csv` (research's field join) now carries the shipped form, with the sc3g10 columns beside it.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
