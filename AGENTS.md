@@ -30,7 +30,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | Role | Overlay | Job |
 |---|---|---|
 | frontier | `docs/agents/frontier.md` | Does a candidate change actually help? Lift, scoring, the ledger. |
-| simulator | `docs/agents/simulator.md` | Building LoopEval itself — engine, adapters, CLI, analysis package. |
+| simulator | `docs/agents/simulator.md` | The replay simulator, owned by agent `loopeval-replay`: engine, dosing adapters, CLI, analysis package, replay fidelity and the ETL fixes that divergences lead to. |
 | eda | `docs/agents/eda.md` | Observational analysis of the data; the live distribution study. |
 | scenarios | `docs/agents/scenarios.md` | Synthetic scenarios: hand-built cycles with no donor record behind them. Overlay still a placeholder. |
 | research | `docs/agents/research.md` | Literature review: how the field builds and evaluates AID algorithms, set against our work; proposes new paths. |
@@ -40,6 +40,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | myloop | `docs/agents/myloop.md` | CamAPS FX (Cambridge adaptive MPC, mylife myLoop) as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged on closed-loop outcomes against LoopAlgorithm. |
 | review | `docs/agents/review.md` | Independent check of the other roles' results before they reach Pete: claims, statistics, reproducibility, and faithful replay; finds what to simplify, merge or remove. |
+| project | `docs/agents/project.md` | The project as a whole: keeps the roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to Pete. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role self-checks against; run independently by review. |
 
 **Keep to your own overlay.** One file, one owner: roles never edit each other's overlay, so
