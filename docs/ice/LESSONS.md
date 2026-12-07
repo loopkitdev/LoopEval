@@ -4178,3 +4178,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Next, per the rule: retrain with the defense reading glucose alone (pending insulin kept in the behavior path, where
       157 showed meals need it), five trainings through the mu chain; judge (a)–(e) at gain 1.25 and 1.0. Risk from 157:
       the network may find another route to the same push-back.
+271. **Registered before running (2026-12-07): retrain with the defense ramp reading glucose alone (arm dn).** From
+    270: at test time, pending insulin in the defense carries about half the push-back, but hiding it from a network
+    trained with it lowers the whole level. Training-side version: the oc recipe (chain_cob.sh) with the defense's
+    projected glucose = bg instead of bg − iob_net (model_v3m DEF_NOIOB=1, frozen tree ~/frozen/ice-dn on gamepc =
+    ice-cobt + that switch; run dir runs/2026-12-07-ice-defbg/). Pending insulin stays in the behavior path, where 157
+    showed meals need it, so this is not 157's retrain (iob_net hidden everywhere).
+    Stage 1 (this entry): trainings 0 and 1 through the oc chain and the e-pool enrollment and change test (pool_dn.sh),
+    against oc0–4 at the same stage (runs_v32oc{S}TcB2FGUCGLBGGSKaLKEL_v32st_noslow_e), no plant gain, as in 157/158.
+    Scored on: (a) TDD slope on dI; (b) Loop automatic and manual U/day after insulin-adding edits; (c) ICE per mg/dL;
+    (d) ΔTIR / Δt<70 by direction and per-edit ranking against oc; (e) own-settings level and absolute t<70 against the
+    field. Expected if the defense's pending-insulin link is the cause: (a) and (c) move as in 270 (slope about 0.04
+    lower than oc, ICE per mg/dL down by a third or more) with the level within 2 mg/dL of oc, because training refits the
+    defense to the level. 157's risk: the network finds another route and (a)/(c) do not move. Go on to stage 2 (five
+    trainings through the mu stages: pss q9, lki, per-person meal hours, gain 1.25 and 1.0) only if (a) and (c) move
+    beyond oc's training spread with the level and ranking held.
