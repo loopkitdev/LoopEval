@@ -128,6 +128,7 @@ hash have no surviving traces.
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
 | [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
 | [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
+| [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | registered (job 635) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -2927,6 +2928,21 @@ running). Asked by loopeval with Pete's approval: does the clip alone close the 
   - **Limits:** n = 2 clean. P's before arm matches poorly in replay's screen.
 - **Extension (job 634), registered before it ran:** A's placement (d +0.0070) lies past the swept range. A is rerun at
   d +0.02 and +0.04 (6,396 replays, same commands) so the placement is interpolated, then rescored at both placements.
+
+## E70 · Slow RC stacked on IRC + GBAF
+In the field, the two testers who kept IRC + GBAF and added gr2 + slow RC (L, M) both had t<70 rise (+0.84 over 9 days,
++0.72 over 5), while E and H, on standard RC, stayed flat. The hypothesis is that slow RC and IRC correct the same persistent
+bias twice, with GBAF adding to it. No arm so far has put slow RC on IRC.
+- **Run (job 635), registered before it ran:** the 141 broad-bed donors whose deployed RC over the replay window is IRC +
+  clamp (`broad_bed/rc_mode.csv` eras, majority over the window); 72 also run GBAF (`donor_extra_flags.json`). C50's stock
+  commands (engine d780b8cc). Two configs: deployed (IRC + clamp + the donor's extra flags, GBAF where deployed) and
+  standard RC without GBAF. Four arms on gr2 at needs ×1.00: no slow RC, shipped slow RC, clip 3 at gain 0.05 (E68f A),
+  clip 3 at gain 0.10 (E68f B), all stateless 72 h. Own, half and no entries; 3,384 replays.
+- **Scoring:** per config and arm, central and stress (weighted over these donors, announcement groups as elsewhere):
+  ΔTIR, Δt<70, Δt<54 and the newly-over-4 % share against the no-slow-RC arm of the same config. The interaction is
+  Δt<70 from slow RC on the deployed config minus Δt<70 on standard RC (bootstrap 300, people resampled), also split by
+  GBAF. Replay's low-side overstatement applies to both configs, so the contrast is the reading, not the levels.
+  Tester rows L and M from the pre-switch reruns go beside it.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
