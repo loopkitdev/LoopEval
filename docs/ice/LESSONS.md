@@ -4093,3 +4093,25 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Read: if (a) holds and (b) does not, the field's insulin response is partly behavior (people bolus less after
       adding insulin) that the generator lacks, so its extra delivery is in part a missing behavioral response, not
       only the push-back. Which behavior inputs carry it is the next cause.
+    - **Result (gentdd.py, run directly on the simbox, 339 e edits with runs):**
+      | | field, all anatomy edits | field, same e edits | mu (trainings 0–4) | g1 |
+      |---|---|---|---|---|
+      | slope d log TDD on dI | 0.14 (n 515) | 0.16 | 0.23 (0.22–0.24) | 0.26 |
+      | basal / ISF / CR edits | | 0.18 / 0.12 / 0.21 | 0.22 / 0.20 / 0.30 | 0.25 / 0.23 / 0.33 |
+      | delivered U/day, adding edits | | +0.75 (pre 42.0) | +2.08 (pre 38.5) | +2.38 |
+      | delivered U/day, cutting edits | | −1.55 (pre 39.5) | −1.53 (pre 36.9) | −1.71 |
+      | manual boluses/day, adding | | −0.66 adj (−0.62 raw; pre 8.2) | −0.26 (pre 7.2) | −0.20 |
+      | manual boluses/day, cutting | | +0.91 adj (+1.04 raw; pre 6.7) | +0.25 (pre 6.3) | +0.19 |
+    - (a) held in direction but not size: the slope is 1.4–1.6× the field's, not 2×. The excess is one-sided: on
+      insulin-cutting edits generated delivery matches the field's (−1.53 vs −1.55 U/day); on insulin-adding edits it is
+      2.8× (+2.08 vs +0.75). By kind the largest relative excess is ISF edits (0.20 vs 0.12). The plant gain lowers
+      the slope (mu 0.23 vs g1 0.26).
+    - (b) did not hold as predicted: the generated person does change bolus count in the field's direction, but by about
+      a third of the field's response (−0.26 vs −0.66 after adding, +0.25 vs +0.91 after cutting). Same seed in both arms,
+      so this comes from state (glucose, insulin) through the behavior path.
+    - Count is not units: on the same field edits manual bolus units rose slightly after adding edits (+0.4 U/day on
+      clean time, editdeliv.py) while the count fell, so the missing bolus response does not by itself carry the 1.3
+      U/day excess. The field's +0.75 is spread across basal (+0.3), automatic (+0.2) and manual (+0.4); the generator's
+      extra is mostly Loop's automatic delivery (259/260).
+    - Next: the excess is on the insulin-adding side only, where generated Loop adds automatic insulin that the field's
+      Loop does not. Compare automatic, basal and manual units per side for mu, from the runs' doses.json.
