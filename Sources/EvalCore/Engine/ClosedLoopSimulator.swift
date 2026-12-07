@@ -272,7 +272,7 @@ extension EvaluationEngine {
         needsRule: NeedsRule? = nil,
         // One-tap entries (frontier, M3 sizing): extra candidate-only carb entries (meal start, tap time, grams). Each is
         // dropped when a carb entry the candidate already sees starts within ±60 min of its meal start. nil = off.
-        extraCarbs: [(meal: Date, tap: Date, grams: Double)]? = nil,
+        extraCarbs: [(meal: Date, tap: Date, grams: Double, dated: Date)]? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -828,11 +828,11 @@ extension EvaluationEngine {
             }
         }()
 
-        // One-tap entries: visible from the tap, dated to the tap (startDate = entryDate = tap), 3 h absorption. They bypass
+        // One-tap entries: visible from the tap (entryDate = tap), dated to `dated` (startDate; the tap or the meal start), 3 h absorption. They bypass
         // --no-carb-entries (that flag hides the person's own entries, not these).
         let extraEntries: [EvalCarbEntry] = (extraCarbs ?? []).compactMap { x in
             let seen = (suppressCarbs ? [] : candidateCarbs).contains { abs($0.startDate.timeIntervalSince(x.meal)) <= 3600 }
-            return seen ? nil : EvalCarbEntry(startDate: x.tap, entryDate: x.tap, dosingVisibleDate: x.tap,
+            return seen ? nil : EvalCarbEntry(startDate: x.dated, entryDate: x.tap, dosingVisibleDate: x.tap,
                                               quantity: LoopQuantity(unit: .gram, doubleValue: x.grams), absorptionTime: 3 * 3600)
         }
         if extraCarbs != nil { FileHandle.standardError.write(Data("One-tap entries: \(extraEntries.count) of \(extraCarbs!.count) kept (others already entered)\n".utf8)) }

@@ -702,13 +702,14 @@ struct SimulateCommand: AsyncParsableCommand {
             needsRule = r
             printStderr("Needs rule: window \(r.windowDays) d every \(r.periodHours) h, a \(r.a) m0 \(r.m0) c \(r.c) t0 \(r.t0) d \(r.d), [\(r.lo), \(r.hi)], pre samples \(r.pre.count), base needs \(r.baseNeeds)\n")
         }
-        var extraCarbs: [(meal: Date, tap: Date, grams: Double)]? = nil
+        var extraCarbs: [(meal: Date, tap: Date, grams: Double, dated: Date)]? = nil
         if let path = loopExperiments.candidateExtraCarbsCsv {
-            var xs: [(meal: Date, tap: Date, grams: Double)] = []
+            var xs: [(meal: Date, tap: Date, grams: Double, dated: Date)] = []
             for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
                 let f = line.split(separator: ",")
                 guard f.count >= 3, let m = Double(f[0]), let tp = Double(f[1]), let g = Double(f[2]), g > 0 else { continue }
-                xs.append((Date(timeIntervalSince1970: m), Date(timeIntervalSince1970: tp), g))
+                let dt = f.count >= 4 ? Double(f[3]) ?? tp : tp
+                xs.append((Date(timeIntervalSince1970: m), Date(timeIntervalSince1970: tp), g, Date(timeIntervalSince1970: dt)))
             }
             extraCarbs = xs
         }
