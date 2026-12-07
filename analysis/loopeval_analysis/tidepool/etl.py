@@ -233,7 +233,11 @@ from . import cgm_streams as _cgm
 #      the per-decision `timezone` (_tz_timeline). scheduleTimeZoneIdentifier is the zone in force longest,
 #      wrong for a traveler's other stints; local clock-hour analyses read the timeline. Inferred zones put
 #      about half the broad-bed donors 1-2 h off (eda lesson 58). Replays don't read it: no replay number moves.
-DATA_VERSION = 34
+#  35  therapy.json `utcOffsetTimeline` [{start, offsetMinutes}] + `utcOffsetSource`: each UTC day's dominant
+#      Tidepool `timezoneOffset`, from the CGM rows when they carry it (twiist; Loop's CGM rows don't), else from
+#      Loop's dosingDecision rows. For local clock hours where Loop recorded no zone (87 of the rep 159: twiist
+#      and some Omnipod). timeZoneTimeline stays the first choice. Replays don't read it: no replay number moves.
+DATA_VERSION = 35
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -1238,7 +1242,8 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         "COALESCE(regexp_extract(deviceId, '^([^_]+)_', 1), "
         "  get_json_object(CAST(origin AS STRING),'$.name')) AS kind",
         "CAST(get_json_object(CAST(createdTime AS STRING),'$.$date.$numberLong') AS BIGINT) AS created_ms",
-        "COALESCE(get_json_object(CAST(origin AS STRING),'$.name') LIKE '%loopkit.Loop', FALSE) AS loop_origin"],
+        "COALESCE(get_json_object(CAST(origin AS STRING),'$.name') LIKE '%loopkit.Loop', FALSE) AS loop_origin",
+        _TZ_OFF + " AS tz_off"],
         win, "cbg"))
     # When each reading reached Loop. A reading taken while Loop was not running (no loop cycle in the
     # 6.5 min before it: a running Loop cycles every 5) was not in Loop when it next ran -- the phone
@@ -1515,6 +1520,12 @@ def export_donor(user, start, end, outdir, insulin_type=None):
 
     # ---- therapy (per-era pumpSettings schedules across the window; expand daily schedules) ----
     therapy = _therapy(user, s_ms, e_ms, insulin_type)
+    cbg_off = _offset_timeline(g)
+    if cbg_off:
+        therapy["utcOffsetTimeline"], therapy["utcOffsetSource"] = cbg_off, "cbg"
+    if not therapy.get("timeZoneTimeline") and therapy["utcOffsetTimeline"]:
+        print(f"{user}: no Loop time zone; UTC offset from the CGM records' timezoneOffset "
+              f"({len(therapy['utcOffsetTimeline'])} stint(s))")
 
     carb_revs = _carb_revisions(win, carbs)
 
@@ -1710,17 +1721,43 @@ def _sched(j):
         out.append((int(_num(it["start"])), it))
     return sorted(out, key=lambda x: x[0])
 
-def _tz_timeline(user, s_ms, e_ms):
+# Tidepool `timezoneOffset` (minutes east of UTC; a string column holding extended JSON or a bare number)
+_TZ_OFF = ("COALESCE(TRY_CAST(get_json_object(timezoneOffset,'$.$numberInt') AS DOUBLE), "
+           "TRY_CAST(get_json_object(timezoneOffset,'$.$numberDouble') AS DOUBLE), TRY_CAST(timezoneOffset AS DOUBLE))")
+
+
+def _offset_timeline(g):
+    """UTC-offset change-points [{start, offsetMinutes}] from the CGM rows' Tidepool `timezoneOffset` (minutes
+    east of UTC, set by the uploader): the dominant offset of each UTC day, consecutive equal days merged. The
+    fallback for local clock hours where Loop recorded no zone (twiist and other non-Loop-settings uploads; eda
+    lesson 37 read `time + timezoneOffset`). A day's offset is its mode, so a stray uploader doesn't move it."""
+    if g is None or not len(g) or "tz_off" not in g:
+        return []
+    d = g[["t_ms", "tz_off"]].dropna()
+    if d.empty:
+        return []
+    d = d.assign(day=(d.t_ms // 86_400_000).astype("int64"), off=d.tz_off.round().astype("int64"))
+    out = []
+    for day, x in d.groupby("day"):
+        off = int(x.off.mode().iloc[0])
+        if not out or out[-1]["offsetMinutes"] != off:
+            out.append({"start": _iso(int(day) * 86_400_000 if out else int(x.t_ms.min())), "offsetMinutes": off})
+    return out
+
+
+def _tz_timeline(user, s_ms, e_ms, offsets=None):
     """Prevailing-timezone change-points from per-decision `timezone` (dosingDecision).
     Schedules are anchored to the pump's CURRENT local midnight, which follows the
     phone's timezone once the user accepts Loop's tz-change prompt — NOT the timezone
     recorded on the settings-era row (a traveler's era row keeps the trip tz; bddp04's
     Alaska-uploaded era mis-anchored 3 post-trip days by 2 h → phantom +1 U/hr basal
     netting → +2 U IOB). Returns [(t_ms, tzname), ...] change-points."""
-    q = (f"SELECT {_TMS} AS t_ms, CAST(timezone AS STRING) AS tz FROM {TBL} "
-         f"WHERE _userId='{user}' AND type='dosingDecision' AND timezone IS NOT NULL "
+    q = (f"SELECT {_TMS} AS t_ms, CAST(timezone AS STRING) AS tz, " + _TZ_OFF + f" AS tz_off FROM {TBL} "
+         f"WHERE _userId='{user}' AND type='dosingDecision' AND (timezone IS NOT NULL OR timezoneOffset IS NOT NULL) "
          f"AND {_TMS} BETWEEN {int(s_ms)} AND {int(e_ms)} ORDER BY t_ms")
     df = query(q)
+    if offsets is not None and len(df):
+        offsets.append(df[["t_ms", "tz_off"]])   # Loop's own UTC offset per decision, for _offset_timeline
     pts = []
     for r in df.itertuples():
         if not r.tz:
@@ -2014,7 +2051,8 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
 
     # For each era, expand schedules over [max(era_start, s_ms), min(next_era_start, e_ms)]
     # and concatenate. Eras are sorted & contiguous, so the result is sorted & non-overlapping.
-    tzline = _tz_timeline(user, s_ms, e_ms)
+    dec_off = []
+    tzline = _tz_timeline(user, s_ms, e_ms, dec_off)
     if len({tz for _, tz in tzline}) > 1:
         print(f"{user}: traveler — {len(tzline)} timezone stints in-window "
               f"({', '.join(sorted({tz for _, tz in tzline}))}); schedules anchored to the "
@@ -2116,6 +2154,9 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
             **({"scheduleTimeZoneIdentifier": _main_tz(tzline, e_ms)} if tzline else {}),
             # Every zone change in the window (v34), for analyses that need the local hour at each record.
             "timeZoneTimeline": [{"start": _iso(t), "identifier": tz} for t, tz in tzline],
+            # Loop's own per-decision UTC offset (v35); export_donor prefers the CGM rows' when they carry one.
+            "utcOffsetTimeline": _offset_timeline(dec_off[0]) if dec_off else [],
+            "utcOffsetSource": "dosingDecision" if dec_off else None,
             "suspendThreshold": round(safety * MMOL, 1) if safety else 70.0,
             # Delivery limits from the deployed pumpSettings (last record ≤ window
             # end). These were hard-coded 12.0/8.0 for every donor, which SATURATED
