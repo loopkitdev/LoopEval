@@ -121,7 +121,7 @@ hash have no surviving traces.
 | [E67b](#e67b--full-stack-inside-the-dial-and-the-stress-case) | *Experiment*: the full stack at needs ×0.80–0.90 and with half entries | — | done | **The full stack trades announcers for non-announcers; no single setting meets the guard in every case.** Gated by case (slow RC with entries, + UAM without): central 67.9 / stress 63.1 / no entries 47.5, burden condition met |
 | [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | done | **Case-gated: slow RC with entries, full stack at ×0.76 without: +1.3 / +1.4 / +3.0 (central / stress / no entries)**, burden met, central 67.9 vs M2 68.3 |
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
-| [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | planned (job 620) | |
+| [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2530,6 +2530,8 @@ earlier meals, so people whose meals run high get more automatic insulin and peo
 - **Scoring:** as C50: the gate placed at the central guard by b, GOALS cases from one setting (stress = 29 / 19 / 52),
   gain over stock with bootstrap CIs; lift over the stock dial per case; per announcing group; t<54 and newly over 4 %
   beside each. The per-person arms count only if they beat both the C50 base and the uniform controls at equal t<70.
+- **Stopped (2026-12-07, Pete):** the experiment gating candidates on whether people enter meals is stopped. Job 620 was
+  cancelled about 5 minutes in and its partial traces deleted; nothing was scored. No further gate arms will be queued.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
