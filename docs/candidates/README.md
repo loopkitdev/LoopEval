@@ -127,7 +127,7 @@ hash have no surviving traces.
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627) | **Placed at the stress guard (d −0.006): central 68.4 (+1.8 [+1.3, +2.7]), stress t<70 2.64 = stock's, newly over 4 % ≤ 3.4 %, fully automated +5.1.** Burden condition met, central at M2 as a point estimate. Daily recompute ≈ fixed at start (needs move < 0.01) |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
-| [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | proposed (M3; sized) | |
+| [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2752,25 +2752,26 @@ E68c's daily needs rule, using the d = 0 run, nearest the stress-guard placement
 rules applied to replay CGM, first match wins:
 - low: below 70;
 - meal: a high within 4 h of any carb entry the person made, seen by Loop or not;
-- night drift: any other high at 00–06 in the export's schedule time zone;
+- night drift: any other high at 00–06 local time (the export's schedule time zone, else the UTC offset in
+  defense-v2's `models_cv`);
 - day drift: any other high.
 
 The run dir is `runs/2026-12-07-c52/` (`drift_size.py`, `tod_size.py`, and their `.txt` outputs).
 
 | Stress case, TIR points of the population | Low | Meal | Drift, night | Drift, day | Drift excess (worse half of days) |
 |---|---|---|---|---|---|
-| stock x1.00 | 2.64 | 18.9 | 5.5 | 13.4 | 6.4 |
-| needs rule | 2.73 | 18.0 | 4.3 | 11.5 | 5.7 |
+| stock x1.00 | 2.64 | 18.9 | 6.5 | 12.4 | 6.5 |
+| needs rule | 2.73 | 18.0 | 5.0 | 10.7 | 5.9 |
 | – from the 29 % without entries | 0.67 | 3.8 | 2.4 | 7.1 | 2.4 |
-| – from the 52 % with own entries | 1.59 | 9.3 | 1.1 | 2.2 | 2.1 |
+| – from the 52 % with own entries | 1.59 | 9.3 | 1.5 | 1.7 | 2.2 |
 
-- **The drift pool is small for people who enter meals.** They carry 3.2 points of ceiling and 2.1 of excess.
+- **The drift pool is small for people who enter meals.** They carry 3.2 points of ceiling and 2.2 of excess.
 - **Without entries, drift cannot be separated from unentered eating.** Their 9.5 points of drift is mostly meals that
   no CGM detector reaches in time (C52), and is not recoverable by a needs level (E68: hindsight-best per-person needs
   stops the stress case at 66.7).
 - **What a time-of-day factor can reach:** each person's highs are concentrated by time of day. Their highest 6-h
-  block is 14.8 points above their own average. Summed over blocks where a person's highs are above their average and
-  their lows below it, the excess is 3.6 TIR points of the day: 5.2 for people without entries, 2.4 for those with
+  block is 14.6 points above their own average. Summed over blocks where a person's highs are above their average and
+  their lows below it, the excess is 3.5 TIR points of the day: 5.4 for people without entries, 2.2 for those with
   entries. That is the ceiling for a per-person time-of-day needs factor, before replay's ~2× overstatement of
   schedule-shape changes.
 - **Mechanism:** E68's rule computed per 6-h local block from that block's own quiet mean and t<70 over the trailing
@@ -2780,6 +2781,22 @@ The run dir is `runs/2026-12-07-c52/` (`drift_size.py`, `tod_size.py`, and their
   where the insulin goes (−2.6 t>180 at raised hours, beyond the fade).
 - **Expected size (hypothesis):** about +0.5 to +1.5 on the stress median after halving for replay's shape
   overstatement. Most of it should come from people without entries, whose evening highs are 57.6 % of block steps.
+- **STOPPED AT THE OFFLINE FIT (2026-12-07): the block shape loses to the day rule at the stress guard.**
+  - *Form:* needs_b = clip(base × (1 + a (x_b − x_day)/100 − c (t<70_b − t<70_day)), 0.85, 1.10). The base is E68's day
+    rule; x is the block's plain mean or % above 180; inputs come from the 28 days of field CGM before the start. Block
+    plain means range from 137 (06–12) to 157–159 (12–24); quiet means only from 122 to 134.
+  - *Offline outcome:* each block's outcome is read at needs_b from the person's uniform gr2 + slow RC arms (x0.85–1.10)
+    and summed over blocks by steps. This assumes no carry-over between blocks. Grid: 40 forms, each placed at the
+    stress guard, fit on odd donors, scored on even. Run dir `runs/2026-12-07-c53/` (`blocks.py`, `fit.py`, `fit.txt`).
+  - *Result:* on odd donors the best form (x = % above 180, a 0.3, c 0) gains +0.2 in the stress median over the day
+    rule (66.1 against 65.9). On held-out even donors, both placed at the stress guard, the blocks minus the day rule
+    are: central mean −0.19 [−0.26, −0.12], stress −0.19 [−0.28, −0.12], no entries −0.15; medians −0.2 to −0.3,
+    with CIs spanning 0. Needs by block on even (0.97, 0.96, 1.01, 1.02) move insulin from the morning and night to
+    the afternoon and evening.
+  - *Reading (hypothesis):* the afternoon and evening highs follow meals. Extra insulin in those blocks adds lows after
+    the meal, and placing at the guard takes the TIR back.
+  - *Why stop here:* replay already overstates shape changes about 2×, so a replay is not expected to turn a held-out
+    loss into a gain. The engine extension was not built.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
