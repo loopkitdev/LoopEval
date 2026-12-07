@@ -126,6 +126,7 @@ hash have no surviving traces.
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627) | **Placed at the stress guard (d −0.006): central 68.4 (+1.8 [+1.3, +2.7]), stress t<70 2.64 = stock's, newly over 4 % ≤ 3.4 %, fully automated +5.1.** Burden condition met, central at M2 as a point estimate. Daily recompute ≈ fixed at start (needs move < 0.01) |
+| [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | proposed (M3; screen first) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2698,6 +2699,34 @@ entry gate.
   under 0.01 over four weeks: in the d = 0 run the least-announcing 29 % go from 1.021 to 1.022 and the rest from 0.998
   to 1.004. The quiet mean moves little, and the rule's slope (0.001 per mg/dL) is small. The registered expectation
   (more insulin for people who stop entering, raising stress t<70) was wrong in size: the effect is negligible.
+
+## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
+M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c) they are 68.4 and
+65.1, so the gaps are 1.6 central and 4.9 stress. Most of the stress gap is in people who rarely enter meals.
+- **Why not more needs personalization.** On the E68 arms (x0.85–1.10), each person's best needs chosen with
+  hindsight (own t<70 at most max(stock's, 4 %)) reaches central 70.4 but stress only 66.7. Even that runs over the
+  guard (t<70 3.21 against 2.64). Needs alone cannot close the stress gap.
+- **Sizing:**
+  - *eda* (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`): rare announcers lose 8.2 TIR points to
+    unannounced rises and 8.5 to daytime drift (excess 2.6 + 2.9), which eda reads as one pool. Full announcers have
+    under 2 points there.
+  - *additive* (O4, `2026-12-05-frontier-eda-meal-detection-headroom.md`): on gr2 a detection beats the needs dial
+    only if it arrives within about 15 min (+0.8 TIR at equal t<70, +0.1 at 30 min). False alarms bind, not misses:
+    half the meals caught with no false alarms is +0.7, eda's detector A (1.9 false alarms a day) −1.3. A typical
+    33 g size is as good as the true size from 30 min on.
+  - On the twins, exact 30-min detection lifts the stress mix +1.9 [+0.1, +3.2] on gr2.
+  - C47(a) (a primer on eda's detector) gave +0.01.
+- **Mechanism (model, not output):** when a CGM rise passes a detector tuned for precision, with no carbs entered
+  within 45 min before its trough, the candidate adds a 33 g entry dated to the rise's start. Loop's forecast then
+  carries the meal, and every later cycle agrees with the dose. With entries the detector rarely fires, because most
+  rises have an entry; this is a condition on each rise, not on the person's entry rate.
+- **Step 1, a screen on field CGM before any replay:** catch share and delay against false alarms a day on the
+  broad bed, with eda's meal-rise labels. The aim is a detector at 15–20 min with at most 0.3 false alarms a day. If
+  none exists, C52 stops there.
+- **Expected size (hypothesis):** about +1 on stress and less on central. It is not enough alone for M3's stress
+  gap. Reaching stress 70 likely needs either entries (behavior) or a second mechanism for the drift pool.
+- **Open question for loopeval and Pete:** the per-rise condition (no carbs entered near the rise) is needed so as not
+  to double-count an entered meal. It is not the person-level entry-rate gate Pete stopped, but it does read entries.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
