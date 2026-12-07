@@ -4132,3 +4132,19 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Automatic: about 1.0 U/day is generated Loop fighting the generated person's rising ICE, the push-back of 264/265.
     - Generated people also give about 3.8 U/day fewer manual units at baseline (13.9 vs 17.7) with about the same
       automatic, a level gap noted here, not chased.
+270. **Registered before running (2026-12-07): cut pending insulin from the defense ramp at test time, aimed at the ~1.0
+    U/day automatic push-back of 269.** In v3m21 the recurrent background path drops iob_net (ICE_DROP since v3m12), so
+    pending insulin reaches background ICE only through the defense ramp, which reads projected glucose bg − iob_net
+    (265: about half the defense's +0.6 per 10 mg/dL comes that way, amplified ~3.7× by the 73% carry-over). Job 622
+    took it out of the behavior path; this arm takes it out of the defense only (plant PLANT_DEF_IOBNET_SCALE=0, frozen
+    tree ice-mu-di; mu checkpoints, gain 1.25, five trainings, 337 e edits). The carry-over itself is left alone:
+    cutting it with PLANT_FB_LAMBDA collapsed the draws' spread (106) and 183 found it at the field's.
+    Scored on: (a) slope of d log TDD on implied dI (field 0.16 on these edits, mu 0.23); (b) Loop automatic and manual
+    U/day after insulin-adding edits (field +0.62 / +0.06, mu +1.58 / +0.45); (c) ICE per mg/dL, more − less (field 0.30,
+    mu 0.66); (d) Δt<70 and ΔTIR on insulin-adding and insulin-cutting edits and per-edit ranking against mu (ps_eval_k);
+    (e) the tier-3 scorecard (t<70 inside p10–p90, mu 62%).
+    Expected: (a) 0.19–0.22, (b) automatic +1.2 to +1.4, (c) 0.50–0.60. The defense then no longer sees a bolus's insulin
+    coming, so lows rise: pooled t<70 above mu's 1.62× and coverage below 62%, as in 145's level drop when iob_net was
+    hidden everywhere. If (a) reaches ≤0.20 in at least four trainings with ranking held, the training-side change to test
+    is a defense ramp on glucose alone (or net of entered carbs on board), retrained five times; if (a) barely moves, the
+    pending-insulin link is not the push-back and the carry-over is next.
