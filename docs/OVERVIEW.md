@@ -175,8 +175,8 @@ trying it" case. The field change is the recorded after minus before. Three guar
   changed.
 - A **noise floor**: the same scoring around random dates with no event.
 
-Each tool's predicted change is regressed on the field change. A coefficient of 1 means right-sized; below 1, the tool
-overstates the change; above 1, it understates it. Replay and the generator are scored on about 500 edits from three
+The field's change is regressed on each tool's predicted change: a coefficient of 1 means right-sized; below 1, the
+tool overstates the change (0.7 = the field moved 0.7 per point predicted); above 1, it understates it. Replay and the generator are scored on about 500 edits from three
 donor pools; the additive simulator on the first 62.
 
 **How to read the numbers.** Field changes at these events are mostly need and noise: on the largest pool, TIR changes

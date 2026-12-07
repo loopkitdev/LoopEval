@@ -238,7 +238,7 @@ class World:
                 self.mod_traits.circ_swing = enable["circ_swing"]
                 self.mod_traits.circ_low = float(np.clip(1.0 - enable["circ_swing"] * (1.0 - self.mod_traits.circ_raw), 0.4, 1.0))
         self.enable = dict(exercise=True, site_failure=True, pump_faults=True, compression=True, behavior_defense=True, graze=True,
-                           perfect_person=False, fat=True, lipohypertrophy=True)
+                           perfect_person=False, fat=True, lipohypertrophy=True, no_user_bolus=False)
         if enable: self.enable.update({k: v for k, v in enable.items() if k in self.enable and isinstance(v, bool)})
         if enable and enable.get("si_var_own"):
             # the residual in a form insulin acts on (LESSONS 543): the intraday log-SI OU (B4 slot), its size per person from
@@ -1077,10 +1077,16 @@ class World:
         if state:
             self.loop_state.update({k: v for k, v in state.items() if v is not None})
         carbs, boluses, overrides = [], [], []
+        # no_user_bolus (off by default): the person gives no bolus of any kind (meal, correction, hand-dosed, top-up, split),
+        # LoopEval's --no-user-boluses on the plant side, so a no-entry arm matches E63's fully automated case. The person's
+        # draws are unchanged (actions are dropped after the decision), so the arm pairs with its control.
+        nub = bool(self.enable.get("no_user_bolus"))
         while self.minute <= t1:
             acts: list = []
             self._minute(acts)
             for a in acts:
+                if nub and a[0] in ("bolus", "bolus_units", "bolus_min", "split_units"):
+                    continue
                 if a[0] == "carb":
                     carbs.append(dict(t=ts(a[1]), grams=float(a[2]), absorption_s=float(a[3])))
                     self.entries.append((a[1], a[2], a[3]))
