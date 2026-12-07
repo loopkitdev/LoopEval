@@ -702,6 +702,16 @@ struct SimulateCommand: AsyncParsableCommand {
             needsRule = r
             printStderr("Needs rule: window \(r.windowDays) d every \(r.periodHours) h, a \(r.a) m0 \(r.m0) c \(r.c) t0 \(r.t0) d \(r.d), [\(r.lo), \(r.hi)], pre samples \(r.pre.count), base needs \(r.baseNeeds)\n")
         }
+        var extraCarbs: [(meal: Date, tap: Date, grams: Double)]? = nil
+        if let path = loopExperiments.candidateExtraCarbsCsv {
+            var xs: [(meal: Date, tap: Date, grams: Double)] = []
+            for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
+                let f = line.split(separator: ",")
+                guard f.count >= 3, let m = Double(f[0]), let tp = Double(f[1]), let g = Double(f[2]), g > 0 else { continue }
+                xs.append((Date(timeIntervalSince1970: m), Date(timeIntervalSince1970: tp), g))
+            }
+            extraCarbs = xs
+        }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
@@ -833,6 +843,7 @@ struct SimulateCommand: AsyncParsableCommand {
             lowResponseSubtract: lrSubtract,
             entryGate: entryGate,
             needsRule: needsRule,
+            extraCarbs: extraCarbs,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()

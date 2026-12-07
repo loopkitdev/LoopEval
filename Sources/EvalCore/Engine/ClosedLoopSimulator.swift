@@ -270,6 +270,9 @@ extension EvaluationEngine {
         entryGate: EntryGate? = nil,
         // E68c needs rule (NeedsRule.swift): needs recomputed every period from the trailing CGM the candidate has seen. nil = off.
         needsRule: NeedsRule? = nil,
+        // One-tap entries (frontier, M3 sizing): extra candidate-only carb entries (meal start, tap time, grams). Each is
+        // dropped when a carb entry the candidate already sees starts within ±60 min of its meal start. nil = off.
+        extraCarbs: [(meal: Date, tap: Date, grams: Double)]? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -825,6 +828,15 @@ extension EvaluationEngine {
             }
         }()
 
+        // One-tap entries: visible from the tap, dated to the tap (startDate = entryDate = tap), 3 h absorption. They bypass
+        // --no-carb-entries (that flag hides the person's own entries, not these).
+        let extraEntries: [EvalCarbEntry] = (extraCarbs ?? []).compactMap { x in
+            let seen = (suppressCarbs ? [] : candidateCarbs).contains { abs($0.startDate.timeIntervalSince(x.meal)) <= 3600 }
+            return seen ? nil : EvalCarbEntry(startDate: x.tap, entryDate: x.tap, dosingVisibleDate: x.tap,
+                                              quantity: LoopQuantity(unit: .gram, doubleValue: x.grams), absorptionTime: 3 * 3600)
+        }
+        if extraCarbs != nil { FileHandle.standardError.write(Data("One-tap entries: \(extraEntries.count) of \(extraCarbs!.count) kept (others already entered)\n".utf8)) }
+
         // Cross-cycle sensitive-mode level (EvalConfig.sensitiveMode*): EWMA of recent
         // NEGATIVE discrepancies that raises effective ISF on future cycles to prevent a
         // delayed second low. Off when tau==0 or gain==0.
@@ -1108,7 +1120,7 @@ extension EvaluationEngine {
             let candidateBuilder = InputWindowBuilder(
                 glucose: candidateSensorSamples,
                 doses: combinedDoses,
-                carbs: suppressCarbs ? [] : candidateCarbs,
+                carbs: (suppressCarbs ? [] : candidateCarbs) + extraEntries,
                 therapyTimeline: candTherapy,
                 config: candidateConfig
             )
@@ -1287,7 +1299,7 @@ extension EvaluationEngine {
                         stepOrefHist = EvaluationEngine.mergeSorted(orefHistDoses, [pb])
                         let withBolus = InputWindowBuilder(
                             glucose: candidateSensorSamples, doses: EvaluationEngine.mergeSorted(combinedDoses, [pb]),
-                            carbs: suppressCarbs ? [] : candidateCarbs, therapyTimeline: candTherapy, config: candidateConfig)
+                            carbs: (suppressCarbs ? [] : candidateCarbs) + extraEntries, therapyTimeline: candTherapy, config: candidateConfig)
                         if let inp = withBolus.buildInput(at: t, decisionAnchor: t) {
                             stepInput = Self.scaledNeeds(inp, slowRcNeeds)
                             calcRecShown = result.manualBolusRec   // what the calculator showed the person

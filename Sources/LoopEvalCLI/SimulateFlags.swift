@@ -543,6 +543,8 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     var candidateEntryGate: String? = nil
     @Option(name: .long, help: "E68c needs rule (JSON, inline or @path): the candidate's insulin-needs factor recomputed every period_hours from the trailing window_days of CGM it has seen (field CGM before the replay start from pre_csv, \"unix_seconds,mg/dL\" lines; the replay's own after). needs = clip(1 + a (qmean - m0)/100 - c (t70 - t0) + d, lo, hi), qmean = mean of 5-min bins at least 4 h after a meal-like rise, t70 in %; 1.00 with <= min_quiet quiet bins. Relative to --candidate-insulin-needs. Defaults {\"window_days\":7,\"period_hours\":24,\"a\":0.1,\"m0\":150,\"c\":0.01,\"t0\":5,\"d\":0,\"lo\":0.85,\"hi\":1.10,\"min_quiet\":50}. Trace: candidateRuleNeeds per step. Not with --candidate-entry-gate. Absent = off.")
     var candidateNeedsRule: String? = nil
+    @Option(name: .long, help: "One-tap entries (M3 sizing): CSV lines \"meal_start_unix,tap_unix,grams\". Each becomes a candidate-only carb entry visible from, and dated to, the tap (3 h absorption), with no bolus; dropped when a carb entry the candidate sees starts within ±60 min of the meal start. Not affected by --no-carb-entries. Absent = off.")
+    var candidateExtraCarbsCsv: String? = nil
     @Option(name: .long, help: "Smooth primer: rise gate width, mg/dL (0 = step).")
     var candidatePrimerRiseW: Double = 0
     @Option(name: .long, help: "Smooth primer: low gate width around 80 mg/dL on the 60-min minimum, mg/dL (0 = step).")
