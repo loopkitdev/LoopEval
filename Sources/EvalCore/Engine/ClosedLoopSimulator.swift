@@ -1120,7 +1120,7 @@ extension EvaluationEngine {
             let candidateBuilder = InputWindowBuilder(
                 glucose: candidateSensorSamples,
                 doses: combinedDoses,
-                carbs: (suppressCarbs ? [] : candidateCarbs) + extraEntries,
+                carbs: extraEntries.isEmpty ? (suppressCarbs ? [] : candidateCarbs) : ((suppressCarbs ? [] : candidateCarbs) + extraEntries).sorted { $0.startDate < $1.startDate },
                 therapyTimeline: candTherapy,
                 config: candidateConfig
             )
@@ -1299,7 +1299,7 @@ extension EvaluationEngine {
                         stepOrefHist = EvaluationEngine.mergeSorted(orefHistDoses, [pb])
                         let withBolus = InputWindowBuilder(
                             glucose: candidateSensorSamples, doses: EvaluationEngine.mergeSorted(combinedDoses, [pb]),
-                            carbs: (suppressCarbs ? [] : candidateCarbs) + extraEntries, therapyTimeline: candTherapy, config: candidateConfig)
+                            carbs: extraEntries.isEmpty ? (suppressCarbs ? [] : candidateCarbs) : ((suppressCarbs ? [] : candidateCarbs) + extraEntries).sorted { $0.startDate < $1.startDate }, therapyTimeline: candTherapy, config: candidateConfig)
                         if let inp = withBolus.buildInput(at: t, decisionAnchor: t) {
                             stepInput = Self.scaledNeeds(inp, slowRcNeeds)
                             calcRecShown = result.manualBolusRec   // what the calculator showed the person
