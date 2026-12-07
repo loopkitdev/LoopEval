@@ -10220,3 +10220,643 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **WHAT IS NOT DONE, and it is the real test**: n = 3 on the probe; no cohort arm, no weighted score, no
      natural-experiment arm. This changes a core term and will move everything, so it needs its own
      registered bars on both halves before it goes anywhere near the reference. `nr2` is untouched.
+
+805. **A SOUNDER MODEL MAY SCORE WORSE AND THAT IS NOT A REJECTION — it is a REFIT DEBT, and for the A6
+     restructure the debt is enumerable.** Pete, 2026-12-03, approving the derivation: "It's possible that
+     this will score worse, but I don't think that means it should be thrown out; this seems to be a good
+     fix, in terms of the model. It may mean that we have to re-fit other parts of the model in light of
+     this fix." That is L 303's precedent ("a sounder model may match fewer statistics"), the standing
+     "level on the measures but better explained is a win" rule, and L 729's renal cut where he took the
+     worse match on evidence and overrode a registered bar — now stated as a general procedure.
+     **WHAT IT CHANGES ABOUT JOB 540.** Its (R3) bar — paired tier-1 and score CIs including 0 — stops
+     being an accept/reject gate and becomes a MEASUREMENT OF THE DEBT. The arm is justified on evidence
+     (Rizza 1981 + Gregory 2019, L 803/804) independent of what the cohort score does, so a cost is a
+     statement about which fitted terms are now stale, not about whether the physiology is right. The bar
+     still gets reported exactly as registered — the discipline is in saying what happened, not in letting
+     the number decide a question evidence already decided.
+     **THE DEBT, ENUMERATED (the actionable part of Pete's point).**
+     * **`egp_share` 0.62 becomes INERT**: with `egp_hill` on, `calibrate()` sets `se = 1.0` and never reads
+       `egp_share` (`person.py`). So the parameter whose evidence I miscited (L 801), whose band I misread
+       (L 796) and whose value I argued three directions about (L 801 -> 802 -> 803) **ceases to be a free
+       parameter** — the split is now an output of the Hill curve and the person's own ISF. That is the
+       clearest illustration in this record of what "better explained" buys: not a better score, but one
+       fewer thing to fit. **Drop it from the reference's set string.**
+     * **`unl_mult` 1.05** is a fitted cohort scalar for the LEVEL and is the first refit — and its
+       sensitivity is now known, ~15-18 mg/dL per unit with announcements ON (L 793), so the refit is
+       derivable from the measured level drift rather than swept.
+     * **`pro_onset_add` −15** was chosen for the LOW SIDE (L 792-793), which is exactly what (R4) predicts
+       this change moves, so it is the second refit.
+     * **`kappa`** lnN(1.0, 0.4) is EVIDENCED (Best 1981) and must not be refitted — but its leverage GROWS
+       when more of the insulin effect is peripheral, so its value needs re-reading against its evidence
+       rather than adjusting against a statistic.
+     * **`gb_own`** is MEASURED per donor and cannot drift. **`si_norm` 0.92** remains the unexplained
+       stand-in for the four disabled life modulators, unchanged by this and still owed an answer.
+     **THE PROCEDURE, which the overlay already states and this makes concrete**: "after any adopted change,
+     run `review.py` against the donor targets and refit what drifted, each on its own evidence, before
+     testing the next new component" (Pete 2026-10-18). The ordering above is that rule applied — measured
+     terms hold, fitted-to-emergent-target terms refit, evidenced terms get re-read and not touched.
+
+806. **`sim_stats.csv` IS WRITTEN EVEN WHEN EVERY PERSON ERRORS, so it is worthless as a completion test —
+     count PERSON DIRECTORIES.** The first run of job 540 produced nothing: `templates_pilot_resid_nr2.csv`,
+     the new reference's own template, existed only on the Mac and was never pushed, so all 2,240 people
+     raised `FileNotFoundError`. `cohort.py` wrote each arm's summary CSVs anyway, so **7 of 10 arms LOOKED
+     complete** by my own `[ -d ]`-plus-summary test; only the 3 where post-processing then hit an empty
+     frame raised anything at all (`AttributeError: 'DataFrame' object has no attribute 'sensor'`). Had the
+     queue reached the `egp_hill` arms, a structural change to a core physiological term would have been
+     scored against NOTHING, with both halves of the comparison equally empty — which reads as "no
+     difference" and PASSES a bar written as "acceptable iff both CIs include 0". **This is L 795's
+     "count the artefact, not the directory" one level further in: the summary file is not an artefact of
+     success either.** `ok_arm()` now counts `v[0-9]*` directories and requires >= 110 of 112, and a
+     template pre-check aborts the job on the host. Third member of the family with L 687 (a cleaned arm's
+     stale summaries get scored) and L 603 (a pulled job that already ran).
+     **Also**: a safety check correctly refused `rm -rf $R/${p}_$s` because the shell variables could
+     expand to `/` — the removal was rewritten with literal absolute paths and a per-target check that each
+     was genuinely an empty arm first. And job numbers COLLIDE ACROSS ROLES: ice had its own 540, so
+     `runner.log` carries `540_ice_shape.sh` and `540_eghill.sh` back to back.
+
+807. **THE A6 RESTRUCTURE AS FIRST RUN REINTRODUCED A CONSTANT SINK — `resid_m` under another name, two
+     commits after deleting it — AND THAT, NOT THE DOSE-RESPONSE, IS WHAT JOB 540 CHARGED.** The job ran
+     `egp_hill` 3.0 / `egp_k` 25 over 20 arms and 10 paired draws at 112 people each and failed both
+     registered bars decisively: **tier 1 +0.1836 90% CI [+0.1238, +0.2408]** and **score +0.0658
+     [+0.0406, +0.0908]**, 9 of 10 draws the same sign, against (R3)'s "acceptable iff both include 0".
+     The guard failed too — **t54 0.405 against the donors' 0.215, lows/day 1.559 against 1.077, t70 3.179
+     against 1.673** — while (R4)'s registered prediction landed exactly: **t180 −3.935 and TIR +3.024**.
+     **THE WHOLE ARM IS ONE LEVEL DISPLACEMENT**, bg_mean −7.185, and the cause is in the implementation.
+     The glucose ODE is in DEVIATION form — `physiology.py` carries `(egp - egp_b)/vg` — so the old hepatic
+     form `u_h = (I - Ib)/Ib` is EXACTLY zero at the person's own basal insulin and the body rests at `gb`.
+     The Hill form `u_h = f_h(I)/se` instead settles at `f_h(Ib)`, holding a permanent suppression of the
+     person's own basal EGP: a constant sink of `egp_b * f_h(Ib) / vg`, **median 6.3 mg/dL/h over the
+     cohort, p90 ~24, tail 38**. Measured open loop (basal infusion only, no meals, 48 h, 112 people,
+     settled glucose against each body's own `gb`): the reference sits at **+0.0002** mg/dL and the
+     unanchored Hill form at **−13.6 median, −26.2 mean, −113 worst**. The closed loop showed only −7.2 of
+     that because Loop withholds insulin against it, and the doubled low time is L 751's exchange rate
+     charging the sink at ~0.105 t70 points per mg/dL/h.
+     **THE FIX IS THE ANCHOR, and it follows from what `egp_b` MEANS**: it is the person's EGP at `Ib`, so
+     zero-insulin EGP is `egp_b / (1 - f_h(Ib))` and the curve must read
+     **`EGP(I) = egp_b * (1 - f_h(I)) / (1 - f_h(Ib))`** — zero deviation at basal, zero EGP at full
+     suppression, monotone, and still a property of the LIVER and of ABSOLUTE insulin rather than of the
+     person's sensitivity, which was the entire point of the restructure. `xe = 0` becomes the correct
+     initial condition again. **Anchored, the equilibrium gate is level with the reference: 106 of 112
+     within 0.05 mg/dL on both, max 6.99 against 9.18** (the 6 stragglers are pre-existing and present with
+     the switch off).
+     **A SECOND-ORDER TRAP INSIDE MY OWN FIX, worth more than the fix itself.** The divisor `(1 - f_h(Ib))`
+     needs bounding, because a person whose derived basal insulin sits far above `egp_k` gets an
+     implausible zero-insulin EGP (7.4x basal for the cohort's worst, against the roughly 2x insulin
+     withdrawal produces). My first guard capped **the anchor** at 0.5 — which RE-BREAKS the equilibrium it
+     exists to hold, since `u_h(Ib) = (f_h(Ib) - cap)/(1 - cap)` is then non-zero, and one person settled
+     **116 mg/dL** off their own `gb`. Floor the **divisor** instead: the anchor stays exact, so the
+     equilibrium holds for everyone, and zero-insulin EGP is bounded at ~2.7x. It binds for 3-4 of 112, all
+     in the derived-basal-insulin tail (`ib` p99 34.7, max 49.0 µU/mL against a median of 10.5), who then
+     suppress incompletely at saturating insulin — an error on the safe side. **The lesson: a bound added to
+     keep a quantity physiological can destroy the invariant the surrounding structure rests on, and the
+     same probe that found the first bug is what caught it.** Run the gate again after the guard.
+     **ANCHORING CHANGES WHAT THE PARAMETERS MUST BE**, because the suppression the curve now has to
+     deliver is measured FROM BASAL rather than from zero insulin. Refitted to Gregory 2019's own falls —
+     **1.7 [1.4, 2.0] mg/kg FFM/min over 8.7 -> 21.1 µU/mL in controls, 1.9 [1.5, 2.2] over 21.2 -> 28.1 in
+     T1D** — with Rizza 1981's half-max 29 and completeness by ~60 as soft constraints: **`egp_k` 22.5 /
+     n 4.25** read as absolute falls against our own `egp_b`, **21.0 / 5.25** read as suppressed FRACTIONS,
+     and the pair is stable across FFM 0.65-0.75 and `egp_b` 2.2-2.9 (k 20.5-24.5, n 3.75-5.25). Hence
+     **22.0 / 4.5**, which lands the T1D arm inside both readings' CIs (0.539 against 0.528 [0.417, 0.611]
+     and 0.633 [0.500, 0.733]) and the control arm just under the fraction reading (0.445 against 0.472
+     [0.389, 0.556] and 0.567 [0.467, 0.667]). **L 804's "n ~ 2.7-4, `egp_k` ~ 19-29" was derived against
+     the UNANCHORED form, where those values under-suppress by 1.4-1.6x.**
+     **TWO RESIDUALS, stated rather than hidden.** (1) Every reading puts the half-max of
+     suppression-from-basal at **21-23 µU/mL against Rizza's 29** — and Rizza is abstract-only and in
+     normal rather than T1D subjects, which is why it is weighted as a soft constraint and not matched.
+     (2) **Gregory's absolute basal EGP is in Figure 5A and NOT in the text**, so the fraction reading rests
+     on taking it as ~3.0 mg/kg FFM/min; the absolute-fall reading needs only our own `egp_b` and the FFM
+     conversion, which is why both are reported. **And the two quantities must be kept apart**: L 804
+     compared the model's HEPATIC SHARE OF THE INSULIN EFFECT (0.579 / 0.578) against Gregory's EGP
+     SUPPRESSED FRACTION (~0.57 / 0.63). They are different things that happened to read alike; measured
+     separately under the anchored form at 22.0 / 4.5 the suppressed fraction is 0.434 at 21.1 µU/mL and
+     0.739 at 28.1, and complete (0.987) by 60.
+     **WHAT 540 ACTUALLY ESTABLISHED, then**: not that the restructure is wrong, but that a structural
+     change to a term the ODE references differentially must be checked against the invariant that term
+     carries, BEFORE a cohort arm. The open-loop basal-equilibrium probe is three lines of driver and would
+     have caught this for the price of nothing. **Add it to the gate list for any change to EGP, the
+     restoring force or insulin action.** Job 541 re-runs both parameter sets anchored, against job 540's
+     own controls, with the recovery share registered in advance from the measured sink: ~40-60% of the t70
+     cost and ~60% of the level at L 751/755's rates, the remainder being the dose-response's own doing.
+
+808. **A6's SUB-BASAL RELEASE LIMB IS UNEVIDENCED, AND IT IS NOT WHAT THE RESTRUCTURE COSTS — my own
+     registered attribution was wrong (jobs 544, 545).** Job 541 ran the anchored curve at both parameter
+     sets against job 540's controls. The inert gate passed (112 of 112 bit-identical with `egp_hill`
+     off, which is what licenses reusing those controls), and the anchoring recovered **58-73%** of 540's
+     cost, landing both figures registered in advance from the measured sink — bg_mean within 1.95 of nr2
+     against a registered ~3, t70 +0.561 against ~0.9. Both bars still failed: tier 1 **+0.0771**
+     [+0.0439, +0.1082] and score **+0.0256** at `egp_hill` 3.0 / `egp_k` 25, and **+0.1692** / **+0.0575**
+     at 4.5 / 22. Decomposed per row over 10 paired draws the residual is the LOW SIDE — weighted, t70
+     +0.77 and `min_below70` +0.72 of a +3.71 total at 3.0/25, and t70 +1.73 / `min_below70` +1.18 /
+     lows +1.13 / t54 +1.03 of +6.51 at 4.5/22.
+     **THE HYPOTHESIS, AND THE FALSIFIER FIRING.** The clamps constrain 12-80 µU/mL and say NOTHING below
+     basal, and the two forms extrapolate that limb very differently: measured per person at half-basal
+     insulin the reference releases **+11.6%** of basal EGP and the pure Hill form **+6.0%** (3.0/25) or
+     **+3.1%** (4.5/22) — 0.51x and 0.26x — because the cohort's basal insulin sits on the Hill curve's
+     flat FOOT (f_h(Ib) p50 0.03-0.07) so there is almost nothing left to release. `egp_lo` names that
+     limb as the release at ZERO insulin (0.233 reproduces this reference at every probe point,
+     1.0 is the doubling insulin withdrawal produces in T1D). **Registered: if the release limb is the
+     cause, t70 comes back within ~0.2 at `egp_lo` 0.233 and goes negative at 1.0.** It did not: 0.233
+     gave t70 **+0.607** against lo 0's +0.561 on the same seeds, and even the full doubling only reached
+     +0.359. The limb is real and monotone and carries at most ~40% of the low side and almost none of the
+     score (+0.039 -> +0.037 -> +0.036). **The sub-basal attribution is refuted.**
+     **WHAT THAT BOUGHT ANYWAY, which is why it was worth running**: `egp_lo` 1.0 nearly closes the level
+     drift (−3.12 instead of −6.33 on the evidenced curve), and it is what licensed the behaviour refit —
+     `pro_onset_add` back to 0 — since the hepatic limb had then been PRICED and exonerated rather than
+     assumed innocent. Using a behaviour knob to hide a hepatic limb that had just got worse is the "no
+     mystery terms" failure in costume, and the ordering matters.
+     **THE REFIT'S OWN PREDICTION LANDED ON BOTH SIDES (job 545)**: `pro_onset_add` 0 took t70 DOWN
+     (+0.359 -> −0.116 at 3.0/25, +0.851 -> +0.585 at 4.5/22) and RAISED the level (+1.0 and +2.2 mg/dL
+     against a registered ~+3 from job 527). And the refit is NET-NEGATIVE in fitted parameters:
+     `pro_onset_add` stops being a knob at all, `egp_share` is inert under the Hill form, and what
+     replaces them is fitted to clamp literature. Two fitted terms out, one evidenced curve in.
+     **A BOUND ON THE LEVER, found by a gate written to check instead of assert (job 549).** `pro_onset_add`
+     left **63 of 1176** change-half event-arms bit-identical. My first gate demanded all 1176 differ —
+     right for a hepatic curve (which passed 1176/1176) and wrong for a behaviour knob. My second
+     explanation was "structural zeros with no pre-emptive snack", and checking it, only **37** of the 63
+     have none; **26 DO**, one of them 96. The firing rule is `proj < pro_onset AND cgm < pro_onset + 50
+     AND trend <= 0` with a refractory, and the logged 4th element IS `proj`, so a trigger at proj P
+     proves that person's threshold exceeds P: those arms fire at median projections of −11.3, 51.1 and
+     40.5 against thresholds of at least 60, 76.8 and 66.6 — margins of **26-71 mg/dL against a 15 mg/dL
+     shift**. **`pro_onset_add` is MARGIN-LIMITED: it moves only a person whose projection crosses the
+     threshold narrowly.** State a no-op gate as "the knob reached the arms it can act on", never as
+     "every arm moved" (L 664's rule, one domain over), and check the explanation rather than writing it.
+
+809. **GREGORY'S NULL IS ACROSS ETIOLOGIES AND SAYS NOTHING ABOUT SPREAD AMONG T1D INDIVIDUALS — Pete,
+     2026-12-03, correcting the restructure.** "T1D is not an issue with insulin sensitivity, generally.
+     It's a failure to produce insulin. So hepatic suppression being the same in T1D makes sense. That
+     doesn't mean that insulin sensitivity doesn't vary between T1D individuals, or vary over time."
+     This is **L 659 inverted**, and it is my own lesson: a cross-group null excludes only what VARIES
+     across the groups, and T1D / GCK-MODY / controls are a sample of ETIOLOGY, not of hepatic
+     sensitivity within a population. A normal hepatic response to the insulin that arrives is close to
+     expected for a secretion defect.
+     **CHECKED AT THE CALL SITE, and the two halves of his point come out differently.** OVER TIME:
+     RETAINED — `si_mult` still scales hepatic depth, because `p.se` cancels out of the steady state
+     while `si_mult` does not (`se*xe -> si_mult*(f(I) - f(Ib))/(1 - f(Ib))`). BETWEEN PEOPLE: DESTROYED —
+     `calibrate()` sets `se = 1.0` under the Hill form and gives the whole per-person sensitivity to the
+     peripheral arm, so the model asserted ZERO hepatic variation by fiat.
+     **AND THE FORM I FIRST CHOSE WAS WRONG IN A SECOND WAY.** A sensitivity is a POTENCY — a shift on the
+     dose axis — not a change in maximal effect, since Rizza has suppression going to completion in
+     everyone. Measured support, found afterwards: AJP Endocrinol Metab 2000's non-steady-state
+     dose-response estimates each person's own EC50 and finds maximal responses alike between lean and
+     obese while **EC50 differs and drives the correlation with sensitivity**. So `egp_ks` enters as a
+     per-person shift of `egp_k`, the clamp-fitted shape untouched, and `calibrate()` needs no change —
+     the peripheral arm absorbs the remainder of the measured ISF, so the hepatic/peripheral SPLIT varies
+     per person again. The draw is taken only when `egp_ks > 0`, so every arm already run stays
+     bit-reproducible.
+     **SIZE.** The reference's own implied half-max insulin, `Ib*(1 + 0.5/sE)`, runs p10 18.4 / p50 33.5 /
+     p90 59.9 µU/mL over 336 people — log-sd **0.492**, a 3.25x spread, against Rizza's population
+     half-max of 29. So the old form's CENTRE was about right and its SPREAD is what the restructure
+     deleted. But that 0.492 is a CONTINUITY anchor, not evidence, and the evidence says far narrower:
+     INTIMET's between-person CV of low-dose EGP is **0.373**, which is unit-free and so survives the
+     scale problem of L 810; net of our own `egp_b` spread (0.132) the hepatic part is 0.349, and at the
+     fitted sensitivity that is a log-sd of **~0.12** — about 4x narrower than the old form implied, and
+     an UPPER bound, since a measured SD carries measurement error. **`egp_ks` 0.12 earns its place on the
+     cohort** (job 551: tier 1 +0.0771 -> **+0.0567** against nr2, better on nearly every row) and costs
+     the change half (TIR 1.23 -> 1.36) — the two halves disagree about it.
+
+810. **A TEXT NUMBER THAT DISAGREES WITH ITS OWN FIGURE BY 8x, CAUGHT ONE STEP BEFORE IT BECAME A
+     COMPONENT.** Searching for the spread Pete asked about turned up INTIMET (Snaith 2025, Nat Commun
+     16:9884; n = 40 T1D + 20 controls, two-step clamp with 6,6-²H₂-glucose), whose TEXT gives low-dose
+     EGP as **5.9 ± 2.2** (T1D) and **3.6 ± 1.7** (controls) µmol/kgFFM/min. Its own **Fig 1D**, on an axis
+     labelled the same way and topping out at 3.0, puts those at **~0.70 and ~0.45**. The ratios agree
+     (1.64 against 1.56, and the abstract's "64% higher"), so both describe the same comparison, but the
+     scale differs ~8x and I cannot reconcile it. **I had already derived a non-suppressible EGP floor of
+     0.22-0.25 from the text number and was about to add it as a component. Withdrawn.** Use a figure's
+     INTERNAL RATIOS, which are unit-free, over a text number whose scale cannot be checked — and when a
+     paper's full text is paywalled, the Europe PMC REST API (`.../webservices/rest/PMC<id>/fullTextXML`
+     and `/supplementaryFiles`) serves both the text and the FIGURES, which is how the discrepancy was
+     found at all.
+     **THE CONSTRAINT SET THE FIGURE GIVES, which is the first measured hepatic dose-response this model
+     has been fitted to.** Achieved insulin (panel B): basal ~5-10 (controls) / ~45 falling to ~20 (T1D,
+     the washout infusion, which is why INTIMET dropped basal Ra as an endpoint and why only the CONTROL
+     arm is usable), low-dose **~50-55**, high-dose **~135-150 µU/mL** — the number the text omits and
+     that my earlier bracket was guessing at. EGP retained (panel D): controls **0.200** at ~50 and
+     **0.055** at ~140. So suppression is ~95% complete at high insulin and the floor is **~0.05**, not
+     0.22.
+     **THE FIT IS DEGENERATE ON TWO POINTS AND RIZZA BREAKS THE TIE.** floor 0.00 / 0.03 / 0.05 all fit
+     exactly, at `egp_k` 11.0 / 21.0 / 30.5 and `egp_hill` 1.35 / 2.00 / 3.40. **The 0.05 solution is
+     chosen because it alone reproduces Rizza 1981's half-max of 29 µU/mL, landing at 30.7 unfitted.**
+     Verified on the built bodies: retain **0.205** at 50 and **0.057** at 140, basal equilibrium level
+     with the reference. **The OLD form retains 0.073 at 50 against 0.200 — over-suppressing by 2.7x — so
+     this defect PREDATES the restructure.** Gregory stays out of sample and disagrees (predicted falls
+     0.72 / 0.91 against his 1.7 / 1.9), but his fractions need a basal EGP his text does not give, while
+     INTIMET's are internal to one figure. **Two earlier fits ran to a grid BOUNDARY** (n to 8.0 with the
+     floor free, 6.0 with it fixed) and only a grid swept to 20 showed that the well-posed fit is
+     interior — L 703's "a search can converge to a boundary and report it as a finding", twice in one
+     afternoon.
+
+811. **THE CHANGE-HALF DAMPING IS CONTROLLER-SIDE FOR ONE ARM AND BODY-SIDE FOR ANOTHER, AND THE
+     DIFFERENCE IS THE WHOLE RESULT.** Open loop against `physiology.Body` with no Loop in the path, 40
+     people, each configuration bisected to a matched mean glucose of 150 mg/dL (which removes L 638's
+     level confound by construction) and insulin stepped x1.2:
+     | configuration | body response, ratio to nr2 | change TIR |
+     |---|---|---|
+     | nr2 | 1.000 | 1.03 |
+     | hill 3.0/25 `egp_lo` 1.0 | **1.004** | 1.28 |
+     | INTIMET 3.4/30.5 floor .05 | **1.148** | 1.23 |
+     | + `egp_ks` 0.12 | **1.231** | 1.36 |
+     **I generalised from the first two rows and was wrong.** 3.0/25's damping IS controller-side — its
+     body answers insulin identically while its change TIR moves 0.25 — which is L 676's signature. The
+     INTIMET curve's is NOT: that body genuinely responds ~15% less, `egp_ks` adds another 8%, and the
+     ordering now tracks. So the evidenced curve's change-half cost is REAL and cannot be discounted as
+     an instrument artefact. **Run the open-loop probe per ARM; "this class of change is controller-side"
+     does not transfer between arms.**
+     **AND IT OPENS THE TENSION THAT IS THE SESSION'S ACTUAL RESULT.** The clamp data says the liver
+     suppresses LESS than this model has it (0.200 measured against the reference's 0.073). L 680 says the
+     twins already move only **0.63** of the field's glucose per unit delivered — the body responds TOO
+     LITTLE. Both cannot be fixed inside A6. They reconcile through the thing L 804 measured and set
+     aside: **the peripheral arm is ~2.3x too weak at clamp insulin** (Rd rising 8.5 [6.1, 10.9]
+     mg/kgFFM/min over Gregory's P1->P2 against our 2.83), the standing L 575 / L 680 potency gap. With
+     the hepatic arm wrongly OVER-suppressing, the total came out closer to right by compensation; fix
+     the liver and the peripheral deficit binds. **That is why jobs 540-551 kept finding one symptom at a
+     time, and it makes the peripheral arm the next lever — not A6, and not `unl_mult`.**
+     **DO NOT buy the level back with `unl_mult`**: job 551's level sits 7.6 mg/dL low, which at L 793's
+     ~15-18 mg/dL per unit needs `unl_mult` ~1.50, trading a well-evidenced term for a larger unevidenced
+     scalar and hiding the deficit instead of closing it. **The state to carry forward**: A6 at
+     `egp_hill` 3.4 / `egp_k` 30.5 / `egp_floor` 0.05 / `egp_lo` 1.0 / `egp_ks` 0.12 / `pro_onset_add` 0
+     is the best-evidenced this component has been and produces the best guard rows this model has shown
+     (|gap| to the donors: lows **0.015**, t54 **0.028**, `bg_cv` **0.067**, against nr2's 0.181 / 0.066 /
+     1.010) and the best change-half t70 (1.44 -> **1.01**, on the field). It fails the cohort bar at
+     tier 1 +0.057 and the change bar at TIR 1.23, both through the level. **All of it stays OFF by
+     default and nr2 remains the reference** pending the peripheral arm.
+
+812. **EVERY INSULIN NUMBER IN THIS MODEL COMES FROM A CLAMP, AND A CLAMP DIFFERS FROM A FREE-LIVING BODY
+     IN THREE WAYS — Pete, 2026-12-03.** "GIR curves and clamp studies have lags, and real world insulin
+     effects are faster, and people sitting or laying down for a clamp study are different than people
+     moving around." Written up as `evidence/01 §1.4`, since it bears on A5, A6 and `p2` together rather
+     than on one parameter. All three measured against this body the same day.
+     **(a) IT FOUND TWO DEFECTS IN MY OWN PROBE.** The GIR probe infused insulin SUBCUTANEOUSLY, so it
+     carried a `kd`/`ka2` absorption chain a clamp does not have, and it read a 600-min PLATEAU against
+     the clamp's 2-h step — and this body reaches only **34% of its own plateau by 120 min** (t90 223-255
+     min). Those were never the same quantity. Replicating the protocol properly (plasma insulin pinned
+     at `ip = I * vi`, 2 h at 28.1 then 2 h at 79.0 µU/mL, GIR over the last 30 min of each) the P1->P2
+     rise is **2.97** for nr2 and **3.41** for the A6 refit, against Gregory's **5.95 [4.27, 7.63]** per
+     kg body weight — and the plateau-after-SC numbers (2.93 / 3.81) were within 2% of those **because
+     the two errors nearly cancelled**, which is luck and not method. **Replicate the protocol; never
+     compare a plateau to a timed step.** This also supersedes L 804's "~2.3x too weak", measured at each
+     person's own `gb` rather than at the clamp's euglycemia.
+     **(b) CLAMP UPTAKE IS A FLOOR FOR A FREE-LIVING BODY, NOT A TARGET**, and that reopens something.
+     A clamp subject lies still for hours; in an additive model the base arm should match the resting
+     clamp and the activity components add on top — but the reference runs `--disable act_frag`, so
+     everyday movement contributes NOTHING in a twin's day and the base arm is asked to cover both. The
+     exercise path adds only +2.6% / +5.3% / +10.5% of GIR at intensity 0.05 / 0.10 / 0.20 and none of it
+     is live. **So the peripheral deficit is a LOWER bound, and `act_frag`'s dismissal needs re-reading:
+     L 658 judged it on whether it fixes short-scale glucose TEXTURE, which it does not. Whether it
+     carries UPTAKE is a different question and has never been asked.** A component can be correctly
+     rejected for one job and still be needed for another.
+     **(c) CLAMP TIMING IS NOT FREE-LIVING TIMING.** `p2` 0.025/min is a subcutaneous lispro clamp fit.
+     If real-world action is faster, every rate constant here is an upper bound on the lag and the twins
+     act LATE in a way no steady-state comparison can see. L 620/621 checked `p2` for DOSE dependence and
+     found it defensible; clamp-versus-free-living is a separate question with no evidence entry.
+     **AND THE ORDER OF WORK IS PETE'S (2026-12-03):** "your ISF probe sounds like something to look at
+     after we change the model." `calibrate()` matches the effective ISF with a 0.5 U probe at 180 mg/dL,
+     and matching ONE point does not hold the others once a curve's SHAPE changes — which the old linear
+     hepatic form could not expose and the Hill form does, and which is the live suspect for job 551's
+     7.6 mg/dL level drop. It is queued behind the A6 form rather than done now, because changing the
+     calibration while the body's form is still moving would confound both.
+
+813. **FIVE CANDIDATES WERE CLOSED BY THE `resid_m` REFIT AND THE REFIT NO LONGER EXISTS — audit the
+     declines, do not re-propose them one at a time.** L 725 states it in the overlay's own words: "the
+     `resid_m` refit that has killed seven gains (L 604, 629, 639, 667, 710) is handing back a fifth of
+     the score". `resid_m` was deleted on 2026-12-03 (L 798, 799), so for every one of those the RECORDED
+     reason for decline is now unavailable. That is not the same as the candidate passing — several may
+     fail on their own merits — but it means the record's verdict cannot be cited against them.
+     | candidate | recorded reason | transfers to a drift-free body? |
+     |---|---|---|
+     | `si_norm` 1.0 (L 597, 613) | the refit takes the insulin straight back; damped change half | **NO — re-run as job 552 and it PASSES, now the reference `nr3`** |
+     | `act_frag` (L 705) | tier-1 gain reversed after a converged refit, "the fourth gain to die" | **NO — job 553** |
+     | `pump_off` (B16, L 710) | tier 1 better on all three draws unrefit, "the gain REVERSED" | **NO** |
+     | `kabs_m` 1.14 (L 629) | the paired TDD gain "is level-mediated and returns on refit" | **NO** |
+     | `unl_mult` 0.70 (L 604) | "the refit restores the level and the insulin both" | **NO** |
+     | `act_k` 1.5 (L 667) | paired fidelity, AFTER a refit that held the level | partly — weakest case |
+     | `sg_kappa` 0.15 (L 639) | holding the mean cost `resid_m` −20.43 mg/dL/h of drift, widening both tails and doubling the lows | **NO — and it is the one that matters most** |
+     **`sg_kappa` IS THE ONE TO RUN.** The overlay calls it "the only mechanism that has ever closed the
+     damped change response" (e-pool mean 1.33 -> 1.06, TIR 1.28 -> 1.06). It was declined because the
+     refit paid for the lost restoring force with 12.7 mg/dL/h of EXTRA CONSTANT DRIFT. On a drift-free
+     body there is no drift to deepen: the arm would run high instead, a different and possibly cheaper
+     failure — and what it buys is exactly the row every A6 configuration has been losing.
+     **THE METHOD LESSON, which is the durable part.** When a fitted layer is REMOVED, every verdict that
+     the layer mediated expires with it, and the expiry is invisible because the lesson text still reads
+     as a finding. Before proposing anything new after deleting a fitted term, **re-read the declines
+     first** — two of the three things worth running today came out of this audit rather than out of a
+     new idea. And SEQUENCE them: `si_norm` 1.0 and `act_frag` both act by adding glucose disposal, so
+     measuring each against the OLD reference and adopting both would double-count. `act_frag` is being
+     re-based on `nr3`.
+
+814. **`act_frag` PASSES ALONE, FAILS ON TOP OF `si_norm`, AND THE TWO CANNOT BE SEPARATED — they are
+     alternatives, and I adopted one before the comparison existed (jobs 553-556).** Second confirmation
+     of L 813's audit: L 705 closed `act_frag` when a converged `resid_m` refit reversed its tier-1 gain,
+     and on a drift-free body it passes against nr2 (tier 1 −0.0046 [−0.0217, +0.0122], score **−0.0131**
+     [−0.0183, −0.0076] excluding 0 in its favour — a larger score win than `si_norm`'s −0.0091).
+     **NOT REDUNDANT, NOT ADDITIVE.** `si_norm` 1.0 LOWERS the level (bg_mean −2.59) and TDD (−0.91 U/day);
+     `act_frag` HOLDS the level (−0.14) and spends its effect on dispersion (`bg_cv` +0.56) and the low
+     side. Both add low time, and nr3 had already crossed the donors on t70 and lows, so ON TOP of nr3
+     `act_frag` FAILS: tier 1 **+0.0456** [+0.0250, +0.0675], score +0.0101 [+0.0024, +0.0184], worse on
+     7 of 8 |gap| rows, lows 1.142 and t70 2.086 against the donors' 1.077 / 1.673. I registered the
+     mechanism right ("the LOW SIDE the thing that fails") and the magnitude wrong ("score still
+     better"). **Once a reference has CROSSED the donors on a row, further movement the same way is a
+     cost — read the guard as |gap|, never as direction.**
+     **HEAD TO HEAD they are not separated** on tier 1 (−0.0092 [−0.0257, +0.0065]), score (−0.0040
+     [−0.0098, +0.0016]) or the change half (level-adjusted TIR 1.11 against 1.10; `act_frag` better on
+     mean 1.11/1.13, median 1.12/1.19, t70 1.34/1.38; `si_norm` far better on t54, 0.99 against 1.47).
+     nr3 stands on a pre-registered tie-break — which I drafted INCONSISTENTLY (one clause "replace iff
+     TIR <= 1.10", another implying a 0.05 tolerance) and resolved toward no change, the default an
+     ambiguous rule should take.
+     **TWO PROCESS LESSONS.** (1) I made `si_norm` the reference while an untested alternative with a
+     better score delta and a far better level was already queued. "It passed its bar" is not "it is
+     the best available": **when two candidates are in flight for the same slot, adopt neither until
+     they have been compared to EACH OTHER**, not only to the old reference. I was careful about
+     double-counting and not about selection. (2) **`python <<PY | tee LOG` takes its exit status from
+     `tee`, so a FAILED GATE DOES NOT FAIL THE JOB** — 554 reported "done" with its assertion unmet, and
+     every job in this series had that shape. `set -o pipefail` in every job script. 554's gate was
+     itself wrong as well: it compared `--set` as a STRING, and `--set` is an order-insensitive dict —
+     compare parsed key-value pairs. And a publish gate I wrote hashed BodyParams VALUES and failed on
+     three new fields and a changed default that nothing reads while the switch is off; the behavioural
+     version (trajectory hash, 40 people, rng stream checked) passed bit-identical. **Gate on the
+     quantity that has to be invariant, not on a proxy that can differ harmlessly.**
+
+815. **`nr4`: THE FOUR LIFE MODULATORS ON, ADOPTED BY PETE — and the change half now needs a CUMULATIVE bar,
+     because per-step bars let it drift (job 557).** Stress, B6 illness, B5 menstrual and B14 steroids switched
+     on together over nr3 (`--disable` reduced to `act_frag`). Their only prior test (L 582) carried a
+     `resid_m` refit, so by L 813 its verdict had expired.
+     **COHORT** against nr3's own draws: tier 1 **−0.0161** [−0.0293, −0.0046] excluding 0 IN ITS FAVOUR,
+     score −0.0038 [−0.0103, +0.0020]. Toward the donors on t70, TIR, t180, bg_mean and `bg_cv`; away on
+     lows/day, t54 and TDD.
+     **THE PREDICTION, registered from the registry's own rates.** Time-averaged SI loss ~1.5-2% (stress
+     ~0.35, illness ~0.8-1.0, menstrual ~0.25, steroids ~0.03), so the level should recover +0.4 to +0.8
+     mg/dL of nr3's 2.2 overshoot. Observed **+0.89** — just past the top, the arithmetic roughly holds. TDD up
+     as predicted (+0.38 U/day). `bg_cv` predicted UP and came out DOWN (−0.09): wrong.
+     **WHAT IT SAYS ABOUT `si_norm` 0.92.** The modulators recover +0.89 of the −2.59 mg/dL that `si_norm` 1.0
+     took, so they are worth ~2.7% of sensitivity against the 8% that 0.92 stood in for — **0.92 was ~3x too
+     large a stand-in**, and L 516's "the level the old modulators held" was the `resid_m` level fit, not the
+     modulators.
+     **CHANGE HALF and the reason this went to Pete rather than self-adopting.** Level-adjusted TIR 1.19 against
+     nr3's 1.10 — +0.09, inside the 0.10 bar as registered. But that bar was PER STEP, and TIR has moved
+     **1.03 (nr2) -> 1.10 (nr3) -> 1.19 (nr4)**, +0.16 cumulatively, already 0.06 past a cumulative 0.10 from
+     nr2. In units: the field's TIR moves **+9.64 percentage points per log-unit of insulin** across 580 real
+     settings edits; nr2's twins +9.44, nr4's +8.21 — they now respond at ~84% of the field's size where nr2's
+     responded at ~97% (a 10% insulin increase: field +0.9 TIR points, nr4 twins +0.8). Same direction as the
+     standing potency gap, and not statistically resolved (the ratio's CI is ~+-0.3). I first told Pete the
+     next adoption would have "~0.06 of room" — backwards; nr4 is already 0.06 OVER a strict cumulative bar,
+     which Pete knowingly accepted.
+     **THE RULE FROM HERE: no candidate may take level-adjusted change TIR above 1.19, and anything that brings
+     it back toward 1.03 has priority.** A single-row bar applied step by step can pass every step while the
+     row it protects drifts — L 683's single-row-rule lesson, along the TIME axis rather than across rows.
+     Remaining L 813 candidates (`pump_off`, `kabs_m`, `unl_mult`) are re-based on nr4 and held to it.
+
+816. **MY POST-PROCESSING RAN `lifestats` BEFORE THE MEAL LABELLER IN EVERY JOB FROM 540 TO 558, SO FOUR ROWS
+     SILENTLY LEFT THE SCORECARD — and the paired verdicts survived it, which is the lesson's other half.**
+     `lifestats` computes `unann_pulses_day`, `pulse_peak_h`, `pulse_dur_h` and `pulse_peak_per_g` from each
+     person's `meals_labeled.csv`, which `meal_response` writes. My `post()` ran them the other way round, so
+     `lifestats` found no labels and dropped the rows: 47 / 50 rows per draw instead of 51 / 54. Proved by file
+     times on nr4's draw 1 — `life_stats.csv` 20:10:59, the person's `meals_labeled.csv` 20:11:06. MODEL_GUIDE's
+     own "Running it" had the right order; the job template I copied forward did not, and **nothing failed** —
+     a missing row is not an error, it is just not scored. Found only because regenerating MODEL_GUIDE § 10
+     produced 63 rows where the guide documented 70.
+     **WHAT IT DID AND DID NOT DAMAGE.** Every comparison today was PAIRED within one `score.py` call, so both arms
+     lost the same rows and the verdicts stood as comparisons — on a reduced instrument, missing exactly the
+     meal-appearance rows the candidates could move. Re-checked on the full set (job 559, with nr2 re-simulated
+     because its traces had been dropped): nr3 vs nr2 tier 1 +0.0046 / score **−0.0105** (was −0.0091), nr4 vs nr3
+     tier 1 **−0.0161** / score −0.0024 (was −0.0038). **Neither adoption changes.** Absolute scores from 540-558
+     are NOT comparable to anything on the full set.
+     **THE GATE THAT WOULD HAVE CAUGHT IT AT JOB 540**: assert that every scored arm's `compare_life.csv` carries
+     the four pulse rows (job 559's G1). A scorecard that can lose rows without failing needs a ROW-COUNT gate,
+     not only a wiring gate — the same family as L 806 (a summary file is not proof of success) and L 692 (a
+     changed row set changes the score).
+     **AND THE AUDIT'S LAST THREE (job 559):** `unl_mult` 0.735 is CLOSED (tier 1 +0.0498, score +0.0141, level
+     −6.2 mg/dL as predicted); `pump_off` and `kabs_m` are OPEN TRADES — each brings change-response TIR back
+     toward the field (1.19 → 1.04 and 1.02), which ground rule 9 prioritises, and each pays for it (`pump_off`
+     a resolved +0.0072 on the cohort score; `kabs_m` a change-response t70 of 1.63 against 1.30). Both go to Pete.
+     **L 813's audit outcome in full:** of five candidates closed by a refit that no longer exists, two passed and
+     were adopted (`si_norm` 1.0, the life modulators), one is an unseparated alternative (`act_frag`), one failed
+     on its own merits (`unl_mult`), and two are trades (`pump_off`, `kabs_m`). None failed for the reason the
+     record had given.
+
+817. **`nr5`: THE PERSON'S OWN PUMP SUSPENDS ON, ADOPTED BY PETE BECAUSE IT IS MEASURED — and it puts the change half
+     back inside the original cumulative bar.** Pete, 2026-12-03: "we should adopt pump off because it's a real
+     measured thing". `pump_off` (B16) is clock-keyed Poisson suspends at lnN(0.234, 0.60)/day with duration and
+     onset from the donors' own clock shares, measured on 7,302 donor episodes (L 699-710). Closed at L 710 because a
+     `resid_m` refit reversed its tier-1 gain; that refit no longer exists (L 813).
+     **IT FAILS THE OVERALL-FIT BAR AND THE COST IS IN GLUCOSE SHAPE, NOT OUTCOMES.** Against nr4 over 10 paired draws
+     on the full row set (job 559): tier 1 −0.0016 [−0.0124, +0.0098] level, score **+0.0072 [+0.0006, +0.0141]
+     worse**. Decomposed per row, paired within seed: tier 1 net slightly BETTER (weighted −0.064; 8 rows closer, 5
+     further), tier 2 the whole cost (+0.673; 19 rows further, 13 closer), tier 3 +0.136, mostly small-n Libre 3.
+     Suspends withhold insulin and inject high excursions, so `bg_cv` 35.70 → 36.13 against the donors' 34.65 (worse
+     on 9 of 10 draws), with `bg_skew` and day-to-day structure following. **State a match on ONE row as one row:**
+     I first summarised it as "matches the donors but worse on the cohort", which read as two different targets to
+     Pete — both are twins against donors, one statistic against the weighted 67.
+     **WHAT IT BUYS.** Mean glucose **151.40** against the donors' 151.41 (nr4 150.07) — partly mechanical, since
+     suspends withhold insulin and nr4 ran 1.3 low, but the behaviour that does it is the donors' own. And the change
+     half: level-adjusted mean **1.10**, TIR **1.04**, t70 1.40, t54 1.03 against nr4's 1.18 / 1.19 / 1.30 / 1.05 —
+     the twins now move TIR ~96% as much as the field for the same settings edit, where nr4's moved ~84%.
+     **THE CUMULATIVE BAR GOES BACK TO 1.13, not forward to 1.19.** L 815 loosened the ceiling to the level nr4
+     reached. nr5 is back inside the original bar (within 0.10 of nr2's 1.03), so the ceiling is restored rather than
+     the loosened one ratcheted forward — a ceiling that only ever moves to wherever the last adoption landed is no
+     ceiling.
+     Over 10 draws nr5 scores **0.384 ± 0.029**, tier 1 **0.195 ± 0.038** (`tools/scorecard.py`, which refuses an arm
+     missing the pulse rows). MODEL_GUIDE regenerated on it; the regeneration of nr4 earlier the same day had deleted
+     the guide's "Running it" block with the span it replaced, restored here.
+
+818. **THE REFERENCE IS THE CODE'S DEFAULTS.** Pete asked why `kabs` and `kabs_m` were two names: they are one
+     quantity, the second an experiment hook because `--set` cannot reach `BodyParams`. The same pattern meant the
+     defaults were NOT the reference — `rcl_mult` and `unl_mult` lived in nr5's `--set` string, `act_frag` and
+     `flow_sd` defaulted ON while the reference ran them off, and `pump_off`, `site_clock` and `gb_own` were opt-in —
+     so "run it with defaults" built a body nobody validates, and the reference had to be reassembled from an
+     18-name command line (how nr2 carried two inert residual keys). Folded: `egp_share` 0.62, `rcl` x0.16667 (applied
+     after calibration exactly where World applied it), `unl_mult` 1.05, `pro_onset` N(60, 20) − 15, `graze_keep` 0,
+     `flow_sd` 0, `act_frag` off, `site_clock` / `pump_off` / `gb_own` on, the nr2 templates as the default file.
+     **Two traps in a fold, both handled.** (1) A folded MULTIPLIER must not survive as a hook: 0.16667 on an
+     already-cut default is 1/36, so an old command would silently build a different body. `rcl_mult` and
+     `pro_onset_add` now accept only the reference's own value (a no-op) and raise on any other. (2) Replacing a random
+     draw by a constant shifts every later draw: the old U(0.7, 0.9) for `egp_share` is still TAKEN and discarded, so
+     each person's stream stays where the measured arms had it. **Gate: 16 of 16 people bit-identical in `truth.bg`**,
+     the frozen nr5 tree with its full command against the new tree with `--enable rc_own` alone. Next, separately
+     gated: delete the dead experiment hooks (`kabs_m` first).
+
+819. **26 DEAD EXPERIMENT SWITCHES DELETED WITH THEIR CODE — ~280 lines, 248 → 218 options, bit-identical at the
+     defaults.** The rule for what goes: an off-by-default branch whose experiment is recorded as declined, null or
+     closed — `kabs_m`, `meal_lag`, `ge_beta`, `sg_rate`(+tau), `sg_km`/`sg_g0`, `sg_h_lo`(+ins), `cr_tau_off`,
+     `kappa_ins`, `ge_split`, `ge_spare`, `ex_up_mult`, `meal_slow`, `meal_wave2`(+delay), `pro_g_own`, `pro_shift`,
+     `ov_dur_own`, `act_rho`, `unent_light`, `unent_split`, `entry_size_b`, `ex_dur_cap`, `met_own` — and the fields,
+     ODE branches and trait plumbing only they used. What stays: every ablation switch for an on-by-default component
+     (switchability is this role's goal, not clutter) and the hooks the overlay documents as usable tools. Gate: 16 of
+     16 people bit-identical in `truth.bg` against the published L 818 tree. **A deleted switch must be REFUSED, not
+     ignored**: `--set kabs_m=1.14` on the new tree would otherwise run as its own control with no error — the L 554 /
+     655 signature — so `cohort.py` carries a `REMOVED` set and stops with a pointer to the frozen tree. The open
+     `kabs_m` trade survives as a question about `kabs`'s DEFAULT (0.05 against Dalla Man's 0.057), one name for one
+     quantity.
+
+820. **`kabs` STAYS 0.05: Dalla Man's 0.057 as the code default is cohort-level and moves the change response AWAY
+     from the field, and the published value is too weak an anchor to outweigh that (Pete 2026-12-03).** Job 560,
+     frozen tree with `kabs` 0.057 as the dataclass default against nr5, 10 paired draws: tier 1 +0.0022
+     [−0.0087, +0.0122], score −0.0030 [−0.0089, +0.0030], both including 0; mean glucose 151.40 → 150.70, t70
+     1.70 → 1.75. Change half, 588 e-pool events against `pqe1`, level-adjusted: mean 1.10 → 1.16, TIR 1.04 →
+     **1.14** (past the 1.13 ceiling), t70 1.40 → 1.51, t54 1.03 → 1.03 — every row that moves, moves away.
+     **It does NOT reproduce the `kabs_m` arm (L 813: change TIR 1.02)**, because a dataclass default also reaches
+     `person.py`'s calibration probes (`_probe_csf_effective` / `_probe_cr_true` build a `Parcel` from `bp.kabs`),
+     where the hook applied after calibration — so the carb sensitivity is calibrated against the faster gut and
+     the two are different bodies. A post-calibration hook and the default it stands for are not interchangeable;
+     measure the default itself before adopting. **Why the literature value does not win by default:** it was
+     identified in non-diabetic adults on a standardized lab meal, it is the gut step after Dalla Man's own
+     nonlinear stomach (two first-order steps in series trade off, so it is meaningful only beside their kmax
+     0.056, not beside our kcal-saturating stomach), our notes carry it "[unverified against Table 1]", and the
+     same model family's T1D simulator uses 0.021–0.58 (median 0.155) while ReplayBG's T1D prior is 0.0043 — a
+     ~100x range in which 0.05 against 0.057 is invisible. 0.05 is no better identified (fitted to labels since
+     redefined, L 626; the labelled duration moves x0.999 between them, L 627), so the change half is the only
+     discriminating measurement and it favors 0.05. The code comment now says so.
+
+821. **nr5's t70 change ratio 1.40 means the twins' low time moves LESS than the field's (field / twin: +2.00
+     against +1.43 per log-unit of insulin), it is not resolved (90% CI [0.74, 2.35]), and what there is of it
+     sits with the donors who have the most lows, not with one kind of edit.** Read off `pqe1` on disk, no new
+     compute (`runs/2026-12-03-additive-split/t70_split.py`, `t70_rtm.py`). (1) **Not regression to the mean**:
+     edits react to the recent past (corr(x, pre t70) −0.145), but adding each row's own pre value to the field fit
+     moves t70 1.40 → 1.32 and TIR 1.03 → 1.11 — small, and TIR's goes the other way. (2) **Not one edit type**:
+     every split is > 1 — basal/ISF-only 1.16, CR 1.66, target 2.08 (n 111) — with CIs that overlap. (3) **By the
+     donor's pre-edit low time the two sides differ in shape**: the field's t70 response is +0.37 / +1.78 / +4.15
+     across terciles (×11), the twins' +1.16 / +1.38 / +1.85 (×1.6), and the twins' own baseline is compressed
+     toward the middle in the same terciles (1.06 / 1.73 / 3.39 against the donors' 0.32 / 1.76 / 4.34). So twins
+     of low-prone donors are not low-prone enough and respond too little, twins of rarely-low donors have too many
+     lows and respond too much — L 744's per-person compression, on the low side. The field's terciles are sorted on
+     its own noisy pre value, which exaggerates their spread, so read the ×11 as an upper bound. (4) Direction is
+     asymmetric the opposite way on the two sides — the field's t70 moves on insulin CUTS (+1.91, twin +0.63) and
+     not on additions (−0.20, twin +1.51) — which may be treatment behavior or selection; not separable here.
+     No component is indicated; a candidate would have to raise per-person low-side spread, and TIR (1.03) is the
+     row Pete weights for change prediction.
+
+822. **Pre-emptive low defense is a measurable personal trait, the twins carry about a third of its spread, and it
+     explains little of their low-side compression** (Pete 2026-12-03: "reaction to lows and how aggressively people
+     try to prevent them is very much an individual trait"; job 561, `runs/2026-12-03-additive-defense/`). In code the
+     REACTIVE traits come from the donor (`treat_thr`, `treat_grams`) and every PRE-EMPTIVE one is a population draw
+     (`pro_onset`, `pro_grams`, `p_retreat`, `low_alert`, `p_wake_alarm`, `behavior.py:378-385`). Instrument: quiet
+     falls (no carb entry or user bolus in 2 h, CGM crossing down through 110 with a 15-min change <= -10, one per
+     hour), and per fall the mean ICE over the next 30 min — the BRAKE, unlogged eating plus counter-regulation — and
+     whether CGM reaches < 70 within 45 min. Twins use the donors' own ICE recipe (`ice_gen/extract.py`: v +
+     ISF_tdd x absorbed, ISF from the person's own TDD); Loop's `candidateICE` uses the settings ISF and is NOT
+     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** brake p10/50/90
+     17.7 / 35.4 / 52.8 mg/dL/h, split-half rho **0.85** (odd / even days), against own t70 −0.29 (−0.31 partial on
+     TDD; −0.30 cross-half). Dividing by ISF over-corrects (rho −0.86 with ISF), so keep mg/dL/h. **Twins (one nr5
+     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** brake median 30.7 against 36.0; twin vs own donor rho +0.36,
+     **+0.29 partial on TDD**. By donor-brake tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
+     about a third of the spread. But the low-time consequence is small: t70 donors 2.26 / 2.65 / 0.87 against twins
+     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's brake.
+     So keying `pro_onset` to the donor would sharpen a real trait and close little of L 821's per-person low-side
+     compression (twin-donor t70 rho 0.38 here). The brake is not pure behavior — counter-regulation and insulin-model
+     error sit in the same ICE — so a fitted `pro_onset` would also absorb those.
+
+823. **Per-person body parameters below ISF are NOT recoverable from a closed-loop record; ISF's magnitude is.**
+     (Pete 2026-12-03 asked whether the twins should take the body's specific parameters fitted from each donor's
+     record instead of going through surrogates like ISF and carb sensitivity. Tested on the twins first, where truth
+     is known: `runs/2026-12-03-additive-identify/`, jobs 564-565, the nr5 `tmpl_cycle` arm `df_nr5`, 168 x 28 days.)
+     Every estimator reads only what a donor record holds — CGM, delivered insulin, logged entries, user boluses — and
+     is compared with the twin's own body by an open-loop probe. Spearman rho against truth, split-half odd/even day:
+     | quantity (true spread) | estimator | vs truth | split-half |
+     |---|---|---|---|
+     | insulin response SIZE (ISF) | 30-min fasting blocks, dG on Loop-curve activity | **+0.82** | — |
+     | insulin action timing (peak 106 +- 14 min) | same blocks, best-fitting curve peak | +0.19 | +0.65 |
+     | same | carbless user corrections (L 726's field route) | +0.01 (n 15) | — |
+     | gastric emptying (`kempt`; ra peak 66 +- 14 min) | ICE centroid after isolated entries >= 20 g | +0.23 | +0.36 |
+     | rise at zero insulin (18.5 +- 8.6 mg/dL/h) | zero-delivery runs >= 90 min, raw / ICE-adjusted | −0.08 / +0.01 | +0.49 |
+     The failures are VALIDITY failures, not sample size: the timing estimator is stable (split-half 0.65) and still
+     tracks truth at 0.19, i.e. it converges on something else — it rises with the number of fasting blocks (+0.41),
+     which is behavior. Within formulation it is +0.02 / +0.25 / +0.47 (fiasp / lispro / lyumjev). Corrected for its
+     own reliability the ceiling at unlimited data is ~0.21 for timing and ~0.32 for emptying, so a donor's four
+     months instead of 28 days does not rescue either. Carbless user corrections are too rare to fit per person (15 of
+     168 twins have >= 3 in 28 days). Zero-delivery runs are mostly Loop's own zero temps at glucose ~85
+     (window median), selected by falling glucose, so they measure the controller's response, not the body at rest.
+     And these are the EASY case: the twins have no model error, and real donors add unlogged-eating structure the
+     estimators already cannot separate. **Rule: per-person fits stop at the response size; timing, emptying and the
+     zero-insulin balance stay population draws with their evidence.** Recheck if a record ever carries an exogenous
+     perturbation (a clamp, a standardized meal test, a deliberate suspend).
+
+824. **On the same edits with one scorer, the additive model is the weakest of the three tools at RANKING edits and
+     sits between the others on SIZE; replay ranks best and overstates size most** (Pete 2026-12-03;
+     `runs/2026-12-03-additive-identify/three_tools.py`). 269 e-pool settings edits on 227 donors common to nr5
+     (`pqe1`), ice's current base generator (`pssq9lkimuig1.25gl90_160pB`, five trainings averaged, predicted from
+     the pre-edit window) and fixed-ICE replay (from the same ice files). The two scorers' field changes agree
+     exactly (r 1.00). Size is additive's structural design (field response per log-unit insulin with need shift,
+     CR, target and pre level as covariates, over the tool's), 1 = right, > 1 = the tool moves too little:
+     | | Pearson r: additive / generator / replay | size field/tool: additive / generator / replay |
+     |---|---|---|
+     | mean | 0.35 / 0.38 / **0.51** | 1.44 / **0.97** / 0.58 |
+     | TIR | 0.14 / 0.25 / **0.34** | **0.99** / 0.79 / 0.62 |
+     | t70 | 0.23 / 0.41 / **0.46** | 1.95 / **1.20** / 0.43 |
+     | t54 | 0.12 / 0.20 / **0.29** | **0.91** / 0.34 / 0.11 |
+     Paired on the same donor-bootstrap draws (90% CI), additive ranks below replay on every row (mean −0.16
+     [−0.23, −0.09], TIR −0.20, t70 −0.22, t54 −0.16) and below the generator on t70 (−0.18 [−0.31, −0.05]), with
+     TIR (−0.12 [−0.25, +0.01]) borderline. On size it is the closest on TIR and t54 and under-moves mean and t70; the
+     generator is closest on mean and t70; replay overstates every row, t54 ~9x. **This subset reads nr5's size
+     worse than the full 580 edits do** (mean 1.11 / TIR 1.03 / t70 1.47 there), so quote a pool's own ratio with
+     its event set. Why additive ranks worst: its prediction comes from a twin rebuilt from the donor's traits, while
+     the generator and replay both start from the donor's own pre-edit weeks — per-person information additive does
+     not carry (L 744, 821, 823). The lever for its ranking is therefore per-person state, not the body's response.
+
+825. **Starting each twin from its donor's pre-edit settings and recent state does NOT close the ranking gap of
+     L 824** (Pete 2026-12-04; job 566, `change_e/arm3.py`, `runs/2026-12-03-additive-identify/state_cols.py`).
+     Two arms against nr5's `pqe1` on the 588 e-pool events, same seeds, tree and templates, every run different
+     from `pqe1` (1176 of 1176): `sse1` runs the twin at the settings actually in force before the edit (the
+     template's differ by > 10% for 18-20% of edits), and `ste1` adds the donor's state over the 28 days before
+     the edit — TDD, carb grams and entries per day, user boluses per day as ratios to the whole record (clipped
+     0.5-2), and the quiet-night glucose shift added to `gb_own` (582 of 588 events usable). Full 580 edits, size
+     field/twin (1 = right) and rho:
+     | | mean | TIR | t70 | t54 |
+     |---|---|---|---|---|
+     | pqe1 | 1.11 / +0.33 | 1.03 / +0.18 | 1.47 / +0.16 | 1.04 / +0.13 |
+     | sse1 | 1.37 / +0.31 | 1.27 / +0.15 | 1.44 / +0.18 | 1.07 / +0.05 |
+     | ste1 | 1.14 / +0.33 | 1.10 / +0.15 | 1.21 / +0.14 | 1.22 / +0.06 |
+     On L 824's 269 common edits, Pearson r for pqe1 / sse1 / ste1 is mean 0.35 / 0.38 / 0.41, TIR 0.14 / 0.17 /
+     0.18, t70 0.23 / 0.20 / 0.17, t54 0.12 / 0.07 / 0.07. Paired on the same bootstrap draws, ste1 − pqe1 is mean
+     +0.06 [−0.02, +0.13], TIR +0.04 [−0.04, +0.14], t70 −0.07 [−0.15, +0.03], t54 −0.05: no row excludes 0, the
+     central-tendency rows gain a little and the low-side rows lose a little. Against the generator ste1 ties on
+     mean (+0.03) and stays below on TIR (−0.07) and clearly on t70 (−0.25 [−0.35, −0.12]); replay still leads on
+     every row. Settings alone (`sse1`) move the size AWAY from the field (TIR 1.03 -> 1.27, past the 1.13
+     ceiling) and the state brings it back (1.10). **So L 824's "the lever is per-person state" is refuted for
+     state as summary rates**: what the generator and replay carry that the twin does not is the donor's actual
+     pre-edit glucose and ICE trajectory, not their settings or their 28-day averages. `arm3.py` stays as a tool
+     (`ARM_ABSSET`, `ARM_STATE`; both off reproduces `pqe1` bit for bit); nothing is adopted.
+
+826. **Meal-detection headroom (Pete 2026-12-05, ledger O4; jobs 582, 583, 585, 587, 588;
+     `runs/2026-12-05-additive-headroom`).** A plant-side oracle (`behavior.py`: `oracle_k`, `oracle_size`, `oracle_p`,
+     `oracle_fa_day`) enters each meal the person did not enter, k min late, dated to the true start; Loop doses on its
+     own. On the 168 pilot twins × 2 draws, `weight_cal`, no entries: ΔTIR +4.1 / +4.3 at k = 0 (stock / gr2), +2.2 /
+     +2.4 at 30, +0.8 at 90, Δt<70 +0.5 → +0.2; size error up to ±50 % or a typical size is inside the CI from 30 min.
+     Against the needs dial (job 588) at equal Δt<70, detection pays to ~90 min on stock and ~30 min on gr2, whose dial
+     is twice as cheap; eda's detector A loses to the dial on both because of its false alarms (alone: ≈ 0 TIR, +0.3
+     t<70). Body dependence (job 587): meal speed ×0.7 / ×1.4 and insulin potency ×1.3 move ΔTIR ≤ 0.8; potency adds
+     ~0.2 to Δt<70. **Traps met:** the oracle first entered already-announced meals a second time (fixed 512652c0: only
+     `not meal.entered`); an arm script that never created its output dirs ran no arms and exited 0 (578 / 579 → 582 /
+     583); the scorer's `d*` glob caught the body-dependence dirs (`HR_DGLOB`, default `d[0-9]*`). **Limit:** the twins
+     lose 7.8 TIR from today's entries to none, the broad-bed replay 18.8 (E63): every ΔTIR here is a lower bound and
+     the twins' absolute GOALS levels (stress 69.1 stock) are optimistic against E63's 63.9.
+
+827. **Mechanisms as regimes (Pete 2026-12-05, TIDEPOOL-176; jobs 584, 589; `runs/2026-12-05-additive-statelog`).**
+     Held out by person, from CGM and insulin history: the hyperglycemia sensitivity drop (R² 0.88), insulin absorption
+     (0.79) and plasma insulin (0.58) are recoverable; meal appearance, total and post-meal sensitivity, fat sensitivity
+     and EGP partly (0.2–0.5); circadian, day-to-day, menstrual, illness, exercise and life drift not at all; HAAF only
+     between people. Loop's IOB / COB / RC / ICE add ≤ 0.05 R². Loop's own forecast (RMSE 32 / 54 / 88 at 30 / 60 /
+     120 min, reading low by +4.5 / +15 / +34, as in eda's field result) loses 23–39 % of its error to a correction
+     from history; every true state together removes only 3–4 mg/dL more, the best single ones ≤ 1 (meal appearance at
+     30 min, total sensitivity at 60–120, EGP at 60). The forecast headroom is in history, not hidden physiology.
+     `--export-forecast-curve` leaves `truth.bg` bit-identical (112 / 112).
+
+828. **Why the twins lose less to no entries than E63's replay (TIDEPOOL-185; jobs 593, 595, 596;
+     `runs/2026-12-05-additive-headroom/mac`, Mac, the box's pinned engine).** Of the gap (twins 7.8, replay 18.8),
+     about 2.2 was definition: O4's "none" kept the person's corrections and hand-dosed boluses, E63's `fa` drops every
+     user bolus. The new switch `no_user_bolus` (off by default, `world.py`; draws unchanged, actions dropped after the
+     decision, so the gate holds: 0 failures) gives the fully automated twin: 70.8 → 60.2 weighted median, paired −8.5
+     (stock) / −8.0 (gr2), TDD 39.9 → 32.0. The rest is not on the twin, as far as five tests reach. (1) Per event the
+     twins match the field on eda's excursion measure (`unannounced_field.py`): TIR lost to unannounced meal-like rises
+     3.13 against 3.2 weighted, 10.6 against 10.2 in the < 3 boluses/day stratum; rises per day and their size match,
+     the twins peak ~25 min later. (2) For an unannounced rise of a given size, the twins' Loop gives at least the
+     field's extra insulin above schedule over 4 h (in ISF mg/dL: 175 against 150 at a 60–80 rise) with the same
+     return. (3) Ablation, a1 → fully automated, paired: reference −8.46; no glucose-dependent insulin action
+     (`kappa_mult` 0) −8.19; `sg_mult` 0.5 −8.95; `insulin_potency` 1.3 −7.00; `ppr_a` 0 −7.44; `meal_k` 1.4 −8.43.
+     Glucose rises 2.5–3.0 mg/dL per U/day of insulin lost in every arm. Glucose-dependent clearance is NOT the
+     explanation I expected it to be; closing the 0.63 per-unit gap (potency) makes no entries cheaper, not dearer.
+     (4) The person's low-side eating halves (rescue + proactive 30 → 15 g/day), offsetting ~1.5 of the 7 U/day
+     removed. (5) E63's replay keeps insulin flat (43.3 → 42.0 U/day) while mean glucose rises 61 mg/dL; the twins' Loop
+     gives 18 % less with glucose up 18. Unmeasured, stated as the observation it is: the replay counterfactual keeps
+     the donor's realized ICE, which carries no clearance response to the higher glucose it produces. O4's headline on
+     the fully automated person: ΔTIR +4.8 / +4.5 at k = 0, +3.2 / +2.7 at 30, +2.1 / +1.6 at 60, +1.3 / +0.7 at 90
+     (stock / gr2); over the needs dial +2.0 / +1.7, +0.9 / +0.6, +0.2 / −0.3, −0.1 / −0.1. **Trap met:** an arm
+     queued on another machine "for speed" (10 min assumed, 2 min actual) splits arms from their control; time one arm
+     before splitting. Scorers: `nub_score.py`, `dial_ablate.py`, `field_excins.py`, `twin_excins.py`.

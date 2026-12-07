@@ -154,9 +154,6 @@ class World:
         _db = float(enable["dose_beta"]) if enable and _num(enable.get("dose_beta")) else 0.1
         if _db != person.body.dose_beta:
             person = copy.copy(person); person.body = person.body.scaled(dose_beta=_db)
-        if enable and enable.get("kappa_ins"):
-            # experiment (LESSONS 292): insulin-dependent κ (Best 1981)
-            person = copy.copy(person); person.body = person.body.scaled(kappa_ins=1.0)
         if enable and enable.get("ceiling_speed"):
             # experiment (LESSONS 150): the meal's own speed scales the stomach's energy ceiling
             person = copy.copy(person); person.body = person.body.scaled(ge_cap_speed=1.0)
@@ -167,21 +164,9 @@ class World:
             # experiment (LESSONS 301): the energy ceiling × m for everyone, the person's spread kept (Km fixed, so kempt follows)
             person = copy.deepcopy(person); m_ = enable["ge_kcal_mult"]
             person.body = person.body.scaled(ge_kcal_max=person.body.ge_kcal_max * m_, kempt=person.body.kempt * m_)
-        if enable and _num(enable.get("ge_beta")):   # Elashoff power-exponential emptying shape (L 591)
-            person = copy.copy(person); person.body = person.body.scaled(ge_beta=float(enable["ge_beta"]))
-        if enable and _num(enable.get("kabs_m")):
-            # GUT absorption alone, unlike `meal_k` which scales emptying with it (L 627). The default 0.05 was
-            # calibrated to the donors' LABELLED small pulses, a target the stale-label fix moved (L 626); Dalla Man
-            # identifies 0.057 and UVA/Padova 0.21 +/- 0.21. kabs sets the appearance TAIL, so it is the lever for
-            # the corrected duration and peak-height rows that gastric order barely touches.
-            person = copy.deepcopy(person)
-            person.body = person.body.scaled(kabs=person.body.kabs * float(enable["kabs_m"]))
         if enable and _num(enable.get("ge_kcal")):
             person = copy.deepcopy(person)        # gastric-emptying energy ceiling, kcal/min (the body and behavior both read it)
             person.body = person.body.scaled(ge_kcal_max=enable["ge_kcal"])
-        if enable and _num(enable.get("rcl_mult")):
-            person = copy.deepcopy(person)        # renal clearance above threshold: Hovorka 0.003/min (default) vs UVA/Padova
-            person.body = person.body.scaled(rcl=person.body.rcl * enable["rcl_mult"])   # ke1 0.0005 on Gp ≈ ×1/6 (evidence/01 §4.3)
         if enable and _num(enable.get("ge_mult")):
             person = copy.deepcopy(person)        # scales the person's emptying (Vmax and kempt together, Km fixed): centre of
             b = person.body                       # the between-person distribution, inside evidence/09's 2–5 kcal/min
@@ -253,7 +238,7 @@ class World:
                 self.mod_traits.circ_swing = enable["circ_swing"]
                 self.mod_traits.circ_low = float(np.clip(1.0 - enable["circ_swing"] * (1.0 - self.mod_traits.circ_raw), 0.4, 1.0))
         self.enable = dict(exercise=True, site_failure=True, pump_faults=True, compression=True, behavior_defense=True, graze=True,
-                           perfect_person=False, fat=True, lipohypertrophy=True)
+                           perfect_person=False, fat=True, lipohypertrophy=True, no_user_bolus=False)
         if enable: self.enable.update({k: v for k, v in enable.items() if k in self.enable and isinstance(v, bool)})
         if enable and enable.get("si_var_own"):
             # the residual in a form insulin acts on (LESSONS 543): the intraday log-SI OU (B4 slot), its size per person from
@@ -277,17 +262,10 @@ class World:
         person.traits["entry_win"] = bool((enable or {}).get("entry_win", True))      # default since 2026-10-19 (LESSONS 345)
         # per-person aerobic capacity from the donor's own recorded workout intensity instead of the lnN(9, 0.25)
         # prior, for the donors who record them (templates.add_metmax_own; L 631)
-        person.traits["met_own"] = bool((enable or {}).get("met_own", False))
         self.beh_traits = person.traits.get("behavior") or sample_behavior_traits(r_beh, person)
         if person.traits.get("beh_set"):     # diagnostic trait overrides carried on the Person (the plant runs in its own process)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             for k_, v_ in person.traits["beh_set"].items(): setattr(self.beh_traits, k_, v_)
-        if enable and _num(enable.get("meal_slow")):
-            self.beh_traits.meal_slow_frac = enable["meal_slow"]
-        if enable and _num(enable.get("meal_wave2")):      # A10c second gastric wave (L 573)
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.meal_wave2 = float(enable["meal_wave2"])
-        if enable and _num(enable.get("meal_wave2_delay")):
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.meal_wave2_delay = float(enable["meal_wave2_delay"])
         if enable and _num(enable.get("main_w")):
             self.beh_traits.main_weight = enable["main_w"]
         if enable and _num(enable.get("meal_fast")):
@@ -304,8 +282,6 @@ class World:
             self.beh_traits.meal_drink_share = float(enable["meal_drink_share"])
         if (enable or {}).get("count_brazeau", True):   # default since 2026-10-19 (Brazeau 2013; LESSONS 304); --disable count_brazeau
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.count_size = "brazeau"   # LESSONS 146
-        if enable and _num(enable.get("pro_shift")):
-            self.beh_traits.pro_onset = self.beh_traits.pro_onset + float(enable["pro_shift"])   # LESSONS 126
         if enable and enable.get("own_clock"):
             self.beh_traits.own_clock = True
         if enable and _num(enable.get("clk_sd_mult")):      # within-person meal-clock regularity (L 731)
@@ -320,14 +296,20 @@ class World:
             self.beh_traits.corr_x_beta = float(enable["corr_x_beta"])     # experiment (LESSONS 539)
         if enable and enable.get("corr_rec_gate"):
             self.beh_traits.corr_rec_gate = True       # experiment (LESSONS 538)
-        if enable and enable.get("site_clock"):
-            self.beh_traits.site_clock = True          # experiment (LESSONS 523)
-        if enable and enable.get("pump_off"):
-            self.beh_traits.pump_off = True            # B16, the person's own pump suspend (L 700)
+        # both default ON since L 818; the switches remain so an ablation can turn each OFF
+        if enable is not None and "site_clock" in enable:
+            self.beh_traits.site_clock = bool(enable["site_clock"])      # LESSONS 523
+        if enable is not None and "pump_off" in enable:
+            self.beh_traits.pump_off = bool(enable["pump_off"])          # B16, the person's own pump suspend (L 700, 817)
         if enable and _num(enable.get("pump_off_rate")):
             self.beh_traits.pump_off_rate = float(enable["pump_off_rate"])
         if enable and _num(enable.get("announce_mult")):
             self.beh_traits.announce_mult = float(np.clip(enable["announce_mult"], 0.0, 1.0))
+        for k_ in ("oracle_k", "oracle_min_g", "oracle_typ_meal", "oracle_typ_snack", "oracle_abs_h", "oracle_from", "oracle_p", "oracle_fa_day", "oracle_fa_g"):
+            if enable and _num(enable.get(k_)):          # meal-detection headroom (goal 2026-12-05)
+                setattr(self.beh_traits, k_, float(enable[k_]))
+        if enable and enable.get("oracle_size") is not None:
+            self.beh_traits.oracle_size = {0: "exact", 30: "e30", 50: "e50", -1: "typ"}[int(enable["oracle_size"])]
         if enable and enable.get("meal_gap_gev") is False:
             self.beh_traits.meal_gap_gev = False
         if enable and _num(enable.get("count_sd_mult")):
@@ -366,47 +348,16 @@ class World:
             self.beh_traits.pro_glc = enable["pro_glc"]
         if enable and enable.get("ge_full_kcal"):
             self.beh_traits.ge_full_kcal = True
-        if enable and enable.get("unent_light"):
-            self.beh_traits.unent_light = True
-        if enable and enable.get("unent_split"):
-            self.beh_traits.unent_split = True
-        if enable and _num(enable.get("entry_size_b")):
-            self.beh_traits.entry_size_b = enable["entry_size_b"]
         if enable and enable.get("ex_mets"):
             self.beh_traits.ex_mets = True
-        if enable and enable.get("ex_dur_cap"):      # C5 intensity capped by session length (LESSONS 554)
-            self.beh_traits.ex_dur_cap = True
         if enable and "ex_cap_fit" in enable:        # that cap + METmax raised to what the person's sessions need.
             # Honour an explicit False: the trait defaults True since 2026-11-01, and a set-True-only branch made
             # `--disable ex_cap_fit` a silent no-op, so the previous reference could not be reproduced (L 580)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             self.beh_traits.ex_cap_fit = bool(enable["ex_cap_fit"])
-        if enable and _num(enable.get("meal_lag")):    # gastric lag phase, minutes (L 595)
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.meal_lag = float(enable["meal_lag"])
-        if enable and enable.get("pro_g_own"):       # proactive snack size from the donor's own low-onset pulse (L 588)
-            # the assignment happens HERE, not in sample_behavior_traits: that has already returned by now, so a
-            # flag-only branch there would never fire (the ex_cap_fit / ov_dur_own wiring bug, L 580, 586)
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.pro_g_own = True
-            if np.isfinite(self.beh_traits.low_pro_g):
-                from .behavior import LABEL_PRO_F
-                g0 = self.beh_traits.pro_grams
-                self.beh_traits.pro_grams = float(np.clip(self.beh_traits.low_pro_g * LABEL_PRO_F, 6.0, 40.0))
-                # the donors eat bigger AND less often at a low (0.548 pulses/h below 80 at 30 g against the twins'
-                # 0.672 at 24 g), holding ~16.4 g/h; sizing alone raised the carbohydrate ~25% and the TDD gap with
-                # it (L 588), so the refractory stretches by the same factor to conserve grams per hour below 80
-                if self.beh_traits.pro_carb_fix and g0 > 0:
-                    self.beh_traits.pro_refractory = float(np.clip(
-                        self.beh_traits.pro_refractory * self.beh_traits.pro_grams / g0, 10.0, 240.0))
-        if enable and "ov_dur_own" in enable:        # override length from the donor's own spread (L 586); default True
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.ov_dur_own = bool(enable["ov_dur_own"])
         if enable and _num(enable.get("ex_min")):        # usual session length, minutes (L 567)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             self.beh_traits.ex_minutes = float(self.beh_traits.ex_minutes * enable["ex_min"] / 40.0)
-        if enable and _num(enable.get("act_rho")):       # day-to-day persistence of everyday activity (L 584)
-            self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.act_rho = float(enable["act_rho"])
         if enable and _num(enable.get("ex_headroom")):   # METs of capacity above the usual session (L 564)
             self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.ex_headroom = float(enable["ex_headroom"])
         if enable and enable.get("sleep_own"):
@@ -470,16 +421,15 @@ class World:
             self.beh_traits.p_log_pro = enable["p_log_pro"]
         if enable and _num(enable.get("p_log_rescue")):
             self.beh_traits.p_log_rescue = enable["p_log_rescue"]
-        if enable and _num(enable.get("pro_onset_add")):
-            # pro_onset_add (experiment, LESSONS 791, Pete 2026-12-03): shift the PRE-EMPTIVE onset, the
-            # projected glucose below which the person snacks before a low. mg/dL, NEGATIVE = acts later and
-            # less often = more low time. It is the largest low-side lever in the model (1.44-1.58 events/day,
-            # 80-86% of the twins' low-side treatment volume) and the least constrained: `pro_onset` is a
-            # COHORT fit N(60, 20) "fitted to the donors' lows" (L 409), made when those lows came from
-            # `resid_m`, and a donor record cannot tell a pre-emptive snack from any other unbolused entry,
-            # so it has no donor counterpart. Stale for a drift-free body by L 785's argument.
-            self.beh_traits = copy.deepcopy(self.beh_traits)
-            self.beh_traits.pro_onset = float(self.beh_traits.pro_onset) + float(enable["pro_onset_add"])
+        # `rcl_mult` and `pro_onset_add` were FOLDED into the defaults on 2026-12-03 (L 818): renal clearance at
+        # UVA/Padova's level (x0.16667, applied after calibration in person.py, where this used to apply it) and the
+        # pre-emptive onset shifted -15 mg/dL in the draw (behavior.py). Keeping them as hooks would silently change
+        # their meaning -- 0.16667 on an already-cut default is 1/36. An old config carrying the value the reference
+        # ran is a no-op here; ANY OTHER value is a body this tree cannot build, so it fails instead of mis-running.
+        for k_, v_ in (("rcl_mult", 0.16667), ("pro_onset_add", -15.0)):
+            if enable and _num(enable.get(k_)) and float(enable[k_]) != v_:
+                raise ValueError(f"{k_}={enable[k_]} cannot run on this tree: it is folded into the default ({v_}) "
+                                 f"since L 818. Use the frozen tree that arm was measured on.")
         if enable and _num(enable.get("unl_mult")):
             # direct refit hook (L 603): `unl_mult` was readable only through the off-by-default `unl_own`
             # experiment and only from the template, so `--set unl_mult` was a silent no-op
@@ -543,8 +493,6 @@ class World:
         # C1 / C2 sizes against T1DEXI (experiment, off; LESSONS 494): ex_up_mult scales the insulin-independent uptake
         # (ex_uptake, a [J] median), ex_alpha sets the acute SI boost per unit intensity (Romeres 2021: 2.0). Both reach the
         # activity-carbs probe, so the person still eats for the activity their body now spends
-        if enable and _num(enable.get("ex_up_mult")):
-            person.body = person.body.scaled(ex_uptake=person.body.ex_uptake * enable["ex_up_mult"])
         self.ex_alpha = float(enable["ex_alpha"]) if enable and _num(enable.get("ex_alpha")) else None
         # C2 saturating in intensity, k 0.1 (default since 2026-10-23, LESSONS 495; --set ex_sat=0 restores the linear α·Y)
         self.ex_sat = float(enable["ex_sat"]) if enable and _num(enable.get("ex_sat")) else 0.1
@@ -553,7 +501,7 @@ class World:
             person.body = person.body.scaled(ex_abs=True)
         if (enable or {}).get("ex_post"):    # experiment (LESSONS 507): exercise boost on insulin's action, not its input
             person.body = person.body.scaled(ex_post=True)
-        self.act_frag = bool((enable or {}).get("act_frag", True))     # default since 2026-10-18 (Pete, LESSONS 163)
+        self.act_frag = bool((enable or {}).get("act_frag", False))    # OFF since L 818 (the reference ran it off; L 814: an ALTERNATIVE to si_norm 1.0, not a companion)
         # posture (LESSONS 163; --disable posture): insulin clamps, the PK's reference, are done supine; sitting up cuts
         # subcutaneous blood flow 29–47% and insulin absorption 19–44% (Hildebrandt 1985, 17 patients with diabetes).
         # Awake = upright: absorption × (1 − p), p per person U(0.19, 0.44) on its own stream; asleep = supine
@@ -728,14 +676,7 @@ class World:
         if enable and enable.get("counterreg") is False: bp = bp.scaled(cr_max=0.0)
         if enable and _num(enable.get("cr_mult")): bp = bp.scaled(cr_max=bp.cr_max * enable["cr_mult"])   # LESSONS 166
         if enable and _num(enable.get("ge_order")): bp = bp.scaled(ge_order=int(enable["ge_order"]))  # L 617
-        if enable and _num(enable.get("sg_h_lo")): bp = bp.scaled(sg_h_lo=float(enable["sg_h_lo"]))  # A1b below basal (L 596)
         if enable and _num(enable.get("sg_kappa")): bp = bp.scaled(sg_kappa=float(enable["sg_kappa"]))  # insulin-independent uptake saturation (L 637)
-        if enable and _num(enable.get("sg_km")): bp = bp.scaled(sg_km=float(enable["sg_km"]))            # smooth (MM) form of the same term (L 641)
-        if enable and _num(enable.get("sg_g0")): bp = bp.scaled(sg_g0=float(enable["sg_g0"]))            # its full-strength threshold (L 641)
-        if enable and _num(enable.get("sg_rate")): bp = bp.scaled(sg_rate=float(enable["sg_rate"]))      # A1e rate-keyed restoring force (L 642)
-        if enable and _num(enable.get("sg_rate_tau")): bp = bp.scaled(sg_rate_tau=float(enable["sg_rate_tau"]))  # its averaging window (L 642)
-        if enable and "sg_h_lo_ins" in enable: bp = bp.scaled(sg_h_lo_ins=bool(enable["sg_h_lo_ins"]))   # L 599
-        if enable and _num(enable.get("cr_tau_off")): bp = bp.scaled(cr_tau_off=float(enable["cr_tau_off"]))  # L 601
         if enable and _num(enable.get("cr_g")): bp = bp.scaled(cr_g=float(enable["cr_g"]))   # A9 half-activation glucose (L 559)
         if enable and _num(enable.get("cr_tau")): bp = bp.scaled(cr_tau=enable["cr_tau"])   # experiment, LESSONS 274
         # X12 thyrotoxicosis (scenario, off): plasma insulin clearance × thyro_clear — 1.41 measured (1144 vs 812 ml/min,
@@ -755,6 +696,7 @@ class World:
         self.loop_state = dict(iob=0.0, rec_bolus=0.0, cob=0.0, bg=np.nan)
         # internal controller state
         self.int_doses: list = []                          # exported history: (type, start_m, end_m, units, automatic)
+        self.state_log = [] if (enable or {}).get("state_log") else None
         self.ex_log: list = []
         self.received: list = []                           # every dose LoopEval sent, as received: (type, start, end, U)
         self.fat_events: list = []                         # (minute, fat g) — transient fat-induced insulin resistance
@@ -775,7 +717,7 @@ class World:
         self.dawn_si = float(enable["dawn_si"]) if enable and _num(enable.get("dawn_si")) else 0.0
         _bpf = person.truth.get("basal_profile")
         self._bp_night = float(np.mean(_bpf[0:3])) if _bpf else 1.0
-        self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.5   # A4c, default since 2026-10-20 (Heinemann 2002; LESSONS 419)
+        self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.0   # A4c OFF since L 818 (the reference ran 0.0); 0.5 is Heinemann 2002's (LESSONS 419)
         self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)
@@ -861,6 +803,7 @@ class World:
         elif ev == "false_low":
             self.sensor.comp = dict(start=m, dur=45.0, depth=40.0 * self.scenario_level, kind="dip", tau=8.0)
         si, egp, absm_env = self.mods.at(m)
+        si_life = si
         bprof = self.person.truth.get("basal_profile")
         if bprof:                                   # basal need by local hour (EGP at basal insulin), LESSONS 48
             hh = (m % DAY) / 60.0; k = int(hh) % 24; f = hh - int(hh)
@@ -888,8 +831,9 @@ class World:
             si *= self.niacin_si
         si_d_only = fat_m if self.fat_periph else 1.0   # fat_periph (experiment, LESSONS 481): lipid resistance on disposal only
         if self.ppr_a > 0:
-            if self.ppr_periph: si_d_only *= self._ppr_si(m)      # disposal only: the liver stays suppressed (Romeres 2025; LESSONS 410)
-            else: si *= self._ppr_si(m)
+            ppr_m = self._ppr_si(m)
+            if self.ppr_periph: si_d_only *= ppr_m      # disposal only: the liver stays suppressed (Romeres 2025; LESSONS 410)
+            else: si *= ppr_m
         if self.glp1 is not None: si *= self.glp1.si_mult(m)
         if self.hyper_on:
             target = self.hyper_max * min(1.0, max(0.0, (self.body.g - 140.0) / 220.0))
@@ -950,6 +894,18 @@ class World:
                        ex_anaerobic=ex["ex_anaerobic"], ex_si_boost=ex["ex_si_boost"], cr_mult=crm, ex_work=ex.get("ex_work", 0.0),
                        abs_mult=absm_env * absm_site * ex["abs_mult"] * self._posture_mult(m) * self._flow_mult(m), bio=bio)
         if int(m) % 5 == 0: self.ex_log.append((m, ex["ex_si_boost"]))     # exercise sensitivity, saved as truth ex_boost
+        if self.state_log is not None and int(m) % 5 == 0:
+            # state_log (tool, off): per-5-min true latent state for predictability studies (eda, 2026-12-05). Reads
+            # only; no RNG is drawn, so a run with it on is bit-identical in truth.bg to one without.
+            md = self.mods; en = md.t.enabled
+            self.state_log.append((m, self.body.g, si, si_d_only, si_life, egp,
+                                   md.circadian(m) if en["circadian"] else 1.0, math.exp(md.day_log(m)),
+                                   md.menstrual(m), md.steroid(m) if (en.get("steroid", True) and md.gc) else 1.0,
+                                   md.illness(m)[0] if en["illness"] else 1.0,
+                                   1.0 - self.hyper_res if self.hyper_on else 1.0,
+                                   ppr_m if self.ppr_a > 0 else 1.0, fat_m, float(ex["ex_si_boost"]),
+                                   float(ex["ex_intensity"]), self.body.haaf, self.body.plasma_insulin(),
+                                   self.body.ra, self.body.egp, u, self.body.insulin_absorbed * self.person.bw / 1000.0))
         asleep = self.beh.asleep(m)
         reading = self.sensor.step(m, self.body.g, asleep=asleep, activity=float(ex["ex_intensity"]))
         if reading is not False:
@@ -1121,10 +1077,16 @@ class World:
         if state:
             self.loop_state.update({k: v for k, v in state.items() if v is not None})
         carbs, boluses, overrides = [], [], []
+        # no_user_bolus (off by default): the person gives no bolus of any kind (meal, correction, hand-dosed, top-up, split),
+        # LoopEval's --no-user-boluses on the plant side, so a no-entry arm matches E63's fully automated case. The person's
+        # draws are unchanged (actions are dropped after the decision), so the arm pairs with its control.
+        nub = bool(self.enable.get("no_user_bolus"))
         while self.minute <= t1:
             acts: list = []
             self._minute(acts)
             for a in acts:
+                if nub and a[0] in ("bolus", "bolus_units", "bolus_min", "split_units"):
+                    continue
                 if a[0] == "carb":
                     carbs.append(dict(t=ts(a[1]), grams=float(a[2]), absorption_s=float(a[3])))
                     self.entries.append((a[1], a[2], a[3]))

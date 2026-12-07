@@ -14,6 +14,25 @@ Read with **AGENTS.md** (shared) and **docs/agents/verification.md**. A generate
 only useful once it has been fed through the simulator and judged by the outcomes it produces;
 statistical resemblance alone is not the bar.
 
+## Current milestone (set 2026-12-05, Pete)
+
+The goal below stands. The project goal (docs/GOALS.md) gives it a milestone, a point where the
+generator is fit for the job it exists to do:
+
+1. **Tier-3 absolute on t<70.** The field t<70 falls inside the 10th–90th percentile of
+   generated runs for at least 80% of pilot donors. As of LESSONS 249 the pooled t<70 is 1.6× the
+   field and t<54 is 4.5×.
+2. **Enroll the representative population** and report tier-3 per engagement stratum and per
+   announcing group (`~/.loop-eval/broad_bed/announce.csv`). Use the broad bed now
+   (`~/.loop-eval/broad_bed/weights.csv`, weight_cal; x/e/cycle exports at v32); `rep_v33` joins when
+   Databricks is back. Its low-announcing, lower-TIR strata are where the goal
+   is decided and where the generator is least tested.
+3. **The tier-3 change bar** on the natural-experiment holdout's settings edits.
+
+*Done when* 1–3 pass. After that, the generator's job is frontier's second test bed, and ice's
+work follows the gaps frontier hits on it. Candidate testing stays frontier's.
+
+
 ## Goal: a generated person the controller cannot tell from a real one
 
 The generator succeeds when a controller running against it faces the problem it faced in the field.
