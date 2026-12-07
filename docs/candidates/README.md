@@ -128,7 +128,7 @@ hash have no surviving traces.
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
-| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain as registered (job 628): every arm below no taps at equal t<70; C54b (logged meals only, size) planned (job 629) | |
+| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2875,6 +2875,35 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
   Logged-only arms run no entries and half (own entries already see every logged meal, so those taps are all dropped).
   The half-size all-meal arms run all three. 14 arms × 1,066 donors = 14,924 replays (`taps_b/`, `meals_b.py`,
   `mk_b.py`). Scored like C54.
+- **C54b result (job 629, 2026-12-07; 1,028 donors, weight_cal).** `runs/2026-12-07-c54/score_b.py`, `score_b.txt`.
+  Median TIR against the no-tap stack, with 95 % CIs. "Equal t<70" moves each person along E68c's needs dial until the
+  case's t<70 equals stock's.
+
+  | Arm (dated to meal start) | No entries, as run | No entries, equal t<70 | Stress, as run | Stress, equal t<70 |
+  |---|---|---|---|---|
+  | logged meals, typical size, +15 | +3.32 [+2.63, +4.10], t<70 3.16 | −0.46 [−1.24, +0.35]* | +0.31 [+0.16, +1.30] | +0.17 [−0.05, +1.06] |
+  | logged meals, own grams, +15 | +6.19 [+5.10, +7.39], t<70 2.40 | **+5.63 [+4.27, +6.53]** | +0.71 [+0.49, +1.71] | **+1.06 [+0.82, +1.99]** |
+  | logged meals, half size, +15 | +0.21 [−0.43, +0.55] | −2.09 [−2.66, −1.49]* | −0.11 [−0.25, +0.26] | −0.02 [−0.14, +0.38] |
+  | all meals, half size, +15 | −0.31 [−0.94, +0.07] | −4.00 [−4.65, −3.36]* | −0.45 [−0.91, +0.48] | −2.95 [−3.43, −1.92] |
+  | C54: all meals, typical size, +15 | +2.44 [+1.59, +3.25], t<70 6.16 | not reached | −1.76 [−2.61, −0.70] | not reached |
+
+  Context for the table:
+  - **No taps:** no entries median 50.6, t<70 2.92, t<54 0.88 (stock 45.4 / 2.13 / 0.58); stress 65.2 / 2.64 / 0.70
+    (stock 62.0 / 2.64 / 0.65).
+  - **\*:** the dial shift is beyond E68c's run range, so the number is extrapolated.
+  - **Own grams, t<54:** 0.69 with no entries and 0.66 in stress, against 0.88 and 0.70 without taps.
+  - **Newly over 4 %, own grams:** 3.9 % with no entries and 1.9 % in stress.
+
+  Reading:
+  - **Size carries the benefit.** The same logged meals entered at a fixed typical size gain nothing at equal t<70. At their
+    own grams they gain 5.6 points with no entries and lower t<70 (2.40 against 2.92). Half-size taps return nothing.
+  - **The rise label added the harm in C54.** Half-size taps on every C54 meal lose 3 to 4 points at equal t<70, where
+    logged meals alone are neutral.
+  - **The stress gain is small because of who taps.** The least-announcing 29 % log few meals, so logged-only taps cover
+    little of their eating. With own grams, that group's median goes 53.2 → 54.7 and t<70 2.26 → 2.10.
+  - **Central:** own entries already see every logged meal, so logged-only arms equal no taps.
+  - **Limits:** logged meals are the announcers' meals, so the no-entry row shows what entries of announcers' meals return
+    with no bolus. Whether non-announcers' unlogged meals behave the same is not measured. Every tap is +15 min.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
