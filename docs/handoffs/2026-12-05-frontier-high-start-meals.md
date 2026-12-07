@@ -9,6 +9,8 @@ dosed, what follows, and who enters them. It gives C48 a gate and an insulin amo
 - **Meals:** every carb entry of ≥ 5 g in the broad bed's exports (`carbs.json`, entries within 15 min
   merged), 2026-06-01 → 10-07. 205,831 meals in 1,029 people. Kept when glucose at entry exists and
   nothing is disrupted from 1 h before to 4 h after.
+- **Local time:** each donor's UTC offset from the M1 models (it matches the export's declared time
+  zone wherever one exists).
 - **Weights:** each meal carries the person's `weight_cal` ÷ their days of CGM, so the weighted mix
   is the population's meals per person-day.
 - **Insulin:**
@@ -191,9 +193,9 @@ meal.
   | Partial | 31% | 0.44 |
   | Full announcers | 17% | 0.46 |
 - **By hour (local):**
-  - P(entered above 180) is 10% at 08:00. It rises through the day to 30–33% in the evening and
-    36–41% from 23:00 to 02:00.
-  - 70% of these meals are entered between 11:00 and 22:00.
+  - P(entered above 180) is lowest at breakfast, 9–13% from 06:00 to 09:00. It rises through the
+    day to 30–34% from 14:00 to 20:00 and 36–43% from 21:00 to 01:00.
+  - 73% of these meals are entered between 11:00 and 22:00.
   - Night entries (00–05) go low least often (14%).
 - **Meal size:** smaller than in-range entries, with a median of 25 g against 30. 21% are under
   15 g. The shortfall grows with size: 0.5 U under 15 g, 1.0 U above 50 g.

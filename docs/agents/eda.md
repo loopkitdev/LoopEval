@@ -1012,6 +1012,19 @@ glucose, not the story of how it was measured. Therefore:
     glucose excess as an insulin deficit; give them as cells to score, and say only replay prices a
     dose.**
 
+58. **Quiet-hours time-zone inference is wrong by an hour or more for most donors** (2026-12-07,
+    caught by loopeval). `dists.infer_utc_offset` places the quietest 6 h at 02:00 local. Against
+    M1's `utcOffsetMin` (from Tidepool's per-record time zone, carried in the ice steps table's
+    local `hour`; it matches `scheduleTimeZoneIdentifier` on all 197 donors that have one) it was
+    exact for **17%** of broad-bed donors and within 1 h for 55%, mostly 1-2 h too far east. Every
+    panel's `tod_min`/`dow` carried it. The broad bed now reads `broad_bed/utc_offsets.csv`
+    (`broad_panels.py --offsets-from / --retime`; `panel.attrs["tz_source"]`). Rankings and shares
+    survived (item 4 moved <= 0.2 pts, the unannounced night share 0.32 -> 0.31), but the hour
+    profile of high-start meals moved by up to 14 points in one hour. The 159-person cohort still
+    uses the inference: 56 of its donors can be matched to an M1 offset (exact for 16% of them);
+    the rest need a re-export that keeps the time zone. **Treat any clock-hour finding on the
+    cohort as +-2 h, and never trust an inferred offset where a recorded one exists.**
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
