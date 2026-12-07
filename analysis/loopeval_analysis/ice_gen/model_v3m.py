@@ -18,6 +18,10 @@ import torch.nn.functional as F
 from .model_v2 import mdn_nll, mdn_sample
 from .dataset_v3m import TARGETS
 
+# DEF_NOIOB=1 (ice LESSONS 271): the defense ramp reads glucose alone; pending insulin stays in the behavior path only.
+# Must be set in every process that builds or runs such a checkpoint (training, calibration, enrolment, plant).
+DEF_IOB = 0.0 if os.environ.get("DEF_NOIOB") == "1" else 1.0
+
 B = ["meal", "entry", "bolus", "b_mode"]
 G = ["m_lpeak", "m_ldur"]
 M = ["m_lsize", "e_lg", "b_lr", "b_lu"]
@@ -441,7 +445,7 @@ class ICEGenV3M13(ICEGenV3M12):
         self.def_gain = nn.Embedding(n_people, 1); nn.init.zeros_(self.def_gain.weight)
 
     def defense(self, x, person):
-        proj = x[..., self.i_bg_] - x[..., self.i_iob_]
+        proj = x[..., self.i_bg_] - DEF_IOB * x[..., self.i_iob_]
         u = proj - self.def_on(person)[:, None, 0]
         r = (self.def_w.exp() * self.DEF_TAU * F.softplus((self.def_c - u[..., None]) / self.DEF_TAU)).sum(-1)
         return self.def_gain(person)[:, None, 0].exp() * r * x[..., self.i_ok_]
@@ -477,7 +481,7 @@ class ICEGenV3M14(ICEGenV3M13):
 
     def defense(self, x, person):
         low = super().defense(x, person)
-        proj = x[..., self.i_bg_] - x[..., self.i_iob_]
+        proj = x[..., self.i_bg_] - DEF_IOB * x[..., self.i_iob_]
         high = (self.def_v.exp() * self.DEF_TAU * F.softplus((proj[..., None] - self.def_h) / self.DEF_TAU)).sum(-1)
         return low - high * x[..., self.i_ok_]
 
