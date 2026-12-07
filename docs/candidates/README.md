@@ -124,6 +124,7 @@ hash have no surviving traces.
 | [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
+| [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | planned (job 626) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2612,6 +2613,21 @@ uniform ×0.90 was best). This screens rules on the current base and audits the 
 - **Against GOALS:** the quiet-mean form is at the newly-over-4 % limit in the central case (5.0 %) on held-out people;
   the other forms exceed it. The stress case stays over stock's t<70 for every one-setting arm, uniform included (2.68
   against 2.58), which is the burden condition C50's gate met and Pete stopped.
+
+## E68b · Per-person needs rule composed on gr2 + slow RC
+E68 scored the rule by interpolating between needs arms on half the donors. This replays each person at the needs the rule
+gives them, on all donors, for the M2 number.
+- **Rule (fixed by E68 before this run):** needs = clip(1 + 0.1 (m − 150)/100 − 0.01 (t<70 − 5) + d, 0.85, 1.10), with m
+  the quiet-period mean and t<70 from the trailing 28 days of field CGM before the replay start; x1.00 with no inputs.
+  d is placed so that all donors' central weighted t<70 equals stock x1.00's. From E68's arms the placement is
+  d0 = −0.002, so needs runs x0.85–1.10, median x1.003.
+- **Run (job 626), registered before it ran:** gr2 + slow RC (job 615's commands, engine d780b8cc), own, half and no
+  entries. Three arms bracket the placement: d0 − 0.01, d0 and d0 + 0.01. Uniform x0.990 is the paired control (slow RC
+  alone at the same guard). 1,066 donors, 12,792 replays.
+- **Scoring:** d is set by interpolating between the three runs to stock's central weighted t<70, and the same d is used
+  in every case. GOALS composed: central, stress (29/19/52, least announcing without entries first), partial (half
+  entries) and no entries. Reported for each: weighted median TIR and gain over stock with bootstrap CIs; t<70 against
+  stock in the same case (stress case beside its 2.64); newly over 4 %; t<54. Uniform x0.990 is reported beside it.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
