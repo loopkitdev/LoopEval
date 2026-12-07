@@ -4033,3 +4033,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       that act only near lows (bg-band offsets, low kernels), which a uniform −10 shift on real data barely reaches.
       editpulse.py (job 618) splits the field's change after each edit into meal pulse and background, as 264 did for
       the generator.
+266. **About 0.14 of the 0.36 per mg/dL excess is meals: after insulin-adding edits the generator starts +0.29 more meals a
+    day at 90–140 mg/dL, where the field starts none. Below 90 and above 140 its meal response matches the field's. On real
+    inputs meal starts answer pending insulin, not glucose.** editpulse.py and mealresp.py (simbox jobs 618, 621), 341 e
+    edits, more − less by the edit's direction in mu, 90% bootstrap CI over edits; field labeled meals and pulses from the
+    training labels (dataset_v3m3.build), generated from the pre-window runs of the five mu trainings.
+    | more − less | field | mu |
+    |---|---|---|
+    | total ICE, mg/dL/h | +3.20 [1.52, 5.05] | +7.04 |
+    | meal pulse | +0.37 [−0.66, 1.37] | +1.77 |
+    | background | +2.83 [1.34, 4.19] | +5.27 |
+    | meal starts/day, all | +0.12 [−0.07, 0.34] | +0.29 |
+    | starts at < 90 / 90–140 / ≥ 140 | +0.44 / +0.04 / −0.37 | +0.38 / +0.29 / −0.39 |
+    | grams/day, all | +3.0 [−3.2, 8.9] | +12.0 |
+    | grams at < 90 / 90–140 / ≥ 140 | +14.1 / −0.9 / −11.3 | +12.2 / +9.4 / −9.5 |
+    - Per mg/dL of the ~11 mg/dL glucose difference: meal pulse field 0.03, mu 0.17; background field 0.26 [0.12, 0.38],
+      mu 0.50. Of mu's background 0.50, about 0.37 is the compounded static response of 265; ~0.13 is left (low side).
+    - The field's shifts below 90 and above 140 are where its time moves, so most of its band change is relabeling;
+      its total starts barely move. The generator's total rises, all of it at 90–140.
+    - Teacher-forced on real inputs (612 arms), meal starts/day per 10 mg/dL: pending insulin +10 → +0.05 to +0.10 in
+      all five trainings; glucose −10 → −0.07 to +0.05, mixed sign. In the field, pending insulin rises before labeled
+      onsets (pre-boluses, and Loop already dosing a rise the labeler dates later), so the behavior path can learn
+      "pending insulin → a meal is coming". In closed loop Loop's extra insulin then calls up meals. This is the causal-
+      direction failure of 155/157 on the meal heads, not the background.
+    - Lesson 157 removed iob_net everywhere and meals grew (the background could no longer tell a bolused meal); the
+      behavior path still has the person's own boluses (bolus, since_bolus, bolus_3h) and entered carbs.
+    - Test-time check first (job 622): iob_net hidden from the behavior path only (plant PLANT_BEH_IOBNET_SCALE=0, frozen
+      tree ice-mu-bi on the simbox), five trainings, gain 1.25. If the extra 90–140 meals go and ranking holds, retrain with
+      iob_net in the behavior path's drop list (training side), five trainings.
