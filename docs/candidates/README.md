@@ -126,6 +126,7 @@ hash have no surviving traces.
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
+| [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | planned (job 630) | |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -2710,6 +2711,49 @@ entry gate.
   to 1.004. The quiet mean moves little, and the rule's slope (0.001 per mg/dL) is small. The registered expectation
   (more insulin for people who stop entering, raising stress t<70) was wrong in size: the effect is negligible.
 ize: the effect is negligible.
+
+## E68d · Deployable form of the daily needs rule (data needed, leakage, drift, LoopAlgorithm interface)
+Overlay item 2's first step, for the rule as it now stands in the M2 stack (E68c, d −0.0062). E68 covered data needed,
+drift and leakage for the rule fixed at the start. This covers the daily form, and closes the open part: what the rule needs
+on day one.
+- **Run (job 630), registered before it ran:** C54's no-tap commands (gr2 + slow RC + the daily rule at d −0.0062, engine
+  f5fed685), own, half and no entries, 1,066 donors, 6,396 replays. Two arms:
+  - *cold*: no CGM from before the replay start beyond the ~16 h the replay loads before its first decision (a new user
+    with one day of history). The rule computes from that, then daily from whatever the replay has seen, up to 7 days.
+  - *w3*: a 3-day window, pre-start CGM as in E68c.
+
+  The reference is C54's tp_none arm (7-day window with 8 days of pre-start CGM): same engine and commands, no taps.
+- **Scoring:** central, stress and no entries as run at d −0.0062: weighted median TIR and its difference from the
+  reference (bootstrap 300, people resampled), t<70 against stock's, t<54, newly over 4 %. For the cold arm, needs by day
+  against the reference.
+- **Leakage audit (code, `NeedsRule.swift` and the simulator loop on `sim/needs-rule`):**
+  - At each daily recompute the rule reads field CGM dated before the replay start (`pre_csv`, cut at the start by
+    `e68c/pre.py`) and the replay's own CGM strictly before the decision time (`ti < t`, withheld readings excluded).
+  - No future CGM, carbs, outcomes or field doses enter.
+  - The constants a = 0.1, m0 = 150, c = 0.01 and t0 = 5 were fitted in E68 on odd-numbered donors and checked on even
+    ones. d is one cohort constant placed on all donors. Review's held-out half reproduces the lift with it, and misses its
+    own M2 line by 0.05.
+  - One gap: the rule sees a reading at its sensor time, not when Loop received it (v32 late receipt), so the replay's
+    CGM can count a few minutes early. This is a timing effect of minutes on a 7-day mean; I haven't measured it.
+- **Drift (measured in E68 and E68c):**
+  - Inputs a month older move needs by 0.05 or more for 3 % of people (median 0.010) and keep +0.80 of +0.92.
+  - Recomputed daily inside the replay, needs move under 0.01 over four weeks even for people who stop entering. So
+    the daily form tracks slowly, and a weekly recompute would likely behave the same (not run).
+- **LoopAlgorithm interface (sketch):**
+  - `AlgorithmInput.glucoseHistory` covers t − 10 h, so a 7-day statistic cannot be computed inside `LoopAlgorithm.run`.
+    The rule is a pure helper the app calls once a day:
+    `LoopAlgorithm.insulinNeedsFactor(glucose: [GlucoseValue], at: Date, parameters: NeedsRuleParameters) -> Double?`.
+    It takes about 7 days + 5 h of CGM from the app's glucose store or HealthKit, and returns nil with too few quiet
+    readings (treated as 1.0).
+  - The app multiplies the factor into the schedules it already passes: `basal` × f, `sensitivity` ÷ f, `carbRatio` ÷ f.
+    That is the same path an override's insulin-needs scale takes today, combined with any active override by
+    multiplication.
+  - `LoopAlgorithm.run` needs no change.
+  - The parameters (window 7 d, period 24 h, a, m0, c, t0, d, clip 0.85–1.10, 50 quiet bins) ship as constants.
+  - The factor is shown to the user, can be turned off, and changes at most once a day.
+  - The helper is about 60 lines (`NeedsRule.compute`) and can be unit-tested against the simulator's traces
+    (`candidateRuleNeeds`).
+  - Upstreaming it is a PR to LoopKit/LoopAlgorithm and goes to Pete.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
