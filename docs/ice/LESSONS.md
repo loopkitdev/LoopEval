@@ -4148,3 +4148,33 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     hidden everywhere. If (a) reaches ≤0.20 in at least four trainings with ranking held, the training-side change to test
     is a defense ramp on glucose alone (or net of entered carbs on board), retrained five times; if (a) barely moves, the
     pending-insulin link is not the push-back and the carry-over is next.
+    **Result (simbox job 625, editins_di.py; gendose/editpulse labels "mu" in the log are the di arm).** Pending insulin in the
+    defense carries about half of the push-back, and the ICE response to a lower glucose level drops to about the field's,
+    but removing it at test time lowers the person's whole glucose level, so lows are far too many and the low-side
+    response to an edit doubles. Passes the registered rule (slope ≤0.20 in every training, ranking held).
+    | | field | mu | di |
+    |---|---|---|---|
+    | (a) slope of d log TDD on dI (by training) | 0.16 | 0.23 (0.22–0.24) | 0.19 (0.17–0.20) |
+    | ... ISF / basal / CR edits | 0.12 / 0.18 / 0.21 | 0.20 / 0.22 / 0.30 | 0.16 / 0.20 / 0.22 |
+    | (b) Loop automatic, adding edits, U/day | +0.62 | +1.58 | +1.23 |
+    | (b) manual, adding edits, U/day | +0.06 | +0.45 | +0.27 |
+    | (c) ICE per mg/dL, more − less | 0.29 | 0.66 | 0.37 (0.27–0.44) |
+    | meal pulse, more − less, mg/dL/h | +0.37 | +1.77 | +1.77 |
+    | adding edits: Δ insulin effect / Δ mean glucose | +1.86 / −7.05 | +4.01 / −5.74 | +2.85 / −7.08 |
+    | adding edits: ΔTIR / Δt<70 | +2.98 / +0.60 | +1.90 / +0.74 | +1.60 / +1.44 |
+    | cutting edits: ΔTIR / Δt<70 | −0.84 / −0.79 | −1.89 / −0.72 | −1.43 / −1.41 |
+    | (e) t<70 inside p10–p90 / pooled gen÷field | | 62% / 1.62 | 33% / 2.87 |
+    | own-settings mean glucose bias by training | | −0.5 to −3.2 | −6.4 to −10.0 |
+    - di − mu on adding edits: ΔTIR −0.30 [−0.46, −0.13], Δt<70 +0.70 [+0.57, +0.84]; cutting edits mirror it. Every
+      training agrees (Δt<70 on adding edits +1.24 to +1.68).
+    - Ranking (ps_eval_k vs mu, five trainings) within noise on TIR, t<70 and mean. Per-edit Spearman with the field: TIR
+      0.21 vs 0.25, t<70 0.35 vs 0.28, mean glucose 0.48 vs 0.45.
+    - The glucose fall on adding edits is now the field's (−7.1) for 1.5× the field's insulin (mu 2.2×). The rest of the
+      excess sits in the meal pulse (unchanged, behavior path; 622 cut a third of it) and in the carry-over.
+    - Reading: the trained network was fit with the defense seeing pending insulin. Hiding it at test time removes that
+      part of the defense from every step, not only from the response to an edit, so the level falls by 5–7 mg/dL, as in
+      145. A lower level puts more of each fall below 70, which is why Δt<70 doubles while ΔTIR shrinks. The
+      response result is a reason to retrain, but the absolute numbers say nothing about a retrained model.
+    - Next, per the rule: retrain with the defense reading glucose alone (pending insulin kept in the behavior path, where
+      157 showed meals need it), five trainings through the mu chain; judge (a)–(e) at gain 1.25 and 1.0. Risk from 157:
+      the network may find another route to the same push-back.
