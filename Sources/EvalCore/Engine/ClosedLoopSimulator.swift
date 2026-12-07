@@ -85,6 +85,7 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         public var candidatePredCurve: [Double] = []
         public var candidateEntryRate: Double? = nil   // C50 entry gate: entries/day at this decision (nil = gate off)
         public var candidateGateAuto: Int? = nil       // C50 entry gate: 1 = auto config, 0 = entries config
+        public var candidateRuleNeeds: Double? = nil   // E68c needs rule: the needs factor in force at this decision (nil = off)
     }
     public let steps: [Step]
     public let baselineLabel: String
@@ -267,6 +268,8 @@ extension EvaluationEngine {
         lowResponseSubtract: [Int: Double]? = nil,
         // C50 entry-rate gate (EntryGate.swift): switch the candidate config by the person's own entry rate. nil = off.
         entryGate: EntryGate? = nil,
+        // E68c needs rule (NeedsRule.swift): needs recomputed every period from the trailing CGM the candidate has seen. nil = off.
+        needsRule: NeedsRule? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -901,6 +904,9 @@ extension EvaluationEngine {
         let gateAutoConfig = entryGate.map { $0.autoOptions(candidateConfig) }
         var gateStarted = false, gateAuto = false, gateRate = Double.nan
         var gateSwitchAt: Date? = nil, gateRampFrom = entryGate?.baseNeeds ?? 1, gateNeedsNow = entryGate?.baseNeeds ?? 1
+        // E68c needs rule state: the base config is fixed here; each recompute sets the needs in force.
+        let ruleBaseConfig = candidateConfig
+        var ruleNext = interval.start, ruleNeedsNow = needsRule?.baseNeeds ?? 1
         for stepIdx in 0..<timing.stepTimes.count {
             let t = timing.stepTimes[stepIdx]
             // Interval to the next decision (= next CGM in CGM-driven mode).
@@ -932,6 +938,22 @@ extension EvaluationEngine {
                 var gc = g.withNeeds(gateAuto ? autoCfg : gateBaseConfig, gateNeedsNow)
                 gc.useTempBasalStrategy = candidateConfig.useTempBasalStrategy   // keep the per-cycle strategy state
                 candidateConfig = gc
+            }
+            // E68c: recompute the needs factor at each period boundary from field CGM before the start and the replay's own after.
+            if let r = needsRule {
+                if t >= ruleNext {
+                    var smp = r.pre.filter { $0.t < interval.start }
+                    let lo = t.addingTimeInterval(-r.windowDays * 86400 - 5 * 3600)
+                    for i in 0..<counterGlucose.count where !counterMissing[i] {
+                        let ti = counterGlucose[i].startDate
+                        if ti >= interval.start && ti >= lo && ti < t { smp.append(NeedsRule.Sample(t: ti, bg: counterMgdl[i])) }
+                    }
+                    ruleNeedsNow = r.compute(at: t, samples: smp).needs
+                    while ruleNext <= t { ruleNext = ruleNext.addingTimeInterval(r.periodHours * 3600) }
+                }
+                var rc = r.withNeeds(ruleBaseConfig, ruleNeedsNow)
+                rc.useTempBasalStrategy = candidateConfig.useTempBasalStrategy   // keep the per-cycle strategy state
+                candidateConfig = rc
             }
             // Per-cycle dosing strategy (mixed-strategy donors).
             if let tempMode = timing.useTempBasalStrategy(at: t) {
@@ -1804,6 +1826,7 @@ extension EvaluationEngine {
                 candidatePredCurve: candidatePredCurve
             ))
             steps[steps.count - 1].candidateBasalDeliveredU = delivered?.basal ?? .nan
+            if needsRule != nil { steps[steps.count - 1].candidateRuleNeeds = ruleNeedsNow }
             if entryGate != nil { steps[steps.count - 1].candidateEntryRate = gateRate; steps[steps.count - 1].candidateGateAuto = gateAuto ? 1 : 0 }
         }
 

@@ -689,6 +689,19 @@ struct SimulateCommand: AsyncParsableCommand {
             entryGate = g
             printStderr("Entry gate: window \(g.windowDays) d, threshold \(g.thresholdPerDay)/d (+\(g.hysteresis)), base needs \(g.baseNeeds), auto needs \(g.auto.insulinNeeds.map { String($0) } ?? "base")\n")
         }
+        var needsRule: NeedsRule? = nil
+        if let spec = loopExperiments.candidateNeedsRule {
+            guard entryGate == nil else { throw ValidationError("--candidate-needs-rule and --candidate-entry-gate both set the needs; use one") }
+            let txt = spec.hasPrefix("@") ? try String(contentsOfFile: String(spec.dropFirst()), encoding: .utf8) : spec
+            var r = try JSONDecoder().decode(NeedsRule.self, from: Data(txt.utf8))
+            r.baseNeeds = candidateInsulinNeeds ?? 1
+            guard r.windowDays > 0, r.periodHours > 0, r.lo > 0, r.hi >= r.lo else {
+                throw ValidationError("--candidate-needs-rule: window_days > 0, period_hours > 0, 0 < lo <= hi")
+            }
+            if let p = r.preCsv { r.pre = try NeedsRule.loadPre(p) }
+            needsRule = r
+            printStderr("Needs rule: window \(r.windowDays) d every \(r.periodHours) h, a \(r.a) m0 \(r.m0) c \(r.c) t0 \(r.t0) d \(r.d), [\(r.lo), \(r.hi)], pre samples \(r.pre.count), base needs \(r.baseNeeds)\n")
+        }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
@@ -819,6 +832,7 @@ struct SimulateCommand: AsyncParsableCommand {
             highResponse: highResponse,
             lowResponseSubtract: lrSubtract,
             entryGate: entryGate,
+            needsRule: needsRule,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()
@@ -963,6 +977,7 @@ struct SimulateCommand: AsyncParsableCommand {
             let candidatePredCurve: [Double]?      // the candidate's, same spacing and flag
             let candidateEntryRate: Double?        // C50 entry gate: entries/day at this decision; nil unless --candidate-entry-gate
             let candidateGateAuto: Int?            // C50 entry gate: 1 = auto config, 0 = entries config
+            let candidateRuleNeeds: Double?        // E68c needs rule: needs factor in force; nil unless --candidate-needs-rule
         }
         struct ActualSample: Codable { let t: String; let bg: Double }
         struct CounterSample: Codable { let t: String; let bg: Double? }   // nil: the plant's CGM gave no reading
@@ -1037,7 +1052,8 @@ struct SimulateCommand: AsyncParsableCommand {
                  patientIOBCandidate: $0.patientIOBCandidate.isFinite ? $0.patientIOBCandidate : 0.0,
                  baselinePredCurve: $0.baselinePredCurve.isEmpty ? nil : $0.baselinePredCurve,
                  candidatePredCurve: $0.candidatePredCurve.isEmpty ? nil : $0.candidatePredCurve,
-                 candidateEntryRate: $0.candidateEntryRate, candidateGateAuto: $0.candidateGateAuto)
+                 candidateEntryRate: $0.candidateEntryRate, candidateGateAuto: $0.candidateGateAuto,
+                 candidateRuleNeeds: $0.candidateRuleNeeds)
         }
         let actualOut = data.glucose.sorted { $0.startDate < $1.startDate }.map {
             ActualSample(t: formatter.string(from: $0.startDate),
