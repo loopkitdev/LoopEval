@@ -123,6 +123,7 @@ hash have no surviving traces.
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
 | [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | planned (job 623) | |
+| [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | planned (job 624) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2545,6 +2546,26 @@ so it needs no switch: with no entries it does nothing.
   central / stress / no-entries medians and gains over stock with bootstrap CIs, against slow RC alone at the same
   placement; by announcing group; t<54 and newly over 4 % beside each. The per-person arms count only if they beat slow
   RC alone and the uniform controls at equal t<70.
+
+## E68 · Per-person needs on gr2 + slow RC: rule screen and deployability
+Overlay item 2 asks for the per-person needs rule to be made deployable (leakage, data needed, drift, LoopAlgorithm form)
+before more meal candidates. On the broad bed no rule has passed the guard yet (C45: the pilot's rule did not carry over;
+uniform ×0.90 was best). This screens rules on the current base and audits the one that passes, if any.
+- **Arms:** gr2 + slow RC at needs ×0.85–1.10 in 0.05 steps in each case (own, half and no entries): job 615's ×0.90 /
+  0.95 / 1.00 plus job 624's ×0.85 / 1.05 / 1.10, engine d780b8cc, 1,066 donors. A rule is scored offline by giving each
+  person the arm at their assigned needs (interpolated between neighbouring arms), the same needs in every case.
+- **Rule inputs:** field CGM only, from a window W days ending at the replay start (the person's own deployed Loop):
+  mean, t<70, t<54, and quiet-period mean (steps at least 4 h after a meal-like rise, C45's test).
+- **Rules, registered before scoring:** (1) C43's R2 thresholds (×1.10 if t<70 < 2 % and mean ≥ 160; ×1.05 if t<70 < 4 %
+  and mean ≥ 140; ×0.95 if t<70 ≥ 5 %; else ×1.00), W = 28; (2) a fitted form needs = clip(1 + a (m − M0)/100 −
+  b (t<70 − T0), 0.85, 1.10), m = mean or quiet mean, grid-fit on odd-numbered donors to maximize central weighted median
+  TIR with weighted t<70 at or below stock's and at most 5 % newly over 4 %, scored on even-numbered donors.
+- **Deployability, for the best held-out rule:** data needed (W = 7, 14, 28); drift (inputs from days −56 to −28
+  against −28 to 0: share of people whose needs changes, and the held-out outcome with the older inputs); leakage (inputs
+  end at the replay start, nothing from the scored window); LoopAlgorithm form (a needs scale applied like an override's
+  insulin-needs factor, recomputed from the trailing W days of CGM).
+- **Scoring:** central / stress / no entries weighted median TIR and gain over stock, t<70 against stock in each case,
+  newly over 4 %, t<54; against the uniform slow-RC dial placed at the same central t<70 (the gain from personalizing).
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
