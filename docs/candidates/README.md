@@ -123,7 +123,7 @@ hash have no surviving traces.
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
 | [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
-| [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | planned (job 624) | |
+| [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2583,6 +2583,35 @@ uniform ×0.90 was best). This screens rules on the current base and audits the 
   insulin-needs factor, recomputed from the trailing W days of CGM).
 - **Scoring:** central / stress / no entries weighted median TIR and gain over stock, t<70 against stock in each case,
   newly over 4 %, t<54; against the uniform slow-RC dial placed at the same central t<70 (the gain from personalizing).
+- **RESULT (jobs 615 + 624, 2026-12-07; 1,028 donors, weight_cal, engine d780b8cc).** R2 as registered gives 79 % of
+  people a needs other than x1.00 and misses the guard (central t<70 3.62 against 2.66, 17 % newly over 4 %). The fitted
+  forms met the guard on the odd half but run slightly over it on the held-out even half (t<70 2.81 against 2.66), so
+  each rule's shape is compared at the guard: shifted by a constant d until the even half sits at stock's central t<70,
+  against uniform slow RC placed the same way (x0.988). Even half, bootstrap 300 with people resampled:
+
+  | Rule (inputs W = 28 unless noted) | d | central median (Δ stock) | Δ mean TIR vs uniform, central [95% CI] | stress | no entries | newly > 4 % central / stress / none |
+  |---|---|---|---|---|---|---|
+  | uniform slow RC | — | 67.5 (+1.7) | — | — | — | 2.8 / 3.0 / 8.1 % |
+  | R2 thresholds | −0.044 | 68.5 (+2.6) | +0.87 [+0.56, +1.17] | +0.76 [+0.47, +1.04] | +0.57 [+0.35, +0.80] | 6.7 / 5.5 / 9.4 % |
+  | fitted, mean | −0.003 | 68.0 (+2.2) | +1.00 [+0.68, +1.33] | +0.87 [+0.56, +1.19] | +0.64 [+0.39, +0.91] | 6.1 / 5.8 / 9.8 % |
+  | fitted, quiet mean | −0.007 | 68.2 (+2.3) | +0.92 [+0.63, +1.23] | +0.80 [+0.53, +1.08] | +0.60 [+0.40, +0.85] | 5.0 / 4.8 / 8.6 % |
+  | fitted, quiet mean, W = 7 | −0.007 | 68.1 (+2.2) | +0.86 [+0.58, +1.17] | +0.75 [+0.47, +1.02] | +0.57 [+0.37, +0.85] | 5.1 / 5.2 / 8.5 % |
+  | fitted, quiet mean, days −56 to −28 | −0.008 | 68.2 (+2.4) | +0.80 [+0.50, +1.13] | +0.70 [+0.43, +1.00] | +0.57 [+0.36, +0.80] | 5.9 / 5.1 / 8.9 % |
+
+  Fitted form (quiet mean): needs = clip(1 + 0.1 (m − 150)/100 − 0.01 (t<70 − 5) + d, 0.85, 1.10); on the even half
+  needs runs x0.93–1.05 (5th–95th percentile). Gains in weighted median TIR over uniform are +0.5 to +1.0 central with
+  CIs that reach zero; the mean gain is clear in every case. Δt<54 against stock is +0.05 central, the same as uniform.
+  **Personalizing needs helps about +0.9 TIR at equal t<70, and the gain is the shape (more insulin for people who run
+  high without lows), not the fit:** the untuned R2 thresholds, shifted to the guard, do as well.
+- **Deployability:** *data needed*: 7 days of CGM keep most of the gain (+0.86 against +0.92); 2 people have no 7-day
+  inputs and get x1.00. *Drift*: inputs a month older change needs by 0.05 or more for 3 % of people (median change
+  0.010) and keep +0.80. *Leakage*: inputs end at each replay start; nothing comes from the scored window, and the
+  parameters were fitted on the other half. *LoopAlgorithm form*: a needs scale applied as an override's insulin-needs
+  factor (basal x f, ISF and CR / f), recomputed daily from the trailing 7–28 days of CGM; the quiet mean needs meal-rise
+  detection on CGM alone, and the plain-mean form is within the CI of it.
+- **Against GOALS:** the quiet-mean form is at the newly-over-4 % limit in the central case (5.0 %) on held-out people;
+  the other forms exceed it. The stress case stays over stock's t<70 for every one-setting arm, uniform included (2.68
+  against 2.58), which is the burden condition C50's gate met and Pete stopped.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
