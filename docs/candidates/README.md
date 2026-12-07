@@ -122,7 +122,7 @@ hash have no surviving traces.
 | [E67c](#e67c--lower-needs-to-place-the-remaining-arms) | *Experiment*: remaining arms at lower needs | — | done | **Case-gated: slow RC with entries, full stack at ×0.76 without: +1.3 / +1.4 / +3.0 (central / stress / no entries)**, burden met, central 67.9 vs M2 68.3 |
 | [C50](#c50--entry-rate-gated-automation) | Configuration switched on the person's own recent entry rate: gr2 + slow RC with entries, the automation arm at lower needs without | model-side, gated | done (jobs 615, 616) | **Matches the case-known bound without knowing the case:** central 67.8 (+1.3 [+0.9, +2.0]), stress 63.3 (+1.3 [+0.8, +2.5]), no entries 47.9 (+2.5 [+1.4, +3.3]); burden met, central short of M2. After someone stops entering, the 3-day window gives up 0.1 of lift over the following three weeks |
 | [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
-| [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | planned (job 623) | |
+| [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | planned (job 624) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
@@ -2546,6 +2546,23 @@ so it needs no switch: with no entries it does nothing.
   central / stress / no-entries medians and gains over stock with bootstrap CIs, against slow RC alone at the same
   placement; by announcing group; t<54 and newly over 4 % beside each. The per-person arms count only if they beat slow
   RC alone and the uniform controls at equal t<70.
+- **REJECTED (job 623, 2026-12-07; 1,028 donors with a weight and every arm, weight_cal, engine d780b8cc).** Each
+  mechanism placed by needs at stock x1.00's central weighted t<70 (2.74), the same needs in every case; gains over
+  slow RC alone at its own placement (x0.990), bootstrap 300 with people resampled.
+
+  | Arm | needs | central median (Δ stock) | Δ median vs slow RC [95% CI] | Δ mean vs slow RC [95% CI] | Δt<54 vs slow RC | newly > 4 % |
+  |---|---|---|---|---|---|---|
+  | slow RC alone | x0.990 | 67.9 (+1.3) | — | — | — | 2.2 % |
+  | k_pi (ICE/expected ratio) | x0.973 | 66.7 (+0.1) | −1.24 [−1.61, −0.72] | −1.12 [−1.28, −0.97] | +0.015 | 5.4 % |
+  | k_po (post-meal outcome) | x0.983 | 67.6 (+1.0) | −0.34 [−0.74, +0.07] | −0.29 [−0.42, −0.15] | +0.015 | 4.0 % |
+  | uniform x0.90 | x1.000 (end) | 67.2 (+0.6) | −0.72 [−1.32, −0.45] | −0.79 [−0.91, −0.67] | −0.024 | 3.5 % |
+  | uniform x1.10 | x0.956 | 66.8 (+0.3) | −1.05 [−1.44, −0.57] | −0.93 [−1.02, −0.84] | +0.010 | 2.9 % |
+
+  Stress and half-entry cases agree (k_po −0.34 / −0.38 mean, k_pi −0.95 / −0.87); no announcing group gains (k_po
+  −0.48 / −0.20 / −0.29 mean TIR at <1, 1–3, ≥3 entries/day). As run at x1.00, every k arm has less lift over the stock
+  dial than slow RC (+2.61 central): k_po +2.47, k_pi +1.73. **Entered grams are best used as entered:** a learned or
+  uniform scale on them moves along the dial or below it. The 11 donors whose traces do not compact (same as job 615)
+  are left out.
 
 ## E68 · Per-person needs on gr2 + slow RC: rule screen and deployability
 Overlay item 2 asks for the per-person needs rule to be made deployable (leakage, data needed, drift, LoopAlgorithm form)
