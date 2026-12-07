@@ -129,6 +129,7 @@ hash have no surviving traces.
 | [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
 | [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
+| [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | registered (job 633) | — |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -2866,6 +2867,19 @@ same needs. The stack's daily needs rule (E68c, d −0.0062) was placed on sc3g1
   - With no entries the shipped form never reaches stock's t<70 within d ≥ −0.16. Its no-entry gains come with more lows.
   - The difference sits in the slow RC form, which is a LoopAlgorithm setting: the shipped form has no residual clip and
     half the gain. Whether to change it upstream is Pete's call.
+
+## E68f · Slow RC ablation under the needs rule (clip and gain)
+E68e: on the shipped slow RC the M2 stack misses 68.3 and breaks the stress newly-over-4 % guard, while M1's sc3g10 form
+reaches it. The two forms differ in three ways: residual clip (none / 3 mg/dL), gain (0.05 / 0.10) and EWMA (stateless 72 h /
+running). Asked by loopeval with Pete's approval: does the clip alone close the gap?
+- **Run (job 633), registered before it ran:** E68e's commands exactly (E68c rule with pre-start CGM, d −0.12 to 0.00,
+  engine f5fed685, broad bed, own / half / no entries, per-bed exclusion), slow RC changed to:
+  - A: shipped + clip: gain 0.05, residual clip 3 mg/dL, stateless 72 h, scheduled-ISF feed;
+  - B: gain 0.10 + clip 3, stateless 72 h (sc3g10's settings on the stateless form; B against sc3g10 isolates the EWMA form).
+  1,066 donors, 31,980 replays. Bounds, not rerun: E68e (shipped) and E68c rescored (sc3g10).
+- **Scoring:** as E68e, per arm: central and stress at the stress guard (d where stress t<70 equals stock's), the stress
+  newly-over-4 % share, the placement that meets both guards in stress (t<70 ≤ stock's and newly over 4 % ≤ 5 %, the
+  highest such d), no entries at that d. Gap left after A against sc3g10 (bootstrap 300, people resampled).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
