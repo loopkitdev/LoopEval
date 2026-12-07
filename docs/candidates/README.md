@@ -124,7 +124,7 @@ hash have no surviving traces.
 | [C51](#c51--per-person-announced-entry-scale-on-c50) | Per-person scale on announced carbs in the forecast (grams x k), k learned from the person's own meals before the replay, stacked on C50 | model-side, learned | stopped (Pete, 2026-12-07) | Not run: Pete stopped the entry-gated experiment before job 620 finished; partial traces deleted |
 | [C51b](#c51b--per-person-announced-entry-scale-on-gr2--slow-rc) | C51's per-person announced-entry scale without the entry gate, on gr2 + slow RC | model-side, learned | rejected (job 623) | **Loses to slow RC alone at equal t<70:** k_po −0.3 central mean TIR [−0.42, −0.15], k_pi −1.1; the uniform ×0.90 / ×1.10 controls lose too. Scaling entered grams either way costs TIR at matched lows |
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
-| [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | planned (job 626) | |
+| [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2628,6 +2628,27 @@ gives them, on all donors, for the M2 number.
   in every case. GOALS composed: central, stress (29/19/52, least announcing without entries first), partial (half
   entries) and no entries. Reported for each: weighted median TIR and gain over stock with bootstrap CIs; t<70 against
   stock in the same case (stress case beside its 2.64); newly over 4 %; t<54. Uniform x0.990 is reported beside it.
+- **RESULT (job 626, 2026-12-07; 1,028 donors with a weight and every arm, weight_cal, engine d780b8cc).** Placed at
+  d = −0.0011 (between the d0 and d0 + 0.01 runs). Gain is weighted median TIR over stock x1.00 in the same case,
+  bootstrap 300 with people resampled; t<70 and t<54 are weighted means, rule / stock.
+
+  | Case | Median TIR | Gain over stock [95% CI] | t<70 rule / stock | t<54 rule / stock | Newly > 4 % |
+  |---|---|---|---|---|---|
+  | central (own entries) | 68.7 | +2.10 [+1.43, +2.91] | 2.74 / 2.74 | 0.694 / 0.665 | 4.7 % |
+  | stress (29/19/52) | 64.9 | +2.93 [+2.33, +4.16] | **2.75 / 2.64** | 0.737 / 0.653 | 4.9 % |
+  | half entries | 58.7 | +3.45 [+2.53, +4.08] | 2.93 / 2.39 | 0.845 / 0.632 | 7.4 % |
+  | no entries | 50.9 | +5.48 [+4.43, +6.11] | 3.00 / 2.13 | 0.919 / 0.584 | 9.2 % |
+
+  Uniform x0.990 as run: central 67.6 (+1.02), t<70 2.66, so it sits slightly under the guard. The rule minus uniform:
+  central median +1.08 [+0.51, +1.49], mean +1.18 [+0.96, +1.40], t<70 +0.08. Stress: median +1.05, mean +1.07. By
+  entries per day (central, mean TIR over uniform): +1.56 below 1/day, +1.46 at 1–3, +0.97 at 3 or more.
+  **Against GOALS:**
+  - M2 (68.3) is met in the central case: 68.7 at stock's t<70, with 4.7 % newly over 4 % (the limit is 5 %).
+  - The fully automated gain (+5.48) exceeds the central gain (+2.10).
+  - The stress case does not hold its guard: t<70 is 2.75 against stock's 2.64. The burden condition is not met, so this
+    is not yet a GOALS pass.
+  - The excess comes from people without entries: one needs setting serves both groups, and the no-entries arm runs
+    0.87 over stock there.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
