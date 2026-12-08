@@ -132,7 +132,7 @@ hash have no surviving traces.
 | [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
 | [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
 | [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
-| [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | registered (job 640; stock class 2 moved to E74) | — |
+| [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
@@ -3133,6 +3133,20 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
 - **Scoring:** as E72. M2 is read against stock in class 1 (the deployed baseline) at both guards, with stock in class 2
   beside it until the reference is decided. Central, stress and no entries; weighted median and mean, t<70, t<54,
   newly over 4 %; bootstrap 300.
+- **RESULT, static body (job 640, 2026-12-08): on v35 the M2 stack reaches central 67.2 against M2's 68.3.** The numbers
+  match E72's on the old exports to within 0.15. 1,028 donors with every arm and a weight. Run dir `runs/2026-12-08-v35bed/`
+  (`score.py`, `score.txt`). Stock class 2 is added when E74 lands.
+
+  | Arm (class), at stock class 1's t<70 | Case | Median (vs stock) | Mean (vs stock) | t<70 | t<54 | New > 4 % |
+  |---|---|---|---|---|---|---|
+  | Stock (1) | central / stress / no entries | 66.54 / 61.96 / 45.28 | 64.21 / 59.51 / 44.46 | 2.74 / 2.65 / 2.11 | 0.674 / 0.659 / 0.577 | — |
+  | gr2 standard RC (2), needs ×0.985 / 0.983 / 0.965 | central / stress / no entries | 66.36 (−0.18) / 61.95 (−0.01) / 45.44 (+0.16) | 64.60 / 60.07 / 44.97 | equal | 0.752 / 0.739 / 0.652 | 4.0 / 3.0 / 2.0 % |
+  | gr2 + slow RC B + needs rule (2), d −0.034 | central / stress / no entries | 67.21 (+0.67) / 63.61 (+1.65) / 49.72 (+4.44) | 66.35 / 62.37 / 49.71 | 2.60 / 2.65 / 2.92 | 0.721 / 0.755 / 0.914 | 3.9 / 4.2 / 7.5 % |
+
+  - The stack minus gr2 standard RC at the same t<70 (median, bootstrap 95 %): central +0.85 [+0.43, +1.76], stress +1.66
+    [+1.30, +2.56], no entries +4.28 [+3.28, +5.05]. Slow RC and the needs rule carry the stack's lift; gr2 in class 2 adds
+    nothing over stock class 1 at equal t<70.
+  - t<54 is above stock's for every class-2 arm, by +0.05 to +0.10 in central and stress.
 
 ## E74 · Class 1 → 2 attribution on the v35 bed
 E72 found class 2 costs stock 1.9 central TIR at equal t<70, and the stack about as much. This splits that between the three
