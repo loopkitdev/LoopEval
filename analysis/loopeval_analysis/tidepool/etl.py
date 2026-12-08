@@ -243,8 +243,9 @@ from . import cgm_streams as _cgm
 #      negative IOB on the default curve, not the donor's Fiasp/Lyumjev curve (area 2.19 h vs 1.81 h): i058's
 #      recorded IOB levels off 1.2x deeper through 3-8 h pod-change suspends and stays 0.45 U below the export's
 #      into the next bolus; pod-day p90 |recorded - Loop construction| 0.29-0.45 -> 0.02-0.05 U. (2) Each bolus
-#      takes its own record's brand: i047's pen dose logged as NovoLog inside a Lyumjev pod change (p95 0.21 ->
-#      0.08 U). Boluses and basal with no brand keep the donor's type (making them adult fits worse). Rapid-brand
+#      and basal record takes its own record's brand: i047's pen dose logged as NovoLog inside a Lyumjev pod change
+#      (p95 0.21 -> 0.08 U); donors who fill pods with another insulin for days (i191 NovoLog from 09-2026, i099,
+#      i155, i156). Records with no brand keep the donor's type (making them adult fits worse). Rapid-brand
 #      donors whose setting is rapidChild now replay on the child curve.
 DATA_VERSION = 36
 
@@ -1456,6 +1457,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # ('BasalRateSchedule ...'). Loop uploads BOTH as deliveryType='automated',
         # so suppressed-presence is the only reliable temp-vs-scheduled signal.
         "CASE WHEN suppressed IS NOT NULL THEN 1 ELSE 0 END AS has_supp",
+        "get_json_object(insulinFormulation,'$.simple.brand') AS brand",
         "CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms"],
         win, "basal", order="_id DESC"))   # keep the LATEST version of each basal id (final completed segment, not the interim dur=0)
     # collect basal segments, then CLIP each end to the next segment's start so
@@ -1517,10 +1519,11 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # none: i040 09-10 12:55-17:03 ran 0.05 U/h manual temps through recommendations of
         # 2.35-3.0 U/h. 39 of 207 pilot donors use them, i040 for 6.4% of its time.
         manual = dtype == "temp" and str(getattr(r, "orig", "")) != "com.apple.HealthKit"
-        segs.append((st, st + dur_ms, rate, delivered, dur_ms, recv, btype, manual))
+        segs.append((st, st + dur_ms, rate, delivered, dur_ms, recv, btype, manual, getattr(r, "brand", None)))
     segs.sort(key=lambda s: (s[0], s[1]))   # sort by (start, end); `delivered` may be None
     manual_iv = []
-    for i, (st, en, rate, delivered, rec_dur, recv, btype, manual) in enumerate(segs):
+    n_other_basal = 0
+    for i, (st, en, rate, delivered, rec_dur, recv, btype, manual, brand) in enumerate(segs):
         if i + 1 < len(segs):
             en = min(en, segs[i + 1][0])      # clip to next start (no overlap)
         if en <= st: continue
@@ -1551,17 +1554,20 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # command).
         if btype:
             extra["basalType"] = str(btype)
+        if btype != "suspend" and not forced and _dose_type(brand, insulin_type, default_rapid) != insulin_type:
+            n_other_basal += 1
         doses.append({**extra, "deliveryType": "basal", "startDate": _iso(st), "endDate": _iso(en),
                       "volume": round(vol, 5), "tempRate": round(rate, 5),
                       # v36: a suspend carries no insulinType in Loop -> its default rapid model
-                      "insulinType": default_rapid if btype == "suspend" else insulin_type,
+                      "insulinType": (default_rapid if btype == "suspend" else
+                                      insulin_type if forced else _dose_type(brand, insulin_type, default_rapid)),
                       # Loop's own actions only: a user-set temp is not Loop's, and neither is a suspend
                       # (Loop withholds with a 0 U/h temp; it never commands a suspend).
                       "automatic": not (manual or btype == "suspend")})
     doses.sort(key=lambda d: d["startDate"])
     n_susp = sum(1 for d in doses if d.get("basalType") == "suspend")
-    if n_other_brand or (n_susp and default_rapid != insulin_type):
-        print(f"{user}: per-dose insulin curve: {n_other_brand} bolus(es) of another brand; "
+    if n_other_brand or n_other_basal or (n_susp and default_rapid != insulin_type):
+        print(f"{user}: per-dose insulin curve: {n_other_brand} bolus(es) and {n_other_basal} basal record(s) of another brand; "
               f"{n_susp} suspend(s) on the default {default_rapid}")
 
     # ---- carbs (food: nutrition.carbohydrate.net g, estimatedAbsorptionDuration s) ----
@@ -1748,7 +1754,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                                               for x in therapy.get("scheduleShifts", [])) / 86400000, 1),
                                 second_app_basal_dropped=second_app_basal_dropped,
                                 dose_doubt_days=len(doubt_days),
-                                bolus_other_brand=n_other_brand,
+                                bolus_other_brand=n_other_brand, basal_other_brand=n_other_basal,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
                                 cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
