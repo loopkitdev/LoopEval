@@ -73,9 +73,19 @@ public struct LowResponseModel: Codable, Sendable {
         public var dayStartHour: Double
         public var dayEndHour: Double
         public var scale: Double? = nil
+        /// [[unix seconds, offset minutes], ...] ascending: the donor's UTC offset over time (travel, DST), from the
+        /// export's therapy.json utcOffsetTimeline. Overrides utcOffsetMin from its first entry on (before it: the first).
+        public var utcOffsetTimeline: [[Double]]? = nil
+        func offsetMin(at t: Date) -> Double {
+            guard let tl = utcOffsetTimeline, let first = tl.first, first.count == 2 else { return utcOffsetMin }
+            let s = t.timeIntervalSince1970
+            var o = first[1]
+            for e in tl where e.count == 2 { if e[0] <= s { o = e[1] } else { break } }
+            return o
+        }
         func at(_ g: Double, _ t: Date) -> Double {
             guard g.isFinite, !bg.isEmpty else { return 0 }
-            let h = ((t.timeIntervalSince1970 / 60 + utcOffsetMin).truncatingRemainder(dividingBy: 1440) + 1440)
+            let h = ((t.timeIntervalSince1970 / 60 + offsetMin(at: t)).truncatingRemainder(dividingBy: 1440) + 1440)
                 .truncatingRemainder(dividingBy: 1440) / 60
             let v = (h >= dayStartHour && h < dayEndHour) ? day : night
             var r: Double
@@ -86,6 +96,17 @@ public struct LowResponseModel: Codable, Sendable {
             return max(0, r) * (scale ?? 1)
         }
     }
+    /// The replay default (defense v3, TIDEPOOL-186, 2026-12-08): the population push curve measured across 637 donors
+    /// (runs/2026-12-05-defense-v2/pushfit, models/cv/pop.json), expected-difference form, 30-min flat kernel.
+    public static func populationCurve(utcOffsetMin: Double, utcOffsetTimeline: [[Double]]?) -> LowResponseModel {
+        var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 140, refractoryMin: 5, kernel: Array(repeating: 1.0 / 30, count: 6),
+                                 doses: [1], seed: 1)
+        m.expected = true
+        m.curve = Curve(bg: [50, 57, 65, 75, 85, 95, 110], day: [79, 68, 56, 32, 15, 6, 0], night: [45, 33, 19, 6, 0, 0, 0],
+                        utcOffsetMin: utcOffsetMin, dayStartHour: 7, dayEndHour: 22, scale: nil, utcOffsetTimeline: utcOffsetTimeline)
+        return m
+    }
+
     public struct Hinge: Codable, Sendable {
         public var onset: Double
         public var k: Double            // mg/dL/h per mg/dL of projected departure below onset

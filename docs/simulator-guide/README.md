@@ -440,6 +440,11 @@ matches the diverged span.
 
 ## 8. Counter-regulation floor (a rescue-carb proxy)
 
+> [!NOTE]
+> Since 2026-12-08 the default body is the measured low response of §8a (`--low-response curve`), which
+> includes counter-regulation, so this term is off and `--counter-reg-*` are ignored. It runs only under
+> `--low-response static`.
+
 When `counter_BG` falls below an onset threshold, a positive BG velocity is added that ramps with
 depth below onset, capped. It is applied **only when the counterfactual itself is below onset** and
 as a **difference from the real trace**:
@@ -520,20 +525,27 @@ have taken at 35. The floor stands in for that. Two known limitations of the cur
 > until then, read deep-`t<54` deltas as mildly optimistic. *(Characterization:
 > `runs/2026-06-07-creg-recovery/`.)*
 
-### 8a. Dynamic low response and glucose effectiveness (opt-in)
+### 8a. Low response and glucose effectiveness (the default)
 
 Frozen ICE carries the person's reactions to the glucose they really had. A counterfactual that
 moves glucose keeps those reactions at the old times and sizes, so a static replay overstates every
-change. Two opt-in terms replace the floor above when you want the response to follow the
-counterfactual. **Both are off by default; no standard result uses them yet.**
+change. Since 2026-12-08 the counterfactual body makes them follow the counterfactual by default
+(`--low-response curve`):
 
-- **`--glucose-effectiveness SG`** (1/min): each minute adds `−SG × (counter − real)`. This is the
-  body's extra uptake at a different glucose. It also stands in for glucose-proportional insulin
-  action, which the fixed-ISF insulin model leaves out. It is zero at identity.
-- **`--low-response-model FILE.json`** with a `curve` block: the expected low response as an ICE rate
-  (mg/dL/h) by CGM level, local day or night. It includes unlogged rescues and counter-regulation,
-  so run it with `--counter-reg-onset 0`. Each step adds `r(counter) − r(real)`, spread by `kernel`
-  (which integrates to 1). It is zero at identity and needs no detection of the real rescues.
+- **The measured low-response curve:** the expected low response as an ICE rate (mg/dL/h) by CGM
+  level, local day or night. It includes unlogged rescues and counter-regulation, so the
+  counter-regulation term of §8 is off. Each step adds `r(counter) − r(real)`, spread over 30 min.
+  The day/night hour is the donor's own: the export's `therapy.json` `utcOffsetTimeline` (travel and
+  DST followed), else `--local-timezone`, else UTC with a provenance warning. Never the host zone.
+- **Glucose effectiveness `SG = 0.008`** (1/min): each minute adds `−SG × (counter − real)`. This is
+  the body's extra uptake at a different glucose, and it also stands in for glucose-proportional
+  insulin action, which the fixed-ISF insulin model leaves out.
+
+Both terms are zero at identity. The trace's `bodyResponse` records what ran.
+`--glucose-effectiveness` overrides SG. `--low-response-model FILE.json` replaces the built-in curve
+(a `curve` block, as below, or the research hazard/hinge forms in `LowResponse.swift`).
+`--low-response static` restores the frozen response of every replay before 2026-12-08: no low
+response, SG 0 unless given, counter-regulation as `--counter-reg-*` set it.
 
 ```json
 {"expected": true, "beta": [0,0,0,0,0], "gateBg": 140, "refractoryMin": 5, "kernel": [0.0333,0.0333,0.0333,0.0333,0.0333,0.0333],
@@ -543,15 +555,23 @@ counterfactual. **Both are off by default; no standard result uses them yet.**
 ```
 
 The curve is the forward 30-min ICE above each person's steady baseline, measured across 637 donors.
-`utcOffsetMin` is the donor's own offset: exports are UTC and the host zone must not decide day or
-night. An optional `scale` scales the curve per person.
+An optional `scale` scales it per person; `utcOffsetTimeline` (`[[unix s, minutes], …]`) overrides
+`utcOffsetMin`.
 
-**How well it predicts change.** This uses `SG 0.010` with the curve above. On additive's twins
-(known truth) it right-sizes TIR change and cuts the over-statement of t<70 change from 8× to about
-2×. On 82 real settings edits, the drift-controlled coefficient of field change on predicted change
-is: TIR 1.25 (static replay 0.55), mean glucose 0.73 (0.25), t<70 0.25 (0.08). So t<70 change is
-still overstated about 4×, and t<54 change isn't predicted. The SG value isn't settled: 1.25 says
-0.010 is slightly strong, and the field's ICE-per-glucose from settings edits points to ~0.005–0.008.
+**How well it predicts change.** On 82 real settings edits, the drift-controlled coefficient of
+field change on predicted change (1 = right-sized):
+
+| SG (with the curve) | TIR | mean glucose | t<70 |
+|---|---|---|---|
+| static replay | 0.55 | 0.25 | 0.08 |
+| 0.006 | 0.98 | 0.58 | 0.20 |
+| 0.008 (default) | 1.14 | 0.65 | 0.23 |
+| 0.010 | 1.25 | 0.73 | 0.25 |
+
+Every interval covers 0.006–0.010, so the data can't choose within it; 0.008 is the middle. **The
+change in t<70 is still overstated about 4×, and t<54 change isn't predicted:** read low-side
+deltas with that in mind. On additive's twins (known truth) the default right-sizes TIR change and
+gets the no-entry outcome close from below (weighted TIR 53.3 vs true 56.6; static replay 39.2).
 Evidence: `runs/2026-12-05-defense-v2/` (README).
 
 ---
@@ -1110,7 +1130,8 @@ isolates one meal at a time.
 | patient insulin model | = controller's (coupled) | `--patient-insulin-model` sets the body's curve independently (§10) |
 | controller insulin model | therapy timeline | `--controller-insulin-model` overrides it on any data source; `--insulin-type` is ignored under `--data-dir` |
 | kalman smoothing | ON | RTS-smoothed substrate (`--no-kalman` = raw) |
-| counter-reg | **off by default** (onset 0); when on, gain 0.2 / max 6.0 | Glucose-defense velocity, **differenced vs real & gated on counter<onset** (§8). Whole-trace outcome runs enable it; the episodic eval (§15.1) leaves it off. |
+| low response | **curve + SG 0.008 (ON)** | Measured low-response curve and glucose effectiveness, both differenced vs real (§8a). `--low-response static` = the frozen body |
+| counter-reg | **off** (ignored under the default curve); under `static`, onset 0 unless set, gain 0.2 / max 6.0 | Glucose-defense velocity, **differenced vs real & gated on counter<onset** (§8) |
 | manual-bolus mode | **recommendation (ON)** | The candidate's own recommendation replaces each real bolus. Verbatim passthrough needs BOTH `--no-candidate-manual-bolus-from-recommendation` and `--no-candidate-iob-adjust-manual-boluses` (§12) |
 | sensitivity infer | window 30 min · m_max 2.0 · raw (no smoothing) | Fidelity model (§9), off by default; raw per-step `m` is the field-validated default |
 | sensor cap | 400 mg/dL | Ceiling on BG the controller sees (§4); `--sensor-cap-mgdl` |
