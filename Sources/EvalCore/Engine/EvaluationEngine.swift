@@ -427,6 +427,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: input.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -470,6 +471,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: input.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -518,6 +520,7 @@ public actor EvaluationEngine {
                 momentumVelocityMaximum: momentumCap,
                 momentumProjectionDuration: config.momentumProjectionMinutes * 60,
                 momentumDataInterval: config.momentumDataIntervalMinutes * 60,
+                momentumStart: loopEvalMomentumStart(t: t, glucose: inputNoFuture.glucose, config: config),
                 useAsymmetricMomentum: config.useAsymmetricMomentum,
                 momentumAlphaSlow: config.momentumAlphaSlow,
                 momentumAlphaFast: config.momentumAlphaFast
@@ -790,13 +793,13 @@ public actor EvaluationEngine {
         insulinModel: InsulinModel,
         k: Double,
         lowThreshold: Double,
-        // Decouple from autosens: when autosens lowered ISF (factor < 1, "resistant"), the cap's
+        // Decouple from the sensitivity adjustment: when it lowered ISF (factor < 1, "resistant"), the cap's
         // WORST CASE should hedge that the resistance estimate is wrong and insulin is actually as
         // effective as nominal (or more). m = max(1, 1/factor) scales the worst-case insulin
         // effectiveness back up to nominal. 1.0 = coupled (use the adjusted ISF as-is).
-        autosensFactor: Double = 1.0
+        sensitivityAdjustFactor: Double = 1.0
     ) -> Double {
-        let m = Swift.max(1.0, 1.0 / Swift.max(0.05, autosensFactor))
+        let m = Swift.max(1.0, 1.0 / Swift.max(0.05, sensitivityAdjustFactor))
         let mgdl = LoopUnit.milligramsPerDeciliter
         guard let t0 = predictedGlucose.first?.startDate, predictedGlucose.count > 1 else { return 0 }
         // Raw cumulative insulin glucose effect at a date. The effect timeline starts at the
@@ -836,7 +839,7 @@ public actor EvaluationEngine {
             suspend *= isf
             let eIns = insAt(p.startDate)
             let pnom = p.quantity.doubleValue(for: mgdl)
-            // Worst-case insulin effectiveness scaled by m (autosens-decouple): existing-IOB drop,
+            // Worst-case insulin effectiveness scaled by m (sensitivity-adjust decouple): existing-IOB drop,
             // suspension rescue, and the new dose's drop all use ISF×m. Non-insulin part (pnom−eIns)
             // is unchanged. m=1 reduces to pnom + k·eIns + suspend − L over (1+k)·isf·del.
             let num = pnom + eIns * ((1 + k) * m - 1) + suspend * m - lowThreshold
@@ -874,9 +877,9 @@ public actor EvaluationEngine {
         lowGateThreshold: Double? = nil,
         // Uncertainty-bounded dosing cap: when k >= 0 and enabled, REPLACES applicationFactor +
         // the predicted-min gate with the suspension-mitigated worst-case cap. nil = off.
-        // autosensFactor decouples the cap's worst-case from the autosens ISF adjustment (see
+        // sensitivityAdjustFactor decouples the cap's worst-case from the sensitivity ISF adjustment (see
         // uncertaintyMaxDose); 1.0 = coupled.
-        uncertaintyCap: (k: Double, fmax: Double, low: Double, autosensFactor: Double)? = nil,
+        uncertaintyCap: (k: Double, fmax: Double, low: Double, sensitivityAdjustFactor: Double)? = nil,
         // Pump dose quantization: round the auto-bolus / temp-basal rate to the pump's
         // supported increment (real Loop delivers on this grid + drops sub-increment).
         // 0 = no rounding (legacy continuous micro-dosing).
@@ -998,7 +1001,7 @@ public actor EvaluationEngine {
                     insulinModel: insulinType.model,
                     k: uc.k,
                     lowThreshold: lowThr,
-                    autosensFactor: uc.autosensFactor)
+                    sensitivityAdjustFactor: uc.sensitivityAdjustFactor)
                 // k REPLACES the application factor: both hedge future uncertainty, and with the
                 // suspension-recourse term the cap already covers "forecast too high → BG falls →
                 // suspend", so a separate AF rate-limit is redundant. Dose up to the cap each
@@ -1155,4 +1158,15 @@ public actor EvaluationEngine {
 func loopEvalPredictionStart(t: Date, glucose: [EvalGlucoseSample], config: EvalConfig) -> Date {
     if config.decisionTimesAreAuthoritative { return t }
     return glucose.last?.startDate.addingTimeInterval(EvalConfig.momentumProcessingDelay) ?? t
+}
+
+/// End of the momentum window at a recorded decision `t`: the first recorded decision that saw the newest
+/// reading. Loop computes momentum when a reading arrives and keeps it on cycles that bring none (i058
+/// 2026-09-18 20:49 and 20:54 repeat 20:44's forecast). nil = the prediction start.
+func loopEvalMomentumStart(t: Date, glucose: [EvalGlucoseSample], config: EvalConfig) -> Date? {
+    guard config.decisionTimesAreAuthoritative, let last = glucose.last, !config.decisionTimeline.isEmpty else { return nil }
+    let seen = max(last.startDate, last.receivedDate ?? last.startDate)
+    var lo = 0, hi = config.decisionTimeline.count
+    while lo < hi { let m = (lo + hi) / 2; if config.decisionTimeline[m] < seen { lo = m + 1 } else { hi = m } }
+    return lo < config.decisionTimeline.count && config.decisionTimeline[lo] < t ? config.decisionTimeline[lo] : nil
 }

@@ -39,6 +39,28 @@ The deciding argument is the error budget. Over-parameterised physiology (UVA/Pa
 glucose kinetics, hepatic insulin extraction, glucagon kinetics) cannot be identified from
 real-world data. It therefore adds parameters that come from priors, not from the donor, and its
 fidelity gains are small next to carb-count error, meal-timing error and day-to-day SI variability
+> **The hepatic/peripheral SPLIT of insulin action is evidenced and is strongly INSULIN-DEPENDENT; a
+> constant `egp_share` is the wrong form (added 2026-12-03, L 803; the "~3x off" reading of L 802 is
+> RETRACTED — it came from reading a half-maximal concentration as a Michaelis constant, which direct
+> measurement refutes).** The settling source is **Gregory JM, Smith TJ, Slaughter JC, et al., *Diabetes*
+> 2019;68(8):1565-76, doi:10.2337/db19-0324, PMC6692813 [checked, full text]** — two-step clamp, n=10 per
+> group, insulin 12 then 40 mU/m²/min, both arms in mg/kg FFM/min. At ~21-28 µU/mL EGP falls 1.7-2.1 while
+> Rd is "only slightly increased" (hepatic share **~0.65**); from there to ~80 µU/mL Rd rises 8.5-12.1
+> while EGP is already near-complete (marginal hepatic share **~0.02**). T1D's hepatic share is HIGHER
+> than controls' because muscle resistance shrinks the peripheral arm (Rd rise 8.5 vs 12.1, P=0.018), not
+> because the liver does more. See L 803 for the derivation, the retraction and what a structural fix
+> would have to hit.
+>
+> Healthy-IV anchor, consistent with the above: Rizza RA, Mandarino LJ, Gerich JE, *Am J Physiol* 1981;240(6):E630-9, doi:10.1152/ajpendo.1981.240.6.E630
+> **[checked, abstract only]** — 15 healthy adults, insulin 0.2→5.0 mU/kg/min in 2-h steps, isotopic
+> production and utilization. **Half-maximal EGP suppression 29 µU/mL vs half-maximal utilization 55 µU/mL;
+> production fully suppressed by ~60 µU/mL; utilization maximal 10-11 mg/kg/min only at 200-700 µU/mL.** The
+> liver is the more SENSITIVE arm but much the smaller in AMPLITUDE (at most ~2.25 mg/kg/min of basal EGP
+> against ~8.5 of insulin-stimulable uptake), so the hepatic share of the marginal effect works out at
+> **0.22-0.28** across 10-60 µU/mL against the model's draw of **U(0.70, 0.90)**. T1D on subcutaneous
+> insulin should sit lower still (hepatic under-insulinization, Gregory 2020; `evidence/13`). Full text not
+> yet obtained — see L 802 for the derivation and its assumptions before acting on this.
+
 (CV 17–31%, §5.2). Some parts of the model decide the low tail, though: the EGP floor, saturating
 disposal, the insulin-action tail and the counter-regulation and rescue-carb kinetics. A purely
 linear model (Loop's effect model, Tidepool's SimpleMetabolismModel) gets those wrong in the
@@ -127,6 +149,49 @@ good identification data, so they carry wide priors and are flagged as the physi
 largest open uncertainties.
 
 ---
+
+## 1.4 Reading a CLAMP against a free-living body — three caveats that apply to A5, A6 and `p2` together
+
+Pete, 2026-12-03: "GIR curves and clamp studies have lags, and real world insulin effects are faster, and
+people sitting or laying down for a clamp study are different than people moving around." Every insulin
+number in this file comes from a clamp, so this is a caveat on the whole section, not on one parameter.
+All three were measured against this model on 2026-12-03 (L 812).
+
+**(a) Replicate the PROTOCOL, not just the insulin level.** A clamp is INTRAVENOUS and reads a 2-hour
+step. A probe that infuses subcutaneously carries a `kd`/`ka2` absorption chain the clamp does not have,
+and one that settles to a plateau is reading a different quantity: this body reaches only **34% of its
+own GIR plateau by 120 minutes** (t90 223-255 min after a subcutaneous step). Measured both ways the two
+errors nearly cancelled — a plateau-after-SC rise of 2.93 against a protocol-replicating 2.97 for the
+reference — which is luck, not method. The protocol-replicating form is: pin plasma insulin
+(`ip = I * vi`), 2 h at 28.1 µU/mL then 2 h at 79.0, read GIR over the last 30 min of each.
+
+**(b) Clamp uptake is a FLOOR for a free-living body, not a target.** A clamp subject lies still for
+hours. In an additive model that is harmless — the base arm matches the resting clamp and the activity
+components add on top — but the reference runs `--disable act_frag`, so everyday movement contributes
+NOTHING in a twin's day and the base arm is asked to cover both. The exercise path adds +2.6% / +5.3% /
++10.5% of GIR at intensity 0.05 / 0.10 / 0.20, and none of it is live. So matching a sedentary clamp
+leaves the free-living body short by the whole difference, and the peripheral deficit below is a LOWER
+bound. Note what this does to `act_frag`'s standing dismissal: L 658 judged it on whether it fixes
+short-scale glucose TEXTURE and it failed that; whether it carries UPTAKE is a different question that
+has never been asked.
+
+**(c) Clamp TIMING is not free-living timing.** `p2` 0.025/min is fitted to a subcutaneous lispro clamp.
+If real-world action is faster than clamp curves show, every rate constant here is an upper bound on the
+lag and the twins act late in a way no steady-state comparison can detect. LESSONS 620/621 checked `p2`
+for DOSE dependence (Gagnon-Auger 2010: no documented delay between ~4 and 15 U in T1D) and found it
+defensible; clamp-versus-free-living is a separate question with no evidence entry yet.
+
+**The peripheral number as it stands**, protocol-replicated, at euglycemia 99 mg/dL, mg/kg body weight/min:
+the P1->P2 Rd rise is **2.97** for `nr2` and **3.41** for the A6 refit, against Gregory 2019's
+**8.5 [6.1, 10.9] mg/kgFFM/min = 5.95 [4.27, 7.63]** per kg body weight — so ~2.0x and ~1.74x too weak,
+and by (b) those are floors. This supersedes LESSONS 804's "~2.3x", which was measured at each person's
+own `gb` rather than at the clamp's euglycemia.
+
+**QUEUED, and deliberately after the model form settles (Pete, 2026-12-03).** `calibrate()` matches the
+EFFECTIVE ISF with a 0.5 U probe at 180 mg/dL (`_probe_isf_effective`). Matching one point does not hold
+the others once a curve's SHAPE changes, which the old linear hepatic form could not expose and the Hill
+form does — so the calibration POINT is the next thing to examine. It is not being changed while A6 is
+still moving: doing both at once would confound them.
 
 ## 2. Candidate model families
 

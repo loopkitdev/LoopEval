@@ -137,11 +137,11 @@ struct SimulateCommand: AsyncParsableCommand {
             uncertaintyK: candidateUncertaintyK,
             uncertaintyFmax: candidateUncertaintyFmax,
             uncertaintyLow: candidateUncertaintyLow,
-            autosensGain: candidateAutosensGain,
-            autosensWindowMin: candidateAutosensWindowMin,
-            autosensMin: candidateAutosensMin,
-            autosensMax: candidateAutosensMax,
-            uncertaintyDecoupleAutosens: candidateUncertaintyDecouple,
+            glucoseLevelIsfGain: candidateGlucoseLevelIsfGain,
+            glucoseLevelIsfWindowMin: candidateGlucoseLevelIsfWindowMin,
+            glucoseLevelIsfMin: candidateGlucoseLevelIsfMin,
+            glucoseLevelIsfMax: candidateGlucoseLevelIsfMax,
+            uncertaintyDecoupleSensitivityAdjust: candidateUncertaintyDecouple,
             applicationFactor: effCandidateAppFactor,
             highCorrectionEnabled: candidateHighCorrection,
             highCorrectionRiseGain: candidateHighCorrectionRiseGain,
@@ -239,7 +239,7 @@ struct SimulateCommand: AsyncParsableCommand {
             kalmanSmoothing: !noKalman,
             simRawGlucose: simRawGlucose,
             clipInProgressTempBasal: candidateClipInProgressTempBasal,
-            useMidAbsorptionISF: midAbsorptionIsf,
+            useMidAbsorptionISF: candidateClass2 || midAbsorptionIsf,
             adaptiveCarbAbsorption: adaptiveCarbAbsorption,
             carbAbsorptionTimeCapSec: candidateCarbAbsorptionCapMin * 60,
             carbRevisionsPath: carbRevisionsJson,
@@ -248,13 +248,13 @@ struct SimulateCommand: AsyncParsableCommand {
             sensitivityHourlyMultipliers: hourlyISF,
             localTimezone: resolvedTz,
             positiveVelocityCap: candidateMomentumCap,
-            momentumGradualTransitionsThreshold: noGradualTransitionsGate ? nil : 40,
-            useLegacyRCDecay: legacyRcDecay,
+            momentumGradualTransitionsThreshold: (noGradualTransitionsGate && !candidateClass2) ? nil : 40,
+            useLegacyRCDecay: legacyRcDecay && !candidateClass2,
             useAsymmetricMomentum: candidateAsymmetricMomentum || asymmetricMomentum,
             momentumAlphaSlow: candidateMomentumAlphaSlow,
             momentumAlphaFast: candidateMomentumAlphaFast
         )
-        // Slow (autosens-scope) RC: set post-construction for the same reason as the block below.
+        // Slow (day-scale) RC: set post-construction for the same reason as the block below.
         candidateConfig.slowRcTauSec = candidateSlowRcTauMin * 60
         candidateConfig.slowRcGain = candidateSlowRcGain
         candidateConfig.slowRcMin = candidateSlowRcMin
@@ -608,10 +608,22 @@ struct SimulateCommand: AsyncParsableCommand {
                         + (parsedNoDoseGuardTimes.isEmpty ? "" : " (\(parsedNoDoseGuardTimes.count) no-dose-guard cycles skipped)")
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
+            // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
+            // stopped dosing: pumpless, or Loop no longer in use). The run still "succeeds" with no
+            // predictions, so say so loudly and record it on the trace.
+            let inWindow = parsedDecisionTimes.filter { interval.contains($0) }
+            if !inWindow.isEmpty, inWindow.allSatisfy({ parsedNoDoseGuardTimes.contains($0) }) {
+                let w = "no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing); choose a window where it was"
+                printStderr("PROVENANCE WARNING: \(w)\n")
+                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
+                exportProvenance?.warnings.append(w)
+            }
             // These instants ARE the controller's real decision timestamps — anchor
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
+            baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
+            candidateConfig.decisionTimeline = baselineConfig.decisionTimeline
         }
 
         guard let anchor = EvalConfig.CorrectionAnchor(rawValue: correctionAnchor) else {
@@ -624,13 +636,36 @@ struct SimulateCommand: AsyncParsableCommand {
             baselineConfig.algorithmInputExportDir = dir
             candidateConfig.algorithmInputExportDir = dir
         }
+        guard lowResponseMode == "curve" || lowResponseMode == "static" else {
+            throw ValidationError("--low-response must be curve or static")
+        }
+        // The default body (--low-response curve): measured low-response curve + glucose effectiveness, counter-reg off.
+        // Only for the ICE-replay counterfactual body; an external plant or decision-time replay has no such body.
+        let curveBody = lowResponseMode == "curve" && candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
+        let resolvedGE = glucoseEffectiveness ?? (curveBody ? 0.008 : 0)
+        var bodyLowResponse = "static"
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
             lowResponse = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
             printStderr("Low-response model: \(path)\n")
+            bodyLowResponse = "model:" + URL(fileURLWithPath: path).lastPathComponent
+        } else if curveBody {
+            let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
+            if source == nil {
+                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
+                exportProvenance?.warnings.append("low-response curve: no donor UTC offset (no therapy.json utcOffsetTimeline, no --local-timezone); day/night read in UTC")
+            }
+            lowResponse = LowResponseModel.populationCurve(utcOffsetMin: offset, utcOffsetTimeline: timeline)
+            bodyLowResponse = "curve"
+            printStderr("Low response: population curve, local time from \(source ?? "UTC (none found)"); glucose effectiveness \(resolvedGE)\n")
         } else {
             lowResponse = nil
+        }
+        // The curve includes counter-regulation: never stack the two.
+        let effectiveCounterRegOnset = (curveBody || lowResponseModel != nil) && !counterRegAbsolute ? 0 : counterRegOnset
+        if curveBody && lowResponseModel == nil && counterRegOnset > 0 {
+            printStderr("Low response: --counter-reg-* ignored (the curve includes counter-regulation; --low-response static restores them)\n")
         }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
@@ -735,12 +770,12 @@ struct SimulateCommand: AsyncParsableCommand {
             tempStrategyTimes: parsedTempStrategyTimes,
             excludeManualBoluses: noUserBoluses,
             suppressCarbs: noCarbEntries,
-            counterRegOnsetMgdl: counterRegOnset,
+            counterRegOnsetMgdl: effectiveCounterRegOnset,
             counterRegGain: counterRegGain,
             counterRegMaxRate: counterRegMax,
             counterRegAbsolute: counterRegAbsolute,
             counterRegTauMin: counterRegTauMin,
-            glucoseEffectivenessPerMin: glucoseEffectiveness,
+            glucoseEffectivenessPerMin: resolvedGE,
             cfGapReanchorSec: cfGapReanchorMin * 60,
             bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
@@ -776,7 +811,10 @@ struct SimulateCommand: AsyncParsableCommand {
             to: URL(fileURLWithPath: traceOut),
             exportDataVersion: exportProvenance?.version,
             provenanceWarnings: exportProvenance?.warnings ?? [],
-            cfIdentity: cfIdentity
+            cfIdentity: cfIdentity,
+            bodyResponse: candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
+                ? BodyResponseInfo(lowResponse: bodyLowResponse, glucoseEffectiveness: resolvedGE, counterRegOnset: effectiveCounterRegOnset)
+                : nil
         )
         printStderr("Closed-loop trace → \(traceOut)\n")
     }
@@ -821,6 +859,42 @@ struct SimulateCommand: AsyncParsableCommand {
         return text
     }
 
+    /// The donor's UTC offset for the low-response curve's day/night: the export's therapy.json utcOffsetTimeline,
+    /// else --local-timezone (sampled daily over the window, so DST is followed), else nil (UTC). Never the host zone.
+    /// What the counterfactual body's response to glucose was: "curve" (default), "static", or "model:<file>".
+    struct BodyResponseInfo: Codable {
+        let lowResponse: String
+        let glucoseEffectiveness: Double
+        let counterRegOnset: Double
+    }
+
+    static func lowResponseUtcOffset(dataDir: String?, localTimezone: String?, interval: DateInterval) -> (Double, [[Double]]?, String?) {
+        if let dir = dataDir,
+           let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
+           let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+           let tl = j["utcOffsetTimeline"] as? [[String: Any]], !tl.isEmpty {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            let rows: [[Double]] = tl.compactMap { e in
+                guard let s = e["start"] as? String, let t = iso.date(from: s) ?? plain.date(from: s),
+                      let o = (e["offsetMinutes"] as? NSNumber)?.doubleValue else { return nil }
+                return [t.timeIntervalSince1970, o]
+            }.sorted { $0[0] < $1[0] }
+            if let first = rows.first { return (first[1], rows, "therapy.json utcOffsetTimeline") }
+        }
+        if let id = localTimezone, let tz = TimeZone(identifier: id) {
+            var rows: [[Double]] = []
+            var t = interval.start.addingTimeInterval(-86400)
+            while t <= interval.end.addingTimeInterval(86400) {
+                let o = Double(tz.secondsFromGMT(for: t)) / 60
+                if rows.last?[1] != o { rows.append([t.timeIntervalSince1970, o]) }
+                t = t.addingTimeInterval(3600)
+            }
+            return (rows.first?[1] ?? 0, rows, "--local-timezone \(id)")
+        }
+        return (0, nil, nil)
+    }
+
     static func checkExportProvenance(dataDir: String, arguments: [String]) -> (version: Int?, warnings: [String]) {
         var warnings: [String] = []
         var version: Int? = nil
@@ -857,7 +931,8 @@ struct SimulateCommand: AsyncParsableCommand {
         to url: URL,
         exportDataVersion: Int? = nil,
         provenanceWarnings: [String] = [],
-        cfIdentity: Bool = false
+        cfIdentity: Bool = false,
+        bodyResponse: BodyResponseInfo? = nil
     ) throws {
         let mgdlUnit = LoopUnit.milligramsPerDeciliter
         let formatter = ISO8601DateFormatter()
@@ -892,6 +967,11 @@ struct SimulateCommand: AsyncParsableCommand {
             let candidateCarbEffect: Double     // ICE portion absorbed by dynamic carbs (mg/dL)
             let candidateDiscrepancy: Double    // ICE − carbEffect = RC-bound remainder (mg/dL)
             let candidateSensModeMult: Double   // Sensitive Mode ISF multiplier (1.0 = inactive)
+            let candidateSlowRcLevel: Double?   // slow RC EWMA level this step (nil = slow RC off)
+            let candidateSlowRcMult: Double?    // slow RC clamped ISF multiplier this step (nil = off)
+            let candidateRunwayShift: Double?   // gr2 runway target shift, mg/dL (nil = not a Loop step)
+            let candidatePostlowRiseCut: Double? // gr2 post-low RC rise cut active, 1/0
+            let candidateBandDepth: Double?     // gr2 band depth at its horizon, mg/dL (0 = not applied)
             let candidateManualBolusRecOut: Double // candidate recommended MANUAL bolus this step (pre-factor full correction)
             let plantBolusU: Double             // --plant-behavior: bolus delivered this step at the plant person's request
             let plantCarbsG: Double             // --plant-behavior: carbs the plant person entered during this step
@@ -939,6 +1019,7 @@ struct SimulateCommand: AsyncParsableCommand {
             let exportDataVersion: Int?          // --data-dir export's manifest version (nil = unstamped)
             let provenanceWarnings: [String]     // stale export / missing donor flags; empty = clean
             let bodyISF: BodyISFInfo?            // counterfactual body's ISF (nil: no counterfactual / external plant)
+            let bodyResponse: BodyResponseInfo?  // low response / GE / counter-reg that ran (nil: no ICE-replay body)
         }
 
         let preds = simResult.steps.map {
@@ -970,6 +1051,11 @@ struct SimulateCommand: AsyncParsableCommand {
                  candidateCarbEffect: $0.candidateCarbEffect.isFinite ? $0.candidateCarbEffect : 0.0,
                  candidateDiscrepancy: $0.candidateDiscrepancy.isFinite ? $0.candidateDiscrepancy : 0.0,
                  candidateSensModeMult: $0.candidateSensModeMult.isFinite ? $0.candidateSensModeMult : 1.0,
+                 candidateSlowRcLevel: $0.candidateSlowRcLevel.isFinite ? $0.candidateSlowRcLevel : nil,
+                 candidateSlowRcMult: $0.candidateSlowRcMult.isFinite ? $0.candidateSlowRcMult : nil,
+                 candidateRunwayShift: $0.candidateRunwayShift.isFinite ? $0.candidateRunwayShift : nil,
+                 candidatePostlowRiseCut: $0.candidatePostlowRiseCut.isFinite ? $0.candidatePostlowRiseCut : nil,
+                 candidateBandDepth: $0.candidateBandDepth.isFinite ? $0.candidateBandDepth : nil,
                  candidateManualBolusRecOut: $0.candidateManualBolusRecOut.isFinite ? $0.candidateManualBolusRecOut : 0.0,
                  plantBolusU: $0.plantBolusU,
                  plantCarbsG: $0.plantCarbsG,
@@ -1104,7 +1190,8 @@ struct SimulateCommand: AsyncParsableCommand {
             closedLoop: true,
             exportDataVersion: exportDataVersion,
             provenanceWarnings: provenanceWarnings,
-            bodyISF: simResult.bodyISF
+            bodyISF: simResult.bodyISF,
+            bodyResponse: bodyResponse
         )
 
         let encoder = JSONEncoder()

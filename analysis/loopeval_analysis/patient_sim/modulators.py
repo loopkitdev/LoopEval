@@ -327,6 +327,15 @@ class Modulators:
         x = (day - ov) / 14.0                           # rises after ovulation, peaks mid-luteal, resolves at menses
         return 1.0 - self.t.luteal_amp * math.sin(math.pi * x)
 
+    def day_log(self, m: float) -> float:
+        """B3's log-SI day term as at() applies it, for the state log (pure; reads the OU state at() last set)."""
+        if not self.t.enabled["day"]: return 0.0
+        if self.t.day_tau > 0: return float(self.day_ou)
+        x = (m - 4 * 60) / DAY
+        d = int(math.floor(x)); into = (x - d) * DAY
+        cur = self.day[max(0, min(d, self.days - 1))]; prev = self.day[max(0, min(d - 1, self.days - 1))]
+        return float(cur if into >= 180 else prev + (cur - prev) * into / 180.0)
+
     # ---------------------------------------------------------------- per minute
     def at(self, m: float) -> tuple[float, float, float]:
         en = self.t.enabled

@@ -38,6 +38,11 @@ def _one(args):
                           sg_mult=enable.get("sg_mult", 1.0) if _num(enable.get("sg_mult")) else 1.0,
                           prof_w=enable.get("prof_w") if _num(enable.get("prof_w")) else None,
                           egp_share=enable.get("egp_share") if _num(enable.get("egp_share")) else None,
+                          egp_hill=float(enable["egp_hill"]) if _num(enable.get("egp_hill")) else 0.0,
+                          egp_k=float(enable["egp_k"]) if _num(enable.get("egp_k")) else 22.0,
+                          egp_lo=float(enable["egp_lo"]) if _num(enable.get("egp_lo")) else 0.0,
+                          egp_ks=float(enable["egp_ks"]) if _num(enable.get("egp_ks")) else 0.0,
+                          egp_floor=float(enable["egp_floor"]) if _num(enable.get("egp_floor")) else 0.0,
                           isf_total=bool(enable.get("isf_total", True)),   # total-drop ISF + full intake budget, the base since 2026-10-18 (Pete; LESSONS 143)
                           kappa_mult=enable.get("kappa_mult", 1.0) if _num(enable.get("kappa_mult")) else 1.0,
                           ge_var=bool(enable.get("ge_var", True)), basal_own=bool(enable.get("basal_own", False)),
@@ -47,10 +52,9 @@ def _one(args):
                           csf_own=bool(enable.get("csf_own", False)),
                           twin=bool(enable.get("twin", False)),
                           lvl_own=bool(enable.get("lvl_own", False)),
+                          egp_own=bool(enable.get("egp_own", False)),   # L 769: per-person hepatic/peripheral split
                           basal_fit=bool(enable.get("basal_fit", False)),
-                          gb_own=bool(enable.get("gb_own", False)),
-                          ge_split=bool(enable.get("ge_split", False)),   # glucose effectiveness from named parts (LESSONS 548)
-                          ge_spare=bool(enable.get("ge_spare", False)),   # A1c alone: uptake falling below 81 (LESSONS 561)
+                          gb_own=bool(enable.get("gb_own", True)),     # ON since L 818: each donor's MEASURED quiet-night glucose
                           suspend_own=bool(enable.get("suspend_own", True)),   # default since 2026-10-19 (LESSONS 232)
                           night_add=bool(enable.get("night_add", True)),   # night need added on top; default since 2026-10-19 (LESSONS 263)
                           night_own=bool(enable.get("night_own", False)),   # body night need from the donor's steady nights (LESSONS 251); off since 2026-10-19: the evening's own fat carries it (LESSONS 370)
@@ -82,6 +86,12 @@ def _one(args):
         return seed, f"FAIL {e}"[:200]
 
 
+# experiment switches deleted on 2026-12-03 with their code (L 819); each arm stays reproducible from its own frozen tree
+REMOVED = set("""kabs_m meal_lag ge_beta sg_rate sg_rate_tau sg_km sg_g0 sg_h_lo sg_h_lo_ins pro_g_own pro_shift ov_dur_own act_rho
+meal_slow meal_wave2 meal_wave2_delay ge_spare ge_split ex_dur_cap unent_light unent_split entry_size_b kappa_ins ex_up_mult
+cr_tau_off met_own""".split())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20)
@@ -89,7 +99,7 @@ def main():
     ap.add_argument("--seed0", type=int, default=1000)
     ap.add_argument("--par", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out", required=True)
-    ap.add_argument("--templates", default=str(Path.home() / ".loop-eval/runs/2026-10-15-additive-templates/templates.csv"))
+    ap.add_argument("--templates", default=str(Path.home() / ".loop-eval/runs/2026-10-15-additive-templates/templates_pilot_resid_nr2.csv"))   # the reference's (L 818)
     ap.add_argument("--bin", default=os.environ.get("LOOPEVAL_BIN", str(Path.home() / "dev/LoopEval/.build/release/loop-eval")))
     ap.add_argument("--controller", default="loop-main", choices=["loop-main", "loopalgorithm"])
     ap.add_argument("--disable", default="")
@@ -102,6 +112,11 @@ def main():
     # check fails, and the arm runs as its own control without a word (it voided the ex_surge_mets arms, 2026-11-01)
     bad = [k for k in (a.enable + "," + a.disable).split(",") if "=" in k]
     if bad: ap.error(f"--enable/--disable take switch names, not values: {bad}. Pass numeric overrides in --set.")
+    if "resid" in (a.enable + "," + a.disable).split(","):
+        ap.error("`resid` switches nothing: the residual layer was deleted on 2026-12-03 (L 798, 799). Drop it.")
+    gone = sorted(set(k.split("=")[0] for k in (a.enable + "," + a.disable + "," + a.set).split(",") if k) & REMOVED)
+    if gone: ap.error(f"removed in L 819 (declined / null experiments): {gone}. A removed key would run as its own control "
+                      f"without a word; use the frozen tree that arm was measured on.")
     enable.update({k: True for k in a.enable.split(",") if k})
     enable.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.set.split(",") if "=" in kv})
     root = Path(a.out); root.mkdir(parents=True, exist_ok=True)

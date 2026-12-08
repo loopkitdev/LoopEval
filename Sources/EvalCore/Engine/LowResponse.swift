@@ -55,10 +55,75 @@ public struct LowResponseModel: Codable, Sendable {
     /// Effect per unit of size = scheduled ISF (insulin-like defenses: unlogged or regenerated corrections) instead of CSF.
     public var useISF: Bool? = nil
 
+    /// Rate form (defense v2, ice's per-person field traits): the defense is an ICE rate, not hazard × size.
+    /// r(state) = max(k · max(0, onset − proj), push if 70 ≤ CGM < 100 and trend ≤ −1) mg/dL/h, with
+    /// proj = CGM − isf · (IOB − iobBase), clamped at proj ≥ onset − maxDepth. Expected mode only: each step adds
+    /// r(counterfactual) − r(field), spread by `kernel` (which should integrate to 1).
+    public var hinge: Hinge? = nil
+    /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
+    /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
+    /// baseline (runs/2026-12-05-defense-v2/pushfit). Includes counter-regulation: run with the counter-reg term off.
+    /// Expected mode: each step adds r(counterfactual) - r(field), spread by `kernel`. Takes precedence over `hinge`.
+    public var curve: Curve? = nil
+    public struct Curve: Codable, Sendable {
+        public var bg: [Double]          // ascending knots (mg/dL)
+        public var day: [Double]         // push at knots, local day
+        public var night: [Double]       // push at knots, local night
+        public var utcOffsetMin: Double
+        public var dayStartHour: Double
+        public var dayEndHour: Double
+        public var scale: Double? = nil
+        /// [[unix seconds, offset minutes], ...] ascending: the donor's UTC offset over time (travel, DST), from the
+        /// export's therapy.json utcOffsetTimeline. Overrides utcOffsetMin from its first entry on (before it: the first).
+        public var utcOffsetTimeline: [[Double]]? = nil
+        func offsetMin(at t: Date) -> Double {
+            guard let tl = utcOffsetTimeline, let first = tl.first, first.count == 2 else { return utcOffsetMin }
+            let s = t.timeIntervalSince1970
+            var o = first[1]
+            for e in tl where e.count == 2 { if e[0] <= s { o = e[1] } else { break } }
+            return o
+        }
+        func at(_ g: Double, _ t: Date) -> Double {
+            guard g.isFinite, !bg.isEmpty else { return 0 }
+            let h = ((t.timeIntervalSince1970 / 60 + offsetMin(at: t)).truncatingRemainder(dividingBy: 1440) + 1440)
+                .truncatingRemainder(dividingBy: 1440) / 60
+            let v = (h >= dayStartHour && h < dayEndHour) ? day : night
+            var r: Double
+            if g <= bg[0] { r = v[0] } else if g >= bg[bg.count - 1] { r = v[v.count - 1] } else {
+                var i = 0; while bg[i + 1] < g { i += 1 }
+                let w = (g - bg[i]) / (bg[i + 1] - bg[i]); r = v[i] + w * (v[i + 1] - v[i])
+            }
+            return max(0, r) * (scale ?? 1)
+        }
+    }
+    /// The replay default (defense v3, TIDEPOOL-186, 2026-12-08): the population push curve measured across 637 donors
+    /// (runs/2026-12-05-defense-v2/pushfit, models/cv/pop.json), expected-difference form, 30-min flat kernel.
+    public static func populationCurve(utcOffsetMin: Double, utcOffsetTimeline: [[Double]]?) -> LowResponseModel {
+        var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 140, refractoryMin: 5, kernel: Array(repeating: 1.0 / 30, count: 6),
+                                 doses: [1], seed: 1)
+        m.expected = true
+        m.curve = Curve(bg: [50, 57, 65, 75, 85, 95, 110], day: [79, 68, 56, 32, 15, 6, 0], night: [45, 33, 19, 6, 0, 0, 0],
+                        utcOffsetMin: utcOffsetMin, dayStartHour: 7, dayEndHour: 22, scale: nil, utcOffsetTimeline: utcOffsetTimeline)
+        return m
+    }
+
+    public struct Hinge: Codable, Sendable {
+        public var onset: Double
+        public var k: Double            // mg/dL/h per mg/dL of projected departure below onset
+        public var push: Double         // mg/dL/h while 70-100 and falling >= 1 mg/dL/min
+        public var isf: Double          // isf_tdd (mg/dL/U)
+        public var iobBase: Double      // basal-level IOB (U)
+        public var maxDepth: Double     // mg/dL below onset where the ramp stops growing
+    }
+
     public struct Anticipation: Codable, Sendable {
         public var a: Double
         public var p0: Double
         public var horizonMin: Double
+        /// "forecast" = P is the minimum of Loop's own forecast over the next `horizonMin` minutes (the candidate's
+        /// forecast for the counterfactual, the field arm's for the field): what the person's app shows them.
+        /// nil = the CGM + trend − ISF·IOB + CSF·COB projection.
+        public var source: String? = nil
     }
 
     public struct FieldEvent: Codable, Sendable {
@@ -119,10 +184,43 @@ final class LowResponseState {
             + isf / cr * (cob.isFinite ? cob : 0)
     }
 
+    /// Projected glucose from a forecast curve (5-min grid from now): its minimum over `horizonMin`. nan when empty.
+    func projected(forecast curve: [Double]) -> Double {
+        guard let a = model.anticipation, !curve.isEmpty else { return .nan }
+        let n = min(curve.count, Int(a.horizonMin / 5) + 1)
+        let m = curve.prefix(n).filter { $0.isFinite }.min()
+        return m ?? .nan
+    }
+
+    var usesForecast: Bool { model.anticipation?.source == "forecast" }
+
     /// Decide at step `t` from the counterfactual's own state.
     func step(t: Date, bg: Double, trend: Double, iobn: Double, night: Bool, csf: Double,
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
-              fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan) {
+              fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
+              iob: Double = .nan, fieldIob: Double = .nan) {
+        if let cv = model.curve {
+            let dtH = 5.0 / 60.0
+            let a = (bg < model.gateBg ? cv.at(bg, t) : 0) * dtH
+            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(fieldBg, t) : 0) * dtH
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
+        if let hg = model.hinge {
+            func rate(_ bg: Double, _ tr: Double, _ iob: Double) -> Double {
+                guard bg.isFinite, iob.isFinite, bg < model.gateBg else { return 0 }
+                let proj = max(bg - hg.isf * (iob - hg.iobBase), hg.onset - hg.maxDepth)
+                var r = hg.k * max(0, hg.onset - proj)
+                if bg >= 70 && bg < 100 && tr.isFinite && tr <= -1 { r = max(r, hg.push) }
+                return r
+            }
+            let dtH = 5.0 / 60.0
+            let a = rate(bg, trend, iob) * dtH, f = rate(fieldBg, fieldTrend, fieldIob) * dtH
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
         if model.expected ?? false {
             guard let m = model.meanSize else { return }
             let unit = (model.useISF ?? false) ? isf : (model.mgdlPerGram ?? csf)

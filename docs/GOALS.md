@@ -1,21 +1,120 @@
 # GOALS.md — what LoopEval is trying to find right now
 
-Set 2026-08-24 (Pete). Supersedes any implicit direction in older run dirs.
+Set 2026-12-05 (Pete). Supersedes the 2026-08-24 goal (find candidates that improve outcomes when
+meals are unannounced), which this one sharpens into a target on a named population.
 
 ## The goal
 
-**Find algorithm-change candidates that improve outcomes when meals are unannounced.**
+**A Loop dosing algorithm with which a representative population of people with type 1 diabetes
+reaches time in range above 70% while announcing meals as much or as little as they choose, and
+still holds that when far fewer meals are announced.** No meal announcements at all is the
+stretch target. (Pete, 2026-12-05: announcing stays available, and most people will keep using
+it.)
 
-Improvement can come from either side of the dial:
+It serves two aims at once: handling unannounced meals, and reducing burden. With no meal
+entries the algorithm has to find the meal on its own, and every meal left unannounced is one it must handle. Needing fewer settings to manage is the
+second half of burden; the Loop Adaptive role (`docs/agents/adaptive.md`) carries it.
 
-- **knowing when to dose more aggressively** (an unannounced meal is under way and the
-  forecast doesn't know it yet), and
-- **knowing when to pull back** (a situation class where Loop reliably produces lows).
+### The population: representative, estimated from the breadth of the BDDP
 
-The second is not a consolation prize: fixing a *kind* of situation that produces too many
-lows lets the user raise their insulin-needs setting safely, which buys TIR. A candidate
-that removes lows at fixed TIR is therefore a TIR candidate too — score it with the dial
-free to move (docs/FRONTIERS.md → Scoring: strict dominance in the operating band).
+**The reference** is the commercial AID population. Omnipod 5's median TIR is 69% at the common
+110 mg/dL target (61% at 120, 54% at 130–150; Forlenza 2024, doi:10.1089/dia.2023.0578, abstract);
+the overall median across all targets is 64.2%. In the 110-target group, the paper's results
+(text, from its Supplementary Table S5) give a median TIR of 59.9% for people bolusing under 4
+times a day and 72.4% for 4 or more, with t<70 at 0.85% and 1.28%. Of that group, 34.7% of
+children and 49.8% of adults run above 70% TIR (Table 3). The 12,519 / 25,121 group sizes come
+from Insulet's summary. Control-IQ's
+mean TIR is 70.5% over the first 3 months after switching (Kovatchev 2022,
+doi:10.2337/dc22-1217). The BDDP pool's median is about 75%, and its least-engaged users still run
+about 72%. A result on the pool, or on the ice pilot (i001–i207, field TIR about 74%), is a
+result on the easy population.
+
+**The data** is the BDDP's full breadth wherever it helps. The pool's eligible donors (5,794 in
+the 2026-09 screen) contain thousands of people in the low-engagement, low-TIR region that the
+reference population is weighted toward, so a larger bed means smaller weights and tighter
+intervals than any small cohort can give.
+
+- **The replay bed** starts with eda's representative cohort: 159 eligible donors, built
+  2026-09-04 (*BDDP Cohort Justification*, `analysis/dist_views/screen_cohort.py`,
+  `runs/2026-08-25-distributions/cohort.csv`). Its v33 export goes to `~/.loop-eval/rep_v33/full`,
+  window 2026-04-01 → 10-07.
+- **It grows to a broad sample of the eligible pool**, about 1,000 donors stratified by engagement
+  (dosing × settings cells) × baseline field TIR, with the low-TIR cells over-sampled and donors
+  drawn by hash within each cell. eda draws it; simulator exports it. The pilot stays a
+  development bed.
+
+**Making it representative: three estimators, reported together.** We can be confident that the
+target is reached when all three agree; where they disagree, the disagreement is the finding.
+
+1. **Engagement post-stratification.** Weight the dosing × settings cells to the reference
+   engagement mix (eda's `rep_weights.csv`, Forlenza's <4 / ≥4 split).
+2. **Engagement and outcome calibration (the headline).** Rake the weights so the weighted field
+   TIR in each engagement half matches the reference (59.9 / 72.4). Trim
+   extreme weights and report the effective sample size. Check it against the peer-reviewed
+   figure: the weighted overall median should come out near 68.8% (the 110 target). On the
+   159-person cohort it gives 69.1%, without that figure being targeted.
+3. **Model-based standardization.** Across the whole bed, fit each person's outcome and change
+   against their baseline covariates (field TIR and t<70, engagement, strategy, TDD, carb-entry
+   rate). Predict it over the reference population's covariate distribution, and validate on
+   held-out donors before trusting it.
+
+Every engagement stratum is reported beside the weighted figures. A pooled, unweighted figure
+describes nobody.
+
+### The target
+
+When announcing is optional, about 12% of people stop (range 5–20%), 25–35% announce some meals
+and 50–68% keep announcing most of them. Our broad bed today is 13 / 27 / 60 by entries per day,
+and announcing does not taper over months (research and eda handoffs, 2026-12-05,
+`docs/handoffs/2026-12-05-frontier-eda-announcement-mix.md`,
+`docs/handoffs/2026-12-05-frontier-announcement-mix.md`). The target is set on that mix, with a
+burden condition so it can't be met by helping announcers alone.
+
+- **Target, central case:** **weighted median TIR > 70%** with each person announcing as they do
+  today (the replayed with-entries arm), the weighted share of people above 70% beside it.
+- **Burden condition, both required:**
+  - *Stress case:* the target still holds at a high-drift mix of 29% stop / 19% partial / 52%
+    full, with the least-announcing people stopping first. Stop = fully automated; partial = each
+    person's entries thinned to half (`--candidate-carb-keep-fraction 0.5`; 0.25 reported beside).
+  - *Non-announcers gain most:* in the fully automated regime (no carb entries, no user
+    boluses), the candidate's gain over current Loop is larger than its gain in the central case.
+- **Stretch:** weighted median TIR > 70% with no meal entries at all (`--no-carb-entries`, plus
+  `--no-user-boluses` for the fully automated case), reported beside every result as the bound.
+  Correction boluses are the person's own behavior and stay where the harness can keep them.
+- **Guard:** weighted t<70 no higher than current Loop in the same regime, and at most 5% of
+  people newly over 4% t<70. t<54 is reported beside every result, and an unusually large rise in
+  it disqualifies a candidate.
+- **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
+  regime, which is what the candidate must beat. And the person's field record with their real
+  entries, which is what they have today. Under current Loop the central case is short of 70
+  (field with entries 64.7% weighted on the pilot, 68.0% on the broad bed), so the candidate has
+  to lift announcers as well.
+
+### Milestones
+
+| | Milestone | Owner |
+|---|---|---|
+| M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum. **Done 2026-12-05 on the broad bed** (E63, `docs/handoffs/2026-12-05-all-m1-baseline.md`): Current Loop (stock: pre-gr2, standard RC, no slow RC, no GBAF) 66.6 central / 62.0 stress / 45.4 no-entry; as deployed (each donor's own IRC/GBAF) 67.7 / 63.8 / 48.7 (feabe56f); the model-based estimator is still owed | frontier |
+| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
+| M3 | Central and stress cases above 70% under the guard, non-announcers gaining most, on field-calibrated replay and the natural-experiment holdout; the no-entry stretch reported | all |
+
+### What counts as evidence
+
+**Field-calibrated replay of the cohort** is the primary evidence, and the natural-experiment
+holdout checks change prediction. The ice generator (more people, held-out behavior) and the
+additive simulator (ground truth, headroom) are supporting evidence. A win that only shows on a
+generator is a hypothesis until replay agrees: on goal5, the generator's +4.5 became +1.5 to
++2.5 on real data.
+
+## Role milestones (detail in each overlay's *Current goal*)
+
+| Role | Current milestone |
+|---|---|
+| frontier | Candidates toward M2: daytime drift (C45), detection and withholding for low-engagement people (C47); late or high-start announced meals (C48) were rejected (no lift, extra lows on meals entered high); see eda's `2026-12-05-frontier-where-tir-is-lost.md` |
+| eda | The three estimators' weights and model; the broad ~1,000-donor sample drawn; cohort refreshed on v33 |
+| additive | Meal-detection headroom: TIR and t<70 recovered against detection delay and meal-size error |
+| ice | Tier-3 t<70 passes; the cohort enrolled and scored per stratum |
+| research | Literature review delivered; meal-detection and fully-closed-loop methods mapped to testable candidates |
 
 ## Constraints on what counts
 
@@ -30,26 +129,24 @@ free to move (docs/FRONTIERS.md → Scoring: strict dominance in the operating b
      no end-of-window settings). `--oracle-*` modes are for bounding headroom only, never
      for a deployable candidate.
    - all of the above **across multiple patients**, not one.
-2. **Breadth**: we want improvement across a variety of patients. But the **payoff is
-   greatest for those starting with lower TIR and higher t<54** — weight the headline that
-   way (bddp11 / bddp10 / bddp01 / bddp05 class before bddp07 / bddp06 class), and never
-   accept a candidate that helps the easy donors by hurting the hard ones.
-3. **Safety axis is non-negotiable**: TIR ↑ AND t<54 ↓ (t<70 when t<54 ≈ 0). A win on
-   one that costs the other is not a win (AGENTS.md).
+2. **Breadth, weighted to who gains most**: the payoff is greatest in the less-engaged, lower-TIR
+   strata. Report every stratum, and never accept a candidate that helps the core by hurting the
+   targeted strata.
+3. **Safety axis is non-negotiable**: TIR ↑ AND t<70 ↓, with t<54 as the guard (AGENTS.md).
+   A win on one that costs the other is not a win.
 4. **Fidelity before frontier**: a candidate result on a donor whose deployment-faithful
    replay isn't validated is a hypothesis, not a result.
 
 ## How to evaluate (binding — see docs/FRONTIERS.md → Scoring for the full definition)
 
 - Sweep reference and candidate on the **same dial** (`--candidate-insulin-needs`).
-- Verdict = **dominance in the operating band** (validated multiplier ±0.1), with
-  **block-bootstrap CIs**; the **multi-donor mean** is the only headline.
-- For the *unannounced-meal* question specifically, run two regimes per donor:
-  - **natural** — the donor's real announcement behaviour passes through (hands-off
-    donors are already ~unannounced);
-  - **announcement-suppressed** — `--no-carb-entries` (+ `--no-user-boluses` for fully
-    automated) so announcers are scored as if they hadn't announced. This is also the
-    burden axis for tight-control donors.
+- Verdict = **dominance in the operating band**, with **block-bootstrap CIs**. The
+  **weighted cohort** figure is the headline, with every stratum reported beside it.
+- Run two regimes per donor:
+  - **announcement-suppressed**: `--no-carb-entries` (+ `--no-user-boluses` for fully
+    automated). This is the target regime;
+  - **natural**: the donor's real announcement behavior passes through. A candidate must not
+    hurt people who do announce.
 - Report the operating-point delta alongside lift ("what changes for THIS user as tuned").
 
 ## Where the history lives

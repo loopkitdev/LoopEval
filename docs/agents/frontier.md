@@ -5,6 +5,30 @@
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md** (faithful replay,
 identity checks, case studies) — every frontier claim rests on those.
 
+## Current goal (set 2026-12-05, Pete)
+
+Serve **docs/GOALS.md** directly: the representative cohort above 70% weighted median TIR under the
+guard, at today's announcing (central case) and at the high-drift mix (stress case), with
+non-announcers gaining most; no entries at all is the stretch. `mixcurve.py`
+(runs/2026-12-05-m1) scores all three. Everything below this section is method; this is the work.
+
+1. **M1, the baseline**, starts as soon as `~/.loop-eval/rep_v33/full` is complete. Run a no-entry,
+   field-calibrated replay of the cohort for two arms: current Loop (stock, the person's own
+   settings) and the best candidate so far (sc3g10 + per-person needs rule). Report the weighted
+   headline and every stratum, with the field record beside them.
+   *Done when* a ledger entry has the table and a handoff names the gap to 70%.
+2. **Toward M2** (halfway from the baseline to 70%):
+   - First, make the per-person needs rule deployable: a leakage audit, data needed, drift, and a
+     form that fits LoopAlgorithm's interface.
+   - Then take meal-handling candidates, sized by additive's headroom curve, eda's detection
+     numbers and research's mapped methods.
+   - Every candidate goes in the ledger before it runs.
+3. **Stay on candidates.** Tooling for the shared compute boxes belongs to simulator. Tuning the
+   additive body belongs to additive: frontier runs candidates on it and doesn't tune it.
+4. **Housekeeping:** the August vol-band write-up below is history and belongs in its ledger
+   entry. Cut it to a pointer the next time this file is touched.
+
+
 ### 1. Frontier experiments — "does this change actually help?"
 
 Run a candidate algorithm/settings change through the closed-loop counterfactual
