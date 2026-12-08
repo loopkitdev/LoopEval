@@ -131,6 +131,7 @@ hash have no surviving traces.
 | [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | done (job 635) | **Interaction confirmed; the clip shrinks it, gain 0.05 most:** central extra Δt<70 on IRC (+GBAF) over standard RC: shipped +0.58 [+0.38, +0.82], B +0.28 [+0.16, +0.39], A +0.12 [+0.07, +0.18]; with GBAF A still +0.20, without GBAF A +0.04 (n.s.). Slow RC on IRC also gains less TIR |
 | [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
 | [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
+| [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | registered (job 639) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -3071,6 +3072,21 @@ only; this covers the whole bed.
 - **Bottom line: slow RC replaces IRC.** No regime in this evidence earns IRC its place under the guard. Its one replay edge
   (IRC users entering meals) fails the newly-over-4 % guard and has not appeared in the field. The form (A or B) is settled by
   the class-2 re-score of the M2 stack, where B leads here.
+
+## E72 · The M2 stack in class 2
+gr2 is the next-dev build, which runs Loop's class-2 behavior (Pete, 2026-12-08). Every gr2 arm before E71 carried the class-1
+flags, including the M2 68.3. E71 found class 2 cuts gr2 standard RC's replay lift over stock from +1.6 to +0.1 at equal t<70.
+This re-scores the M2 stack once, in class 2.
+- **Run (job 639), registered before it ran:** 1,066 donors, own, half and no entries, 54,366 replays.
+  - E68f's arms in class 2: gr2 + slow RC A (clip 3, gain 0.05) or B (clip 3, gain 0.10), stateless 72 h, + the E68c daily
+    needs rule at d ∈ {−0.12, −0.09, −0.06, −0.03, 0, +0.02}, from E68e's commands (engine f5fed685). That engine has the needs
+    rule but not `--candidate-class2`; dropping the three class-1 flags gives the identical candidate (replay, 2026-12-08).
+  - Stock in class 2: C50's stock commands (engine d780b8cc) without the class-1 flags, insulin needs ×0.90–1.10. It tells
+    gr2's own mechanism apart from the class change.
+- **Scoring:** as E68f. Reference stock = Loop-main in class 1 (job 615, ×1.00). Per form, d placed at the stress guard
+  (stress t<70 = stock's) and at both guards (also newly over 4 % ≤ 5 %), read in central, stress and no entries; weighted
+  median, mean, t<54, newly over 4 %; A − B (bootstrap 300). Stock in class 2 placed at stock's t<70 gives the class
+  change's share; gr2 standard RC in class 2 comes from E71 (job 638).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
