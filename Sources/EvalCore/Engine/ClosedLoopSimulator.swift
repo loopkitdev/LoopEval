@@ -69,6 +69,11 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         // Slow RC this step: the EWMA level and the clamped ISF multiplier it produced (nan = off).
         public var candidateSlowRcLevel: Double = .nan
         public var candidateSlowRcMult: Double = .nan
+        // gr2 (guard + runway) this step, as Loop's dosingDecision records it: runway target shift (mg/dL),
+        // post-low RC rise cut (1/0), band depth at the horizon (mg/dL, 0 = not applied). nan = not a Loop step.
+        public var candidateRunwayShift: Double = .nan
+        public var candidatePostlowRiseCut: Double = .nan
+        public var candidateBandDepth: Double = .nan
         public var candidateManualBolusRecOut: Double = .nan
         // Plant behavior (v2): bolus delivered this step at the plant person's request, and
         // carbs the plant person entered during this step (0 when not in plant-behavior mode).
@@ -1062,6 +1067,7 @@ extension EvaluationEngine {
             var candidateSensModeMult = Double.nan
             var candidateSlowRcLevel = Double.nan
             var candidateSlowRcMult = Double.nan
+            var candidateRunwayShift = Double.nan, candidatePostlowRiseCut = Double.nan, candidateBandDepth = Double.nan
             do {
                 let csvIsfMult: Double
                 if let m = isfMultiplierByStep, !m.isEmpty {
@@ -1326,6 +1332,7 @@ extension EvaluationEngine {
                 }
                 candidateAutosensRatio = result.autosensRatio ?? .nan
                 candidateMinGuardBG = result.minGuardBG ?? .nan
+                candidateRunwayShift = result.runwayShift; candidatePostlowRiseCut = result.postlowRiseCut; candidateBandDepth = result.bandDepth
                 candidateMinPredBG = result.minPredBG ?? .nan
                 // TEMP DEBUG (minPredBG dig): dump oref reason for 06-09 cycles.
                 if ProcessInfo.processInfo.environment["OREF_REASON_DUMP"] != nil,
@@ -1710,6 +1717,9 @@ extension EvaluationEngine {
                 candidateSensModeMult: candidateSensModeMult,
                 candidateSlowRcLevel: candidateSlowRcLevel,
                 candidateSlowRcMult: candidateSlowRcMult,
+                candidateRunwayShift: candidateRunwayShift,
+                candidatePostlowRiseCut: candidatePostlowRiseCut,
+                candidateBandDepth: candidateBandDepth,
                 candidateManualBolusRecOut: candidateManualBolusRec,
                 plantBolusU: stepPlantBolusU,
                 plantCarbsG: stepPlantCarbsG,
@@ -2358,7 +2368,8 @@ extension EvaluationEngine {
         egpPhysicalDecomposition: Bool = false,
         timeBasedAFScale: Double = 1.0,
         lastAutoBolusAt: Date? = nil
-    ) -> (dose: Double, bolus: Double, tempRate: Double, prediction: LoopPrediction<EvalCarbEntry>, manualBolusRec: Double, tempAction: String, fixture: Data?) {
+    ) -> (dose: Double, bolus: Double, tempRate: Double, prediction: LoopPrediction<EvalCarbEntry>, manualBolusRec: Double, tempAction: String, fixture: Data?,
+          runwayShift: Double, postlowRiseCut: Bool, bandDepth: Double) {
         let momentumCap: LoopQuantity? = config.positiveVelocityCap.map {
             LoopQuantity(unit: .milligramsPerDeciliterPerMinute, doubleValue: $0)
         }
@@ -2571,6 +2582,7 @@ extension EvaluationEngine {
         // (unexplained-rise) discrepancy in standard RC by postlowRcRiseScale — treat the
         // rebound rise as transient until BG proves it is a real high. Off = 1.0.
         var gatedRiseScale = config.ircRiseGainScale
+        var postlowRiseCutOut = false   // trace: the post-low RC rise cut is active this step (gr2 postLowRiseCutActive)
         var gatedAsymStdRC = config.asymmetricStandardRC
         if config.postlowRcRiseScale != 1.0, let lastG = input.glucose.last {
             let mgdlU = LoopUnit.milligramsPerDeciliter
@@ -2582,7 +2594,7 @@ extension EvaluationEngine {
                     if age > windowSec { break }
                     if s.quantity.doubleValue(for: mgdlU) < config.postlowThresholdMgdl { recentLow = true; break }
                 }
-                if recentLow { gatedRiseScale = config.postlowRcRiseScale; gatedAsymStdRC = true }
+                if recentLow { gatedRiseScale = config.postlowRcRiseScale; gatedAsymStdRC = true; postlowRiseCutOut = true }
             }
         }
         // DESCENT-gated RC rise-cut (C32): BG reached descentHighBgMin within
@@ -2997,12 +3009,17 @@ extension EvaluationEngine {
         }()
         let sigmaBandAllowed = (!config.sigmaBandCobGate || (prediction.activeCarbs ?? 0) <= 0) && descentAllowed
         var guardPrediction: [PredictedGlucoseValue]? = nil   // guard-only band: the banded curve, for the guard alone
+        var bandDepthOut = 0.0   // trace: the band's depth at its horizon, mg/dL (0 = not applied; gr2 bandDepth)
         if config.sigmaBandK > 0, sigmaBandAllowed, sigma5.isFinite || config.sigmaBandFixedSigma > 0,
            let t0 = prediction.glucose.first?.startDate {
             let unbandedGlucose = prediction.glucose
             let unit = LoopUnit.milligramsPerDeciliter
             let hz = config.sigmaBandHorizonMin, tp = max(config.sigmaBandTaperMin, hz + 1)
             let sHz = pow(max(hz, 5.0) / 5.0, config.sigmaScalingH)
+            do {
+                let sb = config.sigmaBandFixedSigma > 0 ? config.sigmaBandFixedSigma : sigma5
+                bandDepthOut = config.sigmaBandK * (config.sigmaBandBaseline > 0 ? Swift.max(0, sb - config.sigmaBandBaseline) : sb) * sHz
+            }
             prediction.glucose = prediction.glucose.map { p in
                 let tau = p.startDate.timeIntervalSince(t0) / 60.0
                 var s = 0.0
@@ -3188,7 +3205,10 @@ extension EvaluationEngine {
             prediction: prediction,
             manualBolusRec: doseRec?.manualBolusRec ?? 0,
             tempAction: doseRec?.tempAction ?? "set",
-            fixture: fixture
+            fixture: fixture,
+            runwayShift: runwayDelta,
+            postlowRiseCut: postlowRiseCutOut,
+            bandDepth: bandDepthOut
         )
     }
 

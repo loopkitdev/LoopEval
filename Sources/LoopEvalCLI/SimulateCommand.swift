@@ -906,6 +906,9 @@ struct SimulateCommand: AsyncParsableCommand {
             let candidateSensModeMult: Double   // Sensitive Mode ISF multiplier (1.0 = inactive)
             let candidateSlowRcLevel: Double?   // slow RC EWMA level this step (nil = slow RC off)
             let candidateSlowRcMult: Double?    // slow RC clamped ISF multiplier this step (nil = off)
+            let candidateRunwayShift: Double?   // gr2 runway target shift, mg/dL (nil = not a Loop step)
+            let candidatePostlowRiseCut: Double? // gr2 post-low RC rise cut active, 1/0
+            let candidateBandDepth: Double?     // gr2 band depth at its horizon, mg/dL (0 = not applied)
             let candidateManualBolusRecOut: Double // candidate recommended MANUAL bolus this step (pre-factor full correction)
             let plantBolusU: Double             // --plant-behavior: bolus delivered this step at the plant person's request
             let plantCarbsG: Double             // --plant-behavior: carbs the plant person entered during this step
@@ -986,6 +989,9 @@ struct SimulateCommand: AsyncParsableCommand {
                  candidateSensModeMult: $0.candidateSensModeMult.isFinite ? $0.candidateSensModeMult : 1.0,
                  candidateSlowRcLevel: $0.candidateSlowRcLevel.isFinite ? $0.candidateSlowRcLevel : nil,
                  candidateSlowRcMult: $0.candidateSlowRcMult.isFinite ? $0.candidateSlowRcMult : nil,
+                 candidateRunwayShift: $0.candidateRunwayShift.isFinite ? $0.candidateRunwayShift : nil,
+                 candidatePostlowRiseCut: $0.candidatePostlowRiseCut.isFinite ? $0.candidatePostlowRiseCut : nil,
+                 candidateBandDepth: $0.candidateBandDepth.isFinite ? $0.candidateBandDepth : nil,
                  candidateManualBolusRecOut: $0.candidateManualBolusRecOut.isFinite ? $0.candidateManualBolusRecOut : 0.0,
                  plantBolusU: $0.plantBolusU,
                  plantCarbsG: $0.plantCarbsG,
