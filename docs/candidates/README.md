@@ -132,7 +132,8 @@ hash have no surviving traces.
 | [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
 | [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
 | [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
-| [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | registered (jobs 640, 641) | — |
+| [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | registered (job 640; stock class 2 moved to E74) | — |
+| [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -3128,10 +3129,31 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
   - Job 640, 51,168 replays: stock (Loop-main, class 1, needs ×0.90–1.10, engine d780b8cc); gr2 standard RC in class 2
     (×0.90–1.10, d780b8cc); gr2 + slow RC B (clip 3, gain 0.10, stateless 72 h) + the E68c daily needs rule in class 2,
     d ∈ {−0.12 … +0.02} (f5fed685). B only: A and B are not separated where M2 is measured (E72).
-  - Job 641, 15,990 replays: stock in class 2, ×0.90–1.10 (d780b8cc).
+  - Stock in class 2 was to run as job 641; it moved into E74 (×0.95–1.05) before it ran.
 - **Scoring:** as E72. M2 is read against stock in class 1 (the deployed baseline) at both guards, with stock in class 2
   beside it until the reference is decided. Central, stress and no entries; weighted median and mean, t<70, t<54,
   newly over 4 %; bootstrap 300.
+
+## E74 · Class 1 → 2 attribution on the v35 bed
+E72 found class 2 costs stock 1.9 central TIR at equal t<70, and the stack about as much. This splits that between the three
+flagged changes from Loop-main (class 1) to next-dev (class 2), per `docs/loop-algo-classes.md`: D1 mid-absorption ISF, D2 the
+gradual-transitions gate, D5 continuous RC decay. D3, the momentum cap, has no flag and is in every arm, so it is untested here; so
+is anything not yet on that list.
+- **Run (job 642), registered before it ran:** v35 inputs and job 640's commands, 1,066 donors, own, half and no entries, 70,356
+  replays.
+  - Stock c1 + one change, needs ×0.95, 1.00, 1.05 (engine d780b8cc); stock c2 (all three), same needs.
+  - The stack (gr2 + slow RC B + the E68c needs rule, class 2; engine f5fed685) with one change put back to class 1, d −0.06,
+    −0.03, 0. Job 640's stack arms are the all-class-2 reference.
+  - Identity: stock c1 ×1.00 rerun, which must match job 640's.
+  - Per-step traces kept for every stock-side ×1.00 arm.
+- **Scoring:** each arm placed on its own dial at stock c1's weighted t<70 per case; ΔTIR (weighted median and mean, bootstrap
+  300), Δt<70 and Δt<54 in central and no entries, stress for the large ones. Add-one on stock against remove-one on the
+  stack, and the three singles against stock c2's total, test for interactions. Dial placements outside the run grid are
+  marked extrapolated.
+- **Situations,** paired ×1.00 traces (same person, same inputs): D2 by gate trips (a CGM step > 40 mg/dL in the last
+  30 min), fast rises without entered carbs against the rest; D1 by steps with an ISF change in the last 6 h (override or
+  schedule boundary); D5 by steps after a large discrepancy. Dose and TIR deltas in the 3 h after. That D2 under-doses fast
+  unannounced rises is the hypothesis under test.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
