@@ -129,7 +129,7 @@ hash have no surviving traces.
 | [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
 | [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
 | [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | done (job 635) | **Interaction confirmed; the clip shrinks it, gain 0.05 most:** central extra Δt<70 on IRC (+GBAF) over standard RC: shipped +0.58 [+0.38, +0.82], B +0.28 [+0.16, +0.39], A +0.12 [+0.07, +0.18]; with GBAF A still +0.20, without GBAF A +0.04 (n.s.). Slow RC on IRC also gains less TIR |
-| [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | registered (job 636) | — |
+| [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
 | [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | registered (job 637) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
@@ -2981,6 +2981,24 @@ comparison has to be made at equal lows.
   each standard-RC form placed at the needs where weighted t<70 equals the reference's (per-person outcomes linear
   between swept needs; flagged where outside ×1.00–1.20). Then: weighted median and mean TIR against the reference
   (bootstrap 300, people resampled), t<54, newly over 4 %, and the needs it took. Split by GBAF.
+- **Result (job 636; per-person TIR against gr2 on their own IRC (+GBAF) at ×1.00, at equal weighted t<70; weighted mean
+  difference, bootstrap 95 %).** The medians are noisy on 69–141 people (intervals 3–6 points wide), so the means are the
+  reading.
+
+  | Who, what replaces IRC | central: no slow RC | shipped | B (clip, 0.10) | A (clip, 0.05) | stress: shipped | stress: A |
+  |---|---|---|---|---|---|---|
+  | all 141, GBAF off | −3.35 [−4.14, −2.60] | −1.73 [−2.20, −1.28] | −2.34 | −2.85 | −1.16 [−1.66, −0.67] | −2.66 |
+  | 72 IRC + GBAF, GBAF off | −4.59 | −2.96 | −3.56 | −4.08 | −2.19 | −3.74 |
+  | 72 IRC + GBAF, **GBAF kept** | −2.48 | −1.15 [−1.50, −0.82] | −1.59 | −2.03 | −0.50 [−0.86, −0.09] | −1.55 |
+  | 69 IRC without GBAF | −1.91 | **−0.32 [−0.64, −0.05]** | −0.93 | −1.42 | **+0.02 [−0.27, +0.31]** | −1.31 |
+
+  Needs placed at ×1.01–1.05 throughout. t<54 is within ±0.05 of the reference in central, and 0.06–0.13 lower in stress.
+  - **For the people who chose IRC, IRC still earns TIR on gr2.** Standard RC alone gives up 2–3.4 points at equal lows.
+  - **Shipped slow RC is the closest replacement.** With GBAF kept it is within about 1 point (central −1.15, stress
+    −0.50). For IRC users without GBAF it matches IRC (−0.32 / +0.02).
+  - **The clip makes slow RC a worse IRC replacement:** A gives up 1.1 points more than shipped. IRC, like unclipped slow
+    RC, acts on the full residual, and the clip removes exactly that part. This runs against E68f, where the clip was the
+    better form for the M2 stack as a whole. E71 weighs the two across the whole bed.
 
 ## E71 · IRC against slow RC on gr2, whole broad bed
 Pete, 2026-12-07: a direct slow RC against IRC review. His prior: IRC has little left and adds lows. E70b covers IRC users
