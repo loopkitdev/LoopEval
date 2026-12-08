@@ -3053,8 +3053,11 @@ only; this covers the whole bed.
 - **Weight of the IRC-users result (E70b beside the field).** E70b (class 1, deployed GBAF kept in the reference) put the
   cost of moving IRC users to standard RC + slow RC at 1.2–3.4 points. Here, in class 2 and without GBAF, it is 0.5–0.9 for
   entering users and negative under stress. Five testers made that switch in the field (A, C, D, F, G). Their field TIR
-  change averages −0.20 against −3.95 predicted by replay. C and G changed their behavior at the switch, which leaves three
-  usable: A −0.58 field / −0.49 replay, D −2.46 / −2.16, F +6.18 / −4.37. Replay also overstates the t<70 change on the
+  change averages −1.06 against −3.21 predicted by replay (class 2; field through Dec 6). C and G changed their behavior at
+  the switch, which leaves three usable: A −0.69 field / −1.13 replay, D −2.02 / −0.18, F +5.94 / −2.24 (together +1.08
+  field against −1.18 predicted; `runs/2026-12-07-gr2-fieldcheck/summary.md`). *Fixed 2026-12-08: these figures first
+  quoted the class-1 predictions and the field values before the Dec 6 refresh (−0.20 vs −3.95; A −0.58 / −0.49, D −2.46 /
+  −2.16, F +6.18 / −4.37). The reading is unchanged.* Replay also overstates the t<70 change on the
   clean testers (E, H: field −0.01, class-2 replay +0.67). **So the IRC-users result is a replay-only effect that the field
   has not shown, on few people. It can hold no decision.** One explanation, that settings tuned under IRC penalize the
   alternative in replay, is a hypothesis and untested.
