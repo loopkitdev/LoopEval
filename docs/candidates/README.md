@@ -3135,7 +3135,7 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
   newly over 4 %; bootstrap 300.
 - **RESULT, static body (job 640, 2026-12-08): on v35 the M2 stack reaches central 67.2 against M2's 68.3.** The numbers
   match E72's on the old exports to within 0.15. 1,028 donors with every arm and a weight. Run dir `runs/2026-12-08-v35bed/`
-  (`score.py`, `score.txt`). Stock class 2 is added when E74 lands.
+  (`score.py`, `score.txt`). Stock class 2 comes from E74 (job 642).
 
   | Arm (class), at stock class 1's t<70 | Case | Median (vs stock) | Mean (vs stock) | t<70 | t<54 | New > 4 % |
   |---|---|---|---|---|---|---|
@@ -3146,6 +3146,9 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
   - The stack minus gr2 standard RC at the same t<70 (median, bootstrap 95 %): central +0.85 [+0.43, +1.76], stress +1.66
     [+1.30, +2.56], no entries +4.28 [+3.28, +5.05]. Slow RC and the needs rule carry the stack's lift; gr2 in class 2 adds
     nothing over stock class 1 at equal t<70.
+  - Stock in class 2 (E74), at stock class 1's t<70 (needs ×0.978 / 0.980 / 0.982): central 64.74 (−1.80 [−2.58, −1.35]),
+    stress 60.36 (−1.60), no entries 44.77 (−0.51); t<54 0.740 / 0.715 / 0.609. Against it, the stack's M2 reading gains
+    +2.5 central, +3.3 stress, +5.0 no entries.
   - t<54 is above stock's for every class-2 arm, by +0.05 to +0.10 in central and stress.
 
 ## E74 · Class 1 → 2 attribution on the v35 bed
@@ -3168,6 +3171,60 @@ is anything not yet on that list.
   30 min), fast rises without entered carbs against the rest; D1 by steps with an ISF change in the last 6 h (override or
   schedule boundary); D5 by steps after a large discrepancy. Dose and TIR deltas in the 3 h after. That D2 under-doses fast
   unannounced rises is the hypothesis under test.
+- **RESULT, static body (job 642, 2026-12-08): D1, mid-absorption ISF, carries the class 1 → 2 gap. D2 and D5 are near zero.**
+  - *Setting:* 69,630 of 70,356 replays. The 726 failures are the 11 donors that fail every replay, all 66 arms each. 1,028
+    donors with every arm and a weight. The identity rerun matches job 640's stock ×1.00 exactly (max |ΔTIR| 0.0000). Run dir
+    `runs/2026-12-08-e74/` (`score.py`, `score.txt`; `m2.py`, `m2.txt`; `diag.py`, `diag.txt`). The body is the static one
+    (pinned engines, flat body ISF per person). Read the numbers as static-body numbers.
+  - *Attribution, at stock class 1's t<70 per case.* Weighted median TIR with bootstrap 95 % (300), and mean t<54 change.
+    Add-one = stock c1 + the change, minus stock c1. Remove-one = the c2 stack minus the stack with that change back at
+    class 1.
+
+    | Change | Case | Add-one ΔTIR | Add-one Δt<54 | Remove-one ΔTIR | Remove-one Δt<54 |
+    |---|---|---|---|---|---|
+    | D1 mid-absorption ISF | central | −1.51 [−2.16, −1.11] | +0.058 | −1.15 [−1.66, −0.79] | +0.064 |
+    | | stress | −1.63 [−2.51, −0.83] | +0.048 | −1.46 [−1.91, −0.92] | +0.049 |
+    | | no entries | −0.28 [−0.98, +0.16] | +0.023 | −1.13 [−1.68, −0.61]* | +0.042 |
+    | D2 gradual-transitions gate | central | −0.08 [−0.33, +0.04] | −0.004 | −0.18 [−0.41, +0.04] | −0.002 |
+    | | stress | −0.11 [−0.41, +0.10] | −0.002 | −0.09 [−0.41, +0.05] | −0.001 |
+    | | no entries | +0.03 [−0.27, +0.09] | −0.002 | −0.38 [−0.92, −0.13]* | +0.019 |
+    | D5 continuous RC decay | central | +0.03 [−0.31, +0.27] | +0.005 | −0.07 [−0.29, +0.23] | +0.014 |
+    | | stress | −0.08 [−0.28, +0.39] | +0.004 | +0.01 [−0.25, +0.34] | +0.014 |
+    | | no entries | +0.03 [−0.25, +0.38] | +0.005 | −0.32 [−0.70, +0.24]* | +0.022 |
+    | All three (stock c2 − stock c1) | central / stress / no entries | −1.80 / −1.60 / −0.51 | +0.066 / +0.056 / +0.031 | | |
+
+    \* With no entries the stack arms sit below their d grid (d −0.11 to −0.13 against a grid floor of −0.06 or −0.12), so
+    these are extrapolated.
+  - *Add-one and remove-one agree* in central and stress: D1 carries the gap, and D2 and D5 are inside ±0.2 with CIs
+    across zero. The three add-ones sum to −1.57 central against −1.80 for all three (stress −1.82 / −1.60, no entries −0.23 /
+    −0.51), so interactions are small. With no entries they disagree: inside the stack D1 costs 1.1, while on stock it costs 0.3.
+    Those stack readings are extrapolated.
+  - *Raw effects at ×1.00* (no re-placement), central: D1 −0.53 TIR at +0.25 t<70; D5 +0.36 TIR at +0.13 t<70 (a slider:
+    nothing left at equal t<70); D2 −0.11 TIR at −0.02 t<70. All three together keep stock's TIR at +0.46 t<70, as in E72.
+  - *Effect on M2.* The figures are at E73's placement: one d, set on the stress case at stock c1's t<70, with newly-over-4 %
+    not binding. The c2 stack reads central 67.21 (+0.67 [+0.03, +1.52]). With D1 back at class 1 (d −0.015) it reads
+    central 68.36 (+1.82 [+1.34, +2.72]), stress 65.06 (+3.11), and no entries 51.22 (+5.94). t<54 is 0.653 / 0.706 / 0.918,
+    against stock's 0.674 / 0.659 / 0.577. Newly over 4 % is 1.8 / 2.9 / 8.8 %. That is M2's 68.3 by 0.06, which is inside
+    the noise: in 62 % of bootstrap resamples it is at or above 68.3.
+  - *Situations,* from paired ×1.00 traces (same person, same inputs). Changed arm minus stock c1, weighted means, in points
+    of the whole window, own entries (no entries in `diag.txt`).
+    - D1: the 35 % of steps within 6 h after an ISF schedule change carry the TIR loss: −0.45 there, +0.04 elsewhere, of
+      −0.41 total. They also carry t<70 at 2.5× the rate per step of the rest (+0.146 against +0.107). Insulin moves little
+      (+0.07 U/day in those windows, −0.04 elsewhere), so the change is in timing, not in amount. Overrides are not applied in
+      these arms, so schedule boundaries are the only ISF changes.
+    - D2: steps within 3 h after a CGM rise > 40 mg/dL between readings (10 % of steps) carry −0.08 of −0.15 TIR, at
+      −0.02 t<70. Insulin there changes by −0.006 U/day. The hypothesis that D2 under-doses fast rises finds no measurable
+      dose effect, and D2 as a whole is not separated from zero at equal t<70.
+    - D5: the change is spread across steps: +0.16 TIR on fast-moving steps (|30-min change| ≥ 30 mg/dL, 27 %), +0.39
+      elsewhere.
+  - *Departures from the registered split:* D2 trips were not filtered to rises without entered carbs. D1 used schedule
+    changes only, since overrides are not applied. D5 used CGM movement as the proxy, because the discrepancy is not in the
+    compact trace.
+  - *Reading:* the class 1 → 2 cost is the mid-absorption ISF change, not the gate or the RC decay. Its loss sits in the
+    hours after a schedule boundary. A hypothesis, untested: the static body's sensitivity is one flat number per person
+    (`--patient-isf`), while the controller's schedule varies by hour. Applying the schedule across absorption would then
+    move forecasts in a way the replayed body does not. If so, part of D1's cost belongs to the body, not to Loop. The test
+    is D1 on a body with time-of-day sensitivity.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
