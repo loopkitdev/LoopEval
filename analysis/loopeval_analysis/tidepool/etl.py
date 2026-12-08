@@ -237,7 +237,16 @@ from . import cgm_streams as _cgm
 #      Tidepool `timezoneOffset`, from the CGM rows when they carry it (twiist; Loop's CGM rows don't), else from
 #      Loop's dosingDecision rows. For local clock hours where Loop recorded no zone (87 of the rep 159: twiist
 #      and some Omnipod). timeZoneTimeline stays the first choice. Replays don't read it: no replay number moves.
-DATA_VERSION = 35
+#  36  Per-dose insulin curve as Loop picks it. A LoopKit dose with no insulinType, or a rapid brand (NovoLog,
+#      Humalog, Apidra), takes Loop's DEFAULT rapid model: Rapid-Acting Adult unless pumpSettings
+#      insulinModel.modelType says rapidChild. (1) Suspends carry no insulinFormulation, so Loop computes their
+#      negative IOB on the default curve, not the donor's Fiasp/Lyumjev curve (area 2.19 h vs 1.81 h): i058's
+#      recorded IOB levels off 1.2x deeper through 3-8 h pod-change suspends and stays 0.45 U below the export's
+#      into the next bolus; pod-day p90 |recorded - Loop construction| 0.29-0.45 -> 0.02-0.05 U. (2) Each bolus
+#      takes its own record's brand: i047's pen dose logged as NovoLog inside a Lyumjev pod change (p95 0.21 ->
+#      0.08 U). Boluses and basal with no brand keep the donor's type (making them adult fits worse). Rapid-brand
+#      donors whose setting is rapidChild now replay on the child curve.
+DATA_VERSION = 36
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -265,6 +274,30 @@ _BRAND_MAP = {
     "humalog": "rapidActingAdult", "admelog": "rapidActingAdult",
     "apidra": "rapidActingAdult",
 }
+
+_ULTRA = {"fiasp", "lyumjev", "afrezza"}
+
+
+def _default_rapid_model(user, e_ms):
+    """Loop's default rapid-acting model (PresetInsulinModelProvider.defaultRapidActingModel): the curve for a
+    dose with no insulinType or a rapid brand. pumpSettings insulinModel.modelType, latest up to window end;
+    Rapid-Acting Adult when the record carries none (most donors)."""
+    df = query(f"SELECT get_json_object(CAST(insulinModel AS STRING),'$.modelType') AS mt FROM {TBL} "
+               f"WHERE _userId='{user}' AND type='pumpSettings' AND insulinModel IS NOT NULL AND {_TMS} <= {e_ms} "
+               f"ORDER BY {_TMS} DESC LIMIT 1")
+    mt = str(df.iloc[0]["mt"]) if not df.empty and df.iloc[0]["mt"] else ""
+    return "rapidActingChild" if mt == "rapidChild" else "rapidActingAdult"
+
+
+def _dose_type(brand, donor_type, default_rapid):
+    """A record's own brand when it has one (rapid brands -> Loop's default rapid model), else the donor's type."""
+    if not brand:
+        return donor_type
+    m = _BRAND_MAP.get(str(brand).strip().lower())
+    if m is None:
+        return donor_type
+    return default_rapid if m == "rapidActingAdult" else m
+
 
 def _insulin_type_from_data(user, s_ms, e_ms, default="rapidActingAdult"):
     """Read the actual insulin brand from insulinFormulation on bolus/basal records
@@ -1225,9 +1258,14 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     # hours it prevents.)
     win = f"_userId='{user}' AND {_TMS} BETWEEN {s_ms} AND {e_ms} AND CAST(_active AS STRING) != 'false'"
     # Insulin type from data (insulinFormulation.simple.brand) unless caller forces one.
+    forced = insulin_type is not None
+    default_rapid = _default_rapid_model(user, e_ms)
     if insulin_type is None:
         insulin_type, brand = _insulin_type_from_data(user, s_ms, e_ms)
-        print(f"{user}: insulin brand={brand} → --insulin-type {insulin_type}")
+        if insulin_type == "rapidActingAdult" and brand:
+            insulin_type = default_rapid      # rapid brand: Loop's model(for: .novolog) is the default rapid model
+        print(f"{user}: insulin brand={brand} → --insulin-type {insulin_type}"
+              + (f" (default rapid model {default_rapid})" if default_rapid != "rapidActingAdult" else ""))
 
     # ---- glucose (cbg, mmol/L → mg/dL) ----
     # Each row's per-sensor label (deviceId, else transmitterId; other attributes such as the HealthKit
@@ -1296,7 +1334,8 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         "COALESCE(CAST(get_json_object(normal,'$.$numberDouble') AS DOUBLE), "
         "CAST(get_json_object(normal,'$.$numberInt') AS DOUBLE)) AS units",
         "COALESCE(CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberDouble') AS DOUBLE), "
-        "CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberInt') AS DOUBLE)) AS dur_ms"], win, "bolus"))
+        "CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberInt') AS DOUBLE)) AS dur_ms",
+        "get_json_object(insulinFormulation,'$.simple.brand') AS brand"], win, "bolus"))
     # Loop mirrors every bolus to HealthKit, so each real bolus has TWO records
     # (origin com.<team>.loopkit.Loop + com.apple.HealthKit) with different `id`s but the
     # same time+amount — id-dedup can't catch them. Collapse by (second, amount).
@@ -1369,7 +1408,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         b = b.drop(index=drop_idx)
         if reimport_dropped:
             print(f"{user}: dropped {reimport_dropped} pump-history bolus re-imports")
-    doses = []; manual_ms = []; bseen = set()
+    doses = []; manual_ms = []; bseen = set(); n_other_brand = 0
     for r in b.sort_values(["t_ms", "_mirror"]).itertuples():   # native (_mirror=0) sorts first
         u = _fin(r.units)
         if u is None: continue
@@ -1383,8 +1422,11 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # the field 80 -> 51 of 805). HealthKit mirrors carry none; the native record sorts first.
         dur = _fin(r.dur_ms)
         end_ms = int(r.t_ms) + (int(dur) if dur and 0 < dur < 3_600_000 else 0)
+        bt_ = insulin_type if forced else _dose_type(getattr(r, "brand", None), insulin_type, default_rapid)
+        if bt_ != insulin_type:
+            n_other_brand += 1
         doses.append({"deliveryType": "bolus", "startDate": _iso(int(r.t_ms)), "endDate": _iso(end_ms),
-                      "volume": round(u, 4), "insulinType": insulin_type, "automatic": auto})
+                      "volume": round(u, 4), "insulinType": bt_, "automatic": auto})
     # UNRECORDED BOLUSES (v30): delivered and counted by Loop, never uploaded as a bolus record.
     unrecorded = _unrecorded_boluses(user, s_ms, e_ms, [_iso_to_ms(d["startDate"]) for d in doses],
                                      [d["volume"] for d in doses])
@@ -1509,11 +1551,16 @@ def export_donor(user, start, end, outdir, insulin_type=None):
             extra["basalType"] = str(btype)
         doses.append({**extra, "deliveryType": "basal", "startDate": _iso(st), "endDate": _iso(en),
                       "volume": round(vol, 5), "tempRate": round(rate, 5),
-                      "insulinType": insulin_type,
+                      # v36: a suspend carries no insulinType in Loop -> its default rapid model
+                      "insulinType": default_rapid if btype == "suspend" else insulin_type,
                       # Loop's own actions only: a user-set temp is not Loop's, and neither is a suspend
                       # (Loop withholds with a 0 U/h temp; it never commands a suspend).
                       "automatic": not (manual or btype == "suspend")})
     doses.sort(key=lambda d: d["startDate"])
+    n_susp = sum(1 for d in doses if d.get("basalType") == "suspend")
+    if n_other_brand or (n_susp and default_rapid != insulin_type):
+        print(f"{user}: per-dose insulin curve: {n_other_brand} bolus(es) of another brand; "
+              f"{n_susp} suspend(s) on the default {default_rapid}")
 
     # ---- carbs (food: nutrition.carbohydrate.net g, estimatedAbsorptionDuration s) ----
     carbs = _carbs(win, manual_ms)
@@ -1699,6 +1746,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                                               for x in therapy.get("scheduleShifts", [])) / 86400000, 1),
                                 second_app_basal_dropped=second_app_basal_dropped,
                                 dose_doubt_days=len(doubt_days),
+                                bolus_other_brand=n_other_brand,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
                                 cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
