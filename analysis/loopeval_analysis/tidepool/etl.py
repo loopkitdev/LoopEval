@@ -282,10 +282,12 @@ def _default_rapid_model(user, e_ms):
     """Loop's default rapid-acting model (PresetInsulinModelProvider.defaultRapidActingModel): the curve for a
     dose with no insulinType or a rapid brand. pumpSettings insulinModel.modelType, latest up to window end;
     Rapid-Acting Adult when the record carries none (most donors)."""
-    df = query(f"SELECT get_json_object(CAST(insulinModel AS STRING),'$.modelType') AS mt FROM {TBL} "
+    # No LIMIT: a plain row query batches across a block (batch.py); the latest row is taken here.
+    df = query(f"SELECT {_TMS} AS t_ms, get_json_object(CAST(insulinModel AS STRING),'$.modelType') AS mt FROM {TBL} "
                f"WHERE _userId='{user}' AND type='pumpSettings' AND insulinModel IS NOT NULL AND {_TMS} <= {e_ms} "
-               f"ORDER BY {_TMS} DESC LIMIT 1")
-    mt = str(df.iloc[0]["mt"]) if not df.empty and df.iloc[0]["mt"] else ""
+               f"ORDER BY t_ms")
+    df = df.dropna(subset=["mt"]) if not df.empty else df
+    mt = str(df.iloc[-1]["mt"]) if not df.empty else ""
     return "rapidActingChild" if mt == "rapidChild" else "rapidActingAdult"
 
 
