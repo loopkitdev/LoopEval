@@ -131,7 +131,7 @@ hash have no surviving traces.
 | [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | done (job 635) | **Interaction confirmed; the clip shrinks it, gain 0.05 most:** central extra Δt<70 on IRC (+GBAF) over standard RC: shipped +0.58 [+0.38, +0.82], B +0.28 [+0.16, +0.39], A +0.12 [+0.07, +0.18]; with GBAF A still +0.20, without GBAF A +0.04 (n.s.). Slow RC on IRC also gains less TIR |
 | [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
 | [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
-| [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | registered (job 639) | — |
+| [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -3090,6 +3090,34 @@ This re-scores the M2 stack once, in class 2.
   (stress t<70 = stock's) and at both guards (also newly over 4 % ≤ 5 %), read in central, stress and no entries; weighted
   median, mean, t<54, newly over 4 %; A − B (bootstrap 300). Stock in class 2 placed at stock's t<70 gives the class
   change's share; gr2 standard RC in class 2 comes from E71 (job 638).
+- **RESULT (2026-12-08): in class 2 the M2 stack misses M2, central 67.5 against 68.3.**
+  - *Setting:* 1,028 donors with every arm and a weight (the 11 donors that fail every replay are out). Run dir
+    `runs/2026-12-08-e72/` (`score.py`, `score.txt`). The newly-over-4 % guard does not bind, so the stress-guard and
+    both-guards placements are the same.
+  - *The stack in class 2, against stock (class 1), median TIR (gain), t<70 stack/stock, t<54 stack/stock:*
+
+    | Form, d | Case | Median | Mean | t<70 | t<54 | New > 4 % |
+    |---|---|---|---|---|---|---|
+    | A (clip 3, gain 0.05), d −0.017 | central | 67.49 (+0.91) | 66.32 (+2.07) | 2.64 / 2.74 | 0.711 / 0.665 | 3.9 % |
+    | | stress | 63.48 (+1.51) | 62.15 (+2.57) | 2.64 / 2.64 | 0.731 / 0.653 | 3.4 % |
+    | | no entries | 48.84 (+3.42) | 48.80 (+4.19) | 2.67 / 2.13 | 0.811 / 0.584 | 4.3 % |
+    | B (clip 3, gain 0.10), d −0.034 | central | 67.36 (+0.78) | 66.39 (+2.15) | 2.59 / 2.74 | 0.712 / 0.665 | 3.7 % |
+    | | stress | 63.59 (+1.62) | 62.43 (+2.85) | 2.64 / 2.64 | 0.751 / 0.653 | 3.7 % |
+    | | no entries | 49.80 (+4.39) | 49.82 (+5.21) | 2.93 / 2.13 | 0.916 / 0.584 | 7.3 % |
+
+  - *Against class 1 (E68f, same forms, both guards):* central −1.20 (A) and −1.21 (B), stress −1.78 and −1.65, no
+    entries −0.76 and −1.06. The needs rule has to sit lower in class 2 (d −0.017 and −0.034, against +0.007 and −0.007)
+    to hold stock's t<70. t<54 rises above stock's in every case: central +0.046, stress +0.08 to +0.10.
+  - *A against B:* not separated in central (+0.13 [−0.15, +0.55]) or stress (−0.11 [−0.55, +0.17]). B leads with no
+    entries by 0.97 [0.70, 1.43], at more lows (t<70 2.93 against 2.67, newly over 4 % 7.3 % against 4.3 %).
+  - *Stock in class 2* at stock class 1's t<70 (needs ×0.98) loses 1.87 central [−2.65, −1.29], 1.83 stress and 0.65 no
+    entries. At ×1.00 it keeps stock's TIR (central 66.50 against 66.58) at t<70 3.20 against 2.74. So the class change
+    costs stock itself about as much as it costs the stack. Against stock in class 2 at the same t<70, the stack gains
+    +2.8 central (A) [+2.1, +4.0], +3.3 to +3.5 stress, +4.1 to +5.0 no entries.
+  - *Reading:* the class-2 replay puts more lows at a given insulin level, for stock and gr2 alike. Measured against
+    stock in class 1, which is what the guard uses, the stack falls 0.8 to 0.9 short of M2. Measured against stock in
+    class 2, its lift is larger than in class 1. Which stock is the right reference is a question for loopeval and Pete:
+    deployed Loop-main is class 1, while every candidate built on next-dev is class 2.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
