@@ -130,7 +130,8 @@ hash have no surviving traces.
 | [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
 | [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | done (job 635) | **Interaction confirmed; the clip shrinks it, gain 0.05 most:** central extra Δt<70 on IRC (+GBAF) over standard RC: shipped +0.58 [+0.38, +0.82], B +0.28 [+0.16, +0.39], A +0.12 [+0.07, +0.18]; with GBAF A still +0.20, without GBAF A +0.04 (n.s.). Slow RC on IRC also gains less TIR |
 | [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
-| [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | registered (job 637) | — |
+| [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
+| [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | registered (job 639) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -3003,7 +3004,7 @@ comparison has to be made at equal lows.
 ## E71 · IRC against slow RC on gr2, whole broad bed
 Pete, 2026-12-07: a direct slow RC against IRC review. His prior: IRC has little left and adds lows. E70b covers IRC users
 only; this covers the whole bed.
-- **Run (job 637), registered before it ran:** C50's stock commands (engine d780b8cc; no IRC, no GBAF) + gr2, four RC
+- **Run (job 637, registered before it ran; rerun as job 638, below):** C50's stock commands (engine d780b8cc; no IRC, no GBAF) + gr2, four RC
   forms each swept over insulin needs ×0.90–1.10 in 0.05 steps:
   - standard RC with no slow RC;
   - IRC with clamp;
@@ -3015,6 +3016,80 @@ only; this covers the whole bed.
   standard RC at ×1.00. Lift = median TIR there minus gr2 standard RC's (bootstrap 300, people resampled). Also mean TIR,
   t<54 and newly over 4 % against stock. Repeated at stock's t<70. Split by deployed RC mode (IRC users, from
   `broad_bed/rc_mode.csv`).
+- **Rerun in class 2 (job 638).** gr2 is the next-dev build, and next-dev runs Loop's class-2 behavior (Pete, 2026-12-08). C50's
+  commands carried the class-1 flags (`--no-mid-absorption-isf --no-gradual-transitions-gate --legacy-rc-decay`) into every
+  gr2 arm, so job 637 was stopped at 26 % and every arm rerun without them. Stock (Loop-main) stays class 1. 63,300
+  replays; the 660 failures are the 11 always-failing donors, all 60 arms each. 1,028 weighted donors score. Run dir
+  `runs/2026-12-07-e71/` (`score.py`, `score.txt`, `c1c2.py`, `gr2vstock.py`).
+- **Class 2 against class 1 (the 16,655 replays both runs share, 278 donors).** At the same needs, class 2 raises
+  weighted t<70 by 0.37–0.44 and t<54 by 0.17–0.22 in every RC form. TIR moves +0.15 (standard RC) to −0.36 (IRC). Placed at
+  stock's t<70, **gr2 standard RC minus stock falls from +1.56 [+1.29, +1.83] mean TIR in class 1 to +0.09 [−0.42, +0.53]
+  in class 2** (central; no entries +1.13 → +0.24). On the whole bed in class 2, gr2 standard RC at stock's t<70 has median
+  66.39 against stock's 66.58 (central), 61.91 against 61.97 (stress), 45.74 against 45.42 (no entries). Every gr2 result
+  in this ledger before E71 ran class 1, including the M2 68.3, and is re-scored in class 2 next.
+- **Result (job 638, class 2). TIR at equal weighted t<70, per case; mean difference, bootstrap 95 %, people resampled.**
+  Placed at gr2 standard RC ×1.00's t<70 (central 3.01, stress 2.94, no entries 2.51). Medians run the same direction with
+  intervals 1–3 points wide.
+
+  | Who | Case | IRC − slow RC A | IRC − slow RC B | slow RC A − std | slow RC B − std | newly over 4 %: std / IRC / A / B |
+  |---|---|---|---|---|---|---|
+  | whole bed (1,028) | central | −1.62 [−1.88, −1.37] | −1.93 [−2.15, −1.72] | +0.30 [+0.22, +0.36] | +0.61 [+0.45, +0.76] | 6.5 / 8.3 / 6.0 / 6.5 % |
+  | | stress | −1.93 [−2.21, −1.67] | −2.37 [−2.58, −2.15] | +0.41 | +0.85 | 5.7 / 9.4 / 5.0 / 5.4 % |
+  | | no entries | −1.37 [−1.54, −1.20] | −1.67 [−1.86, −1.51] | +0.31 | +0.61 | 3.9 / 7.7 / 4.1 / 4.3 % |
+  | deployed-IRC users (141) | central | **+0.94 [+0.55, +1.38]** | **+0.52 [+0.22, +0.82]** | +0.37 | +0.79 | 2.7 / 6.4 / 2.7 / 2.7 % |
+  | | stress | +0.31 [−0.21, +0.84] | −0.34 [−0.69, +0.03] | +0.56 | +1.20 | 5.8 / 7.0 / 5.8 / 5.8 % |
+  | | no entries | −0.99 [−1.41, −0.51] | −1.47 [−1.85, −1.07] | +0.42 | +0.91 | 4.0 / 5.8 / 3.9 / 2.8 % |
+  | everyone else (887) | central | −2.01 [−2.35, −1.68] | −2.30 [−2.56, −2.06] | +0.28 | +0.57 | 7.0 / 9.0 / 6.3 / 6.7 % |
+
+  t<54 against gr2 standard RC (whole bed): IRC +0.07 central, +0.08 stress, +0.02 no entries; A +0.01; B +0.02–0.03. To reach equal t<70, IRC needs ×0.82–0.92,
+  below the run grid in stress and no entries (linear extrapolation from ×0.90–0.95). At stock's lower t<70 the picture is the
+  same, except with no entries IRC ties A (mean −0.25 [−0.44, −0.06], median +0.02, 45 % better under IRC).
+  - **Across the bed, IRC on gr2 has no place.** At gr2's t<70 it gives up 1.4–2.4 points to either slow RC form, in every
+    case, and it raises the newly-over-4 % share by 2–4 points over standard RC.
+  - **For deployed-IRC users who enter meals, IRC keeps a replay edge** of +0.5 (over B) to +0.9 (over A) mean. The medians are
+    ≈ 0 and the edge is gone under stress or without entries. Here IRC moves 6.4 % of people newly over 4 % against 2.7 % for
+    either slow RC form, so it fails the ≤ 5 % guard where it gains.
+  - **B leads A in class 2** by +0.3–0.6 mean everywhere, at +0.02 t<54. In class 1 (E68f) the two tied on the M2 stack.
+- **Weight of the IRC-users result (E70b beside the field).** E70b (class 1, deployed GBAF kept in the reference) put the
+  cost of moving IRC users to standard RC + slow RC at 1.2–3.4 points. Here, in class 2 and without GBAF, it is 0.5–0.9 for
+  entering users and negative under stress. Five testers made that switch in the field (A, C, D, F, G). Their field TIR
+  change averages −1.06 against −3.21 predicted by replay (class 2; field through Dec 6). C and G changed their behavior at
+  the switch, which leaves three usable: A −0.69 field / −1.13 replay, D −2.02 / −0.18, F +5.94 / −2.24 (together +1.08
+  field against −1.18 predicted; `runs/2026-12-07-gr2-fieldcheck/summary.md`). *Fixed 2026-12-08: these figures first
+  quoted the class-1 predictions and the field values before the Dec 6 refresh (−0.20 vs −3.95; A −0.58 / −0.49, D −2.46 /
+  −2.16, F +6.18 / −4.37). The reading is unchanged.* Replay also overstates the t<70 change on the
+  clean testers (E, H: field −0.01, class-2 replay +0.67). **So the IRC-users result is a replay-only effect that the field
+  has not shown, on few people. It can hold no decision.** One explanation, that settings tuned under IRC penalize the
+  alternative in replay, is a hypothesis and untested.
+- **Earlier IRC / aIRC evidence, judged on gr2.**
+  - *C01, asymmetric IRC (pre-gr2, stock):* neutral on ns3's 90-day band (+0.006 [−0.004, +0.016]), small positive on
+    bddp11 (+0.02), +0.005 on four 2-month beds. Not rerun on gr2. On gr2 plain IRC is negative at equal lows, so a
+    ceiling of about 1 point no longer has room. It still holds as "little to gain", and the case for testing aIRC on gr2 is weak.
+  - *E50, aIRC on the stack:* lower t<54 at a TIR cost, no dominance. E71 agrees: IRC on gr2 trades TIR for lows at
+    the needs dial's rate or worse.
+  - *E57, additive (IRC + guard +3.3 / +4.5 TIR, dominating only for skip-entry temp-basal users):* does not reproduce
+    on the replay bed. With no entries IRC is −1.4 to −1.7 against slow RC at gr2's t<70 and ties A only at stock's lower
+    t<70, with extrapolated needs. E57's regime did not separate temp-basal users, so it is untested here, not refuted.
+  - *M1, Loop as deployed (IRC on about 300, GBAF on about 240):* failed the guard (t<70 2.90 against 2.74). E71 agrees:
+    IRC is what adds people over 4 %.
+- **Bottom line: slow RC replaces IRC.** No regime in this evidence earns IRC its place under the guard. Its one replay edge
+  (IRC users entering meals) fails the newly-over-4 % guard and has not appeared in the field. The form (A or B) is settled by
+  the class-2 re-score of the M2 stack, where B leads here.
+
+## E72 · The M2 stack in class 2
+gr2 is the next-dev build, which runs Loop's class-2 behavior (Pete, 2026-12-08). Every gr2 arm before E71 carried the class-1
+flags, including the M2 68.3. E71 found class 2 cuts gr2 standard RC's replay lift over stock from +1.6 to +0.1 at equal t<70.
+This re-scores the M2 stack once, in class 2.
+- **Run (job 639), registered before it ran:** 1,066 donors, own, half and no entries, 54,366 replays.
+  - E68f's arms in class 2: gr2 + slow RC A (clip 3, gain 0.05) or B (clip 3, gain 0.10), stateless 72 h, + the E68c daily
+    needs rule at d ∈ {−0.12, −0.09, −0.06, −0.03, 0, +0.02}, from E68e's commands (engine f5fed685). That engine has the needs
+    rule but not `--candidate-class2`; dropping the three class-1 flags gives the identical candidate (replay, 2026-12-08).
+  - Stock in class 2: C50's stock commands (engine d780b8cc) without the class-1 flags, insulin needs ×0.90–1.10. It tells
+    gr2's own mechanism apart from the class change.
+- **Scoring:** as E68f. Reference stock = Loop-main in class 1 (job 615, ×1.00). Per form, d placed at the stress guard
+  (stress t<70 = stock's) and at both guards (also newly over 4 % ≤ 5 %), read in central, stress and no entries; weighted
+  median, mean, t<54, newly over 4 %; A − B (bootstrap 300). Stock in class 2 placed at stock's t<70 gives the class
+  change's share; gr2 standard RC in class 2 comes from E71 (job 638).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
