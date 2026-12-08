@@ -192,6 +192,9 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Flag(name: .long, help: "Use integral RC for candidate")
     var candidateIntegralRC: Bool = false
 
+    @Flag(name: .long, help: "Candidate runs class 2 (LoopAlgorithm package / next-dev: mid-absorption ISF, gradual-transitions gate, continuous RC decay) whatever the class-1 deployment flags say. The baseline keeps them, so a Loop-main field replays as class 1 while the candidate is what a next-dev build would do (everyone on gr2 runs next-dev, class 2).")
+    var candidateClass2: Bool = false
+
     @Flag(name: .long, help: "Apply the deployed-LoopKit integral-correction clamp to candidate IRC (only with integral RC). ON = faithful to deployed Loop-main; OFF (default) = legacy unclamped IRC.")
     var candidateIntegralRCClamp: Bool = false
 
@@ -849,6 +852,7 @@ extension SimulateCommand {
     var sensorCapMgdl: Double { get { deployment.sensorCapMgdl } set { deployment.sensorCapMgdl = newValue } }
     // Candidate: controller and settings
     var candidateIntegralRC: Bool { get { candidate.candidateIntegralRC } set { candidate.candidateIntegralRC = newValue } }
+    var candidateClass2: Bool { get { candidate.candidateClass2 } set { candidate.candidateClass2 = newValue } }
     var candidateIntegralRCClamp: Bool { get { candidate.candidateIntegralRCClamp } set { candidate.candidateIntegralRCClamp = newValue } }
     var candidateSensitivityMultiplier: Double? { get { candidate.candidateSensitivityMultiplier } set { candidate.candidateSensitivityMultiplier = newValue } }
     var candidateBasalRateMultiplier: Double { get { candidate.candidateBasalRateMultiplier } set { candidate.candidateBasalRateMultiplier = newValue } }
