@@ -3261,6 +3261,30 @@ the step whole, while class 2 phases the new ISF in over about 4 h along the ins
   entries. ×1.00 traces kept.
 - **Scoring:** as E75. Class 1 at −L against class 1 at L = 0, set beside E74's stock + D1 (same placement, same cases). The
   dosing time course around ISF steps, compared with class 2's from E74.
+- **RESULT (2026-12-09, jobs 653 + 654, static body, 1,028 people with every arm; only the 11 always-failing donors missing;
+  the unmoved copy matches job 640 exactly): moving the ISF schedule does not recover mid-absorption ISF's cost, and class 1
+  loses about equally whether its schedule moves earlier or later.** Median TIR at equal t<70 (bootstrap 95 %), central /
+  stress / no entries (`runs/2026-12-09-e75/score.py`, `score.txt`):
+  - Class 1 + D1 on the moved schedule against the same arm unmoved: 1 h later −0.09 [−0.37, +0.23] / −0.18 / +0.13; 2 h later
+    +0.07 [−0.29, +0.41] / +0.08 / +0.12.
+  - D1's cost with both arms on the moved schedule: 1 h later −1.33 / −1.63 / −0.04; 2 h later −0.92 / −1.23 / +0.04 (E74, unmoved:
+    −1.51 / −1.63 / −0.28). The smaller 2 h figure comes from the class 1 control losing, not from D1 gaining.
+  - Control, class 1 moved later: 1 h −0.27 [−0.59, −0.12] / −0.18 / −0.12; 2 h −0.52 [−0.85, −0.25] / −0.32 / −0.21.
+  - E75b, class 1 moved earlier: 1 h −0.28 [−0.56, +0.02] / −0.23 / −0.13; 2 h −0.52 [−0.87, −0.14] / −0.55 / −0.12, at t<54
+    +0.005 central (D1: +0.058).
+  - The stack at the M2 placement: central 67.21 unmoved, 67.18 at 1 h later, 67.31 at 2 h later; stress 63.61 / 63.60 / 63.66;
+    no entries 49.72 / 50.01 / 50.25; t<54 central 0.721 / 0.732 / 0.732 (stock class 1: 0.674).
+- **Time course** (`diag_time.py`, `diag_time.txt`; own entries, ×1.00, per change in the person's own schedule, minus stock
+  class 1). Class 2's dosing change has the shape and sign of class 1 with its ISF moved about 2 h earlier. Where ISF drops, it
+  adds insulin in the hours before the step and less after; lows rise after the step and highs fall. Its outcome swing is about
+  twice as large: steps < 70 at +2 h after an ISF drop +0.21 against +0.09, and steps > 180 at +2 h after an ISF rise +0.62
+  against +0.37. Class 2 with ISF 2 h later moves the same swing about 2 h later (after an ISF drop, lows still rising at
+  +0.24 at +5 h) rather than removing it.
+- **Reading.** Class 2 does act on a step early, as the hypothesis said, but the earliness is not what costs TIR. Class 1 moved
+  2 h earlier costs a third as much (−0.52 against −1.51), and moving class 2 back later doesn't help. Class 1 is at its best on
+  the schedule as set, in both directions. Hypothesis, not tested: class 2 applies the new ISF to all insulin acting after the
+  step, including insulin delivered before it, so it swings dosing harder at each step, and the size of the swing costs TIR.
+  The registered limit stands: the body's timing comes only from the field record through ICE. No change to M2.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
