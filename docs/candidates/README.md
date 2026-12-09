@@ -3280,11 +3280,13 @@ the step whole, while class 2 phases the new ISF in over about 4 h along the ins
   twice as large: steps < 70 at +2 h after an ISF drop +0.21 against +0.09, and steps > 180 at +2 h after an ISF rise +0.62
   against +0.37. Class 2 with ISF 2 h later moves the same swing about 2 h later (after an ISF drop, lows still rising at
   +0.24 at +5 h) rather than removing it.
-- **Reading.** Class 2 does act on a step early, as the hypothesis said, but the earliness is not what costs TIR. Class 1 moved
-  2 h earlier costs a third as much (−0.52 against −1.51), and moving class 2 back later doesn't help. Class 1 is at its best on
-  the schedule as set, in both directions. Hypothesis, not tested: class 2 applies the new ISF to all insulin acting after the
-  step, including insulin delivered before it, so it swings dosing harder at each step, and the size of the swing costs TIR.
-  The registered limit stands: the body's timing comes only from the field record through ICE. No change to M2.
+- **Reading.** Class 2 does act on a step early, as the hypothesis said. Class 1 losing when its schedule moves either way is what
+  the hypothesis predicts (schedules tuned under class 1 sit where class 1 does best), so it does not count against it; nor
+  does it separate the hypothesis from schedules that simply match the body. Class 2's outcome swing is about twice that of
+  class 1 moved 2 h earlier, so its effective lead may be longer than 2 h; comparing its −1.51 with class 1's −0.52 at 2 h
+  earlier therefore says nothing. The evidence against the hypothesis is that class 2 moved later recovers nothing; E75c
+  extends that to 4 h. The registered limit stands: the body's timing comes only from the field record through ICE. No
+  change to M2.
 
 ## E75c · Class 2 with the ISF schedule moved 3–4 h later
 E75 moved class 2's schedule 1–2 h later and recovered nothing. In its time course, though, the 2 h move pushed class 2's
@@ -3295,6 +3297,17 @@ try 3 and 4 h, in case the lag is longer than 2 h.
 - **Scoring:** as E75, against stock class 1 unmoved and against class 2 timing unmoved (E74's stock + D1), beside E75's 1 h and
   2 h. If the cost falls with L and reaches class 1 by 4 h, the timing hypothesis gains; if it stays near −1.5, or turns worse,
   it fails at every lag tested. The E75 class 1 control was not run at 3–4 h; class 1 already loses at 1–2 h either way.
+- **RESULT (2026-12-09, job 655, static body, 1,028 people; only the 11 always-failing donors missing): class 2's cost does
+  not fall with the lag. The timing hypothesis fails at every lag tested, up to 4 h.** Class 2 timing against class 1 unmoved,
+  median TIR at equal t<70 (bootstrap 95 %), schedule moved 0 (E74) / 1 / 2 / 3 / 4 h later (`runs/2026-12-09-e75/score.txt`):
+  - central −1.51 / −1.60 / −1.44 / −1.60 [−2.08, −1.24] / −1.63 [−2.07, −1.22]; t<54 +0.058 / +0.070 / +0.078 / +0.083 / +0.081;
+  - stress −1.63 / −1.81 / −1.55 / −1.35 / −1.37;
+  - no entries −0.28 / −0.16 / −0.17 / −0.37 / −0.45.
+  - Against class 2 unmoved: central −0.09 / +0.07 / −0.09 / −0.12, stress −0.18 / +0.08 / +0.28 / +0.26, every interval
+    spanning zero.
+  - At ×1.00, without re-placing, the cost does shrink with the lag (central −0.53 / −0.35 / −0.16 / −0.14 / −0.05), but t<70 rises
+    with it (+0.25 / +0.32 / +0.36 / +0.39 / +0.41). Moving the schedule later makes class 2 more aggressive, and at equal t<70 that
+    is worth nothing.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
