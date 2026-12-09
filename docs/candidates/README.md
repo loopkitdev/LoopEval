@@ -3347,6 +3347,28 @@ hours and undervalues the insulin it withholds in sensitive hours, both against 
 - **What it cannot separate:** the schedule body moves each person's level as well as the daily shape. A shape-only body
   (calculated level × the schedule's normalized shape) would separate them; that is replay's to build, and is asked for only if
   the answer turns on it. The schedule body ignores overrides too, so check 1's override windows stay on a body without them.
+- **RESULT (2026-12-09, job 656, 1,028 people with every arm; only the 11 always-failing donors missing): the flat body does
+  not cause D1's cost. On the schedule body D1 costs more.** Median TIR at equal t<70 on the same body (bootstrap 95 %),
+  `runs/2026-12-09-e76/score.py`, `score.txt`:
+
+  | | Calculated body (E74) | Schedule body | Difference |
+  |---|---|---|---|
+  | Central (own entries) | −1.51 [−2.16, −1.11] | −2.09 [−2.71, −1.44] | −0.57 [−0.77, −0.01] |
+  | No entries | −0.28 [−0.98, +0.16] | −0.49 [−1.16, +0.27] | −0.21 [−0.57, +0.61] |
+  | t<54, central / no entries | +0.058 / +0.023 | +0.062 / +0.009 | |
+  | Newly over 4 %, central / no entries | 2.4 / 1.4 % | 4.0 / 2.6 % | |
+
+  - Stock class 1 at ×1.00 barely moves between bodies: central median −0.04, t<70 +0.10; no entries +0.41, t<70 +0.32.
+  - Time course around ISF steps (`diag_time.txt`): D1's dosing change is the same on both bodies. Delivery shifts into the 4 h
+    before each step and out of the 3 h after, and the outcome swing is slightly larger on the schedule body (steps > 180 at
+    +2 h after an ISF rise +0.82 against +0.62).
+- **Reading.** A body that follows each person's schedule, valuing insulin at the ISF in effect when it acts as D1 does, makes D1
+  look no better. The cost is in the controller's response to schedule steps, not in the flat body. On delivery, D1 does make a
+  schedule change "blurrier", in the sense Pete asked about: dosing ramps over about 4 h before the step instead of changing at
+  the boundary. It also swings dosing harder overall.
+- The limit stands: the schedule body moves each person's level as well as the daily shape. The answer does not turn on it, since
+  class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
+  models overrides.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
