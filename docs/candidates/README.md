@@ -3226,6 +3226,32 @@ is anything not yet on that list.
     move forecasts in a way the replayed body does not. If so, part of D1's cost belongs to the body, not to Loop. The test
     is D1 on a body with time-of-day sensitivity.
 
+## E75 · ISF schedule moved later under class 2
+E74 put the class 1 → 2 cost in D1, mid-absorption ISF. Class 2 values each slice of insulin activity at the ISF in effect when it
+acts, across the whole forecast. So it starts acting on a scheduled ISF step hours ahead: in the E74 traces, dosing ramps up over the
+4 h before the step (`diag_d1time.txt`). Class 1 values each dose at its delivery-time ISF for its lifetime.
+Hypothesis (Pete, 2026-12-09): people tuned their schedules under class 1, which pushes ISF boundaries 1–2 h ahead of the body's
+change. Class 2 then acts on an already-early schedule, which puts it ahead of the body. If so, class 2 with the boundaries moved
+1–2 h later should recover most of what E74 put on D1.
+- **Run (job 653), registered before it ran:** v35 inputs and job 640's / E74's commands, static body, pinned engines, 1,066
+  donors, own, half and no entries, 60,762 replays.
+  - The candidate controller runs the person's own therapy with only the ISF schedule moved L h later (value at t = the old value
+    at t − L), via `--candidate-schedules-json`. The body, basal, CR, targets and limits are unchanged. L = 1 h and 2 h.
+  - Class 1 (stock, job 640's commands) + moved ISF, needs ×0.95 / 1.00 / 1.05: the control, whether the shift helps without D1.
+  - Stock class 1 + D1 (E74's s1D1) + moved ISF, same needs.
+  - The c2 stack (gr2 + slow RC B + the E68c needs rule, job 640's nrB) + moved ISF, d −0.06, −0.03, 0.
+  - Identity: class 1 ×1.00 with an unmoved copy (L = 0), which must match job 640's (smoke run on one donor: exact).
+- **Scoring:** as E74. Each arm placed on its own dial at stock class 1's weighted t<70 per case. Read in central and no
+  entries, stress for the stack.
+  - Primary: stock + D1 at L against stock at L = 0. Does the shift close E74's −1.51 central?
+  - Control: stock at L against L = 0. The claim needs the shift to help D1 clearly more than it helps class 1.
+  - The stack at L at E73's M2 placement against stock class 1.
+  - Weighted median and mean, t<70, t<54, newly over 4 %, bootstrap 300. ×1.00 traces kept for a time course around ISF steps.
+- **What it cannot show:** the body's own timing. The replay body's sensitivity does not follow the clock; the field's timing
+  reaches it only through the inferred counteraction effect (ICE), an additive term fixed to the field's insulin. A gain from the
+  shift says the delay helps on the field's own glucose record, not that it is the body's exact lag. Only ISF moves; carb effects
+  also use ISF, so own-entries arms shift slightly around boundaries too.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
