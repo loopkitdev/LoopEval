@@ -3286,6 +3286,16 @@ the step whole, while class 2 phases the new ISF in over about 4 h along the ins
   step, including insulin delivered before it, so it swings dosing harder at each step, and the size of the swing costs TIR.
   The registered limit stands: the body's timing comes only from the field record through ICE. No change to M2.
 
+## E75c · Class 2 with the ISF schedule moved 3–4 h later
+E75 moved class 2's schedule 1–2 h later and recovered nothing. In its time course, though, the 2 h move pushed class 2's
+swing in lows about 2 h later and did not remove it (after an ISF drop, lows were still rising at +5 h). Pete (2026-12-09):
+try 3 and 4 h, in case the lag is longer than 2 h.
+- **Run (job 655), registered before it ran:** as E75, 19,188 replays. Stock class 1 + D1 (E74's s1D1) with only the ISF schedule
+  moved L h later, L = 3 h and 4 h, needs ×0.95 / 1.00 / 1.05, own, half and no entries. ×1.00 traces kept (own and no entries).
+- **Scoring:** as E75, against stock class 1 unmoved and against class 2 timing unmoved (E74's stock + D1), beside E75's 1 h and
+  2 h. If the cost falls with L and reaches class 1 by 4 h, the timing hypothesis gains; if it stays near −1.5, or turns worse,
+  it fails at every lag tested. The E75 class 1 control was not run at 3–4 h; class 1 already loses at 1–2 h either way.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
