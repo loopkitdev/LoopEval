@@ -3252,6 +3252,16 @@ change. Class 2 then acts on an already-early schedule, which puts it ahead of t
   shift says the delay helps on the field's own glucose record, not that it is the body's exact lag. Only ISF moves; carb effects
   also use ISF, so own-entries arms shift slightly around boundaries too.
 
+## E75b · Class 1 with the ISF schedule moved earlier
+The mirror of E75 (Pete, 2026-12-09). If mid-absorption ISF acts like an earlier schedule, then class 1 (dose-time ISF) on a schedule
+moved earlier should lose about what E74's stock + D1 lost (−1.51 central at equal t<70). The match need not be exact: a shift moves
+the step whole, while class 2 phases the new ISF in over about 4 h along the insulin activity curve.
+- **Run (job 654), registered before it ran:** as E75, 19,188 replays. Class 1 (job 640's stock commands) with only the ISF
+  schedule moved L h earlier (value at t = the old value at t + L), L = 1 h and 2 h, needs ×0.95 / 1.00 / 1.05, own, half and no
+  entries. ×1.00 traces kept.
+- **Scoring:** as E75. Class 1 at −L against class 1 at L = 0, set beside E74's stock + D1 (same placement, same cases). The
+  dosing time course around ISF steps, compared with class 2's from E74.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
