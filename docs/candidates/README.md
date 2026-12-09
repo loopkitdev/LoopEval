@@ -3309,6 +3309,45 @@ try 3 and 4 h, in case the lag is longer than 2 h.
     with it (+0.25 / +0.32 / +0.36 / +0.39 / +0.41). Moving the schedule later makes class 2 more aggressive, and at equal t<70 that
     is worth nothing.
 
+## E76 · Mid-absorption ISF (D1) on a time-varying body
+Pete asked, through loopeval (2026-12-09), why D1 loses TIR in replay. D1 exists for safety: when someone starts a more-sensitive
+preset with insulin on board, the insulin already on board is valued as stronger. loopeval's hypothesis: replay can score D1's
+cost but not its benefit. The counterfactual body values the dose difference at one flat calculated ISF all day and ignores
+overrides, while D1 moves insulin across each ISF step (E75's time course). A flat body overvalues D1's extra insulin in resistant
+hours and undervalues the insulin it withholds in sensitive hours, both against D1.
+- **Check 1, override split (E74's ×1.00 traces, static body, no new compute; `runs/2026-12-08-e74/diag_ovr.py`, `diag_ovr2.py`).**
+  D1's change (stock + D1 minus stock), split over steps inside or within 6 h after an override that scales insulin needs, steps
+  within 6 h after a schedule change, and the rest. Overrides are applied to the controller in both arms, from the time they
+  start. Points of all steps, own entries / no entries:
+
+  | Steps | Share | ΔTIR | Δt<70 | Δt<54 |
+  |---|---|---|---|---|
+  | More-sensitive override (factor < 1), in or < 6 h after | 0.138 | +0.17 / +0.32 | +0.19 / +0.12 | +0.083 / +0.055 |
+  | Less-sensitive override (factor > 1) | 0.045 | −0.13 / −0.15 | +0.01 / −0.03 | +0.011 / −0.007 |
+  | < 6 h after a schedule change | 0.282 | −0.38 / −0.32 | +0.06 / −0.04 | +0.024 / −0.012 |
+  | Rest | 0.535 | −0.07 / −0.04 | −0.00 / −0.00 | −0.001 / −0.001 |
+  | All (×1.00, not re-placed) | | −0.41 / −0.19 | +0.25 / +0.05 | +0.117 / +0.035 |
+
+  - Most of D1's TIR loss sits after schedule changes.
+  - Most of its added lows sit in more-sensitive overrides: 644 people use them, with a median length of 1.7 h. By phase, the
+    lows fall from 1 h before the override ends to 6 h after (Δt<70 +0.185 / +0.124 points, Δt<54 +0.083 / +0.057). In the
+    first 2 h after the start, where the safety case applies, D1 changes almost nothing (Δt<70 −0.002 / −0.003).
+  - The end of a more-sensitive override is an ISF drop that the controller sees coming, and D1 doses into it, as at schedule
+    drops.
+- **Check 2, run (job 656), registered before it ran:** v35 inputs, pinned engines. Stock class 1 (job 640's commands) and stock +
+  D1 (E74's s1D1), each with the body's ISF set to the person's configured schedule (`--patient-isf schedule`) in place of the
+  calculated flat ISF; the controller is unchanged. The body values insulin at the ISF in effect when it acts, as D1 does. Needs
+  ×0.95 / 1.00 / 1.05, own and no entries, 1,066 donors, 12,792 replays; ×1.00 traces kept. Smoke run on one donor: runs, and
+  differs from the calculated body.
+- **Scoring:** as E74, each arm placed on its own needs dial at stock class 1's weighted t<70 on the same body. D1's cost on the
+  schedule body (central and no entries; there is no half-entries arm, so no stress case) against its cost on the calculated
+  body (E74: −1.51 / −0.28). Plus t<54, newly over 4 %, and the time course around ISF steps.
+  - If the cost shrinks or reverses, the flat body accounts for it.
+  - If it holds, the cost is in the controller.
+- **What it cannot separate:** the schedule body moves each person's level as well as the daily shape. A shape-only body
+  (calculated level × the schedule's normalized shape) would separate them; that is replay's to build, and is asked for only if
+  the answer turns on it. The schedule body ignores overrides too, so check 1's override windows stay on a body without them.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
