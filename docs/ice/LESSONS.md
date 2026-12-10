@@ -4253,3 +4253,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     > 5%), clean fraction +0.017 on average (66 donors move > 5%), meal count ratio median 1.00 (12 of 477 outside
     0.9–1.1). x: 452/452 built, 445 with meal labels, same pattern (clean fraction +0.012, 18 of 444 meal counts outside
     0.9–1.1). The v32 checkpoints stay valid on v35 inputs; the next training or enrollment uses v35.
+    **Result (simbox jobs 663/664; the scorers' "mu"/"di" labels are the nms arm): the meal-state calibration is not the
+    cause. Nothing in the response moves.**
+    | | field | mu | nms |
+    |---|---|---|---|
+    | meal starts/day more − less, all / 90–140 | +0.12 / +0.04 | +0.29 / +0.29 | +0.30 / +0.30 |
+    | meal grams/day more − less, 90–140 | −0.9 | +9.4 | +9.3 |
+    | meal pulse, more − less, mg/dL/h | +0.37 | +1.77 | +1.79 |
+    | ICE per mg/dL, by training | 0.29 | 0.60 0.71 0.72 0.78 0.53 | 0.61 0.69 0.71 0.69 0.53 |
+    | TDD slope on dI | 0.16 | 0.23 | 0.23 |
+    | adding edits: Loop automatic / manual U/day | +0.62 / +0.06 | +1.58 / +0.45 | +1.57 / +0.49 |
+    | t<70 inside p10–p90 / pooled gen÷field | | 62% / 1.62 | 63% / 1.64 |
+    | own-settings mean glucose bias, by training | | −2.0 to −0.5 | −2.2 to +0.9 |
+    - Ranking (ps_eval_k vs mu) within noise; t<70 slightly better in 3 of 5 trainings, TIR slightly worse in training 4.
+    - Reading: the per-cell table shifts the level by about 1 mg/dL and nothing else. The extra 90–140 starts after
+      insulin-adding edits come from the network's own meal head, not from a calibration on top of it, and 267 showed
+      little of it runs through pending insulin. What is left for the meal head is its glucose and recent-ICE inputs.
+      The meal excess (~0.14 of the 0.36 per mg/dL) is therefore a training-side target: what the meal-start head
+      learns from glucose falling at 90–140, which in the field is confounded with pre-boluses and with Loop already
+      dosing a rise that the labeler dates later (266).
