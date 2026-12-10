@@ -4193,3 +4193,30 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     defense to the level. 157's risk: the network finds another route and (a)/(c) do not move. Go on to stage 2 (five
     trainings through the mu stages: pss q9, lki, per-person meal hours, gain 1.25 and 1.0) only if (a) and (c) move
     beyond oc's training spread with the level and ranking held.
+    **Result (2026-12-09, gamepc, scored in runs/2026-12-09-ice-l271score/): stage 1 fails its rule; no stage 2.** dn0–1
+    against oc0–4, same EL stage, no gain, 337 e edits:
+
+    | | field | oc (5 trainings) | dn (2 trainings) |
+    |---|---|---|---|
+    | (a) TDD slope on dI, by training | 0.16 | 0.24 0.27 0.27 0.26 0.23 | 0.23 0.22 |
+    | ISF / basal / CR edits | 0.12 / 0.18 / 0.21 | 0.23 / 0.26 / 0.28 | 0.20 / 0.23 / 0.24 |
+    | (b) adding edits: delivered U/day (basal incl. automatic temps / manual) | +0.69 | +2.13 (1.67 / 0.42) | +1.79 (1.48 / 0.28) |
+    | (c) ICE per mg/dL, by training | 0.29 | 0.62 0.77 0.74 0.64 0.45 | 0.50 0.46 |
+    | meal pulse, more − less | +0.37 | +1.80 | +1.82 |
+    | adding: ΔTIR / Δt<70 | +2.98 / +0.60 | +1.82 / +0.73 | +1.91 / +1.16 |
+    | cutting: ΔTIR / Δt<70 | −0.84 / −0.79 | −1.74 / −0.66 | −1.59 / −1.04 |
+    | (e) own-settings mean glucose / TIR bias | | +4.6 / −5.1 | +5.1 / −6.5 |
+    | (e) t<70 inside p10–p90 / pooled gen÷field | | 46% / 1.72 | 36% / 2.03 |
+
+    - (a) moved 0.03, to the bottom edge of oc's training range (0.23), not beyond it. (c) moved a quarter (0.63 → 0.48),
+      inside oc's range (training 4 is 0.45). Mean glucose held (+0.5 mg/dL), but time below 70 rose: pooled ratio
+      1.72 → 2.03, coverage 46% → 36%, t<54 4.6× → 6.0×.
+    - Ranking held: per-edit Spearman TIR 0.23 vs 0.27, t<70 0.36 vs 0.29, mean glucose 0.48 vs 0.45; ps_eval_k
+      differences straddle zero on TIR and mean glucose in both trainings, t<70 better in training 0 (+0.04..+0.22).
+    - The lows response got worse, not better: Δt<70 grows by half in both directions (adding +1.16 vs field +0.60;
+      cutting −1.04 vs −0.79), as in 270 at test time. A defense that only reads glucose starts later on a fall that
+      pending insulin would have predicted, so more of each fall crosses 70 even with the level held.
+    - Reading: the pending-insulin link in the defense carries part of the push-back, but it is also how the generated
+      person heads off insulin-driven lows. Removing it trades push-back for lows, at training time as at test time. The
+      push-back left (slope 0.22, ICE 0.48 per mg/dL) sits in the carry-over (265) and the meal pulse, which dn leaves
+      as it was. Not kept. Next target: the carry-over and the meal pulse, with the defense's insulin link kept.
