@@ -201,8 +201,11 @@ final class LowResponseState {
               iob: Double = .nan, fieldIob: Double = .nan) {
         if let cv = model.curve {
             let dtH = 5.0 / 60.0
-            let a = (bg < model.gateBg ? cv.at(bg, t) : 0) * dtH
-            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(fieldBg, t) : 0) * dtH
+            // With `anticipation` (source: forecast), the person responds to where glucose is heading: the curve is read
+            // at the lower of CGM and the minimum of the forecast over horizonMin (each arm its own forecast).
+            let lc = P.isFinite ? min(bg, P) : bg, lf = PF.isFinite ? min(fieldBg, PF) : fieldBg
+            let a = (bg < model.gateBg ? cv.at(lc, t) : 0) * dtH
+            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(lf, t) : 0) * dtH
             if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
             if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
             return
