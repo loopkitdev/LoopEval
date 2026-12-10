@@ -4301,3 +4301,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       before eating), not a causal response: in the field, an insulin-adding edit makes falls more common and meal
       starts at 90–140 do not rise (+0.04/day, 266). Next: register the retrain that hides the glucose trend (and the
       30-min extrapolation) from the behavior path above 90 mg/dL, keeping it below 90 for rescue behavior.
+276. **Registered before running (2026-12-10): retrain with the behavior path blind to the glucose trend above 90 mg/dL
+    (arm bt).** From 275: the meal head reads a steeper fall above 90 as a meal cue (+1.0 to +1.6 starts/day per 0.5
+    mg/dL/min), and after insulin-adding edits that cue adds meals at 90–140 that the field does not start. Training-side
+    change: model_v3m `BEH_TREND_HI=90`. In the behavior path's input, wherever glucose is at or above 90, bg_trend is
+    zeroed and bg_pred30 is set to bg. Below 90 both are kept, so rescues and snacks on a fall toward a low are
+    unchanged. heading_low and low30 are kept. The background and defense paths are untouched. Set in every process
+    (training, calibrations, enrollment, plant), as DEF_NOIOB. The meal-state table (calibrate_meal_state) would put the
+    trend back after training, so the arm runs with `PLANT_NO_MEAL_STATE=1`. Its comparator is the same base with the
+    table off (273's nms on mu; for stage 1, oc0–1 EL replayed with the table off).
+    Stage 1: trainings 0 and 1 through the oc chain and the e-pool enrollment and change test, no gain, as 271.
+    Scored on: (a) meal starts and grams/day at 90–140, more − less (field +0.04 / −0.9, mu +0.29 / +9.4); (b) meal pulse
+    (field +0.37, mu +1.77) and ICE per mg/dL (field 0.29); (c) TDD slope on dI (field 0.16) and Loop automatic U/day
+    after insulin-adding edits; (d) ΔTIR / Δt<70 by direction and per-edit ranking; (e) own-settings level, absolute t<70
+    and the shape of generated meal timing (starts/day overall and by band, on own settings, against the field labels).
+    Expected if the trend cue is the cause: (a) falls to within the field's CI, (b) the pulse drops by at least half and
+    ICE per mg/dL by about 0.1, with the overall meal rate held (the meal-rate calibration refits it). Risk: meals start
+    at the wrong moments (no cue left above 90 but the clock, entries and boluses), seen as a worse meal-timing match or
+    a larger post-meal excursion. Go to stage 2 (five trainings through the mu stages, gain 1.25) only if (a) and (b)
+    move beyond oc's training spread with level and ranking held.

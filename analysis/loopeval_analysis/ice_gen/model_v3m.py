@@ -21,6 +21,9 @@ from .dataset_v3m import TARGETS
 # DEF_NOIOB=1 (ice LESSONS 271): the defense ramp reads glucose alone; pending insulin stays in the behavior path only.
 # Must be set in every process that builds or runs such a checkpoint (training, calibration, enrolment, plant).
 DEF_IOB = 0.0 if os.environ.get("DEF_NOIOB") == "1" else 1.0
+# BEH_TREND_HI=<mg/dL> (ice LESSONS 276): the behavior path (meal, entry, bolus heads) sees no glucose trend at or above that
+# glucose: bg_trend zeroed, bg_pred30 set to bg. Below it (rescues) unchanged. Same rule as DEF_NOIOB: set it everywhere.
+BEH_TREND_HI = float(os.environ.get("BEH_TREND_HI", "0")) / 100
 
 B = ["meal", "entry", "bolus", "b_mode"]
 G = ["m_lpeak", "m_ldur"]
@@ -505,11 +508,22 @@ class ICEGenV3M15(ICEGenV3M13):
         self.inp_base = nn.Linear(n_features + profile_dim, 64)
         self.gru_base = nn.GRU(64, 64, num_layers=1, batch_first=True)
         self.head_base = nn.Linear(64, 1)
+        self.i_tr_ = [features.index(k) if k in features else None for k in ("bg", "bg_trend", "bg_pred30")]
+
+    def beh_input(self, x):
+        xb = x * self.beh_keep
+        ib, it, ip = self.i_tr_
+        if BEH_TREND_HI > 0 and ib is not None:
+            hi = x[..., ib] >= BEH_TREND_HI
+            xb = xb.clone()
+            if it is not None: xb[..., it] = torch.where(hi, torch.zeros_like(xb[..., it]), xb[..., it])
+            if ip is not None: xb[..., ip] = torch.where(hi, x[..., ib] * self.beh_keep[ip], xb[..., ip])
+        return xb
 
     def forward(self, x, person, h=None):
         h1, h2, h3 = h if isinstance(h, tuple) and len(h) == 3 else (None, None, None)
         hb, b_last = h3 if h3 is not None else (None, None)
-        out, h1 = ICEGenV3M4.forward(self, x * self.beh_keep, person, h1)
+        out, h1 = ICEGenV3M4.forward(self, self.beh_input(x), person, h1)
         p = self.profile(person)[:, None, :].expand(-1, x.shape[1], -1)
         zb, hb = self.gru_base(torch.relu(self.inp_base(torch.cat([x * self.base_keep, p], -1))), hb)
         b = self.head_base(zb)[..., 0]
