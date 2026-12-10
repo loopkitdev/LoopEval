@@ -4283,3 +4283,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     or a trough the labeler dates the meal from (comment on v3m10), so the head learns "falling → meal" without the
     falls causing the meals. Candidate: hide trend and extrapolation from the meal head above 90 mg/dL (rescue
     behavior below 90 kept), retrained through the mu chain.
+    **Result (simbox job 665, mealsens_sum.py): the glucose trend drives it, in all five trainings.** Change in expected
+    meal starts/day against real inputs, 80 people per training (real level 3.4–4.3 starts/day):
+    | training | glucose −10, all / 90–140 | falling 0.5 mg/dL/min faster, all / <90 / 90–140 / ≥140 | pending insulin +10, all |
+    |---|---|---|---|
+    | 0 | +0.12 / +0.05 | +1.01 / +0.14 / +0.48 / +0.39 | +0.05 |
+    | 1 | +0.18 / +0.08 | +1.37 / +0.17 / +0.62 / +0.58 | +0.09 |
+    | 2 | +0.15 / +0.07 | +1.65 / +0.21 / +0.75 / +0.69 | +0.10 |
+    | 3 | +0.13 / +0.06 | +1.28 / +0.15 / +0.59 / +0.53 | +0.08 |
+    | 4 | +0.15 / +0.07 | +1.10 / +0.14 / +0.49 / +0.47 | +0.09 |
+    - A steeper fall adds 30–40% more meal starts, nearly all above 90 mg/dL; the level and pending insulin add a tenth
+      of that. The shift is applied at every step, so these are sensitivities, not the closed-loop effect of an edit.
+    - Training 2, the largest trend response, also has the largest meal pulse in 264/273; training 0 the smallest
+      response here and a mid pulse, so the order only partly follows.
+    - Reading: the meal head treats a fall above 90 as the cue for a meal. That fits how starts are labeled (a meal
+      pulse is placed at the trough before the rise, and pre-boluses and Loop's own dosing make the glucose fall
+      before eating), not a causal response: in the field, an insulin-adding edit makes falls more common and meal
+      starts at 90–140 do not rise (+0.04/day, 266). Next: register the retrain that hides the glucose trend (and the
+      30-min extrapolation) from the behavior path above 90 mg/dL, keeping it below 90 for rescue behavior.
