@@ -76,6 +76,27 @@ public struct LowResponseModel: Codable, Sendable {
         /// [[unix seconds, offset minutes], ...] ascending: the donor's UTC offset over time (travel, DST), from the
         /// export's therapy.json utcOffsetTimeline. Overrides utcOffsetMin from its first entry on (before it: the first).
         public var utcOffsetTimeline: [[Double]]? = nil
+        /// Optional trend shaping (opt-in, TIDEPOOL-221): the push at (CGM, 15-min trend) is the curve's push times
+        /// trendMult[i][j], bilinear over trendBg (ascending mg/dL, rows) and trendKnots (ascending mg/dL/min, columns),
+        /// clamped at the edges; 1 when the trend is unknown. Measured as the field's response at each trend relative
+        /// to its trend-averaged response at that glucose, so it redistributes the curve toward falling states.
+        public var trendBg: [Double]? = nil
+        public var trendKnots: [Double]? = nil
+        public var trendMult: [[Double]]? = nil
+        func trendFactor(_ g: Double, _ tr: Double) -> Double {
+            guard tr.isFinite, g.isFinite, let xb = trendBg, let xt = trendKnots, let m = trendMult,
+                  !xb.isEmpty, !xt.isEmpty, m.count == xb.count else { return 1 }
+            func seg(_ x: [Double], _ v: Double) -> (Int, Double) {
+                if x.count == 1 || v <= x[0] { return (0, 0) }
+                if v >= x[x.count - 1] { return (x.count - 2, 1) }
+                var i = 0; while x[i + 1] < v { i += 1 }
+                return (i, (v - x[i]) / (x[i + 1] - x[i]))
+            }
+            let (i, wi) = seg(xb, g), (j, wj) = seg(xt, tr)
+            func at(_ a: Int, _ b: Int) -> Double { m[min(a, m.count - 1)][min(b, m[0].count - 1)] }
+            let lo = at(i, j) * (1 - wj) + at(i, j + 1) * wj, hi = at(i + 1, j) * (1 - wj) + at(i + 1, j + 1) * wj
+            return max(0, lo * (1 - wi) + hi * wi)
+        }
         func offsetMin(at t: Date) -> Double {
             guard let tl = utcOffsetTimeline, let first = tl.first, first.count == 2 else { return utcOffsetMin }
             let s = t.timeIntervalSince1970
@@ -83,7 +104,7 @@ public struct LowResponseModel: Codable, Sendable {
             for e in tl where e.count == 2 { if e[0] <= s { o = e[1] } else { break } }
             return o
         }
-        func at(_ g: Double, _ t: Date) -> Double {
+        func at(_ g: Double, _ t: Date, trend: Double = .nan) -> Double {
             guard g.isFinite, !bg.isEmpty else { return 0 }
             let h = ((t.timeIntervalSince1970 / 60 + offsetMin(at: t)).truncatingRemainder(dividingBy: 1440) + 1440)
                 .truncatingRemainder(dividingBy: 1440) / 60
@@ -93,7 +114,7 @@ public struct LowResponseModel: Codable, Sendable {
                 var i = 0; while bg[i + 1] < g { i += 1 }
                 let w = (g - bg[i]) / (bg[i + 1] - bg[i]); r = v[i] + w * (v[i + 1] - v[i])
             }
-            return max(0, r) * (scale ?? 1)
+            return max(0, r) * (scale ?? 1) * trendFactor(g, trend)
         }
     }
     /// The replay default (defense v3, TIDEPOOL-186, 2026-12-08): the population push curve measured across 637 donors
@@ -201,8 +222,11 @@ final class LowResponseState {
               iob: Double = .nan, fieldIob: Double = .nan) {
         if let cv = model.curve {
             let dtH = 5.0 / 60.0
-            let a = (bg < model.gateBg ? cv.at(bg, t) : 0) * dtH
-            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(fieldBg, t) : 0) * dtH
+            // With `anticipation` (source: forecast), the person responds to where glucose is heading: the curve is read
+            // at the lower of CGM and the minimum of the forecast over horizonMin (each arm its own forecast).
+            let lc = P.isFinite ? min(bg, P) : bg, lf = PF.isFinite ? min(fieldBg, PF) : fieldBg
+            let a = (bg < model.gateBg ? cv.at(lc, t, trend: trend) : 0) * dtH
+            let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(lf, t, trend: fieldTrend) : 0) * dtH
             if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
             if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
             return

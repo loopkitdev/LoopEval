@@ -609,14 +609,11 @@ struct SimulateCommand: AsyncParsableCommand {
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
             // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
-            // stopped dosing: pumpless, or Loop no longer in use). The run still "succeeds" with no
-            // predictions, so say so loudly and record it on the trace.
+            // stopped dosing: pumpless, another app dosing, or a controller whose decisions never reached
+            // the record: TIDEPOOL-225). Nothing to replay, and the trace would be empty: refuse it.
             let inWindow = parsedDecisionTimes.filter { interval.contains($0) }
             if !inWindow.isEmpty, inWindow.allSatisfy({ parsedNoDoseGuardTimes.contains($0) }) {
-                let w = "no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing); choose a window where it was"
-                printStderr("PROVENANCE WARNING: \(w)\n")
-                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
-                exportProvenance?.warnings.append(w)
+                throw ValidationError("no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing, or another controller was); choose a window where it was")
             }
             // These instants ARE the controller's real decision timestamps — anchor
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
@@ -647,7 +644,14 @@ struct SimulateCommand: AsyncParsableCommand {
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
-            lowResponse = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+            var m = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+            // A model curve with no offset timeline of its own reads day/night in the donor's local time, as the
+            // default curve does (before this, such a file read them in UTC unless it carried utcOffsetMin).
+            if var cv = m.curve, cv.utcOffsetTimeline == nil {
+                let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
+                if source != nil { cv.utcOffsetMin = offset; cv.utcOffsetTimeline = timeline; m.curve = cv }
+            }
+            lowResponse = m
             printStderr("Low-response model: \(path)\n")
             bodyLowResponse = "model:" + URL(fileURLWithPath: path).lastPathComponent
         } else if curveBody {
@@ -776,6 +780,7 @@ struct SimulateCommand: AsyncParsableCommand {
             counterRegAbsolute: counterRegAbsolute,
             counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: resolvedGE,
+            insulinGlucoseScaleCap: insulinGlucoseScalingCap,
             cfGapReanchorSec: cfGapReanchorMin * 60,
             bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
