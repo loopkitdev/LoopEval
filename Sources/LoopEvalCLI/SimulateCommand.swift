@@ -647,7 +647,14 @@ struct SimulateCommand: AsyncParsableCommand {
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
-            lowResponse = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+            var m = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+            // A model curve with no offset timeline of its own reads day/night in the donor's local time, as the
+            // default curve does (before this, such a file read them in UTC unless it carried utcOffsetMin).
+            if var cv = m.curve, cv.utcOffsetTimeline == nil {
+                let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
+                if source != nil { cv.utcOffsetMin = offset; cv.utcOffsetTimeline = timeline; m.curve = cv }
+            }
+            lowResponse = m
             printStderr("Low-response model: \(path)\n")
             bodyLowResponse = "model:" + URL(fileURLWithPath: path).lastPathComponent
         } else if curveBody {
