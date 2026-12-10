@@ -1,0 +1,190 @@
+"""The earned-complexity body as an `--external-plant` for `loop-eval simulate` (protocol v1/v2, no actions).
+
+Per requested CGM sample at t (previous sample t_prev, dt in hours):
+    BG(t) = BG(t_prev) + (N(t) - ISF_tdd * insulin_absorption_rate(t_prev, t)) * dt
+N is the NET disturbance: ice's ICE less the effect of the person's own manual boluses, so the
+person's behavior is folded into the disturbance and LoopEval's automation is the only controller
+(run with `--plant-behavior`, which drops the real carb entries and manual boluses; this plant returns
+none). ISF_tdd and the insulin model are ice's (persons.csv), so N is defined like ICE.
+
+Rungs (params JSON from `earned.fit`, one entry per alias):
+    B0   N = mu                                   constant
+    B1   N ~ i.i.d. from the fitted marginal       (inverse-CDF on 101 quantiles)
+    B2a  N = mu + AR(1) Gaussian, per-step phi and SD matched to the 5-min series
+  A trailing "e" (B1ge, ...) adds event kernels: the mean ICE in the 4 h after each of the person's
+  carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
+  A trailing "g" (Rg, B0g, B1g, B2ag) models GROSS ICE instead, and the run passes the person's real carb
+  entries and manual boluses through as observed inputs (no --plant-behavior).
+    R    the measured net disturbance replayed at its own times: the harness check (with the real
+         controller it should land near the field, less what folding behavior into N costs)
+Inside a field disruption the plant follows the field CGM (as ice's v1 plant does): the score
+excludes those intervals, and integrating through a multi-day outage only produces nonsense.
+
+  python -m earned.plant --alias i004 --rung B1 --params fit.json --seed 0 --log out.parquet
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from loopeval_analysis.ice_gen.plant import Insulin, _ts
+from loopeval_analysis.ice_gen.extract import MODELS, RAPID_ACTING_ADULT
+
+ROOT = Path(os.path.expanduser(os.environ.get("ICE_ROOT", "~/.loop-eval/ice_v32")))
+LOW, HIGH = 40.0, 400.0
+STEP_H = 5 / 60
+
+
+class Body:
+    def __init__(self, alias, rung, par, seed):
+        self.events = rung.endswith("e")                 # + event kernels at the person's observed actions
+        rung = rung[:-1] if self.events else rung
+        self.gross = rung.endswith("g")
+        rung = rung[:-1] if self.gross else rung
+        suf = "_g" if self.gross else ""
+        kern = par.get("kern")
+        par = {k: par[k + suf] for k in ("mu", "sd", "phi", "q")} | {"series": par["series"]}
+        if self.events:                                   # the baseline carries what the kernels don't
+            pm = kern["pulse_mean"]
+            par["mu"] -= pm; par["q"] = [v - pm for v in par["q"]]
+        self.alias, self.rung, self.p = alias, rung, par
+        P = pd.read_csv(ROOT / "persons.csv").set_index("alias")
+        self.isf = float(P.isf_tdd[alias])
+        d = ROOT / "full" / alias
+        th = json.load(open(d / "therapy.json"))
+        self.ins = Insulin(MODELS.get(th.get("insulinType"), RAPID_ACTING_ADULT))
+        self.doses_real = json.load(open(d / "doses.json"))
+        self.steps = pd.read_parquet(ROOT / "steps" / f"{alias}.parquet",
+                                     columns=["t1", "bg1", "hour", "local_day", "carbs_g", "bolus_manual_u"])
+        self.pulse = None
+        if self.events:
+            # the person's real actions (observed inputs) each bring their kernel; summed where they overlap
+            g = self.steps.set_index("t1")[["carbs_g", "bolus_manual_u"]].resample("5min").sum()
+            ent = g.carbs_g.to_numpy() > 0
+            near = np.convolve(ent.astype(float), np.ones(13), "same") > 0
+            cor = (g.bolus_manual_u.to_numpy() > 0) & ~near
+            n = len(g); pl = np.zeros(n + 48)
+            for ev, k in ((ent, kern["entry"]), (cor, kern["corr"])):
+                for i in np.flatnonzero(ev):
+                    pl[i:i + len(k)] += k
+            self.pulse = pd.Series(pl[:n], index=g.index)
+        dp = d / "disruptions.csv"
+        dis = pd.read_csv(dp) if dp.exists() else pd.DataFrame(columns=["start", "end", "reason"])
+        if "reason" in dis:
+            dis = dis[dis.reason != "manual_temp"]
+        self.out = [(_ts(a), _ts(b)) for a, b in zip(dis.start, dis.end)]
+        self.rng = np.random.default_rng(seed)
+        self.t = None; self.bg = None; self.running = None; self.x = 0.0
+        self.log = []
+
+    def _start(self, t0):
+        for x in self.doses_real:
+            s, e = _ts(x["startDate"]), _ts(x.get("endDate", x["startDate"]))
+            if s >= t0:
+                continue
+            v = float(x.get("volume") or 0)
+            if x["deliveryType"] != "bolus" and e > t0:
+                self.running = (s, e, v)
+            self.ins.add(s, e, v)
+        prior = self.steps[self.steps.t1 <= t0]
+        self.t = prior.t1.iloc[-1] if len(prior) else t0
+        self.bg = float(prior.bg1.iloc[-1]) if len(prior) else 120.0
+        if self.rung == "B2a":
+            self.x = self.rng.normal(0, self.p["sd"])
+        if self.rung == "R":
+            r = pd.read_parquet(self.p["series"])
+            self.rs = pd.Series((r.ice if self.gross else r.n).values, index=pd.DatetimeIndex(r.t1))
+
+    def _disrupted(self, t):
+        return any(a <= t < b for a, b in self.out)
+
+    def _field_bg(self, t):
+        s = self.steps
+        i = min(s.t1.searchsorted(t), len(s) - 1)
+        return float(s.bg1.iloc[i])
+
+    def _n(self, dt_h, t=None):
+        """Mean net disturbance over an interval of dt_h hours (mg/dL/h)."""
+        p = self.p
+        if self.rung == "R":                       # the measured net disturbance, replayed (the harness check)
+            w = self.rs[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t].dropna()
+            if len(w):
+                self.last_r = float(w.mean())
+            return getattr(self, "last_r", p["mu"])
+        if self.rung == "B0":
+            return p["mu"]
+        if self.rung == "B1":
+            k = max(1, int(round(dt_h / STEP_H)))
+            u = self.rng.random(k)
+            return float(np.mean(np.interp(u, np.linspace(0, 1, len(p["q"])), p["q"])))
+        if self.rung == "B2a":
+            k = max(1, int(round(dt_h / STEP_H)))
+            acc = 0.0
+            for _ in range(k):
+                self.x = p["phi"] * self.x + self.rng.normal(0, p["sd"] * np.sqrt(1 - p["phi"] ** 2))
+                acc += self.x
+            return p["mu"] + acc / k
+        raise ValueError(self.rung)
+
+    def advance(self, req):
+        t0 = _ts(req["t0"])
+        if self.t is None:
+            self._start(t0)
+        for d in req["doses"]:
+            s_, e_ = _ts(d["start"]), _ts(d["end"])
+            if self.running is not None and d["type"] == "basal":
+                rs, re_, rv = self.running
+                cut = min(max(s_, rs), re_)
+                if re_ > cut:
+                    self.ins.add(cut, re_, -rv * (re_ - cut) / (re_ - rs))
+                self.running = None
+            self.ins.add(s_, e_, float(d["volume"]))
+        out = []
+        for ts in req["samples"]:
+            t = _ts(ts)
+            dt_h = (t - self.t).total_seconds() / 3600
+            if dt_h > 0:
+                if self._disrupted(t):
+                    self.bg = self._field_bg(t)
+                    n = np.nan
+                else:
+                    a = self.ins.absorbed(self.t, t)
+                    n = self._n(dt_h, t)
+                    if self.pulse is not None:
+                        w = self.pulse[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t]
+                        n += float(w.mean()) if len(w) else 0.0
+                    self.bg = float(np.clip(self.bg + n * dt_h - self.isf * a, 20.0, 600.0))
+                self.log.append((t, dt_h * 60, n, self.bg, self.ins.iob(t)))
+                self.t = t
+            out.append(min(max(self.bg, LOW), HIGH))
+        self.ins.prune(self.t)
+        return {"bg": out}
+
+    def write_log(self, path):
+        lg = pd.DataFrame(self.log, columns=["t1", "dt", "n", "bg_true", "iob"])
+        lg["bg1"] = lg.bg_true.clip(LOW, HIGH)
+        lg.insert(0, "alias", self.alias)
+        lg.to_parquet(path, index=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--alias", required=True); ap.add_argument("--rung", required=True)
+    ap.add_argument("--params", required=True); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--log", required=True)
+    a = ap.parse_args()
+    body = Body(a.alias, a.rung, json.load(open(a.params))[a.alias], a.seed)
+    for line in sys.stdin:
+        if line.strip():
+            sys.stdout.write(json.dumps(body.advance(json.loads(line))) + "\n"); sys.stdout.flush()
+    body.write_log(a.log)
+
+
+if __name__ == "__main__":
+    main()
