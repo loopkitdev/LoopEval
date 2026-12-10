@@ -4246,3 +4246,10 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     This is a diagnostic, not a candidate for keeping: if it holds, the training-side change is to fit the meal-start
     response to glucose state inside training (or drop the per-cell table and refit the starts rate), not to switch the
     table off.
+274. **Derived files rebuilt from replay's v35 pools (2026-12-10): ice_e35 and ice_x35 match v32 closely.** Steps, persons
+    and meal labels (labeler 21b2c3c, as v32) from runs/2026-12-10-ice-v35rebuild/rebuild.sh, on the Mac. Side tables
+    (time zones, site events, Loop IOB, bolus decisions) are Databricks pulls reused from v32: the per-day time zone
+    agrees with v35's utcOffsetTimeline on 59,419 of 59,453 e-pool days. e: 478/478 donors, TDD equal (1 donor moves
+    > 5%), clean fraction +0.017 on average (66 donors move > 5%), meal count ratio median 1.00 (12 of 477 outside
+    0.9–1.1). x: 452/452 built, 445 with meal labels, same pattern (clean fraction +0.012, 18 of 444 meal counts outside
+    0.9–1.1). The v32 checkpoints stay valid on v35 inputs; the next training or enrollment uses v35.
