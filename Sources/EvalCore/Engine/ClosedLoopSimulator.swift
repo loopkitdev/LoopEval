@@ -146,6 +146,9 @@ extension EvaluationEngine {
         // advance math (candidate doses == real ⇒ counter == actual). Requires
         // counterfactualMode.
         cfIdentity: Bool = false,
+        // KNOWN-ANSWER (TIDEPOOL-221): with cfIdentity, the candidate delivers THIS dose list instead of the real one;
+        // the field substrate (ICE) still comes from the real doses. nil = the real doses (the identity test).
+        cfIdentityDoses: [EvalInsulinDose]? = nil,
         // CGM-DRIVEN DECISIONS: trigger one automatic dosing decision per actual
         // CGM sample (the real, irregular ~5-min cadence) instead of a fixed
         // evalStep grid. The loop runs ONLY after a new CGM — never for any other
@@ -540,7 +543,7 @@ extension EvaluationEngine {
             // candidate append. The advance then runs on real doses ⇒
             // candPhys == realPhysDelta ⇒ counter == actual (the test).
             if cfIdentity {
-                counterfactualDoses = data.doses.filter {
+                counterfactualDoses = (cfIdentityDoses ?? data.doses).filter {
                     $0.endDate > warmupStart && $0.startDate < interval.end
                 }
             }

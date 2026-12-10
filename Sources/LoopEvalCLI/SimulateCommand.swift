@@ -497,6 +497,16 @@ struct SimulateCommand: AsyncParsableCommand {
                                  carbs: data.carbs, therapyTimeline: tl, tddBasal: data.tddBasal)
         }
 
+        // Known-answer test: the candidate's dose list under --cf-identity (stamped like the real doses).
+        var cfIdentityDoses: [EvalInsulinDose]? = nil
+        if let dir = cfIdentityDosesDir {
+            guard cfIdentity else { throw ValidationError("--cf-identity-doses-dir requires --cf-identity") }
+            let ty = data.doses.first?.insulinType ?? data.therapyTimeline.insulinType
+            cfIdentityDoses = try await JSONFileDataSource(baseURL: URL(fileURLWithPath: dir)).getDoses(interval: interval)
+                .map { var x = $0; x.insulinType = ty; return x }
+            printStderr("cf-identity: candidate delivers \(cfIdentityDoses!.count) doses from \(dir)/doses.json (field substrate from the real doses)\n")
+        }
+
         // Optional per-step ISF multiplier CSV (time → multiplier).
         let isfMultMap: [Date: Double]?
         if let path = candidateIsfCsv {
@@ -766,6 +776,7 @@ struct SimulateCommand: AsyncParsableCommand {
             decisionTimeReplay: decisionTimeReplay,
             counterfactualBurnInSec: candidateCounterfactualBurnInHours * 3600,
             cfIdentity: cfIdentity,
+            cfIdentityDoses: cfIdentityDoses,
             decisionsFromCgm: decisionsFromCgm,
             decisionTimes: parsedDecisionTimes,
             noDoseGuardTimes: parsedNoDoseGuardTimes,

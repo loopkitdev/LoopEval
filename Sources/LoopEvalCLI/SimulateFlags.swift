@@ -74,6 +74,9 @@ struct SimulateModeFlags: ParsableArguments {
     @Flag(name: .long, help: "CF-IDENTITY harness (requires --candidate-counterfactual): force the candidate to deliver EXACTLY the real dose history through the physiological advance (no re-dosing). The counter MUST then reproduce the actual CGM to within rounding. Tests the patient-model advance in isolation from the controller.")
     var cfIdentity: Bool = false
 
+    @Option(name: .long, help: "Known-answer test (requires --cf-identity): a directory whose doses.json the candidate delivers instead of the real dose history, while the field substrate (ICE) still comes from the real doses. Reshape the field's delivery (e.g. the same units per 30-min block as micro-boluses vs as temp basal) to test what the body does with timing alone.")
+    var cfIdentityDosesDir: String? = nil
+
     @Flag(name: .long, inversion: .prefixedNo, help: "CGM-driven decisions: trigger ONE automatic dosing decision per real CGM sample (irregular ~5-min cadence), never on a fixed grid or any other event. The substrate is built on the raw CGM timestamps with variable per-step dt. DEFAULT ON — the faithful CF substrate (validated 2026-06-23 to reproduce field within ~0.5 TIR with exact cf-identity and NO CGM-gap masking, since the counter runs on the real CGM at real times and temp basals expire at 30 min across gaps). Pass --no-decisions-from-cgm for the legacy fixed 5-min grid march (resamples raw CGM onto the grid → smooths lows, needs gap masking). Physiology (ICE/sensitivity) is RTS-smoothed in place at the CGM times.")
     var decisionsFromCgm: Bool = true
 
@@ -821,6 +824,7 @@ extension SimulateCommand {
     var candidateCounterfactual: Bool { get { mode.candidateCounterfactual } set { mode.candidateCounterfactual = newValue } }
     var decisionTimeReplay: Bool { get { mode.decisionTimeReplay } set { mode.decisionTimeReplay = newValue } }
     var cfIdentity: Bool { get { mode.cfIdentity } set { mode.cfIdentity = newValue } }
+    var cfIdentityDosesDir: String? { get { mode.cfIdentityDosesDir } set { mode.cfIdentityDosesDir = newValue } }
     var decisionsFromCgm: Bool { get { mode.decisionsFromCgm } set { mode.decisionsFromCgm = newValue } }
     var decisionTimesCsv: String? { get { mode.decisionTimesCsv } set { mode.decisionTimesCsv = newValue } }
     var candidateCounterfactualBurnInHours: Double { get { mode.candidateCounterfactualBurnInHours } set { mode.candidateCounterfactualBurnInHours = newValue } }
