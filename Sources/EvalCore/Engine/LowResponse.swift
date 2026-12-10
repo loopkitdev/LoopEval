@@ -60,6 +60,22 @@ public struct LowResponseModel: Codable, Sendable {
     /// proj = CGM − isf · (IOB − iobBase), clamped at proj ≥ onset − maxDepth. Expected mode only: each step adds
     /// r(counterfactual) − r(field), spread by `kernel` (which should integrate to 1).
     public var hinge: Hinge? = nil
+    /// Event-state defense (opt-in, TIDEPOOL-221): the person treats ONCE per approach, when glucose projected
+    /// `horizonMin` ahead (CGM + horizon x 15-min trend) first passes their trigger level tau ~ N(level, sigma), then
+    /// not again until the projection is back above level + resetAbove. Expected first-passage form, per arm: the
+    /// probability treated so far this episode is Phi((level - running min of the projection) / sigma); each rise of it
+    /// starts that fraction of a treatment of `sizeMgdl` (mg/dL in total, spread by `kernel`). Each step adds the
+    /// counterfactual's treatment mass minus the field's (from the engine's field samples), so zero at identity.
+    /// Unlike a rate curve, a counterfactual that passes the trigger where the field did not gets a whole treatment.
+    /// Takes precedence over `curve` and `hinge`.
+    public var trigger: Trigger? = nil
+    public struct Trigger: Codable, Sendable {
+        public var level: Double        // mg/dL, the person's median trigger (projected glucose at the start of a defense)
+        public var sigma: Double        // mg/dL, within-person spread of the trigger
+        public var sizeMgdl: Double     // glucose added by one treatment, mg/dL in total
+        public var horizonMin: Double   // projection horizon, min
+        public var resetAbove: Double   // mg/dL above level at which the episode ends
+    }
     /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
     /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
     /// baseline (runs/2026-12-05-defense-v2/pushfit). Includes counter-regulation: run with the counter-reg term off.
@@ -161,6 +177,7 @@ final class LowResponseState {
     private(set) var started: [(t: Date, grams: Double)] = []
     private var cum: [Double]                                     // cumulative effect per (g × CSF) at k × 5 min
     private var fieldNext = 0
+    private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
     private(set) var gated: [(t: Date, w: Double)] = []
 
     init(_ model: LowResponseModel) {
@@ -220,6 +237,23 @@ final class LowResponseState {
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
               fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
               iob: Double = .nan, fieldIob: Double = .nan) {
+        if let tg = model.trigger {
+            func phi(_ z: Double) -> Double { 0.5 * erfc(-z / 2.squareRoot()) }
+            func mass(_ i: Int, _ g: Double, _ tr: Double) -> Double {
+                guard g.isFinite else { return 0 }
+                let proj = g + tg.horizonMin * (tr.isFinite ? tr : 0)
+                if proj > tg.level + tg.resetAbove { trigState[i] = (.infinity, 0); return 0 }
+                let rm = min(trigState[i].runMin, proj)
+                let p = phi((tg.level - rm) / max(1, tg.sigma))
+                let dm = max(0, p - trigState[i].pMax)
+                trigState[i] = (rm, max(trigState[i].pMax, p))
+                return dm * tg.sizeMgdl
+            }
+            let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
         if let cv = model.curve {
             let dtH = 5.0 / 60.0
             // With `anticipation` (source: forecast), the person responds to where glucose is heading: the curve is read
