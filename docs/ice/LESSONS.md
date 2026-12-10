@@ -4220,3 +4220,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       person heads off insulin-driven lows. Removing it trades push-back for lows, at training time as at test time. The
       push-back left (slope 0.22, ICE 0.48 per mg/dL) sits in the carry-over (265) and the meal pulse, which dn leaves
       as it was. Not kept. Next target: the carry-over and the meal pulse, with the defense's insulin link kept.
+272. **The generator on the shared change scoreboard (TIDEPOOL-221, 2026-12-10, measurement for replay).** These are
+    replay's 82 pilot edits and 41 switches (change_scoreboard.py). The generator's change runs cover 66 of the 123
+    events: oc LK stage, five trainings, no gain, both windows averaged, in-sample. The cells give the coefficient of the
+    field change on the predicted change (1 = right-sized), generator vs replay v3 on the same events.
+    - Edits (37): t<70 0.63 vs 0.58; mean 0.67 vs 0.41; p25 0.66 vs 0.31; p2 0.05 vs 0.15.
+    - Switches (29): t<70 0.13 vs 0.08; TIR 1.30 vs 1.42.
+    - Neither model beats predicting no change on t<70 for switches. Both predict t<70 rising with autobolus, while the
+      field falls slightly.
+    - Reading: on edits the generator sizes the middle of the distribution better than replay and the low tail about
+      the same, with wide intervals. 152's 1.35 low-side coefficient does not carry to quantiles on this event set.
+      Strategy switches are the weak spot for both. The table is on TIDEPOOL-221; scripts and predictions are in
+      runs/2026-12-10-ice-scoreboard/ on gamepc.
