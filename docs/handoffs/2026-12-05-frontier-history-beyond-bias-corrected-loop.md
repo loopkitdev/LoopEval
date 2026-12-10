@@ -8,8 +8,8 @@ forecast.
 > **Correction (2026-12-05, later the same day).** The first version of this handoff overstated
 > every X result. X's "time since the last meal-like rise" counted each rise from its trough, but
 > a rise is only known once it has climbed. All numbers below use a past-only definition (lesson
-> 56). Detection by +30 min at 1 false alarm a day falls from 65% to 39%; X's "no rise" calls cover
-> 21–23% of decisions, not 28%. E was not affected.
+> 56). Detection by +30 min at 1 false alarm a day falls from 65% to 40%; X's "no rise" calls cover
+> 20–22% of decisions, not 28%. E was not affected.
 
 ## The bar, the models and the beds
 
@@ -69,8 +69,8 @@ Both are hourly decisions on field data 2026-06-01 → 10-07, with replayed fore
 | Detector | Hits by +15 min (1 false/day) | Hits by +30 min (1 false/day) | Hits by +15 min (2 false/day) | Hits by +30 min (2 false/day) |
 |---|---|---|---|---|
 | B: Loop's predicted 60-min change, cell-calibrated | 11 / 11% | 18 / 17% | 22 / 21% | 34 / 32% |
-| **E: evidence** | **17 / 17%** | **37 / 36%** | **32 / 32%** | **52 / 50%** |
-| X: evidence + expectation | 20 / 20% | 39 / 39% | 34 / 34% | 54 / 52% |
+| **E: evidence** | **17 / 18%** | **37 / 37%** | **32 / 32%** | **52 / 50%** |
+| X: evidence + expectation | 20 / 21% | 40 / 40% | 34 / 34% | 54 / 52% |
 
 **At low false-alarm rates** (where additive's headroom says a detector has to sit to beat the needs
 dial on gr2), same layout:
@@ -78,8 +78,8 @@ dial on gr2), same layout:
 | Detector | +15 min (0.25 false/day) | +30 min (0.25 false/day) | +15 min (0.5 false/day) | +30 min (0.5 false/day) |
 |---|---|---|---|---|
 | B | 2 / 1% | 2 / 2% | 4 / 4% | 6 / 6% |
-| **E** | **4 / 2%** | **15 / 13%** | **8 / 7%** | **24 / 23%** |
-| X | 6 / 4% | 15 / 15% | 11 / 9% | 26 / 26% |
+| **E** | **3 / 2%** | **14 / 14%** | **8 / 7%** | **24 / 24%** |
+| X | 5 / 4% | 15 / 16% | 10 / 10% | 25 / 26% |
 
 At a quarter of a false alarm a day, evidence catches one meal in seven by +30 min, and Loop's own
 forecast almost none. Catch share falls roughly in proportion to the false-alarm budget, so no
@@ -96,15 +96,15 @@ The target is P(no rise of ≥ 30 mg/dL above now within 2 h). The base rate is 
 
 | | Brier, pilot | Brier, e/x/cycle | Decisions ≥ 0.9, pilot | Decisions ≥ 0.9, e/x/cycle | Right when ≥ 0.9, pilot | Right when ≥ 0.9, e/x/cycle |
 |---|---|---|---|---|---|---|
-| B (calibrated on Loop's 4-h max) | 0.191 | 0.190 | 1.8% | 1.8% | 91.6% | 87.3% |
-| E | 0.184 | 0.178 | 8.5% | 11.6% | 91.2% | 92.0% |
-| **X** | **0.166** | **0.158** | **20.7%** | **22.5%** | **93.4%** | **94.5%** |
+| B (calibrated on Loop's 4-h max) | 0.193 | 0.192 | 1.4% | 1.5% | 91.5% | 86.5% |
+| E | 0.184 | 0.178 | 8.8% | 11.6% | 91.2% | 92.0% |
+| **X** | **0.166** | **0.158** | **19.8%** | **22.0%** | **93.5%** | **94.5%** |
 
 **Bias-corrected Loop almost never knows that nothing is coming.**
 - **X says so with 90% confidence for about a fifth of decisions, and is right 93–95% of the
   time.**
-- **It holds in every bolus-frequency stratum:** 21.5–23.0% of decisions, right 93.8–94.7%.
-- **B is weakest among people who bolus fewer than 3 times a day** (0.6% of their decisions),
+- **It holds in every bolus-frequency stratum:** 20.8–22.6% of decisions on e/x/cycle, right 94.3–94.7%.
+- **B is weakest among people who bolus fewer than 3 times a day** (0.5–0.9% of their decisions),
   who need the gate most.
 
 **The use:** a gate for withholding or reducing near target. Most of it is expectation (hour,
@@ -161,7 +161,7 @@ Change in weighted MAE relative to B.
 |---|---|---|---|---|
 | Δ30 | −15% | −16% | −16% | −18% |
 | Δ60 | −10% | −11% | −12% | −14% |
-| Δ120 | −8% | −8% | −13% | −14% |
+| Δ120 | −9% | −9% | −13% | −14% |
 | 4-h min | −20% | −14% | −25% | −21% |
 | 4-h max | **+2%** | **−3%** | −12% | −18% |
 
@@ -175,8 +175,8 @@ Change in weighted MAE relative to B.
 
 | Use | Signal | Horizon | How often it applies | Gain over bias-corrected Loop |
 |---|---|---|---|---|
-| Early meal detection | E fire on a rising step | trough +15 / +30 min | steps with velocity ≥ 0.6 | 37% vs 18% by +30, at 1 false alarm/day |
-| Withholding gate | X P(no rise ≥ 30 in 2 h) ≥ 0.9 | 2 h | 21–23% of decisions | 93–95% right; B reaches 0.9 on 2% |
+| Early meal detection | E fire on a rising step | trough +15 / +30 min | steps with velocity ≥ 0.6 | 37% vs 17–18% by +30, at 1 false alarm/day |
+| Withholding gate | X P(no rise ≥ 30 in 2 h) ≥ 0.9 | 2 h | 20–22% of decisions | 93–95% right; B reaches 0.9 on 1–2% |
 | Guard floor | E or X 10% bound on the 4-h min | 4 h | every decision | 0.90 in every band; B 0.98 at < 100, 0.77–0.81 at > 180 |
 | Pricing anticipation | onset hazard | 30 / 60 min | top decile = 10% of decisions | Brier −7/8% vs clock; calibrated |
 | Forecast input (evidence) | E: shape, ICE, trend | 30–60 min | every decision | MAE −10 to −16% |
@@ -198,3 +198,5 @@ ways.
 - **"Meal-like rise" is a detector's label, not ground truth.** Hazard, detection and no-meal
   results inherit its errors.
 - **Detection is unweighted.**
+- **Local time** (hour features, B's 4-h blocks) uses each donor's UTC offset from the M1 models.
+  The per-decision files in `per_decision/` were built on the earlier quiet-hours clock (± 2 h).

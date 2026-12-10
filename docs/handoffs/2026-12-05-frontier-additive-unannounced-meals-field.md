@@ -127,6 +127,10 @@ come with *less* insulin in the last hour.
 - **The field record is closed-loop.** Every excursion's size already includes Loop's response
   with entries on, so with entries suppressed the rises would be larger.
 - **2026-09 panels.** These figures are recomputed when the v33 export lands.
+- **Local time on this cohort is inferred from quiet hours** (±2 h; exact for about 1 in 6 donors
+  where a recorded zone exists). The night share holds on the broad bed with recorded offsets
+  (1,038 donors, M1's `utcOffsetMin`, same weighting): 0.31 of all unannounced rises and 0.22 of
+  meal-like ones start at 00–06, against 0.32 and 0.23 here.
 
 ## Addendum: unannounced rises split by likely cause
 

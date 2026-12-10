@@ -192,6 +192,9 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Flag(name: .long, help: "Use integral RC for candidate")
     var candidateIntegralRC: Bool = false
 
+    @Flag(name: .long, help: "Candidate runs class 2 (LoopAlgorithm package / next-dev: mid-absorption ISF, gradual-transitions gate, continuous RC decay) whatever the class-1 deployment flags say. The baseline keeps them, so a Loop-main field replays as class 1 while the candidate is what a next-dev build would do (everyone on gr2 runs next-dev, class 2).")
+    var candidateClass2: Bool = false
+
     @Flag(name: .long, help: "Apply the deployed-LoopKit integral-correction clamp to candidate IRC (only with integral RC). ON = faithful to deployed Loop-main; OFF (default) = legacy unclamped IRC.")
     var candidateIntegralRCClamp: Bool = false
 
@@ -303,10 +306,13 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("counter-reg-tau-min"), help: "Research: first-order lag (min) on the absolute counter-regulation rate; 0 = instantaneous. With --counter-reg-absolute.")
     var counterRegTauMin: Double = 0
 
-    @Option(name: .customLong("glucose-effectiveness"), help: "Research: glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. 0 = off.")
-    var glucoseEffectiveness: Double = 0
+    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `curve` (DEFAULT since 2026-12-08): the measured low-response curve (rescues and counter-regulation, by CGM level and the donor's local day/night) plus glucose effectiveness 0.008; the counter-regulation term is off, since the curve includes it, and --counter-reg-* are ignored. Both terms are zero at identity. `static`: the frozen response (the default before 2026-12-08): no low response, glucose effectiveness 0 unless given, counter-regulation as --counter-reg-* set it. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
+    var lowResponseMode: String = "curve"
 
-    @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research): re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
+    @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
+    var glucoseEffectiveness: Double? = nil
+
+    @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research), in place of --low-response curve's built-in population curve: re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
     var lowResponseModel: String? = nil
 
     @Option(name: .customLong("high-response-model"), help: "JSON LowResponseModel with mirror: true (research): the high-side defense (walks, unlogged corrections) in the expected-value difference form — h(counterfactual) minus h(field), subtracted. Requires --candidate-counterfactual.")
@@ -438,7 +444,7 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Cross-cycle sensitive-mode time constant (MINUTES): an EWMA of recent NEGATIVE discrepancies decays at this tau and raises effective ISF on future cycles to prevent a delayed SECOND low. 0 = off. Try 60-360.")
     var candidateSensitiveModeTauMin: Double = 0
 
-    @Option(name: .long, help: "SLOW (autosens-scope) RC time constant, minutes: EWMA of the SIGNED per-step forecast residual (the quantity RC integrates over 3 h) over hours to a day. 0 = off. Try 360 (6 h) or 1440 (24 h).")
+    @Option(name: .long, help: "SLOW (day-scale) RC time constant, minutes: EWMA of the SIGNED per-step forecast residual (the quantity RC integrates over 3 h) over hours to a day. 0 = off. Try 360 (6 h) or 1440 (24 h).")
     var candidateSlowRcTauMin: Double = 0
 
     @Option(name: .long, help: "Slow RC gain: controller ISF multiplier = clamp(1 - gain * level, min, max), level in mg/dL per 5-min step. Sustained +1 mg/dL/step (BG above forecast = resistance) at gain 0.1 -> ISF x0.9. Try 0.1-0.2.")
@@ -549,19 +555,19 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Uncertainty cap low threshold (mg/dL) the worst-case-with-suspension must stay above. 0 = use the suspend threshold.")
     var candidateUncertaintyLow: Double = 0
 
-    @Option(name: .long, help: "Autosens gain: scale dose-sizing AND forecast ISF by (1 − gain × avg(BG−target) over the autosens window). Sustained high → ISF↓ (more insulin, resistance/under-counted carbs); sustained low → ISF↑. Multi-hour average ignores transient rises (the discrimination IRC lacks). 0 = off. Try ~0.002-0.006.")
-    var candidateAutosensGain: Double = 0
+    @Option(name: .long, help: "Glucose-level ISF gain (C14; not oref autosens): scale dose-sizing AND forecast ISF by (1 − gain × avg(BG−target) over the window). Sustained high → ISF↓ (more insulin, resistance/under-counted carbs); sustained low → ISF↑. Multi-hour average ignores transient rises (the discrimination IRC lacks). 0 = off. Try ~0.002-0.006.")
+    var candidateGlucoseLevelIsfGain: Double = 0
 
-    @Option(name: .long, help: "Autosens window (minutes) for the sustained BG−target average. Default 360 (6h). Longer = slower/more-sustained.")
-    var candidateAutosensWindowMin: Double = 360
+    @Option(name: .long, help: "Glucose-level ISF window (minutes) for the sustained BG−target average. Default 360 (6h). Longer = slower/more-sustained.")
+    var candidateGlucoseLevelIsfWindowMin: Double = 360
 
-    @Option(name: .long, help: "Autosens min ISF ratio (most resistant). Default 0.7.")
-    var candidateAutosensMin: Double = 0.7
+    @Option(name: .long, help: "Glucose-level ISF min ratio (most resistant). Default 0.7.")
+    var candidateGlucoseLevelIsfMin: Double = 0.7
 
-    @Option(name: .long, help: "Autosens max ISF ratio (most sensitive). Default 1.3.")
-    var candidateAutosensMax: Double = 1.3
+    @Option(name: .long, help: "Glucose-level ISF max ratio (most sensitive). Default 1.3.")
+    var candidateGlucoseLevelIsfMax: Double = 1.3
 
-    @Flag(name: .long, help: "Decouple the uncertainty cap's worst-case from autosens: when autosens lowers ISF (resistant), the cap still hedges that insulin could be as effective as nominal (the resistance estimate may be wrong) — refuses dangerous doses while letting autosens be aggressive where it's safe even if wrong.")
+    @Flag(name: .long, help: "Decouple the uncertainty cap's worst-case from the glucose-level ISF: when it lowers ISF (resistant), the cap still hedges that insulin could be as effective as nominal (the resistance estimate may be wrong) — refuses dangerous doses while letting it be aggressive where it's safe even if wrong.")
     var candidateUncertaintyDecouple: Bool = false
 
     @Flag(name: .long, help: "Enable candidate asymmetric HIGH correction: rise-only BG-addition driven by the positive retrospective discrepancy, with a fast-off velocity gate (turns off fast on a downtrend).")
@@ -849,6 +855,7 @@ extension SimulateCommand {
     var sensorCapMgdl: Double { get { deployment.sensorCapMgdl } set { deployment.sensorCapMgdl = newValue } }
     // Candidate: controller and settings
     var candidateIntegralRC: Bool { get { candidate.candidateIntegralRC } set { candidate.candidateIntegralRC = newValue } }
+    var candidateClass2: Bool { get { candidate.candidateClass2 } set { candidate.candidateClass2 = newValue } }
     var candidateIntegralRCClamp: Bool { get { candidate.candidateIntegralRCClamp } set { candidate.candidateIntegralRCClamp = newValue } }
     var candidateSensitivityMultiplier: Double? { get { candidate.candidateSensitivityMultiplier } set { candidate.candidateSensitivityMultiplier = newValue } }
     var candidateBasalRateMultiplier: Double { get { candidate.candidateBasalRateMultiplier } set { candidate.candidateBasalRateMultiplier = newValue } }
@@ -888,7 +895,8 @@ extension SimulateCommand {
     var counterRegMax: Double { get { body.counterRegMax } set { body.counterRegMax = newValue } }
     var counterRegAbsolute: Bool { get { body.counterRegAbsolute } set { body.counterRegAbsolute = newValue } }
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
-    var glucoseEffectiveness: Double { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
+    var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
+    var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }
@@ -970,10 +978,10 @@ extension SimulateCommand {
     var candidateUncertaintyK: Double { get { loopExperiments.candidateUncertaintyK } set { loopExperiments.candidateUncertaintyK = newValue } }
     var candidateUncertaintyFmax: Double { get { loopExperiments.candidateUncertaintyFmax } set { loopExperiments.candidateUncertaintyFmax = newValue } }
     var candidateUncertaintyLow: Double { get { loopExperiments.candidateUncertaintyLow } set { loopExperiments.candidateUncertaintyLow = newValue } }
-    var candidateAutosensGain: Double { get { loopExperiments.candidateAutosensGain } set { loopExperiments.candidateAutosensGain = newValue } }
-    var candidateAutosensWindowMin: Double { get { loopExperiments.candidateAutosensWindowMin } set { loopExperiments.candidateAutosensWindowMin = newValue } }
-    var candidateAutosensMin: Double { get { loopExperiments.candidateAutosensMin } set { loopExperiments.candidateAutosensMin = newValue } }
-    var candidateAutosensMax: Double { get { loopExperiments.candidateAutosensMax } set { loopExperiments.candidateAutosensMax = newValue } }
+    var candidateGlucoseLevelIsfGain: Double { get { loopExperiments.candidateGlucoseLevelIsfGain } set { loopExperiments.candidateGlucoseLevelIsfGain = newValue } }
+    var candidateGlucoseLevelIsfWindowMin: Double { get { loopExperiments.candidateGlucoseLevelIsfWindowMin } set { loopExperiments.candidateGlucoseLevelIsfWindowMin = newValue } }
+    var candidateGlucoseLevelIsfMin: Double { get { loopExperiments.candidateGlucoseLevelIsfMin } set { loopExperiments.candidateGlucoseLevelIsfMin = newValue } }
+    var candidateGlucoseLevelIsfMax: Double { get { loopExperiments.candidateGlucoseLevelIsfMax } set { loopExperiments.candidateGlucoseLevelIsfMax = newValue } }
     var candidateUncertaintyDecouple: Bool { get { loopExperiments.candidateUncertaintyDecouple } set { loopExperiments.candidateUncertaintyDecouple = newValue } }
     var candidateHighCorrection: Bool { get { loopExperiments.candidateHighCorrection } set { loopExperiments.candidateHighCorrection = newValue } }
     var candidateHighCorrectionRiseGain: Double { get { loopExperiments.candidateHighCorrectionRiseGain } set { loopExperiments.candidateHighCorrectionRiseGain = newValue } }

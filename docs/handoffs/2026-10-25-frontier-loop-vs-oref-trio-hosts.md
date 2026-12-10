@@ -37,7 +37,7 @@ loses 36.9 TIR (78 vs 52 U/day). Same direction as the Loop-donor pilot, at a sm
 A second draw (seed0 5000, 112 new people) replicates it and is larger: −4.6 [−7.5, −2.5] at ×1.2,
 −4.7 [−7.0, −1.6] at ×1.4, −4.1 [−6.1, −1.8] at ×1.6, every CI below 0 on CGM, true glucose and t<70.
 
-Trio mechanisms on Loop, same simulator: dynamic ISF (+1.87 [+0.31, +3.58]) and autosens (+1.51) won on the
+Trio mechanisms on Loop, same simulator: dynamic ISF (+1.87 [+0.31, +3.58]) and glucose-level ISF (C14, +1.51; not oref autosens) won on the
 first draw and vanished on the second (−0.09, −0.01); UAM projection and slow RC were neutral. For the ledger:
 C05/C14/dynISF NEUTRAL host-neutral too.
 

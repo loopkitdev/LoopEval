@@ -49,11 +49,11 @@ peak.
 | 2 | Daytime fasting drift | 3.5 | 1.4 | 11% |
 | 3 | Unannounced meal-like rises | 3.5 | 1.2 | 11% |
 | 4 | Disruption (pump / Loop not delivering) | 3.4 | — | 10% |
-| 5 | Night drift | 2.6 | 0.9 | 8% |
+| 5 | Night drift | 2.5 | 0.9 | 8% |
 | 6 | Post-low / post-suspend rebound | 2.4 | 0.9 | 7% |
 | 7 | Lows (< 70, not sensor or disruption) | 2.3 | 0.9 | 7% |
 | 8 | After a correction bolus | 1.9 | 0.7 | 6% |
-| 9 | Sensor (compression-like) | 1.1 | — | 3% |
+| 9 | Sensor (compression-like) | 0.9 | — | 3% |
 | | **Total** | **33.0** | | |
 
 **Announced meals are the biggest pool by a factor of three.** They hold 38% of all time out of
@@ -67,18 +67,18 @@ TIR in %; contexts in ceiling / excess TIR points.
 
 | Stratum | People | TIR | Announced, from range | Announced, from high | Unannounced | Daytime drift | Night drift | Rebound | Lows | After correction | Disruption |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| < 3 | 189 | 57.1 | 3.8 / 1.2 | 4.1 / 1.3 | **7.5 / 2.3** | **8.9 / 3.1** | 4.2 / 1.4 | 3.1 / 1.1 | 1.4 / 0.6 | 2.2 / 0.7 | **6.2** |
-| 3–4 | 127 | 61.8 | 6.7 / 2.4 | **8.0 / 2.7** | 4.0 / 1.3 | 4.5 / 1.9 | 2.7 / 1.0 | 3.2 / 1.2 | 2.2 / 0.9 | 1.7 / 0.6 | 4.0 |
-| 4–6 | 248 | 68.1 | **7.1 / 2.5** | **6.9 / 2.4** | 2.8 / 1.0 | 2.6 / 1.1 | 2.4 / 0.9 | 2.3 / 0.9 | 2.3 / 0.9 | 2.0 / 0.7 | 2.6 |
-| > 6 | 493 | 73.0 | **6.8 / 2.6** | **6.3 / 2.4** | 1.7 / 0.6 | 1.1 / 0.5 | 1.8 / 0.7 | 1.8 / 0.7 | 2.7 / 1.1 | 1.6 / 0.6 | 2.4 |
+| < 3 | 189 | 57.1 | 3.8 / 1.2 | 4.2 / 1.3 | **7.6 / 2.4** | **9.0 / 3.2** | 3.9 / 1.3 | 3.1 / 1.1 | 1.4 / 0.6 | 2.3 / 0.7 | **6.2** |
+| 3–4 | 127 | 61.8 | 6.7 / 2.4 | **8.0 / 2.7** | 4.1 / 1.3 | 4.4 / 1.8 | 2.8 / 1.0 | 3.2 / 1.2 | 2.2 / 0.9 | 1.7 / 0.7 | 4.0 |
+| 4–6 | 248 | 68.1 | **7.1 / 2.5** | **7.0 / 2.4** | 2.9 / 1.0 | 2.5 / 1.1 | 2.3 / 0.9 | 2.3 / 0.9 | 2.3 / 0.9 | 2.1 / 0.8 | 2.5 |
+| > 6 | 493 | 73.0 | **6.8 / 2.6** | **6.3 / 2.4** | 1.8 / 0.6 | 1.0 / 0.5 | 1.8 / 0.7 | 1.8 / 0.7 | 2.7 / 1.1 | 1.7 / 0.6 | 2.4 |
 
 ## By announcing group (share of meal-like rises announced)
 
 | Group | People | TIR | Announced, from range | Announced, from high | Unannounced | Daytime drift | Night drift | After correction | Lows | Disruption |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Rare (< 25%) | 145 | 57.0 | 1.6 / 0.5 | 2.6 / 0.8 | **8.2 / 2.6** | **8.5 / 2.9** | 4.5 / 1.5 | **5.6 / 1.8** | 1.6 / 0.7 | **6.0** |
-| Partial | 714 | 67.3 | **7.4 / 2.7** | **7.4 / 2.6** | 2.9 / 1.0 | 2.9 / 1.2 | 2.4 / 0.9 | 1.2 / 0.5 | 2.2 / 0.9 | 3.0 |
-| Full (≥ 75%) | 194 | 78.1 | **6.7 / 2.6** | **5.6 / 2.1** | 0.8 / 0.3 | 0.5 / 0.2 | 1.0 / 0.4 | 0.4 / 0.2 | **3.5 / 1.5** | 1.4 |
+| Rare (< 25%) | 145 | 57.0 | 1.6 / 0.5 | 2.6 / 0.8 | **8.2 / 2.6** | **8.5 / 3.0** | 4.3 / 1.4 | **5.7 / 1.8** | 1.6 / 0.7 | **6.0** |
+| Partial | 714 | 67.3 | **7.4 / 2.7** | **7.4 / 2.6** | 2.9 / 1.0 | 2.8 / 1.2 | 2.3 / 0.9 | 1.3 / 0.5 | 2.2 / 0.9 | 3.0 |
+| Full (≥ 75%) | 194 | 78.1 | **6.7 / 2.6** | **5.6 / 2.1** | 0.8 / 0.3 | 0.4 / 0.2 | 1.1 / 0.4 | 0.4 / 0.2 | **3.6 / 1.4** | 1.4 |
 
 ## What this means for M2
 
@@ -96,7 +96,7 @@ TIR in %; contexts in ceiling / excess TIR points.
    excursion detector does not own (a rise from an already-high start, or a slow one). Treat
    their drift and unannounced numbers as one pool.
 3. **Full announcers have little left in highs from unannounced eating or drift** (under 2
-   points). Their second context is lows (3.5 points), so a candidate for them must not buy TIR
+   points). Their second context is lows (3.6 points), so a candidate for them must not buy TIR
    with t<70.
 4. **Disruption** (3.4 points; 6 for rare announcers) is lost while the pump or Loop isn't
    delivering. No dosing candidate reaches it directly, but recovery after a disruption might.
@@ -109,5 +109,7 @@ TIR in %; contexts in ceiling / excess TIR points.
 - **Excess is relative to each person's median episode.** It assumes the better half of their
   own episodes is reachable for the worse half. It is not a simulated gain. Only M2's
   closed-loop replay prices a candidate.
+- **Local time** (night drift 00–06, compression-like night lows 22–07) uses each donor's UTC
+  offset from the M1 models, which matches the export's declared time zone wherever one exists.
 - **The broad bed is v32 exports** (pilot v33). TIR here counts every CGM step, disrupted stretches
   included; M1's field figure is computed on replay decisions.
