@@ -284,7 +284,7 @@ class PlantV3:
         cs = ck.get("calib_state", {})              # per person, shrunk to the pooled value, where fitted
         self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0)))
         # meal-start logit offset per glucose band x 15-min trend cell (calibrate_meal_state.py); none unless fitted
-        ms = ck.get("calib_meal_state")
+        ms = None if os.environ.get("PLANT_NO_MEAL_STATE") == "1" else ck.get("calib_meal_state")   # off: LESSONS 273 test
         self.meal_state = (np.asarray(ms["bands"]), np.asarray(ms["trends"]), np.asarray(ms["offset"])) if ms else None
         # additive shift on the sampled log time-to-peak per glucose band at the start (calibrate_closed_peak.py); none unless fitted
         ps = ck.get("calib_peak_state")

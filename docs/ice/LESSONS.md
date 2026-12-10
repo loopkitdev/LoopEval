@@ -4232,3 +4232,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       the same, with wide intervals. 152's 1.35 low-side coefficient does not carry to quantiles on this event set.
       Strategy switches are the weak spot for both. The table is on TIDEPOOL-221; scripts and predictions are in
       runs/2026-12-10-ice-scoreboard/ on gamepc.
+273. **Registered before running (2026-12-10): mu with the meal-state calibration off at test time, aimed at the extra
+    90–140 meal starts after insulin-adding edits (266/267).** calib_meal_state adds a meal-start logit offset per
+    glucose band × trend, fit teacher-forced after training (183). In all five mu checkpoints it raises starts while
+    glucose falls at 90–140 (+0.2 to +0.6) and lowers them while it rises (−0.5 to −0.95). An insulin-adding edit puts the
+    generated person in the falling cells more often, so the offset can call up meals the field does not start (field
+    +0.04/day at 90–140, mu +0.29; 267 showed pending insulin in the behavior path carries little of it). Arm nms:
+    plant `PLANT_NO_MEAL_STATE=1` (frozen ice-mu + that switch), five trainings, gain 1.25, 337 e edits, simbox, scored as
+    270 (editpulse, mealresp, gentdd, gendose, ps_eval_k, scorecard).
+    Expected if the calibration is the cause: meal starts at 90–140, more − less, fall from +0.29 toward the field's +0.04;
+    the meal pulse from +1.77 toward +0.37; ICE per mg/dL down about 0.1. The level moves too, since the offset acts on
+    every falling step: fewer meals on falls means deeper falls, so t<70 rises unless rising-cell starts fall as much.
+    This is a diagnostic, not a candidate for keeping: if it holds, the training-side change is to fit the meal-start
+    response to glucose state inside training (or drop the per-cell table and refit the starts rate), not to switch the
+    table off.
