@@ -609,14 +609,11 @@ struct SimulateCommand: AsyncParsableCommand {
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
             // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
-            // stopped dosing: pumpless, or Loop no longer in use). The run still "succeeds" with no
-            // predictions, so say so loudly and record it on the trace.
+            // stopped dosing: pumpless, another app dosing, or a controller whose decisions never reached
+            // the record: TIDEPOOL-225). Nothing to replay, and the trace would be empty: refuse it.
             let inWindow = parsedDecisionTimes.filter { interval.contains($0) }
             if !inWindow.isEmpty, inWindow.allSatisfy({ parsedNoDoseGuardTimes.contains($0) }) {
-                let w = "no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing); choose a window where it was"
-                printStderr("PROVENANCE WARNING: \(w)\n")
-                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
-                exportProvenance?.warnings.append(w)
+                throw ValidationError("no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing, or another controller was); choose a window where it was")
             }
             // These instants ARE the controller's real decision timestamps — anchor
             // momentum/RC on them directly, not on the lastGlucose+7s estimate.
