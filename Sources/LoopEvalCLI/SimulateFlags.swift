@@ -318,6 +318,9 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("insulin-glucose-scaling-cap"), help: "Research: scale the counterfactual's insulin-difference effect by min(cap, counter glucose / the field's mean glucose), minimal-model uptake proportional to glucose. Zero at identity. 0 = off (default); 1 = scale down below the mean only.")
     var insulinGlucoseScalingCap: Double = 0
 
+    @Option(name: .customLong("insulin-glucose-scaling-power"), help: "Research: exponent on the glucose ratio in --insulin-glucose-scaling-cap, scale = min(cap, (G/mean)^power). Default 1 (linear).")
+    var insulinGlucoseScalingPower: Double = 1
+
     @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research), in place of --low-response curve's built-in population curve: re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
     var lowResponseModel: String? = nil
 
@@ -905,6 +908,7 @@ extension SimulateCommand {
     var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
     var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
     var insulinGlucoseScalingCap: Double { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
+    var insulinGlucoseScalingPower: Double { get { body.insulinGlucoseScalingPower } set { body.insulinGlucoseScalingPower = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }

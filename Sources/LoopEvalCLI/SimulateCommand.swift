@@ -792,6 +792,7 @@ struct SimulateCommand: AsyncParsableCommand {
             counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: resolvedGE,
             insulinGlucoseScaleCap: insulinGlucoseScalingCap,
+            insulinGlucoseScalePower: insulinGlucoseScalingPower,
             cfGapReanchorSec: cfGapReanchorMin * 60,
             bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
