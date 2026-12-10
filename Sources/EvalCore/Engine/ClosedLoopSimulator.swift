@@ -199,6 +199,7 @@ extension EvaluationEngine {
         counterRegAbsolute: Bool = false,
         counterRegTauMin: Double = 0,
         glucoseEffectivenessPerMin: Double = 0,
+        insulinGlucoseScaleCap: Double = 0,
         // CGM-gap re-anchor: across a CGM gap longer than this, the counterfactual
         // has no ground truth and the single big-step physiological advance is
         // unreliable — manual boluses the user gave DURING the gap are in the field
@@ -763,6 +764,11 @@ extension EvaluationEngine {
             counterRegAbsolute: counterRegAbsolute, counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: glucoseEffectivenessPerMin,
             lowResponse: lrState, highResponse: hrState, lowResponseSubtract: lowResponseSubtract)
+        if insulinGlucoseScaleCap > 0 {
+            let vals = counterGlucose.map { $0.quantity.doubleValue(for: .milligramsPerDeciliter) }.filter { $0.isFinite }
+            iceBody.insulinGlucoseScaleCap = insulinGlucoseScaleCap
+            iceBody.insulinGlucoseRef = vals.isEmpty ? 0 : vals.reduce(0, +) / Double(vals.count)
+        }
 
         // Pre-compute expected step count for progress reporting
         let totalDuration = max(0, interval.end.timeIntervalSince(evalStart))
