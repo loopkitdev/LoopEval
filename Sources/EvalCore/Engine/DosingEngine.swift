@@ -108,6 +108,10 @@ struct EngineStepResult {
     var tempAction: String = "set"
     /// This decision's AlgorithmInputFixture JSON, when EvalConfig.algorithmInputExportDir is set (Loop only).
     var algorithmInputFixture: Data? = nil
+    /// gr2 diagnostics (LoopAdapter only; nan elsewhere): runway target shift mg/dL, post-low rise cut 1/0, band depth mg/dL.
+    var runwayShift: Double = .nan
+    var postlowRiseCut: Double = .nan
+    var bandDepth: Double = .nan
 }
 
 protocol DosingEngine: Sendable {

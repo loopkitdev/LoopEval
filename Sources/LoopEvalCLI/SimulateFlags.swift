@@ -192,6 +192,9 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Flag(name: .long, help: "Use integral RC for candidate")
     var candidateIntegralRC: Bool = false
 
+    @Flag(name: .long, help: "Candidate runs class 2 (LoopAlgorithm package / next-dev: mid-absorption ISF, gradual-transitions gate, continuous RC decay) whatever the class-1 deployment flags say. The baseline keeps them, so a Loop-main field replays as class 1 while the candidate is what a next-dev build would do (everyone on gr2 runs next-dev, class 2).")
+    var candidateClass2: Bool = false
+
     @Flag(name: .long, help: "Apply the deployed-LoopKit integral-correction clamp to candidate IRC (only with integral RC). ON = faithful to deployed Loop-main; OFF (default) = legacy unclamped IRC.")
     var candidateIntegralRCClamp: Bool = false
 
@@ -303,10 +306,13 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("counter-reg-tau-min"), help: "Research: first-order lag (min) on the absolute counter-regulation rate; 0 = instantaneous. With --counter-reg-absolute.")
     var counterRegTauMin: Double = 0
 
-    @Option(name: .customLong("glucose-effectiveness"), help: "Research: glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. 0 = off.")
-    var glucoseEffectiveness: Double = 0
+    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `curve` (DEFAULT since 2026-12-08): the measured low-response curve (rescues and counter-regulation, by CGM level and the donor's local day/night) plus glucose effectiveness 0.008; the counter-regulation term is off, since the curve includes it, and --counter-reg-* are ignored. Both terms are zero at identity. `static`: the frozen response (the default before 2026-12-08): no low response, glucose effectiveness 0 unless given, counter-regulation as --counter-reg-* set it. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
+    var lowResponseMode: String = "curve"
 
-    @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research): re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
+    @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
+    var glucoseEffectiveness: Double? = nil
+
+    @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research), in place of --low-response curve's built-in population curve: re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
     var lowResponseModel: String? = nil
 
     @Option(name: .customLong("high-response-model"), help: "JSON LowResponseModel with mirror: true (research): the high-side defense (walks, unlogged corrections) in the expected-value difference form — h(counterfactual) minus h(field), subtracted. Requires --candidate-counterfactual.")
@@ -849,6 +855,7 @@ extension SimulateCommand {
     var sensorCapMgdl: Double { get { deployment.sensorCapMgdl } set { deployment.sensorCapMgdl = newValue } }
     // Candidate: controller and settings
     var candidateIntegralRC: Bool { get { candidate.candidateIntegralRC } set { candidate.candidateIntegralRC = newValue } }
+    var candidateClass2: Bool { get { candidate.candidateClass2 } set { candidate.candidateClass2 = newValue } }
     var candidateIntegralRCClamp: Bool { get { candidate.candidateIntegralRCClamp } set { candidate.candidateIntegralRCClamp = newValue } }
     var candidateSensitivityMultiplier: Double? { get { candidate.candidateSensitivityMultiplier } set { candidate.candidateSensitivityMultiplier = newValue } }
     var candidateBasalRateMultiplier: Double { get { candidate.candidateBasalRateMultiplier } set { candidate.candidateBasalRateMultiplier = newValue } }
@@ -888,7 +895,8 @@ extension SimulateCommand {
     var counterRegMax: Double { get { body.counterRegMax } set { body.counterRegMax = newValue } }
     var counterRegAbsolute: Bool { get { body.counterRegAbsolute } set { body.counterRegAbsolute = newValue } }
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
-    var glucoseEffectiveness: Double { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
+    var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
+    var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }

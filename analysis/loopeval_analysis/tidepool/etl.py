@@ -229,7 +229,25 @@ from . import cgm_streams as _cgm
 #      AND absorption match (an absorption-only edit left it on the original; 565 chains; i009 p99 forecast
 #      error 94.6 -> 18.7 mg/dL). Boluses carry the pump's delivery time as endDate (payload.duration).
 #      therapy.json `scheduleTimeZoneIdentifier` (the phone's zone; oref replays run their clock in it).
-DATA_VERSION = 33
+#  34  therapy.json `timeZoneTimeline` [{start, identifier}]: every zone change Loop recorded in the window, from
+#      the per-decision `timezone` (_tz_timeline). scheduleTimeZoneIdentifier is the zone in force longest,
+#      wrong for a traveler's other stints; local clock-hour analyses read the timeline. Inferred zones put
+#      about half the broad-bed donors 1-2 h off (eda lesson 58). Replays don't read it: no replay number moves.
+#  35  therapy.json `utcOffsetTimeline` [{start, offsetMinutes}] + `utcOffsetSource`: each UTC day's dominant
+#      Tidepool `timezoneOffset`, from the CGM rows when they carry it (twiist; Loop's CGM rows don't), else from
+#      Loop's dosingDecision rows. For local clock hours where Loop recorded no zone (87 of the rep 159: twiist
+#      and some Omnipod). timeZoneTimeline stays the first choice. Replays don't read it: no replay number moves.
+#  36  Per-dose insulin curve as Loop picks it. A LoopKit dose with no insulinType, or a rapid brand (NovoLog,
+#      Humalog, Apidra), takes Loop's DEFAULT rapid model: Rapid-Acting Adult unless pumpSettings
+#      insulinModel.modelType says rapidChild. (1) Suspends carry no insulinFormulation, so Loop computes their
+#      negative IOB on the default curve, not the donor's Fiasp/Lyumjev curve (area 2.19 h vs 1.81 h): i058's
+#      recorded IOB levels off 1.2x deeper through 3-8 h pod-change suspends and stays 0.45 U below the export's
+#      into the next bolus; pod-day p90 |recorded - Loop construction| 0.29-0.45 -> 0.02-0.05 U. (2) Each bolus
+#      and basal record takes its own record's brand: i047's pen dose logged as NovoLog inside a Lyumjev pod change
+#      (p95 0.21 -> 0.08 U); donors who fill pods with another insulin for days (i191 NovoLog from 09-2026, i099,
+#      i155, i156). Records with no brand keep the donor's type (making them adult fits worse). Rapid-brand
+#      donors whose setting is rapidChild now replay on the child curve.
+DATA_VERSION = 36
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -257,6 +275,32 @@ _BRAND_MAP = {
     "humalog": "rapidActingAdult", "admelog": "rapidActingAdult",
     "apidra": "rapidActingAdult",
 }
+
+_ULTRA = {"fiasp", "lyumjev", "afrezza"}
+
+
+def _default_rapid_model(user, e_ms):
+    """Loop's default rapid-acting model (PresetInsulinModelProvider.defaultRapidActingModel): the curve for a
+    dose with no insulinType or a rapid brand. pumpSettings insulinModel.modelType, latest up to window end;
+    Rapid-Acting Adult when the record carries none (most donors)."""
+    # No LIMIT: a plain row query batches across a block (batch.py); the latest row is taken here.
+    df = query(f"SELECT {_TMS} AS t_ms, get_json_object(CAST(insulinModel AS STRING),'$.modelType') AS mt FROM {TBL} "
+               f"WHERE _userId='{user}' AND type='pumpSettings' AND insulinModel IS NOT NULL AND {_TMS} <= {e_ms} "
+               f"ORDER BY t_ms")
+    df = df.dropna(subset=["mt"]) if not df.empty else df
+    mt = str(df.iloc[-1]["mt"]) if not df.empty else ""
+    return "rapidActingChild" if mt == "rapidChild" else "rapidActingAdult"
+
+
+def _dose_type(brand, donor_type, default_rapid):
+    """A record's own brand when it has one (rapid brands -> Loop's default rapid model), else the donor's type."""
+    if not brand:
+        return donor_type
+    m = _BRAND_MAP.get(str(brand).strip().lower())
+    if m is None:
+        return donor_type
+    return default_rapid if m == "rapidActingAdult" else m
+
 
 def _insulin_type_from_data(user, s_ms, e_ms, default="rapidActingAdult"):
     """Read the actual insulin brand from insulinFormulation on bolus/basal records
@@ -1217,9 +1261,14 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     # hours it prevents.)
     win = f"_userId='{user}' AND {_TMS} BETWEEN {s_ms} AND {e_ms} AND CAST(_active AS STRING) != 'false'"
     # Insulin type from data (insulinFormulation.simple.brand) unless caller forces one.
+    forced = insulin_type is not None
+    default_rapid = _default_rapid_model(user, e_ms)
     if insulin_type is None:
         insulin_type, brand = _insulin_type_from_data(user, s_ms, e_ms)
-        print(f"{user}: insulin brand={brand} → --insulin-type {insulin_type}")
+        if insulin_type == "rapidActingAdult" and brand:
+            insulin_type = default_rapid      # rapid brand: Loop's model(for: .novolog) is the default rapid model
+        print(f"{user}: insulin brand={brand} → --insulin-type {insulin_type}"
+              + (f" (default rapid model {default_rapid})" if default_rapid != "rapidActingAdult" else ""))
 
     # ---- glucose (cbg, mmol/L → mg/dL) ----
     # Each row's per-sensor label (deviceId, else transmitterId; other attributes such as the HealthKit
@@ -1234,7 +1283,8 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         "COALESCE(regexp_extract(deviceId, '^([^_]+)_', 1), "
         "  get_json_object(CAST(origin AS STRING),'$.name')) AS kind",
         "CAST(get_json_object(CAST(createdTime AS STRING),'$.$date.$numberLong') AS BIGINT) AS created_ms",
-        "COALESCE(get_json_object(CAST(origin AS STRING),'$.name') LIKE '%loopkit.Loop', FALSE) AS loop_origin"],
+        "COALESCE(get_json_object(CAST(origin AS STRING),'$.name') LIKE '%loopkit.Loop', FALSE) AS loop_origin",
+        _TZ_OFF + " AS tz_off"],
         win, "cbg"))
     # When each reading reached Loop. A reading taken while Loop was not running (no loop cycle in the
     # 6.5 min before it: a running Loop cycles every 5) was not in Loop when it next ran -- the phone
@@ -1287,7 +1337,8 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         "COALESCE(CAST(get_json_object(normal,'$.$numberDouble') AS DOUBLE), "
         "CAST(get_json_object(normal,'$.$numberInt') AS DOUBLE)) AS units",
         "COALESCE(CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberDouble') AS DOUBLE), "
-        "CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberInt') AS DOUBLE)) AS dur_ms"], win, "bolus"))
+        "CAST(get_json_object(CAST(payload AS STRING),'$.duration.$numberInt') AS DOUBLE)) AS dur_ms",
+        "get_json_object(insulinFormulation,'$.simple.brand') AS brand"], win, "bolus"))
     # Loop mirrors every bolus to HealthKit, so each real bolus has TWO records
     # (origin com.<team>.loopkit.Loop + com.apple.HealthKit) with different `id`s but the
     # same time+amount — id-dedup can't catch them. Collapse by (second, amount).
@@ -1360,7 +1411,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         b = b.drop(index=drop_idx)
         if reimport_dropped:
             print(f"{user}: dropped {reimport_dropped} pump-history bolus re-imports")
-    doses = []; manual_ms = []; bseen = set()
+    doses = []; manual_ms = []; bseen = set(); n_other_brand = 0
     for r in b.sort_values(["t_ms", "_mirror"]).itertuples():   # native (_mirror=0) sorts first
         u = _fin(r.units)
         if u is None: continue
@@ -1374,8 +1425,11 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # the field 80 -> 51 of 805). HealthKit mirrors carry none; the native record sorts first.
         dur = _fin(r.dur_ms)
         end_ms = int(r.t_ms) + (int(dur) if dur and 0 < dur < 3_600_000 else 0)
+        bt_ = insulin_type if forced else _dose_type(getattr(r, "brand", None), insulin_type, default_rapid)
+        if bt_ != insulin_type:
+            n_other_brand += 1
         doses.append({"deliveryType": "bolus", "startDate": _iso(int(r.t_ms)), "endDate": _iso(end_ms),
-                      "volume": round(u, 4), "insulinType": insulin_type, "automatic": auto})
+                      "volume": round(u, 4), "insulinType": bt_, "automatic": auto})
     # UNRECORDED BOLUSES (v30): delivered and counted by Loop, never uploaded as a bolus record.
     unrecorded = _unrecorded_boluses(user, s_ms, e_ms, [_iso_to_ms(d["startDate"]) for d in doses],
                                      [d["volume"] for d in doses])
@@ -1403,6 +1457,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # ('BasalRateSchedule ...'). Loop uploads BOTH as deliveryType='automated',
         # so suppressed-presence is the only reliable temp-vs-scheduled signal.
         "CASE WHEN suppressed IS NOT NULL THEN 1 ELSE 0 END AS has_supp",
+        "get_json_object(insulinFormulation,'$.simple.brand') AS brand",
         "CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms"],
         win, "basal", order="_id DESC"))   # keep the LATEST version of each basal id (final completed segment, not the interim dur=0)
     # collect basal segments, then CLIP each end to the next segment's start so
@@ -1464,10 +1519,11 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # none: i040 09-10 12:55-17:03 ran 0.05 U/h manual temps through recommendations of
         # 2.35-3.0 U/h. 39 of 207 pilot donors use them, i040 for 6.4% of its time.
         manual = dtype == "temp" and str(getattr(r, "orig", "")) != "com.apple.HealthKit"
-        segs.append((st, st + dur_ms, rate, delivered, dur_ms, recv, btype, manual))
+        segs.append((st, st + dur_ms, rate, delivered, dur_ms, recv, btype, manual, getattr(r, "brand", None)))
     segs.sort(key=lambda s: (s[0], s[1]))   # sort by (start, end); `delivered` may be None
     manual_iv = []
-    for i, (st, en, rate, delivered, rec_dur, recv, btype, manual) in enumerate(segs):
+    n_other_basal = 0
+    for i, (st, en, rate, delivered, rec_dur, recv, btype, manual, brand) in enumerate(segs):
         if i + 1 < len(segs):
             en = min(en, segs[i + 1][0])      # clip to next start (no overlap)
         if en <= st: continue
@@ -1498,19 +1554,33 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         # command).
         if btype:
             extra["basalType"] = str(btype)
+        if btype != "suspend" and not forced and _dose_type(brand, insulin_type, default_rapid) != insulin_type:
+            n_other_basal += 1
         doses.append({**extra, "deliveryType": "basal", "startDate": _iso(st), "endDate": _iso(en),
                       "volume": round(vol, 5), "tempRate": round(rate, 5),
-                      "insulinType": insulin_type,
+                      # v36: a suspend carries no insulinType in Loop -> its default rapid model
+                      "insulinType": (default_rapid if btype == "suspend" else
+                                      insulin_type if forced else _dose_type(brand, insulin_type, default_rapid)),
                       # Loop's own actions only: a user-set temp is not Loop's, and neither is a suspend
                       # (Loop withholds with a 0 U/h temp; it never commands a suspend).
                       "automatic": not (manual or btype == "suspend")})
     doses.sort(key=lambda d: d["startDate"])
+    n_susp = sum(1 for d in doses if d.get("basalType") == "suspend")
+    if n_other_brand or n_other_basal or (n_susp and default_rapid != insulin_type):
+        print(f"{user}: per-dose insulin curve: {n_other_brand} bolus(es) and {n_other_basal} basal record(s) of another brand; "
+              f"{n_susp} suspend(s) on the default {default_rapid}")
 
     # ---- carbs (food: nutrition.carbohydrate.net g, estimatedAbsorptionDuration s) ----
     carbs = _carbs(win, manual_ms)
 
     # ---- therapy (per-era pumpSettings schedules across the window; expand daily schedules) ----
     therapy = _therapy(user, s_ms, e_ms, insulin_type)
+    cbg_off = _offset_timeline(g)
+    if cbg_off:
+        therapy["utcOffsetTimeline"], therapy["utcOffsetSource"] = cbg_off, "cbg"
+    if not therapy.get("timeZoneTimeline") and therapy["utcOffsetTimeline"]:
+        print(f"{user}: no Loop time zone; UTC offset from the CGM records' timezoneOffset "
+              f"({len(therapy['utcOffsetTimeline'])} stint(s))")
 
     carb_revs = _carb_revisions(win, carbs)
 
@@ -1684,6 +1754,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                                               for x in therapy.get("scheduleShifts", [])) / 86400000, 1),
                                 second_app_basal_dropped=second_app_basal_dropped,
                                 dose_doubt_days=len(doubt_days),
+                                bolus_other_brand=n_other_brand, basal_other_brand=n_other_basal,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
                                 cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
@@ -1706,17 +1777,43 @@ def _sched(j):
         out.append((int(_num(it["start"])), it))
     return sorted(out, key=lambda x: x[0])
 
-def _tz_timeline(user, s_ms, e_ms):
+# Tidepool `timezoneOffset` (minutes east of UTC; a string column holding extended JSON or a bare number)
+_TZ_OFF = ("COALESCE(TRY_CAST(get_json_object(timezoneOffset,'$.$numberInt') AS DOUBLE), "
+           "TRY_CAST(get_json_object(timezoneOffset,'$.$numberDouble') AS DOUBLE), TRY_CAST(timezoneOffset AS DOUBLE))")
+
+
+def _offset_timeline(g):
+    """UTC-offset change-points [{start, offsetMinutes}] from the CGM rows' Tidepool `timezoneOffset` (minutes
+    east of UTC, set by the uploader): the dominant offset of each UTC day, consecutive equal days merged. The
+    fallback for local clock hours where Loop recorded no zone (twiist and other non-Loop-settings uploads; eda
+    lesson 37 read `time + timezoneOffset`). A day's offset is its mode, so a stray uploader doesn't move it."""
+    if g is None or not len(g) or "tz_off" not in g:
+        return []
+    d = g[["t_ms", "tz_off"]].dropna()
+    if d.empty:
+        return []
+    d = d.assign(day=(d.t_ms // 86_400_000).astype("int64"), off=d.tz_off.round().astype("int64"))
+    out = []
+    for day, x in d.groupby("day"):
+        off = int(x.off.mode().iloc[0])
+        if not out or out[-1]["offsetMinutes"] != off:
+            out.append({"start": _iso(int(day) * 86_400_000 if out else int(x.t_ms.min())), "offsetMinutes": off})
+    return out
+
+
+def _tz_timeline(user, s_ms, e_ms, offsets=None):
     """Prevailing-timezone change-points from per-decision `timezone` (dosingDecision).
     Schedules are anchored to the pump's CURRENT local midnight, which follows the
     phone's timezone once the user accepts Loop's tz-change prompt — NOT the timezone
     recorded on the settings-era row (a traveler's era row keeps the trip tz; bddp04's
     Alaska-uploaded era mis-anchored 3 post-trip days by 2 h → phantom +1 U/hr basal
     netting → +2 U IOB). Returns [(t_ms, tzname), ...] change-points."""
-    q = (f"SELECT {_TMS} AS t_ms, CAST(timezone AS STRING) AS tz FROM {TBL} "
-         f"WHERE _userId='{user}' AND type='dosingDecision' AND timezone IS NOT NULL "
+    q = (f"SELECT {_TMS} AS t_ms, CAST(timezone AS STRING) AS tz, " + _TZ_OFF + f" AS tz_off FROM {TBL} "
+         f"WHERE _userId='{user}' AND type='dosingDecision' AND (timezone IS NOT NULL OR timezoneOffset IS NOT NULL) "
          f"AND {_TMS} BETWEEN {int(s_ms)} AND {int(e_ms)} ORDER BY t_ms")
     df = query(q)
+    if offsets is not None and len(df):
+        offsets.append(df[["t_ms", "tz_off"]])   # Loop's own UTC offset per decision, for _offset_timeline
     pts = []
     for r in df.itertuples():
         if not r.tz:
@@ -2010,7 +2107,8 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
 
     # For each era, expand schedules over [max(era_start, s_ms), min(next_era_start, e_ms)]
     # and concatenate. Eras are sorted & contiguous, so the result is sorted & non-overlapping.
-    tzline = _tz_timeline(user, s_ms, e_ms)
+    dec_off = []
+    tzline = _tz_timeline(user, s_ms, e_ms, dec_off)
     if len({tz for _, tz in tzline}) > 1:
         print(f"{user}: traveler — {len(tzline)} timezone stints in-window "
               f"({', '.join(sorted({tz for _, tz in tzline}))}); schedules anchored to the "
@@ -2110,6 +2208,11 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
             # The zone the schedules repeat in (v33): the phone's, longest in force in the window. Oref replays run
             # their wall clock in it (midnight temp splits, schedule lookup, hour gate); Loop replays don't read it.
             **({"scheduleTimeZoneIdentifier": _main_tz(tzline, e_ms)} if tzline else {}),
+            # Every zone change in the window (v34), for analyses that need the local hour at each record.
+            "timeZoneTimeline": [{"start": _iso(t), "identifier": tz} for t, tz in tzline],
+            # Loop's own per-decision UTC offset (v35); export_donor prefers the CGM rows' when they carry one.
+            "utcOffsetTimeline": _offset_timeline(dec_off[0]) if dec_off else [],
+            "utcOffsetSource": "dosingDecision" if dec_off else None,
             "suspendThreshold": round(safety * MMOL, 1) if safety else 70.0,
             # Delivery limits from the deployed pumpSettings (last record ≤ window
             # end). These were hard-coded 12.0/8.0 for every donor, which SATURATED

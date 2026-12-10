@@ -126,9 +126,19 @@ hash have no surviving traces.
 | [E68](#e68--per-person-needs-on-gr2--slow-rc-rule-screen-and-deployability) | *Experiment*: per-person needs on gr2 + slow RC: rule screen, data needed, drift, LoopAlgorithm form | — | done (jobs 615, 624) | **Personalizing needs adds about +0.9 mean TIR at equal t<70 on held-out people** (quiet-mean form +0.92 [+0.63, +1.23] central, +0.80 stress, +0.60 no entries; median gain +0.7, CI reaches zero); 7 days of CGM enough, drift small; newly over 4 % at the 5 % limit |
 | [E68b](#e68b--per-person-needs-rule-composed-on-gr2--slow-rc) | *Experiment*: E68's quiet-mean needs rule replayed at each person's own needs, placed on all donors, GOALS cases composed | — | done (job 626) | **Central median 68.7 (+2.1 [+1.4, +2.9]) at stock's t<70, newly over 4 % 4.7 %: past M2 (68.3).** Stress 64.9 (+2.9), but its t<70 is 2.75 against stock's 2.64, so the burden condition is not met. Fully automated +5.5. Rule over uniform +1.1 central |
 | [E68c](#e68c--needs-rule-recomputed-daily-from-the-replays-own-cgm) | *Experiment*: E68's needs rule in the deployed form, recomputed daily from the trailing 7 days of the CGM the candidate has seen | — | done (job 627; review job 701) | **On the M2 line, not past it:** at the stress guard (d −0.0062), direct run central 68.3 (+1.7 [+1.2, +2.8]) against M2 68.29, P ≈ 0.6 of reaching it (review). Stress t<70 at stock's; half and no-entry regimes over stock's lows (no-entry t<54 +51 %). Daily recompute ≈ fixed |
+| [E68d](#e68d--deployable-form-of-the-daily-needs-rule-data-needed-leakage-drift-loopalgorithm-interface) | *Experiment*: deployable form of the E68c daily needs rule: cold start, 3-day window, leakage audit, drift, LoopAlgorithm interface | — | done (job 630) | **Deployable as specified:** a cold start (one day of history) matches the 7-day reference in every case (central median +0.06 [−0.22, +0.16]), needs converge by day 4; a 3-day window costs −0.05 mean TIR. Leakage audit clean; interface is an app-side daily helper, `LoopAlgorithm.run` unchanged |
+| [E69](#e69--slow-rc-in-its-deployed-form-on-the-broad-bed) | *Experiment*: gr2 + slow RC with slow RC as shipped in LoopAlgorithm (gain 0.05, no residual clip, stateless 72 h) against the sc3g10 form the M2 stack uses (gain 0.10, clip 3 mg/dL) | — | done (job 631) | **Shipped form is stronger at the same needs, equal to sc3g10 at equal t<70 with entries:** at ×1.00 central +2.56 TIR but t<70 3.31 vs stock 2.74, newly over 4 % 8.5 %; at equal t<70 shipped − sc3g10 central −0.17 [−0.51, +0.14], stress +0.02, no entries +1.96 [+1.40, +2.56] (extrapolated needs) |
+| [E70](#e70--slow-rc-stacked-on-irc--gbaf) | *Experiment*: slow RC (shipped, clip 3 at gain 0.05, clip 3 at gain 0.10) on gr2 for donors deployed on IRC (+ GBAF), against the same arms on standard RC: is there an IRC/GBAF × slow RC interaction on lows? | — | done (job 635) | **Interaction confirmed; the clip shrinks it, gain 0.05 most:** central extra Δt<70 on IRC (+GBAF) over standard RC: shipped +0.58 [+0.38, +0.82], B +0.28 [+0.16, +0.39], A +0.12 [+0.07, +0.18]; with GBAF A still +0.20, without GBAF A +0.04 (n.s.). Slow RC on IRC also gains less TIR |
+| [E70b](#e70b--slow-rc-replacing-irc-at-equal-lows) | *Experiment*: slow RC replacing IRC: gr2 + slow RC on standard RC (with / without GBAF) against gr2 on the deployed IRC (+GBAF), at equal t<70 | — | done (job 636) | **For IRC users, IRC (+GBAF) still beats every standard-RC form at equal t<70** (central mean −1.7 shipped, −2.3 B, −2.9 A, −3.4 none); dropping GBAF costs most of it. Without GBAF, shipped slow RC matches IRC (−0.32 central, +0.02 stress); the clip makes the replacement worse |
+| [E71](#e71--irc-against-slow-rc-on-gr2-whole-broad-bed) | *Experiment / review*: IRC against slow RC on gr2, whole broad bed, at equal t<70 on the needs dial; with a review of the earlier IRC / aIRC evidence | — | done (job 638, class 2) | **Slow RC replaces IRC.** On gr2 at equal t<70, IRC loses to slow RC across the bed (mean −1.6 to −2.7 TIR; better for 14–27 % of people) and adds people newly over 4 %. Only for deployed-IRC users entering their meals does IRC keep a replay edge (+0.5 over B, +0.9 over A, medians ≈ 0), and it fails the newly-over-4 % guard there. Class 2 cuts gr2's own replay lift over stock from +1.6 to +0.1 |
+| [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
+| [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
+| [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
+| [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
+| [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
-| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | planned (job 628) | |
+| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -2711,6 +2721,655 @@ entry gate.
   (more insulin for people who stop entering, raising stress t<70) was wrong in size: the effect is negligible.
 ize: the effect is negligible.
 
+## E68d · Deployable form of the daily needs rule (data needed, leakage, drift, LoopAlgorithm interface)
+Overlay item 2's first step, for the rule as it now stands in the M2 stack (E68c, d −0.0062). E68 covered data needed,
+drift and leakage for the rule fixed at the start. This covers the daily form, and closes the open part: what the rule needs
+on day one.
+- **Run (job 630), registered before it ran:** C54's no-tap commands (gr2 + slow RC + the daily rule at d −0.0062, engine
+  f5fed685), own, half and no entries, 1,066 donors, 6,396 replays. Two arms:
+  - *cold*: no CGM from before the replay start beyond the ~16 h the replay loads before its first decision (a new user
+    with one day of history). The rule computes from that, then daily from whatever the replay has seen, up to 7 days.
+  - *w3*: a 3-day window, pre-start CGM as in E68c.
+
+  The reference is C54's tp_none arm (7-day window with 8 days of pre-start CGM): same engine and commands, no taps.
+- **Scoring:** central, stress and no entries as run at d −0.0062: weighted median TIR and its difference from the
+  reference (bootstrap 300, people resampled), t<70 against stock's, t<54, newly over 4 %. For the cold arm, needs by day
+  against the reference.
+- **Leakage audit (code, `NeedsRule.swift` and the simulator loop on `sim/needs-rule`):**
+  - At each daily recompute the rule reads field CGM dated before the replay start (`pre_csv`, cut at the start by
+    `e68c/pre.py`) and the replay's own CGM strictly before the decision time (`ti < t`, withheld readings excluded).
+  - No future CGM, carbs, outcomes or field doses enter.
+  - The constants a = 0.1, m0 = 150, c = 0.01 and t0 = 5 were fitted in E68 on odd-numbered donors and checked on even
+    ones. d is one cohort constant placed on all donors. Review's held-out half reproduces the lift with it, and misses its
+    own M2 line by 0.05.
+  - One gap: the rule sees a reading at its sensor time, not when Loop received it (v32 late receipt), so the replay's
+    CGM can count a few minutes early. This is a timing effect of minutes on a 7-day mean; I haven't measured it.
+- **Drift (measured in E68 and E68c):**
+  - Inputs a month older move needs by 0.05 or more for 3 % of people (median 0.010) and keep +0.80 of +0.92.
+  - Recomputed daily inside the replay, needs move under 0.01 over four weeks even for people who stop entering. So
+    the daily form tracks slowly, and a weekly recompute would likely behave the same (not run).
+- **LoopAlgorithm interface (sketch):**
+  - `AlgorithmInput.glucoseHistory` covers t − 10 h, so a 7-day statistic cannot be computed inside `LoopAlgorithm.run`.
+    The rule is a pure helper the app calls once a day:
+    `LoopAlgorithm.insulinNeedsFactor(glucose: [GlucoseValue], at: Date, parameters: NeedsRuleParameters) -> Double?`.
+    It takes about 7 days + 5 h of CGM from the app's glucose store or HealthKit, and returns nil with too few quiet
+    readings (treated as 1.0).
+  - The app multiplies the factor into the schedules it already passes: `basal` × f, `sensitivity` ÷ f, `carbRatio` ÷ f.
+    That is the same path an override's insulin-needs scale takes today, combined with any active override by
+    multiplication.
+  - `LoopAlgorithm.run` needs no change.
+  - The parameters (window 7 d, period 24 h, a, m0, c, t0, d, clip 0.85–1.10, 50 quiet bins) ship as constants.
+  - The factor is shown to the user, can be turned off, and changes at most once a day.
+  - The helper is about 60 lines (`NeedsRule.compute`) and can be unit-tested against the simulator's traces
+    (`candidateRuleNeeds`).
+  - Upstreaming it is a PR to LoopKit/LoopAlgorithm and goes to Pete.
+- **RESULT (job 630, 2026-12-07; 1,028 donors, weight_cal, d −0.0062).** `runs/2026-12-07-e68d/score.py`, `score.txt`.
+  Difference from the reference (7-day window with pre-start CGM), bootstrap 300 with people resampled:
+
+  | Case | Arm | Median TIR | Δ median [95% CI] | Δ mean [95% CI] | t<70 (stock) | t<54 | newly > 4 % |
+  |---|---|---|---|---|---|---|---|
+  | central | reference | 68.32 | — | — | 2.60 (2.74) | 0.647 | 1.8 % |
+  | central | cold start | 68.37 | +0.06 [−0.22, +0.16] | +0.01 [−0.00, +0.03] | 2.60 | 0.648 | 1.9 % |
+  | central | 3-day window | 68.31 | −0.01 [−0.33, +0.16] | −0.05 [−0.09, −0.01] | 2.61 | 0.650 | 1.9 % |
+  | stress | reference | 65.17 | — | — | 2.64 (2.64) | 0.696 | 3.2 % |
+  | stress | cold start | 65.04 | −0.13 [−0.31, +0.30] | +0.02 [−0.00, +0.04] | 2.64 | 0.697 | 2.9 % |
+  | stress | 3-day window | 65.08 | −0.09 [−0.37, +0.24] | −0.05 [−0.08, −0.01] | 2.65 | 0.697 | 3.1 % |
+  | no entries | reference | 50.59 | — | — | 2.92 (2.13) | 0.882 | 7.6 % |
+  | no entries | cold start | 50.61 | +0.02 [−0.21, +0.19] | +0.03 [+0.02, +0.05] | 2.92 | 0.882 | 7.0 % |
+  | no entries | 3-day window | 50.27 | −0.33 [−0.59, +0.21] | −0.03 [−0.06, −0.00] | 2.91 | 0.878 | 7.3 % |
+
+  **The rule is deployable as specified:**
+  - A new user needs no history. Cold-start needs differ from the reference by 0.02 on day 0 (40 % of people at 0.02 or
+    more), by 0.010 on day 3 and by 0.003 from day 5. The outcome matches within ±0.13 median in every case.
+  - A 3-day window costs a small, clear 0.05 of mean TIR, so the window stays 7 days.
+  - Leakage, drift and the interface are above.
+  - Open beyond this entry, and Pete's calls: whether the guard applies per regime (E68c review: no-entry t<70 2.92
+    against 2.13); upstreaming.
+
+## E69 · Slow RC in its deployed form on the broad bed
+The slow RC in every gr2 + slow RC arm since M1 (C50, E68–E68d, C54) is M1's sc3g10 form: gain 0.10, each step's
+residual clipped to ±3 mg/dL, a running EWMA. LoopAlgorithm main ships a different form
+(`ExperimentParameters.SlowRetrospectiveCorrection`, read 2026-12-07): τ 24 h, gain 0.05, clamp 0.70–1.30, no residual clip,
+the level recomputed each cycle from zero over 72 h, fed at the scheduled ISF. The engine's stateless form
+(`--candidate-slow-rc-schedule-feed --candidate-slow-rc-window-min 4320`) matched the package on ns3 (multiplier Δ median
+0.001). Research's field check of gr2 + slow RC testers compares the field with replay, so the replay has to run what was
+deployed. This entry also measures how far the M2 stack's base moves when its slow RC is the shipped one.
+- **Run (job 631), registered before it ran:** C50's gr2 + slow RC commands (engine d780b8cc, each donor paired with job
+  615's stock arms) with the slow RC flags swapped for the deployed form. Needs ×0.95 and ×1.00; own, half and no entries;
+  1,066 donors, 6,396 replays.
+- **Scoring:** against stock and against C50's sc3g10 arm at the same needs, per case: weighted median TIR (bootstrap 300,
+  people resampled), t<70, t<54, newly over 4 %; central, stress and no entries. Per person, the change from stock in TIR,
+  t<70 and t<54 for research's field comparison.
+- **Exclusion fix:** E68, E68c, C54 and E68d ran as one pool with the pilot bed's disruption files, so the x, e and cycle
+  beds' disruption steps were scored while stock (job 615) excluded them. On job 615's own traces, scoring those steps
+  lowers TIR by 0.15–0.20 on both stock and gr2 + slow RC, and their paired difference by 0.02 (mean). Against stock, those
+  entries' candidate arms are understated by roughly 0.15 TIR (conservative). Job 631 reads each bed's own files; the
+  earlier entries are rescored with the right exclusion before their numbers are used again.
+- **Source:** the constants are from LoopAlgorithm e692e770 (LoopKit main head and the submodule LoopWorkspace dev builds).
+- **Result (job 631, 1,028 weighted donors; the 11 donors that always fail dropped):**
+
+  | Case | Arm | Needs | Median TIR | vs stock | t<70 (stock) | t<54 (stock) | Newly > 4 % |
+  |---|---|---|---|---|---|---|---|
+  | central | sc3g10 | ×1.00 | 68.53 | +1.95 [+1.48, +2.77] | 2.93 (2.74) | 0.744 (0.665) | 3.6 % |
+  | central | shipped | ×1.00 | 69.14 | +2.56 [+2.10, +3.43] | 3.31 (2.74) | 0.872 (0.665) | 8.5 % |
+  | central | shipped | ×0.95 | 66.85 | +0.26 [−0.14, +1.09] | 2.35 (2.74) | 0.638 (0.665) | 2.8 % |
+  | stress | sc3g10 | ×1.00 | 64.77 | +2.80 [+2.23, +3.75] | 2.96 (2.64) | 0.785 (0.653) | 4.0 % |
+  | stress | shipped | ×1.00 | 65.93 | +3.96 [+3.10, +4.63] | 3.47 (2.64) | 0.969 (0.653) | 11.7 % |
+  | no entries | sc3g10 | ×1.00 | 50.66 | +5.25 [+4.56, +6.02] | 3.10 (2.13) | 0.956 (0.584) | 9.6 % |
+  | no entries | shipped | ×1.00 | 53.63 | +8.22 [+7.23, +9.03] | 4.14 (2.13) | 1.374 (0.584) | 24.6 % |
+
+  At equal t<70 (needs interpolated linearly between ×0.95 and ×1.00, one value per case):
+
+  | Case | sc3g10 needs, vs stock | shipped needs, vs stock | shipped − sc3g10 | Newly > 4 % (sc3g10 / shipped) |
+  |---|---|---|---|---|
+  | central | ×0.990, +1.31 [+0.96, +2.20] | ×0.970, +1.14 [+0.64, +1.97] | −0.17 [−0.51, +0.14] | 2.2 / 4.3 % |
+  | stress | ×0.982, +1.65 [+1.16, +2.62] | ×0.955, +1.66 [+0.89, +2.59] | +0.02 [−0.72, +0.29] | 2.5 / 5.1 % |
+  | no entries | ×0.921*, +1.99 [+1.37, +2.63] | ×0.857*, +3.95 [+3.19, +4.84] | +1.96 [+1.40, +2.56] | 1.9 / 4.8 % |
+
+  \* needs outside the run range, extrapolated.
+  - **The shipped form is the stronger setting:** with no clip, meal and rescue excursions enter the level in full, so at
+    the same needs it doses more. At the person's own settings (×1.00) it raises t<70 above stock in every case, and the
+    newly-over-4 % share passes 5 % (central 8.5 %, no entries 24.6 %). This is replay's prediction for the field testers
+    who run it at their own settings; replay has overstated Δt<70 against the field before, and research's field check
+    tests this.
+  - **At equal t<70 the M2 base does not move with entries:** central and stress are within ±0.2 of sc3g10, but the
+    shipped form spends more of the low budget on the newly-over-4 % share (4.3 / 5.1 % against 2.2 / 2.5 %; stress
+    passes 5 %). With no entries it gains about +2 more, at extrapolated needs.
+  - **Next:** the M2 stack's components above (E68c rule, C54) sat on sc3g10; with the shipped slow RC they need placing
+    again. `predicted_change.csv` (research's field join) now carries the shipped form, with the sc3g10 columns beside it.
+
+## E68e · Daily needs rule placed again on the shipped slow RC
+E69 found the M2 stack's base ran slow RC as M1's sc3g10, not as shipped, and that the shipped form is stronger at the
+same needs. The stack's daily needs rule (E68c, d −0.0062) was placed on sc3g10, so it is placed again here.
+- **Run (job 632), registered before it ran:** C54's no-tap commands (gr2 + slow RC + the E68c rule with 8 days of
+  pre-start CGM, engine f5fed685) with the slow RC flags swapped for the shipped form (E69). The rule's offset d is swept
+  over −0.12, −0.09, −0.06, −0.03 and 0.00. Own, half and no entries; 1,066 donors, 15,990 replays. Each bed's own
+  disruption files.
+- **Scoring:** against stock (job 615) in central, stress and no entries. Per case, d placed by bisection so weighted t<70
+  equals stock's (per-person outcomes interpolated along d), flagged where it falls outside the swept range. Then:
+  weighted median TIR with bootstrap 300 (people resampled), t<54, newly over 4 %. Also d placed once at the stress guard
+  and read in all three cases, as M2 was placed. The burden condition (no-entry gain above central gain) is checked.
+- **Rescoring:** E68, E68c, C54 and E68d stats are recomputed with each bed's disruption exclusion (E69's fix) before
+  their numbers are compared with this entry.
+- **Rescoring (done):** with each bed's own disruption files, candidate TIR rises by a mean of +0.13 to +0.14 (median
+  +0.03 to +0.04) in E68, E68c, E68d and C54 (`stats_excl.pkl` in each run dir). 4.0 % of steps are excluded on average.
+- **Result (job 632, 1,028 weighted donors), against stock:**
+
+  | Case | Placement | d | Median TIR (stock) | Gain | t<70 (stock) | t<54 (stock) | Newly > 4 % |
+  |---|---|---|---|---|---|---|---|
+  | central | stress guard | −0.0365 | 67.87 (66.58) | +1.28 [+0.67, +2.25] | 2.46 (2.74) | 0.646 (0.665) | 3.1 % |
+  | central | own equal t<70 | −0.0166 | 68.63 | +2.05 [+1.44, +3.13] | 2.74 | 0.714 | 4.7 % |
+  | stress | stress guard | −0.0365 | 64.59 (61.97) | +2.62 [+2.14, +3.77] | 2.64 (2.64) | 0.742 (0.653) | 6.0 % |
+  | no entries | stress guard | −0.0365 | 52.90 (45.42) | +7.48 [+6.36, +8.18] | 3.47 (2.13) | 1.117 (0.584) | 16.3 % |
+  | no entries | own equal t<70 | not reached at −0.16 | 48.89 | +3.48 | 2.33 (2.13) | 0.741 | 3.7 % |
+
+  The same placement on the rescored E68c stack (sc3g10 slow RC), for comparison: stress guard at d −0.0051, central
+  68.64 (+2.06 [+1.48, +2.97]), stress 65.32 (+3.35, newly over 4 % 3.1 %), no entries 50.73 (+5.32, newly over 4 % 7.5 %).
+  - **On the shipped slow RC the stack loses about 0.8 central and 0.7 stress against sc3g10, and the stress placement
+    breaks the newly-over-4 % guard (6.0 %).** Held to both guards in stress (d ≈ −0.050, read off the swept arms by linear
+    interpolation): central ≈ 67.5 (+1.0), stress ≈ 64.1 (+2.1). M2's central 68.3 is reached on sc3g10 (68.64) and
+    missed on the shipped form.
+  - The burden condition holds on both forms (no-entry gain above central gain).
+  - With no entries the shipped form never reaches stock's t<70 within d ≥ −0.16. Its no-entry gains come with more lows.
+  - The difference sits in the slow RC form, which is a LoopAlgorithm setting: the shipped form has no residual clip and
+    half the gain. Whether to change it upstream is Pete's call.
+
+## E68f · Slow RC ablation under the needs rule (clip and gain)
+E68e: on the shipped slow RC the M2 stack misses 68.3 and breaks the stress newly-over-4 % guard, while M1's sc3g10 form
+reaches it. The two forms differ in three ways: residual clip (none / 3 mg/dL), gain (0.05 / 0.10) and EWMA (stateless 72 h /
+running). Asked by loopeval with Pete's approval: does the clip alone close the gap?
+- **Run (job 633), registered before it ran:** E68e's commands exactly (E68c rule with pre-start CGM, d −0.12 to 0.00,
+  engine f5fed685, broad bed, own / half / no entries, per-bed exclusion), slow RC changed to:
+  - A: shipped + clip: gain 0.05, residual clip 3 mg/dL, stateless 72 h, scheduled-ISF feed;
+  - B: gain 0.10 + clip 3, stateless 72 h (sc3g10's settings on the stateless form; B against sc3g10 isolates the EWMA form).
+  1,066 donors, 31,980 replays. Bounds, not rerun: E68e (shipped) and E68c rescored (sc3g10).
+- **Scoring:** as E68e, per arm: central and stress at the stress guard (d where stress t<70 equals stock's), the stress
+  newly-over-4 % share, the placement that meets both guards in stress (t<70 ≤ stock's and newly over 4 % ≤ 5 %, the
+  highest such d), no entries at that d. Gap left after A against sc3g10 (bootstrap 300, people resampled).
+- **Result (job 633, 1,028 weighted donors), B against the shipped form, both at the both-guards placement in stress:**
+
+  | Case | Shipped (d −0.0497) | B: gain 0.10 + clip 3 (d −0.0073) | B − shipped |
+  |---|---|---|---|
+  | central median TIR (stock 66.58) | 67.43 (+0.85) | **68.57 (+1.98)** | +1.14 [+0.75, +1.50] |
+  | stress median TIR (stock 61.97) | 64.18 (+2.21) | **65.24 (+3.27)** | +1.07 [+0.37, +1.60] |
+  | stress newly over 4 % | 4.9 % | 2.9 % | |
+  | stress t<70 / t<54 (stock 2.64 / 0.653) | 2.49 / 0.704 | 2.64 / 0.693 | |
+  | central t<70 / t<54 (stock 2.74 / 0.665) | 2.30 / 0.609 | 2.60 / 0.643 | |
+  | no entries median TIR (stock 45.42) | 52.34 (+6.93) | 50.86 (+5.44) | −1.49 [−2.10, −1.07] |
+  | no entries t<70 / newly over 4 % (stock 2.13) | 3.33 / 14.9 % | 2.95 / 7.5 % | |
+
+  - **B reaches M2's 68.3 under both guards; the shipped form does not (67.43).** In stress the shipped form is bound by
+    the newly-over-4 % guard, B by t<70.
+  - **No entries:** the shipped form's larger gain comes with more lows (t<70 3.33, 14.9 % newly over 4 %, against B's
+    2.95 and 7.5 %), at the placement the stress case sets. Neither meets stock's no-entry t<70 there. The burden
+    condition holds for both (B: no-entry gain +5.44 against central +1.98).
+  - **B against sc3g10:** central −0.07 [−0.22, +0.14], stress −0.07, no entries +0.12. So the stateless 72-h form behaves as
+    the running EWMA; the clip and the gain carry the difference.
+- **A (clip alone, gain 0.05) is the ablation:** central 68.52 (+1.94), stress 65.15 (+3.18), newly over 4 % 1.8 %, at d
+  +0.0062 (interpolated; A's sweep extended to +0.04 in job 634). Against shipped: central +1.09 [+0.64, +1.63], stress
+  +0.97 [+0.06, +1.51]. Against sc3g10: central −0.12 [−0.37, +0.31], stress −0.17. Against B: central −0.05 [−0.33,
+  +0.32], stress −0.10. **The clip alone closes the central and stress gap.** The gain matters only with no entries: A
+  gives +4.17 there, 1.27 [0.77, 1.60] less than B, with fewer lows (t<70 2.67, 4.3 % newly over 4 %).
+- **Per tester (each tester's own pre-switch window, v34, 16 of 19 testers; `runs/2026-12-07-tester-v34/tester_pred.csv`):**
+  arms pre (replay's v34 deployed-config screen), after (the set Loop recorded on most gr2 days), and pre + gr2 + slow RC in
+  each form, nothing else changed. Engine main 578e4c07, which records the multiplier.
+  - **E and H** (no behavior or RC-mode change; the only clean pair with a field record):
+
+    | | dTIR | dt<70 |
+    |---|---|---|
+    | field (shipped) | +3.92 | −0.01 |
+    | replay, shipped | +5.01 | +0.90 |
+    | replay, B | +3.90 | +0.66 |
+
+    At the person's own settings B is gentler than shipped: less TIR, fewer lows.
+  - **All 11 with a usable field record** (K excluded: its post-switch record is Loop off, a settings overhaul and
+    mostly no looping, per replay's screen): field dt<70 +0.37 against replay's predicted +1.01 for the change as made
+    (after − pre). For gr2 + slow RC alone, replay gives +0.69 with the shipped form and +0.53 with B. **Replay overstates the
+    t<70 rise at people's own settings;** read the stress guard above as conservative. Most of the excess comes with
+    RC-mode changes at the switch (B added IRC + GBAF, C dropped both).
+  - **Multiplier fidelity:** the replayed median slow RC multiplier is within 0.06 of the field's daily median for 9
+    of 10 testers (K excluded); R is off (0.78 against 0.88). The replay runs on pre-switch days,
+    so some difference is expected.
+  - **Limits:** n = 2 clean. P's before arm matches poorly in replay's screen.
+- **Extension (job 634), registered before it ran:** A's placement (d +0.0070) lies past the swept range. A is rerun at
+  d +0.02 and +0.04 (6,396 replays, same commands) so the placement is interpolated, then rescored at both placements.
+
+## E70 · Slow RC stacked on IRC + GBAF
+In the field, the two testers who kept IRC + GBAF and added gr2 + slow RC (L, M) both had t<70 rise (+0.84 over 9 days,
++0.72 over 5), while E and H, on standard RC, stayed flat. The hypothesis is that slow RC and IRC correct the same persistent
+bias twice, with GBAF adding to it. No arm so far has put slow RC on IRC.
+- **Run (job 635), registered before it ran:** the 141 broad-bed donors whose deployed RC over the replay window is IRC +
+  clamp (`broad_bed/rc_mode.csv` eras, majority over the window); 72 also run GBAF (`donor_extra_flags.json`). C50's stock
+  commands (engine d780b8cc). Two configs: deployed (IRC + clamp + the donor's extra flags, GBAF where deployed) and
+  standard RC without GBAF. Four arms on gr2 at needs ×1.00: no slow RC, shipped slow RC, clip 3 at gain 0.05 (E68f A),
+  clip 3 at gain 0.10 (E68f B), all stateless 72 h. Own, half and no entries; 3,384 replays.
+- **Scoring:** per config and arm, central and stress (weighted over these donors, announcement groups as elsewhere):
+  ΔTIR, Δt<70, Δt<54 and the newly-over-4 % share against the no-slow-RC arm of the same config. The interaction is
+  Δt<70 from slow RC on the deployed config minus Δt<70 on standard RC (bootstrap 300, people resampled), also split by
+  GBAF. Replay's low-side overstatement applies to both configs, so the contrast is the reading, not the levels.
+  Tester rows L and M from the pre-switch reruns go beside it.
+- **Result (job 635, 141 IRC donors, 72 with GBAF; each arm against no slow RC on the same config):**
+
+  | Central (own entries) | ΔTIR on IRC (+GBAF) | Δt<70 on IRC (+GBAF) | Δt<70 on std RC | **Interaction Δt<70** | Interaction Δt<54 | Newly > 4 % on IRC |
+  |---|---|---|---|---|---|---|
+  | shipped | +0.61 | +0.90 | +0.33 | **+0.58 [+0.38, +0.82]** | +0.23 [+0.16, +0.31] | 16.9 % |
+  | B: clip 3, gain 0.10 | +0.47 | +0.48 | +0.20 | **+0.28 [+0.16, +0.39]** | +0.11 [+0.08, +0.15] | 10.7 % |
+  | A: clip 3, gain 0.05 | +0.25 | +0.21 | +0.09 | **+0.12 [+0.07, +0.18]** | +0.02 [+0.01, +0.05] | 2.2 % |
+
+  Stress interactions in the same order: +0.88 [+0.57, +1.18], +0.45 [+0.29, +0.62], +0.22 [+0.14, +0.31].
+  Split by GBAF (central interaction Δt<70):
+
+  | | shipped | B | A |
+  |---|---|---|---|
+  | IRC + GBAF (n 72) | +0.73 [+0.45, +1.07] | +0.40 [+0.24, +0.58] | +0.20 [+0.12, +0.29] |
+  | IRC, no GBAF (n 69) | +0.40 [+0.15, +0.70] | +0.15 [+0.03, +0.26] | +0.04 [−0.01, +0.10] |
+
+  - **The interaction is real in replay:** slow RC on top of IRC adds more lows than it does on standard RC, and GBAF
+    adds to it. On IRC it also gains less TIR (shipped central +0.61 against +2.04 on standard RC).
+  - **The clip shrinks it; gain 0.05 shrinks it most.** A (clip alone) leaves +0.12 central and removes it without GBAF.
+    With GBAF, +0.20 remains. B halves the shipped interaction but keeps a share newly over 4 % of 10.7 % on IRC.
+  - The comparison is the reading: replay's low-side overstatement applies to both configs alike.
+  - **Testers on IRC + GBAF (pre-switch window, gr2 + shipped slow RC added):** L replay Δt<70 +2.39 (field +0.84), M
+    +0.32 (field +0.72). That's two people in the direction of the cohort result.
+
+## E70b · Slow RC replacing IRC, at equal lows
+Pete, 2026-12-07: slow RC is likely to replace IRC. At the person's own settings, moving an IRC user to gr2 + slow RC on
+standard RC loses TIR and lows together (E70 follow-up, `replace.py`: shipped −1.91 TIR, −0.31 t<70 central), so the
+comparison has to be made at equal lows.
+- **Run (job 636), registered before it ran:** E70's 141 IRC donors and commands (engine d780b8cc). Standard-RC arms with
+  each slow RC form (none, shipped, A clip 3 gain 0.05, B clip 3 gain 0.10), swept over insulin needs ×1.05, 1.10, 1.15
+  and 1.20 (×1.00 from job 635). Two versions: GBAF off (std, all 141) and GBAF kept (stdg, the 72 GBAF donors, ×1.00 to
+  ×1.20). Own, half and no entries; 11,088 replays.
+- **Scoring:** reference = gr2 on the deployed IRC (+GBAF) config at ×1.00 (E70's dep_s0). Per case (central, stress),
+  each standard-RC form placed at the needs where weighted t<70 equals the reference's (per-person outcomes linear
+  between swept needs; flagged where outside ×1.00–1.20). Then: weighted median and mean TIR against the reference
+  (bootstrap 300, people resampled), t<54, newly over 4 %, and the needs it took. Split by GBAF.
+- **Result (job 636; per-person TIR against gr2 on their own IRC (+GBAF) at ×1.00, at equal weighted t<70; weighted mean
+  difference, bootstrap 95 %).** The medians are noisy on 69–141 people (intervals 3–6 points wide), so the means are the
+  reading.
+
+  | Who, what replaces IRC | central: no slow RC | shipped | B (clip, 0.10) | A (clip, 0.05) | stress: shipped | stress: A |
+  |---|---|---|---|---|---|---|
+  | all 141, GBAF off | −3.35 [−4.14, −2.60] | −1.73 [−2.20, −1.28] | −2.34 | −2.85 | −1.16 [−1.66, −0.67] | −2.66 |
+  | 72 IRC + GBAF, GBAF off | −4.59 | −2.96 | −3.56 | −4.08 | −2.19 | −3.74 |
+  | 72 IRC + GBAF, **GBAF kept** | −2.48 | −1.15 [−1.50, −0.82] | −1.59 | −2.03 | −0.50 [−0.86, −0.09] | −1.55 |
+  | 69 IRC without GBAF | −1.91 | **−0.32 [−0.64, −0.05]** | −0.93 | −1.42 | **+0.02 [−0.27, +0.31]** | −1.31 |
+
+  Needs placed at ×1.01–1.05 throughout. t<54 is within ±0.05 of the reference in central, and 0.06–0.13 lower in stress.
+  - **For the people who chose IRC, IRC still earns TIR on gr2.** Standard RC alone gives up 2–3.4 points at equal lows.
+  - **Shipped slow RC is the closest replacement.** With GBAF kept it is within about 1 point (central −1.15, stress
+    −0.50). For IRC users without GBAF it matches IRC (−0.32 / +0.02).
+  - **The clip makes slow RC a worse IRC replacement:** A gives up 1.1 points more than shipped. IRC, like unclipped slow
+    RC, acts on the full residual, and the clip removes exactly that part. This runs against E68f, where the clip was the
+    better form for the M2 stack as a whole. E71 weighs the two across the whole bed.
+
+## E71 · IRC against slow RC on gr2, whole broad bed
+Pete, 2026-12-07: a direct slow RC against IRC review. His prior: IRC has little left and adds lows. E70b covers IRC users
+only; this covers the whole bed.
+- **Run (job 637, registered before it ran; rerun as job 638, below):** C50's stock commands (engine d780b8cc; no IRC, no GBAF) + gr2, four RC
+  forms each swept over insulin needs ×0.90–1.10 in 0.05 steps:
+  - standard RC with no slow RC;
+  - IRC with clamp;
+  - standard RC + slow RC A (clip 3, gain 0.05);
+  - standard RC + slow RC B (clip 3, gain 0.10); both slow RC forms stateless 72 h.
+
+  Own, half and no entries; 1,066 donors, 63,960 replays. The box keeps per-replay stats only, to keep its disk low.
+- **Scoring:** per case (central, stress, no entries), each form placed on its needs dial at the weighted t<70 of gr2
+  standard RC at ×1.00. Lift = median TIR there minus gr2 standard RC's (bootstrap 300, people resampled). Also mean TIR,
+  t<54 and newly over 4 % against stock. Repeated at stock's t<70. Split by deployed RC mode (IRC users, from
+  `broad_bed/rc_mode.csv`).
+- **Rerun in class 2 (job 638).** gr2 is the next-dev build, and next-dev runs Loop's class-2 behavior (Pete, 2026-12-08). C50's
+  commands carried the class-1 flags (`--no-mid-absorption-isf --no-gradual-transitions-gate --legacy-rc-decay`) into every
+  gr2 arm, so job 637 was stopped at 26 % and every arm rerun without them. Stock (Loop-main) stays class 1. 63,300
+  replays; the 660 failures are the 11 always-failing donors, all 60 arms each. 1,028 weighted donors score. Run dir
+  `runs/2026-12-07-e71/` (`score.py`, `score.txt`, `c1c2.py`, `gr2vstock.py`).
+- **Class 2 against class 1 (the 16,655 replays both runs share, 278 donors).** At the same needs, class 2 raises
+  weighted t<70 by 0.37–0.44 and t<54 by 0.17–0.22 in every RC form. TIR moves +0.15 (standard RC) to −0.36 (IRC). Placed at
+  stock's t<70, **gr2 standard RC minus stock falls from +1.56 [+1.29, +1.83] mean TIR in class 1 to +0.09 [−0.42, +0.53]
+  in class 2** (central; no entries +1.13 → +0.24). On the whole bed in class 2, gr2 standard RC at stock's t<70 has median
+  66.39 against stock's 66.58 (central), 61.91 against 61.97 (stress), 45.74 against 45.42 (no entries). Every gr2 result
+  in this ledger before E71 ran class 1, including the M2 68.3, and is re-scored in class 2 next.
+- **Result (job 638, class 2). TIR at equal weighted t<70, per case; mean difference, bootstrap 95 %, people resampled.**
+  Placed at gr2 standard RC ×1.00's t<70 (central 3.01, stress 2.94, no entries 2.51). Medians run the same direction with
+  intervals 1–3 points wide.
+
+  | Who | Case | IRC − slow RC A | IRC − slow RC B | slow RC A − std | slow RC B − std | newly over 4 %: std / IRC / A / B |
+  |---|---|---|---|---|---|---|
+  | whole bed (1,028) | central | −1.62 [−1.88, −1.37] | −1.93 [−2.15, −1.72] | +0.30 [+0.22, +0.36] | +0.61 [+0.45, +0.76] | 6.5 / 8.3 / 6.0 / 6.5 % |
+  | | stress | −1.93 [−2.21, −1.67] | −2.37 [−2.58, −2.15] | +0.41 | +0.85 | 5.7 / 9.4 / 5.0 / 5.4 % |
+  | | no entries | −1.37 [−1.54, −1.20] | −1.67 [−1.86, −1.51] | +0.31 | +0.61 | 3.9 / 7.7 / 4.1 / 4.3 % |
+  | deployed-IRC users (141) | central | **+0.94 [+0.55, +1.38]** | **+0.52 [+0.22, +0.82]** | +0.37 | +0.79 | 2.7 / 6.4 / 2.7 / 2.7 % |
+  | | stress | +0.31 [−0.21, +0.84] | −0.34 [−0.69, +0.03] | +0.56 | +1.20 | 5.8 / 7.0 / 5.8 / 5.8 % |
+  | | no entries | −0.99 [−1.41, −0.51] | −1.47 [−1.85, −1.07] | +0.42 | +0.91 | 4.0 / 5.8 / 3.9 / 2.8 % |
+  | everyone else (887) | central | −2.01 [−2.35, −1.68] | −2.30 [−2.56, −2.06] | +0.28 | +0.57 | 7.0 / 9.0 / 6.3 / 6.7 % |
+
+  t<54 against gr2 standard RC (whole bed): IRC +0.07 central, +0.08 stress, +0.02 no entries; A +0.01; B +0.02–0.03. To reach equal t<70, IRC needs ×0.82–0.92,
+  below the run grid in stress and no entries (linear extrapolation from ×0.90–0.95). At stock's lower t<70 the picture is the
+  same, except with no entries IRC ties A (mean −0.25 [−0.44, −0.06], median +0.02, 45 % better under IRC).
+  - **Across the bed, IRC on gr2 has no place.** At gr2's t<70 it gives up 1.4–2.4 points to either slow RC form, in every
+    case, and it raises the newly-over-4 % share by 2–4 points over standard RC.
+  - **For deployed-IRC users who enter meals, IRC keeps a replay edge** of +0.5 (over B) to +0.9 (over A) mean. The medians are
+    ≈ 0 and the edge is gone under stress or without entries. Here IRC moves 6.4 % of people newly over 4 % against 2.7 % for
+    either slow RC form, so it fails the ≤ 5 % guard where it gains.
+  - **B leads A in class 2** by +0.3–0.6 mean everywhere, at +0.02 t<54. In class 1 (E68f) the two tied on the M2 stack.
+- **Weight of the IRC-users result (E70b beside the field).** E70b (class 1, deployed GBAF kept in the reference) put the
+  cost of moving IRC users to standard RC + slow RC at 1.2–3.4 points. Here, in class 2 and without GBAF, it is 0.5–0.9 for
+  entering users and negative under stress. Five testers made that switch in the field (A, C, D, F, G). Their field TIR
+  change averages −1.06 against −3.21 predicted by replay (class 2; field through Dec 6). C and G changed their behavior at
+  the switch, which leaves three usable: A −0.69 field / −1.13 replay, D −2.02 / −0.18, F +5.94 / −2.24 (together +1.08
+  field against −1.18 predicted; `runs/2026-12-07-gr2-fieldcheck/summary.md`). *Fixed 2026-12-08: these figures first
+  quoted the class-1 predictions and the field values before the Dec 6 refresh (−0.20 vs −3.95; A −0.58 / −0.49, D −2.46 /
+  −2.16, F +6.18 / −4.37). The reading is unchanged.* Replay also overstates the t<70 change on the
+  clean testers (E, H: field −0.01, class-2 replay +0.67). **So the IRC-users result is a replay-only effect that the field
+  has not shown, on few people. It can hold no decision.** One explanation, that settings tuned under IRC penalize the
+  alternative in replay, is a hypothesis and untested.
+- **Earlier IRC / aIRC evidence, judged on gr2.**
+  - *C01, asymmetric IRC (pre-gr2, stock):* neutral on ns3's 90-day band (+0.006 [−0.004, +0.016]), small positive on
+    bddp11 (+0.02), +0.005 on four 2-month beds. Not rerun on gr2. On gr2 plain IRC is negative at equal lows, so a
+    ceiling of about 1 point no longer has room. It still holds as "little to gain", and the case for testing aIRC on gr2 is weak.
+  - *E50, aIRC on the stack:* lower t<54 at a TIR cost, no dominance. E71 agrees: IRC on gr2 trades TIR for lows at
+    the needs dial's rate or worse.
+  - *E57, additive (IRC + guard +3.3 / +4.5 TIR, dominating only for skip-entry temp-basal users):* does not reproduce
+    on the replay bed. With no entries IRC is −1.4 to −1.7 against slow RC at gr2's t<70 and ties A only at stock's lower
+    t<70, with extrapolated needs. E57's regime did not separate temp-basal users, so it is untested here, not refuted.
+  - *M1, Loop as deployed (IRC on about 300, GBAF on about 240):* failed the guard (t<70 2.90 against 2.74). E71 agrees:
+    IRC is what adds people over 4 %.
+- **Bottom line: slow RC replaces IRC.** No regime in this evidence earns IRC its place under the guard. Its one replay edge
+  (IRC users entering meals) fails the newly-over-4 % guard and has not appeared in the field. The form (A or B) is settled by
+  the class-2 re-score of the M2 stack, where B leads here.
+
+## E72 · The M2 stack in class 2
+gr2 is the next-dev build, which runs Loop's class-2 behavior (Pete, 2026-12-08). Every gr2 arm before E71 carried the class-1
+flags, including the M2 68.3. E71 found class 2 cuts gr2 standard RC's replay lift over stock from +1.6 to +0.1 at equal t<70.
+This re-scores the M2 stack once, in class 2.
+- **Run (job 639), registered before it ran:** 1,066 donors, own, half and no entries, 54,366 replays.
+  - E68f's arms in class 2: gr2 + slow RC A (clip 3, gain 0.05) or B (clip 3, gain 0.10), stateless 72 h, + the E68c daily
+    needs rule at d ∈ {−0.12, −0.09, −0.06, −0.03, 0, +0.02}, from E68e's commands (engine f5fed685). That engine has the needs
+    rule but not `--candidate-class2`; dropping the three class-1 flags gives the identical candidate (replay, 2026-12-08).
+  - Stock in class 2: C50's stock commands (engine d780b8cc) without the class-1 flags, insulin needs ×0.90–1.10. It tells
+    gr2's own mechanism apart from the class change.
+- **Scoring:** as E68f. Reference stock = Loop-main in class 1 (job 615, ×1.00). Per form, d placed at the stress guard
+  (stress t<70 = stock's) and at both guards (also newly over 4 % ≤ 5 %), read in central, stress and no entries; weighted
+  median, mean, t<54, newly over 4 %; A − B (bootstrap 300). Stock in class 2 placed at stock's t<70 gives the class
+  change's share; gr2 standard RC in class 2 comes from E71 (job 638).
+- **RESULT (2026-12-08): in class 2 the M2 stack misses M2, central 67.5 against 68.3.**
+  - *Setting:* 1,028 donors with every arm and a weight (the 11 donors that fail every replay are out). Run dir
+    `runs/2026-12-08-e72/` (`score.py`, `score.txt`). The newly-over-4 % guard does not bind, so the stress-guard and
+    both-guards placements are the same.
+  - *The stack in class 2, against stock (class 1), median TIR (gain), t<70 stack/stock, t<54 stack/stock:*
+
+    | Form, d | Case | Median | Mean | t<70 | t<54 | New > 4 % |
+    |---|---|---|---|---|---|---|
+    | A (clip 3, gain 0.05), d −0.017 | central | 67.49 (+0.91) | 66.32 (+2.07) | 2.64 / 2.74 | 0.711 / 0.665 | 3.9 % |
+    | | stress | 63.48 (+1.51) | 62.15 (+2.57) | 2.64 / 2.64 | 0.731 / 0.653 | 3.4 % |
+    | | no entries | 48.84 (+3.42) | 48.80 (+4.19) | 2.67 / 2.13 | 0.811 / 0.584 | 4.3 % |
+    | B (clip 3, gain 0.10), d −0.034 | central | 67.36 (+0.78) | 66.39 (+2.15) | 2.59 / 2.74 | 0.712 / 0.665 | 3.7 % |
+    | | stress | 63.59 (+1.62) | 62.43 (+2.85) | 2.64 / 2.64 | 0.751 / 0.653 | 3.7 % |
+    | | no entries | 49.80 (+4.39) | 49.82 (+5.21) | 2.93 / 2.13 | 0.916 / 0.584 | 7.3 % |
+
+  - *Against class 1 (E68f, same forms, both guards):* central −1.20 (A) and −1.21 (B), stress −1.78 and −1.65, no
+    entries −0.76 and −1.06. The needs rule has to sit lower in class 2 (d −0.017 and −0.034, against +0.007 and −0.007)
+    to hold stock's t<70. t<54 rises above stock's in every case: central +0.046, stress +0.08 to +0.10.
+  - *A against B:* not separated in central (+0.13 [−0.15, +0.55]) or stress (−0.11 [−0.55, +0.17]). B leads with no
+    entries by 0.97 [0.70, 1.43], at more lows (t<70 2.93 against 2.67, newly over 4 % 7.3 % against 4.3 %).
+  - *Stock in class 2* at stock class 1's t<70 (needs ×0.98) loses 1.87 central [−2.65, −1.29], 1.83 stress and 0.65 no
+    entries. At ×1.00 it keeps stock's TIR (central 66.50 against 66.58) at t<70 3.20 against 2.74. So the class change
+    costs stock itself about as much as it costs the stack. Against stock in class 2 at the same t<70, the stack gains
+    +2.8 central (A) [+2.1, +4.0], +3.3 to +3.5 stress, +4.1 to +5.0 no entries.
+  - *Reading:* the class-2 replay puts more lows at a given insulin level, for stock and gr2 alike. Measured against
+    stock in class 1, which is what the guard uses, the stack falls 0.8 to 0.9 short of M2. Measured against stock in
+    class 2, its lift is larger than in class 1. Which stock is the right reference is a question for loopeval and Pete:
+    deployed Loop-main is class 1, while every candidate built on next-dev is class 2.
+
+## E73 · The M2 comparison on the v35 exports
+The broad bed's v35 exports replace v32/v33 (eda: weights unchanged). Per donor, band k and body ISF were recomputed from v35
+(4 % of donors change band k, by at most 0.011; body ISF unchanged), and the needs rule reads the 8 days before the window from
+v35 CGM. The windows are C50's. This is the M2 headline of record on the current data.
+- **Run, registered before it ran:** 1,066 donors, own, half and no entries.
+  - Job 640, 51,168 replays: stock (Loop-main, class 1, needs ×0.90–1.10, engine d780b8cc); gr2 standard RC in class 2
+    (×0.90–1.10, d780b8cc); gr2 + slow RC B (clip 3, gain 0.10, stateless 72 h) + the E68c daily needs rule in class 2,
+    d ∈ {−0.12 … +0.02} (f5fed685). B only: A and B are not separated where M2 is measured (E72).
+  - Stock in class 2 was to run as job 641; it moved into E74 (×0.95–1.05) before it ran.
+- **Scoring:** as E72. M2 is read against stock in class 1 (the deployed baseline) at both guards, with stock in class 2
+  beside it until the reference is decided. Central, stress and no entries; weighted median and mean, t<70, t<54,
+  newly over 4 %; bootstrap 300.
+- **RESULT, static body (job 640, 2026-12-08): on v35 the M2 stack reaches central 67.2 against M2's 68.3.** The numbers
+  match E72's on the old exports to within 0.15. 1,028 donors with every arm and a weight. Run dir `runs/2026-12-08-v35bed/`
+  (`score.py`, `score.txt`). Stock class 2 comes from E74 (job 642).
+
+  | Arm (class), at stock class 1's t<70 | Case | Median (vs stock) | Mean (vs stock) | t<70 | t<54 | New > 4 % |
+  |---|---|---|---|---|---|---|
+  | Stock (1) | central / stress / no entries | 66.54 / 61.96 / 45.28 | 64.21 / 59.51 / 44.46 | 2.74 / 2.65 / 2.11 | 0.674 / 0.659 / 0.577 | — |
+  | gr2 standard RC (2), needs ×0.985 / 0.983 / 0.965 | central / stress / no entries | 66.36 (−0.18) / 61.95 (−0.01) / 45.44 (+0.16) | 64.60 / 60.07 / 44.97 | equal | 0.752 / 0.739 / 0.652 | 4.0 / 3.0 / 2.0 % |
+  | gr2 + slow RC B + needs rule (2), d −0.034 | central / stress / no entries | 67.21 (+0.67) / 63.61 (+1.65) / 49.72 (+4.44) | 66.35 / 62.37 / 49.71 | 2.60 / 2.65 / 2.92 | 0.721 / 0.755 / 0.914 | 3.9 / 4.2 / 7.5 % |
+
+  - The stack minus gr2 standard RC at the same t<70 (median, bootstrap 95 %): central +0.85 [+0.43, +1.76], stress +1.66
+    [+1.30, +2.56], no entries +4.28 [+3.28, +5.05]. Slow RC and the needs rule carry the stack's lift; gr2 in class 2 adds
+    nothing over stock class 1 at equal t<70.
+  - Stock in class 2 (E74), at stock class 1's t<70 (needs ×0.978 / 0.980 / 0.982): central 64.74 (−1.80 [−2.58, −1.35]),
+    stress 60.36 (−1.60), no entries 44.77 (−0.51); t<54 0.740 / 0.715 / 0.609. Against it, the stack's M2 reading gains
+    +2.5 central, +3.3 stress, +5.0 no entries.
+  - t<54 is above stock's for every class-2 arm, by +0.05 to +0.10 in central and stress.
+
+## E74 · Class 1 → 2 attribution on the v35 bed
+E72 found class 2 costs stock 1.9 central TIR at equal t<70, and the stack about as much. This splits that between the three
+flagged changes from Loop-main (class 1) to next-dev (class 2), per `docs/loop-algo-classes.md`: D1 mid-absorption ISF, D2 the
+gradual-transitions gate, D5 continuous RC decay. D3, the momentum cap, has no flag and is in every arm, so it is untested here; so
+is anything not yet on that list.
+- **Run (job 642), registered before it ran:** v35 inputs and job 640's commands, 1,066 donors, own, half and no entries, 70,356
+  replays.
+  - Stock c1 + one change, needs ×0.95, 1.00, 1.05 (engine d780b8cc); stock c2 (all three), same needs.
+  - The stack (gr2 + slow RC B + the E68c needs rule, class 2; engine f5fed685) with one change put back to class 1, d −0.06,
+    −0.03, 0. Job 640's stack arms are the all-class-2 reference.
+  - Identity: stock c1 ×1.00 rerun, which must match job 640's.
+  - Per-step traces kept for every stock-side ×1.00 arm.
+- **Scoring:** each arm placed on its own dial at stock c1's weighted t<70 per case; ΔTIR (weighted median and mean, bootstrap
+  300), Δt<70 and Δt<54 in central and no entries, stress for the large ones. Add-one on stock against remove-one on the
+  stack, and the three singles against stock c2's total, test for interactions. Dial placements outside the run grid are
+  marked extrapolated.
+- **Situations,** paired ×1.00 traces (same person, same inputs): D2 by gate trips (a CGM step > 40 mg/dL in the last
+  30 min), fast rises without entered carbs against the rest; D1 by steps with an ISF change in the last 6 h (override or
+  schedule boundary); D5 by steps after a large discrepancy. Dose and TIR deltas in the 3 h after. That D2 under-doses fast
+  unannounced rises is the hypothesis under test.
+- **RESULT, static body (job 642, 2026-12-08): D1, mid-absorption ISF, carries the class 1 → 2 gap. D2 and D5 are near zero.**
+  - *Setting:* 69,630 of 70,356 replays. The 726 failures are the 11 donors that fail every replay, all 66 arms each. 1,028
+    donors with every arm and a weight. The identity rerun matches job 640's stock ×1.00 exactly (max |ΔTIR| 0.0000). Run dir
+    `runs/2026-12-08-e74/` (`score.py`, `score.txt`; `m2.py`, `m2.txt`; `diag.py`, `diag.txt`). The body is the static one
+    (pinned engines, flat body ISF per person). Read the numbers as static-body numbers.
+  - *Attribution, at stock class 1's t<70 per case.* Weighted median TIR with bootstrap 95 % (300), and mean t<54 change.
+    Add-one = stock c1 + the change, minus stock c1. Remove-one = the c2 stack minus the stack with that change back at
+    class 1.
+
+    | Change | Case | Add-one ΔTIR | Add-one Δt<54 | Remove-one ΔTIR | Remove-one Δt<54 |
+    |---|---|---|---|---|---|
+    | D1 mid-absorption ISF | central | −1.51 [−2.16, −1.11] | +0.058 | −1.15 [−1.66, −0.79] | +0.064 |
+    | | stress | −1.63 [−2.51, −0.83] | +0.048 | −1.46 [−1.91, −0.92] | +0.049 |
+    | | no entries | −0.28 [−0.98, +0.16] | +0.023 | −1.13 [−1.68, −0.61]* | +0.042 |
+    | D2 gradual-transitions gate | central | −0.08 [−0.33, +0.04] | −0.004 | −0.18 [−0.41, +0.04] | −0.002 |
+    | | stress | −0.11 [−0.41, +0.10] | −0.002 | −0.09 [−0.41, +0.05] | −0.001 |
+    | | no entries | +0.03 [−0.27, +0.09] | −0.002 | −0.38 [−0.92, −0.13]* | +0.019 |
+    | D5 continuous RC decay | central | +0.03 [−0.31, +0.27] | +0.005 | −0.07 [−0.29, +0.23] | +0.014 |
+    | | stress | −0.08 [−0.28, +0.39] | +0.004 | +0.01 [−0.25, +0.34] | +0.014 |
+    | | no entries | +0.03 [−0.25, +0.38] | +0.005 | −0.32 [−0.70, +0.24]* | +0.022 |
+    | All three (stock c2 − stock c1) | central / stress / no entries | −1.80 / −1.60 / −0.51 | +0.066 / +0.056 / +0.031 | | |
+
+    \* With no entries the stack arms sit below their d grid (d −0.11 to −0.13 against a grid floor of −0.06 or −0.12), so
+    these are extrapolated.
+  - *Add-one and remove-one agree* in central and stress: D1 carries the gap, and D2 and D5 are inside ±0.2 with CIs
+    across zero. The three add-ones sum to −1.57 central against −1.80 for all three (stress −1.82 / −1.60, no entries −0.23 /
+    −0.51), so interactions are small. With no entries they disagree: inside the stack D1 costs 1.1, while on stock it costs 0.3.
+    Those stack readings are extrapolated.
+  - *Raw effects at ×1.00* (no re-placement), central: D1 −0.53 TIR at +0.25 t<70; D5 +0.36 TIR at +0.13 t<70 (a slider:
+    nothing left at equal t<70); D2 −0.11 TIR at −0.02 t<70. All three together keep stock's TIR at +0.46 t<70, as in E72.
+  - *Effect on M2.* The figures are at E73's placement: one d, set on the stress case at stock c1's t<70, with newly-over-4 %
+    not binding. The c2 stack reads central 67.21 (+0.67 [+0.03, +1.52]). With D1 back at class 1 (d −0.015) it reads
+    central 68.36 (+1.82 [+1.34, +2.72]), stress 65.06 (+3.11), and no entries 51.22 (+5.94). t<54 is 0.653 / 0.706 / 0.918,
+    against stock's 0.674 / 0.659 / 0.577. Newly over 4 % is 1.8 / 2.9 / 8.8 %. That is M2's 68.3 by 0.06, which is inside
+    the noise: in 62 % of bootstrap resamples it is at or above 68.3.
+  - *Situations,* from paired ×1.00 traces (same person, same inputs). Changed arm minus stock c1, weighted means, in points
+    of the whole window, own entries (no entries in `diag.txt`).
+    - D1: the 35 % of steps within 6 h after an ISF schedule change carry the TIR loss: −0.45 there, +0.04 elsewhere, of
+      −0.41 total. They also carry t<70 at 2.5× the rate per step of the rest (+0.146 against +0.107). Insulin moves little
+      (+0.07 U/day in those windows, −0.04 elsewhere), so the change is in timing, not in amount. Overrides are not applied in
+      these arms, so schedule boundaries are the only ISF changes.
+    - D2: steps within 3 h after a CGM rise > 40 mg/dL between readings (10 % of steps) carry −0.08 of −0.15 TIR, at
+      −0.02 t<70. Insulin there changes by −0.006 U/day. The hypothesis that D2 under-doses fast rises finds no measurable
+      dose effect, and D2 as a whole is not separated from zero at equal t<70.
+    - D5: the change is spread across steps: +0.16 TIR on fast-moving steps (|30-min change| ≥ 30 mg/dL, 27 %), +0.39
+      elsewhere.
+  - *Departures from the registered split:* D2 trips were not filtered to rises without entered carbs. D1 used schedule
+    changes only, since overrides are not applied. D5 used CGM movement as the proxy, because the discrepancy is not in the
+    compact trace.
+  - *Reading:* the class 1 → 2 cost is the mid-absorption ISF change, not the gate or the RC decay. Its loss sits in the
+    hours after a schedule boundary. A hypothesis, untested: the static body's sensitivity is one flat number per person
+    (`--patient-isf`), while the controller's schedule varies by hour. Applying the schedule across absorption would then
+    move forecasts in a way the replayed body does not. If so, part of D1's cost belongs to the body, not to Loop. The test
+    is D1 on a body with time-of-day sensitivity.
+
+## E75 · ISF schedule moved later under class 2
+E74 put the class 1 → 2 cost in D1, mid-absorption ISF. Class 2 values each slice of insulin activity at the ISF in effect when it
+acts, across the whole forecast. So it starts acting on a scheduled ISF step hours ahead: in the E74 traces, dosing ramps up over the
+4 h before the step (`diag_d1time.txt`). Class 1 values each dose at its delivery-time ISF for its lifetime.
+Hypothesis (Pete, 2026-12-09): people tuned their schedules under class 1, which pushes ISF boundaries 1–2 h ahead of the body's
+change. Class 2 then acts on an already-early schedule, which puts it ahead of the body. If so, class 2 with the boundaries moved
+1–2 h later should recover most of what E74 put on D1.
+- **Run (job 653), registered before it ran:** v35 inputs and job 640's / E74's commands, static body, pinned engines, 1,066
+  donors, own, half and no entries, 60,762 replays.
+  - The candidate controller runs the person's own therapy with only the ISF schedule moved L h later (value at t = the old value
+    at t − L), via `--candidate-schedules-json`. The body, basal, CR, targets and limits are unchanged. L = 1 h and 2 h.
+  - Class 1 (stock, job 640's commands) + moved ISF, needs ×0.95 / 1.00 / 1.05: the control, whether the shift helps without D1.
+  - Stock class 1 + D1 (E74's s1D1) + moved ISF, same needs.
+  - The c2 stack (gr2 + slow RC B + the E68c needs rule, job 640's nrB) + moved ISF, d −0.06, −0.03, 0.
+  - Identity: class 1 ×1.00 with an unmoved copy (L = 0), which must match job 640's (smoke run on one donor: exact).
+- **Scoring:** as E74. Each arm placed on its own dial at stock class 1's weighted t<70 per case. Read in central and no
+  entries, stress for the stack.
+  - Primary: stock + D1 at L against stock at L = 0. Does the shift close E74's −1.51 central?
+  - Control: stock at L against L = 0. The claim needs the shift to help D1 clearly more than it helps class 1.
+  - The stack at L at E73's M2 placement against stock class 1.
+  - Weighted median and mean, t<70, t<54, newly over 4 %, bootstrap 300. ×1.00 traces kept for a time course around ISF steps.
+- **What it cannot show:** the body's own timing. The replay body's sensitivity does not follow the clock; the field's timing
+  reaches it only through the inferred counteraction effect (ICE), an additive term fixed to the field's insulin. A gain from the
+  shift says the delay helps on the field's own glucose record, not that it is the body's exact lag. Only ISF moves; carb effects
+  also use ISF, so own-entries arms shift slightly around boundaries too.
+
+## E75b · Class 1 with the ISF schedule moved earlier
+The mirror of E75 (Pete, 2026-12-09). If mid-absorption ISF acts like an earlier schedule, then class 1 (dose-time ISF) on a schedule
+moved earlier should lose about what E74's stock + D1 lost (−1.51 central at equal t<70). The match need not be exact: a shift moves
+the step whole, while class 2 phases the new ISF in over about 4 h along the insulin activity curve.
+- **Run (job 654), registered before it ran:** as E75, 19,188 replays. Class 1 (job 640's stock commands) with only the ISF
+  schedule moved L h earlier (value at t = the old value at t + L), L = 1 h and 2 h, needs ×0.95 / 1.00 / 1.05, own, half and no
+  entries. ×1.00 traces kept.
+- **Scoring:** as E75. Class 1 at −L against class 1 at L = 0, set beside E74's stock + D1 (same placement, same cases). The
+  dosing time course around ISF steps, compared with class 2's from E74.
+- **RESULT (2026-12-09, jobs 653 + 654, static body, 1,028 people with every arm; only the 11 always-failing donors missing;
+  the unmoved copy matches job 640 exactly): moving the ISF schedule does not recover mid-absorption ISF's cost, and class 1
+  loses about equally whether its schedule moves earlier or later.** Median TIR at equal t<70 (bootstrap 95 %), central /
+  stress / no entries (`runs/2026-12-09-e75/score.py`, `score.txt`):
+  - Class 1 + D1 on the moved schedule against the same arm unmoved: 1 h later −0.09 [−0.37, +0.23] / −0.18 / +0.13; 2 h later
+    +0.07 [−0.29, +0.41] / +0.08 / +0.12.
+  - D1's cost with both arms on the moved schedule: 1 h later −1.33 / −1.63 / −0.04; 2 h later −0.92 / −1.23 / +0.04 (E74, unmoved:
+    −1.51 / −1.63 / −0.28). The smaller 2 h figure comes from the class 1 control losing, not from D1 gaining.
+  - Control, class 1 moved later: 1 h −0.27 [−0.59, −0.12] / −0.18 / −0.12; 2 h −0.52 [−0.85, −0.25] / −0.32 / −0.21.
+  - E75b, class 1 moved earlier: 1 h −0.28 [−0.56, +0.02] / −0.23 / −0.13; 2 h −0.52 [−0.87, −0.14] / −0.55 / −0.12, at t<54
+    +0.005 central (D1: +0.058).
+  - The stack at the M2 placement: central 67.21 unmoved, 67.18 at 1 h later, 67.31 at 2 h later; stress 63.61 / 63.60 / 63.66;
+    no entries 49.72 / 50.01 / 50.25; t<54 central 0.721 / 0.732 / 0.732 (stock class 1: 0.674).
+- **Time course** (`diag_time.py`, `diag_time.txt`; own entries, ×1.00, per change in the person's own schedule, minus stock
+  class 1). Class 2's dosing change has the shape and sign of class 1 with its ISF moved about 2 h earlier. Where ISF drops, it
+  adds insulin in the hours before the step and less after; lows rise after the step and highs fall. Its outcome swing is about
+  twice as large: steps < 70 at +2 h after an ISF drop +0.21 against +0.09, and steps > 180 at +2 h after an ISF rise +0.62
+  against +0.37. Class 2 with ISF 2 h later moves the same swing about 2 h later (after an ISF drop, lows still rising at
+  +0.24 at +5 h) rather than removing it.
+- **Reading.** Class 2 does act on a step early, as the hypothesis said. Class 1 losing when its schedule moves either way is what
+  the hypothesis predicts (schedules tuned under class 1 sit where class 1 does best), so it does not count against it; nor
+  does it separate the hypothesis from schedules that simply match the body. Class 2's outcome swing is about twice that of
+  class 1 moved 2 h earlier, so its effective lead may be longer than 2 h; comparing its −1.51 with class 1's −0.52 at 2 h
+  earlier therefore says nothing. The evidence against the hypothesis is that class 2 moved later recovers nothing; E75c
+  extends that to 4 h. The registered limit stands: the body's timing comes only from the field record through ICE. No
+  change to M2.
+
+## E75c · Class 2 with the ISF schedule moved 3–4 h later
+E75 moved class 2's schedule 1–2 h later and recovered nothing. In its time course, though, the 2 h move pushed class 2's
+swing in lows about 2 h later and did not remove it (after an ISF drop, lows were still rising at +5 h). Pete (2026-12-09):
+try 3 and 4 h, in case the lag is longer than 2 h.
+- **Run (job 655), registered before it ran:** as E75, 19,188 replays. Stock class 1 + D1 (E74's s1D1) with only the ISF schedule
+  moved L h later, L = 3 h and 4 h, needs ×0.95 / 1.00 / 1.05, own, half and no entries. ×1.00 traces kept (own and no entries).
+- **Scoring:** as E75, against stock class 1 unmoved and against class 2 timing unmoved (E74's stock + D1), beside E75's 1 h and
+  2 h. If the cost falls with L and reaches class 1 by 4 h, the timing hypothesis gains; if it stays near −1.5, or turns worse,
+  it fails at every lag tested. The E75 class 1 control was not run at 3–4 h; class 1 already loses at 1–2 h either way.
+- **RESULT (2026-12-09, job 655, static body, 1,028 people; only the 11 always-failing donors missing): class 2's cost does
+  not fall with the lag. The timing hypothesis fails at every lag tested, up to 4 h.** Class 2 timing against class 1 unmoved,
+  median TIR at equal t<70 (bootstrap 95 %), schedule moved 0 (E74) / 1 / 2 / 3 / 4 h later (`runs/2026-12-09-e75/score.txt`):
+  - central −1.51 / −1.60 / −1.44 / −1.60 [−2.08, −1.24] / −1.63 [−2.07, −1.22]; t<54 +0.058 / +0.070 / +0.078 / +0.083 / +0.081;
+  - stress −1.63 / −1.81 / −1.55 / −1.35 / −1.37;
+  - no entries −0.28 / −0.16 / −0.17 / −0.37 / −0.45.
+  - Against class 2 unmoved: central −0.09 / +0.07 / −0.09 / −0.12, stress −0.18 / +0.08 / +0.28 / +0.26, every interval
+    spanning zero.
+  - At ×1.00, without re-placing, the cost does shrink with the lag (central −0.53 / −0.35 / −0.16 / −0.14 / −0.05), but t<70 rises
+    with it (+0.25 / +0.32 / +0.36 / +0.39 / +0.41). Moving the schedule later makes class 2 more aggressive, and at equal t<70 that
+    is worth nothing.
+
+## E76 · Mid-absorption ISF (D1) on a time-varying body
+Pete asked, through loopeval (2026-12-09), why D1 loses TIR in replay. D1 exists for safety: when someone starts a more-sensitive
+preset with insulin on board, the insulin already on board is valued as stronger. loopeval's hypothesis: replay can score D1's
+cost but not its benefit. The counterfactual body values the dose difference at one flat calculated ISF all day and ignores
+overrides, while D1 moves insulin across each ISF step (E75's time course). A flat body overvalues D1's extra insulin in resistant
+hours and undervalues the insulin it withholds in sensitive hours, both against D1.
+- **Check 1, override split (E74's ×1.00 traces, static body, no new compute; `runs/2026-12-08-e74/diag_ovr.py`, `diag_ovr2.py`).**
+  D1's change (stock + D1 minus stock), split over steps inside or within 6 h after an override that scales insulin needs, steps
+  within 6 h after a schedule change, and the rest. Overrides are applied to the controller in both arms, from the time they
+  start. Points of all steps, own entries / no entries:
+
+  | Steps | Share | ΔTIR | Δt<70 | Δt<54 |
+  |---|---|---|---|---|
+  | More-sensitive override (factor < 1), in or < 6 h after | 0.138 | +0.17 / +0.32 | +0.19 / +0.12 | +0.083 / +0.055 |
+  | Less-sensitive override (factor > 1) | 0.045 | −0.13 / −0.15 | +0.01 / −0.03 | +0.011 / −0.007 |
+  | < 6 h after a schedule change | 0.282 | −0.38 / −0.32 | +0.06 / −0.04 | +0.024 / −0.012 |
+  | Rest | 0.535 | −0.07 / −0.04 | −0.00 / −0.00 | −0.001 / −0.001 |
+  | All (×1.00, not re-placed) | | −0.41 / −0.19 | +0.25 / +0.05 | +0.117 / +0.035 |
+
+  - Most of D1's TIR loss sits after schedule changes.
+  - Most of its added lows sit in more-sensitive overrides: 644 people use them, with a median length of 1.7 h. By phase, the
+    lows fall from 1 h before the override ends to 6 h after (Δt<70 +0.185 / +0.124 points, Δt<54 +0.083 / +0.057). In the
+    first 2 h after the start, where the safety case applies, D1 changes almost nothing (Δt<70 −0.002 / −0.003).
+  - The end of a more-sensitive override is an ISF drop that the controller sees coming, and D1 doses into it, as at schedule
+    drops.
+- **Check 2, run (job 656), registered before it ran:** v35 inputs, pinned engines. Stock class 1 (job 640's commands) and stock +
+  D1 (E74's s1D1), each with the body's ISF set to the person's configured schedule (`--patient-isf schedule`) in place of the
+  calculated flat ISF; the controller is unchanged. The body values insulin at the ISF in effect when it acts, as D1 does. Needs
+  ×0.95 / 1.00 / 1.05, own and no entries, 1,066 donors, 12,792 replays; ×1.00 traces kept. Smoke run on one donor: runs, and
+  differs from the calculated body.
+- **Scoring:** as E74, each arm placed on its own needs dial at stock class 1's weighted t<70 on the same body. D1's cost on the
+  schedule body (central and no entries; there is no half-entries arm, so no stress case) against its cost on the calculated
+  body (E74: −1.51 / −0.28). Plus t<54, newly over 4 %, and the time course around ISF steps.
+  - If the cost shrinks or reverses, the flat body accounts for it.
+  - If it holds, the cost is in the controller.
+- **What it cannot separate:** the schedule body moves each person's level as well as the daily shape. A shape-only body
+  (calculated level × the schedule's normalized shape) would separate them; that is replay's to build, and is asked for only if
+  the answer turns on it. The schedule body ignores overrides too, so check 1's override windows stay on a body without them.
+- **RESULT (2026-12-09, job 656, 1,028 people with every arm; only the 11 always-failing donors missing): the flat body does
+  not cause D1's cost. On the schedule body D1 costs more.** Median TIR at equal t<70 on the same body (bootstrap 95 %),
+  `runs/2026-12-09-e76/score.py`, `score.txt`:
+
+  | | Calculated body (E74) | Schedule body | Difference |
+  |---|---|---|---|
+  | Central (own entries) | −1.51 [−2.16, −1.11] | −2.09 [−2.71, −1.44] | −0.57 [−0.77, −0.01] |
+  | No entries | −0.28 [−0.98, +0.16] | −0.49 [−1.16, +0.27] | −0.21 [−0.57, +0.61] |
+  | t<54, central / no entries | +0.058 / +0.023 | +0.062 / +0.009 | |
+  | Newly over 4 %, central / no entries | 2.4 / 1.4 % | 4.0 / 2.6 % | |
+
+  - Stock class 1 at ×1.00 barely moves between bodies: central median −0.04, t<70 +0.10; no entries +0.41, t<70 +0.32.
+  - Time course around ISF steps (`diag_time.txt`): D1's dosing change is the same on both bodies. Delivery shifts into the 4 h
+    before each step and out of the 3 h after, and the outcome swing is slightly larger on the schedule body (steps > 180 at
+    +2 h after an ISF rise +0.82 against +0.62).
+- **Reading.** A body that follows each person's schedule, valuing insulin at the ISF in effect when it acts as D1 does, makes D1
+  look no better. The cost is in the controller's response to schedule steps, not in the flat body. On delivery, D1 does make a
+  schedule change "blurrier", in the sense Pete asked about: dosing ramps over about 4 h before the step instead of changing at
+  the boundary. It also swings dosing harder overall.
+- The limit stands: the schedule body moves each person's level as well as the daily shape. The answer does not turn on it, since
+  class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
+  models overrides.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
@@ -2838,6 +3497,82 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
   bootstrap CIs. Taps add insulin, so each arm is also reported at equal t<70 by the needs dial's exchange rate from
   E68c (TIR per point of t<70, stress case). That correction is approximate and labeled. Results are broken down by
   delay, share and dating.
+- **Result (job 628, 2026-12-07; 1,028 donors with every arm and a weight, weight_cal; the 11 donors that fail
+  compaction dropped). No gain as registered.** `runs/2026-12-07-c54/score.py`, `score.txt`.
+  - **As run:**
+
+    | Case | Arm | Median TIR | vs no taps [95% CI] | t<70 (stock) | t<54 (stock) | newly > 4 % |
+    |---|---|---|---|---|---|---|
+    | central | no taps | 68.3 | — | 2.60 (2.74) | 0.65 (0.67) | 1.8 % |
+    | central | 25 %, +30 min | 67.4 | −0.88 [−1.25, −0.42] | 3.49 | 1.04 | 12.2 % |
+    | central | 100 %, +30 min | 66.3 | −2.03 [−2.68, −1.65] | 5.73 | 1.93 | 40.9 % |
+    | stress | no taps | 65.2 | — | 2.64 (2.64) | 0.70 (0.65) | 3.2 % |
+    | stress | 25 %, +30 min | 64.0 | −1.16 [−1.49, −0.21] | 3.45 | 1.05 | 12.5 % |
+    | stress | 100 %, +30 min | 63.1 | −2.05 [−2.61, −0.99] | 5.67 | 1.93 | 40.5 % |
+    | no entries | no taps | 50.6 | — | 2.92 (2.13) | 0.88 (0.58) | 7.6 % |
+    | no entries | 100 %, +30 min | 52.0 | +1.45 [+0.53, +2.20] | 5.61 | 2.02 | 44.9 % |
+    | no entries | 100 %, +30 min, dated to tap | 53.2 | +2.60 [+1.64, +3.52] | 7.54 | 2.96 | 60.5 % |
+
+  - **At equal t<70**, every arm is below the no-tap stack, in every case. The best stress arm is 25 % at +45 min: 61.5,
+    against 65.2 with no taps and 62.0 for stock. At 50 % or more, lowering needs along E68c's dial does not bring t<70
+    back to stock's within d −0.12. Delay helps slightly, and dating the entry to the tap costs more t<70 than dating it to
+    the meal start.
+  - **Where it goes (`diag/taps_by_type.py`, every meal tapped at +0 min, the 5 h after each meal, tap arm minus no
+    taps).** With no entries:
+    - taps on logged meals: TIR +11.8 points in that window, t<70 +3.9;
+    - taps on unlogged rises: TIR +3.8, t<70 +7.7. A quarter of those rises stay under 200 without a tap, and there a
+      tap costs 9 to 18 points of TIR.
+
+    In own entries, where only rises are tapped: TIR −3.2, t<70 +8.7. A full typical-size entry adds lows even on true
+    meals, and the rise label (a proxy) carries the most harm. C54b separates the two.
+- **C54b (registered 2026-12-07, job 629).** Same stack, meals and engine, every meal, dated to the meal start:
+  - logged meals only at the typical size, +15 and +30 min;
+  - logged meals only at the entry's own grams (no size error), +15;
+  - logged meals only at half the typical size, +15;
+  - every C54 meal (logged plus rises) at half the typical size, +15 and +30.
+
+  Logged-only arms run no entries and half (own entries already see every logged meal, so those taps are all dropped).
+  The half-size all-meal arms run all three. 14 arms × 1,066 donors = 14,924 replays (`taps_b/`, `meals_b.py`,
+  `mk_b.py`). Scored like C54.
+- **C54b result (job 629, 2026-12-07; 1,028 donors, weight_cal).** `runs/2026-12-07-c54/score_b.py`, `score_b.txt`.
+  Median TIR against the no-tap stack, with 95 % CIs. "Equal t<70" moves each person along E68c's needs dial until the
+  case's t<70 equals stock's.
+
+  | Arm (dated to meal start) | No entries, as run | No entries, equal t<70 | Stress, as run | Stress, equal t<70 |
+  |---|---|---|---|---|
+  | logged meals, typical size, +15 | +3.32 [+2.63, +4.10], t<70 3.16 | −0.46 [−1.24, +0.35]* | +0.31 [+0.16, +1.30] | +0.17 [−0.05, +1.06] |
+  | logged meals, own grams, +15 | +6.19 [+5.10, +7.39], t<70 2.40 | **+5.63 [+4.27, +6.53]** | +0.71 [+0.49, +1.71] | **+1.06 [+0.82, +1.99]** |
+  | logged meals, half size, +15 | +0.21 [−0.43, +0.55] | −2.09 [−2.66, −1.49]* | −0.11 [−0.25, +0.26] | −0.02 [−0.14, +0.38] |
+  | all meals, half size, +15 | −0.31 [−0.94, +0.07] | −4.00 [−4.65, −3.36]* | −0.45 [−0.91, +0.48] | −2.95 [−3.43, −1.92] |
+  | C54: all meals, typical size, +15 | +2.44 [+1.59, +3.25], t<70 6.16 | not reached | −1.76 [−2.61, −0.70] | not reached |
+
+  Context for the table:
+  - **No taps:** no entries median 50.6, t<70 2.92, t<54 0.88 (stock 45.4 / 2.13 / 0.58); stress 65.2 / 2.64 / 0.70
+    (stock 62.0 / 2.64 / 0.65).
+  - **\*:** the dial shift is beyond E68c's run range, so the number is extrapolated.
+  - **Own grams, t<54:** 0.69 with no entries and 0.66 in stress, against 0.88 and 0.70 without taps.
+  - **Newly over 4 %, own grams:** 3.9 % with no entries and 1.9 % in stress.
+
+  Reading:
+  - **Size carries the benefit.** The same logged meals entered at a fixed typical size gain nothing at equal t<70. At their
+    own grams they gain 5.6 points with no entries and lower t<70 (2.40 against 2.92). Half-size taps return nothing.
+  - **The rise label added the harm in C54.** Half-size taps on every C54 meal lose 3 to 4 points at equal t<70, where
+    logged meals alone are neutral.
+  - **The stress gain is small because of who taps.** The least-announcing 29 % log few meals, so logged-only taps cover
+    little of their eating. With own grams, that group's median goes 53.2 → 54.7 and t<70 2.26 → 2.10.
+  - **Central:** own entries already see every logged meal, so logged-only arms equal no taps.
+  - **Limits:** logged meals are the announcers' meals, so the no-entry row shows what entries of announcers' meals return
+    with no bolus. Whether non-announcers' unlogged meals behave the same is not measured. Every tap is +15 min.
+- **Where else a size could come from (offline screens, 2026-12-07; `runs/2026-12-07-c54/diag/size_by_*.py`; no run
+  registered).** Mean |error| against the entry's grams, on logged meals:
+  - one typical size: 14.3–14.5 g;
+  - the median in the meal's 3-h or 6-h local block (28 days before the start): 14.0–14.2 g;
+  - the early CGM rise after the meal, on the no-entry replay (unbolused, so the rise a tap would see): within-person
+    Spearman 0.06 / 0.11 / 0.16 at +30 / 45 / 60 min. Sizing by it gives 25–28 g; blended half with the typical size,
+    17–18 g. On field CGM (bolused) the correlation is 0.06–0.08.
+
+  Neither clock time nor the early rise carries the size, so an automatic size is not a candidate. The own-grams gain needs
+  the person's input: an S/M/L choice (C54c) is the next arm, and it waits on Pete.
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
