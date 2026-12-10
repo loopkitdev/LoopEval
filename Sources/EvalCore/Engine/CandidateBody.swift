@@ -56,6 +56,11 @@ struct ICEReplayBody {
     // trace already carries it at the field's glucose; a counterfactual at a different glucose gets the extra
     // -SG·(counter − field) per minute. Zero at identity. 0 = off.
     var glucoseEffectivenessPerMin = 0.0
+    // Glucose-scaled insulin action (research, minimal-model uptake ∝ G): the insulin-difference term is scaled by
+    // min(cap, G_counter / insulinGlucoseRef). insulinGlucoseRef = the field's mean glucose, the level the body ISF
+    // stands for. Zero at identity (the term it scales is). cap 0 = off.
+    var insulinGlucoseScaleCap = 0.0
+    var insulinGlucoseRef = 0.0
     // LOW RESPONSE (research): low-driven upward effects (rescue carbs + physiological rebound) generated
     // where the counterfactual itself goes low (LowResponse.swift); the caller steps it each cycle. nil = off.
     var lowResponse: LowResponseState? = nil
@@ -86,7 +91,9 @@ struct ICEReplayBody {
                 insulinModel: insulinModel,
                 patientInsulinType: patientInsulinType)
             let lrSub = lowResponseSubtract?[Int(nextT.timeIntervalSince1970.rounded())] ?? 0
-            let stepDelta = realBGdelta - lrSub + m[advIdx] * (candPhys - realPhysDelta[advIdx])
+            let gScale = insulinGlucoseScaleCap > 0 && insulinGlucoseRef > 0
+                ? Swift.min(insulinGlucoseScaleCap, Swift.max(0, counter[prevIdx] / insulinGlucoseRef)) : 1.0
+            let stepDelta = realBGdelta - lrSub + gScale * m[advIdx] * (candPhys - realPhysDelta[advIdx])
                 + (lowResponse?.delta(from: prevT, to: nextT) ?? 0) + (highResponse?.delta(from: prevT, to: nextT) ?? 0)
             // Counter-regulation (glucagon/epinephrine) is a BG velocity that ramps with depth
             // below onset, capped. It integrates at the step cadence: an interval spanning a

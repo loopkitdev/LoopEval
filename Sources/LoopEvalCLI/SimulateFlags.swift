@@ -312,6 +312,9 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
     var glucoseEffectiveness: Double? = nil
 
+    @Option(name: .customLong("insulin-glucose-scaling-cap"), help: "Research: scale the counterfactual's insulin-difference effect by min(cap, counter glucose / the field's mean glucose), minimal-model uptake proportional to glucose. Zero at identity. 0 = off (default); 1 = scale down below the mean only.")
+    var insulinGlucoseScalingCap: Double = 0
+
     @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research), in place of --low-response curve's built-in population curve: re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
     var lowResponseModel: String? = nil
 
@@ -897,6 +900,7 @@ extension SimulateCommand {
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
     var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
     var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
+    var insulinGlucoseScalingCap: Double { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }
