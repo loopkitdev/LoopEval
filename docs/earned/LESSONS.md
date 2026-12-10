@@ -34,3 +34,13 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - *B0–B2 on gross ICE with real behavior crash* (t<70 +11 to +19): the person's boluses land on a
      disturbance with no meals in it. The next mechanism is the coupling of disturbance to the
      person's observed actions, ahead of the higher-order observational statistics.
+
+5. **The low response is the second earned mechanism; symmetric noise is not the third (2026-12-10,
+   same bed).** Fitted from ICE in the 2 h after the field's own downward crossings of 70 (taken from
+   the step after the crossing: the crossing step holds the fall itself), fired by the model's own
+   CGM. B0 + event kernels + low response (B0gel) is within about 1 point of the harness replay on
+   lows: t<70 +2.4 / t<54 +1.6 against Rg's +1.45 / +1.2. TIR +1.8, mean −7. Adding symmetric
+   Gaussian noise on top fails every time (B1, B2a, and B2r, an AR(1) on the residual after the
+   kernels): t<70 +13, because the residual (15-min SD 63 mg/dL/h, phi 0.75 per 5 min) still
+   holds the unannounced meals, which are one-signed pulses. The next mechanism is a positive pulse
+   process for unannounced rises, with only a small symmetric remainder.

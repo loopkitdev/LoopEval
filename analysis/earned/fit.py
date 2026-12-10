@@ -64,7 +64,36 @@ def event_kernels(alias, cut, mu):
             out[name] = [0.0] * KER_STEPS; out[f"n_{name}"] = int(len(idx)); continue
         W = np.stack([ice[i:i + KER_STEPS] for i in idx])
         out[name] = np.nan_to_num(np.nanmean(W, 0)).tolist(); out[f"n_{name}"] = int(len(idx))
+    # the low response: mean ICE in the 2 h after each downward crossing of 70 (field CGM, clean)
+    bg = pd.read_parquet(ROOT / "steps" / f"{alias}.parquet", columns=["t1", "bg1"]).set_index("t1").bg1
+    bg = bg[bg.index < cut - pd.Timedelta(days=1)].resample("5min").mean().reindex(g.index).to_numpy()
+    down = np.flatnonzero((bg[1:] < 70) & (bg[:-1] >= 70)) + 1
+    keep, last = [], -10**9
+    for i in down:                                   # one response per episode: 30 min refractory
+        if i - last >= 6 and i + 24 < len(ice):
+            keep.append(i); last = i
+    if len(keep) >= 3:
+        # from the step AFTER the crossing: the crossing step holds the fall itself, not the response
+        out["low"] = np.nan_to_num(np.nanmean(np.stack([ice[i + 1:i + 25] for i in keep]), 0)).tolist()
+    else:
+        out["low"] = [0.0] * 24
+    out["n_low"] = len(keep)
     # the kernels' average contribution per step, to take out of the baseline so the mean isn't counted twice
+    out["low_mean"] = float(out["n_low"] * np.sum(out["low"]) / max(np.isfinite(ice).sum(), 1))
+    # residual after the kernels, at their real events: AR(1) fitted on 15-min means (sensor-scale noise averaged out)
+    pl = np.zeros(len(ice) + 48)
+    for ev, k in ((ent, out["entry"]), (cor, out["corr"])):
+        for i in np.flatnonzero(ev):
+            pl[i:i + len(k)] += k
+    for i in keep:
+        pl[i + 1:i + 1 + len(out["low"])] += out["low"]
+    r = ice - pl[:len(ice)]
+    r = r - np.nanmean(r)
+    r15 = pd.Series(r).groupby(np.arange(len(r)) // 3).mean().to_numpy()
+    a, b = r15[:-1], r15[1:]
+    ok = np.isfinite(a) & np.isfinite(b)
+    phi15 = float(np.clip(np.corrcoef(a[ok], b[ok])[0, 1], 0, 0.99))
+    out["res_phi5"] = phi15 ** (1 / 3); out["res_sd"] = float(np.nanstd(r15)); out["res_sd5"] = float(np.nanstd(r))
     out["pulse_mean"] = float((out["n_entry"] * np.sum(out["entry"]) + out["n_corr"] * np.sum(out["corr"]))
                               / max(np.isfinite(ice).sum(), 1))
     return out

@@ -11,8 +11,12 @@ Rungs (params JSON from `earned.fit`, one entry per alias):
     B0   N = mu                                   constant
     B1   N ~ i.i.d. from the fitted marginal       (inverse-CDF on 101 quantiles)
     B2a  N = mu + AR(1) Gaussian, per-step phi and SD matched to the 5-min series
+    B2r  N = mu + AR(1) on the residual after the event and low-response kernels (needs "el"), fitted on
+         15-min means
   A trailing "e" (B1ge, ...) adds event kernels: the mean ICE in the 4 h after each of the person's
   carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
+  A trailing "l" (B0gel, ...) adds the low response: the mean ICE in the 2 h after the field's downward
+  crossings of 70, fitted before the window, fired when the MODEL's CGM crosses 70 (30 min refractory).
   A trailing "g" (Rg, B0g, B1g, B2ag) models GROSS ICE instead, and the run passes the person's real carb
   entries and manual boluses through as observed inputs (no --plant-behavior).
     R    the measured net disturbance replayed at its own times: the harness check (with the real
@@ -43,6 +47,8 @@ STEP_H = 5 / 60
 
 class Body:
     def __init__(self, alias, rung, par, seed):
+        self.lowresp = rung.endswith("l")                # + the low response, triggered by the model's own CGM
+        rung = rung[:-1] if self.lowresp else rung
         self.events = rung.endswith("e")                 # + event kernels at the person's observed actions
         rung = rung[:-1] if self.events else rung
         self.gross = rung.endswith("g")
@@ -53,6 +59,11 @@ class Body:
         if self.events:                                   # the baseline carries what the kernels don't
             pm = kern["pulse_mean"]
             par["mu"] -= pm; par["q"] = [v - pm for v in par["q"]]
+        if self.lowresp:
+            lm = kern["low_mean"]
+            par["mu"] -= lm; par["q"] = [v - lm for v in par["q"]]
+            par["res_phi5"] = kern["res_phi5"]; par["res_sd"] = kern["res_sd"]
+            self.low_k = np.asarray(kern["low"]); self.low_buf = {}; self.last_low = None; self.prev_cgm = None
         self.alias, self.rung, self.p = alias, rung, par
         P = pd.read_csv(ROOT / "persons.csv").set_index("alias")
         self.isf = float(P.isf_tdd[alias])
@@ -80,7 +91,7 @@ class Body:
             dis = dis[dis.reason != "manual_temp"]
         self.out = [(_ts(a), _ts(b)) for a, b in zip(dis.start, dis.end)]
         self.rng = np.random.default_rng(seed)
-        self.t = None; self.bg = None; self.running = None; self.x = 0.0
+        self.t = None; self.bg = None; self.running = None; self.x = 0.0; self.step_i = 0
         self.log = []
 
     def _start(self, t0):
@@ -123,6 +134,13 @@ class Body:
             k = max(1, int(round(dt_h / STEP_H)))
             u = self.rng.random(k)
             return float(np.mean(np.interp(u, np.linspace(0, 1, len(p["q"])), p["q"])))
+        if self.rung == "B2r":                     # residual AR(1), fitted after the kernels at the 15-min scale
+            k = max(1, int(round(dt_h / STEP_H)))
+            acc = 0.0
+            for _ in range(k):
+                self.x = p["res_phi5"] * self.x + self.rng.normal(0, p["res_sd"] * np.sqrt(1 - p["res_phi5"] ** 2))
+                acc += self.x
+            return p["mu"] + acc / k
         if self.rung == "B2a":
             k = max(1, int(round(dt_h / STEP_H)))
             acc = 0.0
@@ -156,10 +174,22 @@ class Body:
                 else:
                     a = self.ins.absorbed(self.t, t)
                     n = self._n(dt_h, t)
+                    if self.lowresp:
+                        k5 = int(round(dt_h / STEP_H)) or 1
+                        n += sum(self.low_buf.pop(j, 0.0) for j in range(self.step_i, self.step_i + k5)) / k5
+                        self.step_i += k5
                     if self.pulse is not None:
                         w = self.pulse[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t]
                         n += float(w.mean()) if len(w) else 0.0
                     self.bg = float(np.clip(self.bg + n * dt_h - self.isf * a, 20.0, 600.0))
+                if self.lowresp and not self._disrupted(t):
+                    cgm = min(max(self.bg, LOW), HIGH)
+                    if (self.prev_cgm is not None and cgm < 70 <= self.prev_cgm
+                            and (self.last_low is None or (t - self.last_low).total_seconds() >= 1800)):
+                        for j, v in enumerate(self.low_k):       # the response starts with the next step
+                            self.low_buf[self.step_i + j] = self.low_buf.get(self.step_i + j, 0.0) + v
+                        self.last_low = t
+                    self.prev_cgm = cgm
                 self.log.append((t, dt_h * 60, n, self.bg, self.ins.iob(t)))
                 self.t = t
             out.append(min(max(self.bg, LOW), HIGH))
