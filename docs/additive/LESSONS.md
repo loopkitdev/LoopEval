@@ -10860,3 +10860,30 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      (stock / gr2); over the needs dial +2.0 / +1.7, +0.9 / +0.6, +0.2 / −0.3, −0.1 / −0.1. **Trap met:** an arm
      queued on another machine "for speed" (10 min assumed, 2 min actual) splits arms from their control; time one arm
      before splitting. Scorers: `nub_score.py`, `dial_ablate.py`, `field_excins.py`, `twin_excins.py`.
+
+829. **On replay's change scoreboard the twins size the low tail of an EDIT about right and overstate a strategy
+     SWITCH's low tail far less than replay, although near lows they defend LESS than their donors** (TIDEPOOL-221 /
+     224, job 663, `runs/2026-12-10-additive-scoreboard/`). Each scoreboard event's nr5 twin (`templates_pilot_resid_nr2`,
+     tree def15a04, `arm3.py` relative settings / forced strategy, 3 seeds, days 2–14 of CGM) for 113 of 123 events
+     (10 donors have no template); replay v3 restricted to the same 113. Two size measures, 1 = right:
+     the scoreboard's coefficient (field change on predicted, need shift as covariate) and the DIRECTION CONTRAST
+     (field mean difference between the two directions ÷ predicted), with a 90% bootstrap interval.
+     | edits (75) | coef add / replay | r add / replay | contrast add / replay |
+     |---|---|---|---|
+     | TIR | 0.59 / 1.14 | 0.32 / 0.50 | 2.29 / 2.17 |
+     | p50 | 0.66 / 0.81 | 0.43 / 0.50 | 1.58 / 1.40 |
+     | p2 | 0.54 / 0.28 | 0.36 / 0.29 | 0.77 [0.06, 1.50] / 0.47 |
+     | t70 | 0.37 / 0.26 | 0.25 / 0.33 | **1.36 [0.65, 2.41] / 0.63** |
+     Switches (38): contrast t70 0.14 / 0.04, p2 0.26 / 0.08, p50 0.95 / 0.67 — both overstate the switch low tail,
+     replay ~3–4x more; the twins' switch middle is right-sized. (1) **The coefficient mixes rank with size**: it is
+     about size x r x (field SD / predicted SD), so at r 0.25 a right-sized tool reads ~0.4. The twins' edit t70
+     coefficient 0.37 sits beside a contrast of 1.36 (L 821's structural 1.40 on 580 e-pool edits, the same answer);
+     quote the contrast for size, r for ranking. (2) Ranking: the twins trail replay on every edit row but p2, as in
+     L 824. (3) **Near lows** (eda's `near_lows.py` definitions, unchanged, on 168 nr5 twins x 28 d from job 561,
+     paired on 76 donors): of fast falls through 90, cross 70 45% vs donors 40%; held by an unlogged ICE rise 21% vs
+     30% (0.40 vs 0.51 of held); held with no rise 18% vs 14%; crossings with logged carbs 30% vs 22%; ICE onset +20
+     vs +20 min; low duration 25 / 60 vs 20 / 49 min (median / p90). The unlogged-hold share is not carried from the
+     donor (twin-donor rho 0.11) and is not even a stable trait within a twin (split-half 0.12, donors 0.66), as L 822
+     found for the pre-emptive draws. So the twins' sized low tail does NOT come from a stronger behavioral defense;
+     which part of the body supplies it is not measured here. Script trap: concurrent seeds of one event shared
+     `template.csv` and 28 of 678 runs read it half-written; `arm3.py` now writes `template_<seed>.csv`.
