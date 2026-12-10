@@ -936,6 +936,8 @@ extension EvaluationEngine {
             var baselineRC = Double.nan
             var baselineDiscrepancy = Double.nan
             var baselinePredCurve: [Double] = []
+            // The low-response model may read each arm's forecast (anticipation source "forecast"): keep the curves then too.
+            let lowResponseReadsForecast = (lrState?.usesForecast ?? false) || (hrState?.usesForecast ?? false)
             if let baselineInput = baselineBuilder.buildInput(at: t, decisionAnchor: t) {
                 let br = baselineEngine.step(EngineStepRequest(
                     t: t,
@@ -952,7 +954,7 @@ extension EvaluationEngine {
                 baselineTempAction = br.tempAction
                 Self.writeAlgorithmInput(br.algorithmInputFixture, dir: baselineConfig.algorithmInputExportDir, t: t, arm: "baseline")
                 baselineEventualBG = br.prediction.glucose.last?.quantity.doubleValue(for: mgdlUnit) ?? .nan
-                if baselineConfig.exportForecastCurve {
+                if baselineConfig.exportForecastCurve || lowResponseReadsForecast {
                     baselinePredCurve = br.prediction.glucose.map { $0.quantity.doubleValue(for: mgdlUnit) }
                 }
                 baselineIOB = br.prediction.activeInsulin ?? .nan
@@ -1284,7 +1286,7 @@ extension EvaluationEngine {
                     }
                 }
                 candidateEventualBG = result.prediction.glucose.last?.quantity.doubleValue(for: mgdlUnit) ?? .nan
-                if baselineConfig.exportForecastCurve {
+                if baselineConfig.exportForecastCurve || lowResponseReadsForecast {
                     candidatePredCurve = result.prediction.glucose.map { $0.quantity.doubleValue(for: mgdlUnit) }
                 }
                 candidateIOB = result.prediction.activeInsulin ?? .nan
