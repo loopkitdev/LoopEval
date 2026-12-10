@@ -14,14 +14,15 @@ field changes around dates with no event: the noise floor). A covariates file (e
 need-shift covariate: the change in mean ICE between the windows. People mostly edit settings because their
 needs changed, so the regression controls for it.
 
-A prediction file has `event_id` and any of `pred_<metric>` for metrics TIR, t70, t54, mean, p2, p5, p10, p25,
-p50 (glucose quantiles, mg/dL): predicted after minus before. Predict each event however the simulator does it;
+A prediction file has `event_id` and any of `pred_<metric>` for metrics TIR, t70, t54, mean, lbgi, auc70 (mean depth
+below 70), p2, p5, p10, p25, p50 (glucose quantiles, mg/dL): predicted after minus before. Predict each event however the simulator does it;
 the replay harness averages the two windows, each run on both settings.
 
 `score` prints, per metric: the coefficient of field change on predicted change (1 = right-sized, below 1 = the
 simulator overstates the change), with d_ice in the regression when present and a person-cluster bootstrap 90%
-interval; r; mean absolute error against "no change"; and, for t70, the split by direction (more vs less
-insulin). Field definitions: CGM from glucose.json, the first 6 h of each window dropped (a simulator's burn-in),
+interval; r; mean absolute error against "no change"; the direction contrast (field mean difference between the two
+directions over the predicted one: it doesn't fold in r, so a right-sized but noisy tool still reads 1); and, for the
+low-side metrics, the split by direction and, for edits, by implied insulin change below or above 20%. Field definitions: CGM from glucose.json, the first 6 h of each window dropped (a simulator's burn-in),
 disruption intervals (disruptions.csv) excluded, at least one day of readings per window.
 """
 from __future__ import annotations
@@ -33,7 +34,8 @@ import numpy as np
 import pandas as pd
 
 D1 = pd.Timedelta(days=1)
-METRICS = ["TIR", "t70", "t54", "mean", "p2", "p5", "p10", "p25", "p50"]
+METRICS = ["TIR", "t70", "t54", "mean", "lbgi", "auc70", "p2", "p5", "p10", "p25", "p50"]
+LOWSIDE = ["t70", "lbgi", "auc70"]
 DATA_ROOT = Path(os.environ.get("LOOPEVAL_DATA", Path.home() / ".loop-eval/ice_v32/full"))
 
 
@@ -68,8 +70,16 @@ def field_stats(root: Path, alias: str, w0: pd.Timestamp, w1: pd.Timestamp) -> d
         x = x[keep]
     if len(x) < 288:
         return None
-    v = x.values
-    r = {"TIR": 100 * ((v >= 70) & (v <= 180)).mean(), "t70": 100 * (v < 70).mean(), "t54": 100 * (v < 54).mean(), "mean": v.mean()}
+    return glucose_metrics(x.values)
+
+
+def glucose_metrics(v) -> dict:
+    """The scoreboard's metrics of one window's glucose (mg/dL, 5-min samples). lbgi: Kovatchev's low blood glucose
+    index; auc70: mean depth below 70 (mg/dL, averaged over all samples)."""
+    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    f = 1.509 * (np.log(np.clip(v, 10, None)) ** 1.084 - 5.381)
+    r = {"TIR": 100 * ((v >= 70) & (v <= 180)).mean(), "t70": 100 * (v < 70).mean(), "t54": 100 * (v < 54).mean(),
+         "mean": v.mean(), "lbgi": float(np.mean(np.where(f < 0, 10 * f ** 2, 0))), "auc70": float(np.mean(np.clip(70 - v, 0, None)))}
     for q in (2, 5, 10, 25, 50):
         r[f"p{q}"] = float(np.percentile(v, q))
     return r
@@ -84,13 +94,13 @@ def field_change(root: Path, alias: str, day: pd.Timestamp) -> dict | None:
 
 
 def needs_index(e) -> float:
-    """Geometric mean of the insulin-needs ratios a settings edit implies (basal x, ISF /, CR /); > 1 = more insulin."""
-    r = []
+    """Implied insulin change of a settings edit, basal / (ISF x CR) after over before (eda's measure); > 1 = more."""
+    r = 1.0
     for k, inv in (("basal", False), ("isf", True), ("cr", True)):
         b, a = float(e[f"{k}_before"]), float(e[f"{k}_after"])
         if b > 0 and a > 0:
-            r.append(b / a if inv else a / b)
-    return float(np.exp(np.mean(np.log(r)))) if r else np.nan
+            r *= b / a if inv else a / b
+    return r
 
 
 def build(out: Path, edits: Path, clean: Path | None, switches: Path, controls: Path, root: Path, covariates: Path | None):
@@ -169,10 +179,35 @@ def score(events: Path, preds: list[Path], kinds=("edit", "switch")):
                 ns = noise[f"field_d_{m}"].std() if noise is not None and f"field_d_{m}" in noise else np.nan
                 print(f"  {m:6s} {c:+6.2f} [{lo:+6.2f},{hi:+6.2f}] {np.corrcoef(x, y)[0, 1]:+6.2f} {np.abs(y - x).mean():6.2f} "
                       f"{np.abs(y).mean():8.2f} {x.std():8.2f} {y.std():8.2f} {ns:8.2f}")
-            if "pred_t70" in K:
-                print("  t70 by direction:  " + "  ".join(
-                    f"{d} (n {len(g)}): pred {g.pred_t70.mean():+.2f} field {g.field_d_t70.mean():+.2f} ± {g.field_d_t70.sem():.2f}"
-                    for d, g in K.groupby("direction")))
+            dirs = sorted(K.direction.unique())
+            if len(dirs) == 2:
+                hi = "more" if "more" in dirs else "to_autobolus"; lo_ = [d for d in dirs if d != hi][0]
+                def contrast(Z, m):
+                    a, b = Z[Z.direction == hi], Z[Z.direction == lo_]
+                    den = a[f"pred_{m}"].mean() - b[f"pred_{m}"].mean()
+                    return (a[f"field_d_{m}"].mean() - b[f"field_d_{m}"].mean()) / den if den else np.nan
+                rng = np.random.default_rng(2); people = K.alias.unique(); grp = {q: K[K.alias == q] for q in people}
+                cells = []
+                for m in METRICS:
+                    if f"pred_{m}" not in K:
+                        continue
+                    bs = [contrast(pd.concat([grp[q] for q in rng.choice(people, len(people))]), m) for _ in range(1000)]
+                    lo, hi_ = np.nanpercentile(bs, [5, 95])
+                    cells.append(f"{m} {contrast(K, m):+.2f} [{lo:+.2f},{hi_:+.2f}]")
+                print(f"  direction contrast ({hi} - {lo_}, field / predicted; 1 = right-sized):")
+                for i in range(0, len(cells), 4):
+                    print("    " + "   ".join(cells[i:i + 4]))
+            G = K.copy()
+            if kind == "edit" and "needs_index" in G:
+                big = np.abs(np.log(G.needs_index)) >= np.log(1.2)
+                G["group"] = G.direction + np.where(big, " >=20%", " <20%")
+            else:
+                G["group"] = G.direction
+            for m in LOWSIDE:
+                if f"pred_{m}" in G:
+                    print(f"  {m:5s} by group (pred / field ± se):  " + "  ".join(
+                        f"{d} n{len(g)}: {g[f'pred_{m}'].mean():+.3f} / {g[f'field_d_{m}'].mean():+.3f} ± {g[f'field_d_{m}'].sem():.3f}"
+                        for d, g in G.groupby("group")))
 
 
 def main(argv=None):
