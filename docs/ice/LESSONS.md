@@ -4272,3 +4272,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       The meal excess (~0.14 of the 0.36 per mg/dL) is therefore a training-side target: what the meal-start head
       learns from glucose falling at 90–140, which in the field is confounded with pre-boluses and with Loop already
       dosing a rise that the labeler dates later (266).
+275. **Registered before running (2026-12-10): which input makes the meal-start head start more meals at 90–140?**
+    273 put the extra starts in the network's meal head. Teacher-forced on real inputs (mealsens.py, levelsens2's
+    setup: five mu checkpoints, 80 people, last 28 of 60 days), expected meal starts/day by the step's real glucose band
+    under: glucose −10 (bg and its 30-min extrapolation), falling 0.5 mg/dL/min faster (trend and extrapolation),
+    pending insulin +10. In closed loop an insulin-adding edit lowers mean glucose about 11 mg/dL and makes falls
+    steeper. Expected: the trend arm dominates at 90–140 (one-person smoke test: +0.48/day at 90–140 vs +0.06 for
+    glucose −10, +0.03 for pending insulin). If so, the training-side change is the meal head's view of the glucose
+    trend above 90: in the field a labeled start often follows a fall that a pre-bolus or Loop's own dosing caused,
+    or a trough the labeler dates the meal from (comment on v3m10), so the head learns "falling → meal" without the
+    falls causing the meals. Candidate: hide trend and extrapolation from the meal head above 90 mg/dL (rescue
+    behavior below 90 kept), retrained through the mu chain.
