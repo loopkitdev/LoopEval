@@ -153,7 +153,7 @@ episodes). Read any run's configuration from its own `cohort.json`, never from p
 ## Closed directions (do not spend another arm without new evidence)
 
 A1d force shape (`sg_kappa`, smooth form, `sg_g0` 180: total force removed sets the cost, L 640–642, 727); uniform
-`sg_mult` (L 638, 682); `sg_rate` (L 649); `sg_h_lo` (L 634); `ge_order` 3 / 4 (damps the change response, L 656, 676);
+`sg_mult` (L 638, 682); `egp_low_fade` (liver fade below Gb: lows below the donors, change TIR 1.19, L 831); `sg_rate` (L 649); `sg_h_lo` (L 634); `ge_order` 3 / 4 (damps the change response, L 656, 676);
 `act_frag` (L 705; swap for `si_norm` 1.0, never add); `act_k` (L 667, 702); `resid_mult_f` and any rate-driven fast term
 (L 712); `vg` (L 708); `meal_lag`, `ge_beta` (L 591, 595); `unl_mult` as a slow-scale lever (L 681); `ex_up_mult`
 (L 764); `kabs` 0.057 (L 820); `unl_mult` 0.735 (job 559); low-side eating and pump suspends as a glucose defense
