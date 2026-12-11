@@ -277,7 +277,15 @@ from . import cgm_streams as _cgm
 #      and scorers leave it out. Manifest: no_loop_dosing_stretches / _hours, second_app_control_hours (TIDEPOOL-225).
 #  38  pumpSettings snapshots with a zero or empty ISF / carb ratio are skipped (a settings upload caught mid-edit;
 #      twiist p32 2026-11-06 carried a 55-s ISF-0 era). The previous era carries on (TIDEPOOL-227).
-DATA_VERSION = 38
+#  39  twiist (origin com.dekaresearch.twiist), two input fixes (TIDEPOOL-227):
+#      (a) each EDIT of a meal is its own food record sharing the meal's origin id: one entry per id (its last
+#      version), the versions as a carb_revisions chain, each visible from its own save. Kept separately, an edited
+#      meal counted once per version (g14: COB +13 g over twiist's own, +19 g within 4 h of an edited meal).
+#  39  (b) twiist override durations are milliseconds (Loop's are seconds): divided by 1000 for origin
+#      com.dekaresearch.twiist. Read as seconds, each 1-h pre-meal / workout override ran until superseded, so a
+#      lowered target covered most of the month (p43: 984 h of target 82 in 720 h) and replay over-dosed ~2x (TIDEPOOL-227).
+DATA_VERSION = 39
+TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
 
@@ -382,7 +390,8 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
          f"get_json_object(bgTarget,'$.low.$numberDouble') AS tgt_low, "
          f"get_json_object(bgTarget,'$.high.$numberDouble') AS tgt_high, "
          f"CAST(get_json_object(modifiedTime,'$.$date.$numberLong') AS BIGINT) AS mod_ms, "
-         f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms, id "
+         f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms, id, "
+         f"get_json_object(CAST(origin AS STRING),'$.name') AS app "
          # NO id-dedup: Tidepool stores an override as EDIT-VERSIONS sharing one id — it's
          # first uploaded INDEFINITE (duration null), then EDITED with the resolved finite
          # duration when it ends. Keeping rn=1 (oldest _id) drops the finite end → the
@@ -402,7 +411,12 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
     for r in df.itertuples():
         t = int(r.t_ms); key = (t // 1000, r.preset)
         _m = _fin(r.mod_ms); _c = _fin(r.crt_ms)
-        ver = dict(t=t, dur=_fin(r.dur_s),
+        # twiist uploads the duration in MILLISECONDS (a 1-h pre-meal override is 3600000), Loop in seconds:
+        # read as seconds, every twiist override ran ~42 days, i.e. until superseded (v39).
+        _d = _fin(r.dur_s)
+        if _d is not None and getattr(r, "app", None) == TWIIST_ORIGIN:
+            _d = _d / 1000.0
+        ver = dict(t=t, dur=_d,
                    mod=int(_m) if _m is not None else None,
                    crt=int(_c) if _c is not None else None,
                    preset=r.preset,
@@ -1017,7 +1031,9 @@ def _carbs(win, manual_ms):
     import bisect
     f = query(_dedup([f"{_TMS} AS t_ms", "nutrition",
                       "get_json_object(CAST(payload AS STRING), '$.addedDate') AS added_iso",
-                      f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS created_ms"],
+                      f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS created_ms",
+                      "get_json_object(CAST(origin AS STRING),'$.name') AS app",
+                      "get_json_object(CAST(origin AS STRING),'$.id') AS oid"],
                      win, "food"))
     PAIR_WIN = 10 * 60 * 1000   # forward window: the SAVING bolus follows the entry
     POST_BOLUS_DELAY = 10 * 1000  # dosingVisibleDate = saving bolus + 10s (matches NS postBolusVisibilityDelay)
@@ -1110,6 +1126,8 @@ def _carbs(win, manual_ms):
              "grams": round(grams, 1), "_base_vis": base_vis,
              "_added_real_ms": added_real_ms, "_created_ms": created_ms}
         if absorb: e["absorptionTime"] = absorb
+        if getattr(r, "app", None) == TWIIST_ORIGIN and getattr(r, "oid", None):
+            e["_oid"] = r.oid    # twiist: one meal's edits share this id (v39)
         cby[key] = e            # same dict object is appended below; later backfill reflects here
         carbs.append(e)
 
@@ -1132,7 +1150,25 @@ def _carbs(win, manual_ms):
             # No addedDate on any duplicate: keep the paired-bolus/entry-time
             # fallback, gated by the EARLIEST server receive (late-logged entry).
             e["dosingVisibleDate"] = _iso(created)
-    return carbs
+    # twiist uploads every EDIT of a meal as a new food record (same origin id, its own time and grams, created when
+    # saved); kept as separate entries, an edited meal counted once per version (g14 2026-11-06: 60+65+70+85 g for
+    # one meal). Collapse each id to its LAST version and carry the versions as a revision chain (v39), each visible
+    # from its own save; _carb_revisions emits the chain.
+    groups = {}
+    for e in carbs:
+        if e.get("_oid"): groups.setdefault(e["_oid"], []).append(e)
+    drop = set()
+    for vs in groups.values():
+        for e in vs: e.pop("_oid", None)
+        if len(vs) < 2: continue
+        vs.sort(key=lambda e: (_iso_to_ms(e["dosingVisibleDate"]), _iso_to_ms(e["startDate"])))
+        fin = vs[-1]
+        fin["_twiist_revs"] = [dict(visibleFrom=e["dosingVisibleDate"], grams=e["grams"], startDate=e["startDate"],
+                                    **({"absorptionTime": e["absorptionTime"]} if e.get("absorptionTime") else {}))
+                               for e in vs]
+        drop.update(id(e) for e in vs[:-1])
+    for e in carbs: e.pop("_oid", None)
+    return [e for e in carbs if id(e) not in drop]
 
 
 def _carb_revisions(win, carbs):
@@ -1178,6 +1214,11 @@ def _carb_revisions(win, carbs):
     for e in carbs:
         by_sec.setdefault(_iso_to_ms(e["startDate"]) // 1000, []).append(e)
     edited, used = [], set()
+    for e in carbs:   # twiist edit chains from the food records themselves (v39); bolus-screen chains don't re-splice them
+        revs = e.pop("_twiist_revs", None)
+        if revs:
+            used.add(id(e))
+            edited.append(dict(matchStartDate=e["startDate"], revisionKey=f"twiist-edit-{len(edited)}", revisions=revs))
     for k, ch in enumerate(chains):
         if len(ch) < 2:
             continue
