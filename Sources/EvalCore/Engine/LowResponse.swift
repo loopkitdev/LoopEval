@@ -60,6 +60,36 @@ public struct LowResponseModel: Codable, Sendable {
     /// proj = CGM − isf · (IOB − iobBase), clamped at proj ≥ onset − maxDepth. Expected mode only: each step adds
     /// r(counterfactual) − r(field), spread by `kernel` (which should integrate to 1).
     public var hinge: Hinge? = nil
+    /// Event-state defense (opt-in, TIDEPOOL-221): the person treats ONCE per approach, when glucose projected
+    /// `horizonMin` ahead (CGM + horizon x 15-min trend) first passes their trigger level tau ~ N(level, sigma), then
+    /// not again until the projection is back above level + resetAbove. Expected first-passage form, per arm: the
+    /// probability treated so far this episode is Phi((level - running min of the projection) / sigma); each rise of it
+    /// starts that fraction of a treatment of `sizeMgdl` (mg/dL in total, spread by `kernel`). Each step adds the
+    /// counterfactual's treatment mass minus the field's (from the engine's field samples), so zero at identity.
+    /// Unlike a rate curve, a counterfactual that passes the trigger where the field did not gets a whole treatment.
+    /// Takes precedence over `curve` and `hinge`.
+    /// Guaranteed severe-low rescue (opt-in, TIDEPOOL-221), added to whichever form is active: when the
+    /// counterfactual is below `level` AND below the field by more than `margin` (a low the field did not have, so
+    /// its ICE carries no rescue for it), the person treats with `grams` of carbs (x the step's CSF, spread by
+    /// `kernel`), at most once per `refractoryMin`. Zero at identity (counterfactual == field).
+    public var severe: Severe? = nil
+    public struct Severe: Codable, Sendable {
+        public var level: Double
+        public var margin: Double
+        public var grams: Double
+        public var refractoryMin: Double
+    }
+    public var trigger: Trigger? = nil
+    public struct Trigger: Codable, Sendable {
+        public var level: Double        // mg/dL, the person's median trigger (projected glucose at the start of a defense)
+        public var sigma: Double        // mg/dL, within-person spread of the trigger
+        public var sizeMgdl: Double     // glucose added by one treatment, mg/dL in total
+        public var horizonMin: Double   // projection horizon, min
+        public var resetAbove: Double   // mg/dL above level at which the episode ends
+        /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
+        /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
+        public var depthSlope: Double? = nil
+    }
     /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
     /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
     /// baseline (runs/2026-12-05-defense-v2/pushfit). Includes counter-regulation: run with the counter-reg term off.
@@ -119,6 +149,21 @@ public struct LowResponseModel: Codable, Sendable {
     }
     /// The replay default (defense v3, TIDEPOOL-186, 2026-12-08): the population push curve measured across 637 donors
     /// (runs/2026-12-05-defense-v2/pushfit, models/cv/pop.json), expected-difference form, 30-min flat kernel.
+    /// The default body's event-state defense (TIDEPOOL-221, Pete 2026-12-11): one treatment per approach, kernel
+    /// and population trigger fitted on 85 donors (2026-06-01..10-01). Pass the person's own trigger
+    /// (low_response_trigger.json from loopeval_analysis.low_response_trigger) or nil for the population one.
+    public static let populationTriggerValue = Trigger(level: 50.0, sigma: 16.3308, sizeMgdl: 72.25, horizonMin: 15, resetAbove: 20)
+    public static func defaultTrigger(_ trigger: Trigger?) -> LowResponseModel {
+        var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 400, refractoryMin: 5,
+                                 kernel: [0.016916348317003446, 0.023420143042309608, 0.02440982817105685, 0.021467447104998566,
+                                          0.020083641070090783, 0.01856166291523849, 0.0166023184317097, 0.014649284725351971,
+                                          0.013009895828051423, 0.011617272572667998, 0.010270864354376765, 0.0089912934671444],
+                                 doses: [1], seed: 1)
+        m.expected = true
+        m.trigger = trigger ?? populationTriggerValue
+        return m
+    }
+
     public static func populationCurve(utcOffsetMin: Double, utcOffsetTimeline: [[Double]]?) -> LowResponseModel {
         var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 140, refractoryMin: 5, kernel: Array(repeating: 1.0 / 30, count: 6),
                                  doses: [1], seed: 1)
@@ -161,7 +206,9 @@ final class LowResponseState {
     private(set) var started: [(t: Date, grams: Double)] = []
     private var cum: [Double]                                     // cumulative effect per (g × CSF) at k × 5 min
     private var fieldNext = 0
+    private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
     private(set) var gated: [(t: Date, w: Double)] = []
+    private var lastSevere: Date? = nil
 
     init(_ model: LowResponseModel) {
         self.model = model
@@ -220,6 +267,33 @@ final class LowResponseState {
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
               fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
               iob: Double = .nan, fieldIob: Double = .nan) {
+        if let sv = model.severe, bg.isFinite, bg < sv.level, csf.isFinite, csf > 0,
+           !(fieldBg.isFinite && bg >= fieldBg - sv.margin),
+           lastSevere.map({ t.timeIntervalSince($0) >= sv.refractoryMin * 60 }) ?? true {
+            lastSevere = t; active.append((t, sv.grams, csf)); started.append((t, sv.grams * csf))
+        }
+        if let tg = model.trigger {
+            func phi(_ z: Double) -> Double { 0.5 * erfc(-z / 2.squareRoot()) }
+            func mass(_ i: Int, _ g: Double, _ tr: Double) -> Double {
+                guard g.isFinite else { return 0 }
+                let proj = g + tg.horizonMin * (tr.isFinite ? tr : 0)
+                if proj > tg.level + tg.resetAbove { trigState[i] = (.infinity, 0); return 0 }
+                let prevMin = trigState[i].runMin
+                let rm = min(prevMin, proj)
+                let p = phi((tg.level - rm) / max(1, tg.sigma))
+                let dm = max(0, p - trigState[i].pMax)
+                var deeper = 0.0
+                if let k = tg.depthSlope, rm < tg.level {
+                    deeper = k * max(0, min(prevMin, tg.level) - rm) * trigState[i].pMax
+                }
+                trigState[i] = (rm, max(trigState[i].pMax, p))
+                return dm * tg.sizeMgdl + deeper
+            }
+            let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
+            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
+            return
+        }
         if let cv = model.curve {
             let dtH = 5.0 / 60.0
             // With `anticipation` (source: forecast), the person responds to where glucose is heading: the curve is read

@@ -201,10 +201,14 @@ class Parcel:
     entered: bool = False
 
 
-@dataclass
+@dataclass(eq=False)
 class Depot:
     """Subcutaneous insulin from one dose (or the shared basal depot). A fraction `psi` of each
-    arrival takes the formulation's fast route (insulins.py) into plasma at `k_fast`."""
+    arrival takes the formulation's fast route (insulins.py) into plasma at `k_fast`.
+
+    Compared by identity (eq=False): by value, two fresh depots with the same rates are equal, so `infuse`'s
+    `dep not in self.depots` dropped the second of two same-rate boluses given before the first one's insulin
+    arrived, and its units never reached plasma. Only `dose_cv` 0 makes rates repeat (L 830)."""
     kd: float
     ka2: float
     psi: float = 0.0
