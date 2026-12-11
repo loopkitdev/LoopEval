@@ -25,6 +25,8 @@ beside them, unweighted within stratum.
 Writes OUT/rep_weights.csv (alias, cell, dosing, settings, stratum, weight) and
 OUT/rep_weights.json (the targets, their source and the field outcomes).
 Run:  python3 cohort_weights.py [measures.csv]   (default: cohort.csv)
+A screen file (screen_cohort.py --out, e.g. screen_v33.csv) works as the measures: its cells
+are binned here exactly as build.py bins them, and stratum comes from cohort.csv.
 """
 from __future__ import annotations
 
@@ -69,15 +71,25 @@ def weights(c: pd.DataFrame) -> pd.DataFrame:
     return c
 
 
+TWIIST_SHARE = 0.35    # the cohort design's device mix: ~65% Omnipod-class, ~35% twiist (Pete, 2026-12-11)
 CAL = {"lt4": 59.9, "ge4": 72.4}       # Forlenza 2024, 110-target subset, median TIR by bolus half
 TRIM = 5.0                              # cap: a person's weight <= TRIM x the mean weight in their half
 
 
-def calibrate(c: pd.DataFrame) -> pd.Series:
+def calibrate(c: pd.DataFrame, device: bool = False) -> pd.Series:
     """Estimator 2: engagement AND outcome. Within each bolus half one tilt lambda,
-    w_i = (cell target) * exp(lambda * TIR_i) / sum_cell exp(lambda * TIR), so every cell keeps
-    its engagement share while the half's weighted median TIR moves to the reference. Weights
-    above TRIM x the half's mean are capped and the tilt re-solved (5 rounds)."""
+    w_i = (group target) * exp(lambda * TIR_i) / sum_group exp(lambda * TIR), so every group keeps
+    its share while the half's weighted median TIR moves to the reference. Weights above
+    TRIM x the half's mean are capped and the tilt re-solved (5 rounds).
+    A group is a dosing x settings cell. With device=True it is a cell x device group: in a cell
+    holding both devices twiist's target is TWIIST_SHARE of the cell's and the others' the rest,
+    so the tilt is solved jointly with the device mix."""
+    c = c.copy()
+    c["dev"] = c.pump.eq("twiist") if device else False
+    if device:
+        mixed = c.groupby(["dosing", "settings"]).dev.transform("nunique").eq(2)
+        c["target"] = np.where(~mixed, c.target,
+                               c.target * np.where(c.dev, TWIIST_SHARE, 1 - TWIIST_SHARE))
     w = pd.Series(0.0, index=c.index)
     for h, tgt in CAL.items():
         g = c[c.half.eq(h)]
@@ -87,7 +99,7 @@ def calibrate(c: pd.DataFrame) -> pd.Series:
             def wts(lam):
                 e = np.exp(lam * (x - x.mean()) / 10)
                 ww = np.zeros(len(g))
-                for cell, idx in g.groupby(["dosing", "settings"]).indices.items():
+                for cell, idx in g.groupby(["dosing", "settings", "dev"]).indices.items():
                     ww[idx] = g.target.iloc[idx[0]] * e[idx] / e[idx].sum()
                 return np.minimum(ww, cap)
             lo, hi = -20.0, 20.0
@@ -98,7 +110,7 @@ def calibrate(c: pd.DataFrame) -> pd.Series:
                 else:
                     lo = mid
             ww = wts((lo + hi) / 2)
-            ww *= g.target.groupby([g.dosing, g.settings]).first().sum() / ww.sum()
+            ww *= g.target.groupby([g.dosing, g.settings, g.dev]).first().sum() / ww.sum()
             new_cap = TRIM * ww.mean()
             if (ww <= new_cap + 1e-12).all():
                 break
@@ -119,9 +131,38 @@ def outcomes(c: pd.DataFrame, w: np.ndarray) -> dict:
     return o
 
 
+def device_rescale(c: pd.DataFrame, col: str) -> pd.Series:
+    """Within each dosing x settings cell that holds both devices, give twiist TWIIST_SHARE of the
+    cell's weight and everyone else the rest, each group keeping its members' relative weights.
+    A cell holding one device only keeps its weights. Cell totals are unchanged."""
+    w = c[col].astype(float).copy()
+    tw = c.pump.eq("twiist")
+    for _, g in c.groupby("cell"):
+        i_t, i_o = g.index[tw[g.index]], g.index[~tw[g.index]]
+        if len(i_t) and len(i_o):
+            tot = w[g.index].sum()
+            w[i_t] *= TWIIST_SHARE * tot / w[i_t].sum()
+            w[i_o] *= (1 - TWIIST_SHARE) * tot / w[i_o].sum()
+    return w
+
+
+def cells_from_screen(c: pd.DataFrame) -> pd.DataFrame:
+    """Bin a screen file's engagement measures into the dosing × settings cells (build.py's cuts)."""
+    co = pd.read_csv(S.OUT / "cohort.csv", usecols=["alias", "stratum"])
+    c = c.merge(co, on="alias", how="left", validate="1:1")
+    assert c.stratum.notna().all(), "screen holds people cohort.csv does not"
+    c["dosing"] = pd.cut(c.user_boluses_per_day, [-.01, 3, 4, 6, 999],
+                         labels=["<3", "3-4", "4-6", ">6"]).astype(str)
+    c["settings"] = pd.cut(c.settings_sessions_per_30d, [-.01, .001, 3, 1e9],
+                           labels=["none", "1-3", ">3"]).astype(str)
+    return c
+
+
 def main() -> int:
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else S.OUT / "cohort.csv"
     c = pd.read_csv(src)
+    if "dosing" not in c:
+        c = cells_from_screen(c)
     c = c[c.eligible.astype(bool)].reset_index(drop=True) if "eligible" in c else c
     c = weights(c)
     w = c.weight.to_numpy()
@@ -146,7 +187,24 @@ def main() -> int:
                                             **outcomes(c, c.weight_cal.to_numpy())}
     out["by_dosing_weight_cal"] = {k: round(float(g.weight_cal.sum()), 3) for k, g in c.groupby("dosing")}
     c["cell"] = c.dosing + "|" + c.settings
-    c[["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]].sort_values("alias").to_csv(
+    cols = ["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]
+    if "pump" in c:
+        c["weight_dev"] = device_rescale(c, "weight")
+        c["weight_cal_dev"] = calibrate(c, device=True)
+        tw = c.pump.eq("twiist")
+        out["device_rescale"] = {
+            "rule": f"weight_dev: within each cell holding both devices, twiist = {TWIIST_SHARE} of the cell's "
+                    "weight, others the rest, proportional within each group; single-device cells unchanged. "
+                    "weight_cal_dev: estimator 2's tilt re-solved over cell x device groups with those targets",
+            "twiist_share": {k: round(float(c.loc[tw, k].sum()), 3)
+                             for k in ("weight", "weight_cal", "weight_dev", "weight_cal_dev")},
+            "weight_dev": outcomes(c, c.weight_dev.to_numpy()),
+            "weight_cal_dev": outcomes(c, c.weight_cal_dev.to_numpy()),
+            "by_device": {d: {k: outcomes(c[c.pump.eq("twiist") == (d == "twiist")].reset_index(drop=True),
+                                          c.loc[c.pump.eq("twiist") == (d == "twiist"), k].to_numpy())
+                              for k in ("weight_dev", "weight_cal_dev")} for d in ("twiist", "other")}}
+        cols += ["weight_dev", "weight_cal_dev", "pump"]
+    c[cols].sort_values("alias").to_csv(
         S.OUT / "rep_weights.csv", index=False)
     (S.OUT / "rep_weights.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
