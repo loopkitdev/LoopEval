@@ -3135,7 +3135,7 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
   newly over 4 %; bootstrap 300.
 - **RESULT, static body (job 640, 2026-12-08): on v35 the M2 stack reaches central 67.2 against M2's 68.3.** The numbers
   match E72's on the old exports to within 0.15. 1,028 donors with every arm and a weight. Run dir `runs/2026-12-08-v35bed/`
-  (`score.py`, `score.txt`). Stock class 2 is added when E74 lands.
+  (`score.py`, `score.txt`). Stock class 2 comes from E74 (job 642).
 
   | Arm (class), at stock class 1's t<70 | Case | Median (vs stock) | Mean (vs stock) | t<70 | t<54 | New > 4 % |
   |---|---|---|---|---|---|---|
@@ -3146,6 +3146,9 @@ v35 CGM. The windows are C50's. This is the M2 headline of record on the current
   - The stack minus gr2 standard RC at the same t<70 (median, bootstrap 95 %): central +0.85 [+0.43, +1.76], stress +1.66
     [+1.30, +2.56], no entries +4.28 [+3.28, +5.05]. Slow RC and the needs rule carry the stack's lift; gr2 in class 2 adds
     nothing over stock class 1 at equal t<70.
+  - Stock in class 2 (E74), at stock class 1's t<70 (needs ×0.978 / 0.980 / 0.982): central 64.74 (−1.80 [−2.58, −1.35]),
+    stress 60.36 (−1.60), no entries 44.77 (−0.51); t<54 0.740 / 0.715 / 0.609. Against it, the stack's M2 reading gains
+    +2.5 central, +3.3 stress, +5.0 no entries.
   - t<54 is above stock's for every class-2 arm, by +0.05 to +0.10 in central and stress.
 
 ## E74 · Class 1 → 2 attribution on the v35 bed
@@ -3168,6 +3171,204 @@ is anything not yet on that list.
   30 min), fast rises without entered carbs against the rest; D1 by steps with an ISF change in the last 6 h (override or
   schedule boundary); D5 by steps after a large discrepancy. Dose and TIR deltas in the 3 h after. That D2 under-doses fast
   unannounced rises is the hypothesis under test.
+- **RESULT, static body (job 642, 2026-12-08): D1, mid-absorption ISF, carries the class 1 → 2 gap. D2 and D5 are near zero.**
+  - *Setting:* 69,630 of 70,356 replays. The 726 failures are the 11 donors that fail every replay, all 66 arms each. 1,028
+    donors with every arm and a weight. The identity rerun matches job 640's stock ×1.00 exactly (max |ΔTIR| 0.0000). Run dir
+    `runs/2026-12-08-e74/` (`score.py`, `score.txt`; `m2.py`, `m2.txt`; `diag.py`, `diag.txt`). The body is the static one
+    (pinned engines, flat body ISF per person). Read the numbers as static-body numbers.
+  - *Attribution, at stock class 1's t<70 per case.* Weighted median TIR with bootstrap 95 % (300), and mean t<54 change.
+    Add-one = stock c1 + the change, minus stock c1. Remove-one = the c2 stack minus the stack with that change back at
+    class 1.
+
+    | Change | Case | Add-one ΔTIR | Add-one Δt<54 | Remove-one ΔTIR | Remove-one Δt<54 |
+    |---|---|---|---|---|---|
+    | D1 mid-absorption ISF | central | −1.51 [−2.16, −1.11] | +0.058 | −1.15 [−1.66, −0.79] | +0.064 |
+    | | stress | −1.63 [−2.51, −0.83] | +0.048 | −1.46 [−1.91, −0.92] | +0.049 |
+    | | no entries | −0.28 [−0.98, +0.16] | +0.023 | −1.13 [−1.68, −0.61]* | +0.042 |
+    | D2 gradual-transitions gate | central | −0.08 [−0.33, +0.04] | −0.004 | −0.18 [−0.41, +0.04] | −0.002 |
+    | | stress | −0.11 [−0.41, +0.10] | −0.002 | −0.09 [−0.41, +0.05] | −0.001 |
+    | | no entries | +0.03 [−0.27, +0.09] | −0.002 | −0.38 [−0.92, −0.13]* | +0.019 |
+    | D5 continuous RC decay | central | +0.03 [−0.31, +0.27] | +0.005 | −0.07 [−0.29, +0.23] | +0.014 |
+    | | stress | −0.08 [−0.28, +0.39] | +0.004 | +0.01 [−0.25, +0.34] | +0.014 |
+    | | no entries | +0.03 [−0.25, +0.38] | +0.005 | −0.32 [−0.70, +0.24]* | +0.022 |
+    | All three (stock c2 − stock c1) | central / stress / no entries | −1.80 / −1.60 / −0.51 | +0.066 / +0.056 / +0.031 | | |
+
+    \* With no entries the stack arms sit below their d grid (d −0.11 to −0.13 against a grid floor of −0.06 or −0.12), so
+    these are extrapolated.
+  - *Add-one and remove-one agree* in central and stress: D1 carries the gap, and D2 and D5 are inside ±0.2 with CIs
+    across zero. The three add-ones sum to −1.57 central against −1.80 for all three (stress −1.82 / −1.60, no entries −0.23 /
+    −0.51), so interactions are small. With no entries they disagree: inside the stack D1 costs 1.1, while on stock it costs 0.3.
+    Those stack readings are extrapolated.
+  - *Raw effects at ×1.00* (no re-placement), central: D1 −0.53 TIR at +0.25 t<70; D5 +0.36 TIR at +0.13 t<70 (a slider:
+    nothing left at equal t<70); D2 −0.11 TIR at −0.02 t<70. All three together keep stock's TIR at +0.46 t<70, as in E72.
+  - *Effect on M2.* The figures are at E73's placement: one d, set on the stress case at stock c1's t<70, with newly-over-4 %
+    not binding. The c2 stack reads central 67.21 (+0.67 [+0.03, +1.52]). With D1 back at class 1 (d −0.015) it reads
+    central 68.36 (+1.82 [+1.34, +2.72]), stress 65.06 (+3.11), and no entries 51.22 (+5.94). t<54 is 0.653 / 0.706 / 0.918,
+    against stock's 0.674 / 0.659 / 0.577. Newly over 4 % is 1.8 / 2.9 / 8.8 %. That is M2's 68.3 by 0.06, which is inside
+    the noise: in 62 % of bootstrap resamples it is at or above 68.3.
+  - *Situations,* from paired ×1.00 traces (same person, same inputs). Changed arm minus stock c1, weighted means, in points
+    of the whole window, own entries (no entries in `diag.txt`).
+    - D1: the 35 % of steps within 6 h after an ISF schedule change carry the TIR loss: −0.45 there, +0.04 elsewhere, of
+      −0.41 total. They also carry t<70 at 2.5× the rate per step of the rest (+0.146 against +0.107). Insulin moves little
+      (+0.07 U/day in those windows, −0.04 elsewhere), so the change is in timing, not in amount. Overrides are not applied in
+      these arms, so schedule boundaries are the only ISF changes.
+    - D2: steps within 3 h after a CGM rise > 40 mg/dL between readings (10 % of steps) carry −0.08 of −0.15 TIR, at
+      −0.02 t<70. Insulin there changes by −0.006 U/day. The hypothesis that D2 under-doses fast rises finds no measurable
+      dose effect, and D2 as a whole is not separated from zero at equal t<70.
+    - D5: the change is spread across steps: +0.16 TIR on fast-moving steps (|30-min change| ≥ 30 mg/dL, 27 %), +0.39
+      elsewhere.
+  - *Departures from the registered split:* D2 trips were not filtered to rises without entered carbs. D1 used schedule
+    changes only, since overrides are not applied. D5 used CGM movement as the proxy, because the discrepancy is not in the
+    compact trace.
+  - *Reading:* the class 1 → 2 cost is the mid-absorption ISF change, not the gate or the RC decay. Its loss sits in the
+    hours after a schedule boundary. A hypothesis, untested: the static body's sensitivity is one flat number per person
+    (`--patient-isf`), while the controller's schedule varies by hour. Applying the schedule across absorption would then
+    move forecasts in a way the replayed body does not. If so, part of D1's cost belongs to the body, not to Loop. The test
+    is D1 on a body with time-of-day sensitivity.
+
+## E75 · ISF schedule moved later under class 2
+E74 put the class 1 → 2 cost in D1, mid-absorption ISF. Class 2 values each slice of insulin activity at the ISF in effect when it
+acts, across the whole forecast. So it starts acting on a scheduled ISF step hours ahead: in the E74 traces, dosing ramps up over the
+4 h before the step (`diag_d1time.txt`). Class 1 values each dose at its delivery-time ISF for its lifetime.
+Hypothesis (Pete, 2026-12-09): people tuned their schedules under class 1, which pushes ISF boundaries 1–2 h ahead of the body's
+change. Class 2 then acts on an already-early schedule, which puts it ahead of the body. If so, class 2 with the boundaries moved
+1–2 h later should recover most of what E74 put on D1.
+- **Run (job 653), registered before it ran:** v35 inputs and job 640's / E74's commands, static body, pinned engines, 1,066
+  donors, own, half and no entries, 60,762 replays.
+  - The candidate controller runs the person's own therapy with only the ISF schedule moved L h later (value at t = the old value
+    at t − L), via `--candidate-schedules-json`. The body, basal, CR, targets and limits are unchanged. L = 1 h and 2 h.
+  - Class 1 (stock, job 640's commands) + moved ISF, needs ×0.95 / 1.00 / 1.05: the control, whether the shift helps without D1.
+  - Stock class 1 + D1 (E74's s1D1) + moved ISF, same needs.
+  - The c2 stack (gr2 + slow RC B + the E68c needs rule, job 640's nrB) + moved ISF, d −0.06, −0.03, 0.
+  - Identity: class 1 ×1.00 with an unmoved copy (L = 0), which must match job 640's (smoke run on one donor: exact).
+- **Scoring:** as E74. Each arm placed on its own dial at stock class 1's weighted t<70 per case. Read in central and no
+  entries, stress for the stack.
+  - Primary: stock + D1 at L against stock at L = 0. Does the shift close E74's −1.51 central?
+  - Control: stock at L against L = 0. The claim needs the shift to help D1 clearly more than it helps class 1.
+  - The stack at L at E73's M2 placement against stock class 1.
+  - Weighted median and mean, t<70, t<54, newly over 4 %, bootstrap 300. ×1.00 traces kept for a time course around ISF steps.
+- **What it cannot show:** the body's own timing. The replay body's sensitivity does not follow the clock; the field's timing
+  reaches it only through the inferred counteraction effect (ICE), an additive term fixed to the field's insulin. A gain from the
+  shift says the delay helps on the field's own glucose record, not that it is the body's exact lag. Only ISF moves; carb effects
+  also use ISF, so own-entries arms shift slightly around boundaries too.
+
+## E75b · Class 1 with the ISF schedule moved earlier
+The mirror of E75 (Pete, 2026-12-09). If mid-absorption ISF acts like an earlier schedule, then class 1 (dose-time ISF) on a schedule
+moved earlier should lose about what E74's stock + D1 lost (−1.51 central at equal t<70). The match need not be exact: a shift moves
+the step whole, while class 2 phases the new ISF in over about 4 h along the insulin activity curve.
+- **Run (job 654), registered before it ran:** as E75, 19,188 replays. Class 1 (job 640's stock commands) with only the ISF
+  schedule moved L h earlier (value at t = the old value at t + L), L = 1 h and 2 h, needs ×0.95 / 1.00 / 1.05, own, half and no
+  entries. ×1.00 traces kept.
+- **Scoring:** as E75. Class 1 at −L against class 1 at L = 0, set beside E74's stock + D1 (same placement, same cases). The
+  dosing time course around ISF steps, compared with class 2's from E74.
+- **RESULT (2026-12-09, jobs 653 + 654, static body, 1,028 people with every arm; only the 11 always-failing donors missing;
+  the unmoved copy matches job 640 exactly): moving the ISF schedule does not recover mid-absorption ISF's cost, and class 1
+  loses about equally whether its schedule moves earlier or later.** Median TIR at equal t<70 (bootstrap 95 %), central /
+  stress / no entries (`runs/2026-12-09-e75/score.py`, `score.txt`):
+  - Class 1 + D1 on the moved schedule against the same arm unmoved: 1 h later −0.09 [−0.37, +0.23] / −0.18 / +0.13; 2 h later
+    +0.07 [−0.29, +0.41] / +0.08 / +0.12.
+  - D1's cost with both arms on the moved schedule: 1 h later −1.33 / −1.63 / −0.04; 2 h later −0.92 / −1.23 / +0.04 (E74, unmoved:
+    −1.51 / −1.63 / −0.28). The smaller 2 h figure comes from the class 1 control losing, not from D1 gaining.
+  - Control, class 1 moved later: 1 h −0.27 [−0.59, −0.12] / −0.18 / −0.12; 2 h −0.52 [−0.85, −0.25] / −0.32 / −0.21.
+  - E75b, class 1 moved earlier: 1 h −0.28 [−0.56, +0.02] / −0.23 / −0.13; 2 h −0.52 [−0.87, −0.14] / −0.55 / −0.12, at t<54
+    +0.005 central (D1: +0.058).
+  - The stack at the M2 placement: central 67.21 unmoved, 67.18 at 1 h later, 67.31 at 2 h later; stress 63.61 / 63.60 / 63.66;
+    no entries 49.72 / 50.01 / 50.25; t<54 central 0.721 / 0.732 / 0.732 (stock class 1: 0.674).
+- **Time course** (`diag_time.py`, `diag_time.txt`; own entries, ×1.00, per change in the person's own schedule, minus stock
+  class 1). Class 2's dosing change has the shape and sign of class 1 with its ISF moved about 2 h earlier. Where ISF drops, it
+  adds insulin in the hours before the step and less after; lows rise after the step and highs fall. Its outcome swing is about
+  twice as large: steps < 70 at +2 h after an ISF drop +0.21 against +0.09, and steps > 180 at +2 h after an ISF rise +0.62
+  against +0.37. Class 2 with ISF 2 h later moves the same swing about 2 h later (after an ISF drop, lows still rising at
+  +0.24 at +5 h) rather than removing it.
+- **Reading.** Class 2 does act on a step early, as the hypothesis said. Class 1 losing when its schedule moves either way is what
+  the hypothesis predicts (schedules tuned under class 1 sit where class 1 does best), so it does not count against it; nor
+  does it separate the hypothesis from schedules that simply match the body. Class 2's outcome swing is about twice that of
+  class 1 moved 2 h earlier, so its effective lead may be longer than 2 h; comparing its −1.51 with class 1's −0.52 at 2 h
+  earlier therefore says nothing. The evidence against the hypothesis is that class 2 moved later recovers nothing; E75c
+  extends that to 4 h. The registered limit stands: the body's timing comes only from the field record through ICE. No
+  change to M2.
+
+## E75c · Class 2 with the ISF schedule moved 3–4 h later
+E75 moved class 2's schedule 1–2 h later and recovered nothing. In its time course, though, the 2 h move pushed class 2's
+swing in lows about 2 h later and did not remove it (after an ISF drop, lows were still rising at +5 h). Pete (2026-12-09):
+try 3 and 4 h, in case the lag is longer than 2 h.
+- **Run (job 655), registered before it ran:** as E75, 19,188 replays. Stock class 1 + D1 (E74's s1D1) with only the ISF schedule
+  moved L h later, L = 3 h and 4 h, needs ×0.95 / 1.00 / 1.05, own, half and no entries. ×1.00 traces kept (own and no entries).
+- **Scoring:** as E75, against stock class 1 unmoved and against class 2 timing unmoved (E74's stock + D1), beside E75's 1 h and
+  2 h. If the cost falls with L and reaches class 1 by 4 h, the timing hypothesis gains; if it stays near −1.5, or turns worse,
+  it fails at every lag tested. The E75 class 1 control was not run at 3–4 h; class 1 already loses at 1–2 h either way.
+- **RESULT (2026-12-09, job 655, static body, 1,028 people; only the 11 always-failing donors missing): class 2's cost does
+  not fall with the lag. The timing hypothesis fails at every lag tested, up to 4 h.** Class 2 timing against class 1 unmoved,
+  median TIR at equal t<70 (bootstrap 95 %), schedule moved 0 (E74) / 1 / 2 / 3 / 4 h later (`runs/2026-12-09-e75/score.txt`):
+  - central −1.51 / −1.60 / −1.44 / −1.60 [−2.08, −1.24] / −1.63 [−2.07, −1.22]; t<54 +0.058 / +0.070 / +0.078 / +0.083 / +0.081;
+  - stress −1.63 / −1.81 / −1.55 / −1.35 / −1.37;
+  - no entries −0.28 / −0.16 / −0.17 / −0.37 / −0.45.
+  - Against class 2 unmoved: central −0.09 / +0.07 / −0.09 / −0.12, stress −0.18 / +0.08 / +0.28 / +0.26, every interval
+    spanning zero.
+  - At ×1.00, without re-placing, the cost does shrink with the lag (central −0.53 / −0.35 / −0.16 / −0.14 / −0.05), but t<70 rises
+    with it (+0.25 / +0.32 / +0.36 / +0.39 / +0.41). Moving the schedule later makes class 2 more aggressive, and at equal t<70 that
+    is worth nothing.
+
+## E76 · Mid-absorption ISF (D1) on a time-varying body
+Pete asked, through loopeval (2026-12-09), why D1 loses TIR in replay. D1 exists for safety: when someone starts a more-sensitive
+preset with insulin on board, the insulin already on board is valued as stronger. loopeval's hypothesis: replay can score D1's
+cost but not its benefit. The counterfactual body values the dose difference at one flat calculated ISF all day and ignores
+overrides, while D1 moves insulin across each ISF step (E75's time course). A flat body overvalues D1's extra insulin in resistant
+hours and undervalues the insulin it withholds in sensitive hours, both against D1.
+- **Check 1, override split (E74's ×1.00 traces, static body, no new compute; `runs/2026-12-08-e74/diag_ovr.py`, `diag_ovr2.py`).**
+  D1's change (stock + D1 minus stock), split over steps inside or within 6 h after an override that scales insulin needs, steps
+  within 6 h after a schedule change, and the rest. Overrides are applied to the controller in both arms, from the time they
+  start. Points of all steps, own entries / no entries:
+
+  | Steps | Share | ΔTIR | Δt<70 | Δt<54 |
+  |---|---|---|---|---|
+  | More-sensitive override (factor < 1), in or < 6 h after | 0.138 | +0.17 / +0.32 | +0.19 / +0.12 | +0.083 / +0.055 |
+  | Less-sensitive override (factor > 1) | 0.045 | −0.13 / −0.15 | +0.01 / −0.03 | +0.011 / −0.007 |
+  | < 6 h after a schedule change | 0.282 | −0.38 / −0.32 | +0.06 / −0.04 | +0.024 / −0.012 |
+  | Rest | 0.535 | −0.07 / −0.04 | −0.00 / −0.00 | −0.001 / −0.001 |
+  | All (×1.00, not re-placed) | | −0.41 / −0.19 | +0.25 / +0.05 | +0.117 / +0.035 |
+
+  - Most of D1's TIR loss sits after schedule changes.
+  - Most of its added lows sit in more-sensitive overrides: 644 people use them, with a median length of 1.7 h. By phase, the
+    lows fall from 1 h before the override ends to 6 h after (Δt<70 +0.185 / +0.124 points, Δt<54 +0.083 / +0.057). In the
+    first 2 h after the start, where the safety case applies, D1 changes almost nothing (Δt<70 −0.002 / −0.003).
+  - The end of a more-sensitive override is an ISF drop that the controller sees coming, and D1 doses into it, as at schedule
+    drops.
+- **Check 2, run (job 656), registered before it ran:** v35 inputs, pinned engines. Stock class 1 (job 640's commands) and stock +
+  D1 (E74's s1D1), each with the body's ISF set to the person's configured schedule (`--patient-isf schedule`) in place of the
+  calculated flat ISF; the controller is unchanged. The body values insulin at the ISF in effect when it acts, as D1 does. Needs
+  ×0.95 / 1.00 / 1.05, own and no entries, 1,066 donors, 12,792 replays; ×1.00 traces kept. Smoke run on one donor: runs, and
+  differs from the calculated body.
+- **Scoring:** as E74, each arm placed on its own needs dial at stock class 1's weighted t<70 on the same body. D1's cost on the
+  schedule body (central and no entries; there is no half-entries arm, so no stress case) against its cost on the calculated
+  body (E74: −1.51 / −0.28). Plus t<54, newly over 4 %, and the time course around ISF steps.
+  - If the cost shrinks or reverses, the flat body accounts for it.
+  - If it holds, the cost is in the controller.
+- **What it cannot separate:** the schedule body moves each person's level as well as the daily shape. A shape-only body
+  (calculated level × the schedule's normalized shape) would separate them; that is replay's to build, and is asked for only if
+  the answer turns on it. The schedule body ignores overrides too, so check 1's override windows stay on a body without them.
+- **RESULT (2026-12-09, job 656, 1,028 people with every arm; only the 11 always-failing donors missing): the flat body does
+  not cause D1's cost. On the schedule body D1 costs more.** Median TIR at equal t<70 on the same body (bootstrap 95 %),
+  `runs/2026-12-09-e76/score.py`, `score.txt`:
+
+  | | Calculated body (E74) | Schedule body | Difference |
+  |---|---|---|---|
+  | Central (own entries) | −1.51 [−2.16, −1.11] | −2.09 [−2.71, −1.44] | −0.57 [−0.77, −0.01] |
+  | No entries | −0.28 [−0.98, +0.16] | −0.49 [−1.16, +0.27] | −0.21 [−0.57, +0.61] |
+  | t<54, central / no entries | +0.058 / +0.023 | +0.062 / +0.009 | |
+  | Newly over 4 %, central / no entries | 2.4 / 1.4 % | 4.0 / 2.6 % | |
+
+  - Stock class 1 at ×1.00 barely moves between bodies: central median −0.04, t<70 +0.10; no entries +0.41, t<70 +0.32.
+  - Time course around ISF steps (`diag_time.txt`): D1's dosing change is the same on both bodies. Delivery shifts into the 4 h
+    before each step and out of the 3 h after, and the outcome swing is slightly larger on the schedule body (steps > 180 at
+    +2 h after an ISF rise +0.82 against +0.62).
+- **Reading.** A body that follows each person's schedule, valuing insulin at the ISF in effect when it acts as D1 does, makes D1
+  look no better. The cost is in the controller's response to schedule steps, not in the flat body. On delivery, D1 does make a
+  schedule change "blurrier", in the sense Pete asked about: dosing ramps over about 4 h before the step instead of changing at
+  the boundary. It also swings dosing harder overall.
+- The limit stands: the schedule body moves each person's level as well as the daily shape. The answer does not turn on it, since
+  class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
+  models overrides.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and

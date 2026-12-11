@@ -146,6 +146,9 @@ extension EvaluationEngine {
         // advance math (candidate doses == real ⇒ counter == actual). Requires
         // counterfactualMode.
         cfIdentity: Bool = false,
+        // KNOWN-ANSWER (TIDEPOOL-221): with cfIdentity, the candidate delivers THIS dose list instead of the real one;
+        // the field substrate (ICE) still comes from the real doses. nil = the real doses (the identity test).
+        cfIdentityDoses: [EvalInsulinDose]? = nil,
         // CGM-DRIVEN DECISIONS: trigger one automatic dosing decision per actual
         // CGM sample (the real, irregular ~5-min cadence) instead of a fixed
         // evalStep grid. The loop runs ONLY after a new CGM — never for any other
@@ -199,6 +202,8 @@ extension EvaluationEngine {
         counterRegAbsolute: Bool = false,
         counterRegTauMin: Double = 0,
         glucoseEffectivenessPerMin: Double = 0,
+        insulinGlucoseScaleCap: Double = 0,
+        insulinGlucoseScalePower: Double = 1,
         // CGM-gap re-anchor: across a CGM gap longer than this, the counterfactual
         // has no ground truth and the single big-step physiological advance is
         // unreliable — manual boluses the user gave DURING the gap are in the field
@@ -539,7 +544,7 @@ extension EvaluationEngine {
             // candidate append. The advance then runs on real doses ⇒
             // candPhys == realPhysDelta ⇒ counter == actual (the test).
             if cfIdentity {
-                counterfactualDoses = data.doses.filter {
+                counterfactualDoses = (cfIdentityDoses ?? data.doses).filter {
                     $0.endDate > warmupStart && $0.startDate < interval.end
                 }
             }
@@ -763,6 +768,12 @@ extension EvaluationEngine {
             counterRegAbsolute: counterRegAbsolute, counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: glucoseEffectivenessPerMin,
             lowResponse: lrState, highResponse: hrState, lowResponseSubtract: lowResponseSubtract)
+        if insulinGlucoseScaleCap > 0 {
+            let vals = counterGlucose.map { $0.quantity.doubleValue(for: .milligramsPerDeciliter) }.filter { $0.isFinite }
+            iceBody.insulinGlucoseScaleCap = insulinGlucoseScaleCap
+            iceBody.insulinGlucoseScalePower = insulinGlucoseScalePower
+            iceBody.insulinGlucoseRef = vals.isEmpty ? 0 : vals.reduce(0, +) / Double(vals.count)
+        }
 
         // Pre-compute expected step count for progress reporting
         let totalDuration = max(0, interval.end.timeIntervalSince(evalStart))
@@ -930,6 +941,8 @@ extension EvaluationEngine {
             var baselineRC = Double.nan
             var baselineDiscrepancy = Double.nan
             var baselinePredCurve: [Double] = []
+            // The low-response model may read each arm's forecast (anticipation source "forecast"): keep the curves then too.
+            let lowResponseReadsForecast = (lrState?.usesForecast ?? false) || (hrState?.usesForecast ?? false)
             if let baselineInput = baselineBuilder.buildInput(at: t, decisionAnchor: t) {
                 let br = baselineEngine.step(EngineStepRequest(
                     t: t,
@@ -946,7 +959,7 @@ extension EvaluationEngine {
                 baselineTempAction = br.tempAction
                 Self.writeAlgorithmInput(br.algorithmInputFixture, dir: baselineConfig.algorithmInputExportDir, t: t, arm: "baseline")
                 baselineEventualBG = br.prediction.glucose.last?.quantity.doubleValue(for: mgdlUnit) ?? .nan
-                if baselineConfig.exportForecastCurve {
+                if baselineConfig.exportForecastCurve || lowResponseReadsForecast {
                     baselinePredCurve = br.prediction.glucose.map { $0.quantity.doubleValue(for: mgdlUnit) }
                 }
                 baselineIOB = br.prediction.activeInsulin ?? .nan
@@ -1278,7 +1291,7 @@ extension EvaluationEngine {
                     }
                 }
                 candidateEventualBG = result.prediction.glucose.last?.quantity.doubleValue(for: mgdlUnit) ?? .nan
-                if baselineConfig.exportForecastCurve {
+                if baselineConfig.exportForecastCurve || lowResponseReadsForecast {
                     candidatePredCurve = result.prediction.glucose.map { $0.quantity.doubleValue(for: mgdlUnit) }
                 }
                 candidateIOB = result.prediction.activeInsulin ?? .nan
