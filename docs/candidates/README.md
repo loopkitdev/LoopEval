@@ -3399,15 +3399,38 @@ t<70. Median TIR, per-person minus slow RC, 300-draw person bootstrap. Replay be
 ## E78 · The M2 comparison on the trigger body, with Loop Adaptive per-person
 Pete approved the rescore (2026-12-11, via loopeval). E73's arms move from the static body to replay's default body (power 2 +
 person trigger), with per-person Loop Adaptive (E77) beside them on the same engine.
-- **Run, registered before it ran:** engine main 33bb0c25 (main's Sources as of 481d7fa8), v35 broad bed, E73's 1,066 donors and
+- **Run, registered before it ran:** engine `frontier/trigger-e78` f5bd59d5 (branch kept until E78 is superseded), v35 broad bed, E73's 1,066 donors and
   windows, own / half / no entries. Arms: stock class 1 (needs ×0.90–1.10); gr2 standard RC class 2 (×0.90–1.10); gr2 + slow
   RC B + the E68c needs rule, class 2 (d −0.12 … +0.02); stock class 2 (×0.90–1.10); per-person Loop Adaptive (E77's rule, dial
   g: own 0.80–1.20, half 0.70–1.20, none 0.60–0.90).
-  - Job 722, v37 disruption mask, all arms: 83,148 replays.
-  - Job 723, old mask, stock class 1, the M2 stack and Loop Adaptive only (the headline under the old mask): 51,168 replays.
+  - Job 722, v37 disruption mask, all arms: 83,148 replays. Each replay also keeps its per-step glucose, so the old mask is a
+    rescore (its exclusion applied to the v37 run), not a rerun. Inside the v37-only stretches the run follows field delivery;
+    the old-mask rescore counts those steps without re-simulating them, so it is close to, not identical with, an old-mask run.
+- **Engine.** f5bd59d5 is main 481d7fa8 (body code as 33bb0c25) plus two unpublished branches: loopeval-adaptive 9cc8f7bf (Loop
+  Adaptive's `pl_rc`, `band_k`, `rw_f` params) and sim/needs-rule f5fed685 (`--candidate-needs-rule`, `--candidate-entry-gate`,
+  `--candidate-carb-keep-fraction`, one-tap entries). One merge conflict, two independent blocks in SimulateCommand.swift, kept
+  both. Identity, 4 donors, all bit-equal (TIR, t<70, t<54 within 0.0000): stock, gr2 and stock class 2 against main's
+  pin-33bb0c25 (own and no entries); the same three at half entries and the needs-rule arm, with `--low-response static`,
+  against job 640's pins (d780b8cc, f5fed685); per-person Loop Adaptive against adaptive's job 707 engine (8dec4600).
 - **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
   stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
   no-entry TIR. Body: trigger on every row.
+
+## E79 · M1 on the v33 representative cohort, trigger body
+loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (rep_v33, ETL v39, weights
+`rep_weights.csv` `weight_cal`), the GOALS.md number being the weighted no-entry TIR.
+- **Run, registered before it ran:** job 724, engine `frontier/trigger-e78` f5bd59d5 (as E78), trigger body, 155 of 159
+  donors (4 have no insulin record in the 14 days before the window, so no body ISF), 7,905 replays. Window: each donor's last
+  28 days, ending 2026-10-06 for most. Arms, own and no entries: stock class 1 (no IRC, no GBAF; needs ×0.90–1.10); gr2
+  standard RC class 2; gr2 + slow RC B; slow RC B + the E68c needs rule (d −0.12 … +0.02); per-person Loop Adaptive (E77's
+  rule; g own 0.80–1.20, none 0.60–0.90).
+- **Deployed config** from replay's rep_v33 screen (`rep_v33/screen`): strategy, RC by era over the window, pump increments.
+  87 donors use twiist (DEKA), which uploads no dosing decisions. They run as temp-basal Loop, standard RC, class 1 (Pete,
+  2026-12-11), with a known open residual: replay's forecast and temps run above twiist's on some donors. A donor missing from
+  the screen is an error, never a default.
+- **Scoring:** as E78 (each arm at stock class 1's weighted t<70), weighted by `weight_cal`, 147 donors weighted; the 12
+  ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
+  split twiist against Loop.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
