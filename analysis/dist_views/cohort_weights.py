@@ -25,6 +25,8 @@ beside them, unweighted within stratum.
 Writes OUT/rep_weights.csv (alias, cell, dosing, settings, stratum, weight) and
 OUT/rep_weights.json (the targets, their source and the field outcomes).
 Run:  python3 cohort_weights.py [measures.csv]   (default: cohort.csv)
+A screen file (screen_cohort.py --out, e.g. screen_v33.csv) works as the measures: its cells
+are binned here exactly as build.py bins them, and stratum comes from cohort.csv.
 """
 from __future__ import annotations
 
@@ -119,9 +121,23 @@ def outcomes(c: pd.DataFrame, w: np.ndarray) -> dict:
     return o
 
 
+def cells_from_screen(c: pd.DataFrame) -> pd.DataFrame:
+    """Bin a screen file's engagement measures into the dosing × settings cells (build.py's cuts)."""
+    co = pd.read_csv(S.OUT / "cohort.csv", usecols=["alias", "stratum"])
+    c = c.merge(co, on="alias", how="left", validate="1:1")
+    assert c.stratum.notna().all(), "screen holds people cohort.csv does not"
+    c["dosing"] = pd.cut(c.user_boluses_per_day, [-.01, 3, 4, 6, 999],
+                         labels=["<3", "3-4", "4-6", ">6"]).astype(str)
+    c["settings"] = pd.cut(c.settings_sessions_per_30d, [-.01, .001, 3, 1e9],
+                           labels=["none", "1-3", ">3"]).astype(str)
+    return c
+
+
 def main() -> int:
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else S.OUT / "cohort.csv"
     c = pd.read_csv(src)
+    if "dosing" not in c:
+        c = cells_from_screen(c)
     c = c[c.eligible.astype(bool)].reset_index(drop=True) if "eligible" in c else c
     c = weights(c)
     w = c.weight.to_numpy()
