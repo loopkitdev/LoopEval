@@ -71,15 +71,25 @@ def weights(c: pd.DataFrame) -> pd.DataFrame:
     return c
 
 
+TWIIST_SHARE = 0.35    # the cohort design's device mix: ~65% Omnipod-class, ~35% twiist (Pete, 2026-12-11)
 CAL = {"lt4": 59.9, "ge4": 72.4}       # Forlenza 2024, 110-target subset, median TIR by bolus half
 TRIM = 5.0                              # cap: a person's weight <= TRIM x the mean weight in their half
 
 
-def calibrate(c: pd.DataFrame) -> pd.Series:
+def calibrate(c: pd.DataFrame, device: bool = False) -> pd.Series:
     """Estimator 2: engagement AND outcome. Within each bolus half one tilt lambda,
-    w_i = (cell target) * exp(lambda * TIR_i) / sum_cell exp(lambda * TIR), so every cell keeps
-    its engagement share while the half's weighted median TIR moves to the reference. Weights
-    above TRIM x the half's mean are capped and the tilt re-solved (5 rounds)."""
+    w_i = (group target) * exp(lambda * TIR_i) / sum_group exp(lambda * TIR), so every group keeps
+    its share while the half's weighted median TIR moves to the reference. Weights above
+    TRIM x the half's mean are capped and the tilt re-solved (5 rounds).
+    A group is a dosing x settings cell. With device=True it is a cell x device group: in a cell
+    holding both devices twiist's target is TWIIST_SHARE of the cell's and the others' the rest,
+    so the tilt is solved jointly with the device mix."""
+    c = c.copy()
+    c["dev"] = c.pump.eq("twiist") if device else False
+    if device:
+        mixed = c.groupby(["dosing", "settings"]).dev.transform("nunique").eq(2)
+        c["target"] = np.where(~mixed, c.target,
+                               c.target * np.where(c.dev, TWIIST_SHARE, 1 - TWIIST_SHARE))
     w = pd.Series(0.0, index=c.index)
     for h, tgt in CAL.items():
         g = c[c.half.eq(h)]
@@ -89,7 +99,7 @@ def calibrate(c: pd.DataFrame) -> pd.Series:
             def wts(lam):
                 e = np.exp(lam * (x - x.mean()) / 10)
                 ww = np.zeros(len(g))
-                for cell, idx in g.groupby(["dosing", "settings"]).indices.items():
+                for cell, idx in g.groupby(["dosing", "settings", "dev"]).indices.items():
                     ww[idx] = g.target.iloc[idx[0]] * e[idx] / e[idx].sum()
                 return np.minimum(ww, cap)
             lo, hi = -20.0, 20.0
@@ -100,7 +110,7 @@ def calibrate(c: pd.DataFrame) -> pd.Series:
                 else:
                     lo = mid
             ww = wts((lo + hi) / 2)
-            ww *= g.target.groupby([g.dosing, g.settings]).first().sum() / ww.sum()
+            ww *= g.target.groupby([g.dosing, g.settings, g.dev]).first().sum() / ww.sum()
             new_cap = TRIM * ww.mean()
             if (ww <= new_cap + 1e-12).all():
                 break
@@ -119,9 +129,6 @@ def outcomes(c: pd.DataFrame, w: np.ndarray) -> dict:
         m = c.half.eq(h).to_numpy()
         o[f"tir_median_{h}"] = round(wmedian(c.tir.to_numpy(float)[m], w[m]), 2)
     return o
-
-
-TWIIST_SHARE = 0.35    # the cohort design's device mix: ~65% Omnipod-class, ~35% twiist (Pete, 2026-12-11)
 
 
 def device_rescale(c: pd.DataFrame, col: str) -> pd.Series:
@@ -183,11 +190,12 @@ def main() -> int:
     cols = ["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]
     if "pump" in c:
         c["weight_dev"] = device_rescale(c, "weight")
-        c["weight_cal_dev"] = device_rescale(c, "weight_cal")
+        c["weight_cal_dev"] = calibrate(c, device=True)
         tw = c.pump.eq("twiist")
         out["device_rescale"] = {
-            "rule": f"within each cell holding both devices, twiist = {TWIIST_SHARE} of the cell's weight, "
-                    "others the rest, proportional within each group; single-device cells unchanged",
+            "rule": f"weight_dev: within each cell holding both devices, twiist = {TWIIST_SHARE} of the cell's "
+                    "weight, others the rest, proportional within each group; single-device cells unchanged. "
+                    "weight_cal_dev: estimator 2's tilt re-solved over cell x device groups with those targets",
             "twiist_share": {k: round(float(c.loc[tw, k].sum()), 3)
                              for k in ("weight", "weight_cal", "weight_dev", "weight_cal_dev")},
             "weight_dev": outcomes(c, c.weight_dev.to_numpy()),

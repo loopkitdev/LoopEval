@@ -83,31 +83,45 @@ Per stratum: number of people, total weight (`weight`), and unweighted median TI
 reweight to that mix, keeping all 147. `rep_weights.csv` gains `weight_dev`, `weight_cal_dev` and
 `pump`; `weight` and `weight_cal` are unchanged.
 
-**Rescaling rule.** It is applied separately to `weight` (giving `weight_dev`) and to `weight_cal`
-(giving `weight_cal_dev`):
+**`weight_dev`** rescales `weight`:
 - **Cells with both devices:** in each dosing × settings cell that holds both twiist and non-twiist
   donors, twiist gets **0.35** of the cell's total weight and everyone else 0.65. Each group keeps
   its members' relative weights.
 - **Single-device cells:** keep their weights. Only one cell is affected: 3–4 boluses a day with no
   settings edits, one twiist donor, weight 0.005.
-- **What is preserved:** cell totals, so the engagement targets and the bolus-half split are
-  unchanged.
-- **What is not:** estimator 2's outcome tilt is not re-solved, so its half medians drift slightly
-  off their targets.
 
-Result: twiist carries **0.353** of both new columns. The rule is in `cohort_weights.device_rescale`;
-the outcomes are in `rep_weights.json`, `device_rescale`.
+**`weight_cal_dev`** re-solves estimator 2 jointly with the device mix:
+- **Groups:** the tilt is solved over cell × device groups instead of cells.
+- **Group targets:** in a mixed cell, twiist gets 0.35 of the cell's engagement target and the
+  others 0.65; a single-device cell keeps its target.
+- **Tilt:** within each bolus half, one exponential tilt on field TIR, applied within every group,
+  solved so the half's weighted median TIR meets Forlenza's 59.9 (< 4 boluses a day) and 72.4 (≥ 4).
+  Both figures are manufacturer-reported.
+- **Trim:** each person's weight is capped at 5× their half's mean, and the tilt is re-solved
+  after capping, as in estimator 2.
+
+**What holds in `weight_cal_dev`:**
+- every cell total equals the engagement target;
+- twiist carries exactly 0.35 of every mixed cell and **0.353** overall;
+- the half medians are **59.85** and **72.08**.
+
+No donor in the ≥ 4 half has a TIR between 72.08 and 72.99. A weighted median is always one
+person's value, so 72.08 is the closest the target can be met. Estimator 2 lands on the same value
+for the same reason.
+
+The rule is in `cohort_weights.device_rescale` and `cohort_weights.calibrate(device=True)`; the
+outcomes are in `rep_weights.json`, `device_rescale`.
 
 | Field outcome (real entries) | `weight_dev` | **`weight_cal_dev`** |
 |---|---|---|
-| TIR, weighted median (mean) | 70.3 (69.8) | **68.5** (67.3) |
-| t<70, weighted median (mean) | 1.34 (2.36) | **1.30** (2.33) |
-| t<54, weighted median (mean) | 0.16 (0.40) | **0.16** (0.41) |
-| TIR median, <4 / ≥4 boluses per day | 60.6 / 76.0 | 59.1 / 72.0 |
-| Weighted share with TIR > 70 | 51.4% | 44.1% |
-| Kish effective n | 88 | **80** |
-| Largest weight, × mean | 4.0 | 5.4 |
+| TIR, weighted median (mean) | 70.3 (69.8) | **68.9** (68.0) |
+| t<70, weighted median (mean) | 1.34 (2.36) | **1.34** (2.34) |
+| t<54, weighted median (mean) | 0.16 (0.40) | **0.17** (0.41) |
+| TIR median, <4 / ≥4 boluses per day | 60.6 / 76.0 | **59.85 / 72.08** |
+| Weighted share with TIR > 70 | 51.4% | 46.0% |
+| Kish effective n | 88 | **83** |
+| Largest weight, × mean | 4.0 | 4.8 |
 
 By device, weighted median TIR / t<70 / t<54 under `weight_cal_dev`:
-- **twiist (81):** 72.9 / 1.39 / 0.12;
-- **others (66):** 63.6 / 1.11 / 0.19.
+- **twiist (81):** 73.1 / 1.39 / 0.12;
+- **others (66):** 65.0 / 1.21 / 0.19.
