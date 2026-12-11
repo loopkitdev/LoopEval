@@ -44,3 +44,29 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    kernels): t<70 +13, because the residual (15-min SD 63 mg/dL/h, phi 0.75 per 5 min) still
    holds the unannounced meals, which are one-signed pulses. The next mechanism is a positive pulse
    process for unannounced rises, with only a small symmetric remainder.
+
+6. **Matching the disturbance's size is not enough: generated noise needs glucose feedback (2026-12-10,
+   same bed).** One-signed pulses alone (B3pgel: about 4–9 a day, median 55 mg/dL) overshoot: SD +27,
+   t<70 +7.7. The residual after the kernels isn't sensor noise. Its integrated variance grows faster
+   than linearly out to 8 h, and the B2r noise matches the field's integrated SD at 5 min, 1 h, 4 h and
+   8 h. Yet glucose SD is still +20. The size is right; the coupling is missing. A pull toward the
+   person's mean glucose (N −= ge × (BG − mean BG), residual refitted on the exogenous part at each ge)
+   closes the SD: ge 0.6/h gives +0.7. The field regression of residual ICE on BG is mixed in sign and
+   confounded by dosing, so ge is chosen by closed-loop match (indirect inference), not by regression.
+
+7. **Body sensitivity below ISF_tdd (c × ISF_tdd) is chosen the same way.** Redefining ICE at c
+   (velocity + c × insulin term) shrinks the 8 h integrated disturbance by roughly a third to a half
+   at c = 0.5. Replay is nearly invariant to c (Rg_c75 ≈ Rg), as it should be. On the kernel rung,
+   c = 0.5 puts lows on the field (t<70 +0.1, t<54 +0.2), but the rung is too smooth (TIR +5, SD −7).
+   c and ge trade off; neither is identifiable from field regressions alone.
+
+8. **With the feedback, one-signed rises fix the low tail where symmetric noise could not.**
+   B3pgel_c50_k40: t<70 −0.2, t<54 0.0, B4 gap 1.01. Symmetric noise at the same c and ge still runs
+   t<70 +3.3. The new giveaway is increment kurtosis (84): the fitted rise shape is a 40-min spike,
+   because the excess-run detector cuts long absorption into short pulses.
+   A pooled smooth shape (gamma, peak 45 min, 3 h) plus the remainder (B3srgel_c50_k40) removes
+   that: C2ST 0.979, TIR +1.25, t<70 +0.2, t<54 0.0. Fitting the remainder's AR(1) on the 5-min
+   series instead of 15-min means (B3sfgel_c50_k40) restores the fast moves: increment ACF at 15 min
+   0.31 against the field's 0.28 (was 0.44). Gap ratios B1 1.48, B2 1.98, B3 1.08, B4 1.38; TIR +1.5,
+   t<70 +0.36, t<54 +0.11. Still missing: heavy-tailed increments (kurtosis 0.4 against 2.5) and
+   some of their size (SD 5.0 against 6.4).

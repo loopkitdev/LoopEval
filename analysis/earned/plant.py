@@ -13,10 +13,18 @@ Rungs (params JSON from `earned.fit`, one entry per alias):
     B2a  N = mu + AR(1) Gaussian, per-step phi and SD matched to the 5-min series
     B2r  N = mu + AR(1) on the residual after the event and low-response kernels (needs "el"), fitted on
          15-min means
+    B3p  N = mu + one-signed rises (needs "el"): Poisson onsets at the residual's pulse rate, sizes resampled
+         from the fitted pulses, one mean 3 h shape; B3pr adds the AR(1) remainder after the pulses.
+    B3sf  B3sr with the remainder's AR(1) fitted on the 5-min series instead of 15-min means
+    B3s / B3sr  the same with one pooled smooth shape (gamma, peak 45 min) in place of the fitted one
   A trailing "e" (B1ge, ...) adds event kernels: the mean ICE in the 4 h after each of the person's
   carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
   A trailing "l" (B0gel, ...) adds the low response: the mean ICE in the 2 h after the field's downward
   crossings of 70, fitted before the window, fired when the MODEL's CGM crosses 70 (30 min refractory).
+  A suffix "_kNN" (B2rgel_k20, after any _c) adds glucose-level feedback: N -= NN/100 x (BG - the person's
+  mean field BG) per hour, with the residual's AR(1) refitted on the exogenous part at that strength.
+  A suffix "_cNN" (B0gel_c75) sets the body's sensitivity to NN% of ISF_tdd, with ICE redefined at that
+  sensitivity (velocity + c x the insulin term) for every fitted quantity.
   A trailing "g" (Rg, B0g, B1g, B2ag) models GROSS ICE instead, and the run passes the person's real carb
   entries and manual boluses through as observed inputs (no --plant-behavior).
     R    the measured net disturbance replayed at its own times: the harness check (with the real
@@ -47,6 +55,13 @@ STEP_H = 5 / 60
 
 class Body:
     def __init__(self, alias, rung, par, seed):
+        self.ge = 0.0
+        if "_k" in rung:                                 # glucose-level feedback ge per h (residual refitted at ge)
+            rung, ks = rung.split("_k"); self.ge = int(ks) / 100
+        c = 1.0
+        if "_c" in rung:                                 # body sensitivity c x ISF_tdd (params fitted at the same c)
+            rung, cs = rung.split("_c"); c = int(cs) / 100
+        assert abs(par.get("c", 1.0) - c) < 1e-9, "params were fitted at another c"
         self.lowresp = rung.endswith("l")                # + the low response, triggered by the model's own CGM
         rung = rung[:-1] if self.lowresp else rung
         self.events = rung.endswith("e")                 # + event kernels at the person's observed actions
@@ -63,10 +78,20 @@ class Body:
             lm = kern["low_mean"]
             par["mu"] -= lm; par["q"] = [v - lm for v in par["q"]]
             par["res_phi5"] = kern["res_phi5"]; par["res_sd"] = kern["res_sd"]
+            if self.ge:
+                par["res_phi5"], par["res_sd"] = kern[f"res_k{round(self.ge * 100)}"]; self.bg_ref = kern["bg_ref"]
+            if rung.startswith(("B3p", "B3s")):                    # unannounced rises: their mean comes out of the baseline too
+                par["mu"] -= kern["up_mean"]
+                par.update({k: kern[k] for k in ("up_rate_h", "up_area", "up_shape", "rem_phi5", "rem_sd")})
+                if rung.startswith("B3sf"):               # remainder fitted on the 5-min series
+                    par["rem_phi5"], par["rem_sd"] = kern["rem5_phi"], kern["rem5_sd"]
+                if rung.startswith("B3s"):                # one pooled smooth shape: gamma(k=2), peak 45 min, 3 h
+                    tm = (np.arange(36) + 0.5) * 5
+                    g = tm * np.exp(-tm / 45); par["up_shape"] = (g / (g.sum() * STEP_H)).tolist()
             self.low_k = np.asarray(kern["low"]); self.low_buf = {}; self.last_low = None; self.prev_cgm = None
         self.alias, self.rung, self.p = alias, rung, par
         P = pd.read_csv(ROOT / "persons.csv").set_index("alias")
-        self.isf = float(P.isf_tdd[alias])
+        self.isf = c * float(P.isf_tdd[alias])
         d = ROOT / "full" / alias
         th = json.load(open(d / "therapy.json"))
         self.ins = Insulin(MODELS.get(th.get("insulinType"), RAPID_ACTING_ADULT))
@@ -91,7 +116,7 @@ class Body:
             dis = dis[dis.reason != "manual_temp"]
         self.out = [(_ts(a), _ts(b)) for a, b in zip(dis.start, dis.end)]
         self.rng = np.random.default_rng(seed)
-        self.t = None; self.bg = None; self.running = None; self.x = 0.0; self.step_i = 0
+        self.t = None; self.bg = None; self.running = None; self.x = 0.0; self.step_i = 0; self.up_buf = {}
         self.log = []
 
     def _start(self, t0):
@@ -130,6 +155,20 @@ class Body:
             return getattr(self, "last_r", p["mu"])
         if self.rung == "B0":
             return p["mu"]
+        if self.rung in ("B3p", "B3pr", "B3s", "B3sr", "B3sf"):           # Poisson onsets of one-signed rises, resampled sizes, mean shape
+            k = max(1, int(round(dt_h / STEP_H)))
+            acc = 0.0
+            for j in range(k):
+                i = self.step_i + j
+                if p["up_area"] and self.rng.random() < p["up_rate_h"] * STEP_H:
+                    a = p["up_area"][self.rng.integers(len(p["up_area"]))]
+                    for m, v in enumerate(p["up_shape"]):
+                        self.up_buf[i + m] = self.up_buf.get(i + m, 0.0) + a * v
+                acc += self.up_buf.pop(i, 0.0)
+                if self.rung in ("B3pr", "B3sr", "B3sf"):
+                    self.x = p["rem_phi5"] * self.x + self.rng.normal(0, p["rem_sd"] * np.sqrt(1 - p["rem_phi5"] ** 2))
+                    acc += self.x
+            return p["mu"] + acc / k
         if self.rung == "B1":
             k = max(1, int(round(dt_h / STEP_H)))
             u = self.rng.random(k)
@@ -174,10 +213,12 @@ class Body:
                 else:
                     a = self.ins.absorbed(self.t, t)
                     n = self._n(dt_h, t)
+                    if self.ge:
+                        n -= self.ge * (self.bg - self.bg_ref)
+                    k5 = int(round(dt_h / STEP_H)) or 1
                     if self.lowresp:
-                        k5 = int(round(dt_h / STEP_H)) or 1
                         n += sum(self.low_buf.pop(j, 0.0) for j in range(self.step_i, self.step_i + k5)) / k5
-                        self.step_i += k5
+                    self.step_i += k5
                     if self.pulse is not None:
                         w = self.pulse[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t]
                         n += float(w.mean()) if len(w) else 0.0
