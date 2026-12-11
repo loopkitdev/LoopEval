@@ -75,3 +75,39 @@ Per stratum: number of people, total weight (`weight`), and unweighted median TI
   cross the <4 / ≥4 line.
 - **The headline barely moves:** estimator 2 TIR 69.1 → 68.9, and t<54 0.14 → 0.16. Weighted t<70
   falls from 1.41 to 1.34.
+
+## Device-mix weights: `weight_dev` and `weight_cal_dev` (Pete, 2026-12-11)
+
+87 of the 159 donors are on twiist: 81 of the 147 weighted, carrying 0.55 of `weight` and 0.51 of
+`weight_cal`. The cohort's design aimed at about 65% Omnipod-class and 35% twiist. Pete chose to
+reweight to that mix, keeping all 147. `rep_weights.csv` gains `weight_dev`, `weight_cal_dev` and
+`pump`; `weight` and `weight_cal` are unchanged.
+
+**Rescaling rule.** It is applied separately to `weight` (giving `weight_dev`) and to `weight_cal`
+(giving `weight_cal_dev`):
+- **Cells with both devices:** in each dosing × settings cell that holds both twiist and non-twiist
+  donors, twiist gets **0.35** of the cell's total weight and everyone else 0.65. Each group keeps
+  its members' relative weights.
+- **Single-device cells:** keep their weights. Only one cell is affected: 3–4 boluses a day with no
+  settings edits, one twiist donor, weight 0.005.
+- **What is preserved:** cell totals, so the engagement targets and the bolus-half split are
+  unchanged.
+- **What is not:** estimator 2's outcome tilt is not re-solved, so its half medians drift slightly
+  off their targets.
+
+Result: twiist carries **0.353** of both new columns. The rule is in `cohort_weights.device_rescale`;
+the outcomes are in `rep_weights.json`, `device_rescale`.
+
+| Field outcome (real entries) | `weight_dev` | **`weight_cal_dev`** |
+|---|---|---|
+| TIR, weighted median (mean) | 70.3 (69.8) | **68.5** (67.3) |
+| t<70, weighted median (mean) | 1.34 (2.36) | **1.30** (2.33) |
+| t<54, weighted median (mean) | 0.16 (0.40) | **0.16** (0.41) |
+| TIR median, <4 / ≥4 boluses per day | 60.6 / 76.0 | 59.1 / 72.0 |
+| Weighted share with TIR > 70 | 51.4% | 44.1% |
+| Kish effective n | 88 | **80** |
+| Largest weight, × mean | 4.0 | 5.4 |
+
+By device, weighted median TIR / t<70 / t<54 under `weight_cal_dev`:
+- **twiist (81):** 72.9 / 1.39 / 0.12;
+- **others (66):** 63.6 / 1.11 / 0.19.

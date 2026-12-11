@@ -121,6 +121,24 @@ def outcomes(c: pd.DataFrame, w: np.ndarray) -> dict:
     return o
 
 
+TWIIST_SHARE = 0.35    # the cohort design's device mix: ~65% Omnipod-class, ~35% twiist (Pete, 2026-12-11)
+
+
+def device_rescale(c: pd.DataFrame, col: str) -> pd.Series:
+    """Within each dosing x settings cell that holds both devices, give twiist TWIIST_SHARE of the
+    cell's weight and everyone else the rest, each group keeping its members' relative weights.
+    A cell holding one device only keeps its weights. Cell totals are unchanged."""
+    w = c[col].astype(float).copy()
+    tw = c.pump.eq("twiist")
+    for _, g in c.groupby("cell"):
+        i_t, i_o = g.index[tw[g.index]], g.index[~tw[g.index]]
+        if len(i_t) and len(i_o):
+            tot = w[g.index].sum()
+            w[i_t] *= TWIIST_SHARE * tot / w[i_t].sum()
+            w[i_o] *= (1 - TWIIST_SHARE) * tot / w[i_o].sum()
+    return w
+
+
 def cells_from_screen(c: pd.DataFrame) -> pd.DataFrame:
     """Bin a screen file's engagement measures into the dosing × settings cells (build.py's cuts)."""
     co = pd.read_csv(S.OUT / "cohort.csv", usecols=["alias", "stratum"])
@@ -162,7 +180,23 @@ def main() -> int:
                                             **outcomes(c, c.weight_cal.to_numpy())}
     out["by_dosing_weight_cal"] = {k: round(float(g.weight_cal.sum()), 3) for k, g in c.groupby("dosing")}
     c["cell"] = c.dosing + "|" + c.settings
-    c[["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]].sort_values("alias").to_csv(
+    cols = ["alias", "cell", "dosing", "settings", "stratum", "weight", "weight_cal"]
+    if "pump" in c:
+        c["weight_dev"] = device_rescale(c, "weight")
+        c["weight_cal_dev"] = device_rescale(c, "weight_cal")
+        tw = c.pump.eq("twiist")
+        out["device_rescale"] = {
+            "rule": f"within each cell holding both devices, twiist = {TWIIST_SHARE} of the cell's weight, "
+                    "others the rest, proportional within each group; single-device cells unchanged",
+            "twiist_share": {k: round(float(c.loc[tw, k].sum()), 3)
+                             for k in ("weight", "weight_cal", "weight_dev", "weight_cal_dev")},
+            "weight_dev": outcomes(c, c.weight_dev.to_numpy()),
+            "weight_cal_dev": outcomes(c, c.weight_cal_dev.to_numpy()),
+            "by_device": {d: {k: outcomes(c[c.pump.eq("twiist") == (d == "twiist")].reset_index(drop=True),
+                                          c.loc[c.pump.eq("twiist") == (d == "twiist"), k].to_numpy())
+                              for k in ("weight_dev", "weight_cal_dev")} for d in ("twiist", "other")}}
+        cols += ["weight_dev", "weight_cal_dev", "pump"]
+    c[cols].sort_values("alias").to_csv(
         S.OUT / "rep_weights.csv", index=False)
     (S.OUT / "rep_weights.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
