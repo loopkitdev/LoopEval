@@ -3416,6 +3416,22 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
   stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
   no-entry TIR. Body: trigger on every row.
 
+## E79 · M1 on the v33 representative cohort, trigger body
+loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (rep_v33, ETL v39, weights
+`rep_weights.csv` `weight_cal`), the GOALS.md number being the weighted no-entry TIR.
+- **Run, registered before it ran:** job 724, engine `frontier/trigger-e78` f5bd59d5 (as E78), trigger body, 155 of 159
+  donors (4 have no insulin record in the 14 days before the window, so no body ISF), 7,905 replays. Window: each donor's last
+  28 days, ending 2026-10-06 for most. Arms, own and no entries: stock class 1 (no IRC, no GBAF; needs ×0.90–1.10); gr2
+  standard RC class 2; gr2 + slow RC B; slow RC B + the E68c needs rule (d −0.12 … +0.02); per-person Loop Adaptive (E77's
+  rule; g own 0.80–1.20, none 0.60–0.90).
+- **Deployed config** from replay's rep_v33 screen (`rep_v33/screen`): strategy, RC by era over the window, pump increments.
+  87 donors use twiist (DEKA), which uploads no dosing decisions. They run as temp-basal Loop, standard RC, class 1 (Pete,
+  2026-12-11), with a known open residual: replay's forecast and temps run above twiist's on some donors. A donor missing from
+  the screen is an error, never a default.
+- **Scoring:** as E78 (each arm at stock class 1's weighted t<70), weighted by `weight_cal`, 147 donors weighted; the 12
+  ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
+  split twiist against Loop.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
