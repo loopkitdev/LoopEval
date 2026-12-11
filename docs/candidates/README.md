@@ -3396,6 +3396,19 @@ t<70. Median TIR, per-person minus slow RC, 300-draw person bootstrap. Replay be
 - **Next (waits on Pete's go for the trigger-body M2 rescore):** run per-person Loop Adaptive as an arm beside frontier's
   references on the trigger body, v37 mask.
 
+## E78 · The M2 comparison on the trigger body, with Loop Adaptive per-person
+Pete approved the rescore (2026-12-11, via loopeval). E73's arms move from the static body to replay's default body (power 2 +
+person trigger), with per-person Loop Adaptive (E77) beside them on the same engine.
+- **Run, registered before it ran:** engine main 33bb0c25 (main's Sources as of 481d7fa8), v35 broad bed, E73's 1,066 donors and
+  windows, own / half / no entries. Arms: stock class 1 (needs ×0.90–1.10); gr2 standard RC class 2 (×0.90–1.10); gr2 + slow
+  RC B + the E68c needs rule, class 2 (d −0.12 … +0.02); stock class 2 (×0.90–1.10); per-person Loop Adaptive (E77's rule, dial
+  g: own 0.80–1.20, half 0.70–1.20, none 0.60–0.90).
+  - Job 722, v37 disruption mask, all arms: 83,148 replays.
+  - Job 723, old mask, stock class 1, the M2 stack and Loop Adaptive only (the headline under the old mask): 51,168 replays.
+- **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
+  stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
+  no-entry TIR. Body: trigger on every row.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.
