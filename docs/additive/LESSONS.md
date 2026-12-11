@@ -10918,3 +10918,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    dataclass, so `infuse`'s `dep not in self.depots` dropped a second same-rate bolus given before the first one's
    insulin arrived; its units never reached plasma. Only `dose_cv` 0 repeats rates (a micro arm read +43 mg/dL);
    `eq=False` fixes it, and 456 production-setting runs are unchanged by it.
+
+831. **Insulin's apparent strength by glucose band, and a liver-suppression fade below Gb: the twins already carry the
+   confound Pete described, and fading the liver arm at lows is declined (TIDEPOOL-233; job 721 on simbox;
+   `runs/2026-12-11-additive-isf-by-glucose`, tree fcc0f0db + `fade.patch`).** (1) **Apparent ISF by band** (`isfband.py`:
+   30-min quiet blocks, within person x band slope of glucose change on insulin absorbed x settings ISF, relative to
+   100-130, person bootstrap). Donors 0.22 / 0.80 / 1.00 / 1.29 / 1.37 / 1.20 / 0.69 for 40-80 ... 250-400; twins
+   0.49 / 0.73 / 1.00 / 1.14 / 1.06 / 0.95 / 1.25. With truth: removing carb appearance alone takes the twins' 40-80 band
+   0.49 -> 1.05 (rescue carbs make insulin look weak at lows); removing carbs and scaling by the sensitivity state
+   recovers the body's chemistry (1.09 ... 1.57 against chem 0.90 ... 1.48). The sensitivity state falls 1.18 -> 0.53
+   from the lowest to the highest band (post-prandial, fat, circadian, lifestyle components; `si_hyper` small), so true
+   strength (chem x si) is nearly flat, 0.99 -> 0.82: the confound is in the twins and cancels the chemistry. Twins match
+   the field from 80 to 250; below 80 and above 250 the twins' insulin looks ~2x stronger than the field's, and on
+   donors rescue, counter-regulation and chemistry cannot be told apart. (2) **`egp_low_fade` 1** (below Gb, insulin's
+   suppression of EGP above basal scales by G/Gb; off by default, calibration-neutral; G1 bit-identical at 0, G2 112/112
+   people differ). 10 paired draws: tier 1 +0.066 [+0.053, +0.081] worse, score +0.033 [+0.027, +0.041] worse; lows/day
+   -0.17, t70 -0.35 [-0.44, -0.25], t54 -0.10, TIR +0.68 [+0.20, +1.19]: the twins' lows were already at the donors'
+   (0.98 vs 1.08 per day, t70 1.70 vs 1.67) and the fade takes them below (0.81, 1.36, t54 0.09 vs 0.22). Change half
+   (e pool, level-adjusted, field = 1.0): TIR **1.19**, t70 1.71, t54 1.76, mean 1.21 against the control's 1.04 / 1.40 /
+   1.03 / 1.10: breaks the 1.13 rule. Draw 1000's apparent strength at 40-80 moves 0.49 -> 0.34 (toward 0.22) but 80-100
+   moves 0.73 -> 0.57, past the donors' 0.80. **Declined**: weaker insulin at lows buys the field's apparent-ISF shape
+   by losing the lows the twins already match and damping the response to settings changes. The field's weak apparent
+   insulin below 80 is better read as rescue and defense behavior on top of a nearly flat true strength. Code not kept;
+   the patch is in the run dir.
