@@ -21,6 +21,14 @@ Climb two ladders, in order of need, each step earned.
 2. **Dose ladder: a staged dosing function**, grown in the validated staged simulator, kept only where
    it lifts over gr2 within the low guard on held-out people.
 
+**First milestone (2026-12-10): a measured rung order, and B0–B2 earned on the ice ceiling's footing.**
+*Done when* a handoff to project, ice and additive gives, on the e pool (where ice's mu rollouts
+exist), each statistic's gap ratio, two-sample AUC and top giveaway statistics for B0, B1, B2, the
+ice generator and the field-vs-field floor, and names the next statistic by decision weight × gap.
+In order: harness validated (floor + known-answer checks) → closed-loop B0 → B2 → ceiling scored →
+decision-weight prototype on a small panel. Stretch: B2 on replay's change scoreboard
+(reference `pred_box_v3tz`). The dose ladder waits for an accepted body through B3.
+
 The flexible models (the ice generator above all) are the **ceiling**: how close a model can get
 without being interpretable. The staged model is the **product**: interpretable, and safer to
 extrapolate to a controller no donor ran.
@@ -47,8 +55,12 @@ asserted:
 ISF × insulin absorbed, ISF from TDD), plus the person's behavior (entries, boluses, rescues). Glucose
 is never generated directly: every candidate model runs in closed loop through the person's deployed
 controller (plant protocol v2), so the statistics are judged on what the controller produced and the
-controller stays swappable. Fitting may use a cheap Python closed loop (`ice_sim`); acceptance runs
-through LoopEval.
+controller stays swappable. Every rung runs through LoopEval itself (`earned.plant`, protocol v2,
+each donor's deployed config): a stand-in controller fails its identity check (lesson 2). Until the
+person's behavior earns its own rung, it is folded into the **net disturbance** (ICE less the effect
+of the person's manual boluses; `--plant-behavior`, no actions), so LoopEval's automation is the only
+controller. Rung **R** replays the measured net disturbance through the same harness: until R
+matches the field, each rung is scored against both the field and R.
 
 **Rungs, in order** (B0 is the start; each rung names the statistics that must pass and the smallest
 mechanism family tried first):
@@ -75,8 +87,10 @@ statistic with the highest **decision weight × gap**, not simply the classifier
 **Acceptance for a rung** (bars anchored to natural variation, as in ice's goal):
 - **Population:** the weighted cohort value of each rung statistic inside the field's 90% bootstrap
   interval (person bootstrap, rep_v35 weights).
-- **Individual:** for each person, the model's value within the range between two of the person's own
-  real periods, for ≥ 80% of people; worst person listed.
+- **Individual:** the **gap ratio** — median over people of |model − held-out period| ÷ median of
+  |earlier real period − held-out period| — at most 1.25 for each rung statistic; worst person
+  listed. (A share-of-people-within-own-range rule can't be used as a pass bar: a model exactly as
+  good as the person's own other period lands within that range for only about half of people.)
 - **Classifier:** the two-sample AUC no higher than field-vs-field (the person's own held-out weeks
   against their earlier weeks) plus a margin set from that floor's spread; no rung statistic among the
   top attributions.

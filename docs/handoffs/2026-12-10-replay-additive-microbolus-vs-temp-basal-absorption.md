@@ -6,10 +6,13 @@ basal to automatic boluses changes t<70 by about 2 points at the same total insu
 
 Labels: [measured] (numbers in the paper), [model] (in-silico result), [hyp] (ours, untested).
 
-**The answer:** no. At pump-scale doses the literature finds no PK or PD difference between frequent small boluses and
-an equal-unit infusion, and no dose-size effect below a few units. The ~2-point effect is therefore not in the
-physiology. It must come from what differs between the two arms inside our simulators: when the controller gives the
-insulin, and how a body or a frozen residual responds to that. The field's 0.1 is what the literature would predict.
+**The answer:** not in how the body handles the dose. At pump-scale doses the literature finds no PK or PD
+difference between frequent small boluses and an equal-unit infusion, and no dose-size effect below a few units.
+**But Loop's automatic bolus is not an equal-timing substitute for its temp basal.** It gives 40% of a correction at
+once, where a temp gives about 17% per cycle, so insulin is committed tens of minutes earlier (table in §1). Any
+difference between the arms therefore comes from control dynamics: earlier, irreversible insulin when the forecast
+later turns out too high. The literature cannot say whether that is worth 2 points or 0.1. That is a question about
+the simulators against the field.
 
 ## 1. Frequent small boluses vs an equal temp-basal rate
 
@@ -27,8 +30,24 @@ insulin, and how a body or a frozen residual responds to that. The field's 0.1 i
 - **Infusion changes act slowly.** After a basal change, insulin rises within 15–30 min, GIR moves within 30–60 min,
   and a new metabolic steady state takes 2.5–4 h at changes of 0.5–1.0 U/h (Heinemann 2009, doi:10.2337/dc09-0595;
   n = 10, clamp) [measured].
-- **So any timing difference reaches glucose filtered by a ~1 h absorption kernel.** A shift of part of a dose by
-  ≤ 30 min, which is the most an automatic bolus does relative to a 30-min temp, is mostly smoothed away.
+- **So the body responds to when the units arrive, not to whether they come as a bolus or a temp.** It sees any
+  difference in timing through a ~1 h absorption kernel.
+
+**Loop's two strategies do not deliver on the same schedule.** In LoopAlgorithm, an automatic bolus gives 40% of the
+needed correction now (`defaultBolusPartialApplicationFactor = 0.4`). A temp basal spreads the same correction over
+30 min (`tempBasalDuration`), so about 1/6 of it arrives in the first 5 min. Loop recomputes every cycle from what is
+still needed. For a standing correction that the forecast keeps asking for [derived, our arithmetic]:
+
+| | Automatic bolus | Temp basal |
+|---|---|---|
+| Share of the outstanding correction given per 5-min cycle | 40% | ~17% |
+| Half delivered | ~7 min | ~19 min |
+| 90% delivered | ~23 min | ~63 min |
+
+The max basal rate caps the temp, and a forecast that changes between cycles changes the numbers. The gap of tens of
+minutes is comparable to the absorption kernel, so the kernel does not smooth it away. What matters is commitment:
+- once a bolus is delivered, it cannot be withdrawn;
+- a temp can be cut when the forecast turns, so the rest of its correction is never given.
 
 ## 2. Dose size, depot size and surface area
 
@@ -63,19 +82,27 @@ insulin, and how a body or a frozen residual responds to that. The field's 0.1 i
 
 ## What this means for the simulators [hyp]
 
-Since the body can't tell the two patterns apart at equal units and similar timing, look for the 2 points in:
+The front-loading is real and the simulators run the same controller, so they should reproduce it. The question is
+whether they turn it into lows more readily than real people do. Places to look:
 
-- **Insulin timing relative to glucose, not the absorption physics.** Automatic bolusing front-loads insulin while
-  glucose rises. A counterfactual whose residual or body does not respond to the earlier insulin (frozen ICE, or
-  behavior copied from the field) will turn an earlier dose into a deeper later dip.
-- **Whether the arms really give equal units in each 1–3 h window.** Equal totals over a day can hide timing
-  differences much larger than 30 min, for example insulin moved from after meals to during meals.
+- **What happens when a correction turns out unneeded.** The front-loading costs lows only when the forecast is too
+  high and glucose turns. A frozen residual (ICE) or field behavior copied into the counterfactual does not respond
+  to the extra committed insulin. In the field, people see the fall and eat earlier, and the low-side trigger sits
+  near 79 (low-overstatement handoff, item 2). If replay lacks that response, it will overstate this strategy's lows
+  for the same reason it overstates lows from settings edits.
+- **Whether the field switch is a clean comparison.** People who turn on automatic bolus may change settings or
+  behavior at the same time. Before trusting 0.1, check that the switchers' delivered-insulin timing actually shows
+  the front-loading.
 - **Whether delivery is modeled the same way in both arms.** A temp basal must also be delivered as pulses, through
   the same insulin curve, and with the same truncation as an auto-bolus in replay and additive.
 
-A quick test: run each body on a matched pair of delivery traces with the same units in every 30-min block but
-different spacing within it. The literature says Δt<70 should come out about 0. If it doesn't, the simulator
-amplifies sub-hour timing. If it does, the 2 points come from larger timing shifts made by the controller.
+Two checks:
+1. **In the field:** for strategy switchers, measure the time from a correction recommendation to 50% and 90% of it
+   delivered, before and after the switch. The table above predicts about 19 → 7 min and 63 → 23 min. If the field
+   shows that shift but t<70 doesn't move, the bodies, not the controller, make the 2 points.
+2. **In each simulator:** split the arms' Δt<70 into lows that follow a correction the forecast later reversed
+   and all other lows. The commitment mechanism predicts the excess sits in the first group. Comparing those lows'
+   rescue timing against the field shows whether the missing defense is the cause.
 
 ## Sources
 

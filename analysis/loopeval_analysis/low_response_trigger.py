@@ -55,13 +55,16 @@ def _steps(blocks, grid):
 def load_series(d: Path) -> dict:
     """5-min grid of CGM, net delivered insulin vs schedule, scheduled ISF, carb grams and disruption mask."""
     g = pd.DataFrame(json.load(open(d / "glucose.json")))
+    if g.empty:
+        raise ValueError("no CGM in glucose.json")
     g["t"] = pd.to_datetime(g["startDate"], utc=True)
     g = g.sort_values("t").set_index("t")["quantity"].astype(float)
     g = g[~g.index.duplicated()]
     grid = pd.date_range(g.index.min().ceil("5min"), g.index.max().floor("5min"), freq="5min", tz="UTC")
     bg = g.reindex(grid, method="nearest", tolerance=pd.Timedelta("5min")).to_numpy()
 
-    dj = pd.DataFrame(json.load(open(d / "doses.json")))
+    dj = pd.DataFrame(json.load(open(d / "doses.json")),
+                      columns=["startDate", "endDate", "deliveryType", "volume", "tempRate", "automatic"])
     dj["t"] = pd.to_datetime(dj["startDate"], utc=True)
     dj["endDate"] = pd.to_datetime(dj["endDate"], utc=True)
     dj["delivery_type"] = dj["deliveryType"]
@@ -81,7 +84,9 @@ def load_series(d: Path) -> dict:
     u_bol = np.zeros(len(grid))
     ok = (bi >= 0) & (bi < len(grid))
     np.add.at(u_bol, bi[ok], bol["volume"].to_numpy()[ok])
-    eff = effective_delivery_rate(doses, str(d / "therapy.json"), target_index=grid, interval_minutes=5).to_numpy()
+    # No basal record at all: the scheduled basal ran (a NaN rate means scheduled, never a suspend).
+    eff = (effective_delivery_rate(doses, str(d / "therapy.json"), target_index=grid, interval_minutes=5).to_numpy()
+           if (doses["delivery_type"] == "basal").any() else sched)
     u_net = u_bol + (eff - sched) * (5 / 60.0)
 
     carb_g = np.zeros(len(grid))
