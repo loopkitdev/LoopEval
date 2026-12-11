@@ -190,3 +190,202 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    more than 1 point 6 / 1 (Loop ×1.10: 1 / 1), max +2.0 / +1.2. The six are high-mean people (gr mean 157–187) who
    take 1.0–1.4× the insulin and gain 2–14 TIR; i081 is the poor trade (t<54 0.44 → 2.47 for +3.4 TIR, and 2.29 under
    Loop ×1.25 too: a person whose lows answer strongly to any extra insulin).
+
+18. **Against stock Loop (no guard + runway) the generator gap is +5.6 / +4.9 TIR at equal t<70** (job 340, hands-off,
+   163 people; CI [+4.5, +6.7] / [+3.8, +6.2]); ΔTIR +5.1 / +5.1, Δt<70 −0.11 / +0.05, Δt<54 −0.01 / +0.03 against
+   stock ×1.0, +1.3–1.4 U/d. gr's own lift over stock here is +0.4 / +0.8 TIR with fewer lows; its October runs
+   reproduced bit-exactly. 23–26 % of people lose TIR against stock (worst i089, −6.9 / −9.2, with fewer lows). Run dir
+   runs/2026-11-12-adaptive-stock (vs_stock_oc*.csv through gen_score.py). Additive sim: +4.6 [+3.0, +6.3].
+
+19. **A learned day/night needs factor does nothing on the generator** (dn_k 1, adaptive.py c002e2c4, job 341; paired
+   against job 339's adPg, 163 people). ΔTIR −0.04 / +0.12 with entries, −0.28 / +0.28 without (the two trainings
+   disagree in sign); Δt<70 within ±0.06; insulin +0.5–0.6 U/d without entries (meals learned as need). Per-person
+   ΔTIR ±2–9 either way, uncorrelated with the offline profile skill (|r| ≤ 0.18). Offline, a 14-day clock profile
+   predicts the next day's meal-free need only 1.5 % better than flat (median; 23 % of people > 5 %), irregular sleep
+   timing no worse. Not established: whether the generator carries a person's clock-dependent sensitivity at all; if
+   it does not, it cannot reward the term. Run dir runs/2026-11-17-adaptive-daynight. Motivated by ns3, whose
+   generator gap is −1.1 (entries) / −2.0 (no entries) with lows at 00–08 and highs at 12–18.
+
+20. **(Old generator base: v32oc checkpoints, plant tree ice-cobt, before ice's 2026-11-13 per-person fit; ice reports level
+   fidelity on the current base at r 0.88 / 0.79, slope 0.90 / 0.88, so the level argument below is superseded; the
+   per-person-dial result is to be re-measured there, job 347.)** **Most of the generator gap is insulin moved between people; on each person's own dial the median gain over gr is
+   about zero, and ns3 is typical (2026-11-17).** The gap in lessons 15–18 compares the pooled mean against one
+   needs multiplier shared by everyone, so the candidate scores for sending more insulin to people running high and less
+   to people running tight. Scored per person instead (the person's own gr dial ×0.95–1.50, the best TIR it reaches at or
+   below the candidate's t<70; job 70's G runs), trainings 0 / 1: median gap −0.01 / +0.09, mean +1.1 [+0.5, +1.8] /
+   +0.6 [−0.2, +1.4], half the people below zero. It grows with how high the person runs under gr: by gr mean BG
+   135–150 / 150–165 / 165–180 / > 180 the median is −0.2 / −0.4 / +1.1 / +3.5 (training 0; training 1 −1.2 / −0.5 /
+   −0.1 / +3.7). 20–23 % of people end with fewer lows than their whole dial reaches (ΔTIR −0.1 / −0.7 at Δt<70
+   −1.0 / −0.9); no gap is defined for them, and the dial's slope suggests it would be positive. Against stock Loop's
+   own dial the per-person gap stays positive (median +2.5 / +2.0, mean +3.1 / +3.0). Without entries (announce study,
+   dial ×0.95–1.10 only, mostly extrapolated) the pooled gap is +2.5 / +2.3, but the per-person result is no clearer.
+   Schedule shape does not predict who gains: day/night basal ratio, ISF ratio and their product |ρ| ≤ 0.17 with ΔTIR
+   or Δt<70. The bands are the generator's: its gr mean correlates only 0.47 with the person's own field mean over the
+   same 28 days (difference SD 26 mg/dL). Binned by field control instead, the gap against gr barely moves with how high
+   people really run (field mean ≤ 140 / 140–155 / 155–170 / 170–185 / > 185: +1.3 / −0.5 / −0.2 / −0.2 / +3.5, training 1
+   −0.8 / +0.4 / −0.3 / −0.3 / +0.6); against stock it rises gently (+2.4 → +3.3, +1.7 → +3.7). So the candidate gains on
+   people who run high on the bed, which is not the same people as those who run high in life. ns3: gr mean 152 on its
+   bed (TIR 71), field 179 / TIR 54.5 over Aug–Oct and 159 / 65.3 over 10-27 → 11-17 (gr, then gr2 + slow RC), so its
+   bed makes it look better controlled than it is; gap −1.1 against its own dial. In replay
+   it is in the tail, not alone there: ΔTIR −14.1 / Δt<70 +7.2 against the 35-donor subset's median −5.4 / +1.9 (10th
+   percentile −13.1, 90th +6.2; lesson 13). Its hourly insulin matches the deployed arm's (38.7 vs 38.0 U/d), but about
+   1.3 U more goes in 21–01 local, after the evening rise, and less at 12–13; t<70 at 00–09 is 16–27 % against ≤ 4.5 %.
+   ns3 enters almost no carbs (COB ≈ 0), so every meal arrives as an unexplained rise. Run dir
+   runs/2026-11-17-adaptive-perperson (pp2.py, perperson.py, shape.py).
+
+21. **On ns3's replay no change to Loop Adaptive's timing moves the result (2026-11-17).** Python reference
+   controller, parity with the in-process arm (TIR 52.19 vs 52.44, t<54 3.05 vs 3.07). The adaptive scale swings within
+   the day on ns3 (m 0.97 at 10–18 local, 1.25 by midnight after evening glucose of 200–245, back by mid-morning), and
+   the background rate follows it. Changes tried, each against the default candidate (TIR 52.2 / t<70 9.3 / t<54 3.05;
+   deployed ×1.0 66.5 / 2.1 / 0.11):
+   - scale learning from the trailing 24 h / 72 h mean (ad_win_h, swing 1.00–1.13): 51.7 / 8.6 / 2.30, 51.7 / 8.6 / 2.30;
+   - ad_k / 3: 55.5 / 8.8 / 2.67;
+   - positive RC only while rising (rc_rise_gate): 51.3 / 9.3 / 3.11;
+   - application factor 0.6 on rises ≥ 1 mg/dL/min (af_rise): 51.2 / 9.7 / 3.37;
+   - both: 52.0 / 9.8 / 3.78; both + 24 h window: 50.6 / 9.0 / 2.35.
+   Every arm gives the deployed arm's insulin (38.4–38.8 vs 38.0 U/d) and the same shape: night t<70 17.7–22.4 % against
+   1.3 %, > 180 at 12–24 55–63 % against 42 %. Per meal, timing differs by tenths of a unit; with fixed ICE and a night ISF
+   of 72, about 0.35 U more on board after the evening moves the whole night 20–28 mg/dL down. ns3's replay is
+   insensitive to how Loop Adaptive is designed, as the population replay was to every law, gain and cap (lesson 5), so it
+   cannot rank these changes; the generator has to. Run dir runs/2026-11-17-adaptive-unann (jobs 342–344; code 2365af82,
+   530bc161, all new parameters off by default and Swift fixtures unchanged).
+
+22. **The replay body ran at ns3's scheduled ISF; a population ISF removes about a quarter of the penalty, not the
+   penalty (2026-11-17).** `--candidate-infer-sensitivity`, used on ns3 and on the tier-A population replays, runs the
+   body at the person's scheduled ISF (ns3 51–90 over the export, 72 / 67 / 51 now) times an inferred m(t) (ns3:
+   m > 1 at 23–25 % of steps, mean 1.65 there, cap 2). With the body at a flat 55.3 mg/dL/U instead (`--patient-isf`,
+   the ISF yardstick's start rule 1870 / TDD), Loop Adaptive against deployed ×1.0 is:
+
+   | Body ISF | ΔTIR | Δt<70 | Δt<54 |
+   |---|---|---|---|
+   | scheduled × m | −14.1 | +7.2 | +3.0 |
+   | flat × m | −12.5 | +6.5 | +2.4 |
+   | flat, no m | −10.3 | +5.8 | +2.1 |
+
+   With ad_win_h 24 the last row is −10.4 / +4.7 / +1.4. The deployed dial barely moves (×1.0 66.4–66.5 TIR in all
+   three; the identity holds). Night t<70 is still 16–19 % against 1.7 %. So the scheduled ISF is a part of ns3's replay
+   loss, and the rest is not explained by the body's ISF. Job 345, runs/2026-11-17-adaptive-unann/pisf.
+
+23. **With a calculated body ISF the population replay verdict barely moves (2026-11-17).** Lesson 13's 35-donor
+   subset, the same binary and arms, with one change: `--patient-isf` = the yardstick start rule from pre-window TDD
+   (per donor 30–81 mg/dL/U; calculated / scheduled median 0.98, 10–90 % 0.59–1.29), m(t) kept on top. The gr dial
+   is nearly unchanged (×1.0 70.0 → 69.8 TIR, t<70 1.77 → 1.94). Loop Adaptive (set point 140, 12 h brake) against gr
+   ×1.0: ΔTIR −3.77 [−6.5, −0.9] → −3.12 [−5.8, −0.3], Δt<70 +2.84 → +2.42, Δt<54 +0.87 → +0.67. The per-donor change
+   has median −0.1 TIR and follows the ratio (Spearman −0.54): where the schedule is much weaker than the calculated ISF
+   (i054, i165: 80–95 against 32–40) the penalty shrinks by about 6 TIR. Replay's penalty on timing that departs from the
+   field remains; the body's ISF is a small part of it. Job 346, runs/2026-11-17-adaptive-replay-pisf
+   (per_donor_sched_vs_calc.csv). i202 fails on every arm, as before.
+   i195's calculated ISF (81) came from a TDD that averaged in pre-export days with basal and no boluses; the engine's
+   default (simulator b0e300dd: gap-filled, days with ≥ 22 h of dose records) gives 42, near its schedule of 40. Without
+   i195 the shift is −3.54 → −3.01 TIR, Δt<70 +3.01 → +2.72, so the conclusion stands.
+
+24. **Every Loop Adaptive generator result from lessons 7–20 is on the old base (2026-11-18).** Jobs 70, 336–341 ran gen.py's
+   defaults (GEN_DATA gen-v32, ICE_TREE ice-cobt, each donor's deployed regime). Ice's base since 2026-11-13 is the per-person
+   fit (GEN_DATA gen-v32-ifit2, PLANT_BASE_IOB_OWN=1, PATIENT_INSULIN_GAIN=1.25, plant_pss); frontier rebuilt the gr2 dial on
+   it (job 351, regime ab for everyone, entries off / on). On it, per-person mean BG tracks the field at r 0.88 / 0.79,
+   slope 0.90 / 0.88 (ice, 268 edit-pool people; measured-ICE replay through the plant r 0.95, slope 1.04), against r 0.50 /
+   0.63, slope 0.45 / 0.55 on the old base (lesson 20). Known costs of the new base: absolute t<70 reads high (median 2.5 /
+   2.1 vs field 1.1) and Δt<70 is about 1.7× the field's in both directions. Rerun staged: runs/2026-11-18-adaptive-ifit2
+   (job 347).
+
+25. **On the current generator base Loop Adaptive beats the gr2 dial, and more so per person (2026-11-18).** Job 347:
+   166 pilot donors, trainings oc0 / oc1, against frontier's gr2 dial (job 351, ×0.85–1.30), arms adPg (in-process,
+   c48eaa05) and adPw (ad_win_h 24). Against gr2 ×1.0:
+
+   | | ΔTIR | Δt<70 | Δt<54 | pooled gap @t<70 |
+   |---|---|---|---|---|
+   | no entries, oc0 / oc1 | +6.0 / +5.5 | +0.24 / +0.20 | +0.06 / +0.07 | +4.6 / +4.1 |
+   | entries, oc0 / oc1 | +3.9 / +3.8 | −1.03 / −0.97 | −0.43 / −0.40 | below the dial's lowest t<70 |
+
+   Per person, against the person's own dial at no more t<70: median +1.9 / +1.1 without entries (27 / 35 % below 0),
+   +2.0 / +2.3 with entries (defined for half: the other half sit below their whole dial on t<70, at median ΔTIR +1.0).
+   The gain follows how high the person runs under gr: median by gr mean ≤135 / 135–150 / 150–165 / 165–180 / >180 is
+   +0.4 / −0.2 / +1.3 / +2.1 / +7.1 (oc0, no entries), and oc1 has −1.5 in the tightest band. The 24 h window (adPw)
+   changes nothing that matters. Worst cases: i087 with entries −12 to −18.5 TIR (Δt<70 +2.8 to +5.0), i089 without
+   −7 to −8.5. Lesson 20's "per-person gap about 0" was the old base. On this base the generator and replay disagree in
+   sign for high runners (ns3's replay −14 TIR, lesson 22). The base reads Δt<70 about 1.7× the field (lesson 24), so
+   the low-side deltas are likely overstated in both directions. runs/2026-11-18-adaptive-ifit2 (score_all.txt).
+
+26. **On ns3's rebuilt bed Loop Adaptive falls short of the gr2 dial, but by little (2026-11-18).** Ice's ns3
+   enrolment on the current base (fresh export, fit 09-22 → 10-20; held-out 10-20 → 11-17, where the bed reads mean
+   161 / 152 and TIR 66 / 67 against the field's 157 / 66). Job 417: two trainings × 10 seeds. Gap at Loop Adaptive's t<70
+   on the gr2 dial (paired seed bootstrap): −3.2 [−4.2, −2.1] without entries, −1.7 [−3.1, −0.4] with them. At ×1.0 the
+   trainings split (ΔTIR +2.5 / −2.0 off, +2.6 / −2.8 on), and both put Loop Adaptive's t<70 higher (+1.0 / +0.6 on
+   average). Their current setup (slow RC schedule feed, recorded settings) sits above the gr2 dial: +0.8 [+0.1, +1.5].
+   In this window ns3 runs at 158–160 under gr2, not above 180: their Aug–Oct mean of 179 predates the 10-27 settings
+   change. The pool's median for the 150–165 band is about +1, with about 30 % of people below 0, so ns3 is a low
+   case but not an outlier. Replay gives the same sign at four times the size (−14, lesson 22), which fits replay's
+   known overstatement of change. runs/2026-11-18-adaptive-ns3-ifit2 (summ.py).
+   Lessons 25 and 26 are on plant_pss with a flat ×1.25 insulin gain. Since ice ee9ebdbb (ice LESSONS 225, 2026-11-20) the
+   base ramps that gain to 1.0 between 160 and 90 mg/dL (plant_pss_glo), which brings Δt<70 from 1.7× to 1.4× the field;
+   neither run has been repeated on it.
+
+27. **On the glo base ns3's gap widens slightly (2026-11-20).** Lesson 26 rerun with ice's low-side gain ramp (plant_pss_glo,
+   ×1.25 → 1.0 from 160 to 90 mg/dL), everything else equal (job 424). Gap at Loop Adaptive's t<70 on the gr2 dial:
+   −3.7 [−5.0, −2.3] without entries, −2.8 [−4.2, −1.4] with them (was −3.2 / −1.7). Their current setup is now level with
+   the dial: +0.1 [−0.6, +0.9] (was +0.8). Every arm's t<70 rose about 0.6 points on this bed (gr2 ×1.0: 2.89 → 3.50,
+   entries off), the opposite of the drop ice expected; TIR fell by 0.5–1. Loop Adaptive's extra t<70 over gr2 ×1.0
+   stays about +1.0 / +0.65. runs/2026-11-20-adaptive-ns3-glo.
+   With PATIENT_INSULIN_GAIN_BG_POS=1 (the fade applies only to insulin above the typical rate; job 426: gr2 ×1.0, Loop
+   Adaptive, current setup, entries off / on) the rise is gone: gr2 ×1.0 t<70 2.89 / 3.50 / 2.85 (plant_pss / glo /
+   glo + pos), their current setup clean t<70 2.73 / 3.19 / 2.53 against the field's 0.89, and TIR back to the plant_pss
+   values within 0.4. Loop Adaptive against gr2 ×1.0 on glo + pos: ΔTIR +0.2, Δt<70 +0.9, as on plant_pss (+0.25, +0.96).
+
+28. **On ice's final base the pool result holds (2026-11-23).** Lesson 25 rerun on GloPos (plant_pss_glo, gain ×1.25 →
+   1.0 from 160 to 90 mg/dL on above-typical insulin only, PATIENT_INSULIN_GAIN_BG_POS=1; ice's base from 2026-11-20).
+   Job 433: 163 scored donors, trainings oc0 / oc1, adPg, against frontier's gr2 dial on the same base (job 432,
+   ×0.85–1.30). Against gr2 ×1.0:
+
+   | | ΔTIR | Δt<70 | Δt<54 | pooled gap @t<70 |
+   |---|---|---|---|---|
+   | no entries, oc0 / oc1 | +6.0 / +5.5 | +0.23 / +0.17 | +0.07 / +0.06 | +4.5 [+3.3, +5.9] / +4.1 [+2.9, +5.4] |
+   | entries, oc0 / oc1 | +4.0 / +3.7 | −0.55 / −0.52 | −0.12 / −0.11 | +7.2 [+5.2, +8.8] / +7.7 [+5.9, +9.1] |
+
+   The no-entry row matches lesson 25 within 0.5. With entries the dial now reaches Loop Adaptive's t<70, so the pooled
+   gap is defined. Its t<70 lead over gr2 ×1.0 has halved (−1.0 → −0.5), because the base no longer lengthens lows
+   under suspension. Per person, against the person's own dial at no more t<70: median +1.3 / +0.8 without entries
+   (32 / 38 % below 0), +1.6 / +1.8 with entries (defined for 105 / 92; the rest sit below their whole dial on t<70).
+   The gain still follows how high the person runs under gr: median by gr mean, no entries, oc0 is −0.5 / −0.4 / +1.1
+   / +1.9 / +7.0 (≤135 … >180), so the tightest two bands are at or slightly below 0. Worst cases: i087 with entries
+   −14.5 / −10.1 TIR (Δt<70 +5.2 / +4.4), and i089 without −7 to −8. runs/2026-11-20-adaptive-glopos (score_all.txt).
+
+29. **gr's guard and runway, ported into Loop Adaptive, add +0.3 / +0.4 without entries and +0.9 / +1.2 with entries
+   at equal t<70 (2026-12-01).** Ports in adaptive.py 632abacd, off by default (fixtures unchanged): the volatility band
+   guard-only with gr's COB gate (its banded forecast feeds the stop at the suspend threshold, the 30-min stop of the
+   temp and a cap on the automatic bolus; dose size reads the unbanded forecast), the post-low RC cut (×0.3 for 720
+   min), and the runway (fraction 0.7, G ≥ 150, COB fade 20 g, lowered aim for need and the temp taper). Job 466:
+   GloPos, 163 donors, the Python reference for every arm (its baseline reproduces job 433's in-process adPg: +4.48 /
+   +7.18 on oc0). Pooled gap over the gr2 dial at equal t<70, oc0 / oc1:
+
+   | | no entries | entries |
+   |---|---|---|
+   | Loop Adaptive | +4.5 / +4.1 | +7.2 / +7.7 |
+   | + runway | +4.6 / +4.4 | +7.7 / +8.6 |
+   | + guard | +4.8 / +4.2 | +7.5 / +7.7 |
+   | + both | +4.8 / +4.5 | +8.1 / +8.9 |
+
+   Paired against Loop Adaptive, both ports: ΔTIR +0.98 / +1.12 (Δt<70 +0.14 / +0.12) without entries, +0.62 / +0.75
+   (Δt<70 −0.04 / −0.05) with. The runway carries the TIR: without entries it gives +1.3 U/d and buys its TIR with
+   lows (mostly a move along the dial); with entries it adds +0.65 / +0.84 at no change in t<70. The guard alone moves
+   TIR by ±0.1 and trims t<70 by 0.01–0.05. Per person, both ports: 34–53 % gain more than 1 TIR, 6–9 % lose more than
+   1 (worst i129 −3.5 with entries), t<70 up more than 1 for ≤ 1 %. The differences are inside each gap's interval;
+   they repeat on both trainings and in the pairing. With entries the GR arm sits partly below the dial's lowest t<70
+   (gap in range in 66–91 % of draws). runs/2026-12-01-adaptive-gr (score_oc0.txt, score_oc1.txt).
+   **Additive sim agrees, more strongly** (job 468, 112 people × 14 d, same per-person params as s_abPb12 plus guard 1;
+   adaptive.py 632abacd through the external controller): TIR minus the gr dial's at the arm's own t<70 is +3.3
+   [+1.6, +4.9] for Loop Adaptive, +3.3 with the runway, +3.5 with the guard and **+4.7 [+3.2, +6.1] with both**. Paired
+   against Loop Adaptive, both ports give ΔTIR +1.20 (median +1.41) at Δt<70 −0.04, Δt<54 +0.02, +0.7 U/d; the runway
+   alone +0.89 at Δt<70 +0.18. Here the two combine: the guard holds back the lows the runway alone adds. Per person
+   59 % gain more than 1 TIR, 19 % lose more than 1 (worst −10.2; per-person noise on this bed is about 2.3 TIR SD),
+   t<70 up more than 1 for 6 %. runs/2026-10-30-reduction-additive (score_gr_ports.txt, run_gr_ports.sh).
+   **Swift port** (LoopAlgorithm 6ecbce0, LoopEval bf9e7038; params pl_rc / band_k / rw_f in --candidate-loop-adaptive):
+   parity fixture guard_runway within 1e-15 of the reference; on the generator (i001–i003, oc0) in-process equals the
+   Python reference to every digit with the ports on, and equals job 433's c48eaa05 with them off.
+30. **gr's guard + runway values are a flat optimum for Loop Adaptive; keep them (2026-12-02).** One-setting sweep
+   around gr's values (runway fraction 0.4 / 1.0, runway start 130 / 170, band gain 0.5 / 1.5, post-low RC cut ×1 / ×0)
+   on the generator, GloPos, training 0, 163 donors, engine bf9e7038 on pete-simbox (job 474; its baselines reproduce
+   the Mac's job 466 within 0.05 of gap). Gap over the gr2 dial at equal t<70, no entries / entries: off +4.5 / +7.2, gr's
+   values +4.8 / +8.1, every variant +4.6–4.8 / +7.8–8.6. Paired against gr's values every change is within ±0.3 TIR;
+   weakening the runway (0.4, or from 130) or dropping the post-low cut costs 0.1–0.3, and the best variant (runway 1.0,
+   entries: ΔTIR +0.04, Δt<70 −0.05, Δt<54 −0.03) is noise-sized on one training. Pete chose gr's values, so Loop
+   Adaptive and LoopAlgorithm share one definition of guard + runway. runs/2026-12-02-adaptive-tune (score_oc0.txt).
