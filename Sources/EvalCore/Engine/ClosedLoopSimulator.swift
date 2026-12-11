@@ -91,6 +91,9 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         public var baselinePredCurve: [Double] = []
         // The candidate's forecast curve, same spacing; empty unless requested.
         public var candidatePredCurve: [Double] = []
+        public var candidateEntryRate: Double? = nil   // C50 entry gate: entries/day at this decision (nil = gate off)
+        public var candidateGateAuto: Int? = nil       // C50 entry gate: 1 = auto config, 0 = entries config
+        public var candidateRuleNeeds: Double? = nil   // E68c needs rule: the needs factor in force at this decision (nil = off)
     }
     public let steps: [Step]
     public let baselineLabel: String
@@ -276,6 +279,13 @@ extension EvaluationEngine {
         // The field's own low responses per CGM sample (mg/dL, whole Unix seconds), removed from the field's
         // glucose change in the ICE replay. nil = off.
         lowResponseSubtract: [Int: Double]? = nil,
+        // C50 entry-rate gate (EntryGate.swift): switch the candidate config by the person's own entry rate. nil = off.
+        entryGate: EntryGate? = nil,
+        // E68c needs rule (NeedsRule.swift): needs recomputed every period from the trailing CGM the candidate has seen. nil = off.
+        needsRule: NeedsRule? = nil,
+        // One-tap entries (frontier, M3 sizing): extra candidate-only carb entries (meal start, tap time, grams). Each is
+        // dropped when a carb entry the candidate already sees starts within ±60 min of its meal start. nil = off.
+        extraCarbs: [(meal: Date, tap: Date, grams: Double, dated: Date)]? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -421,6 +431,7 @@ extension EvaluationEngine {
         var counterfactualDoses: [EvalInsulinDose] = []
         var candLastAutoBolusAt: Date? = nil   // Control-IQ reference arm's lockout
         var candLastPrimerAt: Date? = nil      // E6 primer lockout
+        var primerGiven: [(t: Date, u: Double)] = []   // smooth primer: doses, for primer insulin still on board
         var primerTempUntil: Date? = nil, primerTempRate = 0.0   // E6 retractable primer (temp-basal form)
         counterfactualDoses.reserveCapacity(2048)
         // The candidate's pump (CandidatePump.swift): temp expiry, basal pulses, disruptions.
@@ -438,6 +449,37 @@ extension EvaluationEngine {
         // Manual boluses (user-initiated) sorted by startDate, for in-loop
         // pass-through into counterfactualDoses.
         var realManualBoluses: [EvalInsulinDose] = []
+        // Thinned announcing (EvalConfig.carbKeepFraction): which logged meals the candidate drops, and the
+        // [from, to] windows whose manual boluses go with them.
+        let thinDroppedKeys: Set<String>
+        var thinBolusWindows: [(Date, Date)] = []
+        if candidateConfig.carbKeepFraction < 1 || candidateConfig.carbStopAfterDays > 0 {
+            func mealKey(_ c: EvalCarbEntry) -> String { c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)) }
+            let seed = candidateConfig.carbKeepSeed
+            func unit(_ key: String) -> Double {   // FNV-1a 64 of key + seed -> [0, 1); deterministic across runs and hosts
+                var h: UInt64 = 0xcbf29ce484222325
+                for b in Array("\(key)|\(seed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
+                return Double(h >> 11) / Double(UInt64(1) << 53)
+            }
+            var dropped = Set<String>()
+            let keep = candidateConfig.carbKeepFraction, stopDays = candidateConfig.carbStopAfterDays
+            let stopAt = interval.start.addingTimeInterval(stopDays * 86400)
+            for c in data.carbs where (keep < 1 && unit(mealKey(c)) >= keep) || (stopDays > 0 && c.entryDate >= stopAt) {
+                dropped.insert(mealKey(c))
+            }
+            thinDroppedKeys = dropped
+            for c in data.carbs where dropped.contains(mealKey(c)) {
+                let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)
+                thinBolusWindows.append((a.addingTimeInterval(-candidateConfig.carbThinBolusBeforeMin * 60),
+                                         b.addingTimeInterval(candidateConfig.carbThinBolusAfterMin * 60)))
+            }
+        } else { thinDroppedKeys = [] }
+        func thinKeepsCarb(_ c: EvalCarbEntry) -> Bool {
+            thinDroppedKeys.isEmpty || !thinDroppedKeys.contains(c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)))
+        }
+        func thinKeepsBolus(_ d: EvalInsulinDose) -> Bool {
+            !thinBolusWindows.contains { d.startDate >= $0.0 && d.startDate <= $0.1 }
+        }
         // REAL IOB at each manual bolus (excluding the bolus itself), for IOB-aware passthrough.
         var realManualBolusRealIOB: [Double] = []
         // Plant behavior (v2): the plant's person (CandidatePerson.swift).
@@ -571,6 +613,7 @@ extension EvaluationEngine {
                 .filter { dose in
                     dose.deliveryType != .basal && !dose.automatic
                     && dose.startDate >= cfActiveStart && dose.startDate < interval.end
+                    && thinKeepsBolus(dose)
                 }
                 .sorted { $0.startDate < $1.startDate }
 
@@ -794,7 +837,7 @@ extension EvaluationEngine {
         // EvalConfig.carbAbsorptionTimeCapSec). Baseline always uses real carbs.
         var candidateCarbs: [EvalCarbEntry] = {
             let cap = candidateConfig.carbAbsorptionTimeCapSec
-            let real = plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs
+            let real = (plantBehavior ? data.carbs.filter { $0.dosingVisibleDate < cfActiveStart } : data.carbs).filter(thinKeepsCarb)
             guard cap > 0 else { return real }
             return real.map { c in
                 var c2 = c
@@ -803,6 +846,15 @@ extension EvaluationEngine {
                 return c2
             }
         }()
+
+        // One-tap entries: visible from the tap (entryDate = tap), dated to `dated` (startDate; the tap or the meal start), 3 h absorption. They bypass
+        // --no-carb-entries (that flag hides the person's own entries, not these).
+        let extraEntries: [EvalCarbEntry] = (extraCarbs ?? []).compactMap { x in
+            let seen = (suppressCarbs ? [] : candidateCarbs).contains { abs($0.startDate.timeIntervalSince(x.meal)) <= 3600 }
+            return seen ? nil : EvalCarbEntry(startDate: x.dated, entryDate: x.tap, dosingVisibleDate: x.tap,
+                                              quantity: LoopQuantity(unit: .gram, doubleValue: x.grams), absorptionTime: 3 * 3600)
+        }
+        if extraCarbs != nil { FileHandle.standardError.write(Data("One-tap entries: \(extraEntries.count) of \(extraCarbs!.count) kept (others already entered)\n".utf8)) }
 
         // Cross-cycle sensitive-mode level (EvalConfig.sensitiveMode*): EWMA of recent
         // NEGATIVE discrepancies that raises effective ISF on future cycles to prevent a
@@ -815,6 +867,7 @@ extension EvaluationEngine {
         // discrepancy over hours; positive level (BG running above forecast) lowers
         // effective ISF, negative raises it, clamped to [slowRcMin, slowRcMax]. Off when tau==0 or gain==0.
         let slowRcOn = (candidateConfig.slowRcTauSec > 0 || candidateConfig.slowRcIntegral) && candidateConfig.slowRcGain != 0
+        var slowRcLastRise: Date? = nil   // quiet-period slow RC: last meal-like rise on the candidate's CGM
         var slowRcLevel = 0.0          // ewma: EWMA of the residual; integral: log of the ISF multiplier
         var slowRcLastLow: Date? = nil
         var slowRcResetIdx = 0
@@ -877,6 +930,14 @@ extension EvaluationEngine {
         }
         // Plant carbs entered during a catch-up call, counted into the step that made it.
         var catchUpPlantCarbsG = 0.0
+        // C50 entry-rate gate state. The base and auto configs are fixed here; each decision picks one and sets its needs.
+        let gateBaseConfig = candidateConfig
+        let gateAutoConfig = entryGate.map { $0.autoOptions(candidateConfig) }
+        var gateStarted = false, gateAuto = false, gateRate = Double.nan
+        var gateSwitchAt: Date? = nil, gateRampFrom = entryGate?.baseNeeds ?? 1, gateNeedsNow = entryGate?.baseNeeds ?? 1
+        // E68c needs rule state: the base config is fixed here; each recompute sets the needs in force.
+        let ruleBaseConfig = candidateConfig
+        var ruleNext = interval.start, ruleNeedsNow = needsRule?.baseNeeds ?? 1
         for stepIdx in 0..<timing.stepTimes.count {
             let t = timing.stepTimes[stepIdx]
             // Interval to the next decision (= next CGM in CGM-driven mode).
@@ -890,6 +951,40 @@ extension EvaluationEngine {
                 let li = Self.latestGlucoseIndex(at: through, in: counterGlucose)
                 st["bg"] = counterMgdl[li]
                 catchUpPlantCarbsG += try advancePlant(through: t, now: t, state: st)
+            }
+            // C50: entry rate -> state -> this decision's candidate config (before the strategy override below).
+            if let g = entryGate, let autoCfg = gateAutoConfig {
+                gateRate = g.rate(at: t, carbs: suppressCarbs ? [] : candidateCarbs, start: interval.start)
+                let was = gateAuto
+                let first = !gateStarted
+                if first { gateAuto = gateRate < g.thresholdPerDay; gateStarted = true }   // starts in its state, no ramp
+                else if !gateAuto && gateRate < g.thresholdPerDay { gateAuto = true }
+                else if gateAuto && gateRate >= g.thresholdPerDay + g.hysteresis { gateAuto = false }
+                if gateAuto != was && !first { gateSwitchAt = t; gateRampFrom = gateNeedsNow }
+                let target = gateAuto ? (g.auto.insulinNeeds ?? g.baseNeeds) : g.baseNeeds
+                if g.rampHours > 0, let s0 = gateSwitchAt {
+                    let f = Swift.min(1.0, Swift.max(0.0, t.timeIntervalSince(s0) / (g.rampHours * 3600)))
+                    gateNeedsNow = gateRampFrom + (target - gateRampFrom) * f
+                } else { gateNeedsNow = target }
+                var gc = g.withNeeds(gateAuto ? autoCfg : gateBaseConfig, gateNeedsNow)
+                gc.useTempBasalStrategy = candidateConfig.useTempBasalStrategy   // keep the per-cycle strategy state
+                candidateConfig = gc
+            }
+            // E68c: recompute the needs factor at each period boundary from field CGM before the start and the replay's own after.
+            if let r = needsRule {
+                if t >= ruleNext {
+                    var smp = r.pre.filter { $0.t < interval.start }
+                    let lo = t.addingTimeInterval(-r.windowDays * 86400 - 5 * 3600)
+                    for i in 0..<counterGlucose.count where !counterMissing[i] {
+                        let ti = counterGlucose[i].startDate
+                        if ti >= interval.start && ti >= lo && ti < t { smp.append(NeedsRule.Sample(t: ti, bg: counterMgdl[i])) }
+                    }
+                    ruleNeedsNow = r.compute(at: t, samples: smp).needs
+                    while ruleNext <= t { ruleNext = ruleNext.addingTimeInterval(r.periodHours * 3600) }
+                }
+                var rc = r.withNeeds(ruleBaseConfig, ruleNeedsNow)
+                rc.useTempBasalStrategy = candidateConfig.useTempBasalStrategy   // keep the per-cycle strategy state
+                candidateConfig = rc
             }
             // Per-cycle dosing strategy (mixed-strategy donors).
             if let tempMode = timing.useTempBasalStrategy(at: t) {
@@ -1046,7 +1141,7 @@ extension EvaluationEngine {
             let candidateBuilder = InputWindowBuilder(
                 glucose: candidateSensorSamples,
                 doses: combinedDoses,
-                carbs: suppressCarbs ? [] : candidateCarbs,
+                carbs: extraEntries.isEmpty ? (suppressCarbs ? [] : candidateCarbs) : ((suppressCarbs ? [] : candidateCarbs) + extraEntries).sorted { $0.startDate < $1.startDate },
                 therapyTimeline: candTherapy,
                 config: candidateConfig
             )
@@ -1229,7 +1324,7 @@ extension EvaluationEngine {
                         stepOrefHist = EvaluationEngine.mergeSorted(orefHistDoses, [pb])
                         let withBolus = InputWindowBuilder(
                             glucose: candidateSensorSamples, doses: EvaluationEngine.mergeSorted(combinedDoses, [pb]),
-                            carbs: suppressCarbs ? [] : candidateCarbs, therapyTimeline: candTherapy, config: candidateConfig)
+                            carbs: extraEntries.isEmpty ? (suppressCarbs ? [] : candidateCarbs) : ((suppressCarbs ? [] : candidateCarbs) + extraEntries).sorted { $0.startDate < $1.startDate }, therapyTimeline: candTherapy, config: candidateConfig)
                         if let inp = withBolus.buildInput(at: t, decisionAnchor: t) {
                             stepInput = Self.scaledNeeds(inp, slowRcNeeds)
                             calcRecShown = result.manualBolusRec   // what the calculator showed the person
@@ -1416,13 +1511,29 @@ extension EvaluationEngine {
                     if slowRcLastLow.map({ t.timeIntervalSince($0) >= 1800 }) ?? true { slowRcLevel *= candidateConfig.slowRcLowShrink }
                     slowRcLastLow = t
                 }
-                let slowRcFrozen = candidateConfig.slowRcPostlowFreezeSec > 0
-                    && slowRcLastLow.map { t.timeIntervalSince($0) < candidateConfig.slowRcPostlowFreezeSec } == true
+                if slowRcOn && candidateConfig.slowRcQuietSec > 0, !counterMgdl.isEmpty {
+                    // meal-like rise test on the candidate's CGM (counter), as the primer's
+                    let iNow = Self.latestGlucoseIndex(at: t, in: counterGlucose)
+                    var j = iNow; var lo = Double.infinity; var ref: (Date, Double)? = nil
+                    let tNow = counterGlucose[iNow].startDate, last = counterMgdl[iNow]
+                    while j >= 0 && counterGlucose[j].startDate > tNow.addingTimeInterval(-3600 - 150) {
+                        lo = Swift.min(lo, counterMgdl[j])
+                        if ref == nil && counterGlucose[j].startDate <= tNow.addingTimeInterval(-1800 + 150) { ref = (counterGlucose[j].startDate, counterMgdl[j]) }
+                        j -= 1
+                    }
+                    if let r = ref, last - lo >= 30, tNow.timeIntervalSince(r.0) >= 1200,
+                       (last - r.1) / (tNow.timeIntervalSince(r.0) / 60) >= 1.5 { slowRcLastRise = t }
+                }
+                let slowRcFrozen = (candidateConfig.slowRcPostlowFreezeSec > 0
+                    && slowRcLastLow.map { t.timeIntervalSince($0) < candidateConfig.slowRcPostlowFreezeSec } == true)
+                    || (candidateConfig.slowRcQuietSec > 0 && slowRcLastRise.map { t.timeIntervalSince($0) < candidateConfig.slowRcQuietSec } == true)
                 let resets = candidateConfig.slowRcResets
                 while slowRcResetIdx < resets.count && resets[slowRcResetIdx] <= t { slowRcLevel = 0; slowRcResetIdx += 1 }
                 if slowRcOn && slowRcFeed.isFinite && !slowRcFrozen {
                     let c = candidateConfig.slowRcClipMgdl
-                    let r = c > 0 ? Swift.max(-c, Swift.min(c, slowRcFeed)) : slowRcFeed
+                    let p = candidateConfig.slowRcClipP
+                    let r = c > 0 ? (p > 0 ? slowRcFeed / pow(1 + pow(abs(slowRcFeed) / c, p), 1 / p)
+                                           : Swift.max(-c, Swift.min(c, slowRcFeed))) : slowRcFeed
                     if candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral {
                         // Stateless form: the EWMA of the window's residuals, from 0 at its start.
                         slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec)))
@@ -1442,15 +1553,53 @@ extension EvaluationEngine {
                 }
             }
 
-            // ----- E6 PRIMER: one extra automatic bolus at a rise on the candidate's own CGM -----
-            if candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay,
-               candLastPrimerAt.map({ t.timeIntervalSince($0) >= 180 * 60 }) ?? true {
+            // ----- smooth primer (frontier 2026-12-01): logistic gates, top up to weight x dose net of primer IOB -----
+            if candidateConfig.primerSmooth, candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay {
                 let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
                     .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
-                if let last = recent.last, let lo = recent.map({ $0.1 }).min(), lo >= 80, last.1 - lo >= 30,
+                if let last = recent.last, let lo = recent.map({ $0.1 }).min(),
+                   let ref = recent.last(where: { $0.0 <= last.0.addingTimeInterval(-1800 + 150) }),
+                   last.0.timeIntervalSince(ref.0) >= 1200 {
+                    func gate(_ x: Double, _ w: Double) -> Double { w > 0 ? 1 / (1 + exp(-x / w)) : (x >= 0 ? 1 : 0) }
+                    let slope = (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60)
+                    let w = gate(slope - candidateConfig.primerSlope, candidateConfig.primerSlopeW)
+                        * gate(last.1 - lo - candidateConfig.primerRise, candidateConfig.primerRiseW)
+                        * gate(lo - 80, candidateConfig.primerLowW)
+                    let isfNow = (candidateInput.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
+                        ?? candidateInput.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
+                    if w > 0, isfNow > 0 {
+                        // exponential insulin model, peak 75 / duration 360 min: fraction still to act
+                        let pk = 75.0, du = 360.0, tau = pk * (1 - pk / du) / (1 - 2 * pk / du), a = 2 * tau / du
+                        let sN = 1 / (1 - a + (1 + a) * exp(-du / tau))
+                        func remaining(_ m: Double) -> Double {
+                            m <= 0 ? 1 : m >= du ? 0 : 1 - sN * (1 - a) * ((m * m / (tau * du * (1 - a)) - m / tau - 1) * exp(-m / tau) + 1)
+                        }
+                        primerGiven.removeAll { t.timeIntervalSince($0.t) >= du * 60 }
+                        let onBoard = primerGiven.reduce(0.0) { $0 + $1.u * remaining(t.timeIntervalSince($1.t) / 60) }
+                        let u = ((w * candidateConfig.primerMgdl / isfNow - onBoard) * 20).rounded(.down) / 20   // pump's 0.05 U steps
+                        if u >= 0.05 {
+                            candidateBolus += u; primerGiven.append((t, u))
+                            if ProcessInfo.processInfo.environment["PRIMER_LOG"] != nil {
+                                FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(last.1) w \(w)\n".data(using: .utf8)!)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ----- E6 PRIMER: one extra automatic bolus at a rise on the candidate's own CGM -----
+            if !candidateConfig.primerSmooth, candidateConfig.primerMgdl > 0, cfActive, !decisionTimeReplay,
+               candLastPrimerAt.map({ t.timeIntervalSince($0) >= candidateConfig.primerLockoutMin * 60 }) ?? true {
+                let recent = candidateInput.glucose.filter { $0.startDate > t.addingTimeInterval(-3600 - 150) && $0.startDate <= t }
+                    .map { ($0.startDate, $0.quantity.doubleValue(for: mgdlUnit)) }
+                var primerTrig: (Double, Double)? = nil   // (bg, lo)
+                if candidateConfig.primerDetThreshold > 0 {   // C47(a): eda's detector instead of the CGM rise test
+                    if let s = candidateConfig.signal(at: t), s.det >= candidateConfig.primerDetThreshold, let last = recent.last { primerTrig = (last.1, 0) }
+                } else if let last = recent.last, let lo = recent.map({ $0.1 }).min(), lo >= 80, last.1 - lo >= candidateConfig.primerRise,
                    let ref = recent.last(where: { $0.0 <= last.0.addingTimeInterval(-1800 + 150) }),
                    last.0.timeIntervalSince(ref.0) >= 1200,
-                   (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60) >= 1.5 {
+                   (last.1 - ref.1) / (last.0.timeIntervalSince(ref.0) / 60) >= candidateConfig.primerSlope { primerTrig = (last.1, lo) }
+                if let (lastBg, _) = primerTrig {
                     let isfNow = (candidateInput.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
                         ?? candidateInput.sensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
                     if isfNow > 0 {
@@ -1461,7 +1610,7 @@ extension EvaluationEngine {
                             primerTempRate = u / (candidateConfig.primerTempMin / 60)
                         } else { candidateBolus += u }
                         if ProcessInfo.processInfo.environment["PRIMER_LOG"] != nil {
-                            FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(last.1)\n".data(using: .utf8)!)
+                            FileHandle.standardError.write("PRIMER \(t) \(u) U bg \(lastBg)\n".data(using: .utf8)!)
                         }
                     }
                 }
@@ -1740,6 +1889,8 @@ extension EvaluationEngine {
                 candidatePredCurve: candidatePredCurve
             ))
             steps[steps.count - 1].candidateBasalDeliveredU = delivered?.basal ?? .nan
+            if needsRule != nil { steps[steps.count - 1].candidateRuleNeeds = ruleNeedsNow }
+            if entryGate != nil { steps[steps.count - 1].candidateEntryRate = gateRate; steps[steps.count - 1].candidateGateAuto = gateAuto ? 1 : 0 }
         }
 
         progress?(1.0)
@@ -2651,14 +2802,127 @@ extension EvaluationEngine {
                 if slope >= config.riseGateSlope { gatedRiseScale = config.riseGateRcRiseScale; gatedAsymStdRC = true }
             }
         }
+        // IOB-cover hedge (frontier 2026-12-05): BG high but the insulin already on board, at the current ISF, covers
+        // coverK x the excursion above the target midpoint. Then the upward forecast terms are discounted: positive RC x
+        // coverRcRiseScale, forecast ISF x coverIsfScale (EGP credit held at the scheduled ISF, like the damper).
+        var coverDamp = false
+        if config.coverK > 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let bgNow = lastG.quantity.doubleValue(for: mg)
+            if bgNow >= config.coverBgMin,
+               let isfNow = effectiveSensitivity.first(where: { $0.startDate <= t && t < $0.endDate }) ?? effectiveSensitivity.last,
+               let tgNow = effectiveTarget.first(where: { $0.startDate <= t && t < $0.endDate }) ?? effectiveTarget.last {
+                let iob = input.doses.annotated(with: input.basal, fillBasalGaps: true).insulinOnBoard(at: t)
+                let mid = 0.5 * (tgNow.value.lowerBound.doubleValue(for: mg) + tgNow.value.upperBound.doubleValue(for: mg))
+                if iob * isfNow.value.doubleValue(for: mg) >= config.coverK * max(bgNow - mid, 1) {
+                    coverDamp = true
+                    if config.coverRcRiseScale != 1.0 { gatedRiseScale = config.coverRcRiseScale; gatedAsymStdRC = true }
+                }
+            }
+        }
+        // Post-meal descent damper (frontier 2026-12-04): while BG reached descentHighBgMin within
+        // descentWindowMin and the trailing 60-min slope is <= descentSlopeMax, the forecast uses ISF x
+        // descentIsfScale and the correction range is raised by descentTargetRaise mg/dL. Inputs, not output:
+        // Loop expects the insulin on board to carry BG further down and backs off for as long as the state holds.
+        // Treated like the post-low ISF reduction: EGP credit stays at the scheduled ISF (physicalDelivery split).
+        var descentDamp = false
+        var dampedSensitivity = effectiveSensitivity
+        var dampedTarget = effectiveTarget
+        if config.descentIsfScale != 1.0 || config.descentTargetRaise != 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let bgNow = lastG.quantity.doubleValue(for: mg)
+            let windowSec = config.descentWindowMin * 60.0
+            var sawHigh = false, haveSlope = false, slope = 0.0
+            for sm in input.glucose.reversed() {
+                let age = lastG.startDate.timeIntervalSince(sm.startDate)
+                if age <= windowSec, sm.quantity.doubleValue(for: mg) >= config.descentHighBgMin { sawHigh = true }
+                if !haveSlope, age >= 3600 { slope = (bgNow - sm.quantity.doubleValue(for: mg)) / (age / 60.0); haveSlope = true }
+                if age > windowSec, haveSlope { break }
+            }
+            if sawHigh, haveSlope, slope <= config.descentSlopeMax {
+                if config.descentIsfScale != 1.0 {
+                    descentDamp = true
+                    dampedSensitivity = effectiveSensitivity.map {
+                        AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                              value: LoopQuantity(unit: mg, doubleValue: $0.value.doubleValue(for: mg) * config.descentIsfScale)) }
+                }
+                if config.descentTargetRaise != 0 {
+                    let r = config.descentTargetRaise
+                    dampedTarget = effectiveTarget.map {
+                        AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                              value: LoopQuantity(unit: mg, doubleValue: $0.value.lowerBound.doubleValue(for: mg) + r)
+                                                ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
+                }
+            }
+        }
+        // C47(b) confident withholding: while eda's model says no rise >= 30 mg/dL within 2 h with P >= withholdNoRiseP, the
+        // correction range is raised by withholdRaise (the goal changes for that state; the forecast does not).
+        if config.withholdNoRiseP > 0, config.withholdRaise != 0, let s = config.signal(at: t), s.noRise >= config.withholdNoRiseP {
+            let mg = LoopUnit.milligramsPerDeciliter, r = config.withholdRaise
+            dampedTarget = dampedTarget.map {
+                AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                      value: LoopQuantity(unit: mg, doubleValue: $0.value.lowerBound.doubleValue(for: mg) + r)
+                                        ... LoopQuantity(unit: mg, doubleValue: $0.value.upperBound.doubleValue(for: mg) + r)) }
+        }
+        if coverDamp, config.coverIsfScale != 1.0 {
+            let mg = LoopUnit.milligramsPerDeciliter
+            descentDamp = true
+            dampedSensitivity = dampedSensitivity.map {
+                AbsoluteScheduleValue(startDate: $0.startDate, endDate: $0.endDate,
+                                      value: LoopQuantity(unit: mg, doubleValue: $0.value.doubleValue(for: mg) * config.coverIsfScale)) }
+        }
+        // C48 meal entered high (EvalConfig.entryHigh*): gate each recent carb entry on the candidate's own CGM before it.
+        var entryHighActive = false
+        var gatedCarbs = input.carbs
+        if config.entryHighMinutes > 0, let lastG = input.glucose.last {
+            let mg = LoopUnit.milligramsPerDeciliter
+            let now = lastG.startDate
+            let win = config.entryHighWindowMin * 60, need = config.entryHighMinutes * 60
+            func gated(_ s: Date) -> Bool {
+                let pre = input.glucose.filter { $0.startDate > s.addingTimeInterval(-need - 150) && $0.startDate <= s.addingTimeInterval(150) }
+                guard let first = pre.first, let last = pre.last,
+                      first.startDate <= s.addingTimeInterval(-need + 450),            // covered back to the start (± 7.5 min)
+                      Double(pre.count) >= 0.6 * need / 300,                           // at least 60 % of the 5-min readings
+                      pre.allSatisfy({ $0.quantity.doubleValue(for: mg) >= config.entryHighBg }) else { return false }
+                guard let ref = pre.last(where: { last.startDate.timeIntervalSince($0.startDate) >= 13 * 60 }) else { return false }
+                let dt = last.startDate.timeIntervalSince(ref.startDate) / 60
+                return dt > 0 && (last.quantity.doubleValue(for: mg) - ref.quantity.doubleValue(for: mg)) / dt > config.entryHighTrendMin
+            }
+            gatedCarbs = input.carbs.map { c in
+                let s = c.entryDate   // the gate reads glucose up to when the entry was made
+                guard s <= now, now.timeIntervalSince(s) <= win, gated(s) else { return c }
+                entryHighActive = true
+                var c2 = c
+                if config.entryHighAbsorptionMin > 0 { c2.absorptionTime = Swift.min(c.absorptionTime ?? TimeInterval(3 * 3600), config.entryHighAbsorptionMin * 60) }
+                if config.entryHighCarbScale != 1 { c2.quantity = LoopQuantity(unit: .gram, doubleValue: c.quantity.doubleValue(for: .gram) * config.entryHighCarbScale) }
+                return c2
+            }
+        }
+        // C48c: credit carbs already eaten - a late entry on a rise is moved back to the trough before it.
+        if config.entryBackdateMinutes > 0, input.glucose.count > 3 {
+            let mg = LoopUnit.milligramsPerDeciliter, look = config.entryBackdateMinutes * 60
+            gatedCarbs = gatedCarbs.map { c in
+                let e = c.entryDate
+                let pre = input.glucose.filter { $0.startDate >= e.addingTimeInterval(-look - 150) && $0.startDate <= e.addingTimeInterval(150) }
+                guard let last = pre.last, last.quantity.doubleValue(for: mg) > config.entryBackdateBg,
+                      let ref = pre.last(where: { last.startDate.timeIntervalSince($0.startDate) >= 13 * 60 }),
+                      last.quantity.doubleValue(for: mg) > ref.quantity.doubleValue(for: mg),
+                      let trough = pre.min(by: { $0.quantity.doubleValue(for: mg) < $1.quantity.doubleValue(for: mg) }),
+                      trough.startDate < c.startDate,
+                      trough.startDate >= Swift.max(input.sensitivity.first?.startDate ?? .distantFuture, input.carbRatio.first?.startDate ?? .distantFuture)   // the schedules must cover the new meal time
+                else { return c }
+                var c2 = c; c2.startDate = trough.startDate; return c2
+            }
+            gatedCarbs.sort { $0.startDate < $1.startDate }   // the carb math expects entries in meal-time order
+        }
         let effectiveInput = PredictionInput(
             glucose: input.glucose,
             doses: input.doses,
-            carbs: input.carbs,
+            carbs: gatedCarbs,
             basal: input.basal,
-            sensitivity: effectiveSensitivity,
+            sensitivity: dampedSensitivity,
             carbRatio: input.carbRatio,
-            target: effectiveTarget
+            target: dampedTarget
         )
 
         // Phase-1 decomposition: when `isfBoostActiveOnly` is on, pass the
@@ -2677,7 +2941,7 @@ extension EvaluationEngine {
         // the schedule like the needs dial (classic split). Under the physical split, scheduled basal itself carried a
         // (f − 1)·ISF·volume effect against an unscaled EGP credit: a sensitive factor made Loop forecast a fall from
         // ordinary basal and suspend (pinned f = 1.25: mean 203 vs 170 for plain ISF × 1.25, 23 donors, 2026-10-29).
-        let postlowActive = abs(extraISFMultiplier * dampFactor - extraISFMultiplier) > 1e-12
+        let postlowActive = abs(extraISFMultiplier * dampFactor - extraISFMultiplier) > 1e-12 || descentDamp
         let scheduleBaseline: [AbsoluteScheduleValue<LoopQuantity>]? =
             (isfBoostActiveOnly || postlowActive) ? input.sensitivity : nil
         // Phase-2: with `egpPhysicalDecomposition`, the active-insulin term is
@@ -3133,6 +3397,9 @@ extension EvaluationEngine {
             && curBG >= config.calmHighBgMin && sigma5 <= config.calmHighSigmaMax
         if config.calmHighAfScale != 1.0, calmHighActive {
             appFactor = min(1.0, appFactor * config.calmHighAfScale)
+        }
+        if config.entryHighAfScale != 1.0, entryHighActive {
+            appFactor = min(1.0, appFactor * config.entryHighAfScale)
         }
         // Control-IQ reference arm: an automatic bolus only when the 30-min forecast exceeds the
         // trigger, and never within the interval after the candidate's last bolus. Output-side by
