@@ -112,3 +112,15 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     [0.99, 2.83], the first staged body with every interval covering 1 (replay box: 0.62 / 0.58 /
     1.27 / 1.34). The middle is still understated by about 1.5×. Evidence:
     `runs/2026-12-10-earned-scoreboard/score{2..6}.txt`, `runs/2026-12-10-earned-rungs/{j,j2,m,c75}.log`.
+
+13. **Chosen by the scoreboard, the staged body ranks the policy panel like the replay and sizes the
+    low-side lifts as the scoreboard predicts (2026-12-11, 30 pilot donors, held-out last 28 days,
+    nine arms: stock, gr, gr2, gr2 + slow RC, gr2 at needs ×0.90 and ×1.10, needs ×0.85 and ×1.15,
+    fully automated).** B3sfgel_c75_k20_j40 against gross replay Rg: Kendall τ 0.94 on TIR and 0.93 on
+    t<70, lift signs 8/8 on both. TIR lifts are 0.5–1.0× the replay's; t<70 lifts 0.05–0.4×, which is
+    what the scoreboard predicts (gross replay overstates t<70 change by about 4.5×, this body by
+    about 1.4×). The c = 0.5, pull-0.4 body ranked as well on the five-arm panel but sized every
+    lift 0.2–0.7×. So the decision weight sits on the insulin-response parameters (c and the pull),
+    which the observational battery barely separates and the scoreboard does. One decision-relevant
+    difference: slow RC on gr2 adds TIR on both (+0.8 here, +1.0 replay) but t<70 +0.05 here against
+    +0.46 on replay. Evidence: `runs/2026-12-10-earned-panel/p2.log`.
