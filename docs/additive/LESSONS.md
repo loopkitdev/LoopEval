@@ -10887,3 +10887,34 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      found for the pre-emptive draws. So the twins' sized low tail does NOT come from a stronger behavioral defense;
      which part of the body supplies it is not measured here. Script trap: concurrent seeds of one event shared
      `template.csv` and 28 of 678 runs read it half-written; `arm3.py` now writes `template_<seed>.csv`.
+
+830. **The twins' strategy-switch miss is not in the insulin path; the twins get the switch's delivery right and turn
+   it into too many lows (TIDEPOOL-221, for loopeval; research's micro-bolus handoff; `runs/2026-12-10-additive-microbolus`,
+   on job 663's sb1 arms, tree def15a04).** (1) **Open loop, known answer.** Each switch event's temp-basal twin (38
+   events x 3 seeds = 114) re-run with LoopEval's delivered stream replayed into a fresh World, no controller, the
+   automatic units of every 30-min block re-spaced at equal units (manual boluses unchanged; `openloop.py`). Against a
+   flat 30-min basal, t<70 points [90% CI, bootstrap over events]: 6 equal micro-boluses -0.39 [-0.58, -0.22], one
+   bolus at block start -0.37, one 5-min basal at block start -0.21 [-0.34, -0.07]. All toward FEWER lows, none
+   toward the switch's +. Two components carry the micro-bolus number: `dose_beta` (a 0.1 U bolus depot absorbs
+   (0.1/15)^-0.1 = 1.65x faster; off: -0.17) and pump bolus noise (Omnipod `bolus_c` 0.12/sqrt(U) is a 38% sd on a
+   0.1 U bolus; off with `dose_beta`: micro +0.05 [-0.04, +0.13], TIR -0.23 [-0.61, +0.14]: the known answer, ~0).
+   The front-loaded 5-min arm stays -0.16 [-0.27, -0.07] with both off: the stream is glucose-adapted, so delivering
+   a block's units earlier answers the glucose sooner; the flat 30-min arm is itself 0.25 worse than the stream's own
+   5-min timing. (2) **Neither component reaches the closed loop.** LoopEval hands the plant each step's automatic
+   delivery, automatic bolus included, as one 5-min TEMP-BASAL segment (`ClosedLoopSimulator.swift`, the
+   counterfactual dose append, kept that way for Loop's IOB accounting): the plant's autobolus arm received 256 U of
+   basal against the temp arm's 214 and the same ~100 boluses (all the person's own). So the twins' body never sees
+   an automatic bolus as a bolus; `dose_beta` and bolus noise act only on manual boluses. Physiologically right
+   (a pump's basal is pulses too, Jahn 2013; research handoff). (3) **Closed loop at matched people** (sb1, autobolus
+   arm minus temp arm, 38 events): automatic +4.6 U/day [+3.7, +5.6] (field, eda's 41 switches, temp window vs
+   autobolus window: +4.9; replay +2.7); manual -1.24 (field -1.19 median); total ratio 1.074 (field 1.054). Shape of
+   automatic delivery: CV of units per 1-h window +0.23 (field +0.20, replay +0.22), 2-h +0.12 (+0.10), 3-h +0.07
+   (+0.05), share in the top 10% of hours +0.068 (+0.059). Mean glucose -7.2 (field -6.9). t<70 **+0.35** [+0.22,
+   +0.48] against the field's +0.05 and replay's +1.23 on the same events. The twins deliver what the field delivers,
+   with the same sub-hour and hourly concentration, and get the level change right; the extra, more concentrated
+   insulin then makes lows the field doesn't have. That is the near-low defense deficit of L 829 (unlogged holds 0.40
+   vs 0.51 of held falls), not the dose. The twins' temp-arm level of concentration sits above the field's (CV 1 h
+   0.77 vs 0.71), a level offset, not a switch effect. (4) **Bug found and fixed**: `Depot` was a value-compared
+   dataclass, so `infuse`'s `dep not in self.depots` dropped a second same-rate bolus given before the first one's
+   insulin arrived; its units never reached plasma. Only `dose_cv` 0 repeats rates (a micro arm read +43 mg/dL);
+   `eq=False` fixes it, and 456 production-setting runs are unchanged by it.
