@@ -74,6 +74,9 @@ struct SimulateModeFlags: ParsableArguments {
     @Flag(name: .long, help: "CF-IDENTITY harness (requires --candidate-counterfactual): force the candidate to deliver EXACTLY the real dose history through the physiological advance (no re-dosing). The counter MUST then reproduce the actual CGM to within rounding. Tests the patient-model advance in isolation from the controller.")
     var cfIdentity: Bool = false
 
+    @Option(name: .long, help: "Known-answer test (requires --cf-identity): a directory whose doses.json the candidate delivers instead of the real dose history, while the field substrate (ICE) still comes from the real doses. Reshape the field's delivery (e.g. the same units per 30-min block as micro-boluses vs as temp basal) to test what the body does with timing alone.")
+    var cfIdentityDosesDir: String? = nil
+
     @Flag(name: .long, inversion: .prefixedNo, help: "CGM-driven decisions: trigger ONE automatic dosing decision per real CGM sample (irregular ~5-min cadence), never on a fixed grid or any other event. The substrate is built on the raw CGM timestamps with variable per-step dt. DEFAULT ON — the faithful CF substrate (validated 2026-06-23 to reproduce field within ~0.5 TIR with exact cf-identity and NO CGM-gap masking, since the counter runs on the real CGM at real times and temp basals expire at 30 min across gaps). Pass --no-decisions-from-cgm for the legacy fixed 5-min grid march (resamples raw CGM onto the grid → smooths lows, needs gap masking). Physiology (ICE/sensitivity) is RTS-smoothed in place at the CGM times.")
     var decisionsFromCgm: Bool = true
 
@@ -306,14 +309,17 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("counter-reg-tau-min"), help: "Research: first-order lag (min) on the absolute counter-regulation rate; 0 = instantaneous. With --counter-reg-absolute.")
     var counterRegTauMin: Double = 0
 
-    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `curve` (DEFAULT since 2026-12-08): the measured low-response curve (rescues and counter-regulation, by CGM level and the donor's local day/night) plus glucose effectiveness 0.008; the counter-regulation term is off, since the curve includes it, and --counter-reg-* are ignored. Both terms are zero at identity. `static`: the frozen response (the default before 2026-12-08): no low response, glucose effectiveness 0 unless given, counter-regulation as --counter-reg-* set it. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
-    var lowResponseMode: String = "curve"
+    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `trigger` (DEFAULT since 2026-12-11): the person treats once per near-low approach, when glucose projected 15 min ahead first passes their trigger level (read from the export's low_response_trigger.json, written by loopeval_analysis.low_response_trigger; the population trigger without it), and the insulin difference acts in proportion to (glucose / the field's mean)^2, capped at 1; plus glucose effectiveness 0.008, counter-regulation term off. `curve`: the measured low-response curve by CGM level and local day/night, glucose effectiveness 0.008, no insulin scaling (the default 2026-12-08..12-11, 'v3'). `static`: the frozen response (before 2026-12-08). All are zero at identity. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
+    var lowResponseMode: String = "trigger"
 
     @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
     var glucoseEffectiveness: Double? = nil
 
-    @Option(name: .customLong("insulin-glucose-scaling-cap"), help: "Research: scale the counterfactual's insulin-difference effect by min(cap, counter glucose / the field's mean glucose), minimal-model uptake proportional to glucose. Zero at identity. 0 = off (default); 1 = scale down below the mean only.")
-    var insulinGlucoseScalingCap: Double = 0
+    @Option(name: .customLong("insulin-glucose-scaling-cap"), help: "Scale the counterfactual's insulin-difference effect by min(cap, (counter glucose / the field's mean glucose)^power), minimal-model uptake rising with glucose. Zero at identity. 0 = off. Default 1 (scale down below the mean only) with --low-response trigger, 0 otherwise.")
+    var insulinGlucoseScalingCap: Double? = nil
+
+    @Option(name: .customLong("insulin-glucose-scaling-power"), help: "Exponent on the glucose ratio in --insulin-glucose-scaling-cap, scale = min(cap, (G/mean)^power). Default 2 with --low-response trigger, 1 otherwise.")
+    var insulinGlucoseScalingPower: Double? = nil
 
     @Option(name: .customLong("low-response-model"), help: "JSON LowResponseModel (research), in place of --low-response curve's built-in population curve: re-generate low-driven upward effects — rescue carbs and the physiological rebound — only where the COUNTERFACTUAL goes low, by a seeded hazard on its own CGM / trend / IOB / local night (LowResponse.swift). Meant for a substrate whose field low responses were subtracted beforehand; turn the counter-regulation term off with it (--counter-reg-onset 0). Requires --candidate-counterfactual.")
     var lowResponseModel: String? = nil
@@ -821,6 +827,7 @@ extension SimulateCommand {
     var candidateCounterfactual: Bool { get { mode.candidateCounterfactual } set { mode.candidateCounterfactual = newValue } }
     var decisionTimeReplay: Bool { get { mode.decisionTimeReplay } set { mode.decisionTimeReplay = newValue } }
     var cfIdentity: Bool { get { mode.cfIdentity } set { mode.cfIdentity = newValue } }
+    var cfIdentityDosesDir: String? { get { mode.cfIdentityDosesDir } set { mode.cfIdentityDosesDir = newValue } }
     var decisionsFromCgm: Bool { get { mode.decisionsFromCgm } set { mode.decisionsFromCgm = newValue } }
     var decisionTimesCsv: String? { get { mode.decisionTimesCsv } set { mode.decisionTimesCsv = newValue } }
     var candidateCounterfactualBurnInHours: Double { get { mode.candidateCounterfactualBurnInHours } set { mode.candidateCounterfactualBurnInHours = newValue } }
@@ -900,7 +907,8 @@ extension SimulateCommand {
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
     var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
     var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
-    var insulinGlucoseScalingCap: Double { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
+    var insulinGlucoseScalingCap: Double? { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
+    var insulinGlucoseScalingPower: Double? { get { body.insulinGlucoseScalingPower } set { body.insulinGlucoseScalingPower = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }
     var highResponseModel: String? { get { body.highResponseModel } set { body.highResponseModel = newValue } }
     var lowResponseSubtractCsv: String? { get { body.lowResponseSubtractCsv } set { body.lowResponseSubtractCsv = newValue } }

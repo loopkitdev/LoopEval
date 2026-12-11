@@ -146,6 +146,9 @@ extension EvaluationEngine {
         // advance math (candidate doses == real ⇒ counter == actual). Requires
         // counterfactualMode.
         cfIdentity: Bool = false,
+        // KNOWN-ANSWER (TIDEPOOL-221): with cfIdentity, the candidate delivers THIS dose list instead of the real one;
+        // the field substrate (ICE) still comes from the real doses. nil = the real doses (the identity test).
+        cfIdentityDoses: [EvalInsulinDose]? = nil,
         // CGM-DRIVEN DECISIONS: trigger one automatic dosing decision per actual
         // CGM sample (the real, irregular ~5-min cadence) instead of a fixed
         // evalStep grid. The loop runs ONLY after a new CGM — never for any other
@@ -200,6 +203,7 @@ extension EvaluationEngine {
         counterRegTauMin: Double = 0,
         glucoseEffectivenessPerMin: Double = 0,
         insulinGlucoseScaleCap: Double = 0,
+        insulinGlucoseScalePower: Double = 1,
         // CGM-gap re-anchor: across a CGM gap longer than this, the counterfactual
         // has no ground truth and the single big-step physiological advance is
         // unreliable — manual boluses the user gave DURING the gap are in the field
@@ -540,7 +544,7 @@ extension EvaluationEngine {
             // candidate append. The advance then runs on real doses ⇒
             // candPhys == realPhysDelta ⇒ counter == actual (the test).
             if cfIdentity {
-                counterfactualDoses = data.doses.filter {
+                counterfactualDoses = (cfIdentityDoses ?? data.doses).filter {
                     $0.endDate > warmupStart && $0.startDate < interval.end
                 }
             }
@@ -767,6 +771,7 @@ extension EvaluationEngine {
         if insulinGlucoseScaleCap > 0 {
             let vals = counterGlucose.map { $0.quantity.doubleValue(for: .milligramsPerDeciliter) }.filter { $0.isFinite }
             iceBody.insulinGlucoseScaleCap = insulinGlucoseScaleCap
+            iceBody.insulinGlucoseScalePower = insulinGlucoseScalePower
             iceBody.insulinGlucoseRef = vals.isEmpty ? 0 : vals.reduce(0, +) / Double(vals.count)
         }
 
