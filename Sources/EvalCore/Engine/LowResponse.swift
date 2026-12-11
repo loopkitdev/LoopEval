@@ -86,6 +86,9 @@ public struct LowResponseModel: Codable, Sendable {
         public var sizeMgdl: Double     // glucose added by one treatment, mg/dL in total
         public var horizonMin: Double   // projection horizon, min
         public var resetAbove: Double   // mg/dL above level at which the episode ends
+        /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
+        /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
+        public var depthSlope: Double? = nil
     }
     /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
     /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
@@ -260,11 +263,16 @@ final class LowResponseState {
                 guard g.isFinite else { return 0 }
                 let proj = g + tg.horizonMin * (tr.isFinite ? tr : 0)
                 if proj > tg.level + tg.resetAbove { trigState[i] = (.infinity, 0); return 0 }
-                let rm = min(trigState[i].runMin, proj)
+                let prevMin = trigState[i].runMin
+                let rm = min(prevMin, proj)
                 let p = phi((tg.level - rm) / max(1, tg.sigma))
                 let dm = max(0, p - trigState[i].pMax)
+                var deeper = 0.0
+                if let k = tg.depthSlope, rm < tg.level {
+                    deeper = k * max(0, min(prevMin, tg.level) - rm) * trigState[i].pMax
+                }
                 trigState[i] = (rm, max(trigState[i].pMax, p))
-                return dm * tg.sizeMgdl
+                return dm * tg.sizeMgdl + deeper
             }
             let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
             if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
