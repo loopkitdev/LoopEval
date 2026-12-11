@@ -61,6 +61,8 @@ struct ICEReplayBody {
     // stands for. Zero at identity (the term it scales is). cap 0 = off.
     var insulinGlucoseScaleCap = 0.0
     var insulinGlucoseRef = 0.0
+    // Exponent on the glucose ratio: scale = min(cap, (G_counter / ref)^power). 1 = minimal-model linear uptake.
+    var insulinGlucoseScalePower = 1.0
     // LOW RESPONSE (research): low-driven upward effects (rescue carbs + physiological rebound) generated
     // where the counterfactual itself goes low (LowResponse.swift); the caller steps it each cycle. nil = off.
     var lowResponse: LowResponseState? = nil
@@ -92,7 +94,7 @@ struct ICEReplayBody {
                 patientInsulinType: patientInsulinType)
             let lrSub = lowResponseSubtract?[Int(nextT.timeIntervalSince1970.rounded())] ?? 0
             let gScale = insulinGlucoseScaleCap > 0 && insulinGlucoseRef > 0
-                ? Swift.min(insulinGlucoseScaleCap, Swift.max(0, counter[prevIdx] / insulinGlucoseRef)) : 1.0
+                ? Swift.min(insulinGlucoseScaleCap, pow(Swift.max(0, counter[prevIdx] / insulinGlucoseRef), insulinGlucoseScalePower)) : 1.0
             let stepDelta = realBGdelta - lrSub + gScale * m[advIdx] * (candPhys - realPhysDelta[advIdx])
                 + (lowResponse?.delta(from: prevT, to: nextT) ?? 0) + (highResponse?.delta(from: prevT, to: nextT) ?? 0)
             // Counter-regulation (glucagon/epinephrine) is a BG velocity that ramps with depth

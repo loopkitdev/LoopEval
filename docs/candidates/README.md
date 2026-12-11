@@ -3370,6 +3370,45 @@ hours and undervalues the insulin it withholds in sensitive hours, both against 
   class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
   models overrides.
 
+## E77 · Loop Adaptive per-person against gr2 + slow RC, three bodies (adaptive's result)
+Registered from adaptive's handoff `docs/handoffs/2026-12-11-frontier-adaptive-trigger-body-and-generator.md` (TIDEPOOL-109);
+the runs are adaptive's, not frontier's. Per-person Loop Adaptive (scale clip(g·m_i, 0.5, 1.6), m_i from the person's TIR and
+t<70 over the 14 days before the window; dial g) against gr2 + slow RC B (dial insulin-needs). Each arm placed at stock ×1.00's
+t<70. Median TIR, per-person minus slow RC, 300-draw person bootstrap. Replay bed: v35 broad (09-14..10-13), weights_cal.
+
+| Body | Entries | ΔTIR [95 %] | t<54 (per-person / slow RC) | Newly > 4 % (per-person / slow RC) |
+|---|---|---|---|---|
+| Replay, trigger body (33bb0c25) | own | +5.83 [+5.06, +6.83] | 0.586 / 0.534 | 3.5 / 1.4 % |
+| Replay, trigger body | none | +4.55 [+3.55, +5.30] | 0.277 / 0.276 | 0.7 / 0.1 % |
+| Replay, v3 curve body | own | +1.68 [+0.83, +2.64] | 0.70 / 0.59 | 5.5 %, fails the guard |
+| Replay, v3 curve body | none | +0.99 [−0.21, +2.00] | — | 1.2 % |
+| ICE generator, training 0 | own | +2.33 [+1.36, +4.50]* | −0.12 vs slow RC | 4.9 / 1.2 % |
+| ICE generator, training 1 | own | +3.00 [+1.20, +4.56]* | −0.12 vs slow RC | 1.8 / 0.6 % |
+| ICE generator, training 0 | none | +3.47 [+1.61, +5.16] | −0.02 vs slow RC | 1.2 / 0.0 % |
+| ICE generator, training 1 | none | +3.69 [+2.17, +4.95] | +0.01 vs slow RC | 0.0 / 0.6 % |
+
+\* Unmatched: at the top of its grid per-person sits ~0.35 below stock's t<70, so the lead is a lower bound.
+
+- The lead depends on the body. The trigger body predicts far fewer lows from added insulin than v3, and its lead rests on
+  that. For change on the low side the generator is the figure to use (+2.3 to +3.7, guard passes; closest at 4.9 %).
+- The Loop Adaptive Swift candidate is on the adaptive branch, not main. Evidence: `runs/2026-12-11-adaptive-trigger-v35/`
+  (job 707), `runs/2026-12-08-adaptive-replay-v35/` (job 706), `runs/2026-12-11-adaptive-gen-pp/` (job 720).
+- **Next (waits on Pete's go for the trigger-body M2 rescore):** run per-person Loop Adaptive as an arm beside frontier's
+  references on the trigger body, v37 mask.
+
+## E78 · The M2 comparison on the trigger body, with Loop Adaptive per-person
+Pete approved the rescore (2026-12-11, via loopeval). E73's arms move from the static body to replay's default body (power 2 +
+person trigger), with per-person Loop Adaptive (E77) beside them on the same engine.
+- **Run, registered before it ran:** engine main 33bb0c25 (main's Sources as of 481d7fa8), v35 broad bed, E73's 1,066 donors and
+  windows, own / half / no entries. Arms: stock class 1 (needs ×0.90–1.10); gr2 standard RC class 2 (×0.90–1.10); gr2 + slow
+  RC B + the E68c needs rule, class 2 (d −0.12 … +0.02); stock class 2 (×0.90–1.10); per-person Loop Adaptive (E77's rule, dial
+  g: own 0.80–1.20, half 0.70–1.20, none 0.60–0.90).
+  - Job 722, v37 disruption mask, all arms: 83,148 replays.
+  - Job 723, old mask, stock class 1, the M2 stack and Loop Adaptive only (the headline under the old mask): 51,168 replays.
+- **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
+  stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
+  no-entry TIR. Body: trigger on every row.
+
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
 65.2, so the gaps are 1.7 central and 4.8 stress. Most of the stress gap is in people who rarely enter meals.

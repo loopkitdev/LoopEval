@@ -59,6 +59,28 @@ def _num(j):
     try: return float(j)
     except Exception: return None
 
+def _all_guard_stretches(dts, second_app_ms, min_ms=None):
+    """Runs of consecutive Loop decisions that were all no-dose guards, lasting at least `min_ms` (from the first
+    guard to the next decision that wasn't one): Loop dosed nothing there. [(start_ms, end_ms, source)], source
+    second_app_control when another app's dropped dose records fall inside, else all_guard."""
+    min_ms = ALL_GUARD_MIN_MS if min_ms is None else min_ms
+    rows = sorted((int(r["t_ms"]), int(r.get("no_dose_guard", 0) or 0)) for r in dts)
+    other = sorted(int(t) for t in second_app_ms)
+    import bisect as _b
+    out, start, last = [], None, None
+    for t, g in rows + [(None, 0)]:
+        if g:
+            start = t if start is None else start
+            last = t
+            continue
+        if start is not None:
+            end = t if t is not None else last + 300000
+            if end - start >= min_ms:
+                inside = _b.bisect_left(other, end) - _b.bisect_left(other, start)
+                out.append((start, end, "tidepool/second_app_control" if inside else "tidepool/all_guard"))
+            start = None
+    return out
+
 def _ms_bounds(start, end):
     s = int(datetime.strptime(start, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
     e = int(datetime.strptime(end, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
@@ -247,7 +269,24 @@ from . import cgm_streams as _cgm
 #      (p95 0.21 -> 0.08 U); donors who fill pods with another insulin for days (i191 NovoLog from 09-2026, i099,
 #      i155, i156). Records with no brand keep the donor's type (making them adult fits worse). Rapid-brand
 #      donors whose setting is rapidChild now replay on the child curve.
-DATA_VERSION = 36
+#  37  disruptions.csv gains `no_loop_dosing` rows: stretches of at least 3 h in which every Loop decision was a
+#      no-dose guard (pumpDataTooOld / glucoseTooOld), so Loop dosed nothing while insulin was still delivered.
+#      Source `tidepool/second_app_control` when another app's dose records (dropped as copies or kept) fall
+#      inside, i.e. a second app was controlling (e231 on Trio from 2026-08); else `tidepool/all_guard` (a
+#      controller that uploads no decisions, x443 from 2026-06). The replay delivers the field's record there
+#      and scorers leave it out. Manifest: no_loop_dosing_stretches / _hours, second_app_control_hours (TIDEPOOL-225).
+#  38  pumpSettings snapshots with a zero or empty ISF / carb ratio are skipped (a settings upload caught mid-edit;
+#      twiist p32 2026-11-06 carried a 55-s ISF-0 era). The previous era carries on (TIDEPOOL-227).
+#  39  twiist (origin com.dekaresearch.twiist), two input fixes (TIDEPOOL-227):
+#      (a) each EDIT of a meal is its own food record sharing the meal's origin id: one entry per id (its last
+#      version), the versions as a carb_revisions chain, each visible from its own save. Kept separately, an edited
+#      meal counted once per version (g14: COB +13 g over twiist's own, +19 g within 4 h of an edited meal).
+#  39  (b) twiist override durations are milliseconds (Loop's are seconds): divided by 1000 for origin
+#      com.dekaresearch.twiist. Read as seconds, each 1-h pre-meal / workout override ran until superseded, so a
+#      lowered target covered most of the month (p43: 984 h of target 82 in 720 h) and replay over-dosed ~2x (TIDEPOOL-227).
+DATA_VERSION = 39
+TWIIST_ORIGIN = "com.dekaresearch.twiist"
+ALL_GUARD_MIN_MS = 3 * 3600000
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -351,7 +390,8 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
          f"get_json_object(bgTarget,'$.low.$numberDouble') AS tgt_low, "
          f"get_json_object(bgTarget,'$.high.$numberDouble') AS tgt_high, "
          f"CAST(get_json_object(modifiedTime,'$.$date.$numberLong') AS BIGINT) AS mod_ms, "
-         f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms, id "
+         f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS crt_ms, id, "
+         f"get_json_object(CAST(origin AS STRING),'$.name') AS app "
          # NO id-dedup: Tidepool stores an override as EDIT-VERSIONS sharing one id — it's
          # first uploaded INDEFINITE (duration null), then EDITED with the resolved finite
          # duration when it ends. Keeping rn=1 (oldest _id) drops the finite end → the
@@ -371,7 +411,12 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
     for r in df.itertuples():
         t = int(r.t_ms); key = (t // 1000, r.preset)
         _m = _fin(r.mod_ms); _c = _fin(r.crt_ms)
-        ver = dict(t=t, dur=_fin(r.dur_s),
+        # twiist uploads the duration in MILLISECONDS (a 1-h pre-meal override is 3600000), Loop in seconds:
+        # read as seconds, every twiist override ran ~42 days, i.e. until superseded (v39).
+        _d = _fin(r.dur_s)
+        if _d is not None and getattr(r, "app", None) == TWIIST_ORIGIN:
+            _d = _d / 1000.0
+        ver = dict(t=t, dur=_d,
                    mod=int(_m) if _m is not None else None,
                    crt=int(_c) if _c is not None else None,
                    preset=r.preset,
@@ -986,7 +1031,9 @@ def _carbs(win, manual_ms):
     import bisect
     f = query(_dedup([f"{_TMS} AS t_ms", "nutrition",
                       "get_json_object(CAST(payload AS STRING), '$.addedDate') AS added_iso",
-                      f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS created_ms"],
+                      f"CAST(get_json_object(createdTime,'$.$date.$numberLong') AS BIGINT) AS created_ms",
+                      "get_json_object(CAST(origin AS STRING),'$.name') AS app",
+                      "get_json_object(CAST(origin AS STRING),'$.id') AS oid"],
                      win, "food"))
     PAIR_WIN = 10 * 60 * 1000   # forward window: the SAVING bolus follows the entry
     POST_BOLUS_DELAY = 10 * 1000  # dosingVisibleDate = saving bolus + 10s (matches NS postBolusVisibilityDelay)
@@ -1079,6 +1126,8 @@ def _carbs(win, manual_ms):
              "grams": round(grams, 1), "_base_vis": base_vis,
              "_added_real_ms": added_real_ms, "_created_ms": created_ms}
         if absorb: e["absorptionTime"] = absorb
+        if getattr(r, "app", None) == TWIIST_ORIGIN and getattr(r, "oid", None):
+            e["_oid"] = r.oid    # twiist: one meal's edits share this id (v39)
         cby[key] = e            # same dict object is appended below; later backfill reflects here
         carbs.append(e)
 
@@ -1101,7 +1150,25 @@ def _carbs(win, manual_ms):
             # No addedDate on any duplicate: keep the paired-bolus/entry-time
             # fallback, gated by the EARLIEST server receive (late-logged entry).
             e["dosingVisibleDate"] = _iso(created)
-    return carbs
+    # twiist uploads every EDIT of a meal as a new food record (same origin id, its own time and grams, created when
+    # saved); kept as separate entries, an edited meal counted once per version (g14 2026-11-06: 60+65+70+85 g for
+    # one meal). Collapse each id to its LAST version and carry the versions as a revision chain (v39), each visible
+    # from its own save; _carb_revisions emits the chain.
+    groups = {}
+    for e in carbs:
+        if e.get("_oid"): groups.setdefault(e["_oid"], []).append(e)
+    drop = set()
+    for vs in groups.values():
+        for e in vs: e.pop("_oid", None)
+        if len(vs) < 2: continue
+        vs.sort(key=lambda e: (_iso_to_ms(e["dosingVisibleDate"]), _iso_to_ms(e["startDate"])))
+        fin = vs[-1]
+        fin["_twiist_revs"] = [dict(visibleFrom=e["dosingVisibleDate"], grams=e["grams"], startDate=e["startDate"],
+                                    **({"absorptionTime": e["absorptionTime"]} if e.get("absorptionTime") else {}))
+                               for e in vs]
+        drop.update(id(e) for e in vs[:-1])
+    for e in carbs: e.pop("_oid", None)
+    return [e for e in carbs if id(e) not in drop]
 
 
 def _carb_revisions(win, carbs):
@@ -1147,6 +1214,11 @@ def _carb_revisions(win, carbs):
     for e in carbs:
         by_sec.setdefault(_iso_to_ms(e["startDate"]) // 1000, []).append(e)
     edited, used = [], set()
+    for e in carbs:   # twiist edit chains from the food records themselves (v39); bolus-screen chains don't re-splice them
+        revs = e.pop("_twiist_revs", None)
+        if revs:
+            used.add(id(e))
+            edited.append(dict(matchStartDate=e["startDate"], revisionKey=f"twiist-edit-{len(edited)}", revisions=revs))
     for k, ch in enumerate(chains):
         if len(ch) < 2:
             continue
@@ -1362,12 +1434,14 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     ctrl_apps = set(query(f"SELECT DISTINCT get_json_object(CAST(origin AS STRING),'$.name') AS app "
                           f"FROM {TBL} WHERE {win} AND type='dosingDecision'").app.dropna().astype(str))
     second_app_dropped = 0
+    second_app_ms = []          # times of another app's dose records (bolus and basal), dropped or kept
     doubt_days = set()
     if ctrl_apps:
         orig_s = b["orig"].astype(str)
         b["_other"] = (~orig_s.isin(ctrl_apps) & (b["_mirror"] == 0)).astype(int)
         nat = b[(b["_other"] == 0) & (b["_mirror"] == 0)].dropna(subset=["units"])
         oth = b[b["_other"] == 1]
+        second_app_ms += oth["t_ms"].dropna().astype("int64").tolist()
         if len(oth) and len(nat):
             nat_ms = nat["t_ms"].astype("int64").to_numpy()
             nat_u = nat["units"].round(3).to_numpy()
@@ -1483,6 +1557,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         bo = bas["orig"].astype(str)
         other_b = ~bo.isin(ctrl_apps) & (bas["_mirror"] == 0)
         if other_b.any():
+            second_app_ms += bas.loc[other_b, "t_ms"].dropna().astype("int64").tolist()
             day = bas["t_ms"].astype("int64") // 86400000
             ctrl_days = set(day[bo.isin(ctrl_apps)].tolist())
             dropm = other_b & day.isin(ctrl_days)
@@ -1682,10 +1757,12 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         for r in stale:
             w.writerow([_iso(r["t_ms"]), r["loop_anchor"], r["our_sample"], _iso(r["our_sample_t_ms"]),
                         _iso(r["matched_earlier_t_ms"]) if r["matched_earlier_t_ms"] else "UNKNOWN_SAMPLE"])
-    # merge all disruption intervals (suspends + offline gaps + pump errors), tagging source
+    nld = _all_guard_stretches(dts, second_app_ms)
+    # merge all disruption intervals (suspends + offline gaps + pump errors + no Loop dosing), tagging source
     tagged = [(s, e, "suspend", "tidepool/suspend_dose") for s, e in sus] \
            + [(s, e, "loop_offline", "tidepool/decision_gap") for s, e in off] \
-           + [(s, e, "pump_error", "tidepool/dosing_decision_errors") for s, e in perr]
+           + [(s, e, "pump_error", "tidepool/dosing_decision_errors") for s, e in perr] \
+           + [(s, e, "no_loop_dosing", src) for s, e, src in nld]
     # A manual temp wins wherever it overlaps another disruption: the pump runs the user's temp
     # whatever Loop is doing, and the replay delivers the field's recorded basal there (which
     # already carries any suspend inside it). Cut manual intervals out of the others, and keep
@@ -1757,7 +1834,14 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                 bolus_other_brand=n_other_brand, basal_other_brand=n_other_basal,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
-                                cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
+                                cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report),
+                                no_loop_dosing_stretches=len(nld),
+                                no_loop_dosing_hours=round(sum(e - s for s, e, _ in nld) / 3600000.0, 1),
+                                second_app_control_hours=round(sum(e - s for s, e, src in nld
+                                                                   if src == "tidepool/second_app_control") / 3600000.0, 1)))
+    # The replay's default body reads the person's low-defense trigger from the export (TIDEPOOL-221).
+    from loopeval_analysis.low_response_trigger import main as _fit_trigger
+    _fit_trigger([outdir])
 
     print(f"{user}: glucose={len(glucose)} doses={len(doses)} carbs={len(carbs)} "
           f"therapy(basal={len(therapy['basal'])},isf={len(therapy['sensitivity'])}) "
@@ -2091,6 +2175,22 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
         ps = ps[full]
         if ps.empty:
             raise RuntimeError(f"no complete pumpSettings for {user} before window end")
+
+    # A snapshot with a zero (or empty) ISF or carb ratio is a settings upload caught mid-edit (twiist p32
+    # 2026-11-06 22:19:49, 55 s with ISF 0.0): Loop never doses on it. Skip it; the previous era carries on.
+    def _bad_ratio(j):
+        try:
+            sch = _sched(j)
+        except Exception:
+            return True
+        vals = [_num(it.get("amount")) for _, it in sch]
+        return not vals or any(v is None or v <= 0 for v in vals)
+    bad = ps.apply(lambda r: _bad_ratio(r.insulinSensitivities) or _bad_ratio(r.carbRatios), axis=1)
+    if bad.any():
+        print(f"{user}: skipping {int(bad.sum())} pumpSettings row(s) with a zero or empty ISF / carb ratio")
+        ps = ps[~bad]
+        if ps.empty:
+            raise RuntimeError(f"no usable pumpSettings for {user} before window end")
 
     # Collapse consecutive records with identical therapy content into distinct eras
     # (Loop re-uploads pumpSettings frequently with no change; without this the schedules
