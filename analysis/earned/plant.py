@@ -16,6 +16,7 @@ Rungs (params JSON from `earned.fit`, one entry per alias):
     B3p  N = mu + one-signed rises (needs "el"): Poisson onsets at the residual's pulse rate, sizes resampled
          from the fitted pulses, one mean 3 h shape; B3pr adds the AR(1) remainder after the pulses.
     B3sf  B3sr with the remainder's AR(1) fitted on the 5-min series instead of 15-min means
+    B3sk  B3sf with innovations resampled from the remainder's own standardized innovations (heavy tails)
     B3s / B3sr  the same with one pooled smooth shape (gamma, peak 45 min) in place of the fitted one
   A trailing "e" (B1ge, ...) adds event kernels: the mean ICE in the 4 h after each of the person's
   carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
@@ -83,8 +84,10 @@ class Body:
             if rung.startswith(("B3p", "B3s")):                    # unannounced rises: their mean comes out of the baseline too
                 par["mu"] -= kern["up_mean"]
                 par.update({k: kern[k] for k in ("up_rate_h", "up_area", "up_shape", "rem_phi5", "rem_sd")})
-                if rung.startswith("B3sf"):               # remainder fitted on the 5-min series
+                if rung.startswith(("B3sf", "B3sk")):     # remainder fitted on the 5-min series
                     par["rem_phi5"], par["rem_sd"] = kern["rem5_phi"], kern["rem5_sd"]
+                if rung.startswith("B3sk"):               # ... with its own innovation distribution
+                    par["rem_eq"] = kern["rem5_eq"]
                 if rung.startswith("B3s"):                # one pooled smooth shape: gamma(k=2), peak 45 min, 3 h
                     tm = (np.arange(36) + 0.5) * 5
                     g = tm * np.exp(-tm / 45); par["up_shape"] = (g / (g.sum() * STEP_H)).tolist()
@@ -155,7 +158,7 @@ class Body:
             return getattr(self, "last_r", p["mu"])
         if self.rung == "B0":
             return p["mu"]
-        if self.rung in ("B3p", "B3pr", "B3s", "B3sr", "B3sf"):           # Poisson onsets of one-signed rises, resampled sizes, mean shape
+        if self.rung in ("B3p", "B3pr", "B3s", "B3sr", "B3sf", "B3sk"):           # Poisson onsets of one-signed rises, resampled sizes, mean shape
             k = max(1, int(round(dt_h / STEP_H)))
             acc = 0.0
             for j in range(k):
@@ -165,8 +168,10 @@ class Body:
                     for m, v in enumerate(p["up_shape"]):
                         self.up_buf[i + m] = self.up_buf.get(i + m, 0.0) + a * v
                 acc += self.up_buf.pop(i, 0.0)
-                if self.rung in ("B3pr", "B3sr", "B3sf"):
-                    self.x = p["rem_phi5"] * self.x + self.rng.normal(0, p["rem_sd"] * np.sqrt(1 - p["rem_phi5"] ** 2))
+                if self.rung in ("B3pr", "B3sr", "B3sf", "B3sk"):
+                    z = (np.interp(self.rng.random(), np.linspace(0, 1, len(p["rem_eq"])), p["rem_eq"])
+                         if "rem_eq" in p else self.rng.normal())
+                    self.x = p["rem_phi5"] * self.x + z * p["rem_sd"] * np.sqrt(1 - p["rem_phi5"] ** 2)
                     acc += self.x
             return p["mu"] + acc / k
         if self.rung == "B1":

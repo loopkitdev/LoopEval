@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.special import erfinv
 
 from loopeval_analysis.ice_gen.extract import MODELS, RAPID_ACTING_ADULT
 from loopeval_analysis.iob import percent_effect_remaining
@@ -187,5 +188,12 @@ def unannounced(r, idx):
     out["rem_sd"] = float(np.nanstd(r15))
     x, y = rem[:-1], rem[1:]                      # the same remainder at the 5-min scale (keeps the fast moves)
     ok = np.isfinite(x) & np.isfinite(y)
-    out["rem5_phi"] = float(np.clip(np.corrcoef(x[ok], y[ok])[0, 1], 0, 0.99)); out["rem5_sd"] = float(np.nanstd(rem))
+    out["rem5_sd"] = float(np.nanstd(rem))
+    if ok.sum() < 100:                                  # too few clean 5-min pairs: AR(1) from the 15-min fit, Gaussian tails
+        out["rem5_phi"] = out["rem_phi5"]
+        out["rem5_eq"] = (np.sqrt(2) * erfinv(2 * np.linspace(0.0025, 0.9975, 201) - 1)).tolist()
+        return out
+    out["rem5_phi"] = float(np.clip(np.corrcoef(x[ok], y[ok])[0, 1], 0, 0.99))
+    e = y[ok] - out["rem5_phi"] * x[ok]                 # its innovations, standardized: the empirical (heavy) tails
+    out["rem5_eq"] = np.percentile((e - e.mean()) / e.std(), np.linspace(0, 100, 201)).tolist()
     return out

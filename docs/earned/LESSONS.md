@@ -70,3 +70,30 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    0.31 against the field's 0.28 (was 0.44). Gap ratios B1 1.48, B2 1.98, B3 1.08, B4 1.38; TIR +1.5,
    t<70 +0.36, t<54 +0.11. Still missing: heavy-tailed increments (kurtosis 0.4 against 2.5) and
    some of their size (SD 5.0 against 6.4).
+
+9. **The staged body is at or past the ice ceiling on most rungs (2026-12-10, 26 pilot donors, held-out
+   last 28 days, ice's mu with fitted mealtimes, job 719).** Gap ratios staged B3sfgel_c50_k40 against
+   mu: B1 1.32 / 2.06, B2 2.24 / 1.66, B3 1.10 / 1.24, B4 1.54 / 1.46, B5c 2.04 / 1.89; C2ST 0.984 /
+   0.972. Outcomes against the field: TIR +0.13 / −1.68, t<70 +0.26 / +0.79, t<54 +0.05 / +0.39. The
+   ceiling still wins on increment structure (B2); the staged body's giveaways are the increment tails.
+   Neither passes 1.25 everywhere; every model, the replay included (0.965), sits far above the
+   field-vs-field C2ST floor (0.515). Caveat: c and ge were chosen on these same donors.
+
+10. **Matching observation is not matching intervention: the parameters that fit the statistics damp
+    the response to dosing (2026-12-10, decision panel, 30 donors).** On the arms stock, gr, needs ×0.85
+    and ×1.15, and fully automated, the staged body ranks the arms like the replay (Kendall τ 1.0 on
+    TIR, 0.8 on t<70; lift signs 4/4 on TIR), but its lifts are 0.2–0.7× the replay's: needs ×0.85
+    costs 2.8 TIR against the replay's 10.2; ×1.15 adds 0.56 t<70 against 3.47. Lower body sensitivity
+    (c = 0.5) and the glucose pull both shrink the effect of an insulin change. Replay is known to
+    overstate change three to five times on the scoreboard, so the truth may lie between; the change
+    scoreboard, not the observational battery, has to choose c and ge.
+
+11. **On the change scoreboard, c = 0.5 sizes the low side right and the glucose pull halves the change
+    in the middle (2026-12-10, 82 settings edits, 59 people, direction contrast field/predicted, 1 =
+    right-sized).** B3sfgel_c50_k40: t<70 0.74 [0.36, 1.52], LBGI 0.81, p2 0.89 — the best low side of
+    any tool (replay box 0.62 / 0.58 / 0.51; gross replay Rg 0.22 / 0.23 / 0.34; B0gel at c = 1 0.25).
+    t<70 MAE 1.24 against "no change" 1.08 and replay 1.29. But mean 2.34 [1.37, 3.45] and p50 2.57:
+    the middle moves about twice as far as predicted. Without c (B3sfgel_k40) the low side overstates
+    again (t<70 0.38). So c = 0.5 is supported by interventions as well as by observation. The pull
+    (ge) is the damper: any linear pull back to the person's own level shrinks a steady-state shift by
+    controller gain / (controller gain + ge). Evidence: `runs/2026-12-10-earned-scoreboard/score.txt`.
