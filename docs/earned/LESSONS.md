@@ -97,3 +97,18 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     again (t<70 0.38). So c = 0.5 is supported by interventions as well as by observation. The pull
     (ge) is the damper: any linear pull back to the person's own level shrinks a steady-state shift by
     controller gain / (controller gain + ge). Evidence: `runs/2026-12-10-earned-scoreboard/score.txt`.
+
+12. **The pull splits by side; the scoreboard and the battery choose c = 0.75, pull 0.2 above the person's
+    level and 0.6 below (2026-12-11; 30 pilot donors for the battery, 82 edits for the scoreboard,
+    direction contrast field/predicted).** A symmetric pull cannot size both ends: at c = 0.5, pull
+    0 → 0.4 moves the t<70 contrast 0.32 → 0.74 and the mean contrast 1.28 → 2.34. A pull acting only
+    below the person's level keeps the lows (0.75) and frees the middle (1.38), but lets the highs run
+    (mean +10, SD +13, B1 gap 2.65): the pull above the level is what holds observed highs down, and
+    it is also what damps a settings change in the middle. Insulin acting in proportion to glucose
+    (minimal-model bilinear term) is one more pull: everything damps (mean 2.60, t<70 1.73, SD −8);
+    rejected. Raising c restores the middle's response, and a strong low-side pull keeps the lows from
+    following. B3sfgel_c75_k20_j40: battery t<70 +0.00, SD +0.4, TIR −1.1, gaps B1 1.72, B2 2.10, B3
+    1.06, B4 1.51; scoreboard t<70 0.70 [0.34, 1.52], LBGI 0.71, mean 1.58 [0.91, 2.34], p50 1.88
+    [0.99, 2.83], the first staged body with every interval covering 1 (replay box: 0.62 / 0.58 /
+    1.27 / 1.34). The middle is still understated by about 1.5×. Evidence:
+    `runs/2026-12-10-earned-scoreboard/score{2..6}.txt`, `runs/2026-12-10-earned-rungs/{j,j2,m,c75}.log`.
