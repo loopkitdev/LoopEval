@@ -59,6 +59,28 @@ def _num(j):
     try: return float(j)
     except Exception: return None
 
+def _all_guard_stretches(dts, second_app_ms, min_ms=None):
+    """Runs of consecutive Loop decisions that were all no-dose guards, lasting at least `min_ms` (from the first
+    guard to the next decision that wasn't one): Loop dosed nothing there. [(start_ms, end_ms, source)], source
+    second_app_control when another app's dropped dose records fall inside, else all_guard."""
+    min_ms = ALL_GUARD_MIN_MS if min_ms is None else min_ms
+    rows = sorted((int(r["t_ms"]), int(r.get("no_dose_guard", 0) or 0)) for r in dts)
+    other = sorted(int(t) for t in second_app_ms)
+    import bisect as _b
+    out, start, last = [], None, None
+    for t, g in rows + [(None, 0)]:
+        if g:
+            start = t if start is None else start
+            last = t
+            continue
+        if start is not None:
+            end = t if t is not None else last + 300000
+            if end - start >= min_ms:
+                inside = _b.bisect_left(other, end) - _b.bisect_left(other, start)
+                out.append((start, end, "tidepool/second_app_control" if inside else "tidepool/all_guard"))
+            start = None
+    return out
+
 def _ms_bounds(start, end):
     s = int(datetime.strptime(start, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
     e = int(datetime.strptime(end, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
@@ -247,7 +269,14 @@ from . import cgm_streams as _cgm
 #      (p95 0.21 -> 0.08 U); donors who fill pods with another insulin for days (i191 NovoLog from 09-2026, i099,
 #      i155, i156). Records with no brand keep the donor's type (making them adult fits worse). Rapid-brand
 #      donors whose setting is rapidChild now replay on the child curve.
-DATA_VERSION = 36
+#  37  disruptions.csv gains `no_loop_dosing` rows: stretches of at least 3 h in which every Loop decision was a
+#      no-dose guard (pumpDataTooOld / glucoseTooOld), so Loop dosed nothing while insulin was still delivered.
+#      Source `tidepool/second_app_control` when another app's dose records (dropped as copies or kept) fall
+#      inside, i.e. a second app was controlling (e231 on Trio from 2026-08); else `tidepool/all_guard` (a
+#      controller that uploads no decisions, x443 from 2026-06). The replay delivers the field's record there
+#      and scorers leave it out. Manifest: no_loop_dosing_stretches / _hours, second_app_control_hours (TIDEPOOL-225).
+DATA_VERSION = 37
+ALL_GUARD_MIN_MS = 3 * 3600000
 
 
 def _dedup(cols, where, typ, order="_id"):
@@ -1362,12 +1391,14 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     ctrl_apps = set(query(f"SELECT DISTINCT get_json_object(CAST(origin AS STRING),'$.name') AS app "
                           f"FROM {TBL} WHERE {win} AND type='dosingDecision'").app.dropna().astype(str))
     second_app_dropped = 0
+    second_app_ms = []          # times of another app's dose records (bolus and basal), dropped or kept
     doubt_days = set()
     if ctrl_apps:
         orig_s = b["orig"].astype(str)
         b["_other"] = (~orig_s.isin(ctrl_apps) & (b["_mirror"] == 0)).astype(int)
         nat = b[(b["_other"] == 0) & (b["_mirror"] == 0)].dropna(subset=["units"])
         oth = b[b["_other"] == 1]
+        second_app_ms += oth["t_ms"].dropna().astype("int64").tolist()
         if len(oth) and len(nat):
             nat_ms = nat["t_ms"].astype("int64").to_numpy()
             nat_u = nat["units"].round(3).to_numpy()
@@ -1483,6 +1514,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         bo = bas["orig"].astype(str)
         other_b = ~bo.isin(ctrl_apps) & (bas["_mirror"] == 0)
         if other_b.any():
+            second_app_ms += bas.loc[other_b, "t_ms"].dropna().astype("int64").tolist()
             day = bas["t_ms"].astype("int64") // 86400000
             ctrl_days = set(day[bo.isin(ctrl_apps)].tolist())
             dropm = other_b & day.isin(ctrl_days)
@@ -1682,10 +1714,12 @@ def export_donor(user, start, end, outdir, insulin_type=None):
         for r in stale:
             w.writerow([_iso(r["t_ms"]), r["loop_anchor"], r["our_sample"], _iso(r["our_sample_t_ms"]),
                         _iso(r["matched_earlier_t_ms"]) if r["matched_earlier_t_ms"] else "UNKNOWN_SAMPLE"])
-    # merge all disruption intervals (suspends + offline gaps + pump errors), tagging source
+    nld = _all_guard_stretches(dts, second_app_ms)
+    # merge all disruption intervals (suspends + offline gaps + pump errors + no Loop dosing), tagging source
     tagged = [(s, e, "suspend", "tidepool/suspend_dose") for s, e in sus] \
            + [(s, e, "loop_offline", "tidepool/decision_gap") for s, e in off] \
-           + [(s, e, "pump_error", "tidepool/dosing_decision_errors") for s, e in perr]
+           + [(s, e, "pump_error", "tidepool/dosing_decision_errors") for s, e in perr] \
+           + [(s, e, "no_loop_dosing", src) for s, e, src in nld]
     # A manual temp wins wherever it overlaps another disruption: the pump runs the user's temp
     # whatever Loop is doing, and the replay delivers the field's recorded basal there (which
     # already carries any suspend inside it). Cut manual intervals out of the others, and keep
@@ -1757,7 +1791,11 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                 bolus_other_brand=n_other_brand, basal_other_brand=n_other_basal,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
-                                cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
+                                cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report),
+                                no_loop_dosing_stretches=len(nld),
+                                no_loop_dosing_hours=round(sum(e - s for s, e, _ in nld) / 3600000.0, 1),
+                                second_app_control_hours=round(sum(e - s for s, e, src in nld
+                                                                   if src == "tidepool/second_app_control") / 3600000.0, 1)))
     # The replay's default body reads the person's low-defense trigger from the export (TIDEPOOL-221).
     from loopeval_analysis.low_response_trigger import main as _fit_trigger
     _fit_trigger([outdir])
