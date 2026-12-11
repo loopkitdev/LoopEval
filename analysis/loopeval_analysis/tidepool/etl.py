@@ -275,7 +275,9 @@ from . import cgm_streams as _cgm
 #      inside, i.e. a second app was controlling (e231 on Trio from 2026-08); else `tidepool/all_guard` (a
 #      controller that uploads no decisions, x443 from 2026-06). The replay delivers the field's record there
 #      and scorers leave it out. Manifest: no_loop_dosing_stretches / _hours, second_app_control_hours (TIDEPOOL-225).
-DATA_VERSION = 37
+#  38  pumpSettings snapshots with a zero or empty ISF / carb ratio are skipped (a settings upload caught mid-edit;
+#      twiist p32 2026-11-06 carried a 55-s ISF-0 era). The previous era carries on (TIDEPOOL-227).
+DATA_VERSION = 38
 ALL_GUARD_MIN_MS = 3 * 3600000
 
 
@@ -2132,6 +2134,22 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
         ps = ps[full]
         if ps.empty:
             raise RuntimeError(f"no complete pumpSettings for {user} before window end")
+
+    # A snapshot with a zero (or empty) ISF or carb ratio is a settings upload caught mid-edit (twiist p32
+    # 2026-11-06 22:19:49, 55 s with ISF 0.0): Loop never doses on it. Skip it; the previous era carries on.
+    def _bad_ratio(j):
+        try:
+            sch = _sched(j)
+        except Exception:
+            return True
+        vals = [_num(it.get("amount")) for _, it in sch]
+        return not vals or any(v is None or v <= 0 for v in vals)
+    bad = ps.apply(lambda r: _bad_ratio(r.insulinSensitivities) or _bad_ratio(r.carbRatios), axis=1)
+    if bad.any():
+        print(f"{user}: skipping {int(bad.sum())} pumpSettings row(s) with a zero or empty ISF / carb ratio")
+        ps = ps[~bad]
+        if ps.empty:
+            raise RuntimeError(f"no usable pumpSettings for {user} before window end")
 
     # Collapse consecutive records with identical therapy content into distinct eras
     # (Loop re-uploads pumpSettings frequently with no change; without this the schedules
