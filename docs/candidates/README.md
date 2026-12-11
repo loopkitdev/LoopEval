@@ -3399,12 +3399,19 @@ t<70. Median TIR, per-person minus slow RC, 300-draw person bootstrap. Replay be
 ## E78 · The M2 comparison on the trigger body, with Loop Adaptive per-person
 Pete approved the rescore (2026-12-11, via loopeval). E73's arms move from the static body to replay's default body (power 2 +
 person trigger), with per-person Loop Adaptive (E77) beside them on the same engine.
-- **Run, registered before it ran:** engine main 33bb0c25 (main's Sources as of 481d7fa8), v35 broad bed, E73's 1,066 donors and
+- **Run, registered before it ran:** engine `frontier/trigger-e78` f5bd59d5 (branch kept until E78 is superseded), v35 broad bed, E73's 1,066 donors and
   windows, own / half / no entries. Arms: stock class 1 (needs ×0.90–1.10); gr2 standard RC class 2 (×0.90–1.10); gr2 + slow
   RC B + the E68c needs rule, class 2 (d −0.12 … +0.02); stock class 2 (×0.90–1.10); per-person Loop Adaptive (E77's rule, dial
   g: own 0.80–1.20, half 0.70–1.20, none 0.60–0.90).
-  - Job 722, v37 disruption mask, all arms: 83,148 replays.
-  - Job 723, old mask, stock class 1, the M2 stack and Loop Adaptive only (the headline under the old mask): 51,168 replays.
+  - Job 722, v37 disruption mask, all arms: 83,148 replays. Each replay also keeps its per-step glucose, so the old mask is a
+    rescore (its exclusion applied to the v37 run), not a rerun. Inside the v37-only stretches the run follows field delivery;
+    the old-mask rescore counts those steps without re-simulating them, so it is close to, not identical with, an old-mask run.
+- **Engine.** f5bd59d5 is main 481d7fa8 (body code as 33bb0c25) plus two unpublished branches: loopeval-adaptive 9cc8f7bf (Loop
+  Adaptive's `pl_rc`, `band_k`, `rw_f` params) and sim/needs-rule f5fed685 (`--candidate-needs-rule`, `--candidate-entry-gate`,
+  `--candidate-carb-keep-fraction`, one-tap entries). One merge conflict, two independent blocks in SimulateCommand.swift, kept
+  both. Identity, 4 donors, all bit-equal (TIR, t<70, t<54 within 0.0000): stock, gr2 and stock class 2 against main's
+  pin-33bb0c25 (own and no entries); the same three at half entries and the needs-rule arm, with `--low-response static`,
+  against job 640's pins (d780b8cc, f5fed685); per-person Loop Adaptive against adaptive's job 707 engine (8dec4600).
 - **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
   stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
   no-entry TIR. Body: trigger on every row.
