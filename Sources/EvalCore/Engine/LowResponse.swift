@@ -68,6 +68,17 @@ public struct LowResponseModel: Codable, Sendable {
     /// counterfactual's treatment mass minus the field's (from the engine's field samples), so zero at identity.
     /// Unlike a rate curve, a counterfactual that passes the trigger where the field did not gets a whole treatment.
     /// Takes precedence over `curve` and `hinge`.
+    /// Guaranteed severe-low rescue (opt-in, TIDEPOOL-221), added to whichever form is active: when the
+    /// counterfactual is below `level` AND below the field by more than `margin` (a low the field did not have, so
+    /// its ICE carries no rescue for it), the person treats with `grams` of carbs (x the step's CSF, spread by
+    /// `kernel`), at most once per `refractoryMin`. Zero at identity (counterfactual == field).
+    public var severe: Severe? = nil
+    public struct Severe: Codable, Sendable {
+        public var level: Double
+        public var margin: Double
+        public var grams: Double
+        public var refractoryMin: Double
+    }
     public var trigger: Trigger? = nil
     public struct Trigger: Codable, Sendable {
         public var level: Double        // mg/dL, the person's median trigger (projected glucose at the start of a defense)
@@ -179,6 +190,7 @@ final class LowResponseState {
     private var fieldNext = 0
     private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
     private(set) var gated: [(t: Date, w: Double)] = []
+    private var lastSevere: Date? = nil
 
     init(_ model: LowResponseModel) {
         self.model = model
@@ -237,6 +249,11 @@ final class LowResponseState {
               fieldBg: Double = .nan, fieldTrend: Double = .nan, projected P: Double = .nan,
               fieldIobn: Double = .nan, fieldProjected PF: Double = .nan, isf: Double = .nan,
               iob: Double = .nan, fieldIob: Double = .nan) {
+        if let sv = model.severe, bg.isFinite, bg < sv.level, csf.isFinite, csf > 0,
+           !(fieldBg.isFinite && bg >= fieldBg - sv.margin),
+           lastSevere.map({ t.timeIntervalSince($0) >= sv.refractoryMin * 60 }) ?? true {
+            lastSevere = t; active.append((t, sv.grams, csf)); started.append((t, sv.grams * csf))
+        }
         if let tg = model.trigger {
             func phi(_ z: Double) -> Double { 0.5 * erfc(-z / 2.squareRoot()) }
             func mass(_ i: Int, _ g: Double, _ tr: Double) -> Double {
