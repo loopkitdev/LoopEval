@@ -643,12 +643,17 @@ struct SimulateCommand: AsyncParsableCommand {
             baselineConfig.algorithmInputExportDir = dir
             candidateConfig.algorithmInputExportDir = dir
         }
-        guard lowResponseMode == "curve" || lowResponseMode == "static" else {
-            throw ValidationError("--low-response must be curve or static")
+        guard ["trigger", "curve", "static"].contains(lowResponseMode) else {
+            throw ValidationError("--low-response must be trigger, curve or static")
         }
-        // The default body (--low-response curve): measured low-response curve + glucose effectiveness, counter-reg off.
-        // Only for the ICE-replay counterfactual body; an external plant or decision-time replay has no such body.
-        let curveBody = lowResponseMode == "curve" && candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
+        // The default body (--low-response trigger): per-person event-state defense + insulin scaled by (G/mean)^2 + glucose
+        // effectiveness, counter-reg off; `curve` is the v3 body (measured curve + GE). Only for the ICE-replay
+        // counterfactual body; an external plant or decision-time replay has no such body.
+        let icebody = candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
+        let triggerBody = lowResponseMode == "trigger" && icebody
+        let curveBody = (lowResponseMode == "curve" || lowResponseMode == "trigger") && icebody
+        let resolvedScaleCap = insulinGlucoseScalingCap ?? (triggerBody ? 1.0 : 0)
+        let resolvedScalePower = insulinGlucoseScalingPower ?? (triggerBody ? 2.0 : 1.0)
         let resolvedGE = glucoseEffectiveness ?? (curveBody ? 0.008 : 0)
         var bodyLowResponse = "static"
         let lowResponse: LowResponseModel?
@@ -664,6 +669,18 @@ struct SimulateCommand: AsyncParsableCommand {
             lowResponse = m
             printStderr("Low-response model: \(path)\n")
             bodyLowResponse = "model:" + URL(fileURLWithPath: path).lastPathComponent
+        } else if triggerBody {
+            let personPath = dataDir.map { URL(fileURLWithPath: $0).appendingPathComponent("low_response_trigger.json") }
+            if let p = personPath, FileManager.default.fileExists(atPath: p.path) {
+                let t = try JSONDecoder().decode(LowResponseModel.Trigger.self, from: Data(contentsOf: p))
+                lowResponse = LowResponseModel.defaultTrigger(t)
+                bodyLowResponse = "trigger:person"
+                printStderr("Low response: person trigger \(String(format: "%.1f", t.level)) mg/dL, size \(String(format: "%.1f", t.sizeMgdl)) mg/dL; insulin scaling cap \(resolvedScaleCap) power \(resolvedScalePower); glucose effectiveness \(resolvedGE)\n")
+            } else {
+                lowResponse = LowResponseModel.defaultTrigger(nil)
+                bodyLowResponse = "trigger:population"
+                printStderr("Low response: population trigger (no low_response_trigger.json in the export; fit one with python -m loopeval_analysis.low_response_trigger); insulin scaling cap \(resolvedScaleCap) power \(resolvedScalePower); glucose effectiveness \(resolvedGE)\n")
+            }
         } else if curveBody {
             let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
             if source == nil {
@@ -679,7 +696,7 @@ struct SimulateCommand: AsyncParsableCommand {
         // The curve includes counter-regulation: never stack the two.
         let effectiveCounterRegOnset = (curveBody || lowResponseModel != nil) && !counterRegAbsolute ? 0 : counterRegOnset
         if curveBody && lowResponseModel == nil && counterRegOnset > 0 {
-            printStderr("Low response: --counter-reg-* ignored (the curve includes counter-regulation; --low-response static restores them)\n")
+            printStderr("Low response: --counter-reg-* ignored (the low response includes counter-regulation; --low-response static restores them)\n")
         }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
@@ -791,8 +808,8 @@ struct SimulateCommand: AsyncParsableCommand {
             counterRegAbsolute: counterRegAbsolute,
             counterRegTauMin: counterRegTauMin,
             glucoseEffectivenessPerMin: resolvedGE,
-            insulinGlucoseScaleCap: insulinGlucoseScalingCap,
-            insulinGlucoseScalePower: insulinGlucoseScalingPower,
+            insulinGlucoseScaleCap: resolvedScaleCap,
+            insulinGlucoseScalePower: resolvedScalePower,
             cfGapReanchorSec: cfGapReanchorMin * 60,
             bodyISF: parsedBodyISF,
             patientInsulinType: parsedPatientInsulinModel,
@@ -830,7 +847,8 @@ struct SimulateCommand: AsyncParsableCommand {
             provenanceWarnings: exportProvenance?.warnings ?? [],
             cfIdentity: cfIdentity,
             bodyResponse: candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
-                ? BodyResponseInfo(lowResponse: bodyLowResponse, glucoseEffectiveness: resolvedGE, counterRegOnset: effectiveCounterRegOnset)
+                ? BodyResponseInfo(lowResponse: bodyLowResponse, glucoseEffectiveness: resolvedGE, counterRegOnset: effectiveCounterRegOnset,
+                                   insulinGlucoseScaleCap: resolvedScaleCap, insulinGlucoseScalePower: resolvedScalePower)
                 : nil
         )
         printStderr("Closed-loop trace → \(traceOut)\n")
@@ -876,14 +894,18 @@ struct SimulateCommand: AsyncParsableCommand {
         return text
     }
 
-    /// The donor's UTC offset for the low-response curve's day/night: the export's therapy.json utcOffsetTimeline,
-    /// else --local-timezone (sampled daily over the window, so DST is followed), else nil (UTC). Never the host zone.
-    /// What the counterfactual body's response to glucose was: "curve" (default), "static", or "model:<file>".
+    /// What the counterfactual body's response to glucose was: "trigger:person" / "trigger:population" (default),
+    /// "curve", "static", or "model:<file>", and the insulin scaling min(cap, (G/mean)^power) (cap 0 = off).
     struct BodyResponseInfo: Codable {
         let lowResponse: String
         let glucoseEffectiveness: Double
         let counterRegOnset: Double
+        let insulinGlucoseScaleCap: Double
+        let insulinGlucoseScalePower: Double
     }
+
+    /// The donor's UTC offset for the low-response curve's day/night: the export's therapy.json utcOffsetTimeline,
+    /// else --local-timezone (sampled daily over the window, so DST is followed), else nil (UTC). Never the host zone.
 
     static func lowResponseUtcOffset(dataDir: String?, localTimezone: String?, interval: DateInterval) -> (Double, [[Double]]?, String?) {
         if let dir = dataDir,

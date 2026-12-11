@@ -149,6 +149,21 @@ public struct LowResponseModel: Codable, Sendable {
     }
     /// The replay default (defense v3, TIDEPOOL-186, 2026-12-08): the population push curve measured across 637 donors
     /// (runs/2026-12-05-defense-v2/pushfit, models/cv/pop.json), expected-difference form, 30-min flat kernel.
+    /// The default body's event-state defense (TIDEPOOL-221, Pete 2026-12-11): one treatment per approach, kernel
+    /// and population trigger fitted on 85 donors (2026-06-01..10-01). Pass the person's own trigger
+    /// (low_response_trigger.json from loopeval_analysis.low_response_trigger) or nil for the population one.
+    public static let populationTriggerValue = Trigger(level: 50.0, sigma: 16.3308, sizeMgdl: 72.25, horizonMin: 15, resetAbove: 20)
+    public static func defaultTrigger(_ trigger: Trigger?) -> LowResponseModel {
+        var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 400, refractoryMin: 5,
+                                 kernel: [0.016916348317003446, 0.023420143042309608, 0.02440982817105685, 0.021467447104998566,
+                                          0.020083641070090783, 0.01856166291523849, 0.0166023184317097, 0.014649284725351971,
+                                          0.013009895828051423, 0.011617272572667998, 0.010270864354376765, 0.0089912934671444],
+                                 doses: [1], seed: 1)
+        m.expected = true
+        m.trigger = trigger ?? populationTriggerValue
+        return m
+    }
+
     public static func populationCurve(utcOffsetMin: Double, utcOffsetTimeline: [[Double]]?) -> LowResponseModel {
         var m = LowResponseModel(beta: [0, 0, 0, 0, 0], gateBg: 140, refractoryMin: 5, kernel: Array(repeating: 1.0 / 30, count: 6),
                                  doses: [1], seed: 1)

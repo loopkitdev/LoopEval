@@ -1758,6 +1758,9 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
                                 cgm_flat_runs=sum(q["kind"] == "flat_run" for q in cgm_report)))
+    # The replay's default body reads the person's low-defense trigger from the export (TIDEPOOL-221).
+    from loopeval_analysis.low_response_trigger import main as _fit_trigger
+    _fit_trigger([outdir])
 
     print(f"{user}: glucose={len(glucose)} doses={len(doses)} carbs={len(carbs)} "
           f"therapy(basal={len(therapy['basal'])},isf={len(therapy['sensitivity'])}) "
