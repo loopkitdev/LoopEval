@@ -139,6 +139,7 @@ hash have no surviving traces.
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
+| [C55](#c55--earned-dose-ladder-rungs-13-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder, rungs 1–3: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend), each rung on its own gain sweep | reduced-input dosing (earned role) | planned (job 732) | — |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3735,3 +3736,14 @@ The gain is for people who don't announce.
 **Ablation (no entries, one parameter back to gr2, lift at ×0.95 / ×1.00):** primer off +0.36 / +0.66 (costs 0.6); ISF factor off
 +0.66 / +0.93 (costs 0.3); runway fraction, runway start, guard band and RC after lows each cost 0.2 or less. The working
 candidate is gr2 + primer + the high-glucose ISF factor.
+
+## C55 · Earned dose ladder, rungs 1–3: a TDD-scaled dosing function grown one term at a time
+Registered by earned (TIDEPOOL-242, 2026-12-12). `analysis/earned/dose.py` through `--candidate-external-controller`: it
+reads only the pre-window TDD (14 days, `reduction.tdd`), the decision's glucose and the pump's limits; never the
+schedules or Loop's own decision. b = g × TDD/48; ISF_T = 688/TDD^0.74. Rung 1: temp = b. Rung 2: + kg × (G − 110)/ISF_T.
+Rung 3: the level term on G + slope × 30 min. Above the max basal the excess goes as a bolus over the cycle. Manual
+boluses keep Loop's bolus calculator. Grid: rung 1 g 0.8–1.4; rungs 2–3 g {0.8, 1.0, 1.2} × kg {0.25, 0.5, 1.0}.
+Reference: gr2 on the needs dial ×0.85–×1.15. Bodies: earned's staged body (B3sfgel_c75_k20_j40, the change scoreboard's
+choice) and the gross replay. Tuned on 30 pilot donors, scored on 58 held-out donors (rep pool ice_v32), each donor's
+last 28 days. A rung stays only if it adds lift over gr2 beyond the previous rung within the guard (t<70 not above gr2's,
+≤ 5 % newly over 4 % t<70, t<54 reported). Evidence: `runs/2026-12-12-earned-dose/` (simbox job 732).
