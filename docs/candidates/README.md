@@ -143,7 +143,7 @@ hash have no surviving traces.
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
-| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | registered (job 736; tester bed on workmac) | — |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed), per-regime guard | **Overnight integral RC: +0.75 [+0.46, +1.02] mean TIR over B**, central 71.22 (M2 line 69.26); mornings move little at the cohort setting. The overnight needs level fixes testers' mornings but doesn't beat B in the cohort |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -4084,4 +4084,34 @@ at 5.5 % newly over 4 %, and the stop share's t<70 was 2.92 against 2.13.
 **The M2 line under this rule:** the central case is judged at the setting the per-regime stress guard allows. On the broad
 bed nothing reaches M2 now. On rep_v33 the E79 stack reaches it (+0.67) and Loop Adaptive clearly does. C58 (job 736) is
 scored this way from the start.
+- **Result (job 736, 9,300 replays, none failed; tester bed 24 replays; scored under the per-regime guard, E80;
+  `runs/2026-12-12-perregime/score_weight_cal_dev.txt`, tester bed `runs/2026-12-12-c58/testers/score.csv`).** One setting
+  for everyone, the largest that passes in stop, partial and full; the stop share binds every arm. `*` = placed below the
+  run dial.
+
+  | Arm | Setting | Stress median (Δ current Loop) | Δ mean vs B [95 %] | t<54 (stop share) | Central (M2 line 69.26) | Tight: median / 0–8 am vs B |
+  |---|---|---|---|---|---|---|
+  | B (E80) | ×0.966 | 67.94 (+2.17) | — | 0.327 (0.421) | 69.51 | — |
+  | sBN (C56, the base) | ×0.935 | 67.97 (+2.19) | +0.14 | 0.314 (0.431) | 69.91 | +3.0 / +1.7 |
+  | iN8 | ×0.936 | 68.27 (+2.49) | +0.75 [+0.46, +1.02] | 0.322 (0.433) | 71.22 (+1.96) | +2.2 / +1.0 |
+  | iN8c | ×0.936 | 68.28 (+2.50) | +0.76 [+0.47, +1.03] | 0.324 (0.433) | 71.26 (+2.00) | +2.2 / +0.9 |
+  | oN8g50 | ×0.858* | 68.03 (+2.26) | +0.27 [−0.14, +0.70] | 0.296 (0.460) | 69.94 (+0.68) | +3.5 / −1.7 |
+  | oN8g100 | ×0.810* | 67.72 (+1.94) | −0.31 [−0.77, +0.16] | 0.293 (0.456) | 69.86 (+0.60) | +4.0 / −1.5 |
+
+  No arm puts anyone newly over 4 % in the stop or partial share; 1.3 % in the full share. `weight_cal` agrees: iN8 +0.57
+  [+0.30, +0.81] over B. CIs are donor bootstraps at the fixed placement (E80's note).
+- **Tester bed (A, C, D, E, G, K, own gr2 weeks, needs ×1.00; change in the 0–8 am median from sBN):** oN8g100 −10.7 (A),
+  −7.3 (E), −8.8 (G), −2.6 (K), −1.7 (D), −1.8 (C), with t<70 up to +0.5 (C, K, G). oN8g50 −7.5, −4.6, −4.6, −0.8, −1.0,
+  −1.2, with t<70 within +0.1 except K (+0.48). iN8 −0.3 to −2.3; the clamp changes nothing.
+- **Reading.**
+  - *Overnight integral RC is the best single-setting arm under the per-regime guard so far.* It gains about +0.6 over its
+    base (sBN), mostly in the stop and partial shares (stress medians 59.2 and 63.6 against B's 57.2 and 62.3), and puts
+    central 2 points above the M2 line on rep_v33. The clamp makes no difference.
+  - *The tight-control morning fix and the cohort placement pull apart.* At the person's own setting the overnight needs
+    level brings tight mornings down by up to 11 mg/dL. At the one setting the stop share allows (×0.81–0.86), the
+    tight subgroup gives most of it back (0–8 am −1.5 to −1.7 against B, overall median +3.5 to +4.0).
+- **Verdict:** iN8 becomes the lead single-setting candidate and goes to review before anything builds on it. As the item-5
+  morning fix, C58 doesn't pass at the cohort placement: the 0–8 am median moves less than 2 mg/dL against B. The
+  overnight needs level works per person, so a morning fix needs a setting the person can have without the stop share
+  setting it, which is a question for how the regimes are placed, not for the mechanism.
 
