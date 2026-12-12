@@ -25,18 +25,17 @@ non-announcers gaining most; no entries at all is the stretch. `mixcurve.py`
    - Every candidate goes in the ledger before it runs.
 3. **Stay on candidates.** Tooling for the shared compute boxes belongs to simulator. Tuning the
    additive body belongs to additive: frontier runs candidates on it and doesn't tune it.
-4. **Next candidates (Pete, 2026-12-12), in this order, once the morning-highs study is done (G, then
-   A and D, on gr2 + slow RC, testers with higher TIR before the switch):**
-   1. Early primer.
-   2. Slow RC changes that make it respond less to unannounced meals.
-   3. Slow RC changes that make it respond more to background rises in insulin need.
+4. **Next candidates (Pete, 2026-12-12), in this order, after the morning-highs study (done):**
+   1. Needs tracking: slow RC that responds more to background rises in insulin need (ledger C56).
+   2. Early primer.
+   3. Slow RC changes that make it respond less to unannounced meals.
 
    For each: a ledger entry before results; scored on the trigger body against gr2 + slow RC B at
    equal t<70, with the usual guard columns; no entries and the stress mix on rep_v33 beside the
    broad bed.
 5. **Tight-control mornings and median BG on gr2 + slow RC (Pete, 2026-12-12).** People in tight
-   control wake higher, and likely run a higher median, on gr2 + slow RC. This runs alongside item 4
-   and ahead of its candidates 2–3 (candidate 3 is a likely fix).
+   control wake higher, and likely run a higher median, on gr2 + slow RC. It is judged on item 4's
+   needs-tracking arms (C56).
    1. Measure it on the field gr2 testers with high pre-switch TIR and their replay: median BG and
       the 0–8 am median against the pre-switch weeks, and how many people it affects. Check whether
       the median rise is the overnight-need change the morning-highs study found, or something gr2
