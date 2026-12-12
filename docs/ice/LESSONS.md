@@ -4320,3 +4320,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     at the wrong moments (no cue left above 90 but the clock, entries and boluses), seen as a worse meal-timing match or
     a larger post-meal excursion. Go to stage 2 (five trainings through the mu stages, gain 1.25) only if (a) and (b)
     move beyond oc's training spread with level and ranking held.
+
+    **Result (2026-12-12): fails the rule; no stage 2.** Trainings bt0–1 against nms0–1 (oc0–1 EL, table off), 337 e
+    edits, pre window, all four arms run on one host (the box, after the GPU stages on the PC). (a) Meal starts at
+    90–140, more − less: bt +0.23/day vs nms +0.25 (field +0.04, 90% CI −0.07..+0.16); grams +7.3 vs +8.2 (field −0.9,
+    CI −5.1..+2.8). Moves about a tenth of the way to the field, inside the field-excluded range. (b) Meal pulse more −
+    less +1.56 vs +1.72 (field +0.37); by training +1.01 and +2.10 — the training spread is larger than the arm effect, so
+    "halved" holds for one training only. ICE per mg/dL 0.58 vs 0.67 (the expected ~0.1 drop). (c) Delivered after
+    adding edits: basal +1.62 vs +1.70 U/day, Loop automatic +0.04 vs +0.03 (field +0.47): unchanged. (d) Ranking worse
+    in both trainings (ps_eval_k, arm − base): t<70 −0.04 (90% −0.13..+0.04) and −0.12 (−0.19..−0.05), TIR −0.06 and
+    −0.06. (e) Own-settings level unchanged within training noise (TIR bias −4.6/−6.1 vs −6.2/−5.8); t<70 coverage 42% vs
+    38% of donors (EL stage, no gain, so below mu's 62%).
+    Reading: the trend cue above 90 is not what keeps meal starts high at 90–140 after insulin-adding edits. Teacher-
+    forced, it moved starts (275), but in closed loop the other cues (clock, glucose level, pending insulin, entries)
+    carry the same starts, and removing the cue costs ranking. The model's extra "more" response sits in the meal path,
+    but not in this one input. Not adopted. Next on the training side: earned's low-only pull (staged body, handoff
+    2026-12-11) as a sweep 0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
+    runs_v32bt{0,1}…EL and runs_v32oc{0,1}…ELnms; scoring runs/2026-12-10-ice-behtrend/727.log.
