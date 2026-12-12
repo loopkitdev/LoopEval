@@ -139,6 +139,7 @@ hash have no surviving traces.
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
+| [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3827,3 +3828,65 @@ The gain is for people who don't announce.
 **Ablation (no entries, one parameter back to gr2, lift at ×0.95 / ×1.00):** primer off +0.36 / +0.66 (costs 0.6); ISF factor off
 +0.66 / +0.93 (costs 0.3); runway fraction, runway start, guard band and RC after lows each cost 0.2 or less. The working
 candidate is gr2 + primer + the high-glucose ISF factor.
+
+## C55 · Volatility-scaled forecast band and VBAF — REJECTED
+Moved here from the frontier overlay (2026-12-12); the record as written on 2026-08-25. Later σ-band work (C22 onward) keys on
+the same σ with different gates; the lag finding below is the reason those gate on state.
+
+**volatility-scaled
+forecast band** (`--candidate-vol-band-k`, plus `--candidate-vol-band-licence-scale`
+for the calm side) and **VBAF** (`--candidate-vbaf-scale-calm/-volatile`). σ is a causal
+EWMA of recent 5-min glucose increments (`Sources/EvalCore/Engine/GlucoseVolatility.swift`),
+exported per step as `candidateVolSigma` / `candidateVolBandMgdl`. Rationale: σ is a
+**second-moment** quantity the forecast has no representation of, where GBAF/dynISF key
+on level, which the forecast already contains — that is the structural reason to expect
+it to behave unlike an aggressiveness dial. Evidence behind it in
+`analysis/loopeval_analysis/volatility.py` + `analysis/dist_views/`.
+**VERDICT 2026-08-25: NO USABLE LIFT, and the premise is inverted.** Dense frontier on
+both validated real-lows beds (bddp11 + bddp10, 2 mo, insulin-needs dial ×0.80–1.10,
+**11 reference points** with 0.025 steps through the elbow, k ∈ {0.25, 0.5, 1, 2};
+run dir `runs/2026-08-25-distributions/ksweep/`).
+*Interior* mean lift (endpoints excluded — see the endpoint note below):
+bddp11 +0.004/+0.008/−0.000/+0.002 and bddp10 −0.000/−0.009/−0.037/−0.066 for
+k = 0.25/0.5/1/2. bddp11 does show a **genuine localized positive band at needs
+0.925–1.025** (k=0.5: +0.015/+0.015/+0.061/+0.054, visible on the plot as the candidate
+line dipping under the reference around TIR 64–67) — this only appeared once the elbow
+was densified, so coarse sweeps can hide structure as well as invent it. **But it does
+not replicate:** bddp10 is *negative* in that same region at every k (k=1: −0.062/−0.087),
+and its own small positive band sits somewhere else entirely (0.85–0.925). Treat the
+bddp11 band as reference-curvature idiosyncrasy until a third bed reproduces it.
+**ROOT CAUSE — σ LAGS the low, it does not lead it.** Mean σ profile around every
+downward crossing of 70 on the stock counterfactual peaks at **+50 to +95 min AFTER the
+crossing**, on all 6 bed×dial combinations; an hour *before* the crossing σ is only
++0.1…+0.3 SD above its mean (`vsb_leadlag.py`, `leadlag.png`). σ is an EWMA of recent
+|Δ| and the largest |Δ| are the fall itself and its rebound, so it is diagnostic, not
+predictive. Operationally: P(low within 2h | σ in top quintile) = 13.5–17% vs a base rate
+of 12–14% (ratio **1.09–1.31**); only 22–25% of lows are preceded by a spike; 5 false
+alarms per true positive. Case studies (`ksweep/cases/`) show the failure concretely —
+the band saturates during the *rebound* and suppresses dosing into the climb, and where
+it "helped" the help came from a level offset set hours earlier, not timely action
+(mean dose delta −0.009 U/step where it fires, **+0.006 where it does not** — Loop just
+adds the insulin back). It does cut lows (1478→1210, severe 548→318 at ×1.00) but at the
+dial's own exchange rate. **The licence side** is worse: mean −0.077, frac_pos 0.00.
+**Any revival needs a LEADING signal, not a bigger gain on this one.**
+**TWO METHOD WARNINGS, both cost real time here:**
+(a) **Coarse references manufacture false positives.** The first pass used 4 reference
+points and reported *positive* mean lift at k=0.25/0.5 on both beds. That is polyline
+chord bias — lift is distance to the reference POLYLINE, these references are strongly
+convex in t<54, and a chord across a convex curve sits ABOVE it. Measured, same points
+and same span: **+0.010→+0.021 in mean lift**, flipping frac_pos from 0.91 to 0.27.
+**Use ≤0.05 dial steps, and ≤0.025 through the elbow.**
+(b) **Endpoint projections are distorted.** At the first/last sweep point the reference
+polyline does not extend further, so the closest-point projection collapses onto the
+endpoint and exaggerates: the ×0.80 point scored −0.05…−0.28 in every arm and dominated
+the raw mean. Report the **interior** mean, or extend the reference past the candidate
+range. `score_ksweep.py` prints both.
+**Two traps this mechanism has already fallen into, both fixed — do not undo them:**
+(a) keyed on ABSOLUTE σ it is dominated by σ's level and becomes a constant downward
+forecast shift, i.e. an aggressiveness dial in disguise (−54% TDD at k=0.25); it is
+therefore keyed on σ's deviation from the person's own 24 h median
+(`--candidate-vol-band-relative`, the default) so it is mean-zero by construction.
+(b) the band must stop widening at a horizon cap (`--candidate-vol-band-horizon-cap-min`,
+default 60 min) — a genuine 1σ band is ~100 mg/dL wide at 6 h, and without the cap the far
+end of the forecast always becomes the predicted minimum and the mechanism suspends
+everything.
