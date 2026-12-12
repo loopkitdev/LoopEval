@@ -142,6 +142,7 @@ hash have no surviving traces.
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | registered (job 736; tester bed on workmac) | — |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -4004,4 +4005,30 @@ why one level falls short: it averages 72 h around the clock, so an overnight-on
 - **Verdict:** rejected as the item-5 fix: tight-control mornings stay where sBN20 leaves them. As a cohort candidate it
   matches sBN20 in the stress mix and does better with no entries (+1.58 vs +0.76), so tN8g20m5 stays available as a
   variant of C56. It doesn't replace C56 sBN20 as the lead.
+
+## C58 · Overnight model terms for tight-control mornings
+The item-5 route after C57 (frontier overlay, Current goal item 5; loopeval, 2026-12-12). C57's anatomy put the morning
+rise in the model, not the target. Loop's forecast counts standing IOB as a fall to near target that never comes, because
+counteraction stays positive overnight, and RC carries only part of it. Two model terms can carry that persistent residual
+into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, gain 0.10).
+- **Engine b9851c3c** (branch `frontier/slowrc-tod`; every new flag is off by default; golden 21/21 identical against f5bd59d5,
+  C57 and sBN tester traces identical):
+  - `--candidate-irc-gate-start-hour S --candidate-irc-gate-end-hour E`: integral RC only while the local hour is in
+    [S, E). Integral RC is recomputed from history each cycle, so the gate needs no state.
+  - `--candidate-slow-rc-tod-only-block K` with `-tod-gain` and `-tod-window-min`: the time-of-day slow RC level (C57) only in
+    block K, with its own gain and lookback; every other step keeps the ordinary slow RC level and gain.
+- **Arms:**
+  - `iN8`: sBN + integral RC from 0 to 8 am.
+  - `iN8c`: as iN8 with the integral RC clamp (deployed IRC's bound on the wound-up term).
+  - `oN8g50`: sBN + an overnight-only needs level (block 0–8 am, 7-day lookback) at gain 0.50, multiplier floor 0.5.
+  - `oN8g100`: as oN8g50 at gain 1.0. G's overnight level (0.65 mg/dL per 5 min) puts these near ×0.67 and ×0.5 (the floor),
+    against C57's ×0.87.
+- **Bed 1, rep_v33 (job 736):** E79's commands, needs ×0.90–1.10, own / half / no entries, 4 arms: 9,300 replays. Scored as
+  C57 against B, sBN and sBN20: every arm at current Loop's weighted t<70 per case; t<54 and newly over 4 %; the guard
+  for each regime (no, half and own entries) as well as for the mix, since Pete's per-regime decision is pending; the
+  tight-control subgroup's overall and 0–8 am medians beside the cohort headline.
+- **Bed 2, the tight-control testers (workmac):** A, C, D, E, G, K on their own gr2 weeks, needs ×1.00, the four arms against
+  the deployed arm and sBN: 0–8 am, 3–5 am and overall medians, t<70 and t<54 per person.
+- **The fix test:** the tight-control 0–8 am median comes down, on the bed and in the subgroup, without the guard
+  failing in any regime.
 
