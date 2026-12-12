@@ -144,8 +144,8 @@ hash have no surviving traces.
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
 | [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard | **iN8z +0.69 [+0.39, +0.95] mean TIR over B**; all-day IRC +0.53 [−0.06, +1.10], placed below the dial; deployed-IRC donors lose (−1.86, n 16). To review |
-| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered; job 737 pulled (zone bug), reruns on whichever of C58's arms survives job 740 | — |
-| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP scored (job 738), per-regime guard; iN8P not scored (zone bug) | **Small, consistent lift:** +0.13 [+0.09, +0.18] mean TIR over B, guard held in every regime; tight-control mornings unchanged |
+| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | re-registered on iN8z (job 741), **pending review of iN8z** | — |
+| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP scored (job 738), per-regime guard; on iN8z queued (job 741), pending review of iN8z | **Small, consistent lift:** +0.13 [+0.09, +0.18] mean TIR over B, guard held in every regime; tight-control mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -4092,6 +4092,9 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
   run today.
 - **Verdict:** iN8z goes to review's re-check (per-regime placement with resampling, iN8z against B and iNA, the zone
   split). If it holds, C59 and the early primer (C60, +0.13 on B) stack on iN8z.
+- **Limit for a port:** people who already run integral RC lose under iN8z (−1.86 over 16 donors against B). A port would
+  need to keep integral RC on all day for anyone who has it on today, and apply the overnight gate only to people on
+  standard RC.
 
 ## E80 · The stress case under the per-regime guard
 Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
@@ -4206,6 +4209,13 @@ the person's own earlier weeks is, like the needs rule and per-person Loop Adapt
 - **The fix test (item 5):** on the held-out weeks the tight-control 0–8 am median comes down against iN8, and the cohort
   headline doesn't fall below iN8's, under the per-regime guard.
 
+- **Re-registered on iN8z (loopeval, 2026-12-12), before it ran.** Job 737 was pulled for the zone bug. The base is now
+  iN8z (C58 rerun, engine f3231a65, zone-fixed gates), and everything else is as registered above.
+  - Job 741, rep_v33: iN8z plus the overnight level at g 0.25, 0.5 and 1.0. g 0 is iN8z itself (job 740). That is 6,975
+    replays with `KEEP_BG`.
+  - The results are marked pending review of iN8z until review clears it. If review flags iN8z, the same scoring reruns on
+    sBN.
+
 ## C60 · Early primer on the lead stack
 Overlay item 4.2 (Pete, 2026-12-12), after C58 and C59 (loopeval). The early primer is one small extra automatic bolus when
 glucose starts rising fast: 20 mg/dL of insulin (20 / ISF units), at most once every 3 hours. It fires earlier than the
@@ -4241,4 +4251,7 @@ on rep_v33 or under the per-regime guard.
 - **Reading:** the early primer keeps its generator result, a small lift at equal lows. It survives the per-regime guard,
   which costs the higher-gain arms their lead, because it moves insulin earlier rather than adding it. It doesn't touch
   mornings. Verdict: a small keep, to be stacked on C58's survivor after job 740.
+- **Stack on iN8z, registered before it ran (job 741, engine f3231a65):** `iN8zP` is iN8z plus the early primer: E79's
+  commands, needs ×0.90–1.10, own / half / no entries, 2,325 replays. It is scored as E80 against iN8z, and is pending
+  review of iN8z.
 
