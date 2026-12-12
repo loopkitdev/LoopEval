@@ -144,6 +144,7 @@ hash have no surviving traces.
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
 | [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed), per-regime guard | **Overnight integral RC: +0.75 [+0.46, +1.02] mean TIR over B**, central 71.22 (M2 line 69.26); mornings move little at the cohort setting. The overnight needs level fixes testers' mornings but doesn't beat B in the cohort |
+| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered (job 737) | — |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -4114,4 +4115,35 @@ scored this way from the start.
   morning fix, C58 doesn't pass at the cohort placement: the 0–8 am median moves less than 2 mg/dL against B. The
   overnight needs level works per person, so a morning fix needs a setting the person can have without the stop share
   setting it, which is a question for how the regimes are placed, not for the mechanism.
+
+## C59 · Per-person overnight needs level, learned from earlier weeks
+Item 5 after C58 (loopeval, 2026-12-12). C58's overnight needs level fixes the testers' mornings at their own setting, but
+under the per-regime guard one setting serves everyone, and the stop share holds it to ×0.81–0.86, where the fix is gone.
+A per-regime setting isn't deployable: nobody knows in advance who will stop announcing. A per-person setting learned from
+the person's own earlier weeks is, like the needs rule and per-person Loop Adaptive.
+- **Base:** iN8 (C58: sBN + integral RC from 0 to 8 am), pending review's check (handoff
+  `docs/handoffs/2026-12-12-review-c58-in8.md`). If review finds a problem with iN8, the same scoring is repeated on sBN with
+  C58's `oN8g50` / `oN8g100` arms.
+- **Mechanism:** C58's overnight-only needs level (`--candidate-slow-rc-tod-block-hours 8 --candidate-slow-rc-tod-only-block 0
+  --candidate-slow-rc-tod-window-min 10080`, multiplier floor 0.5), with a per-person gain g. No engine change (b9851c3c).
+- **Runs (job 737):** E79's commands with iN8 plus the overnight level at g 0.25, 0.5 and 1.0 (g 0 is iN8, job 736), needs
+  ×0.90–1.10, own / half / no entries: 6,975 replays, `KEEP_BG` for per-week scoring. A person's outcome at their g is
+  interpolated between the g arms.
+- **The rule (deployable inputs only):** from the person's own field CGM in the 14 days before the replay window, the 0–8 am
+  median above their correction-range midpoint (m) and the 0–8 am t<70 (l):
+  g = clip(a · (m − c) / 50, 0, 1), and g = 0 when l ≥ L. The grid is a ∈ {0.5, 1, 2}, c ∈ {0, 10, 20} mg/dL,
+  L ∈ {1, 2, 4} %.
+- **Fit and hold out by time:** each 28-day window is split into weeks 1–2 (fit) and weeks 3–4 (held out). On the fit weeks,
+  pick (a, c, L) and the needs setting that maximize the stress mix's weighted mean TIR under the per-regime guard (E80: one
+  needs setting for everyone, every regime at or below current Loop's t<70 on that share and ≤ 5 % newly over 4 %). On
+  the held-out weeks, score that rule and setting as is.
+- **Reported on the held-out weeks:**
+  - the stress median and mean against current Loop and against iN8 alone, with each placed the same way;
+  - t<54, and the guard per regime;
+  - central at that setting against the M2 line;
+  - the tight-control subgroup's overall and 0–8 am medians, and how many people the rule gives g > 0;
+  - beside it as a reference, the best single g for everyone, and a per-person g chosen on the person's own fit-week replays
+    (not deployable: it needs a replay per person).
+- **The fix test (item 5):** on the held-out weeks the tight-control 0–8 am median comes down against iN8, and the cohort
+  headline doesn't fall below iN8's, under the per-regime guard.
 
