@@ -124,3 +124,23 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     which the observational battery barely separates and the scoreboard does. One decision-relevant
     difference: slow RC on gr2 adds TIR on both (+0.8 here, +1.0 replay) but t<70 +0.05 here against
     +0.46 on replay. Evidence: `runs/2026-12-10-earned-panel/p2.log`.
+
+14. **On held-out people, the chosen body keeps its outcomes and loses some distribution fit (2026-12-12;
+    59 donors outside the pilot and the scoreboard; c and the pull not re-tuned; each person's last 28
+    days held out).** B3sfgel_c75_k20_j40: t<70 +0.13, t<54 +0.17, TIR −0.3, mean +2.0; the share of
+    people newly over 4% t<70 is +8.5% (gross replay on the same people: t<70 +2.27, t<54 +2.08, +36%).
+    Gap ratios B1 1.80, B2 2.09, B3 1.33, B4 1.74, B5c 1.46 (pilot: 1.72, 2.10, 1.06, 1.51, 1.99);
+    C2ST 0.992. The c 0.5 symmetric-pull body is closer on B3 and B4 (1.17, 1.36) but runs t<70 +0.62.
+    The scoreboard can't be re-earned the same way: all 82 edits went into choosing c and the pull.
+    One donor (i101) has no fit data before its window and is left out.
+    Evidence: `runs/2026-12-10-earned-rungs/ho60/`.
+
+15. **The held-out B4 gap is day-to-day persistence, not spread, and a random level per day does not
+    supply it (2026-12-12, simbox job 728).** Median day-to-day SD of the daily mean: field 16.5, body
+    16.8 (held-out), so the spread is right. Lag-1 correlation of daily means: field 0.18 (pilot
+    0.21), body −0.08 (0.02). A per-day level (`_d`) with spread fitted beyond within-day variation
+    (2-hour blocks shuffled across days) and its fitted day-to-day AR(1) (0.16–0.45) leaves that
+    correlation unchanged. It moves B4 1.74 → 1.64 (held-out) and 1.51 → 1.26 (pilot), worsens pilot B3
+    1.06 → 1.21 and leaves the scoreboard unchanged, so it is not earned. The persistence the field
+    shows is slower than a day (needs drifting over weeks) and is the next B4 candidate.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score728.txt`.
