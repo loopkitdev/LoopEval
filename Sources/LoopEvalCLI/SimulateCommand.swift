@@ -288,6 +288,22 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         candidateConfig.ircGateStartHour = candidateIrcGateStartHour
         candidateConfig.ircGateEndHour = candidateIrcGateEndHour
+        // Time-of-day flags read the donor's local clock. With a schedule time zone in therapy.json the engine uses it (DST
+        // included); without one, take the offset timeline the low-response curve uses, and refuse to fall back to UTC.
+        if candidateSlowRcTodBlockHours > 0 || candidateIrcGateStartHour >= 0 {
+            var hasZone = false
+            if let dir = dataDir, let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
+               let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let id = j["scheduleTimeZoneIdentifier"] as? String,
+               TimeZone(identifier: id) != nil { hasZone = true }
+            if !hasZone {
+                let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
+                guard source != nil else {
+                    throw ValidationError("time-of-day flags need the donor's local clock: no scheduleTimeZoneIdentifier or utcOffsetTimeline in therapy.json, and no --local-timezone")
+                }
+                candidateConfig.todOffsetTimeline = timeline ?? [[0, offset]]
+                printStderr("Time-of-day flags: local clock from \(source!)\n")
+            }
+        }
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
         candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
         candidateConfig.coverK = loopExperiments.candidateCoverK

@@ -881,6 +881,7 @@ extension EvaluationEngine {
         let slowRcKeepSec = slowRcTodOn ? Swift.max(candidateConfig.slowRcWindowSec, slowRcTodWindowSec) : candidateConfig.slowRcWindowSec
         func slowRcBlock(_ d: Date) -> Int {
             guard slowRcTodOn else { return 0 }
+            if let tl = candidateConfig.todOffsetTimeline { return Int(Self.localSecondsOfDay(d, offsetTimeline: tl) / slowRcTodSec) }
             let c = slowRcCal.dateComponents([.hour, .minute, .second], from: d)
             return Int(Double((c.hour ?? 0) * 3600 + (c.minute ?? 0) * 60 + (c.second ?? 0)) / slowRcTodSec)
         }
@@ -2529,6 +2530,16 @@ extension EvaluationEngine {
     // MARK: – Helpers
 
     /// One decision's AlgorithmInputFixture, as <dir>/<decision time>_<arm>.json.
+    /// Seconds since local midnight at d, the local offset taken from rows [unix seconds, offset minutes] sorted by time
+    /// (the last row starting at or before d; before the first row, the first row's offset).
+    static func localSecondsOfDay(_ d: Date, offsetTimeline tl: [[Double]]) -> Double {
+        let u = d.timeIntervalSince1970
+        var off = tl.first.map { $0[1] } ?? 0
+        for r in tl where r.count == 2 && r[0] <= u { off = r[1] }
+        let s = (u + off * 60).truncatingRemainder(dividingBy: 86400)
+        return s < 0 ? s + 86400 : s
+    }
+
     static func writeAlgorithmInput(_ data: Data?, dir: String?, t: Date, arm: String) {
         guard let data, let dir else { return }
         let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime]
@@ -2988,8 +2999,13 @@ extension EvaluationEngine {
         // C58: integral RC gated to local clock hours (schedule time zone is NSTimeZone.default, set at simulate start).
         var useIRC = config.useIntegralRC
         if config.ircGateStartHour >= 0 && config.ircGateEndHour >= 0 {
-            let c = Calendar.current.dateComponents([.hour, .minute], from: t)
-            let h = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+            let h: Double
+            if let tl = config.todOffsetTimeline {
+                h = Self.localSecondsOfDay(t, offsetTimeline: tl) / 3600
+            } else {
+                let c = Calendar.current.dateComponents([.hour, .minute], from: t)
+                h = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+            }
             let (s0, e0) = (config.ircGateStartHour, config.ircGateEndHour)
             useIRC = s0 <= e0 ? (h >= s0 && h < e0) : (h >= s0 || h < e0)
         }

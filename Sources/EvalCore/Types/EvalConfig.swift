@@ -648,6 +648,10 @@ public struct EvalConfig: Codable, Sendable {
     /// start may be after the end to wrap midnight). Ignored unless both are >= 0. Integral RC is recomputed from the glucose
     /// history every cycle, so gating it per cycle needs no state.
     public var ircGateStartHour: Double = -1
+    /// Local clock for the time-of-day flags (slow RC blocks, IRC hour gate) when the export has no schedule time zone:
+    /// rows [unix seconds, UTC offset minutes] from therapy.json utcOffsetTimeline (or --local-timezone). nil = use the
+    /// schedule time zone, which simulate sets as the process default. Set post-construction by SimulateCommand.
+    public var todOffsetTimeline: [[Double]]? = nil
     public var ircGateEndHour: Double = -1
     /// Post-meal descent damper (frontier 2026-12-04): in the descent state (descentHighBgMin / descentWindowMin /
     /// descentSlopeMax), the forecast's ISF x descentIsfScale and the correction range + descentTargetRaise mg/dL.
