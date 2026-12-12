@@ -140,8 +140,8 @@ hash have no surviving traces.
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
-| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (job 733 + tester bed); review: holds with caveats; gain control queued (job 734) | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
-| [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | registered (job 735; tester bed on workmac) | — |
+| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
+| [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3947,6 +3947,12 @@ overlay, Current goal items 4 and 5).
 - **Gain control, registered before it ran (job 734, review's ask):** `sB20` = E79's B commands at gain 0.20 without the
   needs form, engine f5bd59d5, own / half / no entries, needs ×0.90–1.10: 2,325 replays. Scored as above; sBN20 − sB20 is
   the form's share at gain 0.20, sB20 − B the gain's.
+- **Gain control result (job 734, 2,325 replays, none failed; `runs/2026-12-12-c57/score_weight_cal_dev.txt`):** both shares
+  are real and about equal. Mean TIR over B at equal t<70, stress mix: sB20 +0.83 [+0.55, +1.10], sBN20 +1.84; so gain 0.20
+  alone gives about +0.8 and the needs form adds about +1.0 on top of it (it adds +0.66 at gain 0.10). No entries: sB20 +0.42,
+  sBN20 +0.76. Own entries: sB20 +0.67, sBN20 +1.71. The higher gain alone also carries the no-entry low cost: in the stress
+  mix the no-entry share's t<70 goes 1.56 → 1.76 under sB20 (1.85 under sBN20), and 4.6 % of it newly crosses 4 % under
+  either. `weight_cal` agrees (sB20 +0.85, sBN20 +1.97).
 
 ## C57 · Time-of-day slow RC in needs form (the overnight level)
 Fix arm for tight-control mornings (frontier overlay, Current goal item 5; loopeval, 2026-12-12). C56's tester bed showed
@@ -3970,5 +3976,26 @@ why one level falls short: it averages 72 h around the clock, so an overnight-on
 - **Bed 2, the tight-control testers (workmac):** C56's tester bed (A, C, D, E, G, K on their own gr2 weeks, needs ×1.00) with
   the three arms. Per person: 0–8 am and overall median and t<70 against the deployed arm. The fix test: does the 0–8 am
   median come down without t<70 rising?
-- **Status:** registered; job 735 queued after job 734.
+- **Result (job 735, 6,975 replays, none failed; tester bed 36 replays; `runs/2026-12-12-c57/`).** At equal t<70, mean TIR
+  over B, with the tight-control subgroup's (21 donors) 0–8 am median change over B:
+
+  | Arm | stress mix | own entries | no entries | tight 0–8 am, stress |
+  |---|---|---|---|---|
+  | sBN20 (C56) | +1.84 [+1.41, +2.26] | +1.71 | +0.76 | +1.7 |
+  | tN8 | +0.54 | +0.53 | +0.30 | +0.7 |
+  | tN8g20 | +1.56 [+1.16, +1.94] | +1.43 | +1.15 | +1.5 |
+  | tN8g20m5 | +1.72 [+1.27, +2.17] | +1.54 | +1.58 | +1.6 |
+
+  The weighted median in the stress mix: tN8g20m5 +2.54 [+0.29, +4.35], sBN20 +2.56. t<54 +0.01 over B; the stress mix's
+  no-entry share carries the same low cost as every gain-0.20 arm (t<70 1.56 → 1.79, 4.6 % newly over 4 %). No-entry
+  placements below ×0.90 are extrapolated. `weight_cal` agrees within 0.15.
+- **Tester bed (A, C, D, E, G, K on their own gr2 weeks):** against the deployed arm, tN8g20 moves the 0–8 am median −5 to
+  +0.4 mg/dL and t<70 within ±0.2 points except A (+0.34). The 0.5 floor never binds: tN8g20m5 equals tN8g20.
+- **Why it doesn't fix mornings (measured on G):** the learned 0–8 am multiplier sits at 0.87 (10th–90th 0.85–0.91), about 15 %
+  more basal against the roughly ×2 G's basal replays needed. The overnight level G's replay learns from is small (median
+  residual 0.65 mg/dL/h), smaller than the evening block's: the replay doesn't show an overnight rise that a time-of-day level
+  can pick up.
+- **Verdict:** rejected as the item-5 fix: tight-control mornings stay where sBN20 leaves them. As a cohort candidate it
+  matches sBN20 in the stress mix and does better with no entries (+1.58 vs +0.76), so tN8g20m5 stays available as a
+  variant of C56. It doesn't replace C56 sBN20 as the lead.
 
