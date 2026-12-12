@@ -140,7 +140,7 @@ hash have no surviving traces.
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
-| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | registered (job 733; tester bed on workmac) | — |
+| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (job 733 + tester bed) | **Cohort gain, no morning fix:** at equal t<70, sBN20 +1.84 [+1.41, +2.26] mean TIR over B in the stress mix (+1.71 own, +0.76 none), t<54 +0.017; tight-control mornings move ≤ 4 mg/dL (one 72-h level, diluted by daytime) |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3915,5 +3915,29 @@ overlay, Current goal items 4 and 5).
 - **Bed 2, the field testers (workmac):** the gr2 testers with ≥ 85 % TIR before the switch and ≥ 7 days on gr2 + slow RC
   (A, C, D, E, G, K), on their own gr2 weeks (tester_v35 exports through Dec 6). Arms at needs ×1.00: deployed (slow RC as
   shipped), B, sBN, sBN20. Per person: 0–8 am and overall median and t<70, against the deployed arm and the field.
-- **Status:** registered; job 733 queued.
+- **Result (job 733, 4,650 replays, none failed; tester bed 24 replays).** `runs/2026-12-12-c56/` (`score.py`,
+  `score_weight_cal_dev.txt`, `score_weight_cal.txt`, `testers/score.csv`). 145 weighted donors, `weight_cal_dev`; every arm at
+  current Loop's weighted t<70. Mean TIR deltas against B hold the placement fixed in the bootstrap (500, donors resampled);
+  the weighted median jumps between neighbouring donors at n = 145, so the mean carries the comparison.
+
+  | Case (current Loop t<70) | B median TIR | sBN median / mean Δ vs B | sBN20 median / mean Δ vs B | t<54 B / sBN / sBN20 | newly > 4 % B / sBN20 |
+  |---|---|---|---|---|---|
+  | no entries (1.18) | 63.77 | 63.58 / +0.24 [+0.14, +0.35] | 63.43 / +0.76 [+0.48, +1.06] (needs ×0.803, outside the dial) | 0.221 / 0.224 / 0.242 | 0.3 / 1.0 % |
+  | own entries (2.13) | 70.20 | 71.85 / +0.61 [+0.48, +0.73] | 74.10 / +1.71 [+1.29, +2.11] | 0.400 / 0.400 / 0.414 | 1.7 / 2.2 % |
+  | stress mix (1.98) | 68.72 | 69.53 / +0.66 [+0.53, +0.79] | 71.28 / +1.84 [+1.41, +2.26] | 0.358 / 0.357 / 0.375 | 1.2 / 2.0 % |
+
+  - **On the cohort, routing slow RC into basal and carb ratio is a gain at equal t<70,** larger at gain 0.20. t<54 rises
+    about 0.015 at gain 0.20 and newly over 4 % stays ≤ 2.2 %. `weight_cal` agrees (stress sBN20 median +2.97).
+  - **It is not the tight-control morning fix.** Tight-control subgroup (21 donors, 15 % of the weight), at the same
+    placements: median glucose +1.8 / +2.5 and 0–8 am median +1.5 / +1.7 against B in the stress mix (sBN / sBN20), with t<70
+    2.07 → 1.98 / 1.83. The placement lowers the needs dial for everyone, which these donors feel as less insulin.
+  - **Tester bed (A, C, D, E, G, K on their own gr2 weeks, needs ×1.00):** the 0–8 am median moves −4…+2 mg/dL from the
+    deployed arm (sBN20: A −4, E −4, G −4), the overall median −7…+2, and A's t<70 0.75 → 1.47. Replay matches the field
+    within 2 mg/dL on every median. Measured cause: the slow RC level is one 72-h around-the-clock average, so an
+    overnight-only rise is diluted by daytime; G's overnight multiplier is 0.90 (B) and 0.82 (sBN20), about 10–20 % more
+    basal, against roughly ×2 that the overnight-basal replays found. The 3 mg/dL residual clip also caps G's overnight
+    steps (about 35 mg/dL/h, right at the clip).
+- **Verdict:** keep sBN20 as a cohort candidate (an independent check before it goes further). For tight-control mornings
+  the next fix arm needs need learned by time of day (a separate overnight level from the same clock hours on previous
+  nights); it gets its own entry before it runs.
 
