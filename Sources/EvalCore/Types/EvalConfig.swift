@@ -632,6 +632,11 @@ public struct EvalConfig: Codable, Sendable {
     public var slowRcNeeds: Bool = false
     /// Slow RC: at each low onset (< 70 after >= 30 min above) the level is multiplied by this (1 = off). Set post-construction.
     public var slowRcLowShrink: Double = 1
+    /// Slow RC, time-of-day form (C57): the level at time t is the stateless window's EWMA over only the residuals recorded in
+    /// the same local clock block as t (blocks of this many seconds from local midnight, schedule time zone), so a need that
+    /// rises only overnight is learned from previous nights instead of being averaged with the day. Needs the stateless window
+    /// form (slowRcWindowSec > 0, not integral). 0 = off. Set post-construction.
+    public var slowRcTodBlockSec: TimeInterval = 0
     /// Post-meal descent damper (frontier 2026-12-04): in the descent state (descentHighBgMin / descentWindowMin /
     /// descentSlopeMax), the forecast's ISF x descentIsfScale and the correction range + descentTargetRaise mg/dL.
     /// 1 / 0 = off. Set post-construction.

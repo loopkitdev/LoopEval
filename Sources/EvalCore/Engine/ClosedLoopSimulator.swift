@@ -871,7 +871,17 @@ extension EvaluationEngine {
         var slowRcLevel = 0.0          // ewma: EWMA of the residual; integral: log of the ISF multiplier
         var slowRcLastLow: Date? = nil
         var slowRcResetIdx = 0
-        var slowRcHistory: [(t: Date, r: Double, decay: Double)] = []   // stateless form: the residuals in the window
+        var slowRcHistory: [(t: Date, r: Double, decay: Double, b: Int)] = []   // stateless form: the residuals in the window
+        // Time-of-day form (C57): each residual carries its local clock block; the level is taken over the current block only.
+        let slowRcTodSec = candidateConfig.slowRcTodBlockSec
+        let slowRcTodOn = slowRcTodSec > 0 && candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral
+        var slowRcCal = Calendar(identifier: .gregorian)
+        slowRcCal.timeZone = data.therapyTimeline.scheduleTimeZone ?? TimeZone(identifier: "UTC")!
+        func slowRcBlock(_ d: Date) -> Int {
+            guard slowRcTodOn else { return 0 }
+            let c = slowRcCal.dateComponents([.hour, .minute, .second], from: d)
+            return Int(Double((c.hour ?? 0) * 3600 + (c.minute ?? 0) * 60 + (c.second ?? 0)) / slowRcTodSec)
+        }
         var slowRcLastIceEnd: Date? = nil                                  // stateless form: the last interval counted
         let slowRcGated = !candidateConfig.slowRcGateWindows.isEmpty
         func slowRcMinAt(_ t: Date) -> Double {
@@ -1190,11 +1200,18 @@ extension EvaluationEngine {
                 // Cross-cycle sensitive-mode ISF bump (>=1 damp; always safe to apply).
                 let sensModeMult = sensModeOn ? Swift.min(2.0, 1.0 + candidateConfig.sensitiveModeGain * sensModeLevel) : 1.0
                 candidateSensModeMult = sensModeMult
-                let slowRcRaw = candidateConfig.slowRcIntegral ? exp(slowRcLevel) : 1.0 - candidateConfig.slowRcGain * slowRcLevel
+                let slowRcLevelNow: Double
+                if slowRcTodOn {
+                    let b = slowRcBlock(t)
+                    slowRcLevelNow = slowRcHistory.reduce(0.0) { $1.b == b ? $1.decay * $0 + (1.0 - $1.decay) * $1.r : $0 }
+                } else {
+                    slowRcLevelNow = slowRcLevel
+                }
+                let slowRcRaw = candidateConfig.slowRcIntegral ? exp(slowRcLevelNow) : 1.0 - candidateConfig.slowRcGain * slowRcLevelNow
                 let slowRcMult = slowRcOn
                     ? Swift.max(slowRcGated ? slowRcMinAt(t) : candidateConfig.slowRcMin, Swift.min(candidateConfig.slowRcMax, slowRcRaw))
                     : 1.0
-                if slowRcOn { candidateSlowRcLevel = slowRcLevel; candidateSlowRcMult = slowRcMult }
+                if slowRcOn { candidateSlowRcLevel = slowRcLevelNow; candidateSlowRcMult = slowRcMult }
                 // ICE RISE-BOOST (rise side of the unified ICE-response term): attack a
                 // SUSTAINED, actively-driven high. A positive forecast offset when BG is
                 // high AND the trailing ICE rate is positive (BG being pushed up = a real
@@ -1536,7 +1553,7 @@ extension EvaluationEngine {
                                            : Swift.max(-c, Swift.min(c, slowRcFeed))) : slowRcFeed
                     if candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral {
                         // Stateless form: the EWMA of the window's residuals, from 0 at its start.
-                        slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec)))
+                        slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec), slowRcBlock(t)))
                         let from = slowRcHistory.firstIndex { t.timeIntervalSince($0.t) < candidateConfig.slowRcWindowSec } ?? slowRcHistory.count
                         slowRcHistory.removeFirst(from)
                         slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }

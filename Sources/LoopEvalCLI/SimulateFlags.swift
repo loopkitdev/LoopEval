@@ -586,6 +586,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Slow RC: at the onset of each low (glucose below 70 after at least 30 min above), multiply the level by this factor, so a multiplier pushed toward more insulin backs off when lows start (1 = off, 0 = reset to no adjustment).")
     var candidateSlowRcLowShrink: Double = 1
 
+    @Option(name: .long, help: "Slow RC, time-of-day form: the level used at each step is the EWMA of only the residuals from the same local clock block (blocks of this many hours from local midnight, the schedule's time zone), so an overnight-only rise in need is learned from previous nights. Needs --candidate-slow-rc-window-min > 0. 0 = off. Try 8.")
+    var candidateSlowRcTodBlockHours: Double = 0
+
     @Option(name: .long, help: "Cross-cycle sensitive-mode gain k: effective ISF is scaled by (1 + k*R) where R is the EWMA of recent negative discrepancy (mg/dL). 0 = off. Try 0.01-0.05.")
     var candidateSensitiveModeGain: Double = 0
 
@@ -1066,6 +1069,7 @@ extension SimulateCommand {
     var candidateSlowRcGateJson: String? { get { loopExperiments.candidateSlowRcGateJson } set { loopExperiments.candidateSlowRcGateJson = newValue } }
     var candidateSlowRcNeeds: Bool { get { loopExperiments.candidateSlowRcNeeds } set { loopExperiments.candidateSlowRcNeeds = newValue } }
     var candidateSlowRcLowShrink: Double { get { loopExperiments.candidateSlowRcLowShrink } set { loopExperiments.candidateSlowRcLowShrink = newValue } }
+    var candidateSlowRcTodBlockHours: Double { get { loopExperiments.candidateSlowRcTodBlockHours } set { loopExperiments.candidateSlowRcTodBlockHours = newValue } }
     var candidateSensitiveModeGain: Double { get { loopExperiments.candidateSensitiveModeGain } set { loopExperiments.candidateSensitiveModeGain = newValue } }
     var candidateIceRiseBoostGain: Double { get { loopExperiments.candidateIceRiseBoostGain } set { loopExperiments.candidateIceRiseBoostGain = newValue } }
     var candidateIceRiseBoostBgLo: Double { get { loopExperiments.candidateIceRiseBoostBgLo } set { loopExperiments.candidateIceRiseBoostBgLo = newValue } }

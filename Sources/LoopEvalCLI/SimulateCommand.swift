@@ -276,6 +276,10 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
+        if candidateSlowRcTodBlockHours > 0 && (candidateSlowRcWindowMin <= 0 || candidateSlowRcMode != "ewma") {
+            throw ValidationError("--candidate-slow-rc-tod-block-hours needs the stateless window form (--candidate-slow-rc-window-min > 0, ewma)")
+        }
+        candidateConfig.slowRcTodBlockSec = candidateSlowRcTodBlockHours * 3600
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
         candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
         candidateConfig.coverK = loopExperiments.candidateCoverK
