@@ -3495,6 +3495,34 @@ loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (r
     taken from `broad_bed/announce.csv`, which has no rep_v33 aliases.
   - Scoring as above: each arm at current Loop's weighted t<70 in the stress mix, the needs-rule stack also at ≤ 5 % newly over
     4 %. `weight_cal_dev` is primary, with `weight_cal` beside it; t<54 and newly over 4 % are reported for every arm.
+- **Stress result (job 725, 2026-12-12).** All 4,185 replays ran.
+  - The new rep_v33 announce shares cover 152 of 159 donors; 2 weighted donors without a share take the median. Under
+    `weight_cal_dev` the mix comes to 28.1 % no entries, 19.8 % half and 52.1 % own.
+  - Weighted median TIR under `weight_cal_dev`, with `weight_cal` in brackets. Every arm is at current Loop's stress-mix t<70,
+    1.98.
+
+| Stress case | Median TIR | Δ [95 %] | t<54 | Newly >4 % |
+|---|---|---|---|---|
+| Field record (own entries) | 70.05 (70.05) | | 0.386 | |
+| **Current Loop (M1)** | **65.78** (63.83) | | 0.349 | |
+| gr2 standard RC | 68.18 (66.26) | +2.40 [+0.12, +4.00] | 0.355 | 0.7 % |
+| gr2 + slow RC B | 68.72 (68.19) | +2.94 [+0.47, +4.48] | 0.358 | 1.2 % |
+| slow RC B + needs rule | 70.14 (69.23) | +4.36 [+1.30, +6.11] | 0.349 | 1.2 % |
+| Loop Adaptive, one g (1.066) | 76.26 (75.67) | +10.48 [+3.72, +14.98] | 0.427 | 1.9 % |
+| Loop Adaptive, g per regime (0.76 / 0.88 / 1.11) | 74.79 (74.49) | +9.02 [+1.74, +13.44] | 0.381 | 0.7 % |
+
+  - **The two Loop Adaptive rows.** With one g across the mix (E78's method), the no-entry donors sit at g 1.066, past their
+    grid's top of 0.90, so their values are extrapolated. The per-regime row places each regime at its own current Loop t<70,
+    with no extrapolation. Its mix t<70 comes out at 1.86, under current Loop's 1.98, so it is the conservative figure. E78's
+    stress row for Loop Adaptive has the same extrapolation.
+  - **The stress gap to 70 for current Loop is 4.2.** The needs-rule stack reaches 70.14 in the stress case (69.23 under
+    `weight_cal`), with t<54 0.349 against 0.349.
+  - **twiist against Loop, stress, `weight_cal_dev`.** Current Loop: twiist 71.75, Loop 61.62. Gains for the needs-rule stack:
+    +4.06 on twiist, +3.00 on Loop. Gains for Loop Adaptive (one g): +9.20 on twiist, +11.75 on Loop.
+  - **Wide CIs.** The 95 % interval on Loop Adaptive's stress gain spans about 11 points, and medians on a regime mix move more
+    than means. Loop Adaptive's mean gain is +8.12.
+- Evidence: `runs/2026-12-11-m1rep/` (`announce/rep_announce.py`, `announce/announce.csv`, `jobs/commands_t50.tsv`,
+  `score.py` and both score files, which now carry all three cases).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
