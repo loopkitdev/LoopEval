@@ -3458,6 +3458,34 @@ loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (r
   at about 35 % twiist / 65 % other (Pete, 2026-12-11, set before results). `weight_cal` (51 % twiist) is reported beside it.
   147 donors are weighted; the 12 ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
   split twiist against Loop.
+- **Result (job 724, 2026-12-12).** All 7,905 replays ran. 145 weighted donors have every arm, 99.3 % of the weight; 2 weighted
+  donors have no body ISF. Trigger body, `disruptions.csv` mask (v39, which includes no-Loop-dosing stretches). Weighted median
+  TIR under `weight_cal_dev`, with `weight_cal` in brackets. Every arm is at current Loop's weighted t<70 for that regime. The
+  needs-rule stack also holds ≤ 5 % newly over 4 %.
+
+| | No entries | t<54 | Own entries | t<54 | Newly >4 % (none / own) |
+|---|---|---|---|---|---|
+| Field record (own entries) | — | — | 70.05 (70.05) | 0.386 | — |
+| **Current Loop (M1)** | **61.66** (60.44) | 0.214 | **68.51** (68.00) | 0.394 | — |
+| gr2 standard RC | 62.87 (62.63) | 0.215 | 69.57 (69.38) | 0.400 | 0.5 / 0.7 % |
+| gr2 + slow RC B | 63.77 (62.91) | 0.221 | 70.20 (70.10) | 0.400 | 0.3 / 1.7 % |
+| slow RC B + needs rule | 63.06 (62.60) | 0.219 | 72.08 (71.80) | 0.391 | 0.0 / 1.2 % |
+| Per-person Loop Adaptive | 67.48 (66.64) | 0.213 | 77.14 (77.30) | 0.469 | 0.3 / 1.6 % |
+
+  - **Replay against the field (own entries):** current Loop 68.51 against the field's 70.05; t<70 2.13 against 2.20; t<54
+    0.394 against 0.386.
+  - **The gap to 70, current Loop:** 1.5 with own entries, 8.3 with none.
+  - **Bootstrap CIs are wide** with 145 donors. Loop Adaptive is +5.82 [+2.38, +8.76] with no entries and +8.63
+    [+2.92, +13.17] with own entries. Medians move more than means here: in the `weight_cal` Loop subgroup with no entries, Loop
+    Adaptive's median is −0.29 while its mean is +3.16.
+  - **twiist against Loop (`weight_cal_dev`; twiist is 35 % of the weight).** Current Loop with no entries: twiist 62.75, Loop
+    60.26. Loop Adaptive gains +9.80 on twiist and +3.02 on Loop with no entries, and +7.83 / +6.00 with own entries. The other
+    arms gain about the same on both, around +2. The twiist gain rests on the open residual above (replay's forecast and temps
+    above twiist's), so the twiist half of Loop Adaptive's lead is the less certain half. Loop Adaptive's own-entry t<54 is 0.336
+    against 0.189 on twiist and 0.542 against 0.506 on Loop. 4.5 % of twiist users go newly over 4 %.
+  - **The 12 donors outside the weighted cohort** (unweighted): current Loop's no-entry TIR is 11.9–75.7 for the 10 that have
+    a body ISF.
+- Evidence: `runs/2026-12-11-m1rep/` (`score_weight_cal_dev.txt`, `score_weight_cal.txt`, `field.csv`, `score.py`, `field.py`).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
