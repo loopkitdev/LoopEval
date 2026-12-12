@@ -280,6 +280,14 @@ struct SimulateCommand: AsyncParsableCommand {
             throw ValidationError("--candidate-slow-rc-tod-block-hours needs the stateless window form (--candidate-slow-rc-window-min > 0, ewma)")
         }
         candidateConfig.slowRcTodBlockSec = candidateSlowRcTodBlockHours * 3600
+        candidateConfig.slowRcTodOnlyBlock = candidateSlowRcTodOnlyBlock
+        candidateConfig.slowRcTodGain = candidateSlowRcTodGain
+        candidateConfig.slowRcTodWindowSec = candidateSlowRcTodWindowMin * 60
+        if (candidateIrcGateStartHour >= 0) != (candidateIrcGateEndHour >= 0) {
+            throw ValidationError("--candidate-irc-gate-start-hour and --candidate-irc-gate-end-hour go together")
+        }
+        candidateConfig.ircGateStartHour = candidateIrcGateStartHour
+        candidateConfig.ircGateEndHour = candidateIrcGateEndHour
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
         candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
         candidateConfig.coverK = loopExperiments.candidateCoverK

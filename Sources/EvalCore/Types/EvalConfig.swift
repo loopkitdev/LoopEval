@@ -637,6 +637,18 @@ public struct EvalConfig: Codable, Sendable {
     /// rises only overnight is learned from previous nights instead of being averaged with the day. Needs the stateless window
     /// form (slowRcWindowSec > 0, not integral). 0 = off. Set post-construction.
     public var slowRcTodBlockSec: TimeInterval = 0
+    /// C58: with the time-of-day form on, use the block level only in this block (0 = the first block after local midnight);
+    /// every other step uses the ordinary window level and gain. -1 = every block (C57).
+    public var slowRcTodOnlyBlock: Int = -1
+    /// C58: gain for the time-of-day block level (0 = slowRcGain).
+    public var slowRcTodGain: Double = 0
+    /// C58: lookback for the time-of-day block level (0 = slowRcWindowSec). History is kept for the longer of the two.
+    public var slowRcTodWindowSec: TimeInterval = 0
+    /// C58: integral RC only while the local clock hour is in [ircGateStartHour, ircGateEndHour) (schedule time zone; the
+    /// start may be after the end to wrap midnight). Ignored unless both are >= 0. Integral RC is recomputed from the glucose
+    /// history every cycle, so gating it per cycle needs no state.
+    public var ircGateStartHour: Double = -1
+    public var ircGateEndHour: Double = -1
     /// Post-meal descent damper (frontier 2026-12-04): in the descent state (descentHighBgMin / descentWindowMin /
     /// descentSlopeMax), the forecast's ISF x descentIsfScale and the correction range + descentTargetRaise mg/dL.
     /// 1 / 0 = off. Set post-construction.

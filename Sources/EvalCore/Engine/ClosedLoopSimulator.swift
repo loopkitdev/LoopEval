@@ -877,6 +877,8 @@ extension EvaluationEngine {
         let slowRcTodOn = slowRcTodSec > 0 && candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral
         var slowRcCal = Calendar(identifier: .gregorian)
         slowRcCal.timeZone = data.therapyTimeline.scheduleTimeZone ?? TimeZone(identifier: "UTC")!
+        let slowRcTodWindowSec = candidateConfig.slowRcTodWindowSec > 0 ? candidateConfig.slowRcTodWindowSec : candidateConfig.slowRcWindowSec
+        let slowRcKeepSec = slowRcTodOn ? Swift.max(candidateConfig.slowRcWindowSec, slowRcTodWindowSec) : candidateConfig.slowRcWindowSec
         func slowRcBlock(_ d: Date) -> Int {
             guard slowRcTodOn else { return 0 }
             let c = slowRcCal.dateComponents([.hour, .minute, .second], from: d)
@@ -1201,13 +1203,18 @@ extension EvaluationEngine {
                 let sensModeMult = sensModeOn ? Swift.min(2.0, 1.0 + candidateConfig.sensitiveModeGain * sensModeLevel) : 1.0
                 candidateSensModeMult = sensModeMult
                 let slowRcLevelNow: Double
-                if slowRcTodOn {
-                    let b = slowRcBlock(t)
-                    slowRcLevelNow = slowRcHistory.reduce(0.0) { $1.b == b ? $1.decay * $0 + (1.0 - $1.decay) * $1.r : $0 }
+                var slowRcGainNow = candidateConfig.slowRcGain
+                let slowRcBlockNow = slowRcBlock(t)
+                if slowRcTodOn && (candidateConfig.slowRcTodOnlyBlock < 0 || slowRcBlockNow == candidateConfig.slowRcTodOnlyBlock) {
+                    // History is trimmed at each append to slowRcKeepSec; a shorter block window filters further.
+                    let tw = slowRcTodWindowSec < slowRcKeepSec ? slowRcTodWindowSec : Double.infinity
+                    slowRcLevelNow = slowRcHistory.reduce(0.0) {
+                        $1.b == slowRcBlockNow && t.timeIntervalSince($1.t) < tw ? $1.decay * $0 + (1.0 - $1.decay) * $1.r : $0 }
+                    if candidateConfig.slowRcTodGain > 0 { slowRcGainNow = candidateConfig.slowRcTodGain }
                 } else {
                     slowRcLevelNow = slowRcLevel
                 }
-                let slowRcRaw = candidateConfig.slowRcIntegral ? exp(slowRcLevelNow) : 1.0 - candidateConfig.slowRcGain * slowRcLevelNow
+                let slowRcRaw = candidateConfig.slowRcIntegral ? exp(slowRcLevelNow) : 1.0 - slowRcGainNow * slowRcLevelNow
                 let slowRcMult = slowRcOn
                     ? Swift.max(slowRcGated ? slowRcMinAt(t) : candidateConfig.slowRcMin, Swift.min(candidateConfig.slowRcMax, slowRcRaw))
                     : 1.0
@@ -1554,9 +1561,12 @@ extension EvaluationEngine {
                     if candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral {
                         // Stateless form: the EWMA of the window's residuals, from 0 at its start.
                         slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec), slowRcBlock(t)))
-                        let from = slowRcHistory.firstIndex { t.timeIntervalSince($0.t) < candidateConfig.slowRcWindowSec } ?? slowRcHistory.count
+                        let from = slowRcHistory.firstIndex { t.timeIntervalSince($0.t) < slowRcKeepSec } ?? slowRcHistory.count
                         slowRcHistory.removeFirst(from)
-                        slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
+                        let w = candidateConfig.slowRcWindowSec
+                        slowRcLevel = slowRcKeepSec > w
+                            ? slowRcHistory.reduce(0.0) { t.timeIntervalSince($1.t) < w ? $1.decay * $0 + (1.0 - $1.decay) * $1.r : $0 }
+                            : slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
                     } else if candidateConfig.slowRcIntegral {
                         // Integral form: step the log multiplier against the residual until the residual averages
                         // zero; clamp it to [ln min, ln max] so it cannot wind up past the clamp.
@@ -2975,8 +2985,16 @@ extension EvaluationEngine {
         // Hoist computed args to locals so the generatePrediction call stays under the
         // Swift type-checker's complexity heuristic (adding gradualTransitionsThreshold
         // tipped it into "unable to type-check in reasonable time").
+        // C58: integral RC gated to local clock hours (schedule time zone is NSTimeZone.default, set at simulate start).
+        var useIRC = config.useIntegralRC
+        if config.ircGateStartHour >= 0 && config.ircGateEndHour >= 0 {
+            let c = Calendar.current.dateComponents([.hour, .minute], from: t)
+            let h = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+            let (s0, e0) = (config.ircGateStartHour, config.ircGateEndHour)
+            useIRC = s0 <= e0 ? (h >= s0 && h < e0) : (h >= s0 || h < e0)
+        }
         let clampTarget: [AbsoluteScheduleValue<ClosedRange<LoopQuantity>>]? =
-            (config.useIntegralRC && config.useIntegralRCClamp) ? effectiveInput.target : nil
+            (useIRC && config.useIntegralRCClamp) ? effectiveInput.target : nil
         let rcRetroInterval: TimeInterval? = config.rcRetrospectionMinutes.map { $0 * 60 }
         let rcEffDuration: TimeInterval? = config.rcEffectDurationMinutes.map { $0 * 60 }
         let absorbOverrun: Double = config.adaptiveCarbAbsorption ? 1.0 : config.carbAbsorptionOverrun
@@ -2996,7 +3014,7 @@ extension EvaluationEngine {
             carbRatio: effectiveInput.carbRatio,
             target: clampTarget,
             algorithmEffectsOptions: .all,
-            useIntegralRetrospectiveCorrection: config.useIntegralRC,
+            useIntegralRetrospectiveCorrection: useIRC,
             ircDropGainScale: config.ircDropGainScale,
             ircRiseGainScale: gatedRiseScale,
             ircLowMemoryScale: config.ircLowMemoryScale,

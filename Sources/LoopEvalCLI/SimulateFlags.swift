@@ -589,6 +589,21 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Slow RC, time-of-day form: the level used at each step is the EWMA of only the residuals from the same local clock block (blocks of this many hours from local midnight, the schedule's time zone), so an overnight-only rise in need is learned from previous nights. Needs --candidate-slow-rc-window-min > 0. 0 = off. Try 8.")
     var candidateSlowRcTodBlockHours: Double = 0
 
+    @Option(name: .long, help: "Time-of-day slow RC: use the block level only in this block (0 = first block after local midnight); elsewhere the ordinary level and gain. -1 = every block.")
+    var candidateSlowRcTodOnlyBlock: Int = -1
+
+    @Option(name: .long, help: "Time-of-day slow RC: gain for the block level (0 = --candidate-slow-rc-gain).")
+    var candidateSlowRcTodGain: Double = 0
+
+    @Option(name: .long, help: "Time-of-day slow RC: lookback in minutes for the block level (0 = --candidate-slow-rc-window-min).")
+    var candidateSlowRcTodWindowMin: Double = 0
+
+    @Option(name: .long, help: "Candidate integral RC only while the local clock hour is in [start, end) (schedule time zone; start > end wraps midnight). Both must be set; -1 = off.")
+    var candidateIrcGateStartHour: Double = -1
+
+    @Option(name: .long, help: "End hour for --candidate-irc-gate-start-hour.")
+    var candidateIrcGateEndHour: Double = -1
+
     @Option(name: .long, help: "Cross-cycle sensitive-mode gain k: effective ISF is scaled by (1 + k*R) where R is the EWMA of recent negative discrepancy (mg/dL). 0 = off. Try 0.01-0.05.")
     var candidateSensitiveModeGain: Double = 0
 
@@ -1070,6 +1085,11 @@ extension SimulateCommand {
     var candidateSlowRcNeeds: Bool { get { loopExperiments.candidateSlowRcNeeds } set { loopExperiments.candidateSlowRcNeeds = newValue } }
     var candidateSlowRcLowShrink: Double { get { loopExperiments.candidateSlowRcLowShrink } set { loopExperiments.candidateSlowRcLowShrink = newValue } }
     var candidateSlowRcTodBlockHours: Double { get { loopExperiments.candidateSlowRcTodBlockHours } set { loopExperiments.candidateSlowRcTodBlockHours = newValue } }
+    var candidateSlowRcTodOnlyBlock: Int { get { loopExperiments.candidateSlowRcTodOnlyBlock } set { loopExperiments.candidateSlowRcTodOnlyBlock = newValue } }
+    var candidateSlowRcTodGain: Double { get { loopExperiments.candidateSlowRcTodGain } set { loopExperiments.candidateSlowRcTodGain = newValue } }
+    var candidateSlowRcTodWindowMin: Double { get { loopExperiments.candidateSlowRcTodWindowMin } set { loopExperiments.candidateSlowRcTodWindowMin = newValue } }
+    var candidateIrcGateStartHour: Double { get { loopExperiments.candidateIrcGateStartHour } set { loopExperiments.candidateIrcGateStartHour = newValue } }
+    var candidateIrcGateEndHour: Double { get { loopExperiments.candidateIrcGateEndHour } set { loopExperiments.candidateIrcGateEndHour = newValue } }
     var candidateSensitiveModeGain: Double { get { loopExperiments.candidateSensitiveModeGain } set { loopExperiments.candidateSensitiveModeGain = newValue } }
     var candidateIceRiseBoostGain: Double { get { loopExperiments.candidateIceRiseBoostGain } set { loopExperiments.candidateIceRiseBoostGain = newValue } }
     var candidateIceRiseBoostBgLo: Double { get { loopExperiments.candidateIceRiseBoostBgLo } set { loopExperiments.candidateIceRiseBoostBgLo = newValue } }
