@@ -82,7 +82,10 @@ burden condition so it can't be met by helping announcers alone.
   `--no-user-boluses` for the fully automated case), reported beside every result as the bound.
   Correction boluses are the person's own behavior and stay where the harness can keep them.
 - **Guard:** weighted t<70 no higher than current Loop in the same regime, and at most 5% of
-  people newly over 4% t<70. t<54 is reported beside every result, and an unusually large rise in
+  people newly over 4% t<70. In the stress case the guard holds in each regime of the mix
+  separately (stop, partial, full), not only over the blended mix: a candidate whose lows rise
+  for the people who stop announcing fails, even when the people who keep announcing offset
+  it (Pete, 2026-12-12). t<54 is reported beside every result, and an unusually large rise in
   it disqualifies a candidate.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
