@@ -63,3 +63,59 @@ Checks on 33bb0c25:
 Evidence: `runs/2026-12-10-low-overstatement/` (score_trigp2.txt, score_iobadj.txt, shoulder/fit_trigger.txt),
 `runs/2026-12-05-defense-v2/harness/scores_gs_all.csv`. The fitter is `analysis/loopeval_analysis/low_response_trigger.py`.
 Guide: `docs/simulator-guide/README.md` §8a.
+
+## Strategy switches on the default body: closed (TIDEPOOL-221)
+
+These are the 41 field switches on the variant C harness, engine 7052cf2f. Every result here is measured. Project closed
+the switch question: what remains of the miss is within the field's own noise.
+
+**Both arms deliver the way the field did.** The table uses eda's front-loading definition: minutes until 50% and 90% of an
+automatic correction is delivered, applied to the candidate's own delivery stream.
+
+| | temp arm | autobolus arm | field (eda) |
+|---|---|---|---|
+| t50 / t90 (min) | 26 / 47 | 10 / 20 | temp 25 / 45, autobolus 10 / 20 |
+| correction size (U) | 0.90 | 0.86 | 0.85 |
+| corrections per window | 56 | 108 | 54 / 110 |
+
+Autobolus is faster in 81 of 82 windows. Delivery timing is not where the miss comes from.
+
+**Automatic-bolus factor.** Each era research flagged was replayed at decision time on the field's inputs and scored
+against the field's recommended bolus:
+- **GBAF for real (5 eras):** i035, i123, i144, i164 and i165. The deployed GBAF ramp (0.2 at the lower target + 10,
+  0.8 at 200 mg/dL) matches 83–95% exactly; the constant 0.4 matches 61–90%.
+- **Stock 0.4 (the other 4):** i119, i154, i173 and i194 match the stock factor 68–99% exactly, with a ratio of 0.98–1.07 in
+  every glucose bin. Their "high flat" reading in the first screen was an artifact of that comparison.
+- **Effect on the result:** replaying the 5 with GBAF moves the switch miss from +0.41 to +0.40, mean over all 41.
+
+**When the counterfactual approaches a low on its own, it now responds as the field does.**
+- An approach is the counterfactual crossing 80 mg/dL downward, measured over the next 90 min.
+- It is "counterfactual-only" when the field is at or above 120 at the same moment, so no recorded rescue is nearby.
+- Field approaches for reference: nadir 67, 14 min below 70 and 3 below 54. With 1.5 U or more on board: nadir 64,
+  17 min and 4 min.
+
+| body | counterfactual-only approaches (autobolus arm) | IOB | nadir | min < 70 | min < 54 |
+|---|---|---|---|---|---|
+| v3 | 140 | 1.3 U | 47 | 45 | 26 |
+| default | 42 | 1.2 U | 69 | 11 | 2 |
+
+Under v3, a counterfactual low with no field low beside it went untreated: the field's glucose response (ICE) was replayed
+as recorded, so no rescue came any earlier. The trigger removes that. Known limit, not pursued: when the field sits at
+100–120, approaches still run a little deep (36 approaches; nadir 65, 21 min below 70, 6.5 below 54).
+
+**Scoreboard.** Autobolus minus temp, in t<70 points; the miss is the replay minus the field.
+
+| | n | field median / mean | replay median / mean | miss median / mean |
+|---|---|---|---|---|
+| v3 | 41 | +0.07 / +0.05 | +0.73 / +1.28 | +0.42 / +1.22 |
+| default | 41 | +0.07 / +0.05 | +0.19 / +0.46 | +0.18 / +0.41 |
+| default, without the 3 suspect temp eras | 38 | +0.08 / +0.19 | +0.18 / +0.48 | +0.10 / +0.29 |
+
+TIR: field +2.8, default replay +3.1. t<54: default +0.06, v3 +0.29. The 3 suspect eras (i119_0727, i157_0808,
+i205_0917) are temp eras in which Loop added almost no automatic insulin.
+
+To rerun on the default body, each switch data dir needs the donor's `low_response_trigger.json`. These are now
+symlinked into `switches/data2/`.
+
+Evidence: `runs/2026-12-11-switch-harness/` (cf_frontload.py, cf_response.py, pred_*.sw.csv),
+`runs/2026-12-11-switch-factor/` (screen.py, screen.csv). Traces: `switches/traces_dflt` and `switches/traces_dflt_gbaf`.
