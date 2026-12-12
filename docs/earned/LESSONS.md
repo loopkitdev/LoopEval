@@ -144,3 +144,18 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     1.06 → 1.21 and leaves the scoreboard unchanged, so it is not earned. The persistence the field
     shows is slower than a day (needs drifting over weeks) and is the next B4 candidate.
     Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score728.txt`.
+
+16. **Ablation on held-out people: every part of the chosen body is still needed (2026-12-12, 59
+    donors, simbox job 729; median model − field, share newly over 4% t<70).**
+
+    | Dropped | TIR | t<70 | t<54 | new >4% | main gap |
+    |---|---|---|---|---|---|
+    | none (B3sfgel_c75_k20_j40) | −0.3 | +0.13 | +0.17 | 8.5% | B4 1.74 |
+    | event kernels at real entries and boluses | −4.5 | +0.39 | +0.58 | 17% | clock hour 2.74 |
+    | smooth unannounced rises (B2 remainder only) | −7.1 | +2.15 | +1.52 | 36% | B1 2.09 |
+    | the pull (above and below) | −14.6 | +12.7 | +8.7 | 63% | B1 4.42, SD +22 |
+    | reduced sensitivity (c 1) | −1.8 | +1.57 | +0.79 | 27% | B2 2.65 |
+
+    Each part keeps the low tail or the clock-hour profile in place. Two drops lower B4 (no kernels
+    1.50, no rises 1.31): the between-person and day-to-day spread is partly made by the parts that
+    fix the outcomes, so B4 needs its own mechanism, not a trade. Evidence: `runs/2026-12-10-earned-rungs/box/ho/`.
