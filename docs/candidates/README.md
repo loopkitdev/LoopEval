@@ -140,6 +140,7 @@ hash have no surviving traces.
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
+| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | registered (job 733; tester bed on workmac) | — |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3890,3 +3891,29 @@ therefore keyed on σ's deviation from the person's own 24 h median
 default 60 min) — a genuine 1σ band is ~100 mg/dL wide at 6 h, and without the cap the far
 end of the forecast always becomes the predicted minimum and the mechanism suspends
 everything.
+
+## C56 · Needs-tracking slow RC: the level scales basal and carb ratio too
+Pete (2026-12-12, through loopeval): first on the candidate list, and the fix arm for tight-control mornings (frontier
+overlay, Current goal items 4 and 5).
+- **Why this form.** In the morning-highs study (`runs/2026-12-12-setpoint/`, testers G, A and D on their own gr2 + slow RC
+  weeks) replay reproduces the post-switch mornings; turning off gr2 or slow RC parts moves them by 2 mg/dL or less; a
+  higher midnight–7 am basal brings them back. A stronger ISF does not: Loop counts the larger insulin on board as a fall
+  still to come and holds back. Slow RC today acts only through ISF (`extraISFMultiplier`). The engine's needs form
+  (`--candidate-slow-rc-needs`, 99e00c15, never scored before) maps the same multiplier m to basal ×1/m and carb ratio ×m
+  as well, like an insulin-needs override, so a sustained rise in need also raises scheduled basal.
+- **Arms**, all on gr2 + slow RC B (tau 1440, clip 3, 0.7–1.3, schedule feed, window 4320), class 2, trigger body, engine
+  f5bd59d5 as E79:
+  - `sBN`: B + needs form, gain 0.10.
+  - `sBN20`: B + needs form, gain 0.20 (responds more).
+- **Bed 1, rep_v33 (job 733):** each arm over the needs dial ×0.90–1.10 (5 points), own, half and no entries, 155 donors,
+  E79's windows and commands otherwise: 4,650 replays. Reference: E79's gr2 + slow RC B and stock arms (jobs 724, 725), not
+  rerun.
+- **Scoring, set before results:** as E79. Every arm at current Loop's weighted t<70, per regime and in the stress mix;
+  `weight_cal_dev` primary, `weight_cal` beside. Weighted median TIR, t<70, t<54 and newly over 4 %. Beside the headline,
+  the tight-control subgroup (21 donors with ≥ 85 % TIR in the 14 days before the window): weighted median of each donor's
+  overall median glucose and 0–8 am local median, at the same placement, against B.
+- **Bed 2, the field testers (workmac):** the gr2 testers with ≥ 85 % TIR before the switch and ≥ 7 days on gr2 + slow RC
+  (A, C, D, E, G, K), on their own gr2 weeks (tester_v35 exports through Dec 6). Arms at needs ×1.00: deployed (slow RC as
+  shipped), B, sBN, sBN20. Per person: 0–8 am and overall median and t<70, against the deployed arm and the field.
+- **Status:** registered; job 733 queued.
+
