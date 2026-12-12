@@ -34,6 +34,17 @@ non-announcers gaining most; no entries at all is the stretch. `mixcurve.py`
    For each: a ledger entry before results; scored on the trigger body against gr2 + slow RC B at
    equal t<70, with the usual guard columns; no entries and the stress mix on rep_v33 beside the
    broad bed.
+5. **Tight-control mornings and median BG on gr2 + slow RC (Pete, 2026-12-12).** People in tight
+   control wake higher, and likely run a higher median, on gr2 + slow RC. This runs alongside item 4
+   and ahead of its candidates 2–3 (candidate 3 is a likely fix).
+   1. Measure it on the field gr2 testers with high pre-switch TIR and their replay: median BG and
+      the 0–8 am median against the pre-switch weeks, and how many people it affects. Check whether
+      the median rise is the overnight-need change the morning-highs study found, or something gr2
+      or slow RC does in tight control.
+   2. Judge every candidate, the early primer included, on the tight-control subgroup's median and
+      morning BG as well as the cohort headline, at equal t<70.
+   3. Register a fix arm in the ledger before results: anything that brings tight-control mornings
+      back without raising t<70. The overnight-basal result points to a needs-tracking route.
 
 
 ### 1. Frontier experiments — "does this change actually help?"
