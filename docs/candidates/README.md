@@ -145,7 +145,7 @@ hash have no surviving traces.
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
 | [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed); **cohort run zone-affected, rerun registered (job 740)** | Withdrawn pending the rerun: as run, 80 of 145 weighted donors had the 0–8 am gate on UTC. Review: correctly gated +0.81 [−0.18, +1.50], UTC-gated +0.00 |
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered; job 737 pulled (zone bug), reruns on whichever of C58's arms survives job 740 | — |
-| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | registered (job 738; tester bed) | — |
+| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP scored (job 738), per-regime guard; iN8P not scored (zone bug) | **Small, consistent lift:** +0.13 [+0.09, +0.18] mean TIR over B, guard held in every regime; tight-control mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -4197,4 +4197,17 @@ on rep_v33 or under the per-regime guard.
   partial shares at or below current Loop's t<70.
 - **Zone note (2026-12-12):** job 738 runs on engine b9851c3c, so its iN8P arm inherits C58's zone bug and isn't
   scored. Only sBP is scored; the primer goes on top of C58's survivor after job 740.
+- **Result, sBP (job 738: 4,650 replays, none failed; `runs/2026-12-12-perregime/score_weight_cal_dev.txt`):**
+  - **Placement:** one setting for everyone, ×0.957, bound by the stop share.
+  - **Stress median:** 67.99 against B's 67.94; current Loop is 65.78.
+  - **Mean TIR over B:** +0.13 [+0.09, +0.18]; `weight_cal` +0.11 [+0.06, +0.17]. The CIs are at fixed placement (E80's note).
+  - **Guard by regime:** t<70 1.56 / 0.92 / 2.42 against current Loop's 1.56 / 0.92 / 2.61. Newly over 4 %: 0.0 / 0.0 / 1.3 %.
+  - **t<54:** 0.324 overall against B's 0.327; stop share 0.425 against 0.421.
+  - **Central at that setting:** 69.88 (M2 line 69.26; B reaches 69.51).
+  - **Tight-control subgroup:** median +0.3 and 0–8 am +0.6 mg/dL against B.
+  - **Tester bed (on iN8, zone-identified, so valid):** TIR −0.05 to +0.57, median −0.1 to −0.6 mg/dL, 0–8 am within
+    1 mg/dL, t<70 within +0.07 except K (+0.34).
+- **Reading:** the early primer keeps its generator result, a small lift at equal lows. It survives the per-regime guard,
+  which costs the higher-gain arms their lead, because it moves insulin earlier rather than adding it. It doesn't touch
+  mornings. Verdict: a small keep, to be stacked on C58's survivor after job 740.
 
