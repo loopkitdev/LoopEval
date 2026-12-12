@@ -142,9 +142,9 @@ hash have no surviving traces.
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
-| [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
-| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed), per-regime guard | **Overnight integral RC: +0.75 [+0.46, +1.02] mean TIR over B**, central 71.22 (M2 line 69.26); mornings move little at the cohort setting. The overnight needs level fixes testers' mornings but doesn't beat B in the cohort |
-| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered (job 737) | — |
+| [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed); **cohort run zone-affected, rerun registered (job 740)** | Withdrawn pending the rerun: as run, 80 of 145 weighted donors had the 0–8 am gate on UTC. Review: correctly gated +0.81 [−0.18, +1.50], UTC-gated +0.00 |
+| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered; job 737 pulled (zone bug), reruns on whichever of C58's arms survives job 740 | — |
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | registered (job 738; tester bed) | — |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
@@ -4035,6 +4035,33 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
 - **The fix test:** the tight-control 0–8 am median comes down, on the bed and in the subgroup, without the guard
   failing in any regime.
 
+- **Zone bug (review, 2026-12-12, `runs/2026-12-12-review-c58/`).** Both time-of-day gates read the wrong clock for exports
+  without a schedule time-zone identifier:
+  - the IRC hour gate read the host's `Calendar.current`;
+  - C57's block read `scheduleTimeZone ?? UTC`.
+  87 of 159 rep_v33 exports have no identifier (only `utcOffsetTimeline`), and the commands passed no `--local-timezone`. On
+  simbox (UTC) those donors, 80 of the 145 weighted ones, were gated 0–8 UTC, about 19:00–04:00 local for these US donors.
+  - The C57 and C58 cohort results above are zone-affected. Review splits iN8 by gate: correctly gated +0.81
+    [−0.18, +1.50], UTC-gated +0.00. All donors with re-placed CIs: +0.75 [−0.10, +1.23].
+  - Integral RC is confirmed stateless, so the gate itself is sound.
+  - Donors whose deployed RC was integral lose under iN8 (−1.90); standard-RC donors gain (+1.10).
+  - The tester beds are unaffected: every tester export has a zone identifier.
+  - **Fix, engine f3231a65:** the time-of-day flags use the schedule zone when there is one, else the export's
+    `utcOffsetTimeline` (or `--local-timezone`), and refuse a UTC fallback. Checks:
+    - flags off, golden 21/21 identical;
+    - a zone-identified tester trace is identical;
+    - in a decision-time replay of a UTC−6 donor with no identifier, the gate changes RC only on cycles at local 0–7 h,
+      with host UTC and host Tokyo identical.
+- **Review's note on M2:** B alone, at its per-regime setting, already reaches central 69.51 against the 69.26 M2 line
+  (E80). Read any M2 claim for iN8 against that.
+- **Rerun, registered before it ran (job 740, engine f3231a65):** on rep_v33, E79's commands, needs ×0.90–1.10, own / half /
+  no entries, two arms on sBN:
+  - `iN8z`: integral RC 0–8 am, the fixed gate.
+  - `iNA`: integral RC all day, the control review asked for (`--candidate-integral-rc`).
+  That is 4,650 replays, scored as E80: one setting under the per-regime guard, against B and sBN; t<54 by regime; central
+  against the M2 line; the tight subgroup's medians; and the split by deployed RC mode. C59 then runs on whichever
+  survives.
+
 ## E80 · The stress case under the per-regime guard
 Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
 - **Regimes:** stop (no entries), partial (half) and full (own).
@@ -4168,4 +4195,6 @@ on rep_v33 or under the per-regime guard.
   t<70, t<54.
 - **The test:** positive mean lift over its base (B for sBP, iN8 for iN8P) under the per-regime guard, with the stop and
   partial shares at or below current Loop's t<70.
+- **Zone note (2026-12-12):** job 738 runs on engine b9851c3c, so its iN8P arm inherits C58's zone bug and isn't
+  scored. Only sBP is scored; the primer goes on top of C58's survivor after job 740.
 
