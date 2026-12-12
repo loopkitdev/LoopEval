@@ -3948,9 +3948,10 @@ overlay, Current goal items 4 and 5).
   needs form, engine f5bd59d5, own / half / no entries, needs ×0.90–1.10: 2,325 replays. Scored as above; sBN20 − sB20 is
   the form's share at gain 0.20, sB20 − B the gain's.
 - **Gain control result (job 734, 2,325 replays, none failed; `runs/2026-12-12-c57/score_weight_cal_dev.txt`):** both shares
-  are real and about equal. Mean TIR over B at equal t<70, stress mix: sB20 +0.83 [+0.55, +1.10], sBN20 +1.84; so gain 0.20
-  alone gives about +0.8 and the needs form adds about +1.0 on top of it (it adds +0.66 at gain 0.10). No entries: sB20 +0.42,
-  sBN20 +0.76. Own entries: sB20 +0.67, sBN20 +1.71. The higher gain alone also carries the no-entry low cost: in the stress
+  are real and about equal at gain 0.20. Mean TIR over B at equal t<70, stress mix: sB20 +0.83 [+0.55, +1.10], sBN20 +1.84;
+  so at gain 0.20, the gain alone gives about +0.8 and the needs form about +1.0 on top of it. The shares interact rather than
+  add: the form adds +0.66 at gain 0.10 and +1.01 at gain 0.20. No entries: sB20 +0.42 and sBN20 +0.76, both placed outside
+  the run dial (×0.885 and ×0.803) and so unsupported. Own entries: sB20 +0.67, sBN20 +1.71. The higher gain alone also carries the no-entry low cost: in the stress
   mix the no-entry share's t<70 goes 1.56 → 1.76 under sB20 (1.85 under sBN20), and 4.6 % of it newly crosses 4 % under
   either. `weight_cal` agrees (sB20 +0.85, sBN20 +1.97).
 
@@ -3991,10 +3992,15 @@ why one level falls short: it averages 72 h around the clock, so an overnight-on
   placements below ×0.90 are extrapolated. `weight_cal` agrees within 0.15.
 - **Tester bed (A, C, D, E, G, K on their own gr2 weeks):** against the deployed arm, tN8g20 moves the 0–8 am median −5 to
   +0.4 mg/dL and t<70 within ±0.2 points except A (+0.34). The 0.5 floor never binds: tN8g20m5 equals tN8g20.
-- **Why it doesn't fix mornings (measured on G):** the learned 0–8 am multiplier sits at 0.87 (10th–90th 0.85–0.91), about 15 %
-  more basal against the roughly ×2 G's basal replays needed. The overnight level G's replay learns from is small (median
-  residual 0.65 mg/dL/h), smaller than the evening block's: the replay doesn't show an overnight rise that a time-of-day level
-  can pick up.
+- **Why it doesn't fix mornings (measured on G and A, as-deployed replay):**
+  - The morning is a plateau that Loop's forecast already expects to come down. Overnight, G's replay sits near 127 mg/dL
+    with eventual BG near 106 (target 95–105). Standing net IOB of about 0.4 U accounts for the gap, so Loop holds
+    scheduled basal. The fall never comes because counteraction stays positive (about 1–2 mg/dL per 5 min). RC carries only
+    part of it into the forecast (+4 to +7 mg/dL). A shows the same shape from 5 am: IOB rises to about 1 U, RC to
+    +9…+17, and eventual BG stays near 100 while glucose climbs to 139 by 8 am.
+  - G's overnight slow RC level is not small: about 0.65 mg/dL per 5 min (about 8 mg/dL/h). It is close to the daytime
+    blocks' (0.90), so splitting by time of day changes little. At gain 0.20 that level gives a multiplier of only 0.87,
+    about 15 % more basal against the roughly ×2 G's basal replays needed.
 - **Verdict:** rejected as the item-5 fix: tight-control mornings stay where sBN20 leaves them. As a cohort candidate it
   matches sBN20 in the stress mix and does better with no entries (+1.58 vs +0.76), so tN8g20m5 stays available as a
   variant of C56. It doesn't replace C56 sBN20 as the lead.
