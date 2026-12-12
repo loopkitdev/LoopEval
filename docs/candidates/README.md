@@ -3415,6 +3415,32 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
 - **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
   stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
   no-entry TIR. Body: trigger on every row.
+- **Result (job 722, 2026-12-12).** 82,290 of 83,148 replays ran. The 858 failures are 11 donors × 78 arms whose exports
+  stop at no-dose-guard cycles. None of the 11 is in E73's scored set either, so the scored set is E73's: 1,055 donors, 1,028
+  weighted (`weight_cal`). Weighted median TIR, v37 mask, trigger body. The old-mask rescore is within 0.02 on every row.
+
+| Arm, placed at stock class 1's t<70 | Central | Stress | No entries | t<54 central (stock) | Newly >4 % central |
+|---|---|---|---|---|---|
+| Stock class 1 (current Loop) | 67.68 | 65.93 | 58.10 | 0.519 | — |
+| Stock class 2 (×0.993) | +0.14 [−0.25, +0.33] | −0.13 | +0.09 | 0.525 | 0.8 % |
+| gr2 standard RC (×1.017) | +1.77 [+1.12, +2.12] | +1.19 | +1.87 | 0.534 | 1.4 % |
+| gr2 + slow RC B + needs rule (both guards, d +0.025†) | +3.11 → **70.79** | +2.84 → 68.77 | +4.54 → 62.63 | 0.518 | 1.4 % |
+| Per-person Loop Adaptive (g 1.171 / 1.124 / 0.837) | +8.04 [+7.03, +8.80] → **75.73** | +8.57 → 74.51 | +7.22 → **65.32** | 0.585 | 3.4 % |
+
+  † The needs-rule stack is placed once, at the stress case's guards. That point is 0.005 past the top of its d grid
+  (extrapolated). It holds t<70 in the central (2.46 against 2.48) and stress (2.28 against 2.28) cases. In the no-entry case
+  its t<70 is 1.54 against stock's 1.44, so its no-entry +4.54 is not at equal lows. Loop Adaptive and the other dial arms are
+  placed per case, at equal t<70.
+- **Reading.**
+  - The M2 line (central 68.3) is reached on the trigger body. The needs-rule stack gets 70.79; on E73's static body it was 68.3.
+  - Per-person Loop Adaptive leads the stack by +4.94 [+4.23, +5.73] central, +5.74 stress, +2.68 [+1.84, +3.50] no entries.
+    Its t<54 is 0.585 against stock's 0.519 central (+13 %), and 3.4 % of people go newly over 4 % (under the 5 % guard). E77's
+    caveat applies: the trigger body predicts few lows from added insulin, and on the v3 body Loop Adaptive's lead was +1.7 and
+    failed the guard.
+  - Weighted no-entry TIR, trigger body: current Loop 58.10, Loop Adaptive 65.32 at equal t<70. On the broad bed, not the
+    representative cohort; E79 gives that number.
+- Evidence: `runs/2026-12-11-trigger/` (`score_v37.txt`, `score_old.txt`, `stats_v37.pkl`, `stats_old.pkl`; `stats_mask.py`
+  rebuilds per-replay stats from the kept per-step glucose under either mask).
 
 ## E79 · M1 on the v33 representative cohort, trigger body
 loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (rep_v33, ETL v39, weights
@@ -3428,8 +3454,9 @@ loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (r
   87 donors use twiist (DEKA), which uploads no dosing decisions. They run as temp-basal Loop, standard RC, class 1 (Pete,
   2026-12-11), with a known open residual: replay's forecast and temps run above twiist's on some donors. A donor missing from
   the screen is an error, never a default.
-- **Scoring:** as E78 (each arm at stock class 1's weighted t<70), weighted by `weight_cal`, 147 donors weighted; the 12
-  ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
+- **Scoring:** as E78 (each arm at stock class 1's weighted t<70). Primary weighting is `weight_cal_dev`, which mixes devices
+  at about 35 % twiist / 65 % other (Pete, 2026-12-11, set before results). `weight_cal` (51 % twiist) is reported beside it.
+  147 donors are weighted; the 12 ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
   split twiist against Loop.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
