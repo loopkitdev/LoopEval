@@ -134,6 +134,7 @@ hash have no surviving traces.
 | [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
 | [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
+| [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4031,4 +4032,56 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
   the deployed arm and sBN: 0–8 am, 3–5 am and overall medians, t<70 and t<54 per person.
 - **The fix test:** the tight-control 0–8 am median comes down, on the bed and in the subgroup, without the guard
   failing in any regime.
+
+## E80 · The stress case under the per-regime guard
+Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
+- **Regimes:** stop (no entries), partial (half) and full (own).
+- **Test:** each regime's donors keep weighted t<70 no higher than current Loop's on that share, and at most 5 % of them
+  newly go over 4 %.
+- **Settings:** an arm that can't know the regime takes one setting for everyone, the largest that passes in all three. An
+  arm that can know it (Loop Adaptive) may take one per regime.
+
+This re-scores the earlier stress results that way from existing outputs; there are no new runs. The definition is review's
+(`runs/2026-12-12-review-c56/perreg.txt`) and the point estimates match it. The CIs here are a donor bootstrap at the fixed
+placement, so they are narrower than review's, which re-place in every resample; cite review's where they differ.
+Evidence: `runs/2026-12-12-perregime/` (`score.py`, `score_weight_cal_dev.txt`, `score_weight_cal.txt`, `e68c.py`, `e68c.txt`).
+
+**rep_v33 (E79 cohort, 145 weighted donors, `weight_cal_dev`).** Stress mix: stop 28.1 %, partial 19.8 %, full 52.1 %.
+Current Loop's stress median is 65.78, with t<70 1.56 / 0.92 / 2.61 by regime. The central M2 line is 69.26: M1's own-entry
+68.51 plus half the gap to 70. `*` marks a placement outside the run dial.
+
+| Arm | Setting (binding regime) | Stress median (Δ current Loop) | Δ mean vs B | t<54 | Central at that setting (vs M2 line) | Tight 0–8 am vs B |
+|---|---|---|---|---|---|---|
+| gr2 standard RC | ×1.006 (full) | 68.05 (+2.28) | — | 0.351 | 69.44 (+0.19) | — |
+| gr2 + slow RC B | ×0.966 (stop) | 67.94 (+2.17) | — | 0.327 | 69.51 (+0.25) | — |
+| B + needs rule (E79 stack) | d −0.046 (stop) | 68.32 (+2.54) | +0.33 [+0.17, +0.49] | 0.298 | 69.93 (+0.67) | — |
+| sBN (C56) | ×0.935 (stop) | 67.97 (+2.19) | +0.14 | 0.314 | 69.91 (+0.65) | +1.7 |
+| sB20 (C56 control) | ×0.884* (stop) | 67.51 (+1.73) | −0.51 | 0.284 | 69.57 (+0.31) | +4.0 |
+| sBN20 (C56) | ×0.802* (stop) | 68.10 (+2.32) | −0.41 | 0.248 | 69.32 (+0.06) | +5.3 |
+| tN8 (C57) | ×0.941 (stop) | 68.01 (+2.23) | +0.15 | 0.315 | 69.83 (+0.57) | +1.7 |
+| tN8g20m5 (C57) | ×0.837* (stop) | 68.68 (+2.90) | +0.18 [−0.25, +0.59] | 0.272 | 69.54 (+0.28) | +3.4 |
+| Loop Adaptive, one g | g 0.697* (partial) | 68.86 (+3.09) | +0.97 | 0.244 | 72.24 (+2.98) | — |
+| Loop Adaptive, g per regime | 0.88 / 0.70* / 1.20* | 73.66 (+7.88) [+1.60, +13.53] | +4.91 | 0.426 | 78.09 (+8.83)† | — |
+
+† At the full regime's g. Central t<70 is 2.29 against 2.13 there: that g was placed on the full share, not on everyone.
+
+- **The stop share binds almost every single-setting arm.** Its current-Loop t<70 (1.56) is the lowest of the three. An arm
+  that adds insulin on a forecast or level signal raises it first, so the whole cohort's setting is pulled down to the stop
+  share's.
+- **C56 and C57 under this rule.** The higher-gain arms (sB20, sBN20, tN8g20m5) are placed below the dial and lose their
+  lead over B. In mean TIR, sBN20 is −0.41 and sB20 −0.51. The needs form at gain 0.10 (sBN) is +0.14 over B, and C57's
+  tN8 +0.15. In the blended mix the full share's slack paid for the stop share's extra lows: at this placement sBN20's
+  full-share t<70 is 1.74 against current Loop's 2.61.
+- **The E79 stack holds:** +0.33 [+0.17, +0.49] over B in mean, central 69.93, above the M2 line on rep_v33.
+- **Loop Adaptive** gains most with g per regime, but two of its three g values sit at or past the dial's ends.
+
+**E68c on the broad bed (the M2 result; job 627, 1,028 donors, `weight_cal`, review's split).** The largest passing d is
+−0.079 for stop, −0.066 for partial and +0.020 for full. Stop binds at d −0.0787, below the run dial (−0.06…+0.02), so
+the placement is extrapolated. At that d, central is 65.02 against stock's 66.58 (−1.57) and the stress median 61.54
+(−0.43). **E68c no longer reaches M2 (line 68.29, −3.27).** At the old stress-mix placement (d −0.0062) the partial share was
+at 5.5 % newly over 4 %, and the stop share's t<70 was 2.92 against 2.13.
+
+**The M2 line under this rule:** the central case is judged at the setting the per-regime stress guard allows. On the broad
+bed nothing reaches M2 now. On rep_v33 the E79 stack reaches it (+0.67) and Loop Adaptive clearly does. C58 (job 736) is
+scored this way from the start.
 
