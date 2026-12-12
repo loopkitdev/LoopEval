@@ -143,7 +143,7 @@ hash have no surviving traces.
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
-| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | scored (job 736 + tester bed); **cohort run zone-affected, rerun registered (job 740)** | Withdrawn pending the rerun: as run, 80 of 145 weighted donors had the 0–8 am gate on UTC. Review: correctly gated +0.81 [−0.18, +1.50], UTC-gated +0.00 |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard | **iN8z +0.69 [+0.39, +0.95] mean TIR over B**; all-day IRC +0.53 [−0.06, +1.10], placed below the dial; deployed-IRC donors lose (−1.86, n 16). To review |
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | registered; job 737 pulled (zone bug), reruns on whichever of C58's arms survives job 740 | — |
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP scored (job 738), per-regime guard; iN8P not scored (zone bug) | **Small, consistent lift:** +0.13 [+0.09, +0.18] mean TIR over B, guard held in every regime; tight-control mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
@@ -4061,6 +4061,37 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
   That is 4,650 replays, scored as E80: one setting under the per-regime guard, against B and sBN; t<54 by regime; central
   against the M2 line; the tight subgroup's medians; and the split by deployed RC mode. C59 then runs on whichever
   survives.
+
+- **Rerun result (job 740: 4,650 replays, none failed; `runs/2026-12-12-perregime/score_weight_cal_dev.txt`,
+  `split_c58.csv`).** Placed as E80; the stop share binds every arm.
+
+  | Arm | Setting | Stress median | Δ mean vs B [95 %] | t<54 (stop share) | Central (M2 line 69.26) | Tight: median / 0–8 am vs B |
+  |---|---|---|---|---|---|---|
+  | B | ×0.966 | 67.94 | — | 0.327 (0.421) | 69.51 | — |
+  | sBN (base) | ×0.935 | 67.97 | +0.14 [+0.05, +0.24] | 0.314 (0.431) | 69.91 | +3.0 / +1.7 |
+  | **iN8z** (IRC 0–8 am, zone fixed) | ×0.937 | 68.30 | **+0.69 [+0.39, +0.95]** | 0.319 (0.429) | 71.28 | +2.7 / +1.0 |
+  | iNA (IRC all day) | ×0.839* | 69.02 | +0.53 [−0.06, +1.10] | 0.286 (0.417) | 70.43 | +5.5 / +3.3 |
+
+  `weight_cal`: iN8z +0.53 [+0.27, +0.77]; iNA +0.38 [−0.19, +0.93]. CIs are at fixed placement; review re-places.
+- **Splits (Δ mean vs B, weighted, with 95 % donor-bootstrap intervals):**
+
+  | Arm | Zone identifier (65) | Offset timeline only (80) | Deployed RC standard (129) | Deployed integral RC + clamp (16) |
+  |---|---|---|---|---|
+  | iN8z | +0.67 [+0.23, +1.09] | +0.74 [+0.47, +1.00] | +1.04 [+0.78, +1.30] | **−1.86** [−2.66, −1.27] |
+  | iNA | +0.92 | −0.18 | +0.92 | −2.40 |
+
+  - The fixed gate gains in both zone groups.
+  - iNA has no gate at all, yet it splits +0.92 / −0.18 between the zone groups. That split is heterogeneity between the
+    two groups of donors, so it can't by itself say whether a gate worked. On the zone-affected run (job 736) this
+    split gives +0.63 / +0.96, not review's +0.00 for the UTC-gated donors; that difference is for review's re-check to
+    resolve.
+  - Donors whose deployed RC was integral lose under both IRC arms against B; current Loop for them is already IRC.
+- **Reading:** iN8z keeps the lead among single-setting arms, at about +0.7 over B. The all-day control is weaker, placed
+  below the dial, and costs the tight subgroup more (0–8 am +3.3). Gating integral RC to the night is therefore better
+  than running it all day, but the CIs overlap. For the 16 deployed-IRC donors iN8z is a step back from what they
+  run today.
+- **Verdict:** iN8z goes to review's re-check (per-regime placement with resampling, iN8z against B and iNA, the zone
+  split). If it holds, C59 and the early primer (C60, +0.13 on B) stack on iN8z.
 
 ## E80 · The stress case under the per-regime guard
 Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
