@@ -3486,6 +3486,15 @@ loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (r
   - **The 12 donors outside the weighted cohort** (unweighted): current Loop's no-entry TIR is 11.9–75.7 for the 10 that have
     a body ISF.
 - Evidence: `runs/2026-12-11-m1rep/` (`score_weight_cal_dev.txt`, `score_weight_cal.txt`, `field.csv`, `score.py`, `field.py`).
+- **Stress case, registered before it ran (loopeval, 2026-12-12).** Job 725 adds the half-entry regime (`--candidate-carb-keep-fraction
+  0.5`, as in E78) to the same 155 donors, windows, engine and body. The arms are as above, with Loop Adaptive's g at 0.70–1.20:
+  4,185 replays. The 7,905 replays from 724 are not rerun; their commands are byte-identical in the rebuilt list.
+  - The stress mix is E78's: by announce share, the lowest 29 % of weight get no entries, the next 19 % half, and the rest
+    their own.
+  - The announce shares for rep_v33 are **new**, computed from the rep_v33 exports with the broad bed's definition. They are not
+    taken from `broad_bed/announce.csv`, which has no rep_v33 aliases.
+  - Scoring as above: each arm at current Loop's weighted t<70 in the stress mix, the needs-rule stack also at ≤ 5 % newly over
+    4 %. `weight_cal_dev` is primary, with `weight_cal` beside it; t<54 and newly over 4 % are reported for every arm.
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
