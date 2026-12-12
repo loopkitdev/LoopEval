@@ -143,29 +143,6 @@ UP_STEPS = 36                                    # 3 h template for an unannounc
 GATE_MGDL = 15.0                                 # smallest pulse kept (area, mg/dL)
 
 
-def day_level(r, idx, seed=0):
-    """A random level per day: the spread of the residual's daily means beyond what within-day variation alone gives
-    (2-hour blocks shuffled across days keep the within-day structure and lose the day), and its day-to-day AR(1)."""
-    s = pd.Series(r - np.nanmean(r), index=idx)
-    day = s.index.floor("D")
-    g = s.groupby(day); dm = g.mean()[g.count() >= 144]            # days with at least half their readings
-    if len(dm) < 7:
-        return {"day_sd": 0.0, "day_phi": 0.0}
-    blk = (np.arange(len(s)) // 24)                                  # 2 h blocks
-    rng = np.random.default_rng(seed); sims = []
-    for _ in range(20):
-        u = np.unique(blk); perm = dict(zip(u, rng.permutation(u)))
-        sh = s.groupby(blk).transform(lambda x: x).to_numpy()
-        order = np.argsort([perm[b] for b in blk], kind="stable")
-        x = pd.Series(sh[order], index=s.index).groupby(day).mean()
-        sims.append(float(x[dm.index].var()))
-    excess = max(float(dm.var()) - float(np.mean(sims)), 0.0)
-    a, b = dm.to_numpy()[:-1], dm.to_numpy()[1:]
-    consec = np.diff(dm.index.to_numpy()).astype("timedelta64[h]").astype(int) == 24
-    phi = float(np.clip(np.corrcoef(a[consec], b[consec])[0, 1], 0, 0.95)) if consec.sum() >= 5 else 0.0
-    return {"day_sd": float(np.sqrt(excess)), "day_phi": phi}
-
-
 def unannounced(r, idx):
     """One-signed rises left in the ICE after the event and low kernels (ice's episode rule, on the residual).
     r: residual (ICE - mu - kernels) on the 5-min grid; idx: its DatetimeIndex (UTC).
@@ -212,7 +189,6 @@ def unannounced(r, idx):
     x, y = rem[:-1], rem[1:]                      # the same remainder at the 5-min scale (keeps the fast moves)
     ok = np.isfinite(x) & np.isfinite(y)
     out["rem5_sd"] = float(np.nanstd(rem))
-    out.update(day_level(r, idx))
     if ok.sum() < 100:                                  # too few clean 5-min pairs: AR(1) from the 15-min fit, Gaussian tails
         out["rem5_phi"] = out["rem_phi5"]
         out["rem5_eq"] = (np.sqrt(2) * erfinv(2 * np.linspace(0.0025, 0.9975, 201) - 1)).tolist()

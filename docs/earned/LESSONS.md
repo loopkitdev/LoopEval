@@ -159,3 +159,19 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     Each part keeps the low tail or the clock-hour profile in place. Two drops lower B4 (no kernels
     1.50, no rises 1.31): the between-person and day-to-day spread is partly made by the parts that
     fix the outcomes, so B4 needs its own mechanism, not a trade. Evidence: `runs/2026-12-10-earned-rungs/box/ho/`.
+
+17. **The field's day-to-day persistence is made in its closed loop, not supplied by a slow input, and
+    three slow mechanisms fail to earn it (2026-12-12; simbox jobs 728, 730, 731; 59 held-out and 30
+    pilot donors).** Lag-1 correlation of daily mean glucose over the 28 held-out days: field 0.18
+    (pilot 0.21), its previous 28 days 0.18, gross replay 0.13; every generated body −0.10 to 0.02.
+    Tried, each fitted per person: a random level per day (`_d`), a slow drift of needs (`_w`, AR(1)
+    0.9/day, 12% of daily-mean variance from the pooled ACF of the net disturbance), and a drifting
+    pull reference (`_v` 15%, `_u` 40% of daily-mean glucose variance). None moves the body's
+    correlation (all ≤ 0.02, also in the model's own logged disturbance). Held-out t<70 worsens to
+    +0.31 (`_d`), +0.68 (`_w`) and +0.79 / +1.21 (`_v` / `_u`); the scoreboard doesn't move. A
+    simulation of 28-day windows shows why. A sample lag-1 correlation of 0.18 needs about 40% of the
+    daily-mean variance in a component that persists for weeks (AR 0.9). The net disturbance has only
+    about 10% that slow over its whole record (ACF ~0.07 at lags 4–8). So the field's glucose persists
+    more than its disturbance: behavior, or settings that fit some weeks worse than others. That is
+    for a behavior rung, not the body. All four options are removed from the code.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score73{0,1}.txt`.

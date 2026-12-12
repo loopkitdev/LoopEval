@@ -22,8 +22,6 @@ Rungs (params JSON from `earned.fit`, one entry per alias):
   carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
   A trailing "l" (B0gel, ...) adds the low response: the mean ICE in the 2 h after the field's downward
   crossings of 70, fitted before the window, fired when the MODEL's CGM crosses 70 (30 min refractory).
-  A final "_d" adds a random level per day (fitted spread beyond within-day variation, AR(1) across days).
-  A final "_m" makes insulin act in proportion to glucose: c x ISF x BG / the person's mean BG.
   A suffix "_jNN" (after _kNN) adds NN/100 more pull below the person's level only (counter-regulation).
   A suffix "_kNN" (B2rgel_k20, after any _c) adds glucose-level feedback: N -= NN/100 x (BG - the person's
   mean field BG) per hour, with the residual's AR(1) refitted on the exogenous part at that strength.
@@ -59,10 +57,6 @@ STEP_H = 5 / 60
 
 class Body:
     def __init__(self, alias, rung, par, seed):
-        self.daylevel = rung.endswith("_d")              # + a random level per day, AR(1) from day to day
-        rung = rung[:-2] if self.daylevel else rung
-        self.bilinear = rung.endswith("_m")             # insulin acts in proportion to glucose (minimal model)
-        rung = rung[:-2] if self.bilinear else rung
         self.ge = self.ge_lo = 0.0                     # pull per h above / below the person's level
         if "_j" in rung:                                 # extra pull only below the person's level (counter-regulation)
             rung, ks = rung.split("_j"); self.ge_lo = int(ks) / 100
@@ -103,7 +97,6 @@ class Body:
                 if rung.startswith("B3s"):                # one pooled smooth shape: gamma(k=2), peak 45 min, 3 h
                     tm = (np.arange(36) + 0.5) * 5
                     g = tm * np.exp(-tm / 45); par["up_shape"] = (g / (g.sum() * STEP_H)).tolist()
-            self.day = (kern.get("day_sd", 0.0), kern.get("day_phi", 0.0)) if self.daylevel else None
             self.low_k = np.asarray(kern["low"]); self.low_buf = {}; self.last_low = None; self.prev_cgm = None
         self.alias, self.rung, self.p = alias, rung, par
         P = pd.read_csv(ROOT / "persons.csv").set_index("alias")
@@ -132,7 +125,6 @@ class Body:
             dis = dis[dis.reason != "manual_temp"]
         self.out = [(_ts(a), _ts(b)) for a, b in zip(dis.start, dis.end)]
         self.rng = np.random.default_rng(seed)
-        self.day_rng = np.random.default_rng(seed + 7919); self.day_key = None; self.day_dev = 0.0
         self.t = None; self.bg = None; self.running = None; self.x = 0.0; self.step_i = 0; self.up_buf = {}
         self.log = []
 
@@ -232,14 +224,6 @@ class Body:
                 else:
                     a = self.ins.absorbed(self.t, t)
                     n = self._n(dt_h, t)
-                    if getattr(self, "day", None) and self.day[0] > 0:
-                        dk = t.floor("D")
-                        if dk != self.day_key:
-                            sd, ph = self.day
-                            self.day_dev = (ph * self.day_dev + self.day_rng.normal(0, sd * np.sqrt(1 - ph ** 2))
-                                            if self.day_key is not None else self.day_rng.normal(0, sd))
-                            self.day_key = dk
-                        n += self.day_dev
                     if self.ge_lo:
                         d = self.bg - self.bg_ref
                         n -= (self.ge if d > 0 else self.ge_lo) * d
@@ -250,8 +234,7 @@ class Body:
                     if self.pulse is not None:
                         w = self.pulse[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t]
                         n += float(w.mean()) if len(w) else 0.0
-                    eff = self.isf * a * (self.bg / self.bg_ref if self.bilinear else 1.0)
-                    self.bg = float(np.clip(self.bg + n * dt_h - eff, 20.0, 600.0))
+                    self.bg = float(np.clip(self.bg + n * dt_h - self.isf * a, 20.0, 600.0))
                 if self.lowresp and not self._disrupted(t):
                     cgm = min(max(self.bg, LOW), HIGH)
                     if (self.prev_cgm is not None and cgm < 70 <= self.prev_cgm
