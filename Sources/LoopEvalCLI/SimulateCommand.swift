@@ -272,6 +272,7 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcLeakSec = candidateSlowRcLeakMin * 60
         candidateConfig.slowRcPostlowFreezeSec = candidateSlowRcPostlowFreezeMin * 60
         candidateConfig.slowRcQuietSec = loopExperiments.candidateSlowRcQuietMin * 60
+        candidateConfig.slowRcQuietShiftSec = loopExperiments.candidateSlowRcQuietShiftMin * 60
         candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
         candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds

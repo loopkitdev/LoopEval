@@ -618,6 +618,9 @@ public struct EvalConfig: Codable, Sendable {
     /// meal-like rise on the candidate's own CGM (>= 30 mg/dL above the last hour's minimum, rising >= 1.5 mg/dL/min over
     /// 20-30 min: the primer's test), so the level learns from quiet-period residual only. 0 = off.
     public var slowRcQuietSec: TimeInterval = 0
+    /// Placebo control for slowRcQuietSec: each freeze starts this long after its triggering rise instead of at it, so the
+    /// frozen time is the same but lands away from meals (seconds, 0 = off).
+    public var slowRcQuietShiftSec: TimeInterval = 0
     /// Slow RC, stateless form (the LoopAlgorithm port): the residual is read from a forecast at the SCHEDULED ISF
     /// (no slow-RC multiplier), as a recompute from history must, instead of from this cycle's scaled forecast. Set post-construction.
     public var slowRcScheduleFeed: Bool = false
