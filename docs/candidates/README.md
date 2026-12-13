@@ -4741,5 +4741,21 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
   basal on 83 % of steps (eventual BG median 63 mg/dL), against 26 % elsewhere. A higher target can't cut delivery below
   zero. The insulin behind the post-meal lows is delivered before the descent state can be detected, during the rise.
   This is the same reason C32 was inert.
-- **Reading:** levers that act once the fall is under way (C32 RC, C65 target) are spent. A lever for the stop share's
-  post-meal lows has to act during the rise: how much of the rise Loop doses into, not what it does after the peak.
+- **Reading:** levers that act once the fall is under way (C32 RC, C65 target) are spent.
+- **Follow-up premise check for a lever during the rise (2026-12-13, workmac, no box work; `runs/2026-12-13-rise/ep.py`).** It
+  fails, so no rise lever was proposed. The data: the 56 stop-share donors, qZ240 ×1.00, 3,526 unannounced rise episodes
+  (onset = the engine's rise test after ≥ 2 h without one). 12.7 % are followed by a CGM reading < 70 within 1–6 h.
+  - Rises followed by a low are smaller and get less insulin, not more. Within donor (48 donors with both kinds), against
+    other rises:
+    - peak −29 mg/dL (lower in 40 of 48);
+    - IOB gained over the first 2 h −1.18 U (lower in 39);
+    - automatic bolus −0.53 U (lower in 44);
+    - RC marginal −10 mg/dL;
+    - eventual BG −27 mg/dL.
+  - P(low) by within-donor tercile of insulin gained during the rise is 17.4 %, 12.9 % and 7.9 %, lowest insulin first.
+  - 28 % of low-followed rises start within 3 h after an earlier low, as rebounds. P(second low) is 24.9 % after such a
+    rebound against 10.9 % otherwise. These second lows also follow smaller rebounds with less dosing (IOB gained 1.6 against
+    3.5 U).
+  - Reading (hypothesis): the stop share's lows are not insulin dosed into unannounced rises. They come when glucose falls
+    after small rises with little insulin, a fall Loop's forecast doesn't expect, like the overnight falls in C63 and C64.
+    A lever would have to anticipate the fall, not limit the rise.
