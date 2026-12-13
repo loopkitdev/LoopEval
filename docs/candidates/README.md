@@ -139,6 +139,7 @@ hash have no surviving traces.
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
+| [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | registered (job 745) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4606,6 +4607,45 @@ current Loop with own entries, started 8 days before the scored window), and the
   model. The term would add insulin just before the replay's 1–3 am low peak and remove it at dawn, where the tight mornings
   are high. That is the opposite of item 5's aim. For everyone else it is a positive offset all night, a needs dial in
   disguise that the stop share's lows would cap, as in C58–C62.
-- **Observation:** outside the tight-control group, the field residual of current Loop with own entries runs +10 to +20 mg/dL
-  per 2 h above Loop's model through the whole night, outside carb windows and after lows. This is measured on current
+- **Observation:** outside the tight-control group, current Loop's unexplained residual (own entries, outside carb windows
+  and after lows) runs about 25–50 mg/dL per 2 h above Loop's model through the whole night (the +10 to +20 above is the
+  g 0.4 offset). This is measured on current
   Loop's replay, not tested as a cause of anything.
+
+## C64 · Asymmetric overnight integral RC on qZ240
+Item 5 on qZ240 (loopeval, 2026-12-13), after C63's premise failed.
+- **Hypothesis test first (workmac, no box work; `runs/2026-12-13-eve/`).** The 21 tight-control donors were replayed in their
+  own regime under current Loop and qZ240 ×0.95 and ×1.00, with traces kept: 568 nights each. Within each donor, nights with
+  a 1–3 am low were compared with the rest (14 donors have both).
+  - *1–3 am lows follow evening corrections: rejected.* Under current Loop, low nights have lower IOB at midnight (−0.72 U;
+    1 of 14 donors higher), a lower evening peak (−22 mg/dL) and less automatic bolus from 9 pm to 1 am (−0.15 U).
+    P(1–3 am low) is 4.7 % when midnight IOB is above the donor's own median and 13.4 % below it. qZ240 shows the same. The
+    lows come on quiet evenings, as overnight falls Loop's model doesn't expect (C63's negative 3–6 am residual).
+  - *The 4–8 am excess is the capped setting: mostly rejected.* Donor-median 4–8 am median: current Loop 103.0, qZ240 ×0.95
+    105.7, ×1.00 104.3. Raising the setting removes about a third. Mornings after a 1–3 am low are lower, not higher
+    (−5 to −7 mg/dL).
+  - IOB by hour: qZ240 carries more insulin at 0–1 am than current Loop and less at 3–5 am (0.28 / 0.24 U against
+    0.35 / 0.31 U at ×1.00).
+- **Hypothesis (not tested):** iN8z's integral RC accumulates the overnight falls and keeps a negative correction past
+  them, into 3–8 am. It withholds insulin there, and dawn runs higher.
+- **Premise check (`rcshape.py`).** IRC's contribution = RC with the 0–8 am integral RC minus RC without it, same donors,
+  qZ240 ×1.00. It is negative from 2 am and grows to dawn: −0.8, −1.1, −1.8, −2.4, −3.1, −3.5 mg/dL at 2 … 7 am over all
+  nights.
+  - Over all nights, 25 % of its negative correction falls at 1–3 am, 28 % at 3–5 am and 47 % at 5–8 am.
+  - On nights with a 1–3 am low it is −9.1 mg/dL during the falls (34 % of the total) and stays about −6 to −7 after.
+  - So most of it lands after the falls, which is the premise. Down-weighting the drop side also cuts the correction that
+    protects the 1–3 am lows; the guard and the tight subgroup's t<70 are where that would show.
+- **Mechanism:** a model input, not the output. `--candidate-irc-drop-scale S` weights the drop side of the integral-RC
+  discrepancy; the rise side stays 1. Engine c291690f (branch `frontier/slowrc-tod`) scopes the drop scale to the gated
+  window. Before it, gr2's post-low asymmetric standard RC read the same LoopAlgorithm argument, so the scale would have
+  weakened low protection all day after a low. With drop scale 1 or the gate off, the trace is identical to f3231a65
+  (bddp03); with 0.5, RC first changes at local midnight.
+- **Arms (rep_v33, C61's qZ240 commands, needs ×0.90–1.10, own / half / no entries):** `dZ50` (S 0.5) and `dZ25` (S 0.25).
+  That is 4,650 replays (job 745).
+- **Registered test:**
+  - cohort weighted median TIR, stress and no entries, not below qZ240's under the per-regime guard, placement re-done
+    per resample, with the mean beside;
+  - at the tight subgroup's t<70 equal to current Loop's (2.11), its 0–8 am median ≤ 108.5 (qZ240 ≈ 108.9 there), and its
+    t<54 there ≤ qZ240's (≈ 0.41);
+  - the same two readings for everyone else, against qZ240;
+  - stop-share t<70 and placement first, and stop-share t<54 beside every result.
