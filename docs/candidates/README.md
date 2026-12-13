@@ -3382,6 +3382,19 @@ hours and undervalues the insulin it withholds in sensitive hours, both against 
 - The limit stands: the schedule body moves each person's level as well as the daily shape. The answer does not turn on it, since
   class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
   models overrides.
+- **Field check (2026-12-12, `runs/2026-12-09-d1field/predict4.py`, `predict4_score.py`, `predict4_vs_field.csv`).** People
+  who moved from class 1 (no D1) to class 2 (with D1) in the field. Their measured change is set against replay's prediction
+  of it: each after-switch segment replayed twice, under the person's pre-switch config in class 1 and under what they ran
+  after in class 2. Both are closed-loop with own entries, static body, needs ×1.00; segments under the first guard + runway
+  are dropped. The data are 55 people on the fresh snapshot, about 2,860 after-switch days, with the v37 disruption mask.
+  - Whole day: field TIR +1.56 against predicted +1.07 (field − predicted +0.49, SE 1.03). t<70: field −0.09, predicted
+    −0.21. t<54: −0.09 and −0.07.
+  - Near ISF changes, where D1 acts: the difference in differences (≤ 6 h after a schedule change against the rest of the
+    day; 37 people with both kinds of step) is field − predicted −1.49 (SE 1.81). Without the one person with the largest
+    field gain it is −0.59 (SE 1.61).
+  - Reading: the field check neither confirms nor rules out E74's cost of D1. Replay's predicted change agrees with the field
+    over the whole day. Near ISF changes, the field does a little worse than predicted, which is the direction of a D1 cost,
+    but by less than one standard error. The body is static, and the switch moves several class-2 changes at once.
 
 ## E77 · Loop Adaptive per-person against gr2 + slow RC, three bodies (adaptive's result)
 Registered from adaptive's handoff `docs/handoffs/2026-12-11-frontier-adaptive-trigger-body-and-generator.md` (TIDEPOOL-109);
