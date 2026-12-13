@@ -143,7 +143,7 @@ hash have no surviving traces.
 | [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
 | [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
-| [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | registered | — |
+| [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4991,3 +4991,48 @@ are in `docs/handoffs/2026-12-13-frontier-unified-rc-design.md`, section (d).
   (premise check R² 0.9998 in forecast-equivalent terms), so differences come from the needs form's scaling of
   corrections and meal boluses. Those are largest in the full share. qZ240 is expected to stay ahead of `uR` by about
   what it leads B by (mean +0.56). The quiet freeze and the IRC night gate are not in the unified term.
+
+**Result (job 754, 4,650 replays, none failed; scored 2026-12-13).** Scripts:
+- `runs/2026-12-13-c67/overnight.py`;
+- scorer `2026-12-12-perregime/score.py`;
+- intervals `replace.py` (`replace_c67*.txt`).
+
+As registered, the non-inferiority test is not met for either arm.
+- **uR against B:**
+
+  | Criterion | Result | Met? |
+  |---|---|---|
+  | 1. Weighted median TIR difference ≥ −0.3 | −0.58 [−1.03, +0.99] | No |
+  | 2. Lower bound of the mean difference ≥ −0.3 | −0.01 [−0.53, +0.32] | No |
+  | 3. t<54 not up | 0.318 against 0.312; stop share 0.381 against 0.377 | Yes |
+
+  - The point means are equal. The median steps between donor clusters.
+  - The mean's interval is wider than the registered note expected (±0.2 in C66). The two arms are placed apart (×0.977
+    against ×0.968), and that gap moves on each resample.
+  - So uR's equivalence is not shown, and a loss is not shown either.
+  - **Placement:** ×0.977, where the partial share binds, against B's ×0.968. uR runs slightly fewer lows than B at equal
+    setting: stop-share t<70 at ×1.00 is −0.03 [−0.08, +0.01] (night −0.07 [−0.17, −0.00]).
+  - **Weighted median TIR, stress / no entries / central:** 67.08 / 62.81 / 69.50, against B's 67.66 / 62.82 / 69.22.
+  - **Full share's TIR at placement:** mean 74.69 against 74.60.
+  - **Full-share-only placement (sensitivity):** mean −0.02 [−0.25, +0.20].
+  - **Tight subgroup (21):** median BG 118.0 against 118.1; 0–8 am 111.0 against 111.3.
+- **uS (secondary) against B: the smooth kernel adds the stop share's lows, and the setting gives them back.**
+  - **Stop share at ×1.00:** t<70 +0.14 [+0.07, +0.22], t<54 +0.05 [+0.03, +0.08]; at night (00–06), t<70 +0.15 and
+    t<54 +0.08.
+  - **Placement:** ×0.905, where the stop share binds. On 99 of 300 resamples the placement falls below the dial's ×0.90
+    and is extrapolated.
+  - **Weighted median TIR, stress / no entries / central:** 67.28 / 62.68 / 68.70.
+  - **Against B:** median −0.37 [−1.81, +0.73], mean −0.68 [−1.19, +0.01]. Against uR, the mean is −0.67 [−1.15, +0.12].
+  - **t<54:** 0.284, with the stop share at 0.374.
+  - **At its own placement, the full share loses TIR:** mean 73.86 against 74.60, though its lows fall (t<70 −0.26).
+  - **Tight subgroup median BG:** 122.4 against 118.1.
+  - **Hypothesis, not tested:** the 20 min exponential's age-0 weight of 1.5 responds harder to the first minutes of an
+    unannounced rise than standard RC's 30-min window does. In the stop share that becomes insulin into meal rises, and
+    lows after them.
+- **qZ240 beside:** against uR, mean −0.57 [−1.07, −0.16] (uR − qZ240), as expected.
+- **Reading:**
+  - A forecast-path term matched to today's shipped pair (uR) gives cohort TIR and lows that can't be told from B's. But
+    this run can't show it is non-inferior within ±0.3 under the per-regime guard.
+  - The smooth form (uS) is worse: it adds lows in the share that sets the setting.
+  - Replacing the multiplier, IRC and the schedule-feed pass with one forecast term costs nothing measurable at this
+    resolution. It doesn't clear the registered bar either.
