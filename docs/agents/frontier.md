@@ -44,6 +44,11 @@ non-announcers gaining most; no entries at all is the stretch. `mixcurve.py`
       morning BG as well as the cohort headline, at equal t<70.
    3. Register a fix arm in the ledger before results: anything that brings tight-control mornings
       back without raising t<70. The overnight-basal result points to a needs-tracking route.
+   4. **Status (2026-12-13): open.** On rep_v33, gr2 + slow RC B raises the tight-control subgroup's 0–8 am median by
+      about +2.8 mg/dL over current Loop (108.5 → 111.3). An overnight needs level (C58) brings testers' mornings down by up
+      to 11 mg/dL at their own setting. At the single cohort setting the per-regime guard allows, though, no arm lowers
+      tight mornings by more than about 1 mg/dL against B (C56–C60, E80, E81). Learning a per-person gain from earlier
+      weeks (C59) didn't recover it either. The mechanism works per person, but the single setting cancels it.
 
 
 ### 1. Frontier experiments — "does this change actually help?"

@@ -135,7 +135,7 @@ hash have no surviving traces.
 | [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
-| [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | registered (job 742) | — |
+| [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -144,7 +144,7 @@ hash have no surviving traces.
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
-| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats | **iN8z +0.69 [−0.06, +1.20] mean TIR over B, P>0 0.96** (placement re-done per resample, full guard); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats; **re-scored after E81: +0.23 [−0.05, +0.73], P 0.96** | Before E81: iN8z +0.69 [−0.06, +1.20] over B, P 0.96 (placement re-done per resample, full guard); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged |
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
@@ -4118,9 +4118,9 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
     guard, and review has withdrawn it. The zone bug didn't inflate the headline: fixed iN8z ≈ iN8.
 - **Verdict:** a keep, with the caveats above. C59 and the early primer (C60, +0.13 on B) stack on iN8z (job 741); score
   them with placement re-done per resample.
-- **Limit for a port:** people who already run integral RC lose under iN8z (−1.86 over 16 donors against B). A port would
-  need to keep integral RC on all day for anyone who has it on today, and apply the overnight gate only to people on
-  standard RC.
+- **Limit for a port (withdrawn after E81):** the −1.86 for people who already run integral RC came from E81's leak. Every arm,
+  stock included, ran their deployed integral RC all day, so the gate cut it back. Re-run on standard RC, they're at −0.17
+  [−0.56, +0.28]. No port limit follows.
 
 ## E80 · The stress case under the per-regime guard
 Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
@@ -4378,4 +4378,45 @@ placements (current Loop's t<70 is the guard), and every C56–C60 comparison.
   - C56–C60, with placement re-done per resample under the full guard (`replace.py`);
   - the deployed-RC split for iN8z. Without the leak, the 19 donors should behave like everyone else.
   The note says what moved.
+- **Result (job 742: 3,192 replays, none failed).** The rerun's stats replace the originals for the 19 donors, in E79's scorer
+  and in E80's; the pre-fix outputs are kept as `*_ircbug.txt`.
+  - **M1, current Loop (`weight_cal_dev`):**
+
+    | Case | Before E81 | After |
+    |---|---|---|
+    | No entries | median 61.66, t<70 1.18 | median 60.44, t<70 1.12 |
+    | Own entries (central) | median 68.51, t<70 2.13 | median 68.00, t<70 2.10 |
+    | M2 line | 69.26 | **69.00** |
+    | Stress mix | median 65.78, t<70 1.56 / 0.92 / 2.61 | median 64.75, t<70 1.47 / 0.90 / 2.60 |
+
+    Integral RC all day had made stock look better for those 19 donors. Without it, current Loop is lower, and the stop share's
+    t<70 (the guard that binds almost every arm) is lower too.
+  - **Per-regime placements and comparisons:** E80's rule, placement re-done per resample, full guard (`replace.py`). The
+    figures in brackets are before E81.
+
+    | Arm | Setting | Δ mean TIR [95 %] | P > 0 | Central (M2 line 69.00) | t<54 |
+    |---|---|---|---|---|---|
+    | gr2 + slow RC B | ×0.968 | B − gr2 +0.17 [−0.32, +0.66] | 0.63 | 69.22 | 0.312 |
+    | sBN − B | ×0.938 | +0.19 [−0.05, +0.41] | 0.94 | 70.05 | 0.300 |
+    | sB20 − B | ×0.888* | −0.49 [−1.36, −0.05] | 0.02 | 68.67 | 0.267 |
+    | **iN8z − B** | ×0.907 (0.937) | **+0.23 [−0.05, +0.73]** (+0.69) | 0.96 | 70.10 | 0.291 |
+    | iNA − B | ×0.804* | +0.05 [−0.73, +0.85] (+0.53) | 0.51 | 69.33 | 0.252 |
+    | iN8z − iNA | | +0.18 [−0.33, +0.97] | 0.80 | | |
+    | sBP − B | ×0.957 | +0.08 [−0.30, +0.22] (+0.13) | 0.63 | 69.89 | 0.309 |
+    | iN8zP − iN8z | ×0.897* | +0.10 [−0.27, +0.24] (+0.04) | 0.82 | 70.03 | 0.293 |
+
+    \* below the dial. The needs-rule stack (nrB, on its own dial, fixed placement) is +0.28 [+0.12, +0.43] over B, central
+    69.90.
+  - **What moved, and why:**
+    - The 19 donors' own deltas changed. iN8z for them is −0.17 [−0.56, +0.28], not −1.86, so the port limit in C58 is
+      withdrawn.
+    - The bigger effect is the guard. Current Loop's stop-share t<70 fell from 1.56 to 1.47, so every arm that the stop
+      share binds is placed lower. iN8z moves from ×0.937 to ×0.907, and its gain over B shrinks from +0.69 to +0.23.
+  - **Reading:** iN8z is still the best single-setting arm, with P 0.96 over B. Its gain is now about a third of what it was,
+    and its interval touches zero. sBN (+0.19, P 0.94) is about as good, with a narrower interval. B alone still clears the
+    M2 line, at central 69.22 against 69.00. Nothing else listed beats B.
+  - **Tight-control mornings:** unchanged, because none of the 19 donors is in the tight subgroup. Current Loop 0–8 am is
+    108.5 and B is 111.3, so B costs +2.8. No arm lowers it by more than about 1 mg/dL against B.
+  - **Arms not re-run (pre-fix, not re-scored):** sBN20 (C56, rejected); C59's iO25 / iO50 / iO100 (C59 closed); and the
+    zone-affected C57 and C58 arms (tN*, iN8, iN8c, oN*). Their ledger numbers stand as pre-fix records.
 
