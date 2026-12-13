@@ -4668,5 +4668,9 @@ cohort setting.
   0.355. No change.
 - **Reading (measured):** IRC's overnight negative correction (C64's premise check: −2 to −3.5 mg/dL in RC at 5–8 am) is
   real, but halving or quartering its drop side moves delivered insulin too little to shift the subgroup's morning-versus-lows
-  curve. What it does change lands on the stop share's lows. Across C58–C64, every route tried at the single cohort setting
-  leaves tight-control mornings about +0.5 mg/dL over current Loop at equal subgroup t<70 (109.0 against 108.5, on qZ240).
+  curve. What it does change lands on the stop share's lows.
+- **Item 5 at equal lows (review, `runs/2026-12-13-review-c61/c64b.py`):** C58–C64 leave no tight-morning gap at equal
+  subgroup t<70, in either direction. Bootstrapping the 21 donors 1,000 times, with qZ240 re-read at each resample's
+  current-Loop t<70, the weighted-median 0–8 am difference is +0.3 [−1.9, +3.2] mg/dL; a weighted median over 21 people
+  moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
+  remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
