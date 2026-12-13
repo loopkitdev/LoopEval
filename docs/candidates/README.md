@@ -4581,6 +4581,10 @@ same curve.
 - **Reading (measured):** on qZ240, the subgroup's 0–8 am median and t<70 move together along one curve as its setting
   rises. Read at current Loop's t<70 (2.11) by interpolation, the 0–8 am median is about 108.9, so about +0.4 over current
   Loop remains, not +1.6. The rest of the +1.6 is the lower cohort setting. The median-BG rise against B is gone at +0.05
-  (−1.1). The subgroup's t<54 rises above current Loop's at both offsets, which the t<70 test doesn't see.
+  (−1.1). The subgroup's t<54 rises above current Loop's at both offsets, which the t<70 test doesn't see. On qZ240 the
+  subgroup's curve is steeper in t<54 than in t<70: at its t<70 equal to current Loop's (2.11), t<54 is about 0.41 against
+  current Loop's 0.377 (review; 21 people, inside noise).
+- **Review (2026-12-13, `runs/2026-12-13-review-c61/c62.py`):** every number reproduced; no leak (`prior.csv` is field CGM
+  from the 14 days before the scored window).
 - **Status:** item 5 stays open. A per-person offset doesn't fix tight mornings at equal lows; it moves along the
   subgroup's own curve. Closing the last ~0.4 at equal t<70 needs a mechanism that shifts that curve.
