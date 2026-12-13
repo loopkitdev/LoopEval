@@ -135,6 +135,7 @@ hash have no surviving traces.
 | [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
+| [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | registered (job 742) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4346,3 +4347,35 @@ on rep_v33 or under the per-regime guard.
 - **Verdict:** not established, on B or on iN8z. The primer's gain is smaller than the noise in where the guard places the
   dial, and on iN8z the 5 % newly-over-4 % cap is what binds its setting. It stays a candidate for a port only if it
   comes free; the evidence doesn't ask for it.
+
+## E81 · Deployed integral RC leaked into every arm for the 19 field-IRC donors
+Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
+for ircc) into the base command shared by every arm. The engine sets the candidate's integral RC to
+`candidateIntegralRC || integralRC` (`SimulateCommand.swift`), so for the 19 donors whose field RC was integral with clamp
+(16 weighted, 12 % of the weight), every arm ran integral RC all day:
+- current Loop (`pure`), gr2 (`std`), B, the needs-rule stack, Loop Adaptive;
+- every C56–C60 arm built from them.
+
+This contradicts the definition of current Loop: stock, standard RC, for everyone. C58's gate therefore turned integral
+RC *off* for these donors from 8 am to midnight, which is the −1.86 those donors showed under iN8z.
+
+The affected results are the M1 rep baseline (current Loop, no entries and central), the M2 line, E80's per-regime
+placements (current Loop's t<70 is the guard), and every C56–C60 comparison.
+
+- **Fix:** E79's `mk.py` no longer passes the deployed RC mode to any arm. The mode is still recorded in `inputs.csv`, and
+  an assert guards against it coming back. The engine's OR stays: `--integral-rc` describes the deployed controller.
+- **Rerun, registered before it ran (job 742, engine f3231a65):** the 19 donors' original commands with those two flags
+  removed. Arms:
+  - E79's pure, std, sB, nrB and adp;
+  - C56's sBN and sB20;
+  - C58's iN8z and iNA;
+  - C60's sBP and iN8zP.
+  That is 3,192 replays (own / half / no entries, each arm's full dial). The engine is flags-off identical to f5bd59d5
+  (golden 21/21).
+- **Re-scored the same way as before, with the rerun's stats replacing the old ones for these donors:**
+  - M1 (current Loop, no entries and central) and the M2 line;
+  - E80's per-regime placements;
+  - C56–C60, with placement re-done per resample under the full guard (`replace.py`);
+  - the deployed-RC split for iN8z. Without the leak, the 19 donors should behave like everyone else.
+  The note says what moved.
+
