@@ -4356,3 +4356,27 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the remainder and the plant adds the pull back. Trainings 0 and 1 through the mu chain. A plant-only pull on top of
     a network that already learned field counter-regulation counts it twice, so stage A sizes the effect and stage B
     is the test.
+
+    **Result (2026-12-13): fails the bar; no stage B.** Trainings 0 and 1, 337 e edits, pre window, all on the box
+    (runs 748, scoring 749 and 752). Per-donor t<70 coverage (field inside generated p10–p90, 245 donors): mu 51%,
+    pull 0.1 53%, 0.2 46%, 0.4 36%. Mu's 51% here is the same scoring of the same runs as the arms, so it is the
+    reference; the registered 62% came from a different scoring, and the bar fails against either. The pooled level
+    moves as expected: gen/field t<70 1.58 → 1.27 → 1.05 → 0.74, t<54 4.36 → 3.36 → 2.68 → 1.78. TIR bias by training
+    −0.05/−1.20 (mu), +0.66/−0.53, +1.00/−0.11, +1.42/+0.45 (0.4 is outside ±1). Mean glucose rises +1.5 / +3.6 at
+    0.2 / 0.4. Ranking (ps_eval_k, arm − mu) holds at 0.1 and 0.2 in both trainings. All metrics are within the 90%
+    interval of zero there: t<70 +0.02 / −0.06 at 0.1 and 0.00 / +0.01 at 0.2. At 0.4 t<70 ranking is worse: −0.06
+    (−0.14..+0.01) and −0.18 (−0.35..−0.01). Change sizes move toward the field at 0.2. Mean t<70 change on "more"
+    edits is +0.56 / +0.46 against mu's +0.90 / +0.57, with the field at +0.60. The t<54 change is +0.21 / +0.17 against
+    +0.38 / +0.25, with the field at +0.09. The meal side does not move: meal starts at 90–140 more − less +0.34 (mu
+    stage +0.36), and the pulse is +1.41–1.57 (field +0.37). Delivered basal after adding edits is +1.6 U/day at every
+    strength (field +0.16).
+    Reading: neither of the registered readings, cleanly. The level falls first, as for missing counter-regulation.
+    But a pull of one strength for everyone, measured from each person's mean, does not put people in their own range:
+    at 0.2 the field sits above the generated range for 35% of donors and below it for 20% (mu 9% / 40%). The low
+    excess is not one missing restoring force at a common gain. It differs from person to person, and the pull
+    overshoots the people mu already had right. The meal and basal contrasts are untouched, so the "more"-side excess
+    in the change test is not the body. A pull calibrated per person was not tried. It would be a fitted gain per
+    donor, close to the post-training gain hack Pete ruled out. Not adopted; plant_v3 keeps the switch, default off.
+    Next: find what sets the per-person low level that mu gets wrong. Split the 245 donors by where the field sits
+    against mu's range (below / inside / above). Compare their traits (announcing, strategy, low-response traits from
+    the rescue model, TDD, mean glucose) to see which person-level input the network under-uses.
