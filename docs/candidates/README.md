@@ -4688,6 +4688,7 @@ cohort setting.
   current-Loop t<70, the weighted-median 0–8 am difference is +0.3 [−1.9, +3.2] mg/dL; a weighted median over 21 people
   moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
   remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
+- **Item 5 closed (Pete, 2026-12-13):** no gap at equal subgroup lows. No further item 5 arms.
 
 ## C65 · Descent target raise on qZ240
 Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13); C61's gain was in the mean only.
