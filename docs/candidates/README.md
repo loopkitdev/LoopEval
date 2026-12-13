@@ -4759,3 +4759,20 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
   - Reading (hypothesis): the stop share's lows are not insulin dosed into unannounced rises. They come when glucose falls
     after small rises with little insulin, a fall Loop's forecast doesn't expect, like the overnight falls in C63 and C64.
     A lever would have to anticipate the fall, not limit the rise.
+- **Fall-anticipation premise check (2026-12-13, workmac, no box work; `runs/2026-12-13-rise/fall.py`).** It fails for
+  the existing sensitive-mode term (C08), so that term was not proposed. The data: the same traces, 50 stop-share donors,
+  795 lows. A low starts at the first CGM < 70 after ≥ 60 min at or above 70. The fall starts at the highest CGM in the 3 h
+  before the low, a median of 130 min before it. 21 % of lows are rebounds, starting within 3 h after an earlier low.
+  - Recent lows do predict the next one, but only in two windows. Against the donor's base rate, P(a low starts within
+    3 h) is ×1.69 in the 0–3 h after a low and ×0.8–1.0 from 3 to 12 h. By the gap between pairs of lows, the rate is
+    ×1.29 at 21–27 h, the same clock time next day, and ×0.7–0.9 at every other 6 h gap out to 45 h.
+  - The sensitive-mode level (EWMA of the negative residual, τ 120 / 240 min) is read as a within-donor percentile. For
+    first lows it is typical at the fall start (0.43 / 0.46) and rises through the fall: 0.62 / 0.59 at 60 min before the
+    low, 0.87 / 0.82 at the low. It is above the donor's 80th percentile at the fall start for 13 % / 15 % of first lows,
+    and for 29 % / 38 % of rebounds.
+  - As a warning, the flag is on for about 20 % of time. P(low within 3 h) is 0.12 / 0.11 when flagged against 0.05
+    otherwise, and most of that comes from flags raised during a fall already under way.
+  - Reading: like C64's overnight term, sensitive mode mostly acts after the fall has begun, so it would withhold insulin
+    once the fall is under way, where Loop already zero-temps (C65). Only rebounds show it raised beforehand, which C08
+    (closed) and gr2's post-low RC already target. The one advance signal here is the same clock time on the day before.
+    It is modest (×1.29), and C63's habit term was withdrawn on the tight subgroup.
