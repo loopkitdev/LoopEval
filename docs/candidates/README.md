@@ -136,7 +136,7 @@ hash have no surviving traces.
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
-| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (job 743); placebo control registered (job 744) | **Mean only, and only as a stack:** qZ240 (quiet on iN8z) − B mean +0.56 [+0.23, +0.91], but weighted median +0.05 (stress) and −0.54 (no entries). Neither part clears alone (qZ240 − iN8z +0.33 [−0.06, +0.57]; quiet on B +0.05). The gain comes from a higher placement (×0.953 vs iN8z ×0.907); whether the freeze is meal-specific is open until the placebo control. Review reproduced the numbers and found no leak |
+| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **Mean only, and only as a stack:** qZ240 (quiet on iN8z) − B mean +0.56 [+0.23, +0.91], but weighted median +0.05 (stress) and −0.54 (no entries). Neither part clears alone (qZ240 − iN8z +0.33 [−0.06, +0.57]; quiet on B +0.05). The gain comes from a higher placement (×0.953 vs iN8z ×0.907); whether the freeze is meal-specific is open until the placebo control. Review reproduced the numbers and found no leak |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
@@ -4506,6 +4506,29 @@ slow-RC multiplier averages 0.906 against qZ240's 0.910, with 45 % of steps froz
   beside, placement re-done per resample), stop-share t<70 and t<54 first.
 - **The test:** the quiet freeze is meal-specific if qZ240 − pZ240 > 0 with the interval clear of zero. If pZ240 places and
   scores like qZ240, the gain is less slow RC, not meal-residual rejection.
+
+**Placebo result (job 744, 2,325 replays; scored 2026-12-13).** The test is not met: qZ240 − pZ240 doesn't clear zero. The
+point estimates put about two thirds of the freeze's effect on the stop share's lows on its timing after meals, and one third
+on there being less slow RC.
+- **Stop share first:** at the same setting, stop-share t<70 is 1.59 for qZ240, 1.69 for pZ240, 1.74 for iN8z and 1.57 for
+  B (×1.00; the same order at ×0.907 and ×0.95). Of qZ240's −0.15 against iN8z, the placebo gets −0.05. pZ240 places at
+  ×0.924 (stop share binds), between iN8z ×0.907 and qZ240 ×0.953. Stop-share t<54 at placement is 0.395, against qZ240's
+  0.396 and B's 0.377.
+- **Weighted median TIR (stress / no entries):** qZ240 67.71 / 62.29, pZ240 67.54 / 62.59, iN8z 67.42 / 62.48, B 67.66 / 62.81.
+  qZ240 − pZ240 stress median +0.17 [−1.24, +1.05], P 0.68, placement re-done per resample.
+- **Mean TIR, placement re-done per resample, full guard:** qZ240 − pZ240 +0.43 [−0.10, +0.71], P 0.95 (t<70-only guard
+  the same: [−0.10, +0.65]). pZ240 − iN8z −0.10 [−0.31, +0.25]; pZ240 − B +0.13 [−0.18, +0.75]. At the same setting
+  qZ240 loses mean TIR to pZ240 (−0.26 to −0.33), so, as against iN8z, its edge is the higher placement.
+- **Overlap (review's check, `runs/2026-12-13-c61p/overlap.py`):** the engine's rise test was rerun offline on each pZ240
+  replay's own CGM. 45 % of pZ240's frozen steps fall within 240 min after a rise, against 48 % of all steps (by chance);
+  the per-donor median is 0.94 of chance. So the shifted freezes are untied to meals, not tied to them. Across donors at
+  ×1.00, the stop-share-weighted t<70 gap qZ240 − pZ240 is flat across overlap relative to chance (−0.06 / −0.08 / −0.06
+  by tercile, overlap 0.75 / 0.94 / 1.05 of chance). It grows with the amount of time frozen (−0.01 / −0.08 / −0.10). The
+  placebos' overlap spans a narrow range, so the flat gradient says little either way. The direct contrast is qZ240 at
+  about twice the chance overlap against pZ240 at about chance.
+- **Reading:** measured, the meal-tied freeze lowers stop-share lows more than the same frozen time placed at random, and
+  places higher. Not established: the TIR difference over the placebo, whose interval includes zero. C61's gain over B stays
+  a stack result in the mean, with the meal-specific share of it unresolved at this bed's size.
 - Evidence: `runs/2026-12-13-c61/` (stats, medians.csv); `runs/2026-12-12-perregime/score_weight_cal_dev.txt`, `replace.py`.
 
 ## C62 · Higher setting for people in tight control, on qZ240
