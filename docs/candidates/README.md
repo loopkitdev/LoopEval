@@ -138,6 +138,7 @@ hash have no surviving traces.
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
+| [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4588,3 +4589,23 @@ same curve.
   from the 14 days before the scored window).
 - **Status:** item 5 stays open. A per-person offset doesn't fix tight mornings at equal lows; it moves along the
   subgroup's own curve. Closing the last ~0.4 at equal t<70 needs a mechanism that shifts that curve.
+
+## C63 · Overnight habit forecast term: withdrawn at the premise check
+Item 5 on qZ240 (loopeval, 2026-12-13). Proposed: C39's habit term, applied only at local 0–8 am. It is the person's own mean
+unexplained residual (ICE − carb effect) over the same clock window (t, t+2 h] on the previous 1–7 nights, times g, entered as
+a forecast offset. Windows with a carb entry, and residual within 2 h after a field CGM reading < 70 (rescue carbs), were left
+out. The premise was overnight need above the schedule at dawn. The inputs were built (`runs/2026-12-13-c63/`: residuals from
+current Loop with own entries, started 8 days before the scored window), and the arms were never run.
+- **Coverage:** 571 of 592 tight-control nights (96 %) and 3,274 of 3,483 other nights (94 %) keep the term defined at ≥ half
+  their 0–8 am steps.
+- **Shape (mean offset by local hour 0 … 7, g 0.4):**
+  - tight-control (21): +5.3, +3.8, +2.6, +1.3, +0.7, +1.3, +0.3, +0.7;
+  - night-centred (shape only, g 0.8), tight-control: +6.4, +3.2, +0.6, −1.6, −3.6, −3.5, −3.8, −0.2;
+  - everyone else (124): +20.2, +16.3, +13.3, +11.0, +9.8, +9.8, +11.3, +12.7.
+- **Why withdrawn:** in these people's own nights the unexplained rise comes late in the evening, and 3–6 am runs below the
+  model. The term would add insulin just before the replay's 1–3 am low peak and remove it at dawn, where the tight mornings
+  are high. That is the opposite of item 5's aim. For everyone else it is a positive offset all night, a needs dial in
+  disguise that the stop share's lows would cap, as in C58–C62.
+- **Observation:** outside the tight-control group, the field residual of current Loop with own entries runs +10 to +20 mg/dL
+  per 2 h above Loop's model through the whole night, outside carb windows and after lows. This is measured on current
+  Loop's replay, not tested as a cause of anything.
