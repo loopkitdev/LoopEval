@@ -139,7 +139,7 @@ hash have no surviving traces.
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
-| [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | registered (job 745) | — |
+| [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4649,3 +4649,24 @@ Item 5 on qZ240 (loopeval, 2026-12-13), after C63's premise failed.
     t<54 there ≤ qZ240's (≈ 0.41);
   - the same two readings for everyone else, against qZ240;
   - stop-share t<70 and placement first, and stop-share t<54 beside every result.
+
+**Result (job 745, 4,650 replays; scored 2026-12-13).** The test is not met. Down-weighting the drop side of overnight
+integral RC barely moves tight-control mornings at equal lows. It slightly raises the stop share's lows, which lowers the
+cohort setting.
+- **Stop share first:** at ×1.00, stop-share t<70 is 1.609 (dZ50) and 1.616 (dZ25), against qZ240's 1.591. They place at
+  ×0.948 and ×0.944 (stop share binds), against ×0.953. Stop-share t<54 at placement: 0.394 / 0.389, against 0.396 for qZ240
+  and 0.377 for B.
+- **Weighted median TIR (stress / no entries):** dZ50 67.51 / 62.12, dZ25 67.44 / 62.07, against qZ240 67.71 / 62.29 and
+  B 67.66 / 62.82.
+- **Mean TIR against qZ240, placement re-done per resample, full guard:** dZ50 −0.12 [−0.23, +0.08], P 0.19; dZ25 −0.20
+  [−0.36, +0.01], P 0.05. The mechanism did act: at ×1.00 the per-donor TIR changes by 0.06 (dZ50) and 0.08 (dZ25) on
+  average.
+- **Tight subgroup at its t<70 = current Loop's 2.11** (interpolated on the dial): 0–8 am median 109.0 (dZ50) and 108.9
+  (dZ25), against qZ240's 109.0 and current Loop's 108.5. t<54 there: 0.402 / 0.398, against qZ240's 0.406 and current
+  Loop's 0.377.
+- **Everyone else, at qZ240's ×1.00 t<70 (1.96):** 0–8 am median 128.1 / 128.2 against 127.8, t<54 0.350 / 0.350 against
+  0.355. No change.
+- **Reading (measured):** IRC's overnight negative correction (C64's premise check: −2 to −3.5 mg/dL in RC at 5–8 am) is
+  real, but halving or quartering its drop side moves delivered insulin too little to shift the subgroup's morning-versus-lows
+  curve. What it does change lands on the stop share's lows. Across C58–C64, every route tried at the single cohort setting
+  leaves tight-control mornings about +0.5 mg/dL over current Loop at equal subgroup t<70 (109.0 against 108.5, on qZ240).
