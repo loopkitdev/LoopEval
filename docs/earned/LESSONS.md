@@ -175,3 +175,30 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     more than its disturbance: behavior, or settings that fit some weeks worse than others. That is
     for a behavior rung, not the body. All four options are removed from the code.
     Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score73{0,1}.txt`.
+
+18. **Dose ladder, rungs 1–5: a settings-free dose earns the insulin-on-board term, and its verdict
+    against gr2 is set by the disturbance, not by the body's low side (2026-12-12; simbox jobs 732,
+    739–743; 59 held-out and 29 pilot donors; TIR lift over gr2 on the needs dial at matched mean t<70).**
+    `earned.dose` reads only pre-window TDD, glucose and the pump's limits (ISF_T = 688/TDD^0.74).
+
+    | Rung (best gains) | Staged body c 0.75 | Staged c 1.0 | Gross replay (Rg) |
+    |---|---|---|---|
+    | 1 one rate | −18.3 | | −44.6 |
+    | 2 + glucose level | −5.6 | | below gr2's t<70 range |
+    | 3 + trend (30 min) | −3.8 | | below range |
+    | 4 + insulin on board above background | **+0.1** (new >4% 3%) | −0.8 | −15; strong gains off range |
+    | 5 + entered carbs on board | −1.2 | | −15 |
+
+    Rung 5 does not earn its place on either body. Rung 4's best gains are still at the grid's edge
+    (g 1.4, kg 6/h) on the staged body. Which body to believe decides the rung, so the difference was
+    taken apart at c 1.0 (rung 4 vs gr2, held-out): staged body −0.8 to −1.1; without the low-only
+    pull −1.0 to −1.7; without any pull −3.1 (gr2 itself then at 17–24% t<70). The recorded
+    disturbance with the staged low response added (`Rgl`) −10.2; with the pulls too (`Rgl_k20_j40`,
+    which double-counts regulation already in the record, gr2 at 0.5–1.2% t<70) −5.2 to −6.7. Sensitivity
+    and the low side move rung 4 by a few points; swapping the generated disturbance for the recorded one
+    moves it by 5–10. Something in the recorded disturbance that the generated one lacks — not yet
+    identified; its timing by clock hour and its day-to-day persistence (lesson 17) are the first suspects,
+    both things gr2's schedules can use and rung 4 cannot — decides the dose ladder. By this role's rule
+    that is the next body rung's target: a statistic whose gap changes how dosing policies rank. A rung
+    is not counted earned on the staged body until it is. Evidence: `runs/2026-12-12-earned-dose/`
+    (`score.py`, `box/outcomes.csv`).

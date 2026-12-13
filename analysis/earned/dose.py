@@ -7,16 +7,23 @@ glucose window, its own dose history and the pump's limits and increments; never
 the request's "loop" block. Each rung adds one term to the one before, and stays only if it earns lift over
 gr2 within the low guard on held-out people (docs/agents/earned.md, dose ladder).
 
-Params: {"tdd": U/day, "rung": 1..3, "g": gain, "kg": per h, "h": min}
+Params: {"tdd": U/day, "rung": 1..5, "g": gain, "kg": per h, "h": min}
   b      = g * TDD / 48                               U/h: half of TDD as background, times the one gain
   ISF_T  = 688 / TDD^0.74                             mg/dL/U, eda's population fit (as adaptive.py)
   rung 1 rate = b                                     one multiplier
   rung 2 rate = b + kg * (G - 110) / ISF_T            + glucose level: kg = share of the excess corrected per hour
   rung 3 G    = G + clamp(slope, +-3 mg/dL/min) * h   + trend: the level term acts on glucose h minutes ahead
+  rung 4 rate = b + kg * ((G_h - 110) / ISF_T - net)  + insulin on board: net = IOB - b * IOB_eq, insulin above the
+                                                      background (reduction.adaptive's IOB, Loop's exponential curve)
+  rung 5      as rung 4, net -= COB / CR_T            + entered carbs not yet absorbed, CR_T = 500 / TDD
   The rate is floored at 0; anything above the pump's max basal is delivered as a bolus over the 5-min cycle.
 """
-import json, sys
+import json, os, sys
 from datetime import datetime
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from reduction.adaptive import ExpCurve, features
+
+CURVE = ExpCurve(); IEQ = CURVE.iob_eq()
 
 TARGET = 110.0
 
@@ -41,7 +48,11 @@ def decide(req, p):
             slope = max(-3.0, min(3.0, (G - v0) / ((t1 - t0) / 60)))
             G = G + slope * p.get("h", 30)
     rate = b
-    if p["rung"] >= 2:
+    if p["rung"] >= 4:
+        f = features(req, CURVE)
+        net = f["iob"] - b * IEQ - (f["cob"] / (500.0 / tdd) if p["rung"] >= 5 else 0.0)
+        rate = b + p.get("kg", 0.5) * ((G - TARGET) / isf - net)
+    elif p["rung"] >= 2:
         rate = b + p.get("kg", 0.5) * (G - TARGET) / isf
     rate = max(rate, 0.0)
     mx = float(s.get("max_basal") or rate)
