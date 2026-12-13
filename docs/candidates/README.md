@@ -137,7 +137,7 @@ hash have no surviving traces.
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (job 743) | **Quiet slow RC on iN8z (qZ240) − B +0.56 [+0.23, +0.91], P 0.99**, all resamples in the dial; stop-share t<70 −0.15 against iN8z at the same setting, placed ×0.953 (iN8z ×0.907); central 70.95. On B alone it adds nothing (+0.05). Tight 0–8 am −1.2 against B; review re-check pending |
-| [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | registered (no new replays) | — |
+| [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4507,3 +4507,30 @@ median is 110.1 against current Loop's 108.5, and its median BG is 120.1 against
   need a setting beyond ×1.10.
 - **The test:** the subgroup's 0–8 am median comes back to current Loop's (≤ 108.5) with its own t<70 no higher than
   current Loop's (2.11). Cohort mean TIR does not fall against qZ240.
+
+**Result (scored 2026-12-13 from job 743's stats; `runs/2026-12-12-perregime/tightoff.py`, `c62_tightoff.txt`).** Neither arm
+meets the registered test. The offset brings tight-control mornings back only by raising the subgroup's lows along the
+same curve.
+- **Stop share first:** the cohort setting barely moves: ×0.952 (+0.05) and ×0.951 (+0.10) against qZ240's ×0.953. Stop
+  share t<70 stays 1.47 (current Loop 1.47) and t<54 0.396, against B's 0.377. Partial share: t<70 0.89, t<54 0.139.
+  Full-entries share: t<70 2.36 / 2.42 (current Loop 2.60), t<54 0.338 / 0.354 (qZ240 0.324, B 0.344). Newly over 4 %: 0 /
+  0 / 1.3 % for both arms.
+- **Tight subgroup (21 people):**
+
+  | Arm | Median BG | 0–8 am | t<70 | t<54 |
+  |---|---|---|---|---|
+  | Current Loop | 115.6 | 108.5 | 2.11 | 0.377 |
+  | B (×0.968) | 118.1 | 111.3 | 1.95 | 0.331 |
+  | qZ240 (×0.953) | 120.1 | 110.1 | 1.87 | 0.337 |
+  | qZ240T5 (tight at ×1.002) | 117.0 | 109.4 | 2.05 | 0.390 |
+  | qZ240T10 (tight at ×1.051) | 114.0 | 107.5 | 2.27 | 0.452 |
+
+- **Cohort mean TIR, placement re-done per resample, full guard:** T5 − qZ240 +0.07 [−0.03, +0.15], P 0.94; T10 − qZ240
+  +0.13 [−0.07, +0.30], P 0.92. T5 − B +0.63 [+0.30, +0.98]; T10 − B +0.69 [+0.30, +1.07]. No resample needs a setting
+  beyond the dial. The t<70-only guard gives the same placements and point differences.
+- **Reading (measured):** on qZ240, the subgroup's 0–8 am median and t<70 move together along one curve as its setting
+  rises. Read at current Loop's t<70 (2.11) by interpolation, the 0–8 am median is about 108.9, so about +0.4 over current
+  Loop remains, not +1.6. The rest of the +1.6 is the lower cohort setting. The median-BG rise against B is gone at +0.05
+  (−1.1). The subgroup's t<54 rises above current Loop's at both offsets, which the t<70 test doesn't see.
+- **Status:** item 5 stays open. A per-person offset doesn't fix tight mornings at equal lows; it moves along the
+  subgroup's own curve. Closing the last ~0.4 at equal t<70 needs a mechanism that shifts that curve.
