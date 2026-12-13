@@ -136,6 +136,7 @@ hash have no surviving traces.
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
+| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | registered (job 743) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4419,4 +4420,24 @@ placements (current Loop's t<70 is the guard), and every C56–C60 comparison.
     108.5 and B is 111.3, so B costs +2.8. No arm lowers it by more than about 1 mg/dL against B.
   - **Arms not re-run (pre-fix, not re-scored):** sBN20 (C56, rejected); C59's iO25 / iO50 / iO100 (C59 closed); and the
     zone-affected C57 and C58 arms (tN*, iN8, iN8c, oN*). Their ledger numbers stand as pre-fix records.
+
+## C61 · Quiet slow RC: less reactive to unannounced meals
+Item 4.3 of the frontier overlay (Pete, 2026-12-12; loopeval, 2026-12-13). Without meal entries, every meal is a positive
+forecast residual. Slow RC (clip 3 mg/dL per 5 min) reads those residuals as higher insulin need and lowers effective ISF
+for the next days. That adds insulin people who skip entries don't need between meals. The stop share's t<70 is the guard
+that binds almost every arm (E80, E81), so a slow RC that ignores meal residuals should let the dial sit higher at equal
+lows. C45 built the mechanism but never scored it.
+- **Mechanism** (`--candidate-slow-rc-quiet-min Q`, no engine change, f3231a65): no slow-RC update for Q minutes after a
+  meal-like rise on the CGM. This is C45's test, the primer's: ≥ 30 mg/dL above the trailing hour's minimum and ≥ 1.5
+  mg/dL/min over 20–30 min. Residuals in that time never enter the window. The test reads CGM history only, so it fits the
+  stateless LoopAlgorithm form.
+- **Arms (rep_v33, E79's commands with E81's fix, needs ×0.90–1.10, own / half / no entries):**
+  - `qZ240` and `qZ120`: iN8z with Q 240 and 120 min.
+  - `qB240`: B with Q 240.
+  That is 6,975 replays (job 743).
+- **Scoring (loopeval's order):** the stop share's t<70 and each arm's per-regime placement first, then mean TIR. qZ arms
+  are scored against iN8z and qB240 against B. Placement is re-done per resample under the full guard (`replace.py`). t<54
+  by regime, central against the M2 line (69.00), and the tight subgroup's medians are reported beside.
+- **The test:** at the same setting, the stop share's t<70 falls against its base. The arm is placed higher, and mean TIR
+  over the base is positive, with the interval reported.
 
