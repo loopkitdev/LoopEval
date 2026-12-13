@@ -143,9 +143,9 @@ hash have no surviving traces.
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
-| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats | **iN8z +0.69 [−0.01, +1.20] mean TIR over B, P>0 0.97** (placement re-done per resample); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
-| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | re-registered on iN8z (job 741) | — |
-| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP scored (job 738), per-regime guard; on iN8z queued (job 741) | Small lift, not established: +0.13 [−0.22, +0.21] mean TIR over B, P>0 0.79 (placement re-done per resample); guard held in every regime; tight-control mornings unchanged |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats | **iN8z +0.69 [−0.06, +1.20] mean TIR over B, P>0 0.96** (placement re-done per resample, full guard); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
+| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged |
+| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3936,6 +3936,7 @@ overlay, Current goal items 4 and 5).
   - **It is not the tight-control morning fix.** Tight-control subgroup (21 donors, 15 % of the weight), at the same
     placements: median glucose +1.8 / +2.5 and 0–8 am median +1.5 / +1.7 against B in the stress mix (sBN / sBN20), with t<70
     2.07 → 1.98 / 1.83. The placement lowers the needs dial for everyone, which these donors feel as less insulin.
+    (The 0–8 am figures used UTC for 12 of the 21 donors; E80's clock correction has them on the local clock.)
   - **Tester bed (A, C, D, E, G, K on their own gr2 weeks, needs ×1.00):** the 0–8 am median moves −4…+2 mg/dL from the
     deployed arm (sBN20: A −4, E −4, G −4), the overall median −7…+2, and A's t<70 0.75 → 1.47. Replay matches the field
     within 2 mg/dL on every median. Measured cause: the slow RC level is one 72-h around-the-clock average, so an
@@ -4068,9 +4069,9 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
   | Arm | Setting | Stress median | Δ mean vs B [95 %] | t<54 (stop share) | Central (M2 line 69.26) | Tight: median / 0–8 am vs B |
   |---|---|---|---|---|---|---|
   | B | ×0.966 | 67.94 | — | 0.327 (0.421) | 69.51 | — |
-  | sBN (base) | ×0.935 | 67.97 | +0.14 [+0.05, +0.24] | 0.314 (0.431) | 69.91 | +3.0 / +1.7 |
-  | **iN8z** (IRC 0–8 am, zone fixed) | ×0.937 | 68.30 | **+0.69 [+0.39, +0.95]** | 0.319 (0.429) | 71.28 | +2.7 / +1.0 |
-  | iNA (IRC all day) | ×0.839* | 69.02 | +0.53 [−0.06, +1.10] | 0.286 (0.417) | 70.43 | +5.5 / +3.3 |
+  | sBN (base) | ×0.935 | 67.97 | +0.14 [+0.05, +0.24] | 0.314 (0.431) | 69.91 | +3.0 / +1.1 |
+  | **iN8z** (IRC 0–8 am, zone fixed) | ×0.937 | 68.30 | **+0.69 [+0.39, +0.95]** | 0.319 (0.429) | 71.28 | +2.7 / −0.7 |
+  | iNA (IRC all day) | ×0.839* | 69.02 | +0.53 [−0.06, +1.10] | 0.286 (0.417) | 70.43 | +5.5 / +1.1 |
 
   `weight_cal`: iN8z +0.53 [+0.27, +0.77]; iNA +0.38 [−0.19, +0.93]. CIs are at fixed placement; review re-places.
 - **Splits (Δ mean vs B, weighted, with 95 % donor-bootstrap intervals):**
@@ -4087,18 +4088,22 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
     resolve.
   - Donors whose deployed RC was integral lose under both IRC arms against B; current Loop for them is already IRC.
 - **Reading:** iN8z keeps the lead among single-setting arms, at about +0.7 over B. The all-day control is weaker, placed
-  below the dial, and costs the tight subgroup more (0–8 am +3.3). Gating integral RC to the night is therefore better
+  below the dial, and raises the tight subgroup's overall median more (+5.5 against +2.7). Gating integral RC to the night is therefore better
   than running it all day, but the CIs overlap. For the 16 deployed-IRC donors iN8z is a step back from what they
   run today.
 - **Review's re-check (`runs/2026-12-12-review-c58/recheck_z.txt`), with per-regime placement re-done in each of 300
   resamples.** It holds, with caveats. The fixed-placement intervals above are too narrow under the per-regime rule, so
   quote these:
 
-  | Comparison | Δ mean TIR [95 %] | P > 0 |
-  |---|---|---|
-  | iN8z − B | +0.69 [−0.01, +1.20] | 0.97 |
-  | iNA − B | +0.53 [−0.64, +1.14] | 0.74 |
-  | iN8z − iNA | +0.16 [−0.36, +0.98] | 0.82 |
+  | Comparison | Δ mean TIR [95 %], full guard | P > 0 | t<70 only (review's first pass) |
+  |---|---|---|---|
+  | iN8z − B | +0.69 [−0.06, +1.20] | 0.96 | [−0.01, +1.20], 0.97 |
+  | iNA − B | +0.53 [−0.67, +1.11] | 0.73 | [−0.64, +1.14], 0.74 |
+  | iN8z − iNA | +0.16 [−0.36, +0.98] | 0.82 | same |
+
+  The full guard is GOALS': t<70 no higher than current Loop's in each regime and at most 5 % newly over 4 %
+  (`runs/2026-12-12-perregime/replace.py`, the default). The 5 % cap binds in a few resamples only; placements on the full
+  cohort don't change.
 
   - **The overnight gate isn't shown to add over integral RC itself.** iN8z − iNA crosses zero, and iNA is placed at ×0.839,
     below the dial, so that comparison is extrapolated. What holds is integral RC on sBN at night, which stays inside
@@ -4197,6 +4202,30 @@ scored this way from the start.
   morning fix, C58 doesn't pass at the cohort placement: the 0–8 am median moves less than 2 mg/dL against B. The
   overnight needs level works per person, so a morning fix needs a setting the person can have without the stop share
   setting it, which is a question for how the regimes are placed, not for the mechanism.
+- **Clock correction for the tight-control mornings (2026-12-12).** The 0–8 am medians in this entry and in C56–C60 came
+  from a median script that read the schedule time zone or, when the export has none, UTC. That is the same omission as
+  the zone bug in the engine gates (C58). 12 of the 21 tight-control donors have no zone identifier, so their "0–8 am" was
+  about 6 pm–2 am local. TIR, t<70, t<54, placements and overall medians are unaffected.
+  - All medians are now recomputed on the donor's local clock (`runs/2026-12-12-perregime/localclock.py`, the engine's rule).
+  - Current Loop: overall 115.6, 0–8 am 108.5. B: 118.3 and 111.1, so B costs tight mornings about +2.6 mg/dL.
+  - Corrected 0–8 am change against B, at each arm's per-regime placement:
+
+  | Arm | 0–8 am vs B, as published | Corrected |
+  |---|---|---|
+  | sB20 | +4.0 | +2.6 |
+  | sBN | +1.7 | +1.1 |
+  | sBN20 | +5.3 | +4.7 |
+  | sBP (primer on B) | +0.6 | −1.0 |
+  | iN8z | +1.0 | −0.7 |
+  | iNA | +3.3 | +1.1 |
+  | iN8zP (primer on iN8z) | — | −1.0 |
+  | iO25 / iO50 / iO100 (C59, single g) | — | 0.0 / +0.7 / +0.1 |
+
+  The C57 and C58 arms gated by time of day (tN*, iN8, iN8c, oN*) were zone-affected in the engine too; neither their old
+  nor their corrected cohort numbers count. Their tester beds are valid. **The reading is unchanged.** No valid arm lowers the
+  tight-control 0–8 am median by more than about 1 mg/dL against B, and none brings it back to current Loop's. The
+  morning cost B adds (+2.6) stays open.
+
 
 ## C59 · Per-person overnight needs level, learned from earlier weeks
 Item 5 after C58 (loopeval, 2026-12-12). C58's overnight needs level fixes the testers' mornings at their own setting, but
@@ -4234,6 +4263,35 @@ the person's own earlier weeks is, like the needs rule and per-person Loop Adapt
   - Job 741, rep_v33: iN8z plus the overnight level at g 0.25, 0.5 and 1.0. g 0 is iN8z itself (job 740). That is 6,975
     replays with `KEEP_BG`.
   - Scored with per-regime placement re-done in each resample (review, 2026-12-12).
+- **Result (job 741: 9,300 replays, none failed; `runs/2026-12-12-c59/score_weight_cal_dev.txt`).** Half-window stats come
+  from `halves.py`, rebuilt on the local clock (the prior's m and l included) with iN8z as g 0.
+  - **Fitted rule (weeks 1–2):** a 2, c 0, L 4. That gives g > 0 for 74 % of the weight (84 % of the tight subgroup), with
+    weighted mean g 0.58. It is placed at ×0.899, just below the dial; iN8z is placed at ×0.930.
+  - **Weeks 1–2 (fit):** mean TIR +0.31 [+0.02, +0.65] over iN8z.
+  - **Weeks 3–4 (held out), each arm at its weeks 1–2 setting:**
+
+    | Arm | Mean TIR | t<54 | t<70 stop / partial / full (current Loop 1.50 / 0.82 / 2.50) | Tight 0–8 am |
+    |---|---|---|---|---|
+    | B | 68.30 | 0.303 | 1.59 / 0.84 / 2.34 | 110.5 |
+    | iN8z (g 0) | 68.76 | 0.275 | 1.56 / 0.85 / 2.16 | 110.4 |
+    | best single g (1.0) | 69.01 | 0.296 | 1.79 / 0.94 / 2.05 | 109.4 |
+    | C59 rule | 69.05 | 0.282 | 1.73 / 0.95 / 2.04 | 109.3 |
+
+    - Rule against iN8z: +0.30 [−0.05, +0.64] mean TIR (fixed placement). The tight 0–8 am median moves −1.1 mg/dL
+      [−10.1, +1.6]. Under `weight_cal` the figures are +0.25 [−0.08, +0.56] and +1.2.
+    - Out of sample every arm runs over current Loop in the stop share; two weeks is a short half. The rule runs over
+      by more than iN8z does (1.73 against 1.56), because it buys its TIR with the lower setting.
+  - **The non-deployable comparator** (per-person g chosen on the person's own weeks 1–2 replays) finds no setting in
+    ×0.60–1.40 that passes the per-regime guard.
+  - **Single g on the full window**, with placement re-done per resample and the full guard (`replace.py`):
+    - iO50 − iN8z: −0.39 [−1.26, +0.09], P 0.07, placed at ×0.878;
+    - iO100 − iN8z: −1.03 [−1.92, −0.12], P 0.01, at ×0.838.
+    - Both sit below the dial. A uniform overnight needs level costs TIR at equal lows.
+- **Verdict: not supported.** A per-person gain learned from earlier weeks adds about +0.3 on paper, within noise. It sits
+  just below the dial and costs the stop share's lows on held-out weeks. It doesn't lower tight-control mornings either.
+  The overnight needs level fixes testers' mornings at their own setting (C58's bed), but the cohort guard takes that
+  back. C59 is closed.
+
 
 ## C60 · Early primer on the lead stack
 Overlay item 4.2 (Pete, 2026-12-12), after C58 and C59 (loopeval). The early primer is one small extra automatic bolus when
@@ -4260,13 +4318,14 @@ on rep_v33 or under the per-regime guard.
 - **Result, sBP (job 738: 4,650 replays, none failed; `runs/2026-12-12-perregime/score_weight_cal_dev.txt`):**
   - **Placement:** one setting for everyone, ×0.957, bound by the stop share.
   - **Stress median:** 67.99 against B's 67.94; current Loop is 65.78.
-  - **Mean TIR over B:** +0.13 [−0.22, +0.21], P>0 0.79, with per-regime placement re-done in each of 300 resamples
+  - **Mean TIR over B:** +0.13 [−0.24, +0.21], P>0 0.78, with per-regime placement re-done in each of 300 resamples and the full
+    guard (t<70 only: [−0.22, +0.21], 0.79)
     (`runs/2026-12-12-perregime/replace.py`, review's procedure). At fixed placement it is [+0.09, +0.18], which is too
     narrow under the per-regime rule.
   - **Guard by regime:** t<70 1.56 / 0.92 / 2.42 against current Loop's 1.56 / 0.92 / 2.61. Newly over 4 %: 0.0 / 0.0 / 1.3 %.
   - **t<54:** 0.324 overall against B's 0.327; stop share 0.425 against 0.421.
   - **Central at that setting:** 69.88 (M2 line 69.26; B reaches 69.51).
-  - **Tight-control subgroup:** median +0.3 and 0–8 am +0.6 mg/dL against B.
+  - **Tight-control subgroup:** median +0.3 and 0–8 am −1.0 mg/dL against B (local clock; E80's correction).
   - **Tester bed (on iN8, zone-identified, so valid):** TIR −0.05 to +0.57, median −0.1 to −0.6 mg/dL, 0–8 am within
     1 mg/dL, t<70 within +0.07 except K (+0.34).
 - **Reading:** the early primer keeps its generator result's sign, a small gain at equal lows, and it passes the per-regime
@@ -4276,4 +4335,14 @@ on rep_v33 or under the per-regime guard.
 - **Stack on iN8z, registered before it ran (job 741, engine f3231a65):** `iN8zP` is iN8z plus the early primer: E79's
   commands, needs ×0.90–1.10, own / half / no entries, 2,325 replays. It is scored as E80 against iN8z, with placement
   re-done per resample.
-
+- **Result on iN8z (iN8zP, job 741: 2,325 replays, none failed).** Re-placed with the full guard (`replace.py`):
+  - iN8zP − iN8z: +0.04 [−0.42, +0.26], P 0.77;
+  - iN8zP − B: +0.74 [−0.14, +1.30], P 0.96.
+  - **The two guard rules differ here, for the first time.** The 5 % newly-over-4 % cap binds in the full regime and places
+    iN8zP at ×0.924; t<70 alone places it at ×0.929. Without the cap, iN8zP − iN8z is +0.17 [−0.14, +0.31], P 0.87. Quoted:
+    the full guard.
+  - **At the cohort setting:** stress median 68.37, t<54 0.318 (iN8z 0.319), central 71.10. Tight-control median +3.1 and
+    0–8 am −1.0 against B.
+- **Verdict:** not established, on B or on iN8z. The primer's gain is smaller than the noise in where the guard places the
+  dial, and on iN8z the 5 % newly-over-4 % cap is what binds its setting. It stays a candidate for a port only if it
+  comes free; the evidence doesn't ask for it.
