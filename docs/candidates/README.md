@@ -137,6 +137,7 @@ hash have no surviving traces.
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
 | [E82](#e82--d1-presets-only-on-rep_v33) | *Experiment*: D1 (mid-absorption ISF) only where an override or preset changes ISF, dose-time ISF at schedule steps; stock and on the qZ240 stack, per-regime guard (Pete, 2026-12-13) | — | done (job 747) | **No TIR from D1 in either form, and the safety case goes the wrong way.** At equal lows (mean, replacing per resample): s1D1 − s1 +0.04 [−0.28, +0.16], s1P − s1 +0.09 [−0.07, +0.22], qPZ − qZ240 +0.01 [−0.50, +0.24]. In the 2 h after a more-sensitive preset starts with IOB ≥ 0.5 U, D1 lowers the window minimum 2.5–4 mg/dL against class 1 and presets-only 3.4–5.3; t<54 +0.25–0.30 points in those windows |
+| [E83](#e83--the-shipped-stack-with-dose-time-isf-d1-off) | B and qZ240 with dose-time ISF (D1 off; D2, D5 stay class 2); E82b's preset-end and clean-start windows | settings class | registered | — |
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
@@ -5036,3 +5037,44 @@ As registered, the non-inferiority test is not met for either arm.
   - The smooth form (uS) is worse: it adds lows in the share that sets the setting.
   - Replacing the multiplier, IRC and the schedule-feed pass with one forecast term costs nothing measurable at this
     resolution. It doesn't clear the registered bar either.
+
+## E83 · The shipped stack with dose-time ISF (D1 off)
+Pete's question (2026-12-13, via loopeval). How would B, gr2 + slow RC, do with dose-time ISF? Each dose keeps the ISF of its
+delivery time, as in class 1, so mid-absorption ISF (D1) is off. D2 and D5 stay class 2.
+
+Closest earlier results:
+- E74 (v35 bed, static body, earlier guard): putting D1 back to class 1 inside the stack gained +1.15 on the central case.
+- E82 (rep_v33, trigger body, per-regime guard): s1D1 against s1, mean +0.04, null; qPZ against qZ240, mean +0.01, null.
+- E82b: D1 carries +0.6 / +0.8 U more IOB into the end of a more-sensitive preset, and the 2 h window minimum after the end
+  falls by 7–9 mg/dL. At clean starts, D1 raises the minimum by 1.2–1.5 mg/dL.
+
+**Arms.** Engine 4899779c, run on simbox. rep_v33, each donor's E79 window, trigger body, needs ×0.90–1.10, own / half / no
+entries, per-step BG and IOB kept. 9,300 replays.
+- **Bk:** B (m1rep's commands, with ircfix's where it re-ran them), rerun because the stored B traces lack per-step IOB.
+- **Bc1:** Bk + `--no-mid-absorption-isf`.
+- **qZk:** qZ240 (C61's commands), rerun for the same reason.
+- **qZc1:** qZk + `--no-mid-absorption-isf`.
+
+**Identity (Mac, own entries, ×1.00, `runs/2026-12-13-e83/idc.py`).**
+- On B's command, engine 4899779c matches B's engines exactly: f5bd59d5 on bddp03 and d17, and 6946924d on bddp04. Max
+  difference 0 over 36 trace columns.
+- On d17 (flat ISF, no presets), Bc1 equals B to 1e-12 until one manual bolus rounds the other way, at about step 6,660 of
+  7,918. After that the trajectories drift apart.
+- On bddp03 (28 ISF steps, presets), Bc1 differs from B.
+- The reruns also check identity at cohort scale: Bk and qZk must reproduce the stored B and qZ240 scores.
+
+**Scoring** is E82's:
+- Per-regime guard, each arm placed on its own dial.
+- Placement redone on each of 300 resamples.
+- Weighted median TIR first (stress, no entries, central), mean beside it.
+- t<54 and stop-share t<54 on every row, plus a full-share-only placement row as sensitivity.
+- Pairs: Bc1 against Bk, qZc1 against qZk.
+
+**Event windows (E82b's method, per-step traces, donor bootstrap).** Bc1 against Bk, own entries and no entries, at ×1.00:
+- **More-sensitive preset ends:** IOB at the end, and the 2 h window minimum after minus before.
+- **Clean starts:** more-sensitive preset starts with no override ending in the 2 h before, base IOB ≥ 0.5 U.
+- Window t<54 and the number of donors that move.
+
+**Prediction:** cohort null or small (|mean| < 0.3), as in E82.
+- At preset ends, Bc1 should run higher than Bk, about as much as s1 did against s1D1 in E82b.
+- At clean starts, Bc1 should run 1–1.5 mg/dL lower.
