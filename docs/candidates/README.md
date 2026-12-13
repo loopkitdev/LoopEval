@@ -143,6 +143,7 @@ hash have no surviving traces.
 | [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
 | [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
+| [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4945,3 +4946,48 @@ at equal lows.
 - **Reading:** this is the overnight-level premise check carried into dosing. The 7-night level predicts the next night
   better (ker3), but in dosing it adds overnight insulin to the people who fall without entries. Under the guard that
   sets the setting, so the gain goes back. C66 is closed. Nothing in the unified-RC design remains open.
+
+## C67 · Unified retrospective correction (one term for standard RC, IRC and slow RC), non-inferiority
+
+Pete, 2026-12-13, through loopeval: one term in place of three, for simplicity. The design and the offline premise check
+are in `docs/handoffs/2026-12-13-frontier-unified-rc-design.md`, section (d).
+
+- **Mechanism:** gr2 with its standard RC replaced by the unified term; slow RC off, IRC off.
+  - X = (sum of the residual over the last 30 min) + c · Z · (sum over 72 h of e^(−age/24 h) · clip(r, ±3)), where
+    Z = scheduled ISF × scheduled basal × T_iob.
+  - The slow part is bounded to −0.23·Z … +0.43·Z, the range slow RC's 0.7–1.3 clamp allows today.
+  - X enters the forecast where RC's discrepancy does (velocity X / 30 min, decaying over 60 min).
+  - gr2's other parts are unchanged, including its post-low rise scale on RC.
+- **Weights, fitted, not tuned.** The 30-min part has weight 1. c is fitted to match today's shipped pair (standard RC +
+  slow RC B) in forecast-equivalent mg/dL, cross-fitted in two folds. The folds are the sorted aliases, alternating;
+  `runs/2026-12-13-unirc/folds.csv`. Each scoring donor gets the c fitted on the other fold: 3.8898e-4 for fold 0 and
+  3.9137e-4 for fold 1. Nothing is fitted to TIR.
+- **Arm `uS` (secondary, loopeval 2026-12-13): the smooth form.**
+  - Standard RC is replaced by a 20 min exponential fast part: weight 1.5184 / 1.5083 at age 0, by fold. gr2's post-low
+    rise scale applies to the fast part when it is positive.
+  - The tail is as uR's, with c = 3.2472e-4 / 3.4314e-4 by fold.
+  - Fitted the same way, with weights kept ≥ 0; held-out R² 0.925. No 3 h component: its fitted weight is 0.
+  - Same reading as uR, labeled secondary. Because its insulin differs from today's more, report where it differs, the stop
+    share's lows (overall and 00–06) first.
+- **Arm `uR`:** B's commands (rep_v33, needs ×0.90–1.10, own, half and no entries), with slow RC's flags replaced by the
+  unified flags. 2,325 replays per arm, 4,650 in all, on simbox. B (`sB`) and qZ240 come from their existing runs.
+- **Identity, before the run** (engine 4899779c, bddp03, no entries, ×1.00, `runs/2026-12-13-unirc/idc.py`):
+  - **Flag off:** identical to 6946924d (all 37 trace columns).
+  - **The term's code path at c = 1e-12:** identical doses to gr2 std.
+  - **The engine's traced tail and fast part against the offline emulation:** correlation 0.999 and 0.997. The engine
+    is 6–10 % lower because it counts each CGM interval once, weighted by its length; the trace-based emulation counts a
+    repeated interval twice. The fit's target (slow RC's emulation) was built the same way, so the weights carry over.
+- **Test (non-inferiority against B, stress mix, per-regime guard, placement redone on each of 300 resamples).**
+  Non-inferior if all three hold:
+  1. The weighted median TIR difference, `uR` − B, is ≥ −0.3 (point estimate; the median goes first).
+  2. The lower 95% bound of the weighted mean difference is ≥ −0.3. The median's resampled interval is about ±0.5 even
+     between arms that don't differ (C66), so the mean's interval is the one tight enough to bound a loss.
+  3. t<54 is not up. Weighted t<54 at placement is ≤ B's + 0.01, and the stop share's t<54 is ≤ B's + 0.02
+     (percentage points).
+
+  Beside it, not part of the test: placement, no entries, central, t<54 and stop-share t<54 per row, full-share-only
+  placement, and qZ240 against both.
+- **Prediction (frontier, not measured):** non-inferior. Without entries, the two arms supply nearly the same insulin
+  (premise check R² 0.9998 in forecast-equivalent terms), so differences come from the needs form's scaling of
+  corrections and meal boluses. Those are largest in the full share. qZ240 is expected to stay ahead of `uR` by about
+  what it leads B by (mean +0.56). The quiet freeze and the IRC night gate are not in the unified term.
