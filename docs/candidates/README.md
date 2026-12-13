@@ -136,7 +136,7 @@ hash have no surviving traces.
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
-| [E82](#e82--d1-presets-only-on-rep_v33) | *Experiment*: D1 (mid-absorption ISF) only where an override or preset changes ISF, dose-time ISF at schedule steps; stock and on the qZ240 stack, per-regime guard (Pete, 2026-12-13) | — | registered | — |
+| [E82](#e82--d1-presets-only-on-rep_v33) | *Experiment*: D1 (mid-absorption ISF) only where an override or preset changes ISF, dose-time ISF at schedule steps; stock and on the qZ240 stack, per-regime guard (Pete, 2026-12-13) | — | done (job 747) | **No TIR from D1 in either form, and the safety case goes the wrong way.** At equal lows (mean, replacing per resample): s1D1 − s1 +0.04 [−0.28, +0.16], s1P − s1 +0.09 [−0.07, +0.22], qPZ − qZ240 +0.01 [−0.50, +0.24]. In the 2 h after a more-sensitive preset starts with IOB ≥ 0.5 U, D1 lowers the window minimum 2.5–4 mg/dL against class 1 and presets-only 3.4–5.3; t<54 +0.25–0.30 points in those windows |
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
@@ -4811,6 +4811,43 @@ valued at the new, stronger ISF. This keeps D1 there and drops it at schedule st
     ≥ 0.5 U (from each arm's own trace). Report t<70, t<54 and minimum BG in those windows: s1P and s1D1 against s1, qPZ
     against qZ240, by regime. 59 of the 159 rep_v33 donors have presets that change ISF; the rest test only that s1P equals s1
     away from presets.
+- **Result (job 747, 11,625 replays, none failed; `runs/2026-12-13-d1p/`; scorer `2026-12-12-perregime/score.py`,
+  `replace.py`, `safety.py`).** s1 reproduces E79's current Loop exactly (+0.00 at ×1.00), so the rerun matches.
+
+  **TIR at equal lows under the per-regime guard.** Placement is re-done on each of 300 resamples; stress mix, 145 weighted donors.
+
+  | Arm | Placed | Median vs base [95 %] | Mean vs base [95 %] | t<54 | Stop-share t<54 | Full-share-only placement: mean vs base |
+  |---|---|---|---|---|---|---|
+  | s1D1 vs s1 | ×1.003 (binds: full) | +0.10 [−1.66, +0.57] | +0.04 [−0.28, +0.16] | 0.339 vs 0.332 | 0.374 vs 0.365 | +0.04 [−0.27, +0.20] |
+  | s1P vs s1 | ×1.000 (binds: partial) | +0.00 [−0.61, +0.51] | +0.09 [−0.07, +0.22] | 0.336 | 0.368 | +0.12 [−0.01, +0.26] |
+  | s2 vs s1 | ×0.993 (binds: stop) | +0.44 [−1.94, +0.74] | −0.03 [−0.44, +0.19] | 0.334 | 0.379 | — |
+  | qPZ vs qZ240 | ×0.949 vs ×0.953 (binds: partial) | +0.51 [−0.78, +0.69] | +0.01 [−0.50, +0.24] | 0.304 vs 0.308 | 0.388 vs 0.396 | +0.17 [−0.12, +0.26] |
+
+  The weighted median steps between donor clusters, so its intervals are wide and lopsided. The means agree: none differs
+  from its base. On this bed, under the per-regime guard, full D1 costs current Loop nothing at equal lows (E74's class-2 cost
+  was measured on the v35 bed under the earlier guard), so presets-only has nothing to recover. On qZ240 it is null too.
+- **Safety case.** Windows are the first 2 h after a factor < 1 override starts, inside the scored window, with the base arm's
+  IOB ≥ 0.5 U: about 800 windows from 41–44 donors per regime. Each arm is paired with its base on the same windows, donor
+  bootstrap. At ×1.00:
+
+  | Pair, at ×1.00 | Regime | Window min BG | t<70 % | t<54 % |
+  |---|---|---|---|---|
+  | s1D1 vs s1 | stop | −4.1 [−6.0, −2.1] | +0.24 [−0.04, +0.48] | +0.25 [−0.01, +0.54] |
+  | s1D1 vs s1 | partial | −3.2 [−5.0, −1.3] | +0.25 | +0.28 [+0.00, +0.61] |
+  | s1D1 vs s1 | full | −2.5 [−4.5, −0.6] | +0.10 | +0.25 [−0.02, +0.63] |
+  | s1P vs s1 | stop | −5.2 [−6.8, −3.3] | +0.23 | +0.29 [+0.00, +0.65] |
+  | s1P vs s1 | partial | −4.3 [−6.0, −2.7] | +0.33 [−0.04, +0.77] | +0.30 [+0.02, +0.67] |
+  | s1P vs s1 | full | −3.4 [−5.2, −1.5] | +0.25 | +0.26 [−0.02, +0.66] |
+  | qPZ vs qZ240 | stop / partial / full | −1.1 / −1.0 / −0.8 | −0.02 / +0.07 / +0.06 | +0.03 / +0.01 / +0.03 |
+
+  At ×0.95 the same holds. These windows are a small share of time, so the cohort t<54 barely moves (above).
+  - **Measured:** in replay, D1 does not protect the start of a more-sensitive preset. Both forms run lower there than class
+    1. Presets-only runs about 1 mg/dL lower than full D1 in these windows.
+  - **Hypothesis, not tested:** D1 values insulin on board at the preset's stronger ISF, so the insulin effect grows. ICE is the
+    observed change minus that effect, so ICE grows too, and RC carries it back into the forecast as a rise. That would add
+    insulin rather than hold it back. An RC ablation inside these windows would test it.
+  - **Limit:** what the preset does to the replay body bounds this result. The body takes its ISF from the yardstick, and the
+    preset's physiology reaches it only through the field's ICE.
 
 ## C66 · Overnight 7-day slow RC level on qZ240
 The one arm left open by the unified-RC design note (`docs/handoffs/2026-12-13-frontier-unified-rc-design.md`). loopeval's go
