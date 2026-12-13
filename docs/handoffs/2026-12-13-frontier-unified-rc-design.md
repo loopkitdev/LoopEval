@@ -139,3 +139,103 @@ place.
    - First, an offline check on these traces: does the overnight-estimated level predict the next night's residual
      better than slow RC's 24 h level? Only then the box.
 3. Leave per-person tuning out until a pooled form wins.
+
+## (d) One term in place of three: the simplification arm
+
+Pete asked for this arm on 2026-12-13, through loopeval. The aim is a simpler algorithm, not more TIR. It is judged by
+non-inferiority against shipped Loop with slow RC (gr2 + slow RC B), with qZ240 beside it.
+
+### The term
+
+The term reads the same residual all three terms read today: r = ICE − carb effect, as mg/dL per 5 min, at scheduled
+settings. From the residual's history it computes one number, X, the forecast shift:
+
+X = (sum of r over the last 30 min) + c · Z · (sum over the last 72 h of e^(−age / 24 h) · clip(r, ±3))
+
+- **The first part is standard RC's discrepancy, unchanged.**
+- **The second part is a slow tail.** It replaces slow RC's level and multiplier.
+  - The clip is slow RC's ±3 mg/dL per 5 min, so one meal cannot carry for a day.
+  - Z = ISF × basal × T_iob, from the scheduled settings and the insulin model. T_iob is the area under the IOB curve:
+    2.0 h for the adult curve, 1.6 h for Fiasp. The cohort median Z is 73 mg/dL.
+  - Z makes the tail supply insulin in proportion to the person's basal, as slow RC's needs form does today. No
+    per-person tuning.
+  - c is fitted, not tuned (see the premise check).
+  - X's slow part is bounded to the range slow RC's multiplier clamp allows today (0.7–1.3): from −0.23·Z to +0.43·Z.
+- **One effect path: the forecast.** X goes in exactly where RC's discrepancy goes today. It becomes a velocity, X / 30 min,
+  that decays over 60 min, so its area in the forecast is X.
+- **IRC and the multiplier are gone.**
+
+**Why the forecast, not a settings multiplier.**
+1. A forecast shift doesn't change the residual it reads. ICE is computed with the scheduled ISF, so the term never sees
+   its own action. A multiplier changes the ISF that ICE is computed with. That is why slow RC today has to run a second
+   prediction at scheduled settings every cycle, just to read a clean residual.
+2. One path means no double counting. Each residual enters X once, by its age. Today, a sustained rise enters standard
+   RC's discrepancy, and also slow RC's level, which then changes the ISF that the next discrepancy is measured
+   against.
+3. It already fits LoopAlgorithm's interface. A RetrospectiveCorrection implementation already receives the
+   discrepancy history, the scheduled ISF and the basal (IRC's clamp uses them). Shipped slow RC already carries 72 h of
+   history.
+
+**What a multiplier does that the forecast shift doesn't.** The needs form also scales the ISF used for corrections and
+the carb ratio used for meal boluses. The forecast shift adds X / ISF to what Loop gives, but it doesn't scale an
+announced meal's bolus. That is the one real behavior difference, and it is what the box test measures. It matters most
+for people who announce meals.
+
+### How it behaves, in plain terms
+
+| Situation | Unified term (uR) | Smooth unified (uS, secondary) | Today: standard RC | Today: slow RC (multiplier) | Today: IRC (not in shipped Loop) |
+|---|---|---|---|---|---|
+| How a change counts by its age | Fully for 30 min. Then about 1/35 as much, fading by half every ~17 h, and gone at 72 h | 1.5× at first, halving every 14 min. After about 2 h it is 1/40, fading by half every ~17 h, and gone at 72 h | Fully for 30 min, then not at all | About 1/40 as much from the start, fading by half every ~17 h, gone at 72 h | The current same-direction run, up to 3 h; forgotten when the direction flips |
+| Reaction to a new rise or fall | Within 5 min; full by 30 min | Within 5 min, a little stronger at first: 3.7 mg/dL at 15 min, against 3.1 | Same as uR | Barely: about 0.3 mg/dL of forecast-equivalent after an hour | Faster and larger than standard RC: about 1.5× by 1 h, 2× by 3 h |
+| A shift that lasts | Builds slowly: +1 mg/dL at 3 h, +3 at 12 h, +5 at 24 h (for a 12 mg/dL/h unexplained rise, median person); on top of the 6 from the last 30 min | Close to uR: 7.7 mg/dL in all at 3 h, against 7.0 | Stays at 6; doesn't build | Builds the same as the unified tail | Builds to about 12 within 3 h, then holds |
+| When the shift ends | The 30-min part is gone in 30 min. The slow part fades by half every ~17 h | The fast part fades smoothly, mostly gone within 1.5 h. The slow part is as uR's | Gone in 30 min | Fades by half every ~17 h | Gone at the first reading in the other direction |
+
+Measured on the cohort's replay traces, uR and today's shipped pair give the same forecast-equivalent response (next
+section). So the table's uR and today's columns match by design. uR tests the one thing the table can't show: insulin
+supplied as a forecast shift, against insulin supplied by scaling the settings.
+
+uS (loopeval, 2026-12-13) is the smooth form Pete described, in which recent changes act fast and older ones fade
+smoothly, with no step at 30 min. Its weights are fitted to the same target with weights kept ≥ 0:
+- a 20 min exponential: weight 1.51 at age 0, c = 3.25e-4 / 3.43e-4 by fold;
+- held-out R² 0.925 (0.899 for a 15 min fast part, 0.902 for 30 min);
+- a 3 h component gets weight 0 at 20 and 30 min.
+Its insulin differs from today's more than uR's does.
+
+![Step and bump responses](img/2026-12-13-unified-rc-response.png)
+
+*uR = dashed, uS = violet. A: how much a residual counts by its age. B: response to a sustained unexplained rise of 12 mg/dL/h lasting 12 h.
+C: response to the same rise lasting 1 h. Forecast shift in mg/dL; slow RC's multiplier is shown as the forecast
+shift that supplies the same steady insulin, for the median person (Z = 73 mg/dL). The values are in
+`runs/2026-12-13-unirc/response_table.csv`.*
+
+### Premise check (offline, `runs/2026-12-13-unirc/`)
+
+Data: current-Loop replays at ×1.00, 155 donors, own entries and no entries (the rcker traces). Today's terms are
+emulated from each residual series. Standard RC's emulation tracks the engine's own RC: slope 0.93–1.12 and correlation
+0.93–0.97 on four donors. Slow RC's multiplier is valued in forecast-equivalent mg/dL as Z · (1/m − 1): the held
+forecast shift that keeps the same extra insulin on board. Donors are split into two folds by sorted alias, alternating.
+Weights are fitted on one fold and scored on the other.
+
+- **Against shipped Loop with slow RC (standard RC + slow RC B), the fit is near exact.** Held-out R² is 0.9998; the
+  RMSE is 0.5 mg/dL, against a spread of about 35. With a free fit the 30-min part's weight comes out at 1.000, and the
+  tail at c = 3.89e-4 and 3.91e-4 in the two folds. A 3 h component gets a weight near 0, because nothing in the shipped
+  pair responds on that scale.
+- **A smooth kernel matches less closely.** A 20 min exponential plus the 24 h tail (uS) reaches R² 0.925.
+- **The fast part has to be the 30-min window, not an exponential.** With a single exponential as the fast part (10, 20
+  or 30 min) plus 3 h and 24 h, held-out R² is only 0.83–0.93.
+- **IRC is the term a kernel can't match.** Against IRC plus slow RC, the best linear kernel reaches R² 0.90, and its
+  3 h weight is unstable between folds (0.09 vs 0.05). IRC's run resets on sign flips and its clamp are not linear in
+  the residual's history. Against qZ240's form (IRC only 00–08), R² is 0.94.
+- **How far slow RC's multiplier actually moves.** This is the size of the needs-form effect the forecast path doesn't
+  copy:
+  - The needs factor 1/m is more than 10% from 1 on 18% of steps with own entries and 38% with none, and more than 20%
+    on 1% and 3%.
+  - 5–95% range: 0.97–1.15 with entries, 1.01–1.18 without.
+
+**Limits.**
+- This compares inputs to the dose, not doses. The forecast-equivalent of the multiplier is a steady-state equivalence.
+  It doesn't cover how the needs form scales corrections and meal boluses; that is what the box test measures.
+- The traces are current-Loop replays, not shipped Loop with slow RC. The residual's distribution is close but not the
+  same.
+- Quiet freeze (qZ240) and the 00–08 IRC gate (iN8z) are not in the unified term. qZ240 is beside the test to show what
+  dropping them costs.
