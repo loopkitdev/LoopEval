@@ -136,6 +136,7 @@ hash have no surviving traces.
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
+| [E82](#e82--d1-presets-only-on-rep_v33) | *Experiment*: D1 (mid-absorption ISF) only where an override or preset changes ISF, dose-time ISF at schedule steps; stock and on the qZ240 stack, per-regime guard (Pete, 2026-12-13) | — | registered | — |
 | [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
@@ -4780,3 +4781,33 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
   - A same-clock-hour low-risk term built on that ×1.29 was considered and not built (loopeval, 2026-12-13). It is too weak
     to separate from a time-of-day dial, and C63 already showed what a learned clock-hour input does. The open question,
     whether these falls are the body's or replay's, is handed off in `docs/handoffs/2026-12-13-replay-review-stop-share-lows.md`.
+
+## E82 · D1 presets only on rep_v33
+Pete's go (2026-12-13, via loopeval). E74 put class 2's cost on D1, mid-absorption ISF, and E76 put that cost in the 4 h around
+ISF schedule steps. D1's safety case is at presets: when a more-sensitive preset starts with insulin on board, that insulin is
+valued at the new, stronger ISF. This keeps D1 there and drops it at schedule steps.
+- **Mechanism (engine `frontier/d1-presets` 1c37ef28, flag `--candidate-mid-absorption-overrides-only`).** With mid-absorption ISF
+  on, each dose's ISF over its absorption is the schedule's ISF at its delivery time times the override factor in effect as it
+  acts. Schedule steps no longer move insulin already on board; starting or ending a preset still does. This applies to the
+  forecast's insulin effect and to the correction's ISF timeline (held at the decision time's schedule value, times override
+  factors ahead). The flag is off by default, and with it off the engine is unchanged.
+- **Identity (3 donors, own entries, ×1.00, `runs/2026-12-13-d1p/idc.py`).** Stock class 1 on the new engine matches f5bd59d5,
+  the M1 arm's engine, exactly (max dose difference 0). On a donor with ISF schedule steps and no presets, D1 presets-only equals
+  class 1 exactly, while full D1 differs. On a donor with presets, D1 presets-only differs from both.
+- **Run (simbox, registered before it ran):** rep_v33, each donor's E79 window, needs ×0.90–1.10, own, half and no entries.
+  11,625 replays, with per-step BG and IOB kept.
+  - s1: stock class 1, current Loop. A rerun of E79's arm, so the safety case has per-step data.
+  - s1D1: s1 + D1 (mid-absorption ISF everywhere).
+  - s1P: s1 + D1 presets only.
+  - s2: stock class 2.
+  - qPZ: qZ240, the class-2 stack, with D1 presets only. qZ240 itself is C61's arm (job 743), on an engine identical with the
+    flag off.
+- **Scoring:** per-regime guard, each arm placed on its own dial. Weighted median TIR first (stress, no entries, central), mean
+  beside it, with intervals that redo the placement on each resample. t<54 and stop-share t<54 beside every row, plus the
+  full-share-only placement as a sensitivity row.
+  - The questions: does s1P recover s1D1's TIR cost against s1, and does qPZ beat qZ240?
+  - Safety case, in the windows where it matters: the first 2 h after a more-sensitive preset (factor < 1) starts with IOB
+    ≥ 0.5 U (from each arm's own trace). Report t<70, t<54 and minimum BG in those windows: s1P and s1D1 against s1, qPZ
+    against qZ240, by regime. 59 of the 159 rep_v33 donors have presets that change ISF; the rest test only that s1P equals s1
+    away from presets.
+
