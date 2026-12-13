@@ -4380,3 +4380,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Next: find what sets the per-person low level that mu gets wrong. Split the 245 donors by where the field sits
     against mu's range (below / inside / above). Compare their traits (announcing, strategy, low-response traits from
     the rescue model, TDD, mean glucose) to see which person-level input the network under-uses.
+
+278. **Diagnostic (2026-12-13): what sets mu's per-donor low miss.** Measured on 749's scorecard: mu, trainings 0
+    and 1, 3 seeds each, 313 pre windows, 245 donors. Field t<70 sits below mu's p10–p90 for 90 donors, inside it for
+    137 and above it for 18. (1) The miss is low *frequency*. Per-donor gen − field t<70 tracks gen − field low
+    episodes per day (Spearman 0.89; 0.92 at pull 0.2), barely tracks low duration (0.14) or time back to 90 (0.15),
+    and does not track delivered insulin (0.03). Recovery is slow for everyone (time to 90 +13 min inside, +18 below),
+    but that is not what separates the donors. (2) No field trait predicts it. Field mean, CV, TIR, low rate, recovery
+    time, TDD and insulin at low crossing all have |ρ| ≤ 0.2 with the miss. (3) The miss belongs to the window, not
+    the person. It agrees across trainings (0.61 per donor, 0.63 per window) but not across a donor's two windows
+    (0.19, 57 donors). The field's own window-to-window t<70 is less stable than mu's (ρ 0.62 vs 0.83). Yet the miss
+    does not follow the field window's deviation from the person's all-time level (−0.09). That deviation is also not
+    persistent: the prior 30 days predict it at 0.08. So it is not slow drift that a fixed person vector misses. The
+    generator makes window-specific lows from that window's own inputs (settings in force, start state, entered
+    carbs and boluses). (4) Why the pull lost coverage while centering better: the median |field − gen median| fell
+    from 1.02 to 0.87, but the restoring force narrowed the run-to-run p10–p90 from 2.45 to 1.56 points (within one
+    training 1.46 to 0.88). With 6 runs per window, coverage is set as much by spread as by level.
+    Next: find which window inputs drive mu's extra low episodes. Candidates are the settings' aggressiveness relative
+    to the person's own typical settings, which ties to the change test's overstated t<70 response (+0.90 vs field
+    +0.60 on "more" edits), and the start state. Count episode starts by trigger (post-bolus, overnight basal,
+    post-exercise-like fall with no insulin) in gen vs field per window.
