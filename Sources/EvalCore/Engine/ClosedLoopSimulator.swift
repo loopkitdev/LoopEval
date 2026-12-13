@@ -3016,6 +3016,9 @@ extension EvaluationEngine {
         }
         let clampTarget: [AbsoluteScheduleValue<ClosedRange<LoopQuantity>>]? =
             (useIRC && config.useIntegralRCClamp) ? effectiveInput.target : nil
+        // C64: with the IRC hour gate on, the drop scale belongs to the gated integral RC only. Outside the gate, standard RC
+        // keeps drop scale 1, including gr2's post-low asymmetric form, which otherwise reads the same LoopAlgorithm argument.
+        let gatedDropScale = (config.ircGateStartHour >= 0 && config.ircGateEndHour >= 0 && !useIRC) ? 1.0 : config.ircDropGainScale
         let rcRetroInterval: TimeInterval? = config.rcRetrospectionMinutes.map { $0 * 60 }
         let rcEffDuration: TimeInterval? = config.rcEffectDurationMinutes.map { $0 * 60 }
         let absorbOverrun: Double = config.adaptiveCarbAbsorption ? 1.0 : config.carbAbsorptionOverrun
@@ -3036,7 +3039,7 @@ extension EvaluationEngine {
             target: clampTarget,
             algorithmEffectsOptions: .all,
             useIntegralRetrospectiveCorrection: useIRC,
-            ircDropGainScale: config.ircDropGainScale,
+            ircDropGainScale: gatedDropScale,
             ircRiseGainScale: gatedRiseScale,
             ircLowMemoryScale: config.ircLowMemoryScale,
             ircDropDurationScale: config.ircDropDurationScale,
