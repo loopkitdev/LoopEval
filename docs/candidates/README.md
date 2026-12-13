@@ -4856,7 +4856,7 @@ valued at the new, stronger ISF. This keeps D1 there and drops it at schedule st
   - **Method.** Window minimum as after minus before (the 2 h before the event, paired on the same events). Donor
     bootstrap. t<54 counted per donor.
 
-  | Pair, events with base IOB ≥ 0.5 U | Own entries: ΔIOB, Δmin after − before | No entries: ΔIOB, Δmin after − before | Window t<54 %, own / none | Donors t<54 up / down |
+  | Pair, events with base IOB ≥ 0.5 U | Own entries: ΔIOB at the event, Δmin after − before | No entries: ΔIOB at the event, Δmin after − before | Window t<54 %, own / none | Donors t<54 up / down |
   |---|---|---|---|---|
   | **Preset ends**, s1D1 vs s1 | +0.62 U, −6.9 [−9.8, −4.5] | +0.78 U, −8.8 [−11.6, −6.8] | 0.93 vs 0.53 / 0.72 vs 0.38 | 6 / 1, 6 / 0 (top 3 carry 82–83 % of the net) |
   | Preset ends, s1P vs s1 | +0.64 U, −7.0 [−10.0, −4.7] | +0.82 U, −9.0 [−12.0, −6.8] | 0.95 vs 0.53 / 0.75 vs 0.38 | 6 / 1, 6 / 0 |
@@ -4864,19 +4864,24 @@ valued at the new, stronger ISF. This keeps D1 there and drops it at schedule st
   | **Starts with no override ending in the 2 h before**, s1D1 vs s1 | −0.07 U, +1.2 [+0.2, +2.3] | −0.07 U, +1.5 [+0.6, +2.6] | — | — |
   | Starts within 2 h after an override ended, s1D1 vs s1 | +0.26 U, −3.4 [−5.9, −0.6] | +0.38 U, −4.3 [−6.3, −2.5] | — | — |
 
-  - **Measured:**
-    - D1's harm is at the **end** of a more-sensitive preset. Insulin given under the preset is revalued at the weaker ISF
-      when it ends. The forecast then expects less of a drop, and Loop adds 0.6–0.8 U in the next 2 h.
-    - Turning RC off in the window removes about a third of it: +0.4–0.6 U, −4.8 to −7.1 mg/dL remain. So RC adds to it,
-      but the revaluation itself is most of it.
-    - At a **start** with no end before it, D1 does what it is meant to. The window minimum is higher. At matched states at a start (all
-      starts), D1's eventual BG is lower by 36 (no entries) and 72 (own entries) mg/dL.
+  - **Measured** (review reproduced it, 2026-12-13):
+    - D1's harm is in the 2 h after a more-sensitive preset **ends**. D1 arrives at the end carrying more insulin:
+      +0.6 / +0.8 U of IOB at the moment the preset ends, built up while it ran.
+    - The harm scales with that excess. corr(after-before, ΔIOB) is −0.77 / −0.78, and by ΔIOB tercile the shift is
+      +1.7 / −2.1 / −20.3 (own entries) and +1.4 / −5.8 / −22.0 (no entries).
+    - The shift is broad: the minimum is lower for 36 of 43 and 36 of 42 donors. The t<54 rise is not: 6 donors carry it.
+    - Ends with no preset starting in the next 2 h are worse: −9.1 [−13.0, −5.9] and −11.0 [−14.9, −7.9].
+    - Turning RC off in the windows removes a fifth to a third of the shift: 30 % with own entries, 19 % without. The same
+      windows also move class 1 itself (s1R vs s1: +1.7 / +4.5), so the ablation is not clean.
+    - At a **start** with no end before it, D1 does what it is meant to. The window minimum is higher. At matched states at a
+      start (all starts), D1's eventual BG is lower by 36 (no entries) and 72 (own entries) mg/dL.
     - E82's start-window loss came from the 49 % of starts that follow an override's end within 2 h (529 of 1,089, 35
       donors): back-to-back preset changes.
-  - **RC at starts.** Over the next hour, D1 raises ICE (+3.5 / +6.3) and RC (+19 / +26 mg/dL). That is E82's
-    hypothesized mechanism, and it is real. But at clean starts the net is still higher minimums.
-  - **Hypothesis, not tested:** a D1 form that keeps the more sensitive of a dose's dose-time and current ISF would keep
-    the start benefit and drop the end harm.
+  - **RC during a preset.** Over the first hour, D1 raises ICE (+3.5 / +6.3) and RC (+19 / +26 mg/dL). That is E82's
+    hypothesized mechanism. It fits the excess insulin D1 carries into the preset's end, but this run does not isolate
+    it: RC was switched off only in the first 2 h after a start.
+  - **Hypothesis, not tested:** a D1 form that keeps the more sensitive of a dose's dose-time and current ISF would value
+    that excess at the preset's ISF at its end. It does not remove the excess itself.
 
 ## C66 · Overnight 7-day slow RC level on qZ240
 The one arm left open by the unified-RC design note (`docs/handoffs/2026-12-13-frontier-unified-rc-design.md`). loopeval's go
