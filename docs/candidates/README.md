@@ -140,6 +140,7 @@ hash have no surviving traces.
 | [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
 | [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
+| [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | registered (job 746) | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4674,3 +4675,31 @@ cohort setting.
   current-Loop t<70, the weighted-median 0–8 am difference is +0.3 [−1.9, +3.2] mg/dL; a weighted median over 21 people
   moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
   remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
+
+## C65 · Descent target raise on qZ240
+Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13); C61's gain was in the mean only.
+- **Where the median gain lies (job 743's stats, qZ240):** if only the full-entries share bound the placement, the setting
+  would be ×1.00 rather than ×0.953. The stress median would be 68.94 (+1.23) and no entries 63.55 (+1.26). The stop and
+  partial shares' lows at higher settings block it. Those lows are concentrated: at ×1.00, 16 of the stop share's 56 donors
+  carry all of its net t<70 excess over current Loop, and 5 carry 45 %. The 16 are listed in
+  `runs/2026-12-13-c65/excess16.txt`, fixed before results.
+- **Premise check (qZ240 ×1.00, stop share, the rise test rerun on each replay's own CGM):** 49 % of stop-share lows fall
+  1–5 h after a meal-like rise, against 37 % of time (×1.3); 38 % fall at 0–6 am. In the field (C32), the class "≥ 180 in
+  the last hours and falling" is 23 % of lows and 35 % of severe lows, and 1.6 U is still delivered in the 2 h after the state
+  is detectable.
+- **Mechanism (the goal, not the dose; existing flag, no engine change):** while CGM reached ≥ 180 within the last 120 min
+  and its trailing 60-min slope is ≤ −1 mg/dL/min, the correction range is raised by R mg/dL
+  (`--candidate-descent-target-raise R`). Insulin from the rise is still landing, so the goal is wrong for that state. C32
+  cut the RC rise side in the same state and was inert (the forecast moved 0.9 mg/dL); the target has authority over the
+  delivery. In that state it partly counters gr2's runway, which lowers the target while high with few carbs left. gr2
+  itself is unchanged. Smoke (one stop-share donor, ×1.00): the state holds on 6.9 % of steps.
+- **Arms (rep_v33, C61's qZ240 commands, needs ×0.90–1.10, own / half / no entries, engine c291690f):** `tR20`, `tR40`.
+  That is 4,650 replays (job 746).
+- **Scoring:** stop-share t<70 and placement first, then the weighted median (stress, no entries) against qZ240, with the
+  mean beside it, under the per-regime guard with placement re-done per resample. Beside them:
+  - the full share's TIR (the slower-recovery cost);
+  - how often the descent state and gr2's runway are active together, and the net target in those steps (workmac traces);
+  - stop-share t<70 change for the 16 excess donors against the other 40;
+  - t<54 by regime, the stop share first.
+- **The test:** the stress and no-entries weighted medians both above qZ240's, and the stop-share t<70 drop not carried by
+  the 16 alone.
