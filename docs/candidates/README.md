@@ -4776,3 +4776,6 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
     once the fall is under way, where Loop already zero-temps (C65). Only rebounds show it raised beforehand, which C08
     (closed) and gr2's post-low RC already target. The one advance signal here is the same clock time on the day before.
     It is modest (×1.29), and C63's habit term was withdrawn on the tight subgroup.
+  - A same-clock-hour low-risk term built on that ×1.29 was considered and not built (loopeval, 2026-12-13). It is too weak
+    to separate from a time-of-day dial, and C63 already showed what a learned clock-hour input does. The open question,
+    whether these falls are the body's or replay's, is handed off in `docs/handoffs/2026-12-13-replay-review-stop-share-lows.md`.
