@@ -4337,3 +4337,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     but not in this one input. Not adopted. Next on the training side: earned's low-only pull (staged body, handoff
     2026-12-11) as a sweep 0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
     runs_v32bt{0,1}…EL and runs_v32oc{0,1}…ELnms; scoring runs/2026-12-10-ice-behtrend/727.log.
+
+277. **Registered before running (2026-12-13): a pull toward the person's own level, below it only (earned's staged
+    body, handoff 2026-12-11), strength sweep on mu.** Earned's body gets t<70 +0.00 against mu's +0.77 from a pull
+    below the person's mean glucose plus a CGM-triggered low response; its pull shrinks t<70 lifts to ~0.3× without
+    reordering arms. L146's glucose effectiveness failed, but it was symmetric and absolute (60·SG·G). This one is
+    one-sided and measured from the person's level. plant_v3 `PLANT_PULL_LO` / `PLANT_PULL_HI` (1/h): ICE +=
+    lo·(ref − bg) below ref, hi·(ref − bg) above; ref = the person's mean field CGM before the rollout start (causal).
+    Stage A (plant-only, a probe, not a candidate for adoption): mu (pssq9lki, gain 1.25 ramped, personal mealtimes and
+    size by hour), PULL_LO 0.1 / 0.2 / 0.4, PULL_HI 0, trainings 0 and 1, 337 e edits, pre window, on the box against
+    mu's own runs there. Scored as 273 (scorecard per-donor t<70 coverage and pooled ratio, TIR and mean bias,
+    ps_eval_k ranking vs mu, editpulse/mealresp, gendose). Reading agreed with earned: if the level falls first (t<70
+    coverage up, pooled ratio down, ranking held), mu lacks counter-regulation; if the "more" side of the change
+    contrast shrinks first while the level holds, the gap is in mu's disturbance, not the body.
+    Go to stage B only if some strength raises per-donor t<70 coverage by ≥10 points over mu (62%) with TIR bias within
+    ±1 of mu and ranking not worse beyond its 90% interval in either training. Stage B is the training-side version at
+    that strength: the dataset adds the pull's term to the background ICE target (as GE_SG did), so the network learns
+    the remainder and the plant adds the pull back. Trainings 0 and 1 through the mu chain. A plant-only pull on top of
+    a network that already learned field counter-regulation counts it twice, so stage A sizes the effect and stage B
+    is the test.
