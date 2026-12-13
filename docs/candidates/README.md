@@ -136,7 +136,7 @@ hash have no surviving traces.
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
 | [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
 | [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
-| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | registered (job 743) | — |
+| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (job 743) | **Quiet slow RC on iN8z (qZ240) − B +0.56 [+0.23, +0.91], P 0.99**, all resamples in the dial; stop-share t<70 −0.15 against iN8z at the same setting, placed ×0.953 (iN8z ×0.907); central 70.95. On B alone it adds nothing (+0.05). Tight 0–8 am −1.2 against B; review re-check pending |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4441,3 +4441,42 @@ lows. C45 built the mechanism but never scored it.
 - **The test:** at the same setting, the stop share's t<70 falls against its base. The arm is placed higher, and mean TIR
   over the base is positive, with the interval reported.
 
+**Result (job 743, 6,975 replays; scored 2026-12-13).** The stop share's t<70 falls with quiet slow RC at every setting, and
+the stop share still sets the placement. Quiet slow RC on iN8z keeps iN8z's TIR while the dial sits close to B's.
+- **Stop-share t<70 at the same setting (current Loop 1.47):**
+
+  | Setting | B | iN8z | qZ240 | qZ120 | qB240 |
+  |---|---|---|---|---|---|
+  | ×0.907 | 1.32 | 1.47 | 1.34 | 1.40 | 1.25 |
+  | ×1.00 | 1.57 | 1.74 | 1.59 | 1.65 | 1.48 |
+
+- **Placement (full guard):** qZ240 ×0.953 and qZ120 ×0.937 (stop share binds), against iN8z ×0.907. qB240 ×0.989, against
+  B ×0.968; the partial share binds there.
+- **Mean TIR, placement re-done per resample (`replace.py`, 300 resamples, full guard):**
+
+  | Comparison | Δ mean TIR [95 %] | P > 0 | Resamples outside the dial |
+  |---|---|---|---|
+  | qZ240 − iN8z | +0.33 [−0.06, +0.57] | 0.94 | 118 |
+  | qZ120 − iN8z | +0.30 [−0.04, +0.56] | 0.97 | 118 |
+  | qB240 − B | +0.05 [−0.24, +0.38] | 0.65 | 0 |
+  | qZ240 − B | +0.56 [+0.23, +0.91] | 0.99 | 0 |
+  | qZ120 − B | +0.52 [+0.18, +1.12] | 0.99 | 5 |
+
+  The t<70-only guard gives the same placements and point differences; the interval ends move by up to 0.07 (qZ240 − B
+  +0.56 [+0.30, +0.92]).
+  The out-of-dial counts against iN8z come from iN8z: placed at ×0.907, it falls below ×0.90 in 118 resamples and is
+  extrapolated there.
+- **Weighted median TIR (no entries / stress / central):** qZ240 67.71 against B 67.66 and iN8z 67.42. Central (everyone
+  enters their own meals, at the stress placement): qZ240 70.95, qZ120 70.77, iN8z 70.10, qB240 69.87, B 69.22; M2 line 69.00.
+- **t<54 by regime (stop / partial / full) at placement:** qZ240 0.396 / 0.139 / 0.324, B 0.377 / 0.135 / 0.344, iN8z 0.405
+  / 0.133 / 0.289. Overall 0.308 against B 0.312. Newly over 4 %: 0 / 0 / 1.3 % for each arm.
+- **Tight subgroup (21):** 0–8 am median qZ240 110.1, B 111.3, current Loop 108.5; qZ120 110.6, qB240 110.8. Median BG
+  qZ240 120.1, B 118.2 (+1.9); qB240 116.6 (−1.6).
+- **Reading (measured):** quiet slow RC takes back most of the extra stop-share lows that iN8z's overnight integral RC adds.
+  At ×1.00, iN8z adds +0.17 to B's stop-share t<70 and qZ240 adds +0.03. On B alone, quiet lowers stop-share t<70 by
+  0.07–0.09, but then the partial share binds, so B gains little room. That the gain needs both mechanisms is measured. That the
+  frozen updates are the ones iN8z's overnight RC would otherwise have amplified is a hypothesis, not tested here.
+- **Status:** qZ240 − B is the first arm in C56–C61 whose interval over B clears zero with placement re-done per resample. It
+  is one of three arms scored against the same base. It goes to review for a re-check before it counts. The tight-control
+  0–8 am median is still about +1.6 over current Loop, so item 5 stays open.
+- Evidence: `runs/2026-12-13-c61/` (stats, medians.csv); `runs/2026-12-12-perregime/score_weight_cal_dev.txt`, `replace.py`.
