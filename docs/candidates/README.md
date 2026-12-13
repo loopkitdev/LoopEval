@@ -4848,6 +4848,35 @@ valued at the new, stronger ISF. This keeps D1 there and drops it at schedule st
     insulin rather than hold it back. An RC ablation inside these windows would test it.
   - **Limit:** what the preset does to the replay body bounds this result. The body takes its ISF from the yardstick, and the
     preset's physiology reaches it only through the field's ICE.
+- **E82b, the cause (loopeval and review, 2026-12-13; workmac and job 753, engine 6946924d; `runs/2026-12-13-e82b/`).**
+  - **Setup.** The 47 donors with a factor < 1 preset inside the scored window, own entries and no entries, ×1.00, E82's
+    commands. Two arms add standard RC switched off at every decision in the first 2 h after a more-sensitive preset
+    starts and after it ends (`--candidate-rc-off-json`, diagnostic): s1R and s1D1R. 470 replays, none failed.
+  - **Box check.** Box output matched workmac's to 1e-12 on a test donor.
+  - **Method.** Window minimum as after minus before (the 2 h before the event, paired on the same events). Donor
+    bootstrap. t<54 counted per donor.
+
+  | Pair, events with base IOB ≥ 0.5 U | Own entries: ΔIOB, Δmin after − before | No entries: ΔIOB, Δmin after − before | Window t<54 %, own / none | Donors t<54 up / down |
+  |---|---|---|---|---|
+  | **Preset ends**, s1D1 vs s1 | +0.62 U, −6.9 [−9.8, −4.5] | +0.78 U, −8.8 [−11.6, −6.8] | 0.93 vs 0.53 / 0.72 vs 0.38 | 6 / 1, 6 / 0 (top 3 carry 82–83 % of the net) |
+  | Preset ends, s1P vs s1 | +0.64 U, −7.0 [−10.0, −4.7] | +0.82 U, −9.0 [−12.0, −6.8] | 0.95 vs 0.53 / 0.75 vs 0.38 | 6 / 1, 6 / 0 |
+  | Preset ends, RC off in both (s1D1R vs s1R) | +0.41 U, −4.8 [−7.6, −2.8] | +0.56 U, −7.1 [−9.7, −5.4] | 0.55 vs 0.44 / 0.43 vs 0.23 | 4 / 1, 4 / 0 |
+  | **Starts with no override ending in the 2 h before**, s1D1 vs s1 | −0.07 U, +1.2 [+0.2, +2.3] | −0.07 U, +1.5 [+0.6, +2.6] | — | — |
+  | Starts within 2 h after an override ended, s1D1 vs s1 | +0.26 U, −3.4 [−5.9, −0.6] | +0.38 U, −4.3 [−6.3, −2.5] | — | — |
+
+  - **Measured:**
+    - D1's harm is at the **end** of a more-sensitive preset. Insulin given under the preset is revalued at the weaker ISF
+      when it ends. The forecast then expects less of a drop, and Loop adds 0.6–0.8 U in the next 2 h.
+    - Turning RC off in the window removes about a third of it: +0.4–0.6 U, −4.8 to −7.1 mg/dL remain. So RC adds to it,
+      but the revaluation itself is most of it.
+    - At a **start** with no end before it, D1 does what it is meant to. The window minimum is higher. At matched states at a start (all
+      starts), D1's eventual BG is lower by 36 (no entries) and 72 (own entries) mg/dL.
+    - E82's start-window loss came from the 49 % of starts that follow an override's end within 2 h (529 of 1,089, 35
+      donors): back-to-back preset changes.
+  - **RC at starts.** Over the next hour, D1 raises ICE (+3.5 / +6.3) and RC (+19 / +26 mg/dL). That is E82's
+    hypothesized mechanism, and it is real. But at clean starts the net is still higher minimums.
+  - **Hypothesis, not tested:** a D1 form that keeps the more sensitive of a dose's dose-time and current ISF would keep
+    the start benefit and drop the end harm.
 
 ## C66 · Overnight 7-day slow RC level on qZ240
 The one arm left open by the unified-RC design note (`docs/handoffs/2026-12-13-frontier-unified-rc-design.md`). loopeval's go
