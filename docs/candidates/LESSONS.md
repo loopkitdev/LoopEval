@@ -23,3 +23,12 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
      - smooth primer: `--candidate-slow-rc-clip-p`, `--candidate-primer-smooth`, `--candidate-primer-slope-w/-rise-w/-low-w`.
    - **Check before removing:** `--candidate-primer-slope/-rise/-lockout-min`. These carry the sc3g10 primer of the earlier M1
      and M2 arms (E6x), cited there by the candidate name, not the flag.
+
+2. **Check a candidate's input shape before the box run (2026-12-13, C63).** C63 would have fed the person's own overnight
+   residual habit into the forecast, on the premise that tight-control people need more insulin at dawn. Its inputs, built
+   on workmac in minutes, showed the opposite shape: residual rise at 0–1 am, relative falls at 3–6 am. The term would have
+   moved insulin the wrong way for the aim, and for everyone else it was a positive all-night offset, a dial in disguise.
+   For any learned input (habit, offset, per-person level), tabulate it by hour and by subgroup and check its sign against
+   the hypothesis before registering the arms. A failed premise belongs in the ledger as a withdrawn row, so nobody
+   re-proposes it.
+
