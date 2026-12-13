@@ -142,7 +142,7 @@ hash have no surviving traces.
 | [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
 | [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
 | [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
-| [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | registered | — |
+| [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -4885,3 +4885,29 @@ level? It does:
 - **Prediction to test (frontier, not measured):** the overnight level adds overnight insulin exactly where the stop share's
   falls are. So the stop share's overnight t<70 rises at equal setting, and re-placement hands back most of any TIR gain.
   Median within ±0.2 of qZ240 for `oN7`, with `oN7c6` closer to qZ240.
+
+**Result (job 750, 4,650 replays, none failed; `runs/2026-12-13-c66/`; scorer `2026-12-12-perregime/score.py`, intervals
+`replace.py`, overnight `runs/2026-12-13-c66/overnight.py`; scored 2026-12-13).** Null, as predicted. Neither arm gains TIR
+at equal lows.
+- **Stop share overnight (00–06 local), 56 donors, against qZ240:**
+
+  | Arm | Setting | Night t<70 | Night t<54 | All-day t<70 | All-day t<54 |
+  |---|---|---|---|---|---|
+  | `oN7` | ×1.00 | +0.059 [+0.007, +0.114] | +0.020 [+0.003, +0.045] | +0.019 [−0.001, +0.041] | +0.009 [+0.000, +0.020] |
+  | `oN7` | ×0.953 (qZ240's) | +0.011 [−0.019, +0.044] | +0.018 [−0.004, +0.046] | +0.007 [−0.005, +0.019] | +0.007 [−0.000, +0.016] |
+  | `oN7c6` | ×1.00 | −0.001 [−0.051, +0.049] | +0.003 [−0.007, +0.015] | −0.003 [−0.022, +0.015] | +0.003 [−0.003, +0.012] |
+  | `oN7c6` | ×0.953 | −0.002 [−0.017, +0.014] | −0.000 [−0.013, +0.014] | +0.002 [−0.006, +0.011] | −0.000 [−0.005, +0.005] |
+
+  qZ240's levels for comparison: night t<70 2.236 at ×1.00 and 2.064 at ×0.953; night t<54 0.626 and 0.574 (%). The unclipped
+  level raises the stop share's night lows at equal setting, as predicted. The ±6 clip removes the effect, the gain with it.
+- **Placement (per-regime guard):** `oN7` ×0.950 (partial share binds), `oN7c6` ×0.952 (stop binds), against qZ240's ×0.953.
+- **Weighted median TIR, stress / no entries / central:** `oN7` 67.54 / 62.17 / 70.77, `oN7c6` 67.47 / 62.21 / 70.81,
+  against qZ240's 67.71 / 62.28 / 70.95. With the placement redone on each resample, the median against qZ240 is
+  −0.17 [−0.59, +0.52] and −0.24 [−0.51, +0.29].
+- **Mean against qZ240:** +0.10 [−0.25, +0.21] and +0.06 [−0.24, +0.17].
+- **t<54:** 0.309 for both, against qZ240's 0.308. Stop-share t<54 at placement is 0.401 / 0.395, against 0.396.
+- **Full-share-only placement (sensitivity):** ×1.006 against ×1.002; mean +0.23 [−0.10, +0.31] and +0.17 [−0.02, +0.29].
+  The full share's own TIR at the cohort placement doesn't change (mean 74.97 / 74.96 against 74.95).
+- **Reading:** this is the overnight-level premise check carried into dosing. The 7-night level predicts the next night
+  better (ker3), but in dosing it adds overnight insulin to the people who fall without entries. Under the guard that
+  sets the setting, so the gain goes back. C66 is closed. Nothing in the unified-RC design remains open.
