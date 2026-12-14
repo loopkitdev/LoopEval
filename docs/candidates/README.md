@@ -147,6 +147,7 @@ hash have no surviving traces.
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
 | [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
 | [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
+| [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5378,3 +5379,65 @@ releases.
 
 Frontier's read: a third arm is unlikely to lift S4's improved share from about a third to over half without that cost. Not
 registered unless loopeval wants it.
+
+**The staged-carb line is closed (C68, C69; loopeval 2026-12-14).** Staged carb credit trades S4 lows for post-meal highs at
+about par, whether it covers every meal or only targeted ones. No third arm.
+
+## C70 · More cautious ISF: each dose valued at the stronger of its dose-time and current ISF (situation S1, preset ends, schedule steps)
+Mid-absorption ISF (D1) revalues insulin on board at the ISF in force.
+- **What it does well:** it helps at the start of a more-sensitive preset taken with insulin on board (S1). The start benefit
+  grows with IOB: +2.4 to +6.2 mg/dL at ≥ 3 U (handoff 2026-12-14-frontier-d1-asymmetric-premise).
+- **What it costs:**
+  - It doses into foreseen ISF drops: the end of a more-sensitive preset, which on v40 is −6 to −11 mg/dL at timed ends
+    (handoff 2026-12-14-frontier-v40-preset-end-rescore), and schedule steps (E76).
+  - E83: dose-time ISF (D1 off) on B is null for TIR.
+- **The rule** keeps D1's revaluation only in the direction of more caution: a dose is never valued as weaker than it was when
+  given.
+- Asked by loopeval, 2026-12-14. The rule is Pete's proposal in docs/situations.md, S1.
+
+**Mechanism.** Engine 7925baad (LoopAlgorithm f4100c9, local), `--candidate-cautious-isf` (class 2 only). LoopAlgorithm's mid-absorption effect sum takes, per dose and
+interval, max(ISF in force, ISF at the dose's start) for insulin above scheduled basal, and the min for insulin withheld below it,
+so the forecast is never less cautious than either valuation.
+- This holds over history and the forecast horizon.
+- At a foreseen ISF drop (a preset ending, or a schedule step to a lower ISF), insulin given before it keeps its higher dose-time
+  ISF. At a rise (a more-sensitive preset starting), insulin on board takes the higher current ISF, as D1 does.
+- The correction for a new dose uses max(ISF at the decision, ISF in force) across its horizon.
+- The switch is scoped to the candidate's decision: the plant and the field arm are unchanged.
+
+**Identity** (`runs/2026-12-14-c70/idc.py`, Bv's command, ×1.00, own and no entries):
+- Flag off equals main 3604809b: max difference 0 over 36 columns, 3 donors.
+- On a donor with a flat ISF and no presets, flag on equals flag off exactly.
+- On two donors with ISF steps and presets it differs, in the cautious direction: mean IOB −0.004 to −0.012 U, t<70 −0.01 to
+  −0.05 points.
+
+**Arms.** rep_v33 at ETL v40, each donor's E79 window, trigger body, needs ×0.90–1.10, own / half / no entries.
+- **Bv:** B on v40 (C68 job 759).
+- **Bc1:** B with dose-time ISF (E83). It is bit-identical on v40, because v40 changes only arms with D1.
+- **Bz:** Bv + `--candidate-cautious-isf`. New run: 2,325 replays, per-step BG and IOB kept.
+- qZ240-cautious (optional) is not run now. It would need qZ240 rerun on v40 as its base, and is added only if Bz clears the bar.
+
+**Scoring.**
+1. **In-situation**, Bz against both Bv and Bc1 (`runs/2026-12-14-v40ends/ends.py`'s events, IOB ≥ 0.5 U):
+   - v40's timed more-sensitive preset ends;
+   - S1 starts (factor < 1 starts, clean: no end in the 2 h before) by IOB stratum (0.5–1, 1–2, 2–3, ≥ 3 U);
+   - per event: dIOB, Δmin (2 h minimum after − before), and t<70 and t<54 in the 2 h after.
+   - Own entries and no entries, ×1.00. Donor-clustered intervals.
+2. **Schedule ISF steps** (E76): the time course around each scheduled ISF change (rises and drops separately). Delivered
+   insulin from 4 h before to 3 h after, time above 180 and below 70 at +2 h. Bz against Bv and Bc1.
+3. **Cohort non-inferiority** against Bv:
+   - per-regime guard, placement redone on each of 300 resamples;
+   - margin C67's (median ≥ −0.3 and the mean's lower bound ≥ −0.3);
+   - t<54 and stop-share t<54;
+   - full-share-only and equal-lows-per-share rows beside it.
+
+**Bar:** non-inferior on the cohort, and in-situation better than both parents where each is weak:
+- at timed ends, Δmin at least halfway from Bv's toward Bc1's;
+- at S1 starts with IOB ≥ 2 U, no worse than Bv (keep D1's start benefit);
+- at schedule drops, closer to Bc1 than to Bv.
+
+**Limit:** replay's body does not become more sensitive in a preset (E76, S1 row). The S1 start benefit is understated here;
+additive's S1 twins carry the body side.
+
+**Prediction:**
+- Ends and schedule drops move most of the way to Bc1; starts stay at Bv.
+- Cohort: equal to slightly above Bv. D1's E74/E76 cost sits at schedule steps, which this rule removes in the drop direction.
