@@ -17,3 +17,4 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 
 | Date | Simulator | Version | ΔTIR bias | ΔTIR r | Δt<70 bias | Δt<70 r | Lows, pred / field | Hourly RMSE | n | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-14 | additive | nr5 (e32 arm `pqe1`, pilot arm `sb1`) | −2.57 | +0.31 [+0.05, +0.52] | +0.43 | +0.31 [+0.12, +0.48] | +0.76 / −0.50 | 20.5 (field sd 20.8) | 96, 127 | Edits only. e32: 83 of 84 held out (ΔTIR bias −2.20, r +0.24); pilot: 13 of 25 (−4.96, +0.49), the rest have no twin template or run. Controls are not scored: a twin has no calendar, so its predicted change is 0 by construction. The predicted spread is a third of the field's (hourly sd 7.5 vs 20.8). Field TIR rises 2–5 points after an edit, and the twin predicts ~0. Lows go the wrong way: the twin predicts a rise, the field a fall. `runs/2026-12-14-additive-predboard/` |
