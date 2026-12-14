@@ -5907,8 +5907,8 @@ Arm minus Bv, donor-clustered intervals:
   - Its cohort effect is a tie, not a gain.
   - With no entries, the gate's 7% worse share is the one bar it breaks.
 
-## C74 · Loop Adaptive per-person with a longer band-guard horizon (planned)
-adaptive (2026-12-14, TIDEPOOL-109). Status **planned**. Registered before it runs.
+## C74 · Loop Adaptive per-person with a longer band-guard horizon
+adaptive (2026-12-14, TIDEPOOL-109). Registered before it ran (211a2748). **Result: bar met on the point estimates by 3 people; not distinguishable from noise. Not adopted; lesson 30 stands.**
 
 **Why.** Under per-person Loop Adaptive (E77/E78), 6–7 % of the settings=none stratum goes newly over 4 % t<70 with own
 entries, against 2–3 % for slow RC. That is 5 of 95 people. No scale fix helps (all five have m < 1). In local replays of
@@ -5941,3 +5941,32 @@ Two further checks:
 
 A pass reopens Pete's lesson-30 decision to keep gr's guard + runway values in Loop Adaptive. It goes to Pete as a
 decision, not a default.
+
+**Result (jobs 782 + 783, 2026-12-14).** 782 ran 5,330 replays and 783 ran 6,396. The failures are 11 exports whose window has
+no dosing decisions (55 + 66 replays); none of them is in the scored set. Scored: 1,028 weighted donors. Each arm is placed at
+current Loop's weighted t<70 on its own g grid, with no extrapolation.
+
+| Full regime | Current Loop | Per-person (g) | C74 (g) | C74 − per-person |
+|---|---|---|---|---|
+| Stress mix, full group (612), median TIR | 74.77 | 79.59 (1.300) | 79.71 (1.316) | +0.12 [−0.10, +0.27] |
+| … t<54 | 0.581 | 0.674 | 0.673 | −0.001 |
+| … newly over 4 % t<70 | | 5.03 % (32 people) | 4.6 % (29) | −0.39 points [−1.03, +0.43] |
+| Central, every donor, own entries (1,028), median TIR | 67.73 | 75.80 (1.171) | 75.91 (1.188) | +0.10 [−0.12, +0.28] |
+| … newly over 4 % t<70 | | 3.6 % (33) | 3.3 % (31) | −0.26 points [−0.54, +1.21] |
+| … settings=none (97), newly over 4 % | | 7.0 % | 6.2 % | |
+
+- **Reading.** C74 meets the bar's point estimates in the full regime: fewer people newly over 4 %, and TIR not worse. The
+  difference is 3 people out of 612; 29 cross under both arms. Both intervals span zero.
+- **Dial check.** It is built in, because both arms sit at the same t<70. C74's slightly higher g (+0.016) is the dial
+  absorbing its withholding.
+- **Settings=none.** It stays at 6–7 % under both arms, so the longer horizon does not reach the mechanism found in x243
+  and x305.
+- **Decision.** Not adopted. Lesson 30 (gr's guard + runway values) stands. Stop and partial are not run.
+- **Same run, measured stress row.** With the full group at equal t<70 inside the grid (g 1.300; E78's grid stopped at 1.20),
+  per-person Loop Adaptive's stress case is 73.63 against current Loop's 65.94 (+7.69). t<54 is 0.513 against 0.455.
+  - Stop and partial come from E78, full from 782.
+  - The full group's 5.03 % newly over 4 % is just over the 5 % guard; the extrapolated estimate was 5.4 %.
+  - At g 1.20 the full group holds the guard at 2.7 % with t<70 below current Loop's, for +7.16.
+
+Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.txt`, `stress_measured.py` →
+`stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
