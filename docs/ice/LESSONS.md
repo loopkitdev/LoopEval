@@ -4400,3 +4400,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     to the person's own typical settings, which ties to the change test's overstated t<70 response (+0.90 vs field
     +0.60 on "more" edits), and the start state. Count episode starts by trigger (post-bolus, overnight basal,
     post-exercise-like fall with no insulin) in gen vs field per window.
+
+    **Low starts by context (2026-12-14, job 753; mu trainings 0/1, 3 seeds, 313 pre windows, field's clean mask).**
+    A low start is the first reading below 70 after at least 30 min at or above 70. Starts per clean day:
+
+    | Context | Field | Mu |
+    |---|---|---|
+    | Within 3 h of a manual bolus | 0.57 | 0.75 |
+    | Other | 0.39 | 0.43 |
+    | Night, 0–6 h, no bolus | 0.21 | 0.17 |
+    | Total | 1.18 | 1.35 |
+
+    The pooled excess is post-bolus. All three contexts carry the window-to-window miss: the per-window excess
+    correlates with the total at 0.73 for post-bolus, 0.69 for other and 0.56 for night. At a post-bolus start mu
+    has more insulin on board (median 3.46 vs 2.89 U) and a much larger ICE over the hour before (71 vs 44 mg/dL/h).
+    Its meal arrives bigger and ends sooner than the bolus does, so the insulin tail outlasts it. This matches mu's
+    over-strong meal pulse in the change contrast (L276: +1.6 vs field +0.37).
+    **First change to make (named for the prediction scoreboard): the meal pulse's shape after a manual bolus.**
+    Compare mu's generated meal duration and peak timing (actions peak_h / dur_h) with the field-labeled meals at the
+    same entered grams and bolus. If mu's meals are shorter and peakier, the fix is on the training side. The meal-head
+    target gets duration conditioned on the bolus and grams entered, so the meal and the insulin end together as they
+    do in the field. Register before running.
+    Prediction-scoreboard baseline (job 754, held-out e32 people, 80 people / 101 edits, trainings 0–4):
+    - ΔTIR bias −0.68, r +0.24 [−0.06, +0.50].
+    - Δt<70 bias +0.31, r +0.41 [+0.17, +0.60].
+    - Low episodes per week: predicted +0.45, field −0.59.
+    - Hourly RMSE 24.6 (field sd 25.4).
