@@ -4507,3 +4507,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     generated vs field, split by part. If the background's tail is a cliff where the field tapers, the fix goes in
     the background head's training target or its low-glucose conditioning (the network sees glucose falling and
     should taper its rise), registered before running.
+    **ICE profile around post-bolus low starts, and the cause (training 0).**
+
+    | Minutes from the low start | −180 | −120 | −75 | −45 | −30 | −15 | 0 |
+    |---|---|---|---|---|---|---|---|
+    | Field ICE, mg/dL/h | 68 | 72 | 70 | 54 | 38 | 23 | 52 |
+    | Mu ICE | 51 | 65 | 85 | 78 | 68 | 51 | 59 |
+    | Mu background | 28 | 34 | 44 | 46 | 43 | 35 | 43 |
+    | Mu meal pulse | 12 | 18 | 31 | 23 | 16 | 11 | 10 |
+
+    The glucose paths match to within 2–6 mg/dL. In the field the rise is already under way 3 h before the low and
+    tapers from about −60 min. In mu it builds after the bolus, peaks at −75 and falls later. Loop meets mu's late
+    rise with more insulin (IOB at the start 3.3 vs 2.9 U), which is still on board when the rise ends.
+    The timing behind it is bolus lead, meal onset minus bolus, for entry-paired meals:
+
+    | Percentile | 10th | 25th | 50th | 75th | 90th |
+    |---|---|---|---|---|---|
+    | Field, min | −49 | −29 | +4 | +25 | +48 |
+    | Mu, min | +1 | +7 | +19 | +37 | +50 |
+
+    Field: 12,999 meals, labeled `bolus_lead_min` with the sign flipped. Mu: training 0, 37,309 meals. About 45% of
+    field meal boluses come after the meal has begun; mu almost never boluses late. This is L116's gap seen from the
+    outcome side: 49% of field announced meals are eaten first, 17% of generated ones. L116 showed a timing-only swap
+    (PLANT_EATFIRST, the dial mu leaves at 0) makes lows worse, because eat-first meals differ in more than timing:
+    they start lower, get a smaller entry and a smaller bolus, and peak later. The fix belongs on the training side
+    in the meal-event structure, the subject of this card. Next, a diagnostic before any registration: why does
+    training give 17% eat-first when the data holds 49%? Check how dataset_v3 assigns an entry to "starts a meal"
+    (e_new) vs "joins a meal already begun" (the meal head's m_ann / m_entry path), and the teacher-forced shares of
+    each against the labels.
