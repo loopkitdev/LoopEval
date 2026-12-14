@@ -389,3 +389,37 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    weakening the runway (0.4, or from 130) or dropping the post-low cut costs 0.1–0.3, and the best variant (runway 1.0,
    entries: ΔTIR +0.04, Δt<70 −0.05, Δt<54 −0.03) is noise-sized on one training. Pete chose gr's values, so Loop
    Adaptive and LoopAlgorithm share one definition of guard + runway. runs/2026-12-02-adaptive-tune (score_oc0.txt).
+31. **Per-person Loop Adaptive leads on the replay default body and holds the per-regime guard at g 1.20; the
+   equal-lows point misses the guard by a hair (2026-12-08 … 12-14).**
+   - **Per-person scale.** s_i = clip(g · m_i, 0.5, 1.6), with m_i = exp(0.2 (p_tir − 74.58)/13.78 − 0.2 (p_t70 −
+     1.944)/3.071). p_* is the person's CGM over the 14 days before the window, and m = 1 without it. It was picked
+     offline on donor half A (+1.5 vs slow RC on held-out half B) and confirmed by replay.
+   - **Bodies.** On the v35 broad bed (1,018 scored, `weights_cal`), each arm is placed at stock's t<70. Per-person minus
+     gr2 + slow RC B:
+     - v3 curve body (job 706, engine 9cc8f7bf): +1.68 own entries, but 5.5 % newly over 4 %, which fails the guard.
+     - Trigger body (job 707, 8dec4600; E77 481d7fa8): +5.83 [+5.05, +6.75] own, +4.55 [+3.63, +5.44] none.
+     - ICE generator (job 720, ifit2 oc0/oc1): +2.3 to +3.7, guard passes.
+     Replay's TIDEPOOL-299 judged the trigger body right-sized, so the replay figure is the headline.
+   - **Strata** (job 707, `strata.py`). Every engagement stratum gains: own entries <4 boluses/day +7.0, ≥4 +4.5.
+     Lows move: with own entries, per-person adds t<70 and t<54 for people who bolus less or have few settings, and takes
+     them from bolusers with many settings. Settings=none (97) reaches 6–7 % newly over 4 %, against 2–3 % under slow RC.
+   - **Settings=none diagnosis.** No scale rule helps, tested offline on the ad/adp curves: m = 1 gives 9.9 %; m ≤ 1, m cap
+     and s cap give 7.2 %; a global g gives 5.8 %. All 5 people already have m < 1, and 2 of them cross 4 % under slow RC
+     too. In x243 and x305, Loop Adaptive gives more automatic insulin while bringing down highs, 1–3 h before a low:
+     x305 3.9 vs 2.3 U in 3 h, 38.4 vs 31.5 U/day. Nearly all of it goes in with no entered carbs on board. The guard
+     withholds in the last hour, but the tail carries into longer lows: minutes < 70 are 2,000 vs 1,350.
+   - **Stress case, per-regime guard** (E78's job 722, plus job 782 for the full group on 2026-12-14 inputs):
+     - At equal t<70, the full group needs g 1.300: stress 73.63 vs current Loop 65.94 (+7.69), but the full group has
+       5.03 % newly over 4 % (32 of 612), a hair past the guard.
+     - At g 1.20 every regime holds (stop / partial / full newly over 4 %: 1.1 / 0.2 / 2.7 %), for +7.16.
+     - Burden condition not met: central +8.04 against +7.22 with no entries.
+   - **C74, band horizon 60 → 120 min** (job 783; ledger 211a2748, 9862a946). Newly over 4 % 4.6 vs 5.03 % in the full
+     group (3 people), [−1.03, +0.43]; TIR +0.12. Noise-sized, and settings=none is unchanged. Not adopted; lesson 30
+     stands.
+   - **Open.**
+     - The IOB cap (`iob_cap_h`) is the remaining lever for the insulin tail. It is Python-only, clamps output, and needs
+       a Swift port plus Pete's push. It is parked: the guard already holds at g 1.20 (project, 2026-12-14).
+     - i149's timing problem is parked: TIR 59 vs 77 on the same daily insulin, mean BG 169 vs 140.
+   - runs/2026-12-11-adaptive-trigger-v35 (`score_main.txt`, `strata_main.txt`, `fix_main.txt`),
+     runs/2026-12-14-adaptive-stress (`stress_v37.txt`, `stress_measured.txt`, `score_full.txt`, `traces/`),
+     runs/2026-12-11-adaptive-gen-pp (`score_gen.txt`; on the NAS).
