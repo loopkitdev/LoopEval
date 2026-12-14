@@ -4535,3 +4535,30 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     training give 17% eat-first when the data holds 49%? Check how dataset_v3 assigns an entry to "starts a meal"
     (e_new) vs "joins a meal already begun" (the meal head's m_ann / m_entry path), and the teacher-forced shares of
     each against the labels.
+    **Correction: bolus timing is not the cause (2026-12-14).** The bolus-lead table above compared different
+    meals. The field side took every bolused meal, eat-first ones included. The mu side took only meals started by
+    an entry, which are the pre-bolused kind by construction. Like for like (`bolus_lead_min` = bolus − onset;
+    336 pre windows; mu at gain 1.0, trainings 0–1; generated bolus = the nearest bolus action from 120 min before
+    to 60 min after onset):
+
+    | Meals | Field: n, median, share bolused >5 min after onset | Mu: n, median, share |
+    |---|---|---|
+    | Started by an entry | 6,397, −19 min, 8% | 41,802, −11 min, 16% |
+    | Eaten first, entry joins | 4,197, +27 min, 90% | (in the next row) |
+    | Begun by the meal head | 2,353 unannounced, −9 min, 41% | 21,026, −5 min, 45% |
+    | All | 12,947, −4 min, 41% | 62,828, −11 min, 26% |
+
+    For entry-started meals, mu pre-boluses less than the field does, not more. The eat-first gap is real but
+    smaller than L116's 17% vs 49%. Applying the training labels' rule (dataset_v3m3) to field entries gives, per
+    day: 6.0 entries, of which 2.3 start a labeled pulse, 1.1 have no pulse, 0.9 join a meal already eaten (eat-first)
+    and 1.7 are second entries. Mu gives 5.5 entries, of which 3.6 start a meal and 0.6 join one begun by the meal
+    head. On the edit windows the field has 1.0 eat-first meals per day and mu 0.6. Mu turns roughly 0.3 a day of
+    eat-first meals into entry-started ones.
+    That deficit does not track the post-bolus low excess. Across 334 windows, Spearman 0.01. Splitting the windows
+    by the size of the eat-first deficit, the excess is 0.77, 0.88 and 0.81 per day in the three tertiles. Five
+    causes are now ruled out: meal shape, the plant gain, meal count, bolus size and bolus timing. What stands is the
+    pre-low ICE profile. Mu's ICE peaks 75 min before the low and stays high, where the field's tapers from −60.
+    The background network carries most of mu's late ICE (35–46 mg/dL/h vs a pulse of 11–23). Next: whether the
+    background responds to falling glucose with insulin on board. Compare its teacher-forced output against the
+    field ICE at post-bolus states (glucose falling, IOB above the person's median, 30–90 min after a bolus). The
+    question is whether the taper is missing from training itself or appears only in rollout.
