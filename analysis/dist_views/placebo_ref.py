@@ -15,7 +15,7 @@ edit: candidates within +-28 calendar days, other people only, one day per perso
 (pre TIR, pre t<70, TIR over the last 4 days before the day) scaled by the pool's SD (--recent 0 drops the last). Also reported: the unmatched drift (all candidates in +-28 days).
 
 Inputs (env, defaults under ~/.loop-eval): EVENTS_DIR (events_e.csv, events_pilot.csv), EDIT_POOL (pumpSettings rows),
-HOLDOUT (natural-experiment-holdout.csv). usage: placebo_ref.py [--k K]  -> OUT/placebo_events.csv, OUT/summary.txt"""
+HOLDOUT (natural-experiment-holdout.csv). usage: placebo_ref.py [--k K]  -> OUT/placebo_events.csv, placebo_days.csv (each event's placebo days), summary.txt"""
 import os, sys, json, argparse
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -130,7 +130,7 @@ def main():
     ap.add_argument("--recent", type=float, default=1.0, help="weight on matching the last 4 days' TIR (0 = off)")
     A = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     held = set(pd.read_csv(HO).query("held_out").alias)
-    rows, log, skipped = [], [], []
+    rows, log, skipped, pdays = [], [], [], []
     for pool, P in POOLS.items():
         sd = settings_days(P["ps"], P["amap"])
         E = events(pool, P["ev"])
@@ -160,7 +160,7 @@ def main():
             c["dist"] = np.sqrt(((c.pre_tir - f["pre_tir"]) / s_tir) ** 2 + ((c.pre_t70 - f["pre_t70"]) / s_t70) ** 2
                                 + (A.recent * (c.pre_l4 - f["pre_l4"]) / s_l4) ** 2)
             m = c.sort_values("dist").drop_duplicates("alias").head(A.k)
-            pl = m[KEYS].mean()
+            pl = m[KEYS].mean(); pdays.extend(dict(pool=pool, eid=e.eid, alias=x.alias, day=x.day.date()) for x in m.itertuples())
             r = dict(pool=pool, alias=e.alias, eid=e.eid, src=e.src, other_eid=e.other_eid, held_out=e.alias in held, day=e.day.date(),
                      pre_tir=f["pre_tir"], pre_t70=f["pre_t70"], pre_l4=f["pre_l4"], plc_pre_tir=m.pre_tir.mean(),
                      plc_pre_t70=m.pre_t70.mean(), plc_pre_l4=m.pre_l4.mean(),
@@ -170,6 +170,7 @@ def main():
             rows.append(r)
     R = pd.DataFrame(rows); R.to_csv(OUT / "placebo_events.csv", index=False)
     pd.DataFrame(skipped).to_csv(OUT / "skipped.csv", index=False)
+    pd.DataFrame(pdays).to_csv(OUT / "placebo_days.csv", index=False)     # each event's matched placebo person-days
     log.append(f"{len(R)} events scored, {len(skipped)} skipped; summary below is the scoreboard (additive) list")
     R = R[R.src.str.contains("additive")]
     for lab, d in [("all", R)] + [(f"{p}{' held-out' if h else ''}", R[(R.pool == p) & (R.held_out == h)])
