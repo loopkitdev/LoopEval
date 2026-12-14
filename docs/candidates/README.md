@@ -145,6 +145,7 @@ hash have no surviving traces.
 | [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
+| [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5118,3 +5119,73 @@ qZc1 against qZk is the same within 0.5 mg/dL in every row: ends +9.3 / +11.6, c
   - These windows are a small share of time, so the cohort's TIR at equal lows does not move.
   - Its t<54 falls by about 0.02 points, 0.013–0.016 in the stop share.
   - On safety at preset ends, dose-time ISF is better than D1 on both stacks, and it costs no cohort TIR.
+
+## C68 · Staged carb credit: part of the meal bolus up front, the rest as the carbs appear (situation S4)
+Situation S4 in docs/situations.md: carbs entered with no rise yet and IOB high, RR 1.38 / 1.62 in the field.
+- **What eda's bolus check found** (`docs/handoffs/2026-12-14-project-s3-s4-bolus-vs-recommendation.md`): the meal boluses before
+  these lows were Loop's own recommendation (87% within 5% of it). They were larger than usual, and the carbs did not appear.
+- **What frontier's premise check found** (`docs/handoffs/2026-12-14-frontier-situations-s4-s3-premise.md`): Loop's automatic
+  dosing adds almost nothing before these lows.
+- **So the lever** is the recommendation's full trust in a fresh entry. Design agreed with loopeval, 2026-12-14.
+
+**Mechanism.** Engine 9e495073, branch `frontier/s4-staged-carbs`, flag `--candidate-staged-carbs-upfront f`. It changes one
+input, the carbs credited, at two points:
+- **Meal bolus.** A manual bolus within 30 min of a carb entry's entry time gives f of its carb part, min(bolus, grams / CR). The
+  cut comes off before the IOB passthrough (x − (z − y)), the path own-entries replay uses for the person's boluses. eda's 87%
+  makes this close to the person bolusing a recommendation that counts f of the carbs.
+- **Forecast.** Each meal (its revisions together) is credited to the candidate's forecast at f of its grams.
+  - It is released toward the whole as the carbs appear: credited fraction = f + (1 − f) · min(1, appeared / (f · grams)).
+  - "Appeared" is the positive insulin counteraction effect of each new interval converted to grams (× CR / ISF at the
+    decision), shared by grams across meals still inside their absorption time.
+  - Release stops at the meal's absorption end: unreleased grams are dropped. Carbs that never appear are never credited, so the
+    held-back part gets no automatic insulin either.
+- **Known failure mode** (loopeval): positive ICE also comes from dawn rises, stress and missed basal, so a rise that isn't the
+  meal can release a meal's carbs. Measured below.
+- Without the staged forecast credit, autobolus would give back the cut within one to three cycles (the forecast would still
+  count every gram). The two parts are one candidate.
+- **Smoke** (one autobolus donor, own entries, ×1.00, on v39):
+  - f = 0.6 takes 188 U out of meal boluses over the window. Automatic insulin gives back 111 U.
+  - t<70 4.84 → 3.66, t<54 1.89 → 1.39, time above 180 4.6 → 7.4, TIR 90.5 → 88.9.
+
+**Identity.** With the flag off (and with f = 1 given), engine 9e495073 matches main 3604809b on B's command. Two donors, own
+entries and no entries, ×1.00 (`runs/2026-12-14-s4c/idc.py`): max difference 0 over 36 trace columns on all 8 pairs.
+
+**Arms.** rep_v33 **at ETL v40** (every class-2 arm from now on), each donor's E79 window, trigger body, needs ×0.90–1.10, own /
+half / no entries, per-step BG and IOB kept:
+- **B:** gr2 + slow RC, rerun on v40 as the base.
+- **sB80:** B + `--candidate-staged-carbs-upfront 0.8`.
+- **sB60:** B + `--candidate-staged-carbs-upfront 0.6`.
+
+The no-entries share has no entries, so the arms equal B there by construction. The change acts on the own and half shares.
+
+There is also a trace run at ×1.00 for the situation readings: own entries, all donors, three arms, per-meal release log
+(`STAGED_DUMP`).
+
+**Scoring.**
+1. **Cohort, the same as every arm.**
+   - Per-regime guard, each arm placed on its own dial, placement redone on each of 300 resamples.
+   - Weighted median TIR first (stress, no entries, central), mean beside it.
+   - t<54 and stop-share t<54 on every row, plus the full-share-only placement as a sensitivity row.
+   - The non-inferiority margin is C67's: median ≥ −0.3 and lower bound of the mean ≥ −0.3 against B.
+2. **Inside S4** (own entries, ×1.00, eda's definition on each arm's own trace; windows from the entry):
+   - P(low < 70 / < 54 within 150 min), and IOB when crossing 54;
+   - the worst events (5th percentile of the window minimum, the 10 lowest);
+   - the share of affected donors (≥ 1 S4 low on B) whose S4 lows fall;
+   - all of it for autobolus and temp-basal donors separately (64 and 95 donors on rep_v33).
+3. **Cost where it lands: meals whose carbs appeared** (credited fraction reached 1). Peak and time above 180 over the 4 h
+   after entry, against B on the same entries, by strategy.
+4. **Failure mode.** The share of fully released meals with no meal-shaped rise: CGM never 30 mg/dL above its level at entry
+   within the absorption time.
+
+**The bar** (GOALS.md second track): a clear win inside S4 plus cohort non-inferiority.
+- **A clear win:** S4 lows < 54 and < 70 both fall, and more than half of affected donors improve. Both strategies are reported;
+  the win needs at least one of them, with no harm to the other.
+- **Non-inferiority:** as in item 1.
+
+**Prediction** (from the smoke, not measured on the cohort):
+- S4 lows fall for autobolus donors.
+- Temp-basal donors carry the larger post-meal cost: their automation gives the held-back insulin more slowly.
+- Cohort: likely within the margin for f = 0.8, uncertain for f = 0.6.
+
+**A variant** that scales f by the person's record of carbs that didn't appear is a second step, registered only if a fixed f
+clears the bar inside S4.
