@@ -145,7 +145,7 @@ hash have no surviving traces.
 | [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
-| [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | registered | — |
+| [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5189,3 +5189,67 @@ There is also a trace run at ×1.00 for the situation readings: own entries, all
 
 **A variant** that scales f by the person's record of carbs that didn't appear is a second step, registered only if a fixed f
 clears the bar inside S4.
+
+### C68 result (job 759; rep_v33 ETL v40, engine 9e495073; 5,425 replays, 0 failed)
+**Bar not met.** The S4 part is a clear win: both arms, both strategies. Cohort non-inferiority fails: both arms lose TIR at their
+placement.
+
+**Inside S4** (own entries, ×1.00, each arm on its own S4 steps; `runs/2026-12-14-c68/s4c.py`, `s4c_nat.txt`, `s4c_t50.txt`):
+
+| arm | S4 events | P(< 70) | P(< 54) | event minimum, p5 | 10 lowest | S4 lows < 70 / < 54 (sum over donors) | affected donors improved / worse |
+|---|---|---|---|---|---|---|---|
+| Bv (B on v40) | 3,458 | 18.4% | 4.4% | 54.9 | 27 30 33 36 37 37 37 37 38 39 | 638 / 153 | — |
+| sB80 | 3,185 | 15.1% | 2.8% | 57.5 | 29 35 38 39 40 40 41 41 41 42 | 481 / 89 | 58% / 1% |
+| sB60 | 2,824 | 12.7% | 2.1% | 60.2 | 29 33 40 40 41 41 41 41 43 43 | 358 / 58 | 81% / 0% |
+
+- **Affected donors** are the 107 with at least one S4 low below 70 on Bv.
+- **By strategy:**
+
+  | | autobolus (53 donors) | temp basal (89 donors) |
+  |---|---|---|
+  | S4 lows < 70, Bv → sB80 → sB60 | 248 → 183 → 145 | 390 → 298 → 213 |
+  | S4 lows < 54, Bv → sB80 → sB60 | 89 → 60 → 41 | 64 → 29 → 17 |
+  | affected donors improved, sB80 / sB60 | 57% / 76% | 58% / 85% |
+
+- **On Bv's S4 moments** (the same steps in every arm), sB80 improves exactly 50% of affected donors and sB60 69%.
+- **The worst events barely move:** the lowest S4 minimum is 27 → 29 mg/dL.
+- **Half entries** move the same way, by less: lows below 70 166 → 143 → 118.
+
+**Cost at meals** (own entries, ×1.00, entries ≥ 15 g, 4 h from entry, arm minus Bv on the same entries):
+
+| | sB80 | sB60 |
+|---|---|---|
+| meals whose carbs were credited in full | 56% | 68% |
+| on those: Δpeak | +6.8 [+6.2, +7.4] mg/dL | +12.5 [+11.3, +13.6] |
+| on those: Δtime above 180 | +3.6 [+3.2, +4.0] pp | +6.6 [+5.9, +7.4] pp |
+| on the rest: Δpeak | +5.8 | +10.7 |
+| autobolus: Δpeak / Δt>180 | +7.3 / +3.7 | +12.8 / +6.4 |
+| temp basal: Δpeak / Δt>180 | +6.5 / +3.6 | +12.2 / +6.7 |
+
+- **Prediction wrong:** temp-basal donors do not pay more than autobolus donors.
+- **Failure mode:** of fully released meals, 25.9% (sB80) and 27.2% (sB60) had no rise of 30 mg/dL above the level at entry
+  within the absorption time. Their release was driven by ICE that was not a meal-shaped rise. The rate is 22–24% for
+  autobolus donors and 28–29% for temp-basal donors.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c68.txt`, `replace_c68*.txt`):
+
+| arm (placement) | weighted median TIR vs Bv | mean vs Bv | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bv (×0.968) | 67.66 | — | 0.310 | 0.372 |
+| sB80 (×0.968) | −0.70 [−1.59, +0.82] | −0.90 [−1.15, −0.04] | 0.263 | 0.372 |
+| sB60 (×0.968) | −0.88 [−4.06, +0.76] | −1.66 [−2.08, −0.70] | 0.250 | 0.372 |
+
+- **The stop share binds.** It has no entries, so the staged arms equal Bv there, and every arm is placed at Bv's setting.
+- **The lows saved go unspent:**
+  - full share t<70 2.41 → 2.08 / 1.86, partial share 0.89 → 0.84 / 0.80;
+  - the meal cost remains, as full-share median TIR 77.4 → 75.8 / 74.8.
+- **Sensitivity, full-share-only placement:**
+  - sB80 placed ×1.069: +0.83 [+0.49, +1.06];
+  - sB60 placed ×1.116, outside the dial on 285 of 300 resamples: +1.19 [+0.57, +1.76].
+- **Reading:** in this design the staged credit trades post-meal highs for S4 lows. It pays only if the lows it saves are spent
+  on a stronger setting, which the stop share's lows do not allow.
+
+**E83 on v40** (from this run, no new replays): Bc1 is bit-identical on v40 (handoff 2026-12-14-frontier-v40-preset-end-rescore).
+- Bv − Bc1: median +0.31 [−0.88, +1.10], mean +0.12 [−0.25, +0.81].
+- v39: Bk − Bc1 +0.30 / +0.16.
+- Still null. Full-share-only placement: −0.02 / −0.12 [−0.31, +0.05].
