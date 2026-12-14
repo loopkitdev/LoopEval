@@ -150,6 +150,7 @@ hash have no surviving traces.
 | [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
 | [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
 | [C72](#c72--c71-deployable-form-check-out-of-population-temporal-holdout-simple-gate) | C71's gate in deployable form: one fixed coefficient set on a disjoint broad-bed draw (250 donors); first-half fit scored on second halves (rep_v33); a simple rule gate (recent low, BG 90–140, IOB z ≥ −0.5); history needed | target / situation, learned | done (job 777) | **Bar met out of population and in time.** Fixed gate on 246 unseen broad-bed donors: lows after B's firings −4 % / −8 % with own entries, −6 % / −10 % with none (intervals below 0), worse ≤ 4 %; cohort vs B at equal lows +0.11 [+0.08, +0.15] / +0.24 [+0.15, +0.33]; t<54 0.448 / 0.451 vs 0.451. First-half fit on second halves repeats C71 (own −6 % / −10 %; no entries weak). Simple gate keeps the situation gain at +20 and ~70 % of the equal-lows gain; at +10 with no entries only a third. +20 leads |
+| [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5773,3 +5774,56 @@ donor-clustered intervals. The firings are B's own (Bt0, Bq0, Bs0). The broad be
 - **The size:** +20 leads here, unlike C71, where +10 was safer. On the broad bed, +20 makes no more donors worse (3%) and gains
   more. The rep holdout's no-entry rows (8% / 12% worse, from 26 donors) are the exception.
 - **Next step:** stack it with C70 once additive's S1 twins (job 775) answer C70.
+
+## C73 · Stack: more cautious ISF (C70) + post-low gate at +20 (simple rule, C72)
+The two situation fixes that held up, together on B. Asked by loopeval, 2026-12-14, after additive's S1 twins (job 775):
+- On that body, cautious ISF keeps class 2's protection at preset starts and adds a little: nadir +0.90 [+0.55, +1.27]
+  against class 2, with lows unchanged.
+- Everyday, it costs TIR −0.27 [−0.52, −0.02] there, against replay's tie.
+
+**The two rules, plainly.**
+1. **More cautious ISF** (C70, `--candidate-cautious-isf`):
+   - When Loop predicts how much a past dose will still lower glucose, it uses the less sensitive of two values: the ISF when
+     the dose was given, or the ISF in force now.
+   - The correction it is about to give is sized with the less sensitive of the ISF now and the ISF at the time of the decision.
+   - Effect: at the end of a more-sensitive preset, insulin given during it is no longer over-counted, so Loop does not
+     withhold. At the start of one, insulin given before it is not suddenly counted as stronger.
+2. **Post-low gate, simple rule** (C72, `gate_simple`):
+   - When all of these hold, Loop's correction target is raised by 20 mg/dL:
+     - a low (CGM under 70 for 15 min) ended between 30 min and 6 h ago;
+     - glucose is 90–140 mg/dL and not falling faster than 0.5 mg/dL per min;
+     - insulin on board is not well below the person's usual level (no more than 0.5 SD under their trailing 7-day mean).
+   - The raise fades to 0 over 2 h. Recommendations for manual boluses are unchanged.
+   - It changes only the target Loop doses toward, so the forecast and every later decision agree with it.
+
+**Arms** (rep_v33, ETL v40, needs ×0.90–1.10, own / half / no entries; engine pin-3f810f9a, which contains both flags):
+- Bzs20 = B + cautious ISF + gate (the stack);
+- Bs20 = B + gate, run on rep_v33 for the first time;
+- Bz (C70, job 761) and Bv (C68) are reused;
+- Bs0 / Bzs0 at ×1.00 log the gate's firings in B and in Bz.
+
+5,580 replays.
+
+**Identity:** the smoke reruns Bz on the new engine for 3 donors × own and no entries. The job stops unless it equals C70's
+traces exactly.
+
+**Scoring and bar.** Each part keeps its own bar, and the stack is also judged as one candidate:
+1. **C70's situations** (C70's `sit.py` events and definitions): Bzs20 against Bv and Bz.
+   - At timed preset ends, Δmin is at least halfway from Bv's toward Bc1's.
+   - At schedule drops, it is closer to Bc1 than to Bv.
+   - At S1 starts with IOB ≥ 2 U, it is no worse than Bz. Additive's twins carry the body side here, since replay's body does
+     not change sensitivity in a preset (C70 limit).
+2. **C71's situation:** lows starting within 2 h of the gate's firings in B (Bs0), merged into episodes. Bzs20 and Bs20 against
+   Bv. The interval must sit below 0, with at most 5% of affected donors worse. Report the window's TIR, time above 180 and mean
+   BG.
+3. **Cohort:** non-inferior to Bv under the per-regime guard, with placement redone on each of 300 resamples and C67's margin.
+   Full-share-only and equal-lows rows go beside it. Bz and Bs20 get the same rows.
+4. **Interaction:** Bzs20 − Bv against (Bz − Bv) + (Bs20 − Bv), on the cohort at equal lows and in each situation.
+
+t<54 and stop-share t<54 go beside every row.
+
+**Prediction:**
+- The parts barely overlap: C70 acts around presets and schedule steps, C71 after lows. So the stack should be close to
+  additive.
+- The cohort should come out at about Bs20's gain at equal lows (C72's broad bed +0.17; rep_v33's C71 +0.10–0.13) plus Bz's
+  tie.
