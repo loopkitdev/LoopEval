@@ -720,6 +720,7 @@ class World:
         self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.0   # A4c OFF since L 818 (the reference ran 0.0); 0.5 is Heinemann 2002's (LESSONS 419)
         self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
+        self.plant_overrides: dict = {}                    # minute -> planned overrides the plant sends at their start
         self.loop_iob: list = []                           # (minute, Loop's IOB) from each protocol request
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)
         # per person: Wolpert 2013 measured +42% insulin (mean) after a 60 g-fat dinner; 1 − ρ·60/50 at mean ρ 0.35 gives that,
@@ -834,6 +835,9 @@ class World:
     def _minute(self, pending_actions: list):
         m = self.minute
         ev = self.scenario_at.get(m) if getattr(self, "scenario_at", None) else None
+        if self.plant_overrides and m in self.plant_overrides:
+            for w in self.plant_overrides.pop(m):
+                pending_actions.append(("override", w))
         if isinstance(ev, tuple) and ev[0] == "s1_preset":
             pending_actions.append(("override", ev[1])); ev = None
         if ev == "dislodge":

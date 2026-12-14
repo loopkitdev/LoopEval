@@ -10959,3 +10959,11 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    mid-absorption-ISF path before its start** (job 772: 54 of 10,080 class-2 / d1 pairs dosed differently up to 4.5 h early;
    class 1 never). Send a scenario's preset through the plant protocol at its start (job 773: 10,080 of 10,080 identical).
    Replay exports donors' presets the same way; flagged to algo and frontier for E82/E83.
+
+833. **Planned Temporary Overrides are sent by the plant at their start, not written ahead into the therapy timeline (the
+   L 832 leak; job 774, `runs/2026-12-14-additive-ovlive`).** Overrides that start inside the exported history stay in the
+   timeline; later ones go through the plant protocol at their start minute, already clipped at the next one's start.
+   nr5 defaults, 112 twins x 14 days: class 1 matches the old path to float noise (max |dBG| 2e-9 mg/dL, every outcome
+   equal), so class-1 results and the reference are unchanged; class 2 changes 10 of 112 twins (the ones a planned override
+   used to reach early), cohort TIR 68.49 -> 68.50, t<70 2.99 -> 2.97. Replay's own path is clean on engine 4899779c
+   (algo's direct test); the plant/candidate path or the older pin is with loopeval-replay to find.

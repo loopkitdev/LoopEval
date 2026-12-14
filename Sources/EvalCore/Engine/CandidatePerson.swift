@@ -123,9 +123,13 @@ struct PlantPerson {
                                       targetLo: w.targetLo, targetHi: w.targetHi, indefinite: false,
                                       revisionKey: w.revisionKey, visibleFrom: w.visibleFrom)
             }
+            // A window already listed that starts later (a planned preset the person has not started yet)
+            // supersedes this one only from its start: until then Loop holds this override to its own end,
+            // so the clipped end goes in `end` and the override's own end in `plannedEnd` (as ETL v40).
             let end = min(o.end, ws.filter { $0.start > o.start }.map(\.start).min() ?? o.end)
             ws.append(OverrideWindow(start: o.start, end: end, factor: o.factor,
-                                     targetLo: o.targetLo, targetHi: o.targetHi))
+                                     targetLo: o.targetLo, targetHi: o.targetHi,
+                                     plannedEnd: end < o.end ? o.end : nil))
             therapy.overrideWindows = ws.sorted { $0.start < $1.start }
             overrideCount += 1
         }
