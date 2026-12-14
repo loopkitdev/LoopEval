@@ -150,7 +150,7 @@ hash have no surviving traces.
 | [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
 | [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
 | [C72](#c72--c71-deployable-form-check-out-of-population-temporal-holdout-simple-gate) | C71's gate in deployable form: one fixed coefficient set on a disjoint broad-bed draw (250 donors); first-half fit scored on second halves (rep_v33); a simple rule gate (recent low, BG 90–140, IOB z ≥ −0.5); history needed | target / situation, learned | done (job 777) | **Bar met out of population and in time.** Fixed gate on 246 unseen broad-bed donors: lows after B's firings −4 % / −8 % with own entries, −6 % / −10 % with none (intervals below 0), worse ≤ 4 %; cohort vs B at equal lows +0.11 [+0.07, +0.14] / +0.23 [+0.15, +0.33]; t<54 0.448 / 0.451 vs 0.451. First-half fit on second halves repeats C71 (own −6 % / −10 %; no entries weak). Simple gate keeps the situation gain at +20 and ~70 % of the equal-lows gain; at +10 with no entries only a third. +20 leads |
-| [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | registered | — |
+| [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | done (job 778) | **Bar not met, narrowly.** Each rule keeps its in-situation effect in the stack and the parts add (interaction +0.00 [−0.04, +0.04]): timed preset ends Δmin +9.9 / +12.8 vs B (equal to dose-time ISF), S1 starts no worse than Bz; lows after a recent low −8 % [−32, −10] with own entries. Cohort vs B mean −0.03 [−0.25, +0.23], but median −0.37 (from cautious ISF; Bz −0.39) misses the −0.3 margin; equal lows mean +0.05; t<54 0.308 vs 0.310. No entries: 7 % of affected donors worse |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5827,3 +5827,82 @@ t<54 and stop-share t<54 go beside every row.
   additive.
 - The cohort should come out at about Bs20's gain at equal lows (C72's broad bed +0.17; rep_v33's C71 +0.10–0.13) plus Bz's
   tie.
+
+### C73 result (job 778; rep_v33 ETL v40, engine pin-3f810f9a; 5,580 replays, 0 failed)
+**Bar not met, narrowly, on two parts.**
+- **Cohort median:** the stack carries C70's cohort-median miss: −0.37 against the −0.3 margin. The mean ties.
+- **Gate with no entries:** 7% of affected donors get worse, against the 5% limit.
+- **What works:** each rule does its job in its own situation, and the stack is no worse than either part there. The two parts add
+  with no interaction.
+- **Identity:** Bz on the new engine equals C70's traces exactly (6 / 6). Bz − Bv below reproduces C70's numbers.
+
+**C70's situations** (`runs/2026-12-14-c73/sit70.py`, `sit70_n100.txt`; C70's events and Δmin, donor-clustered intervals):
+
+| events | Bzs20 − Bv, own / none | Bzs20 − Bc1, own / none | Bzs20 − Bz, own / none |
+|---|---|---|---|
+| timed preset ends | +9.9 [+5.1, +17.6] / +12.8 [+9.0, +20.8] | +0.0 / −0.0 | +0.03 / −0.02 |
+| S1 starts, IOB 2–3 U | −1.3 [−3.0, +0.0] / −2.6 [−4.2, −0.9] | −0.5 / −0.5 | −0.07 [−0.26, +0.10] / −0.02 |
+| S1 starts, IOB ≥ 3 U | −1.5 [−2.9, −0.3] / −1.7 [−3.8, +0.1] | +0.8 / +3.5 | −0.09 [−0.25, +0.04] / +0.09 |
+| schedule ISF drops | +2.2 [+1.7, +2.7] / +2.3 | −0.35 / −0.26 | −0.03 / +0.01 |
+
+All three of C70's bars pass on the stack:
+- **Timed ends:** it equals dose-time ISF, all of the harm removed. The bar asked for half.
+- **Schedule drops:** it sits with dose-time ISF.
+- **S1 starts at ≥ 2 U:** it is no worse than Bz.
+- **Where the gate acts:** the gate alone (Bs20 − Bv) moves none of these events by more than 0.2 mg/dL.
+- **Additive's twins:** they carry the start benefit that replay's body cannot show: nadir +0.90 [+0.55, +1.27] against class 2.
+
+**C71's situation** (`sit3.py`, `sit2_c73.txt`). Lows start within 2 h of B's simple-gate firings (Bs0), over the full window.
+Arm minus Bv, donor-clustered intervals:
+
+| entries, arm | lows (Bv total) | h < 70 | h < 54 | affected improve / worse | window TIR / t>180 / mean BG |
+|---|---|---|---|---|---|
+| own, Bz | +2 of 252 (+1%) [−7, +9] | −1.7 (−1%) | −0.8 | 10% / 10% (73) | −0.13 / +0.17 / +0.4 |
+| own, Bs20 | −20 (−8%) [−31, −11] | −14.3 (−9%) | −2.8 (−11%) | 51% / 1% | −0.66 / +1.03 / +2.2 |
+| own, Bzs20 | −20 (−8%) [−32, −10] | −15.7 (−10%) | −3.0 (−12%) | 52% / 3% | −0.77 / +1.17 / +2.5 |
+| none, Bz | 0 of 67 | −0.1 | −0.2 | 0% / 2% (43) | −0.15 / +0.16 / +0.3 |
+| none, Bs20 | −3 (−4%) [−7, +1] | −3.4 (−8%) [−6.2, −1.4] | −0.3 | 33% / 2% | −0.70 / +1.00 / +2.1 |
+| none, Bzs20 | −3 (−4%) [−7, +0] | −3.4 (−8%) [−6.0, −1.2] | −0.5 | 30% / 7% | −0.86 / +1.17 / +2.4 |
+
+- **Preset check:** firings inside an early-ended or indefinite preset, or within 2 h after one, are dropped. The rows are the same
+  within a point. Example: none, Bzs20, −5% [−6, +0], worse 7%.
+- **With own entries** the bar is met.
+- **With no entries** it fails, as in C71: the lows interval reaches 0, and the stack makes 7% worse, against 2% for the gate
+  alone.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c73.txt`, `replace_c73*.txt`,
+`eqlows_c73.txt`, `inter_c73.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bzs20 − Bv (×0.980 vs ×0.968) | −0.37 [−0.47, +0.72] | −0.03 [−0.25, +0.23] | 0.308 vs 0.310 | 0.369 vs 0.372 |
+| Bz − Bv (×0.978) | −0.39 [−0.48, +0.62] | −0.04 [−0.25, +0.17] | 0.309 | 0.370 |
+| Bs20 − Bv (×0.969) | −0.12 [−0.15, +0.12] | −0.00 [−0.07, +0.08] | 0.306 | 0.370 |
+| Bzs20 − Bz | +0.02 [−0.15, +0.18] | +0.00 [−0.04, +0.13] | | |
+
+- **Binding regime:** Bz and the stack bind on the partial share, and B on the stop share.
+- **Full-share-only:**
+  - Bzs20: median +0.11, mean +0.12 [−0.21, +0.39];
+  - Bz: −0.03 / −0.02;
+  - Bs20: −0.08 / +0.12 [+0.03, +0.20].
+- **Equal lows in each entry share** (B at ×0.968):
+  - Bzs20: median −0.29, mean +0.05 [−0.13, +0.26];
+  - Bz: −0.36 / −0.03 [−0.21, +0.16];
+  - Bs20: +0.03 / +0.08 [+0.01, +0.13].
+- **Interaction at equal lows:** the stack minus the sum of the parts is +0.00 [−0.04, +0.04] on the mean and +0.04 [−0.20, +0.22]
+  on the median.
+
+**Reading.**
+- **Separate situations:** the two rules act in different places. Each keeps its in-situation effect in the stack, unchanged, and
+  their cohort effects add.
+- **Where the stack falls short:**
+  - The cohort-median miss comes from cautious ISF: Bz alone is −0.39, the stack −0.37.
+  - The mean ties. The median's interval is wide and lopsided (−0.47 to +0.72), the sign of a weighted median sitting at a gap
+    between donors. That reading is not tested.
+- **The simple gate on rep_v33:** it gains less than C71's fitted gate (equal lows +0.08 against +0.13 for Bp20). This is the
+  C72 broad-bed pattern in a smaller cohort.
+- **For a write-up:**
+  - The stack holds the low guard: t<54 is 0.308 against 0.310, lower in the stop and full shares, +0.004 in the partial share.
+  - Each rule removes a named harm: under-dosing at preset ends, and lows that recur after a low.
+  - Its cohort effect is a tie, not a gain.
+  - With no entries, the gate's 7% worse share is the one bar it breaks.
