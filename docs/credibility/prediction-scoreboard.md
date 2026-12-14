@@ -6,12 +6,10 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 
 **Metrics.** Each person's predicted change (after − before) is compared with their field change.
 
-**Field reference.** The low-side columns (Δt<70, Lows) use the field change net of the matched-placebo
-control change. Low measures drift down on control days too (−1.03 lows per person-week on pilot controls,
-additive 2026-12-14), and that drift is not the edit's. ΔTIR is raw until the matched placebo exists: random
-control dates show no TIR drift (+0.36), but they can't match the selection of editing after a bad stretch.
-The matched placebo is control dates whose pre-window TIR and t<70 match the edits'; eda builds it once, for
-every simulator to use.
+**Field reference.** Every column compares the prediction with the `ref_` columns of
+`natural-experiment-placebo.csv`, not the raw field change. `ref_` is the field change minus the change on matched
+settings-free days from other people. Rows posted before 2026-12-14's reference used the raw field change and are
+marked raw.
 
 | Column | What it is |
 |---|---|
