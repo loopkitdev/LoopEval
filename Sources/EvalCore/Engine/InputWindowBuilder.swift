@@ -302,7 +302,9 @@ struct InputWindowBuilder: Sendable {
         //  • ISF/basal/CR — DailyValueSchedule.applyingOverride(during: activeInterval) applies
         //    the multiplier only over the time-of-day window [start, end], so those DO revert at
         //    the scheduled end within the forecast.
-        // An INDEFINITE active override (end = distantFuture) extends in both.
+        // An INDEFINITE active override extends in both. An active override that ended EARLY
+        // (`plannedEnd` set) reverts its rates at plannedEnd, the end Loop held, not at the
+        // realized `end` it could not know (ETL v40).
         let horizonEnd = t.addingTimeInterval(9 * 3600)
         let ovAtT = applyOv ? OverrideWindow.resolved(therapyTimeline.overrideWindows, at: t) : []
         let gatedTargetWindows: [OverrideWindow] = applyOv ? ovAtT.compactMap { w in
@@ -314,7 +316,12 @@ struct InputWindowBuilder: Sendable {
         } : []
         let gatedRateWindows: [OverrideWindow] = applyOv ? ovAtT.compactMap { w in
             guard w.start <= t else { return nil }
-            guard w.indefinite, t < w.end else { return w }   // ended/definite: [start,end] as-is
+            guard t < w.end else { return w }                  // ended: [start,end] as-is
+            if !w.indefinite {
+                guard let pe = w.plannedEnd, pe > w.end else { return w }   // ran its set duration
+                return OverrideWindow(start: w.start, end: pe,
+                                      factor: w.factor, targetLo: w.targetLo, targetHi: w.targetHi)
+            }
             return OverrideWindow(start: w.start, end: horizonEnd,
                                   factor: w.factor, targetLo: w.targetLo, targetHi: w.targetHi,
                                   indefinite: true)                       // indefinite active → extend
