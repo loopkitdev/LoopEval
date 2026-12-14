@@ -146,6 +146,7 @@ hash have no surviving traces.
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
 | [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
+| [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5253,3 +5254,67 @@ placement.
 - Bv − Bc1: median +0.31 [−0.88, +1.10], mean +0.12 [−0.25, +0.81].
 - v39: Bk − Bc1 +0.30 / +0.16.
 - Still null. Full-share-only placement: −0.02 / −0.12 [−0.31, +0.05].
+**At equal lows** (Pete, 2026-12-14; `perregime/eqlows.py`, 300 resamples with the matching redone each time). Bv is at its guard
+placement, and each staged arm is re-placed to Bv's t<70.
+- **In each entry share separately** (fair reading): about neutral.
+  - sB80: median +0.10 [−0.64, +0.97], mean +0.13 [−0.03, +0.29]; no entries ×0.968, half ×1.001, own ×1.035.
+  - sB60: median +0.10, mean +0.08 [−0.23, +0.37]; half ×1.027, own ×1.080.
+  - The TIR from spending the saved lows about pays for the meal cost.
+- **One cohort dial matched to Bv's total t<70:**
+  - sB80 ×1.018: median +0.80, mean +0.40 [+0.13, +0.63];
+  - sB60 ×1.055: median +1.17, mean +0.57 [+0.20, +0.92].
+  - This keeps the total by moving lows into the no-entry share above current Loop, which the per-regime guard forbids.
+
+## C69 · Targeted staged carb credit: only unusually large meals, or only people whose carbs often don't appear (situation S4)
+C68 met the S4 part of its bar but failed cohort non-inferiority: every meal paid. At equal lows in each entry share, C68 came
+out about neutral. C69 aims the same mechanism at the meals eda's S4 finding points to. Those entries are larger than the
+person's usual (carbs +10% over their median, bolus +0.69 U). Design: loopeval, 2026-12-14.
+
+**Mechanism.** Engine 5f1b4126: C68's flag, with an up-front fraction per meal from `--candidate-staged-carbs-csv`. Everything
+else is as in C68: the bolus cut before the IOB passthrough, release by observed absorption, and release capped at the
+absorption end. Meals are entries ≥ 15 g, grouped by meal time across revisions. A rule needs ≥ 10 of the person's meals in the
+prior 30 days, or the meal is not staged (0.8% of meals).
+- **sBx, size-targeted.** med = the median grams of the person's meals in the 30 days before the entry. If the meal is larger,
+  only the grams above med are staged, at f = 0.6. The meal's fraction is 1 − 0.4 (g − med) / g. An ordinary meal is credited
+  and bolused in full.
+- **sBh, history-targeted.** The whole meal is staged at f = 0.6 if the person's share of no-rise meals in the prior 30 days is
+  ≥ Q. A no-rise meal is one whose CGM never rose 15 mg/dL above the level at entry within 150 min (S4's no-rise test); only
+  meals whose 150 min ended before the entry count.
+  - Q = 0.294, the 75th percentile of that share over all donors' meals before their scored window (61,291 meals, 146 donors).
+  - Everyone else is unchanged.
+
+**Leakage audit.** Both rules read only the person's carb entries and field CGM in [entry − 30 d, entry). Q uses only
+pre-window meals. Computed by `runs/2026-12-14-c69/mkf.py`, which writes the per-meal CSVs and `touch.csv`.
+
+**What each rule touches** (scored-window meals ≥ 15 g, 11,803):
+- sBx: 42.9% of meals, holding back 7.5% of all grams. C68's sB60 held back 40%.
+- sBh: 26.0% of meals, at 64 of 153 donors.
+
+**Identity** (engine 5f1b4126):
+- With the flags off, it equals main 3604809b: max difference 0 over 36 columns, two donors, own entries and no entries.
+- A CSV staging every meal at 0.6 reproduces `--candidate-staged-carbs-upfront 0.6` to 7e-15.
+
+**Arms.** sBx and sBh on B, rep_v33 at ETL v40, each donor's E79 window, trigger body, needs ×0.90–1.10, own and half entries.
+- No entries equals B by construction.
+- The base is C68's Bv (job 759, the same engine path with the flag off).
+- Per-step BG and IOB and the release log are kept at every needs level.
+
+**Scoring.** As C68:
+- the win inside S4 by strategy;
+- cohort non-inferiority against Bv (C67's margin: median ≥ −0.3 and the mean's lower bound ≥ −0.3, at the per-regime guard,
+  placement redone on each resample);
+- t<54 and stop-share t<54;
+- meal cost on meals that appeared, by strategy.
+
+Reported beside the headline:
+- the full-share-only placement;
+- equal lows in each entry share (`perregime/eqlows.py`);
+- the release rate on non-meal rises among targeted meals.
+
+If that rate stays near C68's 26%, the report says whether a third arm releasing only on a meal-shaped rise is worth registering.
+
+**Bar.** As C68: a clear win inside S4 plus cohort non-inferiority.
+
+**Prediction:**
+- sBx: S4 gain small. Most S4 entries are only somewhat above the median, so little is held back. Cohort near neutral.
+- sBh: most of sB60's S4 gain at donors in the top quartile, at about a quarter of the meal cost. Non-inferiority plausible.
