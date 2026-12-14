@@ -87,6 +87,10 @@ burden condition so it can't be met by helping announcers alone.
   for the people who stop announcing fails, even when the people who keep announcing offset
   it (Pete, 2026-12-12). t<54 is reported beside every result, and an unusually large rise in
   it disqualifies a candidate.
+- **One setting per candidate:** a candidate's dial (insulin needs, scale g) is placed once and
+  used in every case and regime, because a person who stops announcing keeps the same algorithm.
+  The regime or case that binds the guard sets it. The stress rows and the burden comparison
+  (central vs no entries) are read at that one setting.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
