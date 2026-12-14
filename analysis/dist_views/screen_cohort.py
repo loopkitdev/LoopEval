@@ -14,12 +14,16 @@ rules the source data forces (each changes who lands where):
     one editing session writes a row per schedule segment touched.
 
 Run:  python3 screen_cohort.py            (needs Databricks credentials)
+      python3 screen_cohort.py --map ~/.loop-eval/rep_v33/alias_map.json \
+          --start 2026-04-01 --end 2026-10-07 --out screen_v33.csv
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -43,9 +47,7 @@ RATE = ("COALESCE(CAST(get_json_object(rate,'$.$numberDouble') AS DOUBLE),"
         "CAST(get_json_object(rate,'$.$numberInt') AS DOUBLE))")
 DUR = ("COALESCE(CAST(get_json_object(duration,'$.$numberLong') AS DOUBLE),"
        "CAST(get_json_object(duration,'$.$numberInt') AS DOUBLE))")
-START, END = 1775088000000, 1782864000000          # 2026-04-02 .. 2026-07-01
-DAYS = (END - START) / 86400000
-SLOTS = (END - START) / 300000.0
+START, END = 1775088000000, 1782864000000          # default 2026-04-02 .. 2026-07-01
 SET_FIELDS = ["basalSchedules", "carbRatios", "insulinSensitivities", "bgTargets",
               "bgSafetyLimit"]
 H = "md5(concat_ws('|', " + ", ".join(
@@ -61,15 +63,31 @@ def _ids() -> dict[str, str]:
     return out
 
 
+def _ms(day: str) -> int:
+    return int(pd.Timestamp(day, tz="UTC").value // 1_000_000)
+
+
 def main() -> int:
-    amap = _ids()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--map", help="one alias map (default: the trait-cohort maps)")
+    ap.add_argument("--start", help="UTC day, inclusive")
+    ap.add_argument("--end", help="UTC day, exclusive")
+    ap.add_argument("--out", default="screen.csv", help="file name under the study's runs dir")
+    a = ap.parse_args()
+    amap = json.loads(Path(a.map).expanduser().read_text()) if a.map else _ids()
+    start = _ms(a.start) if a.start else START
+    end = _ms(a.end) if a.end else END
+    DAYS = (end - start) / 86400000
+    SLOTS = (end - start) / 300000.0
     ids = ",".join(f"'{u}'" for u in sorted(set(amap.values())))
-    W = f"{T} BETWEEN {START} AND {END} AND _userId IN ({ids})"
-    print(f"{len(set(amap.values()))} donor ids, window 90 days")
+    W = f"{T} >= {start} AND {T} < {end} AND _userId IN ({ids})"
+    print(f"{len(set(amap.values()))} donor ids, window {DAYS:.0f} days")
 
     def go(label, q):
-        print(f"  {label}…", flush=True)
+        t0 = time.time()
+        print(f"  {label}…", end="", flush=True)
         d = query(q)
+        print(f" {time.time() - t0:.0f} s", flush=True)
         for c in d.columns:
             if c not in ("_userId", "pump", "sensor"):
                 d[c] = pd.to_numeric(d[c], errors="coerce")
@@ -149,8 +167,8 @@ def main() -> int:
     d["eligible"] = (d["wear"] >= 0.7) & (d["loop_frac"] >= 0.5) & d["tdd"].between(5, 250)
     # The id is an access key: it never reaches a file under runs/.
     out = d.drop(columns=["_userId"])
-    out.to_csv(S.OUT / "screen.csv", index=False)
-    print(f"\nwrote {S.OUT/'screen.csv'}: {len(out)} donors, "
+    out.to_csv(S.OUT / a.out, index=False)
+    print(f"\nwrote {S.OUT / a.out}: {len(out)} donors, "
           f"{int(out['eligible'].sum())} passing the gates")
     return 0
 

@@ -10813,3 +10813,157 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      state as summary rates**: what the generator and replay carry that the twin does not is the donor's actual
      pre-edit glucose and ICE trajectory, not their settings or their 28-day averages. `arm3.py` stays as a tool
      (`ARM_ABSSET`, `ARM_STATE`; both off reproduces `pqe1` bit for bit); nothing is adopted.
+
+826. **Meal-detection headroom (Pete 2026-12-05, ledger O4; jobs 582, 583, 585, 587, 588;
+     `runs/2026-12-05-additive-headroom`).** A plant-side oracle (`behavior.py`: `oracle_k`, `oracle_size`, `oracle_p`,
+     `oracle_fa_day`) enters each meal the person did not enter, k min late, dated to the true start; Loop doses on its
+     own. On the 168 pilot twins × 2 draws, `weight_cal`, no entries: ΔTIR +4.1 / +4.3 at k = 0 (stock / gr2), +2.2 /
+     +2.4 at 30, +0.8 at 90, Δt<70 +0.5 → +0.2; size error up to ±50 % or a typical size is inside the CI from 30 min.
+     Against the needs dial (job 588) at equal Δt<70, detection pays to ~90 min on stock and ~30 min on gr2, whose dial
+     is twice as cheap; eda's detector A loses to the dial on both because of its false alarms (alone: ≈ 0 TIR, +0.3
+     t<70). Body dependence (job 587): meal speed ×0.7 / ×1.4 and insulin potency ×1.3 move ΔTIR ≤ 0.8; potency adds
+     ~0.2 to Δt<70. **Traps met:** the oracle first entered already-announced meals a second time (fixed 512652c0: only
+     `not meal.entered`); an arm script that never created its output dirs ran no arms and exited 0 (578 / 579 → 582 /
+     583); the scorer's `d*` glob caught the body-dependence dirs (`HR_DGLOB`, default `d[0-9]*`). **Limit:** the twins
+     lose 7.8 TIR from today's entries to none, the broad-bed replay 18.8 (E63): every ΔTIR here is a lower bound and
+     the twins' absolute GOALS levels (stress 69.1 stock) are optimistic against E63's 63.9.
+
+827. **Mechanisms as regimes (Pete 2026-12-05, TIDEPOOL-176; jobs 584, 589; `runs/2026-12-05-additive-statelog`).**
+     Held out by person, from CGM and insulin history: the hyperglycemia sensitivity drop (R² 0.88), insulin absorption
+     (0.79) and plasma insulin (0.58) are recoverable; meal appearance, total and post-meal sensitivity, fat sensitivity
+     and EGP partly (0.2–0.5); circadian, day-to-day, menstrual, illness, exercise and life drift not at all; HAAF only
+     between people. Loop's IOB / COB / RC / ICE add ≤ 0.05 R². Loop's own forecast (RMSE 32 / 54 / 88 at 30 / 60 /
+     120 min, reading low by +4.5 / +15 / +34, as in eda's field result) loses 23–39 % of its error to a correction
+     from history; every true state together removes only 3–4 mg/dL more, the best single ones ≤ 1 (meal appearance at
+     30 min, total sensitivity at 60–120, EGP at 60). The forecast headroom is in history, not hidden physiology.
+     `--export-forecast-curve` leaves `truth.bg` bit-identical (112 / 112).
+
+828. **Why the twins lose less to no entries than E63's replay (TIDEPOOL-185; jobs 593, 595, 596;
+     `runs/2026-12-05-additive-headroom/mac`, Mac, the box's pinned engine).** Of the gap (twins 7.8, replay 18.8),
+     about 2.2 was definition: O4's "none" kept the person's corrections and hand-dosed boluses, E63's `fa` drops every
+     user bolus. The new switch `no_user_bolus` (off by default, `world.py`; draws unchanged, actions dropped after the
+     decision, so the gate holds: 0 failures) gives the fully automated twin: 70.8 → 60.2 weighted median, paired −8.5
+     (stock) / −8.0 (gr2), TDD 39.9 → 32.0. The rest is not on the twin, as far as five tests reach. (1) Per event the
+     twins match the field on eda's excursion measure (`unannounced_field.py`): TIR lost to unannounced meal-like rises
+     3.13 against 3.2 weighted, 10.6 against 10.2 in the < 3 boluses/day stratum; rises per day and their size match,
+     the twins peak ~25 min later. (2) For an unannounced rise of a given size, the twins' Loop gives at least the
+     field's extra insulin above schedule over 4 h (in ISF mg/dL: 175 against 150 at a 60–80 rise) with the same
+     return. (3) Ablation, a1 → fully automated, paired: reference −8.46; no glucose-dependent insulin action
+     (`kappa_mult` 0) −8.19; `sg_mult` 0.5 −8.95; `insulin_potency` 1.3 −7.00; `ppr_a` 0 −7.44; `meal_k` 1.4 −8.43.
+     Glucose rises 2.5–3.0 mg/dL per U/day of insulin lost in every arm. Glucose-dependent clearance is NOT the
+     explanation I expected it to be; closing the 0.63 per-unit gap (potency) makes no entries cheaper, not dearer.
+     (4) The person's low-side eating halves (rescue + proactive 30 → 15 g/day), offsetting ~1.5 of the 7 U/day
+     removed. (5) E63's replay keeps insulin flat (43.3 → 42.0 U/day) while mean glucose rises 61 mg/dL; the twins' Loop
+     gives 18 % less with glucose up 18. Unmeasured, stated as the observation it is: the replay counterfactual keeps
+     the donor's realized ICE, which carries no clearance response to the higher glucose it produces. O4's headline on
+     the fully automated person: ΔTIR +4.8 / +4.5 at k = 0, +3.2 / +2.7 at 30, +2.1 / +1.6 at 60, +1.3 / +0.7 at 90
+     (stock / gr2); over the needs dial +2.0 / +1.7, +0.9 / +0.6, +0.2 / −0.3, −0.1 / −0.1. **Trap met:** an arm
+     queued on another machine "for speed" (10 min assumed, 2 min actual) splits arms from their control; time one arm
+     before splitting. Scorers: `nub_score.py`, `dial_ablate.py`, `field_excins.py`, `twin_excins.py`.
+
+829. **On replay's change scoreboard the twins size the low tail of an EDIT about right and overstate a strategy
+     SWITCH's low tail far less than replay, although near lows they defend LESS than their donors** (TIDEPOOL-221 /
+     224, job 663, `runs/2026-12-10-additive-scoreboard/`). Each scoreboard event's nr5 twin (`templates_pilot_resid_nr2`,
+     tree def15a04, `arm3.py` relative settings / forced strategy, 3 seeds, days 2–14 of CGM) for 113 of 123 events
+     (10 donors have no template); replay v3 restricted to the same 113. Two size measures, 1 = right:
+     the scoreboard's coefficient (field change on predicted, need shift as covariate) and the DIRECTION CONTRAST
+     (field mean difference between the two directions ÷ predicted), with a 90% bootstrap interval.
+     | edits (75) | coef add / replay | r add / replay | contrast add / replay |
+     |---|---|---|---|
+     | TIR | 0.59 / 1.14 | 0.32 / 0.50 | 2.29 / 2.17 |
+     | p50 | 0.66 / 0.81 | 0.43 / 0.50 | 1.58 / 1.40 |
+     | p2 | 0.54 / 0.28 | 0.36 / 0.29 | 0.77 [0.06, 1.50] / 0.47 |
+     | t70 | 0.37 / 0.26 | 0.25 / 0.33 | **1.36 [0.65, 2.41] / 0.63** |
+     Switches (38): contrast t70 0.14 / 0.04, p2 0.26 / 0.08, p50 0.95 / 0.67 — both overstate the switch low tail,
+     replay ~3–4x more; the twins' switch middle is right-sized. (1) **The coefficient mixes rank with size**: it is
+     about size x r x (field SD / predicted SD), so at r 0.25 a right-sized tool reads ~0.4. The twins' edit t70
+     coefficient 0.37 sits beside a contrast of 1.36 (L 821's structural 1.40 on 580 e-pool edits, the same answer);
+     quote the contrast for size, r for ranking. (2) Ranking: the twins trail replay on every edit row but p2, as in
+     L 824. (3) **Near lows** (eda's `near_lows.py` definitions, unchanged, on 168 nr5 twins x 28 d from job 561,
+     paired on 76 donors): of fast falls through 90, cross 70 45% vs donors 40%; held by an unlogged ICE rise 21% vs
+     30% (0.40 vs 0.51 of held); held with no rise 18% vs 14%; crossings with logged carbs 30% vs 22%; ICE onset +20
+     vs +20 min; low duration 25 / 60 vs 20 / 49 min (median / p90). The unlogged-hold share is not carried from the
+     donor (twin-donor rho 0.11) and is not even a stable trait within a twin (split-half 0.12, donors 0.66), as L 822
+     found for the pre-emptive draws. So the twins' sized low tail does NOT come from a stronger behavioral defense;
+     which part of the body supplies it is not measured here. Script trap: concurrent seeds of one event shared
+     `template.csv` and 28 of 678 runs read it half-written; `arm3.py` now writes `template_<seed>.csv`.
+
+830. **The twins' strategy-switch miss is not in the insulin path; the twins get the switch's delivery right and turn
+   it into too many lows (TIDEPOOL-221, for loopeval; research's micro-bolus handoff; `runs/2026-12-10-additive-microbolus`,
+   on job 663's sb1 arms, tree def15a04).** (1) **Open loop, known answer.** Each switch event's temp-basal twin (38
+   events x 3 seeds = 114) re-run with LoopEval's delivered stream replayed into a fresh World, no controller, the
+   automatic units of every 30-min block re-spaced at equal units (manual boluses unchanged; `openloop.py`). Against a
+   flat 30-min basal, t<70 points [90% CI, bootstrap over events]: 6 equal micro-boluses -0.39 [-0.58, -0.22], one
+   bolus at block start -0.37, one 5-min basal at block start -0.21 [-0.34, -0.07]. All toward FEWER lows, none
+   toward the switch's +. Two components carry the micro-bolus number: `dose_beta` (a 0.1 U bolus depot absorbs
+   (0.1/15)^-0.1 = 1.65x faster; off: -0.17) and pump bolus noise (Omnipod `bolus_c` 0.12/sqrt(U) is a 38% sd on a
+   0.1 U bolus; off with `dose_beta`: micro +0.05 [-0.04, +0.13], TIR -0.23 [-0.61, +0.14]: the known answer, ~0).
+   The front-loaded 5-min arm stays -0.16 [-0.27, -0.07] with both off: the stream is glucose-adapted, so delivering
+   a block's units earlier answers the glucose sooner; the flat 30-min arm is itself 0.25 worse than the stream's own
+   5-min timing. (2) **Neither component reaches the closed loop.** LoopEval hands the plant each step's automatic
+   delivery, automatic bolus included, as one 5-min TEMP-BASAL segment (`ClosedLoopSimulator.swift`, the
+   counterfactual dose append, kept that way for Loop's IOB accounting): the plant's autobolus arm received 256 U of
+   basal against the temp arm's 214 and the same ~100 boluses (all the person's own). So the twins' body never sees
+   an automatic bolus as a bolus; `dose_beta` and bolus noise act only on manual boluses. Physiologically right
+   (a pump's basal is pulses too, Jahn 2013; research handoff). (3) **Closed loop at matched people** (sb1, autobolus
+   arm minus temp arm, 38 events): automatic +4.6 U/day [+3.7, +5.6] (field, eda's 41 switches, temp window vs
+   autobolus window: +4.9; replay +2.7); manual -1.24 (field -1.19 median); total ratio 1.074 (field 1.054). Shape of
+   automatic delivery: CV of units per 1-h window +0.23 (field +0.20, replay +0.22), 2-h +0.12 (+0.10), 3-h +0.07
+   (+0.05), share in the top 10% of hours +0.068 (+0.059). Mean glucose -7.2 (field -6.9). t<70 **+0.35** [+0.22,
+   +0.48] against the field's +0.05 and replay's +1.23 on the same events. The twins deliver what the field delivers,
+   with the same sub-hour and hourly concentration, and get the level change right; the extra, more concentrated
+   insulin then makes lows the field doesn't have. That is the near-low defense deficit of L 829 (unlogged holds 0.40
+   vs 0.51 of held falls), not the dose. The twins' temp-arm level of concentration sits above the field's (CV 1 h
+   0.77 vs 0.71), a level offset, not a switch effect. (4) **Bug found and fixed**: `Depot` was a value-compared
+   dataclass, so `infuse`'s `dep not in self.depots` dropped a second same-rate bolus given before the first one's
+   insulin arrived; its units never reached plasma. Only `dose_cv` 0 repeats rates (a micro arm read +43 mg/dL);
+   `eq=False` fixes it, and 456 production-setting runs are unchanged by it.
+
+831. **Insulin's apparent strength by glucose band, and a liver-suppression fade below Gb: the twins already carry the
+   confound Pete described, and fading the liver arm at lows is declined (TIDEPOOL-233; job 721 on simbox;
+   `runs/2026-12-11-additive-isf-by-glucose`, tree fcc0f0db + `fade.patch`).** (1) **Apparent ISF by band** (`isfband.py`:
+   30-min quiet blocks, within person x band slope of glucose change on insulin absorbed x settings ISF, relative to
+   100-130, person bootstrap). Donors 0.22 / 0.80 / 1.00 / 1.29 / 1.37 / 1.20 / 0.69 for 40-80 ... 250-400; twins
+   0.49 / 0.73 / 1.00 / 1.14 / 1.06 / 0.95 / 1.25. With truth: removing carb appearance alone takes the twins' 40-80 band
+   0.49 -> 1.05 (rescue carbs make insulin look weak at lows); removing carbs and scaling by the sensitivity state
+   recovers the body's chemistry (1.09 ... 1.57 against chem 0.90 ... 1.48). The sensitivity state falls 1.18 -> 0.53
+   from the lowest to the highest band (post-prandial, fat, circadian, lifestyle components; `si_hyper` small), so true
+   strength (chem x si) is nearly flat, 0.99 -> 0.82: the confound is in the twins and cancels the chemistry. Twins match
+   the field from 80 to 250; below 80 and above 250 the twins' insulin looks ~2x stronger than the field's, and on
+   donors rescue, counter-regulation and chemistry cannot be told apart. (2) **`egp_low_fade` 1** (below Gb, insulin's
+   suppression of EGP above basal scales by G/Gb; off by default, calibration-neutral; G1 bit-identical at 0, G2 112/112
+   people differ). 10 paired draws: tier 1 +0.066 [+0.053, +0.081] worse, score +0.033 [+0.027, +0.041] worse; lows/day
+   -0.17, t70 -0.35 [-0.44, -0.25], t54 -0.10, TIR +0.68 [+0.20, +1.19]: the twins' lows were already at the donors'
+   (0.98 vs 1.08 per day, t70 1.70 vs 1.67) and the fade takes them below (0.81, 1.36, t54 0.09 vs 0.22). Change half
+   (e pool, level-adjusted, field = 1.0): TIR **1.19**, t70 1.71, t54 1.76, mean 1.21 against the control's 1.04 / 1.40 /
+   1.03 / 1.10: breaks the 1.13 rule. Draw 1000's apparent strength at 40-80 moves 0.49 -> 0.34 (toward 0.22) but 80-100
+   moves 0.73 -> 0.57, past the donors' 0.80. **Declined**: weaker insulin at lows buys the field's apparent-ISF shape
+   by losing the lows the twins already match and damping the response to settings changes. The field's weak apparent
+   insulin below 80 is better read as rescue and defense behavior on top of a nearly flat true strength. Code not kept;
+   the patch is in the run dir.
+
+832. **Situation S1 on the twins: a walk with a 75% preset after a bolused lunch; the walk makes the low and the preset
+   recovers about a tenth of it under every controller (TIDEPOOL-277, for project's situations track; jobs 772, 773;
+   `runs/2026-12-13-additive-s1`; handoff `2026-12-14-project-frontier-s1-additive.md`).** `scenario_s1` (off by default):
+   day-4 lunch of U x CR g, entered, bolused with exactly U units (a calculator bolus does not set IOB: Loop's recommendation
+   was ~0 after a recent low); GAP min later a 45-min 4-MET walk and a 75% preset for 2 h; the twin's other plans in the window
+   are cleared in every arm. 168 twins (tmpl_cycle), exercise-faithful setting, U 1-6, GAP 30/60/90, c1 / c2 / d1 (class 1 +
+   mid-absorption ISF), plus no-preset and (c1) no-walk arms. (1) The walk against no walk: nadir -7 to -16 mg/dL (more with
+   IOB), t<70 +0.8 to +3.0, t<54 +0.04 to +0.41. (2) The preset: nadir +0.9 to +1.5, t<70 -0.04 to -0.40, t<54 never up, in all
+   three controllers. Loop's only move is to withhold: with no preset it is already at zero temp ~40% of the next 2 h, and the
+   preset withholds 0.4-0.5 U more (d1 raises the zero share to 0.55-0.62, the units are the same). (3) d1 against c1 with the
+   preset: nadir +0.4 to +0.9, t<54 mixed (+0.15 at ~2 U); c2 against c1: no consistent sign. So a fix at the preset start
+   through the forecast or ISF has ~1 mg/dL of room on this body; frontier's arithmetic (class 1 misses ~50 mg/dL of forecast
+   drop at 3 U) does not become nadir, because the bolus is already in. Absolute lows are worst at the smallest lunches (IOB
+   here comes with covering carbs). (4) **Trap: a planned override written into the export's therapy timeline leaks into the
+   mid-absorption-ISF path before its start** (job 772: 54 of 10,080 class-2 / d1 pairs dosed differently up to 4.5 h early;
+   class 1 never). Send a scenario's preset through the plant protocol at its start (job 773: 10,080 of 10,080 identical).
+   Replay exports donors' presets the same way; flagged to algo and frontier for E82/E83.
+
+833. **Planned Temporary Overrides are sent by the plant at their start, not written ahead into the therapy timeline (the
+   L 832 leak; job 774, `runs/2026-12-14-additive-ovlive`).** Overrides that start inside the exported history stay in the
+   timeline; later ones go through the plant protocol at their start minute, already clipped at the next one's start.
+   nr5 defaults, 112 twins x 14 days: class 1 matches the old path to float noise (max |dBG| 2e-9 mg/dL, every outcome
+   equal), so class-1 results and the reference are unchanged; class 2 changes 10 of 112 twins (the ones a planned override
+   used to reach early), cohort TIR 68.49 -> 68.50, t<70 2.99 -> 2.97. Replay's own path is clean on engine 4899779c
+   (algo's direct test); the plant/candidate path or the older pin is with loopeval-replay to find.

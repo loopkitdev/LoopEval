@@ -1,0 +1,185 @@
+"""Per-donor inputs for a replay cohort run: window, deployed-config pieces, body ISF, band k, Loop Adaptive inputs.
+
+Every function takes the export root (a directory of per-donor exports, e.g. ``~/.loop-eval/rep_v33/full``) explicitly.
+
+- ``COMMON``: the flags every frontier replay carries: candidate counterfactual with inferred sensitivity, counter-regulation
+  at 54 (gain 0.4, max 8), 5-min stale-CGM guard, stock-Loop class 1 (no mid-absorption ISF, no gradual-transitions gate,
+  legacy RC decay), and the person's manual boluses replayed verbatim.
+- The patient's insulin curve is clamp-like: custom 360 min, peak ``PEAK[insulin(root, a)]`` (100 rapid-acting, 90
+  fiasp / lyumjev). The controller keeps its own curve.
+- ``window``: the last 28 full days of glucose, ending no later than the last day Loop was dosing.
+- ``sigma5``: the causal EWMA std of the 5-min glucose increment, median over a span (band k = min(1, 6.7 / sigma5)).
+- ``tdd``: mean daily insulin over complete UTC days in the 14 before a time, the scheduled basal filling basal-record gaps.
+  Body ISF = 1266.76 / TDD^0.902.
+- ``rc_mode``: RC mode by era (``rc_mode.csv``), the majority over the window, else the screen's ``config.csv`` ``rc``.
+- ``loop_adaptive_inputs``: Loop Adaptive's background rate (median hourly automatic delivery) and set point (mean CGM)
+  over the 14 days before a time.
+"""
+from __future__ import annotations
+
+import json
+import os
+from collections import Counter
+
+import numpy as np
+import pandas as pd
+
+COMMON = ("--candidate-counterfactual --candidate-infer-sensitivity --counter-reg-onset 54 --counter-reg-gain 0.4 "
+          "--counter-reg-max 8.0 --cgm-stale-guard-min 5 --no-mid-absorption-isf --no-gradual-transitions-gate "
+          "--legacy-rc-decay --no-candidate-manual-bolus-from-recommendation --no-candidate-iob-adjust-manual-boluses").split()
+PEAK = {"rapidActingAdult": 100, "fiasp": 90, "lyumjev": 90}
+
+
+def iso(t) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load(root, a, k):
+    d = json.load(open(f"{root}/{a}/{k}.json"))
+    return d if isinstance(d, list) else d.get(k, d)
+
+
+def insulin(root, a) -> str:
+    """the donor's most-recorded insulin type"""
+    return Counter(x.get("insulinType") for x in load(root, a, "doses")).most_common(1)[0][0]
+
+
+def patient_curve_flags(root, a) -> list:
+    return ["--patient-insulin-model", "custom", "--custom-insulin-duration-min", "360", "--custom-insulin-peak-min",
+            str(PEAK[insulin(root, a)])]
+
+
+def glucose(root, a) -> pd.Series:
+    g = pd.DataFrame(load(root, a, "glucose"))
+    g["t"] = pd.to_datetime(g.get("startDate", g.get("date")), utc=True, format="mixed")
+    return g.set_index("t").quantity.sort_index()
+
+
+def window(root, a, days=28, endcap=True):
+    """(w0, w1): the last `days` full days of glucose. With endcap, ending no later than the day after the last decision that is
+    not a no-dose guard: some donors keep CGM after they stop looping, and a window over those days has no dosing."""
+    w1 = glucose(root, a).index.max().floor("D")
+    if endcap:
+        d = pd.read_csv(f"{root}/{a}/decision_times.csv", usecols=["t", "no_dose_guard"])
+        d = d[d.no_dose_guard.fillna(0) == 0]
+        if len(d):
+            w1 = min(w1, (pd.to_datetime(d.t, utc=True, format="mixed").max() + pd.Timedelta(days=1)).floor("D"))
+    return w1 - pd.Timedelta(days=days), w1
+
+
+def sigma5(root, a, w0, w1) -> float:
+    """median over [w0, w1) of the causal EWMA std of the 5-min glucose increment (26-min half-life, variance floored at
+    2 x 1.4^2), on the 5-min grid (snapped), as the engine computes it"""
+    g = glucose(root, a)
+    g = g[(g.index >= w0 - pd.Timedelta(hours=6)) & (g.index < w1)]
+    s = g.groupby(g.index.round("5min")).mean().asfreq("5min")
+    d = s.diff(); lam = 0.5 ** (5 / 26)
+    v = (d ** 2).ewm(alpha=1 - lam, ignore_na=True).mean().clip(lower=2 * 1.4 ** 2)
+    v = v[(v.index >= w0) & d.notna()]
+    return float(np.sqrt(v.median())) if len(v) > 288 else np.nan
+
+
+def segs(L) -> pd.DataFrame:
+    s = pd.DataFrame(L)
+    s["s"] = pd.to_datetime(s.startDate, utc=True, format="mixed"); s["e"] = pd.to_datetime(s.endDate, utc=True, format="mixed")
+    return s.sort_values("s").reset_index(drop=True)
+
+
+def _basal_gap_fill(sch, b, lo, hi):
+    """(start, end, units) of scheduled basal over the gaps between consecutive basal records in [lo, hi)"""
+    out = []
+    edges = [lo] + [x for p in zip(b.s, b.e) for x in p] + [hi]
+    for x0, x1 in zip(edges[0::2], edges[1::2]):
+        x0, x1 = max(x0, lo), min(x1, hi)
+        if x1 <= x0:
+            continue
+        for _, r in sch[(sch.e > x0) & (sch.s < x1)].iterrows():
+            s0, s1 = max(r.s, x0), min(r.e, x1)
+            out.append((s0, s1, (s1 - s0).total_seconds() / 3600 * r.value))
+    return out
+
+
+def tdd(root, a, w0) -> float:
+    """mean daily total insulin over complete UTC days in the 14 before w0: bolus + basal volumes, the scheduled basal rate
+    filling gaps between basal records (a gap = scheduled basal running)"""
+    L = load(root, a, "doses")
+    if not L:
+        return np.nan
+    D = segs(L); D = D[(D.e > w0 - pd.Timedelta(days=14)) & (D.s < w0)]
+    if not len(D):
+        return np.nan
+    sch = segs(load(root, a, "therapy")["basal"])
+    lo, hi = w0 - pd.Timedelta(days=14), w0
+    fill = [(s0, u) for s0, _, u in _basal_gap_fill(sch, D[D.deliveryType != "bolus"].sort_values("s"), lo, hi)]
+    X = pd.DataFrame([(r.s, r.volume) for r in D.itertuples()] + fill, columns=["t", "u"]); X["day"] = X.t.dt.floor("D")
+    days = pd.date_range(lo.ceil("D"), hi.floor("D"), freq="D", inclusive="left")
+    g = X.groupby("day").u.sum().reindex(days).dropna()
+    return float(g.mean()) if len(g) >= 5 else np.nan
+
+
+def body_isf(t) -> float:
+    """calculated body ISF from TDD (1266.76 / TDD^0.902); NaN under 5 U/day"""
+    return 1266.76 / t ** 0.902 if t == t and t >= 5 else np.nan
+
+
+def rc_mode(rcm: pd.DataFrame, cfg: pd.DataFrame, a, w0, w1) -> str:
+    """RC mode by era (rc_mode.csv indexed by alias, column eras 'mode MM-DD..MM-DD; ...'): the std / ircc era covering most
+    of [w0, w1); else cfg's rc column; else std"""
+    cover = {}
+    if a in rcm.index and isinstance(rcm.eras[a], str):
+        for era in rcm.eras[a].split(";"):
+            mode, span = era.strip().split(" ")
+            if mode not in ("std", "ircc"):
+                continue
+            d0, d1 = (pd.Timestamp(f"{w0.year}-{x}", tz="UTC") for x in span.split(".."))
+            ov = (min(w1, d1 + pd.Timedelta(days=1)) - max(w0, d0)).total_seconds()
+            if ov > 0:
+                cover[mode] = cover.get(mode, 0) + ov
+    if cover:
+        return max(cover, key=cover.get)
+    return cfg.rc[a] if a in cfg.index else "std"
+
+
+def screen_json(screen_dir, name) -> dict:
+    """a screen's per-donor json (donor_extra_flags.json, controller_curves.json), '_' keys dropped; {} if absent"""
+    p = os.path.join(screen_dir, name)
+    return {k: v for k, v in json.load(open(p)).items() if not k.startswith("_")} if os.path.exists(p) else {}
+
+
+def loop_adaptive_inputs(root, a, w0) -> dict:
+    """Loop Adaptive's per-person inputs over the 14 days before w0 (adaptive's definition): basal_hat = median over clock
+    hours of automatic delivery (basal incl. scheduled gap fill + automatic boluses; manual left out) across complete UTC
+    days; bg_hat = mean CGM (needs > 5 days of readings)."""
+    lo = w0 - pd.Timedelta(days=14); out = {"basal_hat": np.nan, "bg_hat": np.nan}
+    try:
+        D = segs(load(root, a, "doses")); D = D[(D.e > lo) & (D.s < w0)]
+        sch = segs(load(root, a, "therapy")["basal"])
+        bs = D[D.deliveryType != "bolus"].sort_values("s")
+        rows = _basal_gap_fill(sch, bs, lo, w0)
+        for q in bs.itertuples():
+            rows.append((max(q.s, lo), min(q.e, w0), q.volume * (min(q.e, w0) - max(q.s, lo)) / max(q.e - q.s, pd.Timedelta(seconds=1))))
+        for q in D[(D.deliveryType == "bolus") & (D.automatic == True)].itertuples():   # noqa: E712
+            rows.append((q.s, q.s, q.volume))
+        hrs = pd.date_range(lo.ceil("D"), w0.floor("D"), freq="h", inclusive="left"); u = pd.Series(0.0, index=hrs)
+        for s0, s1, v in rows:   # spread each record's volume over the clock hours it spans
+            if s1 <= s0:
+                h = s0.floor("h")
+                if h in u.index:
+                    u[h] += v
+                continue
+            for h in pd.date_range(s0.floor("h"), s1, freq="h"):
+                a0, a1 = max(s0, h), min(s1, h + pd.Timedelta(hours=1))
+                if a1 > a0 and h in u.index:
+                    u[h] += v * (a1 - a0) / (s1 - s0)
+        if len(u) >= 5 * 24:
+            out["basal_hat"] = float(u.median())
+    except Exception as e:   # noqa: BLE001
+        out["err"] = str(e)[:200]
+    try:
+        g = pd.DataFrame(json.load(open(f"{root}/{a}/glucose.json")))
+        g["t"] = pd.to_datetime(g.startDate, utc=True, format="ISO8601"); g = g[(g.t >= lo) & (g.t < w0)]
+        if len(g) > 288 * 5:
+            out["bg_hat"] = float(g.quantity.astype(float).mean())
+    except Exception as e:   # noqa: BLE001
+        out["err_g"] = str(e)[:200]
+    return out

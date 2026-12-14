@@ -25,7 +25,7 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-from .behavior import Behavior, sample_behavior_traits
+from .behavior import Behavior, Meal, sample_behavior_traits
 from .device import Pump, SiteTraits
 from .exercise import Exercise
 from .modulators import Modulators, sample_mod_traits
@@ -238,7 +238,7 @@ class World:
                 self.mod_traits.circ_swing = enable["circ_swing"]
                 self.mod_traits.circ_low = float(np.clip(1.0 - enable["circ_swing"] * (1.0 - self.mod_traits.circ_raw), 0.4, 1.0))
         self.enable = dict(exercise=True, site_failure=True, pump_faults=True, compression=True, behavior_defense=True, graze=True,
-                           perfect_person=False, fat=True, lipohypertrophy=True)
+                           perfect_person=False, fat=True, lipohypertrophy=True, no_user_bolus=False)
         if enable: self.enable.update({k: v for k, v in enable.items() if k in self.enable and isinstance(v, bool)})
         if enable and enable.get("si_var_own"):
             # the residual in a form insulin acts on (LESSONS 543): the intraday log-SI OU (B4 slot), its size per person from
@@ -720,6 +720,8 @@ class World:
         self.flow_sd = float(enable["flow_sd"]) if enable and _num(enable.get("flow_sd")) else 0.0   # A4c OFF since L 818 (the reference ran 0.0); 0.5 is Heinemann 2002's (LESSONS 419)
         self.flow_tau = float(enable["flow_tau"]) if enable and _num(enable.get("flow_tau")) else 60.0
         self._flow_rng = np.random.default_rng(int(person.seed) + 4421); self._flow_z = 0.0; self._flow_last = None
+        self.plant_overrides: dict = {}                    # minute -> planned overrides the plant sends at their start
+        self.loop_iob: list = []                           # (minute, Loop's IOB) from each protocol request
         self.sent_overrides: list = []                     # reactive Temporary Overrides sent to LoopEval (plant-sent)
         # per person: Wolpert 2013 measured +42% insulin (mean) after a 60 g-fat dinner; 1 − ρ·60/50 at mean ρ 0.35 gives that,
         # with a wide individual spread (evidence/01 §6.3). U(0, 0.35) gave the median person half of it (LESSONS 46)
@@ -794,10 +796,50 @@ class World:
             self.scenario_at[d0 + 14 * 60] = "dislodge"      # no insulin reaches the tissue until the person changes the site
         if enable.get("scenario_sensor_fault"):
             self.scenario_at[d0 + 2 * 60] = "false_low"      # 45-min false low of 40 mg/dL at 02:00 (a compression-type dip)
+        if enable.get("scenario_s1"):
+            self._scenario_s1(enable, d0)
+
+    def _scenario_s1(self, enable: dict, d0: float):
+        """Situation S1 (docs/situations.md): a lunch with its full calculator bolus, then `s1_gap` min later a walk
+        (`s1_mets` METs for `s1_ex_min` min, through the evidenced exercise component) and, unless `s1_preset` is 1, a
+        Temporary Override at that factor for `s1_pre_h` h starting with the walk. The lunch is s1_u x CR grams, entered,
+        and bolused with exactly s1_u units, which sets the IOB at the start. Everything else the person
+        had planned from 90 min before lunch to 4 h after the start is cleared in every arm, so arms that differ only
+        in `s1_preset` are identical until the start. Off by default."""
+        g = lambda k, d: float(enable[k]) if _num(enable.get(k)) else d
+        t0 = d0 + g("s1_hour", 12.5) * 60.0
+        start = t0 + g("s1_gap", 60.0)
+        lo, hi = t0 - 90.0, start + 240.0
+        clear = ("eat_meal", "enter_meal", "free_bolus", "walk", "graze", "exercise", "ex_carbs")
+        old = [a[1] for (t, a) in self.beh.planned if a[0] == "eat_meal" and a[1].kind == "meal" and lo <= t <= hi]
+        self.beh.planned = [(t, a) for (t, a) in self.beh.planned if not (a[0] in clear and lo <= t <= hi)]
+        self.beh.overrides = [w for w in self.beh.overrides if w["end"] <= lo or w["start"] >= hi]
+        grams = g("s1_u", 3.0) * float(self.person.settings["cr"])
+        fat_g = old[0].fat / old[0].grams * grams if old and old[0].grams > 0 else 0.0
+        pro_g = old[0].protein / old[0].grams * grams if old and old[0].grams > 0 else 0.0
+        # entered at its true size, and bolused with s1_u units by hand: Loop's own recommendation at the entry can be
+        # ~0 (a recent low, its forecast), so a calculator bolus does not set the IOB the scenario is about
+        meal = Meal(t0, grams, "meal", 1.0, grams, t0, None, fat_g, pro_g)
+        metmax = float(self.beh_traits.metmax)
+        inten = min(1.0, max(0.0, (g("s1_mets", 4.0) - 1.0) / max(metmax - 1.0, 1.0)))
+        self.beh.planned += [(t0, ("eat_meal", meal)), (t0, ("enter_meal", meal)), (t0, ("free_bolus", g("s1_u", 3.0))),
+                             (start, ("exercise", start, g("s1_ex_min", 45.0), inten, 0.0))]
+        self.beh.planned.sort(key=lambda x: x[0])
+        fac = g("s1_preset", 0.75)
+        if abs(fac - 1.0) > 1e-9:
+            # sent to Loop at its start through the plant protocol, as a person starts a preset. Written into the export's
+            # therapy timeline instead, the mid-absorption-ISF path read it up to 4.5 h early (54 of 10,080 pairs, job 772)
+            self.scenario_at[start] = ("s1_preset", dict(start=start, end=start + 60.0 * g("s1_pre_h", 2.0), factor=fac))
+        self.s1 = dict(t0=t0, start=start, grams=grams, inten=inten, factor=fac)
 
     def _minute(self, pending_actions: list):
         m = self.minute
         ev = self.scenario_at.get(m) if getattr(self, "scenario_at", None) else None
+        if self.plant_overrides and m in self.plant_overrides:
+            for w in self.plant_overrides.pop(m):
+                pending_actions.append(("override", w))
+        if isinstance(ev, tuple) and ev[0] == "s1_preset":
+            pending_actions.append(("override", ev[1])); ev = None
         if ev == "dislodge":
             self.pump.dislodge_at = m
         elif ev == "false_low":
@@ -1076,11 +1118,19 @@ class World:
             self.pump.command(s + lag, e2, units, bolus=(typ == "bolus"))
         if state:
             self.loop_state.update({k: v for k, v in state.items() if v is not None})
+            if state.get("iob") is not None:
+                self.loop_iob.append((t0, float(state["iob"])))        # Loop's own IOB at each decision (S1 binning)
         carbs, boluses, overrides = [], [], []
+        # no_user_bolus (off by default): the person gives no bolus of any kind (meal, correction, hand-dosed, top-up, split),
+        # LoopEval's --no-user-boluses on the plant side, so a no-entry arm matches E63's fully automated case. The person's
+        # draws are unchanged (actions are dropped after the decision), so the arm pairs with its control.
+        nub = bool(self.enable.get("no_user_bolus"))
         while self.minute <= t1:
             acts: list = []
             self._minute(acts)
             for a in acts:
+                if nub and a[0] in ("bolus", "bolus_units", "bolus_min", "split_units"):
+                    continue
                 if a[0] == "carb":
                     carbs.append(dict(t=ts(a[1]), grams=float(a[2]), absorption_s=float(a[3])))
                     self.entries.append((a[1], a[2], a[3]))
