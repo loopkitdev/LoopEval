@@ -4454,3 +4454,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     fix belongs in what the gain stands in for: the missing level response the base recipe added as a
     post-training gain (L241). That would be a training-side replacement for it, registered before running. The
     meal-rate excess (+23%) is the other candidate, and the L275/276 meal-start work already covers it.
+
+    **Gain split (2026-12-14).** Same breakdown, same 336 windows, trainings 0/1. Mu at gain 1.0 (the archived
+    `…muig1pB…` runs, extracted from the NAS) vs gain 1.25. Low starts per clean day:
+
+    | Arm | Night | Other | Post-bolus | Total |
+    |---|---|---|---|---|
+    | Field | 0.21 | 0.40 | 0.57 | 1.18 |
+    | Gain 1.0 | 0.27 | 0.56 | 0.69 | 1.52 |
+    | Gain 1.25 | 0.17 | 0.43 | 0.75 | 1.35 |
+
+    The gain is not the cause. At 1.25 it removes night and other lows and adds only +0.05/day after a bolus. Of
+    the post-bolus excess of +0.18, +0.12 is already there at gain 1.0. So is the bigger ICE in the hour before
+    those lows: 62 mg/dL/h at gain 1.0, against 71 at gain 1.25 and 44 in the field.
+    What is left is the meal side. Mu makes 23% more meals, and each meal's surge before a post-bolus low is
+    larger, while meal shape per gram matches the field. Next: test whether the extra meals and the extra
+    post-bolus lows come from the same windows and hours. If they do, the fix is the meal-start hazard (the L275/276
+    line, which lost the trend cue but not the rate), retrained with the rate held to the field's per person,
+    registered first.
