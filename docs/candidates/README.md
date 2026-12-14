@@ -149,6 +149,7 @@ hash have no surviving traces.
 | [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
 | [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
 | [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
+| [C72](#c72--c71-deployable-form-check-out-of-population-temporal-holdout-simple-gate) | C71's gate in deployable form: one fixed coefficient set on a disjoint broad-bed draw (250 donors); first-half fit scored on second halves (rep_v33); a simple rule gate (recent low, BG 90–140, IOB z ≥ −0.5); history needed | target / situation, learned | registered | — |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5610,3 +5611,68 @@ no-entry lows interval. The effect is small, as the premise's reach predicted.
   - a deployable form needs the gate model to travel with Loop, as fixed coefficients;
   - the field's rescue-carb confound (AGENTS.md) biases replay against this kind of candidate, so the true situation effect
     may be larger.
+
+## C72 · C71 deployable-form check: out-of-population, temporal holdout, simple gate
+C71's gate was cross-fitted on rep_v33 (main 1aae6264).
+- **What a shipped Loop would carry:** one fixed coefficient set, or a simpler rule.
+- **What this checks:** GOALS constraint 1 for a learned candidate, with both raise sizes kept.
+- Asked by loopeval, 2026-12-14.
+
+**Gate models** (`runs/2026-12-14-c71/fit2.py`, `fit2.txt`; features and gate state as in C71):
+- **Fixed set** (`gate_all`): fit on all of rep_v33's gated B decisions (57,333), cut at the 80th percentile. Its coefficients
+  equal the cross-fit folds': BG −0.35, IOB z +0.31, hours since the low −0.28, RC +0.10.
+- **First-half fit** (`gate_h1`): fit only on decisions in the first half of each donor's scored window. Scored offline on the
+  second halves: AUC 0.632, against 0.640 in sample. It fires on 20.4%, and P(low) there is 10.4% against a base of 6.2%. It
+  catches 34% of second-half lows.
+- **Simple gate** (`gate_simple`): a low ended 0.5–6 h ago, pre-fall (slope ≥ −0.5), BG 90–140, IOB z ≥ −0.5.
+  - The thresholds are chosen in sample on rep_v33, from a 5 × 4 grid. The pick fires on 15–25% of gated decisions and catches
+    the most lows.
+  - It fires on 23.1% and catches 32% of gated lows, against the logistic gate's 34% at 20%.
+  - "IOB above the trailing mean" (z ≥ 0) fires on 11.9% and catches 20%.
+- **History the IOB z needs:**
+  - The z exists after 1 day of decisions (288).
+  - From day 1–2 on, the fixed gate ranks as well as it does later: AUC 0.68 on days 1–3 and 0.62–0.63 after day 7. P(low) where
+    it fires is about twice the base in every bucket.
+  - No warm-up beyond the first day is visible. That is measured offline on B's traces; the arms below measure it in closed loop.
+
+**Engine** 3f810f9a: 8eb6e88b plus optional `bgMax` / `iobzMin` in the gate model. With zero coefficients and cut 0.5, the model
+is the simple rule.
+
+**Identity** (`runs/2026-12-14-c71/idc2.py`, 2 donors × own and no entries):
+- Flag off equals main 3604809b.
+- C71's gate files give the same trace as on 0f65fa04.
+- Max difference 0 over 36 columns, all 8.
+
+**Arms.**
+1. **Temporal holdout, rep_v33** at ETL v40, needs ×0.90–1.10, own / half / no entries:
+   - Bt10 / Bt20 = Bv + `gate_h1`;
+   - Bt0 at ×1.00 logs B's firings;
+   - current Loop (s1) at ×1.00, with per-step BG kept.
+   - **Scored on the second half of each window only,** from per-step BG: in-situation, and the cohort with placement and
+     guard computed on second halves.
+2. **Out of population: the broad bed's x / e / cycle sets.**
+   - **Draw:** every uid also in rep_v33 is removed (16 donors). From the 855 left with a `weight_cal` weight, 250 are drawn
+     (seed 0) and weighted by `weight_cal`. The stress-mix regimes come from the broad bed's announce shares.
+   - **Arms:**
+     - current Loop at ×1.00;
+     - Bb = B on the broad bed: its gr2 + slow RC command in class 2, with B's slow RC flags, at needs ×0.95 / 1.00 / 1.05;
+     - Bq10 / Bq20 = Bb + `gate_all`;
+     - Bs10 / Bs20 = Bb + the simple gate;
+     - Bq0 / Bs0 at ×1.00 log the firings.
+   - Own, half and no entries.
+   - The broad bed's exports are ETL v32, and its B command carries neither the bolus-increment nor the time-based-AF flags
+     that rep_v33's do. All arms are paired on it.
+   - 19,080 replays in all.
+
+**Scoring and bar:** C71's, on each arm set.
+- **In-situation:** lows after B's own firings, with an interval below 0; affected donors improving, at most 5% worse; the
+  window's TIR and time above 180.
+- **Cohort non-inferiority against B:** per-regime guard, placement redone on each of 300 resamples, C67's margin. Full-share-only
+  and equal-lows rows beside it.
+- **The simple gate keeps "most of the gain"** if its in-situation low reduction is at least two thirds of the fixed gate's on
+  the broad bed, with the same cohort verdict.
+
+**Prediction:**
+- The fixed gate holds out of population and in time, with lows −4 to −8% in the situation.
+- The simple gate keeps about two thirds to all of it.
+- With 250 donors the intervals will be wider than C71's.
