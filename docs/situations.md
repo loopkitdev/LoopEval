@@ -1,0 +1,30 @@
+# Situations where people reliably go low
+
+The catalog for GOALS.md's second track. Each entry is one recognizable situation in which lows
+follow, together with what Loop can see of it, whether replay represents it, and the fix under
+test. eda finds and sizes situations; frontier designs and scores fixes; project keeps this file.
+
+## How the sizes are measured
+
+Sizes come from eda's step 1 (`docs/handoffs/2026-12-13-project-low-situations-step1.md`): the
+broad bed of 1,057 Loop donors, field CGM, checked on rep_v33.
+
+- **RR:** the chance of a low starting within 150 min given the setup, against times without it.
+  It is compared within each person and 3-hour clock band, and given below 70 / below 54.
+- **People:** the weighted share of people with at least one such low.
+- **Reliable for:** the number of people for whom at least half the setup's starts led to a low.
+- **Forecast-miss:** RR among times when Loop's 4-hour forecast minimum was at least 80.
+
+All of these are associations: people chose these setups.
+
+## Catalog
+
+| # | Situation | RR <70 / <54 | People | Forecast-miss RR | Loop sees it? | Replay represents it? | Fix | Status |
+|---|---|---|---|---|---|---|---|---|
+| S1 | More-sensitive preset started with high IOB (e.g. a meal bolus, then a walk) | 1.5–1.7 / 1.8–2.2 by IOB cut | 27–39% / 13–20%; reliable for ~30 people (3–4 by chance); ~2 U IOB at 54 | 1.3–1.4 | Yes: the preset start and IOB | Partly: the body doesn't become more sensitive, so replay understates it; additive builds it | Revalue IOB at the stronger ISF ("more cautious ISF": the stronger of dose-time and current ISF) | Premise done (D1 benefit grows with IOB). Waits on v40 and an additive scenario |
+| S2 | Timed more-sensitive preset nears its set end | 1.00–1.07 (null in field) | — | — | Yes, if the preset was timed | Yes on v40 | Not a field situation. A guard for any D1-style change: it must not build IOB before the end | Guard only |
+| S3 | Descent from a high: ≥250 in the last 3 h, now ≤200 and falling | 2.3 / 2.9 (after a manual correction 2.2 / 2.7; Loop alone 2.1 / 2.4) | 96% / 79% | 2.1 / 2.2 | Yes: the glucose trajectory | Yes | Open. C65 found Loop already zero-temps 83% of descent steps, so the lever is upstream (insulin given during the high) or in the forecast's view of the fall | Premise check (frontier) |
+| S4 | Carbs entered with no rise yet, IOB high: ≥15 g, 45–150 min old, no 15 mg/dL rise, IOB ≥ own p75 | 1.38 / 1.62 (rep_v33 1.38 / 1.72) | 84% / 62%; ~2 U IOB at 54 | 1.39 / 1.50 | Yes: entry, no rise, IOB | Yes: field ICE carries the missing absorption | Forecast input: stop crediting carbs that haven't appeared | Candidate design (frontier) |
+| S5 | Recurrence: a low in the last 6 h, or at this clock time yesterday | 1.26–1.28 / 1.35–1.43 (rep_v33 1.44–1.74) | ~90% / ~75% | 1.30 / 1.43–1.48 | Yes: its own history | Yes | Open (the forecast has no memory of lows) | After S4 |
+| S6 | CGM back after a gap of 30 min or more (warmup, new sensor) | 1.22 / 1.65 | 85–92% / 65–75% | 1.3 / 1.8 | Yes | No: these are probably false lows (IOB 0.44 U at 54, nadir 40) | A sensor question: suspension on a false low | Parked |
+| S7 | Workout preset start: raised target, no factor | 1.30 / 1.47 | 12% / 8% | 1.19 / 1.39 | Yes: the preset start | No: the exercise isn't in the body | Open; additive scenario first | Parked |
