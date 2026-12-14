@@ -134,11 +134,34 @@ hash have no surviving traces.
 | [E72](#e72--the-m2-stack-in-class-2) | *Experiment*: the M2 stack re-scored in class 2 (gr2 + slow RC A or B + the E68c needs rule), with stock in class 2 to separate gr2's mechanism from the class change | — | done (job 639): class 2 costs the stack 1.2 central; 67.5 against M2's 68.3 at stock class 1's t<70; A ≈ B | — |
 | [E73](#e73--the-m2-comparison-on-the-v35-exports) | *Experiment*: the M2 comparison re-run on the v35 exports, class-correct (stock class 1 and class 2, gr2 standard RC, gr2 + slow RC B + the needs rule) | — | done, static body (job 640): central 67.2 against M2's 68.3 at stock class 1's t<70; stress 63.6; matches E72 | — |
 | [E74](#e74--class-1--2-attribution-on-the-v35-bed) | *Experiment*: which class 1 → 2 change (D1 mid-absorption ISF, D2 gradual-transitions gate, D5 continuous RC decay) costs or adds TIR, added one at a time to stock and removed one at a time from the next-dev stack | — | registered (job 642) | — |
+| [E80](#e80--the-stress-case-under-the-per-regime-guard) | *Experiment*: earlier stress-case results re-scored under the per-regime guard (Pete, 2026-12-12), no new runs | — | done | **The stop share binds every single-setting arm.** On rep_v33, B 67.94; the C56/C57 higher-gain arms fall below B; E68c no longer reaches M2 |
+| [E81](#e81--deployed-integral-rc-leaked-into-every-arm-for-the-19-field-irc-donors) | *Experiment*: re-run the 19 field-IRC donors with deployed integral RC stripped from every arm; re-score M1, the M2 line, E80 and C56–C60 | — | done (job 742) | **Current Loop central 68.00 (was 68.51), M2 line 69.00 (was 69.26). iN8z − B shrinks to +0.23 [−0.05, +0.73], P 0.96; the deployed-IRC loss was the leak** |
+| [E82](#e82--d1-presets-only-on-rep_v33) | *Experiment*: D1 (mid-absorption ISF) only where an override or preset changes ISF, dose-time ISF at schedule steps; stock and on the qZ240 stack, per-regime guard (Pete, 2026-12-13) | — | done (job 747) | **No TIR from D1 in either form, and the safety case goes the wrong way.** At equal lows (mean, replacing per resample): s1D1 − s1 +0.04 [−0.28, +0.16], s1P − s1 +0.09 [−0.07, +0.22], qPZ − qZ240 +0.01 [−0.50, +0.24]. In the 2 h after a more-sensitive preset starts with IOB ≥ 0.5 U, D1 lowers the window minimum 2.5–4 mg/dL against class 1 and presets-only 3.4–5.3; t<54 +0.25–0.30 points in those windows |
+| [E83](#e83--the-shipped-stack-with-dose-time-isf-d1-off) | B and qZ240 with dose-time ISF (D1 off; D2, D5 stay class 2); E82b's preset-end and clean-start windows | settings class | done (job 755) | **Null for TIR; safer at preset ends.** At equal lows Bc1 − B mean −0.16 [−0.88, +0.23], qZc1 − qZ240 −0.12 [−0.69, +0.14]; t<54 −0.02. At more-sensitive preset ends, dose-time ISF carries 0.8–1.1 U less IOB, window minimum +9 to +11 mg/dL, window t<54 about halved (0 donors worse); clean starts −1.2 mg/dL, t<54 unchanged |
+| [C61](#c61--quiet-slow-rc-less-reactive-to-unannounced-meals) | Quiet slow RC: freeze the slow-RC update for 4 h (or 2 h) after a meal-like CGM rise, on iN8z and on B | learned / model | done (jobs 743, 744: placebo control did not clear, see entry) | **qZ240 − B mean +0.56 [+0.23, +0.91] stands; weighted median +0.05 (stress), −0.54 (no entries).** About 2/3 of its stop-share lows cut is tied to meal timing (placebo pZ240: stop t<70 1.69 vs qZ240 1.59, iN8z 1.74 at ×1.00). TIR over the placebo is not established (+0.43 [−0.10, +0.71]; median +0.17). Review checked both jobs |
+| [C62](#c62--higher-setting-for-people-in-tight-control-on-qz240) | Item 5 on qZ240: people whose own prior 14-day TIR is ≥ 85 % run the needs setting +0.05 or +0.10 above the cohort's | learned / per-person setting | done (no new replays) | **Test not met by either arm; the trade sits between them.** +0.05: tight 0–8 am 109.4 at t<70 2.05; +0.10: 107.5 at 2.27 (current Loop 108.5 at 2.11). Cohort TIR +0.07 / +0.13 over qZ240 (n.s.); tight median BG back below B; tight t<54 rises (0.390 / 0.452 vs 0.377) |
+| [C63](#c63--overnight-habit-forecast-term-withdrawn-at-the-premise-check) | Overnight habit term (C39's same-clock residual, 0–8 am only) on qZ240 for tight-control mornings | learned / forecast | withdrawn before any run | **Premise failed on the inputs:** tight people's own nights show unexplained rise at 0–1 am and relative falls at 3–6 am, so the term would dose more before the 1–3 am low peak and less at dawn. For everyone else it is +10 to +20 mg/dL all night, a dial in disguise |
+| [C64](#c64--asymmetric-overnight-integral-rc-on-qz240) | Item 5 on qZ240: during iN8z's 0–8 am integral-RC window, weight the drop side of the discrepancy 0.5 or 0.25 (rise side 1) | model | done (job 745) | **Test not met; the effect is small and costs the cohort a little.** Tight 0–8 am at the subgroup's t<70 = 2.11: 109.0 / 108.9 against qZ240's 109.0 (needed ≤ 108.5). Stop-share t<70 rises slightly, so dZ50 / dZ25 place at ×0.948 / ×0.944; stress median 67.51 / 67.44 against qZ240's 67.71 |
+| [C65](#c65--descent-target-raise-on-qz240) | Raise the correction target 20 or 40 mg/dL while CGM falls off a recent high (C32's descent state), on qZ240 | goal / state-gated | done (job 746) | **Null.** Placed ×0.955 / ×0.957 against qZ240's ×0.953; stress median 67.62 / 67.64 against 67.71, no entries 62.17 / 62.15 against 62.29. In the descent state Loop already holds a zero temp basal most of the time, so a higher target has nothing left to cut |
+| [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
+| [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
+| [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
+| [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
+| [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
+| [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
+| [C72](#c72--c71-deployable-form-check-out-of-population-temporal-holdout-simple-gate) | C71's gate in deployable form: one fixed coefficient set on a disjoint broad-bed draw (250 donors); first-half fit scored on second halves (rep_v33); a simple rule gate (recent low, BG 90–140, IOB z ≥ −0.5); history needed | target / situation, learned | done (job 777) | **Bar met out of population and in time.** Fixed gate on 246 unseen broad-bed donors: lows after B's firings −4 % / −8 % with own entries, −6 % / −10 % with none (intervals below 0), worse ≤ 4 %; cohort vs B at equal lows +0.11 [+0.07, +0.14] / +0.23 [+0.15, +0.33]; t<54 0.448 / 0.451 vs 0.451. First-half fit on second halves repeats C71 (own −6 % / −10 %; no entries weak). Simple gate keeps the situation gain at +20 and ~70 % of the equal-lows gain; at +10 with no entries only a third. +20 leads |
+| [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | done (job 778) | **Bar not met, narrowly.** Each rule keeps its in-situation effect in the stack and the parts add (interaction +0.00 [−0.04, +0.04]): timed preset ends Δmin +9.9 / +12.8 vs B (equal to dose-time ISF), S1 starts no worse than Bz; lows after a recent low −8 % [−32, −10] with own entries. Cohort vs B mean −0.03 [−0.25, +0.23], but median −0.37 (from cautious ISF; Bz −0.39) misses the −0.3 margin; equal lows mean +0.05; t<54 0.308 vs 0.310. No entries: 7 % of affected donors worse |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
+| [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
+| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
+| [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
+| [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats; **re-scored after E81: +0.23 [−0.05, +0.73], P 0.96** | Before E81: iN8z +0.69 [−0.06, +1.20] over B, P 0.96 (placement re-done per resample, full guard); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
+| [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged |
+| [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 
 ---
@@ -3369,6 +3392,173 @@ hours and undervalues the insulin it withholds in sensitive hours, both against 
 - The limit stands: the schedule body moves each person's level as well as the daily shape. The answer does not turn on it, since
   class 1 sits at almost the same level on both bodies, so the shape-only body is not needed for this question. Neither body
   models overrides.
+- **Field check (2026-12-12, `runs/2026-12-09-d1field/predict4.py`, `predict4_score.py`, `predict4_vs_field.csv`).** People
+  who moved from class 1 (no D1) to class 2 (with D1) in the field. Their measured change is set against replay's prediction
+  of it: each after-switch segment replayed twice, under the person's pre-switch config in class 1 and under what they ran
+  after in class 2. Both are closed-loop with own entries, static body, needs ×1.00; segments under the first guard + runway
+  are dropped. The data are 55 people on the fresh snapshot, about 2,860 after-switch days, with the v37 disruption mask.
+  - Whole day: field TIR +1.56 against predicted +1.07 (field − predicted +0.49, SE 1.03). t<70: field −0.09, predicted
+    −0.21. t<54: −0.09 and −0.07.
+  - Near ISF changes, where D1 acts: the difference in differences (≤ 6 h after a schedule change against the rest of the
+    day; 37 people with both kinds of step) is field − predicted −1.49 (SE 1.81). Without the one person with the largest
+    field gain it is −0.59 (SE 1.61).
+  - Reading: the field check neither confirms nor rules out E74's cost of D1. Replay's predicted change agrees with the field
+    over the whole day. Near ISF changes, the field does a little worse than predicted, which is the direction of a D1 cost,
+    but by less than one standard error. The body is static, and the switch moves several class-2 changes at once.
+
+## E77 · Loop Adaptive per-person against gr2 + slow RC, three bodies (adaptive's result)
+Registered from adaptive's handoff `docs/handoffs/2026-12-11-frontier-adaptive-trigger-body-and-generator.md` (TIDEPOOL-109);
+the runs are adaptive's, not frontier's. Per-person Loop Adaptive (scale clip(g·m_i, 0.5, 1.6), m_i from the person's TIR and
+t<70 over the 14 days before the window; dial g) against gr2 + slow RC B (dial insulin-needs). Each arm placed at stock ×1.00's
+t<70. Median TIR, per-person minus slow RC, 300-draw person bootstrap. Replay bed: v35 broad (09-14..10-13), weights_cal.
+
+| Body | Entries | ΔTIR [95 %] | t<54 (per-person / slow RC) | Newly > 4 % (per-person / slow RC) |
+|---|---|---|---|---|
+| Replay, trigger body (33bb0c25) | own | +5.83 [+5.06, +6.83] | 0.586 / 0.534 | 3.5 / 1.4 % |
+| Replay, trigger body | none | +4.55 [+3.55, +5.30] | 0.277 / 0.276 | 0.7 / 0.1 % |
+| Replay, v3 curve body | own | +1.68 [+0.83, +2.64] | 0.70 / 0.59 | 5.5 %, fails the guard |
+| Replay, v3 curve body | none | +0.99 [−0.21, +2.00] | — | 1.2 % |
+| ICE generator, training 0 | own | +2.33 [+1.36, +4.50]* | −0.12 vs slow RC | 4.9 / 1.2 % |
+| ICE generator, training 1 | own | +3.00 [+1.20, +4.56]* | −0.12 vs slow RC | 1.8 / 0.6 % |
+| ICE generator, training 0 | none | +3.47 [+1.61, +5.16] | −0.02 vs slow RC | 1.2 / 0.0 % |
+| ICE generator, training 1 | none | +3.69 [+2.17, +4.95] | +0.01 vs slow RC | 0.0 / 0.6 % |
+
+\* Unmatched: at the top of its grid per-person sits ~0.35 below stock's t<70, so the lead is a lower bound.
+
+- The lead depends on the body. The trigger body predicts far fewer lows from added insulin than v3, and its lead rests on
+  that. For change on the low side the generator is the figure to use (+2.3 to +3.7, guard passes; closest at 4.9 %).
+- The Loop Adaptive Swift candidate is on the adaptive branch, not main. Evidence: `runs/2026-12-11-adaptive-trigger-v35/`
+  (job 707), `runs/2026-12-08-adaptive-replay-v35/` (job 706), `runs/2026-12-11-adaptive-gen-pp/` (job 720).
+- **Next (waits on Pete's go for the trigger-body M2 rescore):** run per-person Loop Adaptive as an arm beside frontier's
+  references on the trigger body, v37 mask.
+
+## E78 · The M2 comparison on the trigger body, with Loop Adaptive per-person
+Pete approved the rescore (2026-12-11, via loopeval). E73's arms move from the static body to replay's default body (power 2 +
+person trigger), with per-person Loop Adaptive (E77) beside them on the same engine.
+- **Run, registered before it ran:** engine `frontier/trigger-e78` f5bd59d5 (branch kept until E78 is superseded), v35 broad bed, E73's 1,066 donors and
+  windows, own / half / no entries. Arms: stock class 1 (needs ×0.90–1.10); gr2 standard RC class 2 (×0.90–1.10); gr2 + slow
+  RC B + the E68c needs rule, class 2 (d −0.12 … +0.02); stock class 2 (×0.90–1.10); per-person Loop Adaptive (E77's rule, dial
+  g: own 0.80–1.20, half 0.70–1.20, none 0.60–0.90).
+  - Job 722, v37 disruption mask, all arms: 83,148 replays. Each replay also keeps its per-step glucose, so the old mask is a
+    rescore (its exclusion applied to the v37 run), not a rerun. Inside the v37-only stretches the run follows field delivery;
+    the old-mask rescore counts those steps without re-simulating them, so it is close to, not identical with, an old-mask run.
+- **Engine.** f5bd59d5 is main 481d7fa8 (body code as 33bb0c25) plus two unpublished branches: loopeval-adaptive 9cc8f7bf (Loop
+  Adaptive's `pl_rc`, `band_k`, `rw_f` params) and sim/needs-rule f5fed685 (`--candidate-needs-rule`, `--candidate-entry-gate`,
+  `--candidate-carb-keep-fraction`, one-tap entries). One merge conflict, two independent blocks in SimulateCommand.swift, kept
+  both. Identity, 4 donors, all bit-equal (TIR, t<70, t<54 within 0.0000): stock, gr2 and stock class 2 against main's
+  pin-33bb0c25 (own and no entries); the same three at half entries and the needs-rule arm, with `--low-response static`,
+  against job 640's pins (d780b8cc, f5fed685); per-person Loop Adaptive against adaptive's job 707 engine (8dec4600).
+- **Scoring:** as E73. Each arm placed on its own dial at stock class 1's weighted t<70, on the same body and mask. Central,
+  stress and no entries; weighted median and mean, t<70, t<54, newly over 4 %; bootstrap 300. The headline is the weighted
+  no-entry TIR. Body: trigger on every row.
+- **Result (job 722, 2026-12-12).** 82,290 of 83,148 replays ran. The 858 failures are 11 donors × 78 arms whose exports
+  stop at no-dose-guard cycles. None of the 11 is in E73's scored set either, so the scored set is E73's: 1,055 donors, 1,028
+  weighted (`weight_cal`). Weighted median TIR, v37 mask, trigger body. The old-mask rescore is within 0.02 on every row.
+
+| Arm, placed at stock class 1's t<70 | Central | Stress | No entries | t<54 central (stock) | Newly >4 % central |
+|---|---|---|---|---|---|
+| Stock class 1 (current Loop) | 67.68 | 65.93 | 58.10 | 0.519 | — |
+| Stock class 2 (×0.993) | +0.14 [−0.25, +0.33] | −0.13 | +0.09 | 0.525 | 0.8 % |
+| gr2 standard RC (×1.017) | +1.77 [+1.12, +2.12] | +1.19 | +1.87 | 0.534 | 1.4 % |
+| gr2 + slow RC B + needs rule (both guards, d +0.025†) | +3.11 → **70.79** | +2.84 → 68.77 | +4.54 → 62.63 | 0.518 | 1.4 % |
+| Per-person Loop Adaptive (g 1.171 / 1.124 / 0.837) | +8.04 [+7.03, +8.80] → **75.73** | +8.57 → 74.51 | +7.22 → **65.32** | 0.585 | 3.4 % |
+
+  † The needs-rule stack is placed once, at the stress case's guards. That point is 0.005 past the top of its d grid
+  (extrapolated). It holds t<70 in the central (2.46 against 2.48) and stress (2.28 against 2.28) cases. In the no-entry case
+  its t<70 is 1.54 against stock's 1.44, so its no-entry +4.54 is not at equal lows. Loop Adaptive and the other dial arms are
+  placed per case, at equal t<70.
+- **Reading.**
+  - The M2 line (central 68.3) is reached on the trigger body. The needs-rule stack gets 70.79; on E73's static body it was 68.3.
+  - Per-person Loop Adaptive leads the stack by +4.94 [+4.23, +5.73] central, +5.74 stress, +2.68 [+1.84, +3.50] no entries.
+    Its t<54 is 0.585 against stock's 0.519 central (+13 %), and 3.4 % of people go newly over 4 % (under the 5 % guard). E77's
+    caveat applies: the trigger body predicts few lows from added insulin, and on the v3 body Loop Adaptive's lead was +1.7 and
+    failed the guard.
+  - Weighted no-entry TIR, trigger body: current Loop 58.10, Loop Adaptive 65.32 at equal t<70. On the broad bed, not the
+    representative cohort; E79 gives that number.
+- Evidence: `runs/2026-12-11-trigger/` (`score_v37.txt`, `score_old.txt`, `stats_v37.pkl`, `stats_old.pkl`; `stats_mask.py`
+  rebuilds per-replay stats from the kept per-step glucose under either mask).
+
+## E79 · M1 on the v33 representative cohort, trigger body
+loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (rep_v33, ETL v39, weights
+`rep_weights.csv` `weight_cal`), the GOALS.md number being the weighted no-entry TIR.
+- **Run, registered before it ran:** job 724, engine `frontier/trigger-e78` f5bd59d5 (as E78), trigger body, 155 of 159
+  donors (4 have no insulin record in the 14 days before the window, so no body ISF), 7,905 replays. Window: each donor's last
+  28 days, ending 2026-10-06 for most. Arms, own and no entries: stock class 1 (no IRC, no GBAF; needs ×0.90–1.10); gr2
+  standard RC class 2; gr2 + slow RC B; slow RC B + the E68c needs rule (d −0.12 … +0.02); per-person Loop Adaptive (E77's
+  rule; g own 0.80–1.20, none 0.60–0.90).
+- **Deployed config** from replay's rep_v33 screen (`rep_v33/screen`): strategy, RC by era over the window, pump increments.
+  87 donors use twiist (DEKA), which uploads no dosing decisions. They run as temp-basal Loop, standard RC, class 1 (Pete,
+  2026-12-11), with a known open residual: replay's forecast and temps run above twiist's on some donors. A donor missing from
+  the screen is an error, never a default.
+- **Scoring:** as E78 (each arm at stock class 1's weighted t<70). Primary weighting is `weight_cal_dev`, which mixes devices
+  at about 35 % twiist / 65 % other (Pete, 2026-12-11, set before results). `weight_cal` (51 % twiist) is reported beside it.
+  147 donors are weighted; the 12 ineligible are reported apart. Weighted median and mean TIR, t<70, t<54, newly over 4 %, own and no entries, and the same
+  split twiist against Loop.
+- **Result (job 724, 2026-12-12).** All 7,905 replays ran. 145 weighted donors have every arm, 99.3 % of the weight; 2 weighted
+  donors have no body ISF. Trigger body, `disruptions.csv` mask (v39, which includes no-Loop-dosing stretches). Weighted median
+  TIR under `weight_cal_dev`, with `weight_cal` in brackets. Every arm is at current Loop's weighted t<70 for that regime. The
+  needs-rule stack also holds ≤ 5 % newly over 4 %.
+
+| | No entries | t<54 | Own entries | t<54 | Newly >4 % (none / own) |
+|---|---|---|---|---|---|
+| Field record (own entries) | — | — | 70.05 (70.05) | 0.386 | — |
+| **Current Loop (M1)** | **61.66** (60.44) | 0.214 | **68.51** (68.00) | 0.394 | — |
+| gr2 standard RC | 62.87 (62.63) | 0.215 | 69.57 (69.38) | 0.400 | 0.5 / 0.7 % |
+| gr2 + slow RC B | 63.77 (62.91) | 0.221 | 70.20 (70.10) | 0.400 | 0.3 / 1.7 % |
+| slow RC B + needs rule | 63.06 (62.60) | 0.219 | 72.08 (71.80) | 0.391 | 0.0 / 1.2 % |
+| Per-person Loop Adaptive | 67.48 (66.64) | 0.213 | 77.14 (77.30) | 0.469 | 0.3 / 1.6 % |
+
+  - **Replay against the field (own entries):** current Loop 68.51 against the field's 70.05; t<70 2.13 against 2.20; t<54
+    0.394 against 0.386.
+  - **The gap to 70, current Loop:** 1.5 with own entries, 8.3 with none.
+  - **Bootstrap CIs are wide** with 145 donors. Loop Adaptive is +5.82 [+2.38, +8.76] with no entries and +8.63
+    [+2.92, +13.17] with own entries. Medians move more than means here: in the `weight_cal` Loop subgroup with no entries, Loop
+    Adaptive's median is −0.29 while its mean is +3.16.
+  - **twiist against Loop (`weight_cal_dev`; twiist is 35 % of the weight).** Current Loop with no entries: twiist 62.75, Loop
+    60.26. Loop Adaptive gains +9.80 on twiist and +3.02 on Loop with no entries, and +7.83 / +6.00 with own entries. The other
+    arms gain about the same on both, around +2. The twiist gain rests on the open residual above (replay's forecast and temps
+    above twiist's), so the twiist half of Loop Adaptive's lead is the less certain half. Loop Adaptive's own-entry t<54 is 0.336
+    against 0.189 on twiist and 0.542 against 0.506 on Loop. 4.5 % of twiist users go newly over 4 %.
+  - **The 12 donors outside the weighted cohort** (unweighted): current Loop's no-entry TIR is 11.9–75.7 for the 10 that have
+    a body ISF.
+- Evidence: `runs/2026-12-11-m1rep/` (`score_weight_cal_dev.txt`, `score_weight_cal.txt`, `field.csv`, `score.py`, `field.py`).
+- **Stress case, registered before it ran (loopeval, 2026-12-12).** Job 725 adds the half-entry regime (`--candidate-carb-keep-fraction
+  0.5`, as in E78) to the same 155 donors, windows, engine and body. The arms are as above, with Loop Adaptive's g at 0.70–1.20:
+  4,185 replays. The 7,905 replays from 724 are not rerun; their commands are byte-identical in the rebuilt list.
+  - The stress mix is E78's: by announce share, the lowest 29 % of weight get no entries, the next 19 % half, and the rest
+    their own.
+  - The announce shares for rep_v33 are **new**, computed from the rep_v33 exports with the broad bed's definition. They are not
+    taken from `broad_bed/announce.csv`, which has no rep_v33 aliases.
+  - Scoring as above: each arm at current Loop's weighted t<70 in the stress mix, the needs-rule stack also at ≤ 5 % newly over
+    4 %. `weight_cal_dev` is primary, with `weight_cal` beside it; t<54 and newly over 4 % are reported for every arm.
+- **Stress result (job 725, 2026-12-12).** All 4,185 replays ran.
+  - The new rep_v33 announce shares cover 152 of 159 donors; 2 weighted donors without a share take the median. Under
+    `weight_cal_dev` the mix comes to 28.1 % no entries, 19.8 % half and 52.1 % own.
+  - Weighted median TIR under `weight_cal_dev`, with `weight_cal` in brackets. Every arm is at current Loop's stress-mix t<70,
+    1.98.
+
+| Stress case | Median TIR | Δ [95 %] | t<54 | Newly >4 % |
+|---|---|---|---|---|
+| Field record (own entries) | 70.05 (70.05) | | 0.386 | |
+| **Current Loop (M1)** | **65.78** (63.83) | | 0.349 | |
+| gr2 standard RC | 68.18 (66.26) | +2.40 [+0.12, +4.00] | 0.355 | 0.7 % |
+| gr2 + slow RC B | 68.72 (68.19) | +2.94 [+0.47, +4.48] | 0.358 | 1.2 % |
+| slow RC B + needs rule | 70.14 (69.23) | +4.36 [+1.30, +6.11] | 0.349 | 1.2 % |
+| Loop Adaptive, one g (1.066) | 76.26 (75.67) | +10.48 [+3.72, +14.98] | 0.427 | 1.9 % |
+| Loop Adaptive, g per regime (0.76 / 0.88 / 1.11) | 74.79 (74.49) | +9.02 [+1.74, +13.44] | 0.381 | 0.7 % |
+
+  - **The two Loop Adaptive rows.** With one g across the mix (E78's method), the no-entry donors sit at g 1.066, past their
+    grid's top of 0.90, so their values are extrapolated. The per-regime row places each regime at its own current Loop t<70,
+    with no extrapolation. Its mix t<70 comes out at 1.86, under current Loop's 1.98, so it is the conservative figure. E78's
+    stress row for Loop Adaptive has the same extrapolation.
+  - **The stress gap to 70 for current Loop is 4.2.** The needs-rule stack reaches 70.14 in the stress case (69.23 under
+    `weight_cal`), with t<54 0.349 against 0.349.
+  - **twiist against Loop, stress, `weight_cal_dev`.** Current Loop: twiist 71.75, Loop 61.62. Gains for the needs-rule stack:
+    +4.06 on twiist, +3.00 on Loop. Gains for Loop Adaptive (one g): +9.20 on twiist, +11.75 on Loop.
+  - **Wide CIs.** The 95 % interval on Loop Adaptive's stress gain spans about 11 points, and medians on a regime mix move more
+    than means. Loop Adaptive's mean gain is +8.12.
+- Evidence: `runs/2026-12-11-m1rep/` (`announce/rep_announce.py`, `announce/announce.csv`, `jobs/commands_t50.tsv`,
+  `score.py` and both score files, which now carry all three cases).
 
 ## C52 · Fast, low-false-alarm rise detection as a forecast input (M3)
 M3 needs central and stress above 70 under the guard. With the needs rule at the stress guard (E68c; review's direct run) they are 68.3 and
@@ -3673,3 +3863,2046 @@ The gain is for people who don't announce.
 **Ablation (no entries, one parameter back to gr2, lift at ×0.95 / ×1.00):** primer off +0.36 / +0.66 (costs 0.6); ISF factor off
 +0.66 / +0.93 (costs 0.3); runway fraction, runway start, guard band and RC after lows each cost 0.2 or less. The working
 candidate is gr2 + primer + the high-glucose ISF factor.
+
+## C55 · Volatility-scaled forecast band and VBAF — REJECTED
+Moved here from the frontier overlay (2026-12-12); the record as written on 2026-08-25. Later σ-band work (C22 onward) keys on
+the same σ with different gates; the lag finding below is the reason those gate on state.
+
+**volatility-scaled
+forecast band** (`--candidate-vol-band-k`, plus `--candidate-vol-band-licence-scale`
+for the calm side) and **VBAF** (`--candidate-vbaf-scale-calm/-volatile`). σ is a causal
+EWMA of recent 5-min glucose increments (`Sources/EvalCore/Engine/GlucoseVolatility.swift`),
+exported per step as `candidateVolSigma` / `candidateVolBandMgdl`. Rationale: σ is a
+**second-moment** quantity the forecast has no representation of, where GBAF/dynISF key
+on level, which the forecast already contains — that is the structural reason to expect
+it to behave unlike an aggressiveness dial. Evidence behind it in
+`analysis/loopeval_analysis/volatility.py` + `analysis/dist_views/`.
+**VERDICT 2026-08-25: NO USABLE LIFT, and the premise is inverted.** Dense frontier on
+both validated real-lows beds (bddp11 + bddp10, 2 mo, insulin-needs dial ×0.80–1.10,
+**11 reference points** with 0.025 steps through the elbow, k ∈ {0.25, 0.5, 1, 2};
+run dir `runs/2026-08-25-distributions/ksweep/`).
+*Interior* mean lift (endpoints excluded — see the endpoint note below):
+bddp11 +0.004/+0.008/−0.000/+0.002 and bddp10 −0.000/−0.009/−0.037/−0.066 for
+k = 0.25/0.5/1/2. bddp11 does show a **genuine localized positive band at needs
+0.925–1.025** (k=0.5: +0.015/+0.015/+0.061/+0.054, visible on the plot as the candidate
+line dipping under the reference around TIR 64–67) — this only appeared once the elbow
+was densified, so coarse sweeps can hide structure as well as invent it. **But it does
+not replicate:** bddp10 is *negative* in that same region at every k (k=1: −0.062/−0.087),
+and its own small positive band sits somewhere else entirely (0.85–0.925). Treat the
+bddp11 band as reference-curvature idiosyncrasy until a third bed reproduces it.
+**ROOT CAUSE — σ LAGS the low, it does not lead it.** Mean σ profile around every
+downward crossing of 70 on the stock counterfactual peaks at **+50 to +95 min AFTER the
+crossing**, on all 6 bed×dial combinations; an hour *before* the crossing σ is only
++0.1…+0.3 SD above its mean (`vsb_leadlag.py`, `leadlag.png`). σ is an EWMA of recent
+|Δ| and the largest |Δ| are the fall itself and its rebound, so it is diagnostic, not
+predictive. Operationally: P(low within 2h | σ in top quintile) = 13.5–17% vs a base rate
+of 12–14% (ratio **1.09–1.31**); only 22–25% of lows are preceded by a spike; 5 false
+alarms per true positive. Case studies (`ksweep/cases/`) show the failure concretely —
+the band saturates during the *rebound* and suppresses dosing into the climb, and where
+it "helped" the help came from a level offset set hours earlier, not timely action
+(mean dose delta −0.009 U/step where it fires, **+0.006 where it does not** — Loop just
+adds the insulin back). It does cut lows (1478→1210, severe 548→318 at ×1.00) but at the
+dial's own exchange rate. **The licence side** is worse: mean −0.077, frac_pos 0.00.
+**Any revival needs a LEADING signal, not a bigger gain on this one.**
+**TWO METHOD WARNINGS, both cost real time here:**
+(a) **Coarse references manufacture false positives.** The first pass used 4 reference
+points and reported *positive* mean lift at k=0.25/0.5 on both beds. That is polyline
+chord bias — lift is distance to the reference POLYLINE, these references are strongly
+convex in t<54, and a chord across a convex curve sits ABOVE it. Measured, same points
+and same span: **+0.010→+0.021 in mean lift**, flipping frac_pos from 0.91 to 0.27.
+**Use ≤0.05 dial steps, and ≤0.025 through the elbow.**
+(b) **Endpoint projections are distorted.** At the first/last sweep point the reference
+polyline does not extend further, so the closest-point projection collapses onto the
+endpoint and exaggerates: the ×0.80 point scored −0.05…−0.28 in every arm and dominated
+the raw mean. Report the **interior** mean, or extend the reference past the candidate
+range. `score_ksweep.py` prints both.
+**Two traps this mechanism has already fallen into, both fixed — do not undo them:**
+(a) keyed on ABSOLUTE σ it is dominated by σ's level and becomes a constant downward
+forecast shift, i.e. an aggressiveness dial in disguise (−54% TDD at k=0.25); it is
+therefore keyed on σ's deviation from the person's own 24 h median
+(`--candidate-vol-band-relative`, the default) so it is mean-zero by construction.
+(b) the band must stop widening at a horizon cap (`--candidate-vol-band-horizon-cap-min`,
+default 60 min) — a genuine 1σ band is ~100 mg/dL wide at 6 h, and without the cap the far
+end of the forecast always becomes the predicted minimum and the mechanism suspends
+everything.
+
+## C56 · Needs-tracking slow RC: the level scales basal and carb ratio too
+Pete (2026-12-12, through loopeval): first on the candidate list, and the fix arm for tight-control mornings (frontier
+overlay, Current goal items 4 and 5).
+- **Why this form.** In the morning-highs study (`runs/2026-12-12-setpoint/`, testers G, A and D on their own gr2 + slow RC
+  weeks) replay reproduces the post-switch mornings; turning off gr2 or slow RC parts moves them by 2 mg/dL or less; a
+  higher midnight–7 am basal brings them back. A stronger ISF does not: Loop counts the larger insulin on board as a fall
+  still to come and holds back. Slow RC today acts only through ISF (`extraISFMultiplier`). The engine's needs form
+  (`--candidate-slow-rc-needs`, 99e00c15, never scored before) maps the same multiplier m to basal ×1/m and carb ratio ×m
+  as well, like an insulin-needs override, so a sustained rise in need also raises scheduled basal.
+- **Arms**, all on gr2 + slow RC B (tau 1440, clip 3, 0.7–1.3, schedule feed, window 4320), class 2, trigger body, engine
+  f5bd59d5 as E79:
+  - `sBN`: B + needs form, gain 0.10.
+  - `sBN20`: B + needs form, gain 0.20 (responds more).
+- **Bed 1, rep_v33 (job 733):** each arm over the needs dial ×0.90–1.10 (5 points), own, half and no entries, 155 donors,
+  E79's windows and commands otherwise: 4,650 replays. Reference: E79's gr2 + slow RC B and stock arms (jobs 724, 725), not
+  rerun.
+- **Scoring, set before results:** as E79. Every arm at current Loop's weighted t<70, per regime and in the stress mix;
+  `weight_cal_dev` primary, `weight_cal` beside. Weighted median TIR, t<70, t<54 and newly over 4 %. Beside the headline,
+  the tight-control subgroup (21 donors with ≥ 85 % TIR in the 14 days before the window): weighted median of each donor's
+  overall median glucose and 0–8 am local median, at the same placement, against B.
+- **Bed 2, the field testers (workmac):** the gr2 testers with ≥ 85 % TIR before the switch and ≥ 7 days on gr2 + slow RC
+  (A, C, D, E, G, K), on their own gr2 weeks (tester_v35 exports through Dec 6). Arms at needs ×1.00: deployed (slow RC as
+  shipped), B, sBN, sBN20. Per person: 0–8 am and overall median and t<70, against the deployed arm and the field.
+- **Result (job 733, 4,650 replays, none failed; tester bed 24 replays).** `runs/2026-12-12-c56/` (`score.py`,
+  `score_weight_cal_dev.txt`, `score_weight_cal.txt`, `testers/score.csv`). 145 weighted donors, `weight_cal_dev`; every arm at
+  current Loop's weighted t<70. Mean TIR deltas against B hold the placement fixed in the bootstrap (500, donors resampled);
+  the weighted median jumps between neighbouring donors at n = 145, so the mean carries the comparison.
+
+  | Case (current Loop t<70) | B median TIR | sBN median / mean Δ vs B | sBN20 median / mean Δ vs B | t<54 B / sBN / sBN20 | newly > 4 % B / sBN20 |
+  |---|---|---|---|---|---|
+  | no entries (1.18) | 63.77 | 63.58 / +0.24 [+0.14, +0.35] | 63.43 / +0.76 [+0.48, +1.06] (needs ×0.803, outside the dial) | 0.221 / 0.224 / 0.242 | 0.3 / 1.0 % |
+  | own entries (2.13) | 70.20 | 71.85 / +0.61 [+0.48, +0.73] | 74.10 / +1.71 [+1.29, +2.11] | 0.400 / 0.400 / 0.414 | 1.7 / 2.2 % |
+  | stress mix (1.98) | 68.72 | 69.53 / +0.66 [+0.53, +0.79] | 71.28 / +1.84 [+1.41, +2.26] | 0.358 / 0.357 / 0.375 | 1.2 / 2.0 % |
+
+  - **On the cohort, routing slow RC into basal and carb ratio is a gain at equal t<70,** larger at gain 0.20. t<54 rises
+    about 0.015 at gain 0.20 and newly over 4 % stays ≤ 2.2 %. `weight_cal` agrees (stress sBN20 median +2.97).
+  - **It is not the tight-control morning fix.** Tight-control subgroup (21 donors, 15 % of the weight), at the same
+    placements: median glucose +1.8 / +2.5 and 0–8 am median +1.5 / +1.7 against B in the stress mix (sBN / sBN20), with t<70
+    2.07 → 1.98 / 1.83. The placement lowers the needs dial for everyone, which these donors feel as less insulin.
+    (The 0–8 am figures used UTC for 12 of the 21 donors; E80's clock correction has them on the local clock.)
+  - **Tester bed (A, C, D, E, G, K on their own gr2 weeks, needs ×1.00):** the 0–8 am median moves −4…+2 mg/dL from the
+    deployed arm (sBN20: A −4, E −4, G −4), the overall median −7…+2, and A's t<70 0.75 → 1.47. Replay matches the field
+    within 2 mg/dL on every median. Measured cause: the slow RC level is one 72-h around-the-clock average, so an
+    overnight-only rise is diluted by daytime; G's overnight multiplier is 0.90 (B) and 0.82 (sBN20), about 10–20 % more
+    basal, against roughly ×2 that the overnight-basal replays found. The 3 mg/dL residual clip also caps G's overnight
+    steps (about 35 mg/dL/h, right at the clip).
+- **Verdict (reworded after review, 2026-12-12, `runs/2026-12-12-review-c56/check.txt`):** the needs form is +0.66 mean TIR
+  over B at gain 0.10. sBN20 is +1.84 mean TIR in the stress mix, and the weighted median (the GOALS target) +2.56
+  [+0.19, +4.09]; how much of that is the gain rather than the form is untested. At the stress setting (×0.943) the no-entry
+  and half-entry regimes run above stock's t<70: no entries 1.18 → 1.48 with t<54 up 35 %, and 4.3 % newly over 4 % with
+  half entries. The accounting matches a port: IOB shifts whenever m moves, as it would in LoopAlgorithm. For tight-control
+  mornings the fix arm is C57.
+- **Gain control, registered before it ran (job 734, review's ask):** `sB20` = E79's B commands at gain 0.20 without the
+  needs form, engine f5bd59d5, own / half / no entries, needs ×0.90–1.10: 2,325 replays. Scored as above; sBN20 − sB20 is
+  the form's share at gain 0.20, sB20 − B the gain's.
+- **Gain control result (job 734, 2,325 replays, none failed; `runs/2026-12-12-c57/score_weight_cal_dev.txt`):** both shares
+  are real and about equal at gain 0.20. Mean TIR over B at equal t<70, stress mix: sB20 +0.83 [+0.55, +1.10], sBN20 +1.84;
+  so at gain 0.20, the gain alone gives about +0.8 and the needs form about +1.0 on top of it. The shares interact rather than
+  add: the form adds +0.66 at gain 0.10 and +1.01 at gain 0.20. No entries: sB20 +0.42 and sBN20 +0.76, both placed outside
+  the run dial (×0.885 and ×0.803) and so unsupported. Own entries: sB20 +0.67, sBN20 +1.71. The higher gain alone also carries the no-entry low cost: in the stress
+  mix the no-entry share's t<70 goes 1.56 → 1.76 under sB20 (1.85 under sBN20), and 4.6 % of it newly crosses 4 % under
+  either. `weight_cal` agrees (sB20 +0.85, sBN20 +1.97).
+
+## C57 · Time-of-day slow RC in needs form (the overnight level)
+Fix arm for tight-control mornings (frontier overlay, Current goal item 5; loopeval, 2026-12-12). C56's tester bed showed
+why one level falls short: it averages 72 h around the clock, so an overnight-only rise in need is diluted by the day.
+- **Mechanism.** Engine 2efba199 (branch `frontier/slowrc-tod`, f5bd59d5 plus one opt-in flag):
+  `--candidate-slow-rc-tod-block-hours H`. In the stateless form each residual is stored with its local clock block (H-hour
+  blocks from local midnight, the schedule's time zone), and the level used at time t is the window's EWMA over only the
+  residuals from t's block. So the 0–8 am level comes from previous nights' 0–8 am. It needs the window form (refused
+  otherwise). With the flag off the engine is identical: golden 21/21 identical against references recorded from
+  f5bd59d5, a slow RC B + needs tester trace identical step for step, and the local f5bd59d5 build reproduces E79's
+  simbox stats for a sampled replay.
+- **Arms**, all slow RC B in needs form (C56) with `--candidate-slow-rc-tod-block-hours 8` and window 10,080 min (7 days, so
+  each block sees about 56 h, against B's 72 h overall):
+  - `tN8`: gain 0.10.
+  - `tN8g20`: gain 0.20.
+  - `tN8g20m5`: gain 0.20, multiplier floor 0.5 (basal up to ×2, the size the overnight-basal replays found for G).
+- **Bed 1, rep_v33 (job 735):** E79's commands otherwise, needs ×0.90–1.10, own / half / no entries: 6,975 replays.
+  Scoring as C56: every arm at current Loop's weighted t<70; against B and against sBN / sBN20 (C56, same placement);
+  t<54 and newly over 4 % per case; no-entry and half-entry t<70 at the stress setting (review's C56 caveat); the
+  tight-control subgroup's overall and 0–8 am medians.
+- **Bed 2, the tight-control testers (workmac):** C56's tester bed (A, C, D, E, G, K on their own gr2 weeks, needs ×1.00) with
+  the three arms. Per person: 0–8 am and overall median and t<70 against the deployed arm. The fix test: does the 0–8 am
+  median come down without t<70 rising?
+- **Result (job 735, 6,975 replays, none failed; tester bed 36 replays; `runs/2026-12-12-c57/`).** At equal t<70, mean TIR
+  over B, with the tight-control subgroup's (21 donors) 0–8 am median change over B:
+
+  | Arm | stress mix | own entries | no entries | tight 0–8 am, stress |
+  |---|---|---|---|---|
+  | sBN20 (C56) | +1.84 [+1.41, +2.26] | +1.71 | +0.76 | +1.7 |
+  | tN8 | +0.54 | +0.53 | +0.30 | +0.7 |
+  | tN8g20 | +1.56 [+1.16, +1.94] | +1.43 | +1.15 | +1.5 |
+  | tN8g20m5 | +1.72 [+1.27, +2.17] | +1.54 | +1.58 | +1.6 |
+
+  The weighted median in the stress mix: tN8g20m5 +2.54 [+0.29, +4.35], sBN20 +2.56. t<54 +0.01 over B; the stress mix's
+  no-entry share carries the same low cost as every gain-0.20 arm (t<70 1.56 → 1.79, 4.6 % newly over 4 %). No-entry
+  placements below ×0.90 are extrapolated. `weight_cal` agrees within 0.15.
+- **Tester bed (A, C, D, E, G, K on their own gr2 weeks):** against the deployed arm, tN8g20 moves the 0–8 am median −5 to
+  +0.4 mg/dL and t<70 within ±0.2 points except A (+0.34). The 0.5 floor never binds: tN8g20m5 equals tN8g20.
+- **Why it doesn't fix mornings (measured on G and A, as-deployed replay):**
+  - The morning is a plateau that Loop's forecast already expects to come down. Overnight, G's replay sits near 127 mg/dL
+    with eventual BG near 106 (target 95–105). Standing net IOB of about 0.4 U accounts for the gap, so Loop holds
+    scheduled basal. The fall never comes because counteraction stays positive (about 1–2 mg/dL per 5 min). RC carries only
+    part of it into the forecast (+4 to +7 mg/dL). A shows the same shape from 5 am: IOB rises to about 1 U, RC to
+    +9…+17, and eventual BG stays near 100 while glucose climbs to 139 by 8 am.
+  - G's overnight slow RC level is not small: about 0.65 mg/dL per 5 min (about 8 mg/dL/h). It is close to the daytime
+    blocks' (0.90), so splitting by time of day changes little. At gain 0.20 that level gives a multiplier of only 0.87,
+    about 15 % more basal against the roughly ×2 G's basal replays needed.
+- **Verdict:** rejected as the item-5 fix: tight-control mornings stay where sBN20 leaves them. As a cohort candidate it
+  matches sBN20 in the stress mix and does better with no entries (+1.58 vs +0.76), so tN8g20m5 stays available as a
+  variant of C56. It doesn't replace C56 sBN20 as the lead.
+
+## C58 · Overnight model terms for tight-control mornings
+The item-5 route after C57 (frontier overlay, Current goal item 5; loopeval, 2026-12-12). C57's anatomy put the morning
+rise in the model, not the target. Loop's forecast counts standing IOB as a fall to near target that never comes, because
+counteraction stays positive overnight, and RC carries only part of it. Two model terms can carry that persistent residual
+into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, gain 0.10).
+- **Engine b9851c3c** (branch `frontier/slowrc-tod`; every new flag is off by default; golden 21/21 identical against f5bd59d5,
+  C57 and sBN tester traces identical):
+  - `--candidate-irc-gate-start-hour S --candidate-irc-gate-end-hour E`: integral RC only while the local hour is in
+    [S, E). Integral RC is recomputed from history each cycle, so the gate needs no state.
+  - `--candidate-slow-rc-tod-only-block K` with `-tod-gain` and `-tod-window-min`: the time-of-day slow RC level (C57) only in
+    block K, with its own gain and lookback; every other step keeps the ordinary slow RC level and gain.
+- **Arms:**
+  - `iN8`: sBN + integral RC from 0 to 8 am.
+  - `iN8c`: as iN8 with the integral RC clamp (deployed IRC's bound on the wound-up term).
+  - `oN8g50`: sBN + an overnight-only needs level (block 0–8 am, 7-day lookback) at gain 0.50, multiplier floor 0.5.
+  - `oN8g100`: as oN8g50 at gain 1.0. G's overnight level (0.65 mg/dL per 5 min) puts these near ×0.67 and ×0.5 (the floor),
+    against C57's ×0.87.
+- **Bed 1, rep_v33 (job 736):** E79's commands, needs ×0.90–1.10, own / half / no entries, 4 arms: 9,300 replays. Scored as
+  C57 against B, sBN and sBN20: every arm at current Loop's weighted t<70 per case; t<54 and newly over 4 %; the guard
+  for each regime (no, half and own entries) as well as for the mix, since Pete's per-regime decision is pending; the
+  tight-control subgroup's overall and 0–8 am medians beside the cohort headline.
+- **Bed 2, the tight-control testers (workmac):** A, C, D, E, G, K on their own gr2 weeks, needs ×1.00, the four arms against
+  the deployed arm and sBN: 0–8 am, 3–5 am and overall medians, t<70 and t<54 per person.
+- **The fix test:** the tight-control 0–8 am median comes down, on the bed and in the subgroup, without the guard
+  failing in any regime.
+
+- **Zone bug (review, 2026-12-12, `runs/2026-12-12-review-c58/`).** Both time-of-day gates read the wrong clock for exports
+  without a schedule time-zone identifier:
+  - the IRC hour gate read the host's `Calendar.current`;
+  - C57's block read `scheduleTimeZone ?? UTC`.
+  87 of 159 rep_v33 exports have no identifier (only `utcOffsetTimeline`), and the commands passed no `--local-timezone`. On
+  simbox (UTC) those donors, 80 of the 145 weighted ones, were gated 0–8 UTC, about 19:00–04:00 local for these US donors.
+  - The C57 and C58 cohort results above are zone-affected. Review splits iN8 by gate: correctly gated +0.81
+    [−0.18, +1.50], UTC-gated +0.00. All donors with re-placed CIs: +0.75 [−0.10, +1.23].
+  - Integral RC is confirmed stateless, so the gate itself is sound.
+  - Donors whose deployed RC was integral lose under iN8 (−1.90); standard-RC donors gain (+1.10).
+  - The tester beds are unaffected: every tester export has a zone identifier.
+  - **Fix, engine f3231a65:** the time-of-day flags use the schedule zone when there is one, else the export's
+    `utcOffsetTimeline` (or `--local-timezone`), and refuse a UTC fallback. Checks:
+    - flags off, golden 21/21 identical;
+    - a zone-identified tester trace is identical;
+    - in a decision-time replay of a UTC−6 donor with no identifier, the gate changes RC only on cycles at local 0–7 h,
+      with host UTC and host Tokyo identical.
+- **Review's note on M2:** B alone, at its per-regime setting, already reaches central 69.51 against the 69.26 M2 line
+  (E80). Read any M2 claim for iN8 against that.
+- **Rerun, registered before it ran (job 740, engine f3231a65):** on rep_v33, E79's commands, needs ×0.90–1.10, own / half /
+  no entries, two arms on sBN:
+  - `iN8z`: integral RC 0–8 am, the fixed gate.
+  - `iNA`: integral RC all day, the control review asked for (`--candidate-integral-rc`).
+  That is 4,650 replays, scored as E80: one setting under the per-regime guard, against B and sBN; t<54 by regime; central
+  against the M2 line; the tight subgroup's medians; and the split by deployed RC mode. C59 then runs on whichever
+  survives.
+
+- **Rerun result (job 740: 4,650 replays, none failed; `runs/2026-12-12-perregime/score_weight_cal_dev.txt`,
+  `split_c58.csv`).** Placed as E80; the stop share binds every arm.
+
+  | Arm | Setting | Stress median | Δ mean vs B [95 %] | t<54 (stop share) | Central (M2 line 69.26) | Tight: median / 0–8 am vs B |
+  |---|---|---|---|---|---|---|
+  | B | ×0.966 | 67.94 | — | 0.327 (0.421) | 69.51 | — |
+  | sBN (base) | ×0.935 | 67.97 | +0.14 [+0.05, +0.24] | 0.314 (0.431) | 69.91 | +3.0 / +1.1 |
+  | **iN8z** (IRC 0–8 am, zone fixed) | ×0.937 | 68.30 | **+0.69 [+0.39, +0.95]** | 0.319 (0.429) | 71.28 | +2.7 / −0.7 |
+  | iNA (IRC all day) | ×0.839* | 69.02 | +0.53 [−0.06, +1.10] | 0.286 (0.417) | 70.43 | +5.5 / +1.1 |
+
+  `weight_cal`: iN8z +0.53 [+0.27, +0.77]; iNA +0.38 [−0.19, +0.93]. CIs are at fixed placement; review re-places.
+- **Splits (Δ mean vs B, weighted, with 95 % donor-bootstrap intervals):**
+
+  | Arm | Zone identifier (65) | Offset timeline only (80) | Deployed RC standard (129) | Deployed integral RC + clamp (16) |
+  |---|---|---|---|---|
+  | iN8z | +0.67 [+0.23, +1.09] | +0.74 [+0.47, +1.00] | +1.04 [+0.78, +1.30] | **−1.86** [−2.66, −1.27] |
+  | iNA | +0.92 | −0.18 | +0.92 | −2.40 |
+
+  - The fixed gate gains in both zone groups.
+  - iNA has no gate at all, yet it splits +0.92 / −0.18 between the zone groups. That split is heterogeneity between the
+    two groups of donors, so it can't by itself say whether a gate worked. On the zone-affected run (job 736) this
+    split gives +0.63 / +0.96, not review's +0.00 for the UTC-gated donors; that difference is for review's re-check to
+    resolve.
+  - Donors whose deployed RC was integral lose under both IRC arms against B; current Loop for them is already IRC.
+- **Reading:** iN8z keeps the lead among single-setting arms, at about +0.7 over B. The all-day control is weaker, placed
+  below the dial, and raises the tight subgroup's overall median more (+5.5 against +2.7). Gating integral RC to the night is therefore better
+  than running it all day, but the CIs overlap. For the 16 deployed-IRC donors iN8z is a step back from what they
+  run today.
+- **Review's re-check (`runs/2026-12-12-review-c58/recheck_z.txt`), with per-regime placement re-done in each of 300
+  resamples.** It holds, with caveats. The fixed-placement intervals above are too narrow under the per-regime rule, so
+  quote these:
+
+  | Comparison | Δ mean TIR [95 %], full guard | P > 0 | t<70 only (review's first pass) |
+  |---|---|---|---|
+  | iN8z − B | +0.69 [−0.06, +1.20] | 0.96 | [−0.01, +1.20], 0.97 |
+  | iNA − B | +0.53 [−0.67, +1.11] | 0.73 | [−0.64, +1.14], 0.74 |
+  | iN8z − iNA | +0.16 [−0.36, +0.98] | 0.82 | same |
+
+  The full guard is GOALS': t<70 no higher than current Loop's in each regime and at most 5 % newly over 4 %
+  (`runs/2026-12-12-perregime/replace.py`, the default). The 5 % cap binds in a few resamples only; placements on the full
+  cohort don't change.
+
+  - **The overnight gate isn't shown to add over integral RC itself.** iN8z − iNA crosses zero, and iNA is placed at ×0.839,
+    below the dial, so that comparison is extrapolated. What holds is integral RC on sBN at night, which stays inside
+    the dial.
+  - **Deployed-IRC donors lose:** −1.86 for the 16 deployed-IRC donors (12 % of the weight); standard-RC donors gain +1.04.
+    iNA shows the same pattern.
+  - **Central 71.28 against B's 69.51 is a median, and it jumps at n = 145.** Compare the means instead. B alone, at its
+    per-regime setting, already reaches the M2 line (69.51 against 69.26).
+  - The guard holds: stop t<54 0.429 against B's 0.421; newly over 4 %: 0 / 0 / 1.3 %.
+  - The zone split agrees with review's at full-cohort placement. Review's earlier +0.81 / +0.00 placed each half on its own
+    guard, and review has withdrawn it. The zone bug didn't inflate the headline: fixed iN8z ≈ iN8.
+- **Verdict:** a keep, with the caveats above. C59 and the early primer (C60, +0.13 on B) stack on iN8z (job 741); score
+  them with placement re-done per resample.
+- **Limit for a port (withdrawn after E81):** the −1.86 for people who already run integral RC came from E81's leak. Every arm,
+  stock included, ran their deployed integral RC all day, so the gate cut it back. Re-run on standard RC, they're at −0.17
+  [−0.56, +0.28]. No port limit follows.
+
+## E80 · The stress case under the per-regime guard
+Pete decided on 2026-12-12 (GOALS.md 7f9e7e98) that the stress-case guard holds in each regime of the mix separately:
+- **Regimes:** stop (no entries), partial (half) and full (own).
+- **Test:** each regime's donors keep weighted t<70 no higher than current Loop's on that share, and at most 5 % of them
+  newly go over 4 %.
+- **Settings:** an arm that can't know the regime takes one setting for everyone, the largest that passes in all three. An
+  arm that can know it (Loop Adaptive) may take one per regime.
+
+This re-scores the earlier stress results that way from existing outputs; there are no new runs. The definition is review's
+(`runs/2026-12-12-review-c56/perreg.txt`) and the point estimates match it. The CIs here are a donor bootstrap at the fixed
+placement, so they are narrower than review's, which re-place in every resample; cite review's where they differ.
+Evidence: `runs/2026-12-12-perregime/` (`score.py`, `score_weight_cal_dev.txt`, `score_weight_cal.txt`, `e68c.py`, `e68c.txt`).
+
+**rep_v33 (E79 cohort, 145 weighted donors, `weight_cal_dev`).** Stress mix: stop 28.1 %, partial 19.8 %, full 52.1 %.
+Current Loop's stress median is 65.78, with t<70 1.56 / 0.92 / 2.61 by regime. The central M2 line is 69.26: M1's own-entry
+68.51 plus half the gap to 70. `*` marks a placement outside the run dial.
+
+| Arm | Setting (binding regime) | Stress median (Δ current Loop) | Δ mean vs B | t<54 | Central at that setting (vs M2 line) | Tight 0–8 am vs B |
+|---|---|---|---|---|---|---|
+| gr2 standard RC | ×1.006 (full) | 68.05 (+2.28) | — | 0.351 | 69.44 (+0.19) | — |
+| gr2 + slow RC B | ×0.966 (stop) | 67.94 (+2.17) | — | 0.327 | 69.51 (+0.25) | — |
+| B + needs rule (E79 stack) | d −0.046 (stop) | 68.32 (+2.54) | +0.33 [+0.17, +0.49] | 0.298 | 69.93 (+0.67) | — |
+| sBN (C56) | ×0.935 (stop) | 67.97 (+2.19) | +0.14 | 0.314 | 69.91 (+0.65) | +1.7 |
+| sB20 (C56 control) | ×0.884* (stop) | 67.51 (+1.73) | −0.51 | 0.284 | 69.57 (+0.31) | +4.0 |
+| sBN20 (C56) | ×0.802* (stop) | 68.10 (+2.32) | −0.41 | 0.248 | 69.32 (+0.06) | +5.3 |
+| tN8 (C57) | ×0.941 (stop) | 68.01 (+2.23) | +0.15 | 0.315 | 69.83 (+0.57) | +1.7 |
+| tN8g20m5 (C57) | ×0.837* (stop) | 68.68 (+2.90) | +0.18 [−0.25, +0.59] | 0.272 | 69.54 (+0.28) | +3.4 |
+| Loop Adaptive, one g | g 0.697* (partial) | 68.86 (+3.09) | +0.97 | 0.244 | 72.24 (+2.98) | — |
+| Loop Adaptive, g per regime | 0.88 / 0.70* / 1.20* | 73.66 (+7.88) [+1.60, +13.53] | +4.91 | 0.426 | 78.09 (+8.83)† | — |
+
+† At the full regime's g. Central t<70 is 2.29 against 2.13 there: that g was placed on the full share, not on everyone.
+
+- **The stop share binds almost every single-setting arm.** Its current-Loop t<70 (1.56) is the lowest of the three. An arm
+  that adds insulin on a forecast or level signal raises it first, so the whole cohort's setting is pulled down to the stop
+  share's.
+- **C56 and C57 under this rule.** The higher-gain arms (sB20, sBN20, tN8g20m5) are placed below the dial and lose their
+  lead over B. In mean TIR, sBN20 is −0.41 and sB20 −0.51. The needs form at gain 0.10 (sBN) is +0.14 over B, and C57's
+  tN8 +0.15. In the blended mix the full share's slack paid for the stop share's extra lows: at this placement sBN20's
+  full-share t<70 is 1.74 against current Loop's 2.61.
+- **The E79 stack holds:** +0.33 [+0.17, +0.49] over B in mean, central 69.93, above the M2 line on rep_v33.
+- **Loop Adaptive** gains most with g per regime, but two of its three g values sit at or past the dial's ends.
+
+**E68c on the broad bed (the M2 result; job 627, 1,028 donors, `weight_cal`, review's split).** The largest passing d is
+−0.079 for stop, −0.066 for partial and +0.020 for full. Stop binds at d −0.0787, below the run dial (−0.06…+0.02), so
+the placement is extrapolated. At that d, central is 65.02 against stock's 66.58 (−1.57) and the stress median 61.54
+(−0.43). **E68c no longer reaches M2 (line 68.29, −3.27).** At the old stress-mix placement (d −0.0062) the partial share was
+at 5.5 % newly over 4 %, and the stop share's t<70 was 2.92 against 2.13.
+
+**The M2 line under this rule:** the central case is judged at the setting the per-regime stress guard allows. On the broad
+bed nothing reaches M2 now. On rep_v33 the E79 stack reaches it (+0.67) and Loop Adaptive clearly does. C58 (job 736) is
+scored this way from the start.
+- **Result (job 736, 9,300 replays, none failed; tester bed 24 replays; scored under the per-regime guard, E80;
+  `runs/2026-12-12-perregime/score_weight_cal_dev.txt`, tester bed `runs/2026-12-12-c58/testers/score.csv`).** One setting
+  for everyone, the largest that passes in stop, partial and full; the stop share binds every arm. `*` = placed below the
+  run dial.
+
+  | Arm | Setting | Stress median (Δ current Loop) | Δ mean vs B [95 %] | t<54 (stop share) | Central (M2 line 69.26) | Tight: median / 0–8 am vs B |
+  |---|---|---|---|---|---|---|
+  | B (E80) | ×0.966 | 67.94 (+2.17) | — | 0.327 (0.421) | 69.51 | — |
+  | sBN (C56, the base) | ×0.935 | 67.97 (+2.19) | +0.14 | 0.314 (0.431) | 69.91 | +3.0 / +1.7 |
+  | iN8 | ×0.936 | 68.27 (+2.49) | +0.75 [+0.46, +1.02] | 0.322 (0.433) | 71.22 (+1.96) | +2.2 / +1.0 |
+  | iN8c | ×0.936 | 68.28 (+2.50) | +0.76 [+0.47, +1.03] | 0.324 (0.433) | 71.26 (+2.00) | +2.2 / +0.9 |
+  | oN8g50 | ×0.858* | 68.03 (+2.26) | +0.27 [−0.14, +0.70] | 0.296 (0.460) | 69.94 (+0.68) | +3.5 / −1.7 |
+  | oN8g100 | ×0.810* | 67.72 (+1.94) | −0.31 [−0.77, +0.16] | 0.293 (0.456) | 69.86 (+0.60) | +4.0 / −1.5 |
+
+  No arm puts anyone newly over 4 % in the stop or partial share; 1.3 % in the full share. `weight_cal` agrees: iN8 +0.57
+  [+0.30, +0.81] over B. CIs are donor bootstraps at the fixed placement (E80's note).
+- **Tester bed (A, C, D, E, G, K, own gr2 weeks, needs ×1.00; change in the 0–8 am median from sBN):** oN8g100 −10.7 (A),
+  −7.3 (E), −8.8 (G), −2.6 (K), −1.7 (D), −1.8 (C), with t<70 up to +0.5 (C, K, G). oN8g50 −7.5, −4.6, −4.6, −0.8, −1.0,
+  −1.2, with t<70 within +0.1 except K (+0.48). iN8 −0.3 to −2.3; the clamp changes nothing.
+- **Reading.**
+  - *Overnight integral RC is the best single-setting arm under the per-regime guard so far.* It gains about +0.6 over its
+    base (sBN), mostly in the stop and partial shares (stress medians 59.2 and 63.6 against B's 57.2 and 62.3), and puts
+    central 2 points above the M2 line on rep_v33. The clamp makes no difference.
+  - *The tight-control morning fix and the cohort placement pull apart.* At the person's own setting the overnight needs
+    level brings tight mornings down by up to 11 mg/dL. At the one setting the stop share allows (×0.81–0.86), the
+    tight subgroup gives most of it back (0–8 am −1.5 to −1.7 against B, overall median +3.5 to +4.0).
+- **Verdict:** iN8 becomes the lead single-setting candidate and goes to review before anything builds on it. As the item-5
+  morning fix, C58 doesn't pass at the cohort placement: the 0–8 am median moves less than 2 mg/dL against B. The
+  overnight needs level works per person, so a morning fix needs a setting the person can have without the stop share
+  setting it, which is a question for how the regimes are placed, not for the mechanism.
+- **Clock correction for the tight-control mornings (2026-12-12).** The 0–8 am medians in this entry and in C56–C60 came
+  from a median script that read the schedule time zone or, when the export has none, UTC. That is the same omission as
+  the zone bug in the engine gates (C58). 12 of the 21 tight-control donors have no zone identifier, so their "0–8 am" was
+  about 6 pm–2 am local. TIR, t<70, t<54, placements and overall medians are unaffected.
+  - All medians are now recomputed on the donor's local clock (`runs/2026-12-12-perregime/localclock.py`, the engine's rule).
+  - Current Loop: overall 115.6, 0–8 am 108.5. B: 118.3 and 111.1, so B costs tight mornings about +2.6 mg/dL.
+  - Corrected 0–8 am change against B, at each arm's per-regime placement:
+
+  | Arm | 0–8 am vs B, as published | Corrected |
+  |---|---|---|
+  | sB20 | +4.0 | +2.6 |
+  | sBN | +1.7 | +1.1 |
+  | sBN20 | +5.3 | +4.7 |
+  | sBP (primer on B) | +0.6 | −1.0 |
+  | iN8z | +1.0 | −0.7 |
+  | iNA | +3.3 | +1.1 |
+  | iN8zP (primer on iN8z) | — | −1.0 |
+  | iO25 / iO50 / iO100 (C59, single g) | — | 0.0 / +0.7 / +0.1 |
+
+  The C57 and C58 arms gated by time of day (tN*, iN8, iN8c, oN*) were zone-affected in the engine too; neither their old
+  nor their corrected cohort numbers count. Their tester beds are valid. **The reading is unchanged.** No valid arm lowers the
+  tight-control 0–8 am median by more than about 1 mg/dL against B, and none brings it back to current Loop's. The
+  morning cost B adds (+2.6) stays open.
+
+
+## C59 · Per-person overnight needs level, learned from earlier weeks
+Item 5 after C58 (loopeval, 2026-12-12). C58's overnight needs level fixes the testers' mornings at their own setting, but
+under the per-regime guard one setting serves everyone, and the stop share holds it to ×0.81–0.86, where the fix is gone.
+A per-regime setting isn't deployable: nobody knows in advance who will stop announcing. A per-person setting learned from
+the person's own earlier weeks is, like the needs rule and per-person Loop Adaptive.
+- **Base:** iN8 (C58: sBN + integral RC from 0 to 8 am), pending review's check (handoff
+  `docs/handoffs/2026-12-12-review-c58-in8.md`). If review finds a problem with iN8, the same scoring is repeated on sBN with
+  C58's `oN8g50` / `oN8g100` arms.
+- **Mechanism:** C58's overnight-only needs level (`--candidate-slow-rc-tod-block-hours 8 --candidate-slow-rc-tod-only-block 0
+  --candidate-slow-rc-tod-window-min 10080`, multiplier floor 0.5), with a per-person gain g. No engine change (b9851c3c).
+- **Runs (job 737):** E79's commands with iN8 plus the overnight level at g 0.25, 0.5 and 1.0 (g 0 is iN8, job 736), needs
+  ×0.90–1.10, own / half / no entries: 6,975 replays, `KEEP_BG` for per-week scoring. A person's outcome at their g is
+  interpolated between the g arms.
+- **The rule (deployable inputs only):** from the person's own field CGM in the 14 days before the replay window, the 0–8 am
+  median above their correction-range midpoint (m) and the 0–8 am t<70 (l):
+  g = clip(a · (m − c) / 50, 0, 1), and g = 0 when l ≥ L. The grid is a ∈ {0.5, 1, 2}, c ∈ {0, 10, 20} mg/dL,
+  L ∈ {1, 2, 4} %.
+- **Fit and hold out by time:** each 28-day window is split into weeks 1–2 (fit) and weeks 3–4 (held out). On the fit weeks,
+  pick (a, c, L) and the needs setting that maximize the stress mix's weighted mean TIR under the per-regime guard (E80: one
+  needs setting for everyone, every regime at or below current Loop's t<70 on that share and ≤ 5 % newly over 4 %). On
+  the held-out weeks, score that rule and setting as is.
+- **Reported on the held-out weeks:**
+  - the stress median and mean against current Loop and against iN8 alone, with each placed the same way;
+  - t<54, and the guard per regime;
+  - central at that setting against the M2 line;
+  - the tight-control subgroup's overall and 0–8 am medians, and how many people the rule gives g > 0;
+  - beside it as a reference, the best single g for everyone, and a per-person g chosen on the person's own fit-week replays
+    (not deployable: it needs a replay per person).
+- **The fix test (item 5):** on the held-out weeks the tight-control 0–8 am median comes down against iN8, and the cohort
+  headline doesn't fall below iN8's, under the per-regime guard.
+
+- **Re-registered on iN8z (loopeval, 2026-12-12), before it ran.** Job 737 was pulled for the zone bug. The base is now
+  iN8z (C58 rerun, engine f3231a65, zone-fixed gates), and everything else is as registered above.
+  - Job 741, rep_v33: iN8z plus the overnight level at g 0.25, 0.5 and 1.0. g 0 is iN8z itself (job 740). That is 6,975
+    replays with `KEEP_BG`.
+  - Scored with per-regime placement re-done in each resample (review, 2026-12-12).
+- **Result (job 741: 9,300 replays, none failed; `runs/2026-12-12-c59/score_weight_cal_dev.txt`).** Half-window stats come
+  from `halves.py`, rebuilt on the local clock (the prior's m and l included) with iN8z as g 0.
+  - **Fitted rule (weeks 1–2):** a 2, c 0, L 4. That gives g > 0 for 74 % of the weight (84 % of the tight subgroup), with
+    weighted mean g 0.58. It is placed at ×0.899, just below the dial; iN8z is placed at ×0.930.
+  - **Weeks 1–2 (fit):** mean TIR +0.31 [+0.02, +0.65] over iN8z.
+  - **Weeks 3–4 (held out), each arm at its weeks 1–2 setting:**
+
+    | Arm | Mean TIR | t<54 | t<70 stop / partial / full (current Loop 1.50 / 0.82 / 2.50) | Tight 0–8 am |
+    |---|---|---|---|---|
+    | B | 68.30 | 0.303 | 1.59 / 0.84 / 2.34 | 110.5 |
+    | iN8z (g 0) | 68.76 | 0.275 | 1.56 / 0.85 / 2.16 | 110.4 |
+    | best single g (1.0) | 69.01 | 0.296 | 1.79 / 0.94 / 2.05 | 109.4 |
+    | C59 rule | 69.05 | 0.282 | 1.73 / 0.95 / 2.04 | 109.3 |
+
+    - Rule against iN8z: +0.30 [−0.05, +0.64] mean TIR (fixed placement). The tight 0–8 am median moves −1.1 mg/dL
+      [−10.1, +1.6]. Under `weight_cal` the figures are +0.25 [−0.08, +0.56] and +1.2.
+    - Out of sample every arm runs over current Loop in the stop share; two weeks is a short half. The rule runs over
+      by more than iN8z does (1.73 against 1.56), because it buys its TIR with the lower setting.
+  - **The non-deployable comparator** (per-person g chosen on the person's own weeks 1–2 replays) finds no setting in
+    ×0.60–1.40 that passes the per-regime guard.
+  - **Single g on the full window**, with placement re-done per resample and the full guard (`replace.py`):
+    - iO50 − iN8z: −0.39 [−1.26, +0.09], P 0.07, placed at ×0.878;
+    - iO100 − iN8z: −1.03 [−1.92, −0.12], P 0.01, at ×0.838.
+    - Both sit below the dial. A uniform overnight needs level costs TIR at equal lows.
+- **Verdict: not supported.** A per-person gain learned from earlier weeks adds about +0.3 on paper, within noise. It sits
+  just below the dial and costs the stop share's lows on held-out weeks. It doesn't lower tight-control mornings either.
+  The overnight needs level fixes testers' mornings at their own setting (C58's bed), but the cohort guard takes that
+  back. C59 is closed.
+
+
+## C60 · Early primer on the lead stack
+Overlay item 4.2 (Pete, 2026-12-12), after C58 and C59 (loopeval). The early primer is one small extra automatic bolus when
+glucose starts rising fast: 20 mg/dL of insulin (20 / ISF units), at most once every 3 hours. It fires earlier than the
+original primer: `--candidate-primer-mgdl 20 --candidate-primer-slope 1.0 --candidate-primer-rise 15`, against the
+original test of 1.5 mg/dL/min and 30 mg/dL. On the ICE generator (job 434, 2026-11-21) it gave +0.33 to +0.36 TIR of
+lift over gr2's needs dial with no entries on both trainings, with t<70 unchanged; larger sizes moved along the dial. On the
+broad bed (E66), the original primer 20 on gr2 was +0.14 / +0.25 over gr2 with own / no entries. It has never been scored
+on rep_v33 or under the per-regime guard.
+- **Arms** (engine b9851c3c; the primer flags are in it unchanged):
+  - `sBP`: gr2 + slow RC B + early primer.
+  - `iN8P`: iN8 (C58) + early primer.
+- **Bed 1, rep_v33 (job 738):** E79's commands, needs ×0.90–1.10, own / half / no entries: 4,650 replays. Scored as E80:
+  - one needs setting for everyone under the per-regime guard;
+  - mean and median TIR against B and against iN8 placed the same way, and t<54 by regime;
+  - central at that setting against the M2 line;
+  - the tight-control subgroup's overall and 0–8 am medians (item 5.2).
+- **Bed 2, the tight-control testers (workmac):** A, C, D, E, G, K on their own gr2 weeks, iN8 against iN8P: medians,
+  t<70, t<54.
+- **The test:** positive mean lift over its base (B for sBP, iN8 for iN8P) under the per-regime guard, with the stop and
+  partial shares at or below current Loop's t<70.
+- **Zone note (2026-12-12):** job 738 runs on engine b9851c3c, so its iN8P arm inherits C58's zone bug and isn't
+  scored. Only sBP is scored; the primer goes on top of C58's survivor after job 740.
+- **Result, sBP (job 738: 4,650 replays, none failed; `runs/2026-12-12-perregime/score_weight_cal_dev.txt`):**
+  - **Placement:** one setting for everyone, ×0.957, bound by the stop share.
+  - **Stress median:** 67.99 against B's 67.94; current Loop is 65.78.
+  - **Mean TIR over B:** +0.13 [−0.24, +0.21], P>0 0.78, with per-regime placement re-done in each of 300 resamples and the full
+    guard (t<70 only: [−0.22, +0.21], 0.79)
+    (`runs/2026-12-12-perregime/replace.py`, review's procedure). At fixed placement it is [+0.09, +0.18], which is too
+    narrow under the per-regime rule.
+  - **Guard by regime:** t<70 1.56 / 0.92 / 2.42 against current Loop's 1.56 / 0.92 / 2.61. Newly over 4 %: 0.0 / 0.0 / 1.3 %.
+  - **t<54:** 0.324 overall against B's 0.327; stop share 0.425 against 0.421.
+  - **Central at that setting:** 69.88 (M2 line 69.26; B reaches 69.51).
+  - **Tight-control subgroup:** median +0.3 and 0–8 am −1.0 mg/dL against B (local clock; E80's correction).
+  - **Tester bed (on iN8, zone-identified, so valid):** TIR −0.05 to +0.57, median −0.1 to −0.6 mg/dL, 0–8 am within
+    1 mg/dL, t<70 within +0.07 except K (+0.34).
+- **Reading:** the early primer keeps its generator result's sign, a small gain at equal lows, and it passes the per-regime
+  guard. Once placement is re-done per resample, though, the interval crosses zero: the gain is smaller than the noise in
+  where the guard places the dial. It doesn't touch mornings. Verdict: not established on its own. It is being tested on
+  top of iN8z (job 741).
+- **Stack on iN8z, registered before it ran (job 741, engine f3231a65):** `iN8zP` is iN8z plus the early primer: E79's
+  commands, needs ×0.90–1.10, own / half / no entries, 2,325 replays. It is scored as E80 against iN8z, with placement
+  re-done per resample.
+- **Result on iN8z (iN8zP, job 741: 2,325 replays, none failed).** Re-placed with the full guard (`replace.py`):
+  - iN8zP − iN8z: +0.04 [−0.42, +0.26], P 0.77;
+  - iN8zP − B: +0.74 [−0.14, +1.30], P 0.96.
+  - **The two guard rules differ here, for the first time.** The 5 % newly-over-4 % cap binds in the full regime and places
+    iN8zP at ×0.924; t<70 alone places it at ×0.929. Without the cap, iN8zP − iN8z is +0.17 [−0.14, +0.31], P 0.87. Quoted:
+    the full guard.
+  - **At the cohort setting:** stress median 68.37, t<54 0.318 (iN8z 0.319), central 71.10. Tight-control median +3.1 and
+    0–8 am −1.0 against B.
+- **Verdict:** not established, on B or on iN8z. The primer's gain is smaller than the noise in where the guard places the
+  dial, and on iN8z the 5 % newly-over-4 % cap is what binds its setting. It stays a candidate for a port only if it
+  comes free; the evidence doesn't ask for it.
+
+## E81 · Deployed integral RC leaked into every arm for the 19 field-IRC donors
+Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
+for ircc) into the base command shared by every arm. The engine sets the candidate's integral RC to
+`candidateIntegralRC || integralRC` (`SimulateCommand.swift`), so for the 19 donors whose field RC was integral with clamp
+(16 weighted, 12 % of the weight), every arm ran integral RC all day:
+- current Loop (`pure`), gr2 (`std`), B, the needs-rule stack, Loop Adaptive;
+- every C56–C60 arm built from them.
+
+This contradicts the definition of current Loop: stock, standard RC, for everyone. C58's gate therefore turned integral
+RC *off* for these donors from 8 am to midnight, which is the −1.86 those donors showed under iN8z.
+
+The affected results are the M1 rep baseline (current Loop, no entries and central), the M2 line, E80's per-regime
+placements (current Loop's t<70 is the guard), and every C56–C60 comparison.
+
+- **Fix:** E79's `mk.py` no longer passes the deployed RC mode to any arm. The mode is still recorded in `inputs.csv`, and
+  an assert guards against it coming back. The engine's OR stays: `--integral-rc` describes the deployed controller.
+- **Rerun, registered before it ran (job 742, engine f3231a65):** the 19 donors' original commands with those two flags
+  removed. Arms:
+  - E79's pure, std, sB, nrB and adp;
+  - C56's sBN and sB20;
+  - C58's iN8z and iNA;
+  - C60's sBP and iN8zP.
+  That is 3,192 replays (own / half / no entries, each arm's full dial). The engine is flags-off identical to f5bd59d5
+  (golden 21/21).
+- **Re-scored the same way as before, with the rerun's stats replacing the old ones for these donors:**
+  - M1 (current Loop, no entries and central) and the M2 line;
+  - E80's per-regime placements;
+  - C56–C60, with placement re-done per resample under the full guard (`replace.py`);
+  - the deployed-RC split for iN8z. Without the leak, the 19 donors should behave like everyone else.
+  The note says what moved.
+- **Result (job 742: 3,192 replays, none failed).** The rerun's stats replace the originals for the 19 donors, in E79's scorer
+  and in E80's; the pre-fix outputs are kept as `*_ircbug.txt`.
+  - **M1, current Loop (`weight_cal_dev`):**
+
+    | Case | Before E81 | After |
+    |---|---|---|
+    | No entries | median 61.66, t<70 1.18 | median 60.44, t<70 1.12 |
+    | Own entries (central) | median 68.51, t<70 2.13 | median 68.00, t<70 2.10 |
+    | M2 line | 69.26 | **69.00** |
+    | Stress mix | median 65.78, t<70 1.56 / 0.92 / 2.61 | median 64.75, t<70 1.47 / 0.90 / 2.60 |
+
+    Integral RC all day had made stock look better for those 19 donors. Without it, current Loop is lower, and the stop share's
+    t<70 (the guard that binds almost every arm) is lower too.
+  - **Per-regime placements and comparisons:** E80's rule, placement re-done per resample, full guard (`replace.py`). The
+    figures in brackets are before E81.
+
+    | Arm | Setting | Δ mean TIR [95 %] | P > 0 | Central (M2 line 69.00) | t<54 |
+    |---|---|---|---|---|---|
+    | gr2 + slow RC B | ×0.968 | B − gr2 +0.17 [−0.32, +0.66] | 0.63 | 69.22 | 0.312 |
+    | sBN − B | ×0.938 | +0.19 [−0.05, +0.41] | 0.94 | 70.05 | 0.300 |
+    | sB20 − B | ×0.888* | −0.49 [−1.36, −0.05] | 0.02 | 68.67 | 0.267 |
+    | **iN8z − B** | ×0.907 (0.937) | **+0.23 [−0.05, +0.73]** (+0.69) | 0.96 | 70.10 | 0.291 |
+    | iNA − B | ×0.804* | +0.05 [−0.73, +0.85] (+0.53) | 0.51 | 69.33 | 0.252 |
+    | iN8z − iNA | | +0.18 [−0.33, +0.97] | 0.80 | | |
+    | sBP − B | ×0.957 | +0.08 [−0.30, +0.22] (+0.13) | 0.63 | 69.89 | 0.309 |
+    | iN8zP − iN8z | ×0.897* | +0.10 [−0.27, +0.24] (+0.04) | 0.82 | 70.03 | 0.293 |
+
+    \* below the dial. The needs-rule stack (nrB, on its own dial, fixed placement) is +0.28 [+0.12, +0.43] over B, central
+    69.90.
+  - **What moved, and why:**
+    - The 19 donors' own deltas changed. iN8z for them is −0.17 [−0.56, +0.28], not −1.86, so the port limit in C58 is
+      withdrawn.
+    - The bigger effect is the guard. Current Loop's stop-share t<70 fell from 1.56 to 1.47, so every arm that the stop
+      share binds is placed lower. iN8z moves from ×0.937 to ×0.907, and its gain over B shrinks from +0.69 to +0.23.
+  - **Reading:** iN8z is still the best single-setting arm, with P 0.96 over B. Its gain is now about a third of what it was,
+    and its interval touches zero. sBN (+0.19, P 0.94) is about as good, with a narrower interval. B alone still clears the
+    M2 line, at central 69.22 against 69.00. Nothing else listed beats B.
+  - **Tight-control mornings:** unchanged, because none of the 19 donors is in the tight subgroup. Current Loop 0–8 am is
+    108.5 and B is 111.3, so B costs +2.8. No arm lowers it by more than about 1 mg/dL against B.
+  - **Arms not re-run (pre-fix, not re-scored):** sBN20 (C56, rejected); C59's iO25 / iO50 / iO100 (C59 closed); and the
+    zone-affected C57 and C58 arms (tN*, iN8, iN8c, oN*). Their ledger numbers stand as pre-fix records.
+
+## C61 · Quiet slow RC: less reactive to unannounced meals
+Item 4.3 of the frontier overlay (Pete, 2026-12-12; loopeval, 2026-12-13). Without meal entries, every meal is a positive
+forecast residual. Slow RC (clip 3 mg/dL per 5 min) reads those residuals as higher insulin need and lowers effective ISF
+for the next days. That adds insulin people who skip entries don't need between meals. The stop share's t<70 is the guard
+that binds almost every arm (E80, E81), so a slow RC that ignores meal residuals should let the dial sit higher at equal
+lows. C45 built the mechanism but never scored it.
+- **Mechanism** (`--candidate-slow-rc-quiet-min Q`, no engine change, f3231a65): no slow-RC update for Q minutes after a
+  meal-like rise on the CGM. This is C45's test, the primer's: ≥ 30 mg/dL above the trailing hour's minimum and ≥ 1.5
+  mg/dL/min over 20–30 min. Residuals in that time never enter the window. The test reads CGM history only, so it fits the
+  stateless LoopAlgorithm form.
+- **Arms (rep_v33, E79's commands with E81's fix, needs ×0.90–1.10, own / half / no entries):**
+  - `qZ240` and `qZ120`: iN8z with Q 240 and 120 min.
+  - `qB240`: B with Q 240.
+  That is 6,975 replays (job 743).
+- **Scoring (loopeval's order):** the stop share's t<70 and each arm's per-regime placement first, then mean TIR. qZ arms
+  are scored against iN8z and qB240 against B. Placement is re-done per resample under the full guard (`replace.py`). t<54
+  by regime, central against the M2 line (69.00), and the tight subgroup's medians are reported beside.
+- **The test:** at the same setting, the stop share's t<70 falls against its base. The arm is placed higher, and mean TIR
+  over the base is positive, with the interval reported.
+
+**Result (job 743, 6,975 replays; scored 2026-12-13).** The stop share's t<70 falls with quiet slow RC at every setting, and
+the stop share still sets the placement. Quiet slow RC on iN8z keeps iN8z's TIR while the dial sits close to B's.
+- **Stop-share t<70 at the same setting (current Loop 1.47):**
+
+  | Setting | B | iN8z | qZ240 | qZ120 | qB240 |
+  |---|---|---|---|---|---|
+  | ×0.907 | 1.32 | 1.47 | 1.34 | 1.40 | 1.25 |
+  | ×1.00 | 1.57 | 1.74 | 1.59 | 1.65 | 1.48 |
+
+- **Placement (full guard):** qZ240 ×0.953 and qZ120 ×0.937 (stop share binds), against iN8z ×0.907. qB240 ×0.989, against
+  B ×0.968; the partial share binds there.
+- **Mean TIR, placement re-done per resample (`replace.py`, 300 resamples, full guard):**
+
+  | Comparison | Δ mean TIR [95 %] | P > 0 | Resamples outside the dial |
+  |---|---|---|---|
+  | qZ240 − iN8z | +0.33 [−0.06, +0.57] | 0.94 | 118 |
+  | qZ120 − iN8z | +0.30 [−0.04, +0.56] | 0.97 | 118 |
+  | qB240 − B | +0.05 [−0.24, +0.38] | 0.65 | 0 |
+  | qZ240 − B | +0.56 [+0.23, +0.91] | 0.99 | 0 |
+  | qZ120 − B | +0.52 [+0.18, +1.12] | 0.99 | 5 |
+
+  The t<70-only guard gives the same placements and point differences; the interval ends move by up to 0.07 (qZ240 − B
+  +0.56 [+0.30, +0.92]).
+  The out-of-dial counts against iN8z come from iN8z: placed at ×0.907, it falls below ×0.90 in 118 resamples and is
+  extrapolated there.
+- **Weighted median TIR (GOALS' measure), at each arm's stress placement:**
+
+  | Arm | No entries | Stress mix | Central (own entries) |
+  |---|---|---|---|
+  | Current Loop | 60.44 | 64.75 | 68.00 |
+  | B | 62.82 | 67.66 | 69.22 |
+  | iN8z | 62.48 | 67.42 | 70.10 |
+  | qZ240 | 62.28 | 67.71 | 70.95 |
+  | qZ120 | 62.35 | 67.62 | 70.77 |
+  | qB240 | 62.50 | 67.29 | 69.87 |
+
+  M2 line 69.00 (central). The gain over B is in the mean; the stress median moves +0.05 and the no-entries median −0.54.
+  By regime, qZ240 − B mean is +0.70 (stop) / +0.85 (partial) / +0.37 (full), and 29 % of weight does worse than under B
+  (review).
+- **t<54 by regime (stop / partial / full) at placement:** qZ240 0.396 / 0.139 / 0.324, B 0.377 / 0.135 / 0.344, iN8z 0.405
+  / 0.133 / 0.289. Overall 0.308 against B 0.312. Newly over 4 %: 0 / 0 / 1.3 % for each arm.
+- **Tight subgroup (21):** 0–8 am median qZ240 110.1, B 111.3, current Loop 108.5; qZ120 110.6, qB240 110.8. Median BG
+  qZ240 120.1, B 118.2 (+1.9); qB240 116.6 (−1.6).
+- **Reading (measured):** quiet slow RC takes back most of the extra stop-share lows that iN8z's overnight integral RC adds.
+  At ×1.00, iN8z adds +0.17 to B's stop-share t<70 and qZ240 adds +0.03. On B alone, quiet lowers stop-share t<70 by
+  0.07–0.09, but then the partial share binds, so B gains little room. That the gain needs both mechanisms is measured. That the
+  frozen updates are the ones iN8z's overnight RC would otherwise have amplified is a hypothesis, not tested here.
+- **Status:** the stack clears zero over B in the mean; neither part does alone. qZ240 − B is the best of three arms against
+  one base, after C56–C60 arms that didn't clear; its lower end survives a 3-arm Bonferroni. It does not move the weighted
+  median, GOALS' measure, so it does not move M2. Review (2026-12-13, `runs/2026-12-13-review-c61/`) reproduced every number
+  and found no leak: the rise test reads the candidate's CGM at or before the step. At the same setting qZ240 loses TIR to
+  iN8z (−0.76 at ×0.95) at lower t<70, so the whole gain is the higher placement. Whether that is meal-specific, or just
+  less slow RC (a dial in disguise), is what the placebo control below tests. The stop share's t<54 at placement is 0.396
+  against B's 0.377. The tight-control 0–8 am median is still about +1.6 over current Loop (C62).
+
+**Placebo control (registered 2026-12-13, job 744, 2,325 replays; review's caveat 2).** Arm `pZ240`: qZ240 with each freeze
+moved S minutes after the rise that triggers it (`--candidate-slow-rc-quiet-shift-min`, engine f874bd90). Frozen time is
+the same as qZ240's, but it lands away from meals. S is fixed per donor and spread across the clock: 360 + (md5(alias) mod
+721) min, so 6–18 h. Flag off, f874bd90's trace equals f3231a65's (one donor checked). On that donor with S = 720 the
+slow-RC multiplier averages 0.906 against qZ240's 0.910, with 45 % of steps frozen against 47 %.
+- **Scoring:** placement under the full per-regime guard, then pZ240 against qZ240 and against iN8z (median first, mean
+  beside, placement re-done per resample), stop-share t<70 and t<54 first.
+- **The test:** the quiet freeze is meal-specific if qZ240 − pZ240 > 0 with the interval clear of zero. If pZ240 places and
+  scores like qZ240, the gain is less slow RC, not meal-residual rejection.
+
+**Placebo result (job 744, 2,325 replays; scored 2026-12-13).** The test is not met: qZ240 − pZ240 doesn't clear zero. The
+point estimates put about two thirds of the freeze's effect on the stop share's lows on its timing after meals, and one third
+on there being less slow RC.
+- **Stop share first:** at the same setting, stop-share t<70 is 1.59 for qZ240, 1.69 for pZ240, 1.74 for iN8z and 1.57 for
+  B (×1.00; the same order at ×0.907 and ×0.95). Of qZ240's −0.15 against iN8z, the placebo gets −0.05. pZ240 places at
+  ×0.924 (stop share binds), between iN8z ×0.907 and qZ240 ×0.953. Stop-share t<54 at placement is 0.395, against qZ240's
+  0.396 and B's 0.377.
+- **Weighted median TIR (stress / no entries):** qZ240 67.71 / 62.29, pZ240 67.54 / 62.59, iN8z 67.42 / 62.48, B 67.66 / 62.81.
+  qZ240 − pZ240 stress median +0.17 [−1.24, +1.05], P 0.68, placement re-done per resample.
+- **Mean TIR, placement re-done per resample, full guard:** qZ240 − pZ240 +0.43 [−0.10, +0.71], P 0.95 (t<70-only guard
+  the same: [−0.10, +0.65]). pZ240 − iN8z −0.10 [−0.31, +0.25]; pZ240 − B +0.13 [−0.18, +0.75]. At the same setting
+  qZ240 loses mean TIR to pZ240 (−0.26 to −0.33), so, as against iN8z, its edge is the higher placement.
+- **Overlap (review's check, `runs/2026-12-13-c61p/overlap.py`):** the engine's rise test was rerun offline on each pZ240
+  replay's own CGM. 45 % of pZ240's frozen steps fall within 240 min after a rise, against 48 % of all steps (by chance);
+  the per-donor median is 0.94 of chance. So the shifted freezes are untied to meals, not tied to them. Across donors at
+  ×1.00, the stop-share-weighted t<70 gap qZ240 − pZ240 is flat across overlap relative to chance (−0.06 / −0.08 / −0.06
+  by tercile, overlap 0.75 / 0.94 / 1.05 of chance). It grows with the amount of time frozen (−0.01 / −0.08 / −0.10). The
+  placebos' overlap spans a narrow range, so the flat gradient says little either way. The direct contrast is qZ240 at
+  about twice the chance overlap against pZ240 at about chance.
+- **Reading:** measured, the meal-tied freeze lowers stop-share lows more than the same frozen time placed at random, and
+  places higher. Not established: the TIR difference over the placebo, whose interval includes zero. C61's gain over B stays
+  a stack result in the mean, with the meal-specific share of it unresolved at this bed's size.
+- Evidence: `runs/2026-12-13-c61/` (stats, medians.csv); `runs/2026-12-12-perregime/score_weight_cal_dev.txt`, `replace.py`.
+
+## C62 · Higher setting for people in tight control, on qZ240
+Item 5 of the frontier overlay on the qZ240 stack (loopeval, 2026-12-13). On qZ240 the tight-control subgroup's 0–8 am
+median is 110.1 against current Loop's 108.5, and its median BG is 120.1 against B's 118.2 (C61).
+- **Diagnosis, from job 743's stats (measured before registering):** the subgroup's medians follow the cohort setting, which
+  the stop share's lows hold below ×1.00. Its weighted median BG, 0–8 am median and t<70 by setting:
+
+  | Setting | qZ240 median / 0–8 am / t<70 | B median / 0–8 am / t<70 |
+  |---|---|---|
+  | ×0.953 (qZ240 placed) | 120.1 / 110.1 / 1.87 | 119.2 / 111.9 / 1.88 |
+  | ×1.00 | 117.1 / 109.5 / 2.04 | 115.8 / 110.1 / 2.09 |
+  | ×1.05 | 114.0 / 107.6 / 2.26 | 112.5 / 108.7 / 2.34 |
+
+  Current Loop: 115.6 / 108.5 / 2.11. At qZ240's placement the subgroup has room under current Loop's t<70. 16 of its 21
+  people are in the full-entries share, 2 in the stop share, 3 in the partial share.
+- **Mechanism:** a per-person setting from the person's own prior weeks, which the per-regime guard allows. A person whose
+  own TIR over the 14 days before the scored window is ≥ 85 % (the subgroup's definition, `prior.csv`) runs at cohort
+  setting x + δ; everyone else runs at x.
+- **Arms:** `qZ240T5` (δ = +0.05) and `qZ240T10` (δ = +0.10). They are scored from job 743's dial points (×0.90–1.10) by
+  linear interpolation. No new replays.
+- **Scoring:** x is placed under the full per-regime guard with the offset applied, and placement is re-done per resample.
+  First the stop share's t<70 and placement, then mean TIR against qZ240 and against B. Beside them: t<54 by regime
+  (stop share first), the subgroup's median BG, 0–8 am median, t<70 and t<54 against current Loop and B, and resamples that
+  need a setting beyond ×1.10.
+- **The test:** the subgroup's 0–8 am median comes back to current Loop's (≤ 108.5) with its own t<70 no higher than
+  current Loop's (2.11). Cohort mean TIR does not fall against qZ240.
+
+**Result (scored 2026-12-13 from job 743's stats; `runs/2026-12-12-perregime/tightoff.py`, `c62_tightoff.txt`).** Neither arm
+meets the registered test. The offset brings tight-control mornings back only by raising the subgroup's lows along the
+same curve.
+- **Stop share first:** the cohort setting barely moves: ×0.952 (+0.05) and ×0.951 (+0.10) against qZ240's ×0.953. Stop
+  share t<70 stays 1.47 (current Loop 1.47) and t<54 0.396, against B's 0.377. Partial share: t<70 0.89, t<54 0.139.
+  Full-entries share: t<70 2.36 / 2.42 (current Loop 2.60), t<54 0.338 / 0.354 (qZ240 0.324, B 0.344). Newly over 4 %: 0 /
+  0 / 1.3 % for both arms.
+- **Tight subgroup (21 people):**
+
+  | Arm | Median BG | 0–8 am | t<70 | t<54 |
+  |---|---|---|---|---|
+  | Current Loop | 115.6 | 108.5 | 2.11 | 0.377 |
+  | B (×0.968) | 118.1 | 111.3 | 1.95 | 0.331 |
+  | qZ240 (×0.953) | 120.1 | 110.1 | 1.87 | 0.337 |
+  | qZ240T5 (tight at ×1.002) | 117.0 | 109.4 | 2.05 | 0.390 |
+  | qZ240T10 (tight at ×1.051) | 114.0 | 107.5 | 2.27 | 0.452 |
+
+- **Cohort weighted median TIR (stress):** T5 67.69, T10 67.67, against qZ240 67.71 and B 67.66; the offset doesn't move it.
+- **Cohort mean TIR, placement re-done per resample, full guard:** T5 − qZ240 +0.07 [−0.03, +0.15], P 0.94; T10 − qZ240
+  +0.13 [−0.07, +0.30], P 0.92. T5 − B +0.63 [+0.30, +0.98]; T10 − B +0.69 [+0.30, +1.07]. No resample needs a setting
+  beyond the dial. The t<70-only guard gives the same placements and point differences.
+- **Reading (measured):** on qZ240, the subgroup's 0–8 am median and t<70 move together along one curve as its setting
+  rises. Read at current Loop's t<70 (2.11) by interpolation, the 0–8 am median is about 108.9, so about +0.4 over current
+  Loop remains, not +1.6. The rest of the +1.6 is the lower cohort setting. The median-BG rise against B is gone at +0.05
+  (−1.1). The subgroup's t<54 rises above current Loop's at both offsets, which the t<70 test doesn't see. On qZ240 the
+  subgroup's curve is steeper in t<54 than in t<70: at its t<70 equal to current Loop's (2.11), t<54 is about 0.41 against
+  current Loop's 0.377 (review; 21 people, inside noise).
+- **Review (2026-12-13, `runs/2026-12-13-review-c61/c62.py`):** every number reproduced; no leak (`prior.csv` is field CGM
+  from the 14 days before the scored window).
+- **Status:** item 5 stays open. A per-person offset doesn't fix tight mornings at equal lows; it moves along the
+  subgroup's own curve. Closing the last ~0.4 at equal t<70 needs a mechanism that shifts that curve.
+
+## C63 · Overnight habit forecast term: withdrawn at the premise check
+Item 5 on qZ240 (loopeval, 2026-12-13). Proposed: C39's habit term, applied only at local 0–8 am. It is the person's own mean
+unexplained residual (ICE − carb effect) over the same clock window (t, t+2 h] on the previous 1–7 nights, times g, entered as
+a forecast offset. Windows with a carb entry, and residual within 2 h after a field CGM reading < 70 (rescue carbs), were left
+out. The premise was overnight need above the schedule at dawn. The inputs were built (`runs/2026-12-13-c63/`: residuals from
+current Loop with own entries, started 8 days before the scored window), and the arms were never run.
+- **Coverage:** 571 of 592 tight-control nights (96 %) and 3,274 of 3,483 other nights (94 %) keep the term defined at ≥ half
+  their 0–8 am steps.
+- **Shape (mean offset by local hour 0 … 7, g 0.4):**
+  - tight-control (21): +5.3, +3.8, +2.6, +1.3, +0.7, +1.3, +0.3, +0.7;
+  - night-centred (shape only, g 0.8), tight-control: +6.4, +3.2, +0.6, −1.6, −3.6, −3.5, −3.8, −0.2;
+  - everyone else (124): +20.2, +16.3, +13.3, +11.0, +9.8, +9.8, +11.3, +12.7.
+- **Why withdrawn:** in these people's own nights the unexplained rise comes late in the evening, and 3–6 am runs below the
+  model. The term would add insulin just before the replay's 1–3 am low peak and remove it at dawn, where the tight mornings
+  are high. That is the opposite of item 5's aim. For everyone else it is a positive offset all night, a needs dial in
+  disguise that the stop share's lows would cap, as in C58–C62.
+- **Observation:** outside the tight-control group, current Loop's unexplained residual (own entries, outside carb windows
+  and after lows) runs about 25–50 mg/dL per 2 h above Loop's model through the whole night (the +10 to +20 above is the
+  g 0.4 offset). This is measured on current
+  Loop's replay, not tested as a cause of anything.
+
+## C64 · Asymmetric overnight integral RC on qZ240
+Item 5 on qZ240 (loopeval, 2026-12-13), after C63's premise failed.
+- **Hypothesis test first (workmac, no box work; `runs/2026-12-13-eve/`).** The 21 tight-control donors were replayed in their
+  own regime under current Loop and qZ240 ×0.95 and ×1.00, with traces kept: 568 nights each. Within each donor, nights with
+  a 1–3 am low were compared with the rest (14 donors have both).
+  - *1–3 am lows follow evening corrections: rejected.* Under current Loop, low nights have lower IOB at midnight (−0.72 U;
+    1 of 14 donors higher), a lower evening peak (−22 mg/dL) and less automatic bolus from 9 pm to 1 am (−0.15 U).
+    P(1–3 am low) is 4.7 % when midnight IOB is above the donor's own median and 13.4 % below it. qZ240 shows the same. The
+    lows come on quiet evenings, as overnight falls Loop's model doesn't expect (C63's negative 3–6 am residual).
+  - *The 4–8 am excess is the capped setting: mostly rejected.* Donor-median 4–8 am median: current Loop 103.0, qZ240 ×0.95
+    105.7, ×1.00 104.3. Raising the setting removes about a third. Mornings after a 1–3 am low are lower, not higher
+    (−5 to −7 mg/dL).
+  - IOB by hour: qZ240 carries more insulin at 0–1 am than current Loop and less at 3–5 am (0.28 / 0.24 U against
+    0.35 / 0.31 U at ×1.00).
+- **Hypothesis (not tested):** iN8z's integral RC accumulates the overnight falls and keeps a negative correction past
+  them, into 3–8 am. It withholds insulin there, and dawn runs higher.
+- **Premise check (`rcshape.py`).** IRC's contribution = RC with the 0–8 am integral RC minus RC without it, same donors,
+  qZ240 ×1.00. It is negative from 2 am and grows to dawn: −0.8, −1.1, −1.8, −2.4, −3.1, −3.5 mg/dL at 2 … 7 am over all
+  nights.
+  - Over all nights, 25 % of its negative correction falls at 1–3 am, 28 % at 3–5 am and 47 % at 5–8 am.
+  - On nights with a 1–3 am low it is −9.1 mg/dL during the falls (34 % of the total) and stays about −6 to −7 after.
+  - So most of it lands after the falls, which is the premise. Down-weighting the drop side also cuts the correction that
+    protects the 1–3 am lows; the guard and the tight subgroup's t<70 are where that would show.
+- **Mechanism:** a model input, not the output. `--candidate-irc-drop-scale S` weights the drop side of the integral-RC
+  discrepancy; the rise side stays 1. Engine c291690f (branch `frontier/slowrc-tod`) scopes the drop scale to the gated
+  window. Before it, gr2's post-low asymmetric standard RC read the same LoopAlgorithm argument, so the scale would have
+  weakened low protection all day after a low. With drop scale 1 or the gate off, the trace is identical to f3231a65
+  (bddp03); with 0.5, RC first changes at local midnight.
+- **Arms (rep_v33, C61's qZ240 commands, needs ×0.90–1.10, own / half / no entries):** `dZ50` (S 0.5) and `dZ25` (S 0.25).
+  That is 4,650 replays (job 745).
+- **Registered test:**
+  - cohort weighted median TIR, stress and no entries, not below qZ240's under the per-regime guard, placement re-done
+    per resample, with the mean beside;
+  - at the tight subgroup's t<70 equal to current Loop's (2.11), its 0–8 am median ≤ 108.5 (qZ240 ≈ 108.9 there), and its
+    t<54 there ≤ qZ240's (≈ 0.41);
+  - the same two readings for everyone else, against qZ240;
+  - stop-share t<70 and placement first, and stop-share t<54 beside every result.
+
+**Result (job 745, 4,650 replays; scored 2026-12-13).** The test is not met. Down-weighting the drop side of overnight
+integral RC barely moves tight-control mornings at equal lows. It slightly raises the stop share's lows, which lowers the
+cohort setting.
+- **Stop share first:** at ×1.00, stop-share t<70 is 1.609 (dZ50) and 1.616 (dZ25), against qZ240's 1.591. They place at
+  ×0.948 and ×0.944 (stop share binds), against ×0.953. Stop-share t<54 at placement: 0.394 / 0.389, against 0.396 for qZ240
+  and 0.377 for B.
+- **Weighted median TIR (stress / no entries):** dZ50 67.51 / 62.12, dZ25 67.44 / 62.07, against qZ240 67.71 / 62.29 and
+  B 67.66 / 62.82.
+- **Mean TIR against qZ240, placement re-done per resample, full guard:** dZ50 −0.12 [−0.23, +0.08], P 0.19; dZ25 −0.20
+  [−0.36, +0.01], P 0.05. The mechanism did act: at ×1.00 the per-donor TIR changes by 0.06 (dZ50) and 0.08 (dZ25) on
+  average.
+- **Tight subgroup at its t<70 = current Loop's 2.11** (interpolated on the dial): 0–8 am median 109.0 (dZ50) and 108.9
+  (dZ25), against qZ240's 109.0 and current Loop's 108.5. t<54 there: 0.402 / 0.398, against qZ240's 0.406 and current
+  Loop's 0.377.
+- **Everyone else, at qZ240's ×1.00 t<70 (1.96):** 0–8 am median 128.1 / 128.2 against 127.8, t<54 0.350 / 0.350 against
+  0.355. No change.
+- **Reading (measured):** IRC's overnight negative correction (C64's premise check: −2 to −3.5 mg/dL in RC at 5–8 am) is
+  real, but halving or quartering its drop side moves delivered insulin too little to shift the subgroup's morning-versus-lows
+  curve. What it does change lands on the stop share's lows.
+- **Item 5 at equal lows (review, `runs/2026-12-13-review-c61/c64b.py`):** C58–C64 leave no tight-morning gap at equal
+  subgroup t<70, in either direction. Bootstrapping the 21 donors 1,000 times, with qZ240 re-read at each resample's
+  current-Loop t<70, the weighted-median 0–8 am difference is +0.3 [−1.9, +3.2] mg/dL; a weighted median over 21 people
+  moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
+  remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
+- **Item 5 closed (Pete, 2026-12-13):** no gap at equal subgroup lows. No further item 5 arms.
+
+## C65 · Descent target raise on qZ240
+Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13); C61's gain was in the mean only.
+- **Where the median gain lies (job 743's stats, qZ240):** if only the full-entries share bound the placement, the setting
+  would be ×1.00 rather than ×0.953. The stress median would be 68.94 (+1.23) and no entries 63.55 (+1.26). The stop and
+  partial shares' lows at higher settings block it. Those lows are concentrated: at ×1.00, 16 of the stop share's 56 donors
+  carry all of its net t<70 excess over current Loop, and 5 carry 45 %. The 16 are listed in
+  `runs/2026-12-13-c65/excess16.txt`, fixed before results.
+- **Premise check (qZ240 ×1.00, stop share, the rise test rerun on each replay's own CGM):** 49 % of stop-share lows fall
+  1–5 h after a meal-like rise, against 37 % of time (×1.3); 38 % fall at 0–6 am. In the field (C32), the class "≥ 180 in
+  the last hours and falling" is 23 % of lows and 35 % of severe lows, and 1.6 U is still delivered in the 2 h after the state
+  is detectable.
+- **Mechanism (the goal, not the dose; existing flag, no engine change):** while CGM reached ≥ 180 within the last 120 min
+  and its trailing 60-min slope is ≤ −1 mg/dL/min, the correction range is raised by R mg/dL
+  (`--candidate-descent-target-raise R`). Insulin from the rise is still landing, so the goal is wrong for that state. C32
+  cut the RC rise side in the same state and was inert (the forecast moved 0.9 mg/dL); the target has authority over the
+  delivery. In that state it partly counters gr2's runway, which lowers the target while high with few carbs left. gr2
+  itself is unchanged. Smoke (one stop-share donor, ×1.00): the state holds on 6.9 % of steps.
+- **Arms (rep_v33, C61's qZ240 commands, needs ×0.90–1.10, own / half / no entries, engine c291690f):** `tR20`, `tR40`.
+  That is 4,650 replays (job 746).
+- **Scoring:** stop-share t<70 and placement first, then the weighted median (stress, no entries) against qZ240, with the
+  mean beside it, under the per-regime guard with placement re-done per resample. Beside them:
+  - the full share's TIR (the slower-recovery cost);
+  - how often the descent state and gr2's runway are active together, and the net target in those steps (workmac traces);
+  - stop-share t<70 change for the 16 excess donors against the other 40;
+  - t<54 by regime, the stop share first.
+- **The test:** the stress and no-entries weighted medians both above qZ240's, and the stop-share t<70 drop not carried by
+  the 16 alone.
+
+**Result (job 746, 4,650 replays; scored 2026-12-13).** Null. The test is not met, and no reading moves beyond noise.
+- **Stop share first:** stop-share t<70 at ×1.00 is 1.586 (tR20) and 1.581 (tR40), against qZ240's 1.591. The change is the
+  same for the 16 excess donors (1.40 → 1.39 / 1.38) and the other 40 (1.72 → 1.72). Placed at ×0.955 / ×0.957 (stop share
+  binds), against ×0.953. Stop-share t<54 at placement is 0.395 for both, against 0.396.
+- **Weighted median TIR, stress / no entries:** tR20 67.62 / 62.17, tR40 67.64 / 62.15, against qZ240 67.71 / 62.29. Against
+  qZ240, with placement re-done per resample, stress is [−0.21, +0.41] (tR20) and [−0.28, +0.27] (tR40); no entries is
+  [−0.32, +0.42] and [−0.34, +0.23].
+- **Mean against qZ240:** −0.04 [−0.11, +0.29] and −0.03 [−0.12, +0.17].
+- **Full share's TIR at placement (slower-recovery cost):** mean 74.93 / 74.95 against 74.96; median 77.59 / 77.66 against
+  77.67. No cost.
+- **Descent state and gr2's runway (workmac, 145 donors in their own regime, ×1.00, `runs/2026-12-13-c65/coactivity.csv`):**
+
+  | Share | Descent state | Runway active | Both | Runway lowering when both |
+  |---|---|---|---|---|
+  | Stop | 8.6 % of steps | 29.4 % | 0.9 % | 19–22 mg/dL |
+  | Partial | 7.5 % | 25.6 % | 0.6–0.7 % | 17–20 mg/dL |
+  | Full | 5.1 % | 15.3 % | 0.2–0.3 % | 13–15 mg/dL |
+
+  Where both are active, the net target is about +1 (tR20) or +18 mg/dL (tR40) above the schedule. The raise undoes the
+  runway on at most 1 % of steps.
+- **Why it's null (measured on one stop-share donor, qZ240 ×1.00):** in the descent state Loop already runs a zero temp
+  basal on 83 % of steps (eventual BG median 63 mg/dL), against 26 % elsewhere. A higher target can't cut delivery below
+  zero. The insulin behind the post-meal lows is delivered before the descent state can be detected, during the rise.
+  This is the same reason C32 was inert.
+- **Reading:** levers that act once the fall is under way (C32 RC, C65 target) are spent.
+- **Follow-up premise check for a lever during the rise (2026-12-13, workmac, no box work; `runs/2026-12-13-rise/ep.py`).** It
+  fails, so no rise lever was proposed. The data: the 56 stop-share donors, qZ240 ×1.00, 3,526 unannounced rise episodes
+  (onset = the engine's rise test after ≥ 2 h without one). 12.7 % are followed by a CGM reading < 70 within 1–6 h.
+  - Rises followed by a low are smaller and get less insulin, not more. Within donor (48 donors with both kinds), against
+    other rises:
+    - peak −29 mg/dL (lower in 40 of 48);
+    - IOB gained over the first 2 h −1.18 U (lower in 39);
+    - automatic bolus −0.53 U (lower in 44);
+    - RC marginal −10 mg/dL;
+    - eventual BG −27 mg/dL.
+  - P(low) by within-donor tercile of insulin gained during the rise is 17.4 %, 12.9 % and 7.9 %, lowest insulin first.
+  - 28 % of low-followed rises start within 3 h after an earlier low, as rebounds. P(second low) is 24.9 % after such a
+    rebound against 10.9 % otherwise. These second lows also follow smaller rebounds with less dosing (IOB gained 1.6 against
+    3.5 U).
+  - Reading (hypothesis): the stop share's lows are not insulin dosed into unannounced rises. They come when glucose falls
+    after small rises with little insulin, a fall Loop's forecast doesn't expect, like the overnight falls in C63 and C64.
+    A lever would have to anticipate the fall, not limit the rise.
+- **Fall-anticipation premise check (2026-12-13, workmac, no box work; `runs/2026-12-13-rise/fall.py`).** It fails for
+  the existing sensitive-mode term (C08), so that term was not proposed. The data: the same traces, 50 stop-share donors,
+  795 lows. A low starts at the first CGM < 70 after ≥ 60 min at or above 70. The fall starts at the highest CGM in the 3 h
+  before the low, a median of 130 min before it. 21 % of lows are rebounds, starting within 3 h after an earlier low.
+  - Recent lows do predict the next one, but only in two windows. Against the donor's base rate, P(a low starts within
+    3 h) is ×1.69 in the 0–3 h after a low and ×0.8–1.0 from 3 to 12 h. By the gap between pairs of lows, the rate is
+    ×1.29 at 21–27 h, the same clock time next day, and ×0.7–0.9 at every other 6 h gap out to 45 h.
+  - The sensitive-mode level (EWMA of the negative residual, τ 120 / 240 min) is read as a within-donor percentile. For
+    first lows it is typical at the fall start (0.43 / 0.46) and rises through the fall: 0.62 / 0.59 at 60 min before the
+    low, 0.87 / 0.82 at the low. It is above the donor's 80th percentile at the fall start for 13 % / 15 % of first lows,
+    and for 29 % / 38 % of rebounds.
+  - As a warning, the flag is on for about 20 % of time. P(low within 3 h) is 0.12 / 0.11 when flagged against 0.05
+    otherwise, and most of that comes from flags raised during a fall already under way.
+  - Reading: like C64's overnight term, sensitive mode mostly acts after the fall has begun, so it would withhold insulin
+    once the fall is under way, where Loop already zero-temps (C65). Only rebounds show it raised beforehand, which C08
+    (closed) and gr2's post-low RC already target. The one advance signal here is the same clock time on the day before.
+    It is modest (×1.29), and C63's habit term was withdrawn on the tight subgroup.
+  - A same-clock-hour low-risk term built on that ×1.29 was considered and not built (loopeval, 2026-12-13). It is too weak
+    to separate from a time-of-day dial, and C63 already showed what a learned clock-hour input does. The open question,
+    whether these falls are the body's or replay's, is handed off in `docs/handoffs/2026-12-13-replay-review-stop-share-lows.md`.
+
+## E82 · D1 presets only on rep_v33
+Pete's go (2026-12-13, via loopeval). E74 put class 2's cost on D1, mid-absorption ISF, and E76 put that cost in the 4 h around
+ISF schedule steps. D1's safety case is at presets: when a more-sensitive preset starts with insulin on board, that insulin is
+valued at the new, stronger ISF. This keeps D1 there and drops it at schedule steps.
+- **Mechanism (engine `frontier/d1-presets` 1c37ef28, flag `--candidate-mid-absorption-overrides-only`).** With mid-absorption ISF
+  on, each dose's ISF over its absorption is the schedule's ISF at its delivery time times the override factor in effect as it
+  acts. Schedule steps no longer move insulin already on board; starting or ending a preset still does. This applies to the
+  forecast's insulin effect and to the correction's ISF timeline (held at the decision time's schedule value, times override
+  factors ahead). The flag is off by default, and with it off the engine is unchanged.
+- **Identity (3 donors, own entries, ×1.00, `runs/2026-12-13-d1p/idc.py`).** Stock class 1 on the new engine matches f5bd59d5,
+  the M1 arm's engine, exactly (max dose difference 0). On a donor with ISF schedule steps and no presets, D1 presets-only equals
+  class 1 exactly, while full D1 differs. On a donor with presets, D1 presets-only differs from both.
+- **Run (simbox, registered before it ran):** rep_v33, each donor's E79 window, needs ×0.90–1.10, own, half and no entries.
+  11,625 replays, with per-step BG and IOB kept.
+  - s1: stock class 1, current Loop. A rerun of E79's arm, so the safety case has per-step data.
+  - s1D1: s1 + D1 (mid-absorption ISF everywhere).
+  - s1P: s1 + D1 presets only.
+  - s2: stock class 2.
+  - qPZ: qZ240, the class-2 stack, with D1 presets only. qZ240 itself is C61's arm (job 743), on an engine identical with the
+    flag off.
+- **Scoring:** per-regime guard, each arm placed on its own dial. Weighted median TIR first (stress, no entries, central), mean
+  beside it, with intervals that redo the placement on each resample. t<54 and stop-share t<54 beside every row, plus the
+  full-share-only placement as a sensitivity row.
+  - The questions: does s1P recover s1D1's TIR cost against s1, and does qPZ beat qZ240?
+  - Safety case, in the windows where it matters: the first 2 h after a more-sensitive preset (factor < 1) starts with IOB
+    ≥ 0.5 U (from each arm's own trace). Report t<70, t<54 and minimum BG in those windows: s1P and s1D1 against s1, qPZ
+    against qZ240, by regime. 59 of the 159 rep_v33 donors have presets that change ISF; the rest test only that s1P equals s1
+    away from presets.
+- **Result (job 747, 11,625 replays, none failed; `runs/2026-12-13-d1p/`; scorer `2026-12-12-perregime/score.py`,
+  `replace.py`, `safety.py`).** s1 reproduces E79's current Loop exactly (+0.00 at ×1.00), so the rerun matches.
+
+  **TIR at equal lows under the per-regime guard.** Placement is re-done on each of 300 resamples; stress mix, 145 weighted donors.
+
+  | Arm | Placed | Median vs base [95 %] | Mean vs base [95 %] | t<54 | Stop-share t<54 | Full-share-only placement: mean vs base |
+  |---|---|---|---|---|---|---|
+  | s1D1 vs s1 | ×1.003 (binds: full) | +0.10 [−1.66, +0.57] | +0.04 [−0.28, +0.16] | 0.339 vs 0.332 | 0.374 vs 0.365 | +0.04 [−0.27, +0.20] |
+  | s1P vs s1 | ×1.000 (binds: partial) | +0.00 [−0.61, +0.51] | +0.09 [−0.07, +0.22] | 0.336 | 0.368 | +0.12 [−0.01, +0.26] |
+  | s2 vs s1 | ×0.993 (binds: stop) | +0.44 [−1.94, +0.74] | −0.03 [−0.44, +0.19] | 0.334 | 0.379 | — |
+  | qPZ vs qZ240 | ×0.949 vs ×0.953 (binds: partial) | +0.51 [−0.78, +0.69] | +0.01 [−0.50, +0.24] | 0.304 vs 0.308 | 0.388 vs 0.396 | +0.17 [−0.12, +0.26] |
+
+  The weighted median steps between donor clusters, so its intervals are wide and lopsided. The means agree: none differs
+  from its base. On this bed, under the per-regime guard, full D1 costs current Loop nothing at equal lows (E74's class-2 cost
+  was measured on the v35 bed under the earlier guard), so presets-only has nothing to recover. On qZ240 it is null too.
+- **Safety case.** Windows are the first 2 h after a factor < 1 override starts, inside the scored window, with the base arm's
+  IOB ≥ 0.5 U: about 800 windows from 41–44 donors per regime. Each arm is paired with its base on the same windows, donor
+  bootstrap. At ×1.00:
+
+  | Pair, at ×1.00 | Regime | Window min BG | t<70 % | t<54 % |
+  |---|---|---|---|---|
+  | s1D1 vs s1 | stop | −4.1 [−6.0, −2.1] | +0.24 [−0.04, +0.48] | +0.25 [−0.01, +0.54] |
+  | s1D1 vs s1 | partial | −3.2 [−5.0, −1.3] | +0.25 | +0.28 [+0.00, +0.61] |
+  | s1D1 vs s1 | full | −2.5 [−4.5, −0.6] | +0.10 | +0.25 [−0.02, +0.63] |
+  | s1P vs s1 | stop | −5.2 [−6.8, −3.3] | +0.23 | +0.29 [+0.00, +0.65] |
+  | s1P vs s1 | partial | −4.3 [−6.0, −2.7] | +0.33 [−0.04, +0.77] | +0.30 [+0.02, +0.67] |
+  | s1P vs s1 | full | −3.4 [−5.2, −1.5] | +0.25 | +0.26 [−0.02, +0.66] |
+  | qPZ vs qZ240 | stop / partial / full | −1.1 / −1.0 / −0.8 | −0.02 / +0.07 / +0.06 | +0.03 / +0.01 / +0.03 |
+
+  At ×0.95 the same holds. These windows are a small share of time, so the cohort t<54 barely moves (above).
+  - **Measured:** in replay, D1 does not protect the start of a more-sensitive preset. Both forms run lower there than class
+    1. Presets-only runs about 1 mg/dL lower than full D1 in these windows.
+  - **Hypothesis, not tested:** D1 values insulin on board at the preset's stronger ISF, so the insulin effect grows. ICE is the
+    observed change minus that effect, so ICE grows too, and RC carries it back into the forecast as a rise. That would add
+    insulin rather than hold it back. An RC ablation inside these windows would test it.
+  - **Limit:** what the preset does to the replay body bounds this result. The body takes its ISF from the yardstick, and the
+    preset's physiology reaches it only through the field's ICE.
+- **E82b, the cause (loopeval and review, 2026-12-13; workmac and job 753, engine 6946924d; `runs/2026-12-13-e82b/`).**
+  - **Setup.** The 47 donors with a factor < 1 preset inside the scored window, own entries and no entries, ×1.00, E82's
+    commands. Two arms add standard RC switched off at every decision in the first 2 h after a more-sensitive preset
+    starts and after it ends (`--candidate-rc-off-json`, diagnostic): s1R and s1D1R. 470 replays, none failed.
+  - **Box check.** Box output matched workmac's to 1e-12 on a test donor.
+  - **Method.** Window minimum as after minus before (the 2 h before the event, paired on the same events). Donor
+    bootstrap. t<54 counted per donor.
+
+  | Pair, events with base IOB ≥ 0.5 U | Own entries: ΔIOB at the event, Δmin after − before | No entries: ΔIOB at the event, Δmin after − before | Window t<54 %, own / none | Donors t<54 up / down |
+  |---|---|---|---|---|
+  | **Preset ends**, s1D1 vs s1 | +0.62 U, −6.9 [−9.8, −4.5] | +0.78 U, −8.8 [−11.6, −6.8] | 0.93 vs 0.53 / 0.72 vs 0.38 | 6 / 1, 6 / 0 (top 3 carry 82–83 % of the net) |
+  | Preset ends, s1P vs s1 | +0.64 U, −7.0 [−10.0, −4.7] | +0.82 U, −9.0 [−12.0, −6.8] | 0.95 vs 0.53 / 0.75 vs 0.38 | 6 / 1, 6 / 0 |
+  | Preset ends, RC off in both (s1D1R vs s1R) | +0.41 U, −4.8 [−7.6, −2.8] | +0.56 U, −7.1 [−9.7, −5.4] | 0.55 vs 0.44 / 0.43 vs 0.23 | 4 / 1, 4 / 0 |
+  | **Starts with no override ending in the 2 h before**, s1D1 vs s1 | −0.07 U, +1.2 [+0.2, +2.3] | −0.07 U, +1.5 [+0.6, +2.6] | — | — |
+  | Starts within 2 h after an override ended, s1D1 vs s1 | +0.26 U, −3.4 [−5.9, −0.6] | +0.38 U, −4.3 [−6.3, −2.5] | — | — |
+
+  - **Measured** (review reproduced it, 2026-12-13):
+    - D1's harm is in the 2 h after a more-sensitive preset **ends**. D1 arrives at the end carrying more insulin:
+      +0.6 / +0.8 U of IOB at the moment the preset ends, built up while it ran.
+    - The harm scales with that excess. corr(after-before, ΔIOB) is −0.77 / −0.78, and by ΔIOB tercile the shift is
+      +1.7 / −2.1 / −20.3 (own entries) and +1.4 / −5.8 / −22.0 (no entries).
+    - The shift is broad: the minimum is lower for 36 of 43 and 36 of 42 donors. The t<54 rise is not: 6 donors carry it.
+    - Ends with no preset starting in the next 2 h are worse: −9.1 [−13.0, −5.9] and −11.0 [−14.9, −7.9].
+    - Turning RC off in the windows removes a fifth to a third of the shift: 30 % with own entries, 19 % without. The same
+      windows also move class 1 itself (s1R vs s1: +1.7 / +4.5), so the ablation is not clean.
+    - At a **start** with no end before it, D1 does what it is meant to. The window minimum is higher. At matched states at a
+      start (all starts), D1's eventual BG is lower by 36 (no entries) and 72 (own entries) mg/dL.
+    - E82's start-window loss came from the 49 % of starts that follow an override's end within 2 h (529 of 1,089, 35
+      donors): back-to-back preset changes.
+  - **RC during a preset.** Over the first hour, D1 raises ICE (+3.5 / +6.3) and RC (+19 / +26 mg/dL). That is E82's
+    hypothesized mechanism. It fits the excess insulin D1 carries into the preset's end, but this run does not isolate
+    it: RC was switched off only in the first 2 h after a start.
+  - **Hypothesis, not tested:** a D1 form that keeps the more sensitive of a dose's dose-time and current ISF would value
+    that excess at the preset's ISF at its end. It does not remove the excess itself.
+
+## C66 · Overnight 7-day slow RC level on qZ240
+The one arm left open by the unified-RC design note (`docs/handoffs/2026-12-13-frontier-unified-rc-design.md`). loopeval's go
+came 2026-12-13, after the offline check.
+
+**Offline check** (`runs/2026-12-13-rcker/ker3.py`). One sample per donor-night, 154 current-Loop replays, held out by time.
+The question: does a level from the last 7 nights' 00–06 residual predict tonight's 00–06 residual better than slow RC's
+level? It does:
+- held-out R² over intercept 0.257 / 0.282 (own entries / none), against 0.216 / 0.185 for slow RC's level;
+- unbiased at face value (−0.04 / −0.03 mg/dL per 5 min), where slow RC's level sits 0.92 / 0.62 too low;
+- the ±3 clip removes the advantage.
+
+- **Mechanism (engine 85c0c41f, branch `frontier/d1-presets`).** Two opt-in flags on the time-of-day form (C57/C58):
+  - `--candidate-slow-rc-tod-clip-mgdl`: the block level's own clip.
+  - `--candidate-slow-rc-tod-tau-min -1`: the window mean. The block's residual is summed over the window and divided by the
+    block time the window spans, so missing or quiet-frozen steps count as 0, and the level ramps in over the first 7 days.
+
+  Arms use block 6 h, only block 0 (00–06 local), window 10,080 min. Outside 00–06, qZ240's ordinary level (clip 3, 72 h)
+  is unchanged. Gain 0.10, needs form and the 240 min quiet freeze are kept.
+- **Identity (bddp03, no entries, ×1.00, `runs/2026-12-13-c66/idc.sh`).** With the new flags off, the trace is identical to
+  1c37ef28, both for qZ240 and for the existing time-of-day form. On this donor:
+  - `oN7` raises the 00–06 level from 0.45 to 0.80: multiplier 0.955 → 0.920, TIR +0.08, t<70 +0.34.
+  - `oN7c6` raises it to 0.55: t<70 +0.10.
+- **Arms:** `oN7`, unclipped; `oN7c6`, the same with a ±6 mg/dL per 5 min clip, so that one late-night excursion can't carry
+  for a week.
+- **Run (simbox, registered before it ran):** qZ240's C61 commands (rep_v33, needs ×0.90–1.10, own, half and no entries) plus
+  the flags. 4,650 replays, compared against qZ240 from job 743.
+- **Scoring**, in this order (loopeval):
+  1. The stop share's overnight (00–06 local) t<70 and t<54 at equal setting (×1.00 and qZ240's placement), against qZ240.
+  2. The placement under the per-regime guard.
+  3. The weighted median TIR (stress, no entries, central), with the mean beside it. Intervals redo the placement on each
+     resample.
+
+  t<54, stop-share t<54 and the full-share-only placement go beside every row.
+- **Prediction to test (frontier, not measured):** the overnight level adds overnight insulin exactly where the stop share's
+  falls are. So the stop share's overnight t<70 rises at equal setting, and re-placement hands back most of any TIR gain.
+  Median within ±0.2 of qZ240 for `oN7`, with `oN7c6` closer to qZ240.
+
+**Result (job 750, 4,650 replays, none failed; `runs/2026-12-13-c66/`; scorer `2026-12-12-perregime/score.py`, intervals
+`replace.py`, overnight `runs/2026-12-13-c66/overnight.py`; scored 2026-12-13).** Null, as predicted. Neither arm gains TIR
+at equal lows.
+- **Stop share overnight (00–06 local), 56 donors, against qZ240:**
+
+  | Arm | Setting | Night t<70 | Night t<54 | All-day t<70 | All-day t<54 |
+  |---|---|---|---|---|---|
+  | `oN7` | ×1.00 | +0.059 [+0.007, +0.114] | +0.020 [+0.003, +0.045] | +0.019 [−0.001, +0.041] | +0.009 [+0.000, +0.020] |
+  | `oN7` | ×0.953 (qZ240's) | +0.011 [−0.019, +0.044] | +0.018 [−0.004, +0.046] | +0.007 [−0.005, +0.019] | +0.007 [−0.000, +0.016] |
+  | `oN7c6` | ×1.00 | −0.001 [−0.051, +0.049] | +0.003 [−0.007, +0.015] | −0.003 [−0.022, +0.015] | +0.003 [−0.003, +0.012] |
+  | `oN7c6` | ×0.953 | −0.002 [−0.017, +0.014] | −0.000 [−0.013, +0.014] | +0.002 [−0.006, +0.011] | −0.000 [−0.005, +0.005] |
+
+  qZ240's levels for comparison: night t<70 2.236 at ×1.00 and 2.064 at ×0.953; night t<54 0.626 and 0.574 (%). The unclipped
+  level raises the stop share's night lows at equal setting, as predicted. The ±6 clip removes the effect, the gain with it.
+- **Placement (per-regime guard):** `oN7` ×0.950 (partial share binds), `oN7c6` ×0.952 (stop binds), against qZ240's ×0.953.
+- **Weighted median TIR, stress / no entries / central:** `oN7` 67.54 / 62.17 / 70.77, `oN7c6` 67.47 / 62.21 / 70.81,
+  against qZ240's 67.71 / 62.28 / 70.95. With the placement redone on each resample, the median against qZ240 is
+  −0.17 [−0.59, +0.52] and −0.24 [−0.51, +0.29].
+- **Mean against qZ240:** +0.10 [−0.25, +0.21] and +0.06 [−0.24, +0.17].
+- **t<54:** 0.309 for both, against qZ240's 0.308. Stop-share t<54 at placement is 0.401 / 0.395, against 0.396.
+- **Full-share-only placement (sensitivity):** ×1.006 against ×1.002; mean +0.23 [−0.10, +0.31] and +0.17 [−0.02, +0.29].
+  The full share's own TIR at the cohort placement doesn't change (mean 74.97 / 74.96 against 74.95).
+- **Reading:** this is the overnight-level premise check carried into dosing. The 7-night level predicts the next night
+  better (ker3), but in dosing it adds overnight insulin to the people who fall without entries. Under the guard that
+  sets the setting, so the gain goes back. C66 is closed. Nothing in the unified-RC design remains open.
+
+## C67 · Unified retrospective correction (one term for standard RC, IRC and slow RC), non-inferiority
+
+Pete, 2026-12-13, through loopeval: one term in place of three, for simplicity. The design and the offline premise check
+are in `docs/handoffs/2026-12-13-frontier-unified-rc-design.md`, section (d).
+
+- **Mechanism:** gr2 with its standard RC replaced by the unified term; slow RC off, IRC off.
+  - X = (sum of the residual over the last 30 min) + c · Z · (sum over 72 h of e^(−age/24 h) · clip(r, ±3)), where
+    Z = scheduled ISF × scheduled basal × T_iob.
+  - The slow part is bounded to −0.23·Z … +0.43·Z, the range slow RC's 0.7–1.3 clamp allows today.
+  - X enters the forecast where RC's discrepancy does (velocity X / 30 min, decaying over 60 min).
+  - gr2's other parts are unchanged, including its post-low rise scale on RC.
+- **Weights, fitted, not tuned.** The 30-min part has weight 1. c is fitted to match today's shipped pair (standard RC +
+  slow RC B) in forecast-equivalent mg/dL, cross-fitted in two folds. The folds are the sorted aliases, alternating;
+  `runs/2026-12-13-unirc/folds.csv`. Each scoring donor gets the c fitted on the other fold: 3.8898e-4 for fold 0 and
+  3.9137e-4 for fold 1. Nothing is fitted to TIR.
+- **Arm `uS` (secondary, loopeval 2026-12-13): the smooth form.**
+  - Standard RC is replaced by a 20 min exponential fast part: weight 1.5184 / 1.5083 at age 0, by fold. gr2's post-low
+    rise scale applies to the fast part when it is positive.
+  - The tail is as uR's, with c = 3.2472e-4 / 3.4314e-4 by fold.
+  - Fitted the same way, with weights kept ≥ 0; held-out R² 0.925. No 3 h component: its fitted weight is 0.
+  - Same reading as uR, labeled secondary. Because its insulin differs from today's more, report where it differs, the stop
+    share's lows (overall and 00–06) first.
+- **Arm `uR`:** B's commands (rep_v33, needs ×0.90–1.10, own, half and no entries), with slow RC's flags replaced by the
+  unified flags. 2,325 replays per arm, 4,650 in all, on simbox. B (`sB`) and qZ240 come from their existing runs.
+- **Identity, before the run** (engine 4899779c, bddp03, no entries, ×1.00, `runs/2026-12-13-unirc/idc.py`):
+  - **Flag off:** identical to 6946924d (all 37 trace columns).
+  - **The term's code path at c = 1e-12:** identical doses to gr2 std.
+  - **The engine's traced tail and fast part against the offline emulation:** correlation 0.999 and 0.997. The engine
+    is 6–10 % lower because it counts each CGM interval once, weighted by its length; the trace-based emulation counts a
+    repeated interval twice. The fit's target (slow RC's emulation) was built the same way, so the weights carry over.
+- **Test (non-inferiority against B, stress mix, per-regime guard, placement redone on each of 300 resamples).**
+  Non-inferior if all three hold:
+  1. The weighted median TIR difference, `uR` − B, is ≥ −0.3 (point estimate; the median goes first).
+  2. The lower 95% bound of the weighted mean difference is ≥ −0.3. The median's resampled interval is about ±0.5 even
+     between arms that don't differ (C66), so the mean's interval is the one tight enough to bound a loss.
+  3. t<54 is not up. Weighted t<54 at placement is ≤ B's + 0.01, and the stop share's t<54 is ≤ B's + 0.02
+     (percentage points).
+
+  Beside it, not part of the test: placement, no entries, central, t<54 and stop-share t<54 per row, full-share-only
+  placement, and qZ240 against both.
+- **Prediction (frontier, not measured):** non-inferior. Without entries, the two arms supply nearly the same insulin
+  (premise check R² 0.9998 in forecast-equivalent terms), so differences come from the needs form's scaling of
+  corrections and meal boluses. Those are largest in the full share. qZ240 is expected to stay ahead of `uR` by about
+  what it leads B by (mean +0.56). The quiet freeze and the IRC night gate are not in the unified term.
+
+**Result (job 754, 4,650 replays, none failed; scored 2026-12-13).** Scripts:
+- `runs/2026-12-13-c67/overnight.py`;
+- scorer `2026-12-12-perregime/score.py`;
+- intervals `replace.py` (`replace_c67*.txt`).
+
+As registered, the non-inferiority test is not met for either arm.
+- **uR against B:**
+
+  | Criterion | Result | Met? |
+  |---|---|---|
+  | 1. Weighted median TIR difference ≥ −0.3 | −0.58 [−1.03, +0.99] | No |
+  | 2. Lower bound of the mean difference ≥ −0.3 | −0.01 [−0.53, +0.32] | No |
+  | 3. t<54 not up | 0.318 against 0.312; stop share 0.381 against 0.377 | Yes |
+
+  - The point means are equal. The median steps between donor clusters.
+  - The mean's interval is wider than the registered note expected (±0.2 in C66). The two arms are placed apart (×0.977
+    against ×0.968), and that gap moves on each resample.
+  - So uR's equivalence is not shown, and a loss is not shown either.
+  - **Placement:** ×0.977, where the partial share binds, against B's ×0.968. uR runs slightly fewer lows than B at equal
+    setting: stop-share t<70 at ×1.00 is −0.03 [−0.08, +0.01] (night −0.07 [−0.17, −0.00]).
+  - **Weighted median TIR, stress / no entries / central:** 67.08 / 62.81 / 69.50, against B's 67.66 / 62.82 / 69.22.
+  - **Full share's TIR at placement:** mean 74.69 against 74.60.
+  - **Full-share-only placement (sensitivity):** mean −0.02 [−0.25, +0.20].
+  - **Tight subgroup (21):** median BG 118.0 against 118.1; 0–8 am 111.0 against 111.3.
+- **uS (secondary) against B: the smooth kernel adds the stop share's lows, and the setting gives them back.**
+  - **Stop share at ×1.00:** t<70 +0.14 [+0.07, +0.22], t<54 +0.05 [+0.03, +0.08]; at night (00–06), t<70 +0.15 and
+    t<54 +0.08.
+  - **Placement:** ×0.905, where the stop share binds. On 99 of 300 resamples the placement falls below the dial's ×0.90
+    and is extrapolated.
+  - **Weighted median TIR, stress / no entries / central:** 67.28 / 62.68 / 68.70.
+  - **Against B:** median −0.37 [−1.81, +0.73], mean −0.68 [−1.19, +0.01]. Against uR, the mean is −0.67 [−1.15, +0.12].
+  - **t<54:** 0.284, with the stop share at 0.374.
+  - **At its own placement, the full share loses TIR:** mean 73.86 against 74.60, though its lows fall (t<70 −0.26).
+  - **Tight subgroup median BG:** 122.4 against 118.1.
+  - **Hypothesis, not tested:** the 20 min exponential's age-0 weight of 1.5 responds harder to the first minutes of an
+    unannounced rise than standard RC's 30-min window does. In the stop share that becomes insulin into meal rises, and
+    lows after them.
+- **qZ240 beside:** against uR, mean −0.57 [−1.07, −0.16] (uR − qZ240), as expected.
+- **Reading:**
+  - A forecast-path term matched to today's shipped pair (uR) gives cohort TIR and lows that can't be told from B's. But
+    this run can't show it is non-inferior within ±0.3 under the per-regime guard.
+  - The smooth form (uS) is worse: it adds lows in the share that sets the setting.
+  - Replacing the multiplier, IRC and the schedule-feed pass with one forecast term costs nothing measurable at this
+    resolution. It doesn't clear the registered bar either.
+
+## E83 · The shipped stack with dose-time ISF (D1 off)
+Pete's question (2026-12-13, via loopeval). How would B, gr2 + slow RC, do with dose-time ISF? Each dose keeps the ISF of its
+delivery time, as in class 1, so mid-absorption ISF (D1) is off. D2 and D5 stay class 2.
+
+Closest earlier results:
+- E74 (v35 bed, static body, earlier guard): putting D1 back to class 1 inside the stack gained +1.15 on the central case.
+- E82 (rep_v33, trigger body, per-regime guard): s1D1 against s1, mean +0.04, null; qPZ against qZ240, mean +0.01, null.
+- E82b: D1 carries +0.6 / +0.8 U more IOB into the end of a more-sensitive preset, and the 2 h window minimum after the end
+  falls by 7–9 mg/dL. At clean starts, D1 raises the minimum by 1.2–1.5 mg/dL.
+
+**Arms.** Engine 4899779c, run on simbox. rep_v33, each donor's E79 window, trigger body, needs ×0.90–1.10, own / half / no
+entries, per-step BG and IOB kept. 9,300 replays.
+- **Bk:** B (m1rep's commands, with ircfix's where it re-ran them), rerun because the stored B traces lack per-step IOB.
+- **Bc1:** Bk + `--no-mid-absorption-isf`.
+- **qZk:** qZ240 (C61's commands), rerun for the same reason.
+- **qZc1:** qZk + `--no-mid-absorption-isf`.
+
+**Identity (Mac, own entries, ×1.00, `runs/2026-12-13-e83/idc.py`).**
+- On B's command, engine 4899779c matches B's engines exactly: f5bd59d5 on bddp03 and d17, and 6946924d on bddp04. Max
+  difference 0 over 36 trace columns.
+- On d17 (flat ISF, no presets), Bc1 equals B to 1e-12 until one manual bolus rounds the other way, at about step 6,660 of
+  7,918. After that the trajectories drift apart.
+- On bddp03 (28 ISF steps, presets), Bc1 differs from B.
+- The reruns also check identity at cohort scale: Bk and qZk must reproduce the stored B and qZ240 scores.
+
+**Scoring** is E82's:
+- Per-regime guard, each arm placed on its own dial.
+- Placement redone on each of 300 resamples.
+- Weighted median TIR first (stress, no entries, central), mean beside it.
+- t<54 and stop-share t<54 on every row, plus a full-share-only placement row as sensitivity.
+- Pairs: Bc1 against Bk, qZc1 against qZk.
+
+**Event windows (E82b's method, per-step traces, donor bootstrap).** Bc1 against Bk, own entries and no entries, at ×1.00:
+- **More-sensitive preset ends:** IOB at the end, and the 2 h window minimum after minus before.
+- **Clean starts:** more-sensitive preset starts with no override ending in the 2 h before, base IOB ≥ 0.5 U.
+- Window t<54 and the number of donors that move.
+
+**Prediction:** cohort null or small (|mean| < 0.3), as in E82.
+- At preset ends, Bc1 should run higher than Bk, about as much as s1 did against s1D1 in E82b.
+- At clean starts, Bc1 should run 1–1.5 mg/dL lower.
+
+**Result (job 755, 9,300 replays, none failed, scored 2026-12-13).** Scripts: `runs/2026-12-13-e83/win.py`, and
+`2026-12-12-perregime/score.py` with `replace.py` (outputs `replace_e83*.txt`).
+
+**Identity at cohort scale.** Bk and qZk reproduce the stored B and qZ240 exactly: same placement, same medians, mean
+difference +0.00.
+
+**TIR at equal lows (per-regime guard).** Placement is redone on each of 300 resamples. Stress mix, 145 weighted donors.
+
+| Pair | Placed | Median vs base [95 %] | Mean vs base [95 %] | t<54 | Stop-share t<54 | Full-share-only placement: mean |
+|---|---|---|---|---|---|---|
+| Bc1 vs Bk | ×0.961 vs ×0.968 (binds: partial) | −0.30 [−1.17, +0.89] | −0.16 [−0.88, +0.23] | 0.293 vs 0.312 | 0.364 vs 0.377 | +0.08 [−0.13, +0.35] |
+| qZc1 vs qZk | ×0.950 vs ×0.953 (binds: partial) | +0.46 [−0.79, +0.59] | −0.12 [−0.69, +0.14] | 0.292 vs 0.308 | 0.380 vs 0.396 | −0.06 [−0.30, +0.27] |
+
+- **Weighted median TIR (stress / no entries / central):**
+  - Bc1: 67.35 / 62.64 / 69.24, against B's 67.66 / 62.82 / 69.22.
+  - qZc1: 68.17 / 61.91 / 70.90, against qZ240's 67.71 / 62.28 / 70.95.
+- **Tight subgroup (21 donors):** Bc1's median BG is 118.6 against 118.1.
+- **Reading:** dose-time ISF is null for TIR on both stacks, as in E82. t<54 falls by about 0.02 points cohort-wide, and the
+  stop share's t<54 by 0.013–0.016.
+
+**Event windows (own entries / no entries, ×1.00, donor bootstrap; ×0.95 gives the same).** Windows are the 2 h after the event.
+
+| Bc1 vs Bk, events with base IOB ≥ 0.5 U | ΔIOB at the event | Δmin, after − before | Window t<54 % | Donors t<54 up / down |
+|---|---|---|---|---|
+| **More-sensitive preset ends** (762 / 735 events, 43 / 42 donors) | −0.82 / −1.10 U | +8.8 [+5.2, +13.7] / +11.0 [+8.1, +15.6] | 0.46 vs 0.92 / 0.47 vs 0.82 | 0 / 9, 0 / 8 |
+| Starts within 2 h after an override ended (391 / 382) | −0.30 / −0.49 U | +3.2 [+0.8, +5.8] / +4.6 [+2.9, +6.4] | 0.59 vs 1.25 / 0.60 vs 1.11 | 0 / 7, 0 / 5 |
+| **Clean starts**, no override ending in the 2 h before (382 / 342) | +0.05 / +0.07 U | −1.2 [−2.5, −0.2] / −1.3 [−2.7, −0.2] | 1.13 vs 1.12 / 0.86 vs 0.85 | 1 / 1, 1 / 1 |
+
+qZc1 against qZk is the same within 0.5 mg/dL in every row: ends +9.3 / +11.6, clean starts −1.2 / −1.0.
+
+- **Measured:**
+  - On the shipped stack, dose-time ISF removes D1's preset-end harm. It arrives at the end with 0.8–1.1 U less IOB, the
+    window minimum is 9–11 mg/dL higher, and window t<54 is about halved, with no donor worse.
+  - It costs about 1.2 mg/dL of window minimum at clean starts, with no change in t<54 there.
+  - Both sizes match E82b's on stock Loop: ends −6.9 / −8.8 and clean starts +1.2 / +1.5, sign reversed.
+- **Reading:**
+  - These windows are a small share of time, so the cohort's TIR at equal lows does not move.
+  - Its t<54 falls by about 0.02 points, 0.013–0.016 in the stop share.
+  - On safety at preset ends, dose-time ISF is better than D1 on both stacks, and it costs no cohort TIR.
+
+## C68 · Staged carb credit: part of the meal bolus up front, the rest as the carbs appear (situation S4)
+Situation S4 in docs/situations.md: carbs entered with no rise yet and IOB high, RR 1.38 / 1.62 in the field.
+- **What eda's bolus check found** (`docs/handoffs/2026-12-14-project-s3-s4-bolus-vs-recommendation.md`): the meal boluses before
+  these lows were Loop's own recommendation (87% within 5% of it). They were larger than usual, and the carbs did not appear.
+- **What frontier's premise check found** (`docs/handoffs/2026-12-14-frontier-situations-s4-s3-premise.md`): Loop's automatic
+  dosing adds almost nothing before these lows.
+- **So the lever** is the recommendation's full trust in a fresh entry. Design agreed with loopeval, 2026-12-14.
+
+**Mechanism.** Engine 9e495073, branch `frontier/s4-staged-carbs`, flag `--candidate-staged-carbs-upfront f`. It changes one
+input, the carbs credited, at two points:
+- **Meal bolus.** A manual bolus within 30 min of a carb entry's entry time gives f of its carb part, min(bolus, grams / CR). The
+  cut comes off before the IOB passthrough (x − (z − y)), the path own-entries replay uses for the person's boluses. eda's 87%
+  makes this close to the person bolusing a recommendation that counts f of the carbs.
+- **Forecast.** Each meal (its revisions together) is credited to the candidate's forecast at f of its grams.
+  - It is released toward the whole as the carbs appear: credited fraction = f + (1 − f) · min(1, appeared / (f · grams)).
+  - "Appeared" is the positive insulin counteraction effect of each new interval converted to grams (× CR / ISF at the
+    decision), shared by grams across meals still inside their absorption time.
+  - Release stops at the meal's absorption end: unreleased grams are dropped. Carbs that never appear are never credited, so the
+    held-back part gets no automatic insulin either.
+- **Known failure mode** (loopeval): positive ICE also comes from dawn rises, stress and missed basal, so a rise that isn't the
+  meal can release a meal's carbs. Measured below.
+- Without the staged forecast credit, autobolus would give back the cut within one to three cycles (the forecast would still
+  count every gram). The two parts are one candidate.
+- **Smoke** (one autobolus donor, own entries, ×1.00, on v39):
+  - f = 0.6 takes 188 U out of meal boluses over the window. Automatic insulin gives back 111 U.
+  - t<70 4.84 → 3.66, t<54 1.89 → 1.39, time above 180 4.6 → 7.4, TIR 90.5 → 88.9.
+
+**Identity.** With the flag off (and with f = 1 given), engine 9e495073 matches main 3604809b on B's command. Two donors, own
+entries and no entries, ×1.00 (`runs/2026-12-14-s4c/idc.py`): max difference 0 over 36 trace columns on all 8 pairs.
+
+**Arms.** rep_v33 **at ETL v40** (every class-2 arm from now on), each donor's E79 window, trigger body, needs ×0.90–1.10, own /
+half / no entries, per-step BG and IOB kept:
+- **B:** gr2 + slow RC, rerun on v40 as the base.
+- **sB80:** B + `--candidate-staged-carbs-upfront 0.8`.
+- **sB60:** B + `--candidate-staged-carbs-upfront 0.6`.
+
+The no-entries share has no entries, so the arms equal B there by construction. The change acts on the own and half shares.
+
+There is also a trace run at ×1.00 for the situation readings: own entries, all donors, three arms, per-meal release log
+(`STAGED_DUMP`).
+
+**Scoring.**
+1. **Cohort, the same as every arm.**
+   - Per-regime guard, each arm placed on its own dial, placement redone on each of 300 resamples.
+   - Weighted median TIR first (stress, no entries, central), mean beside it.
+   - t<54 and stop-share t<54 on every row, plus the full-share-only placement as a sensitivity row.
+   - The non-inferiority margin is C67's: median ≥ −0.3 and lower bound of the mean ≥ −0.3 against B.
+2. **Inside S4** (own entries, ×1.00, eda's definition on each arm's own trace; windows from the entry):
+   - P(low < 70 / < 54 within 150 min), and IOB when crossing 54;
+   - the worst events (5th percentile of the window minimum, the 10 lowest);
+   - the share of affected donors (≥ 1 S4 low on B) whose S4 lows fall;
+   - all of it for autobolus and temp-basal donors separately (64 and 95 donors on rep_v33).
+3. **Cost where it lands: meals whose carbs appeared** (credited fraction reached 1). Peak and time above 180 over the 4 h
+   after entry, against B on the same entries, by strategy.
+4. **Failure mode.** The share of fully released meals with no meal-shaped rise: CGM never 30 mg/dL above its level at entry
+   within the absorption time.
+
+**The bar** (GOALS.md second track): a clear win inside S4 plus cohort non-inferiority.
+- **A clear win:** S4 lows < 54 and < 70 both fall, and more than half of affected donors improve. Both strategies are reported;
+  the win needs at least one of them, with no harm to the other.
+- **Non-inferiority:** as in item 1.
+
+**Prediction** (from the smoke, not measured on the cohort):
+- S4 lows fall for autobolus donors.
+- Temp-basal donors carry the larger post-meal cost: their automation gives the held-back insulin more slowly.
+- Cohort: likely within the margin for f = 0.8, uncertain for f = 0.6.
+
+**A variant** that scales f by the person's record of carbs that didn't appear is a second step, registered only if a fixed f
+clears the bar inside S4.
+
+### C68 result (job 759; rep_v33 ETL v40, engine 9e495073; 5,425 replays, 0 failed)
+**Bar not met.** The S4 part is a clear win: both arms, both strategies. Cohort non-inferiority fails: both arms lose TIR at their
+placement.
+
+**Inside S4** (own entries, ×1.00, each arm on its own S4 steps; `runs/2026-12-14-c68/s4c.py`, `s4c_nat.txt`, `s4c_t50.txt`):
+
+| arm | S4 events | P(< 70) | P(< 54) | event minimum, p5 | 10 lowest | S4 lows < 70 / < 54 (sum over donors) | affected donors improved / worse |
+|---|---|---|---|---|---|---|---|
+| Bv (B on v40) | 3,458 | 18.4% | 4.4% | 54.9 | 27 30 33 36 37 37 37 37 38 39 | 638 / 153 | — |
+| sB80 | 3,185 | 15.1% | 2.8% | 57.5 | 29 35 38 39 40 40 41 41 41 42 | 481 / 89 | 58% / 1% |
+| sB60 | 2,824 | 12.7% | 2.1% | 60.2 | 29 33 40 40 41 41 41 41 43 43 | 358 / 58 | 81% / 0% |
+
+- **Affected donors** are the 107 with at least one S4 low below 70 on Bv.
+- **By strategy:**
+
+  | | autobolus (53 donors) | temp basal (89 donors) |
+  |---|---|---|
+  | S4 lows < 70, Bv → sB80 → sB60 | 248 → 183 → 145 | 390 → 298 → 213 |
+  | S4 lows < 54, Bv → sB80 → sB60 | 89 → 60 → 41 | 64 → 29 → 17 |
+  | affected donors improved, sB80 / sB60 | 57% / 76% | 58% / 85% |
+
+- **On Bv's S4 moments** (the same steps in every arm), sB80 improves exactly 50% of affected donors and sB60 69%.
+- **The worst events barely move:** the lowest S4 minimum is 27 → 29 mg/dL.
+- **Half entries** move the same way, by less: lows below 70 166 → 143 → 118.
+
+**Cost at meals** (own entries, ×1.00, entries ≥ 15 g, 4 h from entry, arm minus Bv on the same entries):
+
+| | sB80 | sB60 |
+|---|---|---|
+| meals whose carbs were credited in full | 56% | 68% |
+| on those: Δpeak | +6.8 [+6.2, +7.4] mg/dL | +12.5 [+11.3, +13.6] |
+| on those: Δtime above 180 | +3.6 [+3.2, +4.0] pp | +6.6 [+5.9, +7.4] pp |
+| on the rest: Δpeak | +5.8 | +10.7 |
+| autobolus: Δpeak / Δt>180 | +7.3 / +3.7 | +12.8 / +6.4 |
+| temp basal: Δpeak / Δt>180 | +6.5 / +3.6 | +12.2 / +6.7 |
+
+- **Prediction wrong:** temp-basal donors do not pay more than autobolus donors.
+- **Failure mode:** of fully released meals, 25.9% (sB80) and 27.2% (sB60) had no rise of 30 mg/dL above the level at entry
+  within the absorption time. Their release was driven by ICE that was not a meal-shaped rise. The rate is 22–24% for
+  autobolus donors and 28–29% for temp-basal donors.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c68.txt`, `replace_c68*.txt`):
+
+| arm (placement) | weighted median TIR vs Bv | mean vs Bv | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bv (×0.968) | 67.66 | — | 0.310 | 0.372 |
+| sB80 (×0.968) | −0.70 [−1.59, +0.82] | −0.90 [−1.15, −0.04] | 0.263 | 0.372 |
+| sB60 (×0.968) | −0.88 [−4.06, +0.76] | −1.66 [−2.08, −0.70] | 0.250 | 0.372 |
+
+- **The stop share binds.** It has no entries, so the staged arms equal Bv there, and every arm is placed at Bv's setting.
+- **The lows saved go unspent:**
+  - full share t<70 2.41 → 2.08 / 1.86, partial share 0.89 → 0.84 / 0.80;
+  - the meal cost remains, as full-share median TIR 77.4 → 75.8 / 74.8.
+- **Sensitivity, full-share-only placement:**
+  - sB80 placed ×1.069: +0.83 [+0.49, +1.06];
+  - sB60 placed ×1.116, outside the dial on 285 of 300 resamples: +1.19 [+0.57, +1.76].
+- **Reading:** in this design the staged credit trades post-meal highs for S4 lows. It pays only if the lows it saves are spent
+  on a stronger setting, which the stop share's lows do not allow.
+
+**E83 on v40** (from this run, no new replays): Bc1 is bit-identical on v40 (handoff 2026-12-14-frontier-v40-preset-end-rescore).
+- Bv − Bc1: median +0.31 [−0.88, +1.10], mean +0.12 [−0.25, +0.81].
+- v39: Bk − Bc1 +0.30 / +0.16.
+- Still null. Full-share-only placement: −0.02 / −0.12 [−0.31, +0.05].
+**At equal lows** (Pete, 2026-12-14; `perregime/eqlows.py`, 300 resamples with the matching redone each time). Bv is at its guard
+placement, and each staged arm is re-placed to Bv's t<70.
+- **In each entry share separately** (fair reading): about neutral.
+  - sB80: median +0.10 [−0.64, +0.97], mean +0.13 [−0.03, +0.29]; no entries ×0.968, half ×1.001, own ×1.035.
+  - sB60: median +0.10, mean +0.08 [−0.23, +0.37]; half ×1.027, own ×1.080.
+  - The TIR from spending the saved lows about pays for the meal cost.
+- **One cohort dial matched to Bv's total t<70:**
+  - sB80 ×1.018: median +0.80, mean +0.40 [+0.13, +0.63];
+  - sB60 ×1.055: median +1.17, mean +0.57 [+0.20, +0.92].
+  - This keeps the total by moving lows into the no-entry share above current Loop, which the per-regime guard forbids.
+
+## C69 · Targeted staged carb credit: only unusually large meals, or only people whose carbs often don't appear (situation S4)
+C68 met the S4 part of its bar but failed cohort non-inferiority: every meal paid. At equal lows in each entry share, C68 came
+out about neutral. C69 aims the same mechanism at the meals eda's S4 finding points to. Those entries are larger than the
+person's usual (carbs +10% over their median, bolus +0.69 U). Design: loopeval, 2026-12-14.
+
+**Mechanism.** Engine 5f1b4126: C68's flag, with an up-front fraction per meal from `--candidate-staged-carbs-csv`. Everything
+else is as in C68: the bolus cut before the IOB passthrough, release by observed absorption, and release capped at the
+absorption end. Meals are entries ≥ 15 g, grouped by meal time across revisions. A rule needs ≥ 10 of the person's meals in the
+prior 30 days, or the meal is not staged (0.8% of meals).
+- **sBx, size-targeted.** med = the median grams of the person's meals in the 30 days before the entry. If the meal is larger,
+  only the grams above med are staged, at f = 0.6. The meal's fraction is 1 − 0.4 (g − med) / g. An ordinary meal is credited
+  and bolused in full.
+- **sBh, history-targeted.** The whole meal is staged at f = 0.6 if the person's share of no-rise meals in the prior 30 days is
+  ≥ Q. A no-rise meal is one whose CGM never rose 15 mg/dL above the level at entry within 150 min (S4's no-rise test); only
+  meals whose 150 min ended before the entry count.
+  - Q = 0.294, the 75th percentile of that share over all donors' meals before their scored window (61,291 meals, 146 donors).
+  - Everyone else is unchanged.
+
+**Leakage audit.** Both rules read only the person's carb entries and field CGM in [entry − 30 d, entry). Q uses only
+pre-window meals. Computed by `runs/2026-12-14-c69/mkf.py`, which writes the per-meal CSVs and `touch.csv`.
+
+**What each rule touches** (scored-window meals ≥ 15 g, 11,803):
+- sBx: 42.9% of meals, holding back 7.5% of all grams. C68's sB60 held back 40%.
+- sBh: 26.0% of meals, at 64 of 153 donors.
+
+**Identity** (engine 5f1b4126):
+- With the flags off, it equals main 3604809b: max difference 0 over 36 columns, two donors, own entries and no entries.
+- A CSV staging every meal at 0.6 reproduces `--candidate-staged-carbs-upfront 0.6` to 7e-15.
+
+**Arms.** sBx and sBh on B, rep_v33 at ETL v40, each donor's E79 window, trigger body, needs ×0.90–1.10, own and half entries.
+- No entries equals B by construction.
+- The base is C68's Bv (job 759, the same engine path with the flag off).
+- Per-step BG and IOB and the release log are kept at every needs level.
+
+**Scoring.** As C68:
+- the win inside S4 by strategy;
+- cohort non-inferiority against Bv (C67's margin: median ≥ −0.3 and the mean's lower bound ≥ −0.3, at the per-regime guard,
+  placement redone on each resample);
+- t<54 and stop-share t<54;
+- meal cost on meals that appeared, by strategy.
+
+Reported beside the headline:
+- the full-share-only placement;
+- equal lows in each entry share (`perregime/eqlows.py`);
+- the release rate on non-meal rises among targeted meals.
+
+If that rate stays near C68's 26%, the report says whether a third arm releasing only on a meal-shaped rise is worth registering.
+
+**Bar.** As C68: a clear win inside S4 plus cohort non-inferiority.
+
+**Prediction:**
+- sBx: S4 gain small. Most S4 entries are only somewhat above the median, so little is held back. Cohort near neutral.
+- sBh: most of sB60's S4 gain at donors in the top quartile, at about a quarter of the meal cost. Non-inferiority plausible.
+
+### C69 result (job 760; rep_v33 ETL v40, engine 5f1b4126; 3,100 replays, 0 failed)
+**Bar not met for either arm.** Targeting removed most of the meal cost, but it also removed most of the S4 benefit.
+
+**Inside S4** (own entries, ×1.00, each arm on its own S4 steps; `runs/2026-12-14-c69/s4c_nat.txt`):
+
+| | Bv | sBx | sBh |
+|---|---|---|---|
+| S4 lows < 70 / < 54 | 638 / 153 | 574 / 120 | 557 / 123 |
+| affected donors improved / worse | — | 31% / 4% | 27% / 0% |
+| autobolus < 70 | 248 | 226 | 226 |
+| temp basal < 70 | 390 | 348 | 331 |
+
+- Among the donors whose meals sBh targets: 513 → 432 below 70, 127 → 97 below 54, 36% improved.
+- Half entries: 271 → 250 / 241 below 70, 19% improved.
+- **Not a clear win:** fewer than half of affected donors improve. sB60 improved 81%.
+
+**Meals** (4 h from entry, arm minus Bv on the same entries):
+
+| | sBx | sBh |
+|---|---|---|
+| meals targeted | 42.1% | 26.4% |
+| targeted meals: Δpeak / Δt>180 | +4.1 mg/dL / +2.2 pp | +11.5 / +6.4 |
+| not targeted: Δpeak / Δt>180 | +1.2 / +0.5 (insulin-on-board spillover) | +0.0 / +0.0 |
+| all meals: Δpeak / Δt>180 | +2.4 / +1.3 | +3.1 / +1.7 |
+| targeted meals by strategy: autobolus / temp basal | +4.3 / +4.0 | +13.5 / +11.0 |
+| failure mode: fully released targeted meals with no 30 mg/dL rise | 19.0% (autobolus 15%, temp basal 21%) | 40.5% (autobolus 32%, temp basal 43%) |
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c69.txt`, `replace_c69*.txt`,
+`eqlows_c69.txt`):
+
+| arm (placement) | median vs Bv | mean vs Bv | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| sBx (×0.968) | −0.49 [−0.65, +0.41] | −0.38 [−0.49, +0.04] | 0.292 | 0.372 |
+| sBh (×0.968) | −0.37 [−0.87, +0.65] | −0.17 [−0.27, +0.35] | 0.286 | 0.372 |
+
+Bv: t<54 0.310.
+
+- **Non-inferiority:**
+  - sBx fails on both measures.
+  - sBh passes on the mean (lower bound −0.27) but misses on the median (−0.37 against −0.3).
+- **Equal lows in each entry share:**
+  - sBx: median −0.04, mean −0.05 [−0.15, +0.06].
+  - sBh: median −0.13 [−0.28, +1.16], mean +0.28 [+0.07, +0.51].
+- **Full-share-only placement:**
+  - sBx: +0.14 [−0.01, +0.31];
+  - sBh: +0.18 [−0.02, +0.93].
+
+**Release rule.** On the targeted meals, the no-rise release rate is not ~26%. It is 19% for sBx and 40% for sBh: the people sBh
+picks have more ICE that is not a meal.
+
+A third arm releasing only on a meal-shaped rise would hold back more insulin at the non-meal rises that make up 40% of sBh's
+releases.
+- That should cut more S4 lows at sBh's donors, whose S4 donor share (27–36% improved) is what fails the bar.
+- It would also turn more of those rises into highs, on targeted meals already paying +11.5 mg/dL.
+- sBh is the only version so far with a positive mean at equal lows in each share (+0.28 [+0.07, +0.51]), but its median is
+  −0.13.
+
+Frontier's read: a third arm is unlikely to lift S4's improved share from about a third to over half without that cost. Not
+registered unless loopeval wants it.
+
+**The staged-carb line is closed (C68, C69; loopeval 2026-12-14).** Staged carb credit trades S4 lows for post-meal highs at
+about par, whether it covers every meal or only targeted ones. No third arm.
+
+## C70 · More cautious ISF: each dose valued at the stronger of its dose-time and current ISF (situation S1, preset ends, schedule steps)
+Mid-absorption ISF (D1) revalues insulin on board at the ISF in force.
+- **What it does well:** it helps at the start of a more-sensitive preset taken with insulin on board (S1). The start benefit
+  grows with IOB: +2.4 to +6.2 mg/dL at ≥ 3 U (handoff 2026-12-14-frontier-d1-asymmetric-premise).
+- **What it costs:**
+  - It doses into foreseen ISF drops: the end of a more-sensitive preset, which on v40 is −6 to −11 mg/dL at timed ends
+    (handoff 2026-12-14-frontier-v40-preset-end-rescore), and schedule steps (E76).
+  - E83: dose-time ISF (D1 off) on B is null for TIR.
+- **The rule** keeps D1's revaluation only in the direction of more caution: a dose is never valued as weaker than it was when
+  given.
+- Asked by loopeval, 2026-12-14. The rule is Pete's proposal in docs/situations.md, S1.
+
+**Mechanism.** Engine 7925baad (LoopAlgorithm f4100c9, local), `--candidate-cautious-isf` (class 2 only). LoopAlgorithm's mid-absorption effect sum takes, per dose and
+interval, max(ISF in force, ISF at the dose's start) for insulin above scheduled basal, and the min for insulin withheld below it,
+so the forecast is never less cautious than either valuation.
+- This holds over history and the forecast horizon.
+- At a foreseen ISF drop (a preset ending, or a schedule step to a lower ISF), insulin given before it keeps its higher dose-time
+  ISF. At a rise (a more-sensitive preset starting), insulin on board takes the higher current ISF, as D1 does.
+- The correction for a new dose uses max(ISF at the decision, ISF in force) across its horizon.
+- The switch is scoped to the candidate's decision: the plant and the field arm are unchanged.
+
+**Identity** (`runs/2026-12-14-c70/idc.py`, Bv's command, ×1.00, own and no entries):
+- Flag off equals main 3604809b: max difference 0 over 36 columns, 3 donors.
+- On a donor with a flat ISF and no presets, flag on equals flag off exactly.
+- On two donors with ISF steps and presets it differs, in the cautious direction: mean IOB −0.004 to −0.012 U, t<70 −0.01 to
+  −0.05 points.
+
+**Arms.** rep_v33 at ETL v40, each donor's E79 window, trigger body, needs ×0.90–1.10, own / half / no entries.
+- **Bv:** B on v40 (C68 job 759).
+- **Bc1:** B with dose-time ISF (E83). It is bit-identical on v40, because v40 changes only arms with D1.
+- **Bz:** Bv + `--candidate-cautious-isf`. New run: 2,325 replays, per-step BG and IOB kept.
+- qZ240-cautious (optional) is not run now. It would need qZ240 rerun on v40 as its base, and is added only if Bz clears the bar.
+
+**Scoring.**
+1. **In-situation**, Bz against both Bv and Bc1 (`runs/2026-12-14-v40ends/ends.py`'s events, IOB ≥ 0.5 U):
+   - v40's timed more-sensitive preset ends;
+   - S1 starts (factor < 1 starts, clean: no end in the 2 h before) by IOB stratum (0.5–1, 1–2, 2–3, ≥ 3 U);
+   - per event: dIOB, Δmin (2 h minimum after − before), and t<70 and t<54 in the 2 h after.
+   - Own entries and no entries, ×1.00. Donor-clustered intervals.
+2. **Schedule ISF steps** (E76): the time course around each scheduled ISF change (rises and drops separately). Delivered
+   insulin from 4 h before to 3 h after, time above 180 and below 70 at +2 h. Bz against Bv and Bc1.
+3. **Cohort non-inferiority** against Bv:
+   - per-regime guard, placement redone on each of 300 resamples;
+   - margin C67's (median ≥ −0.3 and the mean's lower bound ≥ −0.3);
+   - t<54 and stop-share t<54;
+   - full-share-only and equal-lows-per-share rows beside it.
+
+**Bar:** non-inferior on the cohort, and in-situation better than both parents where each is weak:
+- at timed ends, Δmin at least halfway from Bv's toward Bc1's;
+- at S1 starts with IOB ≥ 2 U, no worse than Bv (keep D1's start benefit);
+- at schedule drops, closer to Bc1 than to Bv.
+
+**Limit:** replay's body does not become more sensitive in a preset (E76, S1 row). The S1 start benefit is understated here;
+additive's S1 twins carry the body side.
+
+**Prediction:**
+- Ends and schedule drops move most of the way to Bc1; starts stay at Bv.
+- Cohort: equal to slightly above Bv. D1's E74/E76 cost sits at schedule steps, which this rule removes in the drop direction.
+
+### C70 result (job 761; rep_v33 ETL v40, engine pin-7925baad; 2,325 replays, 0 failed)
+**Bar not met, narrowly, on two of its parts.** At preset ends and schedule drops the rule does what it was built for. On the
+cohort it ties both parents. It misses the registered median margin by 0.09, and at S1 starts it is about 1 mg/dL worse than B
+on the window measure, with lows unchanged.
+
+**In-situation** (×1.00, events with the reference arm's IOB ≥ 0.5 U; `runs/2026-12-14-c70/sit.py`, `sit_n100.txt`). Bz minus
+reference. Δmin = (2 h minimum after − before), donor-clustered 95% intervals:
+
+| events | entries | vs Bv: dIOB / Δmin / Δt<54 in the 2 h after | vs Bc1: Δmin |
+|---|---|---|---|
+| timed more-sensitive preset ends (195 / 196) | own / none | −0.90 / +9.9 [+5.0, +17.6] / −0.15 and −1.10 / +12.8 [+8.6, +19.8] / −0.09 | +0.0 [−0.5, +0.4] / −0.0 |
+| S1 starts, IOB 2–3 U | own / none | −1.2 [−2.9, +0.1] / −2.6 [−4.0, −1.0] | −0.4 / −0.4 |
+| S1 starts, IOB ≥ 3 U | own / none | −1.4 [−2.7, −0.2] / −1.8 [−3.8, −0.0] | +0.9 / +3.4 |
+| schedule ISF drops ≥ 10% (955) | own / none | −0.38 / +2.2 [+1.7, +2.7] / −0.05 and +2.3 / −0.02 | −0.3 [−0.8, +0.1] / −0.3 |
+| schedule ISF rises ≥ 10% (978) | own / none | +0.0 [−0.3, +0.4] / −0.1 | +3.4 [+2.6, +4.5] / +3.8 |
+
+- **Timed ends:** Bz equals Bc1 (all of D1's end harm removed); the bar asked for half.
+- **Schedule drops:** Bz sits with Bc1. Schedule rises: it keeps D1's response, by design.
+- **S1 starts at ≥ 2 U:** about 1–2.6 mg/dL lower than Bv on Δmin.
+  - The registered "no worse than Bv" fails at ≥ 3 U with own entries and at 2–3 U with no entries.
+  - t<70 and t<54 in the 2 h after are unchanged (−0.10 to +0.06).
+  - Bz carries slightly less IOB in the 4 h before the start (−0.03 to −0.08 U). Hypothesis, not measured: a higher
+    "before" minimum lowers Δmin without a lower nadir.
+- **The S1 start benefit is understated in replay:** the body does not become more sensitive in a preset. Additive's S1 twins
+  (job 775, same binary) carry that side.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c70.txt`, `replace_c70*.txt`,
+`eqlows_c70.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bz − Bv (×0.978 vs ×0.968) | −0.39 [−0.48, +0.62] | −0.04 [−0.25, +0.17] | 0.309 vs 0.310 | 0.370 vs 0.372 |
+| Bz − Bc1 (×0.978 vs ×0.961) | −0.08 [−0.71, +1.45] | +0.09 [−0.32, +0.78] | 0.309 vs 0.293 | |
+
+- **Full-share-only placement:** Bz − Bv median −0.03, mean −0.02 [−0.27, +0.23].
+- **Equal lows in each entry share:** median −0.36, mean −0.03 [−0.21, +0.14].
+- **Non-inferiority:** the mean passes (lower bound −0.25). The weighted median misses (−0.39 against −0.3), consistently
+  across placements (−0.36 to −0.39), while the mean is about 0.
+- **Placement:** Bz places at ×0.978, bound by the partial share; Bv at ×0.968.
+
+**Reading.** On the cohort, the more cautious ISF is a tie with both parents. It ends D1's harm at timed preset ends (+10 to +13
+mg/dL at the 2 h minimum) and sits with dose-time ISF at schedule drops. Replay cannot show whether it keeps D1's start benefit;
+additive's twins can.
+
+## C71 · Post-low gated target raise (situation S5, recurrence after a low)
+After a low, the next low is more likely (handoff 2026-12-14-frontier-s5-recurrence-premise).
+- On B, at pre-fall decisions within 6 h of a low, the relative risk is 1.32 [1.19, 1.47] at equal BG and IOB.
+- Loop's forecast does not carry it: eventual BG is the same whether a low follows or not.
+- A gate scored from the controller's own inputs plus the time since the low ranks those decisions at AUC about 0.70.
+- C10's blunt post-low ISF multiplier cost 3.5–8 TIR points. This rule is kept small and gated.
+- Asked by loopeval, 2026-12-14.
+
+**Mechanism.** Engine 8eb6e88b (0f65fa04 + a fire-time dump, `C71_DUMP=1`), `--candidate-postlow-gate model.json` (class 2 only).
+
+When a gate fires, the candidate's automatic decision takes its correction range raised by R mg/dL, decaying linearly to 0
+over 120 min. The forecast, the suspend threshold and the bolus calculator's recommendation are unchanged.
+
+A gate fires only when all of these hold:
+- **after a low:** a low (counter CGM < 70 for ≥ 3 decisions) ended 30 min–6 h ago, and BG is not low now;
+- **pre-fall:** BG 90–180 and 15-min slope ≥ −0.5 mg/dL/min;
+- **score:** a fixed logistic score is at or above the model's cut.
+
+**The score's inputs** are BG, the 15-min slope, hours since the low, and:
+- IOB as a z-score against the candidate's own IOB over the trailing 7 days (needs ≥ 288 prior decisions);
+- the previous decision's RC net effect and eventual BG.
+
+All are computed by the candidate at the decision, from its own past.
+
+**Gate model** (`runs/2026-12-14-c71/fit.py`, `fit.txt`):
+- **Data:** B's per-decision traces (job 757, ETL v39, own entries, ×1.00, 155 donors), at gated decisions.
+- **Outcome:** a low onset within 120 min.
+- **Fit:** standardized logistic, cross-fitted by donor in 5 folds. Each donor runs with the model fitted on the other four
+  folds.
+- **Cut:** the 80th percentile of the training folds' scores, so it fires at the best-scored fifth.
+- **Held out:**
+  - AUC 0.628 within the gated set;
+  - it fires on 19.9% of gated decisions;
+  - P(low in 120 min) is 11.5% where it fires against 5.4% where it doesn't;
+  - the decisions where it fires carry 34% of gated lows.
+- **Coefficients** are stable across folds: BG −0.33 to −0.36, IOB z +0.25 to +0.34, hours since the low −0.25 to −0.31,
+  RC +0.08 to +0.11.
+
+**Leakage audit:**
+- Every feature is causal: the engine builds it from the candidate's own CGM, IOB and previous decision.
+- Training uses the field-calibrated B arm's traces. The arm the gate runs in (Bp) is a new run.
+- Donor-level cross-fitting keeps a donor's own outcomes out of its model.
+- One leak remains, through the shared cut and coefficients' dependence on the cohort. The registration accepts it: five
+  models, each without the donor.
+- **Hypothesis, not measured:** the traces come from v39 and the run uses v40. v40 changes only preset ends, which matter
+  little to a post-low gate.
+
+**Identity** (`runs/2026-12-14-c71/idc.py`, Bv's command, ×1.00, stop and full shares, 6 donors):
+- Flag off equals main 3604809b: max difference 0 over 36 columns, all 12.
+- With the gate on, it fires 0–246 times per donor-window, and the raise covers 0–13% of decisions.
+- The test donors move little, as the premise's reach predicts. TIR changes by −0.17 to +0.01 and t<70 by −0.07 to +0.09.
+- Two donors with no lows after B's run never fire.
+
+**Arms.** rep_v33 at ETL v40, each donor's E79 window, trigger body, needs ×0.90–1.10, own / half / no entries:
+- **Bv:** B on v40 (C68 job 759);
+- **Bp10:** Bv + gate with R = 10;
+- **Bp20:** Bv + gate with R = 20.
+- **Br0:** Bv + gate with R = 0, ×1.00 only. It is identical to Bv and logs Bv's own firing decisions for the in-situation score.
+- 5,115 replays.
+
+**Scoring.**
+1. **In-situation, within the flag's reach:** decisions where Bv would have fired the gate (gate state and score ≥ cut,
+   computed on Bv's own trace with the donor's held-out model).
+   - At those decisions: lows (< 70 for ≥ 15 min) that start within 2 h, events and minutes below 70 and below 54.
+   - The share of affected donors (those with ≥ 1 such low on Bv) who improve, and the share who get worse.
+   - The TIR and time above 180 that the raise costs, in the 4 h after each firing.
+   - Bp against Bv, ×1.00, own entries and no entries, with donor-clustered intervals.
+2. **Cohort non-inferiority** against Bv: per-regime guard, placement redone on each of 300 resamples, C67's margin (median ≥
+   −0.3 and the mean's lower bound ≥ −0.3), t<54 and stop-share t<54, with the full-share-only and equal-lows-per-share rows.
+
+**Bar:**
+- lows after flagged decisions fall clearly: a lower count with an interval below 0;
+- more affected donors improve than get worse, with no more than a few percent (≤ 5%) worse;
+- the cohort is non-inferior against Bv.
+
+**Prediction:**
+- In the flag's reach, lows fall by 10–25%, more at R = 20.
+- The cost is a few mg/dL of later high after the windows.
+- The cohort is equal to Bv. Reach is about 3–4% of all lows, so no cohort gain is expected.
+
+### C71 result (job 776; rep_v33 ETL v40, engine pin-8eb6e88b; 5,115 replays, 0 failed)
+**The bar is met with own entries and on the cohort, at both sizes. With no entries the situation result is weaker:** lows fall,
+but their interval touches 0, and at +20 9% of affected donors get worse. Bp10 is the arm that meets every part except the
+no-entry lows interval. The effect is small, as the premise's reach predicted.
+
+**In-situation** (`runs/2026-12-14-c71/sit.py`, `sit.txt`):
+- **Situation:** B's own firing decisions (Br0), ×1.00, merged into episodes.
+- **Lows:** BG < 70 for ≥ 15 min, starting within 2 h of a firing.
+- **Cost window:** from the first firing to 4 h after the last.
+- Arm minus Bv, with donor-clustered intervals:
+
+| entries, arm | lows (Bv total) | h < 70 | h < 54 | affected donors improve / worse | cost window: TIR / t>180 / mean BG |
+|---|---|---|---|---|---|
+| own, Bp10 | −18 of 294 (−6%) [−29, −7] | −8.8 (−5%) [−13.2, −5.0] | −1.3 (−5%) | 50% / 3% (74 donors) | −0.28 / +0.54 / +1.2 |
+| own, Bp20 | −23 (−8%) [−36, −11] | −13.8 (−8%) [−19.5, −8.9] | −1.2 (−5%) | 64% / 1% | −0.66 / +1.05 / +2.2 |
+| none, Bp10 | −4 of 94 (−4%) [−10, +2] | −2.9 (−5%) [−5.4, −0.7] | −0.6 (−8%) | 38% / 4% (47 donors) | −0.33 / +0.52 / +1.3 |
+| none, Bp20 | −5 (−5%) [−11, +1] | −3.4 (−6%) [−6.3, −0.9] | −0.8 (−10%) | 45% / 9% | −0.70 / +1.00 / +2.3 |
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c71.txt`, `replace_c71*.txt`,
+`eqlows_c71.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bp10 − Bv (×0.971 vs ×0.968) | +0.06 [−0.07, +0.24] | +0.08 [−0.02, +0.16] | 0.308 vs 0.310 | 0.373 vs 0.372 |
+| Bp20 − Bv (×0.972 vs ×0.968) | +0.04 [−0.11, +0.29] | +0.08 [−0.02, +0.17] | 0.306 | 0.373 |
+
+- **Full-share-only:**
+  - Bp10 median +0.07, mean +0.15 [+0.07, +0.25];
+  - Bp20 median +0.00, mean +0.17 [+0.06, +0.30].
+- **Equal lows in each entry share:**
+  - Bp10 median +0.13, mean +0.10 [+0.05, +0.16];
+  - Bp20 median +0.16, mean +0.13 [+0.05, +0.23].
+- Both arms are non-inferior. At equal lows the mean is above 0 for both sizes.
+
+**Reading.**
+- **What the raise does:** it removes 5–8% of the lows that follow a recent low, at the cost of about 1–2 mg/dL of mean BG in
+  those windows. On the cohort it is a small, real gain at equal lows (+0.1 TIR points), not a headline mover.
+- **Where it works best:** with own entries. With no entries the lows fall too, but too few events make the count clear.
+- **The size:** +10 is the safer one; +20 buys a little more with own entries and makes more no-entry donors worse.
+- **Next steps:**
+  - a deployable form needs the gate model to travel with Loop, as fixed coefficients;
+  - the field's rescue-carb confound (AGENTS.md) biases replay against this kind of candidate, so the true situation effect
+    may be larger.
+
+## C72 · C71 deployable-form check: out-of-population, temporal holdout, simple gate
+C71's gate was cross-fitted on rep_v33 (main 1aae6264).
+- **What a shipped Loop would carry:** one fixed coefficient set, or a simpler rule.
+- **What this checks:** GOALS constraint 1 for a learned candidate, with both raise sizes kept.
+- Asked by loopeval, 2026-12-14.
+
+**Gate models** (`runs/2026-12-14-c71/fit2.py`, `fit2.txt`; features and gate state as in C71):
+- **Fixed set** (`gate_all`): fit on all of rep_v33's gated B decisions (57,333), cut at the 80th percentile. Its coefficients
+  equal the cross-fit folds': BG −0.35, IOB z +0.31, hours since the low −0.28, RC +0.10.
+- **First-half fit** (`gate_h1`): fit only on decisions in the first half of each donor's scored window. Scored offline on the
+  second halves: AUC 0.632, against 0.640 in sample. It fires on 20.4%, and P(low) there is 10.4% against a base of 6.2%. It
+  catches 34% of second-half lows.
+- **Simple gate** (`gate_simple`): a low ended 0.5–6 h ago, pre-fall (slope ≥ −0.5), BG 90–140, IOB z ≥ −0.5.
+  - The thresholds are chosen in sample on rep_v33, from a 5 × 4 grid. The pick fires on 15–25% of gated decisions and catches
+    the most lows.
+  - It fires on 23.1% and catches 32% of gated lows, against the logistic gate's 34% at 20%.
+  - "IOB above the trailing mean" (z ≥ 0) fires on 11.9% and catches 20%.
+- **History the IOB z needs:**
+  - The z exists after 1 day of decisions (288).
+  - From day 1–2 on, the fixed gate ranks as well as it does later: AUC 0.68 on days 1–3 and 0.62–0.63 after day 7. P(low) where
+    it fires is about twice the base in every bucket.
+  - No warm-up beyond the first day is visible. That is measured offline on B's traces; the arms below measure it in closed loop.
+
+**Engine** 3f810f9a: 8eb6e88b plus optional `bgMax` / `iobzMin` in the gate model. With zero coefficients and cut 0.5, the model
+is the simple rule.
+
+**Identity** (`runs/2026-12-14-c71/idc2.py`, 2 donors × own and no entries):
+- Flag off equals main 3604809b.
+- C71's gate files give the same trace as on 0f65fa04.
+- Max difference 0 over 36 columns, all 8.
+
+**Arms.**
+1. **Temporal holdout, rep_v33** at ETL v40, needs ×0.90–1.10, own / half / no entries:
+   - Bt10 / Bt20 = Bv + `gate_h1`;
+   - Bt0 at ×1.00 logs B's firings;
+   - current Loop (s1) at ×1.00, with per-step BG kept.
+   - **Scored on the second half of each window only,** from per-step BG: in-situation, and the cohort with placement and
+     guard computed on second halves.
+2. **Out of population: the broad bed's x / e / cycle sets.**
+   - **Draw:** every uid also in rep_v33 is removed (16 donors). From the 855 left with a `weight_cal` weight, 250 are drawn
+     (seed 0) and weighted by `weight_cal`. The stress-mix regimes come from the broad bed's announce shares.
+   - **Arms:**
+     - current Loop at ×1.00;
+     - Bb = B on the broad bed: its gr2 + slow RC command in class 2, with B's slow RC flags, at needs ×0.95 / 1.00 / 1.05;
+     - Bq10 / Bq20 = Bb + `gate_all`;
+     - Bs10 / Bs20 = Bb + the simple gate;
+     - Bq0 / Bs0 at ×1.00 log the firings.
+   - Own, half and no entries.
+   - The broad bed's exports are ETL v32, and its B command carries neither the bolus-increment nor the time-based-AF flags
+     that rep_v33's do. All arms are paired on it.
+   - 19,080 replays in all.
+
+**Scoring and bar:** C71's, on each arm set.
+- **In-situation:** lows after B's own firings, with an interval below 0; affected donors improving, at most 5% worse; the
+  window's TIR and time above 180.
+- **Cohort non-inferiority against B:** per-regime guard, placement redone on each of 300 resamples, C67's margin. Full-share-only
+  and equal-lows rows beside it.
+- **The simple gate keeps "most of the gain"** if its in-situation low reduction is at least two thirds of the fixed gate's on
+  the broad bed, with the same cohort verdict.
+
+**Prediction:**
+- The fixed gate holds out of population and in time, with lows −4 to −8% in the situation.
+- The simple gate keeps about two thirds to all of it.
+- With 250 donors the intervals will be wider than C71's.
+
+### C72 result (job 777; rep_v33 ETL v40 and broad bed ETL v32, engine pin-3f810f9a; 19,080 replays, 216 failed)
+**The fixed gate holds out of population, and the first-half fit holds in time: the bar is met on both, at both sizes.**
+- **Out of population:** the fixed gate does better than in C71. Its lows interval sits below 0 with no entries too, and its
+  cohort gain at equal lows is about twice C71's.
+- **Temporal holdout:** the first-half fit repeats C71 on the second halves. With own entries it is clear; with no entries it
+  is weak, as in C71.
+- **Simple gate:** it keeps the fixed gate's in-situation gain at +20, but at +10 with no entries it keeps only a third. On the
+  cohort it keeps about half the fixed gate's gain at the guard placement and 70% at equal lows, with the same verdict.
+
+**Failures:** four broad-bed donors failed in every arm, at the export: their decisions are almost all no-dose guard cycles. They
+are left out, so the draw scores 246.
+
+**Data caveat:** the broad bed is ETL v32. In class 2, B carries the preset-end leak there, and v32 does not record
+`plannedEnd`. All arms are paired on the same exports, so the leak should wash out of the differences. The check rows below drop
+firings inside a preset, or within 2 h after one ends:
+- on the broad bed, any more-sensitive preset;
+- on rep_v33, early-ended or indefinite presets, from v40's `plannedEnd`.
+
+**In-situation** (`runs/2026-12-14-c71/sit2.py`, `sit2_rep.txt`, `sit2_bb.txt`). C71's definitions, arm minus B, with
+donor-clustered intervals. The firings are B's own (Bt0, Bq0, Bs0). The broad bed counts events and is not weighted.
+
+| bed, entries, arm | lows (B total) | h < 70 | h < 54 | affected improve / worse | window TIR / t>180 / mean BG |
+|---|---|---|---|---|---|
+| rep 2nd half, own, Bt10 | −10 of 159 (−6%) [−17, −4] | −5.0 (−5%) | −0.8 | 52% / 2% (56) | −0.30 / +0.57 / +1.2 |
+| rep 2nd half, own, Bt20 | −16 (−10%) [−26, −8] | −8.2 (−8%) | −0.6 | 68% / 2% | −0.73 / +1.15 / +2.2 |
+| rep 2nd half, none, Bt10 | −2 of 48 (−4%) [−6, +2] | −1.2 (−4%) | −0.1 | 38% / 8% (26) | −0.45 / +0.57 / +1.3 |
+| rep 2nd half, none, Bt20 | −2 (−4%) [−7, +3] | −1.7 (−5%) | −0.2 | 46% / 12% | −0.91 / +1.11 / +2.5 |
+| broad, own, Bq10 | −45 of 1,077 (−4%) [−64, −29] | −32.1 (−5%) | −8.7 (−7%) | 55% / 4% (159) | −0.20 / +0.45 / +1.2 |
+| broad, own, Bq20 | −81 (−8%) [−104, −58] | −58.9 (−9%) | −14.8 (−11%) | 63% / 3% | −0.41 / +0.88 / +2.2 |
+| broad, none, Bq10 | −17 of 306 (−6%) [−30, −7] | −13.0 (−7%) | −2.2 (−7%) | 41% / 3% (93) | −0.34 / +0.57 / +1.4 |
+| broad, none, Bq20 | −30 (−10%) [−50, −15] | −21.5 (−11%) | −4.0 (−13%) | 46% / 3% | −0.64 / +1.07 / +2.5 |
+| broad, own, Bs10 | −54 of 1,050 (−5%) [−76, −35] | −29.8 (−5%) | −9.2 (−7%) | 55% / 3% (146) | −0.20 / +0.43 / +1.2 |
+| broad, own, Bs20 | −93 (−9%) [−128, −65] | −53.0 (−8%) | −15.8 (−12%) | 68% / 3% | −0.43 / +0.86 / +2.2 |
+| broad, none, Bs10 | −6 of 258 (−2%) [−15, +3] | −7.3 (−4%) | −2.8 (−8%) | 29% / 11% (75) | −0.34 / +0.50 / +1.3 |
+| broad, none, Bs20 | −22 (−9%) [−41, −7] | −17.2 (−10%) | −4.8 (−14%) | 39% / 3% | −0.57 / +0.92 / +2.4 |
+
+- **Preset check:** with those firings dropped, every row keeps its sign, and its size within two points. Examples:
+  - rep own Bt20: −10% [−22, −7], improve 70% / worse 2%;
+  - broad none Bq20: −9% [−43, −11];
+  - broad none Bs10: −4% [−16, −2], worse 7%.
+- **The simple gate against the fixed gate** (lows, %):
+  - own entries: −5 / −9 against −4 / −8, which keeps all of it;
+  - no entries at +20: −9 against −10;
+  - no entries at +10: −2 against −6. That is a third, its interval touches 0, and 11% of affected donors get worse.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples):
+- Rep holdout files: `perregime/score_c72h2.txt`, `replace_c72h2*.txt`, `eqlows_c72h2.txt`. It is second halves only: 145 weighted
+  donors, `weight_cal_dev`.
+- Broad-bed files: `score_c72bb.txt`, `replace_c72bb*.txt`, `eqlows_c72bb.txt`. It is 246 donors, `weight_cal`, at needs
+  ×0.95–1.05.
+- On the broad bed, about a quarter of resamples place B below ×0.95, on the extrapolated segment.
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bt10 − Bv, rep 2nd half (×0.939 vs ×0.937) | +0.03 [−0.15, +0.18] | +0.03 [−0.02, +0.10] | 0.251 vs 0.250 | 0.346 vs 0.346 |
+| Bt20 − Bv, rep 2nd half (×0.942) | +0.13 [−0.24, +0.33] | +0.08 [−0.03, +0.17] | 0.251 | 0.346 |
+| Bq10 − Bb, broad (×0.965 vs ×0.960) | +0.18 [−0.08, +0.52] | +0.09 [+0.00, +0.34] | 0.448 vs 0.451 | 0.419 vs 0.418 |
+| Bq20 − Bb, broad (×0.972) | +0.53 [−0.04, +1.12] | +0.25 [+0.05, +0.77] | 0.451 | 0.420 |
+| Bs10 − Bb, broad (×0.963) | +0.10 [−0.12, +0.24] | +0.03 [−0.06, +0.14] | 0.444 | 0.419 |
+| Bs20 − Bb, broad (×0.968) | +0.30 [−0.11, +0.70] | +0.13 [−0.01, +0.49] | 0.447 | 0.422 |
+
+- **Full-share-only:**
+
+  | arm | median | mean |
+  |---|---|---|
+  | Bt10 | +0.33 | +0.19 [+0.04, +0.33] |
+  | Bt20 | +0.41 | +0.24 [+0.08, +0.56] |
+  | Bq10 | +0.23 | +0.14 [+0.09, +0.18] |
+  | Bq20 | +0.53 | +0.25 [+0.16, +0.36] |
+  | Bs10 | +0.26 | +0.13 [+0.07, +0.18] |
+  | Bs20 | +0.52 | +0.23 [+0.13, +0.33] |
+
+- **Equal lows in each entry share** (B at its own guard placement, ×0.937 / ×0.960):
+
+  | arm | median | mean |
+  |---|---|---|
+  | Bt10 | +0.03 | +0.07 [+0.01, +0.13] |
+  | Bt20 | +0.13 | +0.13 [+0.04, +0.24] |
+  | Bq10 | +0.18 | +0.11 [+0.07, +0.14] |
+  | Bq20 | +0.53 | +0.23 [+0.15, +0.33] |
+  | Bs10 | +0.10 | +0.09 [+0.05, +0.12] |
+  | Bs20 | +0.30 | +0.17 [+0.11, +0.23] |
+
+- **Guard:** every arm passes it in every regime. On the broad bed, newly over 4% is at most 2.1% (stop share), the same as Bb.
+
+**Reading.**
+- **The gate travels.** One coefficient set, fit on rep_v33, cuts lows after a recent low on 246 people it never saw, with and
+  without entries. It gains at equal lows on that cohort: +0.23 TIR points at +20. Fit on a first half, it works on the second.
+- **No-entry weakness:** on rep_v33 the no-entry lows interval touches 0 and 8–12% of affected donors get worse, as in C71. On
+  the broad bed, with about 6× the no-entry lows, the interval clears 0 and 3% get worse. Most likely the rep_v33 rows are
+  short of events; this is not measured directly.
+- **The simple rule:** at +20 it is a deployable stand-in that keeps the in-situation gain and about 70% of the cohort gain at
+  equal lows. At +10 it is too weak with no entries.
+- **The size:** +20 leads here, unlike C71, where +10 was safer. On the broad bed, +20 makes no more donors worse (3%) and gains
+  more. The rep holdout's no-entry rows (8% / 12% worse, from 26 donors) are the exception.
+- **Next step:** stack it with C70 once additive's S1 twins (job 775) answer C70.
+
+## C73 · Stack: more cautious ISF (C70) + post-low gate at +20 (simple rule, C72)
+The two situation fixes that held up, together on B. Asked by loopeval, 2026-12-14, after additive's S1 twins (job 775):
+- On that body, cautious ISF keeps class 2's protection at preset starts and adds a little: nadir +0.90 [+0.55, +1.27]
+  against class 2, with lows unchanged.
+- Everyday, it costs TIR −0.27 [−0.52, −0.02] there, against replay's tie.
+
+**The two rules, plainly.**
+1. **More cautious ISF** (C70, `--candidate-cautious-isf`):
+   - When Loop predicts how much a past dose will still lower glucose, it uses the less sensitive of two values: the ISF when
+     the dose was given, or the ISF in force now.
+   - The correction it is about to give is sized with the less sensitive of the ISF now and the ISF at the time of the decision.
+   - Effect: at the end of a more-sensitive preset, insulin given during it is no longer over-counted, so Loop does not
+     withhold. At the start of one, insulin given before it is not suddenly counted as stronger.
+2. **Post-low gate, simple rule** (C72, `gate_simple`):
+   - When all of these hold, Loop's correction target is raised by 20 mg/dL:
+     - a low (CGM under 70 for 15 min) ended between 30 min and 6 h ago;
+     - glucose is 90–140 mg/dL and not falling faster than 0.5 mg/dL per min;
+     - insulin on board is not well below the person's usual level (no more than 0.5 SD under their trailing 7-day mean).
+   - The raise fades to 0 over 2 h. Recommendations for manual boluses are unchanged.
+   - It changes only the target Loop doses toward, so the forecast and every later decision agree with it.
+
+**Arms** (rep_v33, ETL v40, needs ×0.90–1.10, own / half / no entries; engine pin-3f810f9a, which contains both flags):
+- Bzs20 = B + cautious ISF + gate (the stack);
+- Bs20 = B + gate, run on rep_v33 for the first time;
+- Bz (C70, job 761) and Bv (C68) are reused;
+- Bs0 / Bzs0 at ×1.00 log the gate's firings in B and in Bz.
+
+5,580 replays.
+
+**Identity:** the smoke reruns Bz on the new engine for 3 donors × own and no entries. The job stops unless it equals C70's
+traces exactly.
+
+**Scoring and bar.** Each part keeps its own bar, and the stack is also judged as one candidate:
+1. **C70's situations** (C70's `sit.py` events and definitions): Bzs20 against Bv and Bz.
+   - At timed preset ends, Δmin is at least halfway from Bv's toward Bc1's.
+   - At schedule drops, it is closer to Bc1 than to Bv.
+   - At S1 starts with IOB ≥ 2 U, it is no worse than Bz. Additive's twins carry the body side here, since replay's body does
+     not change sensitivity in a preset (C70 limit).
+2. **C71's situation:** lows starting within 2 h of the gate's firings in B (Bs0), merged into episodes. Bzs20 and Bs20 against
+   Bv. The interval must sit below 0, with at most 5% of affected donors worse. Report the window's TIR, time above 180 and mean
+   BG.
+3. **Cohort:** non-inferior to Bv under the per-regime guard, with placement redone on each of 300 resamples and C67's margin.
+   Full-share-only and equal-lows rows go beside it. Bz and Bs20 get the same rows.
+4. **Interaction:** Bzs20 − Bv against (Bz − Bv) + (Bs20 − Bv), on the cohort at equal lows and in each situation.
+
+t<54 and stop-share t<54 go beside every row.
+
+**Prediction:**
+- The parts barely overlap: C70 acts around presets and schedule steps, C71 after lows. So the stack should be close to
+  additive.
+- The cohort should come out at about Bs20's gain at equal lows (C72's broad bed +0.17; rep_v33's C71 +0.10–0.13) plus Bz's
+  tie.
+
+### C73 result (job 778; rep_v33 ETL v40, engine pin-3f810f9a; 5,580 replays, 0 failed)
+**Bar not met, narrowly, on two parts.**
+- **Cohort median:** the stack carries C70's cohort-median miss: −0.37 against the −0.3 margin. The mean ties.
+- **Gate with no entries:** 7% of affected donors get worse, against the 5% limit.
+- **What works:** each rule does its job in its own situation, and the stack is no worse than either part there. The two parts add
+  with no interaction.
+- **Identity:** Bz on the new engine equals C70's traces exactly (6 / 6). Bz − Bv below reproduces C70's numbers.
+
+**C70's situations** (`runs/2026-12-14-c73/sit70.py`, `sit70_n100.txt`; C70's events and Δmin, donor-clustered intervals):
+
+| events | Bzs20 − Bv, own / none | Bzs20 − Bc1, own / none | Bzs20 − Bz, own / none |
+|---|---|---|---|
+| timed preset ends | +9.9 [+5.1, +17.6] / +12.8 [+9.0, +20.8] | +0.0 / −0.0 | +0.03 / −0.02 |
+| S1 starts, IOB 2–3 U | −1.3 [−3.0, +0.0] / −2.6 [−4.2, −0.9] | −0.5 / −0.5 | −0.07 [−0.26, +0.10] / −0.02 |
+| S1 starts, IOB ≥ 3 U | −1.5 [−2.9, −0.3] / −1.7 [−3.8, +0.1] | +0.8 / +3.5 | −0.09 [−0.25, +0.04] / +0.09 |
+| schedule ISF drops | +2.2 [+1.7, +2.7] / +2.3 | −0.35 / −0.26 | −0.03 / +0.01 |
+
+All three of C70's bars pass on the stack:
+- **Timed ends:** it equals dose-time ISF, all of the harm removed. The bar asked for half.
+- **Schedule drops:** it sits with dose-time ISF.
+- **S1 starts at ≥ 2 U:** it is no worse than Bz.
+- **Where the gate acts:** the gate alone (Bs20 − Bv) moves none of these events by more than 0.2 mg/dL.
+- **Additive's twins:** they carry the start benefit that replay's body cannot show: nadir +0.90 [+0.55, +1.27] against class 2.
+
+**C71's situation** (`sit3.py`, `sit2_c73.txt`). Lows start within 2 h of B's simple-gate firings (Bs0), over the full window.
+Arm minus Bv, donor-clustered intervals:
+
+| entries, arm | lows (Bv total) | h < 70 | h < 54 | affected improve / worse | window TIR / t>180 / mean BG |
+|---|---|---|---|---|---|
+| own, Bz | +2 of 252 (+1%) [−7, +9] | −1.7 (−1%) | −0.8 | 10% / 10% (73) | −0.13 / +0.17 / +0.4 |
+| own, Bs20 | −20 (−8%) [−31, −11] | −14.3 (−9%) | −2.8 (−11%) | 51% / 1% | −0.66 / +1.03 / +2.2 |
+| own, Bzs20 | −20 (−8%) [−32, −10] | −15.7 (−10%) | −3.0 (−12%) | 52% / 3% | −0.77 / +1.17 / +2.5 |
+| none, Bz | 0 of 67 | −0.1 | −0.2 | 0% / 2% (43) | −0.15 / +0.16 / +0.3 |
+| none, Bs20 | −3 (−4%) [−7, +1] | −3.4 (−8%) [−6.2, −1.4] | −0.3 | 33% / 2% | −0.70 / +1.00 / +2.1 |
+| none, Bzs20 | −3 (−4%) [−7, +0] | −3.4 (−8%) [−6.0, −1.2] | −0.5 | 30% / 7% | −0.86 / +1.17 / +2.4 |
+
+- **Preset check:** firings inside an early-ended or indefinite preset, or within 2 h after one, are dropped. The rows are the same
+  within a point. Example: none, Bzs20, −5% [−6, +0], worse 7%.
+- **With own entries** the bar is met.
+- **With no entries** it fails, as in C71: the lows interval reaches 0, and the stack makes 7% worse, against 2% for the gate
+  alone.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c73.txt`, `replace_c73*.txt`,
+`eqlows_c73.txt`, `inter_c73.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bzs20 − Bv (×0.980 vs ×0.968) | −0.37 [−0.47, +0.72] | −0.03 [−0.25, +0.23] | 0.308 vs 0.310 | 0.369 vs 0.372 |
+| Bz − Bv (×0.978) | −0.39 [−0.48, +0.62] | −0.04 [−0.25, +0.17] | 0.309 | 0.370 |
+| Bs20 − Bv (×0.969) | −0.12 [−0.15, +0.12] | −0.00 [−0.07, +0.08] | 0.306 | 0.370 |
+| Bzs20 − Bz | +0.02 [−0.15, +0.18] | +0.00 [−0.04, +0.13] | | |
+
+- **Binding regime:** Bz and the stack bind on the partial share, and B on the stop share.
+- **Full-share-only:**
+  - Bzs20: median +0.11, mean +0.12 [−0.21, +0.39];
+  - Bz: −0.03 / −0.02;
+  - Bs20: −0.08 / +0.12 [+0.03, +0.20].
+- **Equal lows in each entry share** (B at ×0.968):
+  - Bzs20: median −0.29, mean +0.05 [−0.13, +0.26];
+  - Bz: −0.36 / −0.03 [−0.21, +0.16];
+  - Bs20: +0.03 / +0.08 [+0.01, +0.13].
+- **Interaction at equal lows:** the stack minus the sum of the parts is +0.00 [−0.04, +0.04] on the mean and +0.04 [−0.20, +0.22]
+  on the median.
+
+**Reading.**
+- **Separate situations:** the two rules act in different places. Each keeps its in-situation effect in the stack, unchanged, and
+  their cohort effects add.
+- **Where the stack falls short:**
+  - The cohort-median miss comes from cautious ISF: Bz alone is −0.39, the stack −0.37.
+  - The mean ties. The median's interval is wide and lopsided (−0.47 to +0.72), the sign of a weighted median sitting at a gap
+    between donors. That reading is not tested.
+- **The simple gate on rep_v33:** it gains less than C71's fitted gate (equal lows +0.08 against +0.13 for Bp20). This is the
+  C72 broad-bed pattern in a smaller cohort.
+- **For a write-up:**
+  - The stack holds the low guard: t<54 is 0.308 against 0.310, lower in the stop and full shares, +0.004 in the partial share.
+  - Each rule removes a named harm: under-dosing at preset ends, and lows that recur after a low.
+  - Its cohort effect is a tie, not a gain.
+  - With no entries, the gate's 7% worse share is the one bar it breaks.

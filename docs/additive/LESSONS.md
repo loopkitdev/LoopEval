@@ -10918,3 +10918,52 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    dataclass, so `infuse`'s `dep not in self.depots` dropped a second same-rate bolus given before the first one's
    insulin arrived; its units never reached plasma. Only `dose_cv` 0 repeats rates (a micro arm read +43 mg/dL);
    `eq=False` fixes it, and 456 production-setting runs are unchanged by it.
+
+831. **Insulin's apparent strength by glucose band, and a liver-suppression fade below Gb: the twins already carry the
+   confound Pete described, and fading the liver arm at lows is declined (TIDEPOOL-233; job 721 on simbox;
+   `runs/2026-12-11-additive-isf-by-glucose`, tree fcc0f0db + `fade.patch`).** (1) **Apparent ISF by band** (`isfband.py`:
+   30-min quiet blocks, within person x band slope of glucose change on insulin absorbed x settings ISF, relative to
+   100-130, person bootstrap). Donors 0.22 / 0.80 / 1.00 / 1.29 / 1.37 / 1.20 / 0.69 for 40-80 ... 250-400; twins
+   0.49 / 0.73 / 1.00 / 1.14 / 1.06 / 0.95 / 1.25. With truth: removing carb appearance alone takes the twins' 40-80 band
+   0.49 -> 1.05 (rescue carbs make insulin look weak at lows); removing carbs and scaling by the sensitivity state
+   recovers the body's chemistry (1.09 ... 1.57 against chem 0.90 ... 1.48). The sensitivity state falls 1.18 -> 0.53
+   from the lowest to the highest band (post-prandial, fat, circadian, lifestyle components; `si_hyper` small), so true
+   strength (chem x si) is nearly flat, 0.99 -> 0.82: the confound is in the twins and cancels the chemistry. Twins match
+   the field from 80 to 250; below 80 and above 250 the twins' insulin looks ~2x stronger than the field's, and on
+   donors rescue, counter-regulation and chemistry cannot be told apart. (2) **`egp_low_fade` 1** (below Gb, insulin's
+   suppression of EGP above basal scales by G/Gb; off by default, calibration-neutral; G1 bit-identical at 0, G2 112/112
+   people differ). 10 paired draws: tier 1 +0.066 [+0.053, +0.081] worse, score +0.033 [+0.027, +0.041] worse; lows/day
+   -0.17, t70 -0.35 [-0.44, -0.25], t54 -0.10, TIR +0.68 [+0.20, +1.19]: the twins' lows were already at the donors'
+   (0.98 vs 1.08 per day, t70 1.70 vs 1.67) and the fade takes them below (0.81, 1.36, t54 0.09 vs 0.22). Change half
+   (e pool, level-adjusted, field = 1.0): TIR **1.19**, t70 1.71, t54 1.76, mean 1.21 against the control's 1.04 / 1.40 /
+   1.03 / 1.10: breaks the 1.13 rule. Draw 1000's apparent strength at 40-80 moves 0.49 -> 0.34 (toward 0.22) but 80-100
+   moves 0.73 -> 0.57, past the donors' 0.80. **Declined**: weaker insulin at lows buys the field's apparent-ISF shape
+   by losing the lows the twins already match and damping the response to settings changes. The field's weak apparent
+   insulin below 80 is better read as rescue and defense behavior on top of a nearly flat true strength. Code not kept;
+   the patch is in the run dir.
+
+832. **Situation S1 on the twins: a walk with a 75% preset after a bolused lunch; the walk makes the low and the preset
+   recovers about a tenth of it under every controller (TIDEPOOL-277, for project's situations track; jobs 772, 773;
+   `runs/2026-12-13-additive-s1`; handoff `2026-12-14-project-frontier-s1-additive.md`).** `scenario_s1` (off by default):
+   day-4 lunch of U x CR g, entered, bolused with exactly U units (a calculator bolus does not set IOB: Loop's recommendation
+   was ~0 after a recent low); GAP min later a 45-min 4-MET walk and a 75% preset for 2 h; the twin's other plans in the window
+   are cleared in every arm. 168 twins (tmpl_cycle), exercise-faithful setting, U 1-6, GAP 30/60/90, c1 / c2 / d1 (class 1 +
+   mid-absorption ISF), plus no-preset and (c1) no-walk arms. (1) The walk against no walk: nadir -7 to -16 mg/dL (more with
+   IOB), t<70 +0.8 to +3.0, t<54 +0.04 to +0.41. (2) The preset: nadir +0.9 to +1.5, t<70 -0.04 to -0.40, t<54 never up, in all
+   three controllers. Loop's only move is to withhold: with no preset it is already at zero temp ~40% of the next 2 h, and the
+   preset withholds 0.4-0.5 U more (d1 raises the zero share to 0.55-0.62, the units are the same). (3) d1 against c1 with the
+   preset: nadir +0.4 to +0.9, t<54 mixed (+0.15 at ~2 U); c2 against c1: no consistent sign. So a fix at the preset start
+   through the forecast or ISF has ~1 mg/dL of room on this body; frontier's arithmetic (class 1 misses ~50 mg/dL of forecast
+   drop at 3 U) does not become nadir, because the bolus is already in. Absolute lows are worst at the smallest lunches (IOB
+   here comes with covering carbs). (4) **Trap: a planned override written into the export's therapy timeline leaks into the
+   mid-absorption-ISF path before its start** (job 772: 54 of 10,080 class-2 / d1 pairs dosed differently up to 4.5 h early;
+   class 1 never). Send a scenario's preset through the plant protocol at its start (job 773: 10,080 of 10,080 identical).
+   Replay exports donors' presets the same way; flagged to algo and frontier for E82/E83.
+
+833. **Planned Temporary Overrides are sent by the plant at their start, not written ahead into the therapy timeline (the
+   L 832 leak; job 774, `runs/2026-12-14-additive-ovlive`).** Overrides that start inside the exported history stay in the
+   timeline; later ones go through the plant protocol at their start minute, already clipped at the next one's start.
+   nr5 defaults, 112 twins x 14 days: class 1 matches the old path to float noise (max |dBG| 2e-9 mg/dL, every outcome
+   equal), so class-1 results and the reference are unchanged; class 2 changes 10 of 112 twins (the ones a planned override
+   used to reach early), cohort TIR 68.49 -> 68.50, t<70 2.99 -> 2.97. Replay's own path is clean on engine 4899779c
+   (algo's direct test); the plant/candidate path or the older pin is with loopeval-replay to find.

@@ -69,5 +69,7 @@ Run dirs (under `runs/`):
 | `2026-12-08-adaptive-replay-v35/` | v3 body, job 706: `score_pp.txt`. |
 | `2026-12-11-adaptive-gen-pp/` | Generator, job 720: `score_gen.py`, `score_gen.txt`, `scores_v32oc{0,1}…csv`. |
 
-The replay engine was a local merge of main `33bb0c25` into the adaptive branch. The Loop Adaptive
-Swift candidate sits on the adaptive branch, which is not yet on main.
+Engines: the trigger-body rows ran on `8dec4600` (main `33bb0c25` merged into the adaptive branch;
+its Loop Adaptive params are on main from the next commit). The v3 rows ran on `9cc8f7bf`, which has
+the old body: it is not interchangeable with `8dec4600` (up to 3 TIR apart). The generator ran on
+`8dec4600`.

@@ -284,7 +284,13 @@ from . import cgm_streams as _cgm
 #  39  (b) twiist override durations are milliseconds (Loop's are seconds): divided by 1000 for origin
 #      com.dekaresearch.twiist. Read as seconds, each 1-h pre-meal / workout override ran until superseded, so a
 #      lowered target covered most of the month (p43: 984 h of target 82 in 720 h) and replay over-dosed ~2x (TIDEPOOL-227).
-DATA_VERSION = 39
+#  40  overrides as Loop held them before they ended (TIDEPOOL leak, algo D1 premise §4): every window was
+#      definite at its REALIZED end, so the forecast reverted ISF/basal/CR at an end Loop could not see for an
+#      indefinite preset or an early cancel. Now `indefinite` is set when the first upload had no duration, and an
+#      override that ended before its set duration carries `plannedEnd` (expectedDuration on the end-version, else the
+#      first upload's duration). The engine extends an active indefinite override across the horizon and an active
+#      early-ended one to plannedEnd; from the realized end on, the window is [start, end] as before.
+DATA_VERSION = 40
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -383,6 +389,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
     preset})."""
     q = (f"SELECT {_TMS} AS t_ms, "
          f"CAST(get_json_object(duration,'$.$numberInt') AS BIGINT) AS dur_s, "
+         f"CAST(get_json_object(expectedDuration,'$.$numberInt') AS BIGINT) AS exp_s, "
          f"overridePreset AS preset, "
          f"get_json_object(insulinSensitivityScaleFactor,'$.$numberDouble') AS isf_sf, "
          f"get_json_object(basalRateScaleFactor,'$.$numberDouble') AS basal_sf, "
@@ -413,10 +420,11 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
         _m = _fin(r.mod_ms); _c = _fin(r.crt_ms)
         # twiist uploads the duration in MILLISECONDS (a 1-h pre-meal override is 3600000), Loop in seconds:
         # read as seconds, every twiist override ran ~42 days, i.e. until superseded (v39).
-        _d = _fin(r.dur_s)
-        if _d is not None and getattr(r, "app", None) == TWIIST_ORIGIN:
-            _d = _d / 1000.0
-        ver = dict(t=t, dur=_d,
+        _d = _fin(r.dur_s); _x = _fin(getattr(r, "exp_s", None))
+        if getattr(r, "app", None) == TWIIST_ORIGIN:
+            _d = _d / 1000.0 if _d is not None else None
+            _x = _x / 1000.0 if _x is not None else None
+        ver = dict(t=t, dur=_d, exp=_x,
                    mod=int(_m) if _m is not None else None,
                    crt=int(_c) if _c is not None else None,
                    preset=r.preset,
@@ -434,7 +442,13 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             # not when this slider position began).
             best = max(vers, key=lambda v: (v["mod"] is not None, v["mod"] or 0))
             act = min((v["crt"] for v in vers if v["crt"] is not None), default=best["t"])
-            subs.append(dict(best, act=act))
+            # The duration Loop SET (v40): an early end re-uploads the record with the realized
+            # `duration` and the set one as `expectedDuration`; otherwise the first upload's
+            # `duration` is the set one, and null there means indefinite.
+            exps = [v["exp"] for v in vers if v["exp"] is not None]
+            first = min(vers, key=lambda v: (v["mod"] is None, v["mod"] or 0))
+            planned = max(exps) if exps else first["dur"]
+            subs.append(dict(best, act=act, planned=planned))
         subs.sort(key=lambda v: v["act"])
         subs[0]["act"] = subs[0]["t"]          # first version runs from the enactment instant
         evs.append(dict(t=subs[0]["t"], subs=subs))
@@ -473,7 +487,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             ivals.append((max(ev["t"], s_ms), end,
                           {"isf_sf": first["isf"], "basal_sf": first["basal"], "cr_sf": first["cr"],
                            "tgt_low": first["tlo"], "tgt_high": first["thi"], "preset": first["preset"],
-                           "enact": ev["t"], "act": ev["t"],
+                           "enact": ev["t"], "act": ev["t"], "planned": subs[-1]["planned"],
                            "batch": [{"isf_sf": v["isf"], "basal_sf": v["basal"], "cr_sf": v["cr"],
                                       "tgt_low": v["tlo"], "tgt_high": v["thi"], "preset": v["preset"]}
                                      for v in subs]},
@@ -488,7 +502,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             is_final = (j == len(ev["subs"]) - 1)
             ivals.append((st, en, {"isf_sf": sub["isf"], "basal_sf": sub["basal"], "cr_sf": sub["cr"],
                                    "tgt_low": sub["tlo"], "tgt_high": sub["thi"], "preset": sub["preset"],
-                                   "enact": ev["t"], "act": sub["act"]},
+                                   "enact": ev["t"], "act": sub["act"], "planned": sub["planned"]},
                           src if is_final else "sub"))
     return ivals
 
@@ -2284,7 +2298,16 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
         rev = n_versions[d["enact"]] > 1
         if rev:
             st, en = span[d["enact"]]
-        w = {"start": _iso(st), "end": _iso(en), "indefinite": False}
+        # As Loop held it before it ended (v40): an indefinite override has no end in the forecast, and one
+        # ended early (cancelled, or superseded) runs to its SET end. `end` stays the realized end, which the
+        # engine uses from that instant on.
+        planned = d.get("planned")
+        indef = planned is None
+        w = {"start": _iso(st), "end": _iso(en), "indefinite": indef}
+        if not indef:
+            pe = d["enact"] + int(planned * 1000)
+            if pe > en + 2000:
+                w["plannedEnd"] = _iso(pe)
         if rev:
             w["revisionKey"] = f"ov-{d['enact']}"
             w["visibleFrom"] = _iso(max(d["act"], st))
