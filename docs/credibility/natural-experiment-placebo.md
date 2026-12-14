@@ -1,0 +1,62 @@
+# Matched-placebo field reference for settings edits
+
+`natural-experiment-placebo.csv` gives, for every settings-edit event on the scoreboard, three changes over the
+scoreboard's windows, [day−13, day) → [day+1, day+14):
+- **field:** what the person's CGM did;
+- **placebo:** the mean change over 10 matched placebo days;
+- **ref:** field − placebo. This is the field reference a simulator's predicted change is scored against.
+
+It covers 658 of the 670 edit events: 578 of 588 in e32 and 80 of 82 in the pilot. The other 12 have less than 5 days
+of CGM in a window. Built by `analysis/dist_views/placebo_ref.py`; the run is in `runs/2026-12-14-placebo-ref/`, where
+`placebo_events.csv` keys the same rows by event id.
+
+## Columns
+
+| Column | Meaning |
+|---|---|
+| `pool`, `alias`, `held_out` | As in `natural-experiment-holdout.csv` |
+| `event` | The person's edits in date order, 1 = first |
+| `pre_tir`, `pre_t70` | The edit's pre-window TIR and t<70, % |
+| `n_placebo` | Placebo days averaged (always 10) |
+| `{field,placebo,ref}_tir`, `_t70` | Change in TIR and time below 70, points |
+| `{…}_lows` | Change in lows (≥ 3 readings < 70) per person-week |
+| `{…}_b0` … `_b7` | Change in mean BG in local 3-hour bands (b0 = 00–03), mg/dL |
+
+The metrics are the scoreboard scorer's. On additive's pilot control dates the two scorers agree exactly.
+
+## Placebo days and matching
+
+- **Candidates:** person-days from the same pool with no material settings change anywhere in [day−13, day+14]. Material
+  uses the edit screen's rule on the pumpSettings eras: basal, ISF or CR moving ≥ 10%, or target ≥ 10 mg/dL.
+  That gives e32 25,826 candidate days from 468 donors and the pilot 14,820 from 198. e32 has few people who never
+  edit (21), so most of its placebo days are editors' own settings-free stretches.
+- **Matching, per edit:**
+  - candidates within ±28 calendar days, from other people only, one day per person;
+  - then the 10 nearest on pre-window TIR, pre-window t<70, and TIR over the last 4 days before the day, each scaled
+    by the pool's SD.
+
+  The matched sets agree with the edits on all three: for example, 73.6 / 3.32 / 72.2 for the e32 held-out edits
+  against 73.8 / 3.20 / 72.5 for their placebos.
+
+## What it shows (held-out people, per event then per person)
+
+| | e32, 83 people | pilot, 15 people |
+|---|---|---|
+| ΔTIR field / placebo / **ref** | +2.33 / −0.43 / **+2.76** [+1.48, +4.04] | +5.27 / +1.30 / **+3.97** [−0.76, +8.48] |
+| Δt<70 | −0.11 / −0.14 / **+0.03** | +0.00 / +0.13 / **−0.13** |
+| Lows per person-week | −0.53 / −0.36 / **−0.17** | +0.34 / +0.21 / **+0.13** |
+
+The brackets are 90% person-bootstrap intervals.
+
+- **Edits are not preceded by a worse stretch than their placebos.** People who edit run the same pre-window TIR, and
+  the same last-4-days TIR, as people who don't. In e32, matching moves the placebo drift by only 0.2 points against
+  unmatched days (−0.43 against −0.24).
+- **The TIR gain is mostly the edit's.** The exception is the low-TIR pilot people, whose placebos also rise
+  (+1.3, regression toward the mean). There about a quarter of the raw gain is selection.
+- **On the low side the reference is close to zero.** Matched placebos drift down a little on t<70 and on lows, much as
+  the edits do, so an edit's net effect on lows is close to zero.
+- **The −1.03 lows per week on pilot controls is sampling noise from one date per person.** On all settings-free days
+  of those same 61 people (4,310 days), the drift is −0.20.
+
+Subtracting the placebo barely changes who gained more than whom: per person, ref correlates 0.92–0.94 with the raw
+field change. The reference mainly moves the bias column, not r.
