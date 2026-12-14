@@ -148,7 +148,7 @@ hash have no surviving traces.
 | [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
 | [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
 | [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
-| [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | registered | — |
+| [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5566,3 +5566,47 @@ All are computed by the candidate at the decision, from its own past.
 - In the flag's reach, lows fall by 10–25%, more at R = 20.
 - The cost is a few mg/dL of later high after the windows.
 - The cohort is equal to Bv. Reach is about 3–4% of all lows, so no cohort gain is expected.
+
+### C71 result (job 776; rep_v33 ETL v40, engine pin-8eb6e88b; 5,115 replays, 0 failed)
+**The bar is met with own entries and on the cohort, at both sizes. With no entries the situation result is weaker:** lows fall,
+but their interval touches 0, and at +20 9% of affected donors get worse. Bp10 is the arm that meets every part except the
+no-entry lows interval. The effect is small, as the premise's reach predicted.
+
+**In-situation** (`runs/2026-12-14-c71/sit.py`, `sit.txt`):
+- **Situation:** B's own firing decisions (Br0), ×1.00, merged into episodes.
+- **Lows:** BG < 70 for ≥ 15 min, starting within 2 h of a firing.
+- **Cost window:** from the first firing to 4 h after the last.
+- Arm minus Bv, with donor-clustered intervals:
+
+| entries, arm | lows (Bv total) | h < 70 | h < 54 | affected donors improve / worse | cost window: TIR / t>180 / mean BG |
+|---|---|---|---|---|---|
+| own, Bp10 | −18 of 294 (−6%) [−29, −7] | −8.8 (−5%) [−13.2, −5.0] | −1.3 (−5%) | 50% / 3% (74 donors) | −0.28 / +0.54 / +1.2 |
+| own, Bp20 | −23 (−8%) [−36, −11] | −13.8 (−8%) [−19.5, −8.9] | −1.2 (−5%) | 64% / 1% | −0.66 / +1.05 / +2.2 |
+| none, Bp10 | −4 of 94 (−4%) [−10, +2] | −2.9 (−5%) [−5.4, −0.7] | −0.6 (−8%) | 38% / 4% (47 donors) | −0.33 / +0.52 / +1.3 |
+| none, Bp20 | −5 (−5%) [−11, +1] | −3.4 (−6%) [−6.3, −0.9] | −0.8 (−10%) | 45% / 9% | −0.70 / +1.00 / +2.3 |
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c71.txt`, `replace_c71*.txt`,
+`eqlows_c71.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bp10 − Bv (×0.971 vs ×0.968) | +0.06 [−0.07, +0.24] | +0.08 [−0.02, +0.16] | 0.308 vs 0.310 | 0.373 vs 0.372 |
+| Bp20 − Bv (×0.972 vs ×0.968) | +0.04 [−0.11, +0.29] | +0.08 [−0.02, +0.17] | 0.306 | 0.373 |
+
+- **Full-share-only:**
+  - Bp10 median +0.07, mean +0.15 [+0.07, +0.25];
+  - Bp20 median +0.00, mean +0.17 [+0.06, +0.30].
+- **Equal lows in each entry share:**
+  - Bp10 median +0.13, mean +0.10 [+0.05, +0.16];
+  - Bp20 median +0.16, mean +0.13 [+0.05, +0.23].
+- Both arms are non-inferior. At equal lows the mean is above 0 for both sizes.
+
+**Reading.**
+- **What the raise does:** it removes 5–8% of the lows that follow a recent low, at the cost of about 1–2 mg/dL of mean BG in
+  those windows. On the cohort it is a small, real gain at equal lows (+0.1 TIR points), not a headline mover.
+- **Where it works best:** with own entries. With no entries the lows fall too, but too few events make the count clear.
+- **The size:** +10 is the safer one; +20 buys a little more with own entries and makes more no-entry donors worse.
+- **Next steps:**
+  - a deployable form needs the gate model to travel with Loop, as fixed coefficients;
+  - the field's rescue-carb confound (AGENTS.md) biases replay against this kind of candidate, so the true situation effect
+    may be larger.
