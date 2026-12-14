@@ -3478,6 +3478,27 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
 - Evidence: `runs/2026-12-11-trigger/` (`score_v37.txt`, `score_old.txt`, `stats_v37.pkl`, `stats_old.pkl`; `stats_mask.py`
   rebuilds per-replay stats from the kept per-step glucose under either mask).
 
+- **Loop Adaptive's result is the single-g row (review, 2026-12-14).** A deployed algorithm has one g, and a person who stops
+  announcing keeps it. The per-regime and g 1.171 rows above compare different algorithms across cases. This row places
+  per-person Loop Adaptive at the largest single g at which every regime holds the guard (weighted t<70 ≤ current Loop's,
+  newly over 4 % ≤ 5 %).
+  - **Placement.** Over the whole bed, no entries binds at g 0.837. Inside the stress mix, the full and partial groups bind
+    at g 0.846.
+
+  | Single g, v37 mask | Loop Adaptive | Current Loop | Δ | t<54 (LA / CL) | Newly > 4 % |
+  |---|---|---|---|---|---|
+  | Central, g 0.837 | 72.31 | 67.69 | +4.62 | 0.417 / 0.519 | 0.5 % |
+  | No entries, g 0.837 | 65.32 | 58.10 | **+7.22** | 0.278 / 0.270 | 0.7 % |
+  | Half entries, g 0.837 | 69.17 | 63.55 | +5.62 | 0.374 / 0.398 | 1.1 % |
+  | Stress mix, g 0.846 | 70.78 | 65.94 | +4.84 [+3.95, +5.84] | 0.378 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
+
+  - **Burden condition met:** no entries +7.22 > central +4.62.
+  - **Low guard:** t<70 is at or below current Loop's in every regime. t<54 is lower centrally and in the stress mix, but
+    slightly higher with no entries (+0.008) and in the stop group (0.329 against 0.316 at g 0.837).
+  - **Settings=none:** 2.3 % newly over 4 % centrally (1.9 % with no entries).
+  - **Evidence:** review's check, reproduced by adaptive's `runs/2026-12-14-adaptive-stress/single_g.py` → `single_g.txt`.
+    Adaptive's per-regime `stress.py` is retired for stress rows.
+
 ## E79 · M1 on the v33 representative cohort, trigger body
 loopeval (2026-12-11): after E78, M1 on eda's refreshed representative cohort (rep_v33, ETL v39, weights
 `rep_weights.csv` `weight_cal`), the GOALS.md number being the weighted no-entry TIR.
@@ -5970,3 +5991,25 @@ current Loop's weighted t<70 on its own g grid, with no extrapolation.
 
 Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.txt`, `stress_measured.py` →
 `stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
+
+## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard (planned)
+adaptive (2026-12-14, TIDEPOOL-109). Status **planned**. Registered before it runs. It checks body dependence for E78's
+single-g row: on the v3 replay body, the lead was +1.7 and failed the guard (E77).
+- **Bed:** ICE generator v32 ifit2, trainings oc0 and oc1, GloPos base, 166 i-donors, frozen generator 8a3a222. Engine
+  `pin-8dec4600`, the same as job 720.
+- **Arms:** current Loop (frontier's stockGloPos) and per-person Loop Adaptive (E77's rule) at g 0.60 / 0.80 / 1.00 / 1.20 / 1.40.
+- **Regimes:**
+  - own entries (`ANNOUNCE=1`);
+  - half entries (`ANNOUNCE=0.5`: each meal's carb entry and its bolus are dropped with probability 0.5; eating is
+    unchanged);
+  - no entries (`ANNOUNCE=0`, `PLANT_NO_BOLUS=1`).
+  Own and no entries already exist from job 720, so only half entries is new: 2 trainings × 166 donors × 6 arms.
+- **Stress mix:** E78's split by each donor's broad-bed announce share: lowest 29 % stop, next 19 % half, rest full.
+  Unweighted, since the generator donors are the pilot.
+- **Scoring:**
+  - CGM metrics, per training.
+  - One g: the largest at which every regime holds the guard over the whole bed (t<70 ≤ current Loop's, newly over 4 % ≤ 5 %).
+  - Report: central, half, no entries and the stress mix, each with TIR, t<70, t<54 and newly over 4 %.
+  - The burden condition is checked as no-entry gain > central gain.
+- **Reading:** if both trainings agree, they show whether the replay's single-g result (burden met, guard held) holds on
+  a second body.
