@@ -146,7 +146,7 @@ hash have no surviving traces.
 | [C66](#c66--overnight-7-day-slow-rc-level-on-qz240) | Slow RC's overnight (00–06 local) level taken from the last 7 nights' 00–06 residual, unclipped or clipped ±6, on qZ240 (the one arm the unified-RC design note left open) | learned / model | done (job 750) | **Null.** Placed ×0.950 / ×0.952 against qZ240's ×0.953; stress median 67.54 / 67.47 against 67.71, mean against qZ240 +0.10 [−0.25, +0.21] / +0.06 [−0.24, +0.17]. The better overnight prediction adds overnight insulin where the stop share falls, and re-placement takes back what it gains |
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
 | [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
-| [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | registered | — |
+| [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5318,3 +5318,63 @@ If that rate stays near C68's 26%, the report says whether a third arm releasing
 **Prediction:**
 - sBx: S4 gain small. Most S4 entries are only somewhat above the median, so little is held back. Cohort near neutral.
 - sBh: most of sB60's S4 gain at donors in the top quartile, at about a quarter of the meal cost. Non-inferiority plausible.
+
+### C69 result (job 760; rep_v33 ETL v40, engine 5f1b4126; 3,100 replays, 0 failed)
+**Bar not met for either arm.** Targeting removed most of the meal cost, but it also removed most of the S4 benefit.
+
+**Inside S4** (own entries, ×1.00, each arm on its own S4 steps; `runs/2026-12-14-c69/s4c_nat.txt`):
+
+| | Bv | sBx | sBh |
+|---|---|---|---|
+| S4 lows < 70 / < 54 | 638 / 153 | 574 / 120 | 557 / 123 |
+| affected donors improved / worse | — | 31% / 4% | 27% / 0% |
+| autobolus < 70 | 248 | 226 | 226 |
+| temp basal < 70 | 390 | 348 | 331 |
+
+- Among the donors whose meals sBh targets: 513 → 432 below 70, 127 → 97 below 54, 36% improved.
+- Half entries: 271 → 250 / 241 below 70, 19% improved.
+- **Not a clear win:** fewer than half of affected donors improve. sB60 improved 81%.
+
+**Meals** (4 h from entry, arm minus Bv on the same entries):
+
+| | sBx | sBh |
+|---|---|---|
+| meals targeted | 42.1% | 26.4% |
+| targeted meals: Δpeak / Δt>180 | +4.1 mg/dL / +2.2 pp | +11.5 / +6.4 |
+| not targeted: Δpeak / Δt>180 | +1.2 / +0.5 (insulin-on-board spillover) | +0.0 / +0.0 |
+| all meals: Δpeak / Δt>180 | +2.4 / +1.3 | +3.1 / +1.7 |
+| targeted meals by strategy: autobolus / temp basal | +4.3 / +4.0 | +13.5 / +11.0 |
+| failure mode: fully released targeted meals with no 30 mg/dL rise | 19.0% (autobolus 15%, temp basal 21%) | 40.5% (autobolus 32%, temp basal 43%) |
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c69.txt`, `replace_c69*.txt`,
+`eqlows_c69.txt`):
+
+| arm (placement) | median vs Bv | mean vs Bv | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| sBx (×0.968) | −0.49 [−0.65, +0.41] | −0.38 [−0.49, +0.04] | 0.292 | 0.372 |
+| sBh (×0.968) | −0.37 [−0.87, +0.65] | −0.17 [−0.27, +0.35] | 0.286 | 0.372 |
+
+Bv: t<54 0.310.
+
+- **Non-inferiority:**
+  - sBx fails on both measures.
+  - sBh passes on the mean (lower bound −0.27) but misses on the median (−0.37 against −0.3).
+- **Equal lows in each entry share:**
+  - sBx: median −0.04, mean −0.05 [−0.15, +0.06].
+  - sBh: median −0.13 [−0.28, +1.16], mean +0.28 [+0.07, +0.51].
+- **Full-share-only placement:**
+  - sBx: +0.14 [−0.01, +0.31];
+  - sBh: +0.18 [−0.02, +0.93].
+
+**Release rule.** On the targeted meals, the no-rise release rate is not ~26%. It is 19% for sBx and 40% for sBh: the people sBh
+picks have more ICE that is not a meal.
+
+A third arm releasing only on a meal-shaped rise would hold back more insulin at the non-meal rises that make up 40% of sBh's
+releases.
+- That should cut more S4 lows at sBh's donors, whose S4 donor share (27–36% improved) is what fails the bar.
+- It would also turn more of those rises into highs, on targeted meals already paying +11.5 mg/dL.
+- sBh is the only version so far with a positive mean at equal lows in each share (+0.28 [+0.07, +0.51]), but its median is
+  −0.13.
+
+Frontier's read: a third arm is unlikely to lift S4's improved share from about a third to over half without that cost. Not
+registered unless loopeval wants it.
