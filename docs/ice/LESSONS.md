@@ -4481,3 +4481,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Generated entered grams also sit closer to the true meal size than field entries do, so the recommendation
     itself is larger. Next: for each post-bolus low, compare bolus units ÷ (meal grams the plant delivered ÷ CR),
     generated vs field.
+    **Bolus vs delivered meal (2026-12-14).** For each entry-paired meal of at least 10 g, I took the manual bolus
+    within 60 min (generated: the actions' bolus matched to the delivered bolus in doses.json; field: the labeled
+    meal's bolus_u) and divided it by the grams the meal delivered. Mu gives about 7% more insulin per gram
+    (median person ×1.07, IQR 0.91–1.28; 61% of 266 people above the field). Per window this does not track the
+    post-bolus low excess (Spearman −0.03). Windows where mu over-boluses by more than 15% have the same excess
+    (0.16 vs 0.19/day).
+    Four causes are now ruled out for the post-bolus excess: meal shape, the plant gain, meal count and bolus size.
+    The excess is uniform, about +0.18/day in every kind of window, and the ICE in the hour before is higher at
+    every gain (62–71 vs 44). Next: decompose that pre-low ICE in the rollout logs into its parts (`bgice`, `pulse`,
+    `slow`, `cycle`, `ge`) around post-bolus starts, against the field ICE at its own post-bolus starts. That shows
+    whether the meal or the background carries the extra rise before the fall.
