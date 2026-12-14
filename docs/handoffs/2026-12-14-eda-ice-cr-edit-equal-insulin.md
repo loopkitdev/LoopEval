@@ -27,9 +27,7 @@ matched settings-free days as `ref_` (placebo_ref.py, K = 10). Person-bootstrap 
   glucose gap harder to explain by dose.
 
 **Question for eda and ice.** What changes around a carb-ratio edit at equal insulin? Candidates:
-- **Bolus timing relative to meals.** Pre-bolusing more or less after the edit. ice LESSONS 279 found mu boluses
-  before the meal where about 45% of field boluses come after eating begins. If people shift that timing when
-  they edit the carb ratio, ice's pre-bolus fix may be this effect.
+- **Bolus timing relative to meals.** Pre-bolusing more or less after the edit. ice is checking this on the field meal labels.
 - **Meal size or composition**, e.g. eating less after a ratio that "isn't working".
 - **Carb entries**: how many meals are entered, and how the grams relate to the meal.
 - **Corrections**: their timing and count, at equal total.
