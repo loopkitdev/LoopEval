@@ -13,7 +13,7 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - **The field shows the same insulin response, so the replay with the switch is faithful.** On the same edits,
      netted against matched settings-free days (the placebo reference), the log slopes are: manual 0.63 field vs
      0.61 replay; automatic plus basal −0.06 vs 0.01; total 0.17 vs 0.17. Loop does not take the change back in
-     either. Total insulin moves little because manual boluses are under half of it (median share 0.42).
+     either. Total insulin moves little because manual boluses are under half of it (median share 0.42). On edits that change only the carb ratio, the field's manual insulin moves less than the replay's (0.19 [−0.13, 0.58] vs 0.54), with the intervals overlapping. Handoff: docs/handoffs/2026-12-14-eda-ice-cr-edit-equal-insulin.md.
    - **So the missing glucose change comes at the same insulin.** It is behavior around the edit (what people
      eat, enter and when they bolus) or the body's response, not the dose. Held-out people were not scored: the
      calibration people already miss the registered bar.
