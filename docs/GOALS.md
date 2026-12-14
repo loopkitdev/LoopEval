@@ -142,6 +142,21 @@ and fixes them with changes that act only when the situation is present.
    Where replay can't represent the mechanism, the additive simulator builds the situation with
    known physiology. Review checks both parts.
 
+## Third track: simulators that predict outcomes
+
+Set 2026-12-14 (Pete). Replay, the ice generator and the additive simulator are judged by how well
+they predict what really happened when people changed something: the natural experiments in the
+BDDP (settings edits, algorithm and platform switches), scored on the held-out list in
+`docs/credibility/`. Better prediction makes every candidate result more trustworthy. Each
+simulator tracks its prediction performance over time, and focuses on three areas:
+
+- **lows:** the change in time below 70 and in low episodes;
+- **individual variation:** per-person predicted change against the field, not only the cohort mean;
+- **hourly needs variation:** the change by hour of day.
+
+Project keeps the scoreboard, `docs/credibility/prediction-scoreboard.md`: one row per simulator and
+date, on fixed metrics.
+
 ## Role milestones (detail in each overlay's *Current goal*)
 
 | Role | Current milestone |
@@ -169,7 +184,8 @@ and fixes them with changes that act only when the situation is present.
    strata. Report every stratum, and never accept a candidate that helps the core by hurting the
    targeted strata.
 3. **Safety axis is non-negotiable**: TIR ↑ AND t<70 ↓, with t<54 as the guard (AGENTS.md).
-   A win on one that costs the other is not a win.
+   A win on one that costs the other is not a win. A candidate may move overall insulin needs up
+   or down to meet this, so the comparison is TIR at matched lows.
 4. **Fidelity before frontier**: a candidate result on a donor whose deployment-faithful
    replay isn't validated is a hypothesis, not a result.
 
