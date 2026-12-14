@@ -171,6 +171,7 @@ def save_truth(world: World, path: Path):
                      illness=world.mods.ill, sensor_log=None, received=world.received,
                      person=world.person.name, fat_log=world.fat_log, fat_rho=world.fat_rho,
                      metmax=float(world.beh_traits.metmax),
+                     loop_iob=world.loop_iob, s1=getattr(world, "s1", None),
                      state=None if world.state_log is None else pd.DataFrame(world.state_log, columns=STATE_COLS)),
                 open(path, "wb"))
 
