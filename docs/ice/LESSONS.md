@@ -4472,3 +4472,12 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     post-bolus lows come from the same windows and hours. If they do, the fix is the meal-start hazard (the L275/276
     line, which lost the trend cue but not the rate), retrained with the rate held to the field's per person,
     registered first.
+    **Meal count vs post-bolus lows, per window (340 windows, mu trainings 0/1).** Mu makes +1.26 meals/day over the
+    field. Almost all of them are small: meals of 30 g or more are only +0.09/day. Entry-paired meals are +0.72/day.
+    Across windows the meal-count excess hardly tracks the post-bolus low excess (Spearman 0.20; 0.19 for ≥30 g
+    meals, 0.11 for entry-paired meals). So extra meals are not the main source either. Three causes are now ruled
+    out: meal shape, the plant gain and meal count. Still open is the size of each bolus against what the meal
+    actually delivers. Generated boluses run >1.1× the recommendation more often than the field's (12.7% vs 7.4%).
+    Generated entered grams also sit closer to the true meal size than field entries do, so the recommendation
+    itself is larger. Next: for each post-bolus low, compare bolus units ÷ (meal grams the plant delivered ÷ CR),
+    generated vs field.
