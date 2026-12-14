@@ -3491,12 +3491,18 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
   | No entries, g 0.837 | 65.32 | 58.10 | **+7.22** | 0.278 / 0.270 | 0.7 % |
   | Half entries, g 0.837 | 69.17 | 63.55 | +5.62 | 0.374 / 0.398 | 1.1 % |
   | Stress mix, g 0.846 | 70.78 | 65.94 | +4.84 [+3.95, +5.84] | 0.378 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
+| Stress mix, g 0.837 | 70.64 | 65.94 | +4.71 | 0.375 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
 
   - **Burden condition met:** no entries +7.22 > central +4.62.
   - **Low guard:** t<70 is at or below current Loop's in every regime. t<54 is lower centrally and in the stress mix, but
     slightly higher with no entries (+0.008) and in the stop group (0.329 against 0.316 at g 0.837).
   - **Settings=none:** 2.3 % newly over 4 % centrally (1.9 % with no entries).
-  - **Evidence:** review's check, reproduced by adaptive's `runs/2026-12-14-adaptive-stress/single_g.py` → `single_g.txt`.
+  - **Evidence:** review's scripts in `runs/2026-12-14-review-adaptive/`, each with its .txt output beside it:
+    - `la_single.py`: the single-g row per arm, plus central and no entries at one g;
+    - `la_half.py`: half A against held-out half B;
+    - `la_w.py`: weight_eng, weight_cal and unweighted;
+    - `la_str.py`: engagement strata at g 0.837.
+    Reproduced independently by adaptive's `runs/2026-12-14-adaptive-stress/single_g.py` → `single_g.txt`.
     Adaptive's per-regime `stress.py` is retired for stress rows.
 
 ## E79 · M1 on the v33 representative cohort, trigger body
