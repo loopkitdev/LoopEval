@@ -7,7 +7,8 @@ t<70 on the v35 bed, while E82 read null on rep_v33. Which of bed, body and guar
 - On the static body, D1 costs about 1.5 TIR at equal lows, whatever the engine, export or guard.
 - On the trigger body, the default since 2026-12-11, it costs about 0.
 - E82 ran on the trigger body: its engine defaults to it, even though its command lines match E74's.
-- The field cannot yet tell the two bodies apart.
+- The trigger body is the right-sized one (prediction scoreboard, TIDEPOOL-299): the static body overstates low-side change
+  3–5×. D1's cost is the trigger figure: +0.15 central, −0.25 per-regime (E82).
 
 **Code and evidence:**
 - `runs/2026-12-14-d1rec/`: `step12.txt`, `step3.txt`, `expcmp.py`, `mk.py`, job 779.
@@ -56,7 +57,7 @@ On E74's own traces (job 642, 1,028 people, `weight_cal`):
 - **Body:** switching it moves D1 from about −1.5 to about 0 on either export.
 - **Lows:** on the static body D1 also raises t<54 (+0.065). On the trigger body it does not (+0.016).
 
-## 4. Which body predicts the field change? Not settled
+## 4. The D1 field check on both bodies
 E76's field check, rerun on both bodies:
 - **People and runs:** 55 people who moved from class 1 to class 2 in the field, each after-switch segment replayed under the
   pre-switch config in class 1 and the after config in class 2. The replays are predict4's exact 174 commands.
@@ -84,14 +85,13 @@ Field change minus predicted change, mean over people (SE):
 - **Lows:**
   - The trigger body predicts almost no change in t<70 or t<54 from the switch (−0.00), while the field moved −0.09 to −0.13.
   - The static body predicts −0.07 to −0.21.
-  - Hypothesis, not tested: the trigger body's defense absorbs most low-side change. A candidate's low-side cost or benefit would
-    then be hard to see on it, and "TIR at equal t<70" has little to trade along.
+  - The trigger body's near-zero predicted change is not absorption. On the prediction scoreboard its field-on-predicted slope is
+    0.73 / 0.94 (calibration / held out); the static body's is 0.18 / 0.27, a 3–5× overstatement. A small predicted-on-field
+    slope is what a right-sized predictor with r ≈ 0.4–0.5 shows.
 
 ## Reading
-- E74's −1.5 is a static-body result, and E82's null is a trigger-body result. Neither is overturned; they answer different body
-  models.
-- The field check cannot pick between them yet: 55 people, and the switch moves several class-2 changes at once.
-- Until a sharper test exists, D1's cost is body-dependent: between about 0 and 1.5 TIR at equal lows. Every D1-touching result
-  (E74–E76, E82–E83, C70, C73) should be read with its body named.
-- **For replay and project:** how sensitive the trigger body is on the low side is a question for the prediction track. A test with
-  known low-side change would decide it, for example the natural experiments with a measured t<70 shift.
+- E74's −1.5 is the static body overstating D1's low-side effect. D1's cost is E82's trigger-body figure: +0.15 central, −0.25
+  per-regime, at equal t<70.
+- This switcher check is too small to separate the bodies by itself. The prediction scoreboard
+  (`docs/credibility/prediction-scoreboard.md`) is what sizes them.
+- C70–C73 and E82–E83 ran on the trigger body and stand as scored.
