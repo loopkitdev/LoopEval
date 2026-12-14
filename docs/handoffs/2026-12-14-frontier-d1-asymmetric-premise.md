@@ -129,5 +129,64 @@ both stacks.
   - ISF schedule steps: covered by the same rule. A rising scheduled step revalues and a falling one doesn't. That is a
     behavior change at schedule steps too, which E76 tied to class 2's cost. It would have to be scored there as well.
 
+## 4. Which ends deployed Loop could anticipate (replay leak check)
+
+**What the forecast sees.**
+- The Tidepool ETL (`analysis/loopeval_analysis/tidepool/etl.py`, `_overrides` and the window emitter) writes every override as
+  a definite window ending at its *realized* end:
+  - the final duration Loop uploads when the override ends;
+  - else the next enactment, or the stub-ratio reconstruction;
+  - always `indefinite: false`.
+- The engine (`InputWindowBuilder`) reverts ISF, basal and CR at a definite active window's end inside the forecast horizon, so
+  the replay forecast always knows when a preset will end.
+- Deployed Loop knows that only for a preset started with a duration that runs to it. An indefinite preset, or one cancelled
+  early, gives it no end time. For those ends, the replay hands the forecast the future: **a leak.** It reaches only the D1 arms,
+  because class 1 holds each dose at its dose-time ISF, so an end ahead does not change its insulin effect.
+
+**Split.** The export keeps only the realized end, so the class is inferred:
+- **timed:** realized duration a whole multiple of 15 min (±2 s). Loop's durations step in 15 min, so these ran their chosen
+  length.
+- **next:** ended at the next override's start (superseded).
+- **other:** cancelled early, or an indefinite preset turned off. These two can't be told apart from the export.
+
+Across rep_v33 there are 5,876 override windows with factor < 1: 1,878 timed, 3,699 other and 299 next.
+
+**Results.** More-sensitive ends, class-1 IOB ≥ 0.5 U at the end, ×1.00, D1 arm minus class-1 arm; `endsplit.py`. Each cell
+gives stock (s1D1 − s1) and shipped (B − Bc1).
+
+| How it ended | Events / donors (own entries) | Class-1 IOB at end | D1 extra IOB at −60 / −30 / 0 min | Δmin after − before (own / none) | Share of the summed Δmin |
+|---|---|---|---|---|---|
+| **timed** (deployed Loop sees this end) | 146–155 / 30–31 | 1.6–2.1 U | +0.1–0.2 / +0.2–0.4 / +0.6–1.0 | **−6.3 / −9.4** and **−7.7 / −10.4** | 20–24 % |
+| **other** (early cancel or indefinite: leaked) | 471–484 / 38 | 2.2–3.5 U | +0.1–0.2 / +0.3–0.4 / +0.65–1.0 | −7.2 / −9.0 and −8.3 / −9.9 | 70–74 % |
+| next (superseded) | 57–67 / 10 | 1.6–2.6 U | ≤ +0.1 / ≤ +0.2 / +0.2–0.55 | −3.7 / −5.0 and −2.8 / −5.7 | 3–6 % |
+
+**Measured.**
+- **Per event, the harm is the same size whichever way the preset ended.** Ends that ran to their set duration build the same
+  last-hour IOB and lose the same 6–10 mg/dL as the rest.
+- That part is real deployed behavior. D1 doses ahead of a known end in deployed Loop too, because its forecast reverts ISF at
+  the end.
+
+**Leaked.**
+- About 70–74% of the summed end harm in E82b and in section 2 comes from early cancels and indefinite presets.
+- In these windows the replay overstates D1's end harm against deployed Loop. There, the forecast sees no end: no build-up, only
+  the revaluation when the preset stops.
+- The traces show that D1's extra IOB peaks at the end and falls after it (+0.95 U at 0 min, +0.68 at +30, shipped, no entries).
+  So D1 doses no extra after the end. That suggests the end-moment revaluation alone does little.
+- **Hypothesis, not measured:** for early cancels and indefinite presets, deployed D1's harm is much smaller than replay shows.
+
+**Effect on the conclusions.**
+- **Section 2 and E82b:** the per-event size holds for timed presets. The total across all ends is about 3–4× what deployed Loop
+  would see.
+- **E82 and E83 cohort results:** the D1 arms carry this leak at ends that weren't timed. Those windows are a small share of
+  time, and both cohort results were null.
+- **Section 3 (asymmetric D1):**
+  - Against D1, its gain at more-sensitive ends is real for timed presets, about a quarter of the ends.
+  - At the other ends, deployed D1 would do less harm than replay shows, so the gain there is smaller than estimated.
+  - The start-side protection is unaffected: a start is never leaked.
+- **For simulator (ETL):** the leak could be closed by emitting an override as Loop saw it when it started, carrying its set
+  duration (or open-ended if indefinite), plus a revision visible from the cancel or turn-off time. This is the same
+  `revisionKey` / `visibleFrom` mechanism already used for edits. The Tidepool rows hold both versions: an indefinite or
+  set-duration first upload, then the end-version.
+
 Pete's decision: whether to register asymmetric D1 as a candidate. If he does, it needs the engine flag, identity checks and a run
 of the same size as E83: the cohort under the per-regime guard, plus these event windows.
