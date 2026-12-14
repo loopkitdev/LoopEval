@@ -4426,3 +4426,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - Δt<70 bias +0.31, r +0.41 [+0.17, +0.60].
     - Low episodes per week: predicted +0.45, field −0.59.
     - Hourly RMSE 24.6 (field sd 25.4).
+
+279. **Pre-check before registering the meal-duration change (2026-12-14): it is falsified, so the change is not
+    run.** Same 313 pre windows; mu training 0 (and 1 for shape), before-settings runs; field = labeled meals with
+    rescues excluded. Median duration and peak time, generated vs field, per size bin:
+
+    | Size | Generated dur / peak, h | Field unannounced | Field announced |
+    |---|---|---|---|
+    | ≤15 g | 1.28 / 0.58 | 1.58 / 0.67 | 1.00 / 0.50 |
+    | 15–30 g | 1.65 / 0.67 | 1.67 / 0.75 | 1.25 / 0.58 |
+    | 30–50 g | 2.06 / 0.76 | 1.92 / 0.75 | 1.92 / 0.75 |
+    | 50–80 g | 2.51 / 0.85 | 2.33 / 0.92 | 2.67 / 0.83 |
+    | >80 g | 3.09 / 0.98 | 2.92 / 1.33 | 3.08 / 1.00 |
+
+    Generated meals are neither shorter nor peakier than the field's at the same size. The L278 reading ("the meal
+    ends before the insulin does") does not hold as a shape error.
+    What does differ:
+    - Meal rate: 7.2 meals/day generated vs 5.9 field.
+    - Bolus vs recommendation: more frequent modest over-boluses. The ratio is >1.1 for 12.7% of generated boluses
+      vs 7.4% of field boluses, but the field's over-boluses are larger (mean 4.8× vs 2.8× when >1.1), so the means
+      are similar (1.20 vs 1.26).
+
+    The larger ICE before a post-bolus low (71 vs 44 mg/dL/h) is therefore more meals plus the plant gain, not
+    longer meals. The gain is 1.25, ramped over 90–160 mg/dL, which is exactly the band where post-bolus falls
+    happen. Next: split the post-bolus excess between the gain and the meal rate. Rerun 753's low-start breakdown on
+    the gain-1.0 mu arm (archived on the NAS, `…pssq9lkimuig1pB…`) against gain 1.25. If the gain carries it, the
+    fix belongs in what the gain stands in for: the missing level response the base recipe added as a
+    post-training gain (L241). That would be a training-side replacement for it, registered before running. The
+    meal-rate excess (+23%) is the other candidate, and the L275/276 meal-start work already covers it.
