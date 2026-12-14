@@ -6,9 +6,16 @@ scoreboard's windows, [day−13, day) → [day+1, day+14):
 - **placebo:** the mean change over 10 matched placebo days;
 - **ref:** field − placebo. This is the field reference a simulator's predicted change is scored against.
 
-It covers 658 of the 670 edit events: 578 of 588 in e32 and 80 of 82 in the pilot. The other 12 have less than 5 days
-of CGM in a window. Built by `analysis/dist_views/placebo_ref.py`; the run is in `runs/2026-12-14-placebo-ref/`, where
-`placebo_events.csv` keys the same rows by event id.
+It covers the edits on two lists:
+- the scoreboard's list (additive's change test, from the pooled edit screen): 658 of its 670 events;
+- ice's e32 change list (`runs/2026-10-13-ice-change/edits_e.csv`), which adds 56 more.
+
+Where the two lists date the same edit a day apart, it is one row on the scoreboard's day. The other list's event id is
+kept locally as `other_eid`. 16 events are left out because a window has less than 5 days of CGM; they are listed, with
+that reason, in the run's `skipped.csv`.
+
+Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path to ice's edits_e.csv>"`. The run is in
+`runs/2026-12-14-placebo-ref/`, where `placebo_events.csv` keys the same rows by event id.
 
 ## Columns
 
@@ -16,6 +23,7 @@ of CGM in a window. Built by `analysis/dist_views/placebo_ref.py`; the run is in
 |---|---|
 | `pool`, `alias`, `held_out` | As in `natural-experiment-holdout.csv` |
 | `event` | The person's edits in date order, 1 = first |
+| `src` | Which list has the edit: `scoreboard`, `ice` or `both` |
 | `pre_tir`, `pre_t70` | The edit's pre-window TIR and t<70, % |
 | `n_placebo` | Placebo days averaged (always 10) |
 | `{field,placebo,ref}_tir`, `_t70` | Change in TIR and time below 70, points |
@@ -38,7 +46,7 @@ The metrics are the scoreboard scorer's. On additive's pilot control dates the t
   The matched sets agree with the edits on all three: for example, 73.6 / 3.32 / 72.2 for the e32 held-out edits
   against 73.8 / 3.20 / 72.5 for their placebos.
 
-## What it shows (held-out people, per event then per person)
+## What it shows (held-out people on the scoreboard list, per event then per person)
 
 | | e32, 83 people | pilot, 15 people |
 |---|---|---|

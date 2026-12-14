@@ -104,16 +104,36 @@ def change(dd, day):
     return {**{f"pre_{k}": p[k] for k in ("tir", "t70")}, "pre_l4": l4, **{k: q[k] - p[k] for k in KEYS}}
 
 
+def events(pool, base):
+    """The pool's edit events: the scoreboard list (`src` additive) plus any EXTRA_EVENTS lists, e.g.
+    EXTRA_EVENTS="e32:ice:/path/edits_e.csv" (alias, t_edit; several separated by ';'). One row per (alias, UTC day)."""
+    E = pd.read_csv(base, parse_dates=["t_edit"]); E = E[E.kind == "edit"].assign(src="additive")
+    for spec in filter(None, os.environ.get("EXTRA_EVENTS", "").split(";")):
+        p, src, path = spec.split(":", 2)
+        if p == pool: E = pd.concat([E, pd.read_csv(path, parse_dates=["t_edit"]).assign(src=src)], ignore_index=True)
+    E["day"] = E.t_edit.dt.tz_convert("UTC").dt.tz_localize(None).dt.floor("D")
+    E["eid"] = E.alias + "_" + E.day.dt.strftime("%m%d")
+    G = E.groupby(["alias", "day", "eid"], as_index=False).src.agg(lambda x: "+".join(sorted(set(x))))
+    G["other_eid"] = ""                    # an extra list's edit one day off a scoreboard edit is the same edit: one row,
+    base = G[G.src.str.contains("additive")]   # on the scoreboard's day, with the other list's eid kept
+    drop = []
+    for i, r in G[~G.src.str.contains("additive")].iterrows():
+        m = base[(base.alias == r.alias) & ((base.day - r.day).abs() == pd.Timedelta(days=1))]
+        if len(m):
+            j = m.index[0]; G.loc[j, "src"] = "+".join(sorted(set(G.loc[j, "src"].split("+")) | {r.src}))
+            G.loc[j, "other_eid"] = r.eid; drop.append(i)
+    return G.drop(index=drop)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--k", type=int, default=10); ap.add_argument("--win", type=int, default=28)
     ap.add_argument("--recent", type=float, default=1.0, help="weight on matching the last 4 days' TIR (0 = off)")
     A = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     held = set(pd.read_csv(HO).query("held_out").alias)
-    rows, log = [], []
+    rows, log, skipped = [], [], []
     for pool, P in POOLS.items():
         sd = settings_days(P["ps"], P["amap"])
-        E = pd.read_csv(P["ev"], parse_dates=["t_edit"]); E = E[E.kind == "edit"].drop_duplicates("eid")
-        E["day"] = E.t_edit.dt.tz_convert("UTC").dt.tz_localize(None)
+        E = events(pool, P["ev"])
         aliases = sorted(set(sd) | set(E.alias))
         DD = {a: daily(a, P["ice"]) for a in aliases if (P["ice"] / "full" / a / "glucose.json").exists()}
         cand = []
@@ -132,9 +152,8 @@ def main():
         log.append(f"{pool}: {len(C)} placebo person-days on {C.alias.nunique()} donors "
                    f"({len(set(C.alias) - set(E.alias))} never edit); {len(E)} edit events")
         for e in E.itertuples():
-            if e.alias not in DD: continue
-            f = change(DD[e.alias], e.day)
-            if f is None: continue
+            f = change(DD[e.alias], e.day) if e.alias in DD else None
+            if f is None: skipped.append(dict(pool=pool, eid=e.eid, src=e.src, other_eid=e.other_eid, why="no export" if e.alias not in DD else "< 5 days of CGM in a window")); continue
             c = C[(C.alias != e.alias) & ((C.day - e.day).abs() <= pd.Timedelta(days=A.win))].copy()
             if c.empty: continue
             unm = c[KEYS].mean()
@@ -142,7 +161,7 @@ def main():
                                 + (A.recent * (c.pre_l4 - f["pre_l4"]) / s_l4) ** 2)
             m = c.sort_values("dist").drop_duplicates("alias").head(A.k)
             pl = m[KEYS].mean()
-            r = dict(pool=pool, alias=e.alias, eid=e.eid, held_out=e.alias in held, day=e.day.date(),
+            r = dict(pool=pool, alias=e.alias, eid=e.eid, src=e.src, other_eid=e.other_eid, held_out=e.alias in held, day=e.day.date(),
                      pre_tir=f["pre_tir"], pre_t70=f["pre_t70"], pre_l4=f["pre_l4"], plc_pre_tir=m.pre_tir.mean(),
                      plc_pre_t70=m.pre_t70.mean(), plc_pre_l4=m.pre_l4.mean(),
                      n_placebo=len(m), match_dist=m.dist.mean())
@@ -150,6 +169,9 @@ def main():
             r.update({f"ref_{k}": f[k] - pl[k] for k in KEYS}); r.update({f"unmatched_{k}": unm[k] for k in KEYS})
             rows.append(r)
     R = pd.DataFrame(rows); R.to_csv(OUT / "placebo_events.csv", index=False)
+    pd.DataFrame(skipped).to_csv(OUT / "skipped.csv", index=False)
+    log.append(f"{len(R)} events scored, {len(skipped)} skipped; summary below is the scoreboard (additive) list")
+    R = R[R.src.str.contains("additive")]
     for lab, d in [("all", R)] + [(f"{p}{' held-out' if h else ''}", R[(R.pool == p) & (R.held_out == h)])
                                    for p in POOLS for h in (False, True)]:
         if d.empty: continue
