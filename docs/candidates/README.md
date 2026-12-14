@@ -5906,3 +5906,38 @@ Arm minus Bv, donor-clustered intervals:
   - Each rule removes a named harm: under-dosing at preset ends, and lows that recur after a low.
   - Its cohort effect is a tie, not a gain.
   - With no entries, the gate's 7% worse share is the one bar it breaks.
+
+## C74 · Loop Adaptive per-person with a longer band-guard horizon (planned)
+adaptive (2026-12-14, TIDEPOOL-109). Status **planned**. Registered before it runs.
+
+**Why.** Under per-person Loop Adaptive (E77/E78), 6–7 % of the settings=none stratum goes newly over 4 % t<70 with own
+entries, against 2–3 % for slow RC. That is 5 of 95 people. No scale fix helps (all five have m < 1). In local replays of
+x243 and x305, Loop Adaptive gives more automatic insulin in the 1–3 h before a low while bringing down a high. Its guard
+withholds in the last hour, but the tail of that insulin carries into longer lows. Nearly all of the extra insulin goes in
+with no entered carbs on board, where the band guard is active. Mechanism (hypothesis): the band looks 60 min ahead,
+tapering to 0 at 120 min, so it never sees the low that insulin given 1–3 h earlier produces.
+
+**The change.** Volatility band guard-only: `band_hz` 60 → 120 and `band_tp` 120 → 180, with `band_k` 1 and `band_H` 0.71
+kept. It changes an input (the banded forecast the low-side checks read), not the dose size. Lesson 30 found band gain
+0.5 / 1.5 flat on the generator; the horizon was not tested.
+
+**Run.**
+- Bed: v35 broad bed, E78's donors and windows.
+- Engine: `pin-f5bd59d5`, v37 mask, trigger body.
+- Inputs: the low-response trigger files as of 2026-12-14.
+- Regime: full entries only. Stop and partial run only if full passes.
+- Arms: C74 per-person (same rule as E77) at g 1.10–1.60.
+- Reference: job 782 (`runs/2026-12-14-adaptive-stress/`), on the same inputs. It holds stock class 1 ×1.00 and per-person
+  Loop Adaptive at g 1.10–1.40.
+
+**Bar.** In the full regime, at stock's weighted t<70:
+- C74's newly-over-4 % share is lower than per-person Loop Adaptive's;
+- its weighted median TIR is not worse.
+
+Two further checks:
+- **Dial check:** C74 is compared against per-person Loop Adaptive with g lowered to C74's t<70, so a gain that only moves
+  along the dial does not count.
+- **Reporting:** t<54 is reported beside every result, with the settings=none stratum shown separately.
+
+A pass reopens Pete's lesson-30 decision to keep gr's guard + runway values in Loop Adaptive. It goes to Pete as a
+decision, not a default.
