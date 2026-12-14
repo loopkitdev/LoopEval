@@ -4492,3 +4492,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     every gain (62–71 vs 44). Next: decompose that pre-low ICE in the rollout logs into its parts (`bgice`, `pulse`,
     `slow`, `cycle`, `ge`) around post-bolus starts, against the field ICE at its own post-bolus starts. That shows
     whether the meal or the background carries the extra rise before the fall.
+    **Pre-low ICE decomposed (training 0, all windows).** Median ICE, mg/dL/h, before low starts:
+
+    | | 60–120 min before (field / mu) | Last 60 min (field / mu) | Mu's last 60 min split | IOB at start (field / mu) |
+    |---|---|---|---|---|
+    | Post-bolus | 76 / 78 | 44 / 69 | background (`bgice`) 39, meal pulse 25, slow, cycle and ge ≈ 0 | 2.9 / 3.3 U |
+    | Night | 42 / 43 | 16 / 17 | | |
+    | Other | 52 / 54 | 18 / 28 | | |
+
+    Mu matches the field until an hour before the low. Then the field's ICE tapers, while mu's stays high and must
+    fall away abruptly at the low. Loop delivers against the late rise and the insulin stays on board when it ends.
+    That is the post-bolus excess, and the "other" lows show it in smaller form. The background network carries more
+    of the late ICE than the meal pulse does. Next: ICE profile from −180 to +60 min around each post-bolus start,
+    generated vs field, split by part. If the background's tail is a cliff where the field tapers, the fix goes in
+    the background head's training target or its low-glucose conditioning (the network sees glucose falling and
+    should taper its rise), registered before running.
