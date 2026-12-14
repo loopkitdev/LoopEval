@@ -202,3 +202,17 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     that is the next body rung's target: a statistic whose gap changes how dosing policies rank. A rung
     is not counted earned on the staged body until it is. Evidence: `runs/2026-12-12-earned-dose/`
     (`score.py`, `box/outcomes.csv`).
+
+19. **On the engine's field-calibrated replay, the settings-free dose sits ~2.5 TIR behind gr2 at matched t<70, and
+    insulin on board adds nothing over trend (2026-12-14; simbox job 744; rep_v33, 155 donors, trigger body, engine
+    a6d41c4b, frontier's M1 per-donor commands; weighted weight_cal_dev, 145 donors).** Lift over gr2's needs dial
+    (×0.85–1.15) at matched weighted t<70: rung 3 (trend) −2.35; rung 4 (+ insulin on board) −2.38 to −2.70 over its
+    gains (−3.00 at the gentlest). Newly over 4% t<70: 5–7%, as gr2 at the same t<70 (6–7%); t<54 about 0.05 higher than
+    gr2's at matched t<70. By stratum the gap grows with control: core −1.5 to −2.1, targeted −3.1 to −3.3; baseline TIR
+    60–70 −0.2 to −1.1, 70–80 −3.1 to −3.8, 80+ −5.9 to −6.6. Below 60 the rungs run past gr2's dial (more insulin, more
+    lows); no matched comparison. So on primary evidence rung 4 does not earn its place over rung 3, and the ladder as a
+    whole loses most for the people already well controlled — where gr2's per-person settings carry information a
+    TDD-scaled rule lacks. Both earned bodies misjudged this: the staged body put rung 4 at +0.1 (lesson 18), and the
+    plant's gross replay Rg at about −15. Rg is not a faithful stand-in for the engine's replay; the R rung must be
+    checked against it before it serves as a reference again. Evidence: `runs/2026-12-14-earned-dose-rep/` (`mk.py`,
+    `score.py`, `stats/`).
