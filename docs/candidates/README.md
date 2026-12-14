@@ -147,7 +147,7 @@ hash have no surviving traces.
 | [C67](#c67--unified-retrospective-correction-one-term-for-standard-rc-irc-and-slow-rc-non-inferiority) | One forecast term from the residual history in place of standard RC, IRC and slow RC: uR (RC's 30-min window + 24 h tail), uS (20 min exponential + 24 h tail, secondary); weights cross-fitted to today's shipped pair; non-inferiority against B | model / simplification | done (job 754) | **Not met for either arm.** uR against B: median −0.58 [−1.03, +0.99], mean −0.01 [−0.53, +0.32] (placed ×0.977 against ×0.968); equal in the mean, not shown within ±0.3. uS adds the stop share's lows (t<70 +0.14 at ×1.00), placed ×0.905, mean −0.68 [−1.19, +0.01] |
 | [C68](#c68--staged-carb-credit-part-of-the-meal-bolus-up-front-the-rest-as-the-carbs-appear-situation-s4) | Situation S4: each meal bolus gives f of its carb part up front; the forecast credits f of the grams and releases the rest as the carbs appear (dropped if they never do); f = 0.8, 0.6 on B, rep_v33 v40 | carbs / situation | done (job 759) | **Bar not met.** Inside S4 a clear win (S4 lows < 70 638 → 481 / 358, < 54 153 → 89 / 58; 58 % / 81 % of affected donors improve, both strategies), but non-inferiority fails: sB80 vs B median −0.70 [−1.59, +0.82], mean −0.90 [−1.15, −0.04]; sB60 −0.88, −1.66 [−2.08, −0.70]. The stop share binds the dial, so the lows it saves go unspent while every meal pays (+7 / +12 mg/dL peak); 26 % of full releases had no meal-shaped rise |
 | [C69](#c69--targeted-staged-carb-credit-only-unusually-large-meals-or-only-people-whose-carbs-often-dont-appear-situation-s4) | Situation S4, C68 aimed: sBx stages only the grams above the person's 30-day median meal; sBh stages whole meals only for people whose recent meals often showed no rise (top quartile); f = 0.6 on B, rep_v33 v40 | carbs / situation | done (job 760) | **Bar not met.** Targeting removed most of the meal cost and most of the S4 benefit: S4 lows < 70 638 → 574 / 557, only 31 % / 27 % of affected donors improve. Cohort: sBx median −0.49, mean −0.38 [−0.49, +0.04] (fails); sBh −0.37, −0.17 [−0.27, +0.35] (median misses). At equal lows per share sBh mean +0.28 [+0.07, +0.51], median −0.13. Non-meal releases 19 % / 40 % |
-| [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | registered | — |
+| [C70](#c70--more-cautious-isf-each-dose-valued-at-the-stronger-of-its-dose-time-and-current-isf-situation-s1-preset-ends-schedule-steps) | Mid-absorption ISF only in the cautious direction: each dose valued at max(dose-time ISF, ISF in force), in history and the forecast horizon; Bz = B + rule against B (v40) and B with dose-time ISF | ISF / situation | done (job 761) | **Bar not met, narrowly.** Ends D1's harm at timed preset ends (Δmin +9.9 / +12.8 vs B, equal to dose-time ISF) and sits with dose-time ISF at schedule drops; cohort ties both parents (vs B mean −0.04 [−0.25, +0.17], t<54 0.309 vs 0.310) but the weighted median misses (−0.39); S1 starts ≥ 2 U about 1–2.6 mg/dL lower on Δmin than B, lows unchanged. Start benefit needs additive's twins |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -5441,3 +5441,47 @@ additive's S1 twins carry the body side.
 **Prediction:**
 - Ends and schedule drops move most of the way to Bc1; starts stay at Bv.
 - Cohort: equal to slightly above Bv. D1's E74/E76 cost sits at schedule steps, which this rule removes in the drop direction.
+
+### C70 result (job 761; rep_v33 ETL v40, engine pin-7925baad; 2,325 replays, 0 failed)
+**Bar not met, narrowly, on two of its parts.** At preset ends and schedule drops the rule does what it was built for. On the
+cohort it ties both parents. It misses the registered median margin by 0.09, and at S1 starts it is about 1 mg/dL worse than B
+on the window measure, with lows unchanged.
+
+**In-situation** (×1.00, events with the reference arm's IOB ≥ 0.5 U; `runs/2026-12-14-c70/sit.py`, `sit_n100.txt`). Bz minus
+reference. Δmin = (2 h minimum after − before), donor-clustered 95% intervals:
+
+| events | entries | vs Bv: dIOB / Δmin / Δt<54 in the 2 h after | vs Bc1: Δmin |
+|---|---|---|---|
+| timed more-sensitive preset ends (195 / 196) | own / none | −0.90 / +9.9 [+5.0, +17.6] / −0.15 and −1.10 / +12.8 [+8.6, +19.8] / −0.09 | +0.0 [−0.5, +0.4] / −0.0 |
+| S1 starts, IOB 2–3 U | own / none | −1.2 [−2.9, +0.1] / −2.6 [−4.0, −1.0] | −0.4 / −0.4 |
+| S1 starts, IOB ≥ 3 U | own / none | −1.4 [−2.7, −0.2] / −1.8 [−3.8, −0.0] | +0.9 / +3.4 |
+| schedule ISF drops ≥ 10% (955) | own / none | −0.38 / +2.2 [+1.7, +2.7] / −0.05 and +2.3 / −0.02 | −0.3 [−0.8, +0.1] / −0.3 |
+| schedule ISF rises ≥ 10% (978) | own / none | +0.0 [−0.3, +0.4] / −0.1 | +3.4 [+2.6, +4.5] / +3.8 |
+
+- **Timed ends:** Bz equals Bc1 (all of D1's end harm removed); the bar asked for half.
+- **Schedule drops:** Bz sits with Bc1. Schedule rises: it keeps D1's response, by design.
+- **S1 starts at ≥ 2 U:** about 1–2.6 mg/dL lower than Bv on Δmin.
+  - The registered "no worse than Bv" fails at ≥ 3 U with own entries and at 2–3 U with no entries.
+  - t<70 and t<54 in the 2 h after are unchanged (−0.10 to +0.06).
+  - Bz carries slightly less IOB in the 4 h before the start (−0.03 to −0.08 U). Hypothesis, not measured: a higher
+    "before" minimum lowers Δmin without a lower nadir.
+- **The S1 start benefit is understated in replay:** the body does not become more sensitive in a preset. Additive's S1 twins
+  (job 775, same binary) carry that side.
+
+**Cohort** (per-regime guard, placement redone on each of 300 resamples; `perregime/score_c70.txt`, `replace_c70*.txt`,
+`eqlows_c70.txt`):
+
+| comparison (placement) | median | mean | t<54 | stop-share t<54 |
+|---|---|---|---|---|
+| Bz − Bv (×0.978 vs ×0.968) | −0.39 [−0.48, +0.62] | −0.04 [−0.25, +0.17] | 0.309 vs 0.310 | 0.370 vs 0.372 |
+| Bz − Bc1 (×0.978 vs ×0.961) | −0.08 [−0.71, +1.45] | +0.09 [−0.32, +0.78] | 0.309 vs 0.293 | |
+
+- **Full-share-only placement:** Bz − Bv median −0.03, mean −0.02 [−0.27, +0.23].
+- **Equal lows in each entry share:** median −0.36, mean −0.03 [−0.21, +0.14].
+- **Non-inferiority:** the mean passes (lower bound −0.25). The weighted median misses (−0.39 against −0.3), consistently
+  across placements (−0.36 to −0.39), while the mean is about 0.
+- **Placement:** Bz places at ×0.978, bound by the partial share; Bv at ×0.968.
+
+**Reading.** On the cohort, the more cautious ISF is a tie with both parents. It ends D1's harm at timed preset ends (+10 to +13
+mg/dL at the 2 h minimum) and sits with dose-time ISF at schedule drops. Replay cannot show whether it keeps D1's start benefit;
+additive's twins can.
