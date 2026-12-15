@@ -92,8 +92,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   the record. A stored stat whose record does not say what it masked cannot be compared with a
   fresh one — the stamp, not the directory name, is what makes a baseline reusable.
 - **A rule added to shared scoring code does not reach the jobs until the frozen copy is re-made.**
-  Replays import the tree `LOOPEVAL_ANALYSIS` points at (a frozen `~/src/analysis-<sha>/analysis`),
-  not the checkout: same file names, different contents, and the jobs always take the frozen one.
+  Replays import the tree `LOOPEVAL_ANALYSIS` points at — a frozen copy of `analysis/`, named for the
+  commit it was taken from — not the checkout: same file names, different contents, and the jobs
+  always take the frozen one. (Which tree a given machine defaults to belongs in `PRIVATE.md` or a
+  dated run note, not here.)
   So a policy added to `main` is inert there until someone re-freezes, and a stamp added without
   testing against the frozen path fails every queued job on its first replay. This is the
   split-rule failure AGENTS.md warns about in another guise — the rule on `main`, the code the run
