@@ -436,3 +436,25 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    - runs/2026-12-11-adaptive-trigger-v35 (`score_main.txt`, `strata_main.txt`, `fix_main.txt`),
      runs/2026-12-14-adaptive-stress (`stress_v37.txt`, `stress_measured.txt`, `score_full.txt`, `traces/`),
      runs/2026-12-11-adaptive-gen-pp (`score_gen.txt`; on the NAS).
+
+32. **Who loses TIR under one-setting Loop Adaptive is the same kind of person on all three bodies, and it is not the m rule
+   (2026-12-15).** Loser = own-entry CGM TIR more than 2 points below current Loop's at each body's one setting: replay E78
+   g 0.837, generator E84 g 0.872 / 0.824, additive E86 g 1.08.
+   - **How many:** 19.9 % on replay (weighted, worst −31.8), 13.5 % / 21.5 % on the generator (worst −10.3 / −13.2),
+     18.8 % on additive (worst −12.0).
+   - **Who:** people current Loop already runs tight and somewhat low. Current Loop's TIR for losers is 77.7 / 85.4 / 83.4 /
+     76.2, against 65.6 / 76.9 / 78.2 / 69.0 for the rest. Their t<70 is 4.1 / 2.5 / 2.3 / 3.3, against 1.2 / 1.7 / 1.3 /
+     1.3. The share losing rises with current Loop's TIR: 3–9 % in the lowest tercile, 26–37 % in the highest. Spearman of
+     the TIR change with current Loop's TIR is −0.51 to −0.63, and with its t<70 −0.40 to −0.67.
+   - **What happens to them:** Loop Adaptive gives them about 11 % less insulin than current Loop (delivered ratio 0.88–0.89
+     on the generator and additive; the rest get 0.97–1.07). Their t<70 falls by 1.0–1.5. Nearly all of them trade TIR for
+     fewer lows: worse on both is 0.6–2.7 % of people.
+   - **Not m:** losers' m (0.83–0.94) and scale s match the rest's, and the TIR change is uncorrelated with m (Spearman −0.22
+     to +0.02). For these people the TIR and t<70 terms of m roughly cancel.
+   - **The same donors:** replay and the generator share 146 i-donors. A replay loser is a generator loser with probability
+     0.38 / 0.52, against a base rate of 0.13 / 0.21, and the per-donor TIR changes correlate at +0.61 / +0.66.
+   - **Reading:** Loop Adaptive's level sits below current Loop's for people whose own settings run them tight. They gain
+     safety and give up TIR. A fix would have to raise their level without giving back the lows; m as written does not
+     separate them.
+   - runs/2026-12-15-adaptive-losers (`losers.py` → `losers.txt`), no new runs.
+
