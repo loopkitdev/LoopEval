@@ -91,6 +91,9 @@ burden condition so it can't be met by helping announcers alone.
   used in every case and regime, because a person who stops announcing keeps the same algorithm.
   The regime or case that binds the guard sets it. The stress rows and the burden comparison
   (central vs no entries) are read at that one setting.
+- **Small groups:** the 5% newly-over-4% line is coarse when a regime group is small (one person in 21 is
+  4.8%). Report each group's size and count beside its share, and how often each group binds across the
+  resamples. A setting bound by a group of fewer than about 50 people is read with that count in view.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
