@@ -259,6 +259,14 @@ disturbances.
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.
+- **A stored stat can outlive the code that made it.** Two runs in 2026-12 could not be
+  reproduced: one whose `compact.py` was modified hours after its stats were written, and one
+  whose pinned binary no longer existed on the machine. Both were discovered only when someone
+  tried to re-derive a number already quoted. So for any run whose numbers you expect to quote
+  again: keep the pinned binary (or the commit and the build recipe that yields it), and let the
+  stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
+  the mask policy, source file and sha256 per donor; do the same for anything else a reader would
+  otherwise have to reverse-engineer.
 
 ## Repo map
 
