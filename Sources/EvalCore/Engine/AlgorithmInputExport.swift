@@ -154,6 +154,14 @@ extension EvaluationEngine {
             // one from the fixture's own glucose whenever that holds a day, which is not the engine's depth.
             root["volatilityBaseline"] = 6.7 / Swift.max(config.sigmaBandK, 1e-9)
         }
+        // A cycle that brings no new reading keeps the momentum Loop computed when the reading arrived (the engine
+        // ends the momentum window at that decision). The package's run() has no such input: it ends the window at
+        // predictionStart and can lose momentum on these cycles. Setting predictionStart to momentumStart reproduces
+        // the engine's forecast.
+        let momentumStart = loopEvalMomentumStart(t: t, glucose: input.glucose, config: config)
+        if momentumStart != nil {
+            notes.append("no new reading this cycle: engine keeps momentum from loopEval.momentumStart; run() ends the window at predictionStart")
+        }
         let curve = prediction.glucose.map { $0.quantity.doubleValue(for: mg) }
         func num(_ x: Double?) -> Any { x.flatMap { $0.isFinite ? $0 : nil } ?? NSNull() }
         root["loopEval"] = [
@@ -166,6 +174,7 @@ extension EvaluationEngine {
             "nonDefaultConfig": nonDefaultConfigKeys(config, guardAndRunway: gr).filter {
                 !(slowRC && ($0.hasPrefix("slowRc") || $0.hasPrefix("sensitivityMultiplier"))) },
             "notes": notes,
+            "momentumStart": momentumStart.map { ds($0) } ?? NSNull(),
         ] as [String: Any]
         return try? JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
     }

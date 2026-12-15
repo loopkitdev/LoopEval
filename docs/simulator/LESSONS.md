@@ -59,3 +59,15 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    residuals. The engine now does the same (`--candidate-slow-rc-recompute-min`, default 5 = every cycle).
    Against the package on d08 and h12, from the first cycle: max |Δmult| 5e-13, no dose differs (2,272
    cycles). Exact recompute costs about 3.6× per slow RC replay. Evidence: `runs/2026-12-14-slowrc-feed/`.
+
+6. **The stock residual against shipped LoopAlgorithm is momentum on cycles with no new reading
+   (2026-12-14, TIDEPOOL-313).** After the slow RC fix, review's cross-check left 64 differing fixture rows
+   on d08, h08 and h12: eventual BG up to 18 mg/dL apart, a bolus up to 0.6 U apart. Every one is a cycle
+   that brought no new CGM reading. Deployed Loop keeps the momentum it computed when the reading arrived
+   (i058, 2026-09-18, repeats the previous forecast); the engine does the same by ending the momentum window
+   at that earlier decision. Shipped `Algorithm.run` has no such input: it ends the window at
+   predictionStart, and when too few readings remain in it, momentum drops out. With predictionStart set to
+   the earlier decision, the package reproduces the engine's eventual BG exactly. Not every no-reading cycle
+   differs: h08 has 127, of which 27 move. The engine is the faithful side, so this is an explained
+   residual. Fixtures now carry `loopEval.momentumStart` and a note on those cycles. Evidence:
+   `runs/2026-12-14-review-gr/stock_residual_cycles.csv`.
