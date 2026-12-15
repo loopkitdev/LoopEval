@@ -6278,8 +6278,11 @@ of weight), no entries 25 %, stop 2 %; every other rep arm binds **no entries** 
     reproduction of the published rows stands in for that check.
   - *One trap for anyone re-deriving these rows:* `runs/2026-12-11-trigger/stats_v37/`'s stored JSONs are scored on **neither
     disruption CSV** — they match the kept `bg/` arrays' own `excl` field exactly, and differ from either CSV by up to 0.365
-    TIR, the size of the effects measured on this bed. The two CSVs themselves agree exactly (review, bed-wide on 1,055
-    donors), so the hazard is not a disagreement between them: it is **mixing a stored stat with a freshly scored one**. The
+    TIR, the size of the effects measured on this bed. The two CSVs are **equivalent for scoring on this bed, not identical**:
+    as merged interval sets they agree on 1,043 of 1,066 donors, the 23 that differ do so by at most 4.79 minutes of excluded
+    time, and the 17 of those with arrays all score to 0.00e+00 TIR; review then closed the boundary question bed-complete over
+    1,938 arm-grids, with no sample the two masks disagree about, so no arm on this bed can show a CSV-against-CSV difference.
+    The hazard is therefore not a disagreement between them: it is **mixing a stored stat with a freshly scored one**. The
     rule this bed enforces is to score from the arrays, which is what the rebuild is. Replay's
     `runs/2026-12-11-trigger/MASKS_IN_THIS_RUN.md` lists which set sits under which mask. Nothing in these rows reads the
     stored directory; both sides of every comparison above come from one scoring run, which is what the stock full-entry arms

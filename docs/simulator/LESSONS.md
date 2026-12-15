@@ -98,6 +98,15 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    **The rule: score both sides of a comparison from the arrays in one scoring run, and never put a stored stat
    and a freshly scored one in the same delta table, whatever the directory is called.** The cheap check that it
    worked: an arm the change cannot touch should come out at ΔTIR exactly 0.000 on every donor, not merely
-   close. And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
+   close.
+   What that run's stored stats actually masked, since "scored on neither CSV" is a description and not a
+   cause: outages **plus CGM gaps** - the last grid sample before every gap over 15 min, the library default
+   (`cgm_gaps.DEFAULT_GAP_MIN`, LoopAlgorithm's recency interval). Reproducing it that way covers every extra
+   exclusion on five checked donors with none missed, over-excluding 4 to 39 steps per arm; gaps taken from the
+   export's CGM series instead of the grid explain none of them. The producing code is gone - that dir's
+   `compact.py` was modified about 10 h after the arrays were written and passes an empty gap list today - so a
+   stored stat can outlive the policy that made it. Whether a gap edge should be excluded is a scoring-policy
+   question, not a defect; today's compacting excludes outages only.
+   And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
    cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
    not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
