@@ -76,8 +76,16 @@ git fetch origin && git merge origin/main      # in your own worktree
 git diff origin/main HEAD --stat               # every file listed must be one you own
 ```
 
-Found the honest way, by review, after a stale merge would have reverted a GOALS edit made an
-hour earlier (2026-12-15).
+Read that `--stat` twice: every file listed must be one you own, **and nothing may be listed
+that you did not deliberately change**. A submodule pointer swept in by `git commit -a` appears
+only as `LoopAlgorithm | 2 +-`, and a deletion of someone else's new code appears as a line
+count beside a file you do own — both pass a casual reading of the first test and fail the
+second.
+
+Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
+have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
+pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
+was writing the standard describing them.
 
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
