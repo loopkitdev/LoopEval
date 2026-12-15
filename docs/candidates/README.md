@@ -6341,3 +6341,10 @@ LoopAlgorithm change and Pete's call.
 
 **Identity.** With the flag off, Bf's engine is bit-equal to the fix build on B and on current Loop, 4 donors, all three
 regimes.
+
+**Implementation (2026-12-15).**
+- Flag: `--candidate-fade-rise fade|full`, on main 7a2b641d (LoopAlgorithm loop-adaptive 2de980f), reviewed by replay.
+  It works inside RC's own gates. The full form also goes through the positive-RC gate.
+- Flag off is equal to 9e29669f on the 16 identity cases, and golden is 25/25. Jobs are pinned to 7a2b641d.
+- Every C75 arm, the B control included, runs `--candidate-slow-rc-recompute-min 60`, which saves about 30 % of compute.
+  Within the comparison this is like-for-like. C75's B is therefore its own control, not the rescore's exact-recompute B.
