@@ -67,6 +67,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **Disruption handling**: clamp delivery during pump outages (`--outages-csv`), skip
   cycles on stale CGM (`--cgm-stale-guard-min 5`), and score with the disruption
   *interval* excluded (`loopeval_analysis.scoring.score_counterfactual`, `post_hours=0`).
+- **One scoring exclusion, and only one** (project, 2026-12-15): the **outage interval**,
+  `post_hours=0`, **empty CGM-gap list**, the reading before a gap **kept**. A gap holds no
+  samples, so excluding it changes nothing on a sample metric, and dropping the valid reading
+  that brackets it has no principled stopping point. One shared function computes it; a stats
+  file records the policy and its mask file with a hash, so a convention cannot travel
+  unrecorded. Two conventions in circulation is what forced a baseline rebuild (lesson 8).
+  Measured, so the cost of the old one is known: also excluding the pre-gap reading moves a
+  paired lift by −0.0003 TIR with no donor changing sign, so stored stats scored that way are
+  readable **for deltas** — they just cannot be mixed with freshly scored ones in one table.
+  Excluding a *recovery window after* a gap is a different proposition: 60 min moves absolute
+  TIR by +0.44 and flips 7 donors in 250, so it is adopted only as a fidelity exclusion with
+  evidence that post-gap replay is measurably less faithful, never on the argument that the
+  controller was flying blind (`runs/2026-12-15-review-rescore304/gappolicy.py`).
 - **Re-scoring from stored glucose arrays: two traps, each silent.** Both have produced
   confident wrong numbers, in opposite directions.
   **(a) A missing mask file reads as "no outages".** `read_outages_csv` returns `[]` for a
