@@ -85,3 +85,12 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    outside it read one disrupted donor as 7,119 scored points instead of 1,411, worth +27 TIR, and turned a
    clean identity check into 296 donors "differing". Compare only stats whose masks were built the same way,
    and when a donor's point count moves at all, suspect the mask before the engine.
+
+8. **Two stats sets in one run dir can sit under different masks, and the directory name will not say so
+   (2026-12-15, TIDEPOOL-304).** In the broad bed's trigger run, `stats_v37/` holds per-replay stats scored
+   on the run's own compact mask, while `stats_v37.pkl` holds the same replays scored on `disruptions_v37.csv`:
+   the "v37" in the directory name refers to the outages the *replays* used, not the scoring. On that bed the
+   two masks differ by mean 0.031 TIR, p95 0.097 and max 0.41, with scored-point counts up to 106 apart - the
+   same order as the candidate effects being measured, so a delta table built across them reads as a signal.
+   Take both sides of any comparison from one scoring run, and check it the cheap way: an arm the change
+   cannot touch should come out at ΔTIR exactly 0.000 on every donor, not merely close. Related: lesson 7.
