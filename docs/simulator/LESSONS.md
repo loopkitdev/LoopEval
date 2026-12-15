@@ -80,11 +80,16 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    TIDEPOOL-304).** Rescoring scripts take each donor's disruption file from the `--data-dir` in the saved
    command line, and `read_outages_csv` returns an empty list for a file that is not there, because most
    donors legitimately have none. On a host where that path does not resolve, every replay therefore scores
-   **unmasked**, silently, with no warning and no empty output to notice. On the box the replays run inside
-   a container where `/Users/pete` is a symlink to the home directory; a rescore run from a plain shell
-   outside it read one disrupted donor as 7,119 scored points instead of 1,411, worth +27 TIR, and turned a
-   clean identity check into 296 donors "differing". Compare only stats whose masks were built the same way,
-   and when a donor's point count moves at all, suspect the mask before the engine.
+   **unmasked**, silently, with no warning and no empty output to notice. Those paths are written for the
+   environment the replays run in, which on a compute box is a container whose home path differs from the
+   shell's: a rescore run outside it read one disrupted donor as 7,119 scored points instead of 1,411, worth
+   +27 TIR, and turned a clean identity check into 296 donors "differing". Rescore where the job ran, compare
+   only stats whose masks were built the same way, and when a donor's point count moves at all, suspect the
+   mask before the engine.
+   The general form, which cost three separate hours in one day: **absence reported as a clean result.** A
+   missing outage file reads as "no outages"; a `pkill`/`pgrep` pattern that matches nothing reports "none
+   running"; a record that names a policy it never derived reads as a verified policy. A check that cannot
+   fail is worse than no check, because it is quoted.
 
 8. **A stats directory named after a mask was often not scored under it (2026-12-15, TIDEPOOL-304).** In the
    broad bed's trigger run, `stats_v37/` is scored on the run's own exclusion flag, as saved in its kept `bg`
@@ -112,9 +117,14 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    analysis copy they drift - a fork that passes a gap list while stamping `outages_only` emits a record
    worse than none, because the next reader trusts it. `scoring.build_exclusion` therefore returns
    `(mask, record)` together, with the policy name derived from the arguments actually used. Adding it is
-   itself a change to every queued job on every host, since the box jobs import a FROZEN analysis copy:
-   the first launch after the stamp landed raised ImportError on every replay, caught only because the
-   harness was tested against the frozen import path rather than the checkout.
+   itself a change to every queued job on every host, since replays import the tree `LOOPEVAL_ANALYSIS`
+   points at - a frozen copy of `analysis/`, named for the commit it was taken from - and never the
+   checkout: same file names, different contents. The first launch after the stamp landed raised
+   ImportError on every replay, caught only because the harness was tested against the frozen import path.
+   The same asymmetry holds inside one run: a long-lived worker pool keeps the module it forked with, so
+   editing shared code under a running job does nothing until restart and then does it halfway. Two runs
+   racing in one directory wrote four stats files from the pre-patch module, and `mask_impl` plus
+   `mask_policy_src` are what identified exactly those four afterwards.
    And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
    cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
    not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
