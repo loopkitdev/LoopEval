@@ -151,6 +151,7 @@ hash have no surviving traces.
 | [C71](#c71--post-low-gated-target-raise-situation-s5-recurrence-after-a-low) | Post-low gated target raise: after a low, in the pre-fall state, a cross-fitted logistic gate (best-scored fifth) raises the automatic decision's correction range by 10 or 20 mg/dL, decaying over 2 h; Bp10 / Bp20 on B (v40) | target / situation | done (job 776) | **Bar met with own entries and on the cohort; weaker with no entries.** In the situation (B's firings) lows −6 % / −8 % [intervals below 0], affected donors improve 50 % / 64 %, worse 3 % / 1 %; cost +1–2 mg/dL mean BG in the window. Cohort vs B mean +0.08 [−0.02, +0.17], at equal lows +0.10 [+0.05, +0.16] (Bp10); t<54 0.308 / 0.306 vs 0.310. No entries: lows −4 / −5 % with intervals touching 0; Bp20 makes 9 % worse. Bp10 leads |
 | [C72](#c72--c71-deployable-form-check-out-of-population-temporal-holdout-simple-gate) | C71's gate in deployable form: one fixed coefficient set on a disjoint broad-bed draw (250 donors); first-half fit scored on second halves (rep_v33); a simple rule gate (recent low, BG 90–140, IOB z ≥ −0.5); history needed | target / situation, learned | done (job 777) | **Bar met out of population and in time.** Fixed gate on 246 unseen broad-bed donors: lows after B's firings −4 % / −8 % with own entries, −6 % / −10 % with none (intervals below 0), worse ≤ 4 %; cohort vs B at equal lows +0.11 [+0.07, +0.14] / +0.23 [+0.15, +0.33]; t<54 0.448 / 0.451 vs 0.451. First-half fit on second halves repeats C71 (own −6 % / −10 %; no entries weak). Simple gate keeps the situation gain at +20 and ~70 % of the equal-lows gain; at +10 with no entries only a third. +20 leads |
 | [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | done (job 778) | **Bar not met, narrowly.** Each rule keeps its in-situation effect in the stack and the parts add (interaction +0.00 [−0.04, +0.04]): timed preset ends Δmin +9.9 / +12.8 vs B (equal to dose-time ISF), S1 starts no worse than Bz; lows after a recent low −8 % [−32, −10] with own entries. Cohort vs B mean −0.03 [−0.25, +0.23], but median −0.37 (from cautious ISF; Bz −0.39) misses the −0.3 margin; equal lows mean +0.05; t<54 0.308 vs 0.310. No entries: 7 % of affected donors worse |
+| [E85](#e85--c61c73-rescored-under-the-one-setting-rule) | *Experiment*: C61–C73, E82 and E83 comparisons placed again under GOALS' one-setting rule (central and no entries bind as well as the stress regimes), `one_setting.py` | — | done (rescore, no runs) | **No verdict changes.** No entries binds almost every arm; placements drop ≈ ×0.01 (B ×0.968 → ×0.956); every comparison moves ≤ 0.5 median, ≤ 0.3 mean. C73 vs B median −0.33 (was −0.37), D1 +0.04 → −0.04 |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -6019,3 +6020,39 @@ single-g row: on the v3 replay body, the lead was +1.7 and failed the guard (E77
   - The burden condition is checked as no-entry gain > central gain.
 - **Reading:** if both trainings agree, they show whether the replay's single-g result (burden met, guard held) holds on
   a second body.
+
+## E85 · C61–C73 rescored under the one-setting rule
+frontier (2026-12-14, TIDEPOOL-302). GOALS now places a candidate's dial once, at the largest setting where every case and
+regime holds the guard (f84a89c9). C61–C73, E82 and E83 were placed under an earlier rule, in which only the three stress
+regimes (stop, partial, full) could bind. This entry places them again under the GOALS rule. Both rules are in
+`analysis/loopeval_analysis/one_setting.py`: `bind="stress"` is the earlier rule, `bind="goals"` is GOALS'.
+- **Data:** the same stats as each entry (rep_v33, `weight_cal_dev`, 145 weighted donors, trigger body); no new replays.
+  `bind="stress"` reproduces all 29 published comparisons exactly.
+- **Placement:** with central and no entries as guard groups, no entries binds almost every arm. Placements drop by about ×0.01:
+  B from ×0.968 to ×0.956, Bz from ×0.978 to ×0.968, qZ240 from ×0.953 to ×0.945. Only uS keeps its stop-group binding.
+- **Comparisons:** weighted mean TIR difference [300 resamples, placement redone], stress mix, earlier rule → GOALS rule.
+
+| Entry | Comparison | Median | Mean |
+|---|---|---|---|
+| C66 | oN7 vs qZ240 | −0.17 → −0.14 | +0.10 [−0.25, +0.21] → +0.11 [−0.08, +0.21] |
+| C67 | uR vs B | −0.58 → −1.00 | −0.01 [−0.53, +0.32] → −0.28 [−0.47, +0.10] |
+| C67 | uS vs B | −0.37 → −0.08 | −0.68 [−1.19, +0.01] → −0.38 [−0.97, −0.08] |
+| C68 | sB80 vs Bv | −0.70 → −0.71 | −0.90 [−1.15, −0.04] → −0.92 [−1.19, −0.50] |
+| C69 | sBx vs Bv | −0.49 → −0.41 | −0.38 [−0.49, +0.04] → −0.39 [−0.50, −0.08] |
+| C70 | Bz vs Bv | −0.39 → −0.39 | −0.04 [−0.25, +0.17] → −0.04 [−0.20, +0.16] |
+| C71 | Bp10 vs Bv | +0.06 → +0.07 | +0.08 [−0.02, +0.16] → +0.04 [−0.02, +0.09] |
+| C71 | Bp20 vs Bv | +0.04 → +0.04 | +0.08 [−0.02, +0.17] → +0.06 [−0.00, +0.12] |
+| C73 | Bzs20 vs Bv | −0.37 → −0.33 | −0.03 [−0.25, +0.23] → −0.01 [−0.18, +0.18] |
+| E82 | s1D1 vs s1 (D1) | +0.10 → −0.00 | +0.04 [−0.28, +0.16] → −0.04 [−0.31, +0.13] |
+| E83 | Bc1 vs Bk | −0.30 → −0.08 | −0.16 [−0.88, +0.23] → +0.07 [−0.82, +0.28] |
+
+- **Reading:**
+  - No verdict changes.
+  - C73 still misses the −0.3 median margin (−0.33).
+  - D1 stays null.
+  - C71's gates stay small positives whose intervals touch 0.
+  - The rejected staged-carb arms (C68, C69) and unified RC (C67) now have mean intervals wholly below 0.
+- **Loop Adaptive on E78 under the same rule:** g 0.837 (no entries binds); central 72.31, stress 70.64, +4.71 [+3.12, +5.63]
+  over current Loop; no entries 65.32. The burden condition is met: +2.60 [+1.45, +3.69]. Review's 70.78 (+4.84) was g 0.846,
+  where only the stress regimes bind; at that setting no-entry t<70 is 1.45 against 1.44.
+- Evidence: `runs/2026-12-12-perregime/goals_rule_c66_e83.txt` (all 29 rows).
