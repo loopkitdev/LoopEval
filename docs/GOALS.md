@@ -94,6 +94,13 @@ burden condition so it can't be met by helping announcers alone.
 - **Small groups:** the 5% newly-over-4% line is coarse when a regime group is small (one person in 21 is
   4.8%). Report each group's size and count beside its share, and how often each group binds across the
   resamples. A setting bound by a group of fewer than about 50 people is read with that count in view.
+- **Placements outside the grid:** a row whose placement sits more than about half a grid step outside a
+  replayed regime that carries over a third of the bed's weight is flagged and the point measured before
+  the row is published. Extrapolating a level is not the same as extrapolating a setting: E88's rep
+  Loop Adaptive row stood 1.19 steps below its full-entry grid, which carried 0.52 of rep's weight, and
+  measuring it moved the central gain by 1.4 TIR (job 790). Audited across both beds, that is the only
+  offender in their history (`runs/2026-12-14-onesetting/extrap_audit.py`): the rest sit a fraction of a
+  step out and are left alone.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
