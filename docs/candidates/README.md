@@ -6341,3 +6341,19 @@ LoopAlgorithm change and Pete's call.
 
 **Identity.** With the flag off, Bf's engine is bit-equal to the fix build on B and on current Loop, 4 donors, all three
 regimes.
+
+**Implementation (2026-12-15).**
+- Flag: `--candidate-fade-rise fade|full`, on main 7a2b641d (LoopAlgorithm loop-adaptive 2de980f), reviewed by replay.
+  It works inside RC's own gates. The full form also goes through the positive-RC gate.
+- Flag off is equal to 9e29669f on the 16 identity cases, and golden is 25/25. Jobs are pinned to 7a2b641d.
+- Every C75 arm, the B control included, runs `--candidate-slow-rc-recompute-min 60`, which saves about 30 % of compute.
+  Within the comparison this is like-for-like. C75's B is therefore its own control, not the rescore's exact-recompute B.
+- Jobs 793 (rep_v33, 9,300 replays) and 794 (broad, 63,960), in `runs/2026-12-15-c75` (`mk.py` builds the commands).
+  The B arms come from the broad bed's gr2 commands with slow RC B added; rep's are its own sB commands.
+- C46 arms run without the class-1 flags (they are Loop-adapter only), with `--local-timezone` from each export's schedule
+  zone. 85 rep_v33 exports have only UTC offsets. They get their modal offset as a fixed zone (`Etc/GMT±h`, no DST), so their
+  oref schedules may sit an hour off across a DST change.
+- The jobs read the pools as they stand at start, so broad carries replay's v37 trigger refit (after job 722). Each job
+  therefore runs its own current Loop (pure ×1.00, every regime), and C75's rows are read only against its own current Loop
+  and B, not against E88's levels. Each job writes `inputs_sha256.txt`: every donor's trigger, disruption and manifest
+  files at start. Requeued as 795 / 796 after the first submission's C46 arms failed on the prefs path.
