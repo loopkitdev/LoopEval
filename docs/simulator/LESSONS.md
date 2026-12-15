@@ -158,3 +158,54 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    integral RC showed standard winning 2.6x on every statistic, which *confirmed* the recorded config
    instead of leaving it as a suspect. A mode screen is worth running even when the expected answer is
    "already correct", because the alternative is carrying it as an open possibility.
+
+## 10. The scored grid is decision cycles, and the field writes some cycles twice (2026-12-15, TIDEPOOL-317)
+
+A donor's scored array held 1.33 samples per five-minute slot with 22% of steps under a minute apart,
+while its own CGM export was a clean 300 s with 0.0% duplicates. Three framings died before the right
+one, and each died for the same reason: a figure about one object was read as a figure about another.
+
+**It is not CGM.** Real upload duplication exists — 10–42% on some donors — but it was a v32-era export
+artifact the v33 ETL removed, and array-side density turned out *uncorrelated* with export-side density
+(Pearson +0.037). Donors needing the mitigation have clean uploads; donors with duplicated uploads need
+none. Measuring the plausible cause is not the same as measuring the cause.
+
+**It is not the engine.** The sub-second steps are in the engine's *output*, so I named the engine, and
+said so to the project role before checking. The engine reads step times from the pool's
+`decision_times.csv` when it exists — 100.0% exact timestamp match on both the worst donor (10,785 of
+10,785) and a clean one. It steps exactly where the field recorded a decision, which is what a
+decision-time replay is for. **When a defect appears in a component's output, check its input before
+naming the component.**
+
+**It is the field's record, carried through by the ETL.** The `dosingDecision` stream writes some cycles
+twice, median 246 ms apart, in two phases: `mode` identical 100%, rec fields identical 95–98%, and the
+differences a null-then-value pattern — the first row has no recommendation and the second does. The ETL
+carried both. Fixed in v41 by merging pairs within 1 s, keeping the later instant and any non-null field
+from either row; the threshold is read off the measured separation (p95 742 ms) against the shortest
+genuinely distinct cycle gap on a clean donor (~1.9 s), not chosen.
+
+Four things worth more than the bug:
+
+- **Measure what propagates, not what is visible.** Pairs split into *exactly simultaneous* and *merely
+  close*. The scored path already collapses exact duplicates, so only distinct pairs reach a grid: **16
+  donors above 1%, not 46**. The worst donor on the combined measure (75.7%) is 99.7% exact and barely
+  affected; the second worst is 99.8% distinct and fully affected. A ranking on the visible measure
+  inverts the ranking on the one that matters.
+- **Episodic, so screen in-window.** An affected donor carries it for weeks and stops, and the affected
+  weeks differ between donors — so neither a donor trait nor an era. 36 donors read more than twice as
+  high inside a scored window as over their whole record. The strongest evidence was the reverse case:
+  in one bed's own window the six record-wide worst donors are the ones the screen *clears* (4.84% → 0.00%).
+  A trait would make the two columns agree.
+- **Separate the weighting from the trajectory.** Comparing an as-is replay with a deduped twin measures
+  both at once. Decomposed on the worst distinct donor: the counting convention is worth **−0.710 TIR**
+  (same trace, two counts), the dedup's effect on the simulated trajectory **+0.233 TIR** (two traces, one
+  count) — removing 19% of the cycles means it dosed at 8,712 instants instead of 10,785, so it is a
+  different trajectory, not bookkeeping. And per-cycle still differs from time-weighted *after* dedup,
+  because the remaining irregularity is real. Neither correction substitutes for the other.
+- **Make the empty case a recorded value, not a `continue`.** A `len < 100` guard silently dropped 87 of
+  one pool's 159 donor files. They were header-only — donors with *no* field decision times, which replay
+  one step per CGM sample: a structurally different grid regime nobody had registered was in the beds (one
+  bed is 55% of donors and 35% of weight that way; another is 0%). The guard didn't under-count, it hid a
+  category. Same shape as a `pgrep` pattern matching its own arguments, and as an `isin` filter that kept
+  every row sharing a timestamp — knowing the shape does not stop you writing it, so the defence is the
+  recorded value rather than the vigilance.
