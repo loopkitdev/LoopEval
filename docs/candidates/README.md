@@ -3894,6 +3894,8 @@ The gain is for people who don't announce.
 candidate is gr2 + primer + the high-glucose ISF factor.
 
 ## C55 · Volatility-scaled forecast band and VBAF — REJECTED
+*Scripts:* the σ-band scorers cited below (`score_ksweep.py`, `score_frontier.py`, `score_band.py`, `vsb_*.py`) were removed from `analysis/dist_views/` (2026-12-14, review's sprawl audit); they are at 844e4ff9 in git history.
+
 Moved here from the frontier overlay (2026-12-12); the record as written on 2026-08-25. Later σ-band work (C22 onward) keys on
 the same σ with different gates; the lag finding below is the reason those gate on state.
 
@@ -6000,8 +6002,9 @@ current Loop's weighted t<70 on its own g grid, with no extrapolation.
 Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.txt`, `stress_measured.py` →
 `stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
 
-## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard (planned)
-adaptive (2026-12-14, TIDEPOOL-109). Status **planned**. Registered before it runs. It checks body dependence for E78's
+## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard
+adaptive (2026-12-14, TIDEPOOL-109). Registered before it ran (1f263dee). **Result: burden met and guard held in both trainings; the
+central gain is smaller than on replay.** It checks body dependence for E78's
 single-g row: on the v3 replay body, the lead was +1.7 and failed the guard (E77).
 - **Bed:** ICE generator v32 ifit2, trainings oc0 and oc1, GloPos base, 166 i-donors, frozen generator 8a3a222. Engine
   `pin-8dec4600`, the same as job 720.
@@ -6021,6 +6024,31 @@ single-g row: on the v3 replay body, the lead was +1.7 and failed the guard (E77
   - The burden condition is checked as no-entry gain > central gain.
 - **Reading:** if both trainings agree, they show whether the replay's single-g result (burden met, guard held) holds on
   a second body.
+
+**Result (job 784, plus job 720's own and no entries, 2026-12-14).** Job 784 ran 981 of 996 per training; the missing 15 are
+3 donors with no Loop Adaptive params × 5 g. Placement uses the shared scorer `loopeval_analysis.one_setting` (492f23aa) under
+the GOALS rule, on CGM metrics. Donors are unweighted. 18 donors have no broad-bed announce share and take the median.
+
+| ICE generator | Training 0 | Training 1 |
+|---|---|---|
+| One g (binding group) | 0.872 (stress partial) | 0.824 (stress partial) |
+| Central: Loop Adaptive / current Loop | 80.89 / 78.27, +2.62 [+0.75, +4.13] | 80.73 / 79.31, +1.42 [−1.03, +3.23] |
+| No entries | 76.99 / 72.10, +4.89 [+2.69, +7.55] | 78.44 / 73.68, +4.75 [+2.47, +6.55] |
+| Stress mix | 80.87 / 77.01, +3.86 [+1.17, +4.91] | 80.51 / 78.71, +1.80 [−0.30, +4.50] |
+| Burden (no-entry gain − central gain) | +2.27 [+0.53, +4.68], met | +3.33 [+1.51, +5.16], met |
+| t<54 central / no entries (LA vs CL) | 0.406 vs 0.727 / 0.258 vs 0.296 | 0.309 vs 0.548 / 0.204 vs 0.216 |
+| Stress t<54: stop / partial / full | 0.238 vs 0.325 / **0.306 vs 0.299** / 0.401 vs 0.843 | 0.197 vs 0.225 / **0.290 vs 0.257** / 0.301 vs 0.665 |
+| Newly > 4 %: central / no entries / stress groups | 0.6 / 0.6 / 0.0, 0.0, 1.2 % | 0.6 / 0.0 / 0.0, 0.0, 1.2 % |
+
+- **Reading.** On a second body, the single-g result keeps its shape: the burden condition is met and the guard holds in every
+  group, in both trainings.
+- **What differs from replay:**
+  - The binding group is half entries, not no entries.
+  - The central gain is smaller: +1.4 to +2.6, against replay's +4.62. Training 1's central and stress intervals span zero.
+  - t<54 is lower than current Loop's everywhere except the partial group, where it is slightly higher in both trainings
+    (+0.007, +0.033).
+- **Evidence:** `runs/2026-12-14-adaptive-gen-single/` (`score_e84.py` → `score_e84.txt`, `arms.py`,
+  `784_adaptive_gen_single.sh`); job 720 is in `runs/2026-12-11-adaptive-gen-pp/`.
 
 ## E85 · C61–C73 rescored under the one-setting rule
 frontier (2026-12-14, TIDEPOOL-302). GOALS now places a candidate's dial once, at the largest setting where every case and
