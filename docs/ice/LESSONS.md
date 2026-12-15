@@ -4635,3 +4635,8 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     states and the cause is the rollout's fed-back history, which is the exposure-bias case above.
     Limit to read it with: arm G's draws come from field states, so this prices the shape mu *would* produce
     for a real trajectory, not the shape it produces once its own history has drifted.
+
+    **Not a failure to chase: the "54 FAILED" in every change-run log.** Nine of the 355 e edits belong to donors
+    the training never enrolled (e043, e133, e249, e276, e281, e296, e324 twice, e463), so `ck["people"].index(alias)`
+    raises and all their generator runs fail — 9 edits × 2 settings × 3 seeds = 54 per arm, identically in every arm.
+    The scorecards are therefore over 313 windows, not 355, and the arms stay comparable. Every change run reports it.
