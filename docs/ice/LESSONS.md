@@ -4605,3 +4605,23 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     rollout with the generator's ICE frozen to its own sampled path: an open-loop replay of mu's generated ICE through
     the same controller. If the lows remain, the insulin response to the generated ICE shape is the cause. If they
     go, the cause is the generator answering the controller.
+
+    **Correction to that test, before running it.** Freezing a closed-loop rollout's own ICE and replaying it
+    through the same controller is a null experiment: the body integrates the same ICE with the same insulin,
+    so glucose, the controller's inputs and its doses all repeat, and the replay is the original run to
+    floating point. A frozen replay only says something against an arm that differs some other way.
+    What separates the two readings is a pair that differs **only** in the background's shape, with neither
+    side answering this run's glucose:
+
+    - arm C: the field's background ICE substituted step by step (`PLANT_REAL_BG=1`), its meals, carb entries
+      and manual boluses replayed (`PLANT_REAL_MEALS=1`);
+    - arm G: the same, with the background taken from what mu *drew* in arm C's field-like states
+      (`PLANT_BG_FILE=<arm C log>`, reading the new `bgice_draw` column).
+
+    Everything downstream of the substitution — the defense kernels, the glucose-band offset, glucose
+    effectiveness, the controller — is identical and still live in both, so the person's low response still
+    answers each arm's own glucose. If arm G keeps the post-bolus lows, the shape mu draws is enough to cause
+    them and the fix is in the one-step fit after all; if arm G matches arm C, the shape is fine in field
+    states and the cause is the rollout's fed-back history, which is the exposure-bias case above.
+    Limit to read it with: arm G's draws come from field states, so this prices the shape mu *would* produce
+    for a real trajectory, not the shape it produces once its own history has drifted.
