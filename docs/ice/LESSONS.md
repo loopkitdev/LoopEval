@@ -4587,3 +4587,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     before post-bolus lows in-distribution by the binned inputs? If they are, rollout ICE exceeding teacher-forced
     ICE in the same bins points at the hidden recurrent state; if the inputs themselves are off-support, the plant
     or behavior heads put it there.
+    **Rollout vs field in the same visible states (mu at gain 1.0, training 1, 336 pre windows; rollbins.py).**
+    Person-weighted ICE and insulin activity by glucose band × trend, below 180:
+
+    | Glucose, trend | ICE field / mu, mg/dL/h | Insulin activity field / mu, U/h |
+    |---|---|---|
+    | 70–180, falling >2 mg/dL/min | −34 to −38 / +6 to +10 | 2.2–2.6 / 2.8–3.0 |
+    | 70–180, falling 1–2 | 4–14 / 22–26 | 1.8–2.1 / 2.1–2.3 |
+    | 70–180, flat or rising | within ±15 | within ±0.2 |
+    | <70, after a bolus (30–180 min) | 67 / 93–95 | |
+
+    Teacher-forced, mu is calibrated in these bins (+4 to +6 when falling fast). In rollout, though, falls and lows
+    are reached by another route: more insulin acting while ICE is still positive. In the field, a fall comes mostly
+    with ICE itself dropping below zero. Because trend = ICE − insulin effect, a bin test cannot say whether the extra
+    insulin is the controller answering mu's late rise or the rise being held up by mu's fed-back history.
+    Both readings put the fix in the closed loop, not in the one-step fit. The next test separates them. Rerun a
+    rollout with the generator's ICE frozen to its own sampled path: an open-loop replay of mu's generated ICE through
+    the same controller. If the lows remain, the insulin response to the generated ICE shape is the cause. If they
+    go, the cause is the generator answering the controller.
