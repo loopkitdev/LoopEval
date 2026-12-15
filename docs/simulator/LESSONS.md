@@ -107,6 +107,14 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    `compact.py` was modified about 10 h after the arrays were written and passes an empty gap list today - so a
    stored stat can outlive the policy that made it. Whether a gap edge should be excluded is a scoring-policy
    question, not a defect; today's compacting excludes outages only.
+   The record must OBSERVE the mask, not declare it (review, 2026-12-15): a helper that takes `post_hours`
+   and `cgm_gaps` as arguments the caller re-states is two statements of one fact, and across a frozen
+   analysis copy they drift - a fork that passes a gap list while stamping `outages_only` emits a record
+   worse than none, because the next reader trusts it. `scoring.build_exclusion` therefore returns
+   `(mask, record)` together, with the policy name derived from the arguments actually used. Adding it is
+   itself a change to every queued job on every host, since the box jobs import a FROZEN analysis copy:
+   the first launch after the stamp landed raised ImportError on every replay, caught only because the
+   harness was tested against the frozen import path rather than the checkout.
    And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
    cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
    not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
