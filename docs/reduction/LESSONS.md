@@ -420,6 +420,19 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
      - The IOB cap (`iob_cap_h`) is the remaining lever for the insulin tail. It is Python-only, clamps output, and needs
        a Swift port plus Pete's push. It is parked: the guard already holds at g 1.20 (project, 2026-12-14).
      - i149's timing problem is parked: TIR 59 vs 77 on the same daily insulin, mean BG 169 vs 140.
+     - **Timing-only hedge (hypothesis, not tested).** On the ICE generator (half entries, job 784), the stress mix's
+       partial group sets the one setting: g 0.872 / 0.824 in the two trainings. It binds because of who is in it:
+       31 people who run high and are rarely low (prior TIR 67, t<70 0.81). An equal-mean t<70 guard is tight for them,
+       and the same people would bind with no entries at g 0.74. Their extra lows fall within 4 h after meals with no
+       entry. Per such meal, Loop Adaptive's insulin total is the same as current Loop's (3.86 vs 3.87 U); it puts about
+       0.2 U more into the first 0.5–1.5 h, and lows rise 2–3.5 h after the meal.
+       The idea: a forecast change that only delays the response to an unentered rise, without cutting the total, might
+       lower those lows without being a dial in disguise.
+       - On LoopAlgorithm, frontier's IOB-cover hedge (job 574, `runs/2026-12-05-cover/lift.txt`, gr2 replay) lost to
+         the needs dial in every arm (lift −0.5 to −8.2).
+       - On Loop Adaptive it needs a change in the LoopAdaptive module, or a test through the Python `adaptive.py`.
+       - Not run (project, 2026-12-15). Evidence: `runs/2026-12-15-adaptive-partial/` (`who_binds.txt`, `scale_who.txt`,
+         `ctx_lows.txt`, `ctx_partial.txt`, `unentered_timing.txt`).
    - runs/2026-12-11-adaptive-trigger-v35 (`score_main.txt`, `strata_main.txt`, `fix_main.txt`),
      runs/2026-12-14-adaptive-stress (`stress_v37.txt`, `stress_measured.txt`, `score_full.txt`, `traces/`),
      runs/2026-12-11-adaptive-gen-pp (`score_gen.txt`; on the NAS).
