@@ -80,15 +80,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   TIR by +0.44 and flips 7 donors in 250, so it is adopted only as a fidelity exclusion with
   evidence that post-gap replay is measurably less faithful, never on the argument that the
   controller was flying blind (`runs/2026-12-15-review-rescore304/gappolicy.py`).
-- **Stamp the mask into every stats record you write.** `scoring.MASK_POLICY` names the policy in
-  force and `scoring.mask_policy(outages_csv=…)` returns what the record must carry:
-  `mask_policy`, `mask_post_hours`, `mask_cgm_gaps`, the pool-relative `mask_outages` path and its
-  `mask_outages_sha256`, per donor. Two properties of it are the point, and both close a trap in
-  the entry below: a mask file that was not read gives a **null digest**, so "nothing was excluded"
-  is written down rather than left to be inferred from an empty mask; and any departure from the
-  policy sets `mask_policy: "custom"` and requires a `mask_note`, so a gap rule cannot be applied
-  unrecorded. A stored stat whose record does not say what it masked cannot be compared with a
+- **Stamp the mask into every stats record you write, and build the two together.**
+  `scoring.build_exclusion(index, outages_csv, cgm_gaps, post_hours)` returns `(mask, record)`:
+  `mask_policy` (derived from the arguments actually used, so passing gaps yields `custom` and
+  cannot claim otherwise), `mask_post_hours`, `mask_cgm_gaps`, the pool-relative `mask_outages`
+  path with its `mask_outages_sha256`, and the counts `mask_outages_n` / `mask_cgm_gaps_n` /
+  `mask_excluded` / `mask_steps`. Prefer it to `exclusion_mask` plus `mask_policy()`: those are two
+  statements of one fact, and a record that *declares* a policy instead of *observing* the mask
+  beside it is worse than no record, because the next reader trusts it. A mask that excluded
+  nothing then says so numerically rather than by absence, which is the lesson-7 trap written into
+  the record. A stored stat whose record does not say what it masked cannot be compared with a
   fresh one — the stamp, not the directory name, is what makes a baseline reusable.
+- **A rule added to shared scoring code does not reach the jobs until the frozen copy is re-made.**
+  Replays import the tree `LOOPEVAL_ANALYSIS` points at (a frozen `~/src/analysis-<sha>/analysis`),
+  not the checkout: same file names, different contents, and the jobs always take the frozen one.
+  So a policy added to `main` is inert there until someone re-freezes, and a stamp added without
+  testing against the frozen path fails every queued job on its first replay. This is the
+  split-rule failure AGENTS.md warns about in another guise — the rule on `main`, the code the run
+  actually executes somewhere else. Test a shared-scoring change against the frozen tree, and have
+  any fallback derive its record the same way rather than assert a policy string.
 - **Re-scoring from stored glucose arrays: two traps, each silent.** Both have produced
   confident wrong numbers, in opposite directions.
   **(a) A missing mask file reads as "no outages".** `read_outages_csv` returns `[]` for a
