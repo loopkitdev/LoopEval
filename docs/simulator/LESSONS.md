@@ -86,11 +86,18 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    clean identity check into 296 donors "differing". Compare only stats whose masks were built the same way,
    and when a donor's point count moves at all, suspect the mask before the engine.
 
-8. **Two stats sets in one run dir can sit under different masks, and the directory name will not say so
-   (2026-12-15, TIDEPOOL-304).** In the broad bed's trigger run, `stats_v37/` holds per-replay stats scored
-   on the run's own compact mask, while `stats_v37.pkl` holds the same replays scored on `disruptions_v37.csv`:
-   the "v37" in the directory name refers to the outages the *replays* used, not the scoring. On that bed the
-   two masks differ by mean 0.031 TIR, p95 0.097 and max 0.41, with scored-point counts up to 106 apart - the
-   same order as the candidate effects being measured, so a delta table built across them reads as a signal.
-   Take both sides of any comparison from one scoring run, and check it the cheap way: an arm the change
-   cannot touch should come out at ΔTIR exactly 0.000 on every donor, not merely close. Related: lesson 7.
+8. **A stats directory named after a mask was often not scored under it (2026-12-15, TIDEPOOL-304).** In the
+   broad bed's trigger run, `stats_v37/` is scored on the run's own exclusion flag, as saved in its kept `bg`
+   arrays, and not on `disruptions_v37.csv`: the name records the outage file the *replays* were given, not the
+   scoring. It excludes about 2% more steps than any disruption CSV in the pool does today, worth up to 0.365
+   TIR per arm, and the file it read at run time has since been overwritten, so it cannot be reproduced. That,
+   not the choice of CSV, is why the TIDEPOOL-304 baseline had to be rebuilt from the arrays. The two CSVs
+   themselves are equivalent for scoring on that bed: merged interval sets identical on 1,043 of 1,066 donors,
+   the other 23 differing by at most 4.79 min of covered time, and review's boundary check over 1,938 arm-grids
+   found no CGM sample anywhere in the symmetric difference.
+   **The rule: score both sides of a comparison from the arrays in one scoring run, and never put a stored stat
+   and a freshly scored one in the same delta table, whatever the directory is called.** The cheap check that it
+   worked: an arm the change cannot touch should come out at ΔTIR exactly 0.000 on every donor, not merely
+   close. And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
+   cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
+   not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
