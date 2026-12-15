@@ -75,3 +75,13 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - `--momentum-window-end prediction-start` gives next-dev's behavior: on h08 2026-09-12 20:57 the engine
      then matches the package's eventual BG to 1e-9 (123.60). Fixtures carry `loopEval.momentumStart` on the
      held cycles. Evidence: `runs/2026-12-14-review-gr/stock_residual_cycles.csv`.
+
+7. **Masked stats must be computed where the replays' own `--data-dir` paths resolve (2026-12-15,
+   TIDEPOOL-304).** Rescoring scripts take each donor's disruption file from the `--data-dir` in the saved
+   command line, and `read_outages_csv` returns an empty list for a file that is not there, because most
+   donors legitimately have none. On a host where that path does not resolve, every replay therefore scores
+   **unmasked**, silently, with no warning and no empty output to notice. On the box the replays run inside
+   a container where `/Users/pete` is a symlink to the home directory; a rescore run from a plain shell
+   outside it read one disrupted donor as 7,119 scored points instead of 1,411, worth +27 TIR, and turned a
+   clean identity check into 296 donors "differing". Compare only stats whose masks were built the same way,
+   and when a donor's point count moves at all, suspect the mask before the engine.
