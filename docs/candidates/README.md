@@ -153,6 +153,7 @@ hash have no surviving traces.
 | [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | done (job 778) | **Bar not met, narrowly.** Each rule keeps its in-situation effect in the stack and the parts add (interaction +0.00 [−0.04, +0.04]): timed preset ends Δmin +9.9 / +12.8 vs B (equal to dose-time ISF), S1 starts no worse than Bz; lows after a recent low −8 % [−32, −10] with own entries. Cohort vs B mean −0.03 [−0.25, +0.23], but median −0.37 (from cautious ISF; Bz −0.39) misses the −0.3 margin; equal lows mean +0.05; t<54 0.308 vs 0.310. No entries: 7 % of affected donors worse |
 | [E85](#e85--c61c73-rescored-under-the-one-setting-rule) | *Experiment*: C61–C73, E82 and E83 comparisons placed again under GOALS' one-setting rule (central and no entries bind as well as the stress regimes), `one_setting.py` | — | done (rescore, no runs) | **No verdict changes.** No entries binds almost every arm; placements drop ≈ ×0.01 (B ×0.968 → ×0.956); every comparison moves ≤ 0.5 median, ≤ 0.3 mean. C73 vs B median −0.33 (was −0.37), D1 +0.04 → −0.04 |
 | [E88](#e88--m1m2-headline-rows-under-one-setting-and-estimator-3) | *Experiment*: the M1/M2 headline arms placed again under GOALS' one-setting rule on rep_v33 and the broad bed; GOALS estimator 3 (model-based standardization) beside estimator 2; Loop Adaptive g 0.65 measured in rep's partial regime (job 786) | — | done (rescore + job 786) | **The needs-rule stack's central gain halves under one setting** (broad bed 69.32, +1.64, against E78's 70.79). Loop Adaptive broad 72.31 / 70.64 / 65.32; rep 71.91 / 68.20 / 64.71 at g 0.681 (partial binds). Estimator 3 agrees with estimator 2 within 1 point on every broad-bed level row and every mean; it sides with rep on Loop Adaptive (mean gain +2.83 / +3.02 rep against +3.97 / +4.57 broad). B and needs-rule rows pre-TIDEPOOL-304; partial-regime rows await the thinning fix |
+| [C75](#c75--fade-only-unexplained-rise-term-on-b-partial-announcers) | Fade-only unexplained-rise term on gr2 + slow RC B: once an unexplained rise decelerates, the forecast's carry of it fades at the observed slope (never above Loop's own RC carry); full form and C46 (oref UAM + SMB) beside | model-side, forecast tail | registered (planned) | Runs after the TIDEPOOL-304 + thinning fix-build rescore. Bar: B's binding groups (partial, no entries, stop) place higher at one setting |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
@@ -6286,3 +6287,57 @@ frontier (2026-12-14, TIDEPOOL-306, for loopeval's M2 entry in GOALS). These row
 
 Evidence: `runs/2026-12-14-onesetting/` (`headline.py` → `headline_{rep,rep_cal,broad}.txt`, `adp065.py` → `adp065.txt`, `est3.py` →
 `est3_{rep,rep_cal,broad}.txt/.csv`), `runs/2026-12-14-adpg065/` (job 786).
+
+## C75 · Fade-only unexplained-rise term on B (partial announcers)
+frontier (2026-12-14, TIDEPOOL-310). Status **planned**, registered before any result. It starts only after the fix-build
+rescore lands (TIDEPOOL-304 slow RC and the thinning fix, one build).
+
+**Why.**
+- At the same setting, Loop Adaptive gains as much on rep_v33 as on the broad bed. The gap is entirely the setting, which the
+  partial group binds (E88; `runs/2026-12-14-onesetting/decomp070.txt`).
+- On the broad bed, binding is a three-way tie across resamples: no entries 37 %, partial 37 %, stop 25 %.
+- The extra lows that bind sit in the tails of unentered meals: +0.20 to +0.26 points of t<70 within 4 h after them, about 0
+  elsewhere (adaptive's `ctx_lows`, generator).
+- Research's mechanism 1 (handoff `2026-12-14-frontier-partial-announcer-mechanisms.md`, re-ranked 82a2be02): stop the forecast
+  carrying a decelerating unexplained rise into its tail. This changes an input to the controller, not its output.
+
+**Controller.** All arms run on LoopAlgorithm's path: gr2 + slow RC B (gain 0.10, clip 3), on the fix build. Engine forecast
+flags don't reach Loop Adaptive's forecast (adaptive, job 574). If the term lifts B's placements, porting it to Loop Adaptive is a
+LoopAlgorithm change and Pete's call.
+
+**Arms.**
+- **B**, the control: the fix build's B.
+- **Bf, fade-only:** a new candidate flag on B.
+  - Each cycle, take the unexplained appearance (ICE minus the modeled carb effect) over the last 30 min.
+  - When it is positive and decelerating (its last-15-min rate below the 15 min before), project it forward decaying
+    linearly to zero at the observed deceleration, as oref UAM does.
+  - The forecast uses the smaller of that projection and Loop's own retrospective-correction carry. While the rise is still
+    accelerating, nothing changes.
+- **Bu, full form:** the same projection without the min(). It also adds insulin early, where the projection exceeds RC's carry.
+- **C46 bound:** oref UAM + SMB (`--candidate-openaps`, trio's prefs, dynamic ISF) on its own dial ×0.8–1.6, as C46. It is the
+  cheap bound for the family and has never run in the partial regime.
+
+**Bed.**
+- Broad bed (job 722 layout, E78 donors), all three regimes: own entries, half (`--candidate-carb-keep-fraction 0.5`, fixed),
+  and none. The one setting needs every group.
+- Needs dial ×0.90–1.10, 5 points; C46 on its own dial.
+- rep_v33 beside it, same arms. Its partial group is 31 donors, so it is reported, not the bar.
+
+**Scoring.** `loopeval_analysis.one_setting`, `bind="goals"`, 300 resamples.
+1. **Placement (the bar):** each binding group's own placement (no entries, stress partial, stress stop) for Bf against B,
+   with each group's binding frequency and size. Bf passes if its one setting is higher than B's and no binding group's own
+   placement falls. A rise in partial's alone doesn't count, because binding is a tie.
+2. **Partial group:** TIR lift at matched lows (both arms placed at the partial group's t<70), with an interval above 0.
+3. **Context:** in the partial group, t<70 0–4 h and 4–8 h after entered and after unentered meals, against B at the same
+   setting. Bf must lower t<70 0–4 h after unentered meals. Meals and entry status as in eda's half-announcer handoff.
+4. **Cohort rows:** central, stress and no entries at the one setting against B and current Loop, with the burden condition.
+   Non-inferior against B on the mean, C67's margin. t<54 and the stop share's t<54 beside every row.
+5. **Misfires:** for Bf and Bu, fade events a day outside meals, and t<70 in the 3 h after one.
+
+**Reading of the ablation (research).**
+- Bu moves the placement and Bf doesn't: the lows come from early stacking, not the tail.
+- Both fail: mechanism 1 is falsified in this harness. Next is mechanism 2 (COB write-down), after its offline check.
+- C46 bounds what the oref family can do in the partial regime at all.
+
+**Identity.** With the flag off, Bf's engine is bit-equal to the fix build on B and on current Loop, 4 donors, all three
+regimes.
