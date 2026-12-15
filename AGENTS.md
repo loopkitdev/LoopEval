@@ -66,6 +66,19 @@ the current `main`. If it refuses, `main` moved while you worked — merge it ag
 The invariant it buys is that `main` is a strict superset of every role branch, which is what
 makes "pick it up on the next merge" mean anything.
 
+**What `--ff-only` does *not* catch: carrying someone else's file back a version.** A branch
+that merged `main` an hour ago, then fast-forwards, publishes its hour-old copy of every file
+it didn't touch. `--ff-only` succeeds precisely then, because the stale content is on top. So
+check what you are actually about to publish, not just that the merge is clean:
+
+```bash
+git fetch origin && git merge origin/main      # in your own worktree
+git diff origin/main HEAD --stat               # every file listed must be one you own
+```
+
+Found the honest way, by review, after a stale merge would have reverted a GOALS edit made an
+hour earlier (2026-12-15).
+
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
 summary on its card first. Three kinds of publishing still wait for Pete's review on the board:
