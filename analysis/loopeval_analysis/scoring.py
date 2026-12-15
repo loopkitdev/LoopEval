@@ -53,10 +53,40 @@ Stamp `mask_policy()` into every stats record you write, so a stored stat says w
 """
 
 
+def build_exclusion(index: pd.DatetimeIndex,
+                    outages_csv: "str | None" = None,
+                    cgm_gaps: Sequence = (),
+                    post_hours: float = 0.0,
+                    note: str = "") -> "tuple[pd.Series, dict]":
+    """Build the exclusion mask AND the record that describes it, in one place.
+
+    Prefer this to calling `exclusion_mask` and `mask_policy` separately: those are two statements of the
+    same fact, and across a frozen analysis copy they drift - a caller that passes a gap list while
+    declaring `outages_only` emits a record that is worse than no record, because the next reader trusts
+    it. Here the record is an OBSERVATION of the mask built beside it: the policy name follows from the
+    arguments actually used, not from what the caller says it did.
+
+    Returns (mask, record). Read the outage file here rather than passing outages in, so the record can
+    name the file and its digest, and so a MISSING file is recorded as such instead of silently masking
+    nothing (LESSONS 7).
+    """
+    from loopeval_analysis.outage import read_outages_csv
+    outs = read_outages_csv(outages_csv) if outages_csv else []
+    gaps = list(cgm_gaps)
+    mask = exclusion_mask(idx := pd.DatetimeIndex(index), outs, gaps, post_hours=post_hours)
+    rec = mask_policy(outages_csv, post_hours=post_hours, cgm_gaps=bool(gaps), note=note)
+    rec["mask_outages_n"] = len(outs)
+    rec["mask_cgm_gaps_n"] = len(gaps)
+    rec["mask_excluded"] = int(mask.sum())
+    rec["mask_steps"] = len(idx)
+    return mask, rec
+
+
 def mask_policy(outages_csv: "str | None" = None, post_hours: float = 0.0,
                 cgm_gaps: bool = False, note: str = "") -> dict:
-    """What a stats record should carry about its own mask: the policy name, the outage file and its
-    digest, and any departure from `MASK_POLICY`. Cheap enough to call per replay."""
+    """The record alone, for a caller that already holds the mask. Prefer `build_exclusion`, which builds
+    both together: called on its own, this DECLARES a policy rather than observing one, and a declaration
+    can outlive the call it describes (review, 2026-12-15). Cheap enough to call per replay."""
     import hashlib, os
     rec = {"mask_policy": MASK_POLICY, "mask_post_hours": float(post_hours), "mask_cgm_gaps": bool(cgm_gaps)}
     if cgm_gaps or post_hours:
