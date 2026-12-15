@@ -91,6 +91,9 @@ burden condition so it can't be met by helping announcers alone.
   used in every case and regime, because a person who stops announcing keeps the same algorithm.
   The regime or case that binds the guard sets it. The stress rows and the burden comparison
   (central vs no entries) are read at that one setting.
+- **Small groups:** the 5% newly-over-4% line is coarse when a regime group is small (one person in 21 is
+  4.8%). Report each group's size and count beside its share, and how often each group binds across the
+  resamples. A setting bound by a group of fewer than about 50 people is read with that count in view.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
@@ -102,7 +105,7 @@ burden condition so it can't be met by helping announcers alone.
 | | Milestone | Owner |
 |---|---|---|
 | M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum. **Done 2026-12-05 on the broad bed** (E63, `docs/handoffs/2026-12-05-all-m1-baseline.md`): Current Loop (stock: pre-gr2, standard RC, no slow RC, no GBAF) 66.6 central / 62.0 stress / 45.4 no-entry; as deployed (each donor's own IRC/GBAF) 67.7 / 63.8 / 48.7 (feabe56f); the model-based estimator is still owed | frontier |
-| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
+| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met. **Reached 2026-12-15 in replay by per-person Loop Adaptive** at one setting (E78 rescored with `one_setting`, ledger E85; estimator 3 in E88): broad bed central 72.3 vs current Loop 67.7, no entries 65.3 vs 58.1 (burden +2.6), guard held in every case; model-based mean gain +4.0 (broad) and +2.8 (rep_v33). Stress is about 70 (70.6 broad, 68.2 rep), so M3 is open. The generator (E84) holds the shape with a smaller central gain (+1.4 to +2.6); additive (E86) gains about +4 in every case but does not show non-announcers gaining most. Rows on replay's partial regime wait on the thinning fix and TIDEPOOL-304 | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
 | M3 | Central and stress cases above 70% under the guard, non-announcers gaining most, on field-calibrated replay and the natural-experiment holdout; the no-entry stretch reported | all |
 
 ### What counts as evidence

@@ -8,6 +8,8 @@ GitHub — no build step, no server.
     simulator) and when to use each;
   - fidelity checks, and the natural experiments that test each simulator against real changes;
   - how a candidate change earns a verdict.
+- **[Running the simulators](SIMULATORS.md)** — the run command and reference setup for replay, the ICE
+  generator and the additive simulator, and the controller flag sets they share.
 - **[Goals](GOALS.md)** — what the project is currently trying to find.
 - **[Candidate ledger](candidates/README.md)** — every candidate tried, with runs, numbers and verdicts.
 - **[Handoffs](handoffs/)** — findings one role passes to another (natural-experiment results among them).
