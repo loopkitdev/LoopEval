@@ -42,6 +42,44 @@ def bg_risk(bg):
     return np.where(f < 0, r, 0.0), np.where(f > 0, r, 0.0)
 
 
+MASK_POLICY = "outages_only"
+"""The scoring mask in force (project, 2026-12-15, TIDEPOOL-304): exclude disruption windows from the
+donor's `disruptions.csv` and nothing else. In particular the reading before a CGM gap is KEPT - it is real
+measured data, and the only sample of the two around a gap we actually have; the gap itself already says
+what the next interval is worth. The mask must stay arm-independent and reproducible from files in the pool,
+which "outages plus a gap rule computed on the scored grid" is not: one run scored that way in 2026-12 took
+two agents a day and a fingerprint to identify, because the code that made it was gone (LESSONS 8).
+Stamp `mask_policy()` into every stats record you write, so a stored stat says what it masked.
+"""
+
+
+def mask_policy(outages_csv: "str | None" = None, post_hours: float = 0.0,
+                cgm_gaps: bool = False, note: str = "") -> dict:
+    """What a stats record should carry about its own mask: the policy name, the outage file and its
+    digest, and any departure from `MASK_POLICY`. Cheap enough to call per replay."""
+    import hashlib, os
+    rec = {"mask_policy": MASK_POLICY, "mask_post_hours": float(post_hours), "mask_cgm_gaps": bool(cgm_gaps)}
+    if cgm_gaps or post_hours:
+        rec["mask_policy"] = "custom"
+        rec["mask_note"] = note or "departs from MASK_POLICY; say how, here"
+    elif note:
+        rec["mask_note"] = note
+    def _where(path):
+        """Pool-relative, e.g. ice_e35/full/e054/disruptions_v37.csv: names the pool AND the file, since two
+        beds under one label can mask from different files (rep has no _v37 copy; the broad pool does)."""
+        root = os.path.expanduser(os.environ.get("LOOPEVAL_HOME", "~/.loop-eval")) + os.sep
+        a = os.path.abspath(path)
+        return a[len(root):] if a.startswith(root) else a
+    if outages_csv and os.path.exists(outages_csv):
+        with open(outages_csv, "rb") as fh:
+            rec["mask_outages"] = _where(outages_csv)
+            rec["mask_outages_sha256"] = hashlib.sha256(fh.read()).hexdigest()[:16]
+    else:
+        rec["mask_outages"] = _where(outages_csv) if outages_csv else None
+        rec["mask_outages_sha256"] = None   # no file read: NOTHING was excluded (LESSONS 7)
+    return rec
+
+
 def exclusion_mask(index: pd.DatetimeIndex,
                    outages: Sequence = (),
                    cgm_gaps: Sequence = (),
