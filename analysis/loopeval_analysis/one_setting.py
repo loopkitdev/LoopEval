@@ -6,7 +6,8 @@ The rule
 - **One setting.** A candidate's dial (insulin needs ×, Loop Adaptive's scale g, the needs rule's d) is placed once and used in
   every case and regime, because a person who stops announcing keeps the same algorithm.
 - **The binding group sets it.** The setting is the largest dial value at which every guard group holds the guard. The group
-  that fails first above it is reported as binding.
+  that fails first above it is reported as binding. If the guard fails at the dial's low end (a candidate whose lows don't
+  fall with the dial), the largest passing setting is still found, with a warning.
 - **The guard, per group.** In each group, the candidate's weighted mean t<70 is no higher than current Loop's on the same
   people in the same regime, and at most 5 % of them (by weight) are newly over 4 % t<70.
 - **Guard groups,** `bind="goals"` (the default):
@@ -24,6 +25,8 @@ Rows at the setting
   The stress row adds each regime's guard columns and the stop group's t<54.
 - **Burden condition:** the no-entry gain over current Loop minus the central gain, at the one setting. It is met when that
   difference is above 0 (GOALS: "non-announcers gain most").
+- **Binding frequency:** on each resample, the group with the lowest own placement binds. The share of resamples each group
+  binds is reported with its size (donors, weight share), as GOALS asks whenever a small group binds.
 - **Intervals:** 300 donor resamples, `numpy.random.default_rng(0)`, `integers(0, N, N)`. Weights travel with each drawn donor;
   regimes stay as assigned on the full cohort; the placement is redone on every resample.
 
@@ -44,6 +47,7 @@ import argparse
 import glob
 import json
 import os
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -227,7 +231,19 @@ class Bed:
         ok = lambda x: self._passes(tag, x, groups, idx, newly4)
         a, c = d.lo, d.hi
         if not ok(a):
-            return np.nan
+            # The guard fails at the low end. For a candidate whose lows don't fall with the dial (e.g. a part that doesn't
+            # scale with it), it can still pass higher up: take the largest passing grid point and bisect above it.
+            X = np.linspace(d.lo, d.hi, 601)
+            top = next((x for x in X[::-1] if ok(x)), None)
+            if top is None:
+                return np.nan
+            if idx is None or len(idx) == self.N:
+                warnings.warn(f"{tag}: guard fails at the dial's low end ({d.lo}) but passes at {top:.3f}; the guard is not "
+                              "monotone in the dial, so the placement is the largest passing setting on the grid")
+            a = top
+            c = X[min(np.searchsorted(X, top) + 1, len(X) - 1)]
+            if c <= a or ok(c):
+                return a
         if ok(c):
             return c
         for _ in range(40):
@@ -249,7 +265,14 @@ class Bed:
         draws = [rng.integers(0, self.N, self.N) for _ in range(n)]
         xb = [self.place(tag, bind, idx=i) for i in draws]
         w = self.w
+        groups = self.groups(bind)
+        hits = {g[0]: 0 for g in groups}
+        for i in draws:                      # which group binds on each resample: the lowest own placement
+            gx = {g[0]: self.place(tag, idx=i, groups=[g]) for g in groups}
+            hits[min(gx, key=lambda k: gx[k] if np.isfinite(gx[k]) else -np.inf)] += 1
+        sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
+               "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {}}
         gain = {}
         for case in ("central", "stress", "no entries"):
@@ -333,7 +356,9 @@ def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
-         + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")"]
+         + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
+             f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
     for case, c in r["cases"].items():
         s.append(f"  {case:10s} median TIR {c['median']:.2f} vs current Loop {c['cur_median']:.2f}: {c['d_median']:+.2f} "
                  f"{f(c['d_median_ci'])}, mean {c['d_mean']:+.2f} {f(c['d_mean_ci'])}; t<70 {c['t70']:.2f}/{c['cur_t70']:.2f}, "
