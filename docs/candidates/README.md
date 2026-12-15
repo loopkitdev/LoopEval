@@ -6157,8 +6157,10 @@ through at one setting.
 - **Evidence:** `runs/2026-12-15-adaptive-additive/`: `score_e86.txt`, `stats_e86.csv`, `traits.json`, `partial_e86.txt`,
   `paired_e86.txt`, `worst_e86.txt`, `788_adaptive_additive.sh`.
 
-## E87 · Loop Adaptive with its background rate unscaled: the people it under-doses (planned)
-adaptive (2026-12-15, TIDEPOOL-109). Status **planned**. Registered before it runs.
+## E87 · Loop Adaptive with its background rate unscaled: the people it under-doses
+adaptive (2026-12-15, TIDEPOOL-109). Registered before it ran (cb449625). **Result: fails on additive, so it stops there. No
+setting holds the guard in every group, and losers do not fall. At matched lows it does help both the losers and everyone
+else.**
 - **Why.** At one setting, about 1 in 5 people lose more than 2 TIR against current Loop on every body (reduction lesson
   32). They are the people current Loop runs tight. At matched lows they are still behind current Loop's dial: median −0.6
   on replay, −1.2 / −2.0 on the generator against gr2's dial (`runs/2026-12-15-adaptive-losers/matched.txt`). On additive
@@ -6178,6 +6180,30 @@ adaptive (2026-12-15, TIDEPOOL-109). Status **planned**. Registered before it ru
      costs the other 4 is not a fix.
   4. The burden condition and the guard hold in every group.
 - **Evidence:** `runs/2026-12-15-adaptive-additive/` (`flags_ub.py`, `789_adaptive_additive_ub.sh`, `score_e87.py`).
+
+**Result (job 789, 2026-12-15; all 19 arms for all 112 people).** CGM, unweighted. Scored over the measured dial range
+(g 0.6–1.4). The shared scorer's `place()` needs the guard to pass at the bottom of the range. ub's newly-over-4 % rises as g
+falls, because its background no longer scales with g, so extrapolating to g 0.4 returned no setting. E86's Loop Adaptive
+places at 1.08 either way.
+- **No one setting (bar line 4 fails).** Each group's own placement: central 1.40, no entries 1.085, partial 0.662. The stop
+  group fails at every measured g:
+  - at g 0.6, 3 of its 32 people are newly over 4 % (9 %);
+  - at g 0.8 and 1.0, 1 of 32 is;
+  - E86's Loop Adaptive has 0 of 32 at every g.
+  - Partial's mean t<70 meets current Loop's (2.74) at g 0.66 and is above it from 0.8 up.
+- **Losers do not fall (bar line 1 fails):** 30 / 28 / 20 at g 0.66 / 0.8 / 1.0, against E86's 21.
+- **At matched lows it helps (bar lines 2 and 3 pass at fixed g).** Medians against current Loop's needs dial (×0.70–1.10):
+
+  | | g 0.66 | g 0.8 | g 1.0 | E86 Loop Adaptive (1.08) |
+  |---|---|---|---|---|
+  | E86's losers | +0.84 | +0.32 | +0.04 | −0.55 |
+  | Everyone else | +3.38 | +3.41 | +3.88 | +3.13 |
+- **Reading.** Unscaling the background moves insulin toward current Loop's level for everyone. At matched lows that is a
+  better curve, losers included. But it takes away the dial's lever on the floor of insulin: lowering g no longer lowers
+  the background, so the low-announcing groups pick up lows that no setting removes. A fix for the losers has to keep the
+  dial's lever, for example by raising their level through m's inputs rather than fixing the background for everyone.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/`: `score_e87.txt`, `stats_e87.csv`, `ub_curve.txt`, `ub_stop.txt`,
+  `ub_fixed_g.txt`.
 
 ## E88 · M1/M2 headline rows under one setting, and estimator 3
 frontier (2026-12-14, TIDEPOOL-306, for loopeval's M2 entry in GOALS). These rows rescore existing runs; the only new run is job 786.
