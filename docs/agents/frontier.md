@@ -55,8 +55,13 @@ Run a candidate algorithm/settings change through the closed-loop counterfactual
 simulator over weeks–months of real data, score **TIR and t<54**, and compare against a
 **reference curve** (the stock algorithm swept over ISF multipliers). A change matters
 only if it has **lift** — more TIR at equal severe-lows than aggressiveness tuning alone
-reaches. See **[docs/FRONTIERS.md](docs/FRONTIERS.md)**; the scorer is
-`python -m loopeval_analysis.frontier`.
+reaches. See **[docs/FRONTIERS.md](docs/FRONTIERS.md)**.
+
+**The scorer for cohort results is `loopeval_analysis.one_setting`** (GOALS: one setting per candidate). It places each arm's dial
+once, where every guard group (central, no entries, stress stop / partial / full) holds weighted t<70 ≤ current Loop's and
+≤ 5 % newly over 4 %. It reports central, stress and no-entry rows, the burden condition and A-vs-B comparisons, with the
+placement redone on every resample. Every stress or burden row goes through it. `frontier.lift` below is the single-donor
+sweep method of the earlier ledger entries; it ranks on t<54, and no current result uses it.
 
 **Lift — the definition (in `frontier.lift`):** the signed, **axis-normalized closest
 distance** from a candidate `(TIR, t<54)` point to the reference-sweep polyline. Both axes
