@@ -5,6 +5,84 @@
 Observational, summative, factual. Candidate mechanisms and therapy proposals are the
 **frontier** role's job — findings go to the live document, not to a dosing change.
 
+## Current goal (set 2026-12-05, Pete)
+
+eda owns the population the project goal is scored on, and measures unannounced meals in it.
+Both feed docs/GOALS.md.
+
+1. **Refresh the representative cohort (first).**
+   - Recompute `cohort.csv`'s measures over the v33 export window (`~/.loop-eval/rep_v33/full`,
+     2026-04-01 → 10-07).
+   - Fix the reweighting to the reference engagement proportions (Cohort Justification §7),
+     stating the weights and their source.
+   - Write one weights file every role uses.
+
+   *Done when* the weights file exists and a handoff gives its path and the weighted field
+   TIR, t<70 and t<54.
+2. **Unannounced meals in the field**, on the cohort and per stratum, causal features only:
+   - (a) what share of time above 180 and of TIR lost comes from unannounced rises;
+   - (b) detectability: detection rate against false alarms per day for a rise detector at +15,
+     +30 and +45 min after onset;
+   - (c) the size and timing distribution of unannounced meals, which is what a detector has to
+     cover.
+
+   *Done when* the numbers are in a handoff to frontier and additive. The live documents change
+   only when Pete asks.
+
+
+3. **Predictability: patterns that give the controller an edge** (Pete, 2026-12-05). This is
+   the exploratory track, run beside 1–2. The question is which reliable patterns, regimes or
+   bounds in recent glucose and insulin history predict the next 30 min–4 h better than Loop
+   does today.
+   - **Data:** the real-world data at full breadth: the broad bed (`~/.loop-eval/broad_bed/`,
+     1,057 donors) and the window dataset (`lowdim.py`).
+   - **The baseline to beat is Loop's forecast plus its expected disturbance.** Loop's forecast
+     is, by design, conditional on no future disturbance, and disturbances skew strongly positive,
+     so it under-predicts on average (Pete, 2026-12-05). Beating it raw only measures that skew.
+     The bar is Loop's forecast with a calibrated bias added: per person, by glucose band, Loop's
+     predicted change and hour of day, fit on training people. The edge that counts is what a
+     pattern predicts *beyond* that: when a disturbance is starting or under way (meal-like rises
+     early, for detection), when one is unlikely (for withholding), and bounds on the future
+     max and min. Report the forecast error and bound coverage against both baselines, raw and
+     bias-corrected, by horizon, per engagement stratum, and weighted.
+   - **Methods** suited to aperiodic, disturbance-driven series, not periodic ones:
+     - low-dimensional representations (how few dimensions keep the prediction; what the
+       coordinates mean);
+     - regime and state-switching models (hidden semi-Markov, change-point detection);
+     - conformal or quantile bounds;
+     - hazard models for disturbance onset;
+     - extreme-value tails.
+
+     research supplies a methods brief, and additive's simulator supplies ground truth: its
+     known latent states (`truth.pkl` state_log) test whether a representation or regime
+     recovers a real mechanism.
+   - *Done when* a handoff gives frontier each pattern that beats the bias-corrected Loop
+     forecast on held-out people, with the signal, the horizon, how often it applies, and the size of the gain. A
+     pattern that doesn't beat it is a lesson.
+4. **Where the last points to 70% are lost (2026-12-05).** Broad-bed M1 puts current Loop at
+   67.6% weighted TIR at today's announcing (field 68.1%), 2.4 short. Decompose the weighted
+   time outside 70–180, in the field on the broad bed (weight_cal), by context:
+   - unannounced meal-like rises;
+   - announced meals that still go high (late or under-sized boluses);
+   - overnight and fasting drift;
+   - post-correction and rebound highs;
+   - lows and post-low rebounds;
+   - sensor artifacts and pump disruptions.
+   Split it per engagement stratum and announcing group, and attach the TIR each context would
+   return if it were fixed. *Done when* a handoff to frontier ranks the contexts by recoverable
+   weighted TIR, so M2's candidates aim at the biggest one.
+5. **Anatomy of the announced meal that starts high (2026-12-05).** It is the biggest recoverable
+   context (item 4: 6.3 points from meals entered above 180), and frontier's C48 targets it.
+   For those meals, weighted on the broad bed, measure:
+   - how late the entry is relative to the rise's start;
+   - the glucose and its trend at entry;
+   - the bolus relative to carbs × CR, and what Loop delivered automatically in the next 2 h;
+   - how long the excursion stays above 180, and how often a low follows;
+   - who does it, and when (person, hour, meal size).
+
+   *Done when* a handoff to frontier gives C48 its gate (glucose, trend, timing) and the
+   insulin shortfall to aim at.
+
 ## The distribution study — FOUR live documents
 
 The standing description of what the data looks like, split by subject since 2026-09-16.
@@ -810,8 +888,17 @@ glucose, not the story of how it was measured. Therefore:
     (2026-09-29, `site_change.py`, figure 29). twiist uploads a `prime` (target cannula,
     median 0.2 U) at every site change and a `reservoirChange` with 91% of them — 2,581 site
     changes in 86 people, median 72 h apart (19–120 p10–p90). **Omnipod-via-Loop uploads
-    neither** (no deviceId either); pod changes are only inferable from ~70 h-spaced manual
-    suspends. Changes cluster at 17:00–22:00, so every value is taken against the same person
+    neither** (no deviceId either), but **pod changes ARE detectable**: between deactivating
+    one pod and pairing the next, every Loop cycle records `dosingDecision.errors` =
+    pumpManagerError with `metadata.detail = "configuration"` ("No pod paired", localised, so
+    match the detail, not the text). Runs of them give 2,146 pod changes in 70 Omnipod users,
+    median pod life 74 h (`ice/pull_pod_changes.py` → `ice/pod_changes.pkl`; a swap inside one
+    5-min cycle leaves no error, so a few lives read double). I forgot this existed on
+    2026-12-05 and called Omnipod site changes undetectable in a handoff: check `ice/` first.
+    **This changes with Loop next-dev (merged 2026-11-23, LoopWorkspace 94ba909)**: Omnipod
+    Pod Changes upload a `reservoirChange` + `prime` events (componentIdentifier "<lot>-<seq>"; sent on
+    setup completion or setup fault, primes [] on a fault; abandoned setups send nothing). Donors on
+    that build will have dated pod changes; simulator-generated pod data has a bogus previous.stopDate. Changes cluster at 17:00–22:00, so every value is taken against the same person
     at the same local hour.
     - **Routine change** (old site ≥ 48 h, 1,900): glucose rises in the last ~2 h, peaks about
       **+28 mg/dL** in hours 0–3 (TIR ~49%), insulin 1.5× usual in the first hour, baseline by
@@ -862,6 +949,81 @@ glucose, not the story of how it was measured. Therefore:
       reduce diet dependence (already ~0) and costs ~30% more days for the same precision.
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
+
+55. **Predictability from history, first pass (2026-12-05, goal item 3).** `lowdim.py` builds
+    30-min windows. `predictability.py` evaluates them on the broad bed: 1,057 donors, local
+    exports, hourly windows, 3 folds BY PERSON, weighted with `broad_bed/weights.csv`
+    weight_cal.
+    - **The low-dimensional view.** On the 159 cohort, 5 PCs rebuild a 3-h glucose window to
+      5.5 mg/dL (99.3% variance). But the leading PCs are level and slow shape, and they
+      forecast WORSE than now + 15-min trend: compression that is good for reconstruction is
+      bad for prediction. Delivery has no low-dimensional structure (8 PCs explain 41%), so
+      summarise it as exp-weighted memory.
+    - **What carries the 4-h excursion.** Clock hour and the person's typical level take the
+      R² for the future max from 0.20 to 0.39. Insulin memory and additive-named mechanism
+      states (B11 resistance, A9 HAAF, time since meal, low-3h, need) add ≤ 0.01. As MODIFIERS,
+      though, they weaken the apparent insulin slope by ~20% per SD, in the signs the
+      mechanisms predict.
+    - **The additive sim** (state_log): knowing the true body state adds ≤ 0.04 R², mostly on
+      the low side. Knowing the next 2 h of carbs adds 0.28. The edge is meal detection, not
+      body regimes.
+    - **First broad-bed result, against now + 15-min trend held 30 min (a WEAK baseline).**
+      GBM on 3-h glucose, 24-h hourly means, hour, insulin memory, volatility, mechanism states
+      and the person's own expanding history.
+      - Weighted MAE: Δ30 15.7 vs 23.7; Δ60 25.2 vs 34.7; Δ120 32.9 vs 47.4; 4-h max 29.4 vs
+        45.5; 4-h min 19.9 vs 40.8. Uniform across dosing strata.
+      - Split-conformal 90% one-sided bounds, calibrated on other people, cover 89–90% on
+        held-out people, and hold in every glucose band (<80, 80–180, >180).
+      - **The one failure:** the upper bounds under-cover when a carb entry follows within
+        2 h (81% for the 4-h max). The unseen meal is what breaks them.
+      - These are not yet gains over LOOP. Re-run with the replayed Loop forecast as baseline
+        (`predict/loop/`) and with the residual as target (research's check). Treat any edge
+        smaller than the replay-vs-field gap (5–15% of decisions > 5 mg/dL) as unproven until
+        recorded forecasts return.
+
+56. **An event's own definition can leak through "time since the last event"** (2026-12-05, item 3).
+    `predict_v2.py` and `predict_detect.py` gave the expectation model "minutes since the last
+    meal-like rise", counted from the rise's TROUGH. But a rise only counts as meal-like once it has
+    climbed 40 mg/dL. At a decision 20 min into a rise, the feature already said "a meal-like rise
+    started 20 min ago", which is the label.
+    - **Size of the leak.** Unannounced-meal detection by +30 min at 1 false alarm a day read
+      **65%**; with a fully past-only definition it is **39%**. The evidence model, which has no
+      such feature, was unchanged at 37%. "No rise in 2 h" at ≥ 90% confidence fell from 28% of
+      decisions to 21–23%.
+    - **The tell I missed:** the leaky model detected better at 1 false alarm a day than at 2.
+    - **Rule.** Any feature built from detected events is stamped at the moment the detection
+      becomes possible, never at the event's start. The event's DEFINITION must also be
+      computable at that moment. Stamping meal-like rises at their +40 crossing still leaked:
+      "meal-like" was decided with cause flags and a disruption check that look to the peak and
+      beyond. `predict_v2.confirmed_rises` is past-only: ≥ 40 above the low of the last 150 min
+      (low ≥ 70, no reading < 70 in the 45 min before it). Ask where the number would come from
+      at the decision, and whether a controller could compute it live.
+
+57. **A low rate observed under today's dosing says nothing about the margin for more insulin**
+    (2026-12-05, item 5, scored by algo in job 592). The item-5 gate (>= 60 min above 180, not falling)
+    picked high-start meals that went low LEAST often in the field (11-15% at 2-5 h) and were short a
+    mean 1 U at the scheduled ISF, so I called it the safest pool for added insulin. In closed-loop
+    replay it is the opposite: +0.27 U in the first 2 h (c13) raised t<70 2-5 h after by +3.6 to +4.1
+    points and the share of meals with any low by 8-9 points, against +0.6 to +1.4 outside the gate.
+    The person's own bolus is about enough there. Two reasons the observational numbers misled:
+    a low rate is the outcome of the dose people actually chose, not the slope of lows against dose;
+    and "shortfall = (g at +2 h - 180) / ISF" assumes glucose would not have turned by itself, which
+    on these meals it mostly does. **Never hand frontier an observed low rate as a safety margin or a
+    glucose excess as an insulin deficit; give them as cells to score, and say only replay prices a
+    dose.**
+
+58. **Quiet-hours time-zone inference is wrong by an hour or more for most donors** (2026-12-07,
+    caught by loopeval). `dists.infer_utc_offset` places the quietest 6 h at 02:00 local. Against
+    M1's `utcOffsetMin` (from Tidepool's per-record time zone, carried in the ice steps table's
+    local `hour`; it matches `scheduleTimeZoneIdentifier` on all 197 donors that have one) it was
+    exact for **17%** of broad-bed donors and within 1 h for 55%, mostly 1-2 h too far east. Every
+    panel's `tod_min`/`dow` carried it. The broad bed now reads `broad_bed/utc_offsets.csv`
+    (`broad_panels.py --offsets-from / --retime`; `panel.attrs["tz_source"]`). Rankings and shares
+    survived (item 4 moved <= 0.2 pts, the unannounced night share 0.32 -> 0.31), but the hour
+    profile of high-start meals moved by up to 14 points in one hour. The 159-person cohort still
+    uses the inference: 56 of its donors can be matched to an M1 offset (exact for 16% of them);
+    the rest need a re-export that keeps the time zone. **Treat any clock-hour finding on the
+    cohort as +-2 h, and never trust an inferred offset where a recorded one exists.**
 
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the

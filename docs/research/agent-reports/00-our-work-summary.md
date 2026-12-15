@@ -1,4 +1,4 @@
-I've read the requested files and written the summary below. Paths are relative to `/Users/pete/dev/loopeval-algo/` unless absolute. "Ledger" means `docs/candidates/README.md`.
+I've read the requested files and written the summary below. Paths are relative to the repo root, as of the algo branch. "Ledger" means `docs/candidates/README.md`.
 
 # LoopEval: technical summary for a literature comparison
 
@@ -147,7 +147,7 @@ Lift is band lift unless noted.
   - The 12 h window saturates (5/5 beds); S = 0.2 is the lows-priority option.
 - **C21 fast-rise gate:** NEUTRAL.
 - **C32 descent rise-cut:** looked good on b11_90d; over 9 beds +0.001, 1 IMPROVES / 1 WORSE. Closed.
-- **C38 slow (autosens-scope) RC:**
+- **C38 slow (day-scale) RC:**
   - Cohort +0.038 [+0.001, +0.090], but on one-signed beds it is just the dial applied adaptively.
   - IMPROVES with margin only where the residual changes sign: bddp06 +0.215, bddp05 +0.074 (corr 0.73).
 
@@ -194,7 +194,7 @@ Lift is band lift unless noted.
 - **C08 sensitive mode / double-low prevention:** dominated on user2. With the feed corrected (E52) it is WORSE on the cohort (sens2 −0.029) and is closed.
 - **C09 predictive sensitivity damper:** inert ("the suspend wall").
 - **C10 post-low ISF multiplier:** WORSE (−3.5 to −8.3 TIR).
-- **C14 autosens term:** built, never swept.
+- **C14 glucose-level ISF term (multi-hour mean BG vs target):** built, never swept.
 
 **Loop and Learn ports**
 - **C36 Basal Lock:** NEUTRAL/dial-like; adds lows (bddp08 +0.17). Closed.
@@ -272,13 +272,11 @@ Lift is band lift unless noted.
 
 ## Sibling repos
 
-- **`/Users/pete/dev/loopeval-eda`** (eda branch of LoopEval): an observational distribution study published as four documents. Findings in `docs/agents/eda.md` lessons 1–53:
+- **The eda worktree** (eda branch of LoopEval): an observational distribution study published as four documents. Findings in `docs/agents/eda.md` lessons 1–53:
   - **Cohort:** 159 donors, BDDP-only. Median age 35 (16–60), 27 under 18. Strategy is confounded with hardware: temp-basal users are on twiist + Libre 3, autobolus users on Omnipod + Dexcom.
   - **Settings vs outcomes:** ISF × TDD median 1868, but ISF falls as TDD^0.74 rather than TDD^1. Rule-of-X vs TIR −0.46 with controls and no link to lows. The max-basal headroom governs mild lows (t<70 +0.29) independently of ISF (no interaction). Raising the cap: +2.9 TIR / +0.6 t<70.
   - **Behaviour and outcomes:** boluses/day vs TIR +0.54. Autobolus users have 2.5× the t<54. Heavy settings editors have the best TIR (88 vs 75).
   - **Insulin and sensors:** daily insulin is a stable trait (ICC 0.94) but day-to-day lag-1 is only 0.21. Sensor brand changes the step SD by up to 60%. ICE's ISF is not identifiable by regression in a closed loop.
-- **`/Users/pete/dev/loopalgo`:** Tidepool's `LoopAlgorithm`. Pete's PR #40 adds a "loop-1.0" emulation preset (legacy RC decay, no gradual-transitions gate, max active insulin), validated bit-identical to the LoopEval fork.
-- **`/Users/pete/dev/TidepoolSim`:** Tidepool Data Science Simulator in Python, built for FDA risk analysis of Tidepool Loop. It uses a parametric `VirtualPatient` with a `SimpleMetabolismModel` and iCGM sensor models. It is the scenario-based contrast to LoopEval's data-driven replay.
-- **`/Users/pete/dev/LoopSight`:** a self-hostable Node + SQLite server compatible with the Nightscout API, for monitoring and review (live view, AGP, clinician links). Data infrastructure, not research.
-
-I didn't publish anything or change any files. If you want this as a shareable page for the literature comparison, I can make one.
+- **LoopAlgorithm:** Tidepool's `LoopAlgorithm`. Pete's PR #40 adds a "loop-1.0" emulation preset (legacy RC decay, no gradual-transitions gate, max active insulin), validated bit-identical to the LoopEval fork.
+- **TidepoolSim:** Tidepool Data Science Simulator in Python, built for FDA risk analysis of Tidepool Loop. It uses a parametric `VirtualPatient` with a `SimpleMetabolismModel` and iCGM sensor models. It is the scenario-based contrast to LoopEval's data-driven replay.
+- **LoopSight:** a self-hostable Node + SQLite server compatible with the Nightscout API, for monitoring and review (live view, AGP, clinician links). Data infrastructure, not research.

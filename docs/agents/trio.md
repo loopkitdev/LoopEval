@@ -60,6 +60,11 @@ frontier).
   crossing was 8.6 for Loop vs 41.7 for oref on user1.
 - **Host bias.** Loop donors' ICE was shaped by Loop's dosing, and Trio donors' by oref's. Check
   each engine on both kinds of host before reading a winner.
+- **oref autosens is not in the dose path when dynamic ISF is on.** Determine-basal replaces the autosens
+  ratio with dynamic ISF's (`DetermineBasalGenerator.swift`), so autosens then only moves the net-basal IOB
+  zero line (`IobHistory.swift`). The ratio the adapter logs is the raw autosens ratio, not the one dosing
+  used. `autosens_min = autosens_max` also turns dynamic ISF off, so it is no autosens ablation. An
+  autosens arm needs dynamic ISF off in both arms.
 
 ## Status (2026-10-24)
 
@@ -82,28 +87,29 @@ frontier).
   `runs/2026-10-24-trio102-orefuser/host2x2/`, `runs/2026-10-23-trio-orefuser2/host2x2/`.
 - **Host-neutral: the additive simulator** (112 simulated people × 14 d, seed0 1000, patient components
   night_pro / uls / ex_sat 0.1; Loop with each person's own RC and GBAF, oref with the pilot prefs; both on
-  the insulin-needs dial, Loop ×0.7…1.2, oref ×0.8…1.6). **At equal lows oref's TIR is about 3 lower**
-  across the whole range where the dials overlap: at equal t<54, −2.3 to −4.1 on CGM (×1.2 −2.8
-  [−5.0, −1.0], ×1.5 −4.0 [−5.6, −1.8]) and −1.6 to −4.3 on true glucose (CIs touch 0 at ×1.0–1.4); at equal
-  t<70, −3.0 to −4.7 on CGM, every CI below 0. At the same oref setting oref delivers about 10 U/day less;
-  it needs ×1.4 to reach Loop ×1.0's lows (0.43 vs 0.41), and there it is −3.0 TIR (median −2.5; 68% of people
-  worse). The loss grows with insulin need (Loop-TDD terciles −1.5 / −3.6 / −4.1). Worst person −36.9 TIR:
-  78 U/day under Loop, 52 under oref, runs high. Worst true t<54 +1.7. Only at the gentle end (oref ×1.0 vs
-  Loop ×0.7, t<54 0.23 vs 0.21) do they tie (+0.06). These people aren't shaped by either engine's dosing,
-  so this direction is not host bias, within the simulator's own known limits. **A second draw of 112
-  people (seed0 5000) replicates it, larger:** at equal t<54 ×1.2 −4.6 [−7.5, −2.5], ×1.4 −4.7 [−7.0, −1.6],
-  ×1.6 −4.1 [−6.1, −1.8]; every CI below 0 on CGM, true glucose and t<70. Worst person −38.6 TIR, worst true
-  t<54 +4.3 (×1.6). Runs: `runs/2026-10-25-trio-additive/` (`score.py`; `score_cand.py`, `SUF=_5k` for the
-  second draw).
+  the insulin-needs dial, Loop ×0.7…1.2, oref ×0.8…1.6; every arm on the simbox, oref free of the Mac
+  rounding bias). **At equal lows oref's TIR is about 3 lower** across the whole range where the dials
+  overlap: at equal t<54, −2.4 to −3.7 on CGM (×1.2 −2.7 [−4.6, −0.9], ×1.5 −3.7 [−5.1, −1.5]; the ×1.0 CI
+  touches 0) and −0.4 to −3.7 on true glucose; at equal t<70, −2.7 to −3.9 on CGM, every CI below 0. At the
+  same setting oref delivers about 9 U/day less (×1.0 32.6 vs 41.8); at ×1.4 it reaches Loop ×1.0's lows
+  (0.44 vs 0.43) and runs 2.4 TIR lower (66% of people worse). Worst person v01100: −49.1 TIR at ×1.0
+  (78 U/day under Loop, 42 under oref, runs high), still −37.0 at ×1.4. These people aren't shaped by
+  either engine's dosing, so this direction is not host bias, within the simulator's own known limits.
+  **A second draw of 112 people (seed0 5000) replicates it, larger:** at equal t<54 −4.2 to −5.2 across
+  ×0.9…1.6 (×1.2 −4.6 [−7.2, −2.4], ×1.4 −4.9 [−7.3, −2.4]); every CI below 0 on CGM, true glucose and
+  t<70. Worst person −36.3 TIR at ×1.0; worst t<54 +2.7 (×1.4). The rounding fix moved oref's cohort
+  means +0.4 to +1.7 TIR and +1–2% insulin; Loop's moved ≤0.7 TIR between machines (per-person results
+  differ across machines, so compare cohorts only). Runs: `runs/2026-12-04-trio-additive-box/`
+  (`score_box.py`, `SUF=_5k`; scores `score_1k.txt`, `score_5k.txt`).
 - **Trio mechanisms on Loop, host-neutral (additive sim, ×1.0 against Loop's dial):** none survives a second
   draw. Dynamic ISF ramp (×0.65 at 200 mg/dL) +1.87 [+0.31, +3.58] at equal t<54 on seed 1000, −0.09
-  [−1.26, +0.95] on seed 5000; autosens (gain 0.004, 6 h) +1.51 [−0.16, +3.10] then −0.01 [−1.51, +1.56];
+  [−1.26, +0.95] on seed 5000; glucose-level ISF (C14, gain 0.004, 6 h; not oref autosens) +1.51 [−0.16, +3.10] then −0.01 [−1.51, +1.56];
   UAM projection 45 min +0.42 and slow RC 6 h +0.38, both CIs across 0, first draw only.
 - **Field switchers** (below) are the other host-neutral evidence: +1.73 TIR for Trio, t<54 flat, settings
   changes at the switch mixed in.
 - **Trio → Loop candidates on donor replay, none helps:** oref dynISF on Loop rides the dial (lift −0.05
-  [−0.92, +0.58] at ×1.0, −2.57 at ×1.05); autosens and C14 were negative on bddp11; C38 (deviation
-  autosens analog) was already NEUTRAL in the ledger.
+  [−0.92, +0.58] at ×1.0, −2.57 at ×1.05); glucose-level ISF (C14) was negative on bddp11; C38 (slow RC,
+  day-scale) was already NEUTRAL in the ledger.
 - **Field, Tidepool 2026-05-15→10-13** (≥30 closed-loop days, single-app days): Trio users median
   TIR 81.5 vs Loop 74.8, t<54 equal (0.34 vs 0.36). Within 28 Loop→Trio switchers the gain is +1.45
   TIR [+0.22, +2.63], t<54 −0.05 [−0.18, +0.06]: most of the group gap is who chooses Trio, and the

@@ -1,0 +1,126 @@
+# Lessons — earned
+
+Numbered, newest last. Negative results, method traps, bars changed and why.
+
+1. **"Within the person's own range" is a coin flip for a perfect model (2026-12-10).** If a model's
+   period is exchangeable with the person's real periods, |model − held| ≤ |early − held| holds for
+   about 50% of people, so a pass bar of "≥ 80% of people within their own range" fails a perfect
+   model. The individual bar is the gap ratio instead (`c2st.gap_ratio`: median |model − held| ÷
+   median |early − held|, 1.0 = as good as another real period), with `share_within` reported
+   beside it against its 0.5 reference.
+
+2. **A stand-in controller can't screen body rungs (2026-12-10).** A simplified Loop in Python
+   (temp basal, momentum, IOB; later with the person's manual boluses and an autobolus mode), fed
+   each pilot person's own measured ICE over their held-out half, missed the field by gap ratios of
+   3–17: mean +13 mg/dL, SD +28, t<70 +8 points, at matched total insulin (ratio 1.00). A controller
+   that doses differently from the deployed one meets a frozen disturbance that already contains
+   the field's rescues and meal timing, and diverges. Body rungs therefore run through LoopEval
+   with each donor's deployed config (`earned.plant`, gen.py's `donor_flags`). The stand-in lives
+   on in `runs/2026-12-10-earned-harness/` only.
+3. **Within-person floor (2026-12-10, pilot, 183 people, halves of ~64 days).** A classifier on day
+   windows can't tell a person's early half from their held-out half (AUC 0.515). A single statistic
+   separates them at a mean |AUC − 0.5| of about 0.09–0.10. These are the floors for the
+   two-sample test.
+
+4. **In closed loop, behavior coupling is the first rung the data forces (2026-12-10; 30 pilot
+   donors, held-out last 28 days, deployed config, `runs/2026-12-10-earned-rungs/`).**
+   - *Harness:* gross ICE replayed through LoopEval with the person's real entries and boluses (Rg)
+     sits within natural variation on the body of the distribution (gap ratios 0.35–0.63, mean
+     −0.5 mg/dL) but overstates lows (t<70 +1.45, t<54 +1.2): replay's open low-tail problem
+     (TIDEPOOL-221), so low-side rung results are read against Rg as well as the field.
+   - *Folding behavior into a net disturbance (R) fails its own replay* (mean −17, t<70 +7): the
+     disturbance carries the drop from a bolus Loop never sees, so Loop doses into the meal on top.
+     Behavior stays an observed input.
+   - *B0–B2 on gross ICE with real behavior crash* (t<70 +11 to +19): the person's boluses land on a
+     disturbance with no meals in it. The next mechanism is the coupling of disturbance to the
+     person's observed actions, ahead of the higher-order observational statistics.
+
+5. **The low response is the second earned mechanism; symmetric noise is not the third (2026-12-10,
+   same bed).** Fitted from ICE in the 2 h after the field's own downward crossings of 70 (taken from
+   the step after the crossing: the crossing step holds the fall itself), fired by the model's own
+   CGM. B0 + event kernels + low response (B0gel) is within about 1 point of the harness replay on
+   lows: t<70 +2.4 / t<54 +1.6 against Rg's +1.45 / +1.2. TIR +1.8, mean −7. Adding symmetric
+   Gaussian noise on top fails every time (B1, B2a, and B2r, an AR(1) on the residual after the
+   kernels): t<70 +13, because the residual (15-min SD 63 mg/dL/h, phi 0.75 per 5 min) still
+   holds the unannounced meals, which are one-signed pulses. The next mechanism is a positive pulse
+   process for unannounced rises, with only a small symmetric remainder.
+
+6. **Matching the disturbance's size is not enough: generated noise needs glucose feedback (2026-12-10,
+   same bed).** One-signed pulses alone (B3pgel: about 4–9 a day, median 55 mg/dL) overshoot: SD +27,
+   t<70 +7.7. The residual after the kernels isn't sensor noise. Its integrated variance grows faster
+   than linearly out to 8 h, and the B2r noise matches the field's integrated SD at 5 min, 1 h, 4 h and
+   8 h. Yet glucose SD is still +20. The size is right; the coupling is missing. A pull toward the
+   person's mean glucose (N −= ge × (BG − mean BG), residual refitted on the exogenous part at each ge)
+   closes the SD: ge 0.6/h gives +0.7. The field regression of residual ICE on BG is mixed in sign and
+   confounded by dosing, so ge is chosen by closed-loop match (indirect inference), not by regression.
+
+7. **Body sensitivity below ISF_tdd (c × ISF_tdd) is chosen the same way.** Redefining ICE at c
+   (velocity + c × insulin term) shrinks the 8 h integrated disturbance by roughly a third to a half
+   at c = 0.5. Replay is nearly invariant to c (Rg_c75 ≈ Rg), as it should be. On the kernel rung,
+   c = 0.5 puts lows on the field (t<70 +0.1, t<54 +0.2), but the rung is too smooth (TIR +5, SD −7).
+   c and ge trade off; neither is identifiable from field regressions alone.
+
+8. **With the feedback, one-signed rises fix the low tail where symmetric noise could not.**
+   B3pgel_c50_k40: t<70 −0.2, t<54 0.0, B4 gap 1.01. Symmetric noise at the same c and ge still runs
+   t<70 +3.3. The new giveaway is increment kurtosis (84): the fitted rise shape is a 40-min spike,
+   because the excess-run detector cuts long absorption into short pulses.
+   A pooled smooth shape (gamma, peak 45 min, 3 h) plus the remainder (B3srgel_c50_k40) removes
+   that: C2ST 0.979, TIR +1.25, t<70 +0.2, t<54 0.0. Fitting the remainder's AR(1) on the 5-min
+   series instead of 15-min means (B3sfgel_c50_k40) restores the fast moves: increment ACF at 15 min
+   0.31 against the field's 0.28 (was 0.44). Gap ratios B1 1.48, B2 1.98, B3 1.08, B4 1.38; TIR +1.5,
+   t<70 +0.36, t<54 +0.11. Still missing: heavy-tailed increments (kurtosis 0.4 against 2.5) and
+   some of their size (SD 5.0 against 6.4).
+
+9. **The staged body is at or past the ice ceiling on most rungs (2026-12-10, 26 pilot donors, held-out
+   last 28 days, ice's mu with fitted mealtimes, job 719).** Gap ratios staged B3sfgel_c50_k40 against
+   mu: B1 1.32 / 2.06, B2 2.24 / 1.66, B3 1.10 / 1.24, B4 1.54 / 1.46, B5c 2.04 / 1.89; C2ST 0.984 /
+   0.972. Outcomes against the field: TIR +0.13 / −1.68, t<70 +0.26 / +0.79, t<54 +0.05 / +0.39. The
+   ceiling still wins on increment structure (B2); the staged body's giveaways are the increment tails.
+   Neither passes 1.25 everywhere; every model, the replay included (0.965), sits far above the
+   field-vs-field C2ST floor (0.515). Caveat: c and ge were chosen on these same donors.
+
+10. **Matching observation is not matching intervention: the parameters that fit the statistics damp
+    the response to dosing (2026-12-10, decision panel, 30 donors).** On the arms stock, gr, needs ×0.85
+    and ×1.15, and fully automated, the staged body ranks the arms like the replay (Kendall τ 1.0 on
+    TIR, 0.8 on t<70; lift signs 4/4 on TIR), but its lifts are 0.2–0.7× the replay's: needs ×0.85
+    costs 2.8 TIR against the replay's 10.2; ×1.15 adds 0.56 t<70 against 3.47. Lower body sensitivity
+    (c = 0.5) and the glucose pull both shrink the effect of an insulin change. Replay is known to
+    overstate change three to five times on the scoreboard, so the truth may lie between; the change
+    scoreboard, not the observational battery, has to choose c and ge.
+
+11. **On the change scoreboard, c = 0.5 sizes the low side right and the glucose pull halves the change
+    in the middle (2026-12-10, 82 settings edits, 59 people, direction contrast field/predicted, 1 =
+    right-sized).** B3sfgel_c50_k40: t<70 0.74 [0.36, 1.52], LBGI 0.81, p2 0.89 — the best low side of
+    any tool (replay box 0.62 / 0.58 / 0.51; gross replay Rg 0.22 / 0.23 / 0.34; B0gel at c = 1 0.25).
+    t<70 MAE 1.24 against "no change" 1.08 and replay 1.29. But mean 2.34 [1.37, 3.45] and p50 2.57:
+    the middle moves about twice as far as predicted. Without c (B3sfgel_k40) the low side overstates
+    again (t<70 0.38). So c = 0.5 is supported by interventions as well as by observation. The pull
+    (ge) is the damper: any linear pull back to the person's own level shrinks a steady-state shift by
+    controller gain / (controller gain + ge). Evidence: `runs/2026-12-10-earned-scoreboard/score.txt`.
+
+12. **The pull splits by side; the scoreboard and the battery choose c = 0.75, pull 0.2 above the person's
+    level and 0.6 below (2026-12-11; 30 pilot donors for the battery, 82 edits for the scoreboard,
+    direction contrast field/predicted).** A symmetric pull cannot size both ends: at c = 0.5, pull
+    0 → 0.4 moves the t<70 contrast 0.32 → 0.74 and the mean contrast 1.28 → 2.34. A pull acting only
+    below the person's level keeps the lows (0.75) and frees the middle (1.38), but lets the highs run
+    (mean +10, SD +13, B1 gap 2.65): the pull above the level is what holds observed highs down, and
+    it is also what damps a settings change in the middle. Insulin acting in proportion to glucose
+    (minimal-model bilinear term) is one more pull: everything damps (mean 2.60, t<70 1.73, SD −8);
+    rejected. Raising c restores the middle's response, and a strong low-side pull keeps the lows from
+    following. B3sfgel_c75_k20_j40: battery t<70 +0.00, SD +0.4, TIR −1.1, gaps B1 1.72, B2 2.10, B3
+    1.06, B4 1.51; scoreboard t<70 0.70 [0.34, 1.52], LBGI 0.71, mean 1.58 [0.91, 2.34], p50 1.88
+    [0.99, 2.83], the first staged body with every interval covering 1 (replay box: 0.62 / 0.58 /
+    1.27 / 1.34). The middle is still understated by about 1.5×. Evidence:
+    `runs/2026-12-10-earned-scoreboard/score{2..6}.txt`, `runs/2026-12-10-earned-rungs/{j,j2,m,c75}.log`.
+
+13. **Chosen by the scoreboard, the staged body ranks the policy panel like the replay and sizes the
+    low-side lifts as the scoreboard predicts (2026-12-11, 30 pilot donors, held-out last 28 days,
+    nine arms: stock, gr, gr2, gr2 + slow RC, gr2 at needs ×0.90 and ×1.10, needs ×0.85 and ×1.15,
+    fully automated).** B3sfgel_c75_k20_j40 against gross replay Rg: Kendall τ 0.94 on TIR and 0.93 on
+    t<70, lift signs 8/8 on both. TIR lifts are 0.5–1.0× the replay's; t<70 lifts 0.05–0.4×, which is
+    what the scoreboard predicts (gross replay overstates t<70 change by about 4.5×, this body by
+    about 1.4×). The c = 0.5, pull-0.4 body ranked as well on the five-arm panel but sized every
+    lift 0.2–0.7×. So the decision weight sits on the insulin-response parameters (c and the pull),
+    which the observational battery barely separates and the scoreboard does. One decision-relevant
+    difference: slow RC on gr2 adds TIR on both (+0.8 here, +1.0 replay) but t<70 +0.05 here against
+    +0.46 on replay. Evidence: `runs/2026-12-10-earned-panel/p2.log`.
