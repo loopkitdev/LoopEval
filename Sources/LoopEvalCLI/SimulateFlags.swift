@@ -47,7 +47,7 @@ struct SimulateDataFlags: ParsableArguments {
     @Flag(name: .long, help: "Export the full baseline and candidate forecast curves per step (baselinePredCurve, candidatePredCurve) into the trace, for point-by-point comparison against field devicestatus predicted.values.")
     var exportForecastCurve: Bool = false
 
-    @Option(name: .long, help: "Write each decision's exact algorithm input to this directory as a LoopAlgorithm AlgorithmInputFixture (<time>_baseline.json, <time>_candidate.json), with the engine's own dose and forecast and every config setting the fixture can't express in a `loopEval` block. Loop arms only.")
+    @Option(name: .long, help: "Write each decision's exact algorithm input to this directory as a LoopAlgorithm AlgorithmInputFixture (<time>_baseline.json, <time>_candidate.json), with the engine's own dose and forecast and every config setting the fixture can't express in a `loopEval` block. Loop arms only. Only the shipped slow RC form (schedule feed, 72 h window, tau 24 h, gain 0.05, range 0.7–1.3, no clip, no freeze) is exported as the package's experiment; any other form's multiplier is baked into the fixture's ISF, so its doses can be checked but its level cannot.")
     var exportAlgorithmInputs: String?
 }
 

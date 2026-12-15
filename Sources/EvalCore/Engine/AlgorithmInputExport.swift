@@ -104,6 +104,7 @@ extension EvaluationEngine {
         // The package's slowRetrospectiveCorrection computes its own multiplier, so it gets the scheduled ISF.
         let slowRC = config.slowRcScheduleFeed && config.slowRcWindowSec == 259200 && config.slowRcTauSec == 86400
             && config.slowRcGain == 0.05 && config.slowRcMin == 0.7 && config.slowRcMax == 1.3 && !config.slowRcIntegral
+            && config.slowRcClipMgdl == 0 && config.slowRcQuietSec == 0 && config.slowRcPostlowFreezeSec == 0
         let sens: [[String: Any]] = (slowRC ? (scheduledSensitivity ?? input.sensitivity) : input.sensitivity).map {
             ["startDate": ds($0.startDate), "endDate": ds($0.endDate), "value": $0.value.doubleValue(for: mg)]
         }
