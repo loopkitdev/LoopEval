@@ -39,6 +39,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | trio | `docs/agents/trio.md` | Trio (oref) under LoopEval: oref fidelity on Trio donors, and Loop vs Trio on the same people. |
 | myloop | `docs/agents/myloop.md` | CamAPS FX (Cambridge adaptive MPC, mylife myLoop) as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged on closed-loop outcomes against LoopAlgorithm. |
+| earned | `docs/agents/earned.md` | Earned complexity: the simplest body model and dosing function that reproduce outcomes, each mechanism added only when a decision-relevant statistic fails. |
 | review | `docs/agents/review.md` | Independent check of the other roles' results before they reach Pete: claims, statistics, reproducibility, and faithful replay; finds what to simplify, merge or remove. |
 | project | `docs/agents/project.md` | The project as a whole: keeps the roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to Pete. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role self-checks against; run independently by review. |
@@ -233,7 +234,7 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
-- `insulin_hole` / oracle metrics use **future** data — evaluation upper-bounds only,
+- Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.

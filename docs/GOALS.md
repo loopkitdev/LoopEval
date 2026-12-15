@@ -82,8 +82,18 @@ burden condition so it can't be met by helping announcers alone.
   `--no-user-boluses` for the fully automated case), reported beside every result as the bound.
   Correction boluses are the person's own behavior and stay where the harness can keep them.
 - **Guard:** weighted t<70 no higher than current Loop in the same regime, and at most 5% of
-  people newly over 4% t<70. t<54 is reported beside every result, and an unusually large rise in
+  people newly over 4% t<70. In the stress case the guard holds in each regime of the mix
+  separately (stop, partial, full), not only over the blended mix: a candidate whose lows rise
+  for the people who stop announcing fails, even when the people who keep announcing offset
+  it (Pete, 2026-12-12). t<54 is reported beside every result, and an unusually large rise in
   it disqualifies a candidate.
+- **One setting per candidate:** a candidate's dial (insulin needs, scale g) is placed once and
+  used in every case and regime, because a person who stops announcing keeps the same algorithm.
+  The regime or case that binds the guard sets it. The stress rows and the burden comparison
+  (central vs no entries) are read at that one setting.
+- **Small groups:** the 5% newly-over-4% line is coarse when a regime group is small (one person in 21 is
+  4.8%). Report each group's size and count beside its share, and how often each group binds across the
+  resamples. A setting bound by a group of fewer than about 50 people is read with that count in view.
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
@@ -95,7 +105,7 @@ burden condition so it can't be met by helping announcers alone.
 | | Milestone | Owner |
 |---|---|---|
 | M1 | Baseline: current Loop and the best candidate so far (sc3g10 + per-person needs) on the cohort in the central, stress and no-entry cases, under all three estimators and per stratum. **Done 2026-12-05 on the broad bed** (E63, `docs/handoffs/2026-12-05-all-m1-baseline.md`): Current Loop (stock: pre-gr2, standard RC, no slow RC, no GBAF) 66.6 central / 62.0 stress / 45.4 no-entry; as deployed (each donor's own IRC/GBAF) 67.7 / 63.8 / 48.7 (feabe56f); the model-based estimator is still owed | frontier |
-| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
+| M2 | Central case halfway from the M1 baseline to 70%, under the guard, with the burden condition met. **Reached 2026-12-15 in replay by per-person Loop Adaptive** at one setting (E78 rescored with `one_setting`, ledger E85; estimator 3 in E88): broad bed (`weight_cal`, 1,028 of 1,055 scored donors — the rest fail the documented coverage gates, 97.4% of weight) central 72.3 vs current Loop 67.7, no entries 65.3 vs 58.1 (burden +2.6), guard held in every case; model-based mean gain +4.0 (broad) and +2.8 (rep_v33). Stress is about 70 (70.7 broad, 68.2 rep), so M3 is open. The generator (E84) holds the shape with a smaller central gain (+1.4 to +2.6); additive (E86) gains about +4 in every case but does not show non-announcers gaining most. **Rescored on the TIDEPOOL-304 fixes** (exact slow RC recompute, each bolus to its nearest meal; replay jobs 791/797, checked by review): every level row, binding group, burden verdict and guard share holds. The partial regime rose by +0.29 to +0.32 TIR in every arm, current Loop included, and with it t<70 by +0.025 — the thinning fix, so paired lift is unchanged and the partial regime's absolute low-side levels are read from the rescored stats. The two beds disagree on Loop Adaptive only through where the setting is placed: broad binds the no-entry group (40% of resamples, all 1,028 donors), rep binds its partial group (72%, 31 donors, 0.20 of weight), which is why rep reads +2.5 central against broad's +4.6 | frontier, using additive's headroom curve, eda's detection numbers and research's mapped candidates |
 | M3 | Central and stress cases above 70% under the guard, non-announcers gaining most, on field-calibrated replay and the natural-experiment holdout; the no-entry stretch reported | all |
 
 ### What counts as evidence
@@ -106,12 +116,60 @@ additive simulator (ground truth, headroom) are supporting evidence. A win that 
 generator is a hypothesis until replay agrees: on goal5, the generator's +4.5 became +1.5 to
 +2.5 on real data.
 
+## Second track: situations where people reliably go low
+
+Set 2026-12-13 (Pete). Cohort scoring averages rare situations away, so a change that matters a
+great deal to someone in a rare situation never moves it. Example: a lunch bolus leaves several
+units on board, then a walk starts with a 75% needs preset. This track finds those situations
+and fixes them with changes that act only when the situation is present.
+
+1. **Find (eda, field data).** Start from the lows, below 70 and below 54 separately. Describe the
+   3 h before each one using only what Loop could see at the decision time: IOB, recent boluses
+   and carbs, preset starts and ends, time of day, recent lows, the forecast, and pump and sensor
+   events. Group lows that share a recognizable setup. For each setup report:
+   - relative risk: P(low within 2–3 h | setup) against matched times without it;
+   - reach: share of people affected, and events per person-year;
+   - severity: depth, duration, IOB at the crossing of 54.
+
+   Flag setups where Loop's forecast said BG was fine before a low.
+2. **Catalog (project), `docs/situations.md`.** One entry per situation. Each entry gives:
+   - the definition;
+   - risk, reach and severity;
+   - whether Loop can see the situation coming;
+   - whether replay represents the mechanism (for example, the replay body does not become more
+     sensitive during exercise);
+   - the candidate fix and where it stands.
+3. **Fix (frontier).** A targeted change acts only in its situation. It changes the controller's
+   inputs, not its output (AGENTS.md).
+4. **Bar.** A targeted fix passes on two counts:
+   - a clear win inside the situation: its worst events, and the share of affected people who
+     improve;
+   - no measurable cohort cost (non-inferiority, which is cheap because the fix is off elsewhere).
+
+   Where replay can't represent the mechanism, the additive simulator builds the situation with
+   known physiology. Review checks both parts.
+
+## Third track: simulators that predict outcomes
+
+Set 2026-12-14 (Pete). Replay, the ice generator and the additive simulator are judged by how well
+they predict what really happened when people changed something: the natural experiments in the
+BDDP (settings edits, algorithm and platform switches), scored on the held-out list in
+`docs/credibility/`. Better prediction makes every candidate result more trustworthy. Each
+simulator tracks its prediction performance over time, and focuses on three areas:
+
+- **lows:** the change in time below 70 and in low episodes;
+- **individual variation:** per-person predicted change against the field, not only the cohort mean;
+- **hourly needs variation:** the change by hour of day.
+
+Project keeps the scoreboard, `docs/credibility/prediction-scoreboard.md`: one row per simulator and
+date, on fixed metrics.
+
 ## Role milestones (detail in each overlay's *Current goal*)
 
 | Role | Current milestone |
 |---|---|
 | frontier | Candidates toward M2: daytime drift (C45), detection and withholding for low-engagement people (C47); late or high-start announced meals (C48) were rejected (no lift, extra lows on meals entered high); see eda's `2026-12-05-frontier-where-tir-is-lost.md` |
-| eda | The three estimators' weights and model; the broad ~1,000-donor sample drawn; cohort refreshed on v33 |
+| eda | Situations track step 1: low-precursor setups ranked by relative risk, reach and severity (above). Also: the three estimators' weights and model; the broad ~1,000-donor sample drawn; cohort refreshed on v33 |
 | additive | Meal-detection headroom: TIR and t<70 recovered against detection delay and meal-size error |
 | ice | Tier-3 t<70 passes; the cohort enrolled and scored per stratum |
 | research | Literature review delivered; meal-detection and fully-closed-loop methods mapped to testable candidates |
@@ -133,7 +191,8 @@ generator is a hypothesis until replay agrees: on goal5, the generator's +4.5 be
    strata. Report every stratum, and never accept a candidate that helps the core by hurting the
    targeted strata.
 3. **Safety axis is non-negotiable**: TIR ↑ AND t<70 ↓, with t<54 as the guard (AGENTS.md).
-   A win on one that costs the other is not a win.
+   A win on one that costs the other is not a win. A candidate may move overall insulin needs up
+   or down to meet this, so the comparison is TIR at matched lows.
 4. **Fidelity before frontier**: a candidate result on a donor whose deployment-faithful
    replay isn't validated is a hypothesis, not a result.
 

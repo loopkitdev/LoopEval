@@ -147,7 +147,7 @@ Lift is band lift unless noted.
   - The 12 h window saturates (5/5 beds); S = 0.2 is the lows-priority option.
 - **C21 fast-rise gate:** NEUTRAL.
 - **C32 descent rise-cut:** looked good on b11_90d; over 9 beds +0.001, 1 IMPROVES / 1 WORSE. Closed.
-- **C38 slow (autosens-scope) RC:**
+- **C38 slow (day-scale) RC:**
   - Cohort +0.038 [+0.001, +0.090], but on one-signed beds it is just the dial applied adaptively.
   - IMPROVES with margin only where the residual changes sign: bddp06 +0.215, bddp05 +0.074 (corr 0.73).
 
@@ -194,7 +194,7 @@ Lift is band lift unless noted.
 - **C08 sensitive mode / double-low prevention:** dominated on user2. With the feed corrected (E52) it is WORSE on the cohort (sens2 −0.029) and is closed.
 - **C09 predictive sensitivity damper:** inert ("the suspend wall").
 - **C10 post-low ISF multiplier:** WORSE (−3.5 to −8.3 TIR).
-- **C14 autosens term:** built, never swept.
+- **C14 glucose-level ISF term (multi-hour mean BG vs target):** built, never swept.
 
 **Loop and Learn ports**
 - **C36 Basal Lock:** NEUTRAL/dial-like; adds lows (bddp08 +0.17). Closed.
