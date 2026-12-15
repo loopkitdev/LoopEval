@@ -6085,3 +6085,73 @@ regimes (stop, partial, full) could bind. This entry places them again under the
   over current Loop; no entries 65.32. The burden condition is met: +2.60 [+1.45, +3.69]. Review's 70.78 (+4.84) was g 0.846,
   where only the stress regimes bind; at that setting no-entry t<70 is 1.45 against 1.44.
 - Evidence: `runs/2026-12-12-perregime/goals_rule_c66_e83.txt` (all 29 rows).
+
+## E86 · Loop Adaptive single g on the additive sim (tier C): burden condition and per-group guard
+adaptive (2026-12-15, TIDEPOOL-109). Registered before it ran (3e552432, amended 19b26ca9). **Result: on CGM the burden
+condition is met and every group holds at g 1.08, but on true glucose the partial group (21 people) fails at every g; the
+paired gain is +3 to +5 in every regime, so the burden margin is not robust on this body.** It is the third body for E78's one-setting
+result, after replay (E78) and the ICE generator (E84). It is also the suite's tier C, which Loop Adaptive has not yet been
+through at one setting.
+- **Bed:** the additive reference nr5, i.e. the code's defaults: `patient_sim.cohort --n 112 --days 14 --seed0 1000
+  --enable rc_own`, one draw, paired arms. Engine `pin-923ab103`, built from main 923ab103 (LoopAdaptiveController params
+  372fa0c8 plus the TIDEPOOL-282 plant fix). The analysis tree is frozen at 923ab103.
+- **History, held apart from the scored days:** each virtual person's Loop Adaptive inputs come from a separate stretch.
+  The same person (same seed) is simulated under current Loop with own entries for 28 days, and the inputs are read from
+  days 15–28. Those are different days and different meal draws from the scored window (days 3–14), so the per-person
+  scale cannot see the scored disturbances. The recipe is the donors':
+  - TDD and background rate × 0.9;
+  - set point = mean CGM clipped to 120–140;
+  - prior TIR and t<70 for the per-person scale;
+  - entered share of meals and snacks, for the stress groups.
+  The people are stationary, so days after the window stand in for replay's 14 days before it.
+- **Arms:** current Loop (each person's deployed controller, `rc_own`) and per-person Loop Adaptive (E77's rule, gr's
+  guard/runway) at g 0.60 / 0.80 / 1.00 / 1.20 / 1.40.
+- **Regimes:** `announce_mult` 1 / 0.5 / 0. Each meal or snack entry and its bolus are dropped with probability 1 − a, on
+  their own random stream. Eating is unchanged; corrections and rescues stay. A kept meal keeps its bolus, so replay's
+  thinning artifact (handoff 923ab103) does not arise here.
+- **Scoring:** the shared one-setting scorer (`loopeval_analysis.one_setting`, GOALS rule).
+  - Unweighted. Stress groups come from each person's entered share of meals and snacks in the history arm.
+  - CGM is the headline; true glucose is reported beside it.
+  - Report central, no entries and the stress mix, each with TIR, t<70, t<54 and newly over 4 %, plus the binding group
+    and the burden condition.
+- **Reading:**
+  - The claim holds on this body if the burden condition is met and the guard holds in every group at the one setting.
+  - Additive's known limit applies: per unit delivered, the twins move 0.63 of the field's glucose, so rank on this body
+    and read the magnitude as a lower bound.
+  - If partial binds here too, check whether its people are again the high-running, rarely-low group (reduction lesson 31).
+- **Cost:** job 788 on pete-simbox, minutes. A 112-person, 14-day arm runs in about 30 s there. Phase 1 is the reference
+  and the 28-day history; phase 2 is 17 arms × 112 in one pool. Job 787 was stopped in phase 1 to add the separate history.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/` (`788_adaptive_additive.sh`, `traits.py`, `flags.py`, `score_e86.py`;
+  the smoke arms `smoke_*`, 3 people × 5 days).
+
+**Result (job 788, 2026-12-15; all 18 arms for all 112 people).** Shared scorer, unweighted. Stress groups by entered share
+(stop 32, partial 21, full 59 people). Gains are against current Loop.
+
+| Additive, one setting | CGM (headline) | True glucose |
+|---|---|---|
+| One g (binding group) | 1.080 (stress partial) | none: partial fails at every g |
+| Central, scorer (difference of medians) | 73.21 / 72.33, +0.88 [−3.84, +6.10]; mean +4.06 [−0.08, +5.65] | — |
+| No entries, scorer | 70.25 / 64.11, +6.14 [+0.18, +10.43] | — |
+| Stress mix, scorer | 73.37 / 72.21, +1.16 [−3.45, +6.57]; mean +4.32 | — |
+| Burden, scorer | +5.26 [+0.43, +8.94], mean +1.87 [+0.72, +2.66]: met | — |
+| Paired per-person median gain at g 1.08: central / half / none | +4.13 [+2.07, +5.70] / +3.99 / +4.73 | +3.79 / +3.51 / +4.32 |
+| t<54, Loop Adaptive vs current Loop | central 0.322 vs 0.497; none 0.343 vs 0.358; stop 0.376 vs 0.553; **partial 0.618 vs 0.479**; full 0.194 vs 0.364 | — |
+
+- **Binding.** The partial group is 21 people, so one person is 4.8 %.
+  - On CGM it binds at 1.08: mean t<70 2.74 vs 2.74, one person newly over 4 %.
+  - On true glucose, 2 of the 21 are newly over 4 % already at g 0.6 (1 at 0.8), so no g holds the 5 % line there.
+  - The other groups would allow g 1.16–1.45 on either metric.
+- **The partial group here is not the generator's.** Its prior t<70 is 3.3 against 1.55 for the others, so reduction lesson 31's
+  membership reading (high-running, rarely low) does not carry over. Small-group granularity is the simpler reading.
+- **The scorer's central median is noisy at 112 people.** The difference of medians (+0.88, interval −3.8 to +6.1) sits far
+  below the paired median gain (+4.1). The paired gains are similar in every regime (no entries minus central about +0.6),
+  so the burden margin the scorer reports (+5.26) mostly reflects the noisy central median.
+- **Who loses.** 33 % of people lose TIR at central, worst −12.0 on CGM and −15.2 on true glucose. They are the people current
+  Loop already controls well: Spearman with current Loop's TIR is −0.51. They get about 10 % less insulin than under current
+  Loop (gainers get 11 % more), and their t<70 falls (worst loser −3.6).
+- **Reading.** On the third body, Loop Adaptive at one setting gains about +4 TIR in every regime, paired, with fewer lows
+  centrally and in the stop and full groups. Whether "non-announcers gain most" holds here depends on the statistic: the
+  GOALS scorer says yes, the paired gains say the regimes are about level. The partial group's guard fails on true glucose,
+  as do its t<54 numbers, on 1–2 people out of 21.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/`: `score_e86.txt`, `stats_e86.csv`, `traits.json`, `partial_e86.txt`,
+  `paired_e86.txt`, `worst_e86.txt`, `788_adaptive_additive.sh`.

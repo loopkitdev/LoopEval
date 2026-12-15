@@ -1,19 +1,27 @@
 """The ICE generator (plant_v3, pilot ice_v32 pool) in closed loop: each donor's held-out last 28 days after one warm-up
 day, the generator plant against the donor's deployed controller config.
-  S=0 RUN_DIR=<run dir> ARMS=gr,stock [ARMS_FILE=<run dir>/arms.py] [BIN=<engine>] [DONORS=a,b] [SEEDS=1] [PAR=6]
+  S=0 RUN_DIR=<run dir> ARMS=stock,gr2 [RECIPE=mu|v32] [ARMS_FILE=<run dir>/arms.py] [BIN=<engine>] [DONORS=a,b] [SEEDS=1] [PAR=6]
   python3 scripts/gen/gen.py run|score
+RECIPE (default mu) picks the generator:
+  mu   the reference (ice base recipe since 2026-12-03): checkpoint v32oc<S>TcB2FGUCGLBGGSKaLKELpssq9lki, patient
+       insulin gain 1.25 ramped over 90-160 mg/dL, own-IOB baseline, per-person mealtimes, meal size by hour and person
+       size scale. Five trainings, S=0..4. Bundle ~/.loop-eval/gen-mu.
+  v32  the earlier bundle (v32oc<S>TcB2FGUCGLBGGSKaLK, gain 1.0, S=0..1), kept so older results reproduce. ~/.loop-eval/gen-v32.
 Run it with a Python that has torch: the plant inherits this interpreter. One RUN_DIR per experiment: scores go to
 scores_<TAG>.csv.
 Scores: cgm_ / true_ TIR, t70, t54, mean (_c: clean time), insulin_u, and plant IOB at 54 crossings
 (scoring.crossing_iob_stats; clean time, compression artifacts excluded: compare with cgm_t54_c, not cgm_t54).
-Built-in arms: stock, and gr (guard + runway at the frozen constants). Any other arm is the experiment's own, in ARMS_FILE:
-  arm(a, name, gr) -> None (built-in) | False (skip this donor) | [flags] | {"flags": [...], "env": {...}, "bin": ...}
+Built-in arms: stock (Loop as deployed today, class 1), gr2 (the baseline: guard + runway 2, class 2), B (gr2 + slow RC B,
+gain 0.10, clip 3; not slow RC as shipped), gr (guard + runway at the frozen constants, per-donor band k from sigma5_p50).
+Any other arm is the experiment's own, in ARMS_FILE:
+  arm(a, name, gr) -> None (built-in) | False (skip this donor) | [flags] | {"flags": [...], "env": {...}, "bin": ...,
+  "class2": True (drop the class-1 emulation flags)}
   gr(a) is a fresh copy of the gr flag list. env overrides that arm's simulator and plant env (REGIME, ANNOUNCE, SG,
   ICE_TREE = the plant tree, ...); bin is an engine path. Keep the hook pure.
 Inputs, each an env var:
-  GEN_DATA (default ~/.loop-eval/gen-v32): the generator bundle, everything the run reads besides donor data:
+  GEN_DATA (default ~/.loop-eval/gen-<RECIPE>): the generator bundle, everything the run reads besides donor data:
     checkpoints icegen_<TAG>.pt, config.csv, controller_curves.json, donor_extra_flags.json, eoff_map_oc.json,
-    size_person_oc.json, rc_mode.csv, sigma5_p50.json, r2_multipliers.csv, compression_layer.json, and plant/ (the
+    size_person_oc.json (v32) or size_person_e_s<S>.json, hour_person_mu_s<S>.json, size_hour_s<S>.json (mu), rc_mode.csv, sigma5_p50.json, r2_multipliers.csv, compression_layer.json, and plant/ (the
     frozen plant tree, not this checkout's analysis/). Its MANIFEST lists where each file came from, with md5s.
   ICE_ROOT (default ~/.loop-eval/ice_v32): the donor pool, steps/ and full/<alias>/.
   BIN (default this checkout's .build/release/loop-eval). A frozen engine for an arm: build a detached worktree of the
@@ -25,13 +33,20 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 from loopeval_analysis.scoring import clean_mask, crossing_iob_stats
 warnings.filterwarnings("ignore")
 H = os.path.expanduser
-GEN = H(os.environ.get("GEN_DATA", "~/.loop-eval/gen-v32"))
+RECIPE = os.environ.get("RECIPE", "mu")
+if RECIPE not in ("mu", "v32"): raise SystemExit(f"RECIPE={RECIPE!r}: mu or v32")
+GEN = H(os.environ.get("GEN_DATA", f"~/.loop-eval/gen-{RECIPE}"))
 S = os.environ["S"]; HERE = os.path.abspath(H(os.environ["RUN_DIR"])); ROOT = H(os.environ.get("ICE_ROOT", "~/.loop-eval/ice_v32"))
-TAG = f"v32oc{S}TcB2FGUCGLBGGSKaLK"; CKPT = f"{GEN}/icegen_{TAG}.pt"; OUT = f"{HERE}/runs_{TAG}"
+TAG = f"v32oc{S}TcB2FGUCGLBGGSKaLK" + ("ELpssq9lki" if RECIPE == "mu" else ""); CKPT = f"{GEN}/icegen_{TAG}.pt"; OUT = f"{HERE}/runs_{TAG}"
 # plant_v3 settings, read by the plant from its env
 PLANT_ENV = dict(ICE_ROOT=ROOT, ICE_TREE=f"{GEN}/plant", PYTHONWARNINGS="ignore", IOBNET_COB="1", PUMPLESS="1",
                  BOLUSMASK="1", ARCH="m21", FEATS="m2i", LOWW="5", TRAIT_SD="3", PLANT_FEEDBACK="sample", PLANT_BGBAND_AFTER="1",
                  PLANT_FOLLOW_MIN="60", PLANT_EOFF_MAP=f"{GEN}/eoff_map_oc.json", PLANT_SIZE_PERSON=f"{GEN}/size_person_oc.json")
+if RECIPE == "mu":   # ice LESSONS 241 and the base recipe: gain 1.25 ramped over 90-160, mealtimes and size by hour per training
+    PLANT_ENV.update(PLANT_BASE_IOB_OWN="1", PATIENT_INSULIN_GAIN="1.25", PATIENT_INSULIN_GAIN_BG_POS="1",
+                     PATIENT_INSULIN_GAIN_BG_LO="90", PATIENT_INSULIN_GAIN_BG_HI="160",
+                     PLANT_SIZE_PERSON=f"{GEN}/size_person_e_s{S}.json", PLANT_HOUR_PERSON=f"{GEN}/hour_person_mu_s{S}.json",
+                     PLANT_SIZE_HOUR=f"{GEN}/size_hour_s{S}.json")
 PLANT_ARGS = f"--rewarm-h 24 --compression {GEN}/compression_layer.json --compression-scale 1"
 BIN = H(os.environ.get("BIN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.build/release/loop-eval")))
 
@@ -45,6 +60,7 @@ SIG = json.load(open(f"{GEN}/sigma5_p50.json"))
 M = pd.read_csv(f"{GEN}/r2_multipliers.csv").set_index("donor")
 FLAGS = ["--candidate-counterfactual", "--no-mid-absorption-isf", "--no-gradual-transitions-gate", "--legacy-rc-decay",
          "--no-candidate-manual-bolus-from-recommendation", "--no-candidate-iob-adjust-manual-boluses", "--cgm-stale-guard-min", "5"]
+CLASS1 = ("--no-mid-absorption-isf", "--no-gradual-transitions-gate", "--legacy-rc-decay")   # deployed Loop-main emulation
 
 
 def window(a):
@@ -112,6 +128,17 @@ def gr(a):
             "--candidate-runway-cob-gate", "--candidate-runway-bg-min", "150"]
 
 
+# gr2, the baseline (class 2), and B = gr2 + slow RC B (gain 0.10, clip 3; not slow RC as shipped): algo's canonical lists, 2026-12-14
+GR2 = ["--candidate-sigma-band-k", "1.0", "--candidate-sigma-band-cob-gate", "--candidate-sigma-band-guard-only",
+       "--candidate-postlow-rc-rise-scale", "0.3", "--candidate-postlow-window", "720", "--candidate-runway-fraction", "0.7",
+       "--candidate-runway-cob-gate", "--candidate-runway-bg-min", "150", "--candidate-runway-cob-fade-g", "20"]
+SLOW_RC_B = ["--candidate-slow-rc-tau-min", "1440", "--candidate-slow-rc-gain", "0.1", "--candidate-slow-rc-clip-mgdl", "3",
+             "--candidate-slow-rc-min", "0.7", "--candidate-slow-rc-max", "1.3", "--candidate-slow-rc-schedule-feed",
+             "--candidate-slow-rc-window-min", "4320"]
+BUILTIN = {"stock": lambda a: [], "gr": gr, "gr2": lambda a: {"flags": list(GR2), "class2": True},
+           "B": lambda a: {"flags": GR2 + SLOW_RC_B, "class2": True}}
+
+
 HOOK = None
 if os.environ.get("ARMS_FILE"):
     import importlib.util
@@ -123,8 +150,8 @@ def spec(a, arm):
     """the arm for this donor: {"flags", "env", "bin"}, or None when it skips the donor"""
     s = HOOK.arm(a, arm, gr) if HOOK else None
     if s is None:
-        if arm not in ("stock", "gr"): raise KeyError(f"unknown arm {arm!r}: add it in ARMS_FILE")
-        s = gr(a) if arm == "gr" else []
+        if arm not in BUILTIN: raise KeyError(f"unknown arm {arm!r}: add it in ARMS_FILE")
+        s = BUILTIN[arm](a)
     if s is False: return None
     s = {"flags": s} if isinstance(s, list) else dict(s)
     s["bin"] = H(s.get("bin") or BIN)
@@ -144,7 +171,8 @@ def run(a, arm, seed):
              f"--ckpt {CKPT} --seed {seed} --log {log} {PLANT_ARGS}")
     p = subprocess.run([s["bin"], "simulate", "--data-dir", f"{ROOT}/full/{a}", "--start", (cut - pd.Timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "--end", end.strftime("%Y-%m-%dT%H:%M:%SZ"), "--trace-out", f"{log}.trace.json",
-                        *FLAGS, *regime(donor_flags(a, cut, end), env), *s["flags"], "--plant-behavior", "--external-plant", plant],
+                        *[f for f in FLAGS if not (s.get("class2") and f in CLASS1)], *regime(donor_flags(a, cut, end), env), *s["flags"],
+                        "--plant-behavior", "--external-plant", plant],
                        capture_output=True, text=True, env=env)
     if os.path.exists(f"{log}.trace.json"): os.remove(f"{log}.trace.json")
     if not os.path.exists(log): raise RuntimeError(f"{a} {arm}: {p.stderr[-400:]}")
