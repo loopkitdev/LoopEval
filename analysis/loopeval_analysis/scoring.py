@@ -53,6 +53,19 @@ Stamp `mask_policy()` into every stats record you write, so a stored stat says w
 """
 
 
+def _impl_tree() -> str:
+    """Which analysis tree this code was imported from, e.g. analysis-f7cf746e or a checkout path tail.
+    Jobs import a FROZEN copy (`LOOPEVAL_ANALYSIS`), so a policy change on main is inert in every replay
+    until someone re-freezes: two correct implementations can derive different policies honestly, and only
+    the tree says which one ran (review, 2026-12-15)."""
+    import os
+    here = os.path.abspath(__file__)
+    for part in here.split(os.sep):
+        if part.startswith("analysis-"):
+            return part
+    return os.sep.join(here.split(os.sep)[-4:-1])
+
+
 def build_exclusion(index: pd.DatetimeIndex,
                     outages_csv: "str | None" = None,
                     cgm_gaps: Sequence = (),
@@ -75,6 +88,7 @@ def build_exclusion(index: pd.DatetimeIndex,
     gaps = list(cgm_gaps)
     mask = exclusion_mask(idx := pd.DatetimeIndex(index), outs, gaps, post_hours=post_hours)
     rec = mask_policy(outages_csv, post_hours=post_hours, cgm_gaps=bool(gaps), note=note)
+    rec["mask_impl"] = _impl_tree()
     rec["mask_outages_n"] = len(outs)
     rec["mask_cgm_gaps_n"] = len(gaps)
     rec["mask_excluded"] = int(mask.sum())
