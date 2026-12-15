@@ -6239,6 +6239,11 @@ earlier pre-304 and thinning flags are therefore cleared; what the rescore chang
   - Broad bed: E78 (job 722, v37 mask), `weight_cal`, **1,028 of 1,055 scored donors (97.4 % of weight)**. The 27 scored but
     unweighted are the documented bed gates (days_220 ≥ 0.75, tdd ≥ 5, loop_frac ≥ 0.5), 96 of 114 on coverage alone;
     intended, and checked by review and loopeval.
+  - **These broad rows include i166**, which has since been excluded from the cohort (75.7 % of its decision steps are
+    sub-second, median step 0.0000 s — a broken record rather than the episodic duplication the other donors show). It
+    carried 0.037 % of `weight_cal` and was scored on all 78 arm points, which cannot move a weighted level, so the rows
+    stand as published rather than being restated. `broad_bed/weights.csv` is now 1,056 donors, with the pre-exclusion
+    file kept beside it.
 
 **Headline rows, estimator 2.** Weighted median TIR, with the gain over current Loop in brackets.
 
