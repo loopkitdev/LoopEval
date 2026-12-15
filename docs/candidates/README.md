@@ -6348,3 +6348,8 @@ regimes.
 - Flag off is equal to 9e29669f on the 16 identity cases, and golden is 25/25. Jobs are pinned to 7a2b641d.
 - Every C75 arm, the B control included, runs `--candidate-slow-rc-recompute-min 60`, which saves about 30 % of compute.
   Within the comparison this is like-for-like. C75's B is therefore its own control, not the rescore's exact-recompute B.
+- Jobs 793 (rep_v33, 9,300 replays) and 794 (broad, 63,960), in `runs/2026-12-15-c75` (`mk.py` builds the commands).
+  The B arms come from the broad bed's gr2 commands with slow RC B added; rep's are its own sB commands.
+- C46 arms run without the class-1 flags (they are Loop-adapter only), with `--local-timezone` from each export's schedule
+  zone. 85 rep_v33 exports have only UTC offsets. They get their modal offset as a fixed zone (`Etc/GMT±h`, no DST), so their
+  oref schedules may sit an hour off across a DST change.
