@@ -67,6 +67,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **Disruption handling**: clamp delivery during pump outages (`--outages-csv`), skip
   cycles on stale CGM (`--cgm-stale-guard-min 5`), and score with the disruption
   *interval* excluded (`loopeval_analysis.scoring.score_counterfactual`, `post_hours=0`).
+- **Re-scoring from stored glucose arrays: two traps, each silent.** Both have produced
+  confident wrong numbers, in opposite directions.
+  **(a) A missing mask file reads as "no outages".** `read_outages_csv` returns `[]` for a
+  path that does not exist, so a scorer that takes its data dir from the job commands scores
+  every replay *unmasked* when those paths don't resolve (the commands hold the container's
+  `/Users/pete/...`): one donor read 7,119 points instead of 1,411, worth +27 TIR, and turned a
+  clean identity check into 296 donors "differing". Resolve the pool per donor and make an absent
+  mask a hard error, never a default. A bed can span several pools: scoring only the first leaves
+  most donors silently unscored.
+  **(b) Mask timestamps are sub-second; don't truncate them.** Disruption windows carry
+  fractional seconds and their ends often land on a CGM sample time, so flooring to whole
+  seconds widens each window and drops boundary samples (one donor: 59 of 6,192 kept, 0.15 TIR).
+  Compare at full precision.
+  The check that needs neither: **bitwise equality of the stored glucose arrays** implies equal
+  TIR, t<70 and t<54 under *any* mask, so an identity gate should be proven there first.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
