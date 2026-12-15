@@ -4618,6 +4618,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - arm G: the same, with the background taken from what mu *drew* in arm C's field-like states
       (`PLANT_BG_FILE=<arm C log>`, reading the new `bgice_draw` column).
 
+    A one-window smoke then added a second axis. Through mu's own body (patient insulin gain 1.25 ramped over
+    90-160) the *field's* background already over-produces lows, and at gain 1.0 it over-produces more: on one
+    13-day window, t<70 is 7.4 in the field, 11.6 at gain 1.25 and 18.8 at gain 1.0, with no generated background
+    anywhere in it. Mechanically that is the ramp: extra insulin acts harder only above 90 mg/dL, so a stronger
+    gain makes the controller need less insulin to clear a high and leaves less of it to overshoot with — the
+    counterfactual over-correction of the cohort lesson, damped. One window is not a result, but it means the
+    gain cannot be held fixed while the background changes, so **job 798 is a 2x2** (field / mu background x
+    gain 1.0 / 1.25, trainings 0 and 1, 334 pre windows, 1 seed), with the engine's own replay of the measured
+    ICE on the same windows as the fidelity anchor.
+
     Everything downstream of the substitution — the defense kernels, the glucose-band offset, glucose
     effectiveness, the controller — is identical and still live in both, so the person's low response still
     answers each arm's own glucose. If arm G keeps the post-bolus lows, the shape mu draws is enough to cause
