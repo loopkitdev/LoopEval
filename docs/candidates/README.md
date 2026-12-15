@@ -6093,13 +6093,15 @@ through at one setting.
 - **Bed:** the additive reference nr5, i.e. the code's defaults: `patient_sim.cohort --n 112 --days 14 --seed0 1000
   --enable rc_own`, one draw, paired arms. Engine `pin-923ab103`, built from main 923ab103 (LoopAdaptiveController params
   372fa0c8 plus the TIDEPOOL-282 plant fix). The analysis tree is frozen at 923ab103.
-- **History:** each virtual person's Loop Adaptive inputs come from the current-Loop own-entries arm over days 3–14, with
-  the donors' recipe:
+- **History, held apart from the scored days:** each virtual person's Loop Adaptive inputs come from a separate stretch.
+  The same person (same seed) is simulated under current Loop with own entries for 28 days, and the inputs are read from
+  days 15–28. Those are different days and different meal draws from the scored window (days 3–14), so the per-person
+  scale cannot see the scored disturbances. The recipe is the donors':
   - TDD and background rate × 0.9;
   - set point = mean CGM clipped to 120–140;
-  - prior TIR and t<70 for the per-person scale.
-  The people are stationary, so this stands in for the 14 days before the window (reduction lesson 6), but it is not held
-  out.
+  - prior TIR and t<70 for the per-person scale;
+  - entered share of meals and snacks, for the stress groups.
+  The people are stationary, so days after the window stand in for replay's 14 days before it.
 - **Arms:** current Loop (each person's deployed controller, `rc_own`) and per-person Loop Adaptive (E77's rule, gr's
   guard/runway) at g 0.60 / 0.80 / 1.00 / 1.20 / 1.40.
 - **Regimes:** `announce_mult` 1 / 0.5 / 0. Each meal or snack entry and its bolus are dropped with probability 1 − a, on
@@ -6115,6 +6117,7 @@ through at one setting.
   - Additive's known limit applies: per unit delivered, the twins move 0.63 of the field's glucose, so rank on this body
     and read the magnitude as a lower bound.
   - If partial binds here too, check whether its people are again the high-running, rarely-low group (reduction lesson 31).
-- **Cost:** job 787 on pete-simbox. Phase 1 is 112 runs; phase 2 is 17 arms × 112 in one pool of 187 slots. About 6 h.
-- **Evidence:** `runs/2026-12-15-adaptive-additive/` (`787_adaptive_additive.sh`, `traits.py`, `flags.py`, `score_e86.py`;
+- **Cost:** job 788 on pete-simbox, minutes. A 112-person, 14-day arm runs in about 30 s there. Phase 1 is the reference
+  and the 28-day history; phase 2 is 17 arms × 112 in one pool. Job 787 was stopped in phase 1 to add the separate history.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/` (`788_adaptive_additive.sh`, `traits.py`, `flags.py`, `score_e86.py`;
   the smoke arms `smoke_*`, 3 people × 5 days).
