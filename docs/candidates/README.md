@@ -1138,6 +1138,11 @@ unexplained.** (E38 already showed lift and Δt54 are distinct quantities — bd
 tiny burden, so its lift is not lows removal — but naming what it *is* would be the same post-hoc move.)
 
 ## M6 · Magni risk index added to all scoring
+**Replaced 2026-12-14 (93189c36, TIDEPOOL-129): scoring now reports Kovatchev LBGI / HBGI, not Magni.** They are computed by
+`scoring.bg_risk` and appear as `lbgi` / `hbgi` in `outcome_stats` and `score_counterfactual`, and as `dlbgi_*` / `dhbgi_*` in
+band tables (guarded by `analysis/tests/test_bg_risk.py`). `magni_risk`, `verify_magni` and `test_magni.py` are removed. The
+rest of this entry is the 2026-09 Magni record: its ΔMagni figures come from code no longer on main.
+
 `loopeval_analysis.scoring.magni_risk` — Magni et al. (JDST 2007):
 `r(g) = 10·f(g)²`, `f(g) = 3.5506·[(ln g)^0.8353 − 3.7932]`, g in mg/dL. Wired through
 `block_scores` → `pooled` → `band_report` (so it survives the block bootstrap and appears as
