@@ -3894,6 +3894,8 @@ The gain is for people who don't announce.
 candidate is gr2 + primer + the high-glucose ISF factor.
 
 ## C55 · Volatility-scaled forecast band and VBAF — REJECTED
+*Scripts:* the σ-band scorers cited below (`score_ksweep.py`, `score_frontier.py`, `score_band.py`, `vsb_*.py`) were removed from `analysis/dist_views/` (2026-12-14, review's sprawl audit); they are at 844e4ff9 in git history.
+
 Moved here from the frontier overlay (2026-12-12); the record as written on 2026-08-25. Later σ-band work (C22 onward) keys on
 the same σ with different gates; the lag finding below is the reason those gate on state.
 
