@@ -69,3 +69,23 @@ Same labeler (21b2c3c, no entries or boluses) on field and generated ICE, field 
 Personal glucose shape by hour, glucose and ICE by daily rhythm, delivery by hour. Delivery and glucose shapes follow
 from need and the person's settings: with well-tuned settings delivery tracks need and glucose stays flat, so a match
 there is a consequence, not a target.
+
+## Base models: the tier-1 levels each one reached
+
+One row per base recipe, so a change of base is visible as a number rather than a claim. All rows are the same
+measurement: `scorecard_mu.py` on the edits' 13-day pre windows with own settings, field clean mask on both sides,
+247 people and 313 windows, person-weighted means (`runs/2026-12-01-ice-levels/base_levels.csv`, which also carries
+the per-training spread). The field side is the same in every row: **TIR 77.93, t<70 2.55, t<54 0.34, median 133.1**.
+The history starts with the two bases measured this way; a new base adds a row with the same script, and arms tested
+on a base (a gain, a dial, an ablation) belong in `LESSONS.md`, not here. A caution for anyone re-reading the inputs:
+every job writes its reference arm as `mu` in the `src` column whatever recipe it was, so the recipe a row names comes
+from the job's lesson, not from the file.
+
+| Base | Runs | TIR | t<70 | t<54 | Median | Read |
+|---|---|---|---|---|---|---|
+| Pre-mu (before the mealtime refit) | training 3, 3 seeds | 78.85 (+0.91) | 4.12 (+1.57) | 1.56 (+1.21) | 130.5 (−2.6) | the lows excess predates the refit (LESSONS 249) |
+| mu (the base since 2026-12-03) | training 3, 3 seeds | 78.35 (+0.42) | 4.28 (+1.73) | 1.65 (+1.31) | 130.6 (−2.5) | |
+| mu | 5 trainings × 3 seeds | 77.88 (−0.05) | 4.12 (+1.57) | 1.55 (+1.20) | 131.6 (−1.5) | the row the milestone is judged on |
+
+TIR and median glucose are inside the field's week-to-week variation; t<70 and t<54 are the open gap, and the five
+trainings disagree by far less than the gap, so it is the recipe and not the fit of one training.
