@@ -3483,18 +3483,18 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
   announcing keeps it. The per-regime and g 1.171 rows above compare different algorithms across cases. This row places
   per-person Loop Adaptive at the largest single g at which every regime holds the guard (weighted t<70 ≤ current Loop's,
   newly over 4 % ≤ 5 %).
-  - **Placement.** Over the whole bed, no entries binds at g 0.837. Inside the stress mix, the full and partial groups bind
-    at g 0.846.
+  - **Placement** (GOALS rule, shared scorer `loopeval_analysis.one_setting`, 492f23aa). One g, the largest at which every
+    guard group holds: central, no entries, and stress stop / partial / full. No entries binds at g 0.837; the other groups
+    would allow central 1.171, stop 0.858, partial 0.846, full 1.286.
 
   | Single g, v37 mask | Loop Adaptive | Current Loop | Δ | t<54 (LA / CL) | Newly > 4 % |
   |---|---|---|---|---|---|
-  | Central, g 0.837 | 72.31 | 67.69 | +4.62 | 0.417 / 0.519 | 0.5 % |
-  | No entries, g 0.837 | 65.32 | 58.10 | **+7.22** | 0.278 / 0.270 | 0.7 % |
-  | Half entries, g 0.837 | 69.17 | 63.55 | +5.62 | 0.374 / 0.398 | 1.1 % |
-  | Stress mix, g 0.846 | 70.78 | 65.94 | +4.84 [+3.95, +5.84] | 0.378 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
-| Stress mix, g 0.837 | 70.64 | 65.94 | +4.71 | 0.375 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
+  | Central | 72.31 | 67.69 | +4.62 [+3.15, +5.34] | 0.417 / 0.519 | 0.5 % |
+  | No entries | 65.32 | 58.10 | **+7.22** [+5.26, +8.07] | 0.278 / 0.270 | 0.7 % |
+  | Half entries, whole bed | 69.17 | 63.55 | +5.62 | 0.374 / 0.398 | 1.1 % |
+  | Stress mix | 70.64 | 65.94 | +4.71 [+3.12, +5.63] | 0.375 / 0.458 | stop 0.8 / partial 0.2 / full 0.2 % |
 
-  - **Burden condition met:** no entries +7.22 > central +4.62.
+  - **Burden condition met:** no-entry gain minus central gain is +2.60 [+1.45, +3.69].
   - **Low guard:** t<70 is at or below current Loop's in every regime. t<54 is lower centrally and in the stress mix, but
     slightly higher with no entries (+0.008) and in the stop group (0.329 against 0.316 at g 0.837).
   - **Settings=none:** 2.3 % newly over 4 % centrally (1.9 % with no entries).
@@ -3503,7 +3503,8 @@ person trigger), with per-person Loop Adaptive (E77) beside them on the same eng
     - `la_half.py`: half A against held-out half B;
     - `la_w.py`: weight_eng, weight_cal and unweighted;
     - `la_str.py`: engagement strata at g 0.837.
-    Reproduced independently by adaptive's `runs/2026-12-14-adaptive-stress/single_g.py` → `single_g.txt`.
+    The shared scorer gives the same numbers on job 722's `stats_v37.pkl`, as does adaptive's
+    `runs/2026-12-14-adaptive-stress/single_g.py` → `single_g.txt`.
     Adaptive's per-regime `stress.py` is retired for stress rows.
 
 ## E79 · M1 on the v33 representative cohort, trigger body
