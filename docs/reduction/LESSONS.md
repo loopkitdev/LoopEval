@@ -456,5 +456,15 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    - **Reading:** Loop Adaptive's level sits below current Loop's for people whose own settings run them tight. They gain
      safety and give up TIR. A fix would have to raise their level without giving back the lows; m as written does not
      separate them.
-   - runs/2026-12-15-adaptive-losers (`losers.py` → `losers.txt`), no new runs.
+   - **At matched lows they are down about a point, not five.** Current Loop's needs dial read at each loser's Loop
+     Adaptive t<70 gives a median of −0.6 on replay. Against gr2's dial on the generator it is −1.2 / −2.0. Most matched
+     points lie below the dial's grid (×0.75–0.80) and are extrapolated. Everyone else is +2.3 to +4.5 at matched lows.
+     Project, 2026-12-15: a trade the vision allows, left as is until an input separates these people.
+   - **Unscaling the background (E87) removes the dial's lever on it.** The background rate was set to the history median
+     without g or m. At matched lows that is a better curve on additive: losers −0.55 → +0.04 to +0.84, everyone else
+     +3.1 → +3.4 to +3.9. But lowering g no longer lowers the insulin floor, so the stop and partial groups pick up lows that
+     no setting removes. No one setting holds the guard, and the number of losers does not fall. A losers fix has to act
+     through what the dial scales.
+   - runs/2026-12-15-adaptive-losers (`losers.py` → `losers.txt`, `matched.txt`, `gap_shape.txt`), no new runs; E87 in
+     runs/2026-12-15-adaptive-additive.
 
