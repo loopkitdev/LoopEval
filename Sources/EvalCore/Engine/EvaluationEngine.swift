@@ -1164,7 +1164,8 @@ func loopEvalPredictionStart(t: Date, glucose: [EvalGlucoseSample], config: Eval
 /// reading. Loop computes momentum when a reading arrives and keeps it on cycles that bring none (i058
 /// 2026-09-18 20:49 and 20:54 repeat 20:44's forecast). nil = the prediction start.
 func loopEvalMomentumStart(t: Date, glucose: [EvalGlucoseSample], config: EvalConfig) -> Date? {
-    guard config.decisionTimesAreAuthoritative, let last = glucose.last, !config.decisionTimeline.isEmpty else { return nil }
+    guard config.decisionTimesAreAuthoritative, !config.momentumEndsAtPredictionStart, let last = glucose.last,
+          !config.decisionTimeline.isEmpty else { return nil }
     let seen = max(last.startDate, last.receivedDate ?? last.startDate)
     var lo = 0, hi = config.decisionTimeline.count
     while lo < hi { let m = (lo + hi) / 2; if config.decisionTimeline[m] < seen { lo = m + 1 } else { hi = m } }

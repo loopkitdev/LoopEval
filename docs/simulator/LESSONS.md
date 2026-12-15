@@ -60,14 +60,18 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    Against the package on d08 and h12, from the first cycle: max |Δmult| 5e-13, no dose differs (2,272
    cycles). Exact recompute costs about 3.6× per slow RC replay. Evidence: `runs/2026-12-14-slowrc-feed/`.
 
-6. **The stock residual against shipped LoopAlgorithm is momentum on cycles with no new reading
-   (2026-12-14, TIDEPOOL-313).** After the slow RC fix, review's cross-check left 64 differing fixture rows
-   on d08, h08 and h12: eventual BG up to 18 mg/dL apart, a bolus up to 0.6 U apart. Every one is a cycle
-   that brought no new CGM reading. Deployed Loop keeps the momentum it computed when the reading arrived
-   (i058, 2026-09-18, repeats the previous forecast); the engine does the same by ending the momentum window
-   at that earlier decision. Shipped `Algorithm.run` has no such input: it ends the window at
-   predictionStart, and when too few readings remain in it, momentum drops out. With predictionStart set to
-   the earlier decision, the package reproduces the engine's eventual BG exactly. Not every no-reading cycle
-   differs: h08 has 127, of which 27 move. The engine is the faithful side, so this is an explained
-   residual. Fixtures now carry `loopEval.momentumStart` and a note on those cycles. Evidence:
-   `runs/2026-12-14-review-gr/stock_residual_cycles.csv`.
+6. **The stock residual against shipped LoopAlgorithm is momentum on cycles with no new reading; it is a
+   Loop version difference (2026-12-14, TIDEPOOL-313).** After the slow RC fix, review's cross-check left 64
+   differing fixture rows on d08, h08 and h12: eventual BG up to 18 mg/dL apart, a bolus up to 0.6 U apart.
+   Every one is a cycle that brought no new CGM reading, and none of about 3,300 other cycles differs.
+   - Loop main caches the momentum effect and resets it only when the glucose samples change
+     (LoopDataManager), so a no-reading cycle keeps the momentum computed when the reading arrived. The
+     engine's default does the same.
+   - LoopAlgorithm `run()`, and Loop next-dev which calls it with predictionStart = now, end the momentum
+     window at the prediction start. On some no-reading cycles that changes momentum (h08: 27 of 127), not
+     only by dropping it out: 26 of h08's still have 3 readings in the window.
+   - So stock arms (Loop main) are right, and candidate arms meant for next-dev get main's momentum on these
+     cycles. It is the same in both arms and rare, so rankings should not move.
+   - `--momentum-window-end prediction-start` gives next-dev's behavior: on h08 2026-09-12 20:57 the engine
+     then matches the package's eventual BG to 1e-9 (123.60). Fixtures carry `loopEval.momentumStart` on the
+     held cycles. Evidence: `runs/2026-12-14-review-gr/stock_residual_cycles.csv`.

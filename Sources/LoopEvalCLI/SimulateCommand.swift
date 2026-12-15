@@ -687,6 +687,11 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         baselineConfig.correctionAnchor = anchor
         candidateConfig.correctionAnchor = anchor
+        guard ["held", "prediction-start"].contains(momentumWindowEnd) else {
+            throw ValidationError("--momentum-window-end must be held or prediction-start")
+        }
+        baselineConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
+        candidateConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
         if let dir = exportAlgorithmInputs {
             try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
             baselineConfig.algorithmInputExportDir = dir

@@ -617,6 +617,10 @@ public struct EvalConfig: Codable, Sendable {
     /// How far back the input carries carb entries, hours (default 8, the dosing window). A fixture exported for the
     /// package's slow RC level needs the carbs that explain its whole glucose window. Set post-construction.
     public var carbLookbackHours: Double = 8
+    /// Momentum on a cycle with no new reading: false (default) keeps the momentum computed when the reading arrived,
+    /// as Loop main does (LoopDataManager caches it until the samples change); true ends the window at the prediction
+    /// start, as LoopAlgorithm run() and Loop next-dev do. Acts only with authoritative decision times. Set post-construction.
+    public var momentumEndsAtPredictionStart = false
     /// Slow RC timing gate: inside a window the lower clamp is the window's min. Set post-construction.
     public var slowRcGateWindows: [SlowRcGateWindow] = []
     /// Slow RC: the level returns to 0 at each of these times. Set post-construction.
