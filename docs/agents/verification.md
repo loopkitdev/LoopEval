@@ -116,6 +116,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   Compare at full precision.
   The check that needs neither: **bitwise equality of the stored glucose arrays** implies equal
   TIR, t<70 and t<54 under *any* mask, so an identity gate should be proven there first.
+- **Absence must not read as a clean result.** The general form of the trap above, and the one to
+  look for in any check you write: a missing outage file reads as "no outages"; a `pkill` / `pgrep`
+  pattern that matches nothing reports "none running"; a record that names a policy it never derived
+  reads as a verified policy; a filter that greps only for the success marker stays silent through a
+  crash. **A check that cannot fail is worse than no check, because it gets quoted.** Make the empty
+  case loud — a hard error, a null digest, an explicit count of what was excluded — so "nothing was
+  there" is written down rather than inferred from silence. The same goes for a pre-registered
+  threshold: an unreachable one (an `n` floor no band can meet) passes as a null without ever having
+  been tested, so check that each bar is attainable on the data before the data arrives.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
