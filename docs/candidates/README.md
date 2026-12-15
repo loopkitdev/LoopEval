@@ -6353,3 +6353,7 @@ regimes.
 - C46 arms run without the class-1 flags (they are Loop-adapter only), with `--local-timezone` from each export's schedule
   zone. 85 rep_v33 exports have only UTC offsets. They get their modal offset as a fixed zone (`Etc/GMT±h`, no DST), so their
   oref schedules may sit an hour off across a DST change.
+- The jobs read the pools as they stand at start, so broad carries replay's v37 trigger refit (after job 722). Each job
+  therefore runs its own current Loop (pure ×1.00, every regime), and C75's rows are read only against its own current Loop
+  and B, not against E88's levels. Each job writes `inputs_sha256.txt`: every donor's trigger, disruption and manifest
+  files at start. Requeued as 795 / 796 after the first submission's C46 arms failed on the prefs path.
