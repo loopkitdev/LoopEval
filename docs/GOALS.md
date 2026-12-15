@@ -101,6 +101,14 @@ burden condition so it can't be met by helping announcers alone.
   measuring it moved the central gain by 1.4 TIR (job 790). Audited across both beds, that is the only
   offender in their history (`runs/2026-12-14-onesetting/extrap_audit.py`): the rest sit a fraction of a
   step out and are left alone.
+- **A difference of threshold-crossings is not a difference.** Paired comparisons survive what absolute
+  levels don't, because a data change that touches both arms cancels in the difference. The exception is
+  a delta *defined by* thresholding a level: the newly-over-4% guard clause applies the 4% test to each
+  arm's absolute t<70 before differencing, so it inherits the level's sensitivity in full — under one
+  perturbation it moved 0.17–0.654 pp where the paired-mean clause moved 0.005 pp. So read any
+  threshold-crossing count as a level statistic, and bound it: 1.62% of broad weight sits within the
+  perturbation of the 4% bar, flips go both ways, and published placements sit clear of the dial top
+  where near-bar donors concentrate (review and algo, 2026-12-15).
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
