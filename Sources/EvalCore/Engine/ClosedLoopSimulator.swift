@@ -286,6 +286,9 @@ extension EvaluationEngine {
         // One-tap entries (frontier, M3 sizing): extra candidate-only carb entries (meal start, tap time, grams). Each is
         // dropped when a carb entry the candidate already sees starts within ±60 min of its meal start. nil = off.
         extraCarbs: [(meal: Date, tap: Date, grams: Double, dated: Date)]? = nil,
+        // Stateless slow RC: the recorded history reaching its whole window before the first step (same export, fetched
+        // further back). Read only by the slow RC; `data` keeps its usual span so nothing else changes. nil = `data`.
+        slowRcPreData: PreloadedData? = nil,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> ClosedLoopSimResult {
         // var: --plant-behavior adds the plant person's Temporary Overrides to its override windows.
@@ -449,10 +452,12 @@ extension EvaluationEngine {
         // Manual boluses (user-initiated) sorted by startDate, for in-loop
         // pass-through into counterfactualDoses.
         var realManualBoluses: [EvalInsulinDose] = []
-        // Thinned announcing (EvalConfig.carbKeepFraction): which logged meals the candidate drops, and the
-        // [from, to] windows whose manual boluses go with them.
+        // Thinned announcing (EvalConfig.carbKeepFraction): which logged meals the candidate drops, and every logged
+        // meal's [first, last] time (start or entry, over its revisions) with whether it is dropped. A manual bolus
+        // inside some meal's window belongs to the nearest such meal and goes only if that meal is dropped, so a kept
+        // meal keeps its own bolus when a dropped one is close by.
         let thinDroppedKeys: Set<String>
-        var thinBolusWindows: [(Date, Date)] = []
+        var thinMeals: [(a: Date, b: Date, dropped: Bool)] = []
         if candidateConfig.carbKeepFraction < 1 || candidateConfig.carbStopAfterDays > 0 {
             func mealKey(_ c: EvalCarbEntry) -> String { c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)) }
             let seed = candidateConfig.carbKeepSeed
@@ -468,17 +473,29 @@ extension EvaluationEngine {
                 dropped.insert(mealKey(c))
             }
             thinDroppedKeys = dropped
-            for c in data.carbs where dropped.contains(mealKey(c)) {
+            var extent: [String: (a: Date, b: Date)] = [:]
+            for c in data.carbs where c.quantity.doubleValue(for: .gram) > 0 {
                 let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)
-                thinBolusWindows.append((a.addingTimeInterval(-candidateConfig.carbThinBolusBeforeMin * 60),
-                                         b.addingTimeInterval(candidateConfig.carbThinBolusAfterMin * 60)))
+                extent[mealKey(c)] = extent[mealKey(c)].map { (Swift.min($0.a, a), Swift.max($0.b, b)) } ?? (a, b)
             }
+            thinMeals = extent.map { (a: $0.value.a, b: $0.value.b, dropped: dropped.contains($0.key)) }
+                .sorted { ($0.a, $0.dropped ? 1 : 0) < ($1.a, $1.dropped ? 1 : 0) }
         } else { thinDroppedKeys = [] }
         func thinKeepsCarb(_ c: EvalCarbEntry) -> Bool {
             thinDroppedKeys.isEmpty || !thinDroppedKeys.contains(c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970)))
         }
+        let thinBolusBefore = candidateConfig.carbThinBolusBeforeMin * 60, thinBolusAfter = candidateConfig.carbThinBolusAfterMin * 60
+        let thinMealList = thinMeals
         func thinKeepsBolus(_ d: EvalInsulinDose) -> Bool {
-            !thinBolusWindows.contains { d.startDate >= $0.0 && d.startDate <= $0.1 }
+            let before = thinBolusBefore, after = thinBolusAfter
+            var nearest: (gap: TimeInterval, dropped: Bool)? = nil
+            for m in thinMealList where d.startDate >= m.a.addingTimeInterval(-before) && d.startDate <= m.b.addingTimeInterval(after) {
+                let gap = d.startDate < m.a ? m.a.timeIntervalSince(d.startDate)
+                    : (d.startDate > m.b ? d.startDate.timeIntervalSince(m.b) : 0)
+                // Nearest meal wins; on a tie the kept meal does (thinMeals lists kept before dropped at equal times).
+                if nearest.map({ gap < $0.gap || (gap == $0.gap && $0.dropped && !m.dropped) }) ?? true { nearest = (gap, m.dropped) }
+            }
+            return !(nearest?.dropped ?? false)
         }
         // REAL IOB at each manual bolus (excluding the bolus itself), for IOB-aware passthrough.
         var realManualBolusRealIOB: [Double] = []
@@ -573,8 +590,16 @@ extension EvaluationEngine {
         let cfActiveStart = counterfactualMode
             ? evalStart.addingTimeInterval(counterfactualBurnInSec)
             : evalStart
+        // The counterfactual dose history holds the recorded doses ending after this; the slow RC seed adds those before.
+        var cfDoseHistoryStart = Date.distantPast
         if counterfactualMode {
-            let warmupStart = evalStart.addingTimeInterval(-activityDuration)
+            // One insulin duration back. When exporting algorithm inputs, back as far as the insulin lookback instead, so
+            // a long-lookback fixture holds the doses behind its whole glucose window from the first cycle (the package
+            // recomputes counteraction, and the slow RC level, from them). Not the default: it moves every early cycle's
+            // counteraction slightly, and every scored replay would differ from its stored stats.
+            let warmupStart = evalStart.addingTimeInterval(-(candidateConfig.algorithmInputExportDir != nil
+                ? Swift.max(activityDuration, candidateConfig.insulinLookbackHours * 3600) : activityDuration))
+            cfDoseHistoryStart = warmupStart
             // Seed with EVERYTHING from real pump up to cfActiveStart so
             // candidate's prediction at cfActiveStart sees a fully-real recent
             // history (pre-warmup + burn-in real pump deliveries).
@@ -873,7 +898,14 @@ extension EvaluationEngine {
         var slowRcResetIdx = 0
         var slowRcHistory: [(t: Date, r: Double, decay: Double)] = []   // stateless form: the residuals in the window
         var slowRcLastIceEnd: Date? = nil                                  // stateless form: the last interval counted
+        var slowRcLastRecompute: Date? = nil                               // stateless form: the last full read of the window
+        var slowRcExcluded = Set<Date>()                                   // stateless form: interval ends a freeze kept out
+        var slowRcNewEnds: [Date] = []                                     // stateless form: intervals this step's read added
         let slowRcGated = !candidateConfig.slowRcGateWindows.isEmpty
+        func slowRcClip(_ x: Double) -> Double {   // the residual clip (B form); identity when slowRcClipMgdl == 0
+            let c = candidateConfig.slowRcClipMgdl, p = candidateConfig.slowRcClipP
+            return c > 0 ? (p > 0 ? x / pow(1 + pow(abs(x) / c, p), 1 / p) : Swift.max(-c, Swift.min(c, x))) : x
+        }
         func slowRcMinAt(_ t: Date) -> Double {
             candidateConfig.slowRcGateWindows.first { $0.start <= t && t < $0.end }?.min ?? candidateConfig.slowRcMin
         }
@@ -1190,6 +1222,53 @@ extension EvaluationEngine {
                 // Cross-cycle sensitive-mode ISF bump (>=1 damp; always safe to apply).
                 let sensModeMult = sensModeOn ? Swift.min(2.0, 1.0 + candidateConfig.sensitiveModeGain * sensModeLevel) : 1.0
                 candidateSensModeMult = sensModeMult
+                // Stateless form: Loop recomputes the level each cycle from its whole window of history, at the scheduled ISF
+                // (LoopAlgorithm.slowRetrospectiveCorrectionLevel): carb absorption observed after an interval revises that
+                // interval's residual, and the level is warm from the first cycle. Read the window here on the first step
+                // and every slowRcRecomputeSec after it; between reads, each new interval is appended as computed live.
+                if slowRcOn && candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral
+                    && (candidateConfig.slowRcRecomputeSec <= 300   // every cycle, however irregular the cycles are
+                        || slowRcLastRecompute.map({ t.timeIntervalSince($0) >= candidateConfig.slowRcRecomputeSec - 1 }) ?? true) {
+                    slowRcLastRecompute = t
+                    var seedConfig = candidateConfig
+                    seedConfig.glucoseLookbackHours = candidateConfig.slowRcWindowSec / 3600
+                    seedConfig.insulinLookbackHours = candidateConfig.slowRcWindowSec / 3600 + Self.slowRcSeedInsulinExtraHours
+                    seedConfig.carbLookbackHours = candidateConfig.slowRcWindowSec / 3600 + Self.slowRcSeedInsulinExtraHours
+                    // The candidate's own doses, and the recorded ones before them (the history before the first step).
+                    let seedDoses = combinedDoses.isEmpty ? data.doses
+                        : (data.doses.filter { $0.endDate <= cfDoseHistoryStart } + combinedDoses).sorted { $0.startDate < $1.startDate }
+                    // Before the data's own span: the recorded glucose and carbs (thinned as the candidate's are), and the
+                    // recorded therapy when the candidate runs the field's.
+                    let hist = slowRcPreData ?? data
+                    let gFirst = candidateSensorSamples.first?.startDate ?? t, cFirst = data.carbs.first?.startDate ?? t
+                    let seedGlucose = hist.glucose.filter { $0.startDate < gFirst } + candidateSensorSamples
+                    let seedCarbs = hist.carbs.filter { $0.startDate < cFirst && thinKeepsCarb($0) } + candidateBuilder.carbs
+                    let seedBuilder = InputWindowBuilder(glucose: seedGlucose, doses: seedDoses, carbs: seedCarbs,
+                                                         therapyTimeline: candidateTherapy == nil && !plantBehavior ? hist.therapyTimeline : candTherapy,
+                                                         config: seedConfig)
+                    if let seedInput = seedBuilder.buildInput(at: t, decisionAnchor: t) {
+                        let seed = candidateEngine.step(EngineStepRequest(
+                            t: t, input: seedInput, config: candidateConfig, therapy: candTherapy,
+                            glucoseMgdl: decisionTimeReplay ? baselineMgdl : counterMgdl,
+                            glucoseSamples: decisionTimeReplay ? simGlucose : counterGlucose,
+                            extraISFMultiplier: sensModeMult, forecastOffsetMgdl: 0, perStepIsfMultByTime: nil,
+                            isfBoostActiveOnly: isfBoostActiveOnly, egpPhysicalDecomposition: egpPhysicalDecomposition,
+                            tddDoses: data.doses, orefPumpHistoryDoses: data.doses))
+                        slowRcHistory.removeAll()
+                        slowRcNewEnds.removeAll()
+                        let previousEnd = slowRcLastIceEnd
+                        for x in Self.slowRcResiduals(effects: seed.prediction.effects, input: seedInput,
+                                                      absorption: candidateConfig.carbAbsorptionModel.model,
+                                                      now: loopEvalPredictionStart(t: t, glucose: seedInput.glucose, config: candidateConfig),
+                                                      window: candidateConfig.slowRcWindowSec) {
+                            slowRcLastIceEnd = x.end
+                            if slowRcExcluded.contains(x.end) { continue }
+                            if previousEnd.map({ x.end > $0 }) ?? false { slowRcNewEnds.append(x.end) }
+                            slowRcHistory.append((x.end, slowRcClip(x.r), exp(-x.duration / candidateConfig.slowRcTauSec)))
+                        }
+                        slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
+                    }
+                }
                 let slowRcRaw = candidateConfig.slowRcIntegral ? exp(slowRcLevel) : 1.0 - candidateConfig.slowRcGain * slowRcLevel
                 let slowRcMult = slowRcOn
                     ? Swift.max(slowRcGated ? slowRcMinAt(t) : candidateConfig.slowRcMin, Swift.min(candidateConfig.slowRcMax, slowRcRaw))
@@ -1529,14 +1608,21 @@ extension EvaluationEngine {
                     || (candidateConfig.slowRcQuietSec > 0 && slowRcLastRise.map { t.timeIntervalSince($0) < candidateConfig.slowRcQuietSec } == true)
                 let resets = candidateConfig.slowRcResets
                 while slowRcResetIdx < resets.count && resets[slowRcResetIdx] <= t { slowRcLevel = 0; slowRcResetIdx += 1 }
+                if slowRcOn && slowRcFeed.isFinite && slowRcFrozen, let end = slowRcLastIceEnd { slowRcExcluded.insert(end) }
+                // A freeze keeps out the intervals this step's read added (it read them before the freeze was known), from
+                // the next step on.
+                if slowRcOn && slowRcFrozen && !slowRcNewEnds.isEmpty {
+                    let out = Set(slowRcNewEnds)
+                    slowRcExcluded.formUnion(out)
+                    slowRcHistory.removeAll { out.contains($0.t) }
+                    slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
+                }
+                slowRcNewEnds.removeAll()
                 if slowRcOn && slowRcFeed.isFinite && !slowRcFrozen {
-                    let c = candidateConfig.slowRcClipMgdl
-                    let p = candidateConfig.slowRcClipP
-                    let r = c > 0 ? (p > 0 ? slowRcFeed / pow(1 + pow(abs(slowRcFeed) / c, p), 1 / p)
-                                           : Swift.max(-c, Swift.min(c, slowRcFeed))) : slowRcFeed
+                    let r = slowRcClip(slowRcFeed)
                     if candidateConfig.slowRcWindowSec > 0 && !candidateConfig.slowRcIntegral {
                         // Stateless form: the EWMA of the window's residuals, from 0 at its start.
-                        slowRcHistory.append((t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec)))
+                        slowRcHistory.append((slowRcLastIceEnd ?? t, r, exp(-slowRcFeedDuration / candidateConfig.slowRcTauSec)))
                         let from = slowRcHistory.firstIndex { t.timeIntervalSince($0.t) < candidateConfig.slowRcWindowSec } ?? slowRcHistory.count
                         slowRcHistory.removeFirst(from)
                         slowRcLevel = slowRcHistory.reduce(0.0) { $1.decay * $0 + (1.0 - $1.decay) * $1.r }
@@ -3529,6 +3615,36 @@ extension EvaluationEngine {
             if samples[mid].startDate <= t { lo = mid } else { hi = mid - 1 }
         }
         return lo
+    }
+
+    /// Doses read for the slow RC seed beyond its glucose window, hours: the insulin acting at the window's start.
+    public static let slowRcSeedInsulinExtraHours = 8.0
+
+    /// The slow RC residuals as LoopAlgorithm.slowRetrospectiveCorrectionLevel reads them: each counteraction interval
+    /// ending within `window` before `now`, less the dynamic carb effect over the 5-min carb step ending at or before its
+    /// end, as change per 5 min. `input` must hold the carbs that explain the window.
+    static func slowRcResiduals(effects: LoopAlgorithmEffects<EvalCarbEntry>, input: PredictionInput,
+                                absorption: CarbAbsorptionComputable, now: Date, window: TimeInterval)
+        -> [(end: Date, r: Double, duration: TimeInterval)] {
+        let unit = LoopUnit.milligramsPerDeciliter
+        let carbEffects = effects.carbStatus.dynamicGlucoseEffects(
+            from: now.addingTimeInterval(-window - 300), carbRatios: input.carbRatio,
+            insulinSensitivities: input.sensitivity, absorptionModel: absorption)
+        var out: [(end: Date, r: Double, duration: TimeInterval)] = []
+        var k = carbEffects.startIndex
+        for ice in effects.insulinCounteraction where now.timeIntervalSince(ice.endDate) < window && ice.endDate <= now {
+            let duration = ice.endDate.timeIntervalSince(ice.startDate)
+            guard duration > 0 else { continue }
+            while k + 1 < carbEffects.endIndex && carbEffects[k + 1].startDate <= ice.endDate.addingTimeInterval(1) { k += 1 }
+            var carb = 0.0
+            if k > carbEffects.startIndex && carbEffects[k].startDate <= ice.endDate.addingTimeInterval(1) {
+                carb = carbEffects[k].quantity.doubleValue(for: unit) - carbEffects[k - 1].quantity.doubleValue(for: unit)
+            }
+            let change = ice.effect.quantity.doubleValue(for: unit)
+            guard change.isFinite, carb.isFinite else { continue }
+            out.append((ice.endDate, (change - carb) * 300 / duration, duration))
+        }
+        return out
     }
 
     /// Merge two sorted dose arrays in O(N+M).

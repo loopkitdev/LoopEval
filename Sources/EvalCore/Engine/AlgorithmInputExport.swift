@@ -69,6 +69,8 @@ extension EvaluationEngine {
 
         let glucose: [[String: Any]] = input.glucose.map { g in
             var o: [String: Any] = ["date": ds(g.startDate), "value": g.quantity.doubleValue(for: mg)]
+            // Counteraction pairs only readings of one provenance: a backfilled reading's differs, so it must travel too.
+            if g.provenanceIdentifier != FixtureGlucoseSample.defaultProvenanceIdentifier { o["provenanceIdentifier"] = g.provenanceIdentifier }
             if g.isDisplayOnly { o["isDisplayOnly"] = true }
             if g.wasUserEntered { o["wasUserEntered"] = true }
             return o
@@ -146,8 +148,10 @@ extension EvaluationEngine {
             root["experiments"] = (gr ? ["guardAndRunway"] : []) + (slowRC ? ["slowRetrospectiveCorrection"] : [])
         }
         if gr {
-            // The package's depth is min(1, 6.7 / baseline); a missing baseline is full depth.
-            if config.sigmaBandK < 1 { root["volatilityBaseline"] = 6.7 / config.sigmaBandK }
+            // The package's depth is min(1, 6.7 / baseline). Always pass the baseline the engine's depth stands for
+            // (6.7 at full depth), as deployed Loop passes the person's four-week one: left out, the package computes
+            // one from the fixture's own glucose whenever that holds a day, which is not the engine's depth.
+            root["volatilityBaseline"] = 6.7 / Swift.max(config.sigmaBandK, 1e-9)
         }
         let curve = prediction.glucose.map { $0.quantity.doubleValue(for: mg) }
         func num(_ x: Double?) -> Any { x.flatMap { $0.isFinite ? $0 : nil } ?? NSNull() }

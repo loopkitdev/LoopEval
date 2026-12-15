@@ -624,6 +624,12 @@ public struct EvalConfig: Codable, Sendable {
     /// Slow RC, stateless form: the level is the EWMA of only the residuals of the last this-many seconds, started from 0,
     /// as a recompute from that much history gives (0 = unbounded, the running EWMA). Set post-construction.
     public var slowRcWindowSec: TimeInterval = 0
+    /// Slow RC, stateless form: how often the level is recomputed from the whole window, seconds (LoopAlgorithm does it
+    /// every cycle: 300). Between recomputes each new interval is appended as computed live. Set post-construction.
+    public var slowRcRecomputeSec: TimeInterval = 300
+    /// How far back the input carries carb entries, hours (default 8, the dosing window). A fixture exported for the
+    /// package's slow RC level needs the carbs that explain its whole glucose window. Set post-construction.
+    public var carbLookbackHours: Double = 8
     /// Slow RC timing gate: inside a window the lower clamp is the window's min. Set post-construction.
     public var slowRcGateWindows: [SlowRcGateWindow] = []
     /// Slow RC: the level returns to 0 at each of these times. Set post-construction.

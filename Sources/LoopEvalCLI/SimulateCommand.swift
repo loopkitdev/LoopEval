@@ -274,6 +274,7 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcQuietSec = loopExperiments.candidateSlowRcQuietMin * 60
         candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
         candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
+        candidateConfig.slowRcRecomputeSec = candidateSlowRcRecomputeMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
@@ -473,6 +474,8 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.oapsAfScheduleCSV = (try? String(contentsOfFile: afc, encoding: .utf8)) ?? nil
         }
         candidateConfig.insulinLookbackHours = insulinLookbackHours
+        candidateConfig.carbLookbackHours = carbLookbackHours
+        baselineConfig.carbLookbackHours = carbLookbackHours
         // RC/momentum absolute windows (how far back / how far forward). nil ⇒ deployed defaults.
         candidateConfig.momentumProjectionMinutes = candidateMomentumProjectionMin
         candidateConfig.momentumDataIntervalMinutes = candidateMomentumLookbackMin
@@ -515,6 +518,16 @@ struct SimulateCommand: AsyncParsableCommand {
 
         printStderr("Fetching data... ")
         var data = try await engine.prefetchData(for: interval, config: baselineConfig)  // swiftlint:disable:this let_var_whitespace
+        // The stateless slow RC reads its whole window of history before the first step: the same data fetched that far
+        // back, for it alone. Data starts insulinLookbackHours (+3 h) before interval.start; the first step is
+        // evalWarmupHours after it.
+        var slowRcPreData: PreloadedData? = nil
+        let slowRcBack = candidateSlowRcWindowMin / 60 + EvaluationEngine.slowRcSeedInsulinExtraHours - candidateConfig.evalWarmupHours
+        if candidateSlowRcWindowMin > 0 && slowRcBack > baselineConfig.insulinLookbackHours {
+            var fetchConfig = baselineConfig
+            fetchConfig.insulinLookbackHours = slowRcBack
+            slowRcPreData = try await engine.prefetchData(for: interval, config: fetchConfig)
+        }
         printStderr("done\n")
 
         // CONTROLLER insulin-model override. The controller's belief lives in two
@@ -912,6 +925,7 @@ struct SimulateCommand: AsyncParsableCommand {
             entryGate: entryGate,
             needsRule: needsRule,
             extraCarbs: extraCarbs,
+            slowRcPreData: slowRcPreData,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()

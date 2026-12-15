@@ -93,6 +93,9 @@ struct SimulateModeFlags: ParsableArguments {
     @Option(name: .long, help: "Hours of insulin (dose) history fed to the controller each step. Default 16. oref needs ≥24h to compute IOB (DIA up to ~9h), autosens, and TDD (Dynamic ISF) — raise to 24+ for a faithful OpenAPS replay. Loop is ~insensitive beyond its DIA.")
     var insulinLookbackHours: Double = 16.0
 
+    @Option(name: .long, help: "Hours of carb entries fed to the controller each step (both arms). Default 8. With --export-algorithm-inputs for the package's slow RC level, set it to cover the glucose lookback plus absorption (e.g. 80 for 72 h), so the fixture holds the carbs that explain its glucose window.")
+    var carbLookbackHours: Double = 8.0
+
     @Option(name: .long, help: "CGM stale-data guard (minutes). Loop refuses to issue a new dose when the latest glucose is older than its inputDataRecencyInterval (15min). The sim's per-step dose path bypasses that guard, so set this to 15 to apply it: at any step where the latest CGM sample is older than N minutes, the sim makes NO dose adjustment (candidate and baseline keep delivering scheduled basal — unlike a pump outage, basal still flows during a CGM gap). 0 = disabled (legacy behavior; dose on stale data). Single missed samples (~10min) stay under 15min and are 'paved over'; 2+ missed samples cross the threshold and are treated as a gap.")
     var cgmStaleGuardMin: Double = 0
 }
@@ -577,6 +580,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Slow RC, stateless form: EWMA over only the last this-many minutes of residuals, from 0 (default 0 = unbounded).")
     var candidateSlowRcWindowMin: Double = 0
 
+    @Option(name: .long, help: "Slow RC, stateless form: recompute the level from the whole window every this-many minutes (default 5 = every cycle, as LoopAlgorithm does). Between recomputes each new interval is appended as computed live.")
+    var candidateSlowRcRecomputeMin: Double = 5
+
     @Option(name: .long, help: "Slow RC timing gate: JSON {\"windows\": [{\"start\", \"end\", \"min\"}], \"resets\": [ISO dates]}. Inside a window the multiplier's lower clamp is that window's min, outside it --candidate-slow-rc-min; at each reset the level returns to 0 (a user switching the adjustment off).")
     var candidateSlowRcGateJson: String?
 
@@ -933,6 +939,7 @@ extension SimulateCommand {
     var candidateCounterfactualBurnInHours: Double { get { mode.candidateCounterfactualBurnInHours } set { mode.candidateCounterfactualBurnInHours = newValue } }
     var glucoseLookbackHours: Double { get { mode.glucoseLookbackHours } set { mode.glucoseLookbackHours = newValue } }
     var insulinLookbackHours: Double { get { mode.insulinLookbackHours } set { mode.insulinLookbackHours = newValue } }
+    var carbLookbackHours: Double { get { mode.carbLookbackHours } set { mode.carbLookbackHours = newValue } }
     var cgmStaleGuardMin: Double { get { mode.cgmStaleGuardMin } set { mode.cgmStaleGuardMin = newValue } }
     // Deployed system (the donor's Loop; both arms)
     var insulinType: String { get { deployment.insulinType } set { deployment.insulinType = newValue } }
@@ -1063,6 +1070,7 @@ extension SimulateCommand {
     var candidateSlowRcPostlowFreezeMin: Double { get { loopExperiments.candidateSlowRcPostlowFreezeMin } set { loopExperiments.candidateSlowRcPostlowFreezeMin = newValue } }
     var candidateSlowRcScheduleFeed: Bool { get { loopExperiments.candidateSlowRcScheduleFeed } set { loopExperiments.candidateSlowRcScheduleFeed = newValue } }
     var candidateSlowRcWindowMin: Double { get { loopExperiments.candidateSlowRcWindowMin } set { loopExperiments.candidateSlowRcWindowMin = newValue } }
+    var candidateSlowRcRecomputeMin: Double { get { loopExperiments.candidateSlowRcRecomputeMin } set { loopExperiments.candidateSlowRcRecomputeMin = newValue } }
     var candidateSlowRcGateJson: String? { get { loopExperiments.candidateSlowRcGateJson } set { loopExperiments.candidateSlowRcGateJson = newValue } }
     var candidateSlowRcNeeds: Bool { get { loopExperiments.candidateSlowRcNeeds } set { loopExperiments.candidateSlowRcNeeds = newValue } }
     var candidateSlowRcLowShrink: Double { get { loopExperiments.candidateSlowRcLowShrink } set { loopExperiments.candidateSlowRcLowShrink = newValue } }

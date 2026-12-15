@@ -35,3 +35,27 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - write a dated `TRIGGER_REFIT_<date>.md` / `.csv` with checksums beside the exports;
    - tell the fitter before refitting;
    - from the next refit on, record `fitAt` / `source` inside the file.
+
+4. **The replay's under-dispersion is not the body ISF level (2026-12-14, TIDEPOOL-300).** On the calibration
+   people's settings edits (322 events, 228 people), a body 25 % more sensitive than the calculated one widens
+   the predicted ΔTIR spread only from 0.40 to 0.45 of the placebo-netted reference, with r flat at about 0.36.
+   The schedule ISF body overstates low-side change (Δt<70 ref~pred 0.75 → 0.39). The body ISF default stays
+   (Pete, 2026-11-17). With lesson 1, what is left is behavior. Evidence: `runs/2026-12-14-replay-predboard/`
+   (score_isf{sched,125}_cal.log).
+
+5. **Check the export before blaming the engine (2026-12-14, TIDEPOOL-303/304).** Review ran
+   `--export-algorithm-inputs` fixtures through shipped LoopAlgorithm. It found the engine's slow RC level
+   closer to 1 by up to 0.19, a band that guarded harder on one volatile donor, and a cold start. Two of
+   the three were the fixture's fault:
+   - **Carbs.** A 72 h glucose fixture carried 8 h of carbs (the dosing window). The package counted the
+     other meals' rises as unexplained. With the carbs in (`--carb-lookback-hours 80`), the engine and the
+     package agree.
+   - **Volatility baseline.** At full band depth the fixture wrote none, so the package computed one from
+     the fixture's 72 h of glucose instead of the person's four weeks. The export now always writes it.
+   - **Provenance.** Backfilled readings carry another provenance, and counteraction never pairs readings
+     across provenances. The fixture dropped the field; the export now writes it.
+   The engine's real gaps were a cold start (level 0 at the first step, where Loop has 72 h) and the live
+   carb effect: Loop recomputes the window every cycle, so carb absorption observed later revises earlier
+   residuals. The engine now does the same (`--candidate-slow-rc-recompute-min`, default 5 = every cycle).
+   Against the package on d08 and h12, from the first cycle: max |Δmult| 5e-13, no dose differs (2,272
+   cycles). Exact recompute costs about 3.6× per slow RC replay. Evidence: `runs/2026-12-14-slowrc-feed/`.
