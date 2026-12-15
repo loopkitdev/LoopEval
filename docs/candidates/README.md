@@ -6155,3 +6155,25 @@ through at one setting.
   as do its t<54 numbers, on 1–2 people out of 21.
 - **Evidence:** `runs/2026-12-15-adaptive-additive/`: `score_e86.txt`, `stats_e86.csv`, `traits.json`, `partial_e86.txt`,
   `paired_e86.txt`, `worst_e86.txt`, `788_adaptive_additive.sh`.
+
+## E87 · Loop Adaptive with its background rate unscaled: the people it under-doses (planned)
+adaptive (2026-12-15, TIDEPOOL-109). Status **planned**. Registered before it runs.
+- **Why.** At one setting, about 1 in 5 people lose more than 2 TIR against current Loop on every body (reduction lesson
+  32). They are the people current Loop runs tight. At matched lows they are still behind current Loop's dial: median −0.6
+  on replay, −1.2 / −2.0 on the generator against gr2's dial (`runs/2026-12-15-adaptive-losers/matched.txt`). On additive
+  they get 4–5 U/day less than current Loop, in every block of the day, mostly in flat glucose at 100–140 and above 180. That
+  is a background-level gap, not a correction gap (`gap_shape.txt`). The background rate is 0.9 × the history median
+  automatic rate × s, and those two factors cover about 3 U/day of it.
+- **Candidate "ub" (input side, no LoopAlgorithm change):** the background rate set to 1.0 × the history median automatic
+  rate, without the dial or m. TDD keeps s = clip(g · m_i, 0.5, 1.6); everything else is as in E86.
+- **Order:** additive first (E86's run dir, history, seeds and engine `pin-923ab103`), then the ICE generator, then replay,
+  each only if the one before passes.
+- **Arms on additive:** ub at g 0.60–1.40 × own / half / no entries, plus current Loop on the insulin-needs dial ×0.70 /
+  0.80 / 0.90 / 1.10 with own entries (the matched-lows reference; ×1.00 is E86's). Job 789, minutes.
+- **Bar.** Each candidate is at its own one setting under the shared scorer:
+  1. Losers (own-entry CGM TIR more than 2 below current Loop) fall by at least a third against E86's Loop Adaptive.
+  2. E86's losers at matched lows (current Loop's needs dial at the candidate's t<70): median ≥ 0.
+  3. Everyone else at matched lows: median falls by no more than 0.5 against E86's Loop Adaptive. A fix for 1 in 5 that
+     costs the other 4 is not a fix.
+  4. The burden condition and the guard hold in every group.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/` (`flags_ub.py`, `789_adaptive_additive_ub.sh`, `score_e87.py`).

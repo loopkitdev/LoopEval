@@ -4562,3 +4562,46 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     background responds to falling glucose with insulin on board. Compare its teacher-forced output against the
     field ICE at post-bolus states (glucose falling, IOB above the person's median, 30–90 min after a bolus). The
     question is whether the taper is missing from training itself or appears only in rollout.
+    **Teacher-forced calibration: the taper is learned; the late ICE appears in rollout (2026-12-14, simbox job 757).**
+    tfprofile.py runs mu trainings 0 and 1 on 80 trained people, teacher-forced over 60 days, reading the last 28.
+    It compares the one-step predicted mean with the realized field ICE in states defined only by inputs (glucose
+    band × trend, and glucose band × time since the last bolus). Person-weighted, predicted − realized, mg/dL/h,
+    trainings 0 / 1:
+
+    | Glucose | Falling >2 mg/dL/min | Falling 1–2 | Flat | 30–90 min after bolus | 90–180 min after bolus |
+    |---|---|---|---|---|---|
+    | 70–90 | +5.4 / +4.0 | +2.4 / +1.4 | +1.1 / +0.2 | −1.1 / −1.9 | +1.6 / +0.7 |
+    | 90–120 | +4.2 / +3.9 | +2.9 / +2.8 | +0.8 / +0.6 | −0.6 / −0.5 | +2.4 / +2.0 |
+    | 120–180 | +5.2 / +5.6 | +2.3 / +2.7 | +0.2 / +0.5 | −1.0 / −0.6 | +0.4 / +0.8 |
+
+    On real inputs mu is calibrated to within about ±3 mg/dL/h almost everywhere above 70. It is +4 to +6 high
+    only when glucose falls fast. Below 70 it is 5–11 low, which leans toward fewer lows, not more. A 6-person
+    smoke run had suggested a post-bolus timing error of −14 to +9; at 80 people that shrinks to −2 to +2.
+    Aligned to field low starts (833 post-bolus starts, 69 people), the teacher-forced prediction stays at 38–47
+    from −45 to 0 min while field ICE falls to 11–15. That gap is mostly selection: choosing steps before a low
+    picks realized dips a one-step mean cannot foresee. Comparing rollout to field, both realized and both selected,
+    gives 51 vs 23 at −15. So the excess late ICE is a rollout effect: mu's own history (sampled ICE fed back, the
+    persistence s ≈ 0.73 of L265) carries the rise on, where real inputs would have pulled it down. The training-side
+    remedy this points to is exposure-bias training (multi-step or scheduled-sampling loss on the background
+    stream), not a target or label change. Next, a check before registering it: are rollout states in the hour
+    before post-bolus lows in-distribution by the binned inputs? If they are, rollout ICE exceeding teacher-forced
+    ICE in the same bins points at the hidden recurrent state; if the inputs themselves are off-support, the plant
+    or behavior heads put it there.
+    **Rollout vs field in the same visible states (mu at gain 1.0, training 1, 336 pre windows; rollbins.py).**
+    Person-weighted ICE and insulin activity by glucose band × trend, below 180:
+
+    | Glucose, trend | ICE field / mu, mg/dL/h | Insulin activity field / mu, U/h |
+    |---|---|---|
+    | 70–180, falling >2 mg/dL/min | −34 to −38 / +6 to +10 | 2.2–2.6 / 2.8–3.0 |
+    | 70–180, falling 1–2 | 4–14 / 22–26 | 1.8–2.1 / 2.1–2.3 |
+    | 70–180, flat or rising | within ±15 | within ±0.2 |
+    | <70, after a bolus (30–180 min) | 67 / 93–95 | |
+
+    Teacher-forced, mu is calibrated in these bins (+4 to +6 when falling fast). In rollout, though, falls and lows
+    are reached by another route: more insulin acting while ICE is still positive. In the field, a fall comes mostly
+    with ICE itself dropping below zero. Because trend = ICE − insulin effect, a bin test cannot say whether the extra
+    insulin is the controller answering mu's late rise or the rise being held up by mu's fed-back history.
+    Both readings put the fix in the closed loop, not in the one-step fit. The next test separates them. Rerun a
+    rollout with the generator's ICE frozen to its own sampled path: an open-loop replay of mu's generated ICE through
+    the same controller. If the lows remain, the insulin response to the generated ICE shape is the cause. If they
+    go, the cause is the generator answering the controller.
