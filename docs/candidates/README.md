@@ -6085,3 +6085,36 @@ regimes (stop, partial, full) could bind. This entry places them again under the
   over current Loop; no entries 65.32. The burden condition is met: +2.60 [+1.45, +3.69]. Review's 70.78 (+4.84) was g 0.846,
   where only the stress regimes bind; at that setting no-entry t<70 is 1.45 against 1.44.
 - Evidence: `runs/2026-12-12-perregime/goals_rule_c66_e83.txt` (all 29 rows).
+
+## E86 · Loop Adaptive single g on the additive sim (tier C): burden condition and per-group guard (planned)
+adaptive (2026-12-15, TIDEPOOL-109). Status **planned**. Registered before it runs. It is the third body for E78's one-setting
+result, after replay (E78) and the ICE generator (E84). It is also the suite's tier C, which Loop Adaptive has not yet been
+through at one setting.
+- **Bed:** the additive reference nr5, i.e. the code's defaults: `patient_sim.cohort --n 112 --days 14 --seed0 1000
+  --enable rc_own`, one draw, paired arms. Engine `pin-923ab103`, built from main 923ab103 (LoopAdaptiveController params
+  372fa0c8 plus the TIDEPOOL-282 plant fix). The analysis tree is frozen at 923ab103.
+- **History:** each virtual person's Loop Adaptive inputs come from the current-Loop own-entries arm over days 3–14, with
+  the donors' recipe:
+  - TDD and background rate × 0.9;
+  - set point = mean CGM clipped to 120–140;
+  - prior TIR and t<70 for the per-person scale.
+  The people are stationary, so this stands in for the 14 days before the window (reduction lesson 6), but it is not held
+  out.
+- **Arms:** current Loop (each person's deployed controller, `rc_own`) and per-person Loop Adaptive (E77's rule, gr's
+  guard/runway) at g 0.60 / 0.80 / 1.00 / 1.20 / 1.40.
+- **Regimes:** `announce_mult` 1 / 0.5 / 0. Each meal or snack entry and its bolus are dropped with probability 1 − a, on
+  their own random stream. Eating is unchanged; corrections and rescues stay. A kept meal keeps its bolus, so replay's
+  thinning artifact (handoff 923ab103) does not arise here.
+- **Scoring:** the shared one-setting scorer (`loopeval_analysis.one_setting`, GOALS rule).
+  - Unweighted. Stress groups come from each person's entered share of meals and snacks in the history arm.
+  - CGM is the headline; true glucose is reported beside it.
+  - Report central, no entries and the stress mix, each with TIR, t<70, t<54 and newly over 4 %, plus the binding group
+    and the burden condition.
+- **Reading:**
+  - The claim holds on this body if the burden condition is met and the guard holds in every group at the one setting.
+  - Additive's known limit applies: per unit delivered, the twins move 0.63 of the field's glucose, so rank on this body
+    and read the magnitude as a lower bound.
+  - If partial binds here too, check whether its people are again the high-running, rarely-low group (reduction lesson 31).
+- **Cost:** job 787 on pete-simbox. Phase 1 is 112 runs; phase 2 is 17 arms × 112 in one pool of 187 slots. About 6 h.
+- **Evidence:** `runs/2026-12-15-adaptive-additive/` (`787_adaptive_additive.sh`, `traits.py`, `flags.py`, `score_e86.py`;
+  the smoke arms `smoke_*`, 3 people × 5 days).
