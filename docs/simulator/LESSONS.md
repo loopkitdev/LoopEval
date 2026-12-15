@@ -128,3 +128,33 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
    cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
    not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
+
+9. **A coincidence on one cycle is not a hypothesis, and an observable can be observably irrelevant
+   (2026-12-15, TIDEPOOL-105).** A donor's DTR forecast residual was chased through three hypotheses in a
+   day; all three died, and the way each died is the lesson.
+   **Carbs.** The field's forecast ran 430-520 min on the cycles with the largest rise, in clusters that
+   each ended at one wall-clock minute. A fixed absorption end is *consistent* with carbs, but the field
+   records `carbsOnBoard` directly and it was 0 in every such window, with its COB blocks matching the
+   export's carb entries to within 4 min. A shape consistent with a mechanism is not evidence for it when
+   the mechanism is recorded.
+   **IOB.** On the single worst cycle our net IOB was 2.71x smaller than the field's and our forecast rise
+   was 2.71x smaller - two decimal places, from the quantity the forecast is built on. Over 425 matched
+   cycles the correlation between those two ratios was **-0.036**, and the IOB difference explained -11%
+   of the ten worst residuals, the wrong sign. One cycle has no degrees of freedom; a ratio agreeing there
+   costs nothing to produce.
+   **Forecast length.** Loop's prediction runs to the end of its longest live effect, so its length is an
+   observable, and ours was shorter. It contributed **+0.00 mg/dL on average and 1.0 mg/dL at worst** across
+   425 cycles, because the whole discrepancy accrued inside the *shared* horizon: the field ran longer in
+   only 9 of 425 cycles and its median horizon was shorter than ours. **An input gap can be real, worth
+   fixing, and on no path to the residual being chased** - here a dropped `expectedDuration` (present on
+   946 of 1,011 basal records, always 30 min, beside a truncated actual) is a genuine fidelity gap that
+   explains none of this.
+   What ended the thread was a distribution rather than a mechanism: median per-step error 1.46 mg/dL and
+   median eventual 2.00, with 9 of 425 cycles (2.1%) over 20 mg/dL in two clusters and the sign balanced
+   207/218. The donor was a good forecast match with a small tail, and the "late-horizon residual" framing
+   came from reading the ten worst cycles as a bias. **Rank worst-case first, but read the distribution
+   before naming the cause** - the ten worst sharing a sign is a property of a tail, not of a donor.
+   The cheap confirmation that cost 8 s: re-running the same DTR under standard, integral and clamped
+   integral RC showed standard winning 2.6x on every statistic, which *confirmed* the recorded config
+   instead of leaving it as a suspect. A mode screen is worth running even when the expected answer is
+   "already correct", because the alternative is carrying it as an open possibility.
