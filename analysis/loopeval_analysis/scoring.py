@@ -20,47 +20,26 @@ import numpy as np
 import pandas as pd
 
 
-# --- Magni risk index -------------------------------------------------------------------------
-# Magni et al., "Model Predictive Control of Type 1 Diabetes: An In Silico Trial" (JDST 2007).
-#     r(g) = 10 * f(g)^2,  f(g) = 3.5506 * [ (ln g)^0.8353 - 3.7932 ],  g in mg/dL
-# A single asymmetric risk scalar: one number that prices hypo and hyper on a common scale, so a
-# candidate does not have to be judged by trading two axes against each other.
+# --- Kovatchev blood-glucose risk: LBGI / HBGI ----------------------------------------------
+# Kovatchev et al., "Symmetrization of the blood glucose measurement scale and its applications"
+# (Diabetes Care 1997):  f(g) = 1.509 * [ (ln g)^1.084 - 5.381 ],  r(g) = 10 * f(g)^2,  g in mg/dL.
+# f is zero at 112.5 mg/dL and r(70) = r(180) = 7.8, so the scale's two halves meet the edges of
+# the 70-180 range at equal risk. LBGI is the mean of r over samples with f < 0 (0 elsewhere),
+# HBGI the same over f > 0; both are means over ALL samples, so they pool and bootstrap like a %.
+# Report them as two axes beside TIR and t<70. Never sum them into one ranking scalar (BGRI):
+# a sum lets lows be traded for highs (AGENTS.md: a win on one that costs the other is no win).
 #
-# MEASURED properties of these constants (verify_magni() below re-checks them at import-time cost
-# nothing; they are asserted in the tests rather than trusted from memory):
-#   * the minimum is at g = 138.9 mg/dL, NOT ~112 as the Kovatchev risk function's is. This is a
-#     real and consequential difference: r(100) = 5.67 exceeds r(180) = 3.47, so Magni scores a
-#     BG of 100 as RISKIER than 180. Anyone reading a Magni delta must know that the index prefers
-#     running higher than a TIR-centred view does.
-#   * it is hypo-weighted, which is why it suits this project: an equal excursion below the minimum
-#     costs 1.8x (+/-40 mg/dL), 2.6x (+/-60) and 3.7x (+/-80) more than the same excursion above.
-#   * reference values: r(40)=84.3, r(54)=48.0, r(70)=25.0, r(180)=3.5, r(250)=17.6, r(400)=56.3.
-#
-# Below 20 / above 600 mg/dL the CGM is clamped anyway; the input is clipped there so a floored 40
-# or a ceilinged 400 cannot produce a spurious spike (see AGENTS.md on interval censoring).
-MAGNI_MIN_BG = 138.9          # where r(g) = 0, measured not assumed
+# Input is clipped to the CGM reporting range 40-400 so a simulated low at 30 scores like the
+# field's floored 40 (the counterfactual is not floored; AGENTS.md traps).
+# Reference values: r(40) 36.4, r(54) 18.5, r(70) 7.8, r(100) 0.5, r(180) 7.7, r(250) 22.4, r(400) 57.0.
+RISK_ZERO_BG = 112.5
 
-def magni_risk(bg):
-    """Per-sample Magni risk. Accepts a scalar, ndarray or Series; returns the same shape."""
-    g = np.clip(np.asarray(bg, dtype=float), 20.0, 600.0)
-    f = 3.5506 * (np.log(g) ** 0.8353 - 3.7932)
+def bg_risk(bg):
+    """Per-sample (low_risk, high_risk), each >= 0 and at most one non-zero. Accepts scalar or array."""
+    g = np.clip(np.asarray(bg, dtype=float), 40.0, 400.0)
+    f = 1.509 * (np.log(g) ** 1.084 - 5.381)
     r = 10.0 * f * f
-    if isinstance(bg, pd.Series):
-        return pd.Series(r, index=bg.index, name="magni")
-    return r
-
-
-def verify_magni() -> dict:
-    """Re-derive the documented properties from the constants. Used by the tests and safe to call."""
-    g = np.arange(20.0, 600.01, 0.05)
-    r = magni_risk(g)
-    out = {"argmin_bg": float(g[r.argmin()]), "min_risk": float(r.min())}
-    for x in (40, 54, 70, 100, 180, 250, 400):
-        out[f"r{x}"] = float(magni_risk(x))
-    m = out["argmin_bg"]
-    for d in (40, 60, 80):
-        out[f"asym{d}"] = float(magni_risk(m - d) / magni_risk(m + d))
-    return out
+    return np.where(f < 0, r, 0.0), np.where(f > 0, r, 0.0)
 
 
 def exclusion_mask(index: pd.DatetimeIndex,
@@ -175,7 +154,7 @@ def score_counterfactual(trace_path: str,
 def outcome_stats(bg: pd.Series,
                   exclude: Optional[pd.Series] = None,
                   dt_min: float = 5.0) -> dict:
-    """TIR / time-in-band / AUC / mean on `bg`, dropping `exclude`==True samples."""
+    """TIR / time-in-band / AUC / mean / LBGI / HBGI on `bg`, dropping `exclude`==True samples."""
     bg = bg.dropna()
     if exclude is not None:
         keep = ~exclude.reindex(bg.index).fillna(False)
@@ -184,6 +163,7 @@ def outcome_stats(bg: pd.Series,
     if n == 0:
         return {}
     tp = lambda m: m.mean() * 100
+    lo, hi = bg_risk(bg.to_numpy())
     auc_below = lambda thr: ((thr - bg).clip(lower=0).sum() * dt_min) / 60.0
     auc_above = lambda thr: ((bg - thr).clip(lower=0).sum() * dt_min) / 60.0
     return {
@@ -193,6 +173,7 @@ def outcome_stats(bg: pd.Series,
         "t180": tp(bg > 180), "t250": tp(bg > 250),
         "auc70": auc_below(70), "auc54": auc_below(54), "auc180": auc_above(180),
         "mean": bg.mean(), "min": bg.min(), "std": bg.std(),
+        "lbgi": float(lo.mean()), "hbgi": float(hi.mean()),
     }
 
 
