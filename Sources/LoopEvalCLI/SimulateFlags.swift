@@ -831,6 +831,10 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     var candidatePlateauUamMinutes: Double = 0
     @Option(name: .long, help: "Experiment: plateau UAM gain on the projected appearance rate. Default 1.")
     var candidatePlateauUamGain: Double = 1
+    @Option(name: .long, help: "Experiment C75: fade retrospective correction's carry of an unexplained rise, oref-UAM style. fade = while the rise decelerates, cap RC's carry by a projection decaying at the observed deceleration (never raises the forecast); full = replace RC's carry by that projection whenever the unexplained rate is positive (can add; the positive-RC gate is re-applied to it). Acts on whichever RC the arm runs, integral RC included. Rates assume 5-min intervals, so they lean high across CGM gaps. Default off.")
+    var candidateFadeRise: String = "off"
+    @Option(name: .long, help: "Experiment C75: longest fade of --candidate-fade-rise, minutes (default 180).")
+    var candidateFadeRiseMaxMinutes: Double = 180
 
     @Option(name: .long, help: "sigma-band BASELINE (mg/dL per 5 min): widen by k*max(0, sigma5 - baseline) instead of k*sigma5. Set to the donor's own median sigma5 so the band is zero in their typical state and carries no per-donor level offset. 0 = original absolute-sigma behaviour.")
     var candidateSigmaBandBaseline: Double = 0
@@ -1141,6 +1145,8 @@ extension SimulateCommand {
     var splitCurvePart: String { get { loopExperiments.splitCurvePart } set { loopExperiments.splitCurvePart = newValue } }
     var candidatePlateauUamMinutes: Double { get { loopExperiments.candidatePlateauUamMinutes } set { loopExperiments.candidatePlateauUamMinutes = newValue } }
     var candidatePlateauUamGain: Double { get { loopExperiments.candidatePlateauUamGain } set { loopExperiments.candidatePlateauUamGain = newValue } }
+    var candidateFadeRise: String { get { loopExperiments.candidateFadeRise } set { loopExperiments.candidateFadeRise = newValue } }
+    var candidateFadeRiseMaxMinutes: Double { get { loopExperiments.candidateFadeRiseMaxMinutes } set { loopExperiments.candidateFadeRiseMaxMinutes = newValue } }
     var candidateSigmaBandBaseline: Double { get { loopExperiments.candidateSigmaBandBaseline } set { loopExperiments.candidateSigmaBandBaseline = newValue } }
     var candidateSigmaBandFixedSigma: Double { get { loopExperiments.candidateSigmaBandFixedSigma } set { loopExperiments.candidateSigmaBandFixedSigma = newValue } }
     var candidateSigmaBandGuardOnly: Bool { get { loopExperiments.candidateSigmaBandGuardOnly } set { loopExperiments.candidateSigmaBandGuardOnly = newValue } }

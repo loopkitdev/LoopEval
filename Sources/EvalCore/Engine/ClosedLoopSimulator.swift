@@ -3080,7 +3080,9 @@ extension EvaluationEngine {
             momentumAlphaFast: config.momentumAlphaFast,
             iceDoses: iceDoses,
             plateauUamMinutes: config.plateauUamMinutes,
-            plateauUamGain: config.plateauUamGain
+            plateauUamGain: config.plateauUamGain,
+            fadeRiseMode: config.fadeRiseMode,
+            fadeRiseMaxMinutes: config.fadeRiseMaxMinutes
 
             // NB: `highCorrectionEnabled` / `*RiseGain` / `*EffectDurationMinutes`
             // / `*FastOffVelocity` came from the abandoned

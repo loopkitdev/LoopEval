@@ -582,6 +582,10 @@ public struct EvalConfig: Codable, Sendable {
     public var plateauUamMinutes: Double = 0
     /// Experiment: plateau UAM gain on the projected appearance rate. Set post-construction.
     public var plateauUamGain: Double = 1
+    /// Experiment C75: fade RC's carry of an unexplained rise (0 off, 1 fade-only, 2 full form). Set post-construction.
+    public var fadeRiseMode: Int = 0
+    /// Experiment C75: longest fade, minutes. Set post-construction.
+    public var fadeRiseMaxMinutes: Double = 180
     /// Slow RC integral form: log multiplier integrates -slowRcGain * residual each cycle. Set post-construction.
     public var slowRcIntegral: Bool = false
     /// Slow RC: per-step residual clip, mg/dL (0 = off). Set post-construction.
