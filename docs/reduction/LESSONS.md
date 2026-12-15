@@ -468,3 +468,12 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    - runs/2026-12-15-adaptive-losers (`losers.py` → `losers.txt`, `matched.txt`, `gap_shape.txt`), no new runs; E87 in
      runs/2026-12-15-adaptive-additive.
 
+
+33. **"Partial binds" holds firmly only on the generator (2026-12-15).** Over one_setting's 300 resamples for one-setting
+   Loop Adaptive, how often each group binds:
+   - **Generator** (31 people in partial): partial binds in 86 % / 84 % of resamples.
+   - **Replay E78:** a three-way tie. No entries 37 %, partial 37 % (its rows carry the thinning artifact), stop 25 %; their
+     own placements lie within 0.02 of each other.
+   - **Additive** (21 people in partial): partial fails at every g in 40 % of resamples, and no setting exists in 42 %.
+   On replay a mechanism has to lift no entries and stop as well as partial. GOALS now asks for group size, counts and
+   binding frequency wherever a small group binds (4f849c33). runs/2026-12-15-adaptive-partial (`bind_stability.txt`).
