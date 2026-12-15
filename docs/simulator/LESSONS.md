@@ -98,4 +98,6 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    **The rule: score both sides of a comparison from the arrays in one scoring run, and never put a stored stat
    and a freshly scored one in the same delta table, whatever the directory is called.** The cheap check that it
    worked: an arm the change cannot touch should come out at ΔTIR exactly 0.000 on every donor, not merely
-   close. Related: lesson 7.
+   close. And write a rebuild to a NEW path: this rebuild went to the original's filename, so a later
+   cross-check placed it against itself and read the result as agreement. Overwriting a stored result does
+   not make the next check wrong, it makes it impossible while still looking like a check. Related: lesson 7.
