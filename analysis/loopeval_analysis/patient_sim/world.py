@@ -266,6 +266,15 @@ class World:
         if person.traits.get("beh_set"):     # diagnostic trait overrides carried on the Person (the plant runs in its own process)
             self.beh_traits = copy.deepcopy(self.beh_traits)
             for k_, v_ in person.traits["beh_set"].items(): setattr(self.beh_traits, k_, v_)
+        if enable and enable.get("pro_own"):
+            # the donor's own pre-emptive low defense (third track, L 834): the projected-glucose threshold at which the
+            # person acts before a low, from the template's `pro_onset_own` (mapped from the donor's own lows per week
+            # over the 28 days BEFORE the scored change). Off by default; the population draw is still made, so no
+            # other draw moves.
+            try: po = float((person.traits.get("template_rates") or {}).get("pro_onset_own"))
+            except (TypeError, ValueError): po = float("nan")
+            if np.isfinite(po):
+                self.beh_traits = copy.deepcopy(self.beh_traits); self.beh_traits.pro_onset = float(po)
         if enable and _num(enable.get("main_w")):
             self.beh_traits.main_weight = enable["main_w"]
         if enable and _num(enable.get("meal_fast")):

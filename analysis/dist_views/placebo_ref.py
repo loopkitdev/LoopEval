@@ -15,7 +15,21 @@ edit: candidates within +-28 calendar days, other people only, one day per perso
 (pre TIR, pre t<70, TIR over the last 4 days before the day) scaled by the pool's SD (--recent 0 drops the last). Also reported: the unmatched drift (all candidates in +-28 days).
 
 Inputs (env, defaults under ~/.loop-eval): EVENTS_DIR (events_e.csv, events_pilot.csv), EDIT_POOL (pumpSettings rows),
-HOLDOUT (natural-experiment-holdout.csv). usage: placebo_ref.py [--k K]  -> OUT/placebo_events.csv, placebo_days.csv (each event's placebo days), summary.txt"""
+HOLDOUT (natural-experiment-holdout.csv). usage: placebo_ref.py [--k K]  -> OUT/placebo_events.csv, placebo_days.csv (each event's placebo days), summary.txt
+Deviation matching (--dev, added 2026-12-16 for additive's low-TIR residual, handoff
+2026-12-16-all-roles-target-only-edits-worst-cell.md). `ref_` keeps a pre-TIR slope of about -0.09, concentrated
+below 50% pre-edit TIR, although the placebos already match pre-window TIR to about a point there. The hypothesis
+is that reversion follows the deviation from the person's OWN usual level, not the absolute level: an editor 15
+points below their own baseline has something to revert to, a settings-free person who simply sits that low has
+not. `own_tir` is the person's TIR over every known day of their record OUTSIDE [day-13, day+14], needing >= 14
+days, computed identically for the event and for every placebo candidate; `pre_dev` is pre_tir - own_tir.
+`--dev w` adds w * (candidate pre_dev - event pre_dev) / sd to the matching distance.
+  PREDICTION, registered before the rerun: if reversion is deviation-driven, the low-TIR tail's mean ref_tir falls
+  and the pre-TIR slope of ref_ moves toward zero. It can come out otherwise, and a null is only informative if
+  pre_dev varies: a near-constant or near-zero term cannot move the arm, so the run reports its distribution and
+  how far the placebos' pre_dev sits from the events' before and after.
+  Known asymmetry: an editor's own_tir covers days that include their OTHER edits, a settings-free donor's does not.
+"""
 import os, sys, json, argparse
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -101,7 +115,11 @@ def change(dd, day):
     if p is None or q is None: return None
     x = dd[(dd.index >= day - pd.Timedelta(days=4)) & (dd.index < day)].sum()      # the last 4 days before the day
     l4 = 100 * x.inr / x.n if x.n >= 288 * 2 else p["tir"]
-    return {**{f"pre_{k}": p[k] for k in ("tir", "t70")}, "pre_l4": l4, **{k: q[k] - p[k] for k in KEYS}}
+    # the person's own level outside the event span, so the pre window can be read as a deviation from it
+    o = dd[(dd.index < day - pd.Timedelta(days=13)) | (dd.index >= day + pd.Timedelta(days=14))].sum()
+    own = 100 * o.inr / o.n if o.n >= 288 * 14 else np.nan
+    return {**{f"pre_{k}": p[k] for k in ("tir", "t70")}, "pre_l4": l4, "own_tir": own, "pre_dev": p["tir"] - own,
+            **{k: q[k] - p[k] for k in KEYS}}
 
 
 def events(pool, base):
@@ -128,6 +146,8 @@ def events(pool, base):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--k", type=int, default=10); ap.add_argument("--win", type=int, default=28)
     ap.add_argument("--recent", type=float, default=1.0, help="weight on matching the last 4 days' TIR (0 = off)")
+    ap.add_argument("--selftest", type=int, default=0, help="placebo-on-placebo: score this many settings-free days as pseudo-events (0 = off)")
+    ap.add_argument("--dev", type=float, default=0.0, help="weight on matching the pre window's deviation from the person's own level outside the span (0 = off)")
     A = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     held = set(pd.read_csv(HO).query("held_out").alias)
     rows, log, skipped, pdays = [], [], [], []
@@ -148,22 +168,29 @@ def main():
                 c = change(DD[a], day)
                 if c: cand.append(dict(alias=a, day=day, **c))
         C = pd.DataFrame(cand)
-        s_tir, s_t70, s_l4 = C.pre_tir.std(), C.pre_t70.std(), C.pre_l4.std()
+        s_tir, s_t70, s_l4, s_dev = C.pre_tir.std(), C.pre_t70.std(), C.pre_l4.std(), C.pre_dev.std()
+        if A.dev: C = C[C.pre_dev.notna()]
         log.append(f"{pool}: {len(C)} placebo person-days on {C.alias.nunique()} donors "
                    f"({len(set(C.alias) - set(E.alias))} never edit); {len(E)} edit events")
+        if A.selftest:      # pseudo-events: settings-free days, matched by the same rule, so ref_ should be 0
+            q = C.sample(min(A.selftest, len(C)), random_state=0).assign(src="selftest", other_eid="")
+            E = q.assign(eid=q.alias + "_" + pd.to_datetime(q.day).dt.strftime("%m%d"))[["alias", "day", "eid", "src", "other_eid"]]
         for e in E.itertuples():
             f = change(DD[e.alias], e.day) if e.alias in DD else None
             if f is None: skipped.append(dict(pool=pool, eid=e.eid, src=e.src, other_eid=e.other_eid, why="no export" if e.alias not in DD else "< 5 days of CGM in a window")); continue
             c = C[(C.alias != e.alias) & ((C.day - e.day).abs() <= pd.Timedelta(days=A.win))].copy()
+            if A.selftest: c = c[~((c.alias == e.alias) & (c.day == e.day))]
             if c.empty: continue
             unm = c[KEYS].mean()
             c["dist"] = np.sqrt(((c.pre_tir - f["pre_tir"]) / s_tir) ** 2 + ((c.pre_t70 - f["pre_t70"]) / s_t70) ** 2
-                                + (A.recent * (c.pre_l4 - f["pre_l4"]) / s_l4) ** 2)
+                                + (A.recent * (c.pre_l4 - f["pre_l4"]) / s_l4) ** 2
+                                + ((A.dev * (c.pre_dev - f["pre_dev"]) / s_dev) ** 2 if A.dev and np.isfinite(f["pre_dev"]) else 0.0))
             m = c.sort_values("dist").drop_duplicates("alias").head(A.k)
             pl = m[KEYS].mean(); pdays.extend(dict(pool=pool, eid=e.eid, alias=x.alias, day=x.day.date()) for x in m.itertuples())
             r = dict(pool=pool, alias=e.alias, eid=e.eid, src=e.src, other_eid=e.other_eid, held_out=e.alias in held, day=e.day.date(),
-                     pre_tir=f["pre_tir"], pre_t70=f["pre_t70"], pre_l4=f["pre_l4"], plc_pre_tir=m.pre_tir.mean(),
-                     plc_pre_t70=m.pre_t70.mean(), plc_pre_l4=m.pre_l4.mean(),
+                     pre_tir=f["pre_tir"], pre_t70=f["pre_t70"], pre_l4=f["pre_l4"], own_tir=f["own_tir"],
+                     pre_dev=f["pre_dev"], plc_pre_tir=m.pre_tir.mean(), plc_pre_t70=m.pre_t70.mean(),
+                     plc_pre_l4=m.pre_l4.mean(), plc_own_tir=m.own_tir.mean(), plc_pre_dev=m.pre_dev.mean(),
                      n_placebo=len(m), match_dist=m.dist.mean())
             r.update({f"field_{k}": f[k] for k in KEYS}); r.update({f"placebo_{k}": pl[k] for k in KEYS})
             r.update({f"ref_{k}": f[k] - pl[k] for k in KEYS}); r.update({f"unmatched_{k}": unm[k] for k in KEYS})
