@@ -685,3 +685,32 @@ bytes distinguish the copy. Verified both ways — the modified export warns, na
 and an unmodified export in a covered window stays at zero warnings and `provenanceWarnings: []`,
 which is the half that keeps the warning readable when it does fire. Manifests without `files`
 (every export before this) are silent by design.
+
+## 24. A fix validated on the population it was built for always passes (2026-12-16, TIDEPOOL-334)
+
+The supersession fix was correct on all 32 affected donors and **changed 14 donors that were already
+resolving correctly** — its overlap test ignored `revisionKey`, so the sub-cycle drop fired on
+versions of one override. Nothing in the 32 could have shown it. What showed it was asserting over
+the population the fix was *not* built for: **32 changed, 32 fixed, 0 remaining, 0 collateral**,
+which is four numbers rather than three, and the fourth is the only one that was load-bearing.
+
+This generalizes at least three of the day's defects — the duplication screen corrected four times in
+one direction, the coverage screen that skipped failed donors with `continue`, the fix verified
+against the directory that was edited rather than the one the consumer globs. In each the check was
+aimed at the affected set and the affected set agreed with it.
+
+**The companion condition, for any record of what a change affected:** an entry is honest only if
+something proved the **complement**, not just the affected set. `_VERSION_EFFECT`'s v42 entry
+qualifies because the 0-collateral assertion proved the complement; an entry asserting only "these 32
+changed" would be a list wearing a mechanism's clothes. That is also why nine earlier `DATA_VERSION`
+bumps get no entries: reinterpreting a bump nobody measured is a guess in the same clothes, and the
+uncharacterized default (affected) keeps the record able only to **narrow** a STALE, never widen one
+— fail-safe toward a re-export rather than a deletion.
+
+**And a list needs a key, which is a question to ask before choosing a list at all.** The only
+donor-stable key an export carries is `uid_fingerprint`, an HMAC under a salt in
+`~/.loop-eval/uid_salt` — so a committed list would be meaningless on any other machine *and* a file
+of pseudonymous donor identifiers in the repo, against the no-quasi-identifiers rule. A predicate
+over the export has neither problem and checks the donor in front of it rather than trusting the
+list's author, which on a day when that author's list was wrong once is the version that reviews
+itself.
