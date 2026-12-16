@@ -118,9 +118,16 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   which costs **8.2× a `B` arm and 21× a `pure` arm per replay** (measured under one flat load window, 2026-12-16:
   19 s / 49 s / 404 s), uniform across its own dial to within 1.1× and across donors to within 2.0×; the job ran at
   370/h and was stopped at 9.8 % after a day. **No arm was pathological and nothing in the engine was sick** — the
-  four-hour replays first reported were the job's own 188-way saturation, and the box runs ~5× less efficiently per
-  replay at full occupancy than at low load, which is the third quantity that has to be in the arithmetic. A mixed
-  sweep at PAR 188 is not the same machine as a uniform one. **So a per-replay figure means nothing without the
+  four-hour replays first reported were the job's own 188-way saturation. **The mechanism is duration inflation, not
+  a box that degrades uniformly**: at PAR 188 the engine and plant are separate processes, so the box is ~2×
+  oversubscribed and long replays are inflated far more than short ones. Loop arms at 48.5 s intrinsic run ~100 s
+  wall (a 2× inflation, giving ~6,800/h against 7,565/h observed); oref at ~765 s intrinsic ran ~14,400 s, a **19×**
+  inflation. Slots fill in proportion to duration, so **the five oref arm-points would have held ~75 % of the 188
+  slots while being 24 % of the replay count** — which is what collapsed that job's completion rate to 370/h. **Do
+  not use a single "efficiency at full occupancy" factor**: one derived from a mixed job's throughput silently
+  carries that job's own arm mix (a figure of ~21 % taken from one sweep read 53 % on the next at the same PAR), so
+  it is an inherited throughput wearing a ratio's clothes. A mixed sweep at PAR 188 is not the same machine as a
+  uniform one, and the reason is the tail, not the average. **So a per-replay figure means nothing without the
   load window beside it**: the same person doing identical work measured 443 s solo under load 285, 229 s four-up
   under lighter load, and ~3,100 s implied inside a 192-way saturated arm — a 13× spread with the first two
   *inverted*. Record the window, as the 19/49/404 s above do (1-min load 2.69 → 3.15 throughout), rather than
