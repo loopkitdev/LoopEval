@@ -421,7 +421,9 @@ gap = oref TIR − Loop TIR at oref's t<54, Loop interpolated along its dial, pe
 Replay ranks the engines by host: each wins on the data its own dosing shaped, a bias of about 20 TIR points. The
 additive simulator, built from neither engine's dosing, puts oref 3–5 TIR behind at equal t<54 on two independent draws of
 112 people (second draw −4.1 to −4.7 across ×1.2–1.6, every CI below 0 on CGM, true glucose and t<70);
-oref gives ~10 U/day less insulin at the same setting and the loss grows with insulin need. Field: 28 Loop→Trio
+oref gives ~10 U/day less insulin at the same setting, and that insulin shortfall widens along the dial
+(−9.2 U/day at ×1.0, −11.8 at ×1.2); the TIR gap itself does not — at matched t<54 it is flat across
+×0.8–1.6 (second draw −5.0 at ×0.8, −4.3 at ×1.6). Field: 28 Loop→Trio
 switchers, net of Loop-only users over the same dates, +1.73 TIR [+0.50, +2.94], t<54 −0.03 [−0.15, +0.09]; settings
 changed at the switch are mixed in. **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
 gain is the counterweight and is not attributable to the engine.
