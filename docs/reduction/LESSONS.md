@@ -495,3 +495,26 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    The corollary here is narrower and worth keeping separate: **a pass and an inapplicable both print as a pass**, so
    two beds reading zero is not two beds corroborating each other. Measured by replay on the v35/v41 exports; ns3 side
    from runs/2026-12-16-adaptive-ns3-b (`subsec.py` → `subsec.txt`).
+
+
+35. **To test the rescue-carb confound, match against the field's own severe lows — not its carb table (2026-12-16).**
+   E89 part 1 found Loop Adaptive's severe lows on ns3 no more frequent than the dial's but longer (13.9 → 17.5 min
+   mean at equal t<70). AGENTS.md's trap says that is also the exact signature of the inherited rescue: a
+   counterfactual carries the person's real rescue carbs at the times they were eaten, so a candidate whose lows land
+   away from the field's has nothing to end them. Two instrument errors on the way to measuring it:
+   - **Carb entries cannot locate rescues on a person who does not log them.** ns3 has 16 carb entries in the 42-day
+     window and 133 in the whole export; an unannounced rescue reaches the replay only through ICE, so there is nothing
+     in the carb table to match against. Use the field's own episodes. This generalises to every donor who rescues
+     without logging, which on this pool is most of them.
+   - **The field's sub-70 episodes are too common to discriminate.** 55 of them over 42 days at a 30-minute tolerance
+     matched *every* candidate episode — a screen whose floor exceeds the quantity cannot return a displacement, so a
+     clean match is not evidence of one (same family as lesson 34). The field's **sub-54** episodes (19) at 15 minutes
+     discriminate.
+   **Result, as a bound and not an estimate:** of +85 min excess time below 54, **+55 min sits in candidate episodes
+   displaced from every field sub-54 low and +30 min where the rescue is inherited** — on **2 displaced episodes
+   against the dial's 1**. 65–82 % across pairings is the ratio two small integers produce; the claim is *most of the
+   extra time is artifact, on a count too small to say how much*.
+   **What survives every check: depth.** Within the rescue-present class the candidate's mean nadir is **43.3 against
+   47.7 mg/dL**. Arm against arm, both counterfactual, so the CGM 40-floor and compression lows are common-mode and
+   cancel; and the class is defined by the rescue being present, so displacement cannot produce it. One person,
+   16 against 18 episodes. runs/2026-12-16-adaptive-ns3-b (`rescue.py` → `rescue.csv`).
