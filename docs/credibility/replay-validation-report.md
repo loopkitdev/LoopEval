@@ -527,11 +527,13 @@ moved from Loop to Trio, each person replayed on both hosts over both periods, w
 primary and as-recorded as a sensitivity.
 
 **The floor was not met, and nothing approached it.** Every correlation's Fisher-z interval contains zero — on
-both hosts, under both field-delta constructions, in all three cuts. Host correlations are **−0.08
-[−0.60, +0.50]** (first-app host) and **+0.19 [−0.43, +0.69]** (second-app host), both in the primary cut on
-each period's own days. The largest magnitude **over every host × field-construction × cut combination run** is
-**0.52 [−0.85, +0.11]** (first-app host, shared-mask, one pre-specified cut); within the primary cut it is
-**0.45 [−0.81, +0.17]**. Both are negative, i.e. pointing the wrong way, and neither excludes zero.
+both hosts, in all three cuts, and under both ways of computing the field change — over all of each period's
+own complete field days, and over only the days the replay arms could score. Host correlations are **−0.08
+[−0.60, +0.50]** (first-app host) and **+0.19 [−0.43, +0.69]** (second-app host), both in the primary cut with
+the field change over each period's own complete days. The largest magnitude over every host, field-change
+construction and cut run is **0.52 [−0.85, +0.11]** (first-app host, field change over only the days the arms
+could score, one pre-specified cut); within the primary cut it is **0.45 [−0.81, +0.17]**. Both are negative,
+i.e. pointing the wrong way, and neither excludes zero.
 
 **The per-person numbers look entirely plausible and carry no per-person information.** Predicted ΔTIR spans
 −2.7 to +5.3 against the field's −4.0 to +5.5 — the same size, uncorrelated. The identified cause is not a
@@ -540,7 +542,8 @@ the record does not contain them. A per-person claim here is a claim about a con
 reconstruct.
 
 **The calibration leg must be read as "no bias detectable", never "no bias".** Detectable bias at n = 13 is
-0.54·SD_d = **2.2 TIR points** on each period's own days and **3.2–3.4** on the shared mask. The first-app host's
+0.54·SD_d = **2.2 TIR points** when the field change covers all of each period's own complete days, and
+**3.2–3.4** when it covers only the days the replay arms could score. The first-app host's
 mean signed error of **+0.16** is agreement to a fifth of a point at the cohort mean and is silent about any
 systematic error smaller than that floor.
 
