@@ -210,7 +210,11 @@ one author (frontier, 2026-12-16):
   a pool: the **38 of 206** pilot donors with no twin template are exactly the 38 with no
   `ice_v32/meals/<alias>.parquet`, because the template build silently skips a donor lacking labelled meals while
   `full/` exists for all 206 — a missing input becomes a missing donor several steps downstream with nothing in between
-  saying why (additive and ice, 2026-12-16).
+  saying why. **The origin was a bare `except Exception: continue` around four reads**, which also cannot tell "this
+  donor isn't labelled yet" from "this file is corrupt" from a bug in the reader — **so a coverage gap and a defect
+  print identically, which is to say not at all.** Catch the expected miss by kind (`FileNotFoundError`), report it
+  grouped with the donors named, let anything else surface as the defect it is, and **assert `handled + skipped ==
+  inputs`** — the assert is the version of this rule that cannot be forgotten (additive and ice, 2026-12-16).
 - **A screen whose exposure variable postdates the exposure returns a null by construction.** The test "do the donors
   with no meals table carry the CGM duplication signature" was about to be run against `ice_v35` rates. The meals tables
   were built in the **v32** era, and the signature is **71 of 206 donors at p90 0.086 in v32** against **11 of 206 at p90
