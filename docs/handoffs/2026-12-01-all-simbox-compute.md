@@ -86,6 +86,14 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   checkout you invoke it from, so submitting from `~/.loop-eval/sbq` (no checkout) used to attribute the job to nobody.
   Submit from your role's checkout, or pass `OWNER=<role>`. An unattributed job on shared compute is the thing the
   owner field exists to prevent — nobody to ask for an estimate, and nobody to ask before killing it.
+- **Judge a job's progress from the process table, not from completed work** (added 2026-12-16). A count of
+  finished units per arm **cannot see a unit that never finishes**, so it understates the slowest arm by
+  construction and reads as even right up until you look at what is actually running. On 2026-12-16 a broad sweep
+  ran at 370 replays/h against 4,011/h for the same bed the day before; completed-stats-per-arm looked even
+  (~322 each, slowest ~280) and the process table showed six engines alive with **four hours each on the clock**,
+  every one of them the same five arm-points. The guard is one line — `ps -eo etime,args --sort=-etime` beside the
+  completion count — and the two disagreeing is the finding. Give any arm that can run unbounded its own job with a
+  per-replay timeout, so one pathological replay cannot hold a slot hostage.
 - Aliases only, as everywhere.
 
 ## What was measured
