@@ -318,6 +318,15 @@ disturbances.
   contaminated window and up to a third of its worst ones. Association with the mechanism unestablished (which term
   carries it, and why replay and field diverge *differently* on identical readings, is not shown); it explained 30 %
   of one donor's residual, not all; measured on the three pilot donors that rail (replay, 2026-12-16, lesson 15).
+- **A misread input biases a comparison only where the arms don't share it.** Before deciding whether an input error
+  reaches your numbers, ask which side of the boundary the quantity sits on. A **plant** quantity is applied
+  identically to both arms and cancels in the delta — the body ISF's `measuredTDD` can be wrong and the ΔTIR still
+  right. A **controller input** differs between arms by construction, so the same error distorts the delta directly:
+  a candidate reading need from the median *scheduled* basal made every bolus-heavy person read as low-need, and the
+  loss gradient ran from **+3.92 median ΔTIR in the most basal-heavy quintile to −0.23 in the least, with the share
+  losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
+  other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
+  nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
