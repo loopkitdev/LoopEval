@@ -232,6 +232,20 @@ one author (frontier, 2026-12-16):
   not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
   2026-12-16).
 
+**A co-occurrence share says nothing until a random placement has been priced, and the raw share is usually the
+base rate.** "7 of 10 target-only windows have another lever moving inside them" reads as demonstrable mislabelling
+and was one paragraph from being published as such. The pool it came from edits something at a median **3.91**
+non-target sessions per 100 days and only **10.7 %** of donors never edit one at all, so the probability that a
+**randomly placed** edit has a non-target editing day within ±7 days is **0.468** — and the ten give **0.40, below the
+null**, on an editing rate of 2.05 per 100 days against the pool's 3.91, with 3 of 10 windows completely quiet against
+a 10.7 % whole-record quiet rate. On every measure the flagged windows are at or below the pool. **Price the null on
+the same instrument and the same era as the share**, and **per subject rather than pooled where the rate is a personal
+trait** — an edit rate, a meal-entry rate and an override rate all are, so a pooled null is a different quantity from
+the one the subjects' own placement draws on. The same pass priced a duplication screen the same way: 5 of 10 above
+1 % against **188 of 674 (27.9 %)** in the rest of the era, Fisher OR 2.59, **p = 0.155**, called nothing, against a
+pre-committed band. **The tell that you need a null is that the share is about a co-occurrence in time or place rather
+than about a property of the thing itself** (replay, 2026-12-16).
+
 **The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
 artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
 on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
@@ -257,6 +271,19 @@ anywhere to say why. The other two were both found by someone noticing an odd nu
 no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
 input is absent**, which is the state no normal run is in (replay, 2026-12-16).
 
+**Its sibling, found the same night from the other direction: reading the *consumer* cannot settle what the
+*producer* writes, and two implementations agreeing on a measurement is not agreement about what produced it.** A
+count of overlapping override windows came back at 275 donors, max concurrent depth 37, and was read as a defect
+reaching every bed; the ETL emits an edited override as one window per version keyed by enactment, those versions
+overlap **by design**, and the resolver that collapses them leaves **32 donors at depth 2**. So **243 of the 275 were
+the mechanism working.** Two careful readings of the Swift could not settle it, because whether the resolver's early
+return fires is a property of what the ETL *writes*; **`grep revisionKey etl.py` decides it in one line.** The
+corroboration trap is the other half: two independent interval-sum measurements had agreed exactly, and that agreement
+was read as support for an explanation **neither measurement was about**. The same pair of errors ran in both
+directions within an hour — a working mechanism reported as a project-wide defect, and a real therapy effect reported
+as an ordering artifact — and both were settled by reading the produced file rather than the code that consumes it
+(replay and trio, 2026-12-16).
+
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
 little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
@@ -280,6 +307,16 @@ and neither would have been: inside the thread both phrases were true enough, be
 present already knew which object was meant. So when a claim is about to matter, write the version
 a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
 than in the thread that produced it (trio, 2026-12-16).
+
+**The strongest form of that stranger is a `for` loop: write the claim as something that must enumerate, and a
+membership error cannot survive.** Two of four pre-specified sensitivity cuts named a donor the cohort does not
+contain — the donor had been excluded for a header-only `decision_times.csv`, in the same message that proposed it —
+so "without sw16" was identical to the primary by construction and "without both" identical to "without sw27". **It
+was visible only when writing the scorer put the cohort list beside the cuts**; reading the registration had not shown
+it, twice, because inside a registration "without X" reads as a *decision* rather than as a claim about membership,
+and only the member list makes it a claim that can be false. **A cut, a weight, a stratum and a control are all
+specified on a population — name the population and enumerate it in the same breath as the thing you specify on it**
+(project and trio, 2026-12-16).
 
 ---
 
@@ -431,6 +468,18 @@ disturbances.
   share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
   other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
   nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
+- **A windowed replay starts 16 h into the window it was asked for, so the first day is partial and scores as
+  whole.** Measured by reading each arm's own logged `--start` against its trace's `intervalStart`: **six arms, four
+  donors, both Loop and Trio window types, exactly +16:00 every time** — and **invariant to `--insulin-lookback-hours`
+  (24 and 12 both give 16:00)**, so it is not `evalWarmupHours` (`EvalConfig:1133`), whatever it is. The composition
+  is unidentified: the counterfactual burn-in is 6 h on top of `evalStart` (`ClosedLoopSimulator:584`), which would
+  need a 10 h warmup to reach 16, unconfirmed. **The failure is one-sided and silent** — the first scored day covers
+  8 h of 24, is compared against a whole field day in the mask, the arm exits clean and the day count matches. On a
+  36-day window it is 1 day in 36; **on a 2-day window it is a third of the first day**, which is the length audit and
+  probe replays run at. **Tell: `--start` against the trace's `intervalStart`, one line.** The fix that doesn't depend
+  on the constant, and the one to prefer: **give the run lead days, then derive the day mask from each trace's own
+  coverage and require a day complete in *both* arms before scoring it** — the lead makes the days available, the
+  coverage check makes the comparison safe if the constant ever moves (trio, 2026-12-16).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
@@ -574,7 +623,13 @@ disturbances.
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity. **The mirror case is a ceiling, and a share has one whenever its two sets differ in
+  path can express the quantity. **For a search, the remedy is a known positive: put a hit you can name into the
+corpus and confirm the search returns it.** An exhaustive `grep -rln` over 605 run directories timed out, and the
+narrower retry came back **empty** — read for a moment as "no consumers", when two consumers containing the string
+were excluded by the retry's own `-newermt` filter. **A scan that returns nothing because its filter excluded the
+answer is indistinguishable from a scan that found nothing**, and the only thing that separated them was the author
+knowing two of the three consumers by name. The reliable list is the one you can enumerate, not the one the search
+produced (trio, 2026-12-16). **The mirror case is a ceiling, and a share has one whenever its two sets differ in
   size:** of an arm's sub-70 minutes, the share the field was also below 70 on cannot exceed field-low-minutes /
   arm-low-minutes, so an arm with four times the field's low time reads at most 25 % however perfectly nested it is. One
   arm's raw 17.7 % ("82 % displaced") sits against a ceiling of 42.9 %, so it achieves **51 %** of what co-location can

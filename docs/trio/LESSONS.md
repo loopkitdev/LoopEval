@@ -192,3 +192,124 @@ the Loop side of every switcher's delta.
 overrides, and the discriminator is which app wrote the period, not anything in the field. Reading the
 zero as "they stopped using overrides after switching" is an absence of record read as an absence of
 the thing — see entry 4.
+
+## 9. The engine begins 16 h into the requested window, so a masked first day is a partial day (2026-12-16)
+
+`simulate --start D --end E` does not start scoring at `D`. Measured on sw26, three runs differing
+only in the start date:
+
+| requested start | trace `intervalStart` | first scored day complete? |
+|---|---|---|
+| 2026-05-15 | 2026-05-15**T16:00** | **no** — 96 counter points, 8 h of 24 |
+| 2026-05-14 | 2026-05-14T16:00 | yes |
+| 2026-05-13 | 2026-05-13T16:00 | yes |
+
+**The failure it causes is a unit mismatch inside a comparison, not a missing arm.** Score a replay
+against a day mask and the first masked day is 8 h of replay against 24 h of field — a TIR computed
+on a third of a day, differenced against a whole one, with nothing in either number saying so. On a
+36-day window it is 1 day in 36 and invisible; the arm runs, the trace is well-formed, the day count
+matches, and the only tell is `intervalStart` carrying a time nobody asked for.
+
+**Guard: pass lead days before the first day you intend to score, and check `intervalStart` against
+the first mask day rather than against `--start`.** The run now takes `LEAD = 2` with scoring still
+masked to the window. **This is the same defect as the sw04 therapy gap** — a partial first day scored
+as a whole one — reached by a different route: there the record started late, here the engine does.
+**So "does the first scored day have 24 hours of everything it needs" is the question, and the record
+is only one of the things that can be short.**
+
+## 10. A patch applied to a running job does nothing, and the job's log looks healthy (2026-12-16)
+
+The replay leg was submitted, the queue runner picked it up, and the burn-in fix above was then
+patched into `run.py` while that job was executing. Python imports once at start, so **the running
+process held the old code in memory and kept emitting arms with no lead** — `pgrep` showed
+`--start 2026-06-20T00:00:00Z` on a live arm whose patched job list says `2026-06-18`. The log read
+`rc=0 trace=True` for every arm, because the arms were fine; they were answering the old question.
+
+Two things to do, in this order:
+
+- **Smoke-test before submitting, not after.** Three one-day arms at 1.7–6.0 s each caught the cadence
+  question and would have caught this one; I ran them after the job was already queued.
+- **When a patch lands under a running job, the job is stale, not merely behind.** Kill it and
+  resubmit — and kill the **wrapper**, not only the worker: killing `python run.py` left the zsh
+  script and its `tee` alive, so the runner's slot never freed and the next job sat in `pending/` for
+  three minutes looking like a scheduling problem.
+
+This is the frozen-code-per-batch rule arriving from the other direction: that rule stops a *shared
+checkout* changing under a batch, and says nothing about the author changing the runner's own script
+under it. Cost here was ~70 s, because the patch happened to be two arms in.
+
+## 11. A column named `tir` that holds a count, and the delta that hides it (2026-12-16)
+
+The switcher scorer read per-person field TIR from `per_user_day.csv`, whose producer writes
+`SUM(CASE WHEN bg BETWEEN 70 AND 180 THEN 1 ELSE 0 END) tir` — **counts of 5-minute CGM buckets, in
+columns named `tir`, `t70`, `t54` as though they were percentages.** The scorer averaged them as
+percentages and differenced them against the replay's genuine percentages.
+
+**The level convicted it and the delta would not have.** `field_loop` printed 145–268, impossible for
+a TIR, which is what prompted the check. The per-person **deltas** from the same wrong numbers were
++15.68, −13.20, +11.03, −14.83 — an entirely ordinary-looking spread of TIR changes. A per-person
+agreement table naturally prints deltas; had it printed only those, there was nothing to notice.
+
+**This is not a new shape: it is the common-mode clause doing exactly what it says** (project's
+correction, and it is the better reading). The error was **asymmetric** — counts on the field side,
+genuine percentages on the replay side — so it was never going to cancel in the difference, and
+*"deltas are safe against common-mode error and nothing is safe against an error the arms do not hold
+in common"* already covers it. **The remedy is also already written**, in the matched-lows clause:
+*emit each arm's own levels beside every delta.* Had the per-person table done that from the first
+run, 145–268 would have been sitting in it. I had reached for "mirror of the matched-lows clause",
+which made it sound novel; it is that clause's own guard, unapplied.
+
+**The part that does generalize past units: a VARYING rescale corrupts a correlation in a way a
+constant one cannot.** `n` varies 202–288 per day, so count → percent is a per-day factor. A constant
+factor would have left `r` untouched and only broken the bias leg. Here the bias leg fails **loudly**,
+on units, and `r` fails **quietly** — and `r` is the leg that looks robust, so it is the one a reader
+trusts. **When checking whether a rescale matters, ask whether it is constant across the units being
+correlated, not merely whether it is a rescale.**
+
+**It is not a constant rescale, which is why it reaches `r` and not only the bias.** `n` varies
+202–288 per day, so count → percent is a per-day factor: the calibration leg would have been wrong
+outright, and the ranking leg **subtly** wrong, which is worse. Fix: `tir_pct = 100 * tir / n`
+computed once, with the unit in the name.
+
+**Guard, and it is the cheap one: in a per-day CGM table, say in the column name whether a column is
+a count or a percentage.** `tir` is the name of a percentage everywhere else in this project.
+
+**The practice, which is the headline over this entry and over entry 10: a scorer run against 8 arms
+costs nothing and tells you what a scorer run against 78 would have told you two hours later.** The
+812 kill is only the occasion that taught it — *smoke-test before submitting, not after* — and this
+entry is the payoff, three hours later, on the first run where it could have paid. A scorer run on 8 arms costs seconds
+and tells you what a run on 78 would tell you two hours later. **The previously published field
+number was checked rather than assumed**: corrected per-person deltas mean **+1.14** against the
+**+1.28 [−0.39, +2.92]** reported earlier from the same CSV, the gap being the day mask — so the bug
+was fresh in the scorer and had not reached the registration or any card.
+
+Fourth unit mismatch in the project in one day and the second in this file family, after a coverage
+screen comparing CGM **rows** against a mask's **buckets**. Both in per-day CGM tables, both counts
+meeting percentages, both failing in the direction that reports health.
+
+## 12. A search whose own filter excluded the answer reads exactly like a search that found nothing (2026-12-16)
+
+Auditing which scripts consume `per_user_day.csv` before renaming its columns, the first attempt —
+`grep -rln per_user_day ~/.loop-eval/runs/` across 605 run directories and >100 GB — timed out. The
+narrower retry, `find . -maxdepth 2 -name '*.py' -newermt 2026-10-01 | xargs grep -ln`, returned
+**nothing**, and for a moment that read as *no consumers*. Both `did.py` and `tdd.py` contain the
+string on their line 5 and 6; the `-newermt` filter excluded them.
+
+**Nothing in the output distinguishes "the filter removed the answer" from "the answer does not
+exist."** Same family as the throttle that can read as "no work to wait for" when it means "I cannot
+tell", and as the sub-second duplicate screen whose floor exceeded the quantity it screened for — a
+search is a measurement and its filters are its resolution.
+
+**Guard: put a known positive in the scan.** I caught it only because I could name two consumers and
+they were absent from the result. A scan over a corpus you cannot enumerate needs a case you know it
+must return; if it comes back without that case, the scan is broken rather than the corpus empty.
+**And for a rename, the enumerable list beats the search** — the consumers were the three I could
+name, not the three a grep found.
+
+Corollary on the rename itself: **rename the artifact the consumer reads, not only the producer.** The
+column names were fixed in `pull_days.py` *and* in the existing CSV's header, because fixing only the
+producer leaves the hazard in the file everyone reads until somebody pays for a 104 GB re-pull — the
+"verified against the artifact that was changed rather than the one the consumer reads" trap. Then
+re-run the consumer: `did.py` reproduced **DiD +1.73 [+0.50, +2.94]**, t<54 **−0.03 [−0.15, +0.09]**,
+washout **+2.31 [+0.52, +3.89]** — identical to the published figures, which is the evidence that the
+rename changed names and not results.
