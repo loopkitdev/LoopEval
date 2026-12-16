@@ -336,7 +336,15 @@ disturbances.
   the discriminator rather than the measurement — this one, a sub-second screen that could only ever return 0.000 %,
   a field forecast floored at zero, and a band coefficient that could not move off 1.0 — so **when a screen is
   built, record the contrast value beside the threshold**, because the next person's bed is the one it will have to
-  separate (replay, 2026-12-16).
+  separate (replay, 2026-12-16). **A threshold on a separation axis has two failure modes, and the valley between
+  them is usually measurable — so derive it rather than guessing.** Too tight hides the signal: a 60 s duplicate cut
+  missed a donor whose repeats sit 60–150 s apart and reported 1.6 % where the answer was 31.7 %. Too wide
+  manufactures it: past ~240 s the mass is the sampling interval, where 2,076 identical readings sit against 6,391
+  differing ones on flat stretches, so a wider cut counts real readings as duplicates. Split the separations by
+  whether the value repeats and the valley appears — on one donor it ran **60–240 s holding zero pairs of either
+  kind**, which makes the rate identical at every cut in that range and the number derived rather than assumed. The
+  valley is also **per donor and per pool**: the same histogram over a different donor family put the empty band
+  below 0.5 min, so the method travels and the constant does not (adaptive and ice, 2026-12-16).
 - **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
   inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
   the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
