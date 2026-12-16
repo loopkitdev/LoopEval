@@ -4923,3 +4923,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     files of which 4 were 0 rows with no columns. A count of finished work cannot see the unit that never finished,
     and a count that matches the number you expected for a different reason is indistinguishable from the right
     answer.
+
+    **One candidate drops before the arms run, from a number already in hand.** Arm C is at
+    `PATIENT_INSULIN_GAIN=1`, which skips the ramp entirely, so the ramp is **already off in the arm with the worst
+    lows** - and turning it on (bgC125) *reduces* them, 12.52 -> 9.43 and 9.99 -> 8.33 across trainings. The ramp
+    therefore cannot be what carries arm C's gap; it goes last in the cumulative order and is not a single-strip arm.
+    That leaves `calib_bg_band`, `near_low_bgice` and the two low kernels as the asymmetric candidates, with the meal
+    and high kernels as the symmetric controls. The three switches the ablation needed are now in `plant_v3`
+    (`PLANT_MEAL_KERNEL_SCALE`, `PLANT_NEAR_LOW_SCALE`, `PLANT_BG_BAND_SCALE`, default 1, 0 = off).
+
+    **Bed-quality null worth recording beside this (2026-12-16).** Replay's duplicate-reading screen (TIDEPOOL-321)
+    run over all 478 donors of `ice_e32`: **no donor carries the i013 signature** (zero with 200+ close pairs that
+    are >90% duplicates). The denser end is a mixed class rather than a duplicated one - 379 readings/day at 52%
+    duplicate-like pairs at the top - which is replay's to judge. And the scorer's raw-row shares were checked
+    against 5-min-grid shares on every arm: t<70 moves at most 0.02, TIR 0.04, so the non-uniform sampling does not
+    reach any number in LESSONS 282-286.
