@@ -156,6 +156,16 @@ and failing values looked like. The reason the family keeps recurring is less th
 the check than that nobody writes down which one-line check guards which silent key (ice's
 observation, 2026-12-16, after seven instances across five authors in one day).
 
+**Write it for a reader with no context, and the wrong object announces itself.** The cheapest
+guard in that family costs nothing and catches the version no check can: of eleven instances in
+two days, the two caught *before* they reached anyone were both caught while writing the thing
+down for someone who had not been in the conversation — a fact moved from a message thread into
+`docs/agents/trio.md`, and a measure's scope restated for a card. Neither was caught by re-reading,
+and neither would have been: inside the thread both phrases were true enough, because everyone
+present already knew which object was meant. So when a claim is about to matter, write the version
+a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
+than in the thread that produced it (trio, 2026-12-16).
+
 ---
 
 ## Private site config (`PRIVATE.md`)
