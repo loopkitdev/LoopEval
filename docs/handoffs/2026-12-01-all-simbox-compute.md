@@ -93,7 +93,11 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   (~322 each, slowest ~280) and the process table showed six engines alive with **four hours each on the clock**,
   every one of them the same five arm-points. The guard is one line — `ps -eo etime,args --sort=-etime` beside the
   completion count — and the two disagreeing is the finding. Give any arm that can run unbounded its own job with a
-  per-replay timeout, so one pathological replay cannot hold a slot hostage.
+  per-replay timeout, so one pathological replay cannot hold a slot hostage. **Which sweeps can develop this at all:**
+  the cost spread lives in parameters that change *which controller runs or how hard it works* (oref-vs-Loop, a needs
+  multiplier on top of it), not in parameters that change *what it is fed* — a sweep varying only inputs, gains or
+  source files is homogeneous by construction and cannot starve itself (ice, 2026-12-16; its own sweep measured at a
+  10× replay-arm-to-model-arm spread with four homogeneous model arms, against 150× in the mixed sweep).
 - Aliases only, as everywhere.
 
 ## What was measured
