@@ -422,3 +422,115 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     three lines of output and answers all three. The cost was small only because the arms failed loudly; the
     `_j`-adds-to-`_k` error would have been silent, and I would have reported a strength of 0.40 for a term
     running at 0.60.
+
+24. **The below-level brake earns its place on the level statistics and not on episode duration — and reading it
+    at each body's own ×1.00 hides half of that, because the brake spends part of its benefit as a level shift
+    (2026-12-16, simbox job 814, 1,936 replays, 0 failed, engine `pin-a6d41c4b`).**
+
+    **Read at each body's own ×1.00 the brake looks like a lows-only fix**: t<70 3.00 → 2.24 and t<54 1.54 →
+    1.12 from `Rgl` to `Rgl_j08`, with TIR almost still (69.32 → 69.76) — and mean glucose rising 155.61 →
+    157.46. **Interpolating each body's needs dial to the engine body's own mean glucose (152.09) tells a
+    different story:**
+
+    | body | TIR | t<70 | t<54 | needs setting to get there |
+    |---|---|---|---|---|
+    | engine replay (`E`, the target) | 72.61 | 1.97 | 0.34 | ×1.000 |
+    | `Rg` (no low machinery) | 69.61 | 4.32 | 2.36 | ×1.000 |
+    | `Rgl` (kernel only) | 70.59 | 3.54 | 1.77 | ×1.043 |
+    | `Rgl_j05` | 71.45 | 3.14 | 1.54 | ×1.058 |
+    | **`Rgl_j08`** | **71.93** | **2.93** | **1.40** | ×1.067 |
+    | `Rgl_k20_j40` | 76.92 | 1.03 | 0.40 | ×1.129 |
+
+    At matched level the brake closes **58% of the t<70 gap, 41% of the t<54 gap and 77% of the TIR gap** that
+    the plain replay rung carries against engine replay — against 33%, 20% and 33% for the kernel alone. The
+    `k20_j40` row is the warning beside it: at matched level it does not merely close the gap, it **overshoots
+    TIR by 4.3 points above the body it is trying to match**.
+
+    **That overshoot is a collapse of the glucose distribution's width, and the measure most people would reach
+    for cannot see it.** Per person at each body's own ×1.00, against the field:
+
+    | body | level SD | level CV | level IQR | p5 | **30-min increment SD** |
+    |---|---|---|---|---|---|
+    | field | 51.10 | 33.38 | 66.62 | 85.3 | 26.48 |
+    | engine replay | 50.92 (0.996) | 33.20 (0.994) | 65.86 (0.989) | 85.7 | 26.59 (1.00) |
+    | `Rg` | 56.46 (1.105) | 36.87 (1.104) | 69.77 | 76.0 | 26.77 (1.01) |
+    | `Rgl_j08` | 54.68 (1.070) | 34.46 (1.032) | 67.68 (1.016) | 87.2 | 27.50 (1.04) |
+    | `Rgl_k20_j40` | **42.69 (0.835)** | **26.60 (0.797)** | **49.67 (0.745)** | **106.6** | **26.34 (0.99)** |
+
+    The strong pull holds its **increment** SD at the field's (0.99×) while its **level** CV falls to 0.80× and
+    its IQR to 0.75×: it suppresses multi-hour excursion amplitude and leaves five-minute noise alone. **An
+    increment-SD or steep-fall-share variance check passes it** — the measure says 0.99 and 0.98 — so the guard
+    against a variance-suppressing mechanism has to be on the **level** distribution, not on increments.
+    **State it as SD and IQR in mg/dL, with CV only on a level-matched body** (ice's refinement, measured on its
+    own: an arm reads CV 1.034, essentially the field's, purely because SD *and* mean are both low — 45.29 over
+    132.1 against 49.06 over 145.8 — so its SD ratio is 0.925 and its CV ratio 1.034, eleven points apart). A
+    normalized statistic divides out exactly the quantity under repair; the two agree here only because this
+    body is level-matched by construction (152.12 against 152.09), and that agreement is what makes CV look
+    universal. What a controller feels is mg/dL, not a ratio to a mean it does not know. The brake moves the level spread the right way as a side benefit: SD 1.105 → 1.070, CV 1.104 →
+    1.032, IQR 1.047 → 1.016, p5 76.0 → 87.2 against the field's 85.3. And engine replay matching the field's
+    spread to within 1% on every one of these is a further reason to treat it as the proxy (`lvl.py`).
+
+    **Split by group, every ratio holds to within 0.02** — engine replay SD/CV/IQR 1.002 / 0.997 / 0.995 on the
+    58 later donors and 0.985 / 0.990 / 0.975 on the 30 pilot; `Rgl_j08` 1.077 / 1.032 / 1.021 against 1.055 /
+    1.033 / 1.006; the strong pull 0.843 / 0.799 / 0.750 against 0.820 / 0.792 / 0.737. **What that split is and
+    is not:** for engine replay nothing is fitted to anyone, so it is a consistency check across subgroups, not
+    a leakage check, and it is the stronger reading for exactly that reason. For the staged bodies it is
+    **neither** — their per-person parameters are fitted per person, but the pull *strength* was chosen on the
+    pooled 86, so the later donors are not held out from that choice. A clean holdout for a strength needs
+    people whose outcomes were not in the bracket; say which of the three a split is before quoting it.
+
+    **It does not close the duration gap.** On the axes registered before job 811: median episode duration
+    19.71 min for `j05` (50.2% of the excess closed) against `Rgl`'s 19.88 (49.0%) — i.e. **nothing beyond the
+    kernel** — nadir 56.9 against the 59.8 bar, episodes below 54 0.33/day against 0.32. Episode count 0.83 and
+    0.77 per day against the engine's 0.97 is −14% and −20%, inside the registered 25% tripwire that `k20_j40`
+    failed at −65%. The p2 tail is where the gain is clearest: per person against engine replay, p2 runs −16.58
+    (`Rg`) → −8.31 (`Rgl`) → −5.24 (`j05`) → **−3.31** (`j08`).
+
+    **So the statistic I chose had leverage on the level statistics and almost none on the one it was derived
+    from.** The brake cell now matches the field (+10.2 against +10.6) and the median low still lasts 20 minutes
+    against 12.6. A statistic can be the top failing one, be fixed exactly, and not move the outcome it was
+    supposed to explain — which is the case for choosing the next rung by **decision weight × gap** rather than
+    by the classifier's top feature, and for scoring every rung on the registered axes rather than on the
+    statistic that motivated it.
+
+    **Reading rule this establishes for the body ladder: compare bodies at matched mean glucose, by
+    interpolating each one's own needs dial, never at a shared nominal setting** (`matched.py`). A mechanism
+    that changes the body's operating level otherwise gets credit, or blame, for the level shift.
+
+25. **The kernel's amplitude is not the lever: over a 2× range it moves the late overshoot by 16 mg/dL and the
+    episode duration by 2.6 min of a 14.3 min gap, in opposite directions — so no amplitude fixes both, and this
+    role stops testing amplitudes (2026-12-16, simbox job 815, 264 replays, 0 failed; registered before
+    running).**
+
+    Job 814 left two failures standing together: median episode 21.1 min against engine replay's 12.6, and a
+    late overshoot — median BG 60 min after onset 121.0 against the field's 104.0. An overshoot that size is
+    what an over-delivered response looks like, and the kernel was fitted with **no brake present**, so the two
+    now double-count the restoring force below the person's level. The knob (`_aNN`, scaling the kernel *and*
+    its baseline compensation together so the body's mean is preserved; verified a no-op at `a100` by
+    bit-identical traces, **88 of 88 donors**) tests it. The check is the general one worth keeping: **a knob
+    must be verified to do nothing at its null setting before any of its other settings mean anything**, and it
+    costs one arm (ice's formulation of a check this role ran).
+
+    | amplitude | median BG at 60 min | median episode | P(<70) at 30 min | episodes/day |
+    |---|---|---|---|---|
+    | field | **104.0** | — | **26.1** | — |
+    | engine replay | 105.6 | **12.59** | 26.4 | 0.97 |
+    | ×0.6 | **110.6** | 23.42 | 31.9 | 0.79 |
+    | ×0.8 | 115.5 | 21.88 | **27.7** | 0.78 |
+    | ×1.0 (as fitted) | 121.0 | 21.09 | 29.7 | 0.77 |
+    | ×1.2 | 126.5 | 20.80 | 35.2 | 0.76 |
+
+    **The registered falsifier fired.** Halving the kernel nearly closes the overshoot (121.0 → 110.6 against
+    104.0) and makes the median episode **worse** (21.09 → 23.42); raising it shortens the episode by 0.3 min and
+    costs 5.5 mg/dL more overshoot. The whole 2× range buys 18% of the duration gap. So the kernel's **size** is
+    not what is wrong with it.
+
+    **What remains, and the honest bound on it.** Two candidates: the response's **shape** in time, and its
+    **trigger**. Lesson 21 withdrew latency as the explanation of the early gap — the field's own response timing
+    is reproduced, and the early deficit was the body's faster descent. But the amplitude trade says more mass
+    shortens lows *and* overshoots, which is what a response distributed too late looks like: the same mass
+    delivered earlier would shorten the low without the late excess. **That is a hypothesis with a mechanism and
+    no measurement**, and it is a different argument from the withdrawn one — not that the field responds
+    earlier than the model, but that a body arriving at the crossing 35% faster (lesson 21) needs its response
+    earlier relative to its own state, from the same measured kernel. It is not tested here and must not be
+    cited as though it were.

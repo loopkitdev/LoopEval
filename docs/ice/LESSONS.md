@@ -5486,6 +5486,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
     printed and read four hours earlier without seeing what the first three numbers meant.
 
+    **Do not cite earned's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
+    scaled the kernel amplitude over a 2x range and moved the late overshoot 16 mg/dL while moving episode duration
+    2.6 min of a 14.3 min gap, **in opposite directions** - halving nearly closes the overshoot and makes episodes
+    *longer*. That excludes amplitude on their body and leaves a signature of mass distributed too late, which is an
+    argument for front-loading - **but for a body arriving at the crossing 35% FASTER than the field** (-56.4 against
+    -40.6), needing its response earlier relative to its own state. **My arms descend a third SLOWER** (LESSONS 301),
+    so the conclusion does not transfer and my case rests on my own coefficients: the peak at +39.4 at step 6 against
+    roughly +1.3 mg/dL delivered over the first 15 minutes. (The -23.4 first step is not part of that case - LESSONS
+    300 shows it is the approach difference booked as defense.)
+
+    **And their test-side caution, for whenever a kernel gets scaled here: scale the baseline compensation with the
+    amplitude or the body's mean moves, and every level statistic then shifts underneath the comparison.** That is the
+    mean-preservation hazard arriving as a **test artifact** rather than a modelling one - the knob built to test a
+    mechanism introducing the fault being measured. Their `a100` arm is verified bit-identical to no knob at all,
+    which is the check that makes the scale trustworthy.
+
 300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
     the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
     aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
@@ -5672,3 +5688,191 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     raise mean glucose together. What this entry adds is the stronger falsifier - **the fix must work on the people
     whose arms barely diverged**, where displacement cannot be credited with it. If the undiverged stratum does not
     move, the mechanism is not what 303 claims whatever the pooled number does.
+
+305. **A table built from a truncated extraction, then reasoned about instead of re-read - mine and review's in one
+    hour, in opposite directions (2026-12-16).** Scoping review's trim card I reported that **17 of 27 generator
+    classes carry an inherited, wrong `arch`**, the base recipe's `ICEGenV3M21` among them at `v3m12`, and built two
+    conclusions on it: that reading `model.arch` was unsafe, and that the derived loader mapping I had just proposed
+    would mis-map 17 of 27 entries. **All of it was false.** `ast` over the four model files: **27 classes declare
+    their own `arch`, every one matching its loader key, 0 mismatches.** `ICEGenV3M21` declares `arch = "v3m21"` at
+    model_v3m.py:722.
+
+    **The defect was my extraction window.** I regexed `arch\s*=` within **600 characters** after each `class` line;
+    these classes carry long docstrings, so the declaration sits past that window for exactly the 17 I reported as
+    inheriting. The regex found nothing and I read "nothing found" as "not declared", then let Python's MRO explain
+    a pattern that wasn't there. **The inference was sound and the input wasn't** - and because the inherited values
+    are real sibling names, the wrong table was internally consistent, grouped tidily by subtree, and read as a
+    discovery.
+
+    **review made the same class of error on the same card within the hour, from the other end:** reading checkpoint
+    arch strings out of pickles without parsing them returned `v3m21q`, the printable BINPUT opcode byte trailing the
+    string, and nearly became a 24th architecture. One truncated read, one over-read, both then reasoned about rather
+    than re-extracted.
+
+    **What made it convincing rather than merely wrong is that the mismatches grouped tidily by subtree** (review's
+    observation): six classes reporting `v3m4`, five reporting `v3m12`, three reporting `v3m17`. **A result can look
+    structured because the mechanism that produced it was structured** - the 600-character window correlates with
+    docstring length, which correlates with where a class sits in the chain, so the artifact inherited the chain's
+    own shape. It read as a discovery precisely because it was organized. **Treat "the anomaly falls out along exactly
+    the axis my tool scans" as a reason to re-extract rather than a reason to believe.**
+
+    **The guard is to parse, not to look harder, and the tell is cheap:** an extraction with a *window* in it - N
+    characters, N lines, a fixed slice - has a silent failure whenever the thing sought is longer or further than the
+    window, and it fails as **absence**, which is the reading that invites a story. `ast` has no window.
+
+    **A third variety the same day, review's, and it sharpens the family.** Their comparison of my collapse first
+    reported **25 differences**: the tuple scraper anchored on the first `(` after `self.v3m = ck.get`, which is
+    `ck.get("arch")`, so every "old tuple" came back holding one element and the old side read `False` for everything.
+    So the three are a **character window** (mine), a **pickle-opcode over-read** (review's first), and a **wrong
+    anchor** (review's second) - which says the family is not about windows at all. **It is any extraction that can
+    return less than it should and reports that as a value rather than as a failure.** `ast` is safe because it either
+    parses or raises; a regex, a byte scan and an anchored slice all have a quiet short answer.
+
+    **And the two tells are mirror images, which is the usable part.** My wrong table was **too structured** - the
+    mismatches grouped by subtree, because the window tracked docstring length and docstring length tracks chain
+    position. Theirs was **too uniform** - every key differing identically, which is not what a real regression looks
+    like, since a threshold collapse would break at a boundary or two. **Both are the failure mechanism's own signature
+    showing through the result**: ask what shape a genuine version of this finding would have, and if the artifact is
+    tidier than that in either direction, re-extract.
+
+    **What actually survives about the loader, which is the narrow true version.** `ICEGenV3` is the one class of 28
+    that declares no `arch`, and there is **no `"v3"` key in the loader dict** - so a plain-v3 checkpoint reaches its
+    correct class *only* by falling through `.get(ck.get("arch"), ICEGenV3)`. The hazard path and the sole working path
+    are one line. And **nothing in the repo writes `ck["arch"]`**: the writer is the off-repo trainer, so the class
+    attribute and the checkpoint field agree today **by the trainer's discipline rather than by construction**, with
+    nothing comparing them. The fix stands - an explicit `"v3": ICEGenV3` entry, and a raise on an unrecognized arch -
+    but the invariant check `[k for k, c in NET.items() if getattr(c, "arch", None) != k]` **passes**, so it documents
+    an invariant and must not be described as catching anything.
+
+    **And the refactor I talked myself out of is correct after all:** a mapping derived from the class attributes
+    reproduces the hand-typed dict exactly, all 27 entries. The hand-typed lists are a *second* correct copy, which is
+    the ordinary one-copy problem and still worth collapsing.
+
+306. **Amendment to LESSONS 303's registered prediction, before the arm runs: fixing the restoring-force cell is not
+    evidence that it caused the duration excess - on earned's body it fixed the cell exactly and moved the episodes
+    almost not at all (2026-12-16).** Their job 814 (1,936 replays, 0 failed) fitted a pull of 0.05-0.08/h acting only
+    below the person's own level and **matched the field's fast-fall cell**: +10.2 against +10.6 at 70-90, -1.1 against
+    -1.6 at 90-110, 180-250 untouched. **Median low duration 19.71 min against the kernel-only 19.88 and the engine
+    body's 12.59 - 50.2% of the excess closed against the kernel's 49.0%.** The statistic I identified as the top
+    failing one was repaired and the outcome it was supposed to explain did not move.
+
+    **So 303's bar is necessary and not sufficient, and I am writing that down now rather than after.** Gradient and
+    mean glucose moving together still falsifies the mechanism if they don't; but if they do, **the episode axes -
+    rate, duration, nadir - must be read separately before any claim that this was also the duration fault.** On the
+    one body where the experiment has been run, it was not. That makes the unifying story in 303 (one cause for four
+    symptoms) a hypothesis about **my** body that earned's data already contradicts for theirs.
+
+    **And the reading rule that goes with it, which bites harder here than there: compare bodies at matched mean
+    glucose by interpolating each one's own needs dial, never at a shared nominal setting.** Their brake raises mean
+    glucose by 5.3 mg/dL, so at each body's own x1.00 it reads as a lows-only fix with TIR nearly still; interpolated
+    to the engine body's own mean it closes **58% of the t<70 gap, 41% of t<54 and 77% of TIR**. **My arms sit 10-14
+    mg/dL below the field**, so every level statistic I read at a nominal setting is a different quantity from the one
+    I want - and in my direction the shift makes a mechanism look **worse** than it is, the mirror of their case.
+
+    **The warning beside it is the sharper half.** Their older, stronger 0.20/0.60 pull reads **72.64 against the
+    target's 72.61 at its own x1.00 - an apparently perfect match** - and at matched level **overshoots TIR by 4.3
+    points above the body it is trying to match**, which is what suppressing the field's variability looks like once
+    level is controlled for. A body that has lost variance can present as a body that has gained fidelity, and the
+    nominal-setting comparison cannot tell them apart. Same family as the matched-lows delta trap in AGENTS.md, one
+    axis over: **a figure read at a matched nominal setting is answering a different question from the one it appears
+    to answer.**
+
+307. **The increment-based variance check adopted in LESSONS 306 is wrong, the level distribution is the right axis -
+    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** earned went to verify the claim they had
+    sent me and found that their collapsing arm **passes an increment check cleanly**: 30-min increment SD 0.99x the
+    field's and steep-fall share 0.98x, while its level CV is 0.80x, IQR 0.75x and p5 106.6 against 85.3. It suppresses
+    multi-hour excursion amplitude and leaves five-minute noise exactly alone. So `bgC` matching the field on increment
+    SD (29.6 against 29.1) and steep-fall share (6.52% against 6.61%) says **nothing** about whether a restoring force
+    will flatten it - those are the two numbers their worst arm also gets right. **Put the guard on the level
+    distribution.**
+
+    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field):
+
+    | arm | level SD | level CV | level IQR | p5 | mean |
+    |---|---|---|---|---|---|
+    | field | 49.06 | 33.35 | 63.51 | 81.1 | 145.8 |
+    | replay anchor | 51.43 (1.048) | 34.09 (1.023) | 66.24 (1.043) | 81.7 | 149.9 |
+    | **bgC** | 56.72 (**1.158**) | 42.60 (**1.279**) | 73.93 (**1.166**) | **62.0** | 136.4 |
+    | **bgG** | 45.29 (**0.925**) | 34.45 (1.034) | 58.21 (**0.918**) | 70.4 | 132.1 |
+
+    **The two arms are on opposite sides, which is a pre-registered discriminator rather than a caveat.** `bgC` is
+    **too wide** (SD 1.158, IQR 1.166) with a badly extended low tail (p5 62.0 against 81.1), so a restoring force
+    narrowing it moves *toward* the field - there is headroom. `bgG` is **already too narrow in absolute terms**
+    (SD 0.925, IQR 0.918), so the same force can only take it further away, and every level statistic would improve
+    while the distribution narrowed - earned's worst-row signature exactly. Registered: **the force helps `bgC` on
+    spread and hurts `bgG`**, and if both improve I have measured something other than what I think.
+
+    **The refinement their guard needs for my body: CV is contaminated by the level fault.** `bgG`'s CV reads 1.034,
+    essentially the field's, **only because SD and mean are both low** - 45.29 over 132.1 against 49.06 over 145.8. On
+    earned's body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
+    percentage points of ratio, and **the one that matters is the absolute pair (SD, IQR in mg/dL), because what a
+    controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
+    after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
+    the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.
+
+308. **The architecture trim is OFF: every one of the 13 classes proposed for deletion has checkpoints on the training
+    host, and the two archives that said otherwise were complete scans of incomplete populations (2026-12-16).**
+    review's card (TIDEPOOL-336) rested on all 27 `*.pt` files under `~/.loop-eval` on workmac carrying `arch =
+    "v3m21"`, which I corroborated on the compute box: **82 of 82, also all `v3m21`.** The training host holds
+    **1,706**, and 1,413 of them declare an arch:
+
+    | | |
+    |---|---|
+    | `v3m21` | 1,293 regular + 150 symlinked |
+    | `v3m4` 24, `v3m10` 9, `v3k` 19, `v3m6`/`v3m7`/`v3m` 6 each, `v3m15`/`v3m23`/`v3m13` 4 each, `v4` 5 | … |
+    | **the 13 proposed for deletion** | **all present**: v3m7 6, v3m8 3, v3m9 3, v3m11 2, v3m14 2, v3m16 2, v3m17 2, v3m18 2, v3m19 2, v3m20 2, v3m22 1, v3m23 4, v3m24 2 |
+    | no `arch` key | 143, all `*.rows.pt` - a row cache, not a model checkpoint, swept in by the `*.pt` selector |
+
+    **So no class can be removed on the "no checkpoint anywhere" criterion, and the trim is not narrowed, it is
+    cancelled.** 26 architectures have checkpoints.
+
+    **The reading error underneath it is the one worth keeping: two hosts agreeing was not evidence about the
+    population.** workmac's 27 and the box's 82 are both **complete** scans - nothing was missed on either - of the
+    *deployed* set, which is the current base recipe and nothing else. Training history lives only where training runs.
+    I called the box's 82 "independent corroboration" of review's 27 and it was nothing of the kind: both are mirrors
+    of the same subset, so their agreement measures how consistently the base recipe was copied around, not how many
+    architectures exist. **Two samples drawn by the same mechanism agree with each other and say nothing about the
+    population** - and the tell was available before the count, in the fact that neither host trains.
+
+    **And I built the directional silent failure we had been discussing all evening, inside the scan that was to
+    license the deletion.** A regex reading the arch string out of each pickle allowed **6 bytes** between the key and
+    its value where a pickle puts a BINPUT opcode plus a 5-byte string header, so it matched nothing and reported
+    **0 of 1,706 as having an arch key** - a window too small, failing as absence, exactly as LESSONS 305. On this card
+    "no checkpoint declares this arch" is the criterion for removal, so **my reader's silence and evidence for deleting
+    all 23 classes were the same output.**
+
+    **The one name with no checkpoint anywhere is `v3j`, and it is decidable for the reason the 82 were worthless -
+    the same rule run the other way.** 26 architectures carry at least one checkpoint; `v3j` carries **0** and `v3k`
+    carries 19, and `class ICEGenV3J(ICEGenV3)` / `class ICEGenV3K(ICEGenV3)` both root at `ICEGenV3` directly, so
+    `v3k` does not depend on `v3j`. It is a leaf, outside v3m21's closure, absent from all three archives.
+    **Agreement between samples is evidence only if something could have made them disagree** - for `v3m23` nothing
+    could, since workmac and the box both mirror the deployed recipe, but for `v3j` something could and **did**: the
+    training host disagreed with them about thirteen other names, so its silence here carries what its agreement about
+    `v3m21` never did. Same three archives, same agreement, opposite evidential value, and the difference is whether
+    the instrument that *can* disagree was in the set. (`ICEGenV3J` is in `model_v3j.py`, not the file the card names,
+    so it is adjacent to that work rather than part of it.)
+
+    **And `v3j` is not deletable either, so the trim is zero of 23: `model_v3j.py:97`, inside `class ICEGenV3K`, is a
+    bare `forward = ICEGenV3J.forward`** (review's catch, verified here with `git grep -nw ICEGenV3J` - four lines, this
+    is the second). Not inheritance, so no base-class closure can see it; an explicit attribute reference from the one
+    class with **19 checkpoints on the training host** to the class with zero. Removing `ICEGenV3J` leaves `ICEGenV3K`
+    with no `forward` and breaks all 19 at load.
+
+    **So the ancestor closure was still the wrong closure, which is the correction I made to the card, one level
+    deeper.** "Delete what has no checkpoint" became "keep the ancestor closure"; the ancestor closure answers *what
+    does Python need to construct this class* and not *what does this code reference*. A borrowed method, an explicitly
+    named `super()`, a class used as a dict value, a `staticmethod` lifted across - none appear in a base list. **The
+    question that catches it is "what breaks at import, and what breaks at load?"**, which have different answers here,
+    and only the second matters for a checkpoint. The check is a grep, not a graph, and costs one line.
+
+    **The guard I would have leaned on does not cover this.** The loader now raises on an unknown **arch** - and this
+    failure has a *known* arch and a *missing method*, so it passes the raise and dies in `load_state_dict`. **A new
+    guard tempts you to treat a marginal action as safe, and the temptation does not check whether the guard covers
+    the case** (review caught it while about to tell me a 50-line deletion was safe for exactly that reason).
+
+    **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
+    `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
+    reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
+    now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
+    declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
+    about the data. Any screen whose negative result licenses an action needs one.
