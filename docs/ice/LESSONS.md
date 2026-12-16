@@ -4769,3 +4769,13 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     test; the background substitution is a valid contrast in an invalid regime. A third attempt has to keep the
     person's response live (no `PLANT_REAL_MEALS`) or give the plant a counter-regulation floor, so the arm can end
     its own lows the way both the field and the engine's replay can.
+
+    **Export version, recorded beside the numbers (replay's handoff of the same day).** Every figure above is on
+    **v32** exports (`~/.loop-eval/ice_e32`). At v32 the ETL mis-marked some Loop-uploaded CGM readings as
+    late-received and hid them from the cycle that actually held them, which inflates forecast residuals at the tail
+    on donors whose Loop uploads its own CGM; v33 fixed it. The effect on TIR and t<70 is only through the forecast
+    and is a tail effect, so it does not plausibly carry a 9-point t<70 difference - but the anchor's −2.8 TIR
+    against the field is exactly the size of thing it could touch, and the anchor is the one arm here that runs on
+    the export's own CGM (the generated arms get their glucose from the plant). Re-reading the anchor on a v35 export
+    is worth doing before the anchor's residual is quoted as the harness's fidelity. Carried per replay's rule: a
+    residual quoted without its export version is not a quotable number.
