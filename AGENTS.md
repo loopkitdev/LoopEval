@@ -356,8 +356,11 @@ disturbances.
   unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter exists today.
   (`--plant-behavior` does usefully **drop** the field's post-burn-in carbs and manual boluses,
   `CandidatePerson.swift:9–11`, all-or-nothing after burn-in by design — a middle mode would double-count meals with
-  no principled attribution. And a candidate reading the *field* trace's ICE, such as `--candidate-ice-rise-boost` or
-  the ISF-boost veto, is reading the wrong body under a plant, `:502–505`.)
+  no principled attribution. Note that a generator-side switch can put them back: the measurements above were taken
+  with `--plant-behavior` on the whole time and `PLANT_REAL_MEALS=1` preloading the field's actions into the plant,
+  so **check the harness's own env as well as the engine's flags before concluding a capability is unavailable**.
+  And a candidate reading the *field* trace's ICE, such as `--candidate-ice-rise-boost` or the ISF-boost veto, is
+  reading the wrong body under a plant, `:502–505`.)
 
   **The half no channel fixes:** the inherited rescue is still *in the background*, ending the field's low at the
   field's time. Whoever eats in the plant, that stale response has to come out of the background first — offline, in
