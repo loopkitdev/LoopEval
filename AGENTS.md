@@ -321,11 +321,17 @@ disturbances.
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
   path can express the quantity.
-- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Rescue carbs
-  and other behavior inherited from the record land at the times the person really acted, so they terminate the
-  *field's* lows. A counterfactual that moves the trajectory puts its lows somewhere else, where the inherited
-  rescues are not — so the same substrate that reproduces the field faithfully invents lows in proportion to how far
-  the arm travels. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
+- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
+  inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
+  the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
+  inherited actions are not — so the same substrate that reproduces the field faithfully degrades in proportion to
+  how far the arm travels. **Which stream is frozen differs by harness and has to be checked, not assumed:** a
+  replay counterfactual with no plant person inherits the rescues too (adaptive's ns3 work: on the episodes where
+  the field's rescue is present the candidate's lows run 17.5 min against 13.9, and 65–82 % of the extra time below
+  54 sits in episodes displaced away from a field rescue — an **upper bound** on the artifact, since a floor
+  measured at near-zero divergence can only reduce a displaced share, never raise it); the ICE generator's plant
+  answers its own glucose with a calibrated low-response kernel added to `bgice`, so what is frozen there is the
+  **meal stream**, not the defense. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
   nearly the field's, lands within **+0.33 t<70** of it; an arm substituting the field's own measured background into
   the plant reads **t<70 12.52 against the engine's 3.23 on the same ICE and windows**, reproducing **1.6 of the
   field's 5.5 sub-54 episodes and inventing 23.8**, at 34-minute episodes against 11 and a nadir of 38 against 48.
@@ -337,8 +343,7 @@ disturbances.
 
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
-  unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). The
-  anchor cannot end its lows either, and still matches the field. **The inputs were never the obstacle:** on the
+  unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). **The inputs were never the obstacle:** on the
   plant path `counterMgdl[ci]` is the plant's own BG, so a low-response hazard already reads plant CGM, plant-driven
   trend, controller IOB/COB and night. The blocker is one-way — the engine has no way to put glucose *into* the
   plant.
@@ -353,7 +358,10 @@ disturbances.
   (`CandidatePerson.swift:88`) puts them in the **candidate's carb store**, where they become COB the controller
   doses off. Real rescue carbs are mostly **unlogged** — that premise is what the low-response work rests on — so
   routing them there hands the controller carbs it should not see and biases the arm the other way. An
-  unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter exists today.
+  unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter crosses the
+  boundary. An unannounced channel does exist *inside* a plant — the ICE generator adds its low-response kernel to
+  `bgice` and never to `Reply.carbs` (`plant_v3.py:709–731`), so only announced meals reach the controller — but
+  that is the plant's own doing and nothing the engine can offer.
   (`--plant-behavior` does usefully **drop** the field's post-burn-in carbs and manual boluses,
   `CandidatePerson.swift:9–11`, all-or-nothing after burn-in by design — a middle mode would double-count meals with
   no principled attribution. Note that a generator-side switch can put them back: the measurements above were taken
