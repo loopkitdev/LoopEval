@@ -333,21 +333,37 @@ disturbances.
   +0.60 in the other arms), and that arm sat **13.5 mg/dL** of mean glucose away. So this is an **admission
   criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
   arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
-  artifact equally stay sound; no such arm's *level* may be read as the field's. Note what it is **not** — with
-  `--external-plant` the engine does not own the body at all (`SimulateCommand.swift:946` gates counter-regulation,
-  glucose effectiveness and low response on `externalPlant == nil`), so `--counter-reg-*` is inapplicable rather
-  than merely unset, and the anchor cannot end its lows either yet still matches the field. **The remedy is not to
-  port the engine's low response across the boundary — it is `--plant-behavior`** (requires an external plant,
-  `ClosedLoopSimulator.swift:499`): `ExternalPlant.Reply` carries `carbs`, `boluses` and `overrides` the *plant's own
-  person* took during the step, and `PlantPerson` (`CandidatePerson.swift:88`) feeds them to the candidate's carb
-  store, visible from the next decision. It also **drops** the field's post-burn-in carbs and manual boluses
-  (`CandidatePerson.swift:9–11`) rather than inheriting them, which is exactly the artifact above. Only the plant
-  knows its own BG, so deciding when to treat a low belongs in the plant's person; the engine's job is to make the
-  entry visible, which it already does. Two things that bite: a candidate reading the *field* trace's ICE
-  (`--candidate-ice-rise-boost`, the ISF-boost veto) will not see plant-generated meals and is reading the wrong body
-  (`:502–505`); and the drop is all-or-nothing after burn-in — there is no mode keeping the field's announced meals
-  while the plant's person treats lows, and there should not be, since the two would double-count meals with no
-  principled way to attribute an outcome (replay, 2026-12-16).
+  artifact equally stay sound; no such arm's *level* may be read as the field's.
+
+  **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
+  consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
+  unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). The
+  anchor cannot end its lows either, and still matches the field. **The inputs were never the obstacle:** on the
+  plant path `counterMgdl[ci]` is the plant's own BG, so a low-response hazard already reads plant CGM, plant-driven
+  trend, controller IOB/COB and night. The blocker is one-way — the engine has no way to put glucose *into* the
+  plant.
+
+  **Open bug, do not rely on this pair:** `--low-response-model` is gated on `candidateCounterfactual` alone, so with
+  `--external-plant` it is **accepted, runs every cycle** (`ClosedLoopSimulator.swift:1795`) **and its delta is
+  silently dropped**, because only `ICEReplayBody.advance` consumes it. An arm passing that pair looks as though it
+  had a low defense and had none. Replay's to fix — refuse the pair or warn (research, 2026-12-16).
+
+  **And `--plant-behavior` is not the fix for rescues**, though it is the right door for *entered* behavior:
+  `ExternalPlant.Reply` carries the plant person's `carbs`, `boluses` and `overrides`, and `PlantPerson.receive`
+  (`CandidatePerson.swift:88`) puts them in the **candidate's carb store**, where they become COB the controller
+  doses off. Real rescue carbs are mostly **unlogged** — that premise is what the low-response work rests on — so
+  routing them there hands the controller carbs it should not see and biases the arm the other way. An
+  unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter exists today.
+  (`--plant-behavior` does usefully **drop** the field's post-burn-in carbs and manual boluses,
+  `CandidatePerson.swift:9–11`, all-or-nothing after burn-in by design — a middle mode would double-count meals with
+  no principled attribution. And a candidate reading the *field* trace's ICE, such as `--candidate-ice-rise-boost` or
+  the ISF-boost veto, is reading the wrong body under a plant, `:502–505`.)
+
+  **The half no channel fixes:** the inherited rescue is still *in the background*, ending the field's low at the
+  field's time. Whoever eats in the plant, that stale response has to come out of the background first — offline, in
+  the generator — and the add-back should be **absolute, not difference-form**. TIDEPOOL-3's four-arm test is the
+  warning: half the mechanism was worse than none (subtract-only **+7.5 t<54** against plant truth; standard replay
+  best).
 - **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
   own record and the HealthKit/`other`-source record through different roundings: the gap between a
   reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
