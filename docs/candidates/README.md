@@ -6472,8 +6472,15 @@ Reference = B swept on needs, candidate = Bf swept on needs — one dial, same b
 | broad | −0.030 | −0.033 | −0.032 | −0.032 |
 | rep | −0.028 | −0.029 | −0.042 | −0.048 |
 
-Negative at every interior point on both beds, flat at about **−0.03**. ×0.90 is clamped off the gentle end of B's dial
-on both beds and is excluded rather than extrapolated. **Bf sits slightly below B's curve: it exchanges TIR for lows at
+Negative at every interior point on both beds: **−0.03 on broad** (−0.030 to −0.035, genuinely flat) and **−0.03 to
+−0.05 on rep** (−0.031 to −0.045, with ×1.05 rounding to −0.05). An earlier version of this entry gave one figure,
+"−0.03 on both beds", which is right for broad and overstates rep's flatness; direction and conclusion unaffected.
+**×0.90 is CLAMPED on both beds** — the candidate sits past the end of B's polyline, so that value (−0.23) is a distance
+to an end vertex and not a lift. The word "interior" is load-bearing: a mean over all five points is dominated by it.
+**Re-derived independently by review (2026-12-16)** from the stats rather than from this entry's frame, with the
+polyline and projection taken from shared `frontier` code: construction sound, conclusion unchanged. The pooled
+reference has zero degenerate segments on either axis (t<54 extents 0.029–0.058, t<70 0.15–0.18), so nothing here is
+resolution-limited. **Bf sits slightly below B's curve: it exchanges TIR for lows at
 a marginally worse rate than B's own needs dial already offers.**
 
 The mechanism is real but small and entirely spent on the dial. At matched ×1.00 Bf's t<70 is lower than B's in every
@@ -6533,7 +6540,14 @@ quoted without the mean beside it (+0.18) and without the dial checked; both cor
 
 #### Cohort rows at one setting
 
-Broad (1,028 weighted donors; regime weight stop 0.29 / partial 0.19 / full 0.52; current Loop = C75's own pure ×1.00):
+Broad (1,028 weighted donors; regime weight stop 0.29 / partial 0.19 / full 0.52; current Loop = C75's own pure ×1.00).
+**The gap between 1,055 scored donors and 1,028 weighted ones is 27 donors dropped for being absent from
+`broad_bed/weights.csv`** — 2.6 % of the bed, 1,296 replays computed and discarded, all `i`-prefixed, none
+zero-weighted. Rep drops 10 of 155 the same way. The scorer dropped them silently and this entry quoted both numbers
+side by side without examining the gap; `Bed` now reports every dropped donor and which of the three reasons applies
+(review, 2026-12-16). **The comparison is unaffected — it is paired on the same donors throughout — but the levels
+describe a population 2.6 % smaller than the bed's own definition**, and whether those 27 were meant to carry weights
+is a question for the weights file's owner, not a property of these rows:
 
 | arm | x | binds | central | stress | no entries | burden |
 |---|---|---|---|---|---|---|
