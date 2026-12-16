@@ -4889,3 +4889,37 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - `near_low_bgice` and `calib_bg_band` come from the checkpoint with no env switch today, so the arm needs two
       more diagnostic env vars in `plant_v3`, in the pattern of `PLANT_GE_SG` - off by default, no effect on any
       existing run.
+
+286. **Job 801's result: the person live, both trainings, and the 798 reading holds in the better regime
+    (2026-12-16).** Same 340 pre-edit windows, 274 people, person-weighted on the field's clean mask, with
+    `PLANT_REAL_MEALS` dropped so the person eats, boluses and treats its own lows. Training 0 / training 1:
+
+    | arm | TIR | t<70 | t<54 | mean |
+    |---|---|---|---|---|
+    | field | 74.50 | 2.92 | 0.45 | 145.9 |
+    | replay anchor | 71.71 | 3.23 | 0.88 | 150.0 |
+    | bgC frozen meals, field background, gain 1.0 | 65.35 / 67.55 | 12.52 / 9.99 | 7.17 / 5.35 | 136.5 / 138.6 |
+    | **lvbgC person live, field background, gain 1.0** | 59.19 / 60.27 | 14.20 / 12.79 | 8.92 / 7.82 | 145.1 / 146.1 |
+    | **lvbgG person live, mu's background, gain 1.0** | 66.62 / 66.53 | 8.65 / 7.65 | 4.70 / 4.02 | 145.3 / 147.2 |
+    | **lvbgC125 person live, field background, gain 1.25** | 61.72 / 62.38 | 12.40 / 11.37 | 8.00 / 7.15 | 145.0 / 146.1 |
+    | **lvbgG125 person live, mu's background, gain 1.25** | 67.86 / 67.62 | 7.76 / 7.17 | 4.47 / 4.01 | 146.0 / 147.6 |
+
+    **Every ordering replicates across trainings.** The registered bar fails: the person going live made arm C
+    *worse*, not better, at both gains (so the frozen meal stream was not the artifact). The 798 reading survives in
+    the better regime and is larger there: **mu's own background produces fewer lows than the field's measured
+    background** with a live person - 8.65 against 14.20, 7.65 against 12.79 - so the shape mu draws is not the cause
+    of the excess lows. Gain 1.25 beats gain 1.0 under both backgrounds in both jobs, four pairs out of four.
+
+    **What going live fixed, and what it did not.** The mean comes back to the field's (145-147 against 145.9, where
+    the frozen arms sat at 136.5-138.6), which is the person's own meals returning the level the frozen stream had
+    removed. TIR is still ~7 points low and t<70 is still 2.5x the field in the best arm. So the action stream was
+    carrying the *level*, and something else carries the *lows*: with the field's own background, the field's own
+    actions and a correct high side (t>180 22.13 against 22.57), arm C still crosses below 70 at 3.48/day against the
+    field's 1.82. That is the plant's body, per LESSONS 285, and the bisection registered there is next.
+
+    **Instrument note.** 13 windows fail per G arm in both jobs: the 9 unenrolled edit donors plus **4 whose pre
+    window holds no data at all** (e086_0710, e405_0703, e417_0628, e419_0910 - empty in every arm, replay included).
+    Found by diffing the file lists **by name**: both arms' counts looked plausible, and arm C counted 346 "finished"
+    files of which 4 were 0 rows with no columns. A count of finished work cannot see the unit that never finished,
+    and a count that matches the number you expected for a different reason is indistinguishable from the right
+    answer.
