@@ -5095,3 +5095,68 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the other 10 being a separate extraction step. **Two different silent drops had been read as one, and the whole
     shortfall charged to the labeller by inference** - which is the argument for counting inputs against outputs at
     every step rather than at the step that got blamed.
+
+290. **Job 804, the plant-body bisection: the control arm answers it, and in the opposite direction - every added term
+    DEFENDS against lows (2026-12-16).** The registered rule was that the all-off arm runs first, as the control, and
+    that if it does not land near the engine's replay anchor of 3.23 the gap is not in the added terms and the ladder
+    is not worth climbing. It lands at **20.72**, 6.4x the anchor and **8.2 points worse than the unablated arm**.
+    Same 340 windows, 274 people, person-weighted on the field's clean mask, `PLANT_REAL_MEALS=1`, gain 1.0:
+
+    | arm | what is off | TIR | t<70 | t<54 | mean | vs unablated |
+    |---|---|---|---|---|---|---|
+    | field | - | 74.50 | 2.92 | 0.45 | 145.9 | |
+    | replay anchor | - | 71.71 | 3.23 | 0.88 | 150.0 | |
+    | **abNear** | **nothing (see below)** | 65.35 | **12.52** | 7.17 | 136.5 | **baseline** |
+    | abMealk | meal kernel | 65.82 | 13.32 | 7.70 | 133.7 | +0.80 |
+    | abBand | `calib_bg_band` | 62.99 | 15.11 | 9.17 | 134.5 | +2.59 |
+    | abLowk | both low kernels | 62.10 | 16.48 | 10.18 | 132.5 | +3.96 |
+    | abAll | all four | 59.38 | 20.72 | 13.61 | 127.2 | +8.20 |
+
+    **The ladder is abandoned as registered, and the reason is not the one the fallback order anticipated.** Removing
+    any added term makes the lows *worse*, monotonically, and roughly additively (0.80 + 2.59 + 3.96 = 7.35 against
+    8.20 for all four). These terms are the plant's low *defense*, not its low *cause*: arm C's 12.52 is what survives
+    them, not what they produce. **So the excess lows come from the substitution or the coupling**, which is where 805
+    and the remaining work go. The bisection cost one job and returned a direction, which is what a control arm is for.
+
+    **Two of the six switches were no-ops, and the checkpoint would have said so before I wrote them.** `calib_state`
+    is **empty** in the mu checkpoints, so `near_low_bgice` falls to its 0.0 default and `PLANT_NEAR_LOW_SCALE=0`
+    changes nothing; `calib_high_kernel` is **absent** entirely, so `PLANT_HIGH_KERNEL_SCALE=0` changes nothing
+    either. `abAll` therefore ablated four terms, not six, and **`abNear` ablated nothing at all.** This is the third
+    time a plant term has turned out to be already zero in these checkpoints (`ge_sg` was the first), and the check is
+    the same one line each time: **load the checkpoint and print the term before building a switch for it** - I built
+    two switches, queued an arm and waited on the box for a quantity that was never there. LESSONS 285 named
+    `near_low_bgice` as one of the four asymmetric candidates; it was never live, and that list is corrected to three.
+
+    **The accident is worth more than the arm it cost.** `abNear` is an unintended exact re-run of 798's arm C on a
+    different day, a different script and a frozen tree refreshed in between - and it reproduces it to four
+    significant figures on every metric (65.35 / 12.52 / 7.17 / 136.5) and on the whole low-side anatomy: **1.64
+    rescue-present sub-54 episodes against 23.78 displaced, 34.0-minute episodes, nadir 38.3**, against 798's 1.6 /
+    23.8 / 34 / 38. A reproduction check nobody would have spent an arm on, and the strongest evidence to date that
+    the harness is deterministic across the plant changes made this week.
+
+    **Side observation, not chased:** `e168` is the worst donor in all five arms at **77-89% t<70** and a mean glucose
+    in the 35-46 range. A donor whose arm is that catastrophic is a different object from a donor contributing to a
+    pooled excess, and it should be read before it is averaged in.
+
+291. **Job 805 reported DONE having produced nothing, because its completion guard grepped for a word Python does not
+    print (2026-12-16).** Every one of the five arms died at import - `pilot_strata.csv` and `bolus_decisions.parquet`
+    were absent from `ice_e35` on the box, because when I rsynced the pool I copied `steps/`, `tz_daily.csv`,
+    `site_events.csv`, `persons.csv` and `loop_iob.parquet` and did not diff the pool root against `ice_e32`. Five
+    tracebacks, zero windows, **one second of wall time**, and the script's last line was
+
+        grep -c FAILED $B/805_v35*.log
+
+    which found the word nowhere, printed `0` five times, and wrote `DONE`. The job filed itself under `jobq/done/`
+    and I read the queue as "805 has run". **A guard that greps for a token is a guard on vocabulary, not on work**:
+    the arms print `Traceback`, and a job that produces nothing prints nothing at all.
+
+    **The fix is to count the outputs rather than read the log** - `808` asserts at least 100 window parquets per arm
+    and exits non-zero otherwise, so a no-op lands in `failed/` where it belongs. The one-line check that would have
+    caught it at submission time is cheaper still: **diff the pool root against the pool the job is a re-run of.**
+    `ls ice_e32/ ice_e35/` differs by exactly the two files, and I had looked at `steps/` counts on both hosts twice
+    that day without once looking at the directory above them.
+
+    Same family as the throttle that does nothing in a non-interactive shell and the sub-second duplicate screen whose
+    floor exceeded its signal, with the sharper edge that **this one reported success.** The others returned a wrong
+    number; this returned no number and called it done. A run that finishes in one second against a 60-minute estimate
+    is the free signal in the queue's own metadata, and nothing was watching it.
