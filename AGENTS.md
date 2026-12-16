@@ -85,7 +85,11 @@ second.
 Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
 have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
 pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
-was writing the standard describing them.
+was writing the standard describing them. A fourth the next day (trio, 2026-12-16): a dirty
+`LoopAlgorithm` pointer in the worktree, on the very push that was correcting a different error.
+**Three of the four were caught by the one-line check and none by a reading of the status** —
+which is the argument for running it rather than looking carefully, since in each case the author
+was already looking carefully, at something else.
 
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
