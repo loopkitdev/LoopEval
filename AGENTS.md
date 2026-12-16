@@ -353,8 +353,10 @@ disturbances.
   differing ones on flat stretches, so a wider cut counts real readings as duplicates. Split the separations by
   whether the value repeats and the valley appears — on one donor it ran **60–240 s holding zero pairs of either
   kind**, which makes the rate identical at every cut in that range and the number derived rather than assumed. The
-  valley is also **per donor and per pool**: the same histogram over a different donor family put the empty band
-  below 0.5 min, so the method travels and the constant does not (adaptive and ice, 2026-12-16).
+  valley is also **per donor, and a histogram pooled over donors cannot show it** — the unaffected majority buries the
+  affected donors' cluster, so pooling 40 donors produced an apparently empty band below 0.5 min while per-donor
+  windows in that same pool run **0.7 to 4.35 min, median 2.45**. The method travels; no constant does (adaptive and
+  ice, 2026-12-16).
 - **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
   inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
   the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
