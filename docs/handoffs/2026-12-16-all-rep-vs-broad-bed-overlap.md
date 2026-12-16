@@ -40,10 +40,14 @@ and by checking every alias-side pairing (0, as expected).
 2. **Agreement across them is close to independent replication**, and is the strongest evidence this
    project currently produces. C75's partial-group result — fade-only adds +0.08 (broad) and +0.04 (rep)
    over B, i.e. nothing — is firm for exactly this reason.
-3. **The overlap is not spread evenly, so "2%" does not hold for every subgroup.** By rep stratum the 20
-   fall as 8 of 11, 6 of 19, 3, 2, 1 and 0. A group that leans on the first stratum is not 2%-independent
-   between beds; check before resting cross-bed agreement on a specific subgroup. Per-stratum counts are
-   available from project on request; membership is not written down outside the maps.
+3. **The overlap is close to even across the cohort's own strata, so the 2% travels.** Of the 147 weighted
+   donors (`rep_weights.csv`), the shared 20 fall **10 of 63 core (15.9%) and 10 of 84 targeted (11.9%)** —
+   no stratum concentration. On the finer axes it is uneven but never majority-shared: by dosing band
+   `<3` 9 of 57, `4–6` 5 of 30, `>6` 5 of 34, `3–4` 1 of 26; by settings-change band `1–3` 14 of 102,
+   `>3` 5 of 26, `none` 1 of 19; the fullest single cell is 8 of 46 and one cell is 0 of 21. So cross-bed
+   agreement is safe to lean on at cohort and stratum level, and worth a glance before leaning on it for a
+   single dosing or settings cell. Counts by any of these columns are available from project; membership
+   is not written down outside the maps.
 
 ## What this does not settle
 
