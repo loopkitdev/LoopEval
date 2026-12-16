@@ -30,6 +30,22 @@ that fix — only the CGM-visibility change had been attributed to it.
 - **Anything *fitted* on v32 reading counts carries it** — weights, prior-window counts, scale factors. Check
   whether your weighting is reading-count-derived; a person-mean-then-mean scorer cannot propagate it, a
   reading-weighted one can.
+- **The defect costs clean *coverage*, not value accuracy — and that is the more dangerous shape.** The ICE
+  extraction takes each donor's cadence from the **median** gap and marks a step on-cadence only within ±20 % of it
+  (`extract.py:139–140`), so a duplicate pair is off-cadence, its ICE is NaN and `clean` is False: **duplicated
+  readings never enter ICE at all.** On the worst donor, v32 marks **24.7 % of steps off-cadence against v35's 0.3 %**
+  — the duplication rate exactly — and its clean fraction is **0.65 against 0.89**. The successor step, whose gap is
+  shortened while its glucose change is not, is the one place a duplicate could still bite: measured at 9.6 % of that
+  donor's clean steps, with mean |ICE| **69.1 against 75.9** — lower, not inflated. **So re-scoring a field reference
+  against a clean pool moves almost nothing** (measured: every arm within 0.05 TIR and 0.02 t<70; field t<70 identical
+  at 2.92).
+- **But anything with a fallback path is changed silently by reduced coverage.** A substituted-background arm keeps
+  the model's own draw wherever the field series has no value (`plant_v3.py:686–688`), so on the affected donors such
+  an arm **drew its own background on up to a quarter of its steps instead of reading the field's.** That is a
+  difference in what the arm *tests*, and no re-score can reach it — only re-running the arms on the clean pool can.
+  **Generalize this before assuming your own numbers are safe: a defect that your screens correctly reject does not
+  corrupt values, it reduces coverage, and wherever coverage has a fallback the fallback quietly substitutes for the
+  thing you meant to measure.**
 - **It is a second, independent reason not to quote a v32 number.** The first was the forecast-tail consequence
   recorded in replay's lesson 11, which measured that consequence and nothing else. v32 is worse than it was known
   to be when that lesson was written.
