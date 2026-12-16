@@ -108,6 +108,42 @@ the covered span but for three one day beyond it, and reach at the nearest cover
 the conclusion carries to all 714 without a rerun. Named rather than assumed, being the same unprinted-drop shape
 one axis over.
 
+### The matcher's four implicit counts, read with ice
+
+Where the pool can lose a candidate *before* the comparison rather than during it (ice's reading agrees on all four):
+
+1. **Rejected candidates are never enumerated** — every candidate in reach is scored and the top K taken, so the
+   reject count is inferred from `len(m) == 10`. Not a hole: a rejected candidate was present and beaten on
+   distance, and narrowing a null needs candidates **absent from consideration**.
+2. **An event with nothing in reach wrote no row at all.** It never fires on this data (every event reaches ≥ 175
+   people), but the thing that would make it fire is a window sensitivity run — `--win 7`, the obvious way to
+   confirm this result — and it would have come back quieter through events vanishing. **Fixed:** it now writes a
+   `skipped.csv` row naming the window, and `main` asserts `scored + skipped == asked` with `asked` counted where
+   the events are enumerated.
+3. **`drop_duplicates("alias")` after the distance sort** collapses into (1) — the days a person loses are losers
+   on distance within that person.
+4. **The `--dev` arm filters candidates on a finite `pre_dev` before distance**, which is the one place that
+   removes rather than beats. **It removes 0 of 25,826 in e32 and 0 of 14,820 in pilot, no donor entirely** — so
+   there is no selection and the composition question is moot. And the zero is not knife-edge: `own_tir` needs 14
+   days of readings outside the 27-day span, and the worst candidate has **33.9 days** (e32) or **39.1** (pilot),
+   with none within 5 days of the floor.
+
+**The fix was re-run through the consumer, not inspected.** A full `placebo_ref.py` pass into a scratch output
+directory (the published CSV untouched): **730 asked = 714 scored + 16 skipped**, the new assert passing on real
+data; all 714 rows join to the published `placebo_events.csv` and **0 of its columns differ**; `skipped.csv` still
+holds the same 16 rows with the same reason, so the new branch is inert on this data as predicted. The run also
+confirms which edit list the published events came from, by reproducing them rather than by my matching them.
+
+**The clamp hazard, checked because ice found one the same evening** (`min()` and `max()` are silent NaN filters
+and erase toward whichever operand is written first). `placebo_ref.py` has no `min`/`max` over a measured
+quantity — its two clips are over schedule timestamps and an integer sample size. The band path reaches
+`quiet.to_local`, which clips a `searchsorted` at both ends, so a reading outside the donor's steps-table span
+silently takes the end offset: **6 readings of 5,310,608** across 517 donors, one apiece on six donors, each the
+single reading preceding its first steps row, and it touches only the hourly band means. Separately, an unparsable
+schedule makes `mean24` return NaN, which would read as "not a material change" and keep a contaminated day in the
+pool — it cannot happen, because the era frame is `dropna()`'d first, so such a day leaves `known` entirely. A
+fallback that would have asserted a positive fact, avoided by construction.
+
 ## The gate's own size, with the reproduction that makes it mean something
 
 Recomputed from the exports `placebo_ref.py` actually reads (`ice_e32` / `ice_v32`), same windows, same floor:
