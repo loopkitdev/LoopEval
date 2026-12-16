@@ -4605,3 +4605,184 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     rollout with the generator's ICE frozen to its own sampled path: an open-loop replay of mu's generated ICE through
     the same controller. If the lows remain, the insulin response to the generated ICE shape is the cause. If they
     go, the cause is the generator answering the controller.
+
+    **Correction to that test, before running it.** Freezing a closed-loop rollout's own ICE and replaying it
+    through the same controller is a null experiment: the body integrates the same ICE with the same insulin,
+    so glucose, the controller's inputs and its doses all repeat, and the replay is the original run to
+    floating point. A frozen replay only says something against an arm that differs some other way.
+    What separates the two readings is a pair that differs **only** in the background's shape, with neither
+    side answering this run's glucose:
+
+    - arm C: the field's background ICE substituted step by step (`PLANT_REAL_BG=1`), its meals, carb entries
+      and manual boluses replayed (`PLANT_REAL_MEALS=1`);
+    - arm G: the same, with the background taken from what mu *drew* in arm C's field-like states
+      (`PLANT_BG_FILE=<arm C log>`, reading the new `bgice_draw` column).
+
+    A one-window smoke then added a second axis. Through mu's own body (patient insulin gain 1.25 ramped over
+    90-160) the *field's* background already over-produces lows, and at gain 1.0 it over-produces more: on one
+    13-day window, t<70 is 7.4 in the field, 11.6 at gain 1.25 and 18.8 at gain 1.0, with no generated background
+    anywhere in it. Mechanically that is the ramp: extra insulin acts harder only above 90 mg/dL, so a stronger
+    gain makes the controller need less insulin to clear a high and leaves less of it to overshoot with — the
+    counterfactual over-correction of the cohort lesson, damped. One window is not a result, but it means the
+    gain cannot be held fixed while the background changes, so **job 798 is a 2x2** (field / mu background x
+    gain 1.0 / 1.25, trainings 0 and 1, 334 pre windows, 1 seed), with the engine's own replay of the measured
+    ICE on the same windows as the fidelity anchor.
+
+    Everything downstream of the substitution — the defense kernels, the glucose-band offset, glucose
+    effectiveness, the controller — is identical and still live in both, so the person's low response still
+    answers each arm's own glucose. If arm G keeps the post-bolus lows, the shape mu draws is enough to cause
+    them and the fix is in the one-step fit after all; if arm G matches arm C, the shape is fine in field
+    states and the cause is the rollout's fed-back history, which is the exposure-bias case above.
+    Limit to read it with: arm G's draws come from field states, so this prices the shape mu *would* produce
+    for a real trajectory, not the shape it produces once its own history has drifted.
+
+    **Not a failure to chase: the "54 FAILED" in every change-run log.** Nine of the 355 e edits belong to donors
+    the training never enrolled (e043, e133, e249, e276, e281, e296, e324 twice, e463), so `ck["people"].index(alias)`
+    raises and all their generator runs fail — 9 edits × 2 settings × 3 seeds = 54 per arm, identically in every arm.
+    The scorecards are therefore over 313 windows, not 355, and the arms stay comparable. Every change run reports it.
+
+    **How 798's low side must be read (adaptive LESSONS 35, 2026-12-16).** Every arm here runs
+    `PLANT_REAL_MEALS=1`, so all of them inherit the field's rescue carbs at the times they were eaten and draw
+    none of their own. A low that lands where the person's rescue was gets ended; one that lands away from it has
+    nothing to end it and runs long for that reason alone. On ns3 adaptive bounded that artifact at 65-82% of a
+    candidate's apparent extra time below 54. The pair-wise verdict here is partly protected — both arms carry the
+    same rescues at the same times — but only partly: arm G's background is a different series, so its lows can
+    land away from the inherited rescues *and* away from arm C's, which is the displacement case exactly. **Duration
+    does not survive it; depth does.** `openbg_score.py` therefore splits each arm's t<54 by whether a field sub-54
+    episode starts within 15 min of the arm's (rescue-present) or not (displaced), reports both counts, and reports
+    the mean nadir inside the rescue-present class, where displacement cannot reach it and the CGM 40-floor is
+    common-mode. The match is on sub-54 and not sub-70 because the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and on the field's own episodes and not
+    its carb entries because an unannounced rescue reaches a replay only through ICE.
+
+    The corollary is bigger than this job and is worth its own measurement: if that share holds on these donors,
+    part of "the generator's t<70 is 1.6x the field's" is **the field's lows being ended by rescues the generator's
+    lows never get**, not the generator dosing more — which would move a milestone-1 gap from the generator to the
+    asymmetry of the comparison.
+
+280. **Pre-registered reading for the inherited-rescue question (TIDEPOOL-322), written before the numbers exist
+    (2026-12-16).** Adaptive bounded the inherited-rescue artifact at 65-82% of a candidate's apparent extra time
+    below 54 on one donor (their LESSONS 35). If a share like that holds across the pilot, part of "the generator's
+    t<70 is 1.6x the field's" is the field's lows being ended by rescues the generator's lows never get, which is an
+    asymmetry in the comparison rather than the generator dosing more. Because that would bear on milestone 1's own
+    bar, the reading is fixed here first; a bar moved after seeing the numbers is not a bar.
+
+    **Instrument.** Not episode matching for the t<70 side: the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and carb entries cannot locate an
+    unannounced rescue at all. Instead decompose the excess, which needs nothing new - `scorecard_mu.py` already
+    reports `lows_day`, `low_dur_min`, `low_nadir` and `low_to90_min` per window. Time below 70 is onset rate x mean
+    duration, so split the generator-minus-field excess into the part explained by more low *onsets* and the part
+    explained by *longer* lows at a matched onset rate, with the field's own week-to-week spread in each as the
+    noise floor (`selfvar.py`). The sub-54 side keeps the matched split and the rescue-present nadir, as in 798.
+
+    **What each outcome means, decided now.**
+    - Excess mostly in **duration** (>= 60%) at an onset rate inside the field's own spread: truncation dominates,
+      and milestone 1's absolute t<70 bar is partly measuring the comparison. Proposal to Pete - read the bar on
+      onset rate and nadir depth, report duration beside it ungated. The anchor is his call, not mine.
+    - Excess mostly in **onset rate** (>= 60%): the lows are the generator's own and the bar stands as written; the
+      fix stays on the training side, where it already is.
+    - Neither at 60%: report both components, change nothing. **A null is a result** - it would say the generator's
+      excess lows are the generator's, which is worth knowing on its own and is the outcome that keeps the current
+      milestone honest.
+
+    Depth is the statistic that survives either way: arm against arm with both sides counterfactual, the CGM 40-floor
+    and compression lows are common-mode, and a class defined by the rescue being present cannot be produced by
+    displacement.
+
+    **Carve-out decided with the pre-registration (2026-12-16).** 33 of 268 people (12%) have a wrong-signed hourly
+    need shape against their own field shape on at least one component (7 total, 20 background, 13 meal;
+    `need_shape_per_person.csv` in the levels run dir). For those donors the generated lows land at the wrong times of
+    day *by construction*, so their lows miss the field's rescues for a reason that is the generator's own defect and
+    not the comparison's asymmetry. They are reported as their own row and kept out of the headline share, or the
+    generator's error would read as a confound in the measurement meant to price the confound. Noted by loopeval while
+    798 ran, and fixed here rather than after seeing which way the split falls.
+
+281. **The phase hypothesis for mu's excess lows is falsified, and the excess splits about evenly between more lows
+    and longer ones (2026-12-16).** The idea was that if a tenth of the cohort has a wrong-signed hourly need shape
+    (LESSONS 280), part of "mu's t<70 is 1.6x the field's" would be lows at the wrong *hour* rather than too many
+    lows - the same quantity, a different defect. It is not. Across 211 people with both sides in `scorecard_mu.csv`,
+    sorting donors by how well their hourly need shape matches puts the **largest** excess t<70 in the best-matched
+    third (+0.86) and the smallest in the worst-matched third (+0.42). Phase error does not carry the lows gap, and
+    the direction is the opposite of the hypothesis. Killed on an existing scorecard in two commands, before it was
+    carried to Pete as a second route to 322's finding, which is what it was about to become.
+
+    **What the same cross does show.** Time below 70 is onsets/day x mean duration, and at the medians the excess is
+    +8.6 low-minutes a day over the field, of which **onsets are 49% and duration 44%** (field 0.99 lows/day x 25 min,
+    mu 1.16 x 29 min; interaction the rest). Neither side reaches the 60% threshold registered in LESSONS 280, so on
+    this instrument the answer is the third one: report both components, change nothing about milestone 1's anchor.
+    The registered run still has to be done properly - per-window, with the field's own week-to-week spread as the
+    noise floor, rather than medians of per-person medians - but the thresholds were fixed before these numbers were
+    looked at, so seeing them cannot move the bar.
+
+    **And the wrong-signed donors behave the opposite way to the rest, which earns their separate row twice over.**
+    For them the excess is **74% onsets** (+9.0 of +12.2 low-minutes a day) with a deeper nadir (54 against the
+    field's 57), while for the other 186 it is 45% onsets / 48% duration with the nadir nearly unchanged (57 vs 59).
+    So they are not a phase-shifted copy of the right answer, they genuinely produce more and deeper lows - which is
+    the generator's defect, exactly as the carve-out assumed, but not for the reason the carve-out gave.
+
+    One figure to carry into 322 from the same table: the generator takes **62 min to come back to 90 mg/dL against
+    the field's 49**. That is the inherited-rescue signature if anything is - a low nobody ends - and it is the part
+    of the duration component that 322's matched split is built to price.
+
+282. **Job 798's answer (2026-12-16): mu's drawn background is not what causes the excess lows - and the control arm
+    is not the field.** The 2x2 of LESSONS 279 ran on 340 pre-edit windows, 274 people, trainings 0 and 1, with the
+    engine's replay of the measured ICE as the anchor. Person-weighted, on the field's clean mask (training 0; t<70,
+    t<54 in percent):
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.50 | 2.92 | 0.45 | 145.9 | 3.67 |
+    | replay anchor (measured ICE through the engine) | 71.71 | 3.23 | 0.88 | 150.0 | 4.07 |
+    | arm C, field background, gain 1.0 | 65.35 | 12.52 | 7.17 | 136.5 | 12.06 |
+    | arm C, field background, gain 1.25 | 69.52 | 9.43 | 5.30 | 138.3 | 12.32 |
+    | arm G, mu's background, gain 1.0 | 75.29 | 7.53 | 3.25 | 132.1 | 9.24 |
+    | arm G, mu's background, gain 1.25 | 76.93 | 6.11 | 2.84 | 135.5 | 9.75 |
+
+    **The anchor passes:** replaying the measured ICE through the engine lands within 2.8 TIR points and +0.33 t<70
+    of the field on these windows. The harness is faithful and the generator is judged against it, as the goal says.
+
+    **The registered read, and it is the one that fires.** Arm G does not keep the lows - it has *fewer* than arm C at
+    both gains and both trainings (training 1: 6.65 against 9.99 at gain 1.0, 5.94 against 8.33 at 1.25; the
+    difference is paired within training and window). So **the shape mu draws is not enough to cause the excess lows**
+    in field states, and by LESSONS 279's own registration the cause is the rollout's fed-back history - the
+    exposure-bias case, where the model's own drift takes it out of the states it was fit on. The one-step fit is not
+    where this fix goes.
+
+    **But the control arm is a long way from the field, which bounds how far that travels.** Arm C is the *field's own
+    measured background*, substituted into the plant, and it reads t<70 12.52 against the engine's 3.23 on the same
+    ICE and the same windows - **+9.3 points from the substitution path alone, with no generated background anywhere
+    in it**. The low-side anatomy says what that path does: of arm C's +6.3 t<54 over the anchor, essentially all is
+    in episodes displaced from every field sub-54 low (+6.90 displaced against +0.21 rescue-present, where the field
+    is 0.45 / 0.00); it reproduces **1.6 of the field's 5.5 sub-54 episodes and invents 23.8**; episodes run 34 min
+    against the field's 11; and inside the rescue-present class the nadir is **38 against the field's 48 mg/dL**.
+    That is the signature of a low nobody ends and nothing arrests. **The mechanism is not frozen behavior on its
+    own - it is frozen behavior times trajectory divergence.** The replay anchor cannot end its lows either (every
+    arm here runs through `--external-plant`, and `SimulateCommand.swift:946` gates the engine's whole body
+    response - counter-regulation, glucose effectiveness, low response - on `externalPlant == nil`, so no arm in
+    this job had one, flags or no flags), and the anchor still lands within +0.33 t<70 of the field. What differs is
+    how far the arm's trajectory leaves the field's: in replay the ICE and the dosing are nearly the field's, so the
+    person's frozen rescues land roughly where they are needed; in arm C the plant's gain and dosing move the
+    trajectory, so the same rescues land at the wrong times. Per person, the size of an arm's mean-glucose
+    divergence from the field correlates +0.64 with its excess t<70 in arm C (+0.48 to +0.60 in the others). With
+    `ge_sg` 0 in these checkpoints nothing else arrests the fall either. Both arms carry that handicap equally, so the G-against-C comparison
+    stands; what does not stand is reading any arm's *level* as the field's.
+
+    **Gain, at scale.** Patient insulin gain 1.25 ramped produces fewer lows than gain 1.0 under both backgrounds
+    (arm C 12.52 -> 9.43, arm G 7.53 -> 6.11), confirming the one-window smoke's direction on 340 windows: a stronger
+    gain lets the controller clear a high with less insulin and leaves less of it to overshoot with.
+
+    **Design lesson for the next one.** Two successive plans for this question have failed on the same root - a
+    substitution that carries the field's ICE *values* without the field's *dynamics*. The frozen replay was a null
+    test; the background substitution is a valid contrast in an invalid regime. A third attempt has to keep the
+    person's response live (no `PLANT_REAL_MEALS`) or give the plant a counter-regulation floor, so the arm can end
+    its own lows the way both the field and the engine's replay can.
+
+    **Export version, recorded beside the numbers (replay's handoff of the same day).** Every figure above is on
+    **v32** exports (`~/.loop-eval/ice_e32`). At v32 the ETL mis-marked some Loop-uploaded CGM readings as
+    late-received and hid them from the cycle that actually held them, which inflates forecast residuals at the tail
+    on donors whose Loop uploads its own CGM; v33 fixed it. The effect on TIR and t<70 is only through the forecast
+    and is a tail effect, so it does not plausibly carry a 9-point t<70 difference - but the anchor's −2.8 TIR
+    against the field is exactly the size of thing it could touch, and the anchor is the one arm here that runs on
+    the export's own CGM (the generated arms get their glucose from the plant). Re-reading the anchor on a v35 export
+    is worth doing before the anchor's residual is quoted as the harness's fidelity. Carried per replay's rule: a
+    residual quoted without its export version is not a quotable number.

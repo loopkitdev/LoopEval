@@ -123,7 +123,12 @@ burden condition so it can't be met by helping announcers alone.
   state the resolution and population it was calibrated on. The habit generalizes past measurement —
   when a defect shows up in a component's output, check its input before naming the component (the
   duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
-  engine term).
+  engine term). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
+  insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
+  have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
+  second question has to be asked against the table the sentence sits beside, not the run directory it
+  came from (trio, 2026-12-16; clause withdrawn).
 - **A comparison carries the frame it was run in.** Running the right comparison in the wrong frame
   produces a confident number about an object nobody is making a claim about. Both of 2026-12-16's
   errors were this: a 3-day DTR window standing in for the bed, and a raw decision record standing

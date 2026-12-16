@@ -161,6 +161,20 @@ class PlantV3:
             g_ = to_grid(self.steps); mr_ = pd.read_parquet(ROOT / "meals" / f"{alias}.parquet")
             pu_ = reconstruct(g_.index, mr_, self.isf / (500 / self.tdd)) if len(mr_) else 0.0
             self.real_bg = pd.Series(g_.ice.to_numpy() - pu_, index=g_.index)
+        # PLANT_BG_FILE=<parquet> (diagnostic): background ICE read from an earlier run's log (bgice_draw, the value the model
+        # drew there; bgice if that column is absent) instead of drawn here. The open-loop counterpart of PLANT_REAL_BG: the
+        # same substitution with a generated series in place of the field's, so an arm pair differs only in the background's
+        # shape and not in how it answers this run's glucose. Steps the file does not cover keep the draw.
+        bf_ = os.environ.get("PLANT_BG_FILE")
+        if bf_:
+            b_ = pd.read_parquet(bf_)
+            if "alias" in b_:
+                b_ = b_[b_.alias == alias]
+            col = "bgice_draw" if "bgice_draw" in b_ else "bgice"
+            # on the same 5-min grid the field path uses, since that is what the lookup below asks for; a log can hold
+            # more than one sample in a slot (the engine's cycle and its CGM sample), and the first of them stands for it
+            self.real_bg = (pd.Series(b_[col].to_numpy(float), index=pd.DatetimeIndex(b_.t1).floor("5min"))
+                            .groupby(level=0).first().sort_index())
         # bgice_rho > 0: successive background-ICE draws share an AR(1) quantile (5-min coefficient). Independent draws are
         # near white (lag-5 autocorrelation 0.26-0.31, lag-10 ~0) where real background ICE is 0.48 / 0.19 (median of 41
         # donors), and integrated they made generated glucose 1.3-2.3x rougher than real CGM at 5 min
@@ -666,6 +680,7 @@ class PlantV3:
                       if self.bg_band is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5 else 0.0)
             if not self.bgband_after:
                 bgice += bb_off
+            bgice_draw = bgice * ICE_SCALE   # what the model drew here, before any substitution (PLANT_REAL_BG / PLANT_BG_FILE)
             if self.real_bg is not None:
                 k_ = self.real_bg.index.searchsorted(t.floor("5min"))
                 if k_ < len(self.real_bg) and self.real_bg.index[k_] == t.floor("5min") and np.isfinite(self.real_bg.iloc[k_]):
@@ -759,7 +774,7 @@ class PlantV3:
             self.anchor_times = [a for a in self.anchor_times if (t - a) < pd.Timedelta(hours=3)]
             self.entries = [e for e in self.entries if (t - e[0]) < pd.Timedelta(hours=3)]
             self.bols = [b for b in self.bols if (t - b[0]) < pd.Timedelta(hours=3)]
-            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
+            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, bgice_draw=bgice_draw, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
                                  iob=self.ins.iob(t), ins_activity_uhr=absorbed / dt_h, hour=hour, dow=dow))
             self.t = t
             if len(self.log) % 288 == 0:
