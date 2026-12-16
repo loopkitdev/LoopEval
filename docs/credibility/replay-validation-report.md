@@ -418,13 +418,24 @@ From `docs/credibility/prediction-scoreboard.md`, row dated 2026-12-14, engine `
 | Hourly mean-BG RMSE across eight 3-hour bands | **20.3** mg/dL (reference SD 21.5) |
 | n | **97 people, 127 events** |
 
-**One open check against this result, recorded here because it was found after the row was published.** The
-field reference and the replay prediction must compute their changes over **the same days**. Late-received
-glucose makes parts of some windows unsteppable (§7.6), and two of the donors in these pools are affected — one
-at 23.6 % of its instants over the standard window. Whether the reference is matched to the arm's days or to
-each person's complete days is **being audited and is not yet answered**; on a different cohort the same choice
-moved a field mean ΔTIR from +1.14 to −0.34. Until that is settled, the correlations below should be read as
-conditional on the two sides naming the same days.
+**A day-mask check against this result was opened after the row was published, and is closed.** Because
+late-received glucose makes parts of some windows unsteppable (§7.6), the field reference and the replay
+prediction must compute their changes over the same days — on another cohort that choice alone moved a field
+mean ΔTIR from +1.14 to −0.34. Audited at source: the reference buckets each reading by its own sensor
+timestamp, admits a window on a reading count alone, and **no function in it opens a replay artifact or a
+received time**; every placebo candidate passes through the same three functions, so the event arm and the
+placebo arm share a day rule by construction. Re-derivation first: stored pre- and post-window TIR reproduce
+from the exports to **max |difference| 0.0000 over all 714 events**. Then the sensitivity — recomputing every
+window under a 15-minute receipt gate shifts field ΔTIR by a **mean of −0.053, worst event 3.21** over the 127
+scored events, **independently reproduced to two decimals by a second role on a different tool** (−0.052). The
+correlation reproduces at **+0.498** and holds under every exclusion of thinned events (+0.510 / +0.466 / +0.500,
+and +0.509 dropping the most-thinned decile); the correlation between an event's late share and its predicted
+change is **0.009**, and by late tercile r is +0.58 / +0.47 / +0.48 — the under-prediction of size is present in
+the cleanest third, so it is not thinning.
+
+**Also corrected in the course of that audit:** the two donors named as affected on the routing card carry no
+rows in either event list. The donor *pool* contains them; the **event population does not** — a withheld share
+measured on the pool is a different quantity from one measured on the events.
 
 **Interpretation, stated as the project states it:**
 
@@ -798,7 +809,7 @@ failing before registering it.
 | The 16-hour window start | Measured, unexplained, mitigated (§7.4) | Identify the composition; or make the coverage-derived day mask standard |
 | Strategy-switch prediction | No tool ranks it | Open |
 | Controller-switch prediction, per person | **Tested against a pre-registered floor and failed it** (§6.7). Identified cause: the second app's own settings are not in the record, so those windows replay on defaults | Not reopenable on this record. A cohort-mean bracket is reachable at larger n; a per-person claim needs the settings |
-| Late-received glucose selecting scored days | Measured, faithful behavior now reported by the engine, consequence quantified (§7.6); reaches the core pilot bed at 23.6 % of one donor's instants | **Audit open** on every replay-versus-field comparison's day mask, §6.3 first; then make the field-side mask match the replay-side mask by construction in the comparison code |
+| Late-received glucose selecting scored days | Measured, faithful behavior now reported by the engine, consequence quantified (§7.6); reaches the core pilot bed at 23.6 % of one donor's instants | **Audit closed, three of three comparisons clean** (§6.3): the prediction reference is clock-defined and never opens a replay artifact; the forward simulator generates every instant of its window; the generator's shared mask is a per-arm row filter, not a grid. Remaining work is to keep any future **level** comparison matched on days, since differences are common-mode and levels are not |
 | Time below 54 | Unvalidatable at single events | Remains a reported guard, not a ranking axis |
 | Carb-ratio edit gain | Diagnosed; mechanism implemented and measured; the controller compensates (§6.3) | Understood, not closed |
 | Population transfer | Not assessed | Out of scope for the current COU |

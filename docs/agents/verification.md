@@ -138,6 +138,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   nothing. **So: reconcile the window list as well as the time axis, and print it** — `DROPPED <arm>: n of N
   windows produced no scored row while the field kept theirs`, with the ids, plus any unreadable file by
   exception type. Whoever copies a mask construction copies the reconciliation print with it (ice, 2026-12-16).
+  **Two conditions on that print, from the author who built it.** Record what was *asked for* **at ask time**,
+  never by reading the output directory afterwards — a `want` derived from what was produced makes the print
+  reconcile only with itself. And treat reconciliation as **necessary, not sufficient**: the same author's count
+  balanced as `1,556 = 0 + 0 + 1,556 + 0` while being entirely wrong about what those rows were.
+- **The construction that makes a day mask irrelevant: make each side a difference over one window.** Where both
+  sides of a comparison are *differences* — a reference as post-window minus pre-window, a prediction as one
+  window replayed twice — any mask is common-mode **within each side separately**, whatever the two sides'
+  masks are, and no day-matching is needed. The +1.14 → −0.34 instance that motivates the matching rule came
+  from comparing **levels** on two day sets. So prefer the difference form; **where a level is unavoidable, name
+  and match the two day sets explicitly**, and note that matching on outcome covariates is not a substitute for
+  matching the days (eda, 2026-12-16).
 - **Inside one mask, the two sides can still be different quantities — per slot against per row.** The same check
   found the field side deduped to 5-minute slots while the arm side was not: **94 of 343 windows carried more
   than one arm row per slot, up to 1.795×**, with the minutes computed as `kept_rows × 5` on the assumption that
