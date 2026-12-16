@@ -209,3 +209,37 @@ Four things worth more than the bug:
   category. Same shape as a `pgrep` pattern matching its own arguments, and as an `isin` filter that kept
   every row sharing a timestamp — knowing the shape does not stop you writing it, so the defence is the
   recorded value rather than the vigilance.
+
+## 11. A measurement on a stored export measures that export's ETL version (2026-12-16, TIDEPOOL-105)
+
+One donor's decision-time forecast carried a residual tail: seven cycles over 20 mg/dL against the
+field's own recorded `bgForecast`, in two events, against a median of 1.46. Six candidate causes were
+excluded on measurement — carbs (the field's own COB was 0.00 on all seven), insulin (IOB agreed to
+0.01–0.09 U), RC mode, horizon length, glucose effectiveness, the decision-time offset. What was left
+was a measured lead: 11 of 425 cycles did not start from the latest reading available at the cycle
+instant, and they carried 5.4× the median residual of the rest.
+
+The eleven were the engine's *input*, not its arithmetic. The replay gates glucose on
+`(receivedDate ?? startDate) <= t`, so a decision never sees a reading the controller didn't hold. That
+gate is right. At ETL v32 its input was wrong: a Loop-uploaded reading with no loop cycle in the 6.5
+minutes **before** it was judged a backfill, but a CGM-triggered controller cycles a few seconds *after*
+each reading, so the reading that triggered a cycle was declared invisible to it and postponed by up to
+three hours. **v33 already fixed it** by counting cycles after the reading. The run was on a v32 export.
+
+Same engine, same window, v32 against v35: cycles over 20 mg/dL 6 → 1, worst cycle 60.05 → 18.86,
+stale starts 10 → 0; the eleven's median residual 11.93 → 4.45 while the other 415 did not move. Across
+six pilot beds, three carried it (one lost 11 of 11 bad cycles and 88.55 → 17.38 at the worst), two
+never had it, and one's largest cycles did not move at all — a real residual that this never touched.
+
+- **The export version belongs beside the number.** Medians barely moved; the tail was the whole effect,
+  and its size varied per donor from nothing to 5×. So a residual quoted without its export version is
+  not a quotable number, and the fix is the recorded value — as `scoring.mask_policy()` already does for
+  the mask — not remembering which pool a run used.
+- **"Already fixed upstream" is a live failure mode, not a reassurance.** Nothing was wrong with the
+  shipped ETL. The whole tail was the gap between the code and the stored bytes a run was still reading,
+  and the gap is invisible from the code alone.
+- **Lesson 10's rule, in a second medium.** There a defect in the engine's output was attributed to the
+  engine before its input was checked. Here the input was checked, was stale, and the defect went with
+  it. The near-miss worth recording: `d19d903`'s momentum anchoring (`start = lastGlucose + 7 s`) sits
+  inside the 3–12 s age band these cycles show, and was the obvious suspect. Naming it would have been
+  the same error twice, and would have fixed nothing.
