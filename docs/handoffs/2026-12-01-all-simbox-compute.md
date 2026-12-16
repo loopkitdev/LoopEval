@@ -74,6 +74,14 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
+- **Pick `NN` from `jobq/meta/`, never from the live queue** (added 2026-12-16). `submit.sh` takes the number from
+  you; `meta/` is the only complete record of which numbers have been handed out. `pending/` and `running/` show
+  live jobs only, so a number goes invisible the moment its job finishes or fails, and the next role picks it
+  again. Two jobs sharing a number share a log file name and the second clobbers the first — which is how the
+  failure diagnostic for `793_frontier_c75_rep` was lost (frontier's job and simulator's `793_replay_rescore304_ids`,
+  34 minutes apart on 2026-12-15, both logs 0 bytes). `submit.sh` now refuses a number already used by a different
+  job name and names the next free one; resubmitting the same name is a retry and still works. `status.sh` still
+  shows the live queue — it is the right tool for *when the box frees up* and the wrong one for *which number is free*.
 - Aliases only, as everywhere.
 
 ## What was measured
