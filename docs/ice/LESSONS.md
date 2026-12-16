@@ -5672,3 +5672,47 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     raise mean glucose together. What this entry adds is the stronger falsifier - **the fix must work on the people
     whose arms barely diverged**, where displacement cannot be credited with it. If the undiverged stratum does not
     move, the mechanism is not what 303 claims whatever the pooled number does.
+
+305. **A table built from a truncated extraction, then reasoned about instead of re-read - mine and review's in one
+    hour, in opposite directions (2026-12-16).** Scoping review's trim card I reported that **17 of 27 generator
+    classes carry an inherited, wrong `arch`**, the base recipe's `ICEGenV3M21` among them at `v3m12`, and built two
+    conclusions on it: that reading `model.arch` was unsafe, and that the derived loader mapping I had just proposed
+    would mis-map 17 of 27 entries. **All of it was false.** `ast` over the four model files: **27 classes declare
+    their own `arch`, every one matching its loader key, 0 mismatches.** `ICEGenV3M21` declares `arch = "v3m21"` at
+    model_v3m.py:722.
+
+    **The defect was my extraction window.** I regexed `arch\s*=` within **600 characters** after each `class` line;
+    these classes carry long docstrings, so the declaration sits past that window for exactly the 17 I reported as
+    inheriting. The regex found nothing and I read "nothing found" as "not declared", then let Python's MRO explain
+    a pattern that wasn't there. **The inference was sound and the input wasn't** - and because the inherited values
+    are real sibling names, the wrong table was internally consistent, grouped tidily by subtree, and read as a
+    discovery.
+
+    **review made the same class of error on the same card within the hour, from the other end:** reading checkpoint
+    arch strings out of pickles without parsing them returned `v3m21q`, the printable BINPUT opcode byte trailing the
+    string, and nearly became a 24th architecture. One truncated read, one over-read, both then reasoned about rather
+    than re-extracted.
+
+    **What made it convincing rather than merely wrong is that the mismatches grouped tidily by subtree** (review's
+    observation): six classes reporting `v3m4`, five reporting `v3m12`, three reporting `v3m17`. **A result can look
+    structured because the mechanism that produced it was structured** - the 600-character window correlates with
+    docstring length, which correlates with where a class sits in the chain, so the artifact inherited the chain's
+    own shape. It read as a discovery precisely because it was organized. **Treat "the anomaly falls out along exactly
+    the axis my tool scans" as a reason to re-extract rather than a reason to believe.**
+
+    **The guard is to parse, not to look harder, and the tell is cheap:** an extraction with a *window* in it - N
+    characters, N lines, a fixed slice - has a silent failure whenever the thing sought is longer or further than the
+    window, and it fails as **absence**, which is the reading that invites a story. `ast` has no window.
+
+    **What actually survives about the loader, which is the narrow true version.** `ICEGenV3` is the one class of 28
+    that declares no `arch`, and there is **no `"v3"` key in the loader dict** - so a plain-v3 checkpoint reaches its
+    correct class *only* by falling through `.get(ck.get("arch"), ICEGenV3)`. The hazard path and the sole working path
+    are one line. And **nothing in the repo writes `ck["arch"]`**: the writer is the off-repo trainer, so the class
+    attribute and the checkpoint field agree today **by the trainer's discipline rather than by construction**, with
+    nothing comparing them. The fix stands - an explicit `"v3": ICEGenV3` entry, and a raise on an unrecognized arch -
+    but the invariant check `[k for k, c in NET.items() if getattr(c, "arch", None) != k]` **passes**, so it documents
+    an invariant and must not be described as catching anything.
+
+    **And the refactor I talked myself out of is correct after all:** a mapping derived from the class attributes
+    reproduces the hand-typed dict exactly, all 27 entries. The hand-typed lists are a *second* correct copy, which is
+    the ordinary one-copy problem and still worth collapsing.
