@@ -59,6 +59,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   delivery stream over the same window (and plant boluses must equal the trace's `plantBolusU`).
   Identity can't see this: Loop's IOB counts a dose the body never got, and every step still
   looks self-consistent (8e86860 sent no plant bolus to the plant at all).
+- **Fixing one half of a defect feels like fixing all of it, and the remaining half is usually the cheaper
+  one.** A scorer printed a conclusion written before the number existed; the author replaced it with a signed
+  rank correlation and treated signing the statistic as the whole repair — then quoted that correlation,
+  **−0.40 on four people**, as showing the mechanism ran backwards. Enumerating the 24 orderings of four points
+  puts **9 of them at −0.40 or lower (p = 0.375)**, and 18 of 24 reach that size in either direction, so chance
+  supplies the value more than a third of the time and it shows nothing in either direction. One call to
+  `permutations` settles it. **For any rank statistic on a handful of people, enumerate the exact null before
+  quoting it** — and when you repair a check, say which part of it you repaired and what the other part now
+  rests on. The narrower claim that survived is worth the distinction: four people can show that a prediction
+  fails on its own strongest case; they cannot show that it fails in the opposite direction (adaptive,
+  2026-12-16).
 - **A variance-suppressing mechanism is checked on the LEVEL distribution — SD and IQR in mg/dL — and the
   increment check that everyone reaches for first will pass.** A body can suppress multi-hour excursion amplitude
   while leaving five-minute noise exactly alone, so a 30-minute-increment SD ratio of **0.99x** and a steep-fall
