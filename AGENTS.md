@@ -293,6 +293,20 @@ disturbances.
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
   path can express the quantity.
+- **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
+  own record and the HealthKit/`other`-source record through different roundings: the gap between a
+  reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
+  donor and 0.98 on another**, with only 24–32 % of readings inside the observed quantization. So
+  matching a reading to its anchor *by value* does not identify it — recovering the matches needs a
+  tolerance (1 mg/dL recovers 97 % on one donor and 54–66 % elsewhere), which is a hand-picked
+  constant moved from the time axis to the value axis. The other end fails too: values recur, up to
+  **897 times** in one donor's 126-day record, so "nearest in time among value-equal candidates" is
+  not window-free — with hundreds of equal candidates, nearest-in-time does all the work and the
+  window returns as the thing choosing between them, worst where glucose is flattest (32.9 % of ties
+  change the verdict on flat overnight data, against 25.5 % in the most variable tercile). Measured
+  while trying to replace `ANCHOR_MATCH_MS` (replay, 2026-12-16, TIDEPOOL-317); the conclusion is
+  **value-identification rules are ruled out as a family**, not one variant, so the constant is
+  carried in the open with its measurement rather than replaced.
 
 ## Repo map
 
