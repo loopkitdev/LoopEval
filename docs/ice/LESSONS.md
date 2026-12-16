@@ -4856,3 +4856,36 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     artifact and this is moot. **The general form is worth more than the instance: any defense calibrated on a rate
     and gated by a refractory will silently under-defend an arm that exceeds the rate it was fitted on, and the
     failure presents as the defense being wrong rather than as the arm being out of the range it was fitted for.**
+
+285. **Where the excess lows actually are, and the bisection registered before it runs (2026-12-16).** Three
+    candidates are now excluded by measurement, two of them hypotheses of mine: the **background** (798 arm G, mu's
+    own draw, has fewer lows than the field's measured background at both gains and both trainings), the **behavior**
+    (801, the person live, is *worse* at both gains - t<70 14.20 / 12.40 against 12.52 / 9.43), and **saturation of
+    the low defense** (the 120-minute refractory suppresses 0.21 of sub-70 crossings in the live arm against **0.18
+    in the field itself**, so it is not being starved). What is left is the part never varied: 798's arm C carries
+    the field's own background, the field's own meals and bolus requests, and still crosses below 70 **3.48 times a
+    day against the field's 1.82** - while its high side is correct (t>180 22.13 against 22.57). **The excess lows
+    are the plant's body and its coupling to the controller.**
+
+    **The asymmetry narrows it before any arm runs.** A right high side with a doubled low side is not variance
+    inflation and not a gain error - both move both tails. It wants a term that bites only below a level or only
+    while falling, which in `plant_v3` is a short list: the **patient-insulin-gain ramp** (acts only above 90, so its
+    absence bites low), **`calib_bg_band`** (a background offset per glucose band), **`near_low_bgice`** (an additive
+    background offset in the heading-low / BG<70 state), and the **low kernels** (`calib_low_kernel`, and
+    `calib_low_kernel_iob`). The meal kernel and compression are symmetric and go last.
+
+    **Design, fixed now.**
+    - **Target: t<70 3.23**, the engine's replay of the same measured ICE on the same 340 windows. It is a number I
+      already had and did not pick for this; a bisection calibrated against its own best rung proves nothing.
+    - **The all-off arm runs first, as the control, not as the last rung.** Every added term off at once. If it does
+      not land near 3.23 the gap is not in the added terms, the ladder is not worth climbing, and the cause is the
+      substitution or the coupling. One arm decides that, exactly as the replay anchor licensed reading 798.
+    - **If no single strip carries at least half the gap, cumulative strips in this order:** `calib_bg_band` ->
+      `near_low_bgice` -> low kernels -> meal kernel -> gain ramp. The order is by mechanism (terms that act only
+      below a level first, the one that acts only above 90 last) and **is fixed before any arm runs**, because the
+      single strip that came closest will look like the natural place to start pairing and that is exactly where a
+      preferred answer gets in. A one-at-a-time ablation cannot see an interaction, and that failure reads as a
+      clean null: "no single term carries it" would be true and would send me outside the plant, wrongly.
+    - `near_low_bgice` and `calib_bg_band` come from the checkpoint with no env switch today, so the arm needs two
+      more diagnostic env vars in `plant_v3`, in the pattern of `PLANT_GE_SG` - off by default, no effect on any
+      existing run.
