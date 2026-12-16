@@ -321,6 +321,22 @@ disturbances.
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
   path can express the quantity.
+- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Rescue carbs
+  and other behavior inherited from the record land at the times the person really acted, so they terminate the
+  *field's* lows. A counterfactual that moves the trajectory puts its lows somewhere else, where the inherited
+  rescues are not — so the same substrate that reproduces the field faithfully invents lows in proportion to how far
+  the arm travels. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
+  nearly the field's, lands within **+0.33 t<70** of it; an arm substituting the field's own measured background into
+  the plant reads **t<70 12.52 against the engine's 3.23 on the same ICE and windows**, reproducing **1.6 of the
+  field's 5.5 sub-54 episodes and inventing 23.8**, at 34-minute episodes against 11 and a nadir of 38 against 48.
+  Per person, an arm's mean-glucose divergence from the field correlates **+0.64** with its excess t<70 (+0.48 to
+  +0.60 in the other arms), and that arm sat **13.5 mg/dL** of mean glucose away. So this is an **admission
+  criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
+  arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
+  artifact equally stay sound; no such arm's *level* may be read as the field's. Note what it is **not** — with
+  `--external-plant` the engine does not own the body at all (`SimulateCommand.swift:946` gates counter-regulation,
+  glucose effectiveness and low response on `externalPlant == nil`), so `--counter-reg-*` is inapplicable rather
+  than merely unset, and the anchor cannot end its lows either yet still matches the field.
 - **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
   own record and the HealthKit/`other`-source record through different roundings: the gap between a
   reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
