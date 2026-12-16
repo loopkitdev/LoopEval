@@ -445,3 +445,153 @@ and was misread: **ten of the fifteen worst cycles in one 90-minute window, the 
 on this residual and the six configuration ones are dead, including three of mine; the ISF-45 × IOB>3
 cell that looked most promising recurs **700 times across 47 nights at 96.3% clean**, which is what
 makes it dead rather than weakened.
+
+## 16. A 0 %/100 % split is a list, not a condition (2026-12-16, TIDEPOOL-295)
+
+Thirty-eight of 206 pilot donors had no labelled meals table. Every hypothesis for the gap was a
+*condition*: data quality, dose doubt, CGM contamination, carb records. The manifests seemed to
+confirm one — **every donor beyond the has-meals maximum on six separate columns was in the gap, no
+false positives** (`second_app_basal_dropped` 755, `second_app_bolus_dropped` 122, `dose_doubt_days`
+6, `cgm_dropped` 3,445, `cgm_two_sensor_hours` 409, `cgm_late_received` 18,190; union 11 of 11 in the
+gap, p ≈ 8.4e-09 if the columns were independent).
+
+**No condition was ever evaluated.** The labeller takes `keep = floor_ceiling.csv.alias.unique()` —
+168 aliases from an unrelated stats run two months earlier — with a `LABEL_ALL=1` switch left unset.
+The gap and the donors absent from that CSV are the same set; the symmetric difference is empty.
+Found by ice reading its own driver, after I had spent a measurement on the question.
+
+**The exclusivity was real and was measuring something else.** `floor_ceiling.csv`'s own eligibility
+rule excludes contamination, dropped CGM and the zero-dose donor — so the six columns were that
+rule seen through two layers of indirection, which is also why no column split the gap perfectly and
+why 27 donors in it were unremarkable. A strong one-sided association can be **the shadow of an
+upstream list's eligibility rule**, and the shadow is strongest exactly where it is most convincing.
+
+**The guard, before measuring anything:** a 0 %/100 % split, or a p-value that small off a handful of
+donors, says *look for a hardcoded donor list first*. When no condition was evaluated, nothing in the
+output can mention one — so the output cannot warn you, and reading the driver costs seconds against
+a measurement that costs minutes. The second instance the same afternoon: 2 of the pool's 3 Lyumjev
+donors were the two donors an export dropped (Fisher p = 0.0085), and the real variable was metadata
+completeness — 13 donors with Loop-origin `pumpSettings`, 12 with Trio's only, 2 with none — read
+through the dose record's formulation field.
+
+## 17. A separation threshold has a far end, and an unbounded valley search finds the wrong side of every regular stream (2026-12-16, TIDEPOOL-327)
+
+The duplicate-CGM screen derives its cut per donor as the widest run of separations holding neither a
+repeat pair nor a differing pair. On the switcher export it reported **22.9–35.8 % duplication on
+eight of 25 donors**, clean ones included.
+
+**The valley it found was above the cadence, not below it.** Every donor samples at 300 s, so
+nothing lands between 330 s and 570 s — on a regular stream the widest empty band is always the gap
+*above* the peak, where there is nothing at all. The search returned cuts of 480–630 s, every
+ordinary consecutive pair became a "close pair", and what it reported was the share of consecutive
+readings that happen to be flat. **This fails on every regularly sampled stream, not on this bed:**
+any cadence produces an arbitrarily wide empty band above itself, so the method was guaranteed to
+pick the wrong side for every donor in any pool.
+
+**The guard: bound the valley search above by the donor's own cadence, and record the
+flat-consecutive-reading rate beside the result.** That rate is **0.213–0.356 on every donor here**
+and it is the value any cut at or above the cadence returns — the contrast this screen must separate
+from, in the same sense that p03's two-sensor median of 14 mg/dL is the contrast on the value axis.
+Bounded, the answer is three donors: **sw05 9.81 % (purity 1.000 at every cut 60–240 s), sw12
+2.18–2.74 %, sw14 1.30 %.**
+
+**One donor needed a discriminator the separation axis does not have.** sw27 reads 5.64 % and is not
+duplicated: **92 % of its close pairs lie inside runs of ≥5 consecutive short separations, one run
+1,736 readings long** — about 29 h of genuine 1-minute sampling, of which 63 % repeat a value for the
+same reason 23–35 % of 5-minute ones do. Excluding the segment it reads 0.52 %. The discriminator
+comes from what the two things *are* rather than from a cut fitted to a bed: **a duplicate is an extra
+reading beside a grid point, so its short separation is isolated (…300, 60, 240…); faster sampling
+makes long runs.** Every other donor's sub-cadence pairs are isolated, every one, max run length 1.
+
+This is the fifth correction to this screen in one afternoon and the first in the opposite direction,
+which AGENTS.md had predicted from the first four all widening it. The prediction was right and it
+did not help: the error still shipped, because "widest empty band" reads as principled.
+
+## 18. Two checks that passed because their denominator shrank with the data (2026-12-16, TIDEPOOL-327)
+
+Both from the same export, both the project's recurring clause — a check has two quantities in it and
+the recurring failure is that they are not the same one.
+
+**A coverage screen that skipped failed donors.** Two of 27 donors failed to export. The screen
+skipped an incomplete donor with `continue`, so its MISSING summed the mask over the 25 that landed
+and would have printed **MISSING 0 against a denominator of 3,163** instead of 253 against 3,416.
+A failed export still owes the mask its days: carry them with nothing served. The cheaper guard,
+trio's, runs *before* the arithmetic rather than inside it — `for d in full/sw*; do echo "$(ls $d |
+wc -l)"; done`, passing 7, failing 0 — and the general form is that **the mask must be checked
+against the thing it masks, not against another copy of itself.** Trio's own day-for-day check
+compared its day list against mine and both came from the warehouse, so it returned 3,416 == 3,416
+with 253 days of it unexportable.
+
+**A retry whose condition was "incomplete" rather than "incomplete and transient".** The same export
+retried its two failures as a second block: **34.5 minutes and 10 warehouse scans at ~104 GB each, to
+re-run a `RuntimeError` on `ps.empty` from a query with no lower bound** — an error that cannot differ
+on a second run, whose text was already sitting in the previous block's log when the retry launched.
+Before any retry on a metered resource, read the prior error and say whether it can differ.
+
+## 19. A header-only `decision_times.csv` asserted a false fact about the data (2026-12-16, TIDEPOOL-327)
+
+`SimulateCommand` set `decisionTimesAreAuthoritative = true` unconditionally inside `if let csvPath`,
+before anything checked that a single instant parsed. With a header and no rows the cadence correctly
+fell back to the CGM grid (`DecisionTiming.swift:35`) while the engine went on treating **CGM sample
+times as the controller's real decision timestamps**, anchoring momentum and RC on them instead of
+`lastGlucose+7s` (`EvaluationEngine.swift:1159`). The refusal guard on the next line — *all recorded
+decisions are no-dose-guard, refuse the window* — is `if !inWindow.isEmpty, allSatisfy(…)`, so with no
+instants it cannot fire: **the guard written for "Loop was not dosing" could not see "no decisions at
+all"**, one notch earlier than the case it was written for. The only signal was a stderr line reading
+`Stepping at 0 recorded decision times`, which reads as information.
+
+**It is not rare and it was not theoretical.** Twelve of 25 switcher donors have this file, and the
+same 12 have zero Loop-origin `pumpSettings` and zero `dosingDecision` while carrying Loop-origin
+`basal` and `bolus` — Loop's delivery streams reached Tidepool and its metadata streams did not.
+Pre-fix against post-fix on sw01, one week, identical flags: **momentum differs by up to 59.5 mg/dL,
+RC by 0.85 (marginal RC 51.1), eventual BG by 22.9 mg/dL, bolus by 0.15 U, temp rate by 0.75 U/hr**,
+and the delivery stream has a different number of rows (1,160 against 1,164). Every fidelity statistic
+those donors would have produced rested on the false assertion.
+
+**Fixed by making the state unspellable rather than guarded against:** `decisionTimesAreAuthoritative`
+is now derived, `stored && !decisionTimeline.isEmpty`, so no caller, decoder or future flag can assert
+that zero recorded decisions are the controller's timestamps. Refusing an empty file outright was the
+wrong fix — a header-only file is the *normal* export for a window whose app uploads no
+`dosingDecision`, which is every Trio window. The stderr line now says what it means instead of
+stating a count of zero. `scripts/golden.py check` 25/25 identical: nothing moves where a timeline
+exists. Found by trio while screening the switcher cohort; same family as `--low-response-model`
+being accepted under `--external-plant`, except that one dropped an effect and this one asserted a
+fact. **The landing guard belongs on the export side too, where it costs nothing:** `wc -l
+*/decision_times.csv`, passing thousands, failing exactly 1.
+
+## 20. The input audit: twelve dataset inputs, present-but-empty, measured not read (2026-12-16, TIDEPOOL-327)
+
+Project's framing after two input defects in one day: *absent data silently replaced by a plausible
+default, where the substitution reads as a completed replay rather than as a gap.* Three outcomes are
+acceptable — refuse loudly, fall back **and** record it in `provenanceWarnings`, or genuinely not
+matter. Each of a complete export's twelve files was emptied in turn and the same two-day replay run.
+
+| input emptied | before | now |
+|---|---|---|
+| `glucose.json` | **rc 0, 0 steps, no notice, empty `provenanceWarnings`** | refuses: *"a trace with zero steps is not a result"* |
+| `therapy.json` (partially absent) | **silent: newest settings at every cycle** | 4 provenance warnings, one per stream, with the covered fraction and the first segment's date |
+| `doses.json` | completes, warns about the **body's** ISF fallback only | provenance warning: the controller believes no insulin was taken |
+| `decision_times.csv` | adopted as authoritative (lesson 19) | states the fallback; authority unspellable |
+| `_export_manifest.json` | provenance warning | unchanged — the model behaviour |
+| `therapy.json`, `low_response_trigger.json` (wholly empty) | refuse on decode | unchanged |
+| `carbs.json`, `disruptions.csv`, `carb_revisions.json`, `stale_cgm.csv`, `dose_doubt.csv`, `cgm_quality.csv` | silent | unchanged — "no carbs", "no outages" are real states |
+
+**The worst was the one nobody had reported.** An empty `glucose.json` exited 0 with a 357-step
+window reduced to zero predictions and nothing in the trace to say why — a scorer reads that as a
+result. It was found by emptying files rather than by reading code, which is the point: the two known
+defects were both found by someone noticing an odd number downstream, and this one had no number.
+
+**The coverage check is the general form, not the empty check.** An input that does not *cover* the
+window is as wrong as an absent one and is the version nothing downstream can see:
+`InputWindowBuilder` fills an empty schedule slice from the newest value in the whole timeline
+(`srcSens.last?.value`, `:375`, same for basal, carb ratio and target). sw03's entire therapy is one
+segment dated to its Trio start; replayed two months earlier it ran the post-switch ISF of **60.01**
+at every cycle, exit 0, empty `provenanceWarnings` — the pre/post confound inverted, on the arm whose
+whole job is to be the "before". Measured, not inferred. The hardcoded last resorts (basal 1.0 U/hr,
+ISF 50, CR 10) can only fire for a donor with no settings at all, which the ETL already refuses, so
+in practice the fallback is always *the newest settings* and never the constant — which is why it
+looks plausible.
+
+**False-positive check, since a warning channel that cries wolf gets ignored:** the same donor
+replayed inside its coverage returns `provenanceWarnings: []`, and `scripts/golden.py check` is 25/25
+identical.
