@@ -126,6 +126,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   tool being better**: it buys the property by giving up the field's own trajectory, which is the frozen-behavior
   trade in the other direction. **The check is three lines — sample count per run, finite count, and whether they
   differ** (additive, 2026-12-16).
+- **A correct mask on the time axis says nothing about the window list underneath it, and the two failures look
+  identical in the output — both simply make an arm's mean quieter.** Checking a shared-mask construction for
+  the hazard "a field-derived mask admits hours the arm could not step, so its episodes are absent rather than
+  short" found the mask sound — it is applied as a per-arm **row filter**, so an instant the arm never produced
+  is never scored and cannot read as quiet, with arm-kept / field-clean coverage exactly 1.000 on 344 of 350
+  windows — and found the real exposure one axis over. **Six of 350 windows carried a field value and no arm
+  value**, because the field row is appended before the arm loop while an arm under a minimum step count returns
+  nothing, so the two sides averaged over **different window lists**; and one arm file was a **zero-column
+  parquet** behind 221 hours of field-clean time, swallowed by a bare `except Exception: continue` that printed
+  nothing. **So: reconcile the window list as well as the time axis, and print it** — `DROPPED <arm>: n of N
+  windows produced no scored row while the field kept theirs`, with the ids, plus any unreadable file by
+  exception type. Whoever copies a mask construction copies the reconciliation print with it (ice, 2026-12-16).
+- **Inside one mask, the two sides can still be different quantities — per slot against per row.** The same check
+  found the field side deduped to 5-minute slots while the arm side was not: **94 of 343 windows carried more
+  than one arm row per slot, up to 1.795×**, with the minutes computed as `kept_rows × 5` on the assumption that
+  every kept row is five minutes. **Priced rather than assumed small**, which is the part to copy: deduping moved
+  the anchor's t<70 by **+0.0027** and its headline from +0.332 to +0.335. The figure stood, and it is worth
+  knowing it stood by 0.003 rather than by argument.
 - **An upload-visibility share is not a count of lost steps.** The two gates are nested, not two settings of one
   threshold: a cycle is dropped first on reading-**timestamp** proximity, which never consults the received
   time, and visibility binds afterwards on the already-filtered slice. So an arm's lost steps are the **union**
