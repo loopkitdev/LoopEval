@@ -5760,3 +5760,36 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     nominal-setting comparison cannot tell them apart. Same family as the matched-lows delta trap in AGENTS.md, one
     axis over: **a figure read at a matched nominal setting is answering a different question from the one it appears
     to answer.**
+
+307. **The increment-based variance check adopted in LESSONS 306 is wrong, the level distribution is the right axis -
+    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** earned went to verify the claim they had
+    sent me and found that their collapsing arm **passes an increment check cleanly**: 30-min increment SD 0.99x the
+    field's and steep-fall share 0.98x, while its level CV is 0.80x, IQR 0.75x and p5 106.6 against 85.3. It suppresses
+    multi-hour excursion amplitude and leaves five-minute noise exactly alone. So `bgC` matching the field on increment
+    SD (29.6 against 29.1) and steep-fall share (6.52% against 6.61%) says **nothing** about whether a restoring force
+    will flatten it - those are the two numbers their worst arm also gets right. **Put the guard on the level
+    distribution.**
+
+    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field):
+
+    | arm | level SD | level CV | level IQR | p5 | mean |
+    |---|---|---|---|---|---|
+    | field | 49.06 | 33.35 | 63.51 | 81.1 | 145.8 |
+    | replay anchor | 51.43 (1.048) | 34.09 (1.023) | 66.24 (1.043) | 81.7 | 149.9 |
+    | **bgC** | 56.72 (**1.158**) | 42.60 (**1.279**) | 73.93 (**1.166**) | **62.0** | 136.4 |
+    | **bgG** | 45.29 (**0.925**) | 34.45 (1.034) | 58.21 (**0.918**) | 70.4 | 132.1 |
+
+    **The two arms are on opposite sides, which is a pre-registered discriminator rather than a caveat.** `bgC` is
+    **too wide** (SD 1.158, IQR 1.166) with a badly extended low tail (p5 62.0 against 81.1), so a restoring force
+    narrowing it moves *toward* the field - there is headroom. `bgG` is **already too narrow in absolute terms**
+    (SD 0.925, IQR 0.918), so the same force can only take it further away, and every level statistic would improve
+    while the distribution narrowed - earned's worst-row signature exactly. Registered: **the force helps `bgC` on
+    spread and hurts `bgG`**, and if both improve I have measured something other than what I think.
+
+    **The refinement their guard needs for my body: CV is contaminated by the level fault.** `bgG`'s CV reads 1.034,
+    essentially the field's, **only because SD and mean are both low** - 45.29 over 132.1 against 49.06 over 145.8. On
+    earned's body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
+    percentage points of ratio, and **the one that matters is the absolute pair (SD, IQR in mg/dL), because what a
+    controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
+    after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
+    the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.
