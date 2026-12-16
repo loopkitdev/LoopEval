@@ -82,6 +82,10 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   34 minutes apart on 2026-12-15, both logs 0 bytes). `submit.sh` now refuses a number already used by a different
   job name and names the next free one; resubmitting the same name is a retry and still works. `status.sh` still
   shows the live queue — it is the right tool for *when the box frees up* and the wrong one for *which number is free*.
+  `submit.sh` also now **refuses rather than recording `owner: unknown`**: it reads the owner from the `ROLE.md` of the
+  checkout you invoke it from, so submitting from `~/.loop-eval/sbq` (no checkout) used to attribute the job to nobody.
+  Submit from your role's checkout, or pass `OWNER=<role>`. An unattributed job on shared compute is the thing the
+  owner field exists to prevent — nobody to ask for an estimate, and nobody to ask before killing it.
 - Aliases only, as everywhere.
 
 ## What was measured
