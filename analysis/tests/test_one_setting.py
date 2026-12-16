@@ -118,6 +118,62 @@ def test_unplaceable_arm_says_rejected_not_extrapolated():
     assert "one setting nan" not in txt.lower()
 
 
+def test_placement_names_three_states_and_unplaced_siblings_are_none():
+    """`inside()` collapsed "unplaced" into "outside"; `placement()` names all three.
+
+    And for an unplaced arm the fields derived from the (empty) guard-group list must not render an
+    absence as a clean value: `gate_at_risk` any([]) -> False would tell a consumer "no risk" about an
+    arm rejected at every setting (review, 2026-12-16).
+    """
+    bed = _bed()
+    d = bed.dials["c"]
+    lo, hi = d.values("nat")[0], d.values("nat")[-1]
+    assert d.placement("nat", float("nan")) == "unplaced"
+    assert d.placement("nat", lo) == "inside" and d.placement("nat", (lo + hi) / 2) == "inside"
+    assert d.placement("nat", hi + 1.0) == "outside" and d.placement("nat", lo - 1.0) == "outside"
+    # inside() stays a boolean and is False for BOTH non-inside states -- which is why it is not enough.
+    assert not d.inside("nat", float("nan")) and not d.inside("nat", hi + 1.0)
+
+    ch = bed.checks("c", "goals", x=float("nan"))
+    assert ch["placed"] is False
+    assert ch["extrapolated"] == [], "an unplaced arm has no distance out of grid to report"
+    for k in ("gate_at_risk", "measure_point", "near_top"):
+        assert ch[k] is None, f"{k} must be None for an unplaced arm, not a clean-looking value"
+    # A placed arm still answers those questions.
+    ch2 = bed.checks("c", "goals")
+    assert ch2["placed"] is True and ch2["gate_at_risk"] in (True, False)
+
+
+def test_bed_reports_the_donors_it_drops_and_why():
+    """A bed that prints only survivors invites N to be read as the population.
+
+    On C75's broad bed 27 of 1,055 scored donors (2.6 %, 1,296 replays) were dropped silently for
+    being absent from the weights file, which is how 1,055 became the 1,028 the entry quoted -- both
+    numbers were published side by side and the gap went unexamined (review, 2026-12-16).
+    """
+    bed = _bed(n=10)
+    al = list(bed.aliases)
+    assert bed.dropped_no_weight == [] and bed.dropped_zero_weight == []
+    assert "none dropped" in bed.drop_summary()
+
+    # Rebuild with one donor missing from the weights index and one weighted zero.
+    rows = [dict(alias=a, arm=arm, tir=float(bed.T["tir"].loc[a, arm]),
+                 t70=float(bed.T["t70"].loc[a, arm]), t54=float(bed.T["t54"].loc[a, arm]))
+            for a in al for arm in bed.T["tir"].columns]
+    w = pd.Series(1.0, index=al[:-1]); w[al[-2]] = 0.0          # al[-1] absent, al[-2] zero
+    b2 = O.Bed(pd.DataFrame(rows), w, pd.Series(np.linspace(0, 1, len(al)), index=al),
+               [O.needs_dial("c")])
+    assert b2.dropped_no_weight == [al[-1]], "a donor absent from weights must be named"
+    assert b2.dropped_zero_weight == [al[-2]], "a zero-weighted donor must be named separately"
+    assert b2.N == len(al) - 2
+    txt = b2.drop_summary()
+    # The two reasons mean different things and must not be bundled.
+    assert "ABSENT from the weights file" in txt and "weighted zero" in txt
+    assert al[-1] in txt and al[-2] in txt
+
+
 if __name__ == "__main__":
-    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated):
+    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated,
+              test_placement_names_three_states_and_unplaced_siblings_are_none,
+              test_bed_reports_the_donors_it_drops_and_why):
         f(); print("ok", f.__name__)

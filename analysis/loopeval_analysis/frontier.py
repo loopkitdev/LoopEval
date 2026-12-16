@@ -129,16 +129,20 @@ def _multiplier_of(frame: pd.DataFrame):
     return np.array(vals, dtype=float)
 
 
-def _ref_polyline(ref: pd.DataFrame):
-    """Reference sweep as an (N,2) [TIR, t54] polyline **ordered by sweep multiplier**
+def _ref_polyline(ref: pd.DataFrame, col: str = "t54"):
+    """Reference sweep as an (N,2) [TIR, lows] polyline **ordered by sweep multiplier**
     (the sweep path — adjacent vertices are adjacent settings, so segment
     interpolation is physically meaningful; ordering by TIR would connect
     non-adjacent settings and zig-zag on a non-monotonic sweep). Returns
-    (P_sweeporder, span), or (None, None) when there are too few points."""
-    sub = ref.dropna(subset=["TIR", "t54"])
+    (P_sweeporder, span), or (None, None) when there are too few points.
+
+    ``col`` names the low-side column: ``t54`` for :func:`lift`, ``t70`` for
+    :func:`lift70`. The geometry is identical on either axis; only the column
+    differs, which is why there is one implementation and not two."""
+    sub = ref.dropna(subset=["TIR", col])
     if len(sub) < 2:
         return None, None
-    A = sub[["TIR", "t54"]].to_numpy(dtype=float)
+    A = sub[["TIR", col]].to_numpy(dtype=float)
     # NB: resolve the multiplier from the FULL frame — slicing to [TIR, t54] first
     # drops the `multiplier` column, silently forcing the TIR-order fallback.
     mult = _multiplier_of(sub)
@@ -150,10 +154,16 @@ def _ref_polyline(ref: pd.DataFrame):
     return P, span
 
 
-def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
-    """Signed, axis-normalized closest distance from a candidate (TIR, t54) point
+def _lift(ref: pd.DataFrame, tir: float, low: float, col: str, detail: bool = False):
+    """Signed, axis-normalized closest distance from a candidate (TIR, low) point
     to the plain ISF-sweep polyline (the baseline reachable by aggressiveness
-    tuning alone).
+    tuning alone), with ``col`` naming the low-side column.
+
+    ONE copy of the geometry, used by both :func:`lift` (t<54) and :func:`lift70`
+    (t<70). The projection is identical on either axis — better is (+TIR, −low),
+    each axis normalized by its own span across the reference sweep — so the axis
+    is a parameter, not a second implementation. See those two for the semantics
+    and for which number to rank on.
 
     ``detail=True`` returns ``(lift, clamped)`` instead of a bare float, where
     ``clamped`` is True when the closest point is one of the polyline's two END
@@ -167,12 +177,15 @@ def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
     ``add_lift`` surfaces it as a ``lift_clamped`` column.
 
     Sign is **+** when the point is below-and-to-the-right of the sweep (better:
-    more TIR / less t<54) and **−** when above-left (worse). Both axes are scaled
-    by the reference sweep's span so TIR (≈tens of %) and t<54 (≈fraction of a %)
-    contribute comparably — a raw Euclidean distance would be swamped by TIR.
+    more TIR / fewer lows) and **−** when above-left (worse). Both axes are scaled
+    by the reference sweep's span so TIR (≈tens of %) and the low-side axis
+    (≈fraction of a % for t<54, ≈a few % for t<70) contribute comparably — a raw
+    Euclidean distance would be swamped by TIR. **Because the normalization is per
+    axis and per reference, a t<54 lift and a t<70 lift are not on the same scale
+    and must never be compared to each other, only within one axis.**
 
     Greatest positive lift = best. This replaces the old horizontal "TIR-at-
-    matched-t54" gap, which blew up wherever the reference curve runs flat.
+    matched-lows" gap, which blew up wherever the reference curve runs flat.
 
     Rank a *mechanism* (one candidate parameterization swept over ISF multipliers)
     by the MEAN (or median) of this lift across its sweep — see
@@ -180,10 +193,10 @@ def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
     grabs the highest jitter point), so use it only as a secondary "where it
     peaks" readout, not the headline.
     """
-    P, span = _ref_polyline(ref)
+    P, span = _ref_polyline(ref, col)
     if P is None:
         return (float("nan"), False) if detail else float("nan")
-    q = np.array([tir, t54], dtype=float) / span
+    q = np.array([tir, low], dtype=float) / span
     best, closest, at_end = np.inf, None, False
     nseg = len(P) - 1
     for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
@@ -202,7 +215,7 @@ def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
             best, closest = d, c
             at_end = (k == 0 and s_raw < 0.0) or (k == nseg - 1 and s_raw > 1.0)
     # Sign LOCALLY, against the closest point: better = further right (+TIR) and/or
-    # further down (-t54), i.e. the (+1,-1) direction in normalized space. Do NOT
+    # further down (fewer lows), i.e. the (+1,-1) direction in normalized space. Do NOT
     # sign by interpolating a TIR-sorted copy of the curve — on a hooked reference
     # (an announcer's sweep, where TIR rises then falls back as needs climb) TIR
     # order interleaves the two branches, so the lookup interpolates a mild point
@@ -211,8 +224,45 @@ def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
     return (signed, at_end) if detail else signed
 
 
+def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
+    """Lift on the **t<54** axis — the original definition, unchanged.
+
+    Every lift number in the ledger and in past handoffs is on this axis, which is
+    why it keeps its name and its meaning: redefining it would silently change the
+    basis of published numbers that still read the same.
+
+    **It ranks on the GUARD, not the target.** Candidates are selected on TIR up
+    and t<70 down, with t<54 reported beside every result and an unusual rise in it
+    disqualifying; t<54 is too rare to rank candidates on. So for ranking use
+    :func:`lift70` and report this one beside it (Pete, 2026-12-16; review's sprawl
+    audit, TIDEPOOL-111 conflict 4).
+    """
+    return _lift(ref, tir, t54, "t54", detail)
+
+
+def lift70(ref: pd.DataFrame, tir: float, t70: float, detail: bool = False):
+    """Lift on the **t<70** axis — the one the GOALS ranking reads.
+
+    Same geometry as :func:`lift` against a reference polyline built from
+    (TIR, t<70): this is the pair the project actually optimizes, so a mechanism's
+    ranking statistic should be computed here and the t<54 lift reported beside it
+    as the guard.
+
+    Not comparable in magnitude with :func:`lift`: each axis is normalized by its
+    own span, and t<70 runs ≈a few % where t<54 runs ≈a fraction of one, so the two
+    numbers are distances in different normalized spaces. Rank within one axis.
+    """
+    return _lift(ref, tir, t70, "t70", detail)
+
+
 def add_lift(ref: pd.DataFrame, cand: pd.DataFrame) -> pd.DataFrame:
-    """Return ``cand`` with ``lift`` and ``lift_clamped`` columns computed against ``ref``.
+    """Return ``cand`` with lift columns computed against ``ref``.
+
+    Always adds ``lift`` / ``lift_clamped`` (the t<54 axis). Adds ``lift70`` /
+    ``lift70_clamped`` (the t<70 axis, the one the GOALS ranking reads) **when both
+    frames carry a ``t70`` column**; when either does not, the columns are absent
+    rather than NaN, so a caller that needs them fails loudly instead of ranking on
+    a column of nothing.
 
     ``lift_clamped`` marks rows whose nearest reference point is an END VERTEX of
     the sweep: the candidate is outside the reference's extent, so its lift is a
@@ -223,6 +273,13 @@ def add_lift(ref: pd.DataFrame, cand: pd.DataFrame) -> pd.DataFrame:
     vals = [lift(ref, r.TIR, r.t54, detail=True) for r in cand.itertuples()]
     out["lift"] = [v[0] for v in vals]
     out["lift_clamped"] = [v[1] for v in vals]
+    # t<70 lift is added only when BOTH frames actually carry t70 -- checked rather than assumed.
+    # scoring.outcome_stats returns t70, but a sweep frame assembled by hand may have dropped it,
+    # and silently emitting an all-NaN lift70 column would read as "measured and neutral".
+    if "t70" in ref.columns and "t70" in cand.columns:
+        v70 = [lift70(ref, r.TIR, r.t70, detail=True) for r in cand.itertuples()]
+        out["lift70"] = [v[0] for v in v70]
+        out["lift70_clamped"] = [v[1] for v in v70]
     return out
 
 
@@ -238,6 +295,14 @@ def summarize_mechanisms(ref: pd.DataFrame, cand: pd.DataFrame,
     ISF multiplier where it occurs — secondary; jitter-inflated). Sorted by
     ``lift_mean`` descending.
 
+    When the frames carry ``t70``, the same four statistics appear for the t<70
+    axis (``lift70_mean``, ``lift70_median``, ``frac_pos70``, ``n_clamped70``) and
+    **the table is sorted by ``lift70_mean``** -- the target axis -- falling back to
+    ``lift_mean`` only when t<70 is unavailable. The two magnitudes are not
+    comparable with each other (each axis is normalized by its own span); read the
+    t<54 columns as the guard beside the ranking, which is how candidates are
+    actually judged.
+
     ``n_clamped`` counts the sweep points lying OUTSIDE the reference's extent,
     whose lift is a distance to where the reference stops rather than to a setting
     it reaches. A nonzero count makes that mechanism's ``lift_mean`` partly a
@@ -249,7 +314,7 @@ def summarize_mechanisms(ref: pd.DataFrame, cand: pd.DataFrame,
     rows = []
     for name, g in c.groupby(mechanism):
         best = g.loc[g["lift"].idxmax()]
-        rows.append({
+        row = {
             mechanism: name,
             "lift_mean": g["lift"].mean(),
             "lift_median": g["lift"].median(),
@@ -257,8 +322,19 @@ def summarize_mechanisms(ref: pd.DataFrame, cand: pd.DataFrame,
             "lift_best": best["lift"],
             "best_mult": best[multiplier] if multiplier in g.columns else float("nan"),
             "n_clamped": int(g["lift_clamped"].sum()),
-        })
-    return pd.DataFrame(rows).sort_values("lift_mean", ascending=False).reset_index(drop=True)
+        }
+        if "lift70" in g.columns:
+            row.update({
+                "lift70_mean": g["lift70"].mean(),
+                "lift70_median": g["lift70"].median(),
+                "frac_pos70": (g["lift70"] > 0).mean(),
+                "n_clamped70": int(g["lift70_clamped"].sum()),
+            })
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    # Sort by the TARGET axis when it is available, and by the guard axis only when it is not.
+    sort_col = "lift70_mean" if "lift70_mean" in out.columns else "lift_mean"
+    return out.sort_values(sort_col, ascending=False).reset_index(drop=True)
 
 
 # --------------------------------------------------------------------------- #

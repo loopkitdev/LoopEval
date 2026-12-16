@@ -78,9 +78,27 @@ class Dial:
     def values(self, reg):
         return np.asarray(self.points[reg][0], float)
 
-    def inside(self, reg, x):
+    def placement(self, reg, x):
+        """The THREE states a placement can be in, named: ``"unplaced"``, ``"outside"``, ``"inside"``.
+
+        A placement has three states and only two were ever spelled. ``place()`` returns NaN when the
+        guard admits no setting at all, and ``inside()`` is False for that as well as for a genuine
+        off-grid placement -- so every caller that tested the boolean collapsed "rejected at every
+        setting" into "placed outside the replayed grid", which are opposite findings. Four call sites
+        did, in four separate spellings of ``np.isfinite``.
+
+        Returning the state by name means a caller cannot collapse them without writing the word
+        "unplaced", instead of having to remember at each new site (review, 2026-12-16).
+        """
+        if not np.isfinite(x):
+            return "unplaced"
         v = self.values(reg)
-        return v[0] - 1e-9 <= x <= v[-1] + 1e-9
+        return "inside" if v[0] - 1e-9 <= x <= v[-1] + 1e-9 else "outside"
+
+    def inside(self, reg, x):
+        """True only for a placement ON the replayed grid. **An unplaced arm is False here too** --
+        if that distinction matters to the caller, and it usually does, use :meth:`placement`."""
+        return self.placement(reg, x) == "inside"
 
 
 def _same(values, labels):
@@ -146,7 +164,20 @@ class Bed:
         if missing:
             raise KeyError(f"no replays for {missing[:5]}{' …' if len(missing) > 5 else ''}")
         ok = T["tir"][need].notna().all(axis=1)
-        self.aliases = sorted(a for a in ok[ok].index if a in weights.index and weights[a] > 0)
+        # Count what LEAVES, and for which of the three distinct reasons, instead of only what
+        # survives. This filter used to bundle "no stats for some arm", "absent from the weights
+        # index" and "weighted zero" into one comprehension, dropping each silently -- so a bed
+        # printed an exact-looking N while 27 of broad's 1,055 scored donors (2.6 %, 1,296 replays
+        # computed and discarded) and 10 of rep's 155 went unmentioned. `N` makes the total visible,
+        # which is exactly what made it read as precise rather than lossy. The absence of a donor
+        # from the weights file should be a decision, not a side effect of a join, so it is now
+        # reported and the caller can tell the three cases apart (review, 2026-12-16).
+        scored = list(ok[ok].index)
+        self.dropped_no_stats = sorted(set(ok.index) - set(scored))
+        self.dropped_no_weight = sorted(a for a in scored if a not in weights.index)
+        self.dropped_zero_weight = sorted(a for a in scored
+                                          if a in weights.index and not weights[a] > 0)
+        self.aliases = sorted(a for a in scored if a in weights.index and weights[a] > 0)
         self.N = N = len(self.aliases)
         self.w = weights.reindex(self.aliases).to_numpy(float)
         self.T = {m: T[m].loc[self.aliases] for m in METRICS}
@@ -202,6 +233,26 @@ class Bed:
         j = np.clip(np.searchsorted(X, x) - 1, 0, len(X) - 2)
         f = (x - X[j]) / (X[j + 1] - X[j])
         return (1 - f) * A[j] + f * A[j + 1]
+
+    def drop_summary(self):
+        """One line naming every donor the bed dropped and why -- print it beside N.
+
+        A bed that reports only its survivors invites the reader to take N for the population. Each
+        reason is separate because they mean different things: no stats is a run problem, absent from
+        the weights file is a bed-definition problem (and may be unintended), and a zero weight is a
+        deliberate exclusion.
+        """
+        parts = []
+        for lab, al in (("no stats for some arm", self.dropped_no_stats),
+                        ("ABSENT from the weights file", self.dropped_no_weight),
+                        ("weighted zero", self.dropped_zero_weight)):
+            if al:
+                shown = ", ".join(al[:8]) + (" …" if len(al) > 8 else "")
+                parts.append(f"{len(al)} {lab} ({shown})")
+        if not parts:
+            return f"{self.N} donors scored, none dropped"
+        return (f"{self.N} donors scored; dropped " + "; ".join(parts)
+                + ". An absence from the weights file should be a decision, not a side effect of a join.")
 
     def in_case(self, tag, case, m, x):
         """Per-donor metric with each donor in its case regime; tag None = current Loop."""
@@ -286,9 +337,18 @@ class Bed:
         if xs is None or bnd is None:
             bnd, xs = self.binding(tag, bind)
         reg_w = {r: self.w[self.regime == r].sum() / self.w.sum() for r in REGS}
+        # `placed` is carried in the DATA, not only in the rendered strings. `inside()` is False
+        # both for a genuine off-grid placement and for NaN, so every consumer that tests it was
+        # unable to tell "rejected at every setting" from "placed outside the replayed grid" --
+        # two opposite findings. The renderings were fixed first (format_rows, format_checks,
+        # Bed.compare); this is the same defect one level down, where a programmatic reader lives.
+        placed = all(d.placement(r, x) != "unplaced" for r in REGS)
         extrap = []
         for r in REGS:
-            if not d.inside(r, x):
+            # A NaN placement is not extrapolated: there is no placement to be outside the grid.
+            # Reporting it here as an extrapolation with NaN steps is what made an arm rejected by
+            # 60-76 % read as a coverage caveat.
+            if d.placement(r, x) == "outside":
                 v = d.values(r)
                 off = (v[0] - x) if x < v[0] else (x - v[-1])
                 extrap.append(dict(regime=REG_NAME[r], weight=reg_w[r], steps=off / float(v[1] - v[0])))
@@ -314,9 +374,15 @@ class Bed:
                              at_edge=bool(xc != xg),
                              newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
         hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
-        return dict(extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
-                    measure_point=sum(e["weight"] for e in extrap if e["steps"] > 0.5) > 1 / 3,
-                    gate_at_risk=any(g["binding"] for g in hot))
+        # For an UNPLACED arm every guard group is skipped, so `groups` is empty and the fields
+        # derived from it would each render an absence as a clean value: `gate_at_risk` any([]) ->
+        # False, `measure_point` sum([]) > 1/3 -> False, `near_top` []. A consumer reading
+        # `gate_at_risk` alone would get "no risk" for an arm rejected at every setting. `placed`
+        # makes that possible to detect; None makes it hard to get wrong, which is the difference
+        # review asked for (2026-12-16). Not "no risk" -- no answer.
+        return dict(placed=placed, extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot] if placed else None,
+                    measure_point=(sum(e["weight"] for e in extrap if e["steps"] > 0.5) > 1 / 3) if placed else None,
+                    gate_at_risk=any(g["binding"] for g in hot) if placed else None)
 
     # rows
     def rows(self, tag, bind="goals", n=N_RESAMPLES):
@@ -335,6 +401,9 @@ class Bed:
         sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
+               # `inside` is False for a NaN placement as well as an off-grid one; `placed`
+               # separates them for any consumer reading the dict rather than the printed block.
+               "placed": all(self.dials[tag].placement(r, x) != "unplaced" for r in REGS),
                "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {},
                "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
         gain = {}
@@ -389,8 +458,14 @@ class Bed:
             ds.append(np.average(va - vb, weights=self.w[i]))
             ms.append(wmed(va, self.w[i]) - wmed(vb, self.w[i]))
         ds = np.array(ds)
-        flags = [f"{t} placed x{x:.3f} outside the replayed dial" for t, x in ((a, xa), (b, xb))
-                 if t is not None and not self.dials[t].inside("nat", x)]
+        # Branch on the NAMED state rather than re-deriving it: "unplaced" and "outside" are opposite
+        # findings that both used to print "placed xnan outside the replayed dial".
+        flags = [(f"{t} has NO PLACEMENT: the guard fails at every setting, so this comparison is "
+                  "against nothing -- the arm is rejected, not merely off-grid"
+                  if st == "unplaced" else f"{t} placed x{x:.3f} outside the replayed dial")
+                 for t, x, st in ((a, xa, a and self.dials[a].placement("nat", xa)),
+                                  (b, xb, b and self.dials[b].placement("nat", xb)))
+                 if t is not None and st != "inside"]
         flags += self.monotone(a) + self.monotone(b)
         return dict(A=a, B=b, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
                     med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
@@ -452,14 +527,16 @@ def format_rows(r):
 
 def format_checks(ch):
     """The placement checks, printed with every row (Bed.checks)."""
+    # An extrapolation record cannot carry a NaN distance: checks() only appends one for a placement
+    # whose state is "outside". Asserted rather than handled -- an earlier version of this function
+    # rendered a message for that case, which became unreachable once the source was guarded, and a
+    # tripwire that prints instead of failing is the check-that-cannot-fail shape (review, 2026-12-16).
+    assert all(np.isfinite(e["steps"]) for e in ch["extrapolated"]), \
+        "extrapolation record with a non-finite distance: checks() should not produce one"
     s = []
     if not ch["extrapolated"]:
         s.append("  placement inside every regime's replayed grid")
-    elif not all(np.isfinite(e["steps"]) for e in ch["extrapolated"]):
-        # NaN steps mean there was no placement to measure the distance from (see format_rows). Never let
-        # this fall through to the "within half a step" reassurance, which is read as a clean bill.
-        s.append("  NO PLACEMENT: the distance out of grid is undefined because the guard admitted no "
-                 "setting at all. Not a coverage caveat -- see the arm's header line.")
+
     else:
         s.append("  EXTRAPOLATED: " + "; ".join(
             f"{e['regime']} (w {e['weight']:.2f}, {e['steps']:.2f} grid steps out)" for e in ch["extrapolated"])
