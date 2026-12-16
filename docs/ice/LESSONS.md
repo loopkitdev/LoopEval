@@ -5704,6 +5704,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     characters, N lines, a fixed slice - has a silent failure whenever the thing sought is longer or further than the
     window, and it fails as **absence**, which is the reading that invites a story. `ast` has no window.
 
+    **A third variety the same day, review's, and it sharpens the family.** Their comparison of my collapse first
+    reported **25 differences**: the tuple scraper anchored on the first `(` after `self.v3m = ck.get`, which is
+    `ck.get("arch")`, so every "old tuple" came back holding one element and the old side read `False` for everything.
+    So the three are a **character window** (mine), a **pickle-opcode over-read** (review's first), and a **wrong
+    anchor** (review's second) - which says the family is not about windows at all. **It is any extraction that can
+    return less than it should and reports that as a value rather than as a failure.** `ast` is safe because it either
+    parses or raises; a regex, a byte scan and an anchored slice all have a quiet short answer.
+
+    **And the two tells are mirror images, which is the usable part.** My wrong table was **too structured** - the
+    mismatches grouped by subtree, because the window tracked docstring length and docstring length tracks chain
+    position. Theirs was **too uniform** - every key differing identically, which is not what a real regression looks
+    like, since a threshold collapse would break at a boundary or two. **Both are the failure mechanism's own signature
+    showing through the result**: ask what shape a genuine version of this finding would have, and if the artifact is
+    tidier than that in either direction, re-extract.
+
     **What actually survives about the loader, which is the narrow true version.** `ICEGenV3` is the one class of 28
     that declares no `arch`, and there is **no `"v3"` key in the loader dict** - so a plain-v3 checkpoint reaches its
     correct class *only* by falling through `.get(ck.get("arch"), ICEGenV3)`. The hazard path and the sole working path
