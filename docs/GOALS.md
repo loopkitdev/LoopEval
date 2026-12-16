@@ -142,7 +142,12 @@ burden condition so it can't be met by helping announcers alone.
   carry its inputs rather than its result.** Every one of the day's frame errors — three denominators from one role
   in an afternoon, plus the window-derived parameters two others spent the day on — was a number correct in the frame
   it was computed in, carried into a frame where it was not. The role whose figures held had not been more careful;
-  it had computed each one at the point of use, so there was no opportunity to carry it. **And a carried number can
+  it had computed each one at the point of use, so there was no opportunity to carry it. **Re-measuring catches a
+  wrong number; it cannot catch a correct number with a missing qualifier** — of four such errors from one author in
+  a day, three were eventually caught by measuring again and the fourth could not have been, because the measurement
+  was right and only the qualifier was absent (a directory listing published as "what is on disk", with no host named
+  anywhere in it, from the one machine where the file was present). **For that one, only writing it for a reader with
+  no context exposes it**: a stranger asks "on which box?" and the author does not, because they know. **And a carried number can
   point the wrong way, not merely be the wrong size:** the same CGM-duplication artifact read −1.02 and −1.08 TIR on
   the two windows that consume it and **+0.27 on the whole export**, so anyone deflating a scored-window estimate by
   the export-wide rate would have corrected in the opposite direction (adaptive, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
