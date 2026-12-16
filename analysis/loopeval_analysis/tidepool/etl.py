@@ -1008,6 +1008,22 @@ def _decision_times(user, s_ms, e_ms):
 # episodic rather than a donor trait -- an affected donor carries it for weeks and then stops,
 # and the affected weeks differ between donors -- so it cannot be screened by donor or by era,
 # only inside the window actually scored (2026-12-15, TIDEPOOL-317).
+#
+# The 1 s window is read off the measured separation, not chosen: the pairs sit at a median
+# 246 ms and a p95 of 742 ms, while the shortest genuinely distinct cycle gap on a clean donor
+# is about 1.9 s. Steps 1-10 s apart (2.7% of them) are deliberately left unmerged -- widening
+# the window to take those in would merge real double-cycles.
+#
+# THIS RULE KEEPS THE LATER ROW, AND IT DOES NOT GENERALIZE TO THE NIGHTSCOUT PATH, which
+# collapses its clusters keeping the FIRST row. Both are right, for opposite reasons. Here the
+# pair is null-then-value, so the second row carries the recommendation. There the cluster reads
+# decision -> enact write -> post-dose residual, so the first row is the one Loop dosed on and
+# the last is a `devicestatus` snapshot (see the devicestatus trap in AGENTS.md). Nightscout also
+# stores `created_at` only to the second, so sub-second pairs cannot exist on that path at all:
+# a sub-second screen there returns 0.000% by construction, which is a floor, not a result.
+# Anyone reconciling the two rules into agreement would silently replace a decision with a
+# residual on one path or the other (loopeval-adaptive, 2026-12-16; the mirror note is in that
+# path's run README).
 TWO_PHASE_WRITE_MS = 1000
 
 
