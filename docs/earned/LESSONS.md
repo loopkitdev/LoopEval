@@ -124,3 +124,95 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     which the observational battery barely separates and the scoreboard does. One decision-relevant
     difference: slow RC on gr2 adds TIR on both (+0.8 here, +1.0 replay) but t<70 +0.05 here against
     +0.46 on replay. Evidence: `runs/2026-12-10-earned-panel/p2.log`.
+
+14. **On held-out people, the chosen body keeps its outcomes and loses some distribution fit (2026-12-12;
+    59 donors outside the pilot and the scoreboard; c and the pull not re-tuned; each person's last 28
+    days held out).** B3sfgel_c75_k20_j40: t<70 +0.13, t<54 +0.17, TIR −0.3, mean +2.0; the share of
+    people newly over 4% t<70 is +8.5% (gross replay on the same people: t<70 +2.27, t<54 +2.08, +36%).
+    Gap ratios B1 1.80, B2 2.09, B3 1.33, B4 1.74, B5c 1.46 (pilot: 1.72, 2.10, 1.06, 1.51, 1.99);
+    C2ST 0.992. The c 0.5 symmetric-pull body is closer on B3 and B4 (1.17, 1.36) but runs t<70 +0.62.
+    The scoreboard can't be re-earned the same way: all 82 edits went into choosing c and the pull.
+    One donor (i101) has no fit data before its window and is left out.
+    Evidence: `runs/2026-12-10-earned-rungs/ho60/`.
+
+15. **The held-out B4 gap is day-to-day persistence, not spread, and a random level per day does not
+    supply it (2026-12-12, simbox job 728).** Median day-to-day SD of the daily mean: field 16.5, body
+    16.8 (held-out), so the spread is right. Lag-1 correlation of daily means: field 0.18 (pilot
+    0.21), body −0.08 (0.02). A per-day level (`_d`) with spread fitted beyond within-day variation
+    (2-hour blocks shuffled across days) and its fitted day-to-day AR(1) (0.16–0.45) leaves that
+    correlation unchanged. It moves B4 1.74 → 1.64 (held-out) and 1.51 → 1.26 (pilot), worsens pilot B3
+    1.06 → 1.21 and leaves the scoreboard unchanged, so it is not earned. The persistence the field
+    shows is slower than a day (needs drifting over weeks) and is the next B4 candidate.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score728.txt`.
+
+16. **Ablation on held-out people: every part of the chosen body is still needed (2026-12-12, 59
+    donors, simbox job 729; median model − field, share newly over 4% t<70).**
+
+    | Dropped | TIR | t<70 | t<54 | new >4% | main gap |
+    |---|---|---|---|---|---|
+    | none (B3sfgel_c75_k20_j40) | −0.3 | +0.13 | +0.17 | 8.5% | B4 1.74 |
+    | event kernels at real entries and boluses | −4.5 | +0.39 | +0.58 | 17% | clock hour 2.74 |
+    | smooth unannounced rises (B2 remainder only) | −7.1 | +2.15 | +1.52 | 36% | B1 2.09 |
+    | the pull (above and below) | −14.6 | +12.7 | +8.7 | 63% | B1 4.42, SD +22 |
+    | reduced sensitivity (c 1) | −1.8 | +1.57 | +0.79 | 27% | B2 2.65 |
+
+    Each part keeps the low tail or the clock-hour profile in place. Two drops lower B4 (no kernels
+    1.50, no rises 1.31): the between-person and day-to-day spread is partly made by the parts that
+    fix the outcomes, so B4 needs its own mechanism, not a trade. Evidence: `runs/2026-12-10-earned-rungs/box/ho/`.
+
+17. **The field's day-to-day persistence is made in its closed loop, not supplied by a slow input, and
+    three slow mechanisms fail to earn it (2026-12-12; simbox jobs 728, 730, 731; 59 held-out and 30
+    pilot donors).** Lag-1 correlation of daily mean glucose over the 28 held-out days: field 0.18
+    (pilot 0.21), its previous 28 days 0.18, gross replay 0.13; every generated body −0.10 to 0.02.
+    Tried, each fitted per person: a random level per day (`_d`), a slow drift of needs (`_w`, AR(1)
+    0.9/day, 12% of daily-mean variance from the pooled ACF of the net disturbance), and a drifting
+    pull reference (`_v` 15%, `_u` 40% of daily-mean glucose variance). None moves the body's
+    correlation (all ≤ 0.02, also in the model's own logged disturbance). Held-out t<70 worsens to
+    +0.31 (`_d`), +0.68 (`_w`) and +0.79 / +1.21 (`_v` / `_u`); the scoreboard doesn't move. A
+    simulation of 28-day windows shows why. A sample lag-1 correlation of 0.18 needs about 40% of the
+    daily-mean variance in a component that persists for weeks (AR 0.9). The net disturbance has only
+    about 10% that slow over its whole record (ACF ~0.07 at lags 4–8). So the field's glucose persists
+    more than its disturbance: behavior, or settings that fit some weeks worse than others. That is
+    for a behavior rung, not the body. All four options are removed from the code.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score73{0,1}.txt`.
+
+18. **Dose ladder, rungs 1–5: a settings-free dose earns the insulin-on-board term, and its verdict
+    against gr2 is set by the disturbance, not by the body's low side (2026-12-12; simbox jobs 732,
+    739–743; 59 held-out and 29 pilot donors; TIR lift over gr2 on the needs dial at matched mean t<70).**
+    `earned.dose` reads only pre-window TDD, glucose and the pump's limits (ISF_T = 688/TDD^0.74).
+
+    | Rung (best gains) | Staged body c 0.75 | Staged c 1.0 | Gross replay (Rg) |
+    |---|---|---|---|
+    | 1 one rate | −18.3 | | −44.6 |
+    | 2 + glucose level | −5.6 | | below gr2's t<70 range |
+    | 3 + trend (30 min) | −3.8 | | below range |
+    | 4 + insulin on board above background | **+0.1** (new >4% 3%) | −0.8 | −15; strong gains off range |
+    | 5 + entered carbs on board | −1.2 | | −15 |
+
+    Rung 5 does not earn its place on either body. Rung 4's best gains are still at the grid's edge
+    (g 1.4, kg 6/h) on the staged body. Which body to believe decides the rung, so the difference was
+    taken apart at c 1.0 (rung 4 vs gr2, held-out): staged body −0.8 to −1.1; without the low-only
+    pull −1.0 to −1.7; without any pull −3.1 (gr2 itself then at 17–24% t<70). The recorded
+    disturbance with the staged low response added (`Rgl`) −10.2; with the pulls too (`Rgl_k20_j40`,
+    which double-counts regulation already in the record, gr2 at 0.5–1.2% t<70) −5.2 to −6.7. Sensitivity
+    and the low side move rung 4 by a few points; swapping the generated disturbance for the recorded one
+    moves it by 5–10. Something in the recorded disturbance that the generated one lacks — not yet
+    identified; its timing by clock hour and its day-to-day persistence (lesson 17) are the first suspects,
+    both things gr2's schedules can use and rung 4 cannot — decides the dose ladder. By this role's rule
+    that is the next body rung's target: a statistic whose gap changes how dosing policies rank. A rung
+    is not counted earned on the staged body until it is. Evidence: `runs/2026-12-12-earned-dose/`
+    (`score.py`, `box/outcomes.csv`).
+
+19. **On the engine's field-calibrated replay, the settings-free dose sits ~2.5 TIR behind gr2 at matched t<70, and
+    insulin on board adds nothing over trend (2026-12-14; simbox job 744; rep_v33, 155 donors, trigger body, engine
+    a6d41c4b, frontier's M1 per-donor commands; weighted weight_cal_dev, 145 donors).** Lift over gr2's needs dial
+    (×0.85–1.15) at matched weighted t<70: rung 3 (trend) −2.35; rung 4 (+ insulin on board) −2.38 to −2.70 over its
+    gains (−3.00 at the gentlest). Newly over 4% t<70: 5–7%, as gr2 at the same t<70 (6–7%); t<54 about 0.05 higher than
+    gr2's at matched t<70. By stratum the gap grows with control: core −1.5 to −2.1, targeted −3.1 to −3.3; baseline TIR
+    60–70 −0.2 to −1.1, 70–80 −3.1 to −3.8, 80+ −5.9 to −6.6. Below 60 the rungs run past gr2's dial (more insulin, more
+    lows); no matched comparison. So on primary evidence rung 4 does not earn its place over rung 3, and the ladder as a
+    whole loses most for the people already well controlled — where gr2's per-person settings carry information a
+    TDD-scaled rule lacks. Both earned bodies misjudged this: the staged body put rung 4 at +0.1 (lesson 18), and the
+    plant's gross replay Rg at about −15. Rg is not a faithful stand-in for the engine's replay; the R rung must be
+    checked against it before it serves as a reference again. Evidence: `runs/2026-12-14-earned-dose-rep/` (`mk.py`,
+    `score.py`, `stats/`).

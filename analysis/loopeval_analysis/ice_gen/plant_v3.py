@@ -208,7 +208,9 @@ class PlantV3:
         ws = ck.get("calib_bwith_state")   # calibrate_bwith_state.py (LESSONS 122)
         self.bwith_state = (np.asarray(ws["bands"]), np.asarray(ws["trends"]), np.asarray(ws["offset"])) if ws else None
         mk = ck.get("calib_meal_kernel")   # closed-loop meal-response kernel after each meal bolus (calibrate_meal_kernel.py, LESSONS 111)
-        self.meal_kernel = np.asarray(mk["k"], float) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
+        # PLANT_MEAL_KERNEL_SCALE / _NEAR_LOW_SCALE / _BG_BAND_SCALE (diagnostic, default 1, 0 = off): the ablation
+        # switches the LESSONS 285 bisection needs, in the pattern of PLANT_LOW_KERNEL_SCALE above
+        self.meal_kernel = np.asarray(mk["k"], float) * float(os.environ.get("PLANT_MEAL_KERNEL_SCALE", "1")) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
         lk = ck.get("calib_low_kernel")   # closed-loop low-response kernel after each entry below 70 (calibrate_low_kernel.py, LESSONS 136)
         self.low_kernel = np.asarray(lk["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_SCALE", "1")) if lk else None
         self.lk_thr = float((lk or {}).get("thr", 70.0)); self.lk_ref = pd.Timedelta(minutes=(lk or {}).get("ref_min", 120))
@@ -296,7 +298,7 @@ class PlantV3:
             self.calib[k] = self.calib.get(k, 0.0) + float(b)
         # additive background-ICE offset (mg/dL/h) in the near-low state: heading low or BG < 70 (calibrate_state.py)
         cs = ck.get("calib_state", {})              # per person, shrunk to the pooled value, where fitted
-        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0)))
+        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0))) * float(os.environ.get("PLANT_NEAR_LOW_SCALE", "1"))
         # meal-start logit offset per glucose band x 15-min trend cell (calibrate_meal_state.py); none unless fitted
         ms = None if os.environ.get("PLANT_NO_MEAL_STATE") == "1" else ck.get("calib_meal_state")   # off: LESSONS 273 test
         self.meal_state = (np.asarray(ms["bands"]), np.asarray(ms["trends"]), np.asarray(ms["offset"])) if ms else None
@@ -305,7 +307,7 @@ class PlantV3:
         self.peak_state = (np.asarray(ps["bands"]), np.asarray(ps["shift"])) if ps else None
         # additive background-ICE offset (mg/dL/h) per glucose band of the input step (calibrate_closed_bg.py); none unless fitted
         bb = ck.get("calib_bg_band")
-        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"])) if bb else None
+        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"]) * float(os.environ.get("PLANT_BG_BAND_SCALE", "1"))) if bb else None
         self.t = None; self.running = None; self.h = None
         # rewarm_h > 0: every rewarm_h hours rebuild the GRU state from zero over the last 24 h of inputs, so
         # the network always runs with 24-48 h of memory as in training (a 29-day continuous state

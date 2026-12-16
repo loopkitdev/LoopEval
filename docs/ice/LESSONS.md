@@ -4923,3 +4923,75 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     files of which 4 were 0 rows with no columns. A count of finished work cannot see the unit that never finished,
     and a count that matches the number you expected for a different reason is indistinguishable from the right
     answer.
+
+    **One candidate drops before the arms run, from a number already in hand.** Arm C is at
+    `PATIENT_INSULIN_GAIN=1`, which skips the ramp entirely, so the ramp is **already off in the arm with the worst
+    lows** - and turning it on (bgC125) *reduces* them, 12.52 -> 9.43 and 9.99 -> 8.33 across trainings. The ramp
+    therefore cannot be what carries arm C's gap; it goes last in the cumulative order and is not a single-strip arm.
+    That leaves `calib_bg_band`, `near_low_bgice` and the two low kernels as the asymmetric candidates, with the meal
+    and high kernels as the symmetric controls. The three switches the ablation needed are now in `plant_v3`
+    (`PLANT_MEAL_KERNEL_SCALE`, `PLANT_NEAR_LOW_SCALE`, `PLANT_BG_BAND_SCALE`, default 1, 0 = off).
+
+    **Bed quality: the duplicate-reading class is an ETL-version effect, and v32 is the bad one (2026-12-16).**
+    Replay's screen (TIDEPOOL-321) finds one physical CGM reading arriving twice through two upload paths: a close
+    pair with |dBG| < 2. Run over the raw exports of all 478 e donors, with a **2-minute** close-pair window:
+    `ice_e32` has **150 donors** carrying the signature (>=200 close pairs, purity > 0.9) at rates up to **24.5% of
+    readings**; `ice_e35` has **21**, top rate 9.7%. Share of consecutive gaps under 0.5 min: 1.5% at v32 against
+    0.4% at v35. Same aliases, same code - so this is the ETL fix between the versions, not a property of the pool.
+
+    **The first run of this screen was mine and it was wrong, in a way worth keeping.** I used a close-pair window of
+    *under 5 minutes*, and the gap distribution shows 0.4-0.5% of gaps fall between 0.5 and 4.5 min while **48% land
+    just under 5** - ordinary cadence jitter. The window straddled the signal and the cadence, diluting purity to
+    ~0.5 for every donor; it printed a false null (zero with the signature) and a spurious 478-donor "mixed class".
+    The one-line gap histogram would have shown it before the screen ran. **A screen whose window straddles the
+    signal and the sampling cadence cannot see either.** The first pass also screened the derived `steps/` rather
+    than the raw exports, without establishing whether the ICE extraction collapses duplicates.
+
+    Two measures are needed, not one: **purity** (share of close pairs that are duplicates) says what the close pairs
+    are, **rate** (close pairs per reading) says how much of the record is affected, and only the second is the
+    exposure - donors with identical purity differ tenfold in rate. Density is a consequence of rate, not an
+    independent signal.
+
+    **The window is a per-donor property, not a constant - and "under 0.5 min" was wrong for every pool, mine
+    included.** Taking each donor's window from the valley in its *own* gap histogram (midpoint of the longest empty
+    run of 0.1-min bins in [0.2, 4.6)) gives a **median window of 2.45 min** in all three pools with a real spread,
+    0.7 to 4.35. The "near-empty middle below 0.5 min" came from a histogram **pooled over 40 donors**, where the
+    unaffected majority buries the affected donors' cluster. A pooled distribution cannot show a per-donor cluster -
+    the same aggregation error as reading a cohort median for a per-person property, two hours after the per-donor
+    hourly-need spread made that exact point.
+
+    **Exposure: none on the scoring side, and the training side is the pilot pool, where it is large.** Duplicates
+    collapse on a 5-min grid, and every arm was rescored raw-rows against a 5-min grid: t<70 moves at most 0.02 and
+    TIR 0.04, so nothing in LESSONS 282-286 is touched - a check run for one purpose that happens to bound another
+    exactly. The right population for the training question is the **pilot `i`** donors, not the `e` pool: with
+    per-donor windows, `ice_v32` carries the signature in **71 of 206 donors** (top rate 32.7% of readings, i115; p90
+    rate 0.102) against **11 of 206** at `ice_v35` (p90 rate 0.002). About a third of the population the mu
+    checkpoints trained on had duplicated readings in the extracts of that era. A duplicated reading is not a
+    duplicated *event*, so the exposed terms are the per-reading hazards and anything normalized by reading count;
+    what it did to them is unmeasured. Tables: `~/dupvalley_ice_v32.csv`, `~/dupvalley_ice_v35.csv`,
+    `~/dupvalley_ice_e32.csv`.
+
+    **Re-scored against the clean pool, and the duplication does not reach the numbers (2026-12-16).** `ice_e35/steps`
+    existed on the Mac but not on simbox, where the jobs run, so 798 and 801 read `ice_e32` for the field reference
+    and the clean mask. Copied the pool to the box and re-scored both jobs' existing traces with the field side on
+    `ice_e35`: **every arm moves by at most 0.05 TIR and 0.02 t<70**, the anchor 3.23 -> 3.24, the field itself
+    74.50 -> 74.55 with t<70 identical at 2.92. That is the 5-min-grid bound, confirmed directly against the clean
+    stream rather than inferred.
+
+    **Why it cannot reach them, from the code rather than the numbers.** `extract.py:139-140` sets the cadence from
+    the donor's *median* gap and marks a step on-cadence only within +-20% of it, so a duplicate pair at 0-2.5 min is
+    off-cadence, its ICE is NaN (`:278`) and `clean` is False (`:283`). **The duplicates never enter ICE at all.** On
+    e228, the worst donor, v32 marks **24.7% of steps off-cadence against v35's 0.3%** - the duplication rate exactly.
+    The one place a duplicate could still bite is the *successor* step, whose gap is shortened while its glucose
+    change is not, inflating velocity by cad/dt; measured, that is 9.6% of e228's clean steps at v32 (0.2% at v35) and
+    their mean |ICE| is **69.1 against 75.9** - lower, not inflated. So the defect **costs clean coverage rather than
+    corrupting values**: e228 keeps 31,667 clean rows at v32 against 32,527 at v35, a clean fraction of 0.65 against
+    0.89.
+
+    **That changes what the remaining exposure is, and it is a real one.** A substituted-background arm keeps the
+    model's own draw wherever the field series has no value (`plant_v3.py:686-688`), so on the affected donors arm C
+    fell back to a generated background on up to a quarter of its steps - **a difference in what the arm tests, not in
+    what the reference reads.** Registered before the run: re-running the 2x2 with `ICE_ROOT=ice_e35` should **narrow**
+    arm C's gap slightly, by substituting more field background and drawing less, and should leave the anchor
+    unchanged. A move much beyond the 0.05/0.02 the re-score showed would mean the coverage, not the duplication, was
+    carrying something - which would be the more interesting result.
