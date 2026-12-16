@@ -5578,3 +5578,61 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     (n = 14 and 18). What carries it is the **monotonic gradient** across four bins in both arms plus the anchor's
     flatness, not the matched cell alone. A level repair that leaves the excess in place would falsify this cleanly,
     which is the right shape for a claim that is about to reorder a week of work.
+
+303. **The missing mechanism is a level-dependent restoring force, it is absent at every band rather than only near 70,
+    and `ge_sg = 0.0` is the term that should supply it - which I verified as "a no-op" this morning and read as
+    nothing to ablate (2026-12-16).** earned found their plant manages half the field's brake in 70-90 on a fast fall
+    and suggested the test. On my arms, mean next-30-min BG change given the previous 30 min fell >= 30 mg/dL, over
+    ~1.05 M clean spans per body, same windows and mask:
+
+    States that were below 70 in the previous 2 h are **excluded**, so the cell measures the *approach* rather than the
+    recovery - without that, glucose coming back up after a crossing, where a post-crossing kernel is already firing,
+    fills a cell meant to measure what happens before one, and "the missing mechanism acts before the crossing" cannot
+    be falsified (earned's catch on their own table, which applied to mine identically):
+
+    | arm | SD of 30-min change | share < -40 | **70-90** | 90-110 | 110-140 | 140-180 | 180-250 |
+    |---|---|---|---|---|---|---|---|
+    | field | 29.1 | 6.61% | **+11.1** | -2.2 | -10.8 | -18.7 | -26.7 |
+    | replay anchor | 29.2 | 6.57% | **+11.5** | -0.4 | -9.6 | -17.0 | -25.5 |
+    | bgC | 29.6 | 6.52% | **-3.2** | -9.7 | -14.0 | -18.6 | -23.3 |
+    | bgG | 24.6 | 3.83% | **-2.3** | -8.5 | -12.9 | -16.9 | -21.5 |
+
+    **On my arms the exclusion changes almost nothing** - field +11.7 to +11.1, bgC -2.9 to -3.2, the deficit 14.6 to
+    14.3 - where on earned's body the same fix moved their kernel's contribution from most of the gap to about half
+    (+9.1 to +7.6 against an undefended +4.6). **That difference is itself a result:** their kernel lifts the approach
+    cell through a mean-preserving baseline offset running in reverse, and mine does not measurably, so whatever
+    compensation my fit applies is either absent from this cell or much smaller. It is the first evidence on the
+    question their hazard raised.
+
+    **The anchor reproduces the field's brake (+11.5 against +11.1), and both model arms fail it with the wrong
+    sign** - they keep falling where the person arrests and reverses. That is worse than earned's plant, which at
+    least brakes halfway.
+
+    **But it is not a low-side mechanism, and that is the finding.** The deficit runs through every band: the field's
+    response to a fast fall falls by about **-9.5 mg/dL per band** across the five, the arms' by about **-5.0**, so
+    the field's restoring slope is roughly **1.9x** the arms' (about -0.29 mg/dL per mg/dL of BG against -0.15). At
+    180-250 the arms are actually *less* negative than the field. What is missing is **level-dependent mean reversion,
+    strongest at the bottom** - not a brake that switches on near 70.
+
+    **And `bgC` dissociates it from volatility cleanly:** its 30-min increment SD (29.6 against 29.1) and steep-fall
+    share (6.52% against 6.61%) match the field, while its restoring force does not. Volatility right, restoring force
+    wrong. (`bgG` is additionally too quiet - SD 24.6, steep-fall share 3.83% against 6.61% - which is a second,
+    separate defect.)
+
+    **The term that is supposed to do this is glucose effectiveness, and in the mu checkpoints `ge_sg = 0.0`.** I
+    verified that value this morning while checking which plant dials were live, recorded `PLANT_GE_SG=0` as **a
+    no-op**, and moved on - reading "the dial changes nothing" as "there is nothing here to ablate" when it means
+    **the mechanism is absent from the body.** Same family as a guard whose condition cannot be evaluated passing
+    silently: I checked whether the control was active, found it inert, and never asked what its being inert implied.
+
+    **This unifies four symptoms into one mechanism, which is why it goes ahead of everything else.** A body with too
+    little level-dependent restoring force will (a) sit at a lower operating level, because nothing pulls it back up -
+    LESSONS 302's 10-14 mg/dL deficit; (b) cross 70 more often, 302's monotonic rate gradient; (c) be deeper at +5 min
+    having arrived more gently, LESSONS 301; and (d) take longer to come back out, the duration excess this whole
+    thread started from. Four observations, one cause, none of them a defense.
+
+    **Registered prediction, before running:** raising the plant's glucose-effectiveness term should **steepen the band
+    gradient toward -9.7 and raise mean glucose together**, since they are the same mechanism. If the gradient
+    steepens and the level does not follow, they are not the same mechanism and this entry is wrong. Guard: episode
+    **count** must not collapse - a restoring force that prevents lows rather than ending them fails the same tripwire
+    earned's glucose-level pulls failed at 65%.
