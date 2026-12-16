@@ -54,10 +54,17 @@ donor every scored day (46 export days → 1), another all but 5 of 88, a third 
 
 ## What is not established
 
-Whether the cause is Trio's uploader or simply the later calendar period. **A switcher design
-cannot separate them** — the Trio period always follows the Loop period, so app and era are
-confounded by construction. A Trio donor with no Loop period, or a Loop donor over the same
-calendar window, would decide it; neither was run.
+**Updated 2026-12-16: the era side is now excluded, by replay** — see
+`2026-12-16-replay-late-cgm-era-excluded.md`. On **478 Loop donors with no Trio period at all**,
+the withheld-hour share over the same months runs 2026-06 3.45 %, 07 1.63 %, **08 1.02 %,
+09 1.49 %, 10 1.36 %**, so the months my Trio legs sit in are the *quietest* of the five and
+"the period did it to everybody" is out. My Trio legs at 0–95 % are not a calendar artifact.
+
+That leaves the confound **closed on one side only**, and replay says so rather than claiming
+the uploader: the comparison is *between cohorts*, not within a person, so it excludes the era
+and does not establish Trio. **A Trio donor with no Loop period is still the measurement that
+would** — it remains unrun, and it is the one worth running if anyone needs the cause rather
+than the magnitude.
 
 ## Relation to the cadence gap
 
