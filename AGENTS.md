@@ -336,7 +336,18 @@ disturbances.
   artifact equally stay sound; no such arm's *level* may be read as the field's. Note what it is **not** — with
   `--external-plant` the engine does not own the body at all (`SimulateCommand.swift:946` gates counter-regulation,
   glucose effectiveness and low response on `externalPlant == nil`), so `--counter-reg-*` is inapplicable rather
-  than merely unset, and the anchor cannot end its lows either yet still matches the field.
+  than merely unset, and the anchor cannot end its lows either yet still matches the field. **The remedy is not to
+  port the engine's low response across the boundary — it is `--plant-behavior`** (requires an external plant,
+  `ClosedLoopSimulator.swift:499`): `ExternalPlant.Reply` carries `carbs`, `boluses` and `overrides` the *plant's own
+  person* took during the step, and `PlantPerson` (`CandidatePerson.swift:88`) feeds them to the candidate's carb
+  store, visible from the next decision. It also **drops** the field's post-burn-in carbs and manual boluses
+  (`CandidatePerson.swift:9–11`) rather than inheriting them, which is exactly the artifact above. Only the plant
+  knows its own BG, so deciding when to treat a low belongs in the plant's person; the engine's job is to make the
+  entry visible, which it already does. Two things that bite: a candidate reading the *field* trace's ICE
+  (`--candidate-ice-rise-boost`, the ISF-boost veto) will not see plant-generated meals and is reading the wrong body
+  (`:502–505`); and the drop is all-or-nothing after burn-in — there is no mode keeping the field's announced meals
+  while the plant's person treats lows, and there should not be, since the two would double-count meals with no
+  principled way to attribute an outcome (replay, 2026-12-16).
 - **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
   own record and the HealthKit/`other`-source record through different roundings: the gap between a
   reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
