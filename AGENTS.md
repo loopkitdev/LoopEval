@@ -359,7 +359,10 @@ disturbances.
   **Open bug, do not rely on this pair:** `--low-response-model` is gated on `candidateCounterfactual` alone, so with
   `--external-plant` it is **accepted, runs every cycle** (`ClosedLoopSimulator.swift:1795`) **and its delta is
   silently dropped**, because only `ICEReplayBody.advance` consumes it. An arm passing that pair looks as though it
-  had a low defense and had none. Replay's to fix — refuse the pair or warn (research, 2026-12-16).
+  had a low defense and had none. `--high-response-model` had the same hole. **Fixed 2026-12-16: both now refuse the
+  combination**, naming why and what to use instead (found by research while reading the path, fixed by replay).
+  Worst form of the "a guard whose condition can't be evaluated passes silently" family above — not a guard that
+  never fires, but a *model* that runs and goes nowhere.
 
   **And `--plant-behavior` is not the fix for rescues**, though it is the right door for *entered* behavior:
   `ExternalPlant.Reply` carries the plant person's `carbs`, `boluses` and `overrides`, and `PlantPerson.receive`
