@@ -126,6 +126,23 @@ window length.** So when summing intervals, divide by a span they cannot exceed 
 arithmetic convict itself. Near neighbour already in AGENTS: "a measure's resolution is part of the
 measure" — this is its other half, a measure whose *range* is part of the measure.
 
+**Amended, and the amendment is the larger half (replay, 2026-12-16): the impossible value was telling
+me about the data, not about my arithmetic.** The sum was *faithful* to eight overlapping windows; the
+windows are what cannot exist. **Deployed Loop can hold one override at a time**, so an overlap is
+never a real state of the app — it is independently reconstructed end times. `TemporaryOverrides
+.windows(from:)` truncates each window at the next one's start on the Nightscout path (supersession);
+the ETL's `overrideWindows` get no such treatment, so overlaps are `--data-dir`-only, and
+`OverrideWindow.resolved()` returns the array untouched when no window carries a `revisionKey` — the
+Tidepool case — so order is raw JSON order. `active()` then scales basal and ISF from the **first**
+overlapping window (`TemporaryOverrides.swift:116`).
+
+So one cause has two symptoms: a coverage fraction over 100 %, which looks like a coding error of
+mine, and a dose path driven by an arbitrary one of eight concurrent overrides, which looks like
+nothing at all. **I wrote the first up as a lesson about denominators and missed that my arithmetic
+was right.** The guard still earns its place — the denominator is what made the impossibility visible
+— but the question to ask of an impossible value is *which of my input and my arithmetic is lying*,
+and the answer is not always the arithmetic.
+
 ## 7. A comparison has a resolution too, and it fails in both directions (2026-12-16)
 
 Testing whether `--apply-overrides` does anything on the `--data-dir` path, two checks in a row were
