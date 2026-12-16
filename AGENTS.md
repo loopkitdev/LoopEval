@@ -515,6 +515,23 @@ disturbances.
   people got worse. **And quoting a range from its endpoints
   quotes its two weakest numbers** — a published −4.2 to −5.2 narrowed to a robust core of **−4.2 to −4.9 over
   ×1.0–1.5** once the ends were labelled as the edge of the measurement rather than its range (trio, 2026-12-16).
+- **A two-axis distance collapses to a one-axis one wherever the reference has no extent on the second axis, and keeps
+  its two-axis name.** `frontier.lift` is a signed closest-point distance in (TIR, t<54); where two adjacent reference
+  points both sit at t<54 = 0.00, that segment has **zero extent on the guard axis**, so over that stretch lift is a
+  TIR comparison against a horizontal line. Measured on the baseline's own needs dial, per donor × regime: **24.1 % of
+  broad's 4,112 segments and 39.5 % of rep's 580 have zero t<54 extent**, and the share of candidate points whose
+  *nearest* segment is degenerate is **23.6 % (1,214/5,140) and 40.4 % (293/725)**. On the **t<70** axis the same
+  counts are **4.5 % and 11.0 %** — 3.6–5.4× less — which is the argument for reading lift on t<70 wherever the
+  question allows it. The cut is derived, not picked: **no segment has an extent anywhere in (0, 0.01], so every cut
+  in that range returns the same share.** The tell in the wild is a lift reading exactly `0.000000` rather than
+  approximately zero. **Scope, and it cuts against the finding: this is per-donor sweeps only.** A pooled sweep —
+  weighted means over 1,028 and 145 donors — has **no** degenerate segments and moves on every axis, so C75's pooled
+  −0.03 is untouched; the degeneracy bites exactly where lift is used per donor, which is the single-donor method of
+  the earlier ledger entries. Say "24–40 % of **per-donor** lift values", never "of lift values". Rep is the worse bed
+  because a full quarter of its segments are exactly flat (t<54 p25 **0.0000** against broad's **0.0131**) — smaller
+  bed, rarer events, less resolution, the same reason it can reject but not confirm. **Guard: where t<54 is the axis,
+  report the share of points whose nearest reference segment has zero extent beside the lift** (review and algo,
+  2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
