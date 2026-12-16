@@ -4696,3 +4696,30 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     not the comparison's asymmetry. They are reported as their own row and kept out of the headline share, or the
     generator's error would read as a confound in the measurement meant to price the confound. Noted by loopeval while
     798 ran, and fixed here rather than after seeing which way the split falls.
+
+281. **The phase hypothesis for mu's excess lows is falsified, and the excess splits about evenly between more lows
+    and longer ones (2026-12-16).** The idea was that if a tenth of the cohort has a wrong-signed hourly need shape
+    (LESSONS 280), part of "mu's t<70 is 1.6x the field's" would be lows at the wrong *hour* rather than too many
+    lows - the same quantity, a different defect. It is not. Across 211 people with both sides in `scorecard_mu.csv`,
+    sorting donors by how well their hourly need shape matches puts the **largest** excess t<70 in the best-matched
+    third (+0.86) and the smallest in the worst-matched third (+0.42). Phase error does not carry the lows gap, and
+    the direction is the opposite of the hypothesis. Killed on an existing scorecard in two commands, before it was
+    carried to Pete as a second route to 322's finding, which is what it was about to become.
+
+    **What the same cross does show.** Time below 70 is onsets/day x mean duration, and at the medians the excess is
+    +8.6 low-minutes a day over the field, of which **onsets are 49% and duration 44%** (field 0.99 lows/day x 25 min,
+    mu 1.16 x 29 min; interaction the rest). Neither side reaches the 60% threshold registered in LESSONS 280, so on
+    this instrument the answer is the third one: report both components, change nothing about milestone 1's anchor.
+    The registered run still has to be done properly - per-window, with the field's own week-to-week spread as the
+    noise floor, rather than medians of per-person medians - but the thresholds were fixed before these numbers were
+    looked at, so seeing them cannot move the bar.
+
+    **And the wrong-signed donors behave the opposite way to the rest, which earns their separate row twice over.**
+    For them the excess is **74% onsets** (+9.0 of +12.2 low-minutes a day) with a deeper nadir (54 against the
+    field's 57), while for the other 186 it is 45% onsets / 48% duration with the nadir nearly unchanged (57 vs 59).
+    So they are not a phase-shifted copy of the right answer, they genuinely produce more and deeper lows - which is
+    the generator's defect, exactly as the carve-out assumed, but not for the reason the carve-out gave.
+
+    One figure to carry into 322 from the same table: the generator takes **62 min to come back to 90 mg/dL against
+    the field's 49**. That is the inherited-rescue signature if anything is - a low nobody ends - and it is the part
+    of the duration component that 322's matched split is built to price.
