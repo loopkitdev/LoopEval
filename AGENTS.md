@@ -368,8 +368,17 @@ disturbances.
   registering a prediction, check that each predicted outcome is capable of coming out otherwise** —
   and if it isn't, say which arm carries the discriminating content. Found by its own author while
   building the run, and turned into a free harness self-check: the two unchanged arms must come out
-  **bit-identical**, and if they don't the harness is wrong rather than the mechanism (adaptive,
-  2026-12-16).
+  **bit-identical**, and if they don't the harness is wrong rather than the mechanism. **And run that check at
+  build time, not at registration time**: this flaw was invisible in the prediction's wording and visible in the
+  arm table, where two rows read `0 %` (adaptive, 2026-12-16).
+- **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
+  *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
+  improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
+  structural, not a bug, and it applies to every lift-at-equal-lows figure in the project. **The guard is to emit the
+  arm's own t<70 and t<54 beside every delta, with an explicit per-person verdict** — "TIR loss shrank but t<70 rose"
+  when the delta improves and t<70 rises more than ~0.05 pp. **A second form of the same geometry: a large enough change
+  pushes an arm off the top of the dial entirely, and "unplaceable above the dial" is not a shrunken loss** — it is a
+  missing comparison off the bad end, and must print as its own category rather than as a number (adaptive, 2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
