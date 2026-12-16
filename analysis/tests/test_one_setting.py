@@ -118,6 +118,33 @@ def test_unplaceable_arm_says_rejected_not_extrapolated():
     assert "one setting nan" not in txt.lower()
 
 
+def test_placement_names_three_states_and_unplaced_siblings_are_none():
+    """`inside()` collapsed "unplaced" into "outside"; `placement()` names all three.
+
+    And for an unplaced arm the fields derived from the (empty) guard-group list must not render an
+    absence as a clean value: `gate_at_risk` any([]) -> False would tell a consumer "no risk" about an
+    arm rejected at every setting (review, 2026-12-16).
+    """
+    bed = _bed()
+    d = bed.dials["c"]
+    lo, hi = d.values("nat")[0], d.values("nat")[-1]
+    assert d.placement("nat", float("nan")) == "unplaced"
+    assert d.placement("nat", lo) == "inside" and d.placement("nat", (lo + hi) / 2) == "inside"
+    assert d.placement("nat", hi + 1.0) == "outside" and d.placement("nat", lo - 1.0) == "outside"
+    # inside() stays a boolean and is False for BOTH non-inside states -- which is why it is not enough.
+    assert not d.inside("nat", float("nan")) and not d.inside("nat", hi + 1.0)
+
+    ch = bed.checks("c", "goals", x=float("nan"))
+    assert ch["placed"] is False
+    assert ch["extrapolated"] == [], "an unplaced arm has no distance out of grid to report"
+    for k in ("gate_at_risk", "measure_point", "near_top"):
+        assert ch[k] is None, f"{k} must be None for an unplaced arm, not a clean-looking value"
+    # A placed arm still answers those questions.
+    ch2 = bed.checks("c", "goals")
+    assert ch2["placed"] is True and ch2["gate_at_risk"] in (True, False)
+
+
 if __name__ == "__main__":
-    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated):
+    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated,
+              test_placement_names_three_states_and_unplaced_siblings_are_none):
         f(); print("ok", f.__name__)
