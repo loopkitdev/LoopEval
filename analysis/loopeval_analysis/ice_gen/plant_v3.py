@@ -161,6 +161,20 @@ class PlantV3:
             g_ = to_grid(self.steps); mr_ = pd.read_parquet(ROOT / "meals" / f"{alias}.parquet")
             pu_ = reconstruct(g_.index, mr_, self.isf / (500 / self.tdd)) if len(mr_) else 0.0
             self.real_bg = pd.Series(g_.ice.to_numpy() - pu_, index=g_.index)
+        # PLANT_BG_FILE=<parquet> (diagnostic): background ICE read from an earlier run's log (bgice_draw, the value the model
+        # drew there; bgice if that column is absent) instead of drawn here. The open-loop counterpart of PLANT_REAL_BG: the
+        # same substitution with a generated series in place of the field's, so an arm pair differs only in the background's
+        # shape and not in how it answers this run's glucose. Steps the file does not cover keep the draw.
+        bf_ = os.environ.get("PLANT_BG_FILE")
+        if bf_:
+            b_ = pd.read_parquet(bf_)
+            if "alias" in b_:
+                b_ = b_[b_.alias == alias]
+            col = "bgice_draw" if "bgice_draw" in b_ else "bgice"
+            # on the same 5-min grid the field path uses, since that is what the lookup below asks for; a log can hold
+            # more than one sample in a slot (the engine's cycle and its CGM sample), and the first of them stands for it
+            self.real_bg = (pd.Series(b_[col].to_numpy(float), index=pd.DatetimeIndex(b_.t1).floor("5min"))
+                            .groupby(level=0).first().sort_index())
         # bgice_rho > 0: successive background-ICE draws share an AR(1) quantile (5-min coefficient). Independent draws are
         # near white (lag-5 autocorrelation 0.26-0.31, lag-10 ~0) where real background ICE is 0.48 / 0.19 (median of 41
         # donors), and integrated they made generated glucose 1.3-2.3x rougher than real CGM at 5 min
@@ -194,7 +208,9 @@ class PlantV3:
         ws = ck.get("calib_bwith_state")   # calibrate_bwith_state.py (LESSONS 122)
         self.bwith_state = (np.asarray(ws["bands"]), np.asarray(ws["trends"]), np.asarray(ws["offset"])) if ws else None
         mk = ck.get("calib_meal_kernel")   # closed-loop meal-response kernel after each meal bolus (calibrate_meal_kernel.py, LESSONS 111)
-        self.meal_kernel = np.asarray(mk["k"], float) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
+        # PLANT_MEAL_KERNEL_SCALE / _NEAR_LOW_SCALE / _BG_BAND_SCALE (diagnostic, default 1, 0 = off): the ablation
+        # switches the LESSONS 285 bisection needs, in the pattern of PLANT_LOW_KERNEL_SCALE above
+        self.meal_kernel = np.asarray(mk["k"], float) * float(os.environ.get("PLANT_MEAL_KERNEL_SCALE", "1")) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
         lk = ck.get("calib_low_kernel")   # closed-loop low-response kernel after each entry below 70 (calibrate_low_kernel.py, LESSONS 136)
         self.low_kernel = np.asarray(lk["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_SCALE", "1")) if lk else None
         self.lk_thr = float((lk or {}).get("thr", 70.0)); self.lk_ref = pd.Timedelta(minutes=(lk or {}).get("ref_min", 120))
@@ -282,7 +298,7 @@ class PlantV3:
             self.calib[k] = self.calib.get(k, 0.0) + float(b)
         # additive background-ICE offset (mg/dL/h) in the near-low state: heading low or BG < 70 (calibrate_state.py)
         cs = ck.get("calib_state", {})              # per person, shrunk to the pooled value, where fitted
-        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0)))
+        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0))) * float(os.environ.get("PLANT_NEAR_LOW_SCALE", "1"))
         # meal-start logit offset per glucose band x 15-min trend cell (calibrate_meal_state.py); none unless fitted
         ms = None if os.environ.get("PLANT_NO_MEAL_STATE") == "1" else ck.get("calib_meal_state")   # off: LESSONS 273 test
         self.meal_state = (np.asarray(ms["bands"]), np.asarray(ms["trends"]), np.asarray(ms["offset"])) if ms else None
@@ -291,7 +307,7 @@ class PlantV3:
         self.peak_state = (np.asarray(ps["bands"]), np.asarray(ps["shift"])) if ps else None
         # additive background-ICE offset (mg/dL/h) per glucose band of the input step (calibrate_closed_bg.py); none unless fitted
         bb = ck.get("calib_bg_band")
-        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"])) if bb else None
+        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"]) * float(os.environ.get("PLANT_BG_BAND_SCALE", "1"))) if bb else None
         self.t = None; self.running = None; self.h = None
         # rewarm_h > 0: every rewarm_h hours rebuild the GRU state from zero over the last 24 h of inputs, so
         # the network always runs with 24-48 h of memory as in training (a 29-day continuous state
@@ -666,6 +682,7 @@ class PlantV3:
                       if self.bg_band is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5 else 0.0)
             if not self.bgband_after:
                 bgice += bb_off
+            bgice_draw = bgice * ICE_SCALE   # what the model drew here, before any substitution (PLANT_REAL_BG / PLANT_BG_FILE)
             if self.real_bg is not None:
                 k_ = self.real_bg.index.searchsorted(t.floor("5min"))
                 if k_ < len(self.real_bg) and self.real_bg.index[k_] == t.floor("5min") and np.isfinite(self.real_bg.iloc[k_]):
@@ -759,7 +776,7 @@ class PlantV3:
             self.anchor_times = [a for a in self.anchor_times if (t - a) < pd.Timedelta(hours=3)]
             self.entries = [e for e in self.entries if (t - e[0]) < pd.Timedelta(hours=3)]
             self.bols = [b for b in self.bols if (t - b[0]) < pd.Timedelta(hours=3)]
-            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
+            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, bgice_draw=bgice_draw, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
                                  iob=self.ins.iob(t), ins_activity_uhr=absorbed / dt_h, hour=hour, dow=dow))
             self.t = t
             if len(self.log) % 288 == 0:

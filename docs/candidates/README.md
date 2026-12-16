@@ -32,6 +32,17 @@ t<54 = 0.43 %. On a generator, each training's line is multiplied by that traini
 guard holds a fixed relative rise (about 12 %) rather than a fixed absolute one. A training that runs twice the
 lows gets twice the line, so the scaled guard is only as good as the generator's baseline low level.
 
+**A body-sourced low-side LEVEL is not licensed by the arm being close to the field; a contrast between arms is.**
+AGENTS' plant-admission criterion — read an arm's levels only where its distance from the field is small — is
+**necessary and not sufficient on the low side**, because a distance test on the centre cannot see a tail: at zero
+divergence there is no distance to test. Measured on two bodies agreeing on mean glucose to **0.03 mg/dL** (152.12
+against 152.09), with per-person divergence unbiased (mean +0.03, SD 6.74), where the plant still runs **2.2× the
+time below 70 and 7× below 54** (earned, 2026-12-16; an upper bound, since those bodies differ by more than the low
+response, and job 811 will split it). So **every generator or plant t<70 and t<54 in this ledger is a between-arm
+comparison, never a level** — the arms carry the artifact equally, which is the half of the criterion this does not
+touch. Where a low-side level is wanted, it comes from replay or the field, with replay's own 5–10× Δt<54
+overstatement above applying to changes rather than levels.
+
 Families: **dose-more** = act sooner/harder when a meal is under way; **pull-back** = withhold
 in a situation class that makes lows (lets needs go up); **dial-like** = moves along the
 reference; **learned** = fitted from patient history (must carry data-needed / drift /
@@ -153,9 +164,10 @@ hash have no surviving traces.
 | [C73](#c73--stack-more-cautious-isf-c70--post-low-gate-at-20-simple-rule-c72) | Stack of the two situation fixes on B: more cautious ISF (C70) + post-low simple gate raising the target 20 mg/dL (C72); Bzs20 against Bv, Bz and Bs20 on rep_v33 v40 | ISF + target / situation | done (job 778) | **Bar not met, narrowly.** Each rule keeps its in-situation effect in the stack and the parts add (interaction +0.00 [−0.04, +0.04]): timed preset ends Δmin +9.9 / +12.8 vs B (equal to dose-time ISF), S1 starts no worse than Bz; lows after a recent low −8 % [−32, −10] with own entries. Cohort vs B mean −0.03 [−0.25, +0.23], but median −0.37 (from cautious ISF; Bz −0.39) misses the −0.3 margin; equal lows mean +0.05; t<54 0.308 vs 0.310. No entries: 7 % of affected donors worse |
 | [E85](#e85--c61c73-rescored-under-the-one-setting-rule) | *Experiment*: C61–C73, E82 and E83 comparisons placed again under GOALS' one-setting rule (central and no entries bind as well as the stress regimes), `one_setting.py` | — | done (rescore, no runs; redone on the TIDEPOOL-304 rescore 2026-12-15) | **No verdict changes.** No entries binds almost every arm; placements drop ≈ ×0.01 (B ×0.968 → ×0.956); every comparison moves ≤ 0.5 median, ≤ 0.3 mean. D1 +0.04 → −0.04. On the rescored stats 16 of 29 rows are unchanged to 0.01 and the rest move ≤ 0.07 median / ≤ 0.01 mean; C73 vs B reads −0.28, inside the −0.3 bar on a 0.05 move, and stays rejected on its no-entries condition |
 | [E88](#e88--m1m2-headline-rows-under-one-setting-and-estimator-3) | *Experiment*: the M1/M2 headline arms placed again under GOALS' one-setting rule on rep_v33 and the broad bed; GOALS estimator 3 (model-based standardization) beside estimator 2; Loop Adaptive g 0.65 measured in rep's partial regime (job 786) | — | done (rescore + job 786) | **The needs-rule stack's central gain halves under one setting** (broad bed 69.31, +1.63, against E78's 70.79). Loop Adaptive broad 72.31 / 70.67 / 65.32; rep 70.50 / 68.18 / 64.69 at g 0.680 (partial binds). Estimator 3 agrees with estimator 2 within 1 point on every broad-bed level row and every mean; it sides with rep on Loop Adaptive (mean gain +2.83 / +3.02 rep against +3.97 / +4.57 broad). **Rows current as of the TIDEPOOL-304 rescore** (jobs 791 and 797): nothing moves by more than 0.05, no binding group or burden verdict changes. Rep's Loop Adaptive central was corrected to 70.50 (+2.50) by job 790's measured nat g 0.70 — the published 71.91 extrapolated the full regime, which carries 0.52 of rep's weight |
-| [C75](#c75--fade-only-unexplained-rise-term-on-b-partial-announcers) | Fade-only unexplained-rise term on gr2 + slow RC B: once an unexplained rise decelerates, the forecast's carry of it fades at the observed slope (never above Loop's own RC carry); full form and C46 (oref UAM + SMB) beside | model-side, forecast tail | registered (planned) | Runs after the TIDEPOOL-304 + thinning fix-build rescore. Bar: B's binding groups (partial, no entries, stop) place higher at one setting |
+| [C75](#c75--fade-only-unexplained-rise-term-on-b-partial-announcers) | Fade-only unexplained-rise term on gr2 + slow RC B: once an unexplained rise decelerates, the forecast's carry of it fades at the observed slope (never above Loop's own RC carry); full form and C46 (oref UAM + SMB) beside | model-side, forecast tail | done (jobs 802/803) | **Bf is a dial in disguise: lift70 against B's own dial is negative at every interior point — −0.03 on broad, −0.03 to −0.05 on rep** (×0.90 clamped off the dial's end on both beds, excluded). Its real but small t<70 gain (−0.08) is spent entirely on placing higher (×0.968→×1.008). **Bu rejected: the t<70 guard fails at all 601 grid settings ×0.70–1.30** (interpolated from five measured dial points), missing by 60–76 % **in the two binding groups**. **The registered bar — see Scoring item 1, not restated here — is passed by the null mechanism on all three of its conjuncts**, because a dial move lifts every group's placement uniformly and so satisfies the two clauses written to stop a selective rise. **The finding is B's: our scoring placement costs ~0.8–1.2 median TIR points in every guard group** to satisfy the guard — a property of the placement on the needs dial, not an operating cost a user pays (deployed Loop has no needs dial) |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
+| [E89](#e89--loop-adaptive-against-b-on-the-people-already-running-it) | *Experiment*: Loop Adaptive against B (gr2 + slow RC) at equal t<70 on the only people running B in the field — ns3 over its whole deployed-B era with its own low-response trigger, then the gr2 + slow RC field testers, per person | ns3: no stable value — ΔTIR −0.4 to +2.2 across windows of one continuous B era; nadir 4 mg/dL deeper, stable | part 1 done, no number published; part 2 running on the 11 v41 testers | [handoff](../handoffs/2026-12-16-adaptive-per-person-window-instability.md) |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -166,6 +178,7 @@ hash have no surviving traces.
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged |
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
+| [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
 
 ---
 
@@ -468,7 +481,9 @@ gap = oref TIR − Loop TIR at oref's t<54, Loop interpolated along its dial, pe
 Replay ranks the engines by host: each wins on the data its own dosing shaped, a bias of about 20 TIR points. The
 additive simulator, built from neither engine's dosing, puts oref 3–5 TIR behind at equal t<54 on two independent draws of
 112 people (second draw −4.1 to −4.7 across ×1.2–1.6, every CI below 0 on CGM, true glucose and t<70);
-oref gives ~10 U/day less insulin at the same setting and the loss grows with insulin need. Field: 28 Loop→Trio
+oref gives ~10 U/day less insulin at the same setting, and that insulin shortfall widens along the dial
+(−9.2 U/day at ×1.0, −11.8 at ×1.2); the TIR gap itself does not — at matched t<54 it is flat across
+×0.8–1.6 (second draw −5.0 at ×0.8, −4.3 at ×1.6). Field: 28 Loop→Trio
 switchers, net of Loop-only users over the same dates, +1.73 TIR [+0.50, +2.94], t<54 −0.03 [−0.15, +0.09]; settings
 changed at the switch are mixed in. **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
 gain is the counterweight and is not attributable to the engine.
@@ -6239,6 +6254,11 @@ earlier pre-304 and thinning flags are therefore cleared; what the rescore chang
   - Broad bed: E78 (job 722, v37 mask), `weight_cal`, **1,028 of 1,055 scored donors (97.4 % of weight)**. The 27 scored but
     unweighted are the documented bed gates (days_220 ≥ 0.75, tdd ≥ 5, loop_frac ≥ 0.5), 96 of 114 on coverage alone;
     intended, and checked by review and loopeval.
+  - **These broad rows include i166**, which has since been excluded from the cohort (75.7 % of its decision steps are
+    sub-second, median step 0.0000 s — a broken record rather than the episodic duplication the other donors show). It
+    carried 0.037 % of `weight_cal` and was scored on all 78 arm points, which cannot move a weighted level, so the rows
+    stand as published rather than being restated. `broad_bed/weights.csv` is now 1,056 donors, with the pre-exclusion
+    file kept beside it.
 
 **Headline rows, estimator 2.** Weighted median TIR, with the gain over current Loop in brackets.
 
@@ -6414,3 +6434,401 @@ regimes.
   therefore runs its own current Loop (pure ×1.00, every regime), and C75's rows are read only against its own current Loop
   and B, not against E88's levels. Each job writes `inputs_sha256.txt`: every donor's trigger, disruption and manifest
   files at start. Requeued as 795 / 796 after the first submission's C46 arms failed on the prefs path.
+
+### Context pass (job 810, 2026-12-16): what the fade term actually does
+
+167 stress-partial donors × 4 arms at needs **×1.00**, traces kept (`runs/2026-12-15-c75/broad/traces_ctx`,
+`ctx_summary.csv`). Bf and B differ only by the fade term, so **per-cycle `Δauto` is the mechanism's measured
+footprint** — the compacted trace carries no fade-term state, and the footprint is the better measure anyway because
+it is the effect rather than the intent.
+
+| | value |
+|---|---|
+| cycles where the term changed the dose | median **25.7 %** (IQR 20.8–29.5) |
+| … with **no** carbs on board | median **27.2 %** |
+| … with COB > 0 | median **14.3 %** |
+| donors where it only adds insulin | **0 of 167** |
+| donors where it only removes | **0** |
+| donors where it does both | **167** |
+| net per-cycle dose delta | median **−0.0021** (it removes insulin on balance) |
+
+**Three things this settles.**
+
+1. **It is not a one-sided mechanism.** Every one of 167 donors sees the term both add and remove insulin, so it
+   cannot be read as "carries the rise further" or as a safety brake; it is a two-sided re-weighting whose *net* on
+   this subgroup is to dose slightly less.
+2. **It fires where there are no carbs, not where there are** — 27.2 % against 14.3 %, the opposite of what a
+   meal-handling story predicts, and consistent with it acting on unexplained rises rather than on meals. For a
+   candidate motivated by the forecast's carry of an unexplained rise, this is the mechanism firing where intended.
+3. **The net is a dial move, by a route independent of `lift70`.** At matched setting the term costs
+   **−0.92 median TIR (mean −0.96)** and returns **−0.07 median t<70 (mean −0.11)** — less insulin, less TIR, fewer
+   lows, which is what moving down the needs dial does, at an exchange rate the dial already offers.
+
+**Reading limit, and it matters for point 3.** These are **trace-level, unmasked** rates on the 167 partial-regime
+donors. The scored cohort figures elsewhere in this entry are mask-policy numbers over different populations (1,028
+weighted donors; the central case is not this subgroup). **The two agree in sign and rough size but are different
+quantities, and must not be quoted as a cross-check of each other** — the agreement is suggestive only.
+
+**The ×1.00 half only.** The as-placed half is recorded as absent by decision in `broad/CONTEXT_PASS.md`; ×1.00 is
+placement-independent, and at a matched setting the arms differ only by mechanism, which is the question asked here.
+
+### Result (2026-12-16, jobs 802 broad / 803 rep)
+
+> **Status: re-derived and cleared by review (2026-12-16).** All three verdict claims below were
+> re-derived independently from the stats rather than from this entry's frames: the −0.03 (review
+> rebuilt the weighted means and took the polyline from shared `frontier` code), the registered-bar
+> reading (read against the registration text as written, not the paraphrase), and Bu's rejection
+> (0/601 on both beds, re-run). **Verdict holds; the wording corrections review asked for are
+> applied below and attributed.** Their re-derivation is filed as `runs/2026-12-16-review-c75/`
+> (`c75lift.py`, `c75bar.py`, `c75bu.py`, `NOTES.md`), which names the analysis commit the numbers
+> came through (`958dd155`, the one that added `lift70`) and runs against a checkout rather than a
+> scratchpad — so the re-derivation is reproducible on the same terms we require of the original.
+
+
+**Bf (fade) is a dial in disguise: no lift over B on the target axis, measured at −0.03. Bu (full) is rejected on the
+low-side guard at every setting. The finding with consequences is about B, not about either candidate.**
+
+Jobs 802 (broad, 46,000 replays, 5.74 h) and 803 (rep, 7,440, 53.8 min), engine `pin-7a2b641d`, md5
+`170f43987049da350d013afd9f2b5961`. C46 oref dropped: priced and not run (8.2× a B arm, 21× a pure arm; its five dial
+points would have cost ~88 h against ~12.8 h for the sixteen Loop points, about seven times the sweep it exists to
+contextualise). The 1,431 oref stats job 796 had already produced on 91 of 1,055 donors are in
+`broad/stats_v37_oref_dropped/` — an arm on 8.6 % of a bed is not a comparison with arms on all of it.
+
+**The two beds are reported side by side and never differenced.** They share **20 people — 12.6 % of rep, 2.0 % of the
+scored broad bed** (uid match, verified against short-string collision; project's cohort handoff). No stratum
+concentration: core 10/63, targeted 10/84. So they are effectively independent samples, not nested.
+
+#### The registered bar was passed by the null mechanism
+
+The registration's bar was *"Bf passes if its one setting is higher than B's and no binding group's own placement
+falls."* **Bf's one setting is higher on both beds — ×1.008 against ×0.968 on broad, ×0.992 against ×0.956 on rep — so
+Bf passes the bar as written.** It should not have — and it passes **all three** of its conjuncts, not just the one
+the index row quotes. The registration reads: *"Bf passes if its one setting is higher than B's **and no binding
+group's own placement falls**. **A rise in partial's alone doesn't count**, because binding is a tie."* Measured per
+conjunct on both beds (review): (a) ×1.0079 against ×0.9677 on broad and ×0.9922 against ×0.9565 on rep — higher, ✓;
+(b) no binding group's placement falls on either bed; (c) not partial alone — **all five groups rose**.
+
+**And the safeguards are aligned with the null rather than against it, which is the sharper form.** Clauses (b) and
+(c) exist to stop a narrow or lopsided rise from counting. They do not bite, and the reason is the mechanism itself:
+**a dial move lifts every group's placement uniformly, so the two clauses guarding against a selective rise are
+automatically satisfied by the very null they most need to exclude.** The bar is not merely loose — its guards point
+the same way as the thing they were written to catch. Placing higher is precisely what moving up the needs dial
+achieves, so the registered criterion cannot separate a mechanism from a dial move, and the arm that satisfies it has negative
+lift. This is the registration trap in a form not previously recorded: not a bar that cannot fail, but **a bar the null
+mechanism passes** — the existing rule asks whether an outcome is *capable* of coming out otherwise, and this one was;
+what was missing is that the thing which would produce it anyway (a dial move) was never named as the alternative. Now
+a shared clause (AGENTS.md `cba10015`): say what the null mechanism would do to your bar, and if it would pass it, the
+bar is not the test — then name the discriminating measurement in the registration, on the axis the claim is about.
+**The discriminating measurement below was added after the results, which is stated rather than smoothed over.**
+
+#### What settled it: Bf against B's own dial, on the t<70 axis
+
+`frontier.lift70` (main `5e409f9f`, built for TIDEPOOL-331 the same afternoon; `frontier` had no t<70 path before it).
+Reference = B swept on needs, candidate = Bf swept on needs — one dial, same bed, same case, weighted means:
+
+| | Bf ×0.95 | Bf ×1.00 | Bf ×1.05 | Bf ×1.10 |
+|---|---|---|---|---|
+| broad | −0.030 | −0.033 | −0.032 | −0.032 |
+| rep | −0.028 | −0.029 | −0.042 | −0.048 |
+
+Negative at every interior point on both beds: **−0.03 on broad** (−0.030 to −0.035, genuinely flat) and **−0.03 to
+−0.05 on rep** (−0.031 to −0.045, with ×1.05 rounding to −0.05). An earlier version of this entry gave one figure,
+"−0.03 on both beds", which is right for broad and overstates rep's flatness; direction and conclusion unaffected.
+**×0.90 is CLAMPED on both beds** — the candidate sits past the end of B's polyline, so that value (−0.23) is a distance
+to an end vertex and not a lift. The word "interior" is load-bearing: a mean over all five points is dominated by it.
+**Re-derived independently by review (2026-12-16)** from the stats rather than from this entry's frame, with the
+polyline and projection taken from shared `frontier` code: construction sound, conclusion unchanged. The pooled
+reference has zero degenerate segments on either axis (t<54 extents 0.029–0.058, t<70 0.15–0.18), so nothing here is
+resolution-limited. **Bf sits slightly below B's curve: it exchanges TIR for lows at
+a marginally worse rate than B's own needs dial already offers.**
+
+The mechanism is real but small and entirely spent on the dial. At matched ×1.00 Bf's t<70 is lower than B's in every
+group on both beds (mean −0.05 to −0.11, median −0.02 to −0.17), with the spread falling too and Bf worse for only
+1–13 % of weight — so it is a genuine low-side reduction, not a redistribution. But its TIR at matched setting is lower
+as well, and the placement rule converts the low-side gain into dial headroom: ×0.968 → ×1.008 on broad costs ≈0.106 of
+t<70 by B's own dial, against the 0.079–0.093 Bf had to spend. **Essentially all of it, which is why the placed TIR
+comparison and the matched-setting comparison have opposite signs.** Same signature as C38/E51, with the exchange rate
+measured this time.
+
+Consequently the placed Bf-vs-B comparison is not worth adjudicating: broad median +0.12 [−0.14, +0.63], mean +0.27
+[+0.08, +0.41]; rep median −0.45 [−0.80, +0.68], mean +0.12 [−0.30, +0.37]. **C67's margin on rep is moot and was never
+evaluable anyway** — the mean's lower bound moves −0.310 at 300 resamples to −0.300 from 1,000 up, i.e. across the bar
+with resample count and nothing else.
+
+#### Bu (full): rejected on the guard, not unmeasured
+
+The t<70 guard fails in **all five groups at all 601 grid settings from ×0.70 to ×1.30** — 601 settings interpolated
+from the five measured dial points, as every placement in this project is, not 601 measured replays. This is
+**observed, not inferred**: `place()` returns NaN by exactly one route, the rescue branch that enumerates all 601
+points in reverse and returns NaN only when none passes, so a non-monotone guard passing anywhere in the interior
+would have been caught by that scan. Review re-ran it: **0/601 on both beds**, and every group's t<70 is monotone in
+the dial anyway. At the gentlest extreme,
+already extrapolated below the replayed grid, weighted-mean t<70 against current Loop's: central **3.07/2.48**, no
+entries **2.53/1.44**, stress stop **2.37/1.48**, partial 2.54/1.63, full 3.31/2.96. The gradient is ~0.47 per 0.1 of
+dial, so closing no-entries' gap needs about ×0.47. **The "missing by 60–76 %" figure is the two groups that bind, not
+all five**: at the best point (×0.700) broad reads no entries **+75.3 %**, stop **+60.4 %**, partial +56.1 %, central
++23.8 %, stress full +11.6 %; rep +71.4 / +64.4 / +52.2 / +21.4 / +8.9 % (review). **This is a comparison made at every setting and lost at all of
+them, not a comparison missing off the end of a dial** — the two both print as a NaN placement and mean opposites
+(scorer fixed to distinguish them, main `899fa400` / `69773467`).
+
+Registered reading "Bu moves the placement and Bf doesn't: the lows come from early stacking, not the tail" does not
+apply: Bu cannot be placed at all. The closest registered outcome is **"both fail: mechanism 1 is falsified in this
+harness."**
+
+#### The finding with consequences: what B's placement costs
+
+B's placement sits **below** ×1.00 on both beds, and gentling to hold t<70 ≤ current Loop's costs TIR in every guard
+group — about equally, which makes this a property of the guard rather than of any regime. Broad, median (mean) ΔTIR
+against current Loop:
+
+| group | w | at placement ×0.968 | at ×1.00 | price of the guard |
+|---|---|---|---|---|
+| central | 1.00 | +1.28 (+1.14) | +2.32 (+1.99) | **−1.04** (−0.85) |
+| no entries | 1.00 | +2.48 (+2.46) | +3.52 (+3.33) | **−1.04** (−0.87) |
+| stress stop | 0.29 | +3.47 (+2.89) | +4.27 (+3.78) | −0.80 (−0.89) |
+| stress partial | 0.19 | +1.90 (+1.93) | +3.06 (+2.80) | −1.16 (−0.87) |
+| stress full | 0.52 | +0.10 (+0.44) | +0.61 (+1.25) | −0.51 (−0.81) |
+
+On rep the full regime at the placement reads median −1.10 (mean +0.18) against current Loop, going to **+0.15 (+1.20)
+at ×1.00** — the same ~1.25 median points, in the group carrying 52 % of the weight.
+
+**What this is, and what it is not.** It is the cost **our scoring placement** pays to satisfy the guard: roughly
+**0.8–1.2 median TIR points per guard group**, uniform across groups, at the setting the one-setting rule selects on
+the needs dial. It is a property of the placement, not a deficit of B. **It is not an operating cost a user pays:
+deployed Loop has no needs dial, so no person is running ×0.968, and nothing here bears on a clip or gain choice**
+(project, 2026-12-16 — correcting an earlier draft of this entry that read it as a cost someone experiences). What it
+does bear on is comparison between forms *within this harness*: a form with a genuinely better low side has about a
+point of TIR headroom here that the shipped form does not, which runs the same direction as B's lower newly-over-4 %
+share.
+
+An earlier version of this entry reported the rep full-regime cell as an outright loss. That was the weighted median
+quoted without the mean beside it (+0.18) and without the dial checked; both corrections are above.
+
+#### Cohort rows at one setting
+
+Broad (1,028 weighted donors; regime weight stop 0.29 / partial 0.19 / full 0.52; current Loop = C75's own pure ×1.00).
+Per `broad_bed/README.md`, the population is stated as **1,028 weighted donors, 97.4 % of weight** rather than as "the
+broad bed" (rep: 145 of 155).
+
+**The 27 donors between 1,055 scored and 1,028 weighted are correctly excluded, and this was documented before the
+run.** All 27 fail the bed's `days_220 < 0.75` gate — **0.469 (i084) to 0.742 (i203)**, 27 of 27 below the bar, `i050` also
+failing `tdd` — none is wrongly dropped (the nearest miss is i203 at
+0.742 against 0.75),
+and the bed's own README has a paragraph headed *"Scored-but-unweighted is normal, and is not a lost join"* carrying
+both numbers and the instruction to quote the weighted count — which this entry originally did not do, having printed
+1,055 and 1,028 side by side without examining the gap (project, 2026-12-16). The scorer dropped them silently;
+`Bed.drop_summary()` now names every dropped donor and which of three reasons applies (review, 2026-12-16).
+
+**Why 27 and not the 114 unweighted donors: the scored list is assembled from two sources and only one is
+gate-filtered.** Of the 114, **every one of the 40 `x`, 31 `e` and 14 `c` is absent from the scored stats, while 27 of
+29 `i` are present** — x/e/c enter through the already-filtered `members_aliases.txt`, `i` through the pilot pool,
+which carries its donors regardless of gates. The two remaining `i` donors (i058, i138) are absent for a third reason:
+they never reached the command file at all, so they were not among the 11 attempted-but-failed (e284, i171, i182,
+x320, x339, x353, x362, x377, x427, x432, x443). Hypothesis from project, confirmed here:
+
+| arm | x | binds | central | stress | no entries | burden |
+|---|---|---|---|---|---|---|
+| B | 0.968 | stress stop 87 % | **+1.28** [+0.45, +1.70], mean +1.13 | +0.90 [+0.31, +1.67], mean +1.42 | +2.48 [+1.66, +3.12] | +1.21: met |
+| Bf | 1.008 | stress stop 83 % | +1.67 [+0.79, +2.07], mean +1.50 | +1.02 [+0.55, +2.00], mean +1.69 | +2.42 [+1.52, +3.01] | +0.75: met |
+
+t<54 moves hardly at all: B 0.485/0.519 central, Bf 0.518/0.519; newly over 4 % ≤ 0.8 %.
+
+Rep (145 weighted donors; stop 0.28 / partial 0.20 / full 0.52):
+
+| arm | x | binds | central | stress | no entries | burden |
+|---|---|---|---|---|---|---|
+| B | 0.956 | no entries 71 % | +0.74 [−0.36, +2.81], mean +0.93 | +2.55 [−0.71, +3.32], mean +1.27 | +2.10 [+0.80, +4.09] | +1.36: met |
+| Bf | 0.992 | no entries 57 % | +1.23 [−0.25, +3.15], mean +1.14 | +2.10 [−0.54, +3.38], mean +1.39 | +1.99 [+0.53, +3.83] | +0.76: met |
+
+**Rep can reject but not confirm**: at 145 donors its central median crosses zero on both arms. t<54 B 0.332/0.379,
+Bf 0.359/0.379.
+
+**The binding group differs by bed** — stress stop on broad, no entries on rep — so any provenance read for "the binding
+group" has to be computed per bed. Two provenance lines prepared before scoring (an in-window duplication share and a
+grid-regime split) had been computed for the **partial** group, which binds in 13 % of broad resamples and 34 % of rep's
+and sets neither setting. They are withheld rather than restated: they were never about the binding group, and the
+artifact they came from is not in the run directory, so they are recollection rather than something re-derivable.
+
+#### The partial group: the one replicated result
+
+Fade-only adds **+0.08** over B in broad's partial group (61.63 against 61.55, current Loop 59.67) and **+0.04** on rep
+(61.12 against 61.08, current Loop 59.26). **Two beds sharing 2 % of their people, disagreeing elsewhere, agree that
+fade-only does nothing in the partial group** — close to an independent replication, and the firmest thing in the run.
+Anyone holding a placement for "fade-only lifts the partial group" should release it.
+
+Registered item 2 asked for the partial lift *at matched lows*. That construction cannot show a low level rising
+(AGENTS.md), so the arms' own t<70 is printed beside it throughout: broad partial B 1.57 / Bf 1.59 against current
+Loop's 1.63; rep partial B 0.88 / Bf 0.89 against 0.90.
+
+#### Provenance and limits
+
+- **Mask sources differ and the levels are not point-for-point comparable.** Broad masks come from
+  `disruptions_v37.csv`; rep from `disruptions.csv` (rep_v33 donors carry no `_v37` variant). Each job's
+  `inputs_sha256.txt` records every donor's trigger, disruption and manifest file at start — 6,505 lines on broad.
+- Scored **per decision cycle**, not per clock hour.
+- Extrapolation and dial-top exposure print automatically with every row (GOALS `0a8c77a7` / `0b9dc255`); every placed
+  arm here is inside its replayed grid on both beds.
+- 528 of broad's 46,000 replays failed, all one cause: the engine refusing windows whose recorded decisions are entirely
+  no-dose-guard. **528 / 48 arm-points = 11 whole donors exactly, and 1,066 − 11 = 1,055 = stats_mask.log's own count**,
+  so every arm sees the same bed and no arm lost a donor the others kept. Rep: 0 failed.
+- Every arm, B included, runs `--candidate-slow-rc-recompute-min 60`; like-for-like within the comparison, so C75's B is
+  its own control and not the rescore's exact-recompute B.
+
+## E89 · Loop Adaptive against B on the people already running it
+adaptive (2026-12-16, TIDEPOOL-320). Registered before it ran. **Bar: does Loop Adaptive beat B (gr2 + slow RC) at equal
+lows on people who are already running B?** Reported per person, never pooled.
+
+- **Why.** Every Loop Adaptive headline so far is measured against stock Loop; against B the broad-bed lead is about +3.0
+  under the one-setting rule. One person is running B in the field — ns3, deployed `guardAndRunway` v2 + slow RC — and
+  there Loop Adaptive's arms matched to the deployed insulin-needs sweep at equal t<70 read **−0.95 to +0.17 TIR, with
+  t<54 +0.18 to +0.26 worse, at every placement inside the sweep** (`runs/2026-12-14-ns3-adaptive/scores.csv`, matched by
+  interpolation; re-checked in `runs/2026-12-16-adaptive-ns3-b/matched_1214.py`). That is one person over 21 days, well
+  inside the per-person spread the candidate shows on every bed — 19.9 % of the replay bed lose more than 2 TIR, worst
+  −31.8 (reduction lesson 32) — so it refutes nothing. It is the only adaptive-vs-B evidence on somebody running B, and
+  it points the other way from the cohort, so it is worth measuring properly rather than filing as an anomaly.
+
+- **Part 1 — ns3 with its own low defense, over its whole deployed-B era.** Two things were wrong with the 12-14 run for
+  this question. It had no `--data-dir`, so the body's low defense ran on the *population* trigger, and t<54 is exactly
+  where Loop Adaptive reads worst here. And it scored 21 days when the era is twice that.
+  - **The era, measured from devicestatus** (`era.py`): `guardAndRunway` v1 alone through 2026-11-02T06:05Z; v2 alone
+    2026-11-02T06:10Z → 11-03T06:37Z; **v2 + slow RC continuously from 2026-11-03T06:40Z to the present**, with one
+    interruption of 78 cycles (2026-11-08T03:14Z → 07:18Z) running no experiments at all. So the honest scored window is
+    about 42 days, against the 21 the 12-14 run used, and single-window variance is the other half of why its number
+    should not be read as a verdict.
+  - Re-export with `loopeval_analysis.nightscout_export` at the current version over the whole record (the newest ns3
+    export ends 2026-11-18), fit `low_response_trigger` on the **whole** record — it is a property of the person, not of
+    the controller — and rerun on `--data-dir` so `simulate` picks the person's trigger up.
+  - Both arms are rerun on a current-`main` engine: `Sources/` has moved 28 commits since the 12-14 engine, including
+    slow RC recomputed from its whole window every cycle (9b628587), which the deployed arm depends on.
+  - Arms: the deployed arm on its insulin-needs dial against Loop Adaptive on its own dial, matched at equal t<70, with
+    t<54 and the newly-over-4 % share beside.
+
+- **Part 1 result: the question has no stable answer on one person, and that is the finding.** The era was measured, the
+  export refreshed, the trigger fitted on the whole record, both arms rerun at `cb9f786d`, and the cadence duplication
+  removed — and the headline is still that a single-person estimate cannot carry this comparison.
+  - **The scoring window moves ΔTIR by about the size of the effect.** Rescoring the same traces over the 12-14 run's
+    25 days reproduces the 12-14 numbers; over the full 42 days the same arms read +1.5 to +2.2. **Appending two days to
+    a 25-day window moves the estimate 0.26 to 0.59 TIR.** Across windows of one continuous deployment the quantity
+    reads **−0.4 to +2.2**, sign included. See the handoff; it bears on every per-person number, not on this candidate.
+  - **It is not the cadence and not the engine, and both were controlled rather than assumed.** The deployed dial was
+    rebuilt on the uncollapsed decision grid so the comparison is raw-against-raw as well as collapsed-against-collapsed:
+    the cadence contribution is **−0.07 to +1.51** across three arms, sign-varying and arm-dependent — itself a reason
+    not to quote one cadence number. On the old window the current engine reproduces the old result.
+  - **The bed is sound, which is what makes the instability worth reporting.** The deployed arm tracks the field to
+    **0.23 TIR / 0.04 t<70 / 0.06 t<54** over 42 days with no provenance warnings, against +1.13 TIR before this run.
+    ns3's own low-response trigger, fitted on the whole record, is **49.08 mg/dL / 73.31** against the population's
+    50.0 / 72.25 — within 1 mg/dL on both, so the part of the plan that expected a personal low defense to matter here
+    does not survive its own measurement.
+  - **On the low side, depth survives every check and duration mostly does not.** At equal t<70 the severe-low *count*
+    is flat (within ±1.3 episodes of the dial at every placement); the extra time below 54 is **18 five-minute readings,
+    about 90 minutes across 42 days, on one person** — and **+55 of the +85 excess minutes sit in candidate episodes
+    displaced from every field sub-54 low**, where the person's own rescue is not there to end them, on 2 displaced
+    episodes against the dial's 1. Most of the extra time is the inherited-rescue artifact, on a count too small to say
+    how much. What survives: within the rescue-present class the candidate's mean **nadir is 43.3 against 47.7 mg/dL**,
+    and it holds across windows (−4.3 / −4.9, −4.0 / −4.5, −4.2 / −5.5). Arm against arm with both arms counterfactual,
+    so the CGM 40-floor and compression lows cancel; and the class is defined by the rescue being present, so
+    displacement cannot reach it. One person, 16 episodes against 18, which bounds how far it travels.
+  - **So: at equal t<70 Loop Adaptive buys 1–2 TIR on this person on the full era and nothing on a shorter one; its
+    severe lows are no more frequent, are about 4 mg/dL deeper, and spend more time below 54 — most of that extra time
+    an artifact of lows landing where the person's own rescue wasn't.** No single number is published for ns3.
+  - `runs/2026-12-16-adaptive-ns3-b` (`era.py`, `score.py`, `score_raw.py`, `era_split.py`, `rescue.py`,
+    `stability.py`), engine `cb9f786d`, 25 arms. Reduction lessons 34–36 record the three instrument failures found on
+    the way: a sub-second screen that reads zero by construction, a rescue instrument that cannot discriminate, and
+    hedging a valid result because its sample is small.
+
+- **Part 2 — the gr2 + slow RC field testers**, the only other people running B: `tester_v41` (replay's fresh pull,
+  TIDEPOOL-321), C56's bed-2 definition
+  (at least 7 days on gr2 + slow RC) as the starting point, but **every eligible tester, not the high-TIR subgroup** —
+  ns3 sits at 65.8 % TIR, so a tight-control filter would drop the people closest to the case that raised the question.
+  Each tester's own trigger from their own export; the same equal-t<70 comparison; **the spread reported, not a mean**:
+  the answer is how many gain, how many lose, and by how much. **Primary set: the 11 testers running gr2 + slow RC
+  *alone*** — a tester also running IRC or GBAF is on B plus another experiment, and is reported beside the 11, never
+  pooled in. Two of the 11 clear the 7-day floor only just (8 and 7 days) and carry their day counts in the same row as
+  their numbers; one is bounded at its last Loop decision rather than its last reading. Given part 1, the per-person
+  spread *is* the result rather than a robustness check on a mean, and the flatness statistic, its bar and its
+  cohort-level fallback were pre-registered on the card before any tester number existed.
+
+- **Part 2 result: Loop Adaptive does not reach the bar on a single tester, and on three of them it cannot be scored
+  because it runs more lows than the reference's worst setting reaches.** Nine testers ran (two of the 11 excluded with
+  their reasons visible: no recorded deployed flags, and a body ISF uncomputable over its own pre-window); g039 is
+  reported but kept out of every summary quantity, its 8 pure days and genuinely lower dosing recorded beside it.
+  - **At the registered arm, of the eight: four placeable, four lose, none gain.** ΔTIR at equal t<70 is **−0.79
+    (g006), −1.22 (g028), −2.75 (g004), −10.16 (g033)**, median −1.98, and Δt<54 stays within ±0.16 pp throughout. The
+    two-window range per person is 0.24–0.98, so the losses are not an artifact of where the window starts.
+  - **Three more cannot be placed at all, and the direction is the point.** g002, g008 and g014 put the candidate's
+    t<70 **above the dial's worst arm** — the missing comparison is missing off the bad end, which is worse than a loss
+    and must never be read as a neutral. Against the field rather than the dial, the candidate raises t<70 on **6 of 9
+    testers**, by up to +0.87 pp.
+  - **g033's −10.16 is entirely on the high side**: time above 180 is **13.31 % against the field's 2.87 %**, mean
+    glucose 133 against 119, and 1.78 % above 250 where the field has none. The candidate under-doses that person
+    badly, at equal lows.
+  - **The loss tracks how much of the person's insulin they bolus by hand, and that gradient holds on 1053 people —
+    it is the most useful thing in this run.** `basal_uh` is `reduction.tdd.basal_hat`: the median clock-hour
+    **automatic** delivery, basal plus *automatic* boluses, with **manual boluses deliberately excluded**. So a person
+    who hand-boluses most of their insulin presents a small hourly background, and the candidate — which scales its
+    whole dose off that background — under-doses them. The two largest tester losses are the two highest manual-bolus
+    shares (**g033 70.5 %, g004 64.0 %**); the two smallest are the lowest (g006 42.2 %, g028 33.1 %).
+    - **On the broad bed's own per-donor deltas, where the arms already existed, it replicates monotonically:** median
+      ΔTIR runs **−0.23 → +0.16 → +0.85 → +2.19 → +3.92** from the lowest automatic-share quintile to the highest,
+      and the share losing more than 2 TIR falls **27 % → 25 % → 22 % → 17 % → 9 %** (Spearman +0.249, n = 1053).
+      **The finding is the tail, not the median** — Q1's median is near-neutral at −0.23, and what separates it from
+      Q5 is 27 % against 9 % losing more than 2 TIR.
+    - **It is not the control gradient in disguise.** Spearman(automatic share, current-Loop TIR) is **−0.159**, and
+      the gradient survives inside **every** control tercile (+0.244 / +0.184 / +0.192). Control remains the stronger
+      single axis (−0.565) but names only a trait; this names an input.
+    - **Observational, consistent with a code path, not yet a cause.** The confirming test raises `basal_uh` for
+      hand-bolusing people, with its prediction registered: g033's and g004's losses shrink substantially while
+      g006's and g028's barely move. **If all four move together it is not this mechanism**, and if the highest-
+      automatic-share quintile moves materially the intervention is doing something other than correcting a misread
+      background, since for those people the background already represents their delivery.
+  - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median
+    SD(weekly TIR) ratio **1.035 against the ≤0.80 bar**, below 1.00 in **2 of 5**, and the min-weekly-TIR bar passing
+    in **1 of 5**; only 5 of 8 have a valid pairing within 0.25 pp of t<70 at all. ns3 read **0.469–0.712** on the same
+    statistic, so that was a property of ns3 and not of the candidate. The second amendment triggered as written, so
+    the per-person form is withdrawn and the claim is the distribution above.
+  - **Read with part 1, the two beds bound the claim from opposite sides.** The broad replay bed scores against current
+    deployed Loop and reads +5.8 to +8.0; these people are already running gr2 + slow RC, and against it the candidate
+    loses on every one that can be scored. **What the evidence jointly supports is that Loop Adaptive beats current
+    Loop and does not beat gr2 + slow RC on people already running it.**
+  - `runs/2026-12-16-adaptive-b-testers` (`mk.py`, `run.sh`, `score2.py`, `dup_screen.py`, `RESULT.txt`), 81 arms,
+    9 donors × 9 arms. Reduction lessons 37–39 record what the scorer got wrong before it got this right: an
+    unplaceable arm counted as a gain because a `None` guard cannot see a NaN, a dial that never moves t<70 answered
+    anyway by `np.interp` with the sign flipped, and a flatness bar believed on one person.
+
+---
+
+## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
+Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
+`analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
+`reduction.tdd`), the decision's glucose and the pump's limits; never the schedules or Loop's own decision.
+b = g × TDD/48; ISF_T = 688/TDD^0.74. Rung 1: temp = b. Rung 2: + kg × (G − 110)/ISF_T. Rung 3: the level term on
+G + slope × 30 min. Rung 4: the level term less net insulin on board above background. Rung 5: also less entered
+carbs on board / (500/TDD). Above the max basal the excess goes as a bolus over the cycle. Manual boluses keep Loop's
+bolus calculator. Grid: rung 1 g 0.8–1.4; rungs 2–3 g {0.8, 1.0, 1.2} × kg {0.25, 0.5, 1.0}; rungs 4–5 g 0.8–1.4 ×
+kg 0.5–6. Reference: gr2 on the needs dial ×0.85–×1.15. A rung stays only if it adds lift over gr2 beyond the previous
+rung within the guard (t<70 not above gr2's, ≤ 5 % newly over 4 % t<70, t<54 reported).
+
+**Scored on the engine's replay — the primary evidence** (rep_v33, 155 donors, 145 weighted by `weight_cal_dev`, engine
+a6d41c4b, recipe confirmed by replay; `runs/2026-12-14-earned-dose-rep/`, simbox job 744). Weighted TIR lift over the
+gr2 needs dial at matched t<70, newly over 4 % t<70 beside it:
+
+| Rung | Lift | Newly over 4 % |
+|---|---|---|
+| 3 (trend) | −2.35 | 6.6 % |
+| 4 (+ insulin on board) | −2.4 to −2.7 across its gains (−3.0 at the gentlest) | 0–7 % |
+
+gr2 at ×1.00: TIR 69.31, t<70 2.09, t<54 0.39; the rungs' t<54 runs ≈ 0.05 above gr2's at matched t<70. Strata: core
+−1.5 to −2.1, targeted −3.1 to −3.3. **The gap grows with baseline control, every band placed at matched t<70** —
+60–70 TIR −0.2 to −1.1, 70–80 −3.1 to −3.8, 80+ −5.9 to −6.6. The gradient is therefore a statement about TIR at equal
+low exposure, not about the ladder dosing less. Below 60 the rungs out-dose the whole dial, so there is no matched
+comparison and no band is reported. Rung 5 adds nothing over rung 4.
+
+**Not earned.** Insulin on board adds nothing over the trend term — a statement about what the *dosing function* needs
+as input, not about IOB accounting, which the fidelity apparatus still depends on — and the settings-free dose as a whole
+sits ≈ 2.5 TIR behind gr2; for well-controlled people gr2's per-person settings carry information a TDD-scaled rule cannot recover.
+
+*Limits.* The patient insulin curve on this base is not the one the replay body's low response was calibrated on, so only
+differences between arms are reported, never absolute low counts. The 155 donors were not split pilot/held-out on the
+replay leg; rung 4's only tuned values are two gains and the whole grid is reported. Earlier legs on earned's staged body
+(+0.1, parity) and on the plant's gross replay (−15) both misjudged it — earned lessons 18–19,
+`runs/2026-12-12-earned-dose/` (jobs 732, 739–743).

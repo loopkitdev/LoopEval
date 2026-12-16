@@ -52,6 +52,17 @@ unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mea
 | Overnight background need | Background 00–06 as a daily rate, U/day | 17 | 13 | 14 | field ± 10% |
 | ICE follows insulin | Instrumented slope of hourly ICE on scheduled-insulin change (`ice_iv.py`) | 0.65 [0.37, 0.88] all edits; 0.58 shape-only | 0.78 | — | inside the field's interval |
 
+
+**Per donor, not only the median (2026-12-16).** The goal's own rule is that the worst donor is reported beside the
+pooled figure, and on this row the median hides most of the gap. Against each person's own odd-vs-even-day repeat —
+the ceiling available at this much data — the base recipe reaches within 0.1 of that repeat for **36%** of people on
+total need, 42% on background and 25% on meal need; **3% / 7% / 5%** of people get the hour shape *wrong-signed*
+(the generator's busiest hours are their quietest). Worst donor: total −0.22, background −0.73, meal −0.27. Counted over the three components together, **33 of 268 people (12%) are wrong-signed on at least one** (7 total, 20 background, 13 meal), which is the figure to quote: a person inverted on background alone still has their generated lows at the wrong hours. Per-person correlations in `need_shape_per_person.csv`. The
+earlier recipe was worse on every one of them (14% / 31% / 7% reaching the repeat, 11% / 11% / 18% wrong-signed,
+worst −0.70 / −0.76 / −0.59), so the mealtime refit moved the whole distribution and not only its middle. Field
+self-repeat for reference: median 0.84 / 0.74 / 0.77, p10 0.56 / 0.37 / 0.52, and no person below zero on total or
+meal need. (`need_score.py`, 268 people with both sides.)
+
 ## Tier 2: behavior
 
 Same labeler (21b2c3c, no entries or boluses) on field and generated ICE, field full record.
@@ -69,3 +80,23 @@ Same labeler (21b2c3c, no entries or boluses) on field and generated ICE, field 
 Personal glucose shape by hour, glucose and ICE by daily rhythm, delivery by hour. Delivery and glucose shapes follow
 from need and the person's settings: with well-tuned settings delivery tracks need and glucose stays flat, so a match
 there is a consequence, not a target.
+
+## Base models: the tier-1 levels each one reached
+
+One row per base recipe, so a change of base is visible as a number rather than a claim. All rows are the same
+measurement: `scorecard_mu.py` on the edits' 13-day pre windows with own settings, field clean mask on both sides,
+247 people and 313 windows, person-weighted means (`runs/2026-12-01-ice-levels/base_levels.csv`, which also carries
+the per-training spread). The field side is the same in every row: **TIR 77.93, t<70 2.55, t<54 0.34, median 133.1**.
+The history starts with the two bases measured this way; a new base adds a row with the same script, and arms tested
+on a base (a gain, a dial, an ablation) belong in `LESSONS.md`, not here. A caution for anyone re-reading the inputs:
+every job writes its reference arm as `mu` in the `src` column whatever recipe it was, so the recipe a row names comes
+from the job's lesson, not from the file.
+
+| Base | Runs | TIR | t<70 | t<54 | Median | Read |
+|---|---|---|---|---|---|---|
+| Pre-mu (before the mealtime refit) | training 3, 3 seeds | 78.85 (+0.91) | 4.12 (+1.57) | 1.56 (+1.21) | 130.5 (−2.6) | the lows excess predates the refit (LESSONS 249) |
+| mu (the base since 2026-12-03) | training 3, 3 seeds | 78.35 (+0.42) | 4.28 (+1.73) | 1.65 (+1.31) | 130.6 (−2.5) | |
+| mu | 5 trainings × 3 seeds | 77.88 (−0.05) | 4.12 (+1.57) | 1.55 (+1.20) | 131.6 (−1.5) | the row the milestone is judged on |
+
+TIR and median glucose are inside the field's week-to-week variation; t<70 and t<54 are the open gap, and the five
+trainings disagree by far less than the gap, so it is the recipe and not the fit of one training.

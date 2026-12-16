@@ -480,8 +480,24 @@ struct SimulateCommand: AsyncParsableCommand {
 
         let dataSource: any EvalDataSource
         if let dataDir {
+            // `--apply-overrides` is a parameter of NightscoutEvalDataSource ONLY: JSONFileDataSource
+            // takes no such argument and the engine resolves therapy.overrideWindows unconditionally
+            // (ClosedLoopSimulator:3545, EvaluationEngine:563), so an export's overrides are ALWAYS in
+            // force. ON is the behaviour we want and is the default; `--no-apply-overrides` is the
+            // problem -- it silently does nothing, and overrides-off on an export is a thing someone
+            // genuinely wants. Refuse rather than accept it, as `--low-response-model` under
+            // `--external-plant` now does: a flag that runs and goes nowhere is worse than no flag.
+            // Measured by trio on sw27 over 576 override-hours: 649 predictions bit-identical with the
+            // flag either way, max |delta| 0.0000 (2026-12-16).
+            if !applyOverrides {
+                throw ValidationError("--no-apply-overrides does nothing on --data-dir: an export's"
+                    + " therapy.json overrideWindows are always in force. To replay a donor without"
+                    + " overrides, copy the export and remove `overrideWindows` from therapy.json"
+                    + " (the resulting PROVENANCE WARNING is expected), or replay from"
+                    + " --nightscout-url, where the flag is honoured.")
+            }
             dataSource = JSONFileDataSource(baseURL: URL(fileURLWithPath: dataDir))
-            let prov = Self.checkExportProvenance(dataDir: dataDir, arguments: SimulateConfig.effectiveArguments ?? CommandLine.arguments)
+            let prov = Self.checkExportProvenance(dataDir: dataDir, arguments: SimulateConfig.effectiveArguments ?? CommandLine.arguments, interval: interval)
             exportProvenance = prov
             for w in prov.warnings {
                 printStderr("\n*** PROVENANCE WARNING: \(w)\n")
@@ -525,6 +541,17 @@ struct SimulateCommand: AsyncParsableCommand {
             slowRcPreData = try await engine.prefetchData(for: interval, config: fetchConfig)
         }
         printStderr("done\n")
+
+        // No glucose in the window is not a replay with nothing to report: it is a replay that could
+        // not start. An empty glucose.json used to exit 0 with a 0-step trace and an empty
+        // `provenanceWarnings`, which a scorer reads as a result (2026-12-16 input audit, the worst
+        // of the twelve dataset inputs tested present-but-empty). Refuse, and say which window.
+        if data.glucose.isEmpty {
+            throw ValidationError("no glucose readings in \(interval.start)..\(interval.end)"
+                + (dataDir.map { " from \($0)" } ?? "")
+                + " -- nothing to replay. Check the window against the export's own date range;"
+                + " a trace with zero steps is not a result.")
+        }
 
         // CONTROLLER insulin-model override. The controller's belief lives in two
         // places: the therapy timeline (what new candidate doses get stamped with)
@@ -667,10 +694,24 @@ struct SimulateCommand: AsyncParsableCommand {
                     }
                 }
             }
+            // "0 recorded decision times" read as information rather than as a defect, so say what
+            // it MEANS instead of stating a count: the file carries a header and no rows, which is
+            // the normal export for a window whose app uploads no dosingDecision.
+            if parsedDecisionTimes.isEmpty {
+                printStderr("NOTE: \(csvPath) has a header and no rows — no recorded decisions in this"
+                            + " export. Falling back to the CGM cadence, and the recorded instants are"
+                            + " NOT treated as the controller's decision timestamps (momentum and RC"
+                            + " stay anchored on lastGlucose+7s). Normal for a window whose app uploads"
+                            + " no dosingDecision (every Trio window); on a Loop window it means Loop's"
+                            + " decisions never reached the record, so read fidelity statistics with"
+                            + " that in mind.\n")
+            }
+            if !parsedDecisionTimes.isEmpty {
             printStderr("Stepping at \(parsedDecisionTimes.count) recorded decision times from \(csvPath)"
                         + (parsedNoDoseGuardTimes.isEmpty ? "" : " (\(parsedNoDoseGuardTimes.count) no-dose-guard cycles skipped)")
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
+            }
             // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
             // stopped dosing: pumpless, another app dosing, or a controller whose decisions never reached
             // the record: TIDEPOOL-225). Nothing to replay, and the trace would be empty: refuse it.
@@ -679,7 +720,9 @@ struct SimulateCommand: AsyncParsableCommand {
                 throw ValidationError("no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing, or another controller was); choose a window where it was")
             }
             // These instants ARE the controller's real decision timestamps — anchor
-            // momentum/RC on them directly, not on the lastGlucose+7s estimate.
+            // momentum/RC on them directly, not on the lastGlucose+7s estimate. With none parsed
+            // this asserts nothing: EvalConfig derives authority from a non-empty timeline, so the
+            // combination "authoritative, zero instants" is not representable.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
             baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
@@ -717,6 +760,23 @@ struct SimulateCommand: AsyncParsableCommand {
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
+            // REFUSED, not ignored, under an external plant. The model is stepped on both paths
+            // (ClosedLoopSimulator: the lrState loop runs before the plantBody branch), but its delta is
+            // consumed only by ICEReplayBody.advance -- the plant path takes the other branch, so the
+            // model would run every cycle and change nothing. Applying it engine-side is not available
+            // either: writing into counter[] moves the controller's view without moving the plant's
+            // internal state, and the plant's next reply overwrites it. Honoring it needs a plant
+            // channel of its own, NOT the v2 `carbs` channel, which the controller sees as COB while
+            // real rescues are mostly unlogged. Until that exists, fail loudly.
+            // (Found by research reading this path, 2026-12-16; the combination was silently accepted.)
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --low-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded. Run it on the ICE-replay counterfactual, or give the plant's own person \
+                    the behavior (--plant-behavior).
+                    """)
+            }
             var m = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
             // A model curve with no offset timeline of its own reads day/night in the donor's local time, as the
             // default curve does (before this, such a file read them in UTC unless it carried utcOffsetMin).
@@ -793,6 +853,15 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
+            // Same reason as --low-response-model above: stepped on both paths, consumed only by the
+            // ICE-replay body, so under a plant it would run and change nothing.
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --high-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded.
+                    """)
+            }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
         }
         var lrSubtract: [Int: Double]? = nil
@@ -1031,7 +1100,8 @@ struct SimulateCommand: AsyncParsableCommand {
         return (0, nil, nil)
     }
 
-    static func checkExportProvenance(dataDir: String, arguments: [String]) -> (version: Int?, warnings: [String]) {
+    static func checkExportProvenance(dataDir: String, arguments: [String],
+                                      interval: DateInterval? = nil) -> (version: Int?, warnings: [String]) {
         var warnings: [String] = []
         var version: Int? = nil
         let dir = URL(fileURLWithPath: dataDir)
@@ -1056,6 +1126,65 @@ struct SimulateCommand: AsyncParsableCommand {
             if !missing.isEmpty {
                 let note = (obj["notes"] as? String).map { " (\($0))" } ?? ""
                 warnings.append("replay_config.json requires flags not on this command line: \(missing.joined(separator: ", "))\(note) -- the replay is NOT deployment-faithful for this donor")
+            }
+        }
+        // An input that does not COVER the window is as wrong as an absent one, and it is the
+        // version nothing downstream can see: InputWindowBuilder fills an empty schedule slice from
+        // the newest value in the whole timeline (`srcSens.last?.value`, :375, and the same for
+        // basal, carb ratio and target), so a donor whose therapy record begins after the window
+        // replays with POST-window settings and exits 0 with an empty `provenanceWarnings`.
+        // Measured on a Loop->Trio switcher whose only pumpSettings came from Trio: its whole
+        // therapy is one segment dated to the switch, and replaying two months earlier ran the
+        // post-switch ISF of 60.01 at every cycle, silently (2026-12-16, TIDEPOOL-327).
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("therapy.json")),
+           let j = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            for key in ["basal", "sensitivity", "carbRatio", "target"] {
+                guard let segs = j[key] as? [[String: Any]] else { continue }
+                let spans: [(Date, Date)] = segs.compactMap {
+                    guard let a = $0["startDate"] as? String, let b = $0["endDate"] as? String,
+                          let s0 = iso.date(from: a) ?? plain.date(from: a),
+                          let e0 = iso.date(from: b) ?? plain.date(from: b) else { return nil }
+                    return (s0, e0)
+                }
+                if spans.isEmpty {
+                    warnings.append("therapy.json has no \(key) segments at all -- every cycle falls back to a"
+                                    + " hardcoded default; the replay is NOT faithful")
+                    continue
+                }
+                let covered = spans.reduce(0.0) { acc, sp in
+                    acc + max(0, min(sp.1, iv.end).timeIntervalSince(max(sp.0, iv.start)))
+                }
+                let frac = covered / iv.duration
+                if frac < 0.999 {
+                    let firstStart = spans.map(\.0).min()!
+                    warnings.append(String(format:
+                        "therapy.json %@ covers only %.1f%% of the replay window (first segment starts %@): "
+                        + "uncovered cycles silently take the NEWEST value in the timeline, so a window before "
+                        + "the record begins replays with post-window settings -- the replay is NOT faithful",
+                        key, frac * 100, plain.string(from: firstStart)))
+                }
+            }
+        }
+        // Dose history with nothing in the window: the controller replays believing the person took
+        // no insulin at all, which completes with a full step count and warns only about the BODY's
+        // ISF fallback -- a message about a different quantity than the one that is missing.
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("doses.json")),
+           let rows = try? JSONSerialization.jsonObject(with: raw) as? [[String: Any]] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            let inWindow = rows.filter {
+                guard let a = $0["startDate"] as? String,
+                      let d = iso.date(from: a) ?? plain.date(from: a) else { return false }
+                return d >= iv.start && d <= iv.end
+            }.count
+            if inWindow == 0 {
+                warnings.append("doses.json has no dose records inside the replay window (\(rows.count) in the"
+                                + " file overall) -- the controller replays believing no insulin was taken;"
+                                + " the replay is NOT faithful")
             }
         }
         return (version, warnings)

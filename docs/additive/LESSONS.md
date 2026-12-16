@@ -10967,3 +10967,46 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    equal), so class-1 results and the reference are unchanged; class 2 changes 10 of 112 twins (the ones a planned override
    used to reach early), cohort TIR 68.49 -> 68.50, t<70 2.99 -> 2.97. Replay's own path is clean on engine 4899779c
    (algo's direct test); the plant/candidate path or the older pin is with loopeval-replay to find.
+
+834. **The twins on the prediction scoreboard, and the per-twin low defense: the engine fix is the real low-side gain, the
+   defense is a consistent but non-significant addition (third track, TIDEPOOL-293; jobs 776, 777;
+   `runs/2026-12-14-additive-predboard`; `docs/credibility/prediction-scoreboard.md`).** Each held-out settings edit's twin is
+   run 14 d under BEFORE and AFTER settings, paired, 3 seeds, and the predicted change is scored against eda's matched-placebo
+   reference (`natural-experiment-placebo.csv`, `ref_` columns), 95 people / 126 events (e32 83 / 110, pilot 12 / 16).
+   (1) **Baseline on nr5 (pin-447d6869-era arms)**: ΔTIR bias −2.74, r +0.28; the predicted spread is a third of the
+   reference's and the low side goes the wrong way (lows +0.78/wk against the reference's −0.22). Held-out controls drift
+   ΔTIR +0.36 and −1.03 lows/wk, so most of that reference-side low drift is the field's, not ours.
+   (2) **Reading the low side as replay does** (reference regressed on the prediction, 1 = right-sized; its lesson 2): base
+   0.48 Δt<70 / 0.42 Δlows, i.e. the twins overstate low-side change about twofold.
+   (3) **The engine/plant fix is worth more than any body change tried here.** The same events on pin-a6d41c4b (contains
+   88b90ccd) against the published pin, paired over events: Δt<70 |error| **−0.163 [−0.257, −0.068]**, Δlows bias
+   **−0.273 [−0.531, −0.022]**, Δlows slope **+0.314 [+0.072, +0.555]** — all three clear. Slopes become 0.61 / 0.74.
+   (4) **`pro_own`** (off by default): the twin takes its donor's own pre-emptive low-defense threshold. Every low-side
+   statistic improves and none of them clears its CI — slopes 0.61 → 0.76 (Δt<70) and 0.74 → 0.79 (Δlows), r +0.29 → +0.38 and
+   +0.35 → +0.41, lows bias +0.74 → +0.57, paired Δlows |error| −0.168 [−0.373, +0.053]. ΔTIR is untouched (bias −2.66 →
+   −2.71). Five statistics agreeing in direction is a lead, not a result.
+   (5) **The calibration target had to change, and the first one was measurable-wrong.** `pro_onset` swept over its whole
+   range (5 → 105) moves the post-fall brake (L 822's instrument: mean ICE over 30 min after a quiet fall through 110) by only
+   **+2.3 mg/dL/h paired [+0.8, +3.7]**, against a donor spread of ~19 — the brake cannot identify it. It does move lows
+   (t<70 3.85 → 1.91, falls-to-lows conversion 0.135 → 0.083), so the target became the donor's own lows per week over the
+   28 days BEFORE the edit (no leak), curve fitted on non-held-out twins only.
+   (6) **Limit to quote with the row:** the twins span only 3.5–7.8 lows/week across that whole sweep, and **70% of donors
+   fall outside it** (38% above, 30% below), so a per-twin defense mapped this way carries part of the donors' spread by
+   construction. Gates: default tree + patch bit-identical to HEAD, and `pro_own` with an empty column identical to off
+   (3 twins each); the knob arrived in 622 of 660 e32 runs and 106 of 108 pilot runs.
+
+835. **The twin templates cover 168 of the 206 pilot donors, and the missing 38 are exactly the donors with no labelled
+   meals — a silent filter that redefines every count downstream of it (2026-12-16, found while reconciling a
+   scoreboard row against replay's event list).** `templates_pilot*.csv` carry 168 aliases; the 38 without one are
+   precisely the 38 with no `ice_v32/meals/<alias>.parquet` (0% against 100% for the 168), because the build needs the
+   labelled meals. `full/` exports exist for all 206, so a donor can look present everywhere else and still have no
+   twin. The arm drivers then filtered events to aliases with a template (`arm3.py`, `arm4.py`:
+   `E = E[E.alias.isin(T.alias)]`) **without printing what they removed** — so the published pilot arm silently dropped
+   10 of 123 events (7 edits, 3 strategy switches, 8 donors) and the low-defense arm dropped a held-out target-only
+   event. Both now print the dropped ids. **Two rules, both general:** a filter that drops rows without reporting them
+   turns every downstream count into a different quantity than its name — my "9 of 126 scored" described the events that
+   *reached* the scorer while I read it as the events that *qualified*; and **prose disclosure is not a count**, since
+   the rows' own note said "the rest have no twin template or run" while no tool ever counted it, and a caveat a reader
+   cannot audit is indistinguishable from one nobody measured. The coverage gap itself belongs upstream: whether
+   anything systematic (a duplicated CGM stream, say) costs a donor its meal labelling is ice's labeller and replay's
+   duplication screen to answer, on 38 against 168, not additive's to assert.

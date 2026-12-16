@@ -158,3 +158,472 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    integral RC showed standard winning 2.6x on every statistic, which *confirmed* the recorded config
    instead of leaving it as a suspect. A mode screen is worth running even when the expected answer is
    "already correct", because the alternative is carrying it as an open possibility.
+
+## 10. The scored grid is decision cycles, and the field writes some cycles twice (2026-12-15, TIDEPOOL-317)
+
+A donor's scored array held 1.33 samples per five-minute slot with 22% of steps under a minute apart,
+while its own CGM export was a clean 300 s with 0.0% duplicates. Three framings died before the right
+one, and each died for the same reason: a figure about one object was read as a figure about another.
+
+**It is not CGM.** Real upload duplication exists — 10–42% on some donors — but it was a v32-era export
+artifact the v33 ETL removed, and array-side density turned out *uncorrelated* with export-side density
+(Pearson +0.037). Donors needing the mitigation have clean uploads; donors with duplicated uploads need
+none. Measuring the plausible cause is not the same as measuring the cause.
+
+**It is not the engine.** The sub-second steps are in the engine's *output*, so I named the engine, and
+said so to the project role before checking. The engine reads step times from the pool's
+`decision_times.csv` when it exists — 100.0% exact timestamp match on both the worst donor (10,785 of
+10,785) and a clean one. It steps exactly where the field recorded a decision, which is what a
+decision-time replay is for. **When a defect appears in a component's output, check its input before
+naming the component.**
+
+**It is the field's record, carried through by the ETL.** The `dosingDecision` stream writes some cycles
+twice, median 246 ms apart, in two phases: `mode` identical 100%, rec fields identical 95–98%, and the
+differences a null-then-value pattern — the first row has no recommendation and the second does. The ETL
+carried both. Fixed in v41 by merging pairs within 1 s, keeping the later instant and any non-null field
+from either row; the threshold is read off the measured separation (p95 742 ms) against the shortest
+genuinely distinct cycle gap on a clean donor (~1.9 s), not chosen.
+
+Four things worth more than the bug:
+
+- **Measure what propagates, not what is visible.** Pairs split into *exactly simultaneous* and *merely
+  close*. The scored path already collapses exact duplicates, so only distinct pairs reach a grid: **16
+  donors above 1%, not 46**. The worst donor on the combined measure (75.7%) is 99.7% exact and barely
+  affected; the second worst is 99.8% distinct and fully affected. A ranking on the visible measure
+  inverts the ranking on the one that matters.
+- **Episodic, so screen in-window.** An affected donor carries it for weeks and stops, and the affected
+  weeks differ between donors — so neither a donor trait nor an era. 36 donors read more than twice as
+  high inside a scored window as over their whole record. The strongest evidence was the reverse case:
+  in one bed's own window the six record-wide worst donors are the ones the screen *clears* (4.84% → 0.00%).
+  A trait would make the two columns agree.
+- **Separate the weighting from the trajectory.** Comparing an as-is replay with a deduped twin measures
+  both at once. Decomposed on the worst distinct donor: the counting convention is worth **−0.710 TIR**
+  (same trace, two counts), the dedup's effect on the simulated trajectory **+0.233 TIR** (two traces, one
+  count) — removing 19% of the cycles means it dosed at 8,712 instants instead of 10,785, so it is a
+  different trajectory, not bookkeeping. And per-cycle still differs from time-weighted *after* dedup,
+  because the remaining irregularity is real. Neither correction substitutes for the other.
+- **Make the empty case a recorded value, not a `continue`.** A `len < 100` guard silently dropped 87 of
+  one pool's 159 donor files. They were header-only — donors with *no* field decision times, which replay
+  one step per CGM sample: a structurally different grid regime nobody had registered was in the beds (one
+  bed is 55% of donors and 35% of weight that way; another is 0%). The guard didn't under-count, it hid a
+  category. Same shape as a `pgrep` pattern matching its own arguments, and as an `isin` filter that kept
+  every row sharing a timestamp — knowing the shape does not stop you writing it, so the defence is the
+  recorded value rather than the vigilance.
+
+## 11. A measurement on a stored export measures that export's ETL version (2026-12-16, TIDEPOOL-105)
+
+One donor's decision-time forecast carried a residual tail: seven cycles over 20 mg/dL against the
+field's own recorded `bgForecast`, in two events, against a median of 1.46. Six candidate causes were
+excluded on measurement — carbs (the field's own COB was 0.00 on all seven), insulin (IOB agreed to
+0.01–0.09 U), RC mode, horizon length, glucose effectiveness, the decision-time offset. What was left
+was a measured lead: 11 of 425 cycles did not start from the latest reading available at the cycle
+instant, and they carried 5.4× the median residual of the rest.
+
+The eleven were the engine's *input*, not its arithmetic. The replay gates glucose on
+`(receivedDate ?? startDate) <= t`, so a decision never sees a reading the controller didn't hold. That
+gate is right. At ETL v32 its input was wrong: a Loop-uploaded reading with no loop cycle in the 6.5
+minutes **before** it was judged a backfill, but a CGM-triggered controller cycles a few seconds *after*
+each reading, so the reading that triggered a cycle was declared invisible to it and postponed by up to
+three hours. **v33 already fixed it** by counting cycles after the reading. The run was on a v32 export.
+
+Same engine, same window, v32 against v35: cycles over 20 mg/dL 6 → 1, worst cycle 60.05 → 18.86,
+stale starts 10 → 0; the eleven's median residual 11.93 → 4.45 while the other 415 did not move. Across
+six pilot beds, three carried it (one lost 11 of 11 bad cycles and 88.55 → 17.38 at the worst), two
+never had it, and one's largest cycles did not move at all — a real residual that this never touched.
+
+- **The export version belongs beside the number.** Medians barely moved; the tail was the whole effect,
+  and its size varied per donor from nothing to 5×. So a residual quoted without its export version is
+  not a quotable number, and the fix is the recorded value — as `scoring.mask_policy()` already does for
+  the mask — not remembering which pool a run used.
+- **"Already fixed upstream" is a live failure mode, not a reassurance.** Nothing was wrong with the
+  shipped ETL. The whole tail was the gap between the code and the stored bytes a run was still reading,
+  and the gap is invisible from the code alone.
+- **Not independently confirmed, and that is part of the finding's status.** The six beds were chosen
+  by me, to test a conclusion I was already committed to. What it has is a per-donor, reproducible
+  table. What it **no longer** has is a negative control: i091 and i071 were cited as the two beds the
+  fix did not move, as evidence the effect was not universal, and lesson 12 then found that **i091 loses
+  79% of its tail to a second, unrelated artifact** — it was not unaffected, it was affected by
+  something the export fix could not touch. **A negative control that is quietly a positive control for
+  a different cause is the most dangerous object in this family**, because it licenses a boundary on the
+  claim rather than just a number inside it. The per-donor table stands for what it measured; the
+  not-universal claim that rested on i091 does not.
+  A genuine second read needs the same engine across two export versions, on donors someone else picked,
+  **screened for the floor convention first** — otherwise the two artifacts are entangled again. A later
+  pool at a newer version is **not** that comparison: the field side is read from the same extraction, so
+  both sides move at once (checked 2026-12-16, after a v35 ICE anchor was offered and withdrawn for this
+  reason).
+
+- **Lesson 10's rule, in a second medium.** There a defect in the engine's output was attributed to the
+  engine before its input was checked. Here the input was checked, was stale, and the defect went with
+  it. The near-miss worth recording: `d19d903`'s momentum anchoring (`start = lastGlucose + 7 s`) sits
+  inside the 3–12 s age band these cycles show, and was the obvious suspect. Naming it would have been
+  the same error twice, and would have fixed nothing.
+
+## 12. A forecast comparison needs both curves on the same floor (2026-12-16)
+
+`i058` was the one pilot forecast residual the v32 → v35 export fix of lesson 11 did not clear:
+16 cycles over 20 mg/dL became 13, and its worst cycle did not move at all (159.84 → 160.00).
+Measured over its full 126-day frame rather than the 3-day pilot window, it was much larger than
+that — 22,031 matched cycles, **654 over 20 mg/dL, 237 over 50, 52 over 100**, across two
+multi-week stretches.
+
+**Four fifths of it was the comparison, not the model.** Loop's recorded `bgForecast` is **floored**:
+once the prediction reaches zero it writes 0.0 mmol/L for the rest of the curve (one cycle reads
+5.44, 3.50, 1.67, 0.11, 0.0, 0.0 … for 79 points). Our exported curve is not floored and keeps
+falling — to **−202 mg/dL** on that cycle. Differencing the two raw scores a cycle where *both*
+sides predict a crash as a residual of whatever our curve does below zero. Applying the field's own
+floor to our curve, changing nothing else:
+
+| | raw | floored |
+|---|---|---|
+| median | 0.29 | 0.28 |
+| p99 | 52.92 | **14.06** |
+| max | 169.75 | **75.52** |
+| cycles over 20 mg/dL | 654 | **127** |
+| over 50 | 237 | **14** |
+| over 100 | 52 | **0** |
+
+The median does not move; the tail is the whole effect — the same shape as lesson 11, from an
+unrelated cause.
+
+- **The guard, and it is one line:** before differencing two forecast curves, assert they share a
+  floor — `min(ours)` against `min(theirs)`. It would have failed loudly on the first affected cycle.
+  More generally, **a floor, a clamp or a cap is part of a recorded quantity's definition**, in the
+  same way lesson 9's resolution is: the field's curve is not a prediction below zero, it is a
+  prediction *and* a display convention, and only one of those is ours to reproduce.
+- **It was visible in plain sight, in a disagreement between two files.** `anat.py` clamps our curve
+  with `np.maximum(c, 0)`; `analyze.py` differences it raw. Two scripts in one run directory, on one
+  convention, and the comparison that mattered used the unclamped one. Nobody had written down which
+  one-line check guards which convention, so neither file was wrong on its face.
+- **The surviving fifth is the better subject.** 127 cycles over 20 and a 75.52 worst case remain,
+  with no COB, IOB agreeing with the field to 0.02–0.38 U, and both sides forecasting a crash. That
+  residual has now survived an export fix and a convention fix — two explanations more than any other
+  pilot residual survived — which is what makes it worth the full frame.
+
+## 13. An input error can manufacture a gradient (2026-12-16)
+
+The registered finding of TIDEPOOL-317 was that replay fidelity degrades with the length of the CGM
+gap before a decision: post-gap per-cycle forecast error rose monotonically across gap bands, on two
+export versions, with the two longest bands over their matched 95th percentiles. On the
+floor-corrected frame of lesson 12 the series is **flat** — 0.46, 0.50, 0.48, 0.48 mg/dL — and the
+threshold loses its basis.
+
+**The artifact was shaped like the finding.** Share of post-gap cycles whose residual the floor
+correction moved at all:
+
+| gap band | touched | median raw → floored |
+|---|---|---|
+| 15–30 min | 2.41% | 0.49 → 0.46 |
+| 30–60 | 2.30% | 0.51 → 0.50 |
+| 60–180 | 4.71% | 0.60 → 0.48 |
+| **180+** | **14.07%** | **1.18 → 0.48** |
+| matched reference | 1.26% | 0.46 → 0.44 |
+
+Eleven times the reference rate in the longest band, rising monotonically with gap length. The
+mechanism is plain in hindsight: after a long CGM gap both sides forecast a deep crash more often,
+our unclamped curve dives below zero, and the whole residual is convention. So the gradient and the
+artifact had the same shape.
+
+- **Checking the input is not sufficient.** Lesson 10's rule — check a component's input before
+  naming the component — would not have caught this, because the input *was* checked (lesson 11) and
+  a second, unrelated artifact was still in it. The stronger rule: **a clean monotone series is not
+  evidence against an artifact**, because an artifact enriched along the same axis produces an
+  orderly series too. Orderliness is what we read as the signature of a real effect, which is exactly
+  why this form survives review.
+- **A uniform error would have been harmless here.** It would have moved every band and changed no
+  verdict. The damage came from the *enrichment*, so the question to ask of any correction is not
+  "how big is it" but **"is it distributed along the axis my conclusion rests on"**.
+- **Pre-registration is what made the reversal catchable, for one specific reason:** the bar was
+  fixed before the corrected frame existed, so when the frame changed there was no room to move the
+  bar with it. Had the threshold been judged after seeing the floored numbers, "one band still over
+  reference" would have been available as a pass.
+- **Check a registration for outcomes that satisfy two clauses with opposite consequences.** This
+  one's "partial" definition and its retirement clause both fire at the observed result, leaving a
+  defensible reading in either direction. Report the overlap rather than choosing; the overlap is a
+  defect in the registration, and the author is the only person positioned to find it.
+
+## 14. A recorded replay flag is window-specific, not donor-specific (2026-12-16)
+
+A finished run's command line looks like a per-donor recipe, and it is reused as one: retarget the
+window, keep the flags. But in `replay_inputs` only two per-donor values are properties of the donor —
+`insulin()` and `patient_curve_flags()`, which read the dose records. **Every other input is derived
+from a window**: `sigma5` (band k), `tdd` → `body_isf` (patient ISF), `rc_mode`,
+`loop_adaptive_inputs`. Their signatures say so — they take `w0`, `w1` — and a value copied from a
+run scored over different days is stale, silently.
+
+Found by adaptive, building the tester bed: g002's recorded `--candidate-sigma-band-k` was **0.939**
+from a window of 2026-10-02 → 10-30, while the rule `min(1, 6.7 / sigma5)` gives **0.825** on the
+window actually being scored — a guard **12% looser** than the rule, in nine arms already running.
+Eight of nine donors were unaffected, because their k was 1.0 on both windows and could not move.
+
+- **The guard: derive, don't inherit.** Recompute every window-derived flag at the window being
+  scored. A recorded `.cmd` is a record of what was run, not a configuration for what to run next.
+- **"It affects both arms equally" is not a reason to wave it through.** Common-mode in *selection* is
+  not common-mode in *effect*: a looser guard changes what each arm does, so it can change which
+  setting wins rather than only the level. The v41 cadence result is the same shape — collapsing the
+  duplicated decision grid changed which setting was best, not merely its score.
+- **Carry the margin, not the rounded value.** g041's sigma5 is 6.639 against the rule's 6.7
+  threshold: it lands at k = 1.000, but 0.9% from not. A derived value sitting that close to a
+  threshold is a different object from one far inside it, and only the margin says which you have.
+- **Same family as lesson 11, one level up.** There a stored *export* carried its ETL version into
+  every measurement made on it; here a stored *parameter* carries its window. In both cases the
+  artifact is invisible from the code, because the code is right and the stored value is old.
+
+**The larger instance, found by the same person applying the general rule to their own running job.**
+Patient ISF, derived at each donor's scored window against the value recorded on the earlier one:
+**7 of 9 donors moved more than 5%, median 8.7%, worst +18.8%.** Band k had moved on one donor; this
+moved on nearly all of them. Two consequences:
+
+- **`--patient-isf` sets the replay BODY, not a controller parameter** (`ClosedLoopSimulator`,
+  "PHYSIOLOGY sensitivity — the ISF of the SIMULATED BODY … distinct from the controller's ISF
+  BELIEF"). So a stale one does not bias a comparison, it **runs both arms against the wrong plant**:
+  a body 19% more insulin-sensitive than the rule gives changes the dose-response the whole
+  comparison is read off. Eighty-one arms were killed seven minutes in and rebuilt rather than
+  finished, which cost ten minutes of compute against nine people's spreads.
+- **Severity runs opposite to how configurable a value looks.** Band k was the one noticed, because it
+  was visibly per-donor in the command and only three donors differed — it *looked* like a parameter.
+  Patient ISF looked like a measurement someone had already made, and it is the one that moves on
+  nearly everyone and acts on the plant. **Whatever prompts a reader to check must not be "this looks
+  like a setting".**
+- **"Band k was 1.0 on both windows, so it could not move" is a clip effect, not a pass.** Eight
+  donors agreeing exactly reads as evidence that inheriting was safe; the agreement was structural,
+  because the rule is `min(1, …)` and all eight sat under the cap. That is lesson 9's shape again —
+  a measure agreeing, or reading zero, because it cannot express the thing it is being read for.
+
+## 15. The CGM ceiling is the 40-floor's mirror, and it degrades forecast fidelity for hours
+
+The 40-floor is a documented trap: a sensor pinned at its lower limit reports a value that is not the
+glucose, so absolute t<54 is overstated. **The ceiling does the same thing at 400 and nothing recorded
+it** — nor that its effect reaches the *forecast* rather than only the level statistics.
+
+Found while decomposing a single donor's surviving forecast residual, which had already outlived an
+export-version fix and a comparison-convention fix. Its worst 90 minutes are preceded by **eleven
+consecutive readings pinned at 401.06**: fifty minutes during which recorded glucose does not move and
+real glucose does. The CGM stream over that window is otherwise flawless — 300 s cadence, no gaps, no
+duplicates — which is why nothing about it invited a check.
+
+Per-cycle forecast error against the field, by time since the last railed (≥400) reading, on the donor's
+full 126-day window (21,997 no-COB cycles, floor-corrected):
+
+| since last ≥400 reading | cycles | median error | cycles over 20 |
+|---|---|---|---|
+| < 1 h | 224 | **5.72** | **8.0%** |
+| 1–3 h | 240 | 0.87 | **8.3%** |
+| 3–6 h | 357 | 0.31 | 2.2% |
+| 6–24 h | 2,113 | 0.27 | 0.6% |
+| > 24 h / none | 19,063 | 0.28 | **0.36%** |
+
+**A 23× enrichment in large errors, decaying over about six hours.** Thirty percent of the donor's
+surviving residual cycles sit within 3 h of a railed reading, against 2.1% of all its cycles — a 14×
+concentration.
+
+**It is not one donor.** Across the six pilot donors, every one that rails shows it and the three with
+zero railed readings have no cell to compare:
+
+| donor | readings ≥400 | over-20 within 3 h | over-20 elsewhere | enrichment |
+|---|---|---|---|---|
+| i058 | 1.03% | 8.19% | 0.41% | **20.0×** |
+| i065 | 0.08% | 3.62% | 0.25% | **14.5×** |
+| i071 | 0.05% | 2.67% | 0.72% | 3.7× |
+| i001, i040, i091 | 0.00% | — | — | — |
+
+**What this is and is not.** It is an association, measured on three donors that rail, with the
+mechanism unestablished — a railed segment corrupts whatever is computed from recent glucose change
+(discrepancy, retrospective correction, momentum), but which term carries the error and why the replay
+and the field diverge *differently* given identical readings is not shown here. And it explains 30% of
+that donor's residual, not all of it.
+
+**The guard, which costs one line:** before reading a forecast-fidelity statistic, check
+`(glucose >= 400).mean()` and the share of cycles within a few hours of such a reading. A donor at 1%
+railed readings carries 2% of its cycles in the contaminated window and up to a third of its worst ones.
+
+**Why it took three explanations to reach:** the first two causes of this residual were both upstream in
+the setup — a stale export version, then a comparison convention — so the search stayed on
+configuration after the evidence had stopped pointing there. The signature was visible from the start
+and was misread: **ten of the fifteen worst cycles in one 90-minute window, the rest spread thinly over
+42 days. A configuration error produces a rate; an event produces a date.** Eight hypotheses were tested
+on this residual and the six configuration ones are dead, including three of mine; the ISF-45 × IOB>3
+cell that looked most promising recurs **700 times across 47 nights at 96.3% clean**, which is what
+makes it dead rather than weakened.
+
+## 16. A 0 %/100 % split is a list, not a condition (2026-12-16, TIDEPOOL-295)
+
+Thirty-eight of 206 pilot donors had no labelled meals table. Every hypothesis for the gap was a
+*condition*: data quality, dose doubt, CGM contamination, carb records. The manifests seemed to
+confirm one — **every donor beyond the has-meals maximum on six separate columns was in the gap, no
+false positives** (`second_app_basal_dropped` 755, `second_app_bolus_dropped` 122, `dose_doubt_days`
+6, `cgm_dropped` 3,445, `cgm_two_sensor_hours` 409, `cgm_late_received` 18,190; union 11 of 11 in the
+gap, p ≈ 8.4e-09 if the columns were independent).
+
+**No condition was ever evaluated.** The labeller takes `keep = floor_ceiling.csv.alias.unique()` —
+168 aliases from an unrelated stats run two months earlier — with a `LABEL_ALL=1` switch left unset.
+The gap and the donors absent from that CSV are the same set; the symmetric difference is empty.
+Found by ice reading its own driver, after I had spent a measurement on the question.
+
+**The exclusivity was real and was measuring something else.** `floor_ceiling.csv`'s own eligibility
+rule excludes contamination, dropped CGM and the zero-dose donor — so the six columns were that
+rule seen through two layers of indirection, which is also why no column split the gap perfectly and
+why 27 donors in it were unremarkable. A strong one-sided association can be **the shadow of an
+upstream list's eligibility rule**, and the shadow is strongest exactly where it is most convincing.
+
+**The guard, before measuring anything:** a 0 %/100 % split, or a p-value that small off a handful of
+donors, says *look for a hardcoded donor list first*. When no condition was evaluated, nothing in the
+output can mention one — so the output cannot warn you, and reading the driver costs seconds against
+a measurement that costs minutes. The second instance the same afternoon: 2 of the pool's 3 Lyumjev
+donors were the two donors an export dropped (Fisher p = 0.0085), and the real variable was metadata
+completeness — 13 donors with Loop-origin `pumpSettings`, 12 with Trio's only, 2 with none — read
+through the dose record's formulation field.
+
+## 17. A separation threshold has a far end, and an unbounded valley search finds the wrong side of every regular stream (2026-12-16, TIDEPOOL-327)
+
+The duplicate-CGM screen derives its cut per donor as the widest run of separations holding neither a
+repeat pair nor a differing pair. On the switcher export it reported **22.9–35.8 % duplication on
+eight of 25 donors**, clean ones included.
+
+**The valley it found was above the cadence, not below it.** Every donor samples at 300 s, so
+nothing lands between 330 s and 570 s — on a regular stream the widest empty band is always the gap
+*above* the peak, where there is nothing at all. The search returned cuts of 480–630 s, every
+ordinary consecutive pair became a "close pair", and what it reported was the share of consecutive
+readings that happen to be flat. **This fails on every regularly sampled stream, not on this bed:**
+any cadence produces an arbitrarily wide empty band above itself, so the method was guaranteed to
+pick the wrong side for every donor in any pool.
+
+**The guard: bound the valley search above by the donor's own cadence, and record the
+flat-consecutive-reading rate beside the result.** That rate is **0.213–0.356 on every donor here**
+and it is the value any cut at or above the cadence returns — the contrast this screen must separate
+from, in the same sense that p03's two-sensor median of 14 mg/dL is the contrast on the value axis.
+Bounded, the answer is three donors: **sw05 9.81 % (purity 1.000 at every cut 60–240 s), sw12
+2.18–2.74 %, sw14 1.30 %.**
+
+**One donor needed a discriminator the separation axis does not have.** sw27 reads 5.64 % and is not
+duplicated: **92 % of its close pairs lie inside runs of ≥5 consecutive short separations, one run
+1,736 readings long** — about 29 h of genuine 1-minute sampling, of which 63 % repeat a value for the
+same reason 23–35 % of 5-minute ones do. Excluding the segment it reads 0.52 %. The discriminator
+comes from what the two things *are* rather than from a cut fitted to a bed: **a duplicate is an extra
+reading beside a grid point, so its short separation is isolated (…300, 60, 240…); faster sampling
+makes long runs.** Every other donor's sub-cadence pairs are isolated, every one, max run length 1.
+
+This is the fifth correction to this screen in one afternoon and the first in the opposite direction,
+which AGENTS.md had predicted from the first four all widening it. The prediction was right and it
+did not help: the error still shipped, because "widest empty band" reads as principled.
+
+## 18. Two checks that passed because their denominator shrank with the data (2026-12-16, TIDEPOOL-327)
+
+Both from the same export, both the project's recurring clause — a check has two quantities in it and
+the recurring failure is that they are not the same one.
+
+**A coverage screen that skipped failed donors.** Two of 27 donors failed to export. The screen
+skipped an incomplete donor with `continue`, so its MISSING summed the mask over the 25 that landed
+and would have printed **MISSING 0 against a denominator of 3,163** instead of 253 against 3,416.
+A failed export still owes the mask its days: carry them with nothing served. The cheaper guard,
+trio's, runs *before* the arithmetic rather than inside it — `for d in full/sw*; do echo "$(ls $d |
+wc -l)"; done`, passing 7, failing 0 — and the general form is that **the mask must be checked
+against the thing it masks, not against another copy of itself.** Trio's own day-for-day check
+compared its day list against mine and both came from the warehouse, so it returned 3,416 == 3,416
+with 253 days of it unexportable.
+
+**A retry whose condition was "incomplete" rather than "incomplete and transient".** The same export
+retried its two failures as a second block: **34.5 minutes and 10 warehouse scans at ~104 GB each, to
+re-run a `RuntimeError` on `ps.empty` from a query with no lower bound** — an error that cannot differ
+on a second run, whose text was already sitting in the previous block's log when the retry launched.
+Before any retry on a metered resource, read the prior error and say whether it can differ.
+
+## 19. A header-only `decision_times.csv` asserted a false fact about the data (2026-12-16, TIDEPOOL-327)
+
+`SimulateCommand` set `decisionTimesAreAuthoritative = true` unconditionally inside `if let csvPath`,
+before anything checked that a single instant parsed. With a header and no rows the cadence correctly
+fell back to the CGM grid (`DecisionTiming.swift:35`) while the engine went on treating **CGM sample
+times as the controller's real decision timestamps**, anchoring momentum and RC on them instead of
+`lastGlucose+7s` (`EvaluationEngine.swift:1159`). The refusal guard on the next line — *all recorded
+decisions are no-dose-guard, refuse the window* — is `if !inWindow.isEmpty, allSatisfy(…)`, so with no
+instants it cannot fire: **the guard written for "Loop was not dosing" could not see "no decisions at
+all"**, one notch earlier than the case it was written for. The only signal was a stderr line reading
+`Stepping at 0 recorded decision times`, which reads as information.
+
+**It is not rare and it was not theoretical.** Twelve of 25 switcher donors have this file, and the
+same 12 have zero Loop-origin `pumpSettings` and zero `dosingDecision` while carrying Loop-origin
+`basal` and `bolus` — Loop's delivery streams reached Tidepool and its metadata streams did not.
+Pre-fix against post-fix on sw01, one week, identical flags: **momentum differs by up to 59.5 mg/dL,
+RC by 0.85 (marginal RC 51.1), eventual BG by 22.9 mg/dL, bolus by 0.15 U, temp rate by 0.75 U/hr**,
+and the delivery stream has a different number of rows (1,160 against 1,164). Every fidelity statistic
+those donors would have produced rested on the false assertion.
+
+**Fixed by making the state unspellable rather than guarded against:** `decisionTimesAreAuthoritative`
+is now derived, `stored && !decisionTimeline.isEmpty`, so no caller, decoder or future flag can assert
+that zero recorded decisions are the controller's timestamps. Refusing an empty file outright was the
+wrong fix — a header-only file is the *normal* export for a window whose app uploads no
+`dosingDecision`, which is every Trio window. The stderr line now says what it means instead of
+stating a count of zero. `scripts/golden.py check` 25/25 identical: nothing moves where a timeline
+exists. Found by trio while screening the switcher cohort; same family as `--low-response-model`
+being accepted under `--external-plant`, except that one dropped an effect and this one asserted a
+fact. **The landing guard belongs on the export side too, where it costs nothing:** `wc -l
+*/decision_times.csv`, passing thousands, failing exactly 1.
+
+## 20. The input audit: twelve dataset inputs, present-but-empty, measured not read (2026-12-16, TIDEPOOL-327)
+
+Project's framing after two input defects in one day: *absent data silently replaced by a plausible
+default, where the substitution reads as a completed replay rather than as a gap.* Three outcomes are
+acceptable — refuse loudly, fall back **and** record it in `provenanceWarnings`, or genuinely not
+matter. Each of a complete export's twelve files was emptied in turn and the same two-day replay run.
+
+| input emptied | before | now |
+|---|---|---|
+| `glucose.json` | **rc 0, 0 steps, no notice, empty `provenanceWarnings`** | refuses: *"a trace with zero steps is not a result"* |
+| `therapy.json` (partially absent) | **silent: newest settings at every cycle** | 4 provenance warnings, one per stream, with the covered fraction and the first segment's date |
+| `doses.json` | completes, warns about the **body's** ISF fallback only | provenance warning: the controller believes no insulin was taken |
+| `decision_times.csv` | adopted as authoritative (lesson 19) | states the fallback; authority unspellable |
+| `_export_manifest.json` | provenance warning | unchanged — the model behaviour |
+| `therapy.json`, `low_response_trigger.json` (wholly empty) | refuse on decode | unchanged |
+| `carbs.json`, `disruptions.csv`, `carb_revisions.json`, `stale_cgm.csv`, `dose_doubt.csv`, `cgm_quality.csv` | silent | unchanged — "no carbs", "no outages" are real states |
+
+**The worst was the one nobody had reported.** An empty `glucose.json` exited 0 with a 357-step
+window reduced to zero predictions and nothing in the trace to say why — a scorer reads that as a
+result. It was found by emptying files rather than by reading code, which is the point: the two known
+defects were both found by someone noticing an odd number downstream, and this one had no number.
+
+**The coverage check is the general form, not the empty check.** An input that does not *cover* the
+window is as wrong as an absent one and is the version nothing downstream can see:
+`InputWindowBuilder` fills an empty schedule slice from the newest value in the whole timeline
+(`srcSens.last?.value`, `:375`, same for basal, carb ratio and target). sw03's entire therapy is one
+segment dated to its Trio start; replayed two months earlier it ran the post-switch ISF of **60.01**
+at every cycle, exit 0, empty `provenanceWarnings` — the pre/post confound inverted, on the arm whose
+whole job is to be the "before". Measured, not inferred. The hardcoded last resorts (basal 1.0 U/hr,
+ISF 50, CR 10) can only fire for a donor with no settings at all, which the ETL already refuses, so
+in practice the fallback is always *the newest settings* and never the constant — which is why it
+looks plausible.
+
+**False-positive check, since a warning channel that cries wolf gets ignored:** the same donor
+replayed inside its coverage returns `provenanceWarnings: []`, and `scripts/golden.py check` is 25/25
+identical.
+
+## 21. `--no-apply-overrides` was a no-op on the export path, and one override resolution is order-dependent (2026-12-16)
+
+**The flag.** `--apply-overrides` is a parameter of `NightscoutEvalDataSource` only. `JSONFileDataSource`
+takes no such argument and the engine resolves `therapy.overrideWindows` unconditionally
+(`ClosedLoopSimulator:3545`, `EvaluationEngine:563`), so an export's overrides are **always** in force.
+ON is the behaviour we want and is the default, which is why nobody noticed; the defect is that
+**`--no-apply-overrides` silently did nothing**, and overrides-off on an export is a thing someone
+genuinely wants. Measured by trio on a donor over 576 override-hours: **649 predictions bit-identical
+with the flag either way, max |Δ| 0.0000.** Worse than cosmetic because `PRIVATE.md` has every role
+recording `--apply-overrides` among a donor's required flags and `simulate` checking each replay
+against `replay_config.json` — a required-flag check passing on a flag that cannot apply. Now refuses,
+naming the two ways to get what the user asked for. Same family as `--low-response-model` accepted
+under `--external-plant`.
+
+**The resolution, found while reading for the above and left as a suspect.** Overlapping override
+windows exist only on the export path: the Nightscout builder truncates each window at the next one's
+start (`TemporaryOverrides.windows`, "supersession"), and the ETL does not — one switcher carries
+**192 override-hours per calendar day, about eight concurrent windows.** Two consumers then take
+opposite ends of the overlap: `active()`, which `applyDoubles` uses to scale basal and ISF and so
+**decides the dose**, takes `ws.first { active }`; `ExternalControllerAdapter:85` takes
+`.last { active }`. `OverrideWindow.resolved()` does not de-overlap — it de-duplicates *edited*
+versions by `revisionKey` and **returns `ws` untouched when no window carries one**, so for a Tidepool
+export it does not even sort, and "first" is raw JSON order. The premise that makes this a defect
+rather than a convention: **deployed Loop can have exactly one override active at a time**, so an
+overlap is never a real state of the app — it is two independently reconstructed end times, the same
+root as the three override defects already recorded (early-cancel over-extension, target
+flat-extension, future-override leak). Not yet shown to be what any residual is made of.
+
+**The guard that found it, which is trio's:** a coverage figure quoted as a **share of something it
+cannot exceed** convicts itself — summing those windows read **103.0 % of the window**, where the same
+quantity as a bare hour count would have passed unremarked. Union, don't sum, and quote the share.

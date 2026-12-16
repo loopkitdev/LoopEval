@@ -124,3 +124,229 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     which the observational battery barely separates and the scoreboard does. One decision-relevant
     difference: slow RC on gr2 adds TIR on both (+0.8 here, +1.0 replay) but t<70 +0.05 here against
     +0.46 on replay. Evidence: `runs/2026-12-10-earned-panel/p2.log`.
+
+14. **On held-out people, the chosen body keeps its outcomes and loses some distribution fit (2026-12-12;
+    59 donors outside the pilot and the scoreboard; c and the pull not re-tuned; each person's last 28
+    days held out).** B3sfgel_c75_k20_j40: t<70 +0.13, t<54 +0.17, TIR −0.3, mean +2.0; the share of
+    people newly over 4% t<70 is +8.5% (gross replay on the same people: t<70 +2.27, t<54 +2.08, +36%).
+    Gap ratios B1 1.80, B2 2.09, B3 1.33, B4 1.74, B5c 1.46 (pilot: 1.72, 2.10, 1.06, 1.51, 1.99);
+    C2ST 0.992. The c 0.5 symmetric-pull body is closer on B3 and B4 (1.17, 1.36) but runs t<70 +0.62.
+    The scoreboard can't be re-earned the same way: all 82 edits went into choosing c and the pull.
+    One donor (i101) has no fit data before its window and is left out.
+    Evidence: `runs/2026-12-10-earned-rungs/ho60/`.
+
+15. **The held-out B4 gap is day-to-day persistence, not spread, and a random level per day does not
+    supply it (2026-12-12, simbox job 728).** Median day-to-day SD of the daily mean: field 16.5, body
+    16.8 (held-out), so the spread is right. Lag-1 correlation of daily means: field 0.18 (pilot
+    0.21), body −0.08 (0.02). A per-day level (`_d`) with spread fitted beyond within-day variation
+    (2-hour blocks shuffled across days) and its fitted day-to-day AR(1) (0.16–0.45) leaves that
+    correlation unchanged. It moves B4 1.74 → 1.64 (held-out) and 1.51 → 1.26 (pilot), worsens pilot B3
+    1.06 → 1.21 and leaves the scoreboard unchanged, so it is not earned. The persistence the field
+    shows is slower than a day (needs drifting over weeks) and is the next B4 candidate.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score728.txt`.
+
+16. **Ablation on held-out people: every part of the chosen body is still needed (2026-12-12, 59
+    donors, simbox job 729; median model − field, share newly over 4% t<70).**
+
+    | Dropped | TIR | t<70 | t<54 | new >4% | main gap |
+    |---|---|---|---|---|---|
+    | none (B3sfgel_c75_k20_j40) | −0.3 | +0.13 | +0.17 | 8.5% | B4 1.74 |
+    | event kernels at real entries and boluses | −4.5 | +0.39 | +0.58 | 17% | clock hour 2.74 |
+    | smooth unannounced rises (B2 remainder only) | −7.1 | +2.15 | +1.52 | 36% | B1 2.09 |
+    | the pull (above and below) | −14.6 | +12.7 | +8.7 | 63% | B1 4.42, SD +22 |
+    | reduced sensitivity (c 1) | −1.8 | +1.57 | +0.79 | 27% | B2 2.65 |
+
+    Each part keeps the low tail or the clock-hour profile in place. Two drops lower B4 (no kernels
+    1.50, no rises 1.31): the between-person and day-to-day spread is partly made by the parts that
+    fix the outcomes, so B4 needs its own mechanism, not a trade. Evidence: `runs/2026-12-10-earned-rungs/box/ho/`.
+
+17. **The field's day-to-day persistence is made in its closed loop, not supplied by a slow input, and
+    three slow mechanisms fail to earn it (2026-12-12; simbox jobs 728, 730, 731; 59 held-out and 30
+    pilot donors).** Lag-1 correlation of daily mean glucose over the 28 held-out days: field 0.18
+    (pilot 0.21), its previous 28 days 0.18, gross replay 0.13; every generated body −0.10 to 0.02.
+    Tried, each fitted per person: a random level per day (`_d`), a slow drift of needs (`_w`, AR(1)
+    0.9/day, 12% of daily-mean variance from the pooled ACF of the net disturbance), and a drifting
+    pull reference (`_v` 15%, `_u` 40% of daily-mean glucose variance). None moves the body's
+    correlation (all ≤ 0.02, also in the model's own logged disturbance). Held-out t<70 worsens to
+    +0.31 (`_d`), +0.68 (`_w`) and +0.79 / +1.21 (`_v` / `_u`); the scoreboard doesn't move. A
+    simulation of 28-day windows shows why. A sample lag-1 correlation of 0.18 needs about 40% of the
+    daily-mean variance in a component that persists for weeks (AR 0.9). The net disturbance has only
+    about 10% that slow over its whole record (ACF ~0.07 at lags 4–8). So the field's glucose persists
+    more than its disturbance: behavior, or settings that fit some weeks worse than others. That is
+    for a behavior rung, not the body. All four options are removed from the code.
+    Evidence: `runs/2026-12-10-earned-rungs/box/`, `runs/2026-12-10-earned-scoreboard/box/score73{0,1}.txt`.
+
+18. **Dose ladder, rungs 1–5: a settings-free dose earns the insulin-on-board term, and its verdict
+    against gr2 is set by the disturbance, not by the body's low side (2026-12-12; simbox jobs 732,
+    739–743; 59 held-out and 29 pilot donors; TIR lift over gr2 on the needs dial at matched mean t<70).**
+    `earned.dose` reads only pre-window TDD, glucose and the pump's limits (ISF_T = 688/TDD^0.74).
+
+    | Rung (best gains) | Staged body c 0.75 | Staged c 1.0 | Gross replay (Rg) |
+    |---|---|---|---|
+    | 1 one rate | −18.3 | | −44.6 |
+    | 2 + glucose level | −5.6 | | below gr2's t<70 range |
+    | 3 + trend (30 min) | −3.8 | | below range |
+    | 4 + insulin on board above background | **+0.1** (new >4% 3%) | −0.8 | −15; strong gains off range |
+    | 5 + entered carbs on board | −1.2 | | −15 |
+
+    Rung 5 does not earn its place on either body. Rung 4's best gains are still at the grid's edge
+    (g 1.4, kg 6/h) on the staged body. Which body to believe decides the rung, so the difference was
+    taken apart at c 1.0 (rung 4 vs gr2, held-out): staged body −0.8 to −1.1; without the low-only
+    pull −1.0 to −1.7; without any pull −3.1 (gr2 itself then at 17–24% t<70). The recorded
+    disturbance with the staged low response added (`Rgl`) −10.2; with the pulls too (`Rgl_k20_j40`,
+    which double-counts regulation already in the record, gr2 at 0.5–1.2% t<70) −5.2 to −6.7. Sensitivity
+    and the low side move rung 4 by a few points; swapping the generated disturbance for the recorded one
+    moves it by 5–10. Something in the recorded disturbance that the generated one lacks — not yet
+    identified; its timing by clock hour and its day-to-day persistence (lesson 17) are the first suspects,
+    both things gr2's schedules can use and rung 4 cannot — decides the dose ladder. By this role's rule
+    that is the next body rung's target: a statistic whose gap changes how dosing policies rank. A rung
+    is not counted earned on the staged body until it is. Evidence: `runs/2026-12-12-earned-dose/`
+    (`score.py`, `box/outcomes.csv`).
+
+19. **On the engine's field-calibrated replay, the settings-free dose sits ~2.5 TIR behind gr2 at matched t<70, and
+    insulin on board adds nothing over trend (2026-12-14; simbox job 744; rep_v33, 155 donors, trigger body, engine
+    a6d41c4b, frontier's M1 per-donor commands; weighted weight_cal_dev, 145 donors).** Lift over gr2's needs dial
+    (×0.85–1.15) at matched weighted t<70: rung 3 (trend) −2.35; rung 4 (+ insulin on board) −2.38 to −2.70 over its
+    gains (−3.00 at the gentlest). Newly over 4% t<70: 5–7%, as gr2 at the same t<70 (6–7%); t<54 about 0.05 higher than
+    gr2's at matched t<70. By stratum the gap grows with control: core −1.5 to −2.1, targeted −3.1 to −3.3; baseline TIR
+    60–70 −0.2 to −1.1, 70–80 −3.1 to −3.8, 80+ −5.9 to −6.6. Below 60 the rungs run past gr2's dial (more insulin, more
+    lows); no matched comparison. So on primary evidence rung 4 does not earn its place over rung 3, and the ladder as a
+    whole loses most for the people already well controlled — where gr2's per-person settings carry information a
+    TDD-scaled rule lacks. Both earned bodies misjudged this: the staged body put rung 4 at +0.1 (lesson 18), and the
+    plant's gross replay Rg at about −15. Rg is not a faithful stand-in for the engine's replay; the R rung must be
+    checked against it before it serves as a reference again. Evidence: `runs/2026-12-14-earned-dose-rep/` (`mk.py`,
+    `score.py`, `stats/`).
+
+20. **The plant's replay rung is not a faithful stand-in for the engine's replay, and the gap is the low tail
+    at a matched centre, not a shifted centre (2026-12-16; simbox job 806; ice_v32, 86 of 88 donors complete,
+    engine pin-a6d41c4b, both legs scored on the same clean field steps).** Same pool, window, donor set,
+    controller flags, arms and engine binary; the only difference is the body — `Rg` (the plant's gross replay
+    of the recorded disturbance) against `E` (no external plant: the engine's own counterfactual body). On
+    gr2's needs dial, mean over people:
+
+    | Needs | E: TIR / t<70 / t<54 / mean | Rg: TIR / t<70 / t<54 / mean |
+    |---|---|---|
+    | ×0.85 | 68.00 / 1.51 / 0.22 / 161 | 62.06 / 2.78 / 1.70 / 169 |
+    | ×1.00 | 72.61 / 1.97 / 0.34 / 152 | 69.60 / 4.31 / 2.35 / 152 |
+    | ×1.15 | 76.26 / 2.45 / 0.50 / 145 | 71.57 / 8.37 / 4.51 / 139 |
+
+    **At ×1.00 the two bodies agree on mean glucose to 0.03 mg/dL (152.12 against 152.09) while the plant runs
+    2.2× the time below 70 and 7× the time below 54.** Per person the mean-glucose divergence is unbiased
+    (mean +0.03, SD 6.74) and the plant still reads +2.34 t<70 (median +1.74), lower TIR for 88% of people
+    (median −2.3, tail to −13). So the plant is not running low; its distribution is too wide at the bottom at
+    the same centre. That is the next body rung's target by this role's rule, and it is a statistic the ladder
+    scored against without ever measuring.
+
+    Two consequences. **The engine leg reproduces job 744 in a different bed** — lift over its own dial −2.69 to
+    −3.14 against job 744's −2.35 to −3.00 — so lesson 19's verdict stands on a second pool, flag set and
+    scorer. And **the plant's dial itself sits at t<70 2.78–8.37 against the engine's 1.51–2.45**, so every
+    matched comparison taken on that body was made at two to four times the engine's low exposure; lesson 18's
+    Rg column is a comparison between arms at a low exposure the field never ran, not a therapy number. The
+    per-person form of this is the admission criterion in AGENTS.md (plant low-side fidelity): here
+    |mean-glucose divergence| correlates **+0.62** with excess t<70, against ice's independently measured +0.64
+    on a different body and substrate. **Scoring both legs on the same instants was necessary, not hygiene:**
+    the engine's counter series skips cycles the plant fills (2,263 of one donor's clean field steps against
+    2,960), and scoring each leg on its own samples moved TIR by 1.6 — the size of the effects being read.
+    **The anatomy says the plant does not fail to avoid lows, it fails to end them** (same 86 people, gr2 ×1.00,
+    shared grid): the median is the engine body's to 0.24 mg/dL (141.93 against 142.17) and p25 is within 1.6, but
+    p5 runs 9.7 lower and **p2 16.6 lower (58.69 against 75.27)**. Episodes below 70 start at nearly the same rate
+    (1.09 a day against 0.97, +12%) and then **last 2.1× as long (median 26.9 min against 12.6) and go 6.5 mg/dL
+    deeper (median nadir 55.3 against 61.8), with 2.2× the episodes reaching below 54** (0.47 a day against 0.21).
+    A body that entered lows too often would be a disturbance or volatility fault; one that enters them at the
+    field's rate and cannot climb out is a missing low-side defense, which is a named mechanism and the thing the
+    plain `Rg` rung lacks. That is the prediction job 811 tests by adding the kernel and the pulls back.
+    Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `tail.py`, `paired.csv`, `shape.csv`,
+    `episodes.csv`).
+
+21. **The plant's low response closes half the duration gap and overshoots the field from 45 min on; the gap
+    left at the start of an episode is the body's descent into it, not the defense's timing (2026-12-16; simbox job 811; identical commands to job 806, 86
+    donors, engine pin-a6d41c4b, shared grid; bands registered before the job ran, `REGISTERED.md`).** Adding
+    the kernel (`Rgl`) and then the glucose-level pulls (`Rgl_k20_j40`) to the gross replay, against the
+    registered bar on median episode duration below 70 (excess to close 26.89 − 12.59 = 14.30 min):
+
+    | Body | Episodes/day | Median duration | Median nadir | Below 54/day | Verdict |
+    |---|---|---|---|---|---|
+    | `E` engine replay | 0.97 | 12.59 | 61.84 | 0.21 | reference |
+    | `Rg` no defense | 1.09 | 26.89 | 55.29 | 0.47 | not closed (0%) |
+    | `Rgl` + kernel | 0.96 | 19.88 | 57.10 | 0.37 | **partial (49%)**, nadir and below-54 still failing |
+    | `Rgl_k20_j40` + pulls | **0.34** | 15.89 | 54.92 | 0.13 | **partial (77%) — but see below** |
+
+    **The pulls' apparent closure is not closure.** Episode count falls from 0.96 to 0.34 a day, 65% off the
+    engine body's 0.97 and past the registered 25% tripwire, so it is reported as a different finding: the pulls
+    do not end lows, they prevent them. At gr2 ×1.00 that body runs t<70 0.62 against the engine's 1.97 and p2
+    93.4 against 75.3, with SD 42.7 against 50.9 — a body that has lost the field's variance, not one that has
+    gained its defense.
+
+    **The engine's replay body is the field here, which is what makes the rest a claim about reality.** Field
+    against `E`, P(still below 70) at 5/30/60/180 min after onset: **69.8 / 26.1 / 13.5 / 7.7 against
+    70.7 / 26.4 / 13.4 / 7.2**, median BG 66/85/104/119 against 66/85/106/126.
+
+    **The overshoot is late and real; the early residual is not the defense's timing — it is the descent.**
+    `Rgl` still has 77.1% below 70 at 5 min and 51.5% at 15 against the field's 69.8 and 45.5, then passes the
+    field and keeps going: median BG **121 at 60 min and 141 at 180 against the field's 104 and 119**. The
+    overshoot is the kernel delivering too much — the fitted +37.0 mg/dL/h over 0–60 min sits 1.36× above the
+    +27.2 of the untreated episodes it fires into nine times in ten (`bimod.py`: the field's response is a mean
+    over a 1:9 mixture, the treated 1.79× the untreated early). **But the early gap is momentum carried into the
+    crossing, not a defense that arrives late** (`descent.py`, 9,154 onsets). BG change over the 30 min *before*
+    each crossing of 70: field **−40.6**, engine body −41.6, `Rg` −50.3, `Rgl` **−56.4**; descents steeper than
+    40 mg/dL on 38.8% of field onsets, 39.8% of the engine body's, 48.0% of `Rg`'s, **54.1% of `Rgl`'s**; BG at
+    5 min past the crossing 67.0 / 67.5 / 61.9 / 61.6. **This body falls into its lows about 35% faster than the
+    field and from higher**, so it undershoots over the next 5–10 min whatever the defense does and whenever it
+    arrives. And the kernel makes the descent *steeper*, because `earned.fit` takes the kernel's mean
+    contribution back out of the baseline to preserve the overall mean: the term that defends lows also lowers
+    the disturbance everywhere between them. That is a property of this construction, not of the kernel's shape.
+    Two corrections recorded against my own reading: the pre-registered rule ("early residual implicates
+    magnitude, late implicates the negative phase") admitted no third option, and the first reading I published
+    from it — "too slow and too strong" — was half wrong. **Too strong stands; too slow does not.** The next
+    statistic for this rung is the descent rate into a low, not the response's timing.
+
+    **No plant body yet substitutes for engine replay on a dosing verdict.** The one scoreable dose arm on
+    `Rgl` lifts **−10.31** against `E`'s −3.14 at matched t<70, so lesson 20's warning stands for the kernel
+    body too. Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `tail.py`, `surv.py`, `verdict.py`,
+    `REGISTERED.md`, `episodes.csv`, `survival.csv`, `profile.csv`).
+
+22. **The body's extra lows are a missing brake in the 70–90 band on a fast fall, not a wider increment
+    distribution and not a weak response after the crossing (2026-12-16; job 811's logs, 86 donors, gr2 ×1.00,
+    shared grid; `incr.py`, `brake.py`).** Lesson 21's descent finding localizes to one cell.
+
+    **It is not general volatility.** The 30-min BG change over every clean step, 422,501 spans, is the field's
+    on every body: SD 26.5 field / 26.6 `E` / 26.8 `Rg` / 27.8 `Rgl`; p1 −70.0 / −70.4 / −69.5 / −70.1; share
+    below −40 mg/dL 5.78% / 5.76% / 5.74% / 5.94%. A body whose falls were larger would show here and does not.
+
+    **It is a conditional failure, and the condition is "already falling fast, now in 70–90".** Mean next-30-min
+    BG change given the previous 30 min fell ≥ 30 mg/dL:
+
+    | Current BG | field | `E` | `Rg` | `Rgl` |
+    |---|---|---|---|---|
+    | 70–90 | **+10.6** | +10.6 | **+4.6** | +7.6 |
+    | 90–110 | −1.6 | −1.6 | −2.9 | −3.1 |
+    | 110–140 | −10.3 | −11.1 | −11.6 | −11.8 |
+    | 140–180 | −18.7 | −18.9 | −19.3 | −19.1 |
+    | 180–250 | −28.7 | −28.9 | −29.0 | −28.6 |
+
+    Above 90 the four agree within about 1 mg/dL per half hour. In 70–90 on a fast fall **the field and the
+    engine body arrest and reverse it — identically, +10.6 and +10.6 — while the plant manages +4.6**, under half
+    the brake; the post-crossing kernel fills about half of what is missing (+7.6).
+
+    **Those are approach states only.** The first version of this measurement counted any state in 70–90,
+    which includes glucose coming back *up* after a crossing — where the post-crossing kernel is already firing,
+    so a post-crossing term could fill a cell meant to measure the approach. Excluding states that were below 70
+    in the previous 2 h moves the cell from +10.9 / +5.5 / +9.1 to +10.6 / +4.6 / +7.6 and makes the field and
+    the engine body agree exactly. That the kernel still lifts the *approach* cell at all is the mean-preserving
+    baseline offset of lesson 21 acting in reverse, not a defense reaching backwards in time.
+
+    **It is not a level artifact either** — the test ice's generator work prompted, run here on my own body.
+    Restricting to donors whose plant mean glucose is within 2 mg/dL of their field mean (n = 27) leaves the
+    undefended body's deficit intact: field +13.3, `E` +12.4, `Rg` **+9.0**; within 5 mg/dL (n = 51) +10.6 /
+    +10.2 / **+7.0**. The deficit is 3 to 6 mg/dL per half hour in every stratum, so it is not displacement of
+    the operating level showing up as a defense fault — which is what the same binning found on ice's generator,
+    where at matched level the low excess fell to +0.07 t<70.
+
+    **So the mechanism the body is missing acts before the crossing**: a fall-conditioned brake in the band
+    above 70, not a response triggered by the crossing itself. That is consistent with the project's
+    anticipatory-defense finding (low-side action starting well above 70) and it is the next rung's target by
+    this role's rule — the smallest mechanism to try is a level-and-slope-conditioned pull active in 70–90,
+    against the kernel it would partly replace. The ablation question comes with it: if the brake earns its
+    place, the post-crossing kernel may not.
+
+    Evidence: `runs/2026-12-16-earned-rvse/` (`incr.py`, `brake.py`, `descent.py`).
