@@ -425,6 +425,23 @@ disturbances.
   stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
   the mask policy, source file and sha256 per donor; do the same for anything else a reader would
   otherwise have to reverse-engineer.
+- **A constant copied by hand is an input change wearing the clothes of a constant.** The near relative of the
+  stale stat above, and harder to see: a quantity *derived* from an earlier run, written into a later script as a
+  literal, reads to every reviewer as a parameter and behaves as a changed input. A low-defense map's curve was
+  transcribed as `{5: 7.81, 25: 7.67, 45: 5.18, 65: 4.17, 85: 3.50}` against the real
+  `{7.8076923…, 7.673076…, 5.1787793…, 4.173076…, 3.5}`; interpolating the same donor lows on the rounded curve
+  moved every mapped value, which **silently broke a bitwise identity on 18 events the author had deliberately
+  frozen** — 25.802 against 25.779, small enough to look like nothing and large enough to fail the assert. **A
+  diff cannot show it** (the literal and the source agree to two decimals, which is how far anyone reads), and a
+  summary comparison would have passed. Two guards, and the second is the one that lasts: **extend an artifact by
+  appending to the original file, never by recomputing it** — then the shared rows are untouched by construction
+  instead of equal by luck — and **derive the constant in the script, with the filter that produced it**, rather
+  than writing the number down. Found with the job still queued, from a flag aimed at a different mechanism
+  entirely: the author was asked to rule out a population term, found none, and found this instead (additive and
+  project, 2026-12-16). **The companion habit is to say which arm an identity belongs to**: an arm that passes no
+  map has "same settings, same seed, same pin ⇒ same output" unconditionally, while an arm that reads the map
+  holds only *because the map is provably unchanged on those rows* — one claim, two conditions, and a reader needs
+  to know which survives the next change.
 - **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
   `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
   decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
