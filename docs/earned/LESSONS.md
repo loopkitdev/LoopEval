@@ -384,7 +384,25 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     measured ICE** (lesson 22). Every above-level pull therefore spends accuracy it already had: ge = 0.10 moves
     that band to −8.5, ge = 0.20 to −2.2. So the mechanism to add is **below-level only** (`_j` with ge = 0),
     which is also the physiologically honest shape — counter-regulation is a response to being low, not a
-    constant restoring force. Strength is bracketed in job 813; the series puts the target near **j ≈ 0.07/h**.
+    constant restoring force.
+
+    **Bracketed (job 813, 352/352 replays, j-only: ge = 0, pull only below the person's own level):**
+
+    | fast-fall cell | field | engine | `Rgl` | `j05` | `j08` | `j10` | `j12` |
+    |---|---|---|---|---|---|---|---|
+    | 70–90 | **+10.6** | +10.6 | +7.6 | **+10.2** | +11.2 | +11.9 | +13.7 |
+    | 90–110 | **−1.6** | −1.6 | −3.1 | **−1.1** | −0.2 | +0.5 | +1.3 |
+    | 180–250 | −28.7 | −28.9 | −28.6 | −28.8 | −28.7 | −28.4 | −28.8 |
+
+    **A pull of 0.05/h below the person's own level matches the field on both failing cells and leaves the
+    inherited bands alone** — the 180–250 row moves by 0.2 mg/dL across the whole series, which is what a
+    below-level term should do. That is a far smaller mechanism than the one in use: `k20_j40` runs 0.20 above
+    and 0.60 below.
+
+    **The tripwire is already live, though.** The count of fast-fall observations in 70–90 falls across the
+    series — field 2,510, `Rgl` 2,293, `j05` 2,108, `j12` 1,972 — so even at 0.05/h the brake is removing some
+    approaches rather than only arresting them. Whether that stays inside the registered 25% band on episode
+    count is what job 814 is for; `k20_j40` failed it at 65%.
 
     **And the harness lesson, which is the one that cost something.** The job header asserted three things about
     `analysis/earned/plant.py` — a file this role owns — without reading it:
