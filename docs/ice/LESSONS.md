@@ -5544,3 +5544,37 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     above, it is consistent with the arms' mean glucose sitting 10-14 mg/dL below the field's, and it belongs with the
     level work rather than the defense. The replay anchor's agreement with the field on every column here (102.5
     against 102.6, -36.1 against -36.5, 36.0% against 36.7%) is what licenses reading any of it.
+
+302. **The level fault is upstream of the defense fault, and for mu's own background it is almost the whole story -
+    so the work reorders (2026-12-16).** earned argued that a displaced operating level changes the denominator of
+    everything: at a lower level the same disturbance crosses 70 more often, the defense fires more, and its
+    deficiencies show up more, so a defense repair fitted on top of a level fault is fitted on sand. Tested on my own
+    arms, per person, binned by distance from the field's mean glucose over the same windows:
+
+    | arm | bin | episodes/day vs field | duration | t<70 excess | n |
+    |---|---|---|---|---|---|
+    | **bgG** | **\|dmean\| < 2** | **1.98 vs 2.79 = 0.71x** | +2.5 | **+0.07** | 14 |
+    | bgG | 2-5 | 1.16x | +3.6 | +0.72 | 24 |
+    | bgG | 5-10 | 1.14x | +4.2 | +1.22 | 46 |
+    | bgG | > 10 | **1.89x** | +9.2 | **+5.68** | 183 |
+    | bgC | \|dmean\| < 2 | 1.10x | +7.9 | +1.89 | 18 |
+    | bgC | > 10 | **2.38x** | +16.9 | **+11.42** | 163 |
+    | replay anchor | every bin | **0.85-0.93x** | +2.4 to +13.6 | -0.25 to +1.12 | 269 |
+
+    **At matched level the generator's own background arm goes low LESS often than the person does (0.71x) and its
+    t<70 excess is +0.07 - essentially nothing.** The excess is monotonic in level displacement in both model arms and
+    absent in the anchor at every bin. So for `bgG` the low problem is almost entirely a level problem wearing a
+    defense problem's clothes, and the arms' mean glucose sitting **10-14 mg/dL below the field's** is the thing to
+    fix. `bgC` keeps a residual at matched level (1.10x rate, +7.9 min duration, +1.89 t<70), which is the
+    substitution or coupling that job 804 already pointed at - a different fault in a different arm.
+
+    **Ordering, revised:** the level comes first, then re-measure duration and latency against it; the two-kernel
+    split and the front-loading question both wait, and the step-0 alignment bug (LESSONS 300) is still worth fixing
+    on its own terms because it is a defect rather than a tuning choice. **I had three defense candidates queued and
+    the evidence says the first one should not be a defense candidate at all.**
+
+    **Stated limit:** binning by distance from the field's mean conditions on an outcome, so this is association, not
+    a decomposition - donors whose level happens to match may differ in other ways, and the matched bins are small
+    (n = 14 and 18). What carries it is the **monotonic gradient** across four bins in both arms plus the anchor's
+    flatness, not the matched cell alone. A level repair that leaves the excess in place would falsify this cleanly,
+    which is the right shape for a claim that is about to reorder a week of work.
