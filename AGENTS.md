@@ -171,8 +171,12 @@ turned from 1.6 % into 31.7 %. Each correction rewarded reaching further, so the
 "the screen now sees too much" — and it would have been, because past ~240 s the band holds 2,076 identical readings
 against 6,391 differing ones and a wider cut counts flat consecutive readings as duplicates. **Nothing in the first
 four would have warned anyone**, since all four pointed the same way. So when several corrections have moved a
-measure in one direction, the next thing to check is the far end of it, which no one has been looking at (replay,
-2026-12-16).
+measure in one direction, the next thing to check is the far end of it, which no one has been looking at. **The same
+asymmetry holds for a run of findings of one *kind*:** having twice found a residual's cause upstream in the setup, the
+same author kept testing configurations for three hours after the evidence had stopped pointing there — while the
+signature was in the first morning's output. **A configuration error produces a rate; an event produces a date.** Ten
+of the fifteen worst cycles fell in one 90-minute window and the rest spread thinly over 42 days, which is the shape of
+an event, and the cause was a fifty-minute railed CGM segment (replay, 2026-12-16).
 
 **Write it for a reader with no context, and the wrong object announces itself.** The cheapest
 guard in that family costs nothing and catches the version no check can: of eleven instances in
@@ -301,6 +305,19 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
+- **The CGM 400-ceiling is the floor's mirror and it reaches the *forecast*, not only the level statistics.** A railed
+  segment — eleven consecutive readings at 401.06, fifty minutes where recorded glucose does not move and real glucose
+  does — corrupts anything computed from recent glucose change, and the stream over such a window is otherwise
+  flawless (300 s cadence, no gaps, no duplicates), so nothing about it invites a check. Per-cycle forecast error by
+  time since the last ≥400 reading, 21,997 no-COB cycles on one donor: **< 1 h median 5.72 and 8.0 % over 20 mg/dL;
+  1–3 h 0.87 / 8.3 %; 3–6 h 0.31 / 2.2 %; > 24 h or none 0.28 / 0.36 %** — a **23× enrichment decaying over ~6 h**, and
+  **30 % of that donor's worst surviving cycles sit within 3 h of a rail against 2.1 % of all cycles.** Every pilot
+  donor that rails shows it (20.0×, 14.5×, 3.7×); the three with no railed readings have no cell to compare. **The
+  guard is one line: check `(glucose >= 400).mean()` and the share of cycles within a few hours of such a reading
+  before reading any forecast-fidelity statistic** — a donor at 1 % railed readings carries 2 % of its cycles in the
+  contaminated window and up to a third of its worst ones. Association with the mechanism unestablished (which term
+  carries it, and why replay and field diverge *differently* on identical readings, is not shown); it explained 30 %
+  of one donor's residual, not all; measured on the three pilot donors that rail (replay, 2026-12-16, lesson 15).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
