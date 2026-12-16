@@ -679,8 +679,21 @@ upload — they are the same hole until both are printed (one donor reads 3.0 % 
 holding glucose, a sensor that was off; another 45.2 % with 26.7 % holding it, an uploader that was behind).
 
 Measured over the **standard golden and frontier window** on the pilot pool, the donor behind most golden cases
-loses **23.6 %** of its decision instants to late uploads, with three others at 8.7 %, 1.7 % and 1.1 %. Every arm
-on that bed had been exiting successfully with an empty warning list.
+has **23.6 %** of the window's decision instants that the export could not make visible to a controller, with
+three others at 8.7 %, 1.7 % and 1.1 %. Every arm on that bed had been exiting successfully with an empty
+warning list.
+
+**That share is not a count of steps any arm lost, and the two must not be quoted together.** Two gates are
+nested, not two settings of one threshold: a cycle is first dropped on reading-**timestamp** proximity
+(`DecisionTiming.skip`, which never consults the received time), and visibility binds afterwards on the
+already-filtered slice. **An arm's lost steps are therefore the union of both causes, while this share measures
+only the upload one.** On a backfilled night the timestamps are regular, so a stale-reading guard passes and
+visibility is what stops the step — which is why the two track each other on some donors and why that agreement
+is a property of those donors rather than an identity.
+
+**The resulting exposure, in its narrowest correct form:** any figure from such a donor read as a **level** over
+that window is a level over 76.4 % of it, selected by upload behavior. Arm-versus-arm deltas remain common-mode
+and safe.
 
 **The distinction this report draws, and the reason it is a limitation and not a retraction:** comparisons
 **between arms** on such a donor are sound, because both arms carry the same thinning — the common-mode rule of
