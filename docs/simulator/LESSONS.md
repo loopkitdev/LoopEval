@@ -777,3 +777,37 @@ timestamps are regular, so a 5-minute guard passes and visibility is what stops 
 why the step counts tracked this measure on the switcher window. **That agreement is a property of
 those donors, not an identity**, and treating it as one would be the two-quantities-in-a-check trap
 arriving through the back door of a corroboration that happened to work.
+
+## 26. Two implementations of one quantity disagreed on exactly the donors it mattered for (2026-12-16)
+
+`replay_inputs.sigma5`'s docstring said "as the engine computes it" and it did not. The engine thins its
+glucose to **≥ 240 s between kept readings** (following the shipped `GlucoseVolatility.sigma5`), so a
+duplicated stream cannot reach it; the Python only snapped to the 5-minute grid, which merges a duplicate
+**only when both copies round into the same bucket**. On g014 — 31.6 % of readings duplicated over the
+window its arms were scored on — that is **30.7 % of its 3,590 close pairs**, leaving 21 % of all readings
+injecting a near-zero increment and **understating σ5 by 5.4 %** (5.845 against 6.173).
+
+**The disagreement is invisible on every clean donor**, which is the whole shape of it: eleven of twelve
+testers move by under 0.04, and the one duplicated donor moves by 0.33. A comparison of the two
+implementations on a normal bed would have shown them agreeing.
+
+**The conclusion that was right for the wrong reason.** adaptive predicted from reading the code that the
+snap *was* the dedup and the duplication was absorbed; the measurement disagreed with the prediction and
+agreed with the conclusion, because `min(1, 6.7/σ5)` returns **1.000 from both 5.845 and 6.173**. The clip
+saved it, not the snap. That is lesson 20's rule arriving from the other side — a claim about why a number
+came out that way is a claim about a code path — and the number came out right under a mechanism its
+author had not invoked.
+
+**Which is why this is fixed in the function rather than screened for per window.** A manual check before
+every `band_k` derivation is one more thing to forget, and the margins are thin: g041 sits at **6.723
+against the 6.7 clip, 0.3 % away**, and g002 runs 8.131 → k 0.824, so values above the clip are ordinary in
+this bed rather than hypothetical. Thinned to match the engine, `band_k` moves on **g007 only** across the
+twelve testers (0.905 → 0.901).
+
+**And it falsified a comment of my own.** The engine's `sigma5` carried "every donor checked reads 0.0 %
+duplicate CGM in v33 and v35 (2026-12-15)" as the reason the thinning was kept for the package's sake
+rather than ours. That sentence was **40 of 210 donors reported as a pool** — the same denominator error
+corrected on TIDEPOOL-321 the next morning, written into the engine before it was caught. The thinning's
+justification is now the opposite: our inputs need it. **A measured claim inside a comment ages exactly
+like a measured claim anywhere else, and nothing re-checks it**, which is an argument for comments that
+say what the code does and cite the measurement by date rather than asserting the state of the world.

@@ -428,14 +428,27 @@ placebo arm share a day rule by construction. Re-derivation first: stored pre- a
 from the exports to **max |difference| 0.0000 over all 714 events**. Then the sensitivity — recomputing every
 window under a 15-minute receipt gate shifts field ΔTIR by a **mean of −0.053, worst event 3.21** over the 127
 scored events, **independently reproduced to two decimals by a second role on a different tool** (−0.052). The
-correlation reproduces at **+0.498** and holds under every exclusion of thinned events (+0.510 / +0.466 / +0.500,
-and +0.509 dropping the most-thinned decile); the correlation between an event's late share and its predicted
-change is **0.009**, and by late tercile r is +0.58 / +0.47 / +0.48 — the under-prediction of size is present in
-the cleanest third, so it is not thinning.
+correlation reproduces at **+0.498** (**+0.502** weighted by the days the replay actually scored) and holds under
+every exclusion of thinned events (+0.510 / +0.466 / +0.500, and +0.509 dropping the most-thinned decile).
+
+**The figure carrying the conclusion is the association, on all 127 events: corr(an event's late share,
+|predicted ΔTIR|) = 0.009.** Splitting by late tercile gives r +0.58 / +0.47 / +0.48, which is consistent with
+it, but at n = 42 per tercile those three values are not separated by anything and are **not** evidence that any
+particular third under-predicts more. The claim supported is the narrow one: **thinning does not explain the
+under-prediction of size.** The screen behind it has a positive control — on the four donors measured over the
+standard window the reading-level proxy returns 0.251 / 0.102 / 0.066 / 0.029 against the engine's instant
+measure of 0.236 / 0.087 / 0.017 / 0.011, so it fires, preserves the ordering, and **over-reports in every
+case**, making an event-window median an upper bound on the instant share rather than an estimate of it. The
+5-minute and 15-minute receipt thresholds agree to three decimals in those windows, so a withheld upload is
+hours late rather than minutes and the threshold is not carrying the result.
 
 **Also corrected in the course of that audit:** the two donors named as affected on the routing card carry no
 rows in either event list. The donor *pool* contains them; the **event population does not** — a withheld share
-measured on the pool is a different quantity from one measured on the events.
+measured on the pool is a different quantity from one measured on the events. The event lists themselves
+reconcile with the one miss named: 128 predictions asked, 127 joined, and the single prediction without a
+reference row is already enumerated in the reference's own skipped-event file with its reason (under five days
+of glucose in a window), one of 16 so recorded. **"127" and "127 of 128, and here is the one" are different
+claims**, and only the second was checkable.
 
 **Interpretation, stated as the project states it:**
 
