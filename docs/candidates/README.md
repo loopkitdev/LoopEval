@@ -32,6 +32,17 @@ t<54 = 0.43 %. On a generator, each training's line is multiplied by that traini
 guard holds a fixed relative rise (about 12 %) rather than a fixed absolute one. A training that runs twice the
 lows gets twice the line, so the scaled guard is only as good as the generator's baseline low level.
 
+**A body-sourced low-side LEVEL is not licensed by the arm being close to the field; a contrast between arms is.**
+AGENTS' plant-admission criterion — read an arm's levels only where its distance from the field is small — is
+**necessary and not sufficient on the low side**, because a distance test on the centre cannot see a tail: at zero
+divergence there is no distance to test. Measured on two bodies agreeing on mean glucose to **0.03 mg/dL** (152.12
+against 152.09), with per-person divergence unbiased (mean +0.03, SD 6.74), where the plant still runs **2.2× the
+time below 70 and 7× below 54** (earned, 2026-12-16; an upper bound, since those bodies differ by more than the low
+response, and job 811 will split it). So **every generator or plant t<70 and t<54 in this ledger is a between-arm
+comparison, never a level** — the arms carry the artifact equally, which is the half of the criterion this does not
+touch. Where a low-side level is wanted, it comes from replay or the field, with replay's own 5–10× Δt<54
+overstatement above applying to changes rather than levels.
+
 Families: **dose-more** = act sooner/harder when a meal is under way; **pull-back** = withhold
 in a situation class that makes lows (lets needs go up); **dial-like** = moves along the
 reference; **learned** = fitted from patient history (must carry data-needed / drift /
