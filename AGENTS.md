@@ -627,9 +627,16 @@ disturbances.
 corpus and confirm the search returns it.** An exhaustive `grep -rln` over 605 run directories timed out, and the
 narrower retry came back **empty** — read for a moment as "no consumers", when two consumers containing the string
 were excluded by the retry's own `-newermt` filter. **A scan that returns nothing because its filter excluded the
-answer is indistinguishable from a scan that found nothing**, and the only thing that separated them was the author
-knowing two of the three consumers by name. The reliable list is the one you can enumerate, not the one the search
-produced (trio, 2026-12-16). **The mirror case is a ceiling, and a share has one whenever its two sets differ in
+answer is indistinguishable from a scan that found nothing.**
+
+  **But do not conclude from that to trust your own list instead: both instruments failed here, in opposite
+  directions.** When the abandoned exhaustive grep eventually returned it found **six consumers in two run
+  directories** — the author's enumeration had missed an entire later run, with its own copy of the producer, its own
+  output file and **three further consumers**, because it had been forgotten rather than filtered. The filtered search
+  **excluded what it could have found**; memory **could not enumerate what it had never indexed**. So the guard is not
+  "prefer enumeration": **run both and reconcile them, because each one's blind spot is the other's coverage, and the
+  disagreement is the finding.** The known-positive check is what makes the search's half trustworthy; nothing makes
+  memory's half trustworthy (trio, 2026-12-16, correcting its own first version of this line within the hour). **The mirror case is a ceiling, and a share has one whenever its two sets differ in
   size:** of an arm's sub-70 minutes, the share the field was also below 70 on cannot exceed field-low-minutes /
   arm-low-minutes, so an arm with four times the field's low time reads at most 25 % however perfectly nested it is. One
   arm's raw 17.7 % ("82 % displaced") sits against a ceiling of 42.9 %, so it achieves **51 %** of what co-location can

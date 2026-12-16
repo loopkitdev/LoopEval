@@ -342,11 +342,83 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     the operating level showing up as a defense fault — which is what the same binning found on ice's generator,
     where at matched level the low excess fell to +0.07 t<70.
 
-    **So the mechanism the body is missing acts before the crossing**: a fall-conditioned brake in the band
-    above 70, not a response triggered by the crossing itself. That is consistent with the project's
-    anticipatory-defense finding (low-side action starting well above 70) and it is the next rung's target by
-    this role's rule — the smallest mechanism to try is a level-and-slope-conditioned pull active in 70–90,
-    against the kernel it would partly replace. The ablation question comes with it: if the brake earns its
-    place, the post-crossing kernel may not.
+    **The force is not missing from this body — it is displaced.** Above 90 the plain replay rung carries 96%
+    of the field's restoring slope (−0.221 against −0.230 mg/dL of next-30-min change per mg/dL of current BG,
+    bands 90–250) and at 180–250 it is slightly stronger (−29.0 against −28.7); the whole deficit is the bottom
+    band. That arm has no glucose-feedback term at all, so it cannot be generating that force: it is replaying
+    **measured ICE, which already contains the person's own glucose effectiveness at the times it happened**.
+    The regulation is inherited from the record rather than modeled, which predicts exactly this failure — as
+    the model's trajectory leaves the field's, an inherited response lands at the wrong moments, and it bites
+    hardest at the bottom where the response is largest and most state-dependent. So the repair is to make the
+    regulation a function of the **model's own state** rather than the record's clock, which is what the `_k`
+    and `_j` pulls are for and why the plain replay rung looks respectable above 90 without them.
+    (ice's generator fails the same cell with the opposite anatomy: its restoring slope is −0.15 against its
+    field's −0.29 across *every* band, from a term, glucose effectiveness, that is absent — `ge_sg = 0`.)
+
+    **The pulls as currently set are 2.3× too strong, which is why they prevented lows instead of ending them.**
+    Same cell, same states: `Rgl_k20_j40` gives **+24.0** at 70–90 against the field's +10.6, **+11.4** at 90–110
+    against the field's −1.6, and −2.2 at 110–140 against −10.3 — a restoring force that is wrong in strength
+    and in extent, and the direct explanation of its 65% drop in episode count. Interpolating between `Rgl`
+    (+7.6) and `Rgl_k20_j40` (+24.0) puts the strength that would match the field near **a fifth** of `k20_j40`.
+    That is the next rung's target: the smallest state-dependent pull that reaches +10.6 at 70–90 while leaving
+    110–250 unchanged, with the ablation beside it — if the pull earns its place, the post-crossing kernel may
+    not (simbox job 812).
 
     Evidence: `runs/2026-12-16-earned-rvse/` (`incr.py`, `brake.py`, `descent.py`).
+
+23. **The brake must act below the person's own level only — an above-level pull damages the bands the body
+    already gets right; and three claims I wrote into a job header about my own plant were wrong, at a cost of
+    352 of 528 replays (2026-12-16, simbox job 812).**
+
+    **Shape before strength.** Fast-fall cell by band, with the pull strengths that exist:
+
+    | body | 70–90 | 90–110 | 110–140 |
+    |---|---|---|---|
+    | field | **+10.6** | **−1.6** | **−10.3** |
+    | `Rgl` (no pull) | +7.6 | −3.1 | −11.8 |
+    | `Rgl_k10_j10` (0.10 above / 0.20 below) | +15.3 | +3.0 | **−8.5** |
+    | `Rgl_k10_j20` (0.10 / 0.30) | +16.6 | +6.1 | **−6.8** |
+    | `Rgl_k20_j40` (0.20 / 0.60) | +24.0 | +11.4 | **−2.2** |
+
+    The plain rung is already right at 110–140 (−11.8 against −10.3) because that force is **inherited from the
+    measured ICE** (lesson 22). Every above-level pull therefore spends accuracy it already had: ge = 0.10 moves
+    that band to −8.5, ge = 0.20 to −2.2. So the mechanism to add is **below-level only** (`_j` with ge = 0),
+    which is also the physiologically honest shape — counter-regulation is a response to being low, not a
+    constant restoring force.
+
+    **Bracketed (job 813, 352/352 replays, j-only: ge = 0, pull only below the person's own level):**
+
+    | fast-fall cell | field | engine | `Rgl` | `j05` | `j08` | `j10` | `j12` |
+    |---|---|---|---|---|---|---|---|
+    | 70–90 | **+10.6** | +10.6 | +7.6 | **+10.2** | +11.2 | +11.9 | +13.7 |
+    | 90–110 | **−1.6** | −1.6 | −3.1 | **−1.1** | −0.2 | +0.5 | +1.3 |
+    | 180–250 | −28.7 | −28.9 | −28.6 | −28.8 | −28.7 | −28.4 | −28.8 |
+
+    **A pull of 0.05/h below the person's own level matches the field on both failing cells and leaves the
+    inherited bands alone** — the 180–250 row moves by 0.2 mg/dL across the whole series, which is what a
+    below-level term should do. That is a far smaller mechanism than the one in use: `k20_j40` runs 0.20 above
+    and 0.60 below.
+
+    **The tripwire is already live, though.** The count of fast-fall observations in 70–90 falls across the
+    series — field 2,510, `Rgl` 2,293, `j05` 2,108, `j12` 1,972 — so even at 0.05/h the brake is removing some
+    approaches rather than only arresting them. Whether that stays inside the registered 25% band on episode
+    count is what job 814 is for; `k20_j40` failed it at 65%.
+
+    **And the harness lesson, which is the one that cost something.** The job header asserted three things about
+    `analysis/earned/plant.py` — a file this role owns — without reading it:
+    - *"k alone needs no low-response kernel"*: false. The whole pull block sits inside `if self.lowresp:`, and
+      `bg_ref` is only set there, so `Rg_k05` crashes on `AttributeError: 'Body' object has no attribute
+      'bg_ref'`. **The registered ablation "pull without the kernel" cannot be run as named**; separating them
+      is a code change, not an arm.
+    - *`_j` is the below-level pull*: half false. `self.ge_lo += self.ge`, so `_j` is the **extra** pull below,
+      and `k20_j40` means 0.20 above / **0.60** below, not 0.40.
+    - *k is a free dial*: false. The residual AR(1) is refitted per ge on a grid, `GE_GRID = (0.1 … 0.8)`, so
+      `k05` dies on `KeyError: 'res_k5'`. (ge = 0 with ge_lo > 0 is fine — the refit is skipped — which is what
+      makes the j-only arms runnable today.)
+
+    Four bodies failed for all 88 donors: 352 of 528 replays. **The guard is the one from AGENTS.md that I had
+    just quoted to a peer** — a claim about why a number came out that way is a claim about a code path, and the
+    code path is cheaper to read than the number is to produce. `grep -n "ge_lo\|bg_ref\|GE_GRID" plant.py` is
+    three lines of output and answers all three. The cost was small only because the arms failed loudly; the
+    `_j`-adds-to-`_k` error would have been silent, and I would have reported a strength of 0.40 for a term
+    running at 0.60.
