@@ -216,3 +216,35 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     plant's gross replay Rg at about −15. Rg is not a faithful stand-in for the engine's replay; the R rung must be
     checked against it before it serves as a reference again. Evidence: `runs/2026-12-14-earned-dose-rep/` (`mk.py`,
     `score.py`, `stats/`).
+
+20. **The plant's replay rung is not a faithful stand-in for the engine's replay, and the gap is the low tail
+    at a matched centre, not a shifted centre (2026-12-16; simbox job 806; ice_v32, 86 of 88 donors complete,
+    engine pin-a6d41c4b, both legs scored on the same clean field steps).** Same pool, window, donor set,
+    controller flags, arms and engine binary; the only difference is the body — `Rg` (the plant's gross replay
+    of the recorded disturbance) against `E` (no external plant: the engine's own counterfactual body). On
+    gr2's needs dial, mean over people:
+
+    | Needs | E: TIR / t<70 / t<54 / mean | Rg: TIR / t<70 / t<54 / mean |
+    |---|---|---|
+    | ×0.85 | 68.00 / 1.51 / 0.22 / 161 | 62.06 / 2.78 / 1.70 / 169 |
+    | ×1.00 | 72.61 / 1.97 / 0.34 / 152 | 69.60 / 4.31 / 2.35 / 152 |
+    | ×1.15 | 76.26 / 2.45 / 0.50 / 145 | 71.57 / 8.37 / 4.51 / 139 |
+
+    **At ×1.00 the two bodies agree on mean glucose to 0.03 mg/dL (152.12 against 152.09) while the plant runs
+    2.2× the time below 70 and 7× the time below 54.** Per person the mean-glucose divergence is unbiased
+    (mean +0.03, SD 6.74) and the plant still reads +2.34 t<70 (median +1.74), lower TIR for 88% of people
+    (median −2.3, tail to −13). So the plant is not running low; its distribution is too wide at the bottom at
+    the same centre. That is the next body rung's target by this role's rule, and it is a statistic the ladder
+    scored against without ever measuring.
+
+    Two consequences. **The engine leg reproduces job 744 in a different bed** — lift over its own dial −2.69 to
+    −3.14 against job 744's −2.35 to −3.00 — so lesson 19's verdict stands on a second pool, flag set and
+    scorer. And **the plant's dial itself sits at t<70 2.78–8.37 against the engine's 1.51–2.45**, so every
+    matched comparison taken on that body was made at two to four times the engine's low exposure; lesson 18's
+    Rg column is a comparison between arms at a low exposure the field never ran, not a therapy number. The
+    per-person form of this is the admission criterion in AGENTS.md (plant low-side fidelity): here
+    |mean-glucose divergence| correlates **+0.62** with excess t<70, against ice's independently measured +0.64
+    on a different body and substrate. **Scoring both legs on the same instants was necessary, not hygiene:**
+    the engine's counter series skips cycles the plant fills (2,263 of one donor's clean field steps against
+    2,960), and scoring each leg on its own samples moved TIR by 1.6 — the size of the effects being read.
+    Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `paired.csv`).
