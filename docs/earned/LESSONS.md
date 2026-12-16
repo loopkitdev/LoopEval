@@ -422,3 +422,45 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     three lines of output and answers all three. The cost was small only because the arms failed loudly; the
     `_j`-adds-to-`_k` error would have been silent, and I would have reported a strength of 0.40 for a term
     running at 0.60.
+
+24. **The below-level brake earns its place on the level statistics and not on episode duration — and reading it
+    at each body's own ×1.00 hides half of that, because the brake spends part of its benefit as a level shift
+    (2026-12-16, simbox job 814, 1,936 replays, 0 failed, engine `pin-a6d41c4b`).**
+
+    **Read at each body's own ×1.00 the brake looks like a lows-only fix**: t<70 3.00 → 2.24 and t<54 1.54 →
+    1.12 from `Rgl` to `Rgl_j08`, with TIR almost still (69.32 → 69.76) — and mean glucose rising 155.61 →
+    157.46. **Interpolating each body's needs dial to the engine body's own mean glucose (152.09) tells a
+    different story:**
+
+    | body | TIR | t<70 | t<54 | needs setting to get there |
+    |---|---|---|---|---|
+    | engine replay (`E`, the target) | 72.61 | 1.97 | 0.34 | ×1.000 |
+    | `Rg` (no low machinery) | 69.61 | 4.32 | 2.36 | ×1.000 |
+    | `Rgl` (kernel only) | 70.59 | 3.54 | 1.77 | ×1.043 |
+    | `Rgl_j05` | 71.45 | 3.14 | 1.54 | ×1.058 |
+    | **`Rgl_j08`** | **71.93** | **2.93** | **1.40** | ×1.067 |
+    | `Rgl_k20_j40` | 76.92 | 1.03 | 0.40 | ×1.129 |
+
+    At matched level the brake closes **58% of the t<70 gap, 41% of the t<54 gap and 77% of the TIR gap** that
+    the plain replay rung carries against engine replay — against 33%, 20% and 33% for the kernel alone. The
+    `k20_j40` row is the warning beside it: at matched level it does not merely close the gap, it **overshoots
+    TIR by 4.3 points above the body it is trying to match**, which is what suppressing the field's variability
+    looks like once the level is controlled for.
+
+    **It does not close the duration gap.** On the axes registered before job 811: median episode duration
+    19.71 min for `j05` (50.2% of the excess closed) against `Rgl`'s 19.88 (49.0%) — i.e. **nothing beyond the
+    kernel** — nadir 56.9 against the 59.8 bar, episodes below 54 0.33/day against 0.32. Episode count 0.83 and
+    0.77 per day against the engine's 0.97 is −14% and −20%, inside the registered 25% tripwire that `k20_j40`
+    failed at −65%. The p2 tail is where the gain is clearest: per person against engine replay, p2 runs −16.58
+    (`Rg`) → −8.31 (`Rgl`) → −5.24 (`j05`) → **−3.31** (`j08`).
+
+    **So the statistic I chose had leverage on the level statistics and almost none on the one it was derived
+    from.** The brake cell now matches the field (+10.2 against +10.6) and the median low still lasts 20 minutes
+    against 12.6. A statistic can be the top failing one, be fixed exactly, and not move the outcome it was
+    supposed to explain — which is the case for choosing the next rung by **decision weight × gap** rather than
+    by the classifier's top feature, and for scoring every rung on the registered axes rather than on the
+    statistic that motivated it.
+
+    **Reading rule this establishes for the body ladder: compare bodies at matched mean glucose, by
+    interpolating each one's own needs dial, never at a shared nominal setting** (`matched.py`). A mechanism
+    that changes the body's operating level otherwise gets credit, or blame, for the level shift.
