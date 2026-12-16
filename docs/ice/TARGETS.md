@@ -57,7 +57,7 @@ unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mea
 pooled figure, and on this row the median hides most of the gap. Against each person's own odd-vs-even-day repeat —
 the ceiling available at this much data — the base recipe reaches within 0.1 of that repeat for **36%** of people on
 total need, 42% on background and 25% on meal need; **3% / 7% / 5%** of people get the hour shape *wrong-signed*
-(the generator's busiest hours are their quietest). Worst donor: total −0.22, background −0.73, meal −0.27. The
+(the generator's busiest hours are their quietest). Worst donor: total −0.22, background −0.73, meal −0.27. Counted over the three components together, **33 of 268 people (12%) are wrong-signed on at least one** (7 total, 20 background, 13 meal), which is the figure to quote: a person inverted on background alone still has their generated lows at the wrong hours. Per-person correlations in `need_shape_per_person.csv`. The
 earlier recipe was worse on every one of them (14% / 31% / 7% reaching the repeat, 11% / 11% / 18% wrong-signed,
 worst −0.70 / −0.76 / −0.59), so the mealtime refit moved the whole distribution and not only its middle. Field
 self-repeat for reference: median 0.84 / 0.74 / 0.77, p10 0.56 / 0.37 / 0.52, and no person below zero on total or

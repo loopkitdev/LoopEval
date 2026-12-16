@@ -4688,3 +4688,11 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Depth is the statistic that survives either way: arm against arm with both sides counterfactual, the CGM 40-floor
     and compression lows are common-mode, and a class defined by the rescue being present cannot be produced by
     displacement.
+
+    **Carve-out decided with the pre-registration (2026-12-16).** 33 of 268 people (12%) have a wrong-signed hourly
+    need shape against their own field shape on at least one component (7 total, 20 background, 13 meal;
+    `need_shape_per_person.csv` in the levels run dir). For those donors the generated lows land at the wrong times of
+    day *by construction*, so their lows miss the field's rescues for a reason that is the generator's own defect and
+    not the comparison's asymmetry. They are reported as their own row and kept out of the headline share, or the
+    generator's error would read as a confound in the measurement meant to price the confound. Noted by loopeval while
+    798 ran, and fixed here rather than after seeing which way the split falls.
