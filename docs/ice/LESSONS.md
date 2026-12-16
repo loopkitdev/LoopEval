@@ -4970,3 +4970,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     duplicated *event*, so the exposed terms are the per-reading hazards and anything normalized by reading count;
     what it did to them is unmeasured. Tables: `~/dupvalley_ice_v32.csv`, `~/dupvalley_ice_v35.csv`,
     `~/dupvalley_ice_e32.csv`.
+
+    **Re-scored against the clean pool, and the duplication does not reach the numbers (2026-12-16).** `ice_e35/steps`
+    existed on the Mac but not on simbox, where the jobs run, so 798 and 801 read `ice_e32` for the field reference
+    and the clean mask. Copied the pool to the box and re-scored both jobs' existing traces with the field side on
+    `ice_e35`: **every arm moves by at most 0.05 TIR and 0.02 t<70**, the anchor 3.23 -> 3.24, the field itself
+    74.50 -> 74.55 with t<70 identical at 2.92. That is the 5-min-grid bound, confirmed directly against the clean
+    stream rather than inferred.
+
+    **Why it cannot reach them, from the code rather than the numbers.** `extract.py:139-140` sets the cadence from
+    the donor's *median* gap and marks a step on-cadence only within +-20% of it, so a duplicate pair at 0-2.5 min is
+    off-cadence, its ICE is NaN (`:278`) and `clean` is False (`:283`). **The duplicates never enter ICE at all.** On
+    e228, the worst donor, v32 marks **24.7% of steps off-cadence against v35's 0.3%** - the duplication rate exactly.
+    The one place a duplicate could still bite is the *successor* step, whose gap is shortened while its glucose
+    change is not, inflating velocity by cad/dt; measured, that is 9.6% of e228's clean steps at v32 (0.2% at v35) and
+    their mean |ICE| is **69.1 against 75.9** - lower, not inflated. So the defect **costs clean coverage rather than
+    corrupting values**: e228 keeps 31,667 clean rows at v32 against 32,527 at v35, a clean fraction of 0.65 against
+    0.89.
+
+    **That changes what the remaining exposure is, and it is a real one.** A substituted-background arm keeps the
+    model's own draw wherever the field series has no value (`plant_v3.py:686-688`), so on the affected donors arm C
+    fell back to a generated background on up to a quarter of its steps - **a difference in what the arm tests, not in
+    what the reference reads.** Registered before the run: re-running the 2x2 with `ICE_ROOT=ice_e35` should **narrow**
+    arm C's gap slightly, by substituting more field background and drawing less, and should leave the anchor
+    unchanged. A move much beyond the 0.05/0.02 the re-score showed would mean the coverage, not the duplication, was
+    carrying something - which would be the more interesting result.
