@@ -5137,3 +5137,26 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **Side observation, not chased:** `e168` is the worst donor in all five arms at **77-89% t<70** and a mean glucose
     in the 35-46 range. A donor whose arm is that catastrophic is a different object from a donor contributing to a
     pooled excess, and it should be read before it is averaged in.
+
+291. **Job 805 reported DONE having produced nothing, because its completion guard grepped for a word Python does not
+    print (2026-12-16).** Every one of the five arms died at import - `pilot_strata.csv` and `bolus_decisions.parquet`
+    were absent from `ice_e35` on the box, because when I rsynced the pool I copied `steps/`, `tz_daily.csv`,
+    `site_events.csv`, `persons.csv` and `loop_iob.parquet` and did not diff the pool root against `ice_e32`. Five
+    tracebacks, zero windows, **one second of wall time**, and the script's last line was
+
+        grep -c FAILED $B/805_v35*.log
+
+    which found the word nowhere, printed `0` five times, and wrote `DONE`. The job filed itself under `jobq/done/`
+    and I read the queue as "805 has run". **A guard that greps for a token is a guard on vocabulary, not on work**:
+    the arms print `Traceback`, and a job that produces nothing prints nothing at all.
+
+    **The fix is to count the outputs rather than read the log** - `808` asserts at least 100 window parquets per arm
+    and exits non-zero otherwise, so a no-op lands in `failed/` where it belongs. The one-line check that would have
+    caught it at submission time is cheaper still: **diff the pool root against the pool the job is a re-run of.**
+    `ls ice_e32/ ice_e35/` differs by exactly the two files, and I had looked at `steps/` counts on both hosts twice
+    that day without once looking at the directory above them.
+
+    Same family as the throttle that does nothing in a non-interactive shell and the sub-second duplicate screen whose
+    floor exceeded its signal, with the sharper edge that **this one reported success.** The others returned a wrong
+    number; this returned no number and called it done. A run that finishes in one second against a 60-minute estimate
+    is the free signal in the queue's own metadata, and nothing was watching it.
