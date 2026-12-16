@@ -5059,3 +5059,39 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     morning, reached from the other side: there the window straddled the signal, here the pool postdates it. **The
     one-line check: the exposure variable has to come from the same ETL version as the artifact being explained** -
     name the version on both sides before running the comparison, not after.
+
+289. **The 38 pilot donors with no meals table: a selector in my own driver, not a failure anywhere (2026-12-16).**
+    additive found that the 38 donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, and three agents spent an afternoon on what the labeller was doing to them -
+    duplication (flat, LESSONS 288), carb count (a correlate of a correlate), six manifest columns whose exclusivity is
+    perfect on 11 of the 38. The cause is one line of `label_meals.py`:
+
+        keep = pd.read_csv(".../2026-10-09-ice-stats/floor_ceiling.csv").alias.unique()
+
+    168 aliases, the output of an unrelated stats run. **The gap and the donors absent from that CSV are the same set,
+    symmetric difference empty.** The same script already carries `LABEL_ALL=1`, which selects every donor with a steps
+    table; it was not set. The docstring says "every eligible pilot donor", so the list READS as an eligibility list and
+    is another run's alias column. **No output mentions the condition because no condition was ever evaluated** - and
+    that is what made it cost an afternoon: a skip leaves a trace to find, a selector leaves nothing.
+
+    It also explains why the manifest screen half-worked. Those six columns were measuring `floor_ceiling.csv`'s own
+    eligibility rule through two layers of indirection: a stats run excluding second-app contamination, dropped CGM and
+    the zero-dose donor is a stats run doing its job, which is why the exclusivity was real, why no column split
+    perfectly, and why 27 donors were unremarkable on every column.
+
+    **What the 38 actually are.** 33 of 38 have every input the labeller takes (steps, `carbs.json`, TDD, `isf_tdd`,
+    bolus decisions) with 81-129 step-days, median 123 against the kept 168's 129, and label normally when run - 460 to
+    704 meals, 3.6-5.5/day, at 3.1-4.8 s each. **5 are genuinely blocked:** `i032, i101, i156, i173, i182` have no TDD
+    and therefore no `isf_tdd`, and since the g-eq scale is ISF/(500/TDD), meal *sizing* is undefined rather than
+    noisy - the gate, the split rule and `size_g` all lose their units.
+
+    **The cost is not the compute, and this is the part to carry.** Thirty-eight donors is under a minute on the
+    existing pool, but `LABEL_ALL=1` relabels all 206 and overwrites the 168 with today's `meals.py`, which has moved
+    since October (the rescue-split rules carry a 2026-10-14 calibration). That would silently restate every downstream
+    artifact reading `meals/` - the closed-loop calibrations, the size and e-offset maps, the mu checkpoints' own
+    training inputs. **A one-minute job plus an unknown amount of re-derivation.** Doing it safely means labelling only
+    the missing aliases and diffing two of the 168 first. Not done today: the payoff additive first reported as
+    "roughly doubles the pilot n" was withdrawn on measurement to **2 people and 2 events** of a 12-person shortfall,
+    the other 10 being a separate extraction step. **Two different silent drops had been read as one, and the whole
+    shortfall charged to the labeller by inference** - which is the argument for counting inputs against outputs at
+    every step rather than at the step that got blamed.
