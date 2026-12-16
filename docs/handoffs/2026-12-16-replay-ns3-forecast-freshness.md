@@ -47,14 +47,28 @@ a clean feed share a near-zero median and differ only in the tail:
 | 300 s | 4 | 0.007% |
 | 600 s | **0** | **0.000%** |
 
-Every one of the 23 is ahead by **one CGM interval** (300–301 s) and no more: Loop anchored at the
-previous reading while a newer one already existed in the feed. The 23 in the other direction are cycles
-where Loop forecast from a reading the export does not hold at that instant.
+Every one of the 23 is ahead by **one CGM interval** (299–301 s) and no more: Loop anchored at the
+previous reading while a newer one already existed in the feed.
+
+**The two counts both being 23 is a coincidence, and the tails are not the same cycles.** Checked
+because equal integers on two tails of 60,517 usually mean one set counted from both sides: the cycle-time
+sets are **disjoint** (intersection 0), and they have different shapes. The newer side is tightly
+one-interval (299/300/301 s). The older side runs from −936 s to −41,428 s and clusters into about seven
+episodes — nine of its 23 share the same −41,428 s offset — so those are cycles where Loop forecast from a
+reading **the export does not hold at that instant**. That is a coverage gap in the Nightscout pull, not a
+gating defect, and it is the direction that cannot be caused by a missing gate.
 
 **Guard against the mirror failure.** A near-zero answer with a tight spread is also what a quantity
 compared with itself looks like, and that failure reads as a clean pass. The comparison has real
 structure: cycle minus our reading has a median of 7.0 s and a p95 of 17.0 s across 13 distinct values,
 so the anchor is not simply the quantity being recovered.
+
+**The upload clock is bounded on this feed, which matters beyond this measurement.** `created_at` equals
+`loop.timestamp` **exactly — 0 s** on all 8,530 December cycles. Nothing here depends on it, since both
+sides of the comparison come from inside the same document, but it means anything that pages ns3's
+`devicestatus` by `created_at` is ordering by the cycle instant on this feed, for a measured reason
+rather than an assumed one. The ~280 s upload lag recorded elsewhere for Pete's instrumented rig does
+**not** describe this feed and should not be carried onto it.
 
 ## What follows
 
