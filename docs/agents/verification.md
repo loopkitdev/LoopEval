@@ -118,6 +118,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   of 3.21, negligible against that pool's −2.7 prediction bias. **One event is the instructive case rather than
   the exception**: a pre-window whose live share is **0.000** — every reading arriving more than 15 min late —
   has no baseline at all under a gate, which argues for the clock-defined construction rather than against it.
+  **Where the selection risk lives is structural, and it is worth knowing which kind of tool you hold: a replay
+  arm can fail to step and then predict over whatever survived; a forward simulator has no such failure mode,
+  because it generates the window rather than reproducing it** — measured on 60 runs of one forward arm as
+  20,156–20,161 samples each at 1-minute resolution over a 14-day window, finite count equal to total in every
+  run, no run with a gap (the 5-sample spread is an edge effect at the window end). **That is not the forward
+  tool being better**: it buys the property by giving up the field's own trajectory, which is the frozen-behavior
+  trade in the other direction. **The check is three lines — sample count per run, finite count, and whether they
+  differ** (additive, 2026-12-16).
 - **An upload-visibility share is not a count of lost steps.** The two gates are nested, not two settings of one
   threshold: a cycle is dropped first on reading-**timestamp** proximity, which never consults the received
   time, and visibility binds afterwards on the already-filtered slice. So an arm's lost steps are the **union**
