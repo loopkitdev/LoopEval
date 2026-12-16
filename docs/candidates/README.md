@@ -167,7 +167,7 @@ hash have no surviving traces.
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged |
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
-| [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
+| [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
 
 ---
 
@@ -6521,12 +6521,14 @@ gr2 needs dial at matched t<70, newly over 4 % t<70 beside it:
 | 4 (+ insulin on board) | −2.4 to −2.7 across its gains (−3.0 at the gentlest) | 0–7 % |
 
 gr2 at ×1.00: TIR 69.31, t<70 2.09, t<54 0.39; the rungs' t<54 runs ≈ 0.05 above gr2's at matched t<70. Strata: core
-−1.5 to −2.1, targeted −3.1 to −3.3. **The gap grows with baseline control** — 60–70 TIR −0.2 to −1.1, 70–80 −3.1 to
-−3.8, 80+ −5.9 to −6.6; below 60 the rungs out-dose the whole dial, so there is no matched comparison. Rung 5 adds
-nothing over rung 4.
+−1.5 to −2.1, targeted −3.1 to −3.3. **The gap grows with baseline control, every band placed at matched t<70** —
+60–70 TIR −0.2 to −1.1, 70–80 −3.1 to −3.8, 80+ −5.9 to −6.6. The gradient is therefore a statement about TIR at equal
+low exposure, not about the ladder dosing less. Below 60 the rungs out-dose the whole dial, so there is no matched
+comparison and no band is reported. Rung 5 adds nothing over rung 4.
 
-**Not earned.** Insulin on board adds nothing over the trend term, and the settings-free dose as a whole sits ≈ 2.5 TIR
-behind gr2; for well-controlled people gr2's per-person settings carry information a TDD-scaled rule cannot recover.
+**Not earned.** Insulin on board adds nothing over the trend term — a statement about what the *dosing function* needs
+as input, not about IOB accounting, which the fidelity apparatus still depends on — and the settings-free dose as a whole
+sits ≈ 2.5 TIR behind gr2; for well-controlled people gr2's per-person settings carry information a TDD-scaled rule cannot recover.
 
 *Limits.* The patient insulin curve on this base is not the one the replay body's low response was calibrated on, so only
 differences between arms are reported, never absolute low counts. The 155 donors were not split pilot/held-out on the
