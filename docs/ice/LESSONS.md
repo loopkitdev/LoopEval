@@ -5836,6 +5836,24 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the instrument that *can* disagree was in the set. (`ICEGenV3J` is in `model_v3j.py`, not the file the card names,
     so it is adjacent to that work rather than part of it.)
 
+    **And `v3j` is not deletable either, so the trim is zero of 23: `model_v3j.py:97`, inside `class ICEGenV3K`, is a
+    bare `forward = ICEGenV3J.forward`** (review's catch, verified here with `git grep -nw ICEGenV3J` - four lines, this
+    is the second). Not inheritance, so no base-class closure can see it; an explicit attribute reference from the one
+    class with **19 checkpoints on the training host** to the class with zero. Removing `ICEGenV3J` leaves `ICEGenV3K`
+    with no `forward` and breaks all 19 at load.
+
+    **So the ancestor closure was still the wrong closure, which is the correction I made to the card, one level
+    deeper.** "Delete what has no checkpoint" became "keep the ancestor closure"; the ancestor closure answers *what
+    does Python need to construct this class* and not *what does this code reference*. A borrowed method, an explicitly
+    named `super()`, a class used as a dict value, a `staticmethod` lifted across - none appear in a base list. **The
+    question that catches it is "what breaks at import, and what breaks at load?"**, which have different answers here,
+    and only the second matters for a checkpoint. The check is a grep, not a graph, and costs one line.
+
+    **The guard I would have leaned on does not cover this.** The loader now raises on an unknown **arch** - and this
+    failure has a *known* arch and a *missing method*, so it passes the raise and dies in `load_state_dict`. **A new
+    guard tempts you to treat a marginal action as safe, and the temptation does not check whether the guard covers
+    the case** (review caught it while about to tell me a 50-line deletion was safe for exactly that reason).
+
     **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
     `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
     reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
