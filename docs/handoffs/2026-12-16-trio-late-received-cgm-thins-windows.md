@@ -11,10 +11,16 @@ That is right — a controller cannot dose off a reading it did not hold — but
 whose readings were **backfilled** is replayable only where the uploader was live.
 
 On donor sw26's Trio window, **94–96 % of readings timestamped 00:00–04:00 UTC arrived more than
-an hour late** (overall median lag ~1 min, p90 **725 min**, max **1436 min**). With
-`--cgm-stale-guard-min 5` the replay could not step overnight at all: **666 hole-hours, 479 of
-them with CGM readings sitting inside**, the counter stopping ~22:00–23:50 and resuming
-~05:00–06:30 every single night.
+an hour late** (overall median lag ~1 min, p90 **725 min**, max **1436 min**). The
+replay could not step overnight at all: **666 hole-hours, 479 of them with CGM readings sitting
+inside**, the counter stopping ~22:00–23:50 and resuming ~05:00–06:30 every single night.
+
+**Which gate does it (corrected 2026-12-16).** Not `--cgm-stale-guard-min`: `DecisionTiming.skip`
+compares `startDate` only and never consults `receivedDate`, so on a backfilled night the regular
+timestamps let it pass. The step dies at `InputWindowBuilder.swift:98`, the 30-minute
+minimum-data check on the already-filtered slice. **The two gates are nested, so an arm's lost
+steps are the union of a sparse-timestamp cause and an upload cause** — and lowering the stale
+guard recovers nothing.
 
 ## Why nothing catches it
 
