@@ -247,6 +247,16 @@ time, added to `bgice` and firing on the arm's own BG after the substitution. `g
 have caught both, in less time than either explanation took to write.) The line without the instance reads as
 advice; with it, as a diagnosis.
 
+**The limit on that, which is a different use of the same code: reading the source explains a number you have and
+predicts a behaviour you have not observed badly — so to learn what a system does with a missing input, remove the
+input.** Emptying each of an export's twelve files in turn, one two-day replay each, found three defects, and the
+author reports four of the twelve behaved otherwise than they would have predicted from the source. The one that
+makes the case is the one no reader of a number could have found: **an empty `glucose.json` turned a 357-step window
+into zero steps and exited 0, with no notice and an empty `provenanceWarnings`** — every prediction gone and nothing
+anywhere to say why. The other two were both found by someone noticing an odd number downstream; this one produced
+no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
+input is absent**, which is the state no normal run is in (replay, 2026-12-16).
+
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
 little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
