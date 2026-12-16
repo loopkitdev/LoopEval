@@ -1222,6 +1222,17 @@ struct SimulateCommand: AsyncParsableCommand {
         // 26.7 % holds CGM, and sw12's 97.0 % / 97.0 %. Without the second number a quiet donor and a
         // withheld one print the same.
         //
+        // NOT the same quantity as an arm's missing-step count, and they must not be quoted as one:
+        // these are NESTED gates, not two settings of one threshold. `--cgm-stale-guard-min` skips a
+        // cycle when no reading's TIMESTAMP is within the guard (`DecisionTiming.skip`, which reads
+        // `substrate` and never consults `receivedDate`), and visibility binds afterwards, at the
+        // 30-min minimum-data check on the already-filtered slice. So an arm's lost steps are the
+        // union of the two causes and this screen measures only the second -- the one about uploads.
+        // On a backfilled night the timestamps are regular, so a 5-minute guard passes and the
+        // visibility check is what stops the step, which is why the step counts tracked this measure
+        // on the switcher window; that agreement is a property of those donors, not an identity
+        // (trio's flag, 2026-12-16).
+        //
         // The 2 % cut is a REPORTING FLOOR, not a safety threshold, and there is no valley to derive
         // one from: across 25 switcher exports the whole-file withheld share runs 0.0 % on twelve
         // donors and then 0.1, 0.3, 0.8, 1.6, 3.2, 3.2, 7.2, 9.9, 12.9, 17.2, 35.4, 57.7 % with no
