@@ -714,3 +714,66 @@ of pseudonymous donor identifiers in the repo, against the no-quasi-identifiers 
 over the export has neither problem and checks the donor in front of it rather than trusting the
 list's author, which on a day when that author's list was wrong once is the version that reviews
 itself.
+
+## 25. The gate was right and the silence was the defect (2026-12-16)
+
+`InputWindowBuilder.swift:93` admits a glucose sample at `t` only if `receivedDate ?? startDate <= t`.
+That is correct causality — a controller cannot dose off a reading it did not hold — and it is also
+why a window whose uploads backfilled overnight is replayable only where the uploader was live. On
+one Loop→Trio switcher the counter stopped ~22:00–23:50 and resumed ~05:00–06:30 every night: **479
+hole-hours with CGM sitting inside the export**, while the arm exited 0 over the requested date
+range with an empty `provenanceWarnings`, and `glucose.json` read a healthy 284 buckets/day against
+the trace's 186 (trio, `docs/handoffs/2026-12-16-trio-late-received-cgm-thins-windows.md`).
+
+**Nothing in that is a bug to fix, so the whole of the work is the tell.** There was no wrong number
+to find and no branch to correct: the engine does the right thing and says nothing, which is the
+same shape as the empty `glucose.json` that turned a 357-step window into zero steps and exited 0
+(lesson 14). A correct behaviour with no tell and a defect with no tell are indistinguishable
+downstream, and both are read as a clean run.
+
+**What reaches the numbers is not `n`, it is that the surviving days are SELECTED** — the days whose
+uploads behaved are not the days whose glucose behaved. One donor's field Trio TIR is 74.58 over its
+81 complete field days and 65.81 over the 4 days its arm could score, and a 13-donor cohort mean
+moved **+1.14 → −0.34** on that choice alone. So the warning says what to do about it (compare the
+field over the arm's days, not the donor's own complete days), because a reader who learns only that
+`n` fell will fix `n`.
+
+**Measure the consequence, not the cause, and print the discriminator beside it.** The screen walks
+the window at 5-minute resolution and applies the engine's own condition — a decision needs a
+*visible* reading no older than 30 min — then reports the share of instants with none **that hold CGM
+in the export** separately from the total. That second number is what tells a withheld upload from a
+sensor gap, and the two separate cleanly: over one 4-day window sw01 is dead at 3.0 % of instants with
+**0.0 %** holding CGM (its sensor was off), against sw26's 45.2 % dead of which 26.7 % holds CGM, and
+sw12's 97.0 % / 97.0 %. Without the second number a quiet donor and a withheld one print the same.
+It also keeps the measure independent of the other input a second-app window can lose: **cadence and
+visibility are separate**, a Trio window carries no `dosingDecision` and steps 187 times across 97
+days for a reason that has nothing to do with uploads, so a steps-per-day ratio would have conflated
+the two.
+
+**The cut is a reporting floor and says so.** Across 25 switcher exports the whole-file withheld share
+is 0.0 % on twelve donors and then 0.1, 0.3, 0.8, 1.6, 3.2, 3.2, 7.2, 9.9, 12.9, 17.2, 35.4, 57.7 % —
+**no empty band**, unlike the sub-cycle window cut of lesson 22, so there is nothing to derive and
+pretending otherwise would be the "a cut chosen to show that a measure behaves" trap. 2 % of a 4-day
+window is ~2 h; the message carries the measured share so the reader judges.
+
+**What it found on the way in: `i008`, the donor behind most golden cases and several frontier beds,
+loses 23.6 % of the standard window's instants to late uploads** (i014 8.7 %, i040 1.7 %, i003 1.1 %).
+Nobody had looked, because nothing had ever asked.
+
+**And the screen states when it cannot run.** `receivedDate` arrived at `DATA_VERSION` 32, so on an
+older export the share reads zero because the field is absent, not because the uploads were live —
+and v23–v31 clear the validated-version gate silently. Verified in both directions: sw26 over a
+Trio-era window warns at 26.7 % (119 steps/day) and sw12 at 97.0 % (12 steps/day) where sw01 over the
+same window warns zero (222 steps/day), and a `data_version` 19 export prints the cannot-measure line instead of a
+quiet pass.
+
+**Nested gates, not two settings of one threshold** (trio's flag on the above, same day). The warning's
+dead-instant share is not an arm's missing-step count and must not be quoted as one.
+`--cgm-stale-guard-min` skips a cycle when no reading's **timestamp** is within the guard
+(`DecisionTiming.skip`, which reads `substrate` and never consults `receivedDate`); visibility binds
+*afterwards*, at the 30-min minimum-data check on the already-filtered slice. An arm's lost steps are
+the **union** of the two causes and this screen measures only the second. On a backfilled night the
+timestamps are regular, so a 5-minute guard passes and visibility is what stops the step — which is
+why the step counts tracked this measure on the switcher window. **That agreement is a property of
+those donors, not an identity**, and treating it as one would be the two-quantities-in-a-check trap
+arriving through the back door of a corroboration that happened to work.

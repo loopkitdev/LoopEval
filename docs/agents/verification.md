@@ -103,6 +103,35 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   TIR by +0.44 and flips 7 donors in 250, so it is adopted only as a fidelity exclusion with
   evidence that post-gap replay is measurably less faithful, never on the argument that the
   controller was flying blind (`runs/2026-12-15-review-rescore304/gappolicy.py`).
+- **A received-time gate belongs to decisions, not to outcome measures — and the day-selection question is a
+  separate one from the gate.** A replay admits a glucose sample at `t` only if the controller had *received* it
+  by then; that is a causality requirement on what the controller could act on. **An outcome measure asks what
+  the person's glucose did, and that is true whatever time the uploader synced** — a reading that backfilled
+  overnight is still a reading of a real low — so a field-side outcome window is correctly defined on **sensor
+  time over the calendar**, with coverage entering as a rate denominator and never as day selection (additive's
+  formulation, 2026-12-16). Two consequences follow, and they pull in opposite directions, which is why both
+  have to be said: **do not apply the gate to the field side**, and **do still check that the two sides of a
+  replay-versus-field comparison describe the same hours**, because where an arm cannot step, its predicted
+  change covers a *selected* subset of the window — on one measured cohort the choice of day mask moved a field
+  mean ΔTIR from +1.14 to −0.34. The cheap bound on how much the selection costs is to recompute the field side
+  under the gate and compare: on 127 scored events the field ΔTIR moved a mean of **−0.052** with a worst event
+  of 3.21, negligible against that pool's −2.7 prediction bias. **One event is the instructive case rather than
+  the exception**: a pre-window whose live share is **0.000** — every reading arriving more than 15 min late —
+  has no baseline at all under a gate, which argues for the clock-defined construction rather than against it.
+  **Where the selection risk lives is structural, and it is worth knowing which kind of tool you hold: a replay
+  arm can fail to step and then predict over whatever survived; a forward simulator has no such failure mode,
+  because it generates the window rather than reproducing it** — measured on 60 runs of one forward arm as
+  20,156–20,161 samples each at 1-minute resolution over a 14-day window, finite count equal to total in every
+  run, no run with a gap (the 5-sample spread is an edge effect at the window end). **That is not the forward
+  tool being better**: it buys the property by giving up the field's own trajectory, which is the frozen-behavior
+  trade in the other direction. **The check is three lines — sample count per run, finite count, and whether they
+  differ** (additive, 2026-12-16).
+- **An upload-visibility share is not a count of lost steps.** The two gates are nested, not two settings of one
+  threshold: a cycle is dropped first on reading-**timestamp** proximity, which never consults the received
+  time, and visibility binds afterwards on the already-filtered slice. So an arm's lost steps are the **union**
+  of both causes while a visibility share measures only the upload one, and the two agreeing on a given donor is
+  a property of that donor — on a backfilled night the timestamps are regular, a stale-reading guard passes, and
+  visibility is what stops the step. **Quote them separately or not at all** (replay and trio, 2026-12-16).
 - **Stamp the mask into every stats record you write, and build the two together.**
   `scoring.build_exclusion(index, outages_csv, cgm_gaps, post_hours)` returns `(mask, record)`:
   `mask_policy` (derived from the arguments actually used, so passing gaps yields `custom` and
