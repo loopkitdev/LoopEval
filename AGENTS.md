@@ -205,7 +205,20 @@ one author (frontier, 2026-12-16):
   tenth event vanished silently. **Counted in the population the claim names, the share is stable** — 6.4 % of all
   edits, 7.7 % of held-out edits, 7.1 % of scored — and the "under-sampled sixfold" reading was two counts from two
   populations with their ratio read as coverage loss (additive, 2026-12-16). **A filter that drops rows without printing
-  what it dropped turns every downstream count into a different quantity than its name.**
+  what it dropped turns every downstream count into a different quantity than its name**, and the guard is one line:
+  **count the inputs, count the outputs, assert equal, and name what fell out.** The same skip one layer up cost 18 % of
+  a pool: the **38 of 206** pilot donors with no twin template are exactly the 38 with no
+  `ice_v32/meals/<alias>.parquet`, because the template build silently skips a donor lacking labelled meals while
+  `full/` exists for all 206 — a missing input becomes a missing donor several steps downstream with nothing in between
+  saying why (additive and ice, 2026-12-16).
+- **A screen whose exposure variable postdates the exposure returns a null by construction.** The test "do the donors
+  with no meals table carry the CGM duplication signature" was about to be run against `ice_v35` rates. The meals tables
+  were built in the **v32** era, and the signature is **71 of 206 donors at p90 0.086 in v32** against **11 of 206 at p90
+  0.002 in v35** — so a v35 rate reads ~0 for almost every pilot donor, both groups come out at zero, and the screen
+  returns "flat" whatever the truth is. **The answer happened to be flat** (34 % against 35 %, Fisher p = 1.000,
+  Mann-Whitney p = 0.355 on 38 against 168), which is exactly how this one hides: the right answer from a test that could
+  not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
+  2026-12-16).
 
 **The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
 artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
