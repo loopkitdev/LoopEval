@@ -42,6 +42,20 @@ frontier).
   **i156, i105, i053, i042** (second-app doses, see `docs/handoffs/2026-10-11-ice-second-app-doses.md`;
   not usable as Trio periods). Trio periods carry no Loop dosing decisions. Whether they carry
   Trio's own decisions or settings is unchecked.
+- **Every Trio window in Tidepool is settings-blind, permanently (2026-12-16).** Trio uploads an
+  empty `controllerSettings` payload. The therapy settings arrive (basal, ISF, CR, targets and
+  delivery limits, via `pumpSettings`); every oref setting does not, so a Trio period replays on
+  default oref preferences, never the person's own: no dynISF formula or adjustment factor, no
+  autosens limits, no SMB/UAM enables or caps, no presets. The PRs on TIDEPOOL-220 fix this for
+  windows recorded after they land
+  (LoopKit/TidepoolService#56 merged 2026-12-13; loopandlearn/TidepoolService#4 and
+  nightscout/Trio#1868 open) — **nothing retrofits the windows that exist**, so this is a permanent
+  property of the 28 Loop→Trio switchers and every other Trio donor already recorded.
+  **Consequence for switch prediction:** per-person prediction is a claim about that person's
+  controller, which these windows cannot simulate. Price the cohort question ("did switching help on
+  average, sign measured against the additive bed") rather than the per-person one, unless the
+  default-settings error is measured and shown smaller than the effect being detected. This bound is
+  not a limitations-section caveat; it decides which question is askable (project's ruling, 2026-12-16).
 
 ## Rules for this role
 
@@ -90,14 +104,24 @@ frontier).
   the insulin-needs dial, Loop ×0.7…1.2, oref ×0.8…1.6; every arm on the simbox, oref free of the Mac
   rounding bias). **At equal lows oref's TIR is about 3 lower** across the whole range where the dials
   overlap: at equal t<54, −2.4 to −3.7 on CGM (×1.2 −2.7 [−4.6, −0.9], ×1.5 −3.7 [−5.1, −1.5]; the ×1.0 CI
-  touches 0) and −0.4 to −3.7 on true glucose; at equal t<70, −2.7 to −3.9 on CGM, every CI below 0. At the
+  touches 0) and −0.4 to −3.7 on true glucose (the −0.4, ×1.0 on true t<54, is the weakest number in the
+  table — placeable inside Loop's dial in only 71% of resamples); at equal t<70, −2.7 to −3.9 on CGM, every CI below 0. At the
   same setting oref delivers about 9 U/day less (×1.0 32.6 vs 41.8); at ×1.4 it reaches Loop ×1.0's lows
   (0.44 vs 0.43) and runs 2.4 TIR lower (66% of people worse). Worst person v01100: −49.1 TIR at ×1.0
   (78 U/day under Loop, 42 under oref, runs high), still −37.0 at ×1.4. These people aren't shaped by
   either engine's dosing, so this direction is not host bias, within the simulator's own known limits.
-  **A second draw of 112 people (seed0 5000) replicates it, larger:** at equal t<54 −4.2 to −5.2 across
-  ×0.9…1.6 (×1.2 −4.6 [−7.2, −2.4], ×1.4 −4.9 [−7.3, −2.4]); every CI below 0 on CGM, true glucose and
-  t<70. Worst person −36.3 TIR at ×1.0; worst t<54 +2.7 (×1.4). The rounding fix moved oref's cohort
+  **A second draw of 112 people (seed0 5000) replicates it, larger:** at equal t<54 −4.2 to −4.9 across
+  ×1.0…1.5 (×1.2 −4.6 [−7.2, −2.4], ×1.4 −4.9 [−7.3, −2.4]); every CI below 0 on CGM, true glucose and
+  t<70. Worst person −36.3 TIR at ×1.0; worst t<54 +2.7 (×1.4). **Every matched point is placed by
+  interpolation, never extrapolation** — `score_box.py` drops a point whose lows fall outside Loop's dial
+  rather than extending it, in the headline and in each bootstrap resample, and prints the share of
+  resamples that placed it. ×1.0–1.5 place in 100% of resamples; the dial's ends, ×0.9 (−5.2) and ×1.6
+  (−4.3), place in 85–94%, so read them as the edge of the measurement rather than as its range. **The
+  points that do not place are off the gentle end, not the aggressive one:** oref ×0.8 runs fewer lows than
+  Loop's gentlest setting on all four measures (×0.9 too, on three of four, in the first draw), so there is
+  no Loop comparison to make there; no oref point anywhere exceeds Loop ×1.2's lows. The missing comparison
+  is therefore "what does oref cost in TIR at a safety level Loop's dial cannot reach", not a loss hidden off
+  the bad end. The rounding fix moved oref's cohort
   means +0.4 to +1.7 TIR and +1–2% insulin; Loop's moved ≤0.7 TIR between machines (per-person results
   differ across machines, so compare cohorts only). Runs: `runs/2026-12-04-trio-additive-box/`
   (`score_box.py`, `SUF=_5k`; scores `score_1k.txt`, `score_5k.txt`).

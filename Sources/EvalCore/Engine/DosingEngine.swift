@@ -45,8 +45,6 @@ struct EngineStepRequest {
     var timeBasedAFScale: Double = 1.0
     /// When the candidate last delivered an automatic bolus (Control-IQ reference arm's lockout). nil = none yet.
     var lastAutoBolusAt: Date? = nil
-    /// Extra correction-target lowering for this step, mg/dL (habit priming). 0 = none. Set post-construction.
-    var aimShiftMgdl: Double = 0
     /// Full (un-windowed) dose history for building the oref pump-history JSON.
     /// oref's autosens computes deviations over 24h and each deviation's BGI needs
     /// IOB back to 24h+DIA, so `input.doses` (sliced to the insulin lookback, ~DIA)
@@ -110,6 +108,10 @@ struct EngineStepResult {
     var tempAction: String = "set"
     /// This decision's AlgorithmInputFixture JSON, when EvalConfig.algorithmInputExportDir is set (Loop only).
     var algorithmInputFixture: Data? = nil
+    /// gr2 diagnostics (LoopAdapter only; nan elsewhere): runway target shift mg/dL, post-low rise cut 1/0, band depth mg/dL.
+    var runwayShift: Double = .nan
+    var postlowRiseCut: Double = .nan
+    var bandDepth: Double = .nan
 }
 
 protocol DosingEngine: Sendable {

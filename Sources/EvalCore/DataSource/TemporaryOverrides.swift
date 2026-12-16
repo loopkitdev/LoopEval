@@ -29,16 +29,22 @@ public struct OverrideWindow: Sendable, Codable {
     /// latest version with visibleFrom <= t (see `resolved(_:at:)`). nil = not edited.
     public let revisionKey: String?
     public let visibleFrom: Date?
+    /// The end Loop held while the override ran, when it ended EARLIER than that (cancelled or
+    /// superseded before its set duration ran out). A decision before `end` sees the override
+    /// running to `plannedEnd`; from `end` on, Loop's history holds the realized end. nil = it
+    /// ran its set duration (or is indefinite, see `indefinite`).
+    public let plannedEnd: Date?
 
     public init(start: Date, end: Date, factor: Double?, targetLo: Double?, targetHi: Double?, indefinite: Bool = false,
-                revisionKey: String? = nil, visibleFrom: Date? = nil) {
+                revisionKey: String? = nil, visibleFrom: Date? = nil, plannedEnd: Date? = nil) {
         self.start = start; self.end = end
         self.factor = factor; self.targetLo = targetLo; self.targetHi = targetHi
         self.indefinite = indefinite
         self.revisionKey = revisionKey; self.visibleFrom = visibleFrom
+        self.plannedEnd = plannedEnd
     }
 
-    private enum CodingKeys: String, CodingKey { case start, end, factor, targetLo, targetHi, indefinite, revisionKey, visibleFrom }
+    private enum CodingKeys: String, CodingKey { case start, end, factor, targetLo, targetHi, indefinite, revisionKey, visibleFrom, plannedEnd }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         start = try c.decode(Date.self, forKey: .start)
@@ -49,6 +55,7 @@ public struct OverrideWindow: Sendable, Codable {
         indefinite = (try? c.decodeIfPresent(Bool.self, forKey: .indefinite)) ?? false
         revisionKey = try c.decodeIfPresent(String.self, forKey: .revisionKey)
         visibleFrom = try c.decodeIfPresent(Date.self, forKey: .visibleFrom)
+        plannedEnd = try c.decodeIfPresent(Date.self, forKey: .plannedEnd)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -61,6 +68,7 @@ public struct OverrideWindow: Sendable, Codable {
         try c.encode(indefinite, forKey: .indefinite)
         try c.encodeIfPresent(revisionKey, forKey: .revisionKey)
         try c.encodeIfPresent(visibleFrom, forKey: .visibleFrom)
+        try c.encodeIfPresent(plannedEnd, forKey: .plannedEnd)
     }
 
     /// The windows as the deployed Loop held them at decision time `t`: a version saved after

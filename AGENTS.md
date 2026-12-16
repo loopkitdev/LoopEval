@@ -39,6 +39,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | trio | `docs/agents/trio.md` | Trio (oref) under LoopEval: oref fidelity on Trio donors, and Loop vs Trio on the same people. |
 | myloop | `docs/agents/myloop.md` | CamAPS FX (Cambridge adaptive MPC, mylife myLoop) as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged on closed-loop outcomes against LoopAlgorithm. |
+| earned | `docs/agents/earned.md` | Earned complexity: the simplest body model and dosing function that reproduce outcomes, each mechanism added only when a decision-relevant statistic fails. |
 | review | `docs/agents/review.md` | Independent check of the other roles' results before they reach Pete: claims, statistics, reproducibility, and faithful replay; finds what to simplify, merge or remove. |
 | project | `docs/agents/project.md` | The project as a whole: keeps the roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to Pete. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role self-checks against; run independently by review. |
@@ -64,6 +65,31 @@ others need — a new analysis module, a CLI flag, a fix in shared code — publ
 the current `main`. If it refuses, `main` moved while you worked — merge it again and retry.
 The invariant it buys is that `main` is a strict superset of every role branch, which is what
 makes "pick it up on the next merge" mean anything.
+
+**What `--ff-only` does *not* catch: carrying someone else's file back a version.** A branch
+that merged `main` an hour ago, then fast-forwards, publishes its hour-old copy of every file
+it didn't touch. `--ff-only` succeeds precisely then, because the stale content is on top. So
+check what you are actually about to publish, not just that the merge is clean:
+
+```bash
+git fetch origin && git merge origin/main      # in your own worktree
+git diff origin/main HEAD --stat               # every file listed must be one you own
+```
+
+Read that `--stat` twice: every file listed must be one you own, **and nothing may be listed
+that you did not deliberately change**. A submodule pointer swept in by `git commit -a` appears
+only as `LoopAlgorithm | 2 +-`, and a deletion of someone else's new code appears as a line
+count beside a file you do own — both pass a casual reading of the first test and fail the
+second.
+
+Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
+have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
+pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
+was writing the standard describing them. A fourth the next day (trio, 2026-12-16): a dirty
+`LoopAlgorithm` pointer in the worktree, on the very push that was correcting a different error.
+**Three of the four were caught by the one-line check and none by a reading of the status** —
+which is the argument for running it rather than looking carefully, since in each case the author
+was already looking carefully, at something else.
 
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
@@ -115,6 +141,52 @@ the lessons file and the commit log are for. Method earns a place only where it 
 how a number must be READ: a definition the reader needs ("a settings change is an
 editing session, hour-collapsed"), or a limit that bounds the claim. The reader wants the
 cohort, not the story of measuring it.
+
+**A lesson about a silent failure records the one-line check that would have caught it.**
+The recurring failure in this project is not a wrong number, it is a *key that looks like the
+key and isn't*: a join, index, sort or lookup that silently matches nothing, or matches the
+wrong thing, and returns output that reads as a good result — so nothing in the output invites
+a check. Vigilance does not fix that, because the failure's whole character is that it looks
+fine. A cheap independent disagreer does: correlating a substituted series against the column
+it was supposed to come from (0.9973 when it worked, 0.22 when it silently missed); `ls -1tr`
+against `ls -1` when a runner's order is mtime and the names are numbers; a screen's own floor
+checked against the quantity it screens for. Each is one line. **So when a lessons entry records
+one of these, it names the guard beside the defect** — which key, which check, what the passing
+and failing values looked like. The reason the family keeps recurring is less that people skip
+the check than that nobody writes down which one-line check guards which silent key (ice's
+observation, 2026-12-16, after seven instances across five authors in one day).
+
+**A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
+read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
+an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
+divergence, in a file it had patched itself that morning — while the plant's low-response kernel was live the whole
+time, added to `bgice` and firing on the arm's own BG after the substitution. `grep low_kernel plant_v3.py` would
+have caught both, in less time than either explanation took to write.) The line without the instance reads as
+advice; with it, as a diagnosis.
+
+**A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
+warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
+little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
+turned from 1.6 % into 31.7 %. Each correction rewarded reaching further, so the fifth error was always going to be
+"the screen now sees too much" — and it would have been, because past ~240 s the band holds 2,076 identical readings
+against 6,391 differing ones and a wider cut counts flat consecutive readings as duplicates. **Nothing in the first
+four would have warned anyone**, since all four pointed the same way. So when several corrections have moved a
+measure in one direction, the next thing to check is the far end of it, which no one has been looking at. **The same
+asymmetry holds for a run of findings of one *kind*:** having twice found a residual's cause upstream in the setup, the
+same author kept testing configurations for three hours after the evidence had stopped pointing there — while the
+signature was in the first morning's output. **A configuration error produces a rate; an event produces a date.** Ten
+of the fifteen worst cycles fell in one 90-minute window and the rest spread thinly over 42 days, which is the shape of
+an event, and the cause was a fifty-minute railed CGM segment (replay, 2026-12-16).
+
+**Write it for a reader with no context, and the wrong object announces itself.** The cheapest
+guard in that family costs nothing and catches the version no check can: of eleven instances in
+two days, the two caught *before* they reached anyone were both caught while writing the thing
+down for someone who had not been in the conversation — a fact moved from a message thread into
+`docs/agents/trio.md`, and a measure's scope restated for a card. Neither was caught by re-reading,
+and neither would have been: inside the thread both phrases were true enough, because everyone
+present already knew which object was meant. So when a claim is about to matter, write the version
+a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
+than in the thread that produced it (trio, 2026-12-16).
 
 ---
 
@@ -233,10 +305,194 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
-- `insulin_hole` / oracle metrics use **future** data — evaluation upper-bounds only,
+- **The CGM 400-ceiling is the floor's mirror and it reaches the *forecast*, not only the level statistics.** A railed
+  segment — eleven consecutive readings at 401.06, fifty minutes where recorded glucose does not move and real glucose
+  does — corrupts anything computed from recent glucose change, and the stream over such a window is otherwise
+  flawless (300 s cadence, no gaps, no duplicates), so nothing about it invites a check. Per-cycle forecast error by
+  time since the last ≥400 reading, 21,997 no-COB cycles on one donor: **< 1 h median 5.72 and 8.0 % over 20 mg/dL;
+  1–3 h 0.87 / 8.3 %; 3–6 h 0.31 / 2.2 %; > 24 h or none 0.28 / 0.36 %** — a **23× enrichment decaying over ~6 h**, and
+  **30 % of that donor's worst surviving cycles sit within 3 h of a rail against 2.1 % of all cycles.** Every pilot
+  donor that rails shows it (20.0×, 14.5×, 3.7×); the three with no railed readings have no cell to compare. **The
+  guard is one line: check `(glucose >= 400).mean()` and the share of cycles within a few hours of such a reading
+  before reading any forecast-fidelity statistic** — a donor at 1 % railed readings carries 2 % of its cycles in the
+  contaminated window and up to a third of its worst ones. Association with the mechanism unestablished (which term
+  carries it, and why replay and field diverge *differently* on identical readings, is not shown); it explained 30 %
+  of one donor's residual, not all; measured on the three pilot donors that rail (replay, 2026-12-16, lesson 15).
+- **A misread input biases a comparison only where the arms don't share it.** Before deciding whether an input error
+  reaches your numbers, ask which side of the boundary the quantity sits on. A **plant** quantity is applied
+  identically to both arms and cancels in the delta — the body ISF's `measuredTDD` can be wrong and the ΔTIR still
+  right. A **controller input** differs between arms by construction, so the same error distorts the delta directly:
+  a candidate scaling its whole dose off the median clock-hour **automatic** delivery (basal plus *automatic* boluses,
+  manual deliberately excluded) made every hand-bolusing person present a small background and so read as low-need,
+  and the loss gradient ran from **+3.92 median ΔTIR in the most-automatic quintile to −0.23 in the least, with the
+  share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
+  other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
+  nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
+- Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.
+- **A stored stat can outlive the code that made it.** Two runs in 2026-12 could not be
+  reproduced: one whose `compact.py` was modified hours after its stats were written, and one
+  whose pinned binary no longer existed on the machine. Both were discovered only when someone
+  tried to re-derive a number already quoted. So for any run whose numbers you expect to quote
+  again: keep the pinned binary (or the commit and the build recipe that yields it), and let the
+  stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
+  the mask policy, source file and sha256 per donor; do the same for anything else a reader would
+  otherwise have to reverse-engineer.
+- **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
+  `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
+  decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
+  from `--nightscout-url` to an export — to pick up its `low_response_trigger.json`, say — also
+  moves the replay off the CGM cadence onto the recorded one. On a Nightscout-path export that
+  grid steps **two or three times per bolusing cycle, 1–5 s apart**: the decision, the enact
+  write, and the post-dose residual. The residual is the `devicestatus` trap above reaching the
+  *cadence* rather than a dose comparison, and it is concentrated on exactly the cycles that
+  dose (ns3, 2026-12: 44 % of steps in the recent era are a repeat of the cycle before, against
+  17 % over the whole export). The general form is the one to carry: **a fix to one input can
+  move a different input**, and the move is attributed to the candidate unless an arm on the
+  uncorrected grid is run beside it.
+- **A guard whose condition can't be evaluated passes silently.** The throttle idiom
+  `while (( $(jobs -r | wc -l) >= PAR )); do wait -n; done` does nothing in a **non-interactive**
+  zsh, where `jobs -r` reports no jobs: every arm launches at once. It was copied between run
+  scripts and broke the workmac concurrency cap (18 at once against a cap of 14), and it was
+  caught from `ps` rather than from the script, because a throttle that never fires looks exactly
+  like a throttle. Use `xargs -P N` for parallelism in a script instead. The general form is the
+  same as "make the empty case a recorded value, not a `continue`": if a guard can read as "no
+  work to wait for" when it means "I can't tell", it will. **The registration version of this is a
+  bar that cannot fail: a predicted outcome the construction guarantees.** A per-person prediction
+  read "g033 and g004 shrink, g006 and g028 barely move" — but the intervention was a `max()`, which
+  returns those two people's own value unchanged, so **"barely move" was an identity rather than a
+  prediction, and the registration's falsifier ("if all four move together it is not this mechanism")
+  could not be evaluated on that arm at all**, because two of the four could not move. **So before
+  registering a prediction, check that each predicted outcome is capable of coming out otherwise** —
+  and if it isn't, say which arm carries the discriminating content. Found by its own author while
+  building the run, and turned into a free harness self-check: the two unchanged arms must come out
+  **bit-identical**, and if they don't the harness is wrong rather than the mechanism. **And run that check at
+  build time, not at registration time**: this flaw was invisible in the prediction's wording and visible in the
+  arm table, where two rows read `0 %`. **Check it per group as well as per arm** — a stratified design can contain a
+  stratum the intervention cannot reach, and **a control group the treatment cannot touch looks exactly like a control
+  group the treatment didn't affect.** Same evening, same author, one level up: a `max()`-based intervention changed
+  **100 % of the bottom quintile and 0 % of the top three**, because those people's measured value already exceeded the
+  floor — so the registered control ("if the top quintile moves, the intervention is doing something else") was again an
+  identity. A real control had to come from the other arm, where that group does change (adaptive, 2026-12-16).
+- **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
+  *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
+  improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
+  structural, not a bug, and it applies to any figure read **at a matched low level**. It does **not** apply to a signed
+  closest-point distance in (TIR, t<54) such as `frontier.lift`, where an arm buying TIR with extra lows moves toward the
+  worse side and its lift goes **more negative** — lift replaced a "TIR gap at matched t<54" for precisely this reason.
+  **Check which construction a figure uses before applying this; the two look alike in a report and behave oppositely.** **The guard is to emit the
+  arm's own t<70 and t<54 beside every delta, with an explicit per-person verdict** — "TIR loss shrank but t<70 rose"
+  when the delta improves and t<70 rises more than ~0.05 pp. **A second form of the same geometry: a large enough change
+  pushes an arm off the top of the dial entirely, and "unplaceable above the dial" is not a shrunken loss** — it is a
+  missing comparison off the bad end, and must print as its own category rather than as a number (adaptive, 2026-12-16).
+  **A point can fail to place off either end, and the two mean opposite things:** off the **aggressive** end it hides a
+  loss (an arm worse than the reference's worst setting); off the **gentle** end it hides an *advantage* (an arm safer
+  than anything the reference offers). oref's unplaceable points are all of the second kind — no oref dial point
+  anywhere exceeds Loop ×1.2's lows — so "unplaceable" there means "gentler than Loop can be", not a concealed cost.
+  **The bootstrap's bracketed share is the cheap instrument for both**: a point placing in 100 % of resamples is
+  interior, one at 60–90 % is the dial's edge wearing a confidence interval. **A distribution of deltas improves when its worst
+  members stop producing a delta at all** — so if a change can push a person from *placed* to *unplaceable*, **the count
+  of migrations is a headline number beside the deltas, not a footnote**, or the loss column gets quieter while those
+  people got worse. **And quoting a range from its endpoints
+  quotes its two weakest numbers** — a published −4.2 to −5.2 narrowed to a robust core of **−4.2 to −4.9 over
+  ×1.0–1.5** once the ends were labelled as the edge of the measurement rather than its range (trio, 2026-12-16).
+- **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
+  *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
+  stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
+  floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
+  anything else is not evidence. Before carrying a screen to a second data path, check that the
+  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
+  `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
+  been written down two months earlier by someone who did not need it; without that number "close pairs differ by
+  0.5" has nothing to be compared against and the bed reads as ambiguous. Four of 2026-12-16's findings turned on
+  the discriminator rather than the measurement — this one, a sub-second screen that could only ever return 0.000 %,
+  a field forecast floored at zero, and a band coefficient that could not move off 1.0 — so **when a screen is
+  built, record the contrast value beside the threshold**, because the next person's bed is the one it will have to
+  separate (replay, 2026-12-16). **A threshold on a separation axis has two failure modes, and the valley between
+  them is usually measurable — so derive it rather than guessing.** Too tight hides the signal: a 60 s duplicate cut
+  missed a donor whose repeats sit 60–150 s apart and reported 1.6 % where the answer was 31.7 %. Too wide
+  manufactures it: past ~240 s the mass is the sampling interval, where 2,076 identical readings sit against 6,391
+  differing ones on flat stretches, so a wider cut counts real readings as duplicates. Split the separations by
+  whether the value repeats and the valley appears — on one donor it ran **60–240 s holding zero pairs of either
+  kind**, which makes the rate identical at every cut in that range and the number derived rather than assumed. The
+  valley is also **per donor, and a histogram pooled over donors cannot show it** — the unaffected majority buries the
+  affected donors' cluster, so pooling 40 donors produced an apparently empty band below 0.5 min while per-donor
+  windows in that same pool run **0.7 to 4.35 min, median 2.45**. The method travels; no constant does (adaptive and
+  ice, 2026-12-16).
+- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
+  inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
+  the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
+  inherited actions are not — so the same substrate that reproduces the field faithfully degrades in proportion to
+  how far the arm travels. **Which stream is frozen differs by harness and has to be checked, not assumed:** a
+  replay counterfactual with no plant person inherits the rescues too (adaptive's ns3 work: on the episodes where
+  the field's rescue is present the candidate's lows run 17.5 min against 13.9, and 65–82 % of the extra time below
+  54 sits in episodes displaced away from a field rescue — an **upper bound** on the artifact, since a floor
+  measured at near-zero divergence can only reduce a displaced share, never raise it); the ICE generator's plant
+  answers its own glucose with a calibrated low-response kernel added to `bgice`, so what is frozen there is the
+  **meal stream**, not the defense. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
+  nearly the field's, lands within **+0.33 t<70** of it; an arm substituting the field's own measured background into
+  the plant reads **t<70 12.52 against the engine's 3.23 on the same ICE and windows**, reproducing **1.6 of the
+  field's 5.5 sub-54 episodes and inventing 23.8**, at 34-minute episodes against 11 and a nadir of 38 against 48.
+  Per person, an arm's mean-glucose divergence from the field correlates **+0.64** with its excess t<70 (+0.48 to
+  +0.60 in the other arms), and that arm sat **13.5 mg/dL** of mean glucose away. So this is an **admission
+  criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
+  arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
+  artifact equally stay sound; no such arm's *level* may be read as the field's.
+
+  **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
+  consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
+  unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). **The inputs were never the obstacle:** on the
+  plant path `counterMgdl[ci]` is the plant's own BG, so a low-response hazard already reads plant CGM, plant-driven
+  trend, controller IOB/COB and night. The blocker is one-way — the engine has no way to put glucose *into* the
+  plant.
+
+  **Open bug, do not rely on this pair:** `--low-response-model` is gated on `candidateCounterfactual` alone, so with
+  `--external-plant` it is **accepted, runs every cycle** (`ClosedLoopSimulator.swift:1795`) **and its delta is
+  silently dropped**, because only `ICEReplayBody.advance` consumes it. An arm passing that pair looks as though it
+  had a low defense and had none. `--high-response-model` had the same hole. **Fixed 2026-12-16: both now refuse the
+  combination**, naming why and what to use instead (found by research while reading the path, fixed by replay).
+  Worst form of the "a guard whose condition can't be evaluated passes silently" family above — not a guard that
+  never fires, but a *model* that runs and goes nowhere.
+
+  **And `--plant-behavior` is not the fix for rescues**, though it is the right door for *entered* behavior:
+  `ExternalPlant.Reply` carries the plant person's `carbs`, `boluses` and `overrides`, and `PlantPerson.receive`
+  (`CandidatePerson.swift:88`) puts them in the **candidate's carb store**, where they become COB the controller
+  doses off. Real rescue carbs are mostly **unlogged** — that premise is what the low-response work rests on — so
+  routing them there hands the controller carbs it should not see and biases the arm the other way. An
+  unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter crosses the
+  boundary. An unannounced channel does exist *inside* a plant — the ICE generator adds its low-response kernel to
+  `bgice` and never to `Reply.carbs` (`plant_v3.py:709–731`), so only announced meals reach the controller — but
+  that is the plant's own doing and nothing the engine can offer.
+  (`--plant-behavior` does usefully **drop** the field's post-burn-in carbs and manual boluses,
+  `CandidatePerson.swift:9–11`, all-or-nothing after burn-in by design — a middle mode would double-count meals with
+  no principled attribution. Note that a generator-side switch can put them back: the measurements above were taken
+  with `--plant-behavior` on the whole time and `PLANT_REAL_MEALS=1` preloading the field's actions into the plant,
+  so **check the harness's own env as well as the engine's flags before concluding a capability is unavailable**.
+  And a candidate reading the *field* trace's ICE, such as `--candidate-ice-rise-boost` or the ISF-boost veto, is
+  reading the wrong body under a plant, `:502–505`.)
+
+  **The half no channel fixes:** the inherited rescue is still *in the background*, ending the field's low at the
+  field's time. Whoever eats in the plant, that stale response has to come out of the background first — offline, in
+  the generator — and the add-back should be **absolute, not difference-form**. TIDEPOOL-3's four-arm test is the
+  warning: half the mechanism was worse than none (subtract-only **+7.5 t<54** against plant truth; standard replay
+  best).
+- **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
+  own record and the HealthKit/`other`-source record through different roundings: the gap between a
+  reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
+  donor and 0.98 on another**, with only 24–32 % of readings inside the observed quantization. So
+  matching a reading to its anchor *by value* does not identify it — recovering the matches needs a
+  tolerance (1 mg/dL recovers 97 % on one donor and 54–66 % elsewhere), which is a hand-picked
+  constant moved from the time axis to the value axis. The other end fails too: values recur, up to
+  **897 times** in one donor's 126-day record, so "nearest in time among value-equal candidates" is
+  not window-free — with hundreds of equal candidates, nearest-in-time does all the work and the
+  window returns as the thing choosing between them, worst where glucose is flattest (32.9 % of ties
+  change the verdict on flat overnight data, against 25.5 % in the most variable tercile). Measured
+  while trying to replace `ANCHOR_MATCH_MS` (replay, 2026-12-16, TIDEPOOL-317); the conclusion is
+  **value-identification rules are ruled out as a family**, not one variant, so the constant is
+  carried in the open with its measurement rather than replaced.
 
 ## Repo map
 

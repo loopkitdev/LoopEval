@@ -418,9 +418,9 @@ def outcome_metrics(bg_arr: np.ndarray) -> dict:
     return {
         "n": int(bg.size),
         "mean_bg": float(bg.mean()),
-        "tir_70_180": float(((bg >= 70) & (bg < 180)).mean()),
+        "tir_70_180": float(((bg >= 70) & (bg <= 180)).mean()),
         "t_below_70": float((bg < 70).mean()),
         "t_below_54": float((bg < 54).mean()),
-        "t_above_180": float((bg >= 180).mean()),
-        "t_above_250": float((bg >= 250).mean()),
+        "t_above_180": float((bg > 180).mean()),
+        "t_above_250": float((bg > 250).mean()),
     }
