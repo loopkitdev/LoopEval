@@ -419,13 +419,16 @@ legs ran **0–95 % late** against the Loop legs' **0–18 %**, costing one dono
 numbers rather than only the n. sw12's field Trio TIR is 74.58 over its 81 complete field days and
 **65.81** over the 4 days its arm could score: the days whose uploads behaved are not the days whose
 glucose behaved. That 8.8-point gap flips the cohort's field mean from **+1.14 to −0.34** between a
-field delta on each period's own days and one on the shared mask.
+field delta measured over all of each period's own complete field days and one measured only over
+the days the replay arms could actually score.
 
 Which forces the construction, and the reason this is not a cut: **the field side of a correlation
 must name the same days as the replay side**, or the join is between two populations — AGENTS.md's
 two-party rule, reached from the mask rather than from the units. Report both, because they answer
-different questions: own-days is the better estimate of what happened to the person, shared-mask is
-the only one comparable with a thinned replay leg. Neither is the honest one alone.
+different questions. The field delta over all of the person's complete field days is the better
+estimate of what actually happened to them; the one restricted to the days the replay could score
+is the only one comparable with a thinned replay leg, and it is noisier because it rests on fewer
+days. Neither is the honest one alone.
 
 **Corrected 2026-12-16 — which gate stops the step, because the wrong answer implies the wrong
 fix.** This entry first said `--cgm-stale-guard-min 5` was what blocked the overnight cycles. It is
