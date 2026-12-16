@@ -379,7 +379,10 @@ disturbances.
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
-  structural, not a bug, and it applies to every lift-at-equal-lows figure in the project. **The guard is to emit the
+  structural, not a bug, and it applies to any figure read **at a matched low level**. It does **not** apply to a signed
+  closest-point distance in (TIR, t<54) such as `frontier.lift`, where an arm buying TIR with extra lows moves toward the
+  worse side and its lift goes **more negative** — lift replaced a "TIR gap at matched t<54" for precisely this reason.
+  **Check which construction a figure uses before applying this; the two look alike in a report and behave oppositely.** **The guard is to emit the
   arm's own t<70 and t<54 beside every delta, with an explicit per-person verdict** — "TIR loss shrank but t<70 rose"
   when the delta improves and t<70 rises more than ~0.05 pp. **A second form of the same geometry: a large enough change
   pushes an arm off the top of the dial entirely, and "unplaceable above the dial" is not a shrunken loss** — it is a
