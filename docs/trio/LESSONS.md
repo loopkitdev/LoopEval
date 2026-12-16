@@ -237,3 +237,38 @@ Two things to do, in this order:
 This is the frozen-code-per-batch rule arriving from the other direction: that rule stops a *shared
 checkout* changing under a batch, and says nothing about the author changing the runner's own script
 under it. Cost here was ~70 s, because the patch happened to be two arms in.
+
+## 11. A column named `tir` that holds a count, and the delta that hides it (2026-12-16)
+
+The switcher scorer read per-person field TIR from `per_user_day.csv`, whose producer writes
+`SUM(CASE WHEN bg BETWEEN 70 AND 180 THEN 1 ELSE 0 END) tir` — **counts of 5-minute CGM buckets, in
+columns named `tir`, `t70`, `t54` as though they were percentages.** The scorer averaged them as
+percentages and differenced them against the replay's genuine percentages.
+
+**The level convicted it and the delta would not have.** `field_loop` printed 145–268, impossible for
+a TIR, which is what prompted the check. The per-person **deltas** from the same wrong numbers were
++15.68, −13.20, +11.03, −14.83 — an entirely ordinary-looking spread of TIR changes. A per-person
+agreement table naturally prints deltas; had it printed only those, there was nothing to notice. This
+is the **mirror of the matched-lows clause**: there the delta is the safe figure and the level
+misleads, here the level is the disagreer and the delta conceals. **So which of level and delta can
+convict a unit error is a property of the error, not a general rule, and it is worth asking which way
+round a given table sits.**
+
+**It is not a constant rescale, which is why it reaches `r` and not only the bias.** `n` varies
+202–288 per day, so count → percent is a per-day factor: the calibration leg would have been wrong
+outright, and the ranking leg **subtly** wrong, which is worse. Fix: `tir_pct = 100 * tir / n`
+computed once, with the unit in the name.
+
+**Guard, and it is the cheap one: in a per-day CGM table, say in the column name whether a column is
+a count or a percentage.** `tir` is the name of a percentage everywhere else in this project.
+
+**What found it was dry-running the scorer against 8 of 78 finished arms**, three hours after learning
+*smoke-test before submitting, not after* from killing job 812. A scorer run on 8 arms costs seconds
+and tells you what a run on 78 would tell you two hours later. **The previously published field
+number was checked rather than assumed**: corrected per-person deltas mean **+1.14** against the
+**+1.28 [−0.39, +2.92]** reported earlier from the same CSV, the gap being the day mask — so the bug
+was fresh in the scorer and had not reached the registration or any card.
+
+Fourth unit mismatch in the project in one day and the second in this file family, after a coverage
+screen comparing CGM **rows** against a mask's **buckets**. Both in per-day CGM tables, both counts
+meeting percentages, both failing in the direction that reports health.
