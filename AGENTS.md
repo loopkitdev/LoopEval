@@ -600,6 +600,22 @@ disturbances.
   arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
   artifact equally stay sound; no such arm's *level* may be read as the field's.
 
+  **But a distance test on the centre admits a TIR level and never a low-side level, because the tail can be wrong at
+  zero divergence.** Two bodies on identical commands — same pool, window, 86 donors, controller flags, arms and
+  engine binary, both legs scored on the shared clean field steps — agree on **mean glucose to 0.03 mg/dL (152.12
+  against 152.09)** with per-person divergence unbiased (mean 0.03, **SD 6.74**), and the one body still runs **2.2×
+  the time below 70 (4.31 against 1.97) and 7× the time below 54 (2.35 against 0.34)**, at **+2.34 t<70** per person
+  and lower TIR for **88 %** of people. The hazard is that the criterion *passes*: an arm sitting on the centre
+  satisfies it, and **its passing reads as "levels are readable here", so a low-side level gets quoted with this
+  clause cited in support.** The per-person correlation is what makes it a rule rather than one plant's property —
+  **+0.64, +0.62 and −0.70 signed across three measurements on unrelated bodies and substrates.** **Two limits travel
+  with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
+  other runs its low-response trigger), so the **magnitude is an upper bound on what a missing defense costs**, not an
+  isolated measurement of it. And the legs cover slightly different instants by nature, so everything above is on the
+  shared-step intersection; scoring each leg on its own samples moved TIR by 1.6. The aggregation does not carry it:
+  sample-weighting instead of per-person averaging gives 2.3× and 7.7× (earned and ice, 2026-12-16, re-derived from
+  `paired.csv` by project).
+
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
   unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). **The inputs were never the obstacle:** on the
