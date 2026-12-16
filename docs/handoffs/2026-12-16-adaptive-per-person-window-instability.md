@@ -34,8 +34,34 @@ Rescoring the current traces over the old window reproduces the old run's number
 −0.35 against its −0.95, −0.40 against its −0.18). Nothing was broken and nothing was fixed; the two runs
 scored different days. A separate control — the deployed dial rebuilt on the uncollapsed decision grid, so
 the comparison is raw-against-raw and collapsed-against-collapsed — puts the decision-cadence contribution
-between **−0.07 and +1.51** across three arms, sign-varying and arm-dependent, which is its own reason not
-to quote a single cadence number either.
+between **−0.07 and +1.51** across three arms, sign-varying and arm-dependent.
+
+## The cadence is not a nuisance offset: it interacts with the dial
+
+| candidate scale | on the collapsed grid | on the raw grid | difference |
+|---|---|---|---|
+| ad_s090 | +2.19 | +0.68 | +1.51 |
+| ad_s100 | +1.47 | +1.24 | +0.22 |
+| ad_s110 | +1.56 | +1.62 | −0.07 |
+
+On the raw grid ΔTIR increases monotonically with the candidate's scale; on the collapsed grid it does not,
+and the best arm changes — ad_s090 on one grid, ad_s110 on the other. **The two grids disagree about which
+setting is best, not merely by how much.**
+
+So the consequence is stronger than "don't quote a cadence number": **no cadence correction can be applied
+to a sweep at all.** A nuisance offset can be corrected for; an interaction cannot, because any single
+correction factor is right at one point of the dial and wrong everywhere else. A scored comparison is run
+on the grid it will be read on, or it is not comparable. This bears on every role that has scored a dial
+against an export's recorded decision cadence.
+
+## Consistency, not magnitude, separates a cause from a confound
+
+The two candidate explanations for the sign change were not told apart by size. The window effect is
+**+1.22 to +1.62 and one-signed on all four arms**; the cadence effect is **−0.07 to +1.51 and changes sign
+across three neighbouring arms**. The cadence term is the larger of the two at its maximum. A large effect
+that changes sign between adjacent arms of the same sweep is evidence that the decomposition is unstable,
+not that the term is important — adjacent arms differ by one step of a smooth parameter and a real mechanism
+does not reverse across one step. Reach for consistency across the sweep before magnitude.
 
 It is **not** specific to ns3 or to Loop Adaptive. It is a property of estimating a per-person effect from a
 replay of one person's weeks: the quantity has a standard error over windows that is comparable to the
