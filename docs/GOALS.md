@@ -142,7 +142,10 @@ burden condition so it can't be met by helping announcers alone.
   carry its inputs rather than its result.** Every one of the day's frame errors — three denominators from one role
   in an afternoon, plus the window-derived parameters two others spent the day on — was a number correct in the frame
   it was computed in, carried into a frame where it was not. The role whose figures held had not been more careful;
-  it had computed each one at the point of use, so there was no opportunity to carry it (adaptive, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  it had computed each one at the point of use, so there was no opportunity to carry it. **And a carried number can
+  point the wrong way, not merely be the wrong size:** the same CGM-duplication artifact read −1.02 and −1.08 TIR on
+  the two windows that consume it and **+0.27 on the whole export**, so anyone deflating a scored-window estimate by
+  the export-wide rate would have corrected in the opposite direction (adaptive, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
   insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
   insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
   have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
