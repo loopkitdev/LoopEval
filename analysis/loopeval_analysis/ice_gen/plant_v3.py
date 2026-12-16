@@ -48,6 +48,25 @@ from .model_v3 import ICEGenV3
 from .model_v3j import ICEGenV3J, ICEGenV3K
 from .model_v3m import ICEGenV3M, ICEGenV3M3, ICEGenV3M4, ICEGenV3M5, ICEGenV3M6, ICEGenV3M7, ICEGenV3M8, ICEGenV3M9, ICEGenV3M10, ICEGenV3M11, ICEGenV3M12, ICEGenV3M13, ICEGenV3M14, ICEGenV3M15, ICEGenV3M16, ICEGenV3M17, ICEGenV3M18, ICEGenV3M19, ICEGenV3M20, ICEGenV3M21, ICEGenV3M22, ICEGenV3M23, ICEGenV3M24
 from .model_v4 import ICEGenV4, ICEGenV4R
+
+# ---- the architecture table: ONE copy of the order, flags derived from it ----------------------
+# Capabilities accrete along the chain - each of the four membership tuples this replaced was "this
+# architecture or any later one" - so a flag is a threshold into ARCH_CLASSES rather than a list to
+# re-type. Every class declares its own `arch` (asserted below, 27 of 27 as of 2026-12-16); ICEGenV3
+# declares none, because a plain-v3 checkpoint carries no `arch` key at all - it is the one
+# legitimate user of the old silent default (ice LESSONS 305, review TIDEPOOL-336).
+ARCH_CLASSES = (ICEGenV3J, ICEGenV3K, ICEGenV3M, ICEGenV3M3, ICEGenV3M4, ICEGenV3M5, ICEGenV3M6,
+                ICEGenV3M7, ICEGenV3M8, ICEGenV3M9, ICEGenV3M10, ICEGenV3M11, ICEGenV3M12,
+                ICEGenV3M13, ICEGenV3M14, ICEGenV3M15, ICEGenV3M16, ICEGenV3M17, ICEGenV3M18,
+                ICEGenV3M19, ICEGenV3M20, ICEGenV3M21, ICEGenV3M22, ICEGenV3M23, ICEGenV3M24,
+                ICEGenV4, ICEGenV4R)
+NET = {c.arch: c for c in ARCH_CLASSES}
+NET["v3"] = ICEGenV3
+ARCH_ORDER = {c.arch: i for i, c in enumerate(ARCH_CLASSES)}
+# Documents an invariant; it passes today and is here so a renamed class cannot quietly desync the
+# key from the attribute. It is not catching a known defect.
+assert not [k for k, c in NET.items() if k != "v3" and getattr(c, "arch", None) != k], \
+    "generator class declares an arch that is not its loader key"
 from . import dataset_v3m3 as D3M3
 from . import dataset_v3m as D3M
 from .noise import LevelNoise
@@ -224,10 +243,22 @@ class PlantV3:
         hk = ck.get("calib_high_kernel")   # the same after each crossing above 250 (calibrate_low_kernel.py HIGH=1)
         self.high_kernel = np.asarray(hk["k"], float) * float(os.environ.get("PLANT_HIGH_KERNEL_SCALE", "1")) if hk else None
         self.hk_thr = float((hk or {}).get("thr", 250.0)); self.hk_ref = pd.Timedelta(minutes=(hk or {}).get("ref_min", 120)); self.hk_t = None
-        Net = {"v3j": ICEGenV3J, "v3k": ICEGenV3K, "v3m": ICEGenV3M, "v3m3": ICEGenV3M3, "v3m4": ICEGenV3M4, "v3m5": ICEGenV3M5, "v3m6": ICEGenV3M6, "v3m7": ICEGenV3M7, "v3m8": ICEGenV3M8, "v3m9": ICEGenV3M9, "v3m10": ICEGenV3M10, "v3m11": ICEGenV3M11, "v3m12": ICEGenV3M12, "v3m13": ICEGenV3M13, "v3m14": ICEGenV3M14, "v3m15": ICEGenV3M15, "v3m16": ICEGenV3M16, "v3m17": ICEGenV3M17, "v3m18": ICEGenV3M18, "v3m19": ICEGenV3M19, "v3m20": ICEGenV3M20, "v3m21": ICEGenV3M21, "v3m22": ICEGenV3M22, "v3m23": ICEGenV3M23, "v3m24": ICEGenV3M24, "v4": ICEGenV4, "v4r": ICEGenV4R}.get(ck.get("arch"), ICEGenV3)
-        self.v3m = ck.get("arch") in ("v3m", "v3m3", "v3m4", "v3m5", "v3m6", "v3m7", "v3m8", "v3m9", "v3m10", "v3m11", "v3m12", "v3m13", "v3m14", "v3m15", "v3m16", "v3m17", "v3m18", "v3m19", "v3m20", "v3m21", "v3m22", "v3m23", "v3m24", "v4", "v4r"); self.v3m3 = ck.get("arch") in ("v3m3", "v3m4", "v3m5", "v3m6", "v3m7", "v3m8", "v3m9", "v3m10", "v3m11", "v3m12", "v3m13", "v3m14", "v3m15", "v3m16", "v3m17", "v3m18", "v3m19", "v3m20", "v3m21", "v3m22", "v3m23", "v3m24", "v4", "v4r")
-        self.v4 = ck.get("arch") in ("v4", "v4r")     # entries and boluses drawn as their own events (dataset_v3m)
-        self.net = (Net(len(ck["features"]), len(ck["people"]), features=list(ck["features"])) if ck.get("arch") in ("v3m9", "v3m10", "v3m11", "v3m12", "v3m13", "v3m14", "v3m15", "v3m16", "v3m17", "v3m18", "v3m19", "v3m20", "v3m21", "v3m22", "v3m23", "v3m24", "v4", "v4r") else Net(len(ck["features"]), len(ck["people"])))
+        # An UNRECOGNIZED arch used to fall through to ICEGenV3 - a different model family, with every
+        # capability flag then False and no `features=` kwarg, and nothing said so. Raise instead; the
+        # default survives only for a checkpoint with no arch key, which is what plain v3 looks like.
+        arch = ck.get("arch")
+        if arch is None:
+            arch = "v3"
+            print("ICE plant: checkpoint carries no 'arch' key -> loading ICEGenV3", flush=True)
+        elif arch not in NET:
+            raise ValueError(f"unknown generator arch {arch!r} (known: {sorted(NET)}). The trainer "
+                             "that writes this key lives outside the repo, so a new architecture has "
+                             "to be added to ARCH_CLASSES before its checkpoints can load.")
+        Net, _i = NET[arch], ARCH_ORDER.get(arch, -1)
+        self.v3m, self.v3m3 = _i >= ARCH_ORDER["v3m"], _i >= ARCH_ORDER["v3m3"]
+        self.v4 = _i >= ARCH_ORDER["v4"]     # entries and boluses drawn as their own events (dataset_v3m)
+        self.net = (Net(len(ck["features"]), len(ck["people"]), features=list(ck["features"]))
+                    if _i >= ARCH_ORDER["v3m9"] else Net(len(ck["features"]), len(ck["people"])))
         self.net.load_state_dict(ck["state"]); self.net.eval()
         self.features = list(ck["features"]); self.F = {f: i for i, f in enumerate(self.features)}
         self.drop = list(ck.get("drop", []))
