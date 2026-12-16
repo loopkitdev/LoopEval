@@ -303,8 +303,31 @@ search is a measurement and its filters are its resolution.
 **Guard: put a known positive in the scan.** I caught it only because I could name two consumers and
 they were absent from the result. A scan over a corpus you cannot enumerate needs a case you know it
 must return; if it comes back without that case, the scan is broken rather than the corpus empty.
-**And for a rename, the enumerable list beats the search** — the consumers were the three I could
-name, not the three a grep found.
+
+**Amended an hour later by the same episode, which falsified the line I first wrote here.** I had
+concluded *"for a rename, the enumerable list beats the search — the consumers were the three I could
+name, not the three a grep found."* **Then the abandoned exhaustive grep finished and returned six, in
+two run directories.** My enumeration had missed an entire later field run
+(`runs/2026-11-24-trio-vs-loop-field`, with its own `pull_days.py`, its own `per_user_day.csv` and
+three more consumers) because I had forgotten it existed. **Both instruments failed, in opposite
+directions and for opposite reasons** — the filtered search excluded what it could have found, and my
+memory could not enumerate what it had never indexed. So the guard is not "prefer enumeration": it is
+**use both and reconcile them, because each one's blind spot is the other's coverage**, and the
+disagreement is the finding. The known-positive check is what makes the search's half trustworthy;
+nothing makes memory's half trustworthy, which is the stronger half of the lesson and the opposite of
+what I first wrote.
+
+(Outcome: all six consumers convert correctly — `did.py:6`, `behavior.py:10`, `compare.py:8`,
+`switchers.py:7`, with `tdd.py` joining on the column and never reading it — so no published number
+was ever affected, and the scorer was the only offender.)
+
+**And a cost that showed up immediately: editing working historical code is not free.** A purely
+cosmetic comment appended to `tdd.py` ran past the end of a continued line and left a `SyntaxError`,
+caught only because the rename made me re-run it. I had re-run `did.py` after patching and not
+`tdd.py` — the same rule applied to one of two consumers. That is why the November run was **annotated
+rather than renamed** (`COLUMN_UNITS.md` in both directories, recording that the corpus is knowingly
+inconsistent): where every consumer is already correct, the scripts are the record of how a published
+number was produced, and a rename buys nothing a note cannot.
 
 Corollary on the rename itself: **rename the artifact the consumer reads, not only the producer.** The
 column names were fixed in `pull_days.py` *and* in the existing CSV's header, because fixing only the
