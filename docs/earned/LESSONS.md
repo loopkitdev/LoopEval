@@ -342,11 +342,26 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     the operating level showing up as a defense fault — which is what the same binning found on ice's generator,
     where at matched level the low excess fell to +0.07 t<70.
 
-    **So the mechanism the body is missing acts before the crossing**: a fall-conditioned brake in the band
-    above 70, not a response triggered by the crossing itself. That is consistent with the project's
-    anticipatory-defense finding (low-side action starting well above 70) and it is the next rung's target by
-    this role's rule — the smallest mechanism to try is a level-and-slope-conditioned pull active in 70–90,
-    against the kernel it would partly replace. The ablation question comes with it: if the brake earns its
-    place, the post-crossing kernel may not.
+    **The force is not missing from this body — it is displaced.** Above 90 the plain replay rung carries 96%
+    of the field's restoring slope (−0.221 against −0.230 mg/dL of next-30-min change per mg/dL of current BG,
+    bands 90–250) and at 180–250 it is slightly stronger (−29.0 against −28.7); the whole deficit is the bottom
+    band. That arm has no glucose-feedback term at all, so it cannot be generating that force: it is replaying
+    **measured ICE, which already contains the person's own glucose effectiveness at the times it happened**.
+    The regulation is inherited from the record rather than modeled, which predicts exactly this failure — as
+    the model's trajectory leaves the field's, an inherited response lands at the wrong moments, and it bites
+    hardest at the bottom where the response is largest and most state-dependent. So the repair is to make the
+    regulation a function of the **model's own state** rather than the record's clock, which is what the `_k`
+    and `_j` pulls are for and why the plain replay rung looks respectable above 90 without them.
+    (ice's generator fails the same cell with the opposite anatomy: its restoring slope is −0.15 against its
+    field's −0.29 across *every* band, from a term, glucose effectiveness, that is absent — `ge_sg = 0`.)
+
+    **The pulls as currently set are 2.3× too strong, which is why they prevented lows instead of ending them.**
+    Same cell, same states: `Rgl_k20_j40` gives **+24.0** at 70–90 against the field's +10.6, **+11.4** at 90–110
+    against the field's −1.6, and −2.2 at 110–140 against −10.3 — a restoring force that is wrong in strength
+    and in extent, and the direct explanation of its 65% drop in episode count. Interpolating between `Rgl`
+    (+7.6) and `Rgl_k20_j40` (+24.0) puts the strength that would match the field near **a fifth** of `k20_j40`.
+    That is the next rung's target: the smallest state-dependent pull that reaches +10.6 at 70–90 while leaving
+    110–250 unchanged, with the ablation beside it — if the pull earns its place, the post-crossing kernel may
+    not (simbox job 812).
 
     Evidence: `runs/2026-12-16-earned-rvse/` (`incr.py`, `brake.py`, `descent.py`).
