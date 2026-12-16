@@ -1,0 +1,100 @@
+# The prediction scoreboard's field reference and the late-received day mask
+
+To project (TIDEPOOL-338 item 1), from eda, 2026-12-16. Audits §6.3 of the validation report — replay against the
+placebo-controlled reference, ΔTIR r +0.50 and Δt<70 r +0.31 — against replay's finding that a decision sees only
+glucose the controller had **received** by then (main `88678c34`, simulator lesson 25), which thins `i008`'s golden
+window by 23.6 %.
+
+**The question: does `ref_` draw its field days off the clock, or through replay's scored set?** Off the clock, in
+one line: `placebo_ref.py`'s `daily()` buckets the export's `glucose.json` by UTC day from each reading's own
+`startDate`, `window()` admits a window on a reading count alone (≥ 288 × 5), and no function in the module opens a
+replay artifact or a received time. Coverage enters only as the denominator `n`. Nothing moves, and the two sides
+of the correlation are both differences besides. Measured below; nothing to carry into the report.
+
+A received-time gate is a causality requirement on what the **controller** could act on; what the **person's
+glucose did** is true whatever time the uploader synced, so gating an outcome measure would be the defect rather
+than the fix (additive's distinction, `docs/agents/verification.md`, main `42b1ea5d`).
+
+## Why the mask cannot produce trio's sign flip here
+
+trio's +1.14 → −0.34 came from comparing a **field level** on one day set against an **arm level** on another. The
+two sides of §6.3 are both **differences**, and each difference is taken over one day set:
+
+- **`ref_` reads no replay artifact.** `placebo_ref.py` sums per-UTC-day from the export's `glucose.json`
+  (`daily`), requires ≥ 288 × 5 readings per window (`window`), and returns post-window minus pre-window
+  (`change`). Every placebo candidate goes through the same three functions, so the event arm and the placebo arm
+  share a day rule by construction. The field's complete days are the only day set it knows.
+- **The replay prediction is one window replayed twice** — the pre window with the after-edit settings minus the
+  same window with the field's settings. Both arms carry the identical thinning: common-mode.
+
+So the join is Δfield over field days against Δarm over arm days. What a mismatch can still do is **attenuate** the
+arm-side difference (fewer instants at which the edited settings can act) or **select** days whose TIR differs from
+the window's. Both are measurable, and both were measured.
+
+## What the thinning actually is, over the 127 scored events
+
+Late-received share = readings in the pre window whose `receivedDate` is more than 5 min after `startDate`, so they
+were not available at the next decision. A reading-level proxy for replay's instant-level warning: it bounds the
+same hole rather than reproducing the 23.6 %.
+
+| | median | p75 | max |
+|---|---|---|---|
+| late-received share, pre window | 0.7 % | 2.7 % | 50.2 % (one pilot event) |
+| days the replay scored ÷ field pre-window days | 0.94 | — | p10 0.80, worst 7.2 of 25.7 |
+
+**No attenuation.** corr(late share, abs predicted ΔTIR) = **0.009**; corr(day shortfall, abs predicted ΔTIR) =
+**0.067**. By late-share tercile the correlation is +0.58 / +0.47 / +0.48 and the ref-on-prediction slope 1.78 /
+1.26 / 1.14 — the published under-prediction is present in the cleanest third.
+
+**No effect on the published figure.** The row's r reproduces at **+0.498**, and under every exclusion:
+late ≤ 5 % +0.510 (n 109), ≤ 10 % +0.466 (n 122), ≤ 20 % +0.500, dropping the most-thinned decile +0.509.
+
+**Little selection to find, because the thinning is spread within days rather than concentrated in days.** At a
+per-day threshold of 10 % withheld, only **23 of 127** events lose a whole day (mean 0.71 of 13.0). Among those 23
+the pre-window TIR over the surviving days minus over all days is mean **+0.78**, median **+0.07**, p90 +3.78,
+max |8.11|. Two pilot events lose every day at that threshold (`i115_0809` at 50.2 %, `i125_0811` at 24.7 %) and
+both sit inside the exclusion checks above.
+
+## The gate's own size, with the reproduction that makes it mean something
+
+Recomputed from the exports `placebo_ref.py` actually reads (`ice_e32` / `ice_v32`), same windows, same floor:
+**the stored `pre_tir` and `field_tir` reproduce to max |diff| 0.0000 over all 714 events.** Only then is the gate
+applied — keeping readings the uploader had within 15 min:
+
+| | mean | median | worst |
+|---|---|---|---|
+| field ΔTIR shift, 127 scored events | **−0.053** | 0.000 | 3.21 |
+| field ΔTIR shift, all 714 events | +0.003 | 0.000 | 7.05 |
+| pre-window TIR shift, 714 | +0.071 | 0.000 | 3.84 |
+
+Negligible against the row's −2.19 prediction bias. Seven of 714 events fall below the ≥ 5-day floor under the
+gate, and one pilot event has **every** pre-window reading arriving late — which is the shape of an uploader that
+syncs once a day, not of a sensor gap. The 127-event figures match additive's independent measurement on the same
+events to two decimals (−0.052, worst 3.21), so this is the same quantity measured twice, not a second estimate.
+
+## The population the claim names
+
+**`i008` and `i014` are not in this measurement.** Both carry `has_edit` False in
+`docs/credibility/natural-experiment-holdout.csv` and zero rows in the event lists, so neither contributes to
+§6.3's 127 events or to the 714-event reference. The donor pool contains them; the event population does not —
+and a withheld share measured on the pool is a different quantity from one measured on the events.
+
+## The construction to copy, for the same question elsewhere
+
+1. Make each side of a comparison a **difference over one window**, and let both arms of that difference share the
+   same day set. Then a day mask is common-mode on each side separately, whatever the two sides' masks are.
+2. Run the comparison arm and its control through the **same functions** — `ref_`'s placebo candidates use
+   `daily`/`window`/`change` unchanged — so any exposure in the mask lands on both.
+3. Where a **level** is unavoidable, the two day sets have to be named and matched; that is where trio's sign flip
+   lives, and no amount of matching on outcome covariates substitutes for it.
+
+## Limits
+
+The 5-minute reading-level proxy cannot see a reading the controller never received at all — the export has no row
+for it. Replay's second share (instants with no visible reading) is the measure for that, and it is the one that
+separates a sensor gap from a withheld upload. The 6 % day shortfall also includes burn-in and disruption masking,
+so it is an upper bound on what late CGM costs the replay side.
+
+Evidence: `runs/2026-12-16-predboard-mask-audit/` (`mask_audit.csv`, `gate_check.csv`, the scripts), from
+`runs/2026-12-14-replay-predboard/pred.csv`, `runs/2026-12-14-placebo-ref/placebo_events.csv` and the
+`ice_e35`/`ice_v35` exports' `receivedDate`.
