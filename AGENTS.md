@@ -478,6 +478,21 @@ disturbances.
   **100 % of the bottom quintile and 0 % of the top three**, because those people's measured value already exceeded the
   floor — so the registered control ("if the top quintile moves, the intervention is doing something else") was again an
   identity. A real control had to come from the other arm, where that group does change (adaptive, 2026-12-16).
+- **The nearer miss: a bar the null mechanism passes.** The clause above asks whether each predicted outcome is
+  *capable* of coming out otherwise. This one was, and still told us nothing, because **the thing that would produce
+  it anyway was never named as the alternative.** C75 registered "the candidate passes if its one setting is higher
+  than the baseline's and no binding group's own placement falls". The candidate's setting came out higher on both
+  beds — **×1.008 against ×0.968, and ×0.992 against ×0.956 — so it passed the registered bar**, while its lift
+  against the baseline's own needs dial was **−0.03 at every interior dial point on both beds**: it exchanges TIR
+  for lows at a slightly worse rate than the dial already offers. Placing higher is exactly what moving up the needs
+  dial achieves, so **a pure dial move satisfies that bar by construction** and the criterion could not separate a
+  mechanism from a dial. **So the step to add before registering is: say what the null mechanism would do to your
+  bar, and if it would pass it, the bar is not the test** — then name the discriminating measurement in the
+  registration, on the axis the claim is about (here `frontier.lift` on t<70 against the baseline's own dial, both
+  arms swept, which satisfies the one-dial rule). The second instance of this candidate shape in the project (the
+  slow-RC one-signed feed, C38/E51) and the first with the exchange rate measured, which is what makes it a decided
+  negative rather than an open question. **And the reporting half: when the discriminating measurement was added
+  after the results, the entry says so rather than presenting it as the plan** (algo and project, 2026-12-16).
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
