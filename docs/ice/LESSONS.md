@@ -5229,3 +5229,30 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     impossibility**: a matched centre does not admit a low-side level and does not forbid one either, and a faithful
     body matches both. My broken-tail cell is n=8 against the anchor's n=90, so earned's 86-donor instance leads and
     mine corroborates.
+
+    **Correction to this entry, from reading the fitter instead of the numbers.** Above I called the kernel's negative
+    late phase a candidate mechanism for too-weak defense, and tested whether it was an averaging artifact over
+    recovered windows (it is not: field ICE over 65-180 min is **75.6 still-low / 73.6 mid / 77.6 recovered**,
+    corr(BG at 65 min, late ICE) **+0.05**, though 66% of crossings have indeed recovered by then, so earned's
+    compositional premise was right and its consequence does not follow). I then measured the field's post-crossing
+    excess over each donor's own mean clean ICE - **+28.7 mg/dL/h over 0-65 min and +6.6 over 65-180**, positive in
+    72% of donors - and was about to report that the kernel is negative where the field is positive, i.e. a sign error
+    worth 14-22 mg/dL/h of missing defense.
+
+    **`calibrate_low_kernel.py` says it is not an excess over any baseline. The kernel is `field minus GENERATED`,
+    event-averaged, median over donors.** So a negative late phase means **the generator's own post-crossing ICE runs
+    ABOVE the field's over 65-180 min, and the kernel pulls it down.** Not a missing defense - a corrected overshoot,
+    correctly signed. My baseline comparison measured a different quantity than the kernel is, and "the kernel is
+    negative where the field is positive" would have been the increment-versus-level error I had warned earned about
+    in the same conversation, two hours earlier, in the same term.
+
+    **The consequence is for anyone else's body, and it is the reason this matters beyond the correction.** The kernel
+    is **not a transferable low response**. It is a difference term specific to the generator it was fitted against,
+    and it carries that generator's late overshoot inside it. A plant with no low-side mechanism that adopts it would
+    subtract a correction for an overshoot it does not have - taking away defense that was never there, late in the
+    episode, which is precisely where such a body's lows already run long. Told to earned before job 811 ran on it.
+
+    Two further properties of the fit worth recording while it is open: `k = k + prev["k"]` makes the shipped kernel a
+    **cumulative sum over calibration rounds**, so no single value reads as "the field's response"; and the tail is
+    zeroed only after |k| first falls within 3 mg/dL/h of zero past 60 min, which with values of -7.7 and -12.1 does
+    not fire where one might assume.
