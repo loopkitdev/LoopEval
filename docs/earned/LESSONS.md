@@ -304,3 +304,36 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     `Rgl` lifts **−10.31** against `E`'s −3.14 at matched t<70, so lesson 20's warning stands for the kernel
     body too. Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `tail.py`, `surv.py`, `verdict.py`,
     `REGISTERED.md`, `episodes.csv`, `survival.csv`, `profile.csv`).
+
+22. **The body's extra lows are a missing brake in the 70–90 band on a fast fall, not a wider increment
+    distribution and not a weak response after the crossing (2026-12-16; job 811's logs, 86 donors, gr2 ×1.00,
+    shared grid; `incr.py`, `brake.py`).** Lesson 21's descent finding localizes to one cell.
+
+    **It is not general volatility.** The 30-min BG change over every clean step, 422,501 spans, is the field's
+    on every body: SD 26.5 field / 26.6 `E` / 26.8 `Rg` / 27.8 `Rgl`; p1 −70.0 / −70.4 / −69.5 / −70.1; share
+    below −40 mg/dL 5.78% / 5.76% / 5.74% / 5.94%. A body whose falls were larger would show here and does not.
+
+    **It is a conditional failure, and the condition is "already falling fast, now in 70–90".** Mean next-30-min
+    BG change given the previous 30 min fell ≥ 30 mg/dL:
+
+    | Current BG | field | `E` | `Rg` | `Rgl` |
+    |---|---|---|---|---|
+    | 70–90 | **+10.9** | +11.0 | **+5.5** | +9.1 |
+    | 90–110 | −2.0 | −2.0 | −3.0 | −2.7 |
+    | 110–140 | −10.3 | −11.1 | −11.6 | −11.6 |
+    | 140–180 | −18.7 | −18.8 | −19.4 | −19.4 |
+    | 180–250 | −28.6 | −28.9 | −28.7 | −28.6 |
+
+    Above 90 the four agree within about 1 mg/dL per half hour. In 70–90 on a fast fall **the field and the
+    engine body arrest and reverse it (+10.9, +11.0) while the plant manages +5.5** — half the brake — and the
+    low-response kernel recovers most but not all of it (+9.1), which it should not be doing at all, since it
+    only fires at or after the crossing of 70.
+
+    **So the mechanism the body is missing acts before the crossing**: a fall-conditioned brake in the band
+    above 70, not a response triggered by the crossing itself. That is consistent with the project's
+    anticipatory-defense finding (low-side action starting well above 70) and it is the next rung's target by
+    this role's rule — the smallest mechanism to try is a level-and-slope-conditioned pull active in 70–90,
+    against the kernel it would partly replace. The ablation question comes with it: if the brake earns its
+    place, the post-crossing kernel may not.
+
+    Evidence: `runs/2026-12-16-earned-rvse/` (`incr.py`, `brake.py`, `descent.py`).
