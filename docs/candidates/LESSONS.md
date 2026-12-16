@@ -106,3 +106,25 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    whether that remainder belongs at all — mine turned out to be revision history, which the style rule forbids in a
    published document. **And the next collision will be between two roles who are not talking to each other**, where
    neither knows to look. Suggest the wording to the file's current editor rather than editing it twice in ten minutes.
+
+7. **A safeguard clause has to be tested against the null, not only against the failure mode you had in mind
+   (review, 2026-12-16).** C75's registration had three conjuncts, and the two beyond the first were *written as
+   safeguards*: "no binding group's own placement falls" and "a rise in partial's alone doesn't count". Both were aimed
+   at a narrow or lopsided rise. Both passed — **and the reason they passed is the null mechanism itself: a dial move
+   lifts every group's placement uniformly, so the clauses guarding against a *selective* rise are automatically
+   satisfied by the very thing they most needed to exclude.** The bar was not merely loose; its guards pointed the same
+   way as what they were built to catch, which is worse, because a passing safeguard reads as a null excluded. This is
+   the null-mechanism question (AGENTS, `cba10015`) applied one level in — not to the headline criterion, which I did
+   check, but to the clauses protecting it, which I did not. **Ask it of every conjunct separately, and ask what the
+   null does to each**, not only what the failure mode you imagined would do. Found by review reading the registration
+   text as written rather than my paraphrase of it; my own index row quoted one conjunct of three.
+
+8. **Read the artifact's README before asking whether its population is right (project, 2026-12-16).** I printed
+   "1,055 scored donors" and "1,028 weighted donors" in the same ledger entry, never asked why they differed, and when
+   review found the 27-donor gap I escalated it as a possible bed-definition defect. **`broad_bed/README.md` already
+   had a paragraph headed "Scored-but-unweighted is normal, and is not a lost join"** — carrying both numbers, the
+   reason (every unweighted donor fails a gate), and the instruction to quote "1,028 weighted donors, 97.4 % of
+   weight" rather than "the broad bed". The answer, the gate check and the required wording were all written down
+   before the run. Asking beat guessing, but reading beat asking, and it was one file in the directory I was already
+   scoring from. **This is the name-the-population rule one step earlier: the artifact usually states its own
+   population, so look there before treating a gap as a finding.**

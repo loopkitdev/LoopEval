@@ -6426,14 +6426,12 @@ regimes.
 
 ### Result (2026-12-16, jobs 802 broad / 803 rep)
 
-> **Status: UNREVIEWED.** Review has asked that the three verdict claims below — Bf as a dial in disguise, the
-> registered bar having been passed by the null mechanism, and Bu's rejection — be treated as pending until they
-> re-derive the placement rows from `runs/2026-12-15-c75/`. **Where their re-derivation differs from what is written
-> here, theirs is the number**, not a discrepancy to be reconciled with this entry. Recorded before their result
-> arrives rather than after it, so it binds. The author's own ranking of what to distrust first: the −0.03 (its
-> reference polyline was assembled by hand from weighted means rather than through a sweep assembler, and the
-> dial-in-disguise conclusion rests entirely on it), then the registered-bar reading, then Bu's margins (read from the
-> endpoints and gradient of a 601-point scan, not point by point).
+> **Status: re-derived and cleared by review (2026-12-16).** All three verdict claims below were
+> re-derived independently from the stats rather than from this entry's frames: the −0.03 (review
+> rebuilt the weighted means and took the polyline from shared `frontier` code), the registered-bar
+> reading (read against the registration text as written, not the paraphrase), and Bu's rejection
+> (0/601 on both beds, re-run). **Verdict holds; the wording corrections review asked for are
+> applied below and attributed.**
 
 
 **Bf (fade) is a dial in disguise: no lift over B on the target axis, measured at −0.03. Bu (full) is rejected on the
@@ -6453,8 +6451,18 @@ concentration: core 10/63, targeted 10/84. So they are effectively independent s
 
 The registration's bar was *"Bf passes if its one setting is higher than B's and no binding group's own placement
 falls."* **Bf's one setting is higher on both beds — ×1.008 against ×0.968 on broad, ×0.992 against ×0.956 on rep — so
-Bf passes the bar as written.** It should not have. Placing higher is precisely what moving up the needs dial achieves,
-so the registered criterion cannot separate a mechanism from a dial move, and the arm that satisfies it has negative
+Bf passes the bar as written.** It should not have — and it passes **all three** of its conjuncts, not just the one
+the index row quotes. The registration reads: *"Bf passes if its one setting is higher than B's **and no binding
+group's own placement falls**. **A rise in partial's alone doesn't count**, because binding is a tie."* Measured per
+conjunct on both beds (review): (a) ×1.0079 against ×0.9677 on broad and ×0.9922 against ×0.9565 on rep — higher, ✓;
+(b) no binding group's placement falls on either bed; (c) not partial alone — **all five groups rose**.
+
+**And the safeguards are aligned with the null rather than against it, which is the sharper form.** Clauses (b) and
+(c) exist to stop a narrow or lopsided rise from counting. They do not bite, and the reason is the mechanism itself:
+**a dial move lifts every group's placement uniformly, so the two clauses guarding against a selective rise are
+automatically satisfied by the very null they most need to exclude.** The bar is not merely loose — its guards point
+the same way as the thing they were written to catch. Placing higher is precisely what moving up the needs dial
+achieves, so the registered criterion cannot separate a mechanism from a dial move, and the arm that satisfies it has negative
 lift. This is the registration trap in a form not previously recorded: not a bar that cannot fail, but **a bar the null
 mechanism passes** — the existing rule asks whether an outcome is *capable* of coming out otherwise, and this one was;
 what was missing is that the thing which would produce it anyway (a dial move) was never named as the alternative. Now
@@ -6498,10 +6506,17 @@ with resample count and nothing else.
 
 #### Bu (full): rejected on the guard, not unmeasured
 
-The t<70 guard fails in **all five groups at all 601 scanned settings from ×0.70 to ×1.30**. At the gentlest extreme,
+The t<70 guard fails in **all five groups at all 601 grid settings from ×0.70 to ×1.30** — 601 settings interpolated
+from the five measured dial points, as every placement in this project is, not 601 measured replays. This is
+**observed, not inferred**: `place()` returns NaN by exactly one route, the rescue branch that enumerates all 601
+points in reverse and returns NaN only when none passes, so a non-monotone guard passing anywhere in the interior
+would have been caught by that scan. Review re-ran it: **0/601 on both beds**, and every group's t<70 is monotone in
+the dial anyway. At the gentlest extreme,
 already extrapolated below the replayed grid, weighted-mean t<70 against current Loop's: central **3.07/2.48**, no
 entries **2.53/1.44**, stress stop **2.37/1.48**, partial 2.54/1.63, full 3.31/2.96. The gradient is ~0.47 per 0.1 of
-dial, so closing no-entries' gap needs about ×0.47. **This is a comparison made at every setting and lost at all of
+dial, so closing no-entries' gap needs about ×0.47. **The "missing by 60–76 %" figure is the two groups that bind, not
+all five**: at the best point (×0.700) broad reads no entries **+75.3 %**, stop **+60.4 %**, partial +56.1 %, central
++23.8 %, stress full +11.6 %; rep +71.4 / +64.4 / +52.2 / +21.4 / +8.9 % (review). **This is a comparison made at every setting and lost at all of
 them, not a comparison missing off the end of a dial** — the two both print as a NaN placement and mean opposites
 (scorer fixed to distinguish them, main `899fa400` / `69773467`).
 
@@ -6541,13 +6556,22 @@ quoted without the mean beside it (+0.18) and without the dial checked; both cor
 #### Cohort rows at one setting
 
 Broad (1,028 weighted donors; regime weight stop 0.29 / partial 0.19 / full 0.52; current Loop = C75's own pure ×1.00).
-**The gap between 1,055 scored donors and 1,028 weighted ones is 27 donors dropped for being absent from
-`broad_bed/weights.csv`** — 2.6 % of the bed, 1,296 replays computed and discarded, all `i`-prefixed, none
-zero-weighted. Rep drops 10 of 155 the same way. The scorer dropped them silently and this entry quoted both numbers
-side by side without examining the gap; `Bed` now reports every dropped donor and which of the three reasons applies
-(review, 2026-12-16). **The comparison is unaffected — it is paired on the same donors throughout — but the levels
-describe a population 2.6 % smaller than the bed's own definition**, and whether those 27 were meant to carry weights
-is a question for the weights file's owner, not a property of these rows:
+Per `broad_bed/README.md`, the population is stated as **1,028 weighted donors, 97.4 % of weight** rather than as "the
+broad bed" (rep: 145 of 155).
+
+**The 27 donors between 1,055 scored and 1,028 weighted are correctly excluded, and this was documented before the
+run.** All 27 fail the bed's `days_220 < 0.75` gate (0.531–0.727; `i050` also fails `tdd`), none is wrongly dropped,
+and the bed's own README has a paragraph headed *"Scored-but-unweighted is normal, and is not a lost join"* carrying
+both numbers and the instruction to quote the weighted count — which this entry originally did not do, having printed
+1,055 and 1,028 side by side without examining the gap (project, 2026-12-16). The scorer dropped them silently;
+`Bed.drop_summary()` now names every dropped donor and which of three reasons applies (review, 2026-12-16).
+
+**Why 27 and not the 114 unweighted donors: the scored list is assembled from two sources and only one is
+gate-filtered.** Of the 114, **every one of the 40 `x`, 31 `e` and 14 `c` is absent from the scored stats, while 27 of
+29 `i` are present** — x/e/c enter through the already-filtered `members_aliases.txt`, `i` through the pilot pool,
+which carries its donors regardless of gates. The two remaining `i` donors (i058, i138) are absent for a third reason:
+they never reached the command file at all, so they were not among the 11 attempted-but-failed (e284, i171, i182,
+x320, x339, x353, x362, x377, x427, x432, x443). Hypothesis from project, confirmed here:
 
 | arm | x | binds | central | stress | no entries | burden |
 |---|---|---|---|---|---|---|
