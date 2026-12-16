@@ -98,6 +98,16 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   multiplier on top of it), not in parameters that change *what it is fed* — a sweep varying only inputs, gains or
   source files is homogeneous by construction and cannot starve itself (ice, 2026-12-16; its own sweep measured at a
   10× replay-arm-to-model-arm spread with four homogeneous model arms, against 150× in the mixed sweep).
+- **Price a mixed sweep before you queue it: one timed replay per arm-point, not an estimate scaled from the last
+  job.** A sweep whose arm-points differ in engine cost cannot be sized from the previous job's throughput, however
+  recently that job ran on the same bed — throughput is a property of the arms, not of the box or the pool. Time one
+  replay at each arm-point first and sum; ten minutes of measurement prices the job honestly. The failure this
+  prevents: C75's broad sweep (job 796) was estimated at 14 h from job 792's measured 4,011 replays/h on the same bed
+  half an hour earlier, which was sound arithmetic over the wrong unit. Five of its twenty-one arm-points were oref,
+  costing 10–15× the Loop arms at the bottom of the oref dial and hours each at the top; the job ran at 370/h and was
+  stopped at 9.8 % after a day. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
+  pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
 
 ## What was measured
