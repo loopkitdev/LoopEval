@@ -496,8 +496,10 @@ primary and as-recorded as a sensitivity.
 
 **The floor was not met, and nothing approached it.** Every correlation's Fisher-z interval contains zero — on
 both hosts, under both field-delta constructions, in all three cuts. Host correlations are **−0.08
-[−0.60, +0.50]** (first-app host) and **+0.19 [−0.43, +0.69]** (second-app host); the largest magnitude anywhere
-is 0.45, itself spanning [−0.81, +0.17].
+[−0.60, +0.50]** (first-app host) and **+0.19 [−0.43, +0.69]** (second-app host), both in the primary cut on
+each period's own days. The largest magnitude **over every host × field-construction × cut combination run** is
+**0.52 [−0.85, +0.11]** (first-app host, shared-mask, one pre-specified cut); within the primary cut it is
+**0.45 [−0.81, +0.17]**. Both are negative, i.e. pointing the wrong way, and neither excludes zero.
 
 **The per-person numbers look entirely plausible and carry no per-person information.** Predicted ΔTIR spans
 −2.7 to +5.3 against the field's −4.0 to +5.5 — the same size, uncorrelated. The identified cause is not a
@@ -576,7 +578,7 @@ These are reported because they bound the COU, not as caveats to be discounted.
 | Size of a low-range change | **Not validated for replay generally** — overstated ~2×; the default body is right-sized on these events (slope 0.73/0.94) but this is a body property (§6.4) |
 | Any change in time below 54 | **Not validated. No tool in the project beats predicting no change.** Reported as a guard only |
 | Dosing-strategy switch outcomes | **Not validated.** No tool ranks their t<70 change |
-| Which individual gains from a **controller** switch | **Not validated — tested and negative.** Registered floor r = 0.55 at n = 13; measured −0.08 to +0.19, every interval containing zero (§6.7) |
+| Which individual gains from a **controller** switch | **Not validated — tested and negative.** Registered floor r = 0.55 at n = 13; primary cut measured −0.08 and +0.19 on the two hosts, largest magnitude over all cuts 0.52 and negative, every interval containing zero (§6.7) |
 | Retrospective-correction mode switches | **Untested** — too rare in the record |
 | Individual-person prediction | **Not supported.** Field changes at single edits are mostly need and noise; on the largest pool, TIR changes at real edits are barely more spread than at random dates |
 | Populations outside the donor pool | **Not assessed** (§8.3) |
