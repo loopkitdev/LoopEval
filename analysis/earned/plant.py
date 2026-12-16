@@ -22,7 +22,6 @@ Rungs (params JSON from `earned.fit`, one entry per alias):
   carb entries and stand-alone manual boluses, fitted before the window, at their real actions.
   A trailing "l" (B0gel, ...) adds the low response: the mean ICE in the 2 h after the field's downward
   crossings of 70, fitted before the window, fired when the MODEL's CGM crosses 70 (30 min refractory).
-  A final "_m" makes insulin act in proportion to glucose: c x ISF x BG / the person's mean BG.
   A suffix "_jNN" (after _kNN) adds NN/100 more pull below the person's level only (counter-regulation).
   A suffix "_kNN" (B2rgel_k20, after any _c) adds glucose-level feedback: N -= NN/100 x (BG - the person's
   mean field BG) per hour, with the residual's AR(1) refitted on the exogenous part at that strength.
@@ -58,8 +57,6 @@ STEP_H = 5 / 60
 
 class Body:
     def __init__(self, alias, rung, par, seed):
-        self.bilinear = rung.endswith("_m")             # insulin acts in proportion to glucose (minimal model)
-        rung = rung[:-2] if self.bilinear else rung
         self.ge = self.ge_lo = 0.0                     # pull per h above / below the person's level
         if "_j" in rung:                                 # extra pull only below the person's level (counter-regulation)
             rung, ks = rung.split("_j"); self.ge_lo = int(ks) / 100
@@ -237,8 +234,7 @@ class Body:
                     if self.pulse is not None:
                         w = self.pulse[t - pd.Timedelta(hours=dt_h) + pd.Timedelta(seconds=1): t]
                         n += float(w.mean()) if len(w) else 0.0
-                    eff = self.isf * a * (self.bg / self.bg_ref if self.bilinear else 1.0)
-                    self.bg = float(np.clip(self.bg + n * dt_h - eff, 20.0, 600.0))
+                    self.bg = float(np.clip(self.bg + n * dt_h - self.isf * a, 20.0, 600.0))
                 if self.lowresp and not self._disrupted(t):
                     cgm = min(max(self.bg, LOW), HIGH)
                     if (self.prev_cgm is not None and cgm < 70 <= self.prev_cgm

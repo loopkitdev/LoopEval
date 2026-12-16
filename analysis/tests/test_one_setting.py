@@ -86,6 +86,38 @@ def test_checks_extrapolation_and_dial_top():
     assert "MEASURE THE POINT" in O.format_checks(ch)
 
 
+def test_unplaceable_arm_says_rejected_not_extrapolated():
+    """An arm that fails the guard everywhere must not print as a grid-coverage caveat.
+
+    C75's Bu arm produced this for real: place() returned NaN, every downstream number was NaN, and the
+    extrapolation check rendered it as "nan grid steps out ... (within half a step, or a light regime)" --
+    reassuring text about an arm that missed the low-side bar by 60-76 % in every guard group. The failure
+    is only visible in the rendering, so the guard belongs here.
+    """
+    rng = np.random.default_rng(3)
+    rows = []
+    for i in range(40):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .1)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60, t70=1.5 + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                # t<70 is far over current Loop's at EVERY dial point, and still rising with x, so no
+                # setting passes and the non-monotone rescue scan finds nothing either.
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=70, t70=4.0 + jit + 2.0 * (v - 1), t54=.3))
+    al = [f"p{i:02d}" for i in range(40)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al),
+                pd.Series(np.linspace(0, 1, 40), index=al), [O.needs_dial("c")])
+
+    assert np.isnan(bed.place("c", "goals")), "arm should be unplaceable"
+    txt = O.format_rows(bed.rows("c", "goals"))
+    assert "NO PLACEMENT" in txt
+    assert "rejected on the low side" in txt
+    # The specific regression: the reassurance must not appear for an unplaceable arm.
+    assert "within half a step" not in txt
+    assert "one setting nan" not in txt.lower()
+
+
 if __name__ == "__main__":
-    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top):
+    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated):
         f(); print("ok", f.__name__)

@@ -298,11 +298,20 @@ class Bed:
             w = self.w[mask]
             if not np.isfinite(xg) or not mask.any() or w.sum() <= 0:
                 continue
-            vt = self.value(tag, r, "t70", min(max(xg, float(v[0])), float(v[-1])))[mask]
+            # The gate's t<70 is read at xg CLAMPED into the dial. value() extrapolates
+            # linearly outside it (the segment index is clipped, the interpolation
+            # fraction is not), and an extrapolated t<70 compared against the 4 % bar
+            # would manufacture the very level the gate tests. Clamping is the honest
+            # choice, but it means an out-of-dial group's near-bar and newly-over-4
+            # numbers are read AT THE DIAL EDGE, not at its placement -- so the row
+            # says `at edge` and the reader does not take them for the placement's own.
+            xc = min(max(xg, float(v[0])), float(v[-1]))
+            vt = self.value(tag, r, "t70", xc)[mask]
             ct = self.cur[r]["t70"][mask]
             near = (np.abs(vt - 4) <= GATE_EPS) | (np.abs(ct - 4) <= GATE_EPS)
             gate.append(dict(group=name, x=float(xg), steps_below_top=float((v[-1] - xg) / (v[1] - v[0])),
                              near_bar=float(100 * w[near].sum() / w.sum()), binding=name == bnd,
+                             at_edge=bool(xc != xg),
                              newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
         hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
         return dict(extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
@@ -409,6 +418,20 @@ def _ci(v):
 def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
+    # A NaN placement is a REJECTION, not a coverage gap. place() returns NaN only when no setting on the
+    # whole dial -- including the non-monotone rescue scan -- lets every guard group hold t<70 <= current
+    # Loop's. Everything downstream of it is NaN too, and the extrapolation check then reads "nan grid steps
+    # out ... (within half a step, or a light regime)", which is actively reassuring about an arm that
+    # failed the low-side bar everywhere. So say it first and in its own words.
+    if not np.isfinite(r["x"]):
+        return "\n".join([
+            f"{r['tag']}: NO PLACEMENT -- the t<70 guard fails at EVERY setting on the dial, so this arm is "
+            "rejected on the low side rather than unmeasured.",
+            "  Every number below is NaN for that reason and none of it is a result. This is not the "
+            "'unplaceable off the end of the dial' case, which hides a comparison; here the comparison was "
+            "made at every setting and the arm lost it at all of them.",
+            "  To size the rejection, print the arm's own weighted-mean t<70 per guard group beside current "
+            "Loop's across the dial -- the margin, not the NaN, is the finding."])
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
          "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
@@ -432,6 +455,11 @@ def format_checks(ch):
     s = []
     if not ch["extrapolated"]:
         s.append("  placement inside every regime's replayed grid")
+    elif not all(np.isfinite(e["steps"]) for e in ch["extrapolated"]):
+        # NaN steps mean there was no placement to measure the distance from (see format_rows). Never let
+        # this fall through to the "within half a step" reassurance, which is read as a clean bill.
+        s.append("  NO PLACEMENT: the distance out of grid is undefined because the guard admitted no "
+                 "setting at all. Not a coverage caveat -- see the arm's header line.")
     else:
         s.append("  EXTRAPOLATED: " + "; ".join(
             f"{e['regime']} (w {e['weight']:.2f}, {e['steps']:.2f} grid steps out)" for e in ch["extrapolated"])
@@ -442,7 +470,8 @@ def format_checks(ch):
     for g in ch["groups"]:
         s.append(f"      {g['group']:15s}{'*' if g['binding'] else ' '} x {g['x']:+.3f}, "
                  f"{g['steps_below_top']:5.2f} steps below the dial top, newly >4 % {g['newly4']:4.2f}, "
-                 f"near-bar {g['near_bar']:4.2f} % of group weight")
+                 f"near-bar {g['near_bar']:4.2f} % of group weight"
+                 + ("   [gate read AT THE DIAL EDGE, not at this placement]" if g.get("at_edge") else ""))
     if ch["gate_at_risk"]:
         s.append("    <-- BINDING GROUP NEAR ITS DIAL TOP: the scoring convention can move this setting")
     elif ch["near_top"]:

@@ -13,9 +13,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GroupKFold
 
 
 def _xy(a, b, feats):
@@ -26,6 +23,9 @@ def _xy(a, b, feats):
 
 
 def c2st(a: pd.DataFrame, b: pd.DataFrame, feats=None, folds=5, seed=0, permute=True):
+    from sklearn.ensemble import HistGradientBoostingClassifier   # only the scorer needs sklearn
+    from sklearn.metrics import roc_auc_score
+    from sklearn.model_selection import GroupKFold
     feats = feats or [c for c in a.columns if c not in ("person", "local_day") and c in b.columns]
     X, y, g = _xy(a, b, feats)
     oof = np.zeros(len(y))
