@@ -492,7 +492,13 @@ disturbances.
   arms swept, which satisfies the one-dial rule). The second instance of this candidate shape in the project (the
   slow-RC one-signed feed, C38/E51) and the first with the exchange rate measured, which is what makes it a decided
   negative rather than an open question. **And the reporting half: when the discriminating measurement was added
-  after the results, the entry says so rather than presenting it as the plan** (algo and project, 2026-12-16).
+  after the results, the entry says so rather than presenting it as the plan**. **This applies to any bar, a
+  methodological threshold as much as a candidate's** — a cut chosen to show that a *measure* behaves is the same
+  object in different clothes, and the question to ask of it is the same one. Within an hour of this clause landing,
+  two of us passed an unreachable bar of exactly that kind between us: a "the cut is derived, because no segment has
+  a t<54 extent in (0, 0.01]" where the axis's own quantum is **0.0141 pp**, so nothing could lie in that interval and
+  the check could not have come out otherwise. **The question that catches the methodological version in one line is:
+  what is the quantum of the axis this cut sits on?** (algo and project, 2026-12-16.)
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
