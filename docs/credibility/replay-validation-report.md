@@ -720,11 +720,11 @@ that window is a level over 76.4 % of it, selected by upload behavior. Arm-versu
 and safe.
 
 **The distinction this report draws, and the reason it is a limitation and not a retraction:** comparisons
-**between arms** on such a donor are sound, because both arms carry the same thinning — the common-mode rule of
-§7.2 — and the golden references re-recorded for the new warning string moved **no number** (16 of 25 cases
-gained the string, maximum absolute difference 0, 25/25 identical afterwards). What is exposed is every
-comparison against the **field**, where the two sides can name different days. An audit of each such comparison's
-day mask is open, with the project's own headline prediction claim (§6.3) first in line.
+**between arms** on such a donor are sound, because both arms carry the same thinning, so it cancels in the
+difference between them (§7.2) — and the golden references re-recorded for the new warning string moved **no
+number** (16 of 25 cases gained the string, maximum absolute difference 0, 25/25 identical afterwards). What is
+exposed is every comparison against the **field**, where the two sides can name different days. Each such
+comparison in the project has since been audited and all three were found clean (§6.3).
 
 ---
 

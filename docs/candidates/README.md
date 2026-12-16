@@ -6783,8 +6783,11 @@ lows on people who are already running B?** Reported per person, never pooled.
       gets *worse* under both (−10.16 → −10.42). g004 is the only person who moves (+0.87 / +0.91 / +0.69 across the
       three scales) and **fails the low-side guard at all three**: t<70 rises 2.12→2.17, 2.27→2.38 and 2.49→2.65, with
       t<54 up at each. Fallback improvement against manual share runs **−0.26 / +0.91 / +0.03 / +0.21** from 70.5 % to
-      33.1 % — **Spearman −0.40 where the mechanism predicts positive**, so the correction helps the automatic-heavy
-      and hurts the top hand-boluser: the prediction mirrored. The gradient above is not retracted; it is an
+      33.1 %, which is **no ordering at all on four people**: the rank correlation is −0.40, and the exact null over the
+      24 orderings of four points puts **9 of them at −0.40 or lower (p = 0.375)**, so chance supplies that value more
+      than a third of the time. The failure is carried by the per-person results above and not by any correlation —
+      what four testers can show is that the prediction fails on its own strongest case, not that it fails in the
+      opposite direction. The gradient above is not retracted; it is an
       association that does not reproduce when the input it is keyed to is moved, which makes it a property of the
       people rather than a fix to apply. The largest effect anywhere in the run is +0.91 TIR against a −10.16 loss.
   - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median

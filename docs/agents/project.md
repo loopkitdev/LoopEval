@@ -1,12 +1,12 @@
 # Role: project
 
 The LoopEval project as a whole: keeping the roles pointed at **docs/GOALS.md**, moving findings
-between them, and telling Pete what needs him. This role builds no engine and runs no candidates.
+between them, and telling the user what needs them. This role builds no engine and runs no candidates.
 The replay simulator belongs to `simulator.md` (loopeval-replay), candidates to `frontier.md`.
 
 Read with **AGENTS.md** (shared) and **docs/GOALS.md**.
 
-## Current goal (set 2026-12-06, Pete)
+## Current goal (set 2026-12-06 by the user)
 
 Get the project to GOALS.md: the representative cohort above 70% weighted median TIR under the
 guard in the central case, with the stress case holding and non-announcers gaining most; no
@@ -20,7 +20,7 @@ predictability/exploration track (eda item 3, additive mechanisms-as-regimes, re
    - **Nudge when needed:** if a role is idle with work outstanding, or drifting outside its goal,
      send it one message naming the next concrete step.
    - **Log the review:** a short dated entry in the review log under `~/.loop-eval/`.
-2. **Report to Pete only what needs him:** a blocker, a decision, a milestone reached. Relay
+2. **Report to the user only what needs them:** a blocker, a decision, a milestone reached. Relay
    substantive findings as they arrive, in plain words.
 3. **Own the shared frame:**
    - GOALS.md;
@@ -36,9 +36,9 @@ predictability/exploration track (eda item 3, additive mechanisms-as-regimes, re
 
 - **Decide, don't survey.** When roles disagree, or a result changes what another role should do,
   say which way and why, in the handoff or the message.
-- **Changes in direction come from Pete.** This role passes a stop or a new direction on to the
+- **Changes in direction come from the user.** This role passes a stop or a new direction on to the
   owning role; it does not invent new goals.
-- **Pete's gates stay with Pete:**
+- **The user's gates stay with the user:**
   - pushes to upstream repositories;
   - public posts;
   - public artifacts.
