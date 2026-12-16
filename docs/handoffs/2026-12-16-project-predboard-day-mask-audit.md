@@ -80,6 +80,34 @@ the result.
 **Weighting, priced rather than called small.** The correlation is one row per event on both sides. Weighted by the
 days the replay actually scored it is **+0.5021** against **+0.4981** unweighted — four thousandths.
 
+## The control pool, which is the axis where a silent loss would have biased
+
+ice's asymmetry: a candidate an unreadable file removes leaves the pool **smaller**, a smaller pool is a
+**narrower null**, and a narrower null makes the event look more extreme — so an unreadable candidate and a
+rejected one move the answer in opposite directions and only one of them is a statement about the data. Every drop
+reconciled above is on the event axis, where a loss costs n and nothing else. This is the axis that would bias.
+
+| pool | considered | out of range | material change in span | boundary day missing | below the 5-day floor | admitted |
+|---|---|---|---|---|---|---|
+| e32 | 60,148 | 12,006 | 21,258 | 465 | 593 | **25,826** |
+| pilot | 25,610 | 5,099 | 4,740 | 250 | 701 | **14,820** |
+
+Both balance under the assert. **The biasing bucket is empty rather than small:** no donor in either pool is
+missing an export (0 of 478, 0 of 206) and no `daily()` read raises, so there is no unreadable candidate anywhere.
+The two exits that print nothing are the admission rule declining a day with no valid window — 1.8 % of days
+considered in e32 and 3.7 % in pilot — now counted by reason instead of assumed to be that.
+
+**No event's pool collapsed, and pool size was never the binding constraint.** All 714 events matched the full
+K = 10. In reach before the match takes its ten (± 28 days, other people), the smallest pool over the 658 events
+enumerated is **175 people / 4,432 candidate-days**, median 441 people — 17× K at the worst event. So the ~2,000
+days the admission rule declines pool-wide cannot move a match.
+
+**The reach run covered 658 of the 714**, because it enumerated the scoreboard list without `EXTRA_EVENTS`; the 56
+uncovered are exactly the ice-screen-only events, all in e32 (658 + 56 = 714, balance exact). Their days sit inside
+the covered span but for three one day beyond it, and reach at the nearest covered day is **min 384 people**, so
+the conclusion carries to all 714 without a rerun. Named rather than assumed, being the same unprinted-drop shape
+one axis over.
+
 ## The gate's own size, with the reproduction that makes it mean something
 
 Recomputed from the exports `placebo_ref.py` actually reads (`ice_e32` / `ice_v32`), same windows, same floor:
