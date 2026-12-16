@@ -243,3 +243,44 @@ never had it, and one's largest cycles did not move at all — a real residual t
   it. The near-miss worth recording: `d19d903`'s momentum anchoring (`start = lastGlucose + 7 s`) sits
   inside the 3–12 s age band these cycles show, and was the obvious suspect. Naming it would have been
   the same error twice, and would have fixed nothing.
+
+## 12. A forecast comparison needs both curves on the same floor (2026-12-16)
+
+`i058` was the one pilot forecast residual the v32 → v35 export fix of lesson 11 did not clear:
+16 cycles over 20 mg/dL became 13, and its worst cycle did not move at all (159.84 → 160.00).
+Measured over its full 126-day frame rather than the 3-day pilot window, it was much larger than
+that — 22,031 matched cycles, **654 over 20 mg/dL, 237 over 50, 52 over 100**, across two
+multi-week stretches.
+
+**Four fifths of it was the comparison, not the model.** Loop's recorded `bgForecast` is **floored**:
+once the prediction reaches zero it writes 0.0 mmol/L for the rest of the curve (one cycle reads
+5.44, 3.50, 1.67, 0.11, 0.0, 0.0 … for 79 points). Our exported curve is not floored and keeps
+falling — to **−202 mg/dL** on that cycle. Differencing the two raw scores a cycle where *both*
+sides predict a crash as a residual of whatever our curve does below zero. Applying the field's own
+floor to our curve, changing nothing else:
+
+| | raw | floored |
+|---|---|---|
+| median | 0.29 | 0.28 |
+| p99 | 52.92 | **14.06** |
+| max | 169.75 | **75.52** |
+| cycles over 20 mg/dL | 654 | **127** |
+| over 50 | 237 | **14** |
+| over 100 | 52 | **0** |
+
+The median does not move; the tail is the whole effect — the same shape as lesson 11, from an
+unrelated cause.
+
+- **The guard, and it is one line:** before differencing two forecast curves, assert they share a
+  floor — `min(ours)` against `min(theirs)`. It would have failed loudly on the first affected cycle.
+  More generally, **a floor, a clamp or a cap is part of a recorded quantity's definition**, in the
+  same way lesson 9's resolution is: the field's curve is not a prediction below zero, it is a
+  prediction *and* a display convention, and only one of those is ours to reproduce.
+- **It was visible in plain sight, in a disagreement between two files.** `anat.py` clamps our curve
+  with `np.maximum(c, 0)`; `analyze.py` differences it raw. Two scripts in one run directory, on one
+  convention, and the comparison that mattered used the unclamped one. Nobody had written down which
+  one-line check guards which convention, so neither file was wrong on its face.
+- **The surviving fifth is the better subject.** 127 cycles over 20 and a 75.52 worst case remain,
+  with no COB, IOB agreeing with the field to 0.02–0.38 U, and both sides forecasting a crash. That
+  residual has now survived an export fix and a convention fix — two explanations more than any other
+  pilot residual survived — which is what makes it worth the full frame.
