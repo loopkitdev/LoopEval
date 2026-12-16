@@ -4786,3 +4786,61 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the export's own CGM (the generated arms get their glucose from the plant). Re-reading the anchor on a v35 export
     is worth doing before the anchor's residual is quoted as the harness's fidelity. Carried per replay's rule: a
     residual quoted without its export version is not a quotable number.
+
+283. **The frozen behavior in 798 was mine, not the engine's - and job 801 is the same 2x2 with the person live
+    (registered 2026-12-16, before running).** Replay settled the feasibility question behind LESSONS 282's third
+    plan, and the answer is that nothing needs building: `ExternalPlant.Reply` already carries `carbs`, `boluses` and
+    `overrides` the plant's own person took during a step, `PlantPerson` (`CandidatePerson.swift:88`) feeds them into
+    the candidate's carb store, and `--plant-behavior` (guarded on an external plant,
+    `ClosedLoopSimulator.swift:499`) switches it on **and drops the field's post-burn-in carbs and manual boluses**
+    rather than inheriting them. Porting the engine's `LowResponseModel` to the plant was never the answer: it works
+    by modifying the ICE substrate the engine integrates, and under an external plant the engine does not own glucose
+    at all, so there is nothing for it to modify. The gate at `SimulateCommand.swift:946` states who holds the state;
+    it is not a policy to relax.
+
+    **And `rollout.py` has been passing `--plant-behavior` on every v3 model arm all along** (line 108, `V2`). So the
+    field's carbs and boluses reached 798's arms only because **I set `PLANT_REAL_MEALS=1`**, which preloads them into
+    the plant and returns from `_draw_m` before the person draws anything. The unterminated lows, the 23.8 invented
+    sub-54 episodes and the 38 mg/dL nadirs are the cost of one env var of mine, not a property of the harness or of
+    the external-plant boundary. I spent a message routing a feasibility question for a capability I had switched
+    off myself.
+
+    **Job 801**: 798 re-run with `PLANT_REAL_MEALS` dropped, everything else identical - same frozen tree, same
+    checkpoints, trainings 0 and 1, 340 pre windows, gains 1.0 and 1.25, arm G reading arm C's `bgice_draw`. The
+    person then eats, boluses and treats its own lows against its own glucose, so an arm can end a low it caused.
+    **Bar:** arm C's t<70 must come down from 12.52 (gain 1.0) / 9.43 (1.25) toward the replay anchor's 3.23 for the
+    regime to count as admissible at all; the G-against-C contrast is read only if it does. If arm C stays near 12,
+    frozen behavior was not the cause and the divergence account in 282 is wrong.
+    **Two limits to read it with.** The arms no longer share a behavior draw, so the contrast is background *and*
+    the behavior each background induces, which is the quantity the goal cares about but not the narrower one 798
+    isolated. And the post-bolus statistic must key on each arm's **own** boluses from its actions log, not the
+    field's, so `openbg_score.py`'s `t70_pb` is not comparable across 798 and 801 as written.
+
+284. **Correction, the third on the same claim: 798's arms did have a live low response, and it is unannounced by
+    construction (2026-12-16).** `plant_v3` adds `calib_low_kernel` (and `calib_low_kernel_iob`, the `lki` in the mu
+    tag) to `bgice` **after** the `PLANT_REAL_BG` / `PLANT_BG_FILE` substitution, triggered by the *arm's own* BG
+    crossing `lk_thr` (plant_v3.py:709-731). `PLANT_REAL_MEALS` returns early from `_draw_m` and so suppresses drawn
+    meals, carb entries and boluses - it does not touch the kernel. So every arm in 798, arm C included, answered its
+    own glucose with a calibrated low response. **"A low nobody ends and nothing arrests" was wrong**, and I asserted
+    it twice - first as a property of `PLANT_REAL_MEALS`, then as frozen behavior times divergence - before reading
+    the assembly order in the file I had patched that morning. What is frozen in 798 is the person's **meals, carb
+    entries and bolus requests**; the defense is live.
+
+    **And the low response is ICE, not an entry.** The kernel is added to `bgice`; it never reaches
+    `ExternalPlant.Reply.carbs`, so the controller never sees a rescue as carbs on board. Research's caution that
+    `PlantPerson.receive` makes plant carbs into COB the controller doses off is right about the entry channel and
+    does not reach the plant's low response, which is the unannounced channel the low-response work assumes. Only
+    *announced meals* go through `Reply.carbs`, at the person's own drawn announcement rate, which is what should
+    happen.
+
+    **What this does to job 801's registration (LESSONS 283).** The bar stands unchanged - arm C's t<70 must fall
+    from 12.52 / 9.43 toward the anchor's 3.23 - but its premise does not: 801 does not give the person a low
+    response it lacked, it stops the arm from replaying the field's meals and bolus requests. So a fall in arm C's
+    t<70 means **the frozen meal stream** was the artifact, not the missing defense, and the third limit to read it
+    with is that the announced-rescue bias research warned about does not apply here. If arm C stays near 12, the
+    excess belongs to something still unidentified - the substitution itself, the gain, or the kernel's calibration
+    being wrong for a background it did not draw - and none of those is behavior.
+
+    **The habit to fix, since the mechanism was asserted three times and checked once.** A claim about why a number
+    came out that way is a claim about a code path, and the code path is cheaper to read than the number was to
+    produce. Read it first. Two of the three wrong versions would have been caught by `grep low_kernel plant_v3.py`.
