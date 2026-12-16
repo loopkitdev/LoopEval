@@ -359,7 +359,17 @@ disturbances.
   caught from `ps` rather than from the script, because a throttle that never fires looks exactly
   like a throttle. Use `xargs -P N` for parallelism in a script instead. The general form is the
   same as "make the empty case a recorded value, not a `continue`": if a guard can read as "no
-  work to wait for" when it means "I can't tell", it will.
+  work to wait for" when it means "I can't tell", it will. **The registration version of this is a
+  bar that cannot fail: a predicted outcome the construction guarantees.** A per-person prediction
+  read "g033 and g004 shrink, g006 and g028 barely move" — but the intervention was a `max()`, which
+  returns those two people's own value unchanged, so **"barely move" was an identity rather than a
+  prediction, and the registration's falsifier ("if all four move together it is not this mechanism")
+  could not be evaluated on that arm at all**, because two of the four could not move. **So before
+  registering a prediction, check that each predicted outcome is capable of coming out otherwise** —
+  and if it isn't, say which arm carries the discriminating content. Found by its own author while
+  building the run, and turned into a free harness self-check: the two unchanged arms must come out
+  **bit-identical**, and if they don't the harness is wrong rather than the mechanism (adaptive,
+  2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
