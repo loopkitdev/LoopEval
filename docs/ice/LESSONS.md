@@ -4640,3 +4640,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the training never enrolled (e043, e133, e249, e276, e281, e296, e324 twice, e463), so `ck["people"].index(alias)`
     raises and all their generator runs fail — 9 edits × 2 settings × 3 seeds = 54 per arm, identically in every arm.
     The scorecards are therefore over 313 windows, not 355, and the arms stay comparable. Every change run reports it.
+
+    **How 798's low side must be read (adaptive LESSONS 35, 2026-12-16).** Every arm here runs
+    `PLANT_REAL_MEALS=1`, so all of them inherit the field's rescue carbs at the times they were eaten and draw
+    none of their own. A low that lands where the person's rescue was gets ended; one that lands away from it has
+    nothing to end it and runs long for that reason alone. On ns3 adaptive bounded that artifact at 65-82% of a
+    candidate's apparent extra time below 54. The pair-wise verdict here is partly protected — both arms carry the
+    same rescues at the same times — but only partly: arm G's background is a different series, so its lows can
+    land away from the inherited rescues *and* away from arm C's, which is the displacement case exactly. **Duration
+    does not survive it; depth does.** `openbg_score.py` therefore splits each arm's t<54 by whether a field sub-54
+    episode starts within 15 min of the arm's (rescue-present) or not (displaced), reports both counts, and reports
+    the mean nadir inside the rescue-present class, where displacement cannot reach it and the CGM 40-floor is
+    common-mode. The match is on sub-54 and not sub-70 because the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and on the field's own episodes and not
+    its carb entries because an unannounced rescue reaches a replay only through ICE.
+
+    The corollary is bigger than this job and is worth its own measurement: if that share holds on these donors,
+    part of "the generator's t<70 is 1.6x the field's" is **the field's lows being ended by rescues the generator's
+    lows never get**, not the generator dosing more — which would move a milestone-1 gap from the generator to the
+    asymmetry of the comparison.
