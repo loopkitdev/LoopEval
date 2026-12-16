@@ -5935,3 +5935,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     written to bound a quantity also **erases the evidence that the quantity was never computed**, and it erases it
     toward whichever end the author happened to put first. Here that end was the permissive one. Any clamp standing
     between a measurement and a safety parameter should assert the measurement is finite before clamping it.
+
+    **Three instances in one hour, and the third is the one that was already right - which is what turns this from
+    "clamps are bad" into a rule with a direction.** replay found the same erasure one layer out on their side
+    (`61926472`): `replay_inputs.sigma5` **returns NaN by design** on a window with too few increments, and the
+    module's own docstring told every caller to write `min(1, 6.7/sigma5)` - so a short window produced
+    `--candidate-sigma-band-k 1.000` in a command line, the loosest band, as a confident number. Not a wrong index
+    unit like mine but a *documented* NaN return feeding a clamp the documentation recommended. Their `band_k()` now
+    does the clamp once and **raises**, naming donor and window. **The engine was never exposed**, and the way it
+    avoids this is the point: `ClosedLoopSimulator`'s sigma5 is `v.isNaN ? sqrt(floorVar) : sqrt(v)`, which falls back
+    to the **noise floor** - the conservative end - and its cold-start prior only ever pulls the value up. **So the
+    rule is not "do not clamp a possibly-NaN measurement", it is: the fallback direction must be CHOSEN and written
+    down, not inherited from argument order.** Two of the three fell to the permissive end by accident of which
+    operand came first; the one that was safe says `isNaN ?` out loud and names the value it falls back to. A clamp
+    that happens to be conservative is one refactor away from not being.
