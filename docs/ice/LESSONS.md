@@ -5786,7 +5786,11 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     will flatten it - those are the two numbers their worst arm also gets right. **Put the guard on the level
     distribution.**
 
-    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field):
+    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field).
+    The two model arms, spelled out rather than left as run-directory labels: `bgC` substitutes the **field's own
+    measured background disturbance** into the plant, `bgG` uses the **background the model generates itself**; both
+    run the mu recipe at gain 1.0 with the field's meals preloaded, and the replay anchor is the arm whose ICE and
+    dosing are nearly the field's.
 
     | arm | level SD | level CV | level IQR | p5 | mean |
     |---|---|---|---|---|---|
