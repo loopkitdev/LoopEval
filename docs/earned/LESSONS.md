@@ -258,8 +258,8 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `tail.py`, `paired.csv`, `shape.csv`,
     `episodes.csv`).
 
-21. **The plant's low response is too slow and too strong, not too weak: it closes half the duration gap while
-    overshooting the field from 45 min on (2026-12-16; simbox job 811; identical commands to job 806, 86
+21. **The plant's low response closes half the duration gap and overshoots the field from 45 min on; the gap
+    left at the start of an episode is the body's descent into it, not the defense's timing (2026-12-16; simbox job 811; identical commands to job 806, 86
     donors, engine pin-a6d41c4b, shared grid; bands registered before the job ran, `REGISTERED.md`).** Adding
     the kernel (`Rgl`) and then the glucose-level pulls (`Rgl_k20_j40`) to the gross replay, against the
     registered bar on median episode duration below 70 (excess to close 26.89 − 12.59 = 14.30 min):
@@ -281,15 +281,24 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     against `E`, P(still below 70) at 5/30/60/180 min after onset: **69.8 / 26.1 / 13.5 / 7.7 against
     70.7 / 26.4 / 13.4 / 7.2**, median BG 66/85/104/119 against 66/85/106/126.
 
-    **The kernel's residual is early and its overshoot is late**, which is latency rather than magnitude:
-    `Rgl` still has **77.1% below 70 at 5 min and 51.5% at 15** against the field's 69.8 and 45.5, then passes
-    it — median BG **121 at 60 min and 141 at 180 against the field's 104 and 119**. So a defense fitted as the
-    mean ICE over the 2 h after the field's own crossings arrives too late and then delivers too much. The
-    pre-registered reading ("a residual early implicates magnitude, late implicates the kernel's negative
-    phase") was too simple: the residual is early *and* the overshoot is late, and only a timing fault produces
-    both. The amplitude is if anything too large — the fitted +37.0 mg/dL/h over 0–60 min sits 1.36× above the
-    +27.2 of the untreated episodes it fires into nine times in ten (`bimod.py`; the field's response is a mean
-    over a 1:9 treated/untreated mixture, the treated 1.79× the untreated early).
+    **The overshoot is late and real; the early residual is not the defense's timing — it is the descent.**
+    `Rgl` still has 77.1% below 70 at 5 min and 51.5% at 15 against the field's 69.8 and 45.5, then passes the
+    field and keeps going: median BG **121 at 60 min and 141 at 180 against the field's 104 and 119**. The
+    overshoot is the kernel delivering too much — the fitted +37.0 mg/dL/h over 0–60 min sits 1.36× above the
+    +27.2 of the untreated episodes it fires into nine times in ten (`bimod.py`: the field's response is a mean
+    over a 1:9 mixture, the treated 1.79× the untreated early). **But the early gap is momentum carried into the
+    crossing, not a defense that arrives late** (`descent.py`, 9,154 onsets). BG change over the 30 min *before*
+    each crossing of 70: field **−40.6**, engine body −41.6, `Rg` −50.3, `Rgl` **−56.4**; descents steeper than
+    40 mg/dL on 38.8% of field onsets, 39.8% of the engine body's, 48.0% of `Rg`'s, **54.1% of `Rgl`'s**; BG at
+    5 min past the crossing 67.0 / 67.5 / 61.9 / 61.6. **This body falls into its lows about 35% faster than the
+    field and from higher**, so it undershoots over the next 5–10 min whatever the defense does and whenever it
+    arrives. And the kernel makes the descent *steeper*, because `earned.fit` takes the kernel's mean
+    contribution back out of the baseline to preserve the overall mean: the term that defends lows also lowers
+    the disturbance everywhere between them. That is a property of this construction, not of the kernel's shape.
+    Two corrections recorded against my own reading: the pre-registered rule ("early residual implicates
+    magnitude, late implicates the negative phase") admitted no third option, and the first reading I published
+    from it — "too slow and too strong" — was half wrong. **Too strong stands; too slow does not.** The next
+    statistic for this rung is the descent rate into a low, not the response's timing.
 
     **No plant body yet substitutes for engine replay on a dosing verdict.** The one scoreable dose arm on
     `Rgl` lifts **−10.31** against `E`'s −3.14 at matched t<70, so lesson 20's warning stands for the kernel
