@@ -64,3 +64,34 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    confirmation every time you meet it again**, so re-reading is not the guard. Fixing one site is also not the guard: ask
    which *other* function builds the same test, because a predicate like `inside()` that silently accepts NaN will have been
    used more than once.
+
+5. **Five sites of one defect in a day, and four were found by routes other than looking for it (2026-12-16, C75).**
+   `Dial.inside()` returns False for a NaN placement as well as a real off-grid one, so every caller that tested the
+   boolean collapsed "rejected by the guard at every setting" into "placed outside the replayed grid" — opposite findings,
+   one of them evidence against an arm and the other an absence of evidence. The five: `format_rows` and `format_checks`
+   (printed it), `Bed.compare` (printed it), `Bed.checks` (reported a NaN placement as an *extrapolation* with NaN steps,
+   in the returned dict), and `rows()` (exposed only `inside`). **How each was found is the lesson, because only the first
+   came from looking:**
+   - site 1: the original investigation, prompted by someone else's finding;
+   - sites 2–3: **re-entering the code for an unrelated reason** — a second bed sent me back into the compare block, where
+     the same sentence had printed hours earlier and I had read straight past it;
+   - sites 4–5: **another role reading my commit**, after I wrote "ask which *other* function builds the same test" into
+     this file and then ran it.
+
+   So re-reading your own output is not a guard: **a wrong-but-plausible sentence in output you have already accepted
+   reads as confirmation every time you meet it again.** What works is a consumer — a different bed, a different caller, a
+   different reader — and the cheap version of that is to grep for the *predicate* rather than the symptom, because a test
+   that silently accepts a sentinel will have been spelled more than once.
+
+   **The fix shape matters as much as the count.** Guarding each site re-derives the same `np.isfinite` in each, and every
+   re-typing is another chance to collapse the two cases. `Dial.placement(reg, x) -> "unplaced" | "outside" | "inside"`
+   makes the wrong answer **unspellable**: a caller cannot fold unplaced into outside without writing the word. Related:
+   for an unplaced arm the fields derived from the (empty) guard-group list each rendered an absence as a clean value —
+   `gate_at_risk` came out `any([]) -> False`, i.e. "no risk" for an arm rejected everywhere — so they are now `None`.
+   A boolean that can only say "fine" is the same defect as a guard that cannot fail.
+
+   One of the five was **self-inflicted and briefly invisible**: the NaN-steps branch added to `format_checks` in the
+   morning became unreachable once `checks()` was guarded at the source that afternoon, leaving a tripwire that could not
+   fire. It is now an assertion. That belongs under AGENTS.md's "a guard whose condition can't be evaluated passes
+   silently" — a check that renders a message instead of failing is the same shape, and **fixing a defect at the source
+   can strand the guard you wrote for it downstream**, which nothing in the output will tell you.
