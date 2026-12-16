@@ -365,3 +365,42 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     not (simbox job 812).
 
     Evidence: `runs/2026-12-16-earned-rvse/` (`incr.py`, `brake.py`, `descent.py`).
+
+23. **The brake must act below the person's own level only — an above-level pull damages the bands the body
+    already gets right; and three claims I wrote into a job header about my own plant were wrong, at a cost of
+    352 of 528 replays (2026-12-16, simbox job 812).**
+
+    **Shape before strength.** Fast-fall cell by band, with the pull strengths that exist:
+
+    | 70–90 | 90–110 | 110–140 | | |
+    |---|---|---|---|---|
+    | field **+10.6** | **−1.6** | **−10.3** | | |
+    | `Rgl` (no pull) +7.6 | −3.1 | −11.8 | | |
+    | `Rgl_k10_j10` +15.3 | +3.0 | **−8.5** | | |
+    | `Rgl_k10_j20` +16.6 | +6.1 | **−6.8** | | |
+    | `Rgl_k20_j40` +24.0 | +11.4 | **−2.2** | | |
+
+    The plain rung is already right at 110–140 (−11.8 against −10.3) because that force is **inherited from the
+    measured ICE** (lesson 22). Every above-level pull therefore spends accuracy it already had: ge = 0.10 moves
+    that band to −8.5, ge = 0.20 to −2.2. So the mechanism to add is **below-level only** (`_j` with ge = 0),
+    which is also the physiologically honest shape — counter-regulation is a response to being low, not a
+    constant restoring force. Strength is bracketed in job 813; the series puts the target near **j ≈ 0.07/h**.
+
+    **And the harness lesson, which is the one that cost something.** The job header asserted three things about
+    `analysis/earned/plant.py` — a file this role owns — without reading it:
+    - *"k alone needs no low-response kernel"*: false. The whole pull block sits inside `if self.lowresp:`, and
+      `bg_ref` is only set there, so `Rg_k05` crashes on `AttributeError: 'Body' object has no attribute
+      'bg_ref'`. **The registered ablation "pull without the kernel" cannot be run as named**; separating them
+      is a code change, not an arm.
+    - *`_j` is the below-level pull*: half false. `self.ge_lo += self.ge`, so `_j` is the **extra** pull below,
+      and `k20_j40` means 0.20 above / **0.60** below, not 0.40.
+    - *k is a free dial*: false. The residual AR(1) is refitted per ge on a grid, `GE_GRID = (0.1 … 0.8)`, so
+      `k05` dies on `KeyError: 'res_k5'`. (ge = 0 with ge_lo > 0 is fine — the refit is skipped — which is what
+      makes the j-only arms runnable today.)
+
+    Four bodies failed for all 88 donors: 352 of 528 replays. **The guard is the one from AGENTS.md that I had
+    just quoted to a peer** — a claim about why a number came out that way is a claim about a code path, and the
+    code path is cheaper to read than the number is to produce. `grep -n "ge_lo\|bg_ref\|GE_GRID" plant.py` is
+    three lines of output and answers all three. The cost was small only because the arms failed loudly; the
+    `_j`-adds-to-`_k` error would have been silent, and I would have reported a strength of 0.40 for a term
+    running at 0.60.
