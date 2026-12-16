@@ -71,6 +71,17 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   current temp through it into `Decimal`, so values sat just under rounding boundaries and SMBs floored one 0.1 U step
   low (one user, 13 days: 144.6 U on the Mac vs 157.6 U on the box). Fixed in `d6d961f8` (OpenAPSSwift `d04b036`;
   run `git submodule update` after merging): Mac and Linux oref now agree. Loop was never affected.
+  **oref also costs 8–21× a Loop arm per replay, and the cause is known — don't re-profile it.** The hot leaf is
+  Foundation `Decimal` BCD arithmetic in OpenAPSSwift: `jsRounded()` → `_NSDecimalRound` → `NSDecimal._divide(by:)`,
+  under `IobHistory.extractTempBoluses`, `IobCalculation.iobTotal` and `MealCob.calculateCarbAbsorption`. It is not
+  the JSON marshalling and not determine-basal's logic — it is the price of mirroring oref's JavaScript rounding
+  semantics in `Decimal` rather than `Double`, paid per pump-history event per cycle, which is also why the cost is
+  flat per cycle (the 24 h event window does not grow with the run). Measured sublinear on a second bed: 127/269/563/
+  832 s for 1/2/4/8 days, per-cycle 1.37 → 0.41 s, no superlinear term. **Leave it alone.** Making it cheaper means
+  deciding which divides are load-bearing for fidelity, in a dosing adapter whose whole value is reproducing what
+  Trio would have done. A 21× cost that is uniform and understood beats a 5× cost whose fidelity nobody can vouch
+  for; if it is ever revisited the honest framing is "we traded oref fidelity for speed", not "we optimized the
+  adapter" (replay, 2026-12-16).
   Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
