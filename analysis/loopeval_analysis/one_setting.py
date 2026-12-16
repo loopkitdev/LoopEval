@@ -298,11 +298,20 @@ class Bed:
             w = self.w[mask]
             if not np.isfinite(xg) or not mask.any() or w.sum() <= 0:
                 continue
-            vt = self.value(tag, r, "t70", min(max(xg, float(v[0])), float(v[-1])))[mask]
+            # The gate's t<70 is read at xg CLAMPED into the dial. value() extrapolates
+            # linearly outside it (the segment index is clipped, the interpolation
+            # fraction is not), and an extrapolated t<70 compared against the 4 % bar
+            # would manufacture the very level the gate tests. Clamping is the honest
+            # choice, but it means an out-of-dial group's near-bar and newly-over-4
+            # numbers are read AT THE DIAL EDGE, not at its placement -- so the row
+            # says `at edge` and the reader does not take them for the placement's own.
+            xc = min(max(xg, float(v[0])), float(v[-1]))
+            vt = self.value(tag, r, "t70", xc)[mask]
             ct = self.cur[r]["t70"][mask]
             near = (np.abs(vt - 4) <= GATE_EPS) | (np.abs(ct - 4) <= GATE_EPS)
             gate.append(dict(group=name, x=float(xg), steps_below_top=float((v[-1] - xg) / (v[1] - v[0])),
                              near_bar=float(100 * w[near].sum() / w.sum()), binding=name == bnd,
+                             at_edge=bool(xc != xg),
                              newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
         hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
         return dict(extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
@@ -442,7 +451,8 @@ def format_checks(ch):
     for g in ch["groups"]:
         s.append(f"      {g['group']:15s}{'*' if g['binding'] else ' '} x {g['x']:+.3f}, "
                  f"{g['steps_below_top']:5.2f} steps below the dial top, newly >4 % {g['newly4']:4.2f}, "
-                 f"near-bar {g['near_bar']:4.2f} % of group weight")
+                 f"near-bar {g['near_bar']:4.2f} % of group weight"
+                 + ("   [gate read AT THE DIAL EDGE, not at this placement]" if g.get("at_edge") else ""))
     if ch["gate_at_risk"]:
         s.append("    <-- BINDING GROUP NEAR ITS DIAL TOP: the scoring convention can move this setting")
     elif ch["near_top"]:
