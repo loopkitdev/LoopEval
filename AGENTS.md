@@ -506,6 +506,28 @@ disturbances.
   share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
   other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
   nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
+
+  **And the gradient above has since failed its own causal test, which is the clause to carry: an association
+  that does not reproduce when you intervene on its own axis is a trait marker, not a lever.** The obvious fix —
+  raise the background for hand-bolusing people, since that is the input the gradient is keyed to — was run on
+  the four testers the gradient was read on. **One of four improved**, by +0.91 TIR against that person's own
+  −2.75, while **failing the low-side guard at all three scales** (t<70 2.12→2.17, 2.27→2.38, 2.49→2.65, t<54 up
+  at each); the top hand-boluser at 70.5 % manual got **worse**; and the graded direction test came out
+  **mirrored**, Spearman **−0.40** against manual share where the mechanism predicts positive. The 1,053-person
+  association is not retracted — it is real and it is an association. **What it is not is a thing you can move.**
+  Before building on a per-person gradient, ask whether anyone has intervened on its axis; and where a run is
+  registered as conditional on such a test, standing it down is the result, not the absence of one (adaptive,
+  2026-12-16).
+
+  **Two check-design traps from that run, both in the scorer rather than the mechanism.** First: **a
+  direction-free test cannot tell a prediction from its mirror image.** The registered falsifier was coded as "do
+  the four people's directions differ?" — they do — followed by a **pre-written line saying that is what the
+  mechanism predicts**, so the canned string read as confirmation while the signed correlation was −0.40. A test
+  that cannot distinguish the hypothesis from its opposite is the null-satisfying-safeguard family with the sign
+  removed, and the canned conclusion is what makes it invisible: **print the signed statistic, never a verdict
+  string composed before the number existed.** Second: **a guard printed on one scale is a one-person statistic
+  one object over** — three of three scales failing is a different claim from one of one, and the author caught
+  it in their own file before reporting (adaptive, 2026-12-16).
 - **A windowed replay starts 16 h into the window it was asked for, so the first day is partial and scores as
   whole.** Measured by reading each arm's own logged `--start` against its trace's `intervalStart`: **six arms, four
   donors, both Loop and Trio window types, exactly +16:00 every time** — and **invariant to `--insulin-lookback-hours`
