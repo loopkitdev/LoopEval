@@ -6512,12 +6512,20 @@ lows on people who are already running B?** Reported per person, never pooled.
   - **g033's −10.16 is entirely on the high side**: time above 180 is **13.31 % against the field's 2.87 %**, mean
     glucose 133 against 119, and 1.78 % above 250 where the field has none. The candidate under-doses that person
     badly, at equal lows.
-  - **A hypothesis with a named code path, on four people.** Across the placed testers the loss tracks **basal share of
-    TDD** (29.5 % and 36.0 % for the two largest losses; 57.8 % and 66.9 % for the two smallest) more closely than it
-    tracks prior control. `basal_uh` is the **median scheduled basal**, so a person whose insulin arrives mostly as
-    boluses reads to the candidate as a low-need person. Four people: a hypothesis, and the re-run that tests it
-    carries a prediction registered before it goes — misread need should shrink g033's and g004's losses and leave
-    g006's and g028's about where they are.
+  - **The loss tracks basal share of TDD, and that gradient holds on 1053 people — it is the most useful thing in
+    this run.** Across the placed testers the loss tracked basal share (29.5 % and 36.0 % for the two largest losses;
+    57.8 % and 66.9 % for the two smallest) better than prior control. Rather than re-run four people, the same axis
+    was taken to the broad bed's own per-donor deltas, where the arms already existed: **median ΔTIR runs −0.23 →
+    +0.16 → +0.85 → +2.19 → +3.92 from the lowest basal-share quintile to the highest, and the share losing more than
+    2 TIR falls 27 % → 25 % → 22 % → 17 % → 9 %** (Spearman +0.249, n = 1053). The four testers sit on that gradient.
+    - **It is not the control gradient in disguise.** Spearman(basal share, current-Loop TIR) is **−0.159**, and the
+      share gradient survives inside **every** control tercile (+0.244 / +0.184 / +0.192). Control remains the stronger
+      single axis (−0.565) but is not actionable; this one names an input. **`basal_uh` is the median *scheduled*
+      basal**, so a person whose insulin arrives mostly as boluses reads to the candidate as a low-need person and is
+      under-dosed — g033's entirely high-side loss is the signature.
+    - **Observational, consistent with a code path, not yet a cause.** The confirming test re-derives `basal_uh` from
+      **delivered** basal, and its prediction is registered: g033's and g004's losses shrink substantially while
+      g006's and g028's barely move. If all four move together it is not this mechanism.
   - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median
     SD(weekly TIR) ratio **1.035 against the ≤0.80 bar**, below 1.00 in **2 of 5**, and the min-weekly-TIR bar passing
     in **1 of 5**; only 5 of 8 have a valid pairing within 0.25 pp of t<70 at all. ns3 read **0.469–0.712** on the same
