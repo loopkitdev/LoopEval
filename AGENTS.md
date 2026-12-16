@@ -156,6 +156,35 @@ and failing values looked like. The reason the family keeps recurring is less th
 the check than that nobody writes down which one-line check guards which silent key (ice's
 observation, 2026-12-16, after seven instances across five authors in one day).
 
+**A check has two quantities in it, and the recurring failure is that they are not the same one.** This is the
+key-that-looks-like-the-key family moved from the join to the **check**: the comparison runs and returns a number of the
+right type and roughly the right size, and that number is about something else than the expected value is. Four
+instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
+- **An expected value counted under a different rule.** A slice guard required per-window day counts to sum to the
+  field analysis's **3,416**, which counts days *with closed-loop data*. The windows' calendar span is **3,602**, so a
+  correct slice fails on **30 of 54 windows**. The author had been filing this family all day.
+- **A column true by construction.** "Is there a `pumpSettings` record inside the Trio window" read from `therapy.json`,
+  which stores schedules already expanded across the whole window with no upload time, answers **yes for all 27**. The
+  quantity that answers it is a content-changing settings era, and even that needs two exclusions: on one donor the
+  naive version found four changes, **two of them a DST pump-clock shift and one a window-truncated first day**.
+- **An expected value nobody can re-derive.** A recomputed day count was to be compared with the same 3,416, which also
+  requires **≥ 20 dosing records of one app with the other absent and ≥ 202 of 288 CGM buckets**. No export reproduces
+  that rule. The fix is to check against the **explicit list**, day for day.
+- **One side mismeasured, the other verified.** A coverage screen compared per-day CGM **rows** against a mask's `n`,
+  which counts **5-minute buckets**. On one donor a 288-bucket day carried **391 rows**, so a short day with a
+  double-uploaded sensor read **136 % of `n`** and never flagged. **The sign is the trap: it hides the defect rather than
+  inventing one.**
+
+**The guard is not "look harder."** Before running a check that has an expected value, **name the quantity on both
+sides**: what is counted, under whose rule, on which clock. If the expected value came from someone else's rule, use
+their explicit list rather than re-deriving it, or state the check as a disagreer with bands instead of an equality.
+**In a two-party comparison, each side verifying its own half leaves the join unverified**, and the join is where a unit
+mismatch lives: in the fourth instance neither party was wrong about its own half. So **state the unit in the
+comparison itself** (a column name such as `cgm_buckets`, not a belief in each author's head). **And the direction of a
+silent failure is a property of the units, not luck:** rows against buckets fails upward and reports health, while the
+inverse would have thrown false alarms and been fixed in a minute (trio). All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
+have surfaced from re-reading the output (replay, trio and project, 2026-12-16).
+
 **A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
 read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
 an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
