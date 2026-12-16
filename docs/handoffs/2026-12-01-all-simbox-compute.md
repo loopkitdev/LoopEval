@@ -109,7 +109,16 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   370/h and was stopped at 9.8 % after a day. **No arm was pathological and nothing in the engine was sick** — the
   four-hour replays first reported were the job's own 188-way saturation, and the box runs ~5× less efficiently per
   replay at full occupancy than at low load, which is the third quantity that has to be in the arithmetic. A mixed
-  sweep at PAR 188 is not the same machine as a uniform one. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  sweep at PAR 188 is not the same machine as a uniform one. **So a per-replay figure means nothing without the
+  load window beside it**: the same person doing identical work measured 443 s solo under load 285, 229 s four-up
+  under lighter load, and ~3,100 s implied inside a 192-way saturated arm — a 13× spread with the first two
+  *inverted*. Record the window, as the 19/49/404 s above do (1-min load 2.69 → 3.15 throughout), rather than
+  asserting it. And do not reach for the comforting version of this — a ratio does **not** reliably cancel
+  contention: it cancels only when both sides sample the same window, which is precisely what fails in the case
+  you are trying to rescue. The first oref figure was a *censored* lower bound (">900 s, cut at a timeout") taken
+  inside a saturated job while its Loop comparators ran outside one; it was actionable because it was off by enough
+  to act on regardless, not because the ratio was sound. At a true ratio of 2× the same contention would have
+  manufactured it from nothing (trio, 2026-12-16). **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
   as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
   pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
