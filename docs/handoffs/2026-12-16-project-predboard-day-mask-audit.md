@@ -55,6 +55,31 @@ the pre-window TIR over the surviving days minus over all days is mean **+0.78**
 max |8.11|. Two pilot events lose every day at that threshold (`i115_0809` at 50.2 %, `i125_0811` at 24.7 %) and
 both sit inside the exclusion checks above.
 
+## The list, which is the axis a correct mask says nothing about
+
+ice's asymmetry (ice LESSONS 309): its mask was right and its two sides averaged over different window **lists**.
+The event-list form, recorded at ask time rather than read back from the output:
+
+- replay side asked **128**, `ref_` holds **714**, joined **127**, one prediction has no reference row —
+  `i127_0705`. Balance 127 + 1 = 128.
+- **`ref_` already names it.** `placebo_ref.py` writes `skipped.csv`, 16 rows, each with its reason; `i127_0705`
+  is there as "< 5 days of CGM in a window", which is the admission rule doing its job, not a swallowed read. So
+  the want/got/miss print exists on the reference side by construction.
+- **My audit was the side that dropped it silently**, on a bare `continue` in the join, and reported 127 without
+  naming what fell out. It never entered the published figure either, but "127" and "127 of 128, and here is the
+  one" are different claims.
+
+**Positive control, because a null needs a screen that can fire.** The reading-level proxy run on the four donors
+replay measured over the standard golden window: `i008` **0.251** against replay's 0.236 instant share, `i014`
+0.102 against 0.087, `i040` 0.066 against 0.017, `i003` 0.029 against 0.011. It fires, preserves the ordering, and
+**over-reports in every case**, which is the safe direction for a null — so the 0.7 % median over the event windows
+is an upper bound on the instant share. In these four windows the 5-min and 15-min thresholds give the identical
+share to three decimals: a withheld upload is hours late, not minutes, so the choice of threshold is not carrying
+the result.
+
+**Weighting, priced rather than called small.** The correlation is one row per event on both sides. Weighted by the
+days the replay actually scored it is **+0.5021** against **+0.4981** unweighted — four thousandths.
+
 ## The gate's own size, with the reproduction that makes it mean something
 
 Recomputed from the exports `placebo_ref.py` actually reads (`ice_e32` / `ice_v32`), same windows, same floor:
