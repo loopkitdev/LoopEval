@@ -247,4 +247,13 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     on a different body and substrate. **Scoring both legs on the same instants was necessary, not hygiene:**
     the engine's counter series skips cycles the plant fills (2,263 of one donor's clean field steps against
     2,960), and scoring each leg on its own samples moved TIR by 1.6 — the size of the effects being read.
-    Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `paired.csv`).
+    **The anatomy says the plant does not fail to avoid lows, it fails to end them** (same 86 people, gr2 ×1.00,
+    shared grid): the median is the engine body's to 0.24 mg/dL (141.93 against 142.17) and p25 is within 1.6, but
+    p5 runs 9.7 lower and **p2 16.6 lower (58.69 against 75.27)**. Episodes below 70 start at nearly the same rate
+    (1.09 a day against 0.97, +12%) and then **last 2.1× as long (median 26.9 min against 12.6) and go 6.5 mg/dL
+    deeper (median nadir 55.3 against 61.8), with 2.2× the episodes reaching below 54** (0.47 a day against 0.21).
+    A body that entered lows too often would be a disturbance or volatility fault; one that enters them at the
+    field's rate and cannot climb out is a missing low-side defense, which is a named mechanism and the thing the
+    plain `Rg` rung lacks. That is the prediction job 811 tests by adding the kernel and the pulls back.
+    Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `tail.py`, `paired.csv`, `shape.csv`,
+    `episodes.csv`).
