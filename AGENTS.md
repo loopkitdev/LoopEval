@@ -297,6 +297,16 @@ qualify:
   glucose is high and few carbs are left to absorb; Loop then pursues that target
   consistently rather than fighting it.
 
+**Worked example, measured (replay, 2026-12-14, TIDEPOOL-296, simulator LESSONS 1).** A carb-ratio edit cannot reach
+meal insulin while replay gives the person's boluses verbatim, so `--candidate-meal-bolus-follows-cr` made the meal
+bolus follow the edit. **The mechanism succeeded** — the bolus tracks the carb-ratio change at slope **0.72** — and the
+automatic arm gave it back on the following cycles: **total insulin slope 0.16**, outcome spread ratio 0.45 → 0.49
+against a registered bar of 0.41. **The field agrees with the replay already**: manual / automatic / total insulin
+slopes against the carb-ratio ratio are field **0.63 / −0.06 / 0.17** and replay-with-flag **0.61 / 0.01 / 0.17**, where
+the verbatim-bolus story predicts a total near zero. So the output changed and the decision did not, and the controller
+closed the gap. **A reader who takes only "the fix did nothing" learns the wrong lesson: it did exactly what it was
+built to do.** One bed, one subset, one controller — not a general law about feedback controllers.
+
 First question for any candidate: *"is the model wrong here, or is the goal wrong for this
 state?"* A wrong model calls for a forecast change, a wrong goal for a target change.
 Corollary for datasets from Loop users: a persistent forecast residual is evidence the
