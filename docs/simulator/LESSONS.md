@@ -368,3 +368,24 @@ Eight of nine donors were unaffected, because their k was 1.0 on both windows an
 - **Same family as lesson 11, one level up.** There a stored *export* carried its ETL version into
   every measurement made on it; here a stored *parameter* carries its window. In both cases the
   artifact is invisible from the code, because the code is right and the stored value is old.
+
+**The larger instance, found by the same person applying the general rule to their own running job.**
+Patient ISF, derived at each donor's scored window against the value recorded on the earlier one:
+**7 of 9 donors moved more than 5%, median 8.7%, worst +18.8%.** Band k had moved on one donor; this
+moved on nearly all of them. Two consequences:
+
+- **`--patient-isf` sets the replay BODY, not a controller parameter** (`ClosedLoopSimulator`,
+  "PHYSIOLOGY sensitivity — the ISF of the SIMULATED BODY … distinct from the controller's ISF
+  BELIEF"). So a stale one does not bias a comparison, it **runs both arms against the wrong plant**:
+  a body 19% more insulin-sensitive than the rule gives changes the dose-response the whole
+  comparison is read off. Eighty-one arms were killed seven minutes in and rebuilt rather than
+  finished, which cost ten minutes of compute against nine people's spreads.
+- **Severity runs opposite to how configurable a value looks.** Band k was the one noticed, because it
+  was visibly per-donor in the command and only three donors differed — it *looked* like a parameter.
+  Patient ISF looked like a measurement someone had already made, and it is the one that moves on
+  nearly everyone and acts on the plant. **Whatever prompts a reader to check must not be "this looks
+  like a setting".**
+- **"Band k was 1.0 on both windows, so it could not move" is a clip effect, not a pass.** Eight
+  donors agreeing exactly reads as evidence that inheriting was safe; the agreement was structural,
+  because the rule is `min(1, …)` and all eight sat under the cap. That is lesson 9's shape again —
+  a measure agreeing, or reading zero, because it cannot express the thing it is being read for.
