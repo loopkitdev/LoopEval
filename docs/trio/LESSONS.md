@@ -336,3 +336,62 @@ producer leaves the hazard in the file everyone reads until somebody pays for a 
 re-run the consumer: `did.py` reproduced **DiD +1.73 [+0.50, +2.94]**, t<54 **−0.03 [−0.15, +0.09]**,
 washout **+2.31 [+0.52, +3.89]** — identical to the published figures, which is the evidence that the
 rename changed names and not results.
+
+## 13. A Trio window has no decision cadence, and the arm runs anyway (2026-12-16)
+
+`decision_times.csv` in a Tidepool export is built from Loop `dosingDecision` records. **Trio uploads
+none.** Measured across the 13 replayable switchers:
+
+| window | decision rows per donor |
+|---|---|
+| Loop window | 9,796 – 37,019 |
+| **Trio window** | **0 for eleven, 1 for sw04, 271 for sw27** |
+
+With `--data-dir` and no explicit `--decision-times-csv`, `simulate` adopts the export's file and
+treats it as authoritative, so a Trio-window arm **stepped 187 times across 97 days**. Every arm
+printed `rc=0 trace=True`, wrote a well-formed trace, and reported the right date range.
+
+**The only tell in the entire output was an oref arm finishing in 15 s**, and I was reading wall times
+only because I was chasing an unrelated defect. Nothing about a near-empty grid announces itself: the
+trace has a `counter` series, a `predictions` array and an interval, all internally consistent.
+
+**This is the AGENTS cadence trap arriving at precisely the case it describes — and the fact that
+should have prevented it is a sentence in this role's own overlay**: *"Trio uploads no
+dosingDecision."* I wrote that line, and then built a Trio-window arm on recorded cadence. **Knowing a
+fact and applying it at the moment it bears are different events**, and nothing in the build step
+asked the question the overlay already answered.
+
+**Guard, one line, before any windowed replay: count the decision rows inside the window you are about
+to replay, not in the export.** `sum(1 for r in dt if start <= r.day <= end)` — an export with 37,019
+rows can hold 0 inside the window that matters.
+
+**Fix and the design decision it forced.** An empty `--decision-times-csv` (header only) makes the
+engine fall back to CGM cadence — the same path the 12 header-only donors take. **Both legs were moved
+to CGM cadence, not only the broken one.** A bracket built from two hosts exists to isolate host-ICE
+bias; if one leg keeps recorded cadence and the other uses CGM, the two deltas differ in clock as well
+as host and the bracket no longer measures the thing it is for. The recorded Loop-window cadence is a
+separate sensitivity, not mixed in. **When a defect forces one arm of a comparison to change, check
+whether the comparison requires the other arm to change with it.**
+
+## 14. `pkill -f` missed the interpreter's real name, and `pgrep -c` reports nothing and zero alike (2026-12-16)
+
+Killing a superseded job, `pkill -f "python run.py"` matched nothing: the process is **`Python run.py`**
+— capital P, the Xcode framework interpreter. The liveness check immediately after was
+`pgrep -fc 'run.py|loop-eval simulate' || echo 0`, and **`pgrep -c` exits non-zero when it finds
+nothing, so a true count of zero and a pattern that matched nothing print the same `0`.** I read it as
+dead.
+
+It was not. The old job ran **ninety minutes beside its replacement, two pools of four writing
+identical filenames into one output directory** — the superseded code's arms and the fixed code's
+arms, last writer winning. They were separable after the fact only because the fix changed
+`intervalStart`, which is luck, not design.
+
+**Guards, both one line:** kill by **PID** when it matters, and verify with a positive assertion that
+can fail — `pgrep -f run.py | wc -l` must print exactly `1` after a relaunch, and the count of
+`loop-eval simulate` must be at most the intended parallelism. Printing those two numbers after
+launching 814 is what makes "one pool, four workers" a checked fact instead of an intention.
+
+Same family as the remote-check exit-status memory (a no-match `grep` exit 1 read as "ssh failed")
+and the throttle whose condition could not be evaluated. **Three instances now of a shell check whose
+failure mode is indistinguishable from its success value**, which is the argument for making the
+assertion positive rather than reading a count.
