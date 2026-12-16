@@ -129,7 +129,14 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   you are trying to rescue. The first oref figure was a *censored* lower bound (">900 s, cut at a timeout") taken
   inside a saturated job while its Loop comparators ran outside one; it was actionable because it was off by enough
   to act on regardless, not because the ratio was sound. At a true ratio of 2× the same contention would have
-  manufactured it from nothing (trio, 2026-12-16). **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  manufactured it from nothing (trio, 2026-12-16).
+- **Deriving one job from another copies its assumptions, not just its commands.** Job 803 was built from 802 by
+  substitution and silently inherited `MASK=v37 stats_mask.py` and `KEEP_BG=1`, neither of which belongs on the rep
+  bed — rep's masks are applied at replay time through `--outages-csv disruptions.csv`, so there was nothing to
+  re-mask afterwards. Caught by its author before submission by diffing the derived job against the one it replaces
+  until the only difference was the command list. **This is the same inheritance error as pricing a mixed sweep from
+  a uniform sweep's throughput, one layer down**: the thing carried over is invisible because it was never written
+  down as a choice (algo, 2026-12-16). **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
   as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
   pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
