@@ -607,14 +607,21 @@ disturbances.
   the time below 70 (4.31 against 1.97) and 7× the time below 54 (2.35 against 0.34)**, at **+2.34 t<70** per person
   and lower TIR for **88 %** of people. The hazard is that the criterion *passes*: an arm sitting on the centre
   satisfies it, and **its passing reads as "levels are readable here", so a low-side level gets quoted with this
-  clause cited in support.** The per-person correlation is what makes it a rule rather than one plant's property —
-  **+0.64, +0.62 and −0.70 signed across three measurements on unrelated bodies and substrates.** **Two limits travel
-  with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
+  clause cited in support.** **The claim is sufficiency, not impossibility: a matched centre does not admit a low-side
+  level, and does not forbid one either — a faithful body matches both.** A replay anchor at |Δmean| < 1 (n = 90) sits
+  at Δt<70 **+0.22 (1.07×)** with an essentially intact tail, so a matched centre is no verdict against the tail; it is
+  simply silent, and the tail has to be checked on its own. **Do not cite the divergence-versus-excess-lows
+  correlations in support of this** (+0.64, +0.62, −0.70): they are measured on arms that have *actually diverged*, and
+  at near-zero divergence the same correlation is **−0.05**, because the absolute value mixes running-high and
+  running-low arms, which act oppositely. Those numbers support the admission criterion above; the counterexample
+  here is what supports this clause, and it stands on the 86-donor case rather than on any correlation. **Three limits
+  travel with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
   other runs its low-response trigger), so the **magnitude is an upper bound on what a missing defense costs**, not an
   isolated measurement of it. And the legs cover slightly different instants by nature, so everything above is on the
   shared-step intersection; scoring each leg on its own samples moved TIR by 1.6. The aggregation does not carry it:
-  sample-weighting instead of per-person averaging gives 2.3× and 7.7× (earned and ice, 2026-12-16, re-derived from
-  `paired.csv` by project).
+  sample-weighting instead of per-person averaging gives 2.3× and 7.7×. And the broken-tail-at-matched-centre cell in
+  the other body's data is **n = 8** against that anchor's n = 90, so the 86-donor case leads and the other
+  corroborates (earned and ice, 2026-12-16, re-derived from `paired.csv` by project).
 
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
