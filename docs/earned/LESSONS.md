@@ -444,8 +444,26 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     At matched level the brake closes **58% of the t<70 gap, 41% of the t<54 gap and 77% of the TIR gap** that
     the plain replay rung carries against engine replay — against 33%, 20% and 33% for the kernel alone. The
     `k20_j40` row is the warning beside it: at matched level it does not merely close the gap, it **overshoots
-    TIR by 4.3 points above the body it is trying to match**, which is what suppressing the field's variability
-    looks like once the level is controlled for.
+    TIR by 4.3 points above the body it is trying to match**.
+
+    **That overshoot is a collapse of the glucose distribution's width, and the measure most people would reach
+    for cannot see it.** Per person at each body's own ×1.00, against the field:
+
+    | body | level SD | level CV | level IQR | p5 | **30-min increment SD** |
+    |---|---|---|---|---|---|
+    | field | 51.10 | 33.38 | 66.62 | 85.3 | 26.48 |
+    | engine replay | 50.92 (0.996) | 33.20 (0.994) | 65.86 (0.989) | 85.7 | 26.59 (1.00) |
+    | `Rg` | 56.46 (1.105) | 36.87 (1.104) | 69.77 | 76.0 | 26.77 (1.01) |
+    | `Rgl_j08` | 54.68 (1.070) | 34.46 (1.032) | 67.68 (1.016) | 87.2 | 27.50 (1.04) |
+    | `Rgl_k20_j40` | **42.69 (0.835)** | **26.60 (0.797)** | **49.67 (0.745)** | **106.6** | **26.34 (0.99)** |
+
+    The strong pull holds its **increment** SD at the field's (0.99×) while its **level** CV falls to 0.80× and
+    its IQR to 0.75×: it suppresses multi-hour excursion amplitude and leaves five-minute noise alone. **An
+    increment-SD or steep-fall-share variance check passes it** — the measure says 0.99 and 0.98 — so the guard
+    against a variance-suppressing mechanism has to be on the **level** distribution (CV, IQR, p5), not on
+    increments. The brake moves the level spread the right way as a side benefit: SD 1.105 → 1.070, CV 1.104 →
+    1.032, IQR 1.047 → 1.016, p5 76.0 → 87.2 against the field's 85.3. And engine replay matching the field's
+    spread to within 1% on every one of these is a further reason to treat it as the proxy (`lvl.py`).
 
     **It does not close the duration gap.** On the axes registered before job 811: median episode duration
     19.71 min for `j05` (50.2% of the excess closed) against `Rgl`'s 19.88 (49.0%) — i.e. **nothing beyond the
