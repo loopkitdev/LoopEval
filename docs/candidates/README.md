@@ -6526,11 +6526,17 @@ lows on people who are already running B?** Reported per person, never pooled.
     - **It is not the control gradient in disguise.** Spearman(automatic share, current-Loop TIR) is **−0.159**, and
       the gradient survives inside **every** control tercile (+0.244 / +0.184 / +0.192). Control remains the stronger
       single axis (−0.565) but names only a trait; this names an input.
-    - **Observational, consistent with a code path, not yet a cause.** The confirming test raises `basal_uh` for
-      hand-bolusing people, with its prediction registered: g033's and g004's losses shrink substantially while
-      g006's and g028's barely move. **If all four move together it is not this mechanism**, and if the highest-
-      automatic-share quintile moves materially the intervention is doing something other than correcting a misread
-      background, since for those people the background already represents their delivery.
+    - **Observational, and the causal test failed: it is a trait marker, not a lever.** Two background interventions
+      were run on the four testers at three scales each — raise-only (`basal_uh = max(basal_hat, 0.45·TDD/24)`) and
+      fallback (`basal_uh = 0`, the flat fraction) — with the prediction registered beforehand that g033's and g004's
+      losses would shrink substantially. **They did not.** g033, the highest hand-bolus share in the bed at 70.5 %,
+      gets *worse* under both (−10.16 → −10.42). g004 is the only person who moves (+0.87 / +0.91 / +0.69 across the
+      three scales) and **fails the low-side guard at all three**: t<70 rises 2.12→2.17, 2.27→2.38 and 2.49→2.65, with
+      t<54 up at each. Fallback improvement against manual share runs **−0.26 / +0.91 / +0.03 / +0.21** from 70.5 % to
+      33.1 % — **Spearman −0.40 where the mechanism predicts positive**, so the correction helps the automatic-heavy
+      and hurts the top hand-boluser: the prediction mirrored. The gradient above is not retracted; it is an
+      association that does not reproduce when the input it is keyed to is moved, which makes it a property of the
+      people rather than a fix to apply. The largest effect anywhere in the run is +0.91 TIR against a −10.16 loss.
   - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median
     SD(weekly TIR) ratio **1.035 against the ≤0.80 bar**, below 1.00 in **2 of 5**, and the min-weekly-TIR bar passing
     in **1 of 5**; only 5 of 8 have a valid pairing within 0.25 pp of t<70 at all. ns3 read **0.469–0.712** on the same

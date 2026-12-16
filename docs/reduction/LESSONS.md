@@ -603,3 +603,33 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
      kill it outright, and if it survives there the re-run becomes a mechanism test rather than a correction.
      Looking for it also surfaced that `losers.py` points at `stats_v37.pkl`, which no longer exists (a
      2026-12-15 rebuild replaced it) — the stored-stat trap, found by trying to reuse the number rather than quote it.
+
+## 41. The gradient's causal test failed, and both scorer defects were safeguards that could not fail
+
+E89's background intervention (runs/2026-12-16-adaptive-b-testers, job 678, 24 arms: 4 testers x 3 scales x
+raise-only/fallback). Lesson 40's manual-share gradient replicates on 1053 people as an **association**; this was its
+causal test — move `basal_uh`, the input the gradient is keyed to, and see whether the outcome follows — and it failed.
+
+- **The result.** g033, the highest hand-bolus share in the bed at 70.5 %, gets **worse** under both interventions
+  (-10.16 -> -10.42). g004 is the only mover (+0.87 / +0.91 / +0.69 across the three scales) and **fails the low-side
+  guard at all three** (t<70 2.12->2.17, 2.27->2.38, 2.49->2.65; t<54 up at each). Fallback improvement against manual
+  share runs **-0.26 / +0.91 / +0.03 / +0.21** from 70.5 % down to 33.1 %: **Spearman -0.40 where the mechanism predicts
+  positive.** The correction helps the automatic-heavy and hurts the top hand-boluser — the prediction mirrored.
+  **An association that does not reproduce when you intervene on its own axis is a trait marker, not a lever.**
+- **A direction-free test cannot tell a prediction from its mirror image.** The registered falsifier was coded as "do the
+  four directions differ?" — they do — followed by a verdict string composed before the run saying that is what the
+  mechanism predicts. Both halves pass under the prediction *and* under its exact inverse. The one-line guard: **print
+  the signed statistic (here Spearman against the axis the mechanism names), never a verdict composed in advance.**
+  Passing value +0.249 on the bed it was found on; failing value **-0.40** on the bed it was tested on, and the canned
+  string called that a pass. This is the null-satisfying-safeguard family with the sign removed.
+- **A guard printed on one scale is a one-person statistic one object over** (lesson 39's shape). The first run printed
+  levels and the guard verdict at `ad_s100` only; g004 read GUARD FAIL there, and **three of three** is a different claim
+  from one of one. One-line check: assert the guard prints once per arm, not once per person.
+- **And a code-path reading is not a measurement, even when the conclusion survives.** Told that g014 carries 31.6 %
+  duplicate readings inside my scored window, I read `replay_inputs.sigma5`, saw it snaps to the 5-min grid with
+  `groupby().mean()` before differencing, and predicted the snap absorbs the duplication. **It absorbs 30.7 % of the
+  close pairs**; 69 % straddle a bucket boundary (21.05 % of all readings), and sigma5 *is* deflated — **5.798 against
+  6.113 deduplicated**. g014's `band_k` is unaffected anyway, but by the **clip**, not the snap: `min(1, 6.7/sigma5)`
+  returns 1.0 from either value. The reason I gave was wrong and the margin is thin — 6.113 is within 9.6 % of the clip,
+  so a donor slightly more variable than g014 takes a real band_k error from duplication while this one does not.
+  The exposure to carry: **donors whose true sigma5 straddles 6.7**. Found by replay (TIDEPOOL-321), measured here.
