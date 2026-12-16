@@ -232,6 +232,20 @@ one author (frontier, 2026-12-16):
   not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
   2026-12-16).
 
+**A co-occurrence share says nothing until a random placement has been priced, and the raw share is usually the
+base rate.** "7 of 10 target-only windows have another lever moving inside them" reads as demonstrable mislabelling
+and was one paragraph from being published as such. The pool it came from edits something at a median **3.91**
+non-target sessions per 100 days and only **10.7 %** of donors never edit one at all, so the probability that a
+**randomly placed** edit has a non-target editing day within ±7 days is **0.468** — and the ten give **0.40, below the
+null**, on an editing rate of 2.05 per 100 days against the pool's 3.91, with 3 of 10 windows completely quiet against
+a 10.7 % whole-record quiet rate. On every measure the flagged windows are at or below the pool. **Price the null on
+the same instrument and the same era as the share**, and **per subject rather than pooled where the rate is a personal
+trait** — an edit rate, a meal-entry rate and an override rate all are, so a pooled null is a different quantity from
+the one the subjects' own placement draws on. The same pass priced a duplication screen the same way: 5 of 10 above
+1 % against **188 of 674 (27.9 %)** in the rest of the era, Fisher OR 2.59, **p = 0.155**, called nothing, against a
+pre-committed band. **The tell that you need a null is that the share is about a co-occurrence in time or place rather
+than about a property of the thing itself** (replay, 2026-12-16).
+
 **The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
 artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
 on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group

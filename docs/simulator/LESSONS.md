@@ -595,3 +595,35 @@ looks plausible.
 **False-positive check, since a warning channel that cries wolf gets ignored:** the same donor
 replayed inside its coverage returns `provenanceWarnings: []`, and `scripts/golden.py check` is 25/25
 identical.
+
+## 21. `--no-apply-overrides` was a no-op on the export path, and one override resolution is order-dependent (2026-12-16)
+
+**The flag.** `--apply-overrides` is a parameter of `NightscoutEvalDataSource` only. `JSONFileDataSource`
+takes no such argument and the engine resolves `therapy.overrideWindows` unconditionally
+(`ClosedLoopSimulator:3545`, `EvaluationEngine:563`), so an export's overrides are **always** in force.
+ON is the behaviour we want and is the default, which is why nobody noticed; the defect is that
+**`--no-apply-overrides` silently did nothing**, and overrides-off on an export is a thing someone
+genuinely wants. Measured by trio on a donor over 576 override-hours: **649 predictions bit-identical
+with the flag either way, max |Δ| 0.0000.** Worse than cosmetic because `PRIVATE.md` has every role
+recording `--apply-overrides` among a donor's required flags and `simulate` checking each replay
+against `replay_config.json` — a required-flag check passing on a flag that cannot apply. Now refuses,
+naming the two ways to get what the user asked for. Same family as `--low-response-model` accepted
+under `--external-plant`.
+
+**The resolution, found while reading for the above and left as a suspect.** Overlapping override
+windows exist only on the export path: the Nightscout builder truncates each window at the next one's
+start (`TemporaryOverrides.windows`, "supersession"), and the ETL does not — one switcher carries
+**192 override-hours per calendar day, about eight concurrent windows.** Two consumers then take
+opposite ends of the overlap: `active()`, which `applyDoubles` uses to scale basal and ISF and so
+**decides the dose**, takes `ws.first { active }`; `ExternalControllerAdapter:85` takes
+`.last { active }`. `OverrideWindow.resolved()` does not de-overlap — it de-duplicates *edited*
+versions by `revisionKey` and **returns `ws` untouched when no window carries one**, so for a Tidepool
+export it does not even sort, and "first" is raw JSON order. The premise that makes this a defect
+rather than a convention: **deployed Loop can have exactly one override active at a time**, so an
+overlap is never a real state of the app — it is two independently reconstructed end times, the same
+root as the three override defects already recorded (early-cancel over-extension, target
+flat-extension, future-override leak). Not yet shown to be what any residual is made of.
+
+**The guard that found it, which is trio's:** a coverage figure quoted as a **share of something it
+cannot exceed** convicts itself — summing those windows read **103.0 % of the window**, where the same
+quantity as a bare hour count would have passed unremarked. Union, don't sum, and quote the share.

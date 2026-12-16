@@ -5371,3 +5371,48 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
     Practical note for the refit: **the window has to be fixed deliberately rather than inherited**, because it moves
     the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
+
+297. **Three corrections to 296, and a rebound mixture that looked like the fix and fails its own validation
+    (2026-12-16).** earned replicated the logging confound (+0.65 on 205 donors against my +0.68) and took three
+    things further; all three stand against what I published an hour earlier.
+
+    **(a) The "untreated class is genuinely untreated" discriminator was overstated.** I wrote that
+    corr(treated share, untreated rebound) = **-0.17** supports it. On earned's pool the same statistic is **+0.10** -
+    **the sign flips between pools, so it discriminates nothing in either direction.** What survives is the
+    *magnitude* argument alone: treated episodes rebound 93.1 against untreated 65.2 here, 112.7 against 98.8 there,
+    and the low-logging tercile's untreated rebound is elevated by only 4-7 mg/dL in both pools - in the direction
+    hidden treatment would produce, far too small to carry the share offset. That magnitude argument was always the
+    one doing the work; the correlation was decoration I presented as evidence.
+
+    **(b) A pooled rate inherits the confound at cohort level - it is averaged, not cancelled.** earned's pool logs
+    about half as much as mine (median 3.52 entries/day) and its pooled treated share is **9.6% against my 18.5% at
+    the same definition**. Same body, same mechanism, twice the firing rate, decided by the cohort's logging habits.
+    So LESSONS 296's "fire at a pooled rate" fixes the per-person term and leaves a cohort term.
+
+    **(c) The 1.8x pool offset is mostly that confound, not a difference in treating.** Treated share tracks logging
+    at r ~ 0.65 in both pools and earned's cohort logs half as much, which accounts for most of the gap. I had
+    recorded the offset as "population, not window" - true as far as it goes, and the sharper statement is that the
+    population difference **is** the logging difference. These people do not treat lows differently; they write
+    things down differently.
+
+    **The attempted fix, and why it does not get used.** earned suggested a mixture decomposition on rebound to
+    estimate the treated *fraction* without reading entries at all. Two-component EM on rebound from the nadir,
+    25,695 crossings, entries never touched: components at **71.5 and 141.7 mg/dL**, upper weight **0.388** against
+    the entry-based 0.185 - and, the encouraging part, **flat across logging terciles (0.416 / 0.369 / 0.397) while
+    the entry-based share varies 3.4x (0.088 / 0.169 / 0.300)**. Exactly the signature of a decontaminated estimator.
+    It does not survive validation:
+
+    - **It barely contains the episodes we know were treated.** Mean posterior(upper) is **0.471** for entry-present
+      episodes against **0.369** for entry-absent - a 1.3x enrichment on heavily overlapping components (sd 28.3 and
+      56.9 around means 71.5 and 141.7). A shuffle null correctly vanishes (0.383 against 0.389), so the enrichment is
+      real and small.
+    - **It is a threshold in disguise.** A fixed cut at the EM boundary of 107 mg/dL calls **36.5%** of episodes
+      treated against the EM's 38.8%. The mixture adds essentially nothing over "big rebound", and two Gaussians will
+      split any skewed positive variable, so the tercile flatness may say only that rebound magnitude does not vary by
+      logging tercile - which is close to tautological once the components are big-versus-small.
+
+    **So the 0.388 must not be quoted as a treated fraction**, and the rate stays an open problem rather than a solved
+    one: the amplitude split is sound, the rate is confounded at both person and cohort level, and the entry-free
+    estimator that would fix it is not yet distinguishable from a cut on the rebound distribution. Recorded as a
+    negative result with the validation that killed it, because the stability across terciles was convincing enough
+    that someone - me, an hour ago - would otherwise build on it.

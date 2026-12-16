@@ -480,6 +480,22 @@ struct SimulateCommand: AsyncParsableCommand {
 
         let dataSource: any EvalDataSource
         if let dataDir {
+            // `--apply-overrides` is a parameter of NightscoutEvalDataSource ONLY: JSONFileDataSource
+            // takes no such argument and the engine resolves therapy.overrideWindows unconditionally
+            // (ClosedLoopSimulator:3545, EvaluationEngine:563), so an export's overrides are ALWAYS in
+            // force. ON is the behaviour we want and is the default; `--no-apply-overrides` is the
+            // problem -- it silently does nothing, and overrides-off on an export is a thing someone
+            // genuinely wants. Refuse rather than accept it, as `--low-response-model` under
+            // `--external-plant` now does: a flag that runs and goes nowhere is worse than no flag.
+            // Measured by trio on sw27 over 576 override-hours: 649 predictions bit-identical with the
+            // flag either way, max |delta| 0.0000 (2026-12-16).
+            if !applyOverrides {
+                throw ValidationError("--no-apply-overrides does nothing on --data-dir: an export's"
+                    + " therapy.json overrideWindows are always in force. To replay a donor without"
+                    + " overrides, copy the export and remove `overrideWindows` from therapy.json"
+                    + " (the resulting PROVENANCE WARNING is expected), or replay from"
+                    + " --nightscout-url, where the flag is honoured.")
+            }
             dataSource = JSONFileDataSource(baseURL: URL(fileURLWithPath: dataDir))
             let prov = Self.checkExportProvenance(dataDir: dataDir, arguments: SimulateConfig.effectiveArguments ?? CommandLine.arguments, interval: interval)
             exportProvenance = prov
