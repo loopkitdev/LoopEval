@@ -528,3 +528,38 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    by the rescue being present, so displacement cannot reach it. **State validity flatly; state the sample as what
    bounds how far the result travels, not whether it holds.** The failure is general and it is cheap to make, because
    both sentences feel like the same caution while they are being written.
+
+37. **An unplaceable arm is not a neutral arm, and a `None` guard does not catch a NaN (2026-12-16).** E89 part 2 places each
+   Loop Adaptive arm on the person's deployed-needs dial at equal t<70; `place()` returns `None` when the arm's t<70 falls
+   off the measured dial. Pandas stores that `None` as **NaN**, and the spread block guarded with `fv is not None` — which
+   every NaN passes. The verdict then read `fv > 0`, false for NaN, so it fell through to the `gains` branch: **the first
+   table printed "gain 0 / lose 5" with three unplaceable people silently counted as gains**, and the worst/best/median
+   were NaN-poisoned beside them. One-line check: `x is not None and x == x`, the second clause being the whole point.
+   The reporting half matters as much as the guard — **off the end of the dial has a direction, and here all of it was one
+   way**: every unplaceable arm but g039's sat *above* the dial, meaning the candidate runs more lows than the reference's
+   worst setting reaches. Printed as "not placeable" with no side, that reads as missing data; printed with the side, it
+   reads as what it is, a failure too far in the bad direction to be scored. A category that cannot be a pass must print
+   as its own row, never fold into either verdict.
+
+38. **A dial with no lever makes matched-lows undefined, and `np.interp` will answer anyway — with the sign flipped
+   (2026-12-16).** g030's six deployed-needs arms all sit at t<70 **0.01** while their TIR spans 87.90–94.98: the needs
+   multiplier moves that person's TIR seven points and their lows not at all. Matched-lows has no unique answer there,
+   because every arm satisfies "equal lows". `np.interp` with all-equal x returns an endpoint, so it silently compared
+   against the dial's **best** arm and reported **−1.24**, where the same-lows comparison against the deployed arm is
+   **+1.48** — a degenerate axis turned a gain into a loss, and nothing in the output looked wrong. The guard is a
+   resolution floor **derived from the window, not chosen**: the dial's t<70 span must exceed one CGM reading, `100/n`
+   (0.025 pp on 4007 readings; the span was 0.00). Same family as the sub-second duplicate screen in lesson 34 — a measure
+   whose floor exceeds the quantity it measures — but one axis further in: here the *reference* could not express the
+   quantity the comparison is defined on.
+
+39. **A statistic that passed on one person is not a statistic (2026-12-16).** The flatness ratio — SD(weekly TIR,
+   adaptive) / SD(weekly TIR, nearest dial arm by t<70) — was pre-registered with its bars before any part-2 number, on
+   the strength of ns3 reading **0.469–0.712** across seven arms and surviving leave-one-week-out. On the nine gr2 +
+   slow RC testers it reads **median 1.035 against a bar of ≤0.80**, ratio below 1.00 in **2 of 5**, and bar 4 (min weekly
+   TIR no worse) passing in **1 of 5** — and only 5 of 8 people have a valid pairing within 0.25 pp of t<70 at all. The
+   pre-registration is what makes this reportable rather than embarrassing: the bars were set where ns3 could have failed
+   them, so failing them on a second bed is a result and not a moved goalpost. **The transferable part is that ns3's 0.47
+   was never evidence about the statistic, only about ns3** — one person cannot distinguish "the candidate is flatter"
+   from "this person's two arms happen to have co-moving extremes", and on ns3 the influential weeks were the same two in
+   both arms, which was luck of construction and was recorded as such at the time. A statistic earns its bars on the bed
+   it will be judged on, and a single-person value is a reason to register it, never a reason to believe it.
