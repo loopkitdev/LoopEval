@@ -470,6 +470,15 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     1.032, IQR 1.047 → 1.016, p5 76.0 → 87.2 against the field's 85.3. And engine replay matching the field's
     spread to within 1% on every one of these is a further reason to treat it as the proxy (`lvl.py`).
 
+    **Split by group, every ratio holds to within 0.02** — engine replay SD/CV/IQR 1.002 / 0.997 / 0.995 on the
+    58 later donors and 0.985 / 0.990 / 0.975 on the 30 pilot; `Rgl_j08` 1.077 / 1.032 / 1.021 against 1.055 /
+    1.033 / 1.006; the strong pull 0.843 / 0.799 / 0.750 against 0.820 / 0.792 / 0.737. **What that split is and
+    is not:** for engine replay nothing is fitted to anyone, so it is a consistency check across subgroups, not
+    a leakage check, and it is the stronger reading for exactly that reason. For the staged bodies it is
+    **neither** — their per-person parameters are fitted per person, but the pull *strength* was chosen on the
+    pooled 86, so the later donors are not held out from that choice. A clean holdout for a strength needs
+    people whose outcomes were not in the bracket; say which of the three a split is before quoting it.
+
     **It does not close the duration gap.** On the axes registered before job 811: median episode duration
     19.71 min for `j05` (50.2% of the excess closed) against `Rgl`'s 19.88 (49.0%) — i.e. **nothing beyond the
     kernel** — nadir 56.9 against the 59.8 bar, episodes below 54 0.33/day against 0.32. Episode count 0.83 and
