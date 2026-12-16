@@ -5486,6 +5486,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
     printed and read four hours earlier without seeing what the first three numbers meant.
 
+    **Do not cite earned's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
+    scaled the kernel amplitude over a 2x range and moved the late overshoot 16 mg/dL while moving episode duration
+    2.6 min of a 14.3 min gap, **in opposite directions** - halving nearly closes the overshoot and makes episodes
+    *longer*. That excludes amplitude on their body and leaves a signature of mass distributed too late, which is an
+    argument for front-loading - **but for a body arriving at the crossing 35% FASTER than the field** (-56.4 against
+    -40.6), needing its response earlier relative to its own state. **My arms descend a third SLOWER** (LESSONS 301),
+    so the conclusion does not transfer and my case rests on my own coefficients: the peak at +39.4 at step 6 against
+    roughly +1.3 mg/dL delivered over the first 15 minutes. (The -23.4 first step is not part of that case - LESSONS
+    300 shows it is the approach difference booked as defense.)
+
+    **And their test-side caution, for whenever a kernel gets scaled here: scale the baseline compensation with the
+    amplitude or the body's mean moves, and every level statistic then shifts underneath the comparison.** That is the
+    mean-preservation hazard arriving as a **test artifact** rather than a modelling one - the knob built to test a
+    mechanism introducing the fault being measured. Their `a100` arm is verified bit-identical to no knob at all,
+    which is the check that makes the scale trustworthy.
+
 300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
     the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
     aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
@@ -5793,3 +5809,70 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
     after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
     the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.
+
+308. **The architecture trim is OFF: every one of the 13 classes proposed for deletion has checkpoints on the training
+    host, and the two archives that said otherwise were complete scans of incomplete populations (2026-12-16).**
+    review's card (TIDEPOOL-336) rested on all 27 `*.pt` files under `~/.loop-eval` on workmac carrying `arch =
+    "v3m21"`, which I corroborated on the compute box: **82 of 82, also all `v3m21`.** The training host holds
+    **1,706**, and 1,413 of them declare an arch:
+
+    | | |
+    |---|---|
+    | `v3m21` | 1,293 regular + 150 symlinked |
+    | `v3m4` 24, `v3m10` 9, `v3k` 19, `v3m6`/`v3m7`/`v3m` 6 each, `v3m15`/`v3m23`/`v3m13` 4 each, `v4` 5 | … |
+    | **the 13 proposed for deletion** | **all present**: v3m7 6, v3m8 3, v3m9 3, v3m11 2, v3m14 2, v3m16 2, v3m17 2, v3m18 2, v3m19 2, v3m20 2, v3m22 1, v3m23 4, v3m24 2 |
+    | no `arch` key | 143, all `*.rows.pt` - a row cache, not a model checkpoint, swept in by the `*.pt` selector |
+
+    **So no class can be removed on the "no checkpoint anywhere" criterion, and the trim is not narrowed, it is
+    cancelled.** 26 architectures have checkpoints.
+
+    **The reading error underneath it is the one worth keeping: two hosts agreeing was not evidence about the
+    population.** workmac's 27 and the box's 82 are both **complete** scans - nothing was missed on either - of the
+    *deployed* set, which is the current base recipe and nothing else. Training history lives only where training runs.
+    I called the box's 82 "independent corroboration" of review's 27 and it was nothing of the kind: both are mirrors
+    of the same subset, so their agreement measures how consistently the base recipe was copied around, not how many
+    architectures exist. **Two samples drawn by the same mechanism agree with each other and say nothing about the
+    population** - and the tell was available before the count, in the fact that neither host trains.
+
+    **And I built the directional silent failure we had been discussing all evening, inside the scan that was to
+    license the deletion.** A regex reading the arch string out of each pickle allowed **6 bytes** between the key and
+    its value where a pickle puts a BINPUT opcode plus a 5-byte string header, so it matched nothing and reported
+    **0 of 1,706 as having an arch key** - a window too small, failing as absence, exactly as LESSONS 305. On this card
+    "no checkpoint declares this arch" is the criterion for removal, so **my reader's silence and evidence for deleting
+    all 23 classes were the same output.**
+
+    **The one name with no checkpoint anywhere is `v3j`, and it is decidable for the reason the 82 were worthless -
+    the same rule run the other way.** 26 architectures carry at least one checkpoint; `v3j` carries **0** and `v3k`
+    carries 19, and `class ICEGenV3J(ICEGenV3)` / `class ICEGenV3K(ICEGenV3)` both root at `ICEGenV3` directly, so
+    `v3k` does not depend on `v3j`. It is a leaf, outside v3m21's closure, absent from all three archives.
+    **Agreement between samples is evidence only if something could have made them disagree** - for `v3m23` nothing
+    could, since workmac and the box both mirror the deployed recipe, but for `v3j` something could and **did**: the
+    training host disagreed with them about thirteen other names, so its silence here carries what its agreement about
+    `v3m21` never did. Same three archives, same agreement, opposite evidential value, and the difference is whether
+    the instrument that *can* disagree was in the set. (`ICEGenV3J` is in `model_v3j.py`, not the file the card names,
+    so it is adjacent to that work rather than part of it.)
+
+    **And `v3j` is not deletable either, so the trim is zero of 23: `model_v3j.py:97`, inside `class ICEGenV3K`, is a
+    bare `forward = ICEGenV3J.forward`** (review's catch, verified here with `git grep -nw ICEGenV3J` - four lines, this
+    is the second). Not inheritance, so no base-class closure can see it; an explicit attribute reference from the one
+    class with **19 checkpoints on the training host** to the class with zero. Removing `ICEGenV3J` leaves `ICEGenV3K`
+    with no `forward` and breaks all 19 at load.
+
+    **So the ancestor closure was still the wrong closure, which is the correction I made to the card, one level
+    deeper.** "Delete what has no checkpoint" became "keep the ancestor closure"; the ancestor closure answers *what
+    does Python need to construct this class* and not *what does this code reference*. A borrowed method, an explicitly
+    named `super()`, a class used as a dict value, a `staticmethod` lifted across - none appear in a base list. **The
+    question that catches it is "what breaks at import, and what breaks at load?"**, which have different answers here,
+    and only the second matters for a checkpoint. The check is a grep, not a graph, and costs one line.
+
+    **The guard I would have leaned on does not cover this.** The loader now raises on an unknown **arch** - and this
+    failure has a *known* arch and a *missing method*, so it passes the raise and dies in `load_state_dict`. **A new
+    guard tempts you to treat a marginal action as safe, and the temptation does not check whether the guard covers
+    the case** (review caught it while about to tell me a 50-line deletion was safe for exactly that reason).
+
+    **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
+    `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
+    reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
+    now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
+    declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
+    about the data. Any screen whose negative result licenses an action needs one.
