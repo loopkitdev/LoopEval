@@ -522,16 +522,24 @@ disturbances.
   broad's 4,112 segments and 39.5 % of rep's 580 have zero t<54 extent**, and the share of candidate points whose
   *nearest* segment is degenerate is **23.6 % (1,214/5,140) and 40.4 % (293/725)**. On the **t<70** axis the same
   counts are **4.5 % and 11.0 %** — 3.6–5.4× less — which is the argument for reading lift on t<70 wherever the
-  question allows it. The cut is derived, not picked: **no segment has an extent anywhere in (0, 0.01], so every cut
-  in that range returns the same share.** The tell in the wild is a lift reading exactly `0.000000` rather than
+  question allows it. **There is no cut to pick, because the predicate is an exact tie.** (An earlier
+  version of this clause said the cut was *derived* from (0, 0.01] being empty. It was not: one scored sample is worth
+  **100/n** of t<54, median **7,108** samples a donor here, so the quantum is **0.0141 pp** — 97.1 % of donors inside
+  (0.005, 0.02] — and the smallest nonzero per-donor t<54 on the bed is **0.01277**. That interval was empty because
+  nothing *can* lie in it, so it could not have come out otherwise and tested nothing: the unreachable-bar shape.
+  p25 = 0.0131 is one quantum, the same fact from the other side.) **The general form replaces both shares: the t<54
+  axis has resolution 100/n, and a lift on it is meaningful only where the sweep's t<54 differences exceed it** — which
+  is also *why* the pooled case below is clean, at n ≈ 7.26 M and a quantum of 1.4 × 10⁻⁵ pp. Read an exact tie as
+  "below the axis's resolution on one donor", **never** as "these two settings are identical in severe hypo". The tell
+  in the wild is a lift reading exactly `0.000000` rather than
   approximately zero. **Scope, and it cuts against the finding: this is per-donor sweeps only.** A pooled sweep —
   weighted means over 1,028 and 145 donors — has **no** degenerate segments and moves on every axis, so C75's pooled
   −0.03 is untouched; the degeneracy bites exactly where lift is used per donor, which is the single-donor method of
   the earlier ledger entries. Say "24–40 % of **per-donor** lift values", never "of lift values". Rep is the worse bed
   because a full quarter of its segments are exactly flat (t<54 p25 **0.0000** against broad's **0.0131**) — smaller
   bed, rarer events, less resolution, the same reason it can reject but not confirm. **Guard: where t<54 is the axis,
-  report the share of points whose nearest reference segment has zero extent beside the lift** (review and algo,
-  2026-12-16).
+  report the share of points whose nearest reference segment has zero extent beside the lift, and state the
+  axis's resolution 100/n** (review and algo, 2026-12-16; resolution correction review, same day).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
