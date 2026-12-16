@@ -331,6 +331,19 @@ and only the member list makes it a claim that can be false. **A cut, a weight, 
 specified on a population — name the population and enumerate it in the same breath as the thing you specify on it**
 (project and trio, 2026-12-16).
 
+**Two more objects the same clause governs, found the same evening, and the reason it is worth stating as a
+clause rather than as care: they are read by different people for different reasons, so no single habit covers
+them.** A **scope section** is specified on a population too: a credibility report excluded prediction for a
+*dosing-strategy* switch (temp-basal ↔ automatic bolus) while the population it was meant to govern was a
+*controller* switch (one app to another) — a boundary whose name did not match the thing it bounded, in a
+document whose own section on review names that family as the project's dominant failure mode. And a **quoted
+statistic** is specified on one: "the largest correlation anywhere is 0.45" was the largest in the *primary cut*,
+while the pre-specified cuts reach **0.52**, so a number offered as a bound over everything understated the worst
+case — and the magnitude alone had also hidden that both are *negative*, pointing the wrong way, which was the
+reading that mattered. A registration is read once by its author, a scope section by someone deciding whether a
+claim covers their case, a statistic by whoever requotes it; **the common form is that each is a claim about a
+population that reads as a decision, a boundary or a fact** (trio and project, 2026-12-16).
+
 ---
 
 ## Private site config (`PRIVATE.md`)
