@@ -4932,9 +4932,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     and high kernels as the symmetric controls. The three switches the ablation needed are now in `plant_v3`
     (`PLANT_MEAL_KERNEL_SCALE`, `PLANT_NEAR_LOW_SCALE`, `PLANT_BG_BAND_SCALE`, default 1, 0 = off).
 
-    **Bed-quality null worth recording beside this (2026-12-16).** Replay's duplicate-reading screen (TIDEPOOL-321)
-    run over all 478 donors of `ice_e32`: **no donor carries the i013 signature** (zero with 200+ close pairs that
-    are >90% duplicates). The denser end is a mixed class rather than a duplicated one - 379 readings/day at 52%
-    duplicate-like pairs at the top - which is replay's to judge. And the scorer's raw-row shares were checked
-    against 5-min-grid shares on every arm: t<70 moves at most 0.02, TIR 0.04, so the non-uniform sampling does not
-    reach any number in LESSONS 282-286.
+    **Bed quality: the duplicate-reading class is an ETL-version effect, and v32 is the bad one (2026-12-16).**
+    Replay's screen (TIDEPOOL-321) finds one physical CGM reading arriving twice through two upload paths: a close
+    pair with |dBG| < 2. Run over the raw exports of all 478 e donors, with a **2-minute** close-pair window:
+    `ice_e32` has **150 donors** carrying the signature (>=200 close pairs, purity > 0.9) at rates up to **24.5% of
+    readings**; `ice_e35` has **21**, top rate 9.7%. Share of consecutive gaps under 0.5 min: 1.5% at v32 against
+    0.4% at v35. Same aliases, same code - so this is the ETL fix between the versions, not a property of the pool.
+
+    **The first run of this screen was mine and it was wrong, in a way worth keeping.** I used a close-pair window of
+    *under 5 minutes*, and the gap distribution shows 0.4-0.5% of gaps fall between 0.5 and 4.5 min while **48% land
+    just under 5** - ordinary cadence jitter. The window straddled the signal and the cadence, diluting purity to
+    ~0.5 for every donor; it printed a false null (zero with the signature) and a spurious 478-donor "mixed class".
+    The one-line gap histogram would have shown it before the screen ran. **A screen whose window straddles the
+    signal and the sampling cadence cannot see either.** The first pass also screened the derived `steps/` rather
+    than the raw exports, without establishing whether the ICE extraction collapses duplicates.
+
+    Two measures are needed, not one: **purity** (share of close pairs that are duplicates) says what the close pairs
+    are, **rate** (close pairs per reading) says how much of the record is affected, and only the second is the
+    exposure - donors with identical purity differ tenfold in rate. Density is a consequence of rate, not an
+    independent signal.
+
+    **Exposure here: none on the scoring side, open on the training side.** Duplicates collapse on a 5-min grid, and
+    every arm was rescored raw-rows against a 5-min grid: t<70 moves at most 0.02 and TIR 0.04, so nothing in
+    LESSONS 282-286 is touched. But the mu checkpoints trained on v32-era extracts, where the class is 150 of 478
+    rather than the "1 of 443" first reported, so the training-side exposure is a real open question. Per-donor
+    tables for both pools: `~/dupraw_ice_e32_w2.0.csv`, `~/dupraw_ice_e35_w2.0.csv`.
