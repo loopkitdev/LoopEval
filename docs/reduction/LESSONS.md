@@ -563,3 +563,28 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    from "this person's two arms happen to have co-moving extremes", and on ns3 the influential weeks were the same two in
    both arms, which was luck of construction and was recorded as such at the time. A statistic earns its bars on the bed
    it will be judged on, and a single-person value is a reason to register it, never a reason to believe it.
+
+40. **The four-tester basal-share hypothesis replicates on 1053 people, and it is a *distinct* axis from control
+   (2026-12-16).** On the nine gr2 + slow RC testers the loss tracked **basal share of TDD** better than it tracked
+   prior control (29.5 % and 36.0 % for the two biggest losses, 57.8 % and 66.9 % for the two smallest). Four people is
+   a coincidence waiting to happen, so rather than re-run the four, the same axis was taken to the broad bed's own
+   per-donor deltas, where n is three orders larger and the arms already exist. **It holds, monotonically, across every
+   quintile:** median ΔTIR runs **−0.23 → +0.16 → +0.85 → +2.19 → +3.92** from the lowest basal share to the highest,
+   and the share of people losing more than 2 TIR falls **27 % → 25 % → 22 % → 17 % → 9 %**. Spearman(ΔTIR, basal
+   share) **+0.249**. The four testers sit on that gradient (Spearman 0.8 on four points) with g033 in the bottom
+   quintile.
+   - **It is not the control gradient in disguise, which was the obvious confound and was checked rather than assumed.**
+     Spearman(basal share, current-Loop TIR) is only **−0.159**, and holding control roughly fixed the share gradient
+     survives inside **every** tercile (**+0.244 / +0.184 / +0.192**). Control is still the stronger single axis
+     (−0.565) — but it is not actionable, and this one names a specific input: `basal_uh` is the **median scheduled
+     basal**, so a person whose insulin arrives mostly as boluses reads to the candidate as a low-need person and gets
+     under-dosed. g033's loss is the signature, entirely high-side: t>180 **13.31 % against the field's 2.87 %**.
+   - **What this is and is not.** It is an observational gradient on an existing bed, consistent with a named code
+     path; it is **not** a demonstration that the input is the cause. The confirming test is re-deriving `basal_uh`
+     from **delivered** rather than scheduled basal, and its prediction is registered: g033's and g004's losses shrink
+     substantially, g006's and g028's barely move. **If all four move together it is not this mechanism.**
+   - **The transferable part is the choice of where to test it.** A four-person pattern with a named mechanism should
+     be taken to the largest bed that already has the arms, *before* re-running the four — the cheap large test can
+     kill it outright, and if it survives there the re-run becomes a mechanism test rather than a correction.
+     Looking for it also surfaced that `losers.py` points at `stats_v37.pkl`, which no longer exists (a
+     2026-12-15 rebuild replaced it) — the stored-stat trap, found by trying to reuse the number rather than quote it.
