@@ -499,6 +499,15 @@ disturbances.
   a t<54 extent in (0, 0.01]" where the axis's own quantum is **0.0141 pp**, so nothing could lie in that interval and
   the check could not have come out otherwise. **The question that catches the methodological version in one line is:
   what is the quantum of the axis this cut sits on?** (algo and project, 2026-12-16.)
+- **Ask it of each conjunct, not only the headline — a safeguard the null satisfies reads as a null excluded.**
+  C75's bar had **three** clauses, not the one its index row quoted, and the two added as safeguards were written to
+  stop a *narrow or lopsided* rise: no binding group's own placement may fall, and the gain must not come from one
+  group. **A dial move lifts every group uniformly, so both are satisfied by exactly the null they exist to
+  exclude** — and the candidate passed all three. That is worse than a loose bar, because a bar that merely fails to
+  discriminate is silent, while **a safeguard that passes is read as a hazard ruled out.** So apply the
+  null-mechanism question clause by clause: for each conjunct, say what the null would do to it, and mark the ones
+  the null satisfies as decorative rather than protective. The asymmetry is the reason — a loose conjunct costs you
+  nothing, a passing safeguard buys false confidence (review and algo, 2026-12-16).
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
