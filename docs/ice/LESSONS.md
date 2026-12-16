@@ -4786,3 +4786,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the export's own CGM (the generated arms get their glucose from the plant). Re-reading the anchor on a v35 export
     is worth doing before the anchor's residual is quoted as the harness's fidelity. Carried per replay's rule: a
     residual quoted without its export version is not a quotable number.
+
+283. **The frozen behavior in 798 was mine, not the engine's - and job 801 is the same 2x2 with the person live
+    (registered 2026-12-16, before running).** Replay settled the feasibility question behind LESSONS 282's third
+    plan, and the answer is that nothing needs building: `ExternalPlant.Reply` already carries `carbs`, `boluses` and
+    `overrides` the plant's own person took during a step, `PlantPerson` (`CandidatePerson.swift:88`) feeds them into
+    the candidate's carb store, and `--plant-behavior` (guarded on an external plant,
+    `ClosedLoopSimulator.swift:499`) switches it on **and drops the field's post-burn-in carbs and manual boluses**
+    rather than inheriting them. Porting the engine's `LowResponseModel` to the plant was never the answer: it works
+    by modifying the ICE substrate the engine integrates, and under an external plant the engine does not own glucose
+    at all, so there is nothing for it to modify. The gate at `SimulateCommand.swift:946` states who holds the state;
+    it is not a policy to relax.
+
+    **And `rollout.py` has been passing `--plant-behavior` on every v3 model arm all along** (line 108, `V2`). So the
+    field's carbs and boluses reached 798's arms only because **I set `PLANT_REAL_MEALS=1`**, which preloads them into
+    the plant and returns from `_draw_m` before the person draws anything. The unterminated lows, the 23.8 invented
+    sub-54 episodes and the 38 mg/dL nadirs are the cost of one env var of mine, not a property of the harness or of
+    the external-plant boundary. I spent a message routing a feasibility question for a capability I had switched
+    off myself.
+
+    **Job 801**: 798 re-run with `PLANT_REAL_MEALS` dropped, everything else identical - same frozen tree, same
+    checkpoints, trainings 0 and 1, 340 pre windows, gains 1.0 and 1.25, arm G reading arm C's `bgice_draw`. The
+    person then eats, boluses and treats its own lows against its own glucose, so an arm can end a low it caused.
+    **Bar:** arm C's t<70 must come down from 12.52 (gain 1.0) / 9.43 (1.25) toward the replay anchor's 3.23 for the
+    regime to count as admissible at all; the G-against-C contrast is read only if it does. If arm C stays near 12,
+    frozen behavior was not the cause and the divergence account in 282 is wrong.
+    **Two limits to read it with.** The arms no longer share a behavior draw, so the contrast is background *and*
+    the behavior each background induces, which is the quantity the goal cares about but not the narrower one 798
+    isolated. And the post-bolus statistic must key on each arm's **own** boluses from its actions log, not the
+    field's, so `openbg_score.py`'s `t70_pb` is not comparable across 798 and 801 as written.
