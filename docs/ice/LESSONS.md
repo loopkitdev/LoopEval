@@ -5416,3 +5416,100 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     estimator that would fix it is not yet distinguishable from a cut on the rebound distribution. Recorded as a
     negative result with the validation that killed it, because the stability across terciles was convincing enough
     that someone - me, an hour ago - would otherwise build on it.
+
+298. **The two-kernel candidate preserves the mean defense by construction - it changes the DISPERSION, and that
+    changes what it should be expected to do (2026-12-16).** Writing the fitter made the algebra explicit. The kernel
+    is `field - generated`, event-averaged, and the generated side cannot be split by treatment because the model's
+    own crossings carry no such label - only the field's do. So the two kernels are
+
+        k_treated   = field_treated   - generated_all
+        k_untreated = field_untreated - generated_all
+
+    and firing them at the field's treated share p gives `p*k_treated + (1-p)*k_untreated = field_mixture -
+    generated_all`, which is **exactly today's single kernel.** The candidate therefore does not add defense or remove
+    it. It replaces one average response, delivered every time, with a draw from the two-component response the field
+    actually has - the plant currently delivers the mean of a bimodal thing on every episode.
+
+    **Consequences for the registered bar, which this tightens rather than loosens.**
+    - **Pooled t<70 is not the right primary test and may not move at all**, since the mean is preserved. Outcomes are
+      not linear in defense - an undefended low keeps accruing time, so 2x on a fifth of episodes and 0.5x on the rest
+      is not outcome-equivalent to the mean - but the sign is genuinely ambiguous and I will not be predicting an
+      improvement. **If pooled t<70 worsens, that is a possible correct outcome of a fidelity fix**, and the t<54
+      guard, not the t<70 headline, is what would disqualify it.
+    - **The test is the distribution:** episode duration spread, the deep-low count, and the share of episodes ending
+      quickly against slowly, against the field's own. That is a tier-1/2 fidelity claim and it is what the change is
+      actually for.
+    - earned's measurement says the two responses separate **early** - standardized separation 0.44 at 30 min against
+      0.31 at the 2 h peak, sharper when the entry is >= 15 g - so the two kernels should differ mostly in the first
+      hour, and a refit that produces two near-identical early phases has not found the structure.
+
+    **Definition fixed before fitting, after earned's point:** treated means a logged entry of **>= 15 g** strictly
+    within 30 min after the crossing step. "Any logged carb" counts a meal the person was going to eat anyway, and
+    including the crossing step itself inflated my share from 18.5% to 20.9% (LESSONS 296). Changing it now rather
+    than discovering later that the amplitude split was partly meal contamination.
+
+    **This is the clearest case yet for registering a mechanism before running it.** The measurements supporting this
+    candidate are sound and the thing they support turns out to be a variance change, not a level change - which I
+    would have discovered from an arm that moved nothing, and would then have been tempted to read as "the refractory
+    was not the problem."
+
+299. **earned's 811 says the fault is LATENCY, and my kernel's own coefficients show it - which means the two-kernel
+    candidate is aimed at the wrong axis (2026-12-16).** Their `Rgl` body, carrying a kernel shaped like mine, fires
+    at the right rate (0.96 episodes/day against the engine body's 0.97, count untouched) and still leaves half the
+    duration gap. The anatomy is the finding: **still below 70 at 77.1% at 5 min and 51.5% at 15, against the field's
+    69.8 and 45.5** - then it passes the field and overshoots, median BG **121 at 60 min and 141 at 180 against the
+    field's 104 and 119.** Residual early, overshoot late. Only a **timing** fault produces both; too little amplitude
+    cannot, and too much cannot either.
+
+    **My kernel's coefficients say the same thing without needing their arm.** `k` by 5-min step is
+    `-23.4, 11.5, 17.1, 25.1, 36.8, ...`, peaking at **+39.4 at step 6 (30 min)**. The first three steps sum to about
+    **+5 mg/dL/h, i.e. roughly +1.3 mg/dL of glucose over the first 15 minutes** - the window where earned's body
+    carries its entire residual. **The kernel delivers essentially nothing when the episode starts and its peak arrives
+    at half an hour.** The leading coefficient is *negative*: being `field - generated`, it says the generator's own
+    ICE exceeds the field's at the crossing step, so the term's first act is to subtract.
+
+    **Consequence for the registered candidate, before it runs.** LESSONS 298 established that the two-kernel split
+    preserves the mean and changes only the dispersion. A dispersion change cannot move latency: splitting one
+    mean-shaped response into two mean-shaped responses of different amplitude leaves both arriving at 30 min.
+    **So the candidate as registered is predicted not to close the duration gap**, and earned's signature for it is
+    specific - lows getting shallower late rather than shorter early. That is now the pre-registered expectation
+    rather than a post-hoc reading.
+
+    **Re-aimed, and the ordering matters.** The primary change is **front-loading the kernel's mass**, which is a
+    question about how the fit assigns time rather than about amplitude - and the leading negative coefficient is the
+    first thing to understand, because a term that subtracts at the moment of crossing is either a real property of
+    the generator's ICE at that instant or an artifact of aligning events on the crossing step. **That is a code-path
+    question and it goes before any arm.** The two-kernel split stays registered as a fidelity change, judged on the
+    distribution as 298 says, and is no longer offered as a fix for duration.
+
+    The useful general form: **two of the three candidate axes - amplitude and rate - were ruled out by measurements
+    from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
+    printed and read four hours earlier without seeing what the first three numbers meant.
+
+300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
+    the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
+    aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
+    field series and for each generated run, then averages `I[e:e+N]` from that index. So the kernel is a difference of
+    two conditional averages over **differently-timed event sets**, not a paired difference on shared events.
+
+    **At step 0 neither body has responded to anything** - the step is the first sample below 70, the trigger itself.
+    Any difference there is how each body *arrived* at the threshold: the field falls through 70 with ICE 23.4 mg/dL/h
+    below the generator's, i.e. harder. That is a real and interesting fact about onset dynamics, and it is **not a
+    response**, yet the kernel adds it to `bgice` as one, where it subtracts 23.4 mg/dL/h at exactly the moment the
+    episode begins. A response term cannot precede its own trigger.
+
+    So the latency earned's body shows has a component that is **not a fitting choice about timing but a category
+    error at the first coefficient**: the term spends its opening step pushing glucose down because the two bodies
+    enter lows differently. Before any front-loading experiment, the fit should anchor step 0 at zero and the onset
+    difference should be measured as what it is - an onset property, which belongs with the meal and trajectory work
+    rather than inside the defense.
+
+    **The check that would have caught it, and it is the same shape as the others:** a response kernel indexed from
+    its own trigger must be zero at the trigger. One line, `assert abs(k[0]) < eps`, on any fitted response term.
+    Nothing in the printed curve invites it - `-23.4, 11.5, 17.1, 25.1, 36.8` reads as a plausible ramp with a dip at
+    the start, and I read it four hours ago and quoted its peak without asking what its first value meant.
+
+    Three asymmetric-term claims this week have now resolved to the same root: `ge_sg` already zero, `near_low_bgice`
+    absent from the checkpoint, and this - **a coefficient whose value came from the alignment rather than the
+    physiology.** The common guard is to read the term out of the artifact and check it against what the term is
+    supposed to mean, before building a switch, an arm or a ladder on it.

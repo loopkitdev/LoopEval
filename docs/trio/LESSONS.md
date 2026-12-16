@@ -192,3 +192,48 @@ the Loop side of every switcher's delta.
 overrides, and the discriminator is which app wrote the period, not anything in the field. Reading the
 zero as "they stopped using overrides after switching" is an absence of record read as an absence of
 the thing — see entry 4.
+
+## 9. The engine begins 16 h into the requested window, so a masked first day is a partial day (2026-12-16)
+
+`simulate --start D --end E` does not start scoring at `D`. Measured on sw26, three runs differing
+only in the start date:
+
+| requested start | trace `intervalStart` | first scored day complete? |
+|---|---|---|
+| 2026-05-15 | 2026-05-15**T16:00** | **no** — 96 counter points, 8 h of 24 |
+| 2026-05-14 | 2026-05-14T16:00 | yes |
+| 2026-05-13 | 2026-05-13T16:00 | yes |
+
+**The failure it causes is a unit mismatch inside a comparison, not a missing arm.** Score a replay
+against a day mask and the first masked day is 8 h of replay against 24 h of field — a TIR computed
+on a third of a day, differenced against a whole one, with nothing in either number saying so. On a
+36-day window it is 1 day in 36 and invisible; the arm runs, the trace is well-formed, the day count
+matches, and the only tell is `intervalStart` carrying a time nobody asked for.
+
+**Guard: pass lead days before the first day you intend to score, and check `intervalStart` against
+the first mask day rather than against `--start`.** The run now takes `LEAD = 2` with scoring still
+masked to the window. **This is the same defect as the sw04 therapy gap** — a partial first day scored
+as a whole one — reached by a different route: there the record started late, here the engine does.
+**So "does the first scored day have 24 hours of everything it needs" is the question, and the record
+is only one of the things that can be short.**
+
+## 10. A patch applied to a running job does nothing, and the job's log looks healthy (2026-12-16)
+
+The replay leg was submitted, the queue runner picked it up, and the burn-in fix above was then
+patched into `run.py` while that job was executing. Python imports once at start, so **the running
+process held the old code in memory and kept emitting arms with no lead** — `pgrep` showed
+`--start 2026-06-20T00:00:00Z` on a live arm whose patched job list says `2026-06-18`. The log read
+`rc=0 trace=True` for every arm, because the arms were fine; they were answering the old question.
+
+Two things to do, in this order:
+
+- **Smoke-test before submitting, not after.** Three one-day arms at 1.7–6.0 s each caught the cadence
+  question and would have caught this one; I ran them after the job was already queued.
+- **When a patch lands under a running job, the job is stale, not merely behind.** Kill it and
+  resubmit — and kill the **wrapper**, not only the worker: killing `python run.py` left the zsh
+  script and its `tee` alive, so the runner's slot never freed and the next job sat in `pending/` for
+  three minutes looking like a scheduling problem.
+
+This is the frozen-code-per-batch rule arriving from the other direction: that rule stops a *shared
+checkout* changing under a batch, and says nothing about the author changing the runner's own script
+under it. Cost here was ~70 s, because the patch happened to be two arms in.
