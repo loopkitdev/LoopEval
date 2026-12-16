@@ -5731,3 +5731,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **And the refactor I talked myself out of is correct after all:** a mapping derived from the class attributes
     reproduces the hand-typed dict exactly, all 27 entries. The hand-typed lists are a *second* correct copy, which is
     the ordinary one-copy problem and still worth collapsing.
+
+306. **Amendment to LESSONS 303's registered prediction, before the arm runs: fixing the restoring-force cell is not
+    evidence that it caused the duration excess - on earned's body it fixed the cell exactly and moved the episodes
+    almost not at all (2026-12-16).** Their job 814 (1,936 replays, 0 failed) fitted a pull of 0.05-0.08/h acting only
+    below the person's own level and **matched the field's fast-fall cell**: +10.2 against +10.6 at 70-90, -1.1 against
+    -1.6 at 90-110, 180-250 untouched. **Median low duration 19.71 min against the kernel-only 19.88 and the engine
+    body's 12.59 - 50.2% of the excess closed against the kernel's 49.0%.** The statistic I identified as the top
+    failing one was repaired and the outcome it was supposed to explain did not move.
+
+    **So 303's bar is necessary and not sufficient, and I am writing that down now rather than after.** Gradient and
+    mean glucose moving together still falsifies the mechanism if they don't; but if they do, **the episode axes -
+    rate, duration, nadir - must be read separately before any claim that this was also the duration fault.** On the
+    one body where the experiment has been run, it was not. That makes the unifying story in 303 (one cause for four
+    symptoms) a hypothesis about **my** body that earned's data already contradicts for theirs.
+
+    **And the reading rule that goes with it, which bites harder here than there: compare bodies at matched mean
+    glucose by interpolating each one's own needs dial, never at a shared nominal setting.** Their brake raises mean
+    glucose by 5.3 mg/dL, so at each body's own x1.00 it reads as a lows-only fix with TIR nearly still; interpolated
+    to the engine body's own mean it closes **58% of the t<70 gap, 41% of t<54 and 77% of TIR**. **My arms sit 10-14
+    mg/dL below the field**, so every level statistic I read at a nominal setting is a different quantity from the one
+    I want - and in my direction the shift makes a mechanism look **worse** than it is, the mirror of their case.
+
+    **The warning beside it is the sharper half.** Their older, stronger 0.20/0.60 pull reads **72.64 against the
+    target's 72.61 at its own x1.00 - an apparently perfect match** - and at matched level **overshoots TIR by 4.3
+    points above the body it is trying to match**, which is what suppressing the field's variability looks like once
+    level is controlled for. A body that has lost variance can present as a body that has gained fidelity, and the
+    nominal-setting comparison cannot tell them apart. Same family as the matched-lows delta trap in AGENTS.md, one
+    axis over: **a figure read at a matched nominal setting is answering a different question from the one it appears
+    to answer.**
