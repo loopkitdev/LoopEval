@@ -145,10 +145,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **The construction that makes a day mask irrelevant: make each side a difference over one window.** Where both
   sides of a comparison are *differences* — a reference as post-window minus pre-window, a prediction as one
   window replayed twice — any mask is common-mode **within each side separately**, whatever the two sides'
-  masks are, and no day-matching is needed. The +1.14 → −0.34 instance that motivates the matching rule came
-  from comparing **levels** on two day sets. So prefer the difference form; **where a level is unavoidable, name
-  and match the two day sets explicitly**, and note that matching on outcome covariates is not a substitute for
-  matching the days (eda, 2026-12-16).
+  masks are, and no day-matching is needed. The cohort whose field mean moved +1.14 → −0.34 on the choice of day
+  mask was comparing **levels** on two day sets. So write each side as a difference over one window where the
+  question allows it; **where a level is unavoidable, name and match the two day sets explicitly**, and note
+  that matching people on outcome covariates is not a substitute for matching the days (eda, 2026-12-16).
 - **Inside one mask, the two sides can still be different quantities — per slot against per row.** The same check
   found the field side deduped to 5-minute slots while the arm side was not: **94 of 343 windows carried more
   than one arm row per slot, up to 1.795×**, with the minutes computed as `kept_rows × 5` on the assumption that
@@ -206,6 +206,76 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   there" is written down rather than inferred from silence. The same goes for a pre-registered
   threshold: an unreachable one (an `n` floor no band can meet) passes as a null without ever having
   been tested, so check that each bar is attainable on the data before the data arrives.
+  **A reassuring null closes a question, and closes it harder the better the surrounding work looks.**
+  The above says why a number from a measure that cannot express what it screens for is uninformative;
+  this is why it is expensive. A silent null invites a second look eventually; a null that reads as a
+  hazard excluded stops anyone looking, and the more rigorous the rest of the analysis appears, the
+  more weight that clean number carries. Four instances across four roles in one day (2026-12-16), each
+  a measure that *could not have produced a dirty number*, none of which failed: a sub-second duplicate
+  screen whose floor exceeded its signal; an increment-based variance check that a collapsing arm passes
+  at 0.99×; an exposure era that postdates what it screens for; a cell count measuring post-crossing
+  recovery while reporting on the approach — a cell that a post-crossing term could fill, making the
+  claim unfalsifiable by construction, since the mechanism being argued for and the one being argued
+  against would both raise the number. Note its direction: the contamination made the candidate body
+  look *better*, so it concealed a gap rather than inventing one. **In three of the four, the author was
+  the person best placed to know the measure's floor and read the clean number as a result anyway**
+  (formulation ice, observation earned). In the sharpest case the author had written down, 2m20s
+  earlier and in the same file, the very fact that made the cell wrong — that the kernel fires only at
+  or after a crossing — and still did not see they were counting post-crossing states. The guard that
+  fixes it is two lines with the hazard named in a comment above them (`brake.py`,
+  `runs/2026-12-16-earned-rvse/`): obvious once named, invisible before, which is the argument for it
+  living beside the threshold rather than in a lessons file.
+- **Quote a number from the record, not from a view of it.** Print `min()` and `max()` when a range is
+  going into a sentence; print the value rather than transcribing it from a table you are reading; take
+  an interval off the commits rather than off an account of them. Five instances in one afternoon
+  across three authors (2026-12-16): a range quoted as 0.531–0.727 for a set running 0.469–0.742; "all
+  601 settings" read as 601 measured replays; an index row restating a registered bar that the
+  corrected section it sits above says not to restate; an architecture invented out of a printable
+  pickle opcode byte that a byte scan ran together with the string before it; and a table of 17
+  inheritance mismatches produced by a 600-character extraction window, where the declarations sat just
+  past it. **The sharpest case is the one where the unreliable view was the author's own.** earned
+  reported correcting a contaminated cell "ten minutes" after publishing it — in good faith, about an
+  event two hours old that they had personally performed. The record says **2m20s** (`b1b0d6aa`
+  12:36:57 → `2367d2bf` 12:39:17, chain and dates verified, both on `main`): wrong by a factor of four,
+  in the flattering direction. The record was two commands away. So when an author offers their own
+  account of a number as a convenience, that is precisely the moment not to use it — and a review that
+  works from the paraphrase inherits the error whole, since no amount of care applied to a conclusion
+  reaches a premise. Note which way the corrected figure cuts: two minutes is *stronger* evidence that
+  the author's knowledge did not survive the writing than ten minutes would have been. **The companion
+  instance is review's, twenty minutes later and worse placed:** telling that author this very clause
+  sat "one line above" in this file, while it was still unwritten in a queue — the file's own owner
+  reading their queue as the document. A wrong number at least looks like something to check; a claim
+  about where a clause lives reads as navigation, and the owner of a file is the one person nobody
+  checks. Two authors, two artifacts each had personally produced, both inside twenty minutes, both
+  erring in the flattering direction: one made a correction look more deliberate, the other made this
+  standard look more complete than it was.
+- **Agreement between two samples is evidence only if something could have made them disagree** (ice,
+  2026-12-16). Two complete scans of the *deployed* checkpoint set, on two hosts, agreed that one
+  architecture was the only one in use — and were offered, and accepted by review, as independent
+  corroboration. Neither host trains, so both were measuring how consistently one recipe had been
+  copied around; the population they were being read as a sample of was never in either. The tell was
+  available before either count. Conversely the same three archives settled the opposite question —
+  whether one architecture had *no* checkpoint — because there the disagreeing instrument was in the
+  set: the training host had already contradicted the other two about thirteen names, so its silence
+  about this one carried information its agreement never did. **Say which instrument could have
+  produced the other answer, and check it is one of the ones you ran.**
+- **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
+  premise.** These are different wins and only the second settles a decision. On one card the closure
+  reasoning, the reconciliation and the positive control between them prevented three wrong reports —
+  and the premise the whole task rested on ("22 of 23 architectures have no checkpoint") was false the
+  entire time, and fell to going to the host that could say so. When a task's premise was established
+  somewhere you have not looked, no amount of local rigor reaches it: the checks make your work
+  correct, not your question worth asking. **A guard's scope also has to be checked against the
+  specific failure it is invoked for, not the family it belongs to** — review argued a marginal
+  deletion was safe because the loader now raises on an unrecognized arch, when the failure in hand had
+  a *known* arch and a missing method, and would have passed the raise and died at `load_state_dict`. Knowing the floor is not the same as remembering it is the floor while reading
+  the output — which is why *record the contrast value beside the threshold* has to be a written guard
+  rather than a habit of care. The guard sits beside the number because the author's knowledge
+  demonstrably does not travel the few minutes from building a screen to reading its output. Note what
+  this clause deliberately does *not* say: that the clean number carries more weight *because* the
+  surrounding work looks rigorous. The correlation is in the instances; the causal direction is not, and
+  asserting it would be the same error the clause is about — a claim that reads as explained because the
+  sentences around it are well evidenced.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

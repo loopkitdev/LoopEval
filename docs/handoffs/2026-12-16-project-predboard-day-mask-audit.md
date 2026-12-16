@@ -64,7 +64,7 @@ The event-list form, recorded at ask time rather than read back from the output:
   `i127_0705`. Balance 127 + 1 = 128.
 - **`ref_` already names it.** `placebo_ref.py` writes `skipped.csv`, 16 rows, each with its reason; `i127_0705`
   is there as "< 5 days of CGM in a window", which is the admission rule doing its job, not a swallowed read. So
-  the want/got/miss print exists on the reference side by construction.
+  the reference side already records, for every event it was asked for, whether it produced a row and why not.
 - **My audit was the side that dropped it silently**, on a bare `continue` in the join, and reported 127 without
   naming what fell out. It never entered the published figure either, but "127" and "127 of 128, and here is the
   one" are different claims.
@@ -92,7 +92,7 @@ reconciled above is on the event axis, where a loss costs n and nothing else. Th
 | e32 | 60,148 | 12,006 | 21,258 | 465 | 593 | **25,826** |
 | pilot | 25,610 | 5,099 | 4,740 | 250 | 701 | **14,820** |
 
-Both balance under the assert. **The biasing bucket is empty rather than small:** no donor in either pool is
+Both balance under the assert. **No candidate was lost to a failed read at all, rather than few being lost:** no donor in either pool is
 missing an export (0 of 478, 0 of 206) and no `daily()` read raises, so there is no unreadable candidate anywhere.
 The two exits that print nothing are the admission rule declining a day with no valid window — 1.8 % of days
 considered in e32 and 3.7 % in pilot — now counted by reason instead of assumed to be that.
@@ -105,8 +105,45 @@ days the admission rule declines pool-wide cannot move a match.
 **The reach run covered 658 of the 714**, because it enumerated the scoreboard list without `EXTRA_EVENTS`; the 56
 uncovered are exactly the ice-screen-only events, all in e32 (658 + 56 = 714, balance exact). Their days sit inside
 the covered span but for three one day beyond it, and reach at the nearest covered day is **min 384 people**, so
-the conclusion carries to all 714 without a rerun. Named rather than assumed, being the same unprinted-drop shape
-one axis over.
+the conclusion carries to all 714 without a rerun. Named rather than assumed: it is the same failure as the one above — rows leaving without a
+printed reason — on the candidate axis instead of the event axis.
+
+### The matcher's four implicit counts, read with ice
+
+Where the pool can lose a candidate *before* the comparison rather than during it (ice's reading agrees on all four):
+
+1. **Rejected candidates are never enumerated** — every candidate in reach is scored and the top K taken, so the
+   reject count is inferred from `len(m) == 10`. Not a hole: a rejected candidate was present and beaten on
+   distance, and narrowing a null needs candidates **absent from consideration**.
+2. **An event with nothing in reach wrote no row at all.** It never fires on this data (every event reaches ≥ 175
+   people), but the thing that would make it fire is a window sensitivity run — `--win 7`, the obvious way to
+   confirm this result — and it would have come back quieter through events vanishing. **Fixed:** it now writes a
+   `skipped.csv` row naming the window, and `main` asserts `scored + skipped == asked` with `asked` counted where
+   the events are enumerated.
+3. **`drop_duplicates("alias")` after the distance sort** collapses into (1) — the days a person loses are losers
+   on distance within that person.
+4. **The `--dev` arm filters candidates on a finite `pre_dev` before distance**, which is the one place that
+   removes rather than beats. **It removes 0 of 25,826 in e32 and 0 of 14,820 in pilot, no donor entirely** — so
+   there is no selection and the composition question is moot. And the zero is not knife-edge: `own_tir` needs 14
+   days of readings outside the 27-day span, and the worst candidate has **33.9 days** (e32) or **39.1** (pilot),
+   with none within 5 days of the floor.
+
+**The fix was re-run through the consumer, not inspected.** A full `placebo_ref.py` pass into a scratch output
+directory (the published CSV untouched): **730 asked = 714 scored + 16 skipped**, the new assert passing on real
+data; all 714 rows join to the published `placebo_events.csv` and **0 of its columns differ**; `skipped.csv` still
+holds the same 16 rows with the same reason, so the new branch is inert on this data as predicted. The run also
+confirms which edit list the published events came from, by reproducing them rather than by my matching them.
+
+**Whether a measured quantity is clamped into a parameter anywhere, checked because ice found such a case the
+same evening**: `min()` and `max()` drop a NaN silently, returning the other operand, so a quantity that was never
+computed reads as a valid value. `placebo_ref.py` has no `min`/`max` over a measured
+quantity — its two clips are over schedule timestamps and an integer sample size. The band path reaches
+`quiet.to_local`, which clips a `searchsorted` at both ends, so a reading outside the donor's steps-table span
+silently takes the end offset: **6 readings of 5,310,608** across 517 donors, one apiece on six donors, each the
+single reading preceding its first steps row, and it touches only the hourly band means. Separately, an unparsable
+schedule makes `mean24` return NaN, which would read as "not a material change" and keep a contaminated day in the
+pool — it cannot happen, because the era frame is `dropna()`'d first, so such a day leaves `known` entirely. A
+fallback that would have asserted a positive fact, avoided by construction.
 
 ## The gate's own size, with the reproduction that makes it mean something
 

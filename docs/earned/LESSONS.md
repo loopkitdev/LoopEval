@@ -2,6 +2,25 @@
 
 Numbered, newest last. Negative results, method traps, bars changed and why.
 
+**What the body and arm names below mean.** They are `analysis/earned/plant.py` identifiers, used
+in tables where the plain description will not fit a column. A claim in prose states the thing
+itself; these are for finding the file.
+
+| Name | What it is |
+|---|---|
+| field | The person's recorded glucose. |
+| `E` | The engine's own counterfactual body, reading glucose from the trace's `counter` series and running the engine's low-response trigger. |
+| `Rg` | This role's plant replaying the person's recorded disturbance gross, through their deployed controller, with **no low-side mechanism at all**. |
+| `Rgl` | `Rg` plus the measured post-crossing low-response kernel (the person's own response to going below 70, fitted from the field). |
+| `_kNN` | An added glucose pull of NN/100 per hour toward the person's own level, acting **above** that level. |
+| `_jNN` | An added pull of NN/100 per hour **below** that level — and it is *extra*: the code adds it to `_k`, so `k20_j40` is 0.20 above and **0.60** below. Reading this as the total cost 352 replays (lesson 22). |
+| `_aNN` | Scales the kernel's amplitude to NN/100 of as-fitted, with its baseline compensation, so the body's mean is preserved. Must be written **last** in a name; the suffix parsers strip from the right. |
+| `gr2nNNN` | The insulin-needs dial at ×NN/100 — the arm series every body is swept over, so bodies are compared at matched mean glucose rather than at a shared nominal setting (lesson 24). |
+
+A pull arm needs the kernel present: with no kernel the body has no reference level and raises
+`AttributeError: 'Body' object has no attribute 'bg_ref'`, so "the pull without the kernel" is not
+a runnable ablation as named.
+
 1. **"Within the person's own range" is a coin flip for a perfect model (2026-12-10).** If a model's
    period is exchangeable with the person's real periods, |model − held| ≤ |early − held| holds for
    about 50% of people, so a pass bar of "≥ 80% of people within their own range" fails a perfect

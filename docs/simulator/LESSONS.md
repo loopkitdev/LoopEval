@@ -811,3 +811,39 @@ corrected on TIDEPOOL-321 the next morning, written into the engine before it wa
 justification is now the opposite: our inputs need it. **A measured claim inside a comment ages exactly
 like a measured claim anywhere else, and nothing re-checks it**, which is an argument for comments that
 say what the code does and cite the measurement by date rather than asserting the state of the world.
+
+**The same shape, found in ice's code by a flag sent from here, and then found in mine** (2026-12-16,
+their LESSONS 310, `de54eab5`). I flagged `patient_sim.sigma5_p50` as a place to look for the duplication
+above, with no claim of an effect. The duplication did not bite — that file is built from gridded streams —
+but the check found worse: the function reindexes onto `np.arange(min, max+1, 5.0)`, which matches **exact
+labels**, while real donor CGM carries jitter (4.994, 10.0051) and lands on a 5-minute multiple **once in
+40,847 readings**. So every increment is dropped, the median of an empty list is NaN, and
+`min(1.0, nan)` returns **1.0** — the loosest band in the range, printed as a confident `1.000`.
+
+**`min` and `max` are silent NaN filters, and they erase toward whichever operand is written first**:
+`min(1.0, nan)` is 1.0, `max(0.0, nan)` is 0.0. A clamp written to *bound* a quantity therefore also erases
+the evidence that the quantity was never computed, and which way it erases is an accident of argument
+order. Here it erased toward the permissive end, so a wrong index unit produced the most permissive safety
+parameter available, indistinguishable in a command line from a person who genuinely needs no band.
+
+**The rule the third case gives, which two could not** (ice's formulation, taken after they read all three):
+the engine's `v.isNaN ? sqrt(floorVar) : sqrt(v)` is safe **because it says `isNaN ?` out loud and names the
+value it falls back to**, where both failures reached the permissive end by accident of operand order. So
+the rule is not "never clamp a possibly-NaN measurement" — it is that **the fallback direction must be
+chosen and written down rather than inherited from argument order**, and a clamp that happens to be
+conservative is one refactor away from not being. Two instances look like a hazard; the third says what the
+hazard is the absence of.
+
+**My own side had it too, one layer out — and mine was the worse of the two, because the DOCSTRING
+recommended the clamp.** ice's was a wrong index unit nobody had documented; mine was a NaN return by
+design with the erasing call written into this module's own guidance, so every caller did the correct thing
+by the documentation and got the loosest band on the command line. **A defect in guidance reproduces itself
+at every call site**, which is the argument for doing the clamp once inside `band_k()` and raising, rather
+than fixing the callers.
+
+**The fix.** A short window silently produced `--candidate-sigma-band-k 1.000`; `band_k()` now does the
+clamp and **raises**, because a missing band parameter must stop a run rather than quietly widen a safety
+margin.
+
+**Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
+look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.
