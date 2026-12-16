@@ -372,13 +372,13 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
 
     **Shape before strength.** Fast-fall cell by band, with the pull strengths that exist:
 
-    | 70–90 | 90–110 | 110–140 | | |
-    |---|---|---|---|---|
-    | field **+10.6** | **−1.6** | **−10.3** | | |
-    | `Rgl` (no pull) +7.6 | −3.1 | −11.8 | | |
-    | `Rgl_k10_j10` +15.3 | +3.0 | **−8.5** | | |
-    | `Rgl_k10_j20` +16.6 | +6.1 | **−6.8** | | |
-    | `Rgl_k20_j40` +24.0 | +11.4 | **−2.2** | | |
+    | body | 70–90 | 90–110 | 110–140 |
+    |---|---|---|---|
+    | field | **+10.6** | **−1.6** | **−10.3** |
+    | `Rgl` (no pull) | +7.6 | −3.1 | −11.8 |
+    | `Rgl_k10_j10` (0.10 above / 0.20 below) | +15.3 | +3.0 | **−8.5** |
+    | `Rgl_k10_j20` (0.10 / 0.30) | +16.6 | +6.1 | **−6.8** |
+    | `Rgl_k20_j40` (0.20 / 0.60) | +24.0 | +11.4 | **−2.2** |
 
     The plain rung is already right at 110–140 (−11.8 against −10.3) because that force is **inherited from the
     measured ICE** (lesson 22). Every above-level pull therefore spends accuracy it already had: ge = 0.10 moves
