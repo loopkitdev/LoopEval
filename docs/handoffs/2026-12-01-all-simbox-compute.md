@@ -104,8 +104,12 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   replay at each arm-point first and sum; ten minutes of measurement prices the job honestly. The failure this
   prevents: C75's broad sweep (job 796) was estimated at 14 h from job 792's measured 4,011 replays/h on the same bed
   half an hour earlier, which was sound arithmetic over the wrong unit. Five of its twenty-one arm-points were oref,
-  costing 10–15× the Loop arms at the bottom of the oref dial and hours each at the top; the job ran at 370/h and was
-  stopped at 9.8 % after a day. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  which costs **8.2× a `B` arm and 21× a `pure` arm per replay** (measured under one flat load window, 2026-12-16:
+  19 s / 49 s / 404 s), uniform across its own dial to within 1.1× and across donors to within 2.0×; the job ran at
+  370/h and was stopped at 9.8 % after a day. **No arm was pathological and nothing in the engine was sick** — the
+  four-hour replays first reported were the job's own 188-way saturation, and the box runs ~5× less efficiently per
+  replay at full occupancy than at low load, which is the third quantity that has to be in the arithmetic. A mixed
+  sweep at PAR 188 is not the same machine as a uniform one. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
   as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
   pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
