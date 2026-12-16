@@ -238,6 +238,14 @@ never had it, and one's largest cycles did not move at all — a real residual t
 - **"Already fixed upstream" is a live failure mode, not a reassurance.** Nothing was wrong with the
   shipped ETL. The whole tail was the gap between the code and the stored bytes a run was still reading,
   and the gap is invisible from the code alone.
+- **Not independently confirmed, and that is part of the finding's status.** The six beds were chosen
+  by me, to test a conclusion I was already committed to. What it has instead of a second read is that
+  the table is per-donor and reproducible, and that **two of the six (i091, i071) show no effect at
+  all** — the nearest thing to a negative control available. A genuine second read needs the same
+  engine across two export versions on donors someone else picked; a later pool at a newer version is
+  **not** that comparison, because the field side is read from the same extraction and both sides move
+  at once (checked 2026-12-16, after a v35 ICE anchor was offered and withdrawn for this reason).
+
 - **Lesson 10's rule, in a second medium.** There a defect in the engine's output was attributed to the
   engine before its input was checked. Here the input was checked, was stale, and the defect went with
   it. The near-miss worth recording: `d19d903`'s momentum anchoring (`start = lastGlucose + 7 s`) sits
