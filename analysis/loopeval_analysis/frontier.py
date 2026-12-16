@@ -150,10 +150,21 @@ def _ref_polyline(ref: pd.DataFrame):
     return P, span
 
 
-def lift(ref: pd.DataFrame, tir: float, t54: float) -> float:
+def lift(ref: pd.DataFrame, tir: float, t54: float, detail: bool = False):
     """Signed, axis-normalized closest distance from a candidate (TIR, t54) point
     to the plain ISF-sweep polyline (the baseline reachable by aggressiveness
     tuning alone).
+
+    ``detail=True`` returns ``(lift, clamped)`` instead of a bare float, where
+    ``clamped`` is True when the closest point is one of the polyline's two END
+    VERTICES rather than an interior point — i.e. the candidate sits beyond the
+    reference's extent and the distance is measured to where the reference stops,
+    not to a setting the reference actually reaches. The SIGN stays correct there
+    (a point off the bad end reads negative), so this is not a wrong answer, but
+    the MAGNITUDE is a distance to an endpoint and is not comparable with an
+    interior one. Off the top of the dial is a missing comparison, not a neutral:
+    report it as its own category rather than letting it print as an ordinary lift.
+    ``add_lift`` surfaces it as a ``lift_clamped`` column.
 
     Sign is **+** when the point is below-and-to-the-right of the sweep (better:
     more TIR / less t<54) and **−** when above-left (worse). Both axes are scaled
@@ -171,31 +182,47 @@ def lift(ref: pd.DataFrame, tir: float, t54: float) -> float:
     """
     P, span = _ref_polyline(ref)
     if P is None:
-        return float("nan")
+        return (float("nan"), False) if detail else float("nan")
     q = np.array([tir, t54], dtype=float) / span
-    best, closest = np.inf, None
-    for a, b in zip(P[:-1], P[1:]):
+    best, closest, at_end = np.inf, None, False
+    nseg = len(P) - 1
+    for k, (a, b) in enumerate(zip(P[:-1], P[1:])):
         A, B = a / span, b / span
         ab = B - A
         denom = float(np.dot(ab, ab)) or 1.0
-        s = np.clip(float(np.dot(q - A, ab)) / denom, 0.0, 1.0)
+        s_raw = float(np.dot(q - A, ab)) / denom
+        s = np.clip(s_raw, 0.0, 1.0)
         c = A + s * ab
         d = float(np.hypot(*(q - c)))
         if d < best:
+            # Clamped onto a terminal vertex: s ran past the end of the FIRST or
+            # LAST segment, so the nearest reference point is where the sweep
+            # stops. Interior clamping (onto a shared vertex between two
+            # segments) is ordinary polyline geometry and is not flagged.
             best, closest = d, c
+            at_end = (k == 0 and s_raw < 0.0) or (k == nseg - 1 and s_raw > 1.0)
     # Sign LOCALLY, against the closest point: better = further right (+TIR) and/or
     # further down (-t54), i.e. the (+1,-1) direction in normalized space. Do NOT
     # sign by interpolating a TIR-sorted copy of the curve — on a hooked reference
     # (an announcer's sweep, where TIR rises then falls back as needs climb) TIR
     # order interleaves the two branches, so the lookup interpolates a mild point
     # against a catastrophic one and calls nearly everything an improvement.
-    return best if float(np.dot(q - closest, np.array([1.0, -1.0]))) >= 0 else -best
+    signed = best if float(np.dot(q - closest, np.array([1.0, -1.0]))) >= 0 else -best
+    return (signed, at_end) if detail else signed
 
 
 def add_lift(ref: pd.DataFrame, cand: pd.DataFrame) -> pd.DataFrame:
-    """Return ``cand`` with a ``lift`` column computed against ``ref``."""
+    """Return ``cand`` with ``lift`` and ``lift_clamped`` columns computed against ``ref``.
+
+    ``lift_clamped`` marks rows whose nearest reference point is an END VERTEX of
+    the sweep: the candidate is outside the reference's extent, so its lift is a
+    distance to where the reference stops. Treat those as their own category --
+    never average them into a mechanism's mean lift without saying so.
+    """
     out = cand.copy()
-    out["lift"] = [lift(ref, r.TIR, r.t54) for r in cand.itertuples()]
+    vals = [lift(ref, r.TIR, r.t54, detail=True) for r in cand.itertuples()]
+    out["lift"] = [v[0] for v in vals]
+    out["lift_clamped"] = [v[1] for v in vals]
     return out
 
 
@@ -210,6 +237,13 @@ def summarize_mechanisms(ref: pd.DataFrame, cand: pd.DataFrame,
     better side), and ``lift_best`` with ``best_mult`` (best-of-sweep peak and the
     ISF multiplier where it occurs — secondary; jitter-inflated). Sorted by
     ``lift_mean`` descending.
+
+    ``n_clamped`` counts the sweep points lying OUTSIDE the reference's extent,
+    whose lift is a distance to where the reference stops rather than to a setting
+    it reaches. A nonzero count makes that mechanism's ``lift_mean`` partly a
+    statistic about the reference's extent: widen the reference or report those
+    points separately. It is printed rather than dropped, because off the end of
+    the dial is a missing comparison and silently averaging it reads as a neutral.
     """
     c = add_lift(ref, cand)
     rows = []
@@ -222,6 +256,7 @@ def summarize_mechanisms(ref: pd.DataFrame, cand: pd.DataFrame,
             "frac_pos": (g["lift"] > 0).mean(),
             "lift_best": best["lift"],
             "best_mult": best[multiplier] if multiplier in g.columns else float("nan"),
+            "n_clamped": int(g["lift_clamped"].sum()),
         })
     return pd.DataFrame(rows).sort_values("lift_mean", ascending=False).reset_index(drop=True)
 
