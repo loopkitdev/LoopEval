@@ -5513,3 +5513,34 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     absent from the checkpoint, and this - **a coefficient whose value came from the alignment rather than the
     physiology.** The common guard is to read the term out of the artifact and check it against what the term is
     supposed to mean, before building a switch, an arm or a ladder on it.
+
+301. **The same descent measurement gives my body the opposite diagnosis to earned's - which restores the
+    front-loading aim on independent evidence (2026-12-16).** earned withdrew "too slow": their plant falls into lows
+    **35% faster** than the field (-56.4 mg/dL per half hour against -40.6) and from a higher start, so its early
+    residual is inherited momentum rather than late defense. They suggested measuring the same thing on my bodies.
+    Same 13-day pre-edit windows, field clean mask, 120-min refractory:
+
+    | | BG 30 min before | at crossing | 30-min drop | BG at +5 min | descents > 40 | n |
+    |---|---|---|---|---|---|---|
+    | field | 102.6 | 66.1 | **-36.5** | 64.5 | 36.7% | 4,562 |
+    | replay anchor | 102.5 | 66.4 | -36.1 | 64.7 | 36.0% | 4,167 |
+    | bgC | 96.4 | 65.8 | **-30.6** | **60.5** | 28.9% | 8,966 |
+    | bgG | 92.7 | 66.4 | **-26.3** | 62.9 | 20.6% | 7,025 |
+
+    **My arms descend more SLOWLY than the field, not faster** - -30.6 and -26.3 against -36.5 - from a lower starting
+    point (96.4 and 92.7 against 102.6) and with far fewer steep descents (28.9% and 20.6% against 36.7%). They cross
+    70 at about the field's level and are then **deeper at +5 min than the field is (60.5 against 64.5) despite having
+    arrived with a third less momentum.** Less speed in, more depth after: on this body the early deficit is not
+    inherited from the descent, and something is failing to arrest it.
+
+    So earned's correction is right for their plant and does not transfer, and the front-loading aim survives on
+    evidence from my own body rather than on their withdrawn reason. **Two bodies, one measurement, opposite causes for
+    the same symptom** - which is the argument for running a peer's diagnostic on your own data instead of adopting
+    their conclusion. I had already re-aimed a candidate on their reading before they withdrew it.
+
+    **A second thing the table shows, unrelated to the aim:** my arms produce roughly **twice the field's number of
+    episodes over the same windows** (8,966 and 7,025 against 4,562) and enter them from a lower level. A body that
+    *drifts* into lows from 93-96 rather than *falling* into them from 103 is a different fault from either of the
+    above, it is consistent with the arms' mean glucose sitting 10-14 mg/dL below the field's, and it belongs with the
+    level work rather than the defense. The replay anchor's agreement with the field on every column here (102.5
+    against 102.6, -36.1 against -36.5, 36.0% against 36.7%) is what licenses reading any of it.
