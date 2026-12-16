@@ -5452,3 +5452,36 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     candidate are sound and the thing they support turns out to be a variance change, not a level change - which I
     would have discovered from an arm that moved nothing, and would then have been tempted to read as "the refractory
     was not the problem."
+
+299. **earned's 811 says the fault is LATENCY, and my kernel's own coefficients show it - which means the two-kernel
+    candidate is aimed at the wrong axis (2026-12-16).** Their `Rgl` body, carrying a kernel shaped like mine, fires
+    at the right rate (0.96 episodes/day against the engine body's 0.97, count untouched) and still leaves half the
+    duration gap. The anatomy is the finding: **still below 70 at 77.1% at 5 min and 51.5% at 15, against the field's
+    69.8 and 45.5** - then it passes the field and overshoots, median BG **121 at 60 min and 141 at 180 against the
+    field's 104 and 119.** Residual early, overshoot late. Only a **timing** fault produces both; too little amplitude
+    cannot, and too much cannot either.
+
+    **My kernel's coefficients say the same thing without needing their arm.** `k` by 5-min step is
+    `-23.4, 11.5, 17.1, 25.1, 36.8, ...`, peaking at **+39.4 at step 6 (30 min)**. The first three steps sum to about
+    **+5 mg/dL/h, i.e. roughly +1.3 mg/dL of glucose over the first 15 minutes** - the window where earned's body
+    carries its entire residual. **The kernel delivers essentially nothing when the episode starts and its peak arrives
+    at half an hour.** The leading coefficient is *negative*: being `field - generated`, it says the generator's own
+    ICE exceeds the field's at the crossing step, so the term's first act is to subtract.
+
+    **Consequence for the registered candidate, before it runs.** LESSONS 298 established that the two-kernel split
+    preserves the mean and changes only the dispersion. A dispersion change cannot move latency: splitting one
+    mean-shaped response into two mean-shaped responses of different amplitude leaves both arriving at 30 min.
+    **So the candidate as registered is predicted not to close the duration gap**, and earned's signature for it is
+    specific - lows getting shallower late rather than shorter early. That is now the pre-registered expectation
+    rather than a post-hoc reading.
+
+    **Re-aimed, and the ordering matters.** The primary change is **front-loading the kernel's mass**, which is a
+    question about how the fit assigns time rather than about amplitude - and the leading negative coefficient is the
+    first thing to understand, because a term that subtracts at the moment of crossing is either a real property of
+    the generator's ICE at that instant or an artifact of aligning events on the crossing step. **That is a code-path
+    question and it goes before any arm.** The two-kernel split stays registered as a fidelity change, judged on the
+    distribution as 298 says, and is no longer offered as a fix for duration.
+
+    The useful general form: **two of the three candidate axes - amplitude and rate - were ruled out by measurements
+    from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
+    printed and read four hours earlier without seeing what the first three numbers meant.
