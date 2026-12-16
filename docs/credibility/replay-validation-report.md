@@ -418,6 +418,14 @@ From `docs/credibility/prediction-scoreboard.md`, row dated 2026-12-14, engine `
 | Hourly mean-BG RMSE across eight 3-hour bands | **20.3** mg/dL (reference SD 21.5) |
 | n | **97 people, 127 events** |
 
+**One open check against this result, recorded here because it was found after the row was published.** The
+field reference and the replay prediction must compute their changes over **the same days**. Late-received
+glucose makes parts of some windows unsteppable (§7.6), and two of the donors in these pools are affected — one
+at 23.6 % of its instants over the standard window. Whether the reference is matched to the arm's days or to
+each person's complete days is **being audited and is not yet answered**; on a different cohort the same choice
+moved a field mean ΔTIR from +1.14 to −0.34. Until that is settled, the correlations below should be read as
+conditional on the two sides naming the same days.
+
 **Interpretation, stated as the project states it:**
 
 - **Ranking is the demonstrated capability.** ΔTIR correlation +0.50 is the best of the project's three
@@ -658,7 +666,28 @@ field side of any replay-versus-field comparison must name the same days as the 
 joins two different populations. Report both constructions where they differ.
 
 Whether late receipt is a property of the app or of the later calendar period is **not identified** by that
-design: the second period always follows the first, so app and era are confounded.
+design: the second period always follows the first, so app and era are confounded. **The era half is since
+excluded**, measured on 478 donors of the first app with no second-app period at all over the same months:
+withheld share 3.45 / 1.63 / 1.02 / 1.49 / 1.36 % for June–October 2026, making the switchers' second-app
+period the *quietest* of the five. That is a between-cohort comparison, not within-person, so it excludes the
+era and does **not** establish any particular uploader.
+
+**This is not confined to the switcher cohort, and the engine now reports it.** `simulate` prints a provenance
+warning, and records it in the trace, giving two shares: instants holding glucose the controller had not
+received, and instants with no visible reading at all. The second discriminates a sensor gap from a withheld
+upload — they are the same hole until both are printed (one donor reads 3.0 % of instants unusable with 0.0 %
+holding glucose, a sensor that was off; another 45.2 % with 26.7 % holding it, an uploader that was behind).
+
+Measured over the **standard golden and frontier window** on the pilot pool, the donor behind most golden cases
+loses **23.6 %** of its decision instants to late uploads, with three others at 8.7 %, 1.7 % and 1.1 %. Every arm
+on that bed had been exiting successfully with an empty warning list.
+
+**The distinction this report draws, and the reason it is a limitation and not a retraction:** comparisons
+**between arms** on such a donor are sound, because both arms carry the same thinning — the common-mode rule of
+§7.2 — and the golden references re-recorded for the new warning string moved **no number** (16 of 25 cases
+gained the string, maximum absolute difference 0, 25/25 identical afterwards). What is exposed is every
+comparison against the **field**, where the two sides can name different days. An audit of each such comparison's
+day mask is open, with the project's own headline prediction claim (§6.3) first in line.
 
 ---
 
@@ -756,7 +785,7 @@ failing before registering it.
 | The 16-hour window start | Measured, unexplained, mitigated (§7.4) | Identify the composition; or make the coverage-derived day mask standard |
 | Strategy-switch prediction | No tool ranks it | Open |
 | Controller-switch prediction, per person | **Tested against a pre-registered floor and failed it** (§6.7). Identified cause: the second app's own settings are not in the record, so those windows replay on defaults | Not reopenable on this record. A cohort-mean bracket is reachable at larger n; a per-person claim needs the settings |
-| Late-received glucose selecting scored days | Measured, faithful behavior, consequence quantified (§7.6) | Make the field-side day mask match the replay-side mask by construction in the comparison code |
+| Late-received glucose selecting scored days | Measured, faithful behavior now reported by the engine, consequence quantified (§7.6); reaches the core pilot bed at 23.6 % of one donor's instants | **Audit open** on every replay-versus-field comparison's day mask, §6.3 first; then make the field-side mask match the replay-side mask by construction in the comparison code |
 | Time below 54 | Unvalidatable at single events | Remains a reported guard, not a ranking axis |
 | Carb-ratio edit gain | Diagnosed; mechanism implemented and measured; the controller compensates (§6.3) | Understood, not closed |
 | Population transfer | Not assessed | Out of scope for the current COU |
