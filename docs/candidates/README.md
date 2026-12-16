@@ -6431,7 +6431,10 @@ regimes.
 > rebuilt the weighted means and took the polyline from shared `frontier` code), the registered-bar
 > reading (read against the registration text as written, not the paraphrase), and Bu's rejection
 > (0/601 on both beds, re-run). **Verdict holds; the wording corrections review asked for are
-> applied below and attributed.**
+> applied below and attributed.** Their re-derivation is filed as `runs/2026-12-16-review-c75/`
+> (`c75lift.py`, `c75bar.py`, `c75bu.py`, `NOTES.md`), which names the analysis commit the numbers
+> came through (`958dd155`, the one that added `lift70`) and runs against a checkout rather than a
+> scratchpad — so the re-derivation is reproducible on the same terms we require of the original.
 
 
 **Bf (fade) is a dial in disguise: no lift over B on the target axis, measured at −0.03. Bu (full) is rejected on the
