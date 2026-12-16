@@ -5793,3 +5793,41 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
     after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
     the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.
+
+308. **The architecture trim is OFF: every one of the 13 classes proposed for deletion has checkpoints on the training
+    host, and the two archives that said otherwise were complete scans of incomplete populations (2026-12-16).**
+    review's card (TIDEPOOL-336) rested on all 27 `*.pt` files under `~/.loop-eval` on workmac carrying `arch =
+    "v3m21"`, which I corroborated on the compute box: **82 of 82, also all `v3m21`.** The training host holds
+    **1,706**, and 1,413 of them declare an arch:
+
+    | | |
+    |---|---|
+    | `v3m21` | 1,293 regular + 150 symlinked |
+    | `v3m4` 24, `v3m10` 9, `v3k` 19, `v3m6`/`v3m7`/`v3m` 6 each, `v3m15`/`v3m23`/`v3m13` 4 each, `v4` 5 | … |
+    | **the 13 proposed for deletion** | **all present**: v3m7 6, v3m8 3, v3m9 3, v3m11 2, v3m14 2, v3m16 2, v3m17 2, v3m18 2, v3m19 2, v3m20 2, v3m22 1, v3m23 4, v3m24 2 |
+    | no `arch` key | 143, all `*.rows.pt` - a row cache, not a model checkpoint, swept in by the `*.pt` selector |
+
+    **So no class can be removed on the "no checkpoint anywhere" criterion, and the trim is not narrowed, it is
+    cancelled.** 26 architectures have checkpoints.
+
+    **The reading error underneath it is the one worth keeping: two hosts agreeing was not evidence about the
+    population.** workmac's 27 and the box's 82 are both **complete** scans - nothing was missed on either - of the
+    *deployed* set, which is the current base recipe and nothing else. Training history lives only where training runs.
+    I called the box's 82 "independent corroboration" of review's 27 and it was nothing of the kind: both are mirrors
+    of the same subset, so their agreement measures how consistently the base recipe was copied around, not how many
+    architectures exist. **Two samples drawn by the same mechanism agree with each other and say nothing about the
+    population** - and the tell was available before the count, in the fact that neither host trains.
+
+    **And I built the directional silent failure we had been discussing all evening, inside the scan that was to
+    license the deletion.** A regex reading the arch string out of each pickle allowed **6 bytes** between the key and
+    its value where a pickle puts a BINPUT opcode plus a 5-byte string header, so it matched nothing and reported
+    **0 of 1,706 as having an arch key** - a window too small, failing as absence, exactly as LESSONS 305. On this card
+    "no checkpoint declares this arch" is the criterion for removal, so **my reader's silence and evidence for deleting
+    all 23 classes were the same output.**
+
+    **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
+    `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
+    reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
+    now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
+    declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
+    about the data. Any screen whose negative result licenses an action needs one.
