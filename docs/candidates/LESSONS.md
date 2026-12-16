@@ -32,3 +32,66 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    the hypothesis before registering the arms. A failed premise belongs in the ledger as a withdrawn row, so nobody
    re-proposes it.
 
+
+3. **Sweep the knob; if nothing moves, the knob isn't connected (2026-12-16, C75).** Testing whether a bootstrap bound was
+   stable across resample counts, I set `O.N_RESAMPLES` to 300, 1000 and 3000 and got **identical output to the third
+   decimal every time** — and nearly reported it as "stable". It wasn't stable, it wasn't running:
+   `compare(self, a, b, case, bind, n=N_RESAMPLES)` binds the default **at function-definition time**, so reassigning the
+   module constant after import does nothing and all three runs were 300. Passing `n=` explicitly, the mean's lower bound
+   moves **−0.310 at n=300 to −0.300 from n=1000 up** — across the −0.30 margin bar, which means the leg had not failed,
+   it was never evaluable at that n. **The heuristic is the lesson and it is more general than bootstraps or Python: a
+   parameter you vary over a 10× range that changes nothing has not been shown to be unimportant; first check it reached
+   the code.** A result that is *too* clean is the signal — real sampling wiggles. Default-argument capture is one way to
+   disconnect a knob; an env var read at import, a cached frame, and a config key the consumer spells differently are
+   others, and the sweep catches all of them for the cost of one extra run at a value that should visibly break something.
+
+4. **One defect in two renderings: a NaN placement printed as a coverage caveat (2026-12-16, C75, main 899fa400 and
+   958dd155).** `one_setting.place()` returns NaN only when the guard admits **no** setting on the whole dial. Two separate
+   functions then described that as being off the grid:
+   - `format_rows` → `EXTRAPOLATED: stop (w 0.29, nan grid steps out) … (within half a step, or a light regime)`
+   - `Bed.compare` → `Bu placed xnan outside the replayed dial`
+
+   Both read as coverage problems. C75's Bu had failed the t<70 bar in all five guard groups at all 601 scanned settings,
+   missing it by 60–76 %. Both sites built their test from `inside()`, which is False for NaN as well as for a genuine
+   off-grid placement, so the two cases shared a code path and a sentence. **Three causes of a NaN placement need three
+   different sentences** — rejected-everywhere, placed-but-extrapolated, and off-the-end-of-the-dial — and the first and
+   third are opposites that both print as NaN: one is a comparison made everywhere and lost, the other a comparison never
+   made (see AGENTS.md on which end it falls off).
+
+   **What caught the second site is the part worth keeping:** re-entering the compare block for an unrelated reason, when a
+   different bed sent me back into the code. The broad run had printed that sentence hours earlier and I read straight past
+   it. That is the character of this family — **a wrong-but-plausible sentence in output you have already accepted reads as
+   confirmation every time you meet it again**, so re-reading is not the guard. Fixing one site is also not the guard: ask
+   which *other* function builds the same test, because a predicate like `inside()` that silently accepts NaN will have been
+   used more than once.
+
+5. **Five sites of one defect in a day, and four were found by routes other than looking for it (2026-12-16, C75).**
+   `Dial.inside()` returns False for a NaN placement as well as a real off-grid one, so every caller that tested the
+   boolean collapsed "rejected by the guard at every setting" into "placed outside the replayed grid" — opposite findings,
+   one of them evidence against an arm and the other an absence of evidence. The five: `format_rows` and `format_checks`
+   (printed it), `Bed.compare` (printed it), `Bed.checks` (reported a NaN placement as an *extrapolation* with NaN steps,
+   in the returned dict), and `rows()` (exposed only `inside`). **How each was found is the lesson, because only the first
+   came from looking:**
+   - site 1: the original investigation, prompted by someone else's finding;
+   - sites 2–3: **re-entering the code for an unrelated reason** — a second bed sent me back into the compare block, where
+     the same sentence had printed hours earlier and I had read straight past it;
+   - sites 4–5: **another role reading my commit**, after I wrote "ask which *other* function builds the same test" into
+     this file and then ran it.
+
+   So re-reading your own output is not a guard: **a wrong-but-plausible sentence in output you have already accepted
+   reads as confirmation every time you meet it again.** What works is a consumer — a different bed, a different caller, a
+   different reader — and the cheap version of that is to grep for the *predicate* rather than the symptom, because a test
+   that silently accepts a sentinel will have been spelled more than once.
+
+   **The fix shape matters as much as the count.** Guarding each site re-derives the same `np.isfinite` in each, and every
+   re-typing is another chance to collapse the two cases. `Dial.placement(reg, x) -> "unplaced" | "outside" | "inside"`
+   makes the wrong answer **unspellable**: a caller cannot fold unplaced into outside without writing the word. Related:
+   for an unplaced arm the fields derived from the (empty) guard-group list each rendered an absence as a clean value —
+   `gate_at_risk` came out `any([]) -> False`, i.e. "no risk" for an arm rejected everywhere — so they are now `None`.
+   A boolean that can only say "fine" is the same defect as a guard that cannot fail.
+
+   One of the five was **self-inflicted and briefly invisible**: the NaN-steps branch added to `format_checks` in the
+   morning became unreachable once `checks()` was guarded at the source that afternoon, leaving a tripwire that could not
+   fire. It is now an assertion. That belongs under AGENTS.md's "a guard whose condition can't be evaluated passes
+   silently" — a check that renders a message instead of failing is the same shape, and **fixing a defect at the source
+   can strand the guard you wrote for it downstream**, which nothing in the output will tell you.
