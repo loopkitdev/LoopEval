@@ -389,7 +389,10 @@ disturbances.
   than anything the reference offers). oref's unplaceable points are all of the second kind — no oref dial point
   anywhere exceeds Loop ×1.2's lows — so "unplaceable" there means "gentler than Loop can be", not a concealed cost.
   **The bootstrap's bracketed share is the cheap instrument for both**: a point placing in 100 % of resamples is
-  interior, one at 60–90 % is the dial's edge wearing a confidence interval. **And quoting a range from its endpoints
+  interior, one at 60–90 % is the dial's edge wearing a confidence interval. **A distribution of deltas improves when its worst
+  members stop producing a delta at all** — so if a change can push a person from *placed* to *unplaceable*, **the count
+  of migrations is a headline number beside the deltas, not a footnote**, or the loss column gets quieter while those
+  people got worse. **And quoting a range from its endpoints
   quotes its two weakest numbers** — a published −4.2 to −5.2 narrowed to a robust core of **−4.2 to −4.9 over
   ×1.0–1.5** once the ends were labelled as the edge of the measurement rather than its range (trio, 2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
