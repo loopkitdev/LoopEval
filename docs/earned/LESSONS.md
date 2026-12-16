@@ -257,3 +257,41 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     plain `Rg` rung lacks. That is the prediction job 811 tests by adding the kernel and the pulls back.
     Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `an.py`, `tail.py`, `paired.csv`, `shape.csv`,
     `episodes.csv`).
+
+21. **The plant's low response is too slow and too strong, not too weak: it closes half the duration gap while
+    overshooting the field from 45 min on (2026-12-16; simbox job 811; identical commands to job 806, 86
+    donors, engine pin-a6d41c4b, shared grid; bands registered before the job ran, `REGISTERED.md`).** Adding
+    the kernel (`Rgl`) and then the glucose-level pulls (`Rgl_k20_j40`) to the gross replay, against the
+    registered bar on median episode duration below 70 (excess to close 26.89 − 12.59 = 14.30 min):
+
+    | Body | Episodes/day | Median duration | Median nadir | Below 54/day | Verdict |
+    |---|---|---|---|---|---|
+    | `E` engine replay | 0.97 | 12.59 | 61.84 | 0.21 | reference |
+    | `Rg` no defense | 1.09 | 26.89 | 55.29 | 0.47 | not closed (0%) |
+    | `Rgl` + kernel | 0.96 | 19.88 | 57.10 | 0.37 | **partial (49%)**, nadir and below-54 still failing |
+    | `Rgl_k20_j40` + pulls | **0.34** | 15.89 | 54.92 | 0.13 | **partial (77%) — but see below** |
+
+    **The pulls' apparent closure is not closure.** Episode count falls from 0.96 to 0.34 a day, 65% off the
+    engine body's 0.97 and past the registered 25% tripwire, so it is reported as a different finding: the pulls
+    do not end lows, they prevent them. At gr2 ×1.00 that body runs t<70 0.62 against the engine's 1.97 and p2
+    93.4 against 75.3, with SD 42.7 against 50.9 — a body that has lost the field's variance, not one that has
+    gained its defense.
+
+    **The engine's replay body is the field here, which is what makes the rest a claim about reality.** Field
+    against `E`, P(still below 70) at 5/30/60/180 min after onset: **69.8 / 26.1 / 13.5 / 7.7 against
+    70.7 / 26.4 / 13.4 / 7.2**, median BG 66/85/104/119 against 66/85/106/126.
+
+    **The kernel's residual is early and its overshoot is late**, which is latency rather than magnitude:
+    `Rgl` still has **77.1% below 70 at 5 min and 51.5% at 15** against the field's 69.8 and 45.5, then passes
+    it — median BG **121 at 60 min and 141 at 180 against the field's 104 and 119**. So a defense fitted as the
+    mean ICE over the 2 h after the field's own crossings arrives too late and then delivers too much. The
+    pre-registered reading ("a residual early implicates magnitude, late implicates the kernel's negative
+    phase") was too simple: the residual is early *and* the overshoot is late, and only a timing fault produces
+    both. The amplitude is if anything too large — the fitted +37.0 mg/dL/h over 0–60 min sits 1.36× above the
+    +27.2 of the untreated episodes it fires into nine times in ten (`bimod.py`; the field's response is a mean
+    over a 1:9 treated/untreated mixture, the treated 1.79× the untreated early).
+
+    **No plant body yet substitutes for engine replay on a dosing verdict.** The one scoreable dose arm on
+    `Rgl` lifts **−10.31** against `E`'s −3.14 at matched t<70, so lesson 20's warning stands for the kernel
+    body too. Evidence: `runs/2026-12-16-earned-rvse/` (`rv.py`, `tail.py`, `surv.py`, `verdict.py`,
+    `REGISTERED.md`, `episodes.csv`, `survival.csv`, `profile.csv`).
