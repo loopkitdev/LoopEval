@@ -5341,3 +5341,33 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     That also puts a number on an old entry: low response as a personal trait is recorded as "everyone responds,
     proactiveness differs". The proactiveness is **whether they treat at all on a given episode**, it runs at roughly
     one episode in five, and it does not depend on how deep the episode goes.
+
+296. **The treated rate cannot be a per-person parameter: it correlates +0.68 with how much the donor logs at all
+    (2026-12-16).** earned cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
+    the *entered*-carb rate, and announcing is itself a per-person trait. Checked on 25,695 crossings, 160 donors:
+
+    - **corr(per-donor treated share, that donor's overall carb entries per day) = +0.68.** The lowest third by
+      treated share logs **4.5 entries/day** and the highest third **8.6** - nearly double. So the measured rate is
+      strongly predicted by logging behavior, and keying a physiological firing rate on it would import "how
+      diligently this person logs" into the body. **That is the kind of term this role is supposed to refuse**, and it
+      was one step from becoming a per-person parameter.
+    - **The classes are still behaviorally distinct, which is the part that survives.** Using rebound from the nadir
+      as a non-entry signal: treated episodes rebound **93.1 mg/dL** against untreated **65.2**. If low-logging donors
+      were treating unseen, their untreated episodes would rebound like treated ones - they do not.
+      corr(treated share, untreated rebound) is only **-0.17**, and the lowest-third donors' untreated rebound is
+      **66.0** against the highest third's **61.9**, indistinguishable. So the amplitude split (LESSONS 295) stands;
+      only the per-person *rate* is unsafe.
+    - **Consequence, registered before the refit:** fire the two kernels at a **pooled** treated rate, not a per-donor
+      one, until a rate estimator exists that does not read logging diligence. The amplitude is a body property; the
+      rate as measured is part body, part record-keeping, and the two cannot be separated from entries alone.
+
+    **And the window resolves the other half, against my own guess.** earned found their 2x share gap was window
+    length, not pool, and I guessed "pool and era before criterion". On my pool: **18.5% at 30 min strictly after the
+    crossing, 20.9% including the crossing step, 31.7% at 60 min** - so the window roughly doubles the share here too,
+    replicating their effect. But theirs runs **10.2% at 30 min and 17.5% at 60**, so **mine is about 1.8x theirs at
+    every window** and the level offset survives the explanation. The window is why *their* numbers moved; the
+    population is why *ours* differ - the e cohort against the pilot. Both of us were right about our own data and
+    wrong about the other's, which is what comparing two measurements rather than two conclusions is for.
+
+    Practical note for the refit: **the window has to be fixed deliberately rather than inherited**, because it moves
+    the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
