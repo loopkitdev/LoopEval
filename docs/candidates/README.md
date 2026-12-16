@@ -6498,6 +6498,40 @@ lows on people who are already running B?** Reported per person, never pooled.
   spread *is* the result rather than a robustness check on a mean, and the flatness statistic, its bar and its
   cohort-level fallback were pre-registered on the card before any tester number existed.
 
+- **Part 2 result: Loop Adaptive does not reach the bar on a single tester, and on three of them it cannot be scored
+  because it runs more lows than the reference's worst setting reaches.** Nine testers ran (two of the 11 excluded with
+  their reasons visible: no recorded deployed flags, and a body ISF uncomputable over its own pre-window); g039 is
+  reported but kept out of every summary quantity, its 8 pure days and genuinely lower dosing recorded beside it.
+  - **At the registered arm, of the eight: four placeable, four lose, none gain.** ΔTIR at equal t<70 is **−0.79
+    (g006), −1.22 (g028), −2.75 (g004), −10.16 (g033)**, median −1.98, and Δt<54 stays within ±0.16 pp throughout. The
+    two-window range per person is 0.24–0.98, so the losses are not an artifact of where the window starts.
+  - **Three more cannot be placed at all, and the direction is the point.** g002, g008 and g014 put the candidate's
+    t<70 **above the dial's worst arm** — the missing comparison is missing off the bad end, which is worse than a loss
+    and must never be read as a neutral. Against the field rather than the dial, the candidate raises t<70 on **6 of 9
+    testers**, by up to +0.87 pp.
+  - **g033's −10.16 is entirely on the high side**: time above 180 is **13.31 % against the field's 2.87 %**, mean
+    glucose 133 against 119, and 1.78 % above 250 where the field has none. The candidate under-doses that person
+    badly, at equal lows.
+  - **A hypothesis with a named code path, on four people.** Across the placed testers the loss tracks **basal share of
+    TDD** (29.5 % and 36.0 % for the two largest losses; 57.8 % and 66.9 % for the two smallest) more closely than it
+    tracks prior control. `basal_uh` is the **median scheduled basal**, so a person whose insulin arrives mostly as
+    boluses reads to the candidate as a low-need person. Four people: a hypothesis, and the re-run that tests it
+    carries a prediction registered before it goes — misread need should shrink g033's and g004's losses and leave
+    g006's and g028's about where they are.
+  - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median
+    SD(weekly TIR) ratio **1.035 against the ≤0.80 bar**, below 1.00 in **2 of 5**, and the min-weekly-TIR bar passing
+    in **1 of 5**; only 5 of 8 have a valid pairing within 0.25 pp of t<70 at all. ns3 read **0.469–0.712** on the same
+    statistic, so that was a property of ns3 and not of the candidate. The second amendment triggered as written, so
+    the per-person form is withdrawn and the claim is the distribution above.
+  - **Read with part 1, the two beds bound the claim from opposite sides.** The broad replay bed scores against current
+    deployed Loop and reads +5.8 to +8.0; these people are already running gr2 + slow RC, and against it the candidate
+    loses on every one that can be scored. **What the evidence jointly supports is that Loop Adaptive beats current
+    Loop and does not beat gr2 + slow RC on people already running it.**
+  - `runs/2026-12-16-adaptive-b-testers` (`mk.py`, `run.sh`, `score2.py`, `dup_screen.py`, `RESULT.txt`), 81 arms,
+    9 donors × 9 arms. Reduction lessons 37–39 record what the scorer got wrong before it got this right: an
+    unplaceable arm counted as a gain because a `None` guard cannot see a NaN, a dial that never moves t<70 answered
+    anyway by `np.interp` with the sign flipped, and a flatness bar believed on one person.
+
 ---
 
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
