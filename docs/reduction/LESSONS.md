@@ -518,3 +518,13 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    47.7 mg/dL**. Arm against arm, both counterfactual, so the CGM 40-floor and compression lows are common-mode and
    cancel; and the class is defined by the rescue being present, so displacement cannot produce it. One person,
    16 against 18 episodes. runs/2026-12-16-adaptive-ns3-b (`rescue.py` → `rescue.csv`).
+
+
+36. **Caution about size is not caution about validity; write them as two sentences (2026-12-16).** Lesson 35's depth
+   result — the candidate's severe lows run 43.3 against 47.7 mg/dL at the nadir — was first written as "the part I'd
+   lead with on the low side". That hedge came from the sample (one person, 16 episodes against 18), but it reads
+   downstream as doubt about whether the effect is real, which was the one thing not in doubt: the comparison is arm
+   against arm with both arms counterfactual, so the CGM 40-floor and compression lows cancel, and the class is defined
+   by the rescue being present, so displacement cannot reach it. **State validity flatly; state the sample as what
+   bounds how far the result travels, not whether it holds.** The failure is general and it is cheap to make, because
+   both sentences feel like the same caution while they are being written.
