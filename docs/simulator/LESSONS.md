@@ -341,3 +341,30 @@ artifact had the same shape.
   one's "partial" definition and its retirement clause both fire at the observed result, leaving a
   defensible reading in either direction. Report the overlap rather than choosing; the overlap is a
   defect in the registration, and the author is the only person positioned to find it.
+
+## 14. A recorded replay flag is window-specific, not donor-specific (2026-12-16)
+
+A finished run's command line looks like a per-donor recipe, and it is reused as one: retarget the
+window, keep the flags. But in `replay_inputs` only two per-donor values are properties of the donor —
+`insulin()` and `patient_curve_flags()`, which read the dose records. **Every other input is derived
+from a window**: `sigma5` (band k), `tdd` → `body_isf` (patient ISF), `rc_mode`,
+`loop_adaptive_inputs`. Their signatures say so — they take `w0`, `w1` — and a value copied from a
+run scored over different days is stale, silently.
+
+Found by adaptive, building the tester bed: g002's recorded `--candidate-sigma-band-k` was **0.939**
+from a window of 2026-10-02 → 10-30, while the rule `min(1, 6.7 / sigma5)` gives **0.825** on the
+window actually being scored — a guard **12% looser** than the rule, in nine arms already running.
+Eight of nine donors were unaffected, because their k was 1.0 on both windows and could not move.
+
+- **The guard: derive, don't inherit.** Recompute every window-derived flag at the window being
+  scored. A recorded `.cmd` is a record of what was run, not a configuration for what to run next.
+- **"It affects both arms equally" is not a reason to wave it through.** Common-mode in *selection* is
+  not common-mode in *effect*: a looser guard changes what each arm does, so it can change which
+  setting wins rather than only the level. The v41 cadence result is the same shape — collapsing the
+  duplicated decision grid changed which setting was best, not merely its score.
+- **Carry the margin, not the rounded value.** g041's sigma5 is 6.639 against the rule's 6.7
+  threshold: it lands at k = 1.000, but 0.9% from not. A derived value sitting that close to a
+  threshold is a different object from one far inside it, and only the margin says which you have.
+- **Same family as lesson 11, one level up.** There a stored *export* carried its ETL version into
+  every measurement made on it; here a stored *parameter* carries its window. In both cases the
+  artifact is invisible from the code, because the code is right and the stored value is old.
