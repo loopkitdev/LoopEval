@@ -826,11 +826,24 @@ the evidence that the quantity was never computed, and which way it erases is an
 order. Here it erased toward the permissive end, so a wrong index unit produced the most permissive safety
 parameter available, indistinguishable in a command line from a person who genuinely needs no band.
 
-**My own side had it too, one layer out.** `replay_inputs.sigma5` returns NaN on a window with too few
-increments, and this module's own docstring told every caller to write `min(1, 6.7 / sigma5)` — so a short
-window silently produced `--candidate-sigma-band-k 1.000`. Now `band_k()` does the clamp and **raises**,
-because a missing band parameter must stop a run rather than quietly widen a safety margin. The engine is
-not exposed: its `sigma5` falls back to the noise floor, `v.isNaN ? sqrt(floorVar) : sqrt(v)`.
+**The rule the third case gives, which two could not** (ice's formulation, taken after they read all three):
+the engine's `v.isNaN ? sqrt(floorVar) : sqrt(v)` is safe **because it says `isNaN ?` out loud and names the
+value it falls back to**, where both failures reached the permissive end by accident of operand order. So
+the rule is not "never clamp a possibly-NaN measurement" — it is that **the fallback direction must be
+chosen and written down rather than inherited from argument order**, and a clamp that happens to be
+conservative is one refactor away from not being. Two instances look like a hazard; the third says what the
+hazard is the absence of.
+
+**My own side had it too, one layer out — and mine was the worse of the two, because the DOCSTRING
+recommended the clamp.** ice's was a wrong index unit nobody had documented; mine was a NaN return by
+design with the erasing call written into this module's own guidance, so every caller did the correct thing
+by the documentation and got the loosest band on the command line. **A defect in guidance reproduces itself
+at every call site**, which is the argument for doing the clamp once inside `band_k()` and raising, rather
+than fixing the callers.
+
+**The fix.** A short window silently produced `--candidate-sigma-band-k 1.000`; `band_k()` now does the
+clamp and **raises**, because a missing band parameter must stop a run rather than quietly widen a safety
+margin.
 
 **Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
 look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.
