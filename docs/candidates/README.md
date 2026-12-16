@@ -6426,6 +6426,16 @@ regimes.
 
 ### Result (2026-12-16, jobs 802 broad / 803 rep)
 
+> **Status: UNREVIEWED.** Review has asked that the three verdict claims below — Bf as a dial in disguise, the
+> registered bar having been passed by the null mechanism, and Bu's rejection — be treated as pending until they
+> re-derive the placement rows from `runs/2026-12-15-c75/`. **Where their re-derivation differs from what is written
+> here, theirs is the number**, not a discrepancy to be reconciled with this entry. Recorded before their result
+> arrives rather than after it, so it binds. The author's own ranking of what to distrust first: the −0.03 (its
+> reference polyline was assembled by hand from weighted means rather than through a sweep assembler, and the
+> dial-in-disguise conclusion rests entirely on it), then the registered-bar reading, then Bu's margins (read from the
+> endpoints and gradient of a 601-point scan, not point by point).
+
+
 **Bf (fade) is a dial in disguise: no lift over B on the target axis, measured at −0.03. Bu (full) is rejected on the
 low-side guard at every setting. The finding with consequences is about B, not about either candidate.**
 

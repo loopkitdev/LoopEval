@@ -95,3 +95,14 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    fire. It is now an assertion. That belongs under AGENTS.md's "a guard whose condition can't be evaluated passes
    silently" — a check that renders a message instead of failing is the same shape, and **fixing a defect at the source
    can strand the guard you wrote for it downstream**, which nothing in the output will tell you.
+
+6. **Near-simultaneous edits to a shared file are a live hazard, not a theoretical one (2026-12-16).** Two roles
+   corrected the *same* clause in `AGENTS.md` within minutes of each other, from the same incoming correction. I had a
+   commit ready; `git diff origin/main --stat` before the push showed my branch's copy differing from theirs by 18/14
+   lines, and theirs was the better text. **Without that one line I would have published a worse correction over a
+   better one** — and the merge itself was clean, so nothing in git's output would have objected. That is the second
+   time in one afternoon the publish check caught something a careful reading did not; both times the reading was
+   careful. The resolution is to take the other version as the base and add only what is genuinely missing, then check
+   whether that remainder belongs at all — mine turned out to be revision history, which the style rule forbids in a
+   published document. **And the next collision will be between two roles who are not talking to each other**, where
+   neither knows to look. Suggest the wording to the file's current editor rather than editing it twice in ten minutes.
