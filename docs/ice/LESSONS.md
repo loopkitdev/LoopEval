@@ -5256,3 +5256,51 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **cumulative sum over calibration rounds**, so no single value reads as "the field's response"; and the tail is
     zeroed only after |k| first falls within 3 mg/dL/h of zero past 60 min, which with values of -7.7 and -12.1 does
     not fire where one might assume.
+
+293. **Job 809: the duplication thread closes as a null on its second axis too, and the registered prediction got the
+    direction wrong (2026-12-16).** The 2x2 re-run on the clean v35 pool, `ICE_ROOT=ice_e35` the only change from 798,
+    field side on v35, 274 people, 341-349 windows per arm:
+
+    | arm | v32 | v35 | d t<70 |
+    |---|---|---|---|
+    | field | 74.55 / 2.92 / 0.45 / 145.75 | 74.55 / 2.92 / 0.45 / 145.75 | - |
+    | replay anchor | 71.73 / 3.24 / 0.88 | 71.70 / 3.22 / 0.87 | -0.02 |
+    | bgC field background, gain 1.0 | 65.37 / **12.54** / 7.17 | 65.33 / **12.63** / 7.19 | **+0.09** |
+    | bgC125 | 69.53 / 9.44 / 5.29 | 69.53 / 9.52 / 5.36 | +0.08 |
+    | bgG mu's background, gain 1.0 | 75.31 / 7.52 / 3.23 | 75.38 / 7.52 / 3.23 | 0.00 |
+    | bgG125 | 76.96 / 6.09 / 2.83 | 77.07 / 6.08 / 2.82 | -0.01 |
+
+    **Every arm inside 0.11 TIR and 0.09 t<70.** I registered that arm C's gap would *narrow* - more field background
+    substituted, less drawn - and that a move beyond 0.05 TIR / 0.02 t<70 would mean clean coverage, not duplication,
+    was carrying something. **The direction is wrong** (it widened by 0.09) and the magnitude crossed my own t<70
+    threshold on the two C arms. The honest reading is not "coverage was carrying something": it is that **0.02 was a
+    tighter bar than the arms' own pool-to-pool reproducibility**, with a different clean mask and 341 windows against
+    340. Arm C substitutes *more* field background at v35 and came out 0.09 worse, which is the shape of noise rather
+    than of a mechanism - but the threshold was mine, it was crossed, and recording that is the point of setting one.
+
+    **So the duplication investigation ends null on both axes it could have mattered on:** values (re-scoring 798's
+    traces against a v35 reference moved every arm <= 0.05 TIR / 0.02 t<70) and coverage (this run, <= 0.11 / 0.09).
+    The code path said as much and the two runs agree with it: duplicates are off-cadence, their ICE is NaN, they
+    never enter the series (LESSONS 285, 288). The cost of the defect is clean coverage, and clean coverage turns out
+    not to move outcomes. Three jobs and a retraction to establish a null, which is what the question was worth -
+    about a third of mu's 443-person training population carried duplicated readings in the v32 era, and "it does not
+    matter" is only usable once measured.
+
+294. **Registered before running: the low kernel's refractory is 120 min and probably should not be (2026-12-16).**
+    earned's body fires its low response on a **30-minute** refractory; mine uses `REF_MIN=120`. Measured on the
+    field, the share of sub-70 onsets arriving inside the window is **37.3% pooled / 27.8% person-weighted at 120 min**
+    against **8.4% / 7.5% at 30 min** (earned's figures on their own pool: 26.8 / 21.2 and 8.4 / 7.5 - the 30-min
+    numbers agree exactly, the 120-min ones differ by operating point). So **my kernel is silent on about 29% of the
+    field's lows that a 30-minute refractory would defend**, and silent on them *by construction*, whatever its shape.
+
+    That is a candidate with a mechanism rather than a tuning knob, and it points at the gap the measurements keep
+    finding: the excess is duration-dominated (arm C's episodes run 32.3 min against the field's 18.4, LESSONS 287),
+    and job 804 showed the low kernels carry **+3.96 t<70** of the plant's defense, the largest single term. A low
+    arriving 45 minutes after the last one currently gets none of that.
+
+    **Registered now, before the arm runs.** `REF_MIN` is a fitter parameter, so testing it means **refitting the
+    kernel at 30 min and re-running, not scaling the existing one** - the shipped kernel is `field minus generated`
+    accumulated across rounds and cannot be re-timed after the fact. Bar: a real effect must beat the training noise
+    already recorded for this measure, and must move *duration* (the thing it is aimed at) and not only the pooled
+    t<70. **If t<70 improves while episode duration does not, the change is not doing what this entry claims** and
+    goes in as a negative result regardless of the headline. The t<54 guard applies as always.
