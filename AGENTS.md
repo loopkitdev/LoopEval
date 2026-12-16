@@ -15,6 +15,11 @@ hostname, token or anything that could identify someone — not in the repo, a r
 or an issue. Use placeholders and aliases (`user1`, `i040`); real URLs, tokens and per-dataset
 config live only in `PRIVATE.md`, git-ignored (`cp PRIVATE.example.md PRIVATE.md`). No exceptions.
 
+**Be explicit; don't coin shorthand.** Describe the thing itself — which table, which people,
+which mechanism, which number — not a short name you just made up for it. A new phrase reads as
+settled terminology to anyone who wasn't there and hides what it refers to. Use a short name only
+when it is terminology you and the user have both been using.
+
 ## Roles
 
 Each agent works in its own worktree. This file is what they all share; the role's own context is
@@ -33,8 +38,8 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 | myloop | `docs/agents/myloop.md` | CamAPS FX as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged against LoopAlgorithm. |
 | earned | `docs/agents/earned.md` | The simplest body model and dosing function that reproduce outcomes, each mechanism added only when a statistic that matters to a decision fails. |
-| review | `docs/agents/review.md` | Independent check of other roles' results before they reach Pete: claims, statistics, reproducibility, faithful replay; finds what to simplify, merge or remove. |
-| project | `docs/agents/project.md` | The project as a whole: keeps roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to Pete. |
+| review | `docs/agents/review.md` | Independent check of other roles' results before they reach the user: claims, statistics, reproducibility, faithful replay; finds what to simplify, merge or remove. |
+| project | `docs/agents/project.md` | The project as a whole: keeps roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to the user. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role checks its own work against, run independently by review. |
 
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
@@ -64,9 +69,9 @@ git diff origin/main HEAD --stat               # read this twice
 Every file listed must be one you own, **and nothing may be listed that you did not deliberately
 change** — a swept-in submodule pointer appears only as `LoopAlgorithm | 2 +-`.
 
-**Who approves.** A role publishes to `main` without waiting for Pete, after writing the exact
-summary on its board card. Three wait for his review: a push or PR to an upstream repo, a Zulip or
-other public post, and anything else public.
+**Who approves.** A role publishes to `main` without waiting for the user, after writing the
+exact summary on its board card. Three wait for the user's review: a push or PR to an upstream
+repo, a Zulip or other public post, and anything else public.
 
 **Cross-role findings go in `docs/handoffs/`** as a tracked file. `runs/` is a gitignored symlink
 out of the repo, invisible to `git status` and not shared between worktrees, so a handoff left
@@ -80,7 +85,7 @@ may say where a run was done.
 ## Writing things down
 
 **Answer the question in the scratchpad; publish only when asked.** The work lives there or in a
-named script under `analysis/`, and published documents change only when Pete asks them to —
+named script under `analysis/`, and published documents change only when the user asks them to —
 finding something is not a reason to publish it.
 
 **A published document carries only what says something important about its subject**, and states
@@ -89,10 +94,9 @@ or an account of what was tried and rejected belongs in the lessons file and the
 Method earns a place only where it changes how a number has to be read.
 
 **A lesson about a silent failure records the one-line check that would have caught it** — which
-key, which check, what the passing and failing values looked like. The failure that recurs here is
-not a wrong number but a lookup, join, sort or filter that silently matches nothing, or the wrong
-thing, and returns output reading as a good result, so nothing in it invites a check. Care does
-not fix that; a cheap check that could disagree does.
+key, which check, what the passing and failing values looked like. The recurring failure here is
+a lookup, join or filter that silently matches nothing, or the wrong thing, and returns output
+that looks like a good result; a cheap check that could disagree catches it, care does not.
 
 ## Checking your own work
 
@@ -112,14 +116,10 @@ rule below came from several real failures here; the instances are in the role l
    and one whose filter excluded the answer look identical, and a screen for sub-second duplicates
    reads exactly zero on data stored to the second. Two measurements agreeing likewise supports
    only what both measure, and only if they could have disagreed.
-4. **Ask what the ordinary explanation would do to your test**, clause by clause: if a plain dial
-   move, or the mechanism doing nothing, would pass it too, the test separates nothing, and a
-   safeguard the null satisfies reads as a hazard ruled out. Price chance on the same instrument —
-   "7 of 10 windows have another thing happening inside them" is usually the base rate — and check
-   each outcome you predict is *able* to come out otherwise, since something built on `max()`
-   leaves values untouched, making "they barely move" an identity. Print the signed statistic,
-   never a verdict string written before the number existed: a test without a direction cannot
-   tell a prediction from its mirror image.
+4. **Ask whether your test would also pass if the mechanism did nothing**, or if the change were
+   just a uniform settings scale; if so, it shows nothing. Measure how often the pattern occurs by
+   chance on the same data, and check each predicted outcome could have come out otherwise. Print
+   the signed statistic, never a conclusion written before the number existed.
 5. **To find out what code writes, read its output, not the code that reads it**; one grep of the
    written file settles what two careful readings of a consumer cannot. To learn what it does with
    a missing input, remove the input and run it.
@@ -147,7 +147,7 @@ insulin back. Change what the controller decides *from* instead: **what it belie
 forecast — ISF, a glucose offset, a model term) or **what it aims for** (the correction target).
 The first question for any candidate is *is the model wrong here, or the goal for this state?*
 
-**Loop's forecast leaves out future disturbances on purpose (Pete)**, so it under-predicts on
+**Loop's forecast leaves out future disturbances on purpose**, so it under-predicts on
 average: insulin aimed at a meal that never comes causes lows. Read a raw "beats Loop's forecast"
 result with that in mind. Candidates that anticipate meals are open to explore if scored over the
 whole window, so skipped, late and smaller meals appear at their real frequency, and held to the
