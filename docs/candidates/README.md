@@ -6424,6 +6424,43 @@ regimes.
   and B, not against E88's levels. Each job writes `inputs_sha256.txt`: every donor's trigger, disruption and manifest
   files at start. Requeued as 795 / 796 after the first submission's C46 arms failed on the prefs path.
 
+### Context pass (job 810, 2026-12-16): what the fade term actually does
+
+167 stress-partial donors × 4 arms at needs **×1.00**, traces kept (`runs/2026-12-15-c75/broad/traces_ctx`,
+`ctx_summary.csv`). Bf and B differ only by the fade term, so **per-cycle `Δauto` is the mechanism's measured
+footprint** — the compacted trace carries no fade-term state, and the footprint is the better measure anyway because
+it is the effect rather than the intent.
+
+| | value |
+|---|---|
+| cycles where the term changed the dose | median **25.7 %** (IQR 20.8–29.5) |
+| … with **no** carbs on board | median **27.2 %** |
+| … with COB > 0 | median **14.3 %** |
+| donors where it only adds insulin | **0 of 167** |
+| donors where it only removes | **0** |
+| donors where it does both | **167** |
+| net per-cycle dose delta | median **−0.0021** (it removes insulin on balance) |
+
+**Three things this settles.**
+
+1. **It is not a one-sided mechanism.** Every one of 167 donors sees the term both add and remove insulin, so it
+   cannot be read as "carries the rise further" or as a safety brake; it is a two-sided re-weighting whose *net* on
+   this subgroup is to dose slightly less.
+2. **It fires where there are no carbs, not where there are** — 27.2 % against 14.3 %, the opposite of what a
+   meal-handling story predicts, and consistent with it acting on unexplained rises rather than on meals. For a
+   candidate motivated by the forecast's carry of an unexplained rise, this is the mechanism firing where intended.
+3. **The net is a dial move, by a route independent of `lift70`.** At matched setting the term costs
+   **−0.92 median TIR (mean −0.96)** and returns **−0.07 median t<70 (mean −0.11)** — less insulin, less TIR, fewer
+   lows, which is what moving down the needs dial does, at an exchange rate the dial already offers.
+
+**Reading limit, and it matters for point 3.** These are **trace-level, unmasked** rates on the 167 partial-regime
+donors. The scored cohort figures elsewhere in this entry are mask-policy numbers over different populations (1,028
+weighted donors; the central case is not this subgroup). **The two agree in sign and rough size but are different
+quantities, and must not be quoted as a cross-check of each other** — the agreement is suggestive only.
+
+**The ×1.00 half only.** The as-placed half is recorded as absent by decision in `broad/CONTEXT_PASS.md`; ×1.00 is
+placement-independent, and at a matched setting the arms differ only by mechanism, which is the question asked here.
+
 ### Result (2026-12-16, jobs 802 broad / 803 rep)
 
 > **Status: re-derived and cleared by review (2026-12-16).** All three verdict claims below were
