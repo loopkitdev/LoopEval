@@ -468,6 +468,18 @@ disturbances.
   share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
   other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
   nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
+- **A windowed replay starts 16 h into the window it was asked for, so the first day is partial and scores as
+  whole.** Measured by reading each arm's own logged `--start` against its trace's `intervalStart`: **six arms, four
+  donors, both Loop and Trio window types, exactly +16:00 every time** — and **invariant to `--insulin-lookback-hours`
+  (24 and 12 both give 16:00)**, so it is not `evalWarmupHours` (`EvalConfig:1133`), whatever it is. The composition
+  is unidentified: the counterfactual burn-in is 6 h on top of `evalStart` (`ClosedLoopSimulator:584`), which would
+  need a 10 h warmup to reach 16, unconfirmed. **The failure is one-sided and silent** — the first scored day covers
+  8 h of 24, is compared against a whole field day in the mask, the arm exits clean and the day count matches. On a
+  36-day window it is 1 day in 36; **on a 2-day window it is a third of the first day**, which is the length audit and
+  probe replays run at. **Tell: `--start` against the trace's `intervalStart`, one line.** The fix that doesn't depend
+  on the constant, and the one to prefer: **give the run lead days, then derive the day mask from each trace's own
+  coverage and require a day complete in *both* arms before scoring it** — the lead makes the days available, the
+  coverage check makes the comparison safe if the constant ever moves (trio, 2026-12-16).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
