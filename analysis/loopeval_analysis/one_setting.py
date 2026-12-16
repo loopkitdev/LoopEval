@@ -286,9 +286,18 @@ class Bed:
         if xs is None or bnd is None:
             bnd, xs = self.binding(tag, bind)
         reg_w = {r: self.w[self.regime == r].sum() / self.w.sum() for r in REGS}
+        # `placed` is carried in the DATA, not only in the rendered strings. `inside()` is False
+        # both for a genuine off-grid placement and for NaN, so every consumer that tests it was
+        # unable to tell "rejected at every setting" from "placed outside the replayed grid" --
+        # two opposite findings. The renderings were fixed first (format_rows, format_checks,
+        # Bed.compare); this is the same defect one level down, where a programmatic reader lives.
+        placed = bool(np.isfinite(x))
         extrap = []
         for r in REGS:
-            if not d.inside(r, x):
+            # A NaN placement is not extrapolated: there is no placement to be outside the grid.
+            # Reporting it here as an extrapolation with NaN steps is what made an arm rejected by
+            # 60-76 % read as a coverage caveat.
+            if placed and not d.inside(r, x):
                 v = d.values(r)
                 off = (v[0] - x) if x < v[0] else (x - v[-1])
                 extrap.append(dict(regime=REG_NAME[r], weight=reg_w[r], steps=off / float(v[1] - v[0])))
@@ -314,7 +323,7 @@ class Bed:
                              at_edge=bool(xc != xg),
                              newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
         hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
-        return dict(extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
+        return dict(placed=placed, extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
                     measure_point=sum(e["weight"] for e in extrap if e["steps"] > 0.5) > 1 / 3,
                     gate_at_risk=any(g["binding"] for g in hot))
 
@@ -335,6 +344,9 @@ class Bed:
         sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
+               # `inside` is False for a NaN placement as well as an off-grid one; `placed`
+               # separates them for any consumer reading the dict rather than the printed block.
+               "placed": bool(np.isfinite(x)),
                "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {},
                "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
         gain = {}

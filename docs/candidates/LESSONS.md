@@ -32,3 +32,35 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    the hypothesis before registering the arms. A failed premise belongs in the ledger as a withdrawn row, so nobody
    re-proposes it.
 
+
+3. **Sweep the knob; if nothing moves, the knob isn't connected (2026-12-16, C75).** Testing whether a bootstrap bound was
+   stable across resample counts, I set `O.N_RESAMPLES` to 300, 1000 and 3000 and got **identical output to the third
+   decimal every time** — and nearly reported it as "stable". It wasn't stable, it wasn't running:
+   `compare(self, a, b, case, bind, n=N_RESAMPLES)` binds the default **at function-definition time**, so reassigning the
+   module constant after import does nothing and all three runs were 300. Passing `n=` explicitly, the mean's lower bound
+   moves **−0.310 at n=300 to −0.300 from n=1000 up** — across the −0.30 margin bar, which means the leg had not failed,
+   it was never evaluable at that n. **The heuristic is the lesson and it is more general than bootstraps or Python: a
+   parameter you vary over a 10× range that changes nothing has not been shown to be unimportant; first check it reached
+   the code.** A result that is *too* clean is the signal — real sampling wiggles. Default-argument capture is one way to
+   disconnect a knob; an env var read at import, a cached frame, and a config key the consumer spells differently are
+   others, and the sweep catches all of them for the cost of one extra run at a value that should visibly break something.
+
+4. **One defect in two renderings: a NaN placement printed as a coverage caveat (2026-12-16, C75, main 899fa400 and
+   958dd155).** `one_setting.place()` returns NaN only when the guard admits **no** setting on the whole dial. Two separate
+   functions then described that as being off the grid:
+   - `format_rows` → `EXTRAPOLATED: stop (w 0.29, nan grid steps out) … (within half a step, or a light regime)`
+   - `Bed.compare` → `Bu placed xnan outside the replayed dial`
+
+   Both read as coverage problems. C75's Bu had failed the t<70 bar in all five guard groups at all 601 scanned settings,
+   missing it by 60–76 %. Both sites built their test from `inside()`, which is False for NaN as well as for a genuine
+   off-grid placement, so the two cases shared a code path and a sentence. **Three causes of a NaN placement need three
+   different sentences** — rejected-everywhere, placed-but-extrapolated, and off-the-end-of-the-dial — and the first and
+   third are opposites that both print as NaN: one is a comparison made everywhere and lost, the other a comparison never
+   made (see AGENTS.md on which end it falls off).
+
+   **What caught the second site is the part worth keeping:** re-entering the compare block for an unrelated reason, when a
+   different bed sent me back into the code. The broad run had printed that sentence hours earlier and I read straight past
+   it. That is the character of this family — **a wrong-but-plausible sentence in output you have already accepted reads as
+   confirmation every time you meet it again**, so re-reading is not the guard. Fixing one site is also not the guard: ask
+   which *other* function builds the same test, because a predicate like `inside()` that silently accepts NaN will have been
+   used more than once.
