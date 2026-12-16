@@ -271,6 +271,19 @@ anywhere to say why. The other two were both found by someone noticing an odd nu
 no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
 input is absent**, which is the state no normal run is in (replay, 2026-12-16).
 
+**Its sibling, found the same night from the other direction: reading the *consumer* cannot settle what the
+*producer* writes, and two implementations agreeing on a measurement is not agreement about what produced it.** A
+count of overlapping override windows came back at 275 donors, max concurrent depth 37, and was read as a defect
+reaching every bed; the ETL emits an edited override as one window per version keyed by enactment, those versions
+overlap **by design**, and the resolver that collapses them leaves **32 donors at depth 2**. So **243 of the 275 were
+the mechanism working.** Two careful readings of the Swift could not settle it, because whether the resolver's early
+return fires is a property of what the ETL *writes*; **`grep revisionKey etl.py` decides it in one line.** The
+corroboration trap is the other half: two independent interval-sum measurements had agreed exactly, and that agreement
+was read as support for an explanation **neither measurement was about**. The same pair of errors ran in both
+directions within an hour — a working mechanism reported as a project-wide defect, and a real therapy effect reported
+as an ordering artifact — and both were settled by reading the produced file rather than the code that consumes it
+(replay and trio, 2026-12-16).
+
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
 little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
