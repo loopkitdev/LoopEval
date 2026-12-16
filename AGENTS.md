@@ -199,8 +199,16 @@ one author (frontier, 2026-12-16):
   of resamples; **stress stop** binds in 83–87 %. A "0.00 % duplication in the binding group" line about the wrong 167
   donors is worse than no line, because it reads as a check that was run.
 
+- **A count read from the population that survived rather than the one the claim names.** "9 of 126 scored events are
+  target-only" was read as the share that *qualified*; it is the share that *reached the scorer*. The arm driver filters
+  events to aliases with a twin template (`E = E[E.alias.isin(T.alias)]`) **without reporting what it removed**, so the
+  tenth event vanished silently. **Counted in the population the claim names, the share is stable** — 6.4 % of all
+  edits, 7.7 % of held-out edits, 7.1 % of scored — and the "under-sampled sixfold" reading was two counts from two
+  populations with their ratio read as coverage loss (additive, 2026-12-16). **A filter that drops rows without printing
+  what it dropped turns every downstream count into a different quantity than its name.**
+
 **The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
-artifact I am about to read?** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
+artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
 on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
 the placement reports, after the placement runs, never from the group you expect to bind. The cheap form of all of it:
 **the check and the claim should name the same object out loud**, and where they don't, the mismatch is visible in one
