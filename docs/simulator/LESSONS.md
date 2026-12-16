@@ -299,3 +299,45 @@ unrelated cause.
   with no COB, IOB agreeing with the field to 0.02–0.38 U, and both sides forecasting a crash. That
   residual has now survived an export fix and a convention fix — two explanations more than any other
   pilot residual survived — which is what makes it worth the full frame.
+
+## 13. An input error can manufacture a gradient (2026-12-16)
+
+The registered finding of TIDEPOOL-317 was that replay fidelity degrades with the length of the CGM
+gap before a decision: post-gap per-cycle forecast error rose monotonically across gap bands, on two
+export versions, with the two longest bands over their matched 95th percentiles. On the
+floor-corrected frame of lesson 12 the series is **flat** — 0.46, 0.50, 0.48, 0.48 mg/dL — and the
+threshold loses its basis.
+
+**The artifact was shaped like the finding.** Share of post-gap cycles whose residual the floor
+correction moved at all:
+
+| gap band | touched | median raw → floored |
+|---|---|---|
+| 15–30 min | 2.41% | 0.49 → 0.46 |
+| 30–60 | 2.30% | 0.51 → 0.50 |
+| 60–180 | 4.71% | 0.60 → 0.48 |
+| **180+** | **14.07%** | **1.18 → 0.48** |
+| matched reference | 1.26% | 0.46 → 0.44 |
+
+Eleven times the reference rate in the longest band, rising monotonically with gap length. The
+mechanism is plain in hindsight: after a long CGM gap both sides forecast a deep crash more often,
+our unclamped curve dives below zero, and the whole residual is convention. So the gradient and the
+artifact had the same shape.
+
+- **Checking the input is not sufficient.** Lesson 10's rule — check a component's input before
+  naming the component — would not have caught this, because the input *was* checked (lesson 11) and
+  a second, unrelated artifact was still in it. The stronger rule: **a clean monotone series is not
+  evidence against an artifact**, because an artifact enriched along the same axis produces an
+  orderly series too. Orderliness is what we read as the signature of a real effect, which is exactly
+  why this form survives review.
+- **A uniform error would have been harmless here.** It would have moved every band and changed no
+  verdict. The damage came from the *enrichment*, so the question to ask of any correction is not
+  "how big is it" but **"is it distributed along the axis my conclusion rests on"**.
+- **Pre-registration is what made the reversal catchable, for one specific reason:** the bar was
+  fixed before the corrected frame existed, so when the frame changed there was no room to move the
+  bar with it. Had the threshold been judged after seeing the floored numbers, "one band still over
+  reference" would have been available as a pass.
+- **Check a registration for outcomes that satisfy two clauses with opposite consequences.** This
+  one's "partial" definition and its retirement clause both fire at the observed result, leaving a
+  defensible reading in either direction. Report the overlap rather than choosing; the overlap is a
+  defect in the registration, and the author is the only person positioned to find it.
