@@ -4755,9 +4755,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     in episodes displaced from every field sub-54 low (+6.90 displaced against +0.21 rescue-present, where the field
     is 0.45 / 0.00); it reproduces **1.6 of the field's 5.5 sub-54 episodes and invents 23.8**; episodes run 34 min
     against the field's 11; and inside the rescue-present class the nadir is **38 against the field's 48 mg/dL**.
-    That is the signature of a low nobody ends and nothing arrests - which is what `PLANT_REAL_MEALS` buys, since it
-    freezes the person's behavior and `ge_sg` is 0 in these checkpoints, so neither the person nor glucose
-    effectiveness answers the arm's own glucose. Both arms carry that handicap equally, so the G-against-C comparison
+    That is the signature of a low nobody ends and nothing arrests. **The mechanism is not frozen behavior on its
+    own - it is frozen behavior times trajectory divergence.** The replay anchor cannot end its lows either (every
+    arm here runs through `--external-plant`, and `SimulateCommand.swift:946` gates the engine's whole body
+    response - counter-regulation, glucose effectiveness, low response - on `externalPlant == nil`, so no arm in
+    this job had one, flags or no flags), and the anchor still lands within +0.33 t<70 of the field. What differs is
+    how far the arm's trajectory leaves the field's: in replay the ICE and the dosing are nearly the field's, so the
+    person's frozen rescues land roughly where they are needed; in arm C the plant's gain and dosing move the
+    trajectory, so the same rescues land at the wrong times. Per person, the size of an arm's mean-glucose
+    divergence from the field correlates +0.64 with its excess t<70 in arm C (+0.48 to +0.60 in the others). With
+    `ge_sg` 0 in these checkpoints nothing else arrests the fall either. Both arms carry that handicap equally, so the G-against-C comparison
     stands; what does not stand is reading any arm's *level* as the field's.
 
     **Gain, at scale.** Patient insulin gain 1.25 ramped produces fewer lows than gain 1.0 under both backgrounds
