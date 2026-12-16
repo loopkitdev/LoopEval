@@ -10994,3 +10994,19 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    fall outside it** (38% above, 30% below), so a per-twin defense mapped this way carries part of the donors' spread by
    construction. Gates: default tree + patch bit-identical to HEAD, and `pro_own` with an empty column identical to off
    (3 twins each); the knob arrived in 622 of 660 e32 runs and 106 of 108 pilot runs.
+
+835. **The twin templates cover 168 of the 206 pilot donors, and the missing 38 are exactly the donors with no labelled
+   meals — a silent filter that redefines every count downstream of it (2026-12-16, found while reconciling a
+   scoreboard row against replay's event list).** `templates_pilot*.csv` carry 168 aliases; the 38 without one are
+   precisely the 38 with no `ice_v32/meals/<alias>.parquet` (0% against 100% for the 168), because the build needs the
+   labelled meals. `full/` exports exist for all 206, so a donor can look present everywhere else and still have no
+   twin. The arm drivers then filtered events to aliases with a template (`arm3.py`, `arm4.py`:
+   `E = E[E.alias.isin(T.alias)]`) **without printing what they removed** — so the published pilot arm silently dropped
+   10 of 123 events (7 edits, 3 strategy switches, 8 donors) and the low-defense arm dropped a held-out target-only
+   event. Both now print the dropped ids. **Two rules, both general:** a filter that drops rows without reporting them
+   turns every downstream count into a different quantity than its name — my "9 of 126 scored" described the events that
+   *reached* the scorer while I read it as the events that *qualified*; and **prose disclosure is not a count**, since
+   the rows' own note said "the rest have no twin template or run" while no tool ever counted it, and a caveat a reader
+   cannot audit is indistinguishable from one nobody measured. The coverage gap itself belongs upstream: whether
+   anything systematic (a duplicated CGM stream, say) costs a donor its meal labelling is ice's labeller and replay's
+   duplication screen to answer, on 38 against 168, not additive's to assert.

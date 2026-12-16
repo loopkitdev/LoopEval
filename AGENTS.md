@@ -185,6 +185,52 @@ silent failure is a property of the units, not luck:** rows against buckets fail
 inverse would have thrown false alarms and been fixed in a minute (trio). All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
 have surfaced from re-reading the output (replay, trio and project, 2026-12-16).
 
+**A check can be correct and aimed at the wrong object, and passing is what makes it feel finished.** The near
+neighbour of the trap above, and not the same thing: there the expected value belongs to a different quantity, here the
+**check itself** is pointed at a different artifact than the claim. It runs, it passes, and its passing is read as the
+claim being settled — so unlike a check that fails, nothing invites a second look. Two instances in one afternoon from
+one author (frontier, 2026-12-16):
+- **A fix verified against the artifact that was changed rather than the one the consumer reads.** 1,431 stale oref
+  stats were moved out of `stats/` and the per-donor counts came back clean — but `score.py` globs `stats_v37/`, the
+  masked output, which the mask step had already built *before* the move. The hazard was still sitting exactly where a
+  scorer looks, and the move read as done.
+- **Provenance computed for the group that was expected to bind.** Two of a candidate's four provenance lines — an
+  in-window duplication share and a grid-regime split — were prepared for the **partial** group. Partial binds in 13 %
+  of resamples; **stress stop** binds in 83–87 %. A "0.00 % duplication in the binding group" line about the wrong 167
+  donors is worse than no line, because it reads as a check that was run.
+
+- **A count read from the population that survived rather than the one the claim names.** "9 of 126 scored events are
+  target-only" was read as the share that *qualified*; it is the share that *reached the scorer*. The arm driver filters
+  events to aliases with a twin template (`E = E[E.alias.isin(T.alias)]`) **without reporting what it removed**, so the
+  tenth event vanished silently. **Counted in the population the claim names, the share is stable** — 6.4 % of all
+  edits, 7.7 % of held-out edits, 7.1 % of scored — and the "under-sampled sixfold" reading was two counts from two
+  populations with their ratio read as coverage loss (additive, 2026-12-16). **A filter that drops rows without printing
+  what it dropped turns every downstream count into a different quantity than its name**, and the guard is one line:
+  **count the inputs, count the outputs, assert equal, and name what fell out.** The same skip one layer up cost 18 % of
+  a pool: the **38 of 206** pilot donors with no twin template are exactly the 38 with no
+  `ice_v32/meals/<alias>.parquet`, because the template build silently skips a donor lacking labelled meals while
+  `full/` exists for all 206 — a missing input becomes a missing donor several steps downstream with nothing in between
+  saying why. **The origin was a bare `except Exception: continue` around four reads**, which also cannot tell "this
+  donor isn't labelled yet" from "this file is corrupt" from a bug in the reader — **so a coverage gap and a defect
+  print identically, which is to say not at all.** Catch the expected miss by kind (`FileNotFoundError`), report it
+  grouped with the donors named, let anything else surface as the defect it is, and **assert `handled + skipped ==
+  inputs`** — the assert is the version of this rule that cannot be forgotten (additive and ice, 2026-12-16).
+- **A screen whose exposure variable postdates the exposure returns a null by construction.** The test "do the donors
+  with no meals table carry the CGM duplication signature" was about to be run against `ice_v35` rates. The meals tables
+  were built in the **v32** era, and the signature is **71 of 206 donors at p90 0.086 in v32** against **11 of 206 at p90
+  0.002 in v35** — so a v35 rate reads ~0 for almost every pilot donor, both groups come out at zero, and the screen
+  returns "flat" whatever the truth is. **The answer happened to be flat** (34 % against 35 %, Fisher p = 1.000,
+  Mann-Whitney p = 0.355 on 38 against 168), which is exactly how this one hides: the right answer from a test that could
+  not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
+  2026-12-16).
+
+**The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
+artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
+on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
+the placement reports, after the placement runs, never from the group you expect to bind. The cheap form of all of it:
+**the check and the claim should name the same object out loud**, and where they don't, the mismatch is visible in one
+sentence and invisible in the output.
+
 **A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
 read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
 an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
@@ -297,6 +343,16 @@ qualify:
   glucose is high and few carbs are left to absorb; Loop then pursues that target
   consistently rather than fighting it.
 
+**Worked example, measured (replay, 2026-12-14, TIDEPOOL-296, simulator LESSONS 1).** A carb-ratio edit cannot reach
+meal insulin while replay gives the person's boluses verbatim, so `--candidate-meal-bolus-follows-cr` made the meal
+bolus follow the edit. **The mechanism succeeded** — the bolus tracks the carb-ratio change at slope **0.72** — and the
+automatic arm gave it back on the following cycles: **total insulin slope 0.16**, outcome spread ratio 0.45 → 0.49
+against a registered bar of 0.41. **The field agrees with the replay already**: manual / automatic / total insulin
+slopes against the carb-ratio ratio are field **0.63 / −0.06 / 0.17** and replay-with-flag **0.61 / 0.01 / 0.17**, where
+the verbatim-bolus story predicts a total near zero. So the output changed and the decision did not, and the controller
+closed the gap. **A reader who takes only "the fix did nothing" learns the wrong lesson: it did exactly what it was
+built to do.** One bed, one subset, one controller — not a general law about feedback controllers.
+
 First question for any candidate: *"is the model wrong here, or is the goal wrong for this
 state?"* A wrong model calls for a forecast change, a wrong goal for a target change.
 Corollary for datasets from Loop users: a persistent forecast residual is evidence the
@@ -369,6 +425,23 @@ disturbances.
   stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
   the mask policy, source file and sha256 per donor; do the same for anything else a reader would
   otherwise have to reverse-engineer.
+- **A constant copied by hand is an input change wearing the clothes of a constant.** The near relative of the
+  stale stat above, and harder to see: a quantity *derived* from an earlier run, written into a later script as a
+  literal, reads to every reviewer as a parameter and behaves as a changed input. A low-defense map's curve was
+  transcribed as `{5: 7.81, 25: 7.67, 45: 5.18, 65: 4.17, 85: 3.50}` against the real
+  `{7.8076923…, 7.673076…, 5.1787793…, 4.173076…, 3.5}`; interpolating the same donor lows on the rounded curve
+  moved every mapped value, which **silently broke a bitwise identity on 18 events the author had deliberately
+  frozen** — 25.802 against 25.779, small enough to look like nothing and large enough to fail the assert. **A
+  diff cannot show it** (the literal and the source agree to two decimals, which is how far anyone reads), and a
+  summary comparison would have passed. Two guards, and the second is the one that lasts: **extend an artifact by
+  appending to the original file, never by recomputing it** — then the shared rows are untouched by construction
+  instead of equal by luck — and **derive the constant in the script, with the filter that produced it**, rather
+  than writing the number down. Found with the job still queued, from a flag aimed at a different mechanism
+  entirely: the author was asked to rule out a population term, found none, and found this instead (additive and
+  project, 2026-12-16). **The companion habit is to say which arm an identity belongs to**: an arm that passes no
+  map has "same settings, same seed, same pin ⇒ same output" unconditionally, while an arm that reads the map
+  holds only *because the map is provably unchanged on those rows* — one claim, two conditions, and a reader needs
+  to know which survives the next change.
 - **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
   `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
   decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
@@ -432,7 +505,12 @@ disturbances.
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  path can express the quantity. **The mirror case is a ceiling, and a share has one whenever its two sets differ in
+  size:** of an arm's sub-70 minutes, the share the field was also below 70 on cannot exceed field-low-minutes /
+  arm-low-minutes, so an arm with four times the field's low time reads at most 25 % however perfectly nested it is. One
+  arm's raw 17.7 % ("82 % displaced") sits against a ceiling of 42.9 %, so it achieves **51 %** of what co-location can
+  reach. **Compute the ceiling beside the share and divide; it is one line** — and read the result against the best the
+  harness achieves (82.9 % here, replaying the field's own ICE) rather than against 100 % (ice, 2026-12-16). **And a screen needs a known value for the thing it is separating *from*, not only
   a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
   `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
   been written down two months earlier by someone who did not need it; without that number "close pairs differ by

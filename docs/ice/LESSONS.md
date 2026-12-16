@@ -4995,3 +4995,103 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     arm C's gap slightly, by substituting more field background and drawing less, and should leave the anchor
     unchanged. A move much beyond the 0.05/0.02 the re-score showed would mean the coverage, not the duplication, was
     carrying something - which would be the more interesting result.
+
+287. **TIDEPOOL-322's measure, and the arithmetic ceiling that nearly made it say the opposite (2026-12-16).** The
+    registered question is how much of the generator-vs-field low gap is displacement rather than dosing. t<70 is an
+    exposure, so it factors - `t70 = rate_per_day * duration_min / 14.4` - and the arm-minus-field gap is attributed by
+    holding one factor at the field's own value for that window (`lowdecomp.py`, beside `openbg_score.py`, same 349
+    windows / 274 people / field clean mask). The person's own floor is the same components between the pre-edit
+    13 days and the 13 before them, in the field: **median |change| 0.49 episodes/day, 3.53 min of duration, 0.74
+    t<70, 1.88 mg/dL of nadir** - a floor per component, because a floor on the total says nothing about whether a
+    rate shift of 0.4/day is real.
+
+    | arm | t<70 | rate/day | dur min | nadir | ov_arm | ceiling | **ov_norm** |
+    |---|---|---|---|---|---|---|---|
+    | field | 2.92 | 2.17 | 18.4 | 60.3 | 100 | 100 | 100 |
+    | replay anchor | 3.23 | 1.86 | 23.3 | 58.9 | 73.2 | 87.7 | **82.9** |
+    | bgC field background, gain 1.0 | 11.26 | 4.19 | 32.3 | 53.1 | 17.7 | 42.9 | **51.1** |
+    | bgC125 field background, gain 1.25 | 8.88 | 3.50 | 31.6 | 51.9 | 18.6 | 47.7 | **47.5** |
+    | bgG mu's background, gain 1.0 | 7.09 | 3.47 | 25.8 | 56.2 | 10.0 | 52.1 | **22.1** |
+    | bgG125 mu's background, gain 1.25 | 6.02 | 2.88 | 27.8 | 54.2 | 10.9 | 54.7 | **21.4** |
+
+    **The guard, which is the durable part.** Displacement is measured by overlapping the two low-time sets on the
+    shared clean mask rather than by matching episodes, because field sub-70 episodes are too common for a
+    start-within-15-min match to discriminate (which is why `openbg_score.py`'s t<54 split exists at all). But the raw
+    overlap **`ov_arm` has an arithmetic ceiling of field-low-minutes / arm-low-minutes**: an arm with four times the
+    field's low time cannot put more than a quarter of its low minutes on the field's, however perfectly nested it is.
+    Read raw, arm C's 17.7% says "82% of its low time is displaced" when its ceiling is 42.9% and it is achieving
+    **51% of what co-location can reach**. The one-line check: compute the ceiling beside the overlap and divide. Same
+    family as the sub-second duplicate screen whose floor was larger than the thing it screened for, and I was two
+    minutes from relaying the raw number.
+
+    **What it says once normalized, read against 82.9 and not 100** - even replaying the field's own ICE, a sixth of
+    the anchor's low minutes land off the field's, so that is as co-located as this harness gets. The arms that
+    substitute the field's measured background reach **51 and 48**, about three fifths of the anchor; the arms on mu's
+    own background reach **22 and 21**, about a quarter. So roughly half of arm C's low time and three quarters of arm
+    G's sits where the person was not low. **This is an upper bound on displacement, not an attribution to rescues** -
+    co-location fails for trajectory divergence generally, and nothing here separates the two.
+
+    **The gain dial moves how much low time there is, not where it is.** 1.0 -> 1.25 cuts t<70 by 2.4 points in the
+    substituted arms and 1.1 in the drawn ones, and moves ov_norm by 3.6 and 0.7 - inside nothing. A dosing dial
+    behaving as a dosing dial, which is the cheap confirmation that ov_norm is reading something else.
+
+    **The onset/duration split does not separate for the model arms and should not be reported as if it did.** The
+    interaction term carries **27-44%** of every model arm's gap (bgC: onset 30%, duration 26%, interaction 44%), so
+    rate and duration moved together and holding either at the field's value is a fiction there. Only the anchor
+    separates, and what it separates into is below the floor: its +0.33 is entirely a duration term (+0.69, onset
+    **negative** at -0.27 - it goes low *less often* than the person), and +4.9 min of excess duration sits at 1.4x
+    the median floor of 3.53 with p75 at 6.65. **The anchor's longer lows are not established.** The factorization
+    earns its place as the thing that showed the interaction, not as an attribution.
+
+288. **Duplication does not break meal labelling - and the screen had to be run on the ETL version the labels were
+    built in (2026-12-16).** additive found that the 38 pilot donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, 0% against 100%, while `full/` exports exist for all 206: a missing meals table
+    becomes a missing donor several steps downstream with nothing saying why. The registered test was whether those 38
+    carry the CGM duplication signature. Against my per-donor v32 screen: **13 of 38 (34%) without a meals table, 58 of
+    168 (35%) with one**, Fisher p = 1.000, Mann-Whitney on the continuous rate p = 0.355. Flat. `i115`, the pool's
+    worst donor at a 0.327 rate, is in the 38 - which is what a donor turning up in any list of things that failed
+    looks like once you check it.
+
+    **The version is the measurement.** The meals tables were built in the v32 era, and the screen was about to be run
+    on `ice_v35`, where the pilot carries the signature in **11 of 206 donors at a rate p90 of 0.002** against v32's
+    **71 of 206 at p90 0.086**. On v35 both groups read ~0 and the test returns "flat" **by construction**, with
+    nothing in the output to say it could not have returned anything else. Same false null as my straddled window this
+    morning, reached from the other side: there the window straddled the signal, here the pool postdates it. **The
+    one-line check: the exposure variable has to come from the same ETL version as the artifact being explained** -
+    name the version on both sides before running the comparison, not after.
+
+289. **The 38 pilot donors with no meals table: a selector in my own driver, not a failure anywhere (2026-12-16).**
+    additive found that the 38 donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, and three agents spent an afternoon on what the labeller was doing to them -
+    duplication (flat, LESSONS 288), carb count (a correlate of a correlate), six manifest columns whose exclusivity is
+    perfect on 11 of the 38. The cause is one line of `label_meals.py`:
+
+        keep = pd.read_csv(".../2026-10-09-ice-stats/floor_ceiling.csv").alias.unique()
+
+    168 aliases, the output of an unrelated stats run. **The gap and the donors absent from that CSV are the same set,
+    symmetric difference empty.** The same script already carries `LABEL_ALL=1`, which selects every donor with a steps
+    table; it was not set. The docstring says "every eligible pilot donor", so the list READS as an eligibility list and
+    is another run's alias column. **No output mentions the condition because no condition was ever evaluated** - and
+    that is what made it cost an afternoon: a skip leaves a trace to find, a selector leaves nothing.
+
+    It also explains why the manifest screen half-worked. Those six columns were measuring `floor_ceiling.csv`'s own
+    eligibility rule through two layers of indirection: a stats run excluding second-app contamination, dropped CGM and
+    the zero-dose donor is a stats run doing its job, which is why the exclusivity was real, why no column split
+    perfectly, and why 27 donors were unremarkable on every column.
+
+    **What the 38 actually are.** 33 of 38 have every input the labeller takes (steps, `carbs.json`, TDD, `isf_tdd`,
+    bolus decisions) with 81-129 step-days, median 123 against the kept 168's 129, and label normally when run - 460 to
+    704 meals, 3.6-5.5/day, at 3.1-4.8 s each. **5 are genuinely blocked:** `i032, i101, i156, i173, i182` have no TDD
+    and therefore no `isf_tdd`, and since the g-eq scale is ISF/(500/TDD), meal *sizing* is undefined rather than
+    noisy - the gate, the split rule and `size_g` all lose their units.
+
+    **The cost is not the compute, and this is the part to carry.** Thirty-eight donors is under a minute on the
+    existing pool, but `LABEL_ALL=1` relabels all 206 and overwrites the 168 with today's `meals.py`, which has moved
+    since October (the rescue-split rules carry a 2026-10-14 calibration). That would silently restate every downstream
+    artifact reading `meals/` - the closed-loop calibrations, the size and e-offset maps, the mu checkpoints' own
+    training inputs. **A one-minute job plus an unknown amount of re-derivation.** Doing it safely means labelling only
+    the missing aliases and diffing two of the 168 first. Not done today: the payoff additive first reported as
+    "roughly doubles the pilot n" was withdrawn on measurement to **2 people and 2 events** of a 12-person shortfall,
+    the other 10 being a separate extraction step. **Two different silent drops had been read as one, and the whole
+    shortfall charged to the labeller by inference** - which is the argument for counting inputs against outputs at
+    every step rather than at the step that got blamed.
