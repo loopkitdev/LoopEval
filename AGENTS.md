@@ -370,7 +370,12 @@ disturbances.
   building the run, and turned into a free harness self-check: the two unchanged arms must come out
   **bit-identical**, and if they don't the harness is wrong rather than the mechanism. **And run that check at
   build time, not at registration time**: this flaw was invisible in the prediction's wording and visible in the
-  arm table, where two rows read `0 %` (adaptive, 2026-12-16).
+  arm table, where two rows read `0 %`. **Check it per group as well as per arm** — a stratified design can contain a
+  stratum the intervention cannot reach, and **a control group the treatment cannot touch looks exactly like a control
+  group the treatment didn't affect.** Same evening, same author, one level up: a `max()`-based intervention changed
+  **100 % of the bottom quintile and 0 % of the top three**, because those people's measured value already exceeded the
+  floor — so the registered control ("if the top quintile moves, the intervention is doing something else") was again an
+  identity. A real control had to come from the other arm, where that group does change (adaptive, 2026-12-16).
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
