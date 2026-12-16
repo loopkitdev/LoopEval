@@ -3241,11 +3241,16 @@ extension EvaluationEngine {
             // EXACTLY 0.000 on both donors -- a silent no-op that looked like a clean negative result.
             let unit = LoopUnit.milligramsPerDeciliter
             // As the shipped package (GlucoseVolatility.sigma5): thin to readings >= 4 min after the last one
-            // kept, then the last 60 (~5 h). We keep it because the package does, not because our inputs
-            // need it: the near-duplicate readings it was first noticed on (i058's 17-s pairs, σ5 ~5 % high)
-            // were a v32-era export artifact that the v33 ETL removed -- every donor checked reads 0.0 %
-            // duplicate CGM in v33 and v35 (2026-12-15). Duplication now enters through decision times
-            // rather than glucose; see ETL v41.
+            // kept, then the last 60 (~5 h). CORRECTION to what this comment said on 2026-12-15 ("every
+            // donor checked reads 0.0 % duplicate CGM in v33 and v35"): that was 40 of 210 donors reported as
+            // a pool, and a full screen the next day found 12 donors carrying the signature -- g014 at 19.6 %
+            // of readings over its export and 31.6 % over the window its arms were scored on, 10 donors in
+            // ice_v35, every close pair under 2 mg/dL apart with none above 5, so duplicates rather than
+            // sensor swaps. So we keep the thinning because the package does AND because our inputs need it:
+            // it is what makes this sigma5 immune where the Python helper's 5-min snap was not (only 30.7 % of
+            // g014's close pairs round into one bucket; `replay_inputs.sigma5` understated sigma5 by 5.4 %
+            // there until it was thinned to match, 2026-12-16). Decision-time duplication is a separate
+            // defect, fixed at ETL v41.
             var thinned: [EvalGlucoseSample] = []
             for s in effectiveInput.glucose {
                 if let last = thinned.last, s.startDate.timeIntervalSince(last.startDate) < 240 { continue }
