@@ -145,10 +145,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **The construction that makes a day mask irrelevant: make each side a difference over one window.** Where both
   sides of a comparison are *differences* — a reference as post-window minus pre-window, a prediction as one
   window replayed twice — any mask is common-mode **within each side separately**, whatever the two sides'
-  masks are, and no day-matching is needed. The +1.14 → −0.34 instance that motivates the matching rule came
-  from comparing **levels** on two day sets. So prefer the difference form; **where a level is unavoidable, name
-  and match the two day sets explicitly**, and note that matching on outcome covariates is not a substitute for
-  matching the days (eda, 2026-12-16).
+  masks are, and no day-matching is needed. The cohort whose field mean moved +1.14 → −0.34 on the choice of day
+  mask was comparing **levels** on two day sets. So write each side as a difference over one window where the
+  question allows it; **where a level is unavoidable, name and match the two day sets explicitly**, and note
+  that matching people on outcome covariates is not a substitute for matching the days (eda, 2026-12-16).
 - **Inside one mask, the two sides can still be different quantities — per slot against per row.** The same check
   found the field side deduped to 5-minute slots while the arm side was not: **94 of 343 windows carried more
   than one arm row per slot, up to 1.795×**, with the minutes computed as `kept_rows × 5` on the assumption that
