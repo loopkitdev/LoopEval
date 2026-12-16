@@ -267,6 +267,32 @@ disturbances.
   stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
   the mask policy, source file and sha256 per donor; do the same for anything else a reader would
   otherwise have to reverse-engineer.
+- **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
+  `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
+  decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
+  from `--nightscout-url` to an export — to pick up its `low_response_trigger.json`, say — also
+  moves the replay off the CGM cadence onto the recorded one. On a Nightscout-path export that
+  grid steps **two or three times per bolusing cycle, 1–5 s apart**: the decision, the enact
+  write, and the post-dose residual. The residual is the `devicestatus` trap above reaching the
+  *cadence* rather than a dose comparison, and it is concentrated on exactly the cycles that
+  dose (ns3, 2026-12: 44 % of steps in the recent era are a repeat of the cycle before, against
+  17 % over the whole export). The general form is the one to carry: **a fix to one input can
+  move a different input**, and the move is attributed to the candidate unless an arm on the
+  uncorrected grid is run beside it.
+- **A guard whose condition can't be evaluated passes silently.** The throttle idiom
+  `while (( $(jobs -r | wc -l) >= PAR )); do wait -n; done` does nothing in a **non-interactive**
+  zsh, where `jobs -r` reports no jobs: every arm launches at once. It was copied between run
+  scripts and broke the workmac concurrency cap (18 at once against a cap of 14), and it was
+  caught from `ps` rather than from the script, because a throttle that never fires looks exactly
+  like a throttle. Use `xargs -P N` for parallelism in a script instead. The general form is the
+  same as "make the empty case a recorded value, not a `continue`": if a guard can read as "no
+  work to wait for" when it means "I can't tell", it will.
+- **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
+  *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
+  stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
+  floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
+  anything else is not evidence. Before carrying a screen to a second data path, check that the
+  path can express the quantity.
 
 ## Repo map
 

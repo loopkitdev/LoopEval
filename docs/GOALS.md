@@ -109,6 +109,21 @@ burden condition so it can't be met by helping announcers alone.
   threshold-crossing count as a level statistic, and bound it: 1.62% of broad weight sits within the
   perturbation of the 4% bar, flips go both ways, and published placements sit clear of the dial top
   where near-bar donors concentrate (review and algo, 2026-12-15).
+- **A number carries the object it was computed on, and a measure crossing beds carries the
+  resolution and population it assumes.** Six corrections in one day (2026-12-15..16) were the same
+  move, across four authors: a duplicate share measured on exports read as one about the scored
+  arrays; a raw `decision_times.csv` median read as a property of a donor's scored grid, which
+  carried a donor out of the bed for four hours; empty files read as unread ones, inverting a
+  denominator; a deployed-era census bounded by its own query window read as complete, hiding half
+  the available days (21 of 43); a module's compatibility stamp read as the behaviour of a code path
+  that never calls it; and the broad bed's *sub-second* duplicate screen read as a clean result on a
+  Nightscout-path export, where timestamps are stored to the second, so the screen's floor is larger
+  than the quantity and it returns 0.000% by construction. So: before quoting a figure, name the
+  object it describes and check the path can express it; before carrying a screen to a second bed,
+  state the resolution and population it was calibrated on. The habit generalizes past measurement —
+  when a defect shows up in a component's output, check its input before naming the component (the
+  duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
+  engine term).
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
