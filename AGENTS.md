@@ -432,7 +432,12 @@ disturbances.
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  path can express the quantity. **The mirror case is a ceiling, and a share has one whenever its two sets differ in
+  size:** of an arm's sub-70 minutes, the share the field was also below 70 on cannot exceed field-low-minutes /
+  arm-low-minutes, so an arm with four times the field's low time reads at most 25 % however perfectly nested it is. One
+  arm's raw 17.7 % ("82 % displaced") sits against a ceiling of 42.9 %, so it achieves **51 %** of what co-location can
+  reach. **Compute the ceiling beside the share and divide; it is one line** — and read the result against the best the
+  harness achieves (82.9 % here, replaying the field's own ICE) rather than against 100 % (ice, 2026-12-16). **And a screen needs a known value for the thing it is separating *from*, not only
   a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
   `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
   been written down two months earlier by someone who did not need it; without that number "close pairs differ by
