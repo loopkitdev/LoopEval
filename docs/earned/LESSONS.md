@@ -318,16 +318,29 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
 
     | Current BG | field | `E` | `Rg` | `Rgl` |
     |---|---|---|---|---|
-    | 70–90 | **+10.9** | +11.0 | **+5.5** | +9.1 |
-    | 90–110 | −2.0 | −2.0 | −3.0 | −2.7 |
-    | 110–140 | −10.3 | −11.1 | −11.6 | −11.6 |
-    | 140–180 | −18.7 | −18.8 | −19.4 | −19.4 |
-    | 180–250 | −28.6 | −28.9 | −28.7 | −28.6 |
+    | 70–90 | **+10.6** | +10.6 | **+4.6** | +7.6 |
+    | 90–110 | −1.6 | −1.6 | −2.9 | −3.1 |
+    | 110–140 | −10.3 | −11.1 | −11.6 | −11.8 |
+    | 140–180 | −18.7 | −18.9 | −19.3 | −19.1 |
+    | 180–250 | −28.7 | −28.9 | −29.0 | −28.6 |
 
     Above 90 the four agree within about 1 mg/dL per half hour. In 70–90 on a fast fall **the field and the
-    engine body arrest and reverse it (+10.9, +11.0) while the plant manages +5.5** — half the brake — and the
-    low-response kernel recovers most but not all of it (+9.1), which it should not be doing at all, since it
-    only fires at or after the crossing of 70.
+    engine body arrest and reverse it — identically, +10.6 and +10.6 — while the plant manages +4.6**, under half
+    the brake; the post-crossing kernel fills about half of what is missing (+7.6).
+
+    **Those are approach states only.** The first version of this measurement counted any state in 70–90,
+    which includes glucose coming back *up* after a crossing — where the post-crossing kernel is already firing,
+    so a post-crossing term could fill a cell meant to measure the approach. Excluding states that were below 70
+    in the previous 2 h moves the cell from +10.9 / +5.5 / +9.1 to +10.6 / +4.6 / +7.6 and makes the field and
+    the engine body agree exactly. That the kernel still lifts the *approach* cell at all is the mean-preserving
+    baseline offset of lesson 21 acting in reverse, not a defense reaching backwards in time.
+
+    **It is not a level artifact either** — the test ice's generator work prompted, run here on my own body.
+    Restricting to donors whose plant mean glucose is within 2 mg/dL of their field mean (n = 27) leaves the
+    undefended body's deficit intact: field +13.3, `E` +12.4, `Rg` **+9.0**; within 5 mg/dL (n = 51) +10.6 /
+    +10.2 / **+7.0**. The deficit is 3 to 6 mg/dL per half hour in every stratum, so it is not displacement of
+    the operating level showing up as a defense fault — which is what the same binning found on ice's generator,
+    where at matched level the low excess fell to +0.07 t<70.
 
     **So the mechanism the body is missing acts before the crossing**: a fall-conditioned brake in the band
     above 70, not a response triggered by the crossing itself. That is consistent with the project's
