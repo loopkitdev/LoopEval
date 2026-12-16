@@ -95,3 +95,56 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    fire. It is now an assertion. That belongs under AGENTS.md's "a guard whose condition can't be evaluated passes
    silently" — a check that renders a message instead of failing is the same shape, and **fixing a defect at the source
    can strand the guard you wrote for it downstream**, which nothing in the output will tell you.
+
+6. **Near-simultaneous edits to a shared file are a live hazard, not a theoretical one (2026-12-16).** Two roles
+   corrected the *same* clause in `AGENTS.md` within minutes of each other, from the same incoming correction. I had a
+   commit ready; `git diff origin/main --stat` before the push showed my branch's copy differing from theirs by 18/14
+   lines, and theirs was the better text. **Without that one line I would have published a worse correction over a
+   better one** — and the merge itself was clean, so nothing in git's output would have objected. That is the second
+   time in one afternoon the publish check caught something a careful reading did not; both times the reading was
+   careful. The resolution is to take the other version as the base and add only what is genuinely missing, then check
+   whether that remainder belongs at all — mine turned out to be revision history, which the style rule forbids in a
+   published document. **And the next collision will be between two roles who are not talking to each other**, where
+   neither knows to look. Suggest the wording to the file's current editor rather than editing it twice in ten minutes.
+
+7. **A safeguard clause has to be tested against the null, not only against the failure mode you had in mind
+   (review, 2026-12-16).** C75's registration had three conjuncts, and the two beyond the first were *written as
+   safeguards*: "no binding group's own placement falls" and "a rise in partial's alone doesn't count". Both were aimed
+   at a narrow or lopsided rise. Both passed — **and the reason they passed is the null mechanism itself: a dial move
+   lifts every group's placement uniformly, so the clauses guarding against a *selective* rise are automatically
+   satisfied by the very thing they most needed to exclude.** The bar was not merely loose; its guards pointed the same
+   way as what they were built to catch, which is worse, because a passing safeguard reads as a null excluded. This is
+   the null-mechanism question (AGENTS, `cba10015`) applied one level in — not to the headline criterion, which I did
+   check, but to the clauses protecting it, which I did not. **Ask it of every conjunct separately, and ask what the
+   null does to each**, not only what the failure mode you imagined would do. Found by review reading the registration
+   text as written rather than my paraphrase of it; my own index row quoted one conjunct of three.
+
+8. **Read the artifact's README before asking whether its population is right (project, 2026-12-16).** I printed
+   "1,055 scored donors" and "1,028 weighted donors" in the same ledger entry, never asked why they differed, and when
+   review found the 27-donor gap I escalated it as a possible bed-definition defect. **`broad_bed/README.md` already
+   had a paragraph headed "Scored-but-unweighted is normal, and is not a lost join"** — carrying both numbers, the
+   reason (every unweighted donor fails a gate), and the instruction to quote "1,028 weighted donors, 97.4 % of
+   weight" rather than "the broad bed". The answer, the gate check and the required wording were all written down
+   before the run. Asking beat guessing, but reading beat asking, and it was one file in the directory I was already
+   scoring from. **This is the name-the-population rule one step earlier: the artifact usually states its own
+   population, so look there before treating a gap as a finding.**
+
+9. **Quote from the computation, not from your reading of it (project's formulation, 2026-12-16).** Four instances in
+   one afternoon, two authors, **none of which changed a conclusion**:
+   - a lift value rounded toward the figure the author already believed (−0.042 written where the array said −0.045);
+   - a lift range quoted from its two weakest endpoints, narrowing to a robust core once the ends were labelled;
+   - an excluded-donor gate range given as 0.531–0.727, which is the **2nd and 25th of 27 sorted**, against the set's
+     0.469–0.742 — and 0.742 against a 0.75 bar is a much closer nearest-miss than 0.727 looks;
+   - the same range quoted by the other author, in the message *ruling* on it, as the min and max of the **eight**
+     donors their script happened to print.
+
+   **The common factor is neither carelessness nor bias: in every case the number was re-read from a display rather
+   than re-derived from the array.** That is why vigilance does not help and why all four survived a careful author —
+   the display was accurate, it was just a *view*. The guard is one line and it is mechanical: **if a range is going
+   into a sentence, print `min()` and `max()`; if a value is, print the value, do not transcribe it from a table you
+   are looking at.** A head, a sorted excerpt and a rounded column are each a correct rendering of something narrower
+   than the claim built on them.
+
+   **Four harmless instances is a habit to fix, not a project rule** — project declined to promote it, and the right
+   bar is that it earns a clause the first time it moves a conclusion. Recorded here because the next one will look
+   exactly like these four: right in type, right in magnitude, and about a smaller set than the sentence says.

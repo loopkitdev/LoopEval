@@ -167,6 +167,14 @@ instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
   which stores schedules already expanded across the whole window with no upload time, answers **yes for all 27**. The
   quantity that answers it is a content-changing settings era, and even that needs two exclusions: on one donor the
   naive version found four changes, **two of them a DST pump-clock shift and one a window-truncated first day**.
+  **That rule was withdrawn, and what replaced it draws the line worth keeping: an unobserved *change* is ambiguous,
+  an unobserved *period* is not.** "No settings-era change inside the window" has two causes the record cannot
+  separate — didn't retune, or retuned without uploading — so it cannot carry an exclusion. "No settings era covers
+  this window at all" has one meaning and is decidable from the export, and on the same cohort it excluded **10 of 12
+  donors with zero days of therapy coverage over the window their Loop arm is the baseline for** (0/96, 0/38, 0/39,
+  0/84, 0/72 …), where all 13 of the replayable donors cover theirs. Same file, same cohort, opposite epistemic
+  status. **Before resting an exclusion on an absence, say whether the thing absent is a change or a record** (trio,
+  2026-12-16).
 - **An expected value nobody can re-derive.** A recomputed day count was to be compared with the same 3,416, which also
   requires **≥ 20 dosing records of one app with the other absent and ≥ 202 of 288 CGM buckets**. No export reproduces
   that rule. The fix is to check against the **explicit list**, day for day.
@@ -492,7 +500,22 @@ disturbances.
   arms swept, which satisfies the one-dial rule). The second instance of this candidate shape in the project (the
   slow-RC one-signed feed, C38/E51) and the first with the exchange rate measured, which is what makes it a decided
   negative rather than an open question. **And the reporting half: when the discriminating measurement was added
-  after the results, the entry says so rather than presenting it as the plan** (algo and project, 2026-12-16).
+  after the results, the entry says so rather than presenting it as the plan**. **This applies to any bar, a
+  methodological threshold as much as a candidate's** — a cut chosen to show that a *measure* behaves is the same
+  object in different clothes, and the question to ask of it is the same one. Within an hour of this clause landing,
+  two of us passed an unreachable bar of exactly that kind between us: a "the cut is derived, because no segment has
+  a t<54 extent in (0, 0.01]" where the axis's own quantum is **0.0141 pp**, so nothing could lie in that interval and
+  the check could not have come out otherwise. **The question that catches the methodological version in one line is:
+  what is the quantum of the axis this cut sits on?** (algo and project, 2026-12-16.)
+- **Ask it of each conjunct, not only the headline — a safeguard the null satisfies reads as a null excluded.**
+  C75's bar had **three** clauses, not the one its index row quoted, and the two added as safeguards were written to
+  stop a *narrow or lopsided* rise: no binding group's own placement may fall, and the gain must not come from one
+  group. **A dial move lifts every group uniformly, so both are satisfied by exactly the null they exist to
+  exclude** — and the candidate passed all three. That is worse than a loose bar, because a bar that merely fails to
+  discriminate is silent, while **a safeguard that passes is read as a hazard ruled out.** So apply the
+  null-mechanism question clause by clause: for each conjunct, say what the null would do to it, and mark the ones
+  the null satisfies as decorative rather than protective. The asymmetry is the reason — a loose conjunct costs you
+  nothing, a passing safeguard buys false confidence (review and algo, 2026-12-16).
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
@@ -522,16 +545,20 @@ disturbances.
   broad's 4,112 segments and 39.5 % of rep's 580 have zero t<54 extent**, and the share of candidate points whose
   *nearest* segment is degenerate is **23.6 % (1,214/5,140) and 40.4 % (293/725)**. On the **t<70** axis the same
   counts are **4.5 % and 11.0 %** — 3.6–5.4× less — which is the argument for reading lift on t<70 wherever the
-  question allows it. The cut is derived, not picked: **no segment has an extent anywhere in (0, 0.01], so every cut
-  in that range returns the same share.** The tell in the wild is a lift reading exactly `0.000000` rather than
-  approximately zero. **Scope, and it cuts against the finding: this is per-donor sweeps only.** A pooled sweep —
-  weighted means over 1,028 and 145 donors — has **no** degenerate segments and moves on every axis, so C75's pooled
-  −0.03 is untouched; the degeneracy bites exactly where lift is used per donor, which is the single-donor method of
-  the earlier ledger entries. Say "24–40 % of **per-donor** lift values", never "of lift values". Rep is the worse bed
-  because a full quarter of its segments are exactly flat (t<54 p25 **0.0000** against broad's **0.0131**) — smaller
-  bed, rarer events, less resolution, the same reason it can reject but not confirm. **Guard: where t<54 is the axis,
-  report the share of points whose nearest reference segment has zero extent beside the lift** (review and algo,
-  2026-12-16).
+  question allows it. The tell in the wild is a lift reading exactly `0.000000` rather than approximately zero.
+  **There is no threshold and no valley here: the predicate is an exact tie in t<54 between a segment's two
+  endpoints**, which needs no cut at all. **The rule is the resolution, and it predicts the shares rather than being
+  described by them: the t<54 axis has resolution 100/n, and a lift on it is meaningful only where the sweep's t<54
+  differences exceed that.** Per donor n ≈ 7,100 scored samples, so one sample is **≈ 0.014 pp** and ties are common —
+  10.2 % of broad donor-arms have t<54 identically zero, 12.3 % at or below one quantum, and the smallest nonzero
+  per-donor t<54 on the bed is **0.01277**, i.e. one quantum. Pooled over the bed n ≈ 7.26 M, quantum
+  **1.4 × 10⁻⁵ pp**, and an exact tie is essentially impossible — **which is why the pooled sweep behind C75's −0.03
+  has no degenerate segments and is untouched.** So the per-donor-versus-pooled split is what the mechanism predicts,
+  not a caveat hung off the side; say "24–40 % of **per-donor** lift values", never "of lift values". **One reading
+  limit: an exact tie means "below this axis's resolution on one donor", never "these two settings are identical in
+  severe hypo"** — which is the point (a lift computed there is a TIR-only number) but must not be stated as "no
+  difference in t<54". **Guard: where t<54 is the axis, report n and its quantum, and the share of points whose
+  nearest reference segment ties, beside the lift** (review and algo, 2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
@@ -580,6 +607,29 @@ disturbances.
   criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
   arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
   artifact equally stay sound; no such arm's *level* may be read as the field's.
+
+  **But a distance test on the centre admits a TIR level and never a low-side level, because the tail can be wrong at
+  zero divergence.** Two bodies on identical commands — same pool, window, 86 donors, controller flags, arms and
+  engine binary, both legs scored on the shared clean field steps — agree on **mean glucose to 0.03 mg/dL (152.12
+  against 152.09)** with per-person divergence unbiased (mean 0.03, **SD 6.74**), and the one body still runs **2.2×
+  the time below 70 (4.31 against 1.97) and 7× the time below 54 (2.35 against 0.34)**, at **+2.34 t<70** per person
+  and lower TIR for **88 %** of people. The hazard is that the criterion *passes*: an arm sitting on the centre
+  satisfies it, and **its passing reads as "levels are readable here", so a low-side level gets quoted with this
+  clause cited in support.** **The claim is sufficiency, not impossibility: a matched centre does not admit a low-side
+  level, and does not forbid one either — a faithful body matches both.** A replay anchor at |Δmean| < 1 (n = 90) sits
+  at Δt<70 **+0.22 (1.07×)** with an essentially intact tail, so a matched centre is no verdict against the tail; it is
+  simply silent, and the tail has to be checked on its own. **Do not cite the divergence-versus-excess-lows
+  correlations in support of this** (+0.64, +0.62, −0.70): they are measured on arms that have *actually diverged*, and
+  at near-zero divergence the same correlation is **−0.05**, because the absolute value mixes running-high and
+  running-low arms, which act oppositely. Those numbers support the admission criterion above; the counterexample
+  here is what supports this clause, and it stands on the 86-donor case rather than on any correlation. **Three limits
+  travel with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
+  other runs its low-response trigger), so the **magnitude is an upper bound on what a missing defense costs**, not an
+  isolated measurement of it. And the legs cover slightly different instants by nature, so everything above is on the
+  shared-step intersection; scoring each leg on its own samples moved TIR by 1.6. The aggregation does not carry it:
+  sample-weighting instead of per-person averaging gives 2.3× and 7.7×. And the broken-tail-at-matched-centre cell in
+  the other body's data is **n = 8** against that anchor's n = 90, so the 86-donor case leads and the other
+  corroborates (earned and ice, 2026-12-16, re-derived from `paired.csv` by project).
 
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely

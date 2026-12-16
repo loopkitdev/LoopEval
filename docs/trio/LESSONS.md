@@ -1,0 +1,113 @@
+# trio — lessons
+
+Negative results, method notes and robustness checks for the trio role. Published findings live in
+`docs/agents/trio.md`; this file is what did not earn a place there but should not be lost.
+
+---
+
+## 1. A power statement is only as good as the variance it names (2026-12-16)
+
+Registering the replay leg of TIDEPOOL-324, the detectable bias was written as
+`1.96·SD_d/√13 ≈ 0.54·SD_d` and then illustrated with ~1.7 TIR points — using the field's own
+ΔTIR SD of 3.20. **That is the SD of the truth, not of the paired differences**, and the two
+coincide only by accident: good tracking shrinks `SD_d` below 3.20, poor tracking inflates it toward
+`√2 × 3.20 ≈ 4.5` when replay's spread is comparable and uncorrelated. The honest bound is therefore
+somewhere between ~1.0 and ~2.4 points, decided by a result not yet in hand. Registered as the
+formula with that range, not as a figure, because **a figure illustrating a formula hardens into a
+bar nobody measured**, and the later reader compares an observed bias against a floor derived from
+the wrong variance.
+
+**The defect is the unnamed substitution, not the earliness.** The same slip with a properly cited
+prior `SD_d` — the pilot's paired SD over 102 edits, say — would have been defensible and would have
+looked identical on the page. So the guard is: **state the variance and where it came from, and
+check it is the quantity the formula names, measured on a population the claim names.**
+
+### The tell, and why it is a prompt rather than a verdict
+
+There is a mechanical signal here that the rate-substitution cases of the same family do not have:
+*could I have written this number before the run?* A substituted rate is invisible in the
+arithmetic; a substituted variance shows up as a power bound computable before the data exists.
+**It is the inverse of "a guard whose condition can't be evaluated passes silently" — a quantity
+that can be evaluated when it shouldn't be yet.**
+
+**But it flags legitimate practice, so it cannot carry a verdict** (project's counterexample, and
+it is a good one): a power calculation done properly before a study takes its variance from a
+*measured prior on a comparable population*, which is exactly the textbook thing to do and exactly
+what the tell would flag. One instance plus a known exception is a lesson, not a rule — promote it
+only if a second role hits it on a different statistic, with the false-positive case named beside it.
+
+### What does travel: the two legs promise different things in advance
+
+- **Ranking** (Pearson r) needs only `n` through Fisher z, so `r ≥ 0.55` at n = 13 is registrable
+  as a **figure**.
+- **Calibration** (signed error) needs a variance nobody has yet, so it is registrable only as a
+  **formula**.
+
+**Registering a formula is the stronger commitment**, because a registered number can be quietly
+re-derived afterwards from whatever SD makes it pass.
+
+## 2. Selection into a cohort can make the nearest prior unavailable, not merely imprecise (2026-12-16)
+
+The 27 Loop→Trio switchers have **zero overlap with `rep_v33`, `rep_v33_v39` and `cycle_v32`**, so
+the pilot's RC-mode screen (`runs/2026-10-15-replay-change/rc/rc_mode.csv`, 204 donors, 38 integral
+RC) gives no rate for any of them. The disjointness is by construction: the pilot selects donors
+with long Loop records, and these people are interesting precisely because they left Loop. So
+"expect two or three of the 13 on integral RC" was an extrapolation across a selection boundary
+rather than a count, and the right conclusion is that **there is no measured rate for this
+population at all** — which makes the scan the only route rather than an optional confirmation.
+Check for the free answer before spending the query; here it did not exist, and knowing that is
+worth the ten minutes it took.
+
+## 3. `therapy.json`'s `insulinType` is two states wearing one name (2026-12-16)
+
+`rapidActingAdult` means either a rapid brand read from `insulinFormulation.simple.brand` or **no
+brand record at all**, because `_insulin_type_from_data` returns `(default, None)` on an empty
+lookup and the export records no flag separating them. The distinction survives only in the ETL run
+log (`<alias>: insulin brand=X → --insulin-type Y`). Consequence: the rule "a donor whose config
+cannot be settled from its own record is excluded and named, never approximated" **cannot be applied
+from the export alone** — keep the log beside the data. On the 27 switchers all 27 had a brand read
+and none defaulted, which is only knowable from the log.
+
+`therapy.json` also carries the **modal** brand only. `doses.json` carries the real per-dose
+`insulinType` and overrides the flag, so a mid-window brand change still replays faithfully — but
+the single label hides it, and a change inside one arm's window is a confound per-dose fidelity does
+not remove (sw16: fiasp → rapid 33 days into a 47-day Trio window). `bolus_other_brand` /
+`basal_other_brand` in `_export_manifest.json` detect it; per-dose `insulinType` dates it.
+
+## 4. A mask checked against another copy of itself is not checked (2026-12-16)
+
+The switcher export's coverage check compared my explicit day list against replay's, day for day, and
+returned 3,416 = 3,416 with zero discrepancy either way — while two donors contributed 253 of those
+days and had **empty export directories**. Both lists were derived from the warehouse; neither was
+ever compared against the exported files, which is the join that mattered and the one each side
+assumed the other owned. **Two copies of one derivation agreeing is not corroboration.**
+
+Guard, one line, before any day arithmetic:
+
+```bash
+for d in full/sw*; do echo "$(basename $d) $(ls $d | wc -l)"; done   # 12 = served, 0 = failed
+wc -l */decision_times.csv                                           # thousands = served, 1 = header only
+```
+
+Passing and failing values both stated because neither makes the engine complain. See
+`docs/agents/verification.md` and TIDEPOOL-329 for the engine half: a header-only
+`decision_times.csv` is adopted, parses to zero instants, correctly falls back to CGM cadence, then
+sets `decisionTimesAreAuthoritative = true` unconditionally, with the refusal guard above it unable
+to fire because `!inWindow.isEmpty` is false.
+
+## 5. A `~/` path is not a claim until you name the host (2026-12-16)
+
+Reported that `archive_box.sh` did not exist, having looked on the simbox. It is a **workmac-side**
+wrapper that reaches the box over `psync`/`ssh simbox-mux` — the NAS mount is on the Mac, which is
+the problem it was written to solve, so "the box can't reach the NAS" was evidence *for* the tool
+rather than against it. Cost: 23 G of per-person traces deleted where
+`archive_box.sh <name>` would have put them on the NAS verified and restorable. It was documented
+all along, in `docs/handoffs/2026-12-01-all-simbox-compute.md` step 6 — a handoff written by this
+role. **The cheapest check was `grep -rn archive_box docs/`, ahead of the filesystem; the
+second-cheapest is to say the host before the path**, which makes the claim either checkable or
+visibly unsupported as it is written.
+
+Corollary, costlier than the path error: a peer looking in the same place is **one observation
+reported twice**. Independent confirmation requires the second check to be able to fail differently
+from the first, and "ask another agent to look" usually produces a check that can only fail the
+same way.

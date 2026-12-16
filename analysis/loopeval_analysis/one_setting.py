@@ -164,7 +164,20 @@ class Bed:
         if missing:
             raise KeyError(f"no replays for {missing[:5]}{' …' if len(missing) > 5 else ''}")
         ok = T["tir"][need].notna().all(axis=1)
-        self.aliases = sorted(a for a in ok[ok].index if a in weights.index and weights[a] > 0)
+        # Count what LEAVES, and for which of the three distinct reasons, instead of only what
+        # survives. This filter used to bundle "no stats for some arm", "absent from the weights
+        # index" and "weighted zero" into one comprehension, dropping each silently -- so a bed
+        # printed an exact-looking N while 27 of broad's 1,055 scored donors (2.6 %, 1,296 replays
+        # computed and discarded) and 10 of rep's 155 went unmentioned. `N` makes the total visible,
+        # which is exactly what made it read as precise rather than lossy. The absence of a donor
+        # from the weights file should be a decision, not a side effect of a join, so it is now
+        # reported and the caller can tell the three cases apart (review, 2026-12-16).
+        scored = list(ok[ok].index)
+        self.dropped_no_stats = sorted(set(ok.index) - set(scored))
+        self.dropped_no_weight = sorted(a for a in scored if a not in weights.index)
+        self.dropped_zero_weight = sorted(a for a in scored
+                                          if a in weights.index and not weights[a] > 0)
+        self.aliases = sorted(a for a in scored if a in weights.index and weights[a] > 0)
         self.N = N = len(self.aliases)
         self.w = weights.reindex(self.aliases).to_numpy(float)
         self.T = {m: T[m].loc[self.aliases] for m in METRICS}
@@ -220,6 +233,26 @@ class Bed:
         j = np.clip(np.searchsorted(X, x) - 1, 0, len(X) - 2)
         f = (x - X[j]) / (X[j + 1] - X[j])
         return (1 - f) * A[j] + f * A[j + 1]
+
+    def drop_summary(self):
+        """One line naming every donor the bed dropped and why -- print it beside N.
+
+        A bed that reports only its survivors invites the reader to take N for the population. Each
+        reason is separate because they mean different things: no stats is a run problem, absent from
+        the weights file is a bed-definition problem (and may be unintended), and a zero weight is a
+        deliberate exclusion.
+        """
+        parts = []
+        for lab, al in (("no stats for some arm", self.dropped_no_stats),
+                        ("ABSENT from the weights file", self.dropped_no_weight),
+                        ("weighted zero", self.dropped_zero_weight)):
+            if al:
+                shown = ", ".join(al[:8]) + (" …" if len(al) > 8 else "")
+                parts.append(f"{len(al)} {lab} ({shown})")
+        if not parts:
+            return f"{self.N} donors scored, none dropped"
+        return (f"{self.N} donors scored; dropped " + "; ".join(parts)
+                + ". An absence from the weights file should be a decision, not a side effect of a join.")
 
     def in_case(self, tag, case, m, x):
         """Per-donor metric with each donor in its case regime; tag None = current Loop."""
