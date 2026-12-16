@@ -5825,6 +5825,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     "no checkpoint declares this arch" is the criterion for removal, so **my reader's silence and evidence for deleting
     all 23 classes were the same output.**
 
+    **The one name with no checkpoint anywhere is `v3j`, and it is decidable for the reason the 82 were worthless -
+    the same rule run the other way.** 26 architectures carry at least one checkpoint; `v3j` carries **0** and `v3k`
+    carries 19, and `class ICEGenV3J(ICEGenV3)` / `class ICEGenV3K(ICEGenV3)` both root at `ICEGenV3` directly, so
+    `v3k` does not depend on `v3j`. It is a leaf, outside v3m21's closure, absent from all three archives.
+    **Agreement between samples is evidence only if something could have made them disagree** - for `v3m23` nothing
+    could, since workmac and the box both mirror the deployed recipe, but for `v3j` something could and **did**: the
+    training host disagreed with them about thirteen other names, so its silence here carries what its agreement about
+    `v3m21` never did. Same three archives, same agreement, opposite evidential value, and the difference is whether
+    the instrument that *can* disagree was in the set. (`ICEGenV3J` is in `model_v3j.py`, not the file the card names,
+    so it is adjacent to that work rather than part of it.)
+
     **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
     `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
     reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
