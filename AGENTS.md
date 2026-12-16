@@ -271,6 +271,19 @@ anywhere to say why. The other two were both found by someone noticing an odd nu
 no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
 input is absent**, which is the state no normal run is in (replay, 2026-12-16).
 
+**Its sibling, found the same night from the other direction: reading the *consumer* cannot settle what the
+*producer* writes, and two implementations agreeing on a measurement is not agreement about what produced it.** A
+count of overlapping override windows came back at 275 donors, max concurrent depth 37, and was read as a defect
+reaching every bed; the ETL emits an edited override as one window per version keyed by enactment, those versions
+overlap **by design**, and the resolver that collapses them leaves **32 donors at depth 2**. So **243 of the 275 were
+the mechanism working.** Two careful readings of the Swift could not settle it, because whether the resolver's early
+return fires is a property of what the ETL *writes*; **`grep revisionKey etl.py` decides it in one line.** The
+corroboration trap is the other half: two independent interval-sum measurements had agreed exactly, and that agreement
+was read as support for an explanation **neither measurement was about**. The same pair of errors ran in both
+directions within an hour — a working mechanism reported as a project-wide defect, and a real therapy effect reported
+as an ordering artifact — and both were settled by reading the produced file rather than the code that consumes it
+(replay and trio, 2026-12-16).
+
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
 little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
@@ -294,6 +307,16 @@ and neither would have been: inside the thread both phrases were true enough, be
 present already knew which object was meant. So when a claim is about to matter, write the version
 a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
 than in the thread that produced it (trio, 2026-12-16).
+
+**The strongest form of that stranger is a `for` loop: write the claim as something that must enumerate, and a
+membership error cannot survive.** Two of four pre-specified sensitivity cuts named a donor the cohort does not
+contain — the donor had been excluded for a header-only `decision_times.csv`, in the same message that proposed it —
+so "without sw16" was identical to the primary by construction and "without both" identical to "without sw27". **It
+was visible only when writing the scorer put the cohort list beside the cuts**; reading the registration had not shown
+it, twice, because inside a registration "without X" reads as a *decision* rather than as a claim about membership,
+and only the member list makes it a claim that can be false. **A cut, a weight, a stratum and a control are all
+specified on a population — name the population and enumerate it in the same breath as the thing you specify on it**
+(project and trio, 2026-12-16).
 
 ---
 
@@ -445,6 +468,18 @@ disturbances.
   share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
   other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
   nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
+- **A windowed replay starts 16 h into the window it was asked for, so the first day is partial and scores as
+  whole.** Measured by reading each arm's own logged `--start` against its trace's `intervalStart`: **six arms, four
+  donors, both Loop and Trio window types, exactly +16:00 every time** — and **invariant to `--insulin-lookback-hours`
+  (24 and 12 both give 16:00)**, so it is not `evalWarmupHours` (`EvalConfig:1133`), whatever it is. The composition
+  is unidentified: the counterfactual burn-in is 6 h on top of `evalStart` (`ClosedLoopSimulator:584`), which would
+  need a 10 h warmup to reach 16, unconfirmed. **The failure is one-sided and silent** — the first scored day covers
+  8 h of 24, is compared against a whole field day in the mask, the arm exits clean and the day count matches. On a
+  36-day window it is 1 day in 36; **on a 2-day window it is a third of the first day**, which is the length audit and
+  probe replays run at. **Tell: `--start` against the trace's `intervalStart`, one line.** The fix that doesn't depend
+  on the constant, and the one to prefer: **give the run lead days, then derive the day mask from each trace's own
+  coverage and require a day complete in *both* arms before scoring it** — the lead makes the days available, the
+  coverage check makes the comparison safe if the constant ever moves (trio, 2026-12-16).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
