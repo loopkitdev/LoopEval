@@ -156,6 +156,7 @@ hash have no surviving traces.
 | [C75](#c75--fade-only-unexplained-rise-term-on-b-partial-announcers) | Fade-only unexplained-rise term on gr2 + slow RC B: once an unexplained rise decelerates, the forecast's carry of it fades at the observed slope (never above Loop's own RC carry); full form and C46 (oref UAM + SMB) beside | model-side, forecast tail | registered (planned) | Runs after the TIDEPOOL-304 + thinning fix-build rescore. Bar: B's binding groups (partial, no entries, stop) place higher at one setting |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
+| [E89](#e89--loop-adaptive-against-b-on-the-people-already-running-it) | *Experiment*: Loop Adaptive against B (gr2 + slow RC) at equal t<70 on the only people running B in the field — ns3 over its whole deployed-B era with its own low-response trigger, then the gr2 + slow RC field testers, per person | — | planned (part 1 running; part 2 gated on fresh tester exports) | — |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -6419,3 +6420,39 @@ regimes.
   therefore runs its own current Loop (pure ×1.00, every regime), and C75's rows are read only against its own current Loop
   and B, not against E88's levels. Each job writes `inputs_sha256.txt`: every donor's trigger, disruption and manifest
   files at start. Requeued as 795 / 796 after the first submission's C46 arms failed on the prefs path.
+
+## E89 · Loop Adaptive against B on the people already running it
+adaptive (2026-12-16, TIDEPOOL-320). Registered before it ran. **Bar: does Loop Adaptive beat B (gr2 + slow RC) at equal
+lows on people who are already running B?** Reported per person, never pooled.
+
+- **Why.** Every Loop Adaptive headline so far is measured against stock Loop; against B the broad-bed lead is about +3.0
+  under the one-setting rule. One person is running B in the field — ns3, deployed `guardAndRunway` v2 + slow RC — and
+  there Loop Adaptive's arms matched to the deployed insulin-needs sweep at equal t<70 read **−0.95 to +0.17 TIR, with
+  t<54 +0.18 to +0.26 worse, at every placement inside the sweep** (`runs/2026-12-14-ns3-adaptive/scores.csv`, matched by
+  interpolation; re-checked in `runs/2026-12-16-adaptive-ns3-b/matched_1214.py`). That is one person over 21 days, well
+  inside the per-person spread the candidate shows on every bed — 19.9 % of the replay bed lose more than 2 TIR, worst
+  −31.8 (reduction lesson 32) — so it refutes nothing. It is the only adaptive-vs-B evidence on somebody running B, and
+  it points the other way from the cohort, so it is worth measuring properly rather than filing as an anomaly.
+
+- **Part 1 — ns3 with its own low defense, over its whole deployed-B era.** Two things were wrong with the 12-14 run for
+  this question. It had no `--data-dir`, so the body's low defense ran on the *population* trigger, and t<54 is exactly
+  where Loop Adaptive reads worst here. And it scored 21 days when the era is twice that.
+  - **The era, measured from devicestatus** (`era.py`): `guardAndRunway` v1 alone through 2026-11-02T06:05Z; v2 alone
+    2026-11-02T06:10Z → 11-03T06:37Z; **v2 + slow RC continuously from 2026-11-03T06:40Z to the present**, with one
+    interruption of 78 cycles (2026-11-08T03:14Z → 07:18Z) running no experiments at all. So the honest scored window is
+    about 42 days, against the 21 the 12-14 run used, and single-window variance is the other half of why its number
+    should not be read as a verdict.
+  - Re-export with `loopeval_analysis.nightscout_export` at the current version over the whole record (the newest ns3
+    export ends 2026-11-18), fit `low_response_trigger` on the **whole** record — it is a property of the person, not of
+    the controller — and rerun on `--data-dir` so `simulate` picks the person's trigger up.
+  - Both arms are rerun on a current-`main` engine: `Sources/` has moved 28 commits since the 12-14 engine, including
+    slow RC recomputed from its whole window every cycle (9b628587), which the deployed arm depends on.
+  - Arms: the deployed arm on its insulin-needs dial against Loop Adaptive on its own dial, matched at equal t<70, with
+    t<54 and the newly-over-4 % share beside.
+
+- **Part 2 — the gr2 + slow RC field testers**, the only other people running B: `tester_v35`, C56's bed-2 definition
+  (at least 7 days on gr2 + slow RC) as the starting point, but **every eligible tester, not the high-TIR subgroup** —
+  ns3 sits at 65.8 % TIR, so a tight-control filter would drop the people closest to the case that raised the question.
+  Each tester's own trigger from their own export; the same equal-t<70 comparison; **the spread reported, not a mean**:
+  with about 20 people the answer is how many gain, how many lose, and by how much. Gated on replay's fresh tester
+  exports (TIDEPOOL-321) — the current ones stop at 2026-12-06 and several testers stop earlier.
