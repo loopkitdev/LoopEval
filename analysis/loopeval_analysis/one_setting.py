@@ -6,7 +6,8 @@ The rule
 - **One setting.** A candidate's dial (insulin needs ×, Loop Adaptive's scale g, the needs rule's d) is placed once and used in
   every case and regime, because a person who stops announcing keeps the same algorithm.
 - **The binding group sets it.** The setting is the largest dial value at which every guard group holds the guard. The group
-  that fails first above it is reported as binding.
+  that fails first above it is reported as binding. If the guard fails at the dial's low end (a candidate whose lows don't
+  fall with the dial), the largest passing setting is still found, with a warning.
 - **The guard, per group.** In each group, the candidate's weighted mean t<70 is no higher than current Loop's on the same
   people in the same regime, and at most 5 % of them (by weight) are newly over 4 % t<70.
 - **Guard groups,** `bind="goals"` (the default):
@@ -24,6 +25,10 @@ Rows at the setting
   The stress row adds each regime's guard columns and the stop group's t<54.
 - **Burden condition:** the no-entry gain over current Loop minus the central gain, at the one setting. It is met when that
   difference is above 0 (GOALS: "non-announcers gain most").
+- **Binding frequency:** on each resample, the group with the lowest own placement binds. The share of resamples each group
+  binds is reported with its size (donors, weight share), as GOALS asks whenever a small group binds.
+- **Placement checks** printed with every row: whether the setting fell outside a regime's replayed grid (GOALS 0a8c77a7),
+  and each guard group's headroom to its dial top with the weight sitting near the 4 % bar (GOALS 0b9dc255).
 - **Intervals:** 300 donor resamples, `numpy.random.default_rng(0)`, `integers(0, N, N)`. Weights travel with each drawn donor;
   regimes stay as assigned on the full cohort; the placement is redone on every resample.
 
@@ -44,6 +49,7 @@ import argparse
 import glob
 import json
 import os
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -54,6 +60,11 @@ REG_NAME = {"fa": "stop", "t50": "partial", "nat": "full"}
 METRICS = ("tir", "t70", "t54")
 STRESS_CUTS = (0.29, 0.48)
 N_RESAMPLES = 300
+# Replay's median |dt<70| between the cycle-counted grid the harness scores on today and the uniform
+# 5-min CGM-cadence grid GOALS has ruled for (2026-12-15). Bed.checks uses it to bound how much the
+# newly-over-4 gate -- the one column that is a threshold on an absolute level, not a delta -- could
+# move when the convention changes.
+GATE_EPS = 0.0274
 
 
 @dataclass(frozen=True)
@@ -227,7 +238,19 @@ class Bed:
         ok = lambda x: self._passes(tag, x, groups, idx, newly4)
         a, c = d.lo, d.hi
         if not ok(a):
-            return np.nan
+            # The guard fails at the low end. For a candidate whose lows don't fall with the dial (e.g. a part that doesn't
+            # scale with it), it can still pass higher up: take the largest passing grid point and bisect above it.
+            X = np.linspace(d.lo, d.hi, 601)
+            top = next((x for x in X[::-1] if ok(x)), None)
+            if top is None:
+                return np.nan
+            if idx is None or len(idx) == self.N:
+                warnings.warn(f"{tag}: guard fails at the dial's low end ({d.lo}) but passes at {top:.3f}; the guard is not "
+                              "monotone in the dial, so the placement is the largest passing setting on the grid")
+            a = top
+            c = X[min(np.searchsorted(X, top) + 1, len(X) - 1)]
+            if c <= a or ok(c):
+                return a
         if ok(c):
             return c
         for _ in range(40):
@@ -240,6 +263,52 @@ class Bed:
         xs = {g[0]: self.place(tag, groups=[g]) for g in self.groups(bind)}
         return min(xs, key=lambda k: xs[k] if np.isfinite(xs[k]) else -np.inf), xs
 
+    def checks(self, tag, bind="goals", x=None, xs=None, bnd=None):
+        """The two placement checks every published row carries.
+
+        **Extrapolation** (GOALS 0a8c77a7): the one setting may land outside a regime's replayed
+        grid, because placement searches [lo, hi] and the guard is read by interpolation. More than
+        about half a grid step outside a regime carrying over a third of the bed's weight means the
+        point has to be measured before the row is published, not inferred.
+
+        **The newly-over-4 gate** (GOALS 0b9dc255): `_passes` applies `(v > 4) & (c <= 4)`, a
+        threshold on an absolute per-person t<70 on both arms, so unlike every other column it is
+        not common-mode in the scoring convention — a donor near 4 % can sit on either side of the
+        bar under cycle-counted and uniform-grid scoring, and the gate sets the published setting.
+        The exposure concentrates near the top of a dial, where near-bar donors do. The binding
+        group is by definition the one with the LOWEST own placement, hence structurally the
+        furthest from its dial top, so the convention can only reach a published setting when every
+        group sits near its top at once: clear by construction rather than by luck.
+        """
+        d, groups = self.dials[tag], self.groups(bind)
+        if x is None:
+            x = self.place(tag, bind)
+        if xs is None or bnd is None:
+            bnd, xs = self.binding(tag, bind)
+        reg_w = {r: self.w[self.regime == r].sum() / self.w.sum() for r in REGS}
+        extrap = []
+        for r in REGS:
+            if not d.inside(r, x):
+                v = d.values(r)
+                off = (v[0] - x) if x < v[0] else (x - v[-1])
+                extrap.append(dict(regime=REG_NAME[r], weight=reg_w[r], steps=off / float(v[1] - v[0])))
+        gate = []
+        for name, r, mask in groups:
+            v, xg = d.values(r), xs[name]
+            w = self.w[mask]
+            if not np.isfinite(xg) or not mask.any() or w.sum() <= 0:
+                continue
+            vt = self.value(tag, r, "t70", min(max(xg, float(v[0])), float(v[-1])))[mask]
+            ct = self.cur[r]["t70"][mask]
+            near = (np.abs(vt - 4) <= GATE_EPS) | (np.abs(ct - 4) <= GATE_EPS)
+            gate.append(dict(group=name, x=float(xg), steps_below_top=float((v[-1] - xg) / (v[1] - v[0])),
+                             near_bar=float(100 * w[near].sum() / w.sum()), binding=name == bnd,
+                             newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
+        hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
+        return dict(extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot],
+                    measure_point=sum(e["weight"] for e in extrap if e["steps"] > 0.5) > 1 / 3,
+                    gate_at_risk=any(g["binding"] for g in hot))
+
     # rows
     def rows(self, tag, bind="goals", n=N_RESAMPLES):
         """Central, stress and no-entry rows and the burden condition for one arm at its one setting."""
@@ -249,8 +318,16 @@ class Bed:
         draws = [rng.integers(0, self.N, self.N) for _ in range(n)]
         xb = [self.place(tag, bind, idx=i) for i in draws]
         w = self.w
+        groups = self.groups(bind)
+        hits = {g[0]: 0 for g in groups}
+        for i in draws:                      # which group binds on each resample: the lowest own placement
+            gx = {g[0]: self.place(tag, idx=i, groups=[g]) for g in groups}
+            hits[min(gx, key=lambda k: gx[k] if np.isfinite(gx[k]) else -np.inf)] += 1
+        sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
-               "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {}}
+               "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
+               "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {},
+               "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
         gain = {}
         for case in ("central", "stress", "no entries"):
             v = {m: self.in_case(tag, case, m, x) for m in METRICS}
@@ -333,7 +410,9 @@ def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
-         + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")"]
+         + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
+             f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
     for case, c in r["cases"].items():
         s.append(f"  {case:10s} median TIR {c['median']:.2f} vs current Loop {c['cur_median']:.2f}: {c['d_median']:+.2f} "
                  f"{f(c['d_median_ci'])}, mean {c['d_mean']:+.2f} {f(c['d_mean_ci'])}; t<70 {c['t70']:.2f}/{c['cur_t70']:.2f}, "
@@ -344,6 +423,31 @@ def format_rows(r):
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")
+    s.append(format_checks(r["checks"]))
+    return "\n".join(s)
+
+
+def format_checks(ch):
+    """The placement checks, printed with every row (Bed.checks)."""
+    s = []
+    if not ch["extrapolated"]:
+        s.append("  placement inside every regime's replayed grid")
+    else:
+        s.append("  EXTRAPOLATED: " + "; ".join(
+            f"{e['regime']} (w {e['weight']:.2f}, {e['steps']:.2f} grid steps out)" for e in ch["extrapolated"])
+            + ("  <-- MEASURE THE POINT BEFORE PUBLISHING (GOALS 0a8c77a7)" if ch["measure_point"]
+               else "  (within half a step, or a light regime)"))
+    s.append("  newly-over-4 gate, per group (* binds; the binding group is the lowest placement, so"
+             " structurally furthest from its dial top):")
+    for g in ch["groups"]:
+        s.append(f"      {g['group']:15s}{'*' if g['binding'] else ' '} x {g['x']:+.3f}, "
+                 f"{g['steps_below_top']:5.2f} steps below the dial top, newly >4 % {g['newly4']:4.2f}, "
+                 f"near-bar {g['near_bar']:4.2f} % of group weight")
+    if ch["gate_at_risk"]:
+        s.append("    <-- BINDING GROUP NEAR ITS DIAL TOP: the scoring convention can move this setting")
+    elif ch["near_top"]:
+        s.append(f"    (near the dial top but not binding, so it cannot move the setting: "
+                 f"{', '.join(ch['near_top'])})")
     return "\n".join(s)
 
 

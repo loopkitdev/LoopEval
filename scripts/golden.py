@@ -43,6 +43,8 @@ def gr(k): return ["--candidate-sigma-band-k", k, "--candidate-sigma-band-cob-ga
                    "--candidate-postlow-window", "720", "--candidate-runway-fraction", "0.7", "--candidate-runway-cob-gate",
                    "--candidate-runway-bg-min", "150"]
 GR = gr("0.964")   # i008
+SLOWRC = ["--candidate-slow-rc-tau-min", "1440", "--candidate-slow-rc-gain", "0.05", "--candidate-slow-rc-min", "0.7",
+          "--candidate-slow-rc-max", "1.3", "--candidate-slow-rc-schedule-feed", "--candidate-slow-rc-window-min", "4320"]
 # Decision-time replay at package defaults (class 2): the correction anchors at the prediction start.
 DTR_PKG = ["--decision-time-replay", "--no-clip-in-progress-temp-basal"]
 W = ("2026-09-04T02:00:00Z", "2026-09-08T00:00:00Z")      # 22 h lead + 3 days, as the frontier harness
@@ -66,6 +68,10 @@ CASES = {
         "--controller-insulin-model", "custom", "--custom-insulin-duration-min", "180",
         "--custom-insulin-peak-min", "80", "--candidate-insulin-needs", "0.9"]),
     "frontier_gr":       dict(alias="i008", flags=FRONTIER + GR),
+    # gr2 + slow RC as shipped in LoopAlgorithm (stateless 72 h window, scheduled-ISF feed, recomputed every cycle).
+    "frontier_slowrc":   dict(alias="i008", flags=FRONTIER + GR + SLOWRC),
+    # Thinned entries: half the logged meals dropped, each with the manual boluses nearest to it.
+    "frontier_thin":     dict(alias="i008", flags=FRONTIER + VERBATIM_BOLUS + ["--candidate-carb-keep-fraction", "0.5"]),
     # Settings edit replayed: the candidate runs the other window's schedules (Experiment 1).
     "candidate_schedules": dict(alias="i005", window=("2026-06-09T02:00:00Z", "2026-06-13T00:00:00Z"),
                                 flags=FRONTIER + ["--candidate-schedules-json", "{in}/i005_0619_pre.json"]),

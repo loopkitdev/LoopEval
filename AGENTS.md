@@ -66,6 +66,27 @@ the current `main`. If it refuses, `main` moved while you worked — merge it ag
 The invariant it buys is that `main` is a strict superset of every role branch, which is what
 makes "pick it up on the next merge" mean anything.
 
+**What `--ff-only` does *not* catch: carrying someone else's file back a version.** A branch
+that merged `main` an hour ago, then fast-forwards, publishes its hour-old copy of every file
+it didn't touch. `--ff-only` succeeds precisely then, because the stale content is on top. So
+check what you are actually about to publish, not just that the merge is clean:
+
+```bash
+git fetch origin && git merge origin/main      # in your own worktree
+git diff origin/main HEAD --stat               # every file listed must be one you own
+```
+
+Read that `--stat` twice: every file listed must be one you own, **and nothing may be listed
+that you did not deliberately change**. A submodule pointer swept in by `git commit -a` appears
+only as `LoopAlgorithm | 2 +-`, and a deletion of someone else's new code appears as a line
+count beside a file you do own — both pass a casual reading of the first test and fail the
+second.
+
+Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
+have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
+pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
+was writing the standard describing them.
+
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
 summary on its card first. Three kinds of publishing still wait for Pete's review on the board:
@@ -234,10 +255,18 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
-- `insulin_hole` / oracle metrics use **future** data — evaluation upper-bounds only,
+- Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.
+- **A stored stat can outlive the code that made it.** Two runs in 2026-12 could not be
+  reproduced: one whose `compact.py` was modified hours after its stats were written, and one
+  whose pinned binary no longer existed on the machine. Both were discovered only when someone
+  tried to re-derive a number already quoted. So for any run whose numbers you expect to quote
+  again: keep the pinned binary (or the commit and the build recipe that yields it), and let the
+  stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
+  the mask policy, source file and sha256 per donor; do the same for anything else a reader would
+  otherwise have to reverse-engineer.
 
 ## Repo map
 
