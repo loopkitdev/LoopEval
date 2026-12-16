@@ -576,13 +576,28 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    - **It is not the control gradient in disguise, which was the obvious confound and was checked rather than assumed.**
      Spearman(basal share, current-Loop TIR) is only **−0.159**, and holding control roughly fixed the share gradient
      survives inside **every** tercile (**+0.244 / +0.184 / +0.192**). Control is still the stronger single axis
-     (−0.565) — but it is not actionable, and this one names a specific input: `basal_uh` is the **median scheduled
-     basal**, so a person whose insulin arrives mostly as boluses reads to the candidate as a low-need person and gets
-     under-dosed. g033's loss is the signature, entirely high-side: t>180 **13.31 % against the field's 2.87 %**.
+     (−0.565) — but it is not actionable, and this one names a specific input.
+   - **I named the input wrong twice before reading it, which is the lesson inside the lesson.** I published "`basal_uh`
+     is the median **scheduled** basal" to main twice. It is `reduction.tdd.basal_hat`: the median clock-hour
+     **automatic** delivery — basal plus *automatic* boluses, with **manual boluses deliberately excluded**, documented
+     in that function's own docstring. Every number stands and the gradient is unaffected, because the quantity
+     computed was always `basal_hat × 24 / tdd`; what was wrong was the **name**, and the name is what tells the next
+     person which fix to build. "Scheduled basal" points at reading the pump schedule; the real axis is **how much of
+     their insulin the person boluses by hand** (g033 **70.5 %** manual, g004 64.0 %, against g006 42.2 % and g028
+     33.1 %), which is a behavior axis and the same quantity the project calls user-scaled. One `sed -n '18,27p'
+     analysis/reduction/tdd.py` would have caught it, and AGENTS.md already says so in as many words: a claim about why
+     a number came out that way is a claim about a code path, and the code path is cheaper to read than the number was
+     to produce. g033's loss is the signature either way, entirely high-side: t>180 **13.31 % against the field's
+     2.87 %**.
+   - **State it as a tail finding, because that is what it is.** Q1's median ΔTIR is **−0.23**, near-neutral; the
+     result is **27 % losing more than 2 TIR against Q5's 9 %**. A tail finding stated as a median finding invites the
+     reader to dismiss it when the median looks fine, and the tail is the clinically meaningful part.
    - **What this is and is not.** It is an observational gradient on an existing bed, consistent with a named code
-     path; it is **not** a demonstration that the input is the cause. The confirming test is re-deriving `basal_uh`
-     from **delivered** rather than scheduled basal, and its prediction is registered: g033's and g004's losses shrink
-     substantially, g006's and g028's barely move. **If all four move together it is not this mechanism.**
+     path; it is **not** a demonstration that the input is the cause. The confirming test raises `basal_uh` for
+     hand-bolusing people, and its prediction is registered: g033's and g004's losses shrink substantially, g006's and
+     g028's barely move. **If all four move together it is not this mechanism** — and **Q5 is the control**: if the
+     highest-automatic-share quintile moves materially, the intervention is doing something other than correcting a
+     misread background, since for those people the background already represents their delivery.
    - **The transferable part is the choice of where to test it.** A four-person pattern with a named mechanism should
      be taken to the largest bed that already has the arms, *before* re-running the four — the cheap large test can
      kill it outright, and if it survives there the re-run becomes a mechanism test rather than a correction.
