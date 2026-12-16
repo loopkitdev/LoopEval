@@ -5160,3 +5160,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     floor exceeded its signal, with the sharper edge that **this one reported success.** The others returned a wrong
     number; this returned no number and called it done. A run that finishes in one second against a 60-minute estimate
     is the free signal in the queue's own metadata, and nothing was watching it.
+
+    **Addendum, written after the fix failed the same way (808).** The check above says "diff the pool root", and that
+    is the check I wrote, and **it would not have caught the next round.** 808 cleared the import, ran all five arms to
+    completion and produced nothing from the four model arms: `ice_e35` on the box had no `meals/` directory at all,
+    and `meals/` is not a root file. The anchor arm, which ignores the checkpoint, returned its full 355 windows - so
+    the job half-worked and took three minutes rather than one second, and the output-count guard reported FAILED
+    correctly, which is the one thing that went right. **A pool is a tree, not a steps/ directory plus some files**, and
+    the check has to compare `steps`, `meals` and `full` as well as the root: `ls -1 $POOL/$d | wc -l` against the
+    reference pool for each. 809 does that as a pre-flight and refuses to start, so a fourth round costs a second
+    rather than the box.
+
+    This is the one-direction-correction pattern from AGENTS.md arriving on my own work: **the correction moved the
+    check in the right direction and not far enough**, and nothing in 805's failure hinted that the next gap would be a
+    directory rather than a file. The provenance note made it worse by reading as reassurance -
+    `ice_e35/MEALS_LABELER.txt` says "built from v35 2026-12-10" and was synced while the 477 tables it describes were
+    not, so **the pool carried a true statement about a build that was not present on that host.** A note that travels
+    independently of the thing it documents is a liability; it is the reason I stopped looking.
+
+    One thing this did settle cleanly: both pools' meals are built by the same **pinned** labeller (`21b2c3c`,
+    preserved as `_meals_21b2c3c.py`), not by today's `meals.py`. Had they not been pinned, rebuilding e35's tables
+    would have changed the pool *and* the labeller, and the registered v32-vs-v35 comparison could not have attributed
+    a difference to either. Pinning the labeller is what kept a three-round plumbing failure from also being a
+    confound (see LESSONS 289 for the same file's other edge: `LABEL_ALL=1` would relabel all 206 pilot donors).
+
+    **The free signal nobody was reading, in both rounds:** `est_min` is 60 and the runs took **1 second** and **3
+    minutes**. The queue's own metadata holds the expected duration beside the actual one, and a job finishing at a
+    small fraction of its estimate has very likely done nothing. That comparison is cheaper than any of the guards
+    above and it would have caught both rounds without knowing anything about pools.
