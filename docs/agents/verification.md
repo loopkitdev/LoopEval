@@ -59,6 +59,29 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   delivery stream over the same window (and plant boluses must equal the trace's `plantBolusU`).
   Identity can't see this: Loop's IOB counts a dose the body never got, and every step still
   looks self-consistent (8e86860 sent no plant bolus to the plant at all).
+- **A variance-suppressing mechanism is checked on the LEVEL distribution — SD and IQR in mg/dL — and the
+  increment check that everyone reaches for first will pass.** A body can suppress multi-hour excursion amplitude
+  while leaving five-minute noise exactly alone, so a 30-minute-increment SD ratio of **0.99x** and a steep-fall
+  share of **0.98x** are two clean numbers about a body whose level distribution has lost a quarter of its width.
+  The instance: a staged body reads **TIR 72.64 against engine replay's 72.61 at its own x1.00**, an apparently
+  perfect match, and at matched mean glucose sits **+4.3 TIR above the body it is trying to model** — better than
+  the thing it models — on level SD **0.835x**, CV **0.797x**, IQR **0.745x**, p5 **106.6 against the field's 85.3**.
+  **Report SD and IQR in mg/dL.**
+  **CV carries a precondition and it is not optional: it divides out the quantity under repair, so on a body with a
+  level fault it is partly a measure of the fault.** One arm reads CV **1.034** — essentially the field's — purely
+  because SD *and* mean are both low (45.29 over 132.1 against 49.06 over 145.8), while its SD ratio is **0.925**:
+  eleven points of ratio apart on the same arm. **Use CV only on a level-matched body**, and where the body is
+  level-matched by construction CV and SD agree, which is exactly what makes CV look universal and is how this one
+  hides.
+- **Compare bodies at matched mean glucose, by interpolating each one's own needs dial — never at a shared nominal
+  setting.** A mechanism that shifts the operating level otherwise takes credit or blame for the shift: read at its
+  own x1.00 one brake looks like a lows-only fix with TIR almost still (69.32 -> 69.76), and at matched level it
+  closes **77%** of the TIR gap. Same construction as `frontier.lift` against the dial, applied to bodies instead of
+  candidates. `matched.py` and `lvl.py` in `runs/2026-12-16-earned-rvse/` do both on any per-person outcomes table.
+  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are earned's, LESSONS 24; the CV
+  precondition and the second confirmation are ice's, LESSONS 307. Incidental to both, and the best evidence either
+  has for **engine replay as the proxy**: each one's replay anchor reproduces its field's spread — ice
+  1.048 / 1.023 / 1.043 on 270 people, earned 0.996 / 0.994 / 0.989 on 86.)
 - **Deployment-faithful config per dataset**: match the deployed insulin model, RC mode
   (`--integral-rc` for IRC eras), Loop-main emulation flags
   (`--no-mid-absorption-isf --no-gradual-transitions-gate`), overrides
