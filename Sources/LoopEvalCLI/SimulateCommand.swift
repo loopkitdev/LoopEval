@@ -177,6 +177,9 @@ struct SimulateCommand: AsyncParsableCommand {
             autoBolusMinIntervalMin: candidateAutoBolusMinIntervalMin,
             autoBolusPred30Min: candidateAutoBolusPred30Min,
             primerMgdl: candidatePrimerMgdl,
+            primerSlope: candidatePrimerSlope,
+            primerRise: candidatePrimerRise,
+            primerLockoutMin: candidatePrimerLockoutMin,
             primerTempMin: candidatePrimerTempMin,
             runwayFraction: candidateRunwayFraction,
             sigmaPrior: candidateSigmaPrior,
@@ -189,9 +192,7 @@ struct SimulateCommand: AsyncParsableCommand {
             runwayCobMaxG: candidateRunwayCobMaxG,
             runwayCobFadeG: candidateRunwayCobFadeG,
             splitCurvePeakMin: splitCurvePeakMin,
-            splitCurveDurationMin: splitCurveDurationMin,
             splitCurvePart: splitCurvePart,
-            splitRiseMgdl: splitRiseMgdl,
             descentRcRiseScale: candidateDescentRcRiseScale,
             sigmaBandDescentGate: candidateSigmaBandDescentGate,
             descentHighBgMin: candidateDescentHighBgMin,
@@ -241,7 +242,6 @@ struct SimulateCommand: AsyncParsableCommand {
             clipInProgressTempBasal: candidateClipInProgressTempBasal,
             useMidAbsorptionISF: candidateClass2 || midAbsorptionIsf,
             adaptiveCarbAbsorption: adaptiveCarbAbsorption,
-            carbAbsorptionTimeCapSec: candidateCarbAbsorptionCapMin * 60,
             carbRevisionsPath: carbRevisionsJson,
             overrideTargetsPath: overrideTargetsJson,
             sensitivityMultiplier: candidateSensitivityMultiplier ?? sensitivityMultiplier,
@@ -261,12 +261,54 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcMax = candidateSlowRcMax
         candidateConfig.slowRcIntegral = candidateSlowRcMode == "integral"
         candidateConfig.slowRcClipMgdl = candidateSlowRcClipMgdl
+        candidateConfig.slowRcClipP = loopExperiments.candidateSlowRcClipP
+        candidateConfig.primerSmooth = loopExperiments.candidatePrimerSmooth
+        candidateConfig.primerSlopeW = loopExperiments.candidatePrimerSlopeW
+        candidateConfig.primerRiseW = loopExperiments.candidatePrimerRiseW
+        candidateConfig.primerLowW = loopExperiments.candidatePrimerLowW
         candidateConfig.slowRcLeakSec = candidateSlowRcLeakMin * 60
         candidateConfig.slowRcPostlowFreezeSec = candidateSlowRcPostlowFreezeMin * 60
+        candidateConfig.slowRcQuietSec = loopExperiments.candidateSlowRcQuietMin * 60
         candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
         candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
+        candidateConfig.slowRcRecomputeSec = candidateSlowRcRecomputeMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
+        candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
+        candidateConfig.descentTargetRaise = loopExperiments.candidateDescentTargetRaise
+        candidateConfig.coverK = loopExperiments.candidateCoverK
+        candidateConfig.carbKeepFraction = loopExperiments.candidateCarbKeepFraction
+        candidateConfig.carbKeepSeed = loopExperiments.candidateCarbKeepSeed
+        candidateConfig.carbStopAfterDays = loopExperiments.candidateStopEntriesAfterDays
+        candidateConfig.carbThinBolusBeforeMin = loopExperiments.candidateCarbThinBolusBeforeMin
+        candidateConfig.carbThinBolusAfterMin = loopExperiments.candidateCarbThinBolusAfterMin
+        candidateConfig.coverBgMin = loopExperiments.candidateCoverBgMin
+        candidateConfig.coverIsfScale = loopExperiments.candidateCoverIsfScale
+        candidateConfig.coverRcRiseScale = loopExperiments.candidateCoverRcRiseScale
+        candidateConfig.entryHighMinutes = loopExperiments.candidateEntryHighMin
+        candidateConfig.entryHighBg = loopExperiments.candidateEntryHighBg
+        candidateConfig.entryHighTrendMin = loopExperiments.candidateEntryHighTrendMin
+        candidateConfig.entryHighWindowMin = loopExperiments.candidateEntryHighWindowMin
+        candidateConfig.entryHighAbsorptionMin = loopExperiments.candidateEntryHighAbsorptionMin
+        candidateConfig.entryHighAfScale = loopExperiments.candidateEntryHighAfScale
+        candidateConfig.entryHighCarbScale = loopExperiments.candidateEntryHighCarbScale
+        candidateConfig.entryBackdateMinutes = loopExperiments.candidateEntryBackdateMin
+        candidateConfig.entryBackdateBg = loopExperiments.candidateEntryBackdateBg
+        candidateConfig.primerDetThreshold = loopExperiments.candidatePrimerDetThreshold
+        candidateConfig.withholdNoRiseP = loopExperiments.candidateWithholdP
+        candidateConfig.withholdRaise = loopExperiments.candidateWithholdRaise
+        if let path = loopExperiments.candidateSignalCsv {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let isoPlain = ISO8601DateFormatter()
+            var rows: [(Date, Double, Double)] = []
+            for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").dropFirst() {
+                let f = line.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+                guard f.count >= 3, let d = iso.date(from: f[0]) ?? isoPlain.date(from: f[0]) else { continue }
+                rows.append((d, Double(f[1]) ?? .nan, Double(f[2]) ?? .nan))
+            }
+            rows.sort { $0.0 < $1.0 }
+            candidateConfig.signalTimes = rows.map { $0.0 }; candidateConfig.signalDet = rows.map { $0.1 }; candidateConfig.signalNoRise = rows.map { $0.2 }
+        }
         if let path = candidateSlowRcGateJson {
             let obj = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: path))) as? [String: Any] ?? [:]
             let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -281,6 +323,10 @@ struct SimulateCommand: AsyncParsableCommand {
         guard candidatePlateauUamMinutes >= 0, candidatePlateauUamGain >= 0 else { throw ValidationError("--candidate-plateau-uam-minutes/-gain must be >= 0.") }
         candidateConfig.plateauUamMinutes = candidatePlateauUamMinutes
         candidateConfig.plateauUamGain = candidatePlateauUamGain
+        let fadeModes = ["off": 0, "fade": 1, "full": 2]
+        guard let fadeMode = fadeModes[candidateFadeRise], candidateFadeRiseMaxMinutes > 0 else { throw ValidationError("--candidate-fade-rise must be off, fade or full; --candidate-fade-rise-max-minutes > 0.") }
+        candidateConfig.fadeRiseMode = fadeMode
+        candidateConfig.fadeRiseMaxMinutes = candidateFadeRiseMaxMinutes
         // Set post-construction to keep the EvalConfig(...) literal under the
         // Swift type-checker's expression-complexity limit. Property assignment is
         // also order-free — prefer adding NEW candidate flags here rather than
@@ -345,10 +391,10 @@ struct SimulateCommand: AsyncParsableCommand {
                 throw ValidationError("--split-curve-peak-min uses the custom2 curve slot; it cannot be combined with --controller-insulin-switch.")
             }
             guard ["ice", "correction", "projection-cob", "projection-rise"].contains(splitCurvePart) else { throw ValidationError("--split-curve-part must be ice, correction, projection-cob or projection-rise.") }
-            guard splitCurveDurationMin > 2 * splitCurvePeakMin else {
-                throw ValidationError("--split-curve-duration-min must exceed twice --split-curve-peak-min.")
+            guard candidateConfig.splitCurveDurationMin > 2 * splitCurvePeakMin else {
+                throw ValidationError("--split-curve-peak-min must be under half the second curve's \(Int(candidateConfig.splitCurveDurationMin))-min duration.")
             }
-            ExponentialInsulinModelPreset.custom2ActionDuration = splitCurveDurationMin * 60
+            ExponentialInsulinModelPreset.custom2ActionDuration = candidateConfig.splitCurveDurationMin * 60
             ExponentialInsulinModelPreset.custom2PeakActivity = splitCurvePeakMin * 60
         }
         // Dated controller curve changes. A `DURATION/PEAK` spec takes the first free custom slot.
@@ -408,15 +454,10 @@ struct SimulateCommand: AsyncParsableCommand {
         if let pm = parsedPatientInsulinModel, pm == baselinePreset {
             printStderr("note: --patient-insulin-model \(patientInsulinModel!) matches --insulin-type; plant and controller are the same model (a no-op).\n")
         }
-        if insulinPhysicalPeak != nil || insulinPhysicalDia != nil {
-            printStderr("WARNING: --insulin-physical-peak/--insulin-physical-dia only size the effect window; they do NOT change the plant's insulin curve. Use --patient-insulin-model.\n")
-        }
         guard let parsedBodyISF = BodyISF(argument: patientIsf) else {
             throw ValidationError("--patient-isf takes calculated, schedule, controller or a positive mg/dL/U; got \(patientIsf).")
         }
         candidateConfig.oapsDia = candidateOapsDia
-        candidateConfig.insulinPhysicalPeakMin = insulinPhysicalPeak
-        candidateConfig.insulinPhysicalDiaHours = insulinPhysicalDia
         candidateConfig.oapsSmoothGlucose = candidateOapsSmoothGlucose
         candidateConfig.oapsPumpPulse = candidateOapsPumpPulse
         if let pj = candidateOapsPrefsJson {
@@ -429,6 +470,8 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.oapsAfScheduleCSV = (try? String(contentsOfFile: afc, encoding: .utf8)) ?? nil
         }
         candidateConfig.insulinLookbackHours = insulinLookbackHours
+        candidateConfig.carbLookbackHours = carbLookbackHours
+        baselineConfig.carbLookbackHours = carbLookbackHours
         // RC/momentum absolute windows (how far back / how far forward). nil ⇒ deployed defaults.
         candidateConfig.momentumProjectionMinutes = candidateMomentumProjectionMin
         candidateConfig.momentumDataIntervalMinutes = candidateMomentumLookbackMin
@@ -471,6 +514,16 @@ struct SimulateCommand: AsyncParsableCommand {
 
         printStderr("Fetching data... ")
         var data = try await engine.prefetchData(for: interval, config: baselineConfig)  // swiftlint:disable:this let_var_whitespace
+        // The stateless slow RC reads its whole window of history before the first step: the same data fetched that far
+        // back, for it alone. Data starts insulinLookbackHours (+3 h) before interval.start; the first step is
+        // evalWarmupHours after it.
+        var slowRcPreData: PreloadedData? = nil
+        let slowRcBack = candidateSlowRcWindowMin / 60 + EvaluationEngine.slowRcSeedInsulinExtraHours - candidateConfig.evalWarmupHours
+        if candidateSlowRcWindowMin > 0 && slowRcBack > baselineConfig.insulinLookbackHours {
+            var fetchConfig = baselineConfig
+            fetchConfig.insulinLookbackHours = slowRcBack
+            slowRcPreData = try await engine.prefetchData(for: interval, config: fetchConfig)
+        }
         printStderr("done\n")
 
         // CONTROLLER insulin-model override. The controller's belief lives in two
@@ -638,6 +691,11 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         baselineConfig.correctionAnchor = anchor
         candidateConfig.correctionAnchor = anchor
+        guard ["held", "prediction-start"].contains(momentumWindowEnd) else {
+            throw ValidationError("--momentum-window-end must be held or prediction-start")
+        }
+        baselineConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
+        candidateConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
         if let dir = exportAlgorithmInputs {
             try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
             baselineConfig.algorithmInputExportDir = dir
@@ -659,6 +717,23 @@ struct SimulateCommand: AsyncParsableCommand {
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
+            // REFUSED, not ignored, under an external plant. The model is stepped on both paths
+            // (ClosedLoopSimulator: the lrState loop runs before the plantBody branch), but its delta is
+            // consumed only by ICEReplayBody.advance -- the plant path takes the other branch, so the
+            // model would run every cycle and change nothing. Applying it engine-side is not available
+            // either: writing into counter[] moves the controller's view without moving the plant's
+            // internal state, and the plant's next reply overwrites it. Honoring it needs a plant
+            // channel of its own, NOT the v2 `carbs` channel, which the controller sees as COB while
+            // real rescues are mostly unlogged. Until that exists, fail loudly.
+            // (Found by research reading this path, 2026-12-16; the combination was silently accepted.)
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --low-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded. Run it on the ICE-replay counterfactual, or give the plant's own person \
+                    the behavior (--plant-behavior).
+                    """)
+            }
             var m = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
             // A model curve with no offset timeline of its own reads day/night in the donor's local time, as the
             // default curve does (before this, such a file read them in UTC unless it carried utcOffsetMin).
@@ -698,8 +773,52 @@ struct SimulateCommand: AsyncParsableCommand {
         if curveBody && lowResponseModel == nil && counterRegOnset > 0 {
             printStderr("Low response: --counter-reg-* ignored (the low response includes counter-regulation; --low-response static restores them)\n")
         }
+        var entryGate: EntryGate? = nil
+        if let spec = loopExperiments.candidateEntryGate {
+            let txt = spec.hasPrefix("@") ? try String(contentsOfFile: String(spec.dropFirst()), encoding: .utf8) : spec
+            var g = try JSONDecoder().decode(EntryGate.self, from: Data(txt.utf8))
+            g.baseNeeds = candidateInsulinNeeds ?? 1
+            guard g.windowDays > 0, g.rampHours >= 0, g.hysteresis >= 0, (g.auto.insulinNeeds ?? 1) > 0 else {
+                throw ValidationError("--candidate-entry-gate: window_days > 0, ramp_hours >= 0, hysteresis >= 0, insulin_needs > 0")
+            }
+            entryGate = g
+            printStderr("Entry gate: window \(g.windowDays) d, threshold \(g.thresholdPerDay)/d (+\(g.hysteresis)), base needs \(g.baseNeeds), auto needs \(g.auto.insulinNeeds.map { String($0) } ?? "base")\n")
+        }
+        var needsRule: NeedsRule? = nil
+        if let spec = loopExperiments.candidateNeedsRule {
+            guard entryGate == nil else { throw ValidationError("--candidate-needs-rule and --candidate-entry-gate both set the needs; use one") }
+            let txt = spec.hasPrefix("@") ? try String(contentsOfFile: String(spec.dropFirst()), encoding: .utf8) : spec
+            var r = try JSONDecoder().decode(NeedsRule.self, from: Data(txt.utf8))
+            r.baseNeeds = candidateInsulinNeeds ?? 1
+            guard r.windowDays > 0, r.periodHours > 0, r.lo > 0, r.hi >= r.lo else {
+                throw ValidationError("--candidate-needs-rule: window_days > 0, period_hours > 0, 0 < lo <= hi")
+            }
+            if let p = r.preCsv { r.pre = try NeedsRule.loadPre(p) }
+            needsRule = r
+            printStderr("Needs rule: window \(r.windowDays) d every \(r.periodHours) h, a \(r.a) m0 \(r.m0) c \(r.c) t0 \(r.t0) d \(r.d), [\(r.lo), \(r.hi)], pre samples \(r.pre.count), base needs \(r.baseNeeds)\n")
+        }
+        var extraCarbs: [(meal: Date, tap: Date, grams: Double, dated: Date)]? = nil
+        if let path = loopExperiments.candidateExtraCarbsCsv {
+            var xs: [(meal: Date, tap: Date, grams: Double, dated: Date)] = []
+            for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
+                let f = line.split(separator: ",")
+                guard f.count >= 3, let m = Double(f[0]), let tp = Double(f[1]), let g = Double(f[2]), g > 0 else { continue }
+                let dt = f.count >= 4 ? Double(f[3]) ?? tp : tp
+                xs.append((Date(timeIntervalSince1970: m), Date(timeIntervalSince1970: tp), g, Date(timeIntervalSince1970: dt)))
+            }
+            extraCarbs = xs
+        }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
+            // Same reason as --low-response-model above: stepped on both paths, consumed only by the
+            // ICE-replay body, so under a plant it would run and change nothing.
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --high-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded.
+                    """)
+            }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
         }
         var lrSubtract: [Int: Double]? = nil
@@ -830,6 +949,10 @@ struct SimulateCommand: AsyncParsableCommand {
             lowResponse: lowResponse,
             highResponse: highResponse,
             lowResponseSubtract: lrSubtract,
+            entryGate: entryGate,
+            needsRule: needsRule,
+            extraCarbs: extraCarbs,
+            slowRcPreData: slowRcPreData,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()
@@ -1022,6 +1145,9 @@ struct SimulateCommand: AsyncParsableCommand {
             let patientIOBCandidate: Double
             let baselinePredCurve: [Double]?       // full baseline forecast curve (mg/dL, 5-min spaced from t); nil unless --export-forecast-curve
             let candidatePredCurve: [Double]?      // the candidate's, same spacing and flag
+            let candidateEntryRate: Double?        // C50 entry gate: entries/day at this decision; nil unless --candidate-entry-gate
+            let candidateGateAuto: Int?            // C50 entry gate: 1 = auto config, 0 = entries config
+            let candidateRuleNeeds: Double?        // E68c needs rule: needs factor in force; nil unless --candidate-needs-rule
         }
         struct ActualSample: Codable { let t: String; let bg: Double }
         struct CounterSample: Codable { let t: String; let bg: Double? }   // nil: the plant's CGM gave no reading
@@ -1101,7 +1227,9 @@ struct SimulateCommand: AsyncParsableCommand {
                  patientIOBField: $0.patientIOBField.isFinite ? $0.patientIOBField : 0.0,
                  patientIOBCandidate: $0.patientIOBCandidate.isFinite ? $0.patientIOBCandidate : 0.0,
                  baselinePredCurve: $0.baselinePredCurve.isEmpty ? nil : $0.baselinePredCurve,
-                 candidatePredCurve: $0.candidatePredCurve.isEmpty ? nil : $0.candidatePredCurve)
+                 candidatePredCurve: $0.candidatePredCurve.isEmpty ? nil : $0.candidatePredCurve,
+                 candidateEntryRate: $0.candidateEntryRate, candidateGateAuto: $0.candidateGateAuto,
+                 candidateRuleNeeds: $0.candidateRuleNeeds)
         }
         let actualOut = data.glucose.sorted { $0.startDate < $1.startDate }.map {
             ActualSample(t: formatter.string(from: $0.startDate),

@@ -501,38 +501,3 @@ public struct NightscoutClient: Sendable {
     }
     #endif
 }
-
-// MARK: – NsPrediction conversion
-
-extension NsPrediction {
-    /// Convert a raw `NightscoutDeviceStatus` into an `NsPrediction`.
-    /// Returns `nil` if the record has no loop predicted curve.
-    public static func from(status: NightscoutDeviceStatus) -> NsPrediction? {
-        let fmt = ISO8601DateFormatter()
-        fmt.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
-        guard let loop = status.loop,
-              let predicted = loop.predicted else { return nil }
-
-        // Try with fractional seconds first, then without
-        func parseDate(_ string: String) -> Date? {
-            let fmtFrac = ISO8601DateFormatter()
-            fmtFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let d = fmtFrac.date(from: string) { return d }
-            let fmtPlain = ISO8601DateFormatter()
-            fmtPlain.formatOptions = [.withInternetDateTime]
-            return fmtPlain.date(from: string)
-        }
-
-        guard let createdAt = parseDate(status.created_at),
-              let startDate = parseDate(predicted.startDate) else { return nil }
-
-        return NsPrediction(
-            t: createdAt.timeIntervalSince1970 * 1000,
-            startMs: startDate.timeIntervalSince1970 * 1000,
-            iob: loop.iob?.iob,
-            cob: loop.cob?.cob,
-            values: predicted.values
-        )
-    }
-}

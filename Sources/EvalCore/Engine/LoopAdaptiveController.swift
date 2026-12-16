@@ -31,6 +31,10 @@ public final class LoopAdaptiveController: @unchecked Sendable {
         "use_target": 0, "use_override": 0, "target_min": 87, "own_manual": 0,
         "gsl": 0, "gsl_settings": 1, "gsl_h": 180,
         "hab_k": 0, "hab_ref": 0.3, "hab_days": 7, "hab_min_days": 3, "hab_hl": 7, "hab_lo": -60, "hab_hi": 80,
+        "pl_rc": 1, "pl_win": 720, "pl_bg_max": 180, "sig_lam": 0.875, "sig_noise": 1.4,
+        "band_k": 0, "band_hz": 60, "band_tp": 120, "band_H": 0.71, "band_cob_gate": 1, "band_L": 70,
+        "rw_f": 0, "rw_z": 1, "rw_h": 180, "rw_max": 60, "rw_bg": 150, "rw_cob_max": 0, "rw_cob_fade": 20,
+        "guard": 0, "g_stale_min": 15, "g_iob_mult": 2, "g_carb_max": 250, "g_jump": 40, "g_cgm_lo": 40, "g_cgm_hi": 400,
     ]
     /// Params LoopAdaptive fixes at the candidate's value.
     static let fixed: [String: Double] = ["prop_temp": 1, "ad_isf": 0, "ad_basal": 1, "manual_w": 0, "manual_tau": 0, "iob_cap_h": 0]
@@ -65,6 +69,18 @@ public final class LoopAdaptiveController: @unchecked Sendable {
         p.habitGain = q["hab_k"]!; p.habitSkillReference = q["hab_ref"]!
         p.habitDays = Int(q["hab_days"]!); p.habitMinimumDays = Int(q["hab_min_days"]!)
         p.habitSkillHalfLifeDays = q["hab_hl"]!; p.habitLow = q["hab_lo"]!; p.habitHigh = q["hab_hi"]!
+        p.postLowRetrospectiveScale = q["pl_rc"]!; p.postLowWindow = q["pl_win"]!; p.postLowGlucoseMaximum = q["pl_bg_max"]!
+        p.volatilityLambda = q["sig_lam"]!; p.volatilityNoise = q["sig_noise"]!
+        p.bandGain = q["band_k"]!; p.bandHorizon = q["band_hz"]!; p.bandTaper = q["band_tp"]!; p.bandExponent = q["band_H"]!
+        p.bandCarbGate = q["band_cob_gate"]! != 0; p.bandLimit = q["band_L"]!
+        p.runwayFraction = q["rw_f"]!; p.runwayZ = q["rw_z"]!; p.runwayHorizon = q["rw_h"]!; p.runwayMaximum = q["rw_max"]!
+        p.runwayGlucoseMinimum = q["rw_bg"]!; p.runwayCarbMaximum = q["rw_cob_max"]!; p.runwayCarbFade = q["rw_cob_fade"]!
+        // guardrails: the reference's default (off) unless "guard" is set. The issued-dose ledger stays off: the
+        // engine's dose records are complete, and with it on a dose the engine withholds (a disruption) would still
+        // be counted as delivered, unlike the reference.
+        p.guardrails = q["guard"]! != 0; p.staleGlucoseMinutes = q["g_stale_min"]!; p.activeInsulinMultiplier = q["g_iob_mult"]!
+        p.carbEntryMaximum = q["g_carb_max"]!; p.jumpLimit = q["g_jump"]!; p.rememberIssuedBoluses = false
+        p.sensorLow = q["g_cgm_lo"]!; p.sensorHigh = q["g_cgm_hi"]!
         parameters = p
         let tdd = q["tdd"]!
         profile = AdaptiveProfile(totalDailyDose: tdd,

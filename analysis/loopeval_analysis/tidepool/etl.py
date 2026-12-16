@@ -284,7 +284,21 @@ from . import cgm_streams as _cgm
 #  39  (b) twiist override durations are milliseconds (Loop's are seconds): divided by 1000 for origin
 #      com.dekaresearch.twiist. Read as seconds, each 1-h pre-meal / workout override ran until superseded, so a
 #      lowered target covered most of the month (p43: 984 h of target 82 in 720 h) and replay over-dosed ~2x (TIDEPOOL-227).
-DATA_VERSION = 39
+#  40  overrides as Loop held them before they ended (TIDEPOOL leak, algo D1 premise §4): every window was
+#      definite at its REALIZED end, so the forecast reverted ISF/basal/CR at an end Loop could not see for an
+#      indefinite preset or an early cancel. Now `indefinite` is set when the first upload had no duration, and an
+#      override that ended before its set duration carries `plannedEnd` (expectedDuration on the end-version, else the
+#      first upload's duration). The engine extends an active indefinite override across the horizon and an active
+#      early-ended one to plannedEnd; from the realized end on, the window is [start, end] as before.
+#  41  decision_times.csv collapses TWO-PHASE WRITES: one Loop cycle recorded twice a fraction of a second
+#      apart, the first row without a recommendation and the second with it. The replay steps at every
+#      recorded decision time, and the scored grid is one row per decision cycle, so both rows ran as cycles
+#      and the period was weighted twice -- up to 48% more samples than the window has five-minute slots on
+#      the worst donors. Pairs within 1 s are merged, keeping the later instant and any non-null field from
+#      either row. Episodic, not a donor or era property: 46 of 1,275 donor files above 1%, and 36 donors
+#      read more than twice as high inside a scored window as over their whole record, so screen in-window
+#      (TIDEPOOL-317).
+DATA_VERSION = 41
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -383,6 +397,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
     preset})."""
     q = (f"SELECT {_TMS} AS t_ms, "
          f"CAST(get_json_object(duration,'$.$numberInt') AS BIGINT) AS dur_s, "
+         f"CAST(get_json_object(expectedDuration,'$.$numberInt') AS BIGINT) AS exp_s, "
          f"overridePreset AS preset, "
          f"get_json_object(insulinSensitivityScaleFactor,'$.$numberDouble') AS isf_sf, "
          f"get_json_object(basalRateScaleFactor,'$.$numberDouble') AS basal_sf, "
@@ -413,10 +428,11 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
         _m = _fin(r.mod_ms); _c = _fin(r.crt_ms)
         # twiist uploads the duration in MILLISECONDS (a 1-h pre-meal override is 3600000), Loop in seconds:
         # read as seconds, every twiist override ran ~42 days, i.e. until superseded (v39).
-        _d = _fin(r.dur_s)
-        if _d is not None and getattr(r, "app", None) == TWIIST_ORIGIN:
-            _d = _d / 1000.0
-        ver = dict(t=t, dur=_d,
+        _d = _fin(r.dur_s); _x = _fin(getattr(r, "exp_s", None))
+        if getattr(r, "app", None) == TWIIST_ORIGIN:
+            _d = _d / 1000.0 if _d is not None else None
+            _x = _x / 1000.0 if _x is not None else None
+        ver = dict(t=t, dur=_d, exp=_x,
                    mod=int(_m) if _m is not None else None,
                    crt=int(_c) if _c is not None else None,
                    preset=r.preset,
@@ -434,7 +450,13 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             # not when this slider position began).
             best = max(vers, key=lambda v: (v["mod"] is not None, v["mod"] or 0))
             act = min((v["crt"] for v in vers if v["crt"] is not None), default=best["t"])
-            subs.append(dict(best, act=act))
+            # The duration Loop SET (v40): an early end re-uploads the record with the realized
+            # `duration` and the set one as `expectedDuration`; otherwise the first upload's
+            # `duration` is the set one, and null there means indefinite.
+            exps = [v["exp"] for v in vers if v["exp"] is not None]
+            first = min(vers, key=lambda v: (v["mod"] is None, v["mod"] or 0))
+            planned = max(exps) if exps else first["dur"]
+            subs.append(dict(best, act=act, planned=planned))
         subs.sort(key=lambda v: v["act"])
         subs[0]["act"] = subs[0]["t"]          # first version runs from the enactment instant
         evs.append(dict(t=subs[0]["t"], subs=subs))
@@ -473,7 +495,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             ivals.append((max(ev["t"], s_ms), end,
                           {"isf_sf": first["isf"], "basal_sf": first["basal"], "cr_sf": first["cr"],
                            "tgt_low": first["tlo"], "tgt_high": first["thi"], "preset": first["preset"],
-                           "enact": ev["t"], "act": ev["t"],
+                           "enact": ev["t"], "act": ev["t"], "planned": subs[-1]["planned"],
                            "batch": [{"isf_sf": v["isf"], "basal_sf": v["basal"], "cr_sf": v["cr"],
                                       "tgt_low": v["tlo"], "tgt_high": v["thi"], "preset": v["preset"]}
                                      for v in subs]},
@@ -488,7 +510,7 @@ def _overrides(user, s_ms, e_ms, e_win_ms):
             is_final = (j == len(ev["subs"]) - 1)
             ivals.append((st, en, {"isf_sf": sub["isf"], "basal_sf": sub["basal"], "cr_sf": sub["cr"],
                                    "tgt_low": sub["tlo"], "tgt_high": sub["thi"], "preset": sub["preset"],
-                                   "enact": ev["t"], "act": sub["act"]},
+                                   "enact": ev["t"], "act": sub["act"], "planned": sub["planned"]},
                           src if is_final else "sub"))
     return ivals
 
@@ -968,6 +990,71 @@ def _decision_times(user, s_ms, e_ms):
                         # bolusInProgress), so no dose and no temp change. Mostly the cycle a
                         # bolus-screen carb save triggers, milliseconds before the bolus.
                         bolus_in_progress=int(getattr(r, "bip", 0) or 0)))
+    return _merge_two_phase_decisions(out)
+
+
+# One Loop cycle is sometimes WRITTEN TWICE, a fraction of a second apart, in two phases: the
+# first row carries no recommendation and the second does. Measured on e324 (4,397 such pairs):
+# `mode` identical 100%, rec_rate and rec_dur identical 98.3%, rec_bolus 95.4%, and the
+# differences follow that null-then-value pattern. Separation median 246 ms, p95 742 ms; the
+# shortest separation between two GENUINELY distinct cycles on a clean donor is ~1.9 s (i091,
+# p5 of its sub-minute gaps), and Loop's own cycle interval is 5 min. So one second separates
+# the two populations with an order of magnitude of margin on either side -- the threshold is
+# read off that measurement, not chosen.
+#
+# Left in, the replay steps twice at one decision, because the scored grid is one row per
+# decision cycle: up to 48% more samples than the window has five-minute slots on the worst
+# donors, which over-weights those periods wherever samples are counted equally. It is
+# episodic rather than a donor trait -- an affected donor carries it for weeks and then stops,
+# and the affected weeks differ between donors -- so it cannot be screened by donor or by era,
+# only inside the window actually scored (2026-12-15, TIDEPOOL-317).
+#
+# The 1 s window is read off the measured separation, not chosen: the pairs sit at a median
+# 246 ms and a p95 of 742 ms, while the shortest genuinely distinct cycle gap on a clean donor
+# is about 1.9 s. Steps 1-10 s apart (2.7% of them) are deliberately left unmerged -- widening
+# the window to take those in would merge real double-cycles.
+#
+# THIS RULE KEEPS THE LATER ROW, AND IT DOES NOT GENERALIZE TO THE NIGHTSCOUT PATH, which
+# collapses its clusters keeping the FIRST row. Both are right, for opposite reasons. Here the
+# pair is null-then-value, so the second row carries the recommendation. There the cluster reads
+# decision -> enact write -> post-dose residual, so the first row is the one Loop dosed on and
+# the last is a `devicestatus` snapshot (see the devicestatus trap in AGENTS.md). Nightscout also
+# stores `created_at` only to the second, so sub-second pairs cannot exist on that path at all:
+# a sub-second screen there returns 0.000% by construction, which is a floor, not a result.
+# Anyone reconciling the two rules into agreement would silently replace a decision with a
+# residual on one path or the other (loopeval-adaptive, 2026-12-16; the mirror note is in that
+# path's run README).
+TWO_PHASE_WRITE_MS = 1000
+
+
+def _merge_two_phase_decisions(rows, window_ms=TWO_PHASE_WRITE_MS):
+    """Collapse decisions written within `window_ms` of each other into one cycle.
+
+    Keeps the LATER instant (the complete phase) and merges field-wise, preferring any
+    non-null value from either row, so a two-phase write cannot lose the recommendation
+    whichever phase recorded it. `no_dose_guard` is recomputed after the merge -- the first
+    phase looks like a guard cycle precisely because it has no recommendation yet, and
+    asserting that over a cycle that did recommend would be the same error as a mask record
+    that declares a policy it never observed. `bolus_in_progress` is OR'd: a warning in either
+    phase means a bolus was in flight.
+    """
+    out = []
+    for r in rows:
+        if out and r["t_ms"] - out[-1]["t_ms"] <= window_ms:
+            prev = out[-1]
+            merged = dict(r)
+            for k in ("rec_bolus", "rec_rate", "rec_dur_ms"):
+                if merged.get(k) is None:
+                    merged[k] = prev.get(k)
+            merged["bolus_in_progress"] = max(prev.get("bolus_in_progress", 0),
+                                              r.get("bolus_in_progress", 0))
+            # a merged cycle that recommended something was never a no-dose-guard cycle
+            merged["no_dose_guard"] = (max(prev.get("no_dose_guard", 0), r.get("no_dose_guard", 0))
+                                       if all(merged.get(k) is None for k in
+                                              ("rec_bolus", "rec_rate", "rec_dur_ms")) else 0)
+            out[-1] = merged
+        else:
+            out.append(r)
     return out
 
 
@@ -2284,7 +2371,16 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
         rev = n_versions[d["enact"]] > 1
         if rev:
             st, en = span[d["enact"]]
-        w = {"start": _iso(st), "end": _iso(en), "indefinite": False}
+        # As Loop held it before it ended (v40): an indefinite override has no end in the forecast, and one
+        # ended early (cancelled, or superseded) runs to its SET end. `end` stays the realized end, which the
+        # engine uses from that instant on.
+        planned = d.get("planned")
+        indef = planned is None
+        w = {"start": _iso(st), "end": _iso(en), "indefinite": indef}
+        if not indef:
+            pe = d["enact"] + int(planned * 1000)
+            if pe > en + 2000:
+                w["plannedEnd"] = _iso(pe)
         if rev:
             w["revisionKey"] = f"ov-{d['enact']}"
             w["visibleFrom"] = _iso(max(d["act"], st))

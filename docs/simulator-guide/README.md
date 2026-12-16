@@ -139,7 +139,7 @@ therapy-outcome questions. It is one of three *outcome* modes:
 
 | Mode | What it does | Answers |
 |---|---|---|
-| `evaluate` / `inspect` | Forecast replay: reconstructs Loop's predictions at historical timestamps, compares forecast curves to actual CGM. | Is the forecast biased? Where does the model diverge? |
+| `evaluate` | Forecast replay: reconstructs Loop's predictions at historical timestamps, compares forecast curves to actual CGM. | Is the forecast biased? Where does the model diverge? |
 | `bench` | A/B per-step dose-delta on the same observed trace. Fast; linearized counterfactual. | Quick diagnostic of dose deltas. *(Its TIR is **not** clinical evidence.)* |
 | **`simulate`** | **Closed-loop counterfactual replay** — runs a candidate algorithm forward as an independent BG trajectory. | **How would TIR / lows actually change?** |
 
@@ -148,11 +148,8 @@ faithful in the first place, which is the precondition for believing any outcome
 
 | Subcommand | What it checks |
 |---|---|
-| `forecast-match` | Decision-time forecast + dose at explicit field decision times, for bit-level comparison against `devicestatus` |
-| `dose-from-forecast` | Runs `insulinCorrection` + `recommendAutomaticDose` on a supplied forecast curve — isolates the dose logic from forecast generation |
 | `insulin-effect-check` · `carb-effect-check` · `dose-set-check` | Diff our per-component output against a deployed-Loop capture (JSONL from the instrumented-Loop rig) |
 | `dump-inputs` | Export per-cycle decision-time algorithm inputs as fixtures, to replay the identical inputs through an upstream LoopAlgorithm build |
-| `carb-cadence-probe` | Synthetic 1-min vs 5-min ICE cadence check for dynamic carb absorption |
 
 `simulate --decision-time-replay` (DTR) belongs to this family too: both arms see the identical
 real glucose/doses/carbs/settings at every step and emit a recommendation **without acting**, so
@@ -318,10 +315,8 @@ net-basal convention has important consequences for the fidelity model — see
 > `insulinModel`, derived from the `insulinType` stamped on it; a model handed in alongside a dose
 > list only sizes the lookback window. So changing the simulated body's pharmacodynamics means
 > **re-stamping the doses** on the plant path, which is what `--patient-insulin-model` does
-> ([§10](#10-egp-separation--the-controllerphysiology-decoupling)). This is also why
-> `--insulin-physical-peak` / `--insulin-physical-dia` never worked and are now deprecated: they
-> are passed beside the doses, so peak 75→150 with DIA 6→9 moves the counterfactual by 0.0001
-> mg/dL.
+> ([§10](#10-egp-separation--the-controllerphysiology-decoupling)). A model passed beside the doses
+> moves the counterfactual by about 0.0001 mg/dL (peak 75→150, DIA 6→9).
 
 ---
 

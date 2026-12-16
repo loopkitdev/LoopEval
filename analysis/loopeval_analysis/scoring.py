@@ -20,47 +20,108 @@ import numpy as np
 import pandas as pd
 
 
-# --- Magni risk index -------------------------------------------------------------------------
-# Magni et al., "Model Predictive Control of Type 1 Diabetes: An In Silico Trial" (JDST 2007).
-#     r(g) = 10 * f(g)^2,  f(g) = 3.5506 * [ (ln g)^0.8353 - 3.7932 ],  g in mg/dL
-# A single asymmetric risk scalar: one number that prices hypo and hyper on a common scale, so a
-# candidate does not have to be judged by trading two axes against each other.
+# --- Kovatchev blood-glucose risk: LBGI / HBGI ----------------------------------------------
+# Kovatchev et al., "Symmetrization of the blood glucose measurement scale and its applications"
+# (Diabetes Care 1997):  f(g) = 1.509 * [ (ln g)^1.084 - 5.381 ],  r(g) = 10 * f(g)^2,  g in mg/dL.
+# f is zero at 112.5 mg/dL and r(70) = r(180) = 7.8, so the scale's two halves meet the edges of
+# the 70-180 range at equal risk. LBGI is the mean of r over samples with f < 0 (0 elsewhere),
+# HBGI the same over f > 0; both are means over ALL samples, so they pool and bootstrap like a %.
+# Report them as two axes beside TIR and t<70. Never sum them into one ranking scalar (BGRI):
+# a sum lets lows be traded for highs (AGENTS.md: a win on one that costs the other is no win).
 #
-# MEASURED properties of these constants (verify_magni() below re-checks them at import-time cost
-# nothing; they are asserted in the tests rather than trusted from memory):
-#   * the minimum is at g = 138.9 mg/dL, NOT ~112 as the Kovatchev risk function's is. This is a
-#     real and consequential difference: r(100) = 5.67 exceeds r(180) = 3.47, so Magni scores a
-#     BG of 100 as RISKIER than 180. Anyone reading a Magni delta must know that the index prefers
-#     running higher than a TIR-centred view does.
-#   * it is hypo-weighted, which is why it suits this project: an equal excursion below the minimum
-#     costs 1.8x (+/-40 mg/dL), 2.6x (+/-60) and 3.7x (+/-80) more than the same excursion above.
-#   * reference values: r(40)=84.3, r(54)=48.0, r(70)=25.0, r(180)=3.5, r(250)=17.6, r(400)=56.3.
-#
-# Below 20 / above 600 mg/dL the CGM is clamped anyway; the input is clipped there so a floored 40
-# or a ceilinged 400 cannot produce a spurious spike (see AGENTS.md on interval censoring).
-MAGNI_MIN_BG = 138.9          # where r(g) = 0, measured not assumed
+# Input is clipped to the CGM reporting range 40-400 so a simulated low at 30 scores like the
+# field's floored 40 (the counterfactual is not floored; AGENTS.md traps).
+# Reference values: r(40) 36.4, r(54) 18.5, r(70) 7.8, r(100) 0.5, r(180) 7.7, r(250) 22.4, r(400) 57.0.
+RISK_ZERO_BG = 112.5
 
-def magni_risk(bg):
-    """Per-sample Magni risk. Accepts a scalar, ndarray or Series; returns the same shape."""
-    g = np.clip(np.asarray(bg, dtype=float), 20.0, 600.0)
-    f = 3.5506 * (np.log(g) ** 0.8353 - 3.7932)
+def bg_risk(bg):
+    """Per-sample (low_risk, high_risk), each >= 0 and at most one non-zero. Accepts scalar or array."""
+    g = np.clip(np.asarray(bg, dtype=float), 40.0, 400.0)
+    f = 1.509 * (np.log(g) ** 1.084 - 5.381)
     r = 10.0 * f * f
-    if isinstance(bg, pd.Series):
-        return pd.Series(r, index=bg.index, name="magni")
-    return r
+    return np.where(f < 0, r, 0.0), np.where(f > 0, r, 0.0)
 
 
-def verify_magni() -> dict:
-    """Re-derive the documented properties from the constants. Used by the tests and safe to call."""
-    g = np.arange(20.0, 600.01, 0.05)
-    r = magni_risk(g)
-    out = {"argmin_bg": float(g[r.argmin()]), "min_risk": float(r.min())}
-    for x in (40, 54, 70, 100, 180, 250, 400):
-        out[f"r{x}"] = float(magni_risk(x))
-    m = out["argmin_bg"]
-    for d in (40, 60, 80):
-        out[f"asym{d}"] = float(magni_risk(m - d) / magni_risk(m + d))
-    return out
+MASK_POLICY = "outages_only"
+"""The scoring mask in force (project, 2026-12-15, TIDEPOOL-304): exclude disruption windows from the
+donor's `disruptions.csv` and nothing else. In particular the reading before a CGM gap is KEPT - it is real
+measured data, and the only sample of the two around a gap we actually have; the gap itself already says
+what the next interval is worth. The mask must stay arm-independent and reproducible from files in the pool,
+which "outages plus a gap rule computed on the scored grid" is not: one run scored that way in 2026-12 took
+two agents a day and a fingerprint to identify, because the code that made it was gone (LESSONS 8).
+Stamp `mask_policy()` into every stats record you write, so a stored stat says what it masked.
+"""
+
+
+def _impl_tree() -> str:
+    """Which analysis tree this code was imported from, e.g. analysis-f7cf746e or a checkout path tail.
+    Jobs import a FROZEN copy (`LOOPEVAL_ANALYSIS`), so a policy change on main is inert in every replay
+    until someone re-freezes: two correct implementations can derive different policies honestly, and only
+    the tree says which one ran (review, 2026-12-15)."""
+    import os
+    here = os.path.abspath(__file__)
+    for part in here.split(os.sep):
+        if part.startswith("analysis-"):
+            return part
+    return os.sep.join(here.split(os.sep)[-4:-1])
+
+
+def build_exclusion(index: pd.DatetimeIndex,
+                    outages_csv: "str | None" = None,
+                    cgm_gaps: Sequence = (),
+                    post_hours: float = 0.0,
+                    note: str = "") -> "tuple[pd.Series, dict]":
+    """Build the exclusion mask AND the record that describes it, in one place.
+
+    Prefer this to calling `exclusion_mask` and `mask_policy` separately: those are two statements of the
+    same fact, and across a frozen analysis copy they drift - a caller that passes a gap list while
+    declaring `outages_only` emits a record that is worse than no record, because the next reader trusts
+    it. Here the record is an OBSERVATION of the mask built beside it: the policy name follows from the
+    arguments actually used, not from what the caller says it did.
+
+    Returns (mask, record). Read the outage file here rather than passing outages in, so the record can
+    name the file and its digest, and so a MISSING file is recorded as such instead of silently masking
+    nothing (LESSONS 7).
+    """
+    from loopeval_analysis.outage import read_outages_csv
+    outs = read_outages_csv(outages_csv) if outages_csv else []
+    gaps = list(cgm_gaps)
+    mask = exclusion_mask(idx := pd.DatetimeIndex(index), outs, gaps, post_hours=post_hours)
+    rec = mask_policy(outages_csv, post_hours=post_hours, cgm_gaps=bool(gaps), note=note)
+    rec["mask_impl"] = _impl_tree()
+    rec["mask_outages_n"] = len(outs)
+    rec["mask_cgm_gaps_n"] = len(gaps)
+    rec["mask_excluded"] = int(mask.sum())
+    rec["mask_steps"] = len(idx)
+    return mask, rec
+
+
+def mask_policy(outages_csv: "str | None" = None, post_hours: float = 0.0,
+                cgm_gaps: bool = False, note: str = "") -> dict:
+    """The record alone, for a caller that already holds the mask. Prefer `build_exclusion`, which builds
+    both together: called on its own, this DECLARES a policy rather than observing one, and a declaration
+    can outlive the call it describes (review, 2026-12-15). Cheap enough to call per replay."""
+    import hashlib, os
+    rec = {"mask_policy": MASK_POLICY, "mask_post_hours": float(post_hours), "mask_cgm_gaps": bool(cgm_gaps)}
+    if cgm_gaps or post_hours:
+        rec["mask_policy"] = "custom"
+        rec["mask_note"] = note or "departs from MASK_POLICY; say how, here"
+    elif note:
+        rec["mask_note"] = note
+    def _where(path):
+        """Pool-relative, e.g. ice_e35/full/e054/disruptions_v37.csv: names the pool AND the file, since two
+        beds under one label can mask from different files (rep has no _v37 copy; the broad pool does)."""
+        root = os.path.expanduser(os.environ.get("LOOPEVAL_HOME", "~/.loop-eval")) + os.sep
+        a = os.path.abspath(path)
+        return a[len(root):] if a.startswith(root) else a
+    if outages_csv and os.path.exists(outages_csv):
+        with open(outages_csv, "rb") as fh:
+            rec["mask_outages"] = _where(outages_csv)
+            rec["mask_outages_sha256"] = hashlib.sha256(fh.read()).hexdigest()[:16]
+    else:
+        rec["mask_outages"] = _where(outages_csv) if outages_csv else None
+        rec["mask_outages_sha256"] = None   # no file read: NOTHING was excluded (LESSONS 7)
+    return rec
 
 
 def exclusion_mask(index: pd.DatetimeIndex,
@@ -175,7 +236,7 @@ def score_counterfactual(trace_path: str,
 def outcome_stats(bg: pd.Series,
                   exclude: Optional[pd.Series] = None,
                   dt_min: float = 5.0) -> dict:
-    """TIR / time-in-band / AUC / mean on `bg`, dropping `exclude`==True samples."""
+    """TIR / time-in-band / AUC / mean / LBGI / HBGI on `bg`, dropping `exclude`==True samples."""
     bg = bg.dropna()
     if exclude is not None:
         keep = ~exclude.reindex(bg.index).fillna(False)
@@ -184,6 +245,7 @@ def outcome_stats(bg: pd.Series,
     if n == 0:
         return {}
     tp = lambda m: m.mean() * 100
+    lo, hi = bg_risk(bg.to_numpy())
     auc_below = lambda thr: ((thr - bg).clip(lower=0).sum() * dt_min) / 60.0
     auc_above = lambda thr: ((bg - thr).clip(lower=0).sum() * dt_min) / 60.0
     return {
@@ -193,6 +255,7 @@ def outcome_stats(bg: pd.Series,
         "t180": tp(bg > 180), "t250": tp(bg > 250),
         "auc70": auc_below(70), "auc54": auc_below(54), "auc180": auc_above(180),
         "mean": bg.mean(), "min": bg.min(), "std": bg.std(),
+        "lbgi": float(lo.mean()), "hbgi": float(hi.mean()),
     }
 
 

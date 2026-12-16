@@ -53,6 +53,7 @@ Our binary defaults to **class 2** (LoopAlgorithm standard). To reproduce **clas
 | IRC params: fork constant 2.0/60/180 vs Loop-main fixed (DIY Loop-main historically **5.0/90/240**; LoopKit-dev 2.0/60/180) | version-dependent — verify per period |
 | Momentum velocity cap (4.0 mg/dL/min) — present in our build; deployed Loop-main effectively uncapped | no flag yet (see Open items) |
 | RC `decayEffect`: continuous-quadratic (#33) → **step-by-step** (Loop-main pre-#33) | `--legacy-rc-decay` |
+| Momentum on a cycle with no new CGM reading: Loop main **holds** the momentum computed when the reading arrived; LoopAlgorithm `run()` and Loop next-dev end the window at the prediction start | default `held` (Loop main); `--momentum-window-end prediction-start` for next-dev / package (acts only with recorded decision times) |
 | GBAF | `--gbaf` (Loop's fixed defaults 110/200, 0.20/0.80) only if that user ran it |
 | Extra forecast terms (UAM/early-rise/ICE-boost/sensitive-mode) — class 3 only | leave off (default) |
 

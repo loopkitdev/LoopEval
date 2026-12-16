@@ -126,6 +126,9 @@ class PlantV3:
         # gain generated lows last twice the field's (insulin too strong where the person is defending a low) and the change in
         # t<70 after settings edits reads ~1.7x the field; 90 / 160 brings it to ~1.4x on five trainings (ice LESSONS 223, 225).
         self.gain_lo = float(os.environ.get("PATIENT_INSULIN_GAIN_BG_LO", "nan")); self.gain_hi = float(os.environ.get("PATIENT_INSULIN_GAIN_BG_HI", "nan"))
+        # PATIENT_INSULIN_GAIN_BG_POS=1: ramp only insulin above the typical rate; a cut or suspension keeps the full gain at
+        # every glucose. Ramping both sides weakened suspensions near a low and lengthened lows without carb entries (ice LESSONS 230, 232).
+        self.gain_pos = os.environ.get("PATIENT_INSULIN_GAIN_BG_POS") == "1"
         # PLANT_AUTO_AF=<f> (auto-bolus donors): the engine decides the automatic dose at a decision without that decision's
         # plant boluses, so a calculator bolus lands on top of ~f x the recommendation (handoff
         # 2026-10-15-simulator-plant-bolus-autodose). Until the engine orders them, ask for ratio - f so the step totals ~ratio x rec.
@@ -158,6 +161,20 @@ class PlantV3:
             g_ = to_grid(self.steps); mr_ = pd.read_parquet(ROOT / "meals" / f"{alias}.parquet")
             pu_ = reconstruct(g_.index, mr_, self.isf / (500 / self.tdd)) if len(mr_) else 0.0
             self.real_bg = pd.Series(g_.ice.to_numpy() - pu_, index=g_.index)
+        # PLANT_BG_FILE=<parquet> (diagnostic): background ICE read from an earlier run's log (bgice_draw, the value the model
+        # drew there; bgice if that column is absent) instead of drawn here. The open-loop counterpart of PLANT_REAL_BG: the
+        # same substitution with a generated series in place of the field's, so an arm pair differs only in the background's
+        # shape and not in how it answers this run's glucose. Steps the file does not cover keep the draw.
+        bf_ = os.environ.get("PLANT_BG_FILE")
+        if bf_:
+            b_ = pd.read_parquet(bf_)
+            if "alias" in b_:
+                b_ = b_[b_.alias == alias]
+            col = "bgice_draw" if "bgice_draw" in b_ else "bgice"
+            # on the same 5-min grid the field path uses, since that is what the lookup below asks for; a log can hold
+            # more than one sample in a slot (the engine's cycle and its CGM sample), and the first of them stands for it
+            self.real_bg = (pd.Series(b_[col].to_numpy(float), index=pd.DatetimeIndex(b_.t1).floor("5min"))
+                            .groupby(level=0).first().sort_index())
         # bgice_rho > 0: successive background-ICE draws share an AR(1) quantile (5-min coefficient). Independent draws are
         # near white (lag-5 autocorrelation 0.26-0.31, lag-10 ~0) where real background ICE is 0.48 / 0.19 (median of 41
         # donors), and integrated they made generated glucose 1.3-2.3x rougher than real CGM at 5 min
@@ -191,11 +208,19 @@ class PlantV3:
         ws = ck.get("calib_bwith_state")   # calibrate_bwith_state.py (LESSONS 122)
         self.bwith_state = (np.asarray(ws["bands"]), np.asarray(ws["trends"]), np.asarray(ws["offset"])) if ws else None
         mk = ck.get("calib_meal_kernel")   # closed-loop meal-response kernel after each meal bolus (calibrate_meal_kernel.py, LESSONS 111)
-        self.meal_kernel = np.asarray(mk["k"], float) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
+        # PLANT_MEAL_KERNEL_SCALE / _NEAR_LOW_SCALE / _BG_BAND_SCALE (diagnostic, default 1, 0 = off): the ablation
+        # switches the LESSONS 285 bisection needs, in the pattern of PLANT_LOW_KERNEL_SCALE above
+        self.meal_kernel = np.asarray(mk["k"], float) * float(os.environ.get("PLANT_MEAL_KERNEL_SCALE", "1")) if mk else None; self.mk_step = (mk or {}).get("step_min", 5); self.meal_bolus_t = []
         lk = ck.get("calib_low_kernel")   # closed-loop low-response kernel after each entry below 70 (calibrate_low_kernel.py, LESSONS 136)
         self.low_kernel = np.asarray(lk["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_SCALE", "1")) if lk else None
         self.lk_thr = float((lk or {}).get("thr", 70.0)); self.lk_ref = pd.Timedelta(minutes=(lk or {}).get("ref_min", 120))
         self.lk_t = None; self.lk_prev_bg = None
+        # calib_low_kernel_iob: an extra low-response kernel chosen at the entry below 70 by the insulin acting (by="effect": ISF x
+        # insulin activity, mg/dL/h) or by insulin on board (by="iob"); real people size their rescue to the insulin acting
+        # (calibrate_low_kernel_iob.py, ice LESSONS 236). PLANT_LOW_KERNEL_IOB=0 turns it off, _SCALE scales it.
+        lki = ck.get("calib_low_kernel_iob") if os.environ.get("PLANT_LOW_KERNEL_IOB", "1") != "0" else None
+        self.lki = (np.asarray(lki["edges"], float), np.asarray(lki["k"], float) * float(os.environ.get("PLANT_LOW_KERNEL_IOB_SCALE", "1"))) if lki else None
+        self.lki_row = None; self.lki_by = (lki or {}).get("by", "iob")   # by "effect": keyed on ISF x insulin activity at the crossing
         hk = ck.get("calib_high_kernel")   # the same after each crossing above 250 (calibrate_low_kernel.py HIGH=1)
         self.high_kernel = np.asarray(hk["k"], float) * float(os.environ.get("PLANT_HIGH_KERNEL_SCALE", "1")) if hk else None
         self.hk_thr = float((hk or {}).get("thr", 250.0)); self.hk_ref = pd.Timedelta(minutes=(hk or {}).get("ref_min", 120)); self.hk_t = None
@@ -226,6 +251,13 @@ class PlantV3:
             self.calib_band.update(ck["calib_band_person"][alias])
         cb = ck.get("calib_level_band", {})
         self.level_band = cb.get("_median") if self.drawn else cb.get(alias, cb.get("_median"))
+        # PLANT_HOUR_PERSON (ice LESSONS 241): per-person hour-of-day logit offsets for the meal / entry heads, so a person eats
+        # and logs at their own hours ({alias: {head: [24]}}, fit_hour.py); off when unset or the person is drawn
+        hp_ = os.environ.get("PLANT_HOUR_PERSON"); self.hour_person = (json.load(open(hp_)).get(alias) if (hp_ and not self.drawn) else None)
+        # PLANT_SIZE_HOUR (ice LESSONS 241): per-person meal-size-by-hour log offsets ({alias: [24]}, size_hour.py), applied to every
+        # pulse size; centered on the person's meal hours so their overall size (PLANT_SIZE_PERSON) is unchanged
+        sh_ = os.environ.get("PLANT_SIZE_HOUR"); self.size_hour = (json.load(open(sh_)).get(alias) if (sh_ and not self.drawn) else None)
+        self.hour_now = 12.0
         self.announce = float(os.environ.get("ANNOUNCE", "1")); self.rng_ann = np.random.default_rng(seed + 15485863)
         if self.drawn:
             with torch.no_grad():
@@ -266,16 +298,16 @@ class PlantV3:
             self.calib[k] = self.calib.get(k, 0.0) + float(b)
         # additive background-ICE offset (mg/dL/h) in the near-low state: heading low or BG < 70 (calibrate_state.py)
         cs = ck.get("calib_state", {})              # per person, shrunk to the pooled value, where fitted
-        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0)))
+        self.near_low_bgice = float(cs.get("near_low_bgice", 0.0) if self.drawn else cs.get("near_low_bgice_person", {}).get(alias, cs.get("near_low_bgice", 0.0))) * float(os.environ.get("PLANT_NEAR_LOW_SCALE", "1"))
         # meal-start logit offset per glucose band x 15-min trend cell (calibrate_meal_state.py); none unless fitted
-        ms = ck.get("calib_meal_state")
+        ms = None if os.environ.get("PLANT_NO_MEAL_STATE") == "1" else ck.get("calib_meal_state")   # off: LESSONS 273 test
         self.meal_state = (np.asarray(ms["bands"]), np.asarray(ms["trends"]), np.asarray(ms["offset"])) if ms else None
         # additive shift on the sampled log time-to-peak per glucose band at the start (calibrate_closed_peak.py); none unless fitted
         ps = ck.get("calib_peak_state")
         self.peak_state = (np.asarray(ps["bands"]), np.asarray(ps["shift"])) if ps else None
         # additive background-ICE offset (mg/dL/h) per glucose band of the input step (calibrate_closed_bg.py); none unless fitted
         bb = ck.get("calib_bg_band")
-        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"])) if bb else None
+        self.bg_band = (np.asarray(bb["bands"]), np.asarray(bb["offset"]) * float(os.environ.get("PLANT_BG_BAND_SCALE", "1"))) if bb else None
         self.t = None; self.running = None; self.h = None
         # rewarm_h > 0: every rewarm_h hours rebuild the GRU state from zero over the last 24 h of inputs, so
         # the network always runs with 24-48 h of memory as in training (a 29-day continuous state
@@ -334,6 +366,10 @@ class PlantV3:
             self.fs = (mpost + L @ torch.randn(2, generator=torch.Generator().manual_seed(int(self.seed_v4)))).tolist()
         self.xbuf = [torch.from_numpy(r)[None, None] for r in X[-WARMUP:]]
         self.t = hist.t1.iloc[-1]; self.bg = float(hist.bg1.iloc[-1]) - self.e     # reported = real CGM at start
+        # pull toward the person's level (LESSONS 277; earned's staged body): ICE += lo*(ref-bg) below ref, -hi*(bg-ref) above,
+        # 1/h; ref = mean field CGM before the rollout start (causal). PLANT_PULL_LO / _HI, 0 = off
+        self.pull_lo = float(os.environ.get("PLANT_PULL_LO", "0")); self.pull_hi = float(os.environ.get("PLANT_PULL_HI", "0"))
+        self.pull_ref = float(self.steps.bg1[self.steps.t1 <= self.t].mean()) if (self.pull_lo or self.pull_hi) else 0.0
         m_, s_ = params(mr.peak_h.to_numpy() + 2.5 / 60, mr.dur_h.to_numpy()) if len(mr) else ([], [])
         for i, r in enumerate(mr.itertuples()):
             if (t0 - r.onset) < pd.Timedelta(hours=12):
@@ -376,7 +412,7 @@ class PlantV3:
     def _x(self, t):
         r = self.steps.t1.searchsorted(t)
         row = self.steps.iloc[min(max(r, 1), len(self.steps)) - 1]
-        hour = (float(row.hour) + (t - row.t1).total_seconds() / 3600) % 24; dow = float(row.dow)
+        hour = (float(row.hour) + (t - row.t1).total_seconds() / 3600) % 24; dow = float(row.dow); self.hour_now = hour
         n3 = sum(1 for a in self.anchor_times if (t - a) < pd.Timedelta(hours=3))
         F = self.F
         x = np.zeros(len(F), np.float32)
@@ -440,12 +476,15 @@ class PlantV3:
             return dict(units=u_)
         return dict(ratio=float(np.clip(np.exp(float(s[f"{prefix}_lr"][0])), 0.0, 5.0)), units_alt=u_)
 
+    def _size_hour(self):
+        return float(np.exp(self.size_hour[int(self.hour_now) % 24])) if self.size_hour else 1.0
+
     def _draw_m(self, s, t, x):
         """v3m: a meal pulse, a carb entry and a manual bolus, each its own draw (all due now)."""
         if self.real_meals:
             return
         if bool(s["meal"][0]):
-            size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250))
+            size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250)) * self._size_hour()
             lpk = float(s["m_lpeak"][0])
             if self.peak_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:
                 lpk += float(self.peak_state[1][int(np.searchsorted(self.peak_state[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))])
@@ -475,7 +514,7 @@ class PlantV3:
                     g_e = float(np.clip(np.exp(float(s["e_lg"][0])), 1, 250)); sm = self.size_map
                     u_ = float(np.clip(np.interp(size / g_e, sm["gen"], sm["q"]), 0.01, 0.99))
                     size = float(np.clip(g_e * np.interp(u_, sm["q"], sm["field"]), 5, 250))
-                size = float(np.clip(size * self.size_person, 5, 250))   # per-person pulse / entry scale (build_size_person.py)
+                size = float(np.clip(size * self.size_person, 5, 250)) * self._size_hour()   # per-person pulse / entry scale (build_size_person.py)
                 peak = float(np.clip(np.exp(float(s["e_lpeak"][0])), 5 / 60, 4)); dur = float(np.clip(np.exp(float(s["e_ldur"][0])), 0.25, 10))
                 m, sd = params(peak, dur)
                 off_ = float(np.clip(np.expm1(float(s["e_off"][0])), 0, 120))
@@ -521,6 +560,9 @@ class PlantV3:
                 out, self.h = self.net(x, self.pid, self.h)
                 self.xbuf.append(x); self.xbuf = self.xbuf[-WARMUP:]; self.since_rewarm += dt_h
                 cb_ = {k: v[min(int(hour // 6), 3)] for k, v in self.calib_band.items()}   # by clock band (calibrate_band.py)
+                if self.hour_person:   # the person's own hours (PLANT_HOUR_PERSON)
+                    for k_, v_ in self.hour_person.items():
+                        cb_[k_] = cb_.get(k_, 0.0) + float(v_[int(hour) % 24])
                 if self.entry_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:   # entry head by glucose x trend (LESSONS 122)
                     eb_, et_, eo_ = self.entry_state
                     ii = int(np.searchsorted(eb_, float(x[0, -1, self.F["bg"]]) * 100, side="right")); jj = int(np.searchsorted(et_, float(x[0, -1, self.F["bg_trend"]]) * 2, side="right"))
@@ -547,7 +589,7 @@ class PlantV3:
             if self.v3m:
                 self._draw_m(s, t, x)
             elif bool(s["meal"][0]):
-                size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250))
+                size = float(np.clip(np.exp(float(s["m_lsize"][0])), 5, 250)) * self._size_hour()
                 lpk = float(s["m_lpeak"][0])
                 if self.peak_state is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5:
                     lpk += float(self.peak_state[1][int(np.searchsorted(self.peak_state[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))])
@@ -640,6 +682,7 @@ class PlantV3:
                       if self.bg_band is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5 else 0.0)
             if not self.bgband_after:
                 bgice += bb_off
+            bgice_draw = bgice * ICE_SCALE   # what the model drew here, before any substitution (PLANT_REAL_BG / PLANT_BG_FILE)
             if self.real_bg is not None:
                 k_ = self.real_bg.index.searchsorted(t.floor("5min"))
                 if k_ < len(self.real_bg) and self.real_bg.index[k_] == t.floor("5min") and np.isfinite(self.real_bg.iloc[k_]):
@@ -672,6 +715,8 @@ class PlantV3:
                 if (self.low_kernel is not None and self.lk_prev_bg is not None and bg_in < self.lk_thr <= self.lk_prev_bg
                         and (self.lk_t is None or t - self.lk_t >= self.lk_ref)):
                     self.lk_t = t
+                    if self.lki is not None:
+                        self.lki_row = self.lki[1][int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))]
                 if (self.high_kernel is not None and self.lk_prev_bg is not None and bg_in >= self.hk_thr > self.lk_prev_bg
                         and (self.hk_t is None or t - self.hk_t >= self.hk_ref)):
                     self.hk_t = t
@@ -684,14 +729,21 @@ class PlantV3:
                 i_ = int((t - self.lk_t).total_seconds() // 300)
                 if i_ < len(self.low_kernel):
                     bgice += float(self.low_kernel[i_]) / ICE_SCALE
+            if self.lki_row is not None and self.lk_t is not None:
+                i_ = int((t - self.lk_t).total_seconds() // 300)
+                if i_ < len(self.lki_row):
+                    bgice += float(self.lki_row[i_]) / ICE_SCALE
             # glucose effectiveness (GE_SG, from the checkpoint; PLANT_GE_SG overrides, 0 = off): the network drew the residual
             ge = 60.0 * self.ge_sg * self.bg if self.ge_sg else 0.0
             ice = bgice * ICE_SCALE + u + pulse - ge
+            if self.pull_lo or self.pull_hi:
+                d_ = self.pull_ref - self.bg
+                ice += self.pull_lo * d_ if d_ > 0 else self.pull_hi * d_
             mc = self.mc_amp * self.isf * self.act_typ * np.sin(2 * np.pi * (t.value / 8.64e13) / 28.0 + self.mc_phase) if self.mc_amp else 0.0
             ice += mc
             act = absorbed / dt_h
             g_ = self.ins_gain
-            if g_ != 1.0 and self.gain_lo == self.gain_lo:   # PATIENT_INSULIN_GAIN_BG_LO / _HI
+            if g_ != 1.0 and self.gain_lo == self.gain_lo and not (self.gain_pos and act <= self.act_typ):   # PATIENT_INSULIN_GAIN_BG_LO / _HI / _POS
                 g_ = 1.0 + (g_ - 1.0) * min(1.0, max(0.0, (self.bg - self.gain_lo) / (self.gain_hi - self.gain_lo)))
             if self.ins_gain != 1.0 and self.ins_gain_tau > 0:   # gain on the sustained part only (PATIENT_INSULIN_GAIN_TAU)
                 self.act_ema += (act - self.act_ema) * min(1.0, dt_h / self.ins_gain_tau)
@@ -724,7 +776,7 @@ class PlantV3:
             self.anchor_times = [a for a in self.anchor_times if (t - a) < pd.Timedelta(hours=3)]
             self.entries = [e for e in self.entries if (t - e[0]) < pd.Timedelta(hours=3)]
             self.bols = [b for b in self.bols if (t - b[0]) < pd.Timedelta(hours=3)]
-            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
+            self.log.append(dict(t1=t, dt=dt_h * 60, ice=ice, bgice=bgice * ICE_SCALE + u + mc - ge, bgice_draw=bgice_draw, ge=ge, pulse=pulse, slow=u, cycle=mc, bg1=self.bg + self.e + self.c, e=self.e, comp=self.c, comp_missing=self.c_miss,
                                  iob=self.ins.iob(t), ins_activity_uhr=absorbed / dt_h, hour=hour, dow=dow))
             self.t = t
             if len(self.log) % 288 == 0:
