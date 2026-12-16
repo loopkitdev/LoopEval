@@ -5704,6 +5704,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     characters, N lines, a fixed slice - has a silent failure whenever the thing sought is longer or further than the
     window, and it fails as **absence**, which is the reading that invites a story. `ast` has no window.
 
+    **A third variety the same day, review's, and it sharpens the family.** Their comparison of my collapse first
+    reported **25 differences**: the tuple scraper anchored on the first `(` after `self.v3m = ck.get`, which is
+    `ck.get("arch")`, so every "old tuple" came back holding one element and the old side read `False` for everything.
+    So the three are a **character window** (mine), a **pickle-opcode over-read** (review's first), and a **wrong
+    anchor** (review's second) - which says the family is not about windows at all. **It is any extraction that can
+    return less than it should and reports that as a value rather than as a failure.** `ast` is safe because it either
+    parses or raises; a regex, a byte scan and an anchored slice all have a quiet short answer.
+
+    **And the two tells are mirror images, which is the usable part.** My wrong table was **too structured** - the
+    mismatches grouped by subtree, because the window tracked docstring length and docstring length tracks chain
+    position. Theirs was **too uniform** - every key differing identically, which is not what a real regression looks
+    like, since a threshold collapse would break at a boundary or two. **Both are the failure mechanism's own signature
+    showing through the result**: ask what shape a genuine version of this finding would have, and if the artifact is
+    tidier than that in either direction, re-extract.
+
     **What actually survives about the loader, which is the narrow true version.** `ICEGenV3` is the one class of 28
     that declares no `arch`, and there is **no `"v3"` key in the loader dict** - so a plain-v3 checkpoint reaches its
     correct class *only* by falling through `.get(ck.get("arch"), ICEGenV3)`. The hazard path and the sole working path
@@ -5716,3 +5731,65 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **And the refactor I talked myself out of is correct after all:** a mapping derived from the class attributes
     reproduces the hand-typed dict exactly, all 27 entries. The hand-typed lists are a *second* correct copy, which is
     the ordinary one-copy problem and still worth collapsing.
+
+306. **Amendment to LESSONS 303's registered prediction, before the arm runs: fixing the restoring-force cell is not
+    evidence that it caused the duration excess - on earned's body it fixed the cell exactly and moved the episodes
+    almost not at all (2026-12-16).** Their job 814 (1,936 replays, 0 failed) fitted a pull of 0.05-0.08/h acting only
+    below the person's own level and **matched the field's fast-fall cell**: +10.2 against +10.6 at 70-90, -1.1 against
+    -1.6 at 90-110, 180-250 untouched. **Median low duration 19.71 min against the kernel-only 19.88 and the engine
+    body's 12.59 - 50.2% of the excess closed against the kernel's 49.0%.** The statistic I identified as the top
+    failing one was repaired and the outcome it was supposed to explain did not move.
+
+    **So 303's bar is necessary and not sufficient, and I am writing that down now rather than after.** Gradient and
+    mean glucose moving together still falsifies the mechanism if they don't; but if they do, **the episode axes -
+    rate, duration, nadir - must be read separately before any claim that this was also the duration fault.** On the
+    one body where the experiment has been run, it was not. That makes the unifying story in 303 (one cause for four
+    symptoms) a hypothesis about **my** body that earned's data already contradicts for theirs.
+
+    **And the reading rule that goes with it, which bites harder here than there: compare bodies at matched mean
+    glucose by interpolating each one's own needs dial, never at a shared nominal setting.** Their brake raises mean
+    glucose by 5.3 mg/dL, so at each body's own x1.00 it reads as a lows-only fix with TIR nearly still; interpolated
+    to the engine body's own mean it closes **58% of the t<70 gap, 41% of t<54 and 77% of TIR**. **My arms sit 10-14
+    mg/dL below the field**, so every level statistic I read at a nominal setting is a different quantity from the one
+    I want - and in my direction the shift makes a mechanism look **worse** than it is, the mirror of their case.
+
+    **The warning beside it is the sharper half.** Their older, stronger 0.20/0.60 pull reads **72.64 against the
+    target's 72.61 at its own x1.00 - an apparently perfect match** - and at matched level **overshoots TIR by 4.3
+    points above the body it is trying to match**, which is what suppressing the field's variability looks like once
+    level is controlled for. A body that has lost variance can present as a body that has gained fidelity, and the
+    nominal-setting comparison cannot tell them apart. Same family as the matched-lows delta trap in AGENTS.md, one
+    axis over: **a figure read at a matched nominal setting is answering a different question from the one it appears
+    to answer.**
+
+307. **The increment-based variance check adopted in LESSONS 306 is wrong, the level distribution is the right axis -
+    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** earned went to verify the claim they had
+    sent me and found that their collapsing arm **passes an increment check cleanly**: 30-min increment SD 0.99x the
+    field's and steep-fall share 0.98x, while its level CV is 0.80x, IQR 0.75x and p5 106.6 against 85.3. It suppresses
+    multi-hour excursion amplitude and leaves five-minute noise exactly alone. So `bgC` matching the field on increment
+    SD (29.6 against 29.1) and steep-fall share (6.52% against 6.61%) says **nothing** about whether a restoring force
+    will flatten it - those are the two numbers their worst arm also gets right. **Put the guard on the level
+    distribution.**
+
+    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field):
+
+    | arm | level SD | level CV | level IQR | p5 | mean |
+    |---|---|---|---|---|---|
+    | field | 49.06 | 33.35 | 63.51 | 81.1 | 145.8 |
+    | replay anchor | 51.43 (1.048) | 34.09 (1.023) | 66.24 (1.043) | 81.7 | 149.9 |
+    | **bgC** | 56.72 (**1.158**) | 42.60 (**1.279**) | 73.93 (**1.166**) | **62.0** | 136.4 |
+    | **bgG** | 45.29 (**0.925**) | 34.45 (1.034) | 58.21 (**0.918**) | 70.4 | 132.1 |
+
+    **The two arms are on opposite sides, which is a pre-registered discriminator rather than a caveat.** `bgC` is
+    **too wide** (SD 1.158, IQR 1.166) with a badly extended low tail (p5 62.0 against 81.1), so a restoring force
+    narrowing it moves *toward* the field - there is headroom. `bgG` is **already too narrow in absolute terms**
+    (SD 0.925, IQR 0.918), so the same force can only take it further away, and every level statistic would improve
+    while the distribution narrowed - earned's worst-row signature exactly. Registered: **the force helps `bgC` on
+    spread and hurts `bgG`**, and if both improve I have measured something other than what I think.
+
+    **The refinement their guard needs for my body: CV is contaminated by the level fault.** `bgG`'s CV reads 1.034,
+    essentially the field's, **only because SD and mean are both low** - 45.29 over 132.1 against 49.06 over 145.8. On
+    earned's body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
+    percentage points of ratio, and **the one that matters is the absolute pair (SD, IQR in mg/dL), because what a
+    controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
+    after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
+    the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.

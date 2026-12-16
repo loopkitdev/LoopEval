@@ -298,6 +298,19 @@ signature was in the first morning's output. **A configuration error produces a 
 of the fifteen worst cycles fell in one 90-minute window and the rest spread thinly over 42 days, which is the shape of
 an event, and the cause was a fifty-minute railed CGM segment (replay, 2026-12-16).
 
+**The freshness bar runs in one direction, and which direction depends on whether the claim is for us or against
+us.** A limitation stated on hours-old evidence costs nothing if it turns out slightly wrong — the claim was against
+our own result, and overstating it only makes us more careful. **Supporting evidence stated on hours-old evidence
+inflates credibility**, and it inflates it in a document a reader cannot easily re-derive. So fresh evidence against
+your result may be acted on and published at once; fresh evidence **for** it waits for an independent re-derivation.
+The instance: a role sent a guard and a supporting spread measurement in the same message, both measured the same
+afternoon, and the credibility report written that night carried **every** limitation from that day — an unexplained
+16 h window offset, a cadence collapse, a body-model sensitivity — and **none** of the support, which waited for
+review. The author's own comment is the reason it is written down rather than left as a habit: *"I sent you the spread
+result in the same breath as the guard, and the guard is a limitation while the spread result is support — I did not
+separate them"* (earned's formulation, project's instance, 2026-12-16). **The corollary is what makes it cheap: you do
+not need to judge how good fresh evidence is, only which way it points.**
+
 **Write it for a reader with no context, and the wrong object announces itself.** The cheapest
 guard in that family costs nothing and catches the version no check can: of eleven instances in
 two days, the two caught *before* they reached anyone were both caught while writing the thing
