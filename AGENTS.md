@@ -323,6 +323,16 @@ result in the same breath as the guard, and the guard is a limitation while the 
 separate them"* (earned's formulation, project's instance, 2026-12-16). **The corollary is what makes it cheap: you do
 not need to judge how good fresh evidence is, only which way it points.**
 
+**And what satisfies the waiting is a re-derivation, not a second opinion: a second pair of eyes on a
+construction agrees about what the code does; it does not count the pool again.** A role reconciled a control
+pool, a second role read the construction and agreed, and the *first* role argued the hold should stand —
+because every figure in the table was still its own, computed once, and "the control pool is reconciled" is
+earned by **someone else's count of the same pool**, which nobody had run. The two kinds of confirmation are
+easy to swap because both arrive as another role saying yes. The test that separates them: **did the second
+party produce a number, or assent to one?** Pair it with the cheapness check — where the document claims nothing
+on the point yet, waiting costs zero, which is the condition that makes holding easy rather than virtuous (eda,
+2026-12-16).
+
 **Write it for a reader with no context, and the wrong object announces itself.** The cheapest
 guard in that family costs nothing and catches the version no check can: of eleven instances in
 two days, the two caught *before* they reached anyone were both caught while writing the thing
