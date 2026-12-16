@@ -71,6 +71,17 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   current temp through it into `Decimal`, so values sat just under rounding boundaries and SMBs floored one 0.1 U step
   low (one user, 13 days: 144.6 U on the Mac vs 157.6 U on the box). Fixed in `d6d961f8` (OpenAPSSwift `d04b036`;
   run `git submodule update` after merging): Mac and Linux oref now agree. Loop was never affected.
+  **oref also costs 8–21× a Loop arm per replay, and the cause is known — don't re-profile it.** The hot leaf is
+  Foundation `Decimal` BCD arithmetic in OpenAPSSwift: `jsRounded()` → `_NSDecimalRound` → `NSDecimal._divide(by:)`,
+  under `IobHistory.extractTempBoluses`, `IobCalculation.iobTotal` and `MealCob.calculateCarbAbsorption`. It is not
+  the JSON marshalling and not determine-basal's logic — it is the price of mirroring oref's JavaScript rounding
+  semantics in `Decimal` rather than `Double`, paid per pump-history event per cycle, which is also why the cost is
+  flat per cycle (the 24 h event window does not grow with the run). Measured sublinear on a second bed: 127/269/563/
+  832 s for 1/2/4/8 days, per-cycle 1.37 → 0.41 s, no superlinear term. **Leave it alone.** Making it cheaper means
+  deciding which divides are load-bearing for fidelity, in a dosing adapter whose whole value is reproducing what
+  Trio would have done. A 21× cost that is uniform and understood beats a 5× cost whose fidelity nobody can vouch
+  for; if it is ever revisited the honest framing is "we traded oref fidelity for speed", not "we optimized the
+  adapter" (replay, 2026-12-16).
   Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
@@ -104,8 +115,39 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   replay at each arm-point first and sum; ten minutes of measurement prices the job honestly. The failure this
   prevents: C75's broad sweep (job 796) was estimated at 14 h from job 792's measured 4,011 replays/h on the same bed
   half an hour earlier, which was sound arithmetic over the wrong unit. Five of its twenty-one arm-points were oref,
-  costing 10–15× the Loop arms at the bottom of the oref dial and hours each at the top; the job ran at 370/h and was
-  stopped at 9.8 % after a day. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  which costs **8.2× a `B` arm and 21× a `pure` arm per replay** (measured under one flat load window, 2026-12-16:
+  19 s / 49 s / 404 s), uniform across its own dial to within 1.1× and across donors to within 2.0×; the job ran at
+  370/h and was stopped at 9.8 % after a day. **No arm was pathological and nothing in the engine was sick** — the
+  four-hour replays first reported were the job's own 188-way saturation, and the box runs ~5× less efficiently per
+  replay at full occupancy than at low load, which is the third quantity that has to be in the arithmetic. A mixed
+  sweep at PAR 188 is not the same machine as a uniform one. **So a per-replay figure means nothing without the
+  load window beside it**: the same person doing identical work measured 443 s solo under load 285, 229 s four-up
+  under lighter load, and ~3,100 s implied inside a 192-way saturated arm — a 13× spread with the first two
+  *inverted*. Record the window, as the 19/49/404 s above do (1-min load 2.69 → 3.15 throughout), rather than
+  asserting it. **Concurrency is not the variable; total box load is** — the inverted pair is the proof, not the
+  spread: solo-under-load was *slower* than four-up-under-light-load, which no account where parallelism is the knob
+  can produce. **And saturation amplifies a cost difference rather than compressing it.** At full occupancy the box
+  is ~2× oversubscribed (engine and plant are separate processes), so the heavier job queues proportionally longer:
+  oref's growth across its own needs dial measured **1.55× under saturation against ≤1.29× under a recorded window**
+  on the additive bed, and ≤1.15× on twelve donors — one small effect with a ~1.4× queueing multiplier on top. The
+  tempting opposite reasoning — that load draining as cheap arms finish *compresses* the measured growth, so a
+  saturated figure is an underestimate — was argued and then falsified by the controlled measurement coming in lower.
+  **So a dial or arm comparison must run its endpoints concurrently inside one recorded window**, with the cheap arm
+  looped for the expensive arm's full duration so its mean covers the same window rather than its first tenth; a
+  single paired start does not suffice when the arms finish at different times. And do not reach for the comforting
+  version of this — a ratio does **not** reliably cancel
+  contention: it cancels only when both sides sample the same window, which is precisely what fails in the case
+  you are trying to rescue. The first oref figure was a *censored* lower bound (">900 s, cut at a timeout") taken
+  inside a saturated job while its Loop comparators ran outside one; it was actionable because it was off by enough
+  to act on regardless, not because the ratio was sound. At a true ratio of 2× the same contention would have
+  manufactured it from nothing (trio, 2026-12-16).
+- **Deriving one job from another copies its assumptions, not just its commands.** Job 803 was built from 802 by
+  substitution and silently inherited `MASK=v37 stats_mask.py` and `KEEP_BG=1`, neither of which belongs on the rep
+  bed — rep's masks are applied at replay time through `--outages-csv disruptions.csv`, so there was nothing to
+  re-mask afterwards. Caught by its author before submission by diffing the derived job against the one it replaces
+  until the only difference was the command list. **This is the same inheritance error as pricing a mixed sweep from
+  a uniform sweep's throughput, one layer down**: the thing carried over is invisible because it was never written
+  down as a choice (algo, 2026-12-16). **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
   as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
   pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
