@@ -4844,3 +4844,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **The habit to fix, since the mechanism was asserted three times and checked once.** A claim about why a number
     came out that way is a claim about a code path, and the code path is cheaper to read than the number was to
     produce. Read it first. Two of the three wrong versions would have been caught by `grep low_kernel plant_v3.py`.
+
+    **The check for 282's third branch, named before it is needed (2026-12-16).** If 801's arm C stays near t<70 12,
+    the first thing to separate is **saturation of the low response, not its absence**. `calib_low_kernel` fires on a
+    crossing below a 70 mg/dL threshold with a **120-minute refractory** (`plant_v3.py:214`) and was calibrated on the
+    field's rate of entries below 70 (LESSONS 136). Arm C produces 23.8 sub-54 episodes a window against the field's
+    5.5, so a large share of its crossings fall inside a previous firing's refractory and get no defense at all -
+    which reads as a weak or missing low response while the mechanism works exactly as specified. Measurable from the
+    logs already in hand: crossings below 70 per window, and the fraction falling within 120 minutes of the previous
+    one. Not run yet, deliberately: if arm C's t<70 falls toward the anchor then the frozen meal stream was the
+    artifact and this is moot. **The general form is worth more than the instance: any defense calibrated on a rate
+    and gated by a refractory will silently under-defend an arm that exceeds the rate it was fitted on, and the
+    failure presents as the defense being wrong rather than as the arm being out of the range it was fitted for.**
