@@ -52,6 +52,17 @@ unless a range over trainings 0–4 is given). "Mealtime refit" = per-person mea
 | Overnight background need | Background 00–06 as a daily rate, U/day | 17 | 13 | 14 | field ± 10% |
 | ICE follows insulin | Instrumented slope of hourly ICE on scheduled-insulin change (`ice_iv.py`) | 0.65 [0.37, 0.88] all edits; 0.58 shape-only | 0.78 | — | inside the field's interval |
 
+
+**Per donor, not only the median (2026-12-16).** The goal's own rule is that the worst donor is reported beside the
+pooled figure, and on this row the median hides most of the gap. Against each person's own odd-vs-even-day repeat —
+the ceiling available at this much data — the base recipe reaches within 0.1 of that repeat for **36%** of people on
+total need, 42% on background and 25% on meal need; **3% / 7% / 5%** of people get the hour shape *wrong-signed*
+(the generator's busiest hours are their quietest). Worst donor: total −0.22, background −0.73, meal −0.27. The
+earlier recipe was worse on every one of them (14% / 31% / 7% reaching the repeat, 11% / 11% / 18% wrong-signed,
+worst −0.70 / −0.76 / −0.59), so the mealtime refit moved the whole distribution and not only its middle. Field
+self-repeat for reference: median 0.84 / 0.74 / 0.77, p10 0.56 / 0.37 / 0.52, and no person below zero on total or
+meal need. (`need_score.py`, 268 people with both sides.)
+
 ## Tier 2: behavior
 
 Same labeler (21b2c3c, no entries or boluses) on field and generated ICE, field full record.
