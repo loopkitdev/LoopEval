@@ -58,12 +58,37 @@ intervention that moves TIR twenty points. Small, reversed, self-cancelling chan
 of someone experimenting with a setting, and the scoreboard currently charges the whole subsequent
 change in outcome to that experiment.
 
+## Nine against replay's ten: mine is the one that dropped, silently
+
+Replay ran the diff on local files and both definitions return **the same ten events**, all ten with
+exactly 0.0000 movement in CR, basal and ISF — not inside tolerance, zero, so the tolerance does no
+work and neither of my near-miss events is among them. The tenth event is **in** my held-out lists and
+drops downstream: its donor has **no twin template** in either template set, and the arm driver filters
+events to aliases that have one (`arm4.py`: `E = E[E.alias.isin(T.alias)]`) **without reporting what it
+removed**. So my "9 of 126" silently omitted a held-out target-only event rather than scoring it.
+
+Same family as the `AGENTS.md` check above: the number I quoted described events that *reached* the
+scorer, and I read it as describing events that *qualified*.
+
 ## What this does to the two candidates
 
 The original handoff left two: the event label is incomplete (something else in therapy moved), or the
 pre window is unrepresentative (mean reversion from a low baseline).
 
-**My lean is the pre window, first.** Reversed 10 mg/dL nudges are weak interventions, and a weak
+**Replay's diff narrows the first candidate rather than removing it, and its boundary is worth quoting
+exactly: "no other lever moved at the edit instant" is not "no other lever moved inside the scored
+window."** The competitor to the pre-window candidate can therefore no longer be "the label named the
+wrong lever"; it has to be a second edit inside the window, or a change not in the record at all. That
+is what TIDEPOOL-329 tests.
+
+**An open possibility that was invisible from inside the therapy framing, and it is replay's to test,
+not mine to assert:** the tenth event's donor is the one whose CGM carries a duplication signature at
+31.7% of readings. A duplicated sensor stream is a candidate for an unrepresentative pre window that
+has nothing to do with therapy at all. Replay is screening all ten under TIDEPOOL-329; if more than one
+of the ten carries it, the pre-window lean below may be right for a measurement reason rather than a
+physiological one. Note the coincidence in my own pipeline: that same donor is the event mine dropped.
+
+**My lean is still the pre window, first.** Reversed 10 mg/dL nudges are weak interventions, and a weak
 intervention followed by a large outcome change is the shape mean reversion makes. This is a lean, not
 the answer: the per-era therapy audit decides it, and it belongs to replay, which owns the ETL and can
 read therapy eras directly. **If that audit comes back empty, the pre window is the surviving
