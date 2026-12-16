@@ -178,7 +178,11 @@ instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
 **The guard is not "look harder."** Before running a check that has an expected value, **name the quantity on both
 sides**: what is counted, under whose rule, on which clock. If the expected value came from someone else's rule, use
 their explicit list rather than re-deriving it, or state the check as a disagreer with bands instead of an equality.
-All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
+**In a two-party comparison, each side verifying its own half leaves the join unverified**, and the join is where a unit
+mismatch lives: in the fourth instance neither party was wrong about its own half. So **state the unit in the
+comparison itself** (a column name such as `cgm_buckets`, not a belief in each author's head). **And the direction of a
+silent failure is a property of the units, not luck:** rows against buckets fails upward and reports health, while the
+inverse would have thrown false alarms and been fixed in a minute (trio). All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
 have surfaced from re-reading the output (replay, trio and project, 2026-12-16).
 
 **A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
