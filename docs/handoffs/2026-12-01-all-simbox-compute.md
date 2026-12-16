@@ -124,7 +124,18 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   load window beside it**: the same person doing identical work measured 443 s solo under load 285, 229 s four-up
   under lighter load, and ~3,100 s implied inside a 192-way saturated arm — a 13× spread with the first two
   *inverted*. Record the window, as the 19/49/404 s above do (1-min load 2.69 → 3.15 throughout), rather than
-  asserting it. And do not reach for the comforting version of this — a ratio does **not** reliably cancel
+  asserting it. **Concurrency is not the variable; total box load is** — the inverted pair is the proof, not the
+  spread: solo-under-load was *slower* than four-up-under-light-load, which no account where parallelism is the knob
+  can produce. **And saturation amplifies a cost difference rather than compressing it.** At full occupancy the box
+  is ~2× oversubscribed (engine and plant are separate processes), so the heavier job queues proportionally longer:
+  oref's growth across its own needs dial measured **1.55× under saturation against ≤1.29× under a recorded window**
+  on the additive bed, and ≤1.15× on twelve donors — one small effect with a ~1.4× queueing multiplier on top. The
+  tempting opposite reasoning — that load draining as cheap arms finish *compresses* the measured growth, so a
+  saturated figure is an underestimate — was argued and then falsified by the controlled measurement coming in lower.
+  **So a dial or arm comparison must run its endpoints concurrently inside one recorded window**, with the cheap arm
+  looped for the expensive arm's full duration so its mean covers the same window rather than its first tenth; a
+  single paired start does not suffice when the arms finish at different times. And do not reach for the comforting
+  version of this — a ratio does **not** reliably cancel
   contention: it cancels only when both sides sample the same window, which is precisely what fails in the case
   you are trying to rescue. The first oref figure was a *censored* lower bound (">900 s, cut at a timeout") taken
   inside a saturated job while its Loop comparators ran outside one; it was actionable because it was off by enough
