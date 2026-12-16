@@ -632,4 +632,13 @@ causal test — move `basal_uh`, the input the gradient is keyed to, and see whe
   6.113 deduplicated**. g014's `band_k` is unaffected anyway, but by the **clip**, not the snap: `min(1, 6.7/sigma5)`
   returns 1.0 from either value. The reason I gave was wrong and the margin is thin — 6.113 is within 9.6 % of the clip,
   so a donor slightly more variable than g014 takes a real band_k error from duplication while this one does not.
-  The exposure to carry: **donors whose true sigma5 straddles 6.7**. Found by replay (TIDEPOOL-321), measured here.
+  **Fixed in the function rather than left as a screen** (replay, main `2302de52`): `sigma5` now thins to >= 240 s,
+  which is what the engine's live `sigma5` always did. So the real finding is not the deflation — it is that **two
+  implementations of one quantity disagreed on exactly the donors it matters for and agreed on every other one**, and
+  the Python docstring's "as the engine computes it" was false on precisely those. Comparing the two on a normal bed
+  would have shown them agreeing; the duplicated donor is only how the divergence became visible. Re-derived across my
+  nine scored testers under the fix: **eight identical, g002 moves band_k 0.825 -> 0.822** (and g002 is unplaceable
+  above the dial, so it changes nothing twice over). The thinning moves sigma5 **both ways** — up on g014 (+0.256) and
+  three others, down on five, because it also drops genuine sub-240-s readings on a fast CGM, **which the engine drops
+  too**: a version that removed only the near-identical pairs would look cleaner and be further from the quantity
+  `band_k` is meant to describe. Found by replay (TIDEPOOL-321), measured here, fixed there.
