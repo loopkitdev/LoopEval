@@ -167,6 +167,14 @@ instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
   which stores schedules already expanded across the whole window with no upload time, answers **yes for all 27**. The
   quantity that answers it is a content-changing settings era, and even that needs two exclusions: on one donor the
   naive version found four changes, **two of them a DST pump-clock shift and one a window-truncated first day**.
+  **That rule was withdrawn, and what replaced it draws the line worth keeping: an unobserved *change* is ambiguous,
+  an unobserved *period* is not.** "No settings-era change inside the window" has two causes the record cannot
+  separate — didn't retune, or retuned without uploading — so it cannot carry an exclusion. "No settings era covers
+  this window at all" has one meaning and is decidable from the export, and on the same cohort it excluded **10 of 12
+  donors with zero days of therapy coverage over the window their Loop arm is the baseline for** (0/96, 0/38, 0/39,
+  0/84, 0/72 …), where all 13 of the replayable donors cover theirs. Same file, same cohort, opposite epistemic
+  status. **Before resting an exclusion on an absence, say whether the thing absent is a change or a record** (trio,
+  2026-12-16).
 - **An expected value nobody can re-derive.** A recomputed day count was to be compared with the same 3,416, which also
   requires **≥ 20 dosing records of one app with the other absent and ≥ 202 of 288 CGM buckets**. No export reproduces
   that rule. The fix is to check against the **explicit list**, day for day.
@@ -238,6 +246,16 @@ divergence, in a file it had patched itself that morning — while the plant's l
 time, added to `bgice` and firing on the arm's own BG after the substitution. `grep low_kernel plant_v3.py` would
 have caught both, in less time than either explanation took to write.) The line without the instance reads as
 advice; with it, as a diagnosis.
+
+**The limit on that, which is a different use of the same code: reading the source explains a number you have and
+predicts a behaviour you have not observed badly — so to learn what a system does with a missing input, remove the
+input.** Emptying each of an export's twelve files in turn, one two-day replay each, found three defects, and the
+author reports four of the twelve behaved otherwise than they would have predicted from the source. The one that
+makes the case is the one no reader of a number could have found: **an empty `glucose.json` turned a 357-step window
+into zero steps and exited 0, with no notice and an empty `provenanceWarnings`** — every prediction gone and nothing
+anywhere to say why. The other two were both found by someone noticing an odd number downstream; this one produced
+no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
+input is absent**, which is the state no normal run is in (replay, 2026-12-16).
 
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
@@ -607,14 +625,21 @@ disturbances.
   the time below 70 (4.31 against 1.97) and 7× the time below 54 (2.35 against 0.34)**, at **+2.34 t<70** per person
   and lower TIR for **88 %** of people. The hazard is that the criterion *passes*: an arm sitting on the centre
   satisfies it, and **its passing reads as "levels are readable here", so a low-side level gets quoted with this
-  clause cited in support.** The per-person correlation is what makes it a rule rather than one plant's property —
-  **+0.64, +0.62 and −0.70 signed across three measurements on unrelated bodies and substrates.** **Two limits travel
-  with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
+  clause cited in support.** **The claim is sufficiency, not impossibility: a matched centre does not admit a low-side
+  level, and does not forbid one either — a faithful body matches both.** A replay anchor at |Δmean| < 1 (n = 90) sits
+  at Δt<70 **+0.22 (1.07×)** with an essentially intact tail, so a matched centre is no verdict against the tail; it is
+  simply silent, and the tail has to be checked on its own. **Do not cite the divergence-versus-excess-lows
+  correlations in support of this** (+0.64, +0.62, −0.70): they are measured on arms that have *actually diverged*, and
+  at near-zero divergence the same correlation is **−0.05**, because the absolute value mixes running-high and
+  running-low arms, which act oppositely. Those numbers support the admission criterion above; the counterexample
+  here is what supports this clause, and it stands on the 86-donor case rather than on any correlation. **Three limits
+  travel with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
   other runs its low-response trigger), so the **magnitude is an upper bound on what a missing defense costs**, not an
   isolated measurement of it. And the legs cover slightly different instants by nature, so everything above is on the
   shared-step intersection; scoring each leg on its own samples moved TIR by 1.6. The aggregation does not carry it:
-  sample-weighting instead of per-person averaging gives 2.3× and 7.7× (earned and ice, 2026-12-16, re-derived from
-  `paired.csv` by project).
+  sample-weighting instead of per-person averaging gives 2.3× and 7.7×. And the broken-tail-at-matched-centre cell in
+  the other body's data is **n = 8** against that anchor's n = 90, so the 86-donor case leads and the other
+  corroborates (earned and ice, 2026-12-16, re-derived from `paired.csv` by project).
 
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely

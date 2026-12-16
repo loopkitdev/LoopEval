@@ -5160,3 +5160,214 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     floor exceeded its signal, with the sharper edge that **this one reported success.** The others returned a wrong
     number; this returned no number and called it done. A run that finishes in one second against a 60-minute estimate
     is the free signal in the queue's own metadata, and nothing was watching it.
+
+    **Addendum, written after the fix failed the same way (808).** The check above says "diff the pool root", and that
+    is the check I wrote, and **it would not have caught the next round.** 808 cleared the import, ran all five arms to
+    completion and produced nothing from the four model arms: `ice_e35` on the box had no `meals/` directory at all,
+    and `meals/` is not a root file. The anchor arm, which ignores the checkpoint, returned its full 355 windows - so
+    the job half-worked and took three minutes rather than one second, and the output-count guard reported FAILED
+    correctly, which is the one thing that went right. **A pool is a tree, not a steps/ directory plus some files**, and
+    the check has to compare `steps`, `meals` and `full` as well as the root: `ls -1 $POOL/$d | wc -l` against the
+    reference pool for each. 809 does that as a pre-flight and refuses to start, so a fourth round costs a second
+    rather than the box.
+
+    This is the one-direction-correction pattern from AGENTS.md arriving on my own work: **the correction moved the
+    check in the right direction and not far enough**, and nothing in 805's failure hinted that the next gap would be a
+    directory rather than a file. The provenance note made it worse by reading as reassurance -
+    `ice_e35/MEALS_LABELER.txt` says "built from v35 2026-12-10" and was synced while the 477 tables it describes were
+    not, so **the pool carried a true statement about a build that was not present on that host.** A note that travels
+    independently of the thing it documents is a liability; it is the reason I stopped looking.
+
+    One thing this did settle cleanly: both pools' meals are built by the same **pinned** labeller (`21b2c3c`,
+    preserved as `_meals_21b2c3c.py`), not by today's `meals.py`. Had they not been pinned, rebuilding e35's tables
+    would have changed the pool *and* the labeller, and the registered v32-vs-v35 comparison could not have attributed
+    a difference to either. Pinning the labeller is what kept a three-round plumbing failure from also being a
+    confound (see LESSONS 289 for the same file's other edge: `LABEL_ALL=1` would relabel all 206 pilot donors).
+
+    **The free signal nobody was reading, in both rounds:** `est_min` is 60 and the runs took **1 second** and **3
+    minutes**. The queue's own metadata holds the expected duration beside the actual one, and a job finishing at a
+    small fraction of its estimate has very likely done nothing. That comparison is cheaper than any of the guards
+    above and it would have caught both rounds without knowing anything about pools.
+
+292. **The low kernel's exit behavior, and the +0.64 divergence statistic's missing condition (2026-12-16).** earned
+    replicated the mean-divergence statistic on a different body (+0.62 against my +0.64) and found a case the
+    AGENTS.md clause does not cover: two bodies agreeing on mean glucose to **0.03 mg/dL** with the plant still at
+    2.2x the time below 70 and 7x below 54 - a right centre and a wrong tail, where the clause's admission test
+    *passes*. Their proposed mechanism was that a kernel fitted on the mean ICE after the field's downward crossings
+    smears a depth-scaled response and so under-delivers at the nadir.
+
+    **Measured on 20,991 field crossings of 70 across 160 donors, with the kernel's own 120-min refractory: the
+    depth-scaling is not there.** Mean ICE over the following 3 h by eventual nadir - `<45` 75.8, `45-54` 81.9,
+    `54-61` 81.2, `61-70` 77.7, **corr(nadir, mean ICE) = -0.00**. The peak scales mildly and in their direction
+    (307.8 against 255.0, corr -0.19), so the effect lives in the peak and not the integral. A mean kernel is not
+    mis-specified by depth.
+
+    **What must not be compared, and I nearly did.** The kernel's peak is +39.4 mg/dL/h and its net is **+15.0 mg/dL
+    over 3 h**, against the field's ~80 mg/dL/h mean above - and those cannot be set side by side. The kernel is an
+    *increment* added to the generator's own ICE; the field number is a *level* containing EGP, carbs and insulin
+    effects together. "15 against 80" would read as a five-fold under-delivery and would be the
+    recommendation-versus-delivery error in another costume. The honest version needs the field's post-crossing
+    *excess* over a matched non-crossing baseline, which is what the kernel was fitted on.
+
+    **Two structural features are better candidates than magnitude.** The kernel goes **negative after ~65 min**
+    (-7.7 to -15.8 mg/dL/h), pulling back down late in an episode; and its **120-min refractory gives a second low
+    inside two hours no defense at all**, while in the field **37.3% of sub-70 onsets (27.8% person-weighted) fall
+    within 120 min of the previous one.** If generated lows cluster as much as the field's, a quarter or more are
+    undefended by construction - a named mechanism for "enters at the field's rate and cannot climb out", and it sits
+    in my file rather than theirs.
+
+    **The condition my own statistic was published without.** For the replay anchor, corr(|dmean|, excess t<70) is
+    **-0.05**, against +0.58 and +0.49 for the two model arms, while the anchor's *signed* correlation is -0.42. The
+    anchor mostly runs HIGHER than the field (+3.96 mean), so the absolute value mixes two directions that act
+    oppositely and the magnitude form collapses. **+0.64 is a property of arms that have actually diverged, not of
+    bodies in general**, and it should never be quoted without that condition.
+
+    **And both of earned's cases are in my data, which bounds the clause better than either alone.** Per person at
+    |dmean| < 1: the **replay anchor** (n=90) runs dTIR -0.33, dt<70 +0.22 (1.07x), dt<54 +0.13 (**1.25x**) - a
+    matched centre with an intact tail; the **field-background arm** (n=8) runs dt<70 +4.91 (2.01x), dt<54 +3.28
+    (**6.35x**) - a matched centre with a broken one. So the clause's line is about **sufficiency, not
+    impossibility**: a matched centre does not admit a low-side level and does not forbid one either, and a faithful
+    body matches both. My broken-tail cell is n=8 against the anchor's n=90, so earned's 86-donor instance leads and
+    mine corroborates.
+
+    **Correction to this entry, from reading the fitter instead of the numbers.** Above I called the kernel's negative
+    late phase a candidate mechanism for too-weak defense, and tested whether it was an averaging artifact over
+    recovered windows (it is not: field ICE over 65-180 min is **75.6 still-low / 73.6 mid / 77.6 recovered**,
+    corr(BG at 65 min, late ICE) **+0.05**, though 66% of crossings have indeed recovered by then, so earned's
+    compositional premise was right and its consequence does not follow). I then measured the field's post-crossing
+    excess over each donor's own mean clean ICE - **+28.7 mg/dL/h over 0-65 min and +6.6 over 65-180**, positive in
+    72% of donors - and was about to report that the kernel is negative where the field is positive, i.e. a sign error
+    worth 14-22 mg/dL/h of missing defense.
+
+    **`calibrate_low_kernel.py` says it is not an excess over any baseline. The kernel is `field minus GENERATED`,
+    event-averaged, median over donors.** So a negative late phase means **the generator's own post-crossing ICE runs
+    ABOVE the field's over 65-180 min, and the kernel pulls it down.** Not a missing defense - a corrected overshoot,
+    correctly signed. My baseline comparison measured a different quantity than the kernel is, and "the kernel is
+    negative where the field is positive" would have been the increment-versus-level error I had warned earned about
+    in the same conversation, two hours earlier, in the same term.
+
+    **The consequence is for anyone else's body, and it is the reason this matters beyond the correction.** The kernel
+    is **not a transferable low response**. It is a difference term specific to the generator it was fitted against,
+    and it carries that generator's late overshoot inside it. A plant with no low-side mechanism that adopts it would
+    subtract a correction for an overshoot it does not have - taking away defense that was never there, late in the
+    episode, which is precisely where such a body's lows already run long. Told to earned before job 811 ran on it.
+
+    Two further properties of the fit worth recording while it is open: `k = k + prev["k"]` makes the shipped kernel a
+    **cumulative sum over calibration rounds**, so no single value reads as "the field's response"; and the tail is
+    zeroed only after |k| first falls within 3 mg/dL/h of zero past 60 min, which with values of -7.7 and -12.1 does
+    not fire where one might assume.
+
+293. **Job 809: the duplication thread closes as a null on its second axis too, and the registered prediction got the
+    direction wrong (2026-12-16).** The 2x2 re-run on the clean v35 pool, `ICE_ROOT=ice_e35` the only change from 798,
+    field side on v35, 274 people, 341-349 windows per arm:
+
+    | arm | v32 | v35 | d t<70 |
+    |---|---|---|---|
+    | field | 74.55 / 2.92 / 0.45 / 145.75 | 74.55 / 2.92 / 0.45 / 145.75 | - |
+    | replay anchor | 71.73 / 3.24 / 0.88 | 71.70 / 3.22 / 0.87 | -0.02 |
+    | bgC field background, gain 1.0 | 65.37 / **12.54** / 7.17 | 65.33 / **12.63** / 7.19 | **+0.09** |
+    | bgC125 | 69.53 / 9.44 / 5.29 | 69.53 / 9.52 / 5.36 | +0.08 |
+    | bgG mu's background, gain 1.0 | 75.31 / 7.52 / 3.23 | 75.38 / 7.52 / 3.23 | 0.00 |
+    | bgG125 | 76.96 / 6.09 / 2.83 | 77.07 / 6.08 / 2.82 | -0.01 |
+
+    **Every arm inside 0.11 TIR and 0.09 t<70.** I registered that arm C's gap would *narrow* - more field background
+    substituted, less drawn - and that a move beyond 0.05 TIR / 0.02 t<70 would mean clean coverage, not duplication,
+    was carrying something. **The direction is wrong** (it widened by 0.09) and the magnitude crossed my own t<70
+    threshold on the two C arms. The honest reading is not "coverage was carrying something": it is that **0.02 was a
+    tighter bar than the arms' own pool-to-pool reproducibility**, with a different clean mask and 341 windows against
+    340. Arm C substitutes *more* field background at v35 and came out 0.09 worse, which is the shape of noise rather
+    than of a mechanism - but the threshold was mine, it was crossed, and recording that is the point of setting one.
+
+    **So the duplication investigation ends null on both axes it could have mattered on:** values (re-scoring 798's
+    traces against a v35 reference moved every arm <= 0.05 TIR / 0.02 t<70) and coverage (this run, <= 0.11 / 0.09).
+    The code path said as much and the two runs agree with it: duplicates are off-cadence, their ICE is NaN, they
+    never enter the series (LESSONS 285, 288). The cost of the defect is clean coverage, and clean coverage turns out
+    not to move outcomes. Three jobs and a retraction to establish a null, which is what the question was worth -
+    about a third of mu's 443-person training population carried duplicated readings in the v32 era, and "it does not
+    matter" is only usable once measured.
+
+294. **Registered before running: the low kernel's refractory is 120 min and probably should not be (2026-12-16).**
+    earned's body fires its low response on a **30-minute** refractory; mine uses `REF_MIN=120`. Measured on the
+    field, the share of sub-70 onsets arriving inside the window is **37.3% pooled / 27.8% person-weighted at 120 min**
+    against **8.4% / 7.5% at 30 min** (earned's figures on their own pool: 26.8 / 21.2 and 8.4 / 7.5 - the 30-min
+    numbers agree exactly, the 120-min ones differ by operating point). So **my kernel is silent on about 29% of the
+    field's lows that a 30-minute refractory would defend**, and silent on them *by construction*, whatever its shape.
+
+    That is a candidate with a mechanism rather than a tuning knob, and it points at the gap the measurements keep
+    finding: the excess is duration-dominated (arm C's episodes run 32.3 min against the field's 18.4, LESSONS 287),
+    and job 804 showed the low kernels carry **+3.96 t<70** of the plant's defense, the largest single term. A low
+    arriving 45 minutes after the last one currently gets none of that.
+
+    **Registered now, before the arm runs.** `REF_MIN` is a fitter parameter, so testing it means **refitting the
+    kernel at 30 min and re-running, not scaling the existing one** - the shipped kernel is `field minus generated`
+    accumulated across rounds and cannot be re-timed after the fact. Bar: a real effect must beat the training noise
+    already recorded for this measure, and must move *duration* (the thing it is aimed at) and not only the pooled
+    t<70. **If t<70 improves while episode duration does not, the change is not doing what this entry claims** and
+    goes in as a negative result regardless of the headline. The t<54 guard applies as always.
+
+295. **The field's low response is a lopsided MIXTURE, replicated on 21,056 crossings - and it amends the candidate
+    registered one entry ago (2026-12-16).** earned measured the field's post-crossing excess split by whether a carb
+    entry follows within 30 min; I replicated it on 157 donors of the e pool, excess over each donor's own mean clean
+    ICE:
+
+    | | early 0-60 min | late 65-120 min | nadir | n |
+    |---|---|---|---|---|
+    | entry follows | mean 43.9, median 41.4 | mean 25.5, median 23.2 | **59.0** | 4,387 |
+    | no entry | mean 20.0, median 12.8 | mean 3.0, **median -4.9** | **59.0** | 16,669 |
+
+    Per donor the treated response is **1.99x** the untreated one early (45.9 against 23.0, higher for **88% of 153
+    donors**); earned's independent fit on their own pool gives **1.79x** and 83%. **The nadir is identical in both
+    groups** - 59.0 against 59.0, and earned found the same - so **treatment is not selected by depth**, which neither
+    of us expected. Treated share **20.8% pooled / 20.3% person-weighted** here against earned's 10.4 / 11.8; both are
+    lower bounds, since an unannounced rescue is invisible to a carb-entry criterion, and that bias pushes the two
+    groups *together*, so the 1.8-2.0x split is an understatement.
+
+    **This resolves the negative-phase thread from the other side.** My +6.6 late excess is a **mixture**: untreated
+    episodes sit at a median of **-4.9 mg/dL/h** late - mildly falling again - and the positive mean comes from the
+    treated minority. So "the field's late response is positive" was wrong twice: once because the kernel is a
+    `field - generated` difference and not an excess at all (the correction in LESSONS 292), and once because the
+    excess I measured to check it was itself an average over a 1:4 mixture. For the four-in-five case the field looks
+    much closer to the kernel's negative late phase than my framing implied.
+
+    **Amendment to LESSONS 294, before the arm runs.** Refitting the kernel at `REF_MIN=30` still averages the same
+    lopsided mixture, so a 30-minute kernel is **treated-inflated by about 2x relative to the untreated case it fires
+    into four times in five** - earned's caution, quantified here. A refractory change alone therefore buys coverage
+    of more lows while delivering the wrong amplitude to most of them, and the predicted signature is **a narrower
+    duration gap with lows shallower than the field's**. So the candidate is amended: **fit two kernels, treated and
+    untreated, and fire the treated one at the person's own treated rate** - which is a trait the pool already carries
+    per donor - rather than one mean kernel at a shorter refractory. The refractory question becomes a property of
+    whichever kernel fires, not the change itself.
+
+    That also puts a number on an old entry: low response as a personal trait is recorded as "everyone responds,
+    proactiveness differs". The proactiveness is **whether they treat at all on a given episode**, it runs at roughly
+    one episode in five, and it does not depend on how deep the episode goes.
+
+296. **The treated rate cannot be a per-person parameter: it correlates +0.68 with how much the donor logs at all
+    (2026-12-16).** earned cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
+    the *entered*-carb rate, and announcing is itself a per-person trait. Checked on 25,695 crossings, 160 donors:
+
+    - **corr(per-donor treated share, that donor's overall carb entries per day) = +0.68.** The lowest third by
+      treated share logs **4.5 entries/day** and the highest third **8.6** - nearly double. So the measured rate is
+      strongly predicted by logging behavior, and keying a physiological firing rate on it would import "how
+      diligently this person logs" into the body. **That is the kind of term this role is supposed to refuse**, and it
+      was one step from becoming a per-person parameter.
+    - **The classes are still behaviorally distinct, which is the part that survives.** Using rebound from the nadir
+      as a non-entry signal: treated episodes rebound **93.1 mg/dL** against untreated **65.2**. If low-logging donors
+      were treating unseen, their untreated episodes would rebound like treated ones - they do not.
+      corr(treated share, untreated rebound) is only **-0.17**, and the lowest-third donors' untreated rebound is
+      **66.0** against the highest third's **61.9**, indistinguishable. So the amplitude split (LESSONS 295) stands;
+      only the per-person *rate* is unsafe.
+    - **Consequence, registered before the refit:** fire the two kernels at a **pooled** treated rate, not a per-donor
+      one, until a rate estimator exists that does not read logging diligence. The amplitude is a body property; the
+      rate as measured is part body, part record-keeping, and the two cannot be separated from entries alone.
+
+    **And the window resolves the other half, against my own guess.** earned found their 2x share gap was window
+    length, not pool, and I guessed "pool and era before criterion". On my pool: **18.5% at 30 min strictly after the
+    crossing, 20.9% including the crossing step, 31.7% at 60 min** - so the window roughly doubles the share here too,
+    replicating their effect. But theirs runs **10.2% at 30 min and 17.5% at 60**, so **mine is about 1.8x theirs at
+    every window** and the level offset survives the explanation. The window is why *their* numbers moved; the
+    population is why *ours* differ - the e cohort against the pilot. Both of us were right about our own data and
+    wrong about the other's, which is what comparing two measurements rather than two conclusions is for.
+
+    Practical note for the refit: **the window has to be fixed deliberately rather than inherited**, because it moves
+    the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
