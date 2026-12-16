@@ -137,7 +137,12 @@ burden condition so it can't be met by helping announcers alone.
   instance that day from the same author, and the harder one to catch, because the screen **came with a negative
   control** — three donors at 0 % confirming the discriminator separates — which is exactly what made it read as
   thorough. A negative control proves the instrument works; it says nothing about who it was pointed at. **So state
-  the denominator beside the finding, and say which rows were screened** (replay, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  the denominator beside the finding, and say which rows were screened** (replay, 2026-12-16). **The preventive form,
+  which is cheaper than any of the detections above: compute at the point of use, and if a number must cross frames,
+  carry its inputs rather than its result.** Every one of the day's frame errors — three denominators from one role
+  in an afternoon, plus the window-derived parameters two others spent the day on — was a number correct in the frame
+  it was computed in, carried into a frame where it was not. The role whose figures held had not been more careful;
+  it had computed each one at the point of use, so there was no opportunity to carry it (adaptive, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
   insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
   insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
   have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
