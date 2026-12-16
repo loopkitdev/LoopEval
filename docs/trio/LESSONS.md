@@ -111,3 +111,84 @@ Corollary, costlier than the path error: a peer looking in the same place is **o
 reported twice**. Independent confirmation requires the second check to be able to fail differently
 from the first, and "ask another agent to look" usually produces a check that can only fail the
 same way.
+
+## 6. Quote an interval sum as a share of something it cannot exceed (2026-12-16)
+
+Measuring temporary-override coverage across the 13 switchers, the first pass summed overlapping
+windows and returned **103.0 % of sw27's Loop window** — impossible for a coverage fraction. Unioning
+the intervals gives **1,681.2 h → 822.5 h, 858.7 h of double-count, 103.0 % → 50.4 %.** The detail
+that makes it teachable: **only sw27 overlaps.** Every other donor's overlap is 0.0 h, so none of the
+other twelve rows looked wrong, and four of sw27's windows share the single instant
+2026-06-04T16:57. A free-floating hour total would have passed silently on all thirteen.
+
+**The impossible value was the only disagreer, and it existed only because the denominator was a
+window length.** So when summing intervals, divide by a span they cannot exceed and let the
+arithmetic convict itself. Near neighbour already in AGENTS: "a measure's resolution is part of the
+measure" — this is its other half, a measure whose *range* is part of the measure.
+
+**Amended, and the amendment is the larger half (replay, 2026-12-16): the impossible value was telling
+me about the data, not about my arithmetic.** The sum was *faithful* to eight overlapping windows; the
+windows are what cannot exist. **Deployed Loop can hold one override at a time**, so an overlap is
+never a real state of the app — it is independently reconstructed end times. `TemporaryOverrides
+.windows(from:)` truncates each window at the next one's start on the Nightscout path (supersession);
+the ETL's `overrideWindows` get no such treatment, so overlaps are `--data-dir`-only, and
+`OverrideWindow.resolved()` returns the array untouched when no window carries a `revisionKey` — the
+Tidepool case — so order is raw JSON order. `active()` then scales basal and ISF from the **first**
+overlapping window (`TemporaryOverrides.swift:116`).
+
+So one cause has two symptoms: a coverage fraction over 100 %, which looks like a coding error of
+mine, and a dose path driven by an arbitrary one of eight concurrent overrides, which looks like
+nothing at all. **I wrote the first up as a lesson about denominators and missed that my arithmetic
+was right.** The guard still earns its place — the denominator is what made the impossibility visible
+— but the question to ask of an impossible value is *which of my input and my arithmetic is lying*,
+and the answer is not always the arithmetic.
+
+## 7. A comparison has a resolution too, and it fails in both directions (2026-12-16)
+
+Testing whether `--apply-overrides` does anything on the `--data-dir` path, two checks in a row were
+at the wrong resolution, in opposite directions:
+
+- **Too coarse to exist.** The first run passed the class-1 flags as a single quoted shell argument.
+  All four arms died `rc=64` and wrote no trace. The comparison then hashed two non-existent files,
+  found them equal, and printed **"IDENTICAL → flag is a no-op"** — a vacuous pass produced by the
+  very check built to detect vacuous passes. `shasum` on a missing file errors to stderr and the
+  pipeline carried on.
+- **Too fine to mean anything.** The second run worked but compared **sha256 of whole trace files**,
+  which differ in JSON byte layout, and printed "DIFFERENT → flag is honored" while every prediction
+  field matched exactly.
+
+What settled it was comparing the quantities the question was about and nothing else: per-prediction
+`baselineEventualBG`, `baselineDose`, `isf`, `baselineRC`, `baselineMomentum`, `baselineIOB` —
+bit-identical, max |Δ| 0.0000, over 649 predictions on sw27's densest override stretch (576
+override-hours in three days). **Verdict: `--apply-overrides` is a no-op under `--data-dir`.** It is a
+parameter of `NightscoutEvalDataSource`; `JSONFileDataSource(baseURL:)` takes none, and the engine
+resolves `therapy.overrideWindows` unconditionally (`ClosedLoopSimulator.swift:3545`,
+`EvaluationEngine.swift:563`).
+
+**Guards:** assert the artifact exists before comparing it, and compare the fields the question names
+rather than the file that contains them. Both are one line; neither was there.
+
+**What it cost:** a diagnosis sent to two peers claiming sw27's forecast error came from overrides
+being absent. They were present throughout. The date survived the correction — 69 of the worst 100
+cycles on sw27's override days, anchor exact at t+0, monotone growth to 7.87 by t+360 — and the
+mechanism did not. **A right date with a wrong mechanism is the shape to expect when the explanation
+was reached for rather than measured** (this is the second mechanism offered for the same donor in one
+session; the first was second-app control, killed at 0 of 1,860 decisions inside any no-decision
+stretch, both stretches being in the Trio window entirely).
+
+## 8. Override recording is asymmetric across an app switch (2026-12-16)
+
+12 of the 13 replayable switchers use temporary overrides in their **Loop** windows — 0.1 % to 50.4 %
+of window hours, sw17 at 682 h and sw27 at 822 h — and **every Trio window reads exactly 0.0 h.**
+
+The zero is structural, not behavioral: Trio uploads each override as a Nightscout `Exercise` event
+carrying preset name and duration, while `therapy.json`'s `overrideWindows` is built from Tidepool
+`pumpSettingsOverride`, a Loop record. So a Trio period is override-blind in the same way it is
+oref-settings-blind — **a third axis of the settings-blindness bound, and the first that reaches the
+comparison rather than one arm's own faithfulness:** whatever overrides do to TIR lands entirely on
+the Loop side of every switcher's delta.
+
+`overrideWindows: []` on a Trio window is indistinguishable in the file from a person who used no
+overrides, and the discriminator is which app wrote the period, not anything in the field. Reading the
+zero as "they stopped using overrides after switching" is an absence of record read as an absence of
+the thing — see entry 4.

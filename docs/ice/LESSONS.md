@@ -5304,3 +5304,70 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     already recorded for this measure, and must move *duration* (the thing it is aimed at) and not only the pooled
     t<70. **If t<70 improves while episode duration does not, the change is not doing what this entry claims** and
     goes in as a negative result regardless of the headline. The t<54 guard applies as always.
+
+295. **The field's low response is a lopsided MIXTURE, replicated on 21,056 crossings - and it amends the candidate
+    registered one entry ago (2026-12-16).** earned measured the field's post-crossing excess split by whether a carb
+    entry follows within 30 min; I replicated it on 157 donors of the e pool, excess over each donor's own mean clean
+    ICE:
+
+    | | early 0-60 min | late 65-120 min | nadir | n |
+    |---|---|---|---|---|
+    | entry follows | mean 43.9, median 41.4 | mean 25.5, median 23.2 | **59.0** | 4,387 |
+    | no entry | mean 20.0, median 12.8 | mean 3.0, **median -4.9** | **59.0** | 16,669 |
+
+    Per donor the treated response is **1.99x** the untreated one early (45.9 against 23.0, higher for **88% of 153
+    donors**); earned's independent fit on their own pool gives **1.79x** and 83%. **The nadir is identical in both
+    groups** - 59.0 against 59.0, and earned found the same - so **treatment is not selected by depth**, which neither
+    of us expected. Treated share **20.8% pooled / 20.3% person-weighted** here against earned's 10.4 / 11.8; both are
+    lower bounds, since an unannounced rescue is invisible to a carb-entry criterion, and that bias pushes the two
+    groups *together*, so the 1.8-2.0x split is an understatement.
+
+    **This resolves the negative-phase thread from the other side.** My +6.6 late excess is a **mixture**: untreated
+    episodes sit at a median of **-4.9 mg/dL/h** late - mildly falling again - and the positive mean comes from the
+    treated minority. So "the field's late response is positive" was wrong twice: once because the kernel is a
+    `field - generated` difference and not an excess at all (the correction in LESSONS 292), and once because the
+    excess I measured to check it was itself an average over a 1:4 mixture. For the four-in-five case the field looks
+    much closer to the kernel's negative late phase than my framing implied.
+
+    **Amendment to LESSONS 294, before the arm runs.** Refitting the kernel at `REF_MIN=30` still averages the same
+    lopsided mixture, so a 30-minute kernel is **treated-inflated by about 2x relative to the untreated case it fires
+    into four times in five** - earned's caution, quantified here. A refractory change alone therefore buys coverage
+    of more lows while delivering the wrong amplitude to most of them, and the predicted signature is **a narrower
+    duration gap with lows shallower than the field's**. So the candidate is amended: **fit two kernels, treated and
+    untreated, and fire the treated one at the person's own treated rate** - which is a trait the pool already carries
+    per donor - rather than one mean kernel at a shorter refractory. The refractory question becomes a property of
+    whichever kernel fires, not the change itself.
+
+    That also puts a number on an old entry: low response as a personal trait is recorded as "everyone responds,
+    proactiveness differs". The proactiveness is **whether they treat at all on a given episode**, it runs at roughly
+    one episode in five, and it does not depend on how deep the episode goes.
+
+296. **The treated rate cannot be a per-person parameter: it correlates +0.68 with how much the donor logs at all
+    (2026-12-16).** earned cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
+    the *entered*-carb rate, and announcing is itself a per-person trait. Checked on 25,695 crossings, 160 donors:
+
+    - **corr(per-donor treated share, that donor's overall carb entries per day) = +0.68.** The lowest third by
+      treated share logs **4.5 entries/day** and the highest third **8.6** - nearly double. So the measured rate is
+      strongly predicted by logging behavior, and keying a physiological firing rate on it would import "how
+      diligently this person logs" into the body. **That is the kind of term this role is supposed to refuse**, and it
+      was one step from becoming a per-person parameter.
+    - **The classes are still behaviorally distinct, which is the part that survives.** Using rebound from the nadir
+      as a non-entry signal: treated episodes rebound **93.1 mg/dL** against untreated **65.2**. If low-logging donors
+      were treating unseen, their untreated episodes would rebound like treated ones - they do not.
+      corr(treated share, untreated rebound) is only **-0.17**, and the lowest-third donors' untreated rebound is
+      **66.0** against the highest third's **61.9**, indistinguishable. So the amplitude split (LESSONS 295) stands;
+      only the per-person *rate* is unsafe.
+    - **Consequence, registered before the refit:** fire the two kernels at a **pooled** treated rate, not a per-donor
+      one, until a rate estimator exists that does not read logging diligence. The amplitude is a body property; the
+      rate as measured is part body, part record-keeping, and the two cannot be separated from entries alone.
+
+    **And the window resolves the other half, against my own guess.** earned found their 2x share gap was window
+    length, not pool, and I guessed "pool and era before criterion". On my pool: **18.5% at 30 min strictly after the
+    crossing, 20.9% including the crossing step, 31.7% at 60 min** - so the window roughly doubles the share here too,
+    replicating their effect. But theirs runs **10.2% at 30 min and 17.5% at 60**, so **mine is about 1.8x theirs at
+    every window** and the level offset survives the explanation. The window is why *their* numbers moved; the
+    population is why *ours* differ - the e cohort against the pilot. Both of us were right about our own data and
+    wrong about the other's, which is what comparing two measurements rather than two conclusions is for.
+
+    Practical note for the refit: **the window has to be fixed deliberately rather than inherited**, because it moves
+    the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
