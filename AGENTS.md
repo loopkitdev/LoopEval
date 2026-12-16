@@ -321,6 +321,33 @@ disturbances.
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
   path can express the quantity.
+- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Rescue carbs
+  and other behavior inherited from the record land at the times the person really acted, so they terminate the
+  *field's* lows. A counterfactual that moves the trajectory puts its lows somewhere else, where the inherited
+  rescues are not — so the same substrate that reproduces the field faithfully invents lows in proportion to how far
+  the arm travels. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
+  nearly the field's, lands within **+0.33 t<70** of it; an arm substituting the field's own measured background into
+  the plant reads **t<70 12.52 against the engine's 3.23 on the same ICE and windows**, reproducing **1.6 of the
+  field's 5.5 sub-54 episodes and inventing 23.8**, at 34-minute episodes against 11 and a nadir of 38 against 48.
+  Per person, an arm's mean-glucose divergence from the field correlates **+0.64** with its excess t<70 (+0.48 to
+  +0.60 in the other arms), and that arm sat **13.5 mg/dL** of mean glucose away. So this is an **admission
+  criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
+  arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
+  artifact equally stay sound; no such arm's *level* may be read as the field's. Note what it is **not** — with
+  `--external-plant` the engine does not own the body at all (`SimulateCommand.swift:946` gates counter-regulation,
+  glucose effectiveness and low response on `externalPlant == nil`), so `--counter-reg-*` is inapplicable rather
+  than merely unset, and the anchor cannot end its lows either yet still matches the field. **The remedy is not to
+  port the engine's low response across the boundary — it is `--plant-behavior`** (requires an external plant,
+  `ClosedLoopSimulator.swift:499`): `ExternalPlant.Reply` carries `carbs`, `boluses` and `overrides` the *plant's own
+  person* took during the step, and `PlantPerson` (`CandidatePerson.swift:88`) feeds them to the candidate's carb
+  store, visible from the next decision. It also **drops** the field's post-burn-in carbs and manual boluses
+  (`CandidatePerson.swift:9–11`) rather than inheriting them, which is exactly the artifact above. Only the plant
+  knows its own BG, so deciding when to treat a low belongs in the plant's person; the engine's job is to make the
+  entry visible, which it already does. Two things that bite: a candidate reading the *field* trace's ICE
+  (`--candidate-ice-rise-boost`, the ISF-boost veto) will not see plant-generated meals and is reading the wrong body
+  (`:502–505`); and the drop is all-or-nothing after burn-in — there is no mode keeping the field's announced meals
+  while the plant's person treats lows, and there should not be, since the two would double-count meals with no
+  principled way to attribute an outcome (replay, 2026-12-16).
 - **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
   own record and the HealthKit/`other`-source record through different roundings: the gap between a
   reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
