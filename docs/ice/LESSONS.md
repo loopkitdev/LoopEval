@@ -5042,3 +5042,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **negative** at -0.27 - it goes low *less often* than the person), and +4.9 min of excess duration sits at 1.4x
     the median floor of 3.53 with p75 at 6.65. **The anchor's longer lows are not established.** The factorization
     earns its place as the thing that showed the interaction, not as an attribution.
+
+288. **Duplication does not break meal labelling - and the screen had to be run on the ETL version the labels were
+    built in (2026-12-16).** additive found that the 38 pilot donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, 0% against 100%, while `full/` exports exist for all 206: a missing meals table
+    becomes a missing donor several steps downstream with nothing saying why. The registered test was whether those 38
+    carry the CGM duplication signature. Against my per-donor v32 screen: **13 of 38 (34%) without a meals table, 58 of
+    168 (35%) with one**, Fisher p = 1.000, Mann-Whitney on the continuous rate p = 0.355. Flat. `i115`, the pool's
+    worst donor at a 0.327 rate, is in the 38 - which is what a donor turning up in any list of things that failed
+    looks like once you check it.
+
+    **The version is the measurement.** The meals tables were built in the v32 era, and the screen was about to be run
+    on `ice_v35`, where the pilot carries the signature in **11 of 206 donors at a rate p90 of 0.002** against v32's
+    **71 of 206 at p90 0.086**. On v35 both groups read ~0 and the test returns "flat" **by construction**, with
+    nothing in the output to say it could not have returned anything else. Same false null as my straddled window this
+    morning, reached from the other side: there the window straddled the signal, here the pool postdates it. **The
+    one-line check: the exposure variable has to come from the same ETL version as the artifact being explained** -
+    name the version on both sides before running the comparison, not after.
