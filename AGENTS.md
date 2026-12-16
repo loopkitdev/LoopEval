@@ -232,6 +232,20 @@ one author (frontier, 2026-12-16):
   not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
   2026-12-16).
 
+**A co-occurrence share says nothing until a random placement has been priced, and the raw share is usually the
+base rate.** "7 of 10 target-only windows have another lever moving inside them" reads as demonstrable mislabelling
+and was one paragraph from being published as such. The pool it came from edits something at a median **3.91**
+non-target sessions per 100 days and only **10.7 %** of donors never edit one at all, so the probability that a
+**randomly placed** edit has a non-target editing day within ±7 days is **0.468** — and the ten give **0.40, below the
+null**, on an editing rate of 2.05 per 100 days against the pool's 3.91, with 3 of 10 windows completely quiet against
+a 10.7 % whole-record quiet rate. On every measure the flagged windows are at or below the pool. **Price the null on
+the same instrument and the same era as the share**, and **per subject rather than pooled where the rate is a personal
+trait** — an edit rate, a meal-entry rate and an override rate all are, so a pooled null is a different quantity from
+the one the subjects' own placement draws on. The same pass priced a duplication screen the same way: 5 of 10 above
+1 % against **188 of 674 (27.9 %)** in the rest of the era, Fisher OR 2.59, **p = 0.155**, called nothing, against a
+pre-committed band. **The tell that you need a null is that the share is about a co-occurrence in time or place rather
+than about a property of the thing itself** (replay, 2026-12-16).
+
 **The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
 artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
 on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
@@ -256,6 +270,19 @@ into zero steps and exited 0, with no notice and an empty `provenanceWarnings`**
 anywhere to say why. The other two were both found by someone noticing an odd number downstream; this one produced
 no number. **Fallback paths are the worst case for reading, because they are the branches that only execute when an
 input is absent**, which is the state no normal run is in (replay, 2026-12-16).
+
+**Its sibling, found the same night from the other direction: reading the *consumer* cannot settle what the
+*producer* writes, and two implementations agreeing on a measurement is not agreement about what produced it.** A
+count of overlapping override windows came back at 275 donors, max concurrent depth 37, and was read as a defect
+reaching every bed; the ETL emits an edited override as one window per version keyed by enactment, those versions
+overlap **by design**, and the resolver that collapses them leaves **32 donors at depth 2**. So **243 of the 275 were
+the mechanism working.** Two careful readings of the Swift could not settle it, because whether the resolver's early
+return fires is a property of what the ETL *writes*; **`grep revisionKey etl.py` decides it in one line.** The
+corroboration trap is the other half: two independent interval-sum measurements had agreed exactly, and that agreement
+was read as support for an explanation **neither measurement was about**. The same pair of errors ran in both
+directions within an hour — a working mechanism reported as a project-wide defect, and a real therapy effect reported
+as an ordering artifact — and both were settled by reading the produced file rather than the code that consumes it
+(replay and trio, 2026-12-16).
 
 **A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
 warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
