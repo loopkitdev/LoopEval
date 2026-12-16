@@ -402,8 +402,8 @@ The engine's visibility gate is deliberate and correct: a decision at `t` sees o
 `receivedDate ?? startDate <= t` (`InputWindowBuilder.swift:93`), because a controller cannot dose
 off a reading it did not hold. Several donors' Trio-era uploads **backfill overnight**. On sw26,
 **94–96 % of readings timestamped 00:00–04:00 UTC arrived more than an hour late** — overall median
-lag ~1 min but p90 **725 min** and max **1436 min**. With `--cgm-stale-guard-min 5` the replay
-therefore cannot step overnight at all: the counter stopped around 22:00–23:50 every night and
+lag ~1 min but p90 **725 min** and max **1436 min**. The replay therefore cannot step overnight at
+all: the counter stopped around 22:00–23:50 every night and
 resumed 05:00–06:30 every morning, for **666 hole-hours of which 479 had CGM readings sitting
 inside them**.
 
@@ -426,6 +426,25 @@ must name the same days as the replay side**, or the join is between two populat
 two-party rule, reached from the mask rather than from the units. Report both, because they answer
 different questions: own-days is the better estimate of what happened to the person, shared-mask is
 the only one comparable with a thinned replay leg. Neither is the honest one alone.
+
+**Corrected 2026-12-16 — which gate stops the step, because the wrong answer implies the wrong
+fix.** This entry first said `--cgm-stale-guard-min 5` was what blocked the overnight cycles. It is
+not, and the two gates are **nested rather than two settings of one threshold** (replay's
+resolution, verified here against the source). `DecisionTiming.skip` compares
+`substrate[...].startDate` and **never consults `receivedDate`**; on a backfilled night the
+timestamps are perfectly regular, so the stale guard sees a neighbour ~150 s away and passes.
+Visibility binds *afterwards*, and the step actually dies at `InputWindowBuilder.swift:98` — the
+30-minute minimum-data check applied to the already-filtered slice. So **an arm's lost steps are
+the union of two causes**, a sparse-timestamp one and an upload one, and lowering the stale guard
+would not have recovered a single overnight cycle. The dead window also runs 30 min past the last
+visible reading, not 5.
+
+**The agreement that nearly hid this is worth more than the mechanism.** Replay's upload-only
+screen and my arms' missing-step counts matched on my window (222 / 119 / 12 steps per day), and
+that agreement is a **property of these donors** — whose timestamps are regular, so only the
+upload gate ever binds — not an identity between the two quantities. Two measures agreeing is not
+evidence they measure the same thing; it is the corroboration trap arriving through a check that
+happened to work.
 
 **Guard, one line, before reading anything from an arm:** the share of the window's readings whose
 `receivedDate` lags `startDate` by more than an hour, or equivalently the arm's counter buckets per
