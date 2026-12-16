@@ -290,7 +290,15 @@ from . import cgm_streams as _cgm
 #      override that ended before its set duration carries `plannedEnd` (expectedDuration on the end-version, else the
 #      first upload's duration). The engine extends an active indefinite override across the horizon and an active
 #      early-ended one to plannedEnd; from the realized end on, the window is [start, end] as before.
-DATA_VERSION = 40
+#  41  decision_times.csv collapses TWO-PHASE WRITES: one Loop cycle recorded twice a fraction of a second
+#      apart, the first row without a recommendation and the second with it. The replay steps at every
+#      recorded decision time, and the scored grid is one row per decision cycle, so both rows ran as cycles
+#      and the period was weighted twice -- up to 48% more samples than the window has five-minute slots on
+#      the worst donors. Pairs within 1 s are merged, keeping the later instant and any non-null field from
+#      either row. Episodic, not a donor or era property: 46 of 1,275 donor files above 1%, and 36 donors
+#      read more than twice as high inside a scored window as over their whole record, so screen in-window
+#      (TIDEPOOL-317).
+DATA_VERSION = 41
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -982,6 +990,71 @@ def _decision_times(user, s_ms, e_ms):
                         # bolusInProgress), so no dose and no temp change. Mostly the cycle a
                         # bolus-screen carb save triggers, milliseconds before the bolus.
                         bolus_in_progress=int(getattr(r, "bip", 0) or 0)))
+    return _merge_two_phase_decisions(out)
+
+
+# One Loop cycle is sometimes WRITTEN TWICE, a fraction of a second apart, in two phases: the
+# first row carries no recommendation and the second does. Measured on e324 (4,397 such pairs):
+# `mode` identical 100%, rec_rate and rec_dur identical 98.3%, rec_bolus 95.4%, and the
+# differences follow that null-then-value pattern. Separation median 246 ms, p95 742 ms; the
+# shortest separation between two GENUINELY distinct cycles on a clean donor is ~1.9 s (i091,
+# p5 of its sub-minute gaps), and Loop's own cycle interval is 5 min. So one second separates
+# the two populations with an order of magnitude of margin on either side -- the threshold is
+# read off that measurement, not chosen.
+#
+# Left in, the replay steps twice at one decision, because the scored grid is one row per
+# decision cycle: up to 48% more samples than the window has five-minute slots on the worst
+# donors, which over-weights those periods wherever samples are counted equally. It is
+# episodic rather than a donor trait -- an affected donor carries it for weeks and then stops,
+# and the affected weeks differ between donors -- so it cannot be screened by donor or by era,
+# only inside the window actually scored (2026-12-15, TIDEPOOL-317).
+#
+# The 1 s window is read off the measured separation, not chosen: the pairs sit at a median
+# 246 ms and a p95 of 742 ms, while the shortest genuinely distinct cycle gap on a clean donor
+# is about 1.9 s. Steps 1-10 s apart (2.7% of them) are deliberately left unmerged -- widening
+# the window to take those in would merge real double-cycles.
+#
+# THIS RULE KEEPS THE LATER ROW, AND IT DOES NOT GENERALIZE TO THE NIGHTSCOUT PATH, which
+# collapses its clusters keeping the FIRST row. Both are right, for opposite reasons. Here the
+# pair is null-then-value, so the second row carries the recommendation. There the cluster reads
+# decision -> enact write -> post-dose residual, so the first row is the one Loop dosed on and
+# the last is a `devicestatus` snapshot (see the devicestatus trap in AGENTS.md). Nightscout also
+# stores `created_at` only to the second, so sub-second pairs cannot exist on that path at all:
+# a sub-second screen there returns 0.000% by construction, which is a floor, not a result.
+# Anyone reconciling the two rules into agreement would silently replace a decision with a
+# residual on one path or the other (loopeval-adaptive, 2026-12-16; the mirror note is in that
+# path's run README).
+TWO_PHASE_WRITE_MS = 1000
+
+
+def _merge_two_phase_decisions(rows, window_ms=TWO_PHASE_WRITE_MS):
+    """Collapse decisions written within `window_ms` of each other into one cycle.
+
+    Keeps the LATER instant (the complete phase) and merges field-wise, preferring any
+    non-null value from either row, so a two-phase write cannot lose the recommendation
+    whichever phase recorded it. `no_dose_guard` is recomputed after the merge -- the first
+    phase looks like a guard cycle precisely because it has no recommendation yet, and
+    asserting that over a cycle that did recommend would be the same error as a mask record
+    that declares a policy it never observed. `bolus_in_progress` is OR'd: a warning in either
+    phase means a bolus was in flight.
+    """
+    out = []
+    for r in rows:
+        if out and r["t_ms"] - out[-1]["t_ms"] <= window_ms:
+            prev = out[-1]
+            merged = dict(r)
+            for k in ("rec_bolus", "rec_rate", "rec_dur_ms"):
+                if merged.get(k) is None:
+                    merged[k] = prev.get(k)
+            merged["bolus_in_progress"] = max(prev.get("bolus_in_progress", 0),
+                                              r.get("bolus_in_progress", 0))
+            # a merged cycle that recommended something was never a no-dose-guard cycle
+            merged["no_dose_guard"] = (max(prev.get("no_dose_guard", 0), r.get("no_dose_guard", 0))
+                                       if all(merged.get(k) is None for k in
+                                              ("rec_bolus", "rec_rate", "rec_dur_ms")) else 0)
+            out[-1] = merged
+        else:
+            out.append(r)
     return out
 
 

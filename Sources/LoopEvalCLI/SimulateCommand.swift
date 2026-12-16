@@ -192,9 +192,7 @@ struct SimulateCommand: AsyncParsableCommand {
             runwayCobMaxG: candidateRunwayCobMaxG,
             runwayCobFadeG: candidateRunwayCobFadeG,
             splitCurvePeakMin: splitCurvePeakMin,
-            splitCurveDurationMin: splitCurveDurationMin,
             splitCurvePart: splitCurvePart,
-            splitRiseMgdl: splitRiseMgdl,
             descentRcRiseScale: candidateDescentRcRiseScale,
             sigmaBandDescentGate: candidateSigmaBandDescentGate,
             descentHighBgMin: candidateDescentHighBgMin,
@@ -244,7 +242,6 @@ struct SimulateCommand: AsyncParsableCommand {
             clipInProgressTempBasal: candidateClipInProgressTempBasal,
             useMidAbsorptionISF: candidateClass2 || midAbsorptionIsf,
             adaptiveCarbAbsorption: adaptiveCarbAbsorption,
-            carbAbsorptionTimeCapSec: candidateCarbAbsorptionCapMin * 60,
             carbRevisionsPath: carbRevisionsJson,
             overrideTargetsPath: overrideTargetsJson,
             sensitivityMultiplier: candidateSensitivityMultiplier ?? sensitivityMultiplier,
@@ -274,6 +271,7 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.slowRcQuietSec = loopExperiments.candidateSlowRcQuietMin * 60
         candidateConfig.slowRcScheduleFeed = candidateSlowRcScheduleFeed
         candidateConfig.slowRcWindowSec = candidateSlowRcWindowMin * 60
+        candidateConfig.slowRcRecomputeSec = candidateSlowRcRecomputeMin * 60
         candidateConfig.slowRcNeeds = candidateSlowRcNeeds
         candidateConfig.slowRcLowShrink = candidateSlowRcLowShrink
         candidateConfig.descentIsfScale = loopExperiments.candidateDescentIsfScale
@@ -325,6 +323,10 @@ struct SimulateCommand: AsyncParsableCommand {
         guard candidatePlateauUamMinutes >= 0, candidatePlateauUamGain >= 0 else { throw ValidationError("--candidate-plateau-uam-minutes/-gain must be >= 0.") }
         candidateConfig.plateauUamMinutes = candidatePlateauUamMinutes
         candidateConfig.plateauUamGain = candidatePlateauUamGain
+        let fadeModes = ["off": 0, "fade": 1, "full": 2]
+        guard let fadeMode = fadeModes[candidateFadeRise], candidateFadeRiseMaxMinutes > 0 else { throw ValidationError("--candidate-fade-rise must be off, fade or full; --candidate-fade-rise-max-minutes > 0.") }
+        candidateConfig.fadeRiseMode = fadeMode
+        candidateConfig.fadeRiseMaxMinutes = candidateFadeRiseMaxMinutes
         // Set post-construction to keep the EvalConfig(...) literal under the
         // Swift type-checker's expression-complexity limit. Property assignment is
         // also order-free — prefer adding NEW candidate flags here rather than
@@ -389,10 +391,10 @@ struct SimulateCommand: AsyncParsableCommand {
                 throw ValidationError("--split-curve-peak-min uses the custom2 curve slot; it cannot be combined with --controller-insulin-switch.")
             }
             guard ["ice", "correction", "projection-cob", "projection-rise"].contains(splitCurvePart) else { throw ValidationError("--split-curve-part must be ice, correction, projection-cob or projection-rise.") }
-            guard splitCurveDurationMin > 2 * splitCurvePeakMin else {
-                throw ValidationError("--split-curve-duration-min must exceed twice --split-curve-peak-min.")
+            guard candidateConfig.splitCurveDurationMin > 2 * splitCurvePeakMin else {
+                throw ValidationError("--split-curve-peak-min must be under half the second curve's \(Int(candidateConfig.splitCurveDurationMin))-min duration.")
             }
-            ExponentialInsulinModelPreset.custom2ActionDuration = splitCurveDurationMin * 60
+            ExponentialInsulinModelPreset.custom2ActionDuration = candidateConfig.splitCurveDurationMin * 60
             ExponentialInsulinModelPreset.custom2PeakActivity = splitCurvePeakMin * 60
         }
         // Dated controller curve changes. A `DURATION/PEAK` spec takes the first free custom slot.
@@ -452,15 +454,10 @@ struct SimulateCommand: AsyncParsableCommand {
         if let pm = parsedPatientInsulinModel, pm == baselinePreset {
             printStderr("note: --patient-insulin-model \(patientInsulinModel!) matches --insulin-type; plant and controller are the same model (a no-op).\n")
         }
-        if insulinPhysicalPeak != nil || insulinPhysicalDia != nil {
-            printStderr("WARNING: --insulin-physical-peak/--insulin-physical-dia only size the effect window; they do NOT change the plant's insulin curve. Use --patient-insulin-model.\n")
-        }
         guard let parsedBodyISF = BodyISF(argument: patientIsf) else {
             throw ValidationError("--patient-isf takes calculated, schedule, controller or a positive mg/dL/U; got \(patientIsf).")
         }
         candidateConfig.oapsDia = candidateOapsDia
-        candidateConfig.insulinPhysicalPeakMin = insulinPhysicalPeak
-        candidateConfig.insulinPhysicalDiaHours = insulinPhysicalDia
         candidateConfig.oapsSmoothGlucose = candidateOapsSmoothGlucose
         candidateConfig.oapsPumpPulse = candidateOapsPumpPulse
         if let pj = candidateOapsPrefsJson {
@@ -473,6 +470,8 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.oapsAfScheduleCSV = (try? String(contentsOfFile: afc, encoding: .utf8)) ?? nil
         }
         candidateConfig.insulinLookbackHours = insulinLookbackHours
+        candidateConfig.carbLookbackHours = carbLookbackHours
+        baselineConfig.carbLookbackHours = carbLookbackHours
         // RC/momentum absolute windows (how far back / how far forward). nil ⇒ deployed defaults.
         candidateConfig.momentumProjectionMinutes = candidateMomentumProjectionMin
         candidateConfig.momentumDataIntervalMinutes = candidateMomentumLookbackMin
@@ -515,6 +514,16 @@ struct SimulateCommand: AsyncParsableCommand {
 
         printStderr("Fetching data... ")
         var data = try await engine.prefetchData(for: interval, config: baselineConfig)  // swiftlint:disable:this let_var_whitespace
+        // The stateless slow RC reads its whole window of history before the first step: the same data fetched that far
+        // back, for it alone. Data starts insulinLookbackHours (+3 h) before interval.start; the first step is
+        // evalWarmupHours after it.
+        var slowRcPreData: PreloadedData? = nil
+        let slowRcBack = candidateSlowRcWindowMin / 60 + EvaluationEngine.slowRcSeedInsulinExtraHours - candidateConfig.evalWarmupHours
+        if candidateSlowRcWindowMin > 0 && slowRcBack > baselineConfig.insulinLookbackHours {
+            var fetchConfig = baselineConfig
+            fetchConfig.insulinLookbackHours = slowRcBack
+            slowRcPreData = try await engine.prefetchData(for: interval, config: fetchConfig)
+        }
         printStderr("done\n")
 
         // CONTROLLER insulin-model override. The controller's belief lives in two
@@ -682,6 +691,11 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         baselineConfig.correctionAnchor = anchor
         candidateConfig.correctionAnchor = anchor
+        guard ["held", "prediction-start"].contains(momentumWindowEnd) else {
+            throw ValidationError("--momentum-window-end must be held or prediction-start")
+        }
+        baselineConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
+        candidateConfig.momentumEndsAtPredictionStart = momentumWindowEnd == "prediction-start"
         if let dir = exportAlgorithmInputs {
             try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
             baselineConfig.algorithmInputExportDir = dir
@@ -912,6 +926,7 @@ struct SimulateCommand: AsyncParsableCommand {
             entryGate: entryGate,
             needsRule: needsRule,
             extraCarbs: extraCarbs,
+            slowRcPreData: slowRcPreData,
             progress: Self.makeProgressReporter()
         )
         plant?.finish()

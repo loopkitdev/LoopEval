@@ -42,6 +42,20 @@ frontier).
   **i156, i105, i053, i042** (second-app doses, see `docs/handoffs/2026-10-11-ice-second-app-doses.md`;
   not usable as Trio periods). Trio periods carry no Loop dosing decisions. Whether they carry
   Trio's own decisions or settings is unchecked.
+- **Every Trio window in Tidepool is settings-blind, permanently (2026-12-16).** Trio uploads an
+  empty `controllerSettings` payload. The therapy settings arrive (basal, ISF, CR, targets and
+  delivery limits, via `pumpSettings`); every oref setting does not, so a Trio period replays on
+  default oref preferences, never the person's own: no dynISF formula or adjustment factor, no
+  autosens limits, no SMB/UAM enables or caps, no presets. The PRs on TIDEPOOL-220 fix this for
+  windows recorded after they land
+  (LoopKit/TidepoolService#56 merged 2026-12-13; loopandlearn/TidepoolService#4 and
+  nightscout/Trio#1868 open) — **nothing retrofits the windows that exist**, so this is a permanent
+  property of the 28 Loop→Trio switchers and every other Trio donor already recorded.
+  **Consequence for switch prediction:** per-person prediction is a claim about that person's
+  controller, which these windows cannot simulate. Price the cohort question ("did switching help on
+  average, sign measured against the additive bed") rather than the per-person one, unless the
+  default-settings error is measured and shown smaller than the effect being detected. This bound is
+  not a limitations-section caveat; it decides which question is askable (project's ruling, 2026-12-16).
 
 ## Rules for this role
 

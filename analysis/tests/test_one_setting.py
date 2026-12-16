@@ -47,9 +47,45 @@ def test_rows_at_one_setting_and_burden():
     x = r["x"]
     assert abs(r["cases"]["central"]["d_median"] - (20 * (x - 1) + 1)) < 1e-9
     assert abs(r["cases"]["no entries"]["t70"] - r["cases"]["no entries"]["cur_t70"]) < 1e-6
+    assert abs(sum(r["binding_freq"].values()) - 1) < 1e-9 and r["group_size"]["central"][0] == bed.N
     assert r["burden"]["d_median"] == r["cases"]["no entries"]["d_median"] - r["cases"]["central"]["d_median"]
 
 
+def test_non_monotone_guard_still_places():
+    bed = _bed()
+    d = bed.dials["c"]
+    orig = bed._passes
+    bed._passes = lambda tag, x, groups, idx, newly4=True: (x > .8) and orig(tag, x, groups, idx, newly4)   # fails low too
+    import warnings as W
+    with W.catch_warnings(record=True) as caught:
+        W.simplefilter("always")
+        x = bed.place("c", "goals")
+    bed._passes = orig
+    assert abs(x - bed.place("c", "goals")) < 2e-3 and caught
+
+
+def test_checks_extrapolation_and_dial_top():
+    bed = _bed()
+    ch = bed.rows("c", "goals", n=5)["checks"]
+    assert ch["extrapolated"] == [] and not ch["measure_point"]      # x = 1 + .1/6 is inside ×0.90-1.10
+    names = [g["group"] for g in ch["groups"]]
+    assert names == [g[0] for g in bed.groups("goals")]
+    bind = [g for g in ch["groups"] if g["binding"]]
+    assert len(bind) == 1 and bind[0]["group"] == "no entries"
+    # the binding group is the lowest own placement, hence the furthest from its dial top
+    assert bind[0]["steps_below_top"] == max(g["steps_below_top"] for g in ch["groups"])
+    assert not ch["gate_at_risk"]                                    # this bed's t<70 sits near 2 %, not 4 %
+
+    # a dial placed outside a heavy regime's grid is flagged for measurement
+    d = bed.dials["c"]
+    bed.dials["c"] = O.Dial("c", {r: ([1.05, 1.10], ["n105", "n110"]) for r in O.REGS}, .70, 1.30)
+    ch = bed.checks("c", "goals", x=0.90, xs={g[0]: 0.90 for g in bed.groups("goals")}, bnd="no entries")
+    bed.dials["c"] = d
+    assert [e["regime"] for e in ch["extrapolated"]] == ["stop", "partial", "full"]
+    assert abs(ch["extrapolated"][0]["steps"] - 3.0) < 1e-9 and ch["measure_point"]
+    assert "MEASURE THE POINT" in O.format_checks(ch)
+
+
 if __name__ == "__main__":
-    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden):
+    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top):
         f(); print("ok", f.__name__)

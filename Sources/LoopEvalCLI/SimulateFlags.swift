@@ -41,13 +41,13 @@ struct SimulateDataFlags: ParsableArguments {
     @Option(name: .long, help: "Local timezone identifier")
     var localTimezone: String?
 
-    @Option(name: .long, help: "Output trace JSON path (compatible with tir_methodology_report.py)")
+    @Option(name: .long, help: "Output trace JSON path")
     var traceOut: String
 
     @Flag(name: .long, help: "Export the full baseline and candidate forecast curves per step (baselinePredCurve, candidatePredCurve) into the trace, for point-by-point comparison against field devicestatus predicted.values.")
     var exportForecastCurve: Bool = false
 
-    @Option(name: .long, help: "Write each decision's exact algorithm input to this directory as a LoopAlgorithm AlgorithmInputFixture (<time>_baseline.json, <time>_candidate.json), with the engine's own dose and forecast and every config setting the fixture can't express in a `loopEval` block. Loop arms only.")
+    @Option(name: .long, help: "Write each decision's exact algorithm input to this directory as a LoopAlgorithm AlgorithmInputFixture (<time>_baseline.json, <time>_candidate.json), with the engine's own dose and forecast and every config setting the fixture can't express in a `loopEval` block. Loop arms only. Only the shipped slow RC form (schedule feed, 72 h window, tau 24 h, gain 0.05, range 0.7–1.3, no clip, no freeze) is exported as the package's experiment; any other form's multiplier is baked into the fixture's ISF, so its doses can be checked but its level cannot.")
     var exportAlgorithmInputs: String?
 }
 
@@ -92,6 +92,9 @@ struct SimulateModeFlags: ParsableArguments {
 
     @Option(name: .long, help: "Hours of insulin (dose) history fed to the controller each step. Default 16. oref needs ≥24h to compute IOB (DIA up to ~9h), autosens, and TDD (Dynamic ISF) — raise to 24+ for a faithful OpenAPS replay. Loop is ~insensitive beyond its DIA.")
     var insulinLookbackHours: Double = 16.0
+
+    @Option(name: .long, help: "Hours of carb entries fed to the controller each step (both arms). Default 8. With --export-algorithm-inputs for the package's slow RC level, set it to cover the glucose lookback plus absorption (e.g. 80 for 72 h), so the fixture holds the carbs that explain its glucose window.")
+    var carbLookbackHours: Double = 8.0
 
     @Option(name: .long, help: "CGM stale-data guard (minutes). Loop refuses to issue a new dose when the latest glucose is older than its inputDataRecencyInterval (15min). The sim's per-step dose path bypasses that guard, so set this to 15 to apply it: at any step where the latest CGM sample is older than N minutes, the sim makes NO dose adjustment (candidate and baseline keep delivering scheduled basal — unlike a pump outage, basal still flows during a CGM gap). 0 = disabled (legacy behavior; dose on stale data). Single missed samples (~10min) stay under 15min and are 'paved over'; 2+ missed samples cross the threshold and are treated as a gap.")
     var cgmStaleGuardMin: Double = 0
@@ -154,6 +157,9 @@ struct SimulateDeploymentFlags: ParsableArguments {
 
     @Option(name: .long, help: "Where the dose correction starts reading the forecast: first-glucose (the CGM reading; deployed Loop-main), prediction-start (LoopAlgorithm run(), Loop next-dev), or auto (default): first-glucose when class-1 emulation is on (--no-mid-absorption-isf, --no-gradual-transitions-gate or --legacy-rc-decay), else prediction-start. Both arms.")
     var correctionAnchor: String = "auto"
+
+    @Option(name: .long, help: "Momentum on a cycle that brings no new CGM reading: held (default; the momentum computed when the reading arrived, as Loop main caches it) or prediction-start (the window ends at the cycle's prediction start, as LoopAlgorithm run() and Loop next-dev do; momentum can drop out). Both arms.")
+    var momentumWindowEnd: String = "held"
 
     @Flag(name: .long, help: "Replay with Loop's TEMP-BASAL dosing strategy (AutomaticDosingStrategy.tempBasal): every correction is a 30-min temp basal, never an automatic bolus. Deployment-faithful for donors whose loop cycles record recommendations only in recommendedBasal (a temp-only deployment records ZERO recommendedBolus over months). Applies to both arms.")
     var tempBasalStrategy: Bool = false
@@ -258,9 +264,6 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Option(name: .long, help: "Pump temp-basal-rate increment (U/hr): round temp basal to this grid. 0 = none. Default 0.05.")
     var candidateTempBasalIncrement: Double = 0.05
 
-    @Option(name: .long, help: "Diagnostic: cap every candidate carb entry's absorptionTime to at most this many MINUTES (0 = no cap). Shorter time raises the modeled carb-absorption-rate ceiling, absorbing fast rises into carbs instead of RC.")
-    var candidateCarbAbsorptionCapMin: Double = 0
-
     @Flag(name: .long, help: "Candidate engine = OpenAPS (oref0-Swift) instead of Loop. Baseline always stays Loop. Lets you compare 'how would OpenAPS dose on this data?' against Loop's behavior on the same trace. Most Loop-specific candidate flags (asym momentum, IRC, ISF boost, etc.) are ignored on the OpenAPS leg.")
     var candidateOpenaps: Bool = false
 
@@ -356,12 +359,6 @@ struct SimulateBodyFlags: ParsableArguments {
 
     @Option(name: .long, help: "Dump per-step NIE (de-insulinized real BG change = realBGdelta − m·real_physical_insulin) + m + substrate BG to this CSV (requires --candidate-infer-sensitivity). Feeds the offline perfect-foresight dosing oracle.")
     var candidateDumpNieCsv: String? = nil
-
-    @Option(name: .long, help: "DEPRECATED — use --patient-insulin-model. This only sizes the effect LOOKBACK WINDOW; it does NOT reshape the plant's insulin curve, because Loop's glucoseEffects reads each dose's own stamped insulinType rather than a model passed alongside. Measured: peak 75→150 and DIA 6→9 move the counterfactual by 0.0001 mg/dL. Kept so existing invocations still parse.")
-    var insulinPhysicalPeak: Double?
-
-    @Option(name: .long, help: "DEPRECATED — see --insulin-physical-peak. Window sizing only; use --patient-insulin-model to change the body's insulin curve.")
-    var insulinPhysicalDia: Double?
 }
 
 // Body: external plant
@@ -483,9 +480,6 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Per-step FORECAST OFFSET CSV: (time, offset_mgdl) pairs. At each sim step the candidate ADDS the matching offset (mg/dL) to Loop's predicted-glucose trajectory, so Loop pre-doses for anticipated (unannounced) carb pressure. The meal-anticipation predictor produces this; values should be pre-scaled conservatively. Steps with no matching row get 0. Forecast-side modifier (AGENTS.md §2).")
     var candidateForecastOffsetCsv: String?
 
-    @Option(name: .long, help: "Time-matching tolerance for --candidate-isf-csv (seconds, default 150 = ±2.5min)")
-    var candidateIsfCsvToleranceSec: Double = 150.0
-
     @Option(name: .long, help: "Lows-protection gate for the ISF BOOST (mult<1 from --candidate-isf-csv). At each step, a boost is applied ONLY if the candidate's UNBOOSTED forecast PEAK (highest BG expected over the horizon = real headroom) exceeds this mg/dL threshold. Fires when BG is high or climbing (incl. unannounced-meal rises); suppresses the comfortable-and-falling case so the boost can't float into a developing low. The DAMP direction (mult>=1) is always kept. Unset = no gate.")
     var candidateIsfBoostGateEventual: Double?
 
@@ -576,6 +570,9 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
 
     @Option(name: .long, help: "Slow RC, stateless form: EWMA over only the last this-many minutes of residuals, from 0 (default 0 = unbounded).")
     var candidateSlowRcWindowMin: Double = 0
+
+    @Option(name: .long, help: "Slow RC, stateless form: recompute the level from the whole window every this-many minutes (default 5 = every cycle, as LoopAlgorithm does). Between recomputes each new interval is appended as computed live.")
+    var candidateSlowRcRecomputeMin: Double = 5
 
     @Option(name: .long, help: "Slow RC timing gate: JSON {\"windows\": [{\"start\", \"end\", \"min\"}], \"resets\": [ISO dates]}. Inside a window the multiplier's lower clamp is that window's min, outside it --candidate-slow-rc-min; at each reset the level returns to 0 (a user switching the adjustment off).")
     var candidateSlowRcGateJson: String?
@@ -828,18 +825,16 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Curve-split diagnostic: peak (min) of a second curve used by one part of the controller only (see --split-curve-part). 0 = off.")
     var splitCurvePeakMin: Double = 0
 
-    @Option(name: .long, help: "Curve-split diagnostic: duration (min) of the second curve (default 360).")
-    var splitCurveDurationMin: Double = 360
-
     @Option(name: .long, help: "Curve-split diagnostic: which part uses the second curve: ice (counteraction → RC, carb absorption), correction (dose sizing), projection-cob or projection-rise (forward projection of past doses, only while carbs are on board / glucose is rising).")
     var splitCurvePart: String = "ice"
-
-    @Option(name: .long, help: "Curve-split projection-rise: glucose rise over the last 15 min (mg/dL) that counts as rising (default 3).")
-    var splitRiseMgdl: Double = 3
     @Option(name: .long, help: "Experiment: plateau UAM (minutes). Project recent unexplained appearance (ICE minus modeled carbs) forward as tapering absorption, but only while BG is flat or falling (15-min slope ramps the term from full at <= 0.2 to off at >= 0.5 mg/dL/min) and BG >= 100 (ramp 100-130). 0 = off.")
     var candidatePlateauUamMinutes: Double = 0
     @Option(name: .long, help: "Experiment: plateau UAM gain on the projected appearance rate. Default 1.")
     var candidatePlateauUamGain: Double = 1
+    @Option(name: .long, help: "Experiment C75: fade retrospective correction's carry of an unexplained rise, oref-UAM style. fade = while the rise decelerates, cap RC's carry by a projection decaying at the observed deceleration (never raises the forecast); full = replace RC's carry by that projection whenever the unexplained rate is positive (can add; the positive-RC gate is re-applied to it). Acts on whichever RC the arm runs, integral RC included. Rates assume 5-min intervals, so they lean high across CGM gaps. Default off.")
+    var candidateFadeRise: String = "off"
+    @Option(name: .long, help: "Experiment C75: longest fade of --candidate-fade-rise, minutes (default 180).")
+    var candidateFadeRiseMaxMinutes: Double = 180
 
     @Option(name: .long, help: "sigma-band BASELINE (mg/dL per 5 min): widen by k*max(0, sigma5 - baseline) instead of k*sigma5. Set to the donor's own median sigma5 so the band is zero in their typical state and carries no per-donor level offset. 0 = original absolute-sigma behaviour.")
     var candidateSigmaBandBaseline: Double = 0
@@ -933,6 +928,7 @@ extension SimulateCommand {
     var candidateCounterfactualBurnInHours: Double { get { mode.candidateCounterfactualBurnInHours } set { mode.candidateCounterfactualBurnInHours = newValue } }
     var glucoseLookbackHours: Double { get { mode.glucoseLookbackHours } set { mode.glucoseLookbackHours = newValue } }
     var insulinLookbackHours: Double { get { mode.insulinLookbackHours } set { mode.insulinLookbackHours = newValue } }
+    var carbLookbackHours: Double { get { mode.carbLookbackHours } set { mode.carbLookbackHours = newValue } }
     var cgmStaleGuardMin: Double { get { mode.cgmStaleGuardMin } set { mode.cgmStaleGuardMin = newValue } }
     // Deployed system (the donor's Loop; both arms)
     var insulinType: String { get { deployment.insulinType } set { deployment.insulinType = newValue } }
@@ -952,6 +948,7 @@ extension SimulateCommand {
     var noGradualTransitionsGate: Bool { get { deployment.noGradualTransitionsGate } set { deployment.noGradualTransitionsGate = newValue } }
     var legacyRcDecay: Bool { get { deployment.legacyRcDecay } set { deployment.legacyRcDecay = newValue } }
     var correctionAnchor: String { get { deployment.correctionAnchor } set { deployment.correctionAnchor = newValue } }
+    var momentumWindowEnd: String { get { deployment.momentumWindowEnd } set { deployment.momentumWindowEnd = newValue } }
     var tempBasalStrategy: Bool { get { deployment.tempBasalStrategy } set { deployment.tempBasalStrategy = newValue } }
     var carbAbsorptionOverrun: Double { get { deployment.carbAbsorptionOverrun } set { deployment.carbAbsorptionOverrun = newValue } }
     var timeBasedAf: Bool { get { deployment.timeBasedAf } set { deployment.timeBasedAf = newValue } }
@@ -986,7 +983,6 @@ extension SimulateCommand {
     var candidateApplicationFactor: Double { get { candidate.candidateApplicationFactor } set { candidate.candidateApplicationFactor = newValue } }
     var candidateBolusIncrement: Double { get { candidate.candidateBolusIncrement } set { candidate.candidateBolusIncrement = newValue } }
     var candidateTempBasalIncrement: Double { get { candidate.candidateTempBasalIncrement } set { candidate.candidateTempBasalIncrement = newValue } }
-    var candidateCarbAbsorptionCapMin: Double { get { candidate.candidateCarbAbsorptionCapMin } set { candidate.candidateCarbAbsorptionCapMin = newValue } }
     var candidateOpenaps: Bool { get { candidate.candidateOpenaps } set { candidate.candidateOpenaps = newValue } }
     var candidateLoopMimicOaps: Bool { get { candidate.candidateLoopMimicOaps } set { candidate.candidateLoopMimicOaps = newValue } }
     var candidateExternalController: String? { get { candidate.candidateExternalController } set { candidate.candidateExternalController = newValue } }
@@ -1021,8 +1017,6 @@ extension SimulateCommand {
     var candidateInferSensitivitySmoothMin: Double { get { body.candidateInferSensitivitySmoothMin } set { body.candidateInferSensitivitySmoothMin = newValue } }
     var candidateInferSensitivitySmoothPrior: Double { get { body.candidateInferSensitivitySmoothPrior } set { body.candidateInferSensitivitySmoothPrior = newValue } }
     var candidateDumpNieCsv: String? { get { body.candidateDumpNieCsv } set { body.candidateDumpNieCsv = newValue } }
-    var insulinPhysicalPeak: Double? { get { body.insulinPhysicalPeak } set { body.insulinPhysicalPeak = newValue } }
-    var insulinPhysicalDia: Double? { get { body.insulinPhysicalDia } set { body.insulinPhysicalDia = newValue } }
     // Body: external plant
     var externalPlant: String? { get { plant.externalPlant } set { plant.externalPlant = newValue } }
     var plantBehavior: Bool { get { plant.plantBehavior } set { plant.plantBehavior = newValue } }
@@ -1038,7 +1032,6 @@ extension SimulateCommand {
     var candidateMomentumCap: Double? { get { loopExperiments.candidateMomentumCap } set { loopExperiments.candidateMomentumCap = newValue } }
     var candidateIsfCsv: String? { get { loopExperiments.candidateIsfCsv } set { loopExperiments.candidateIsfCsv = newValue } }
     var candidateForecastOffsetCsv: String? { get { loopExperiments.candidateForecastOffsetCsv } set { loopExperiments.candidateForecastOffsetCsv = newValue } }
-    var candidateIsfCsvToleranceSec: Double { get { loopExperiments.candidateIsfCsvToleranceSec } set { loopExperiments.candidateIsfCsvToleranceSec = newValue } }
     var candidateIsfBoostGateEventual: Double? { get { loopExperiments.candidateIsfBoostGateEventual } set { loopExperiments.candidateIsfBoostGateEventual = newValue } }
     var candidateIsfBoostVetoIce: Double? { get { loopExperiments.candidateIsfBoostVetoIce } set { loopExperiments.candidateIsfBoostVetoIce = newValue } }
     var candidateIsfBoostActiveOnly: Bool { get { loopExperiments.candidateIsfBoostActiveOnly } set { loopExperiments.candidateIsfBoostActiveOnly = newValue } }
@@ -1063,6 +1056,7 @@ extension SimulateCommand {
     var candidateSlowRcPostlowFreezeMin: Double { get { loopExperiments.candidateSlowRcPostlowFreezeMin } set { loopExperiments.candidateSlowRcPostlowFreezeMin = newValue } }
     var candidateSlowRcScheduleFeed: Bool { get { loopExperiments.candidateSlowRcScheduleFeed } set { loopExperiments.candidateSlowRcScheduleFeed = newValue } }
     var candidateSlowRcWindowMin: Double { get { loopExperiments.candidateSlowRcWindowMin } set { loopExperiments.candidateSlowRcWindowMin = newValue } }
+    var candidateSlowRcRecomputeMin: Double { get { loopExperiments.candidateSlowRcRecomputeMin } set { loopExperiments.candidateSlowRcRecomputeMin = newValue } }
     var candidateSlowRcGateJson: String? { get { loopExperiments.candidateSlowRcGateJson } set { loopExperiments.candidateSlowRcGateJson = newValue } }
     var candidateSlowRcNeeds: Bool { get { loopExperiments.candidateSlowRcNeeds } set { loopExperiments.candidateSlowRcNeeds = newValue } }
     var candidateSlowRcLowShrink: Double { get { loopExperiments.candidateSlowRcLowShrink } set { loopExperiments.candidateSlowRcLowShrink = newValue } }
@@ -1148,11 +1142,11 @@ extension SimulateCommand {
     var candidatePostExerciseFadeHours: Double { get { loopExperiments.candidatePostExerciseFadeHours } set { loopExperiments.candidatePostExerciseFadeHours = newValue } }
     var candidatePostExerciseRunwayOff: Bool { get { loopExperiments.candidatePostExerciseRunwayOff } set { loopExperiments.candidatePostExerciseRunwayOff = newValue } }
     var splitCurvePeakMin: Double { get { loopExperiments.splitCurvePeakMin } set { loopExperiments.splitCurvePeakMin = newValue } }
-    var splitCurveDurationMin: Double { get { loopExperiments.splitCurveDurationMin } set { loopExperiments.splitCurveDurationMin = newValue } }
     var splitCurvePart: String { get { loopExperiments.splitCurvePart } set { loopExperiments.splitCurvePart = newValue } }
-    var splitRiseMgdl: Double { get { loopExperiments.splitRiseMgdl } set { loopExperiments.splitRiseMgdl = newValue } }
     var candidatePlateauUamMinutes: Double { get { loopExperiments.candidatePlateauUamMinutes } set { loopExperiments.candidatePlateauUamMinutes = newValue } }
     var candidatePlateauUamGain: Double { get { loopExperiments.candidatePlateauUamGain } set { loopExperiments.candidatePlateauUamGain = newValue } }
+    var candidateFadeRise: String { get { loopExperiments.candidateFadeRise } set { loopExperiments.candidateFadeRise = newValue } }
+    var candidateFadeRiseMaxMinutes: Double { get { loopExperiments.candidateFadeRiseMaxMinutes } set { loopExperiments.candidateFadeRiseMaxMinutes = newValue } }
     var candidateSigmaBandBaseline: Double { get { loopExperiments.candidateSigmaBandBaseline } set { loopExperiments.candidateSigmaBandBaseline = newValue } }
     var candidateSigmaBandFixedSigma: Double { get { loopExperiments.candidateSigmaBandFixedSigma } set { loopExperiments.candidateSigmaBandFixedSigma = newValue } }
     var candidateSigmaBandGuardOnly: Bool { get { loopExperiments.candidateSigmaBandGuardOnly } set { loopExperiments.candidateSigmaBandGuardOnly = newValue } }

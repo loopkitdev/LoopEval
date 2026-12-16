@@ -69,6 +69,8 @@ extension EvaluationEngine {
 
         let glucose: [[String: Any]] = input.glucose.map { g in
             var o: [String: Any] = ["date": ds(g.startDate), "value": g.quantity.doubleValue(for: mg)]
+            // Counteraction pairs only readings of one provenance: a backfilled reading's differs, so it must travel too.
+            if g.provenanceIdentifier != FixtureGlucoseSample.defaultProvenanceIdentifier { o["provenanceIdentifier"] = g.provenanceIdentifier }
             if g.isDisplayOnly { o["isDisplayOnly"] = true }
             if g.wasUserEntered { o["wasUserEntered"] = true }
             return o
@@ -102,6 +104,7 @@ extension EvaluationEngine {
         // The package's slowRetrospectiveCorrection computes its own multiplier, so it gets the scheduled ISF.
         let slowRC = config.slowRcScheduleFeed && config.slowRcWindowSec == 259200 && config.slowRcTauSec == 86400
             && config.slowRcGain == 0.05 && config.slowRcMin == 0.7 && config.slowRcMax == 1.3 && !config.slowRcIntegral
+            && config.slowRcClipMgdl == 0 && config.slowRcQuietSec == 0 && config.slowRcPostlowFreezeSec == 0
         let sens: [[String: Any]] = (slowRC ? (scheduledSensitivity ?? input.sensitivity) : input.sensitivity).map {
             ["startDate": ds($0.startDate), "endDate": ds($0.endDate), "value": $0.value.doubleValue(for: mg)]
         }
@@ -146,8 +149,18 @@ extension EvaluationEngine {
             root["experiments"] = (gr ? ["guardAndRunway"] : []) + (slowRC ? ["slowRetrospectiveCorrection"] : [])
         }
         if gr {
-            // The package's depth is min(1, 6.7 / baseline); a missing baseline is full depth.
-            if config.sigmaBandK < 1 { root["volatilityBaseline"] = 6.7 / config.sigmaBandK }
+            // The package's depth is min(1, 6.7 / baseline). Always pass the baseline the engine's depth stands for
+            // (6.7 at full depth), as deployed Loop passes the person's four-week one: left out, the package computes
+            // one from the fixture's own glucose whenever that holds a day, which is not the engine's depth.
+            root["volatilityBaseline"] = 6.7 / Swift.max(config.sigmaBandK, 1e-9)
+        }
+        // A cycle that brings no new reading keeps the momentum Loop computed when the reading arrived (the engine
+        // ends the momentum window at that decision). The package's run() has no such input: it ends the window at
+        // predictionStart and can lose momentum on these cycles. Setting predictionStart to momentumStart reproduces
+        // the engine's forecast.
+        let momentumStart = loopEvalMomentumStart(t: t, glucose: input.glucose, config: config)
+        if momentumStart != nil {
+            notes.append("no new reading this cycle: engine keeps momentum from loopEval.momentumStart; run() ends the window at predictionStart")
         }
         let curve = prediction.glucose.map { $0.quantity.doubleValue(for: mg) }
         func num(_ x: Double?) -> Any { x.flatMap { $0.isFinite ? $0 : nil } ?? NSNull() }
@@ -161,6 +174,7 @@ extension EvaluationEngine {
             "nonDefaultConfig": nonDefaultConfigKeys(config, guardAndRunway: gr).filter {
                 !(slowRC && ($0.hasPrefix("slowRc") || $0.hasPrefix("sensitivityMultiplier"))) },
             "notes": notes,
+            "momentumStart": momentumStart.map { ds($0) } ?? NSNull(),
         ] as [String: Any]
         return try? JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
     }

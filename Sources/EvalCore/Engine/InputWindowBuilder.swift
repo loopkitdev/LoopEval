@@ -217,7 +217,7 @@ struct InputWindowBuilder: Sendable {
         // recommendation path applies a tight, separate same-transaction relaxation —
         // see ClosedLoopSimulator — but normal auto-dosing stays strictly causal here.)
         // Meal time (startDate) can sit anywhere in the absorption window, incl. future.
-        let carbWindowStart = t.addingTimeInterval(-8 * 3600)
+        let carbWindowStart = t.addingTimeInterval(-config.carbLookbackHours * 3600)
         let carbWindowEnd   = t.addingTimeInterval(6 * 3600)
         let cLo = lowerBound(carbs, by: carbWindowStart, key: \.startDate)
         let cHi = upperBound(carbs, by: carbWindowEnd, key: \.startDate)
