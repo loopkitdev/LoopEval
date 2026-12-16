@@ -5416,3 +5416,39 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     estimator that would fix it is not yet distinguishable from a cut on the rebound distribution. Recorded as a
     negative result with the validation that killed it, because the stability across terciles was convincing enough
     that someone - me, an hour ago - would otherwise build on it.
+
+298. **The two-kernel candidate preserves the mean defense by construction - it changes the DISPERSION, and that
+    changes what it should be expected to do (2026-12-16).** Writing the fitter made the algebra explicit. The kernel
+    is `field - generated`, event-averaged, and the generated side cannot be split by treatment because the model's
+    own crossings carry no such label - only the field's do. So the two kernels are
+
+        k_treated   = field_treated   - generated_all
+        k_untreated = field_untreated - generated_all
+
+    and firing them at the field's treated share p gives `p*k_treated + (1-p)*k_untreated = field_mixture -
+    generated_all`, which is **exactly today's single kernel.** The candidate therefore does not add defense or remove
+    it. It replaces one average response, delivered every time, with a draw from the two-component response the field
+    actually has - the plant currently delivers the mean of a bimodal thing on every episode.
+
+    **Consequences for the registered bar, which this tightens rather than loosens.**
+    - **Pooled t<70 is not the right primary test and may not move at all**, since the mean is preserved. Outcomes are
+      not linear in defense - an undefended low keeps accruing time, so 2x on a fifth of episodes and 0.5x on the rest
+      is not outcome-equivalent to the mean - but the sign is genuinely ambiguous and I will not be predicting an
+      improvement. **If pooled t<70 worsens, that is a possible correct outcome of a fidelity fix**, and the t<54
+      guard, not the t<70 headline, is what would disqualify it.
+    - **The test is the distribution:** episode duration spread, the deep-low count, and the share of episodes ending
+      quickly against slowly, against the field's own. That is a tier-1/2 fidelity claim and it is what the change is
+      actually for.
+    - earned's measurement says the two responses separate **early** - standardized separation 0.44 at 30 min against
+      0.31 at the 2 h peak, sharper when the entry is >= 15 g - so the two kernels should differ mostly in the first
+      hour, and a refit that produces two near-identical early phases has not found the structure.
+
+    **Definition fixed before fitting, after earned's point:** treated means a logged entry of **>= 15 g** strictly
+    within 30 min after the crossing step. "Any logged carb" counts a meal the person was going to eat anyway, and
+    including the crossing step itself inflated my share from 18.5% to 20.9% (LESSONS 296). Changing it now rather
+    than discovering later that the amplitude split was partly meal contamination.
+
+    **This is the clearest case yet for registering a mechanism before running it.** The measurements supporting this
+    candidate are sound and the thing they support turns out to be a variance change, not a level change - which I
+    would have discovered from an arm that moved nothing, and would then have been tempted to read as "the refractory
+    was not the problem."
