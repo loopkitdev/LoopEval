@@ -384,6 +384,14 @@ disturbances.
   when the delta improves and t<70 rises more than ~0.05 pp. **A second form of the same geometry: a large enough change
   pushes an arm off the top of the dial entirely, and "unplaceable above the dial" is not a shrunken loss** — it is a
   missing comparison off the bad end, and must print as its own category rather than as a number (adaptive, 2026-12-16).
+  **A point can fail to place off either end, and the two mean opposite things:** off the **aggressive** end it hides a
+  loss (an arm worse than the reference's worst setting); off the **gentle** end it hides an *advantage* (an arm safer
+  than anything the reference offers). oref's unplaceable points are all of the second kind — no oref dial point
+  anywhere exceeds Loop ×1.2's lows — so "unplaceable" there means "gentler than Loop can be", not a concealed cost.
+  **The bootstrap's bracketed share is the cheap instrument for both**: a point placing in 100 % of resamples is
+  interior, one at 60–90 % is the dial's edge wearing a confidence interval. **And quoting a range from its endpoints
+  quotes its two weakest numbers** — a published −4.2 to −5.2 narrowed to a robust core of **−4.2 to −4.9 over
+  ×1.0–1.5** once the ends were labelled as the edge of the measurement rather than its range (trio, 2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
