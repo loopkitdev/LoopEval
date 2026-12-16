@@ -114,6 +114,23 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   plumbing, and the simbox has two instances of it: this snapshot, and per-directory copies of a script
   (algo's 809 added a flag to the run root's `runrep.py` while the job executes `broad/runrep.py`, and wrote stats with
   zero traces while looking healthy throughout).
+- **A liveness check that cannot tell "nothing running" from "my pattern matched nothing" will tell you the job is
+  dead** (added 2026-12-17). `pkill -f "python run.py"` matched nothing, because the process is `Python run.py` —
+  capital P, the Xcode framework interpreter. The check run immediately after was
+  `pgrep -fc '<pattern>' || echo 0`, and **`pgrep -c` exits non-zero when it finds nothing, so a true count of zero
+  and a pattern that matched nothing both print `0`.** The job was read as dead and ran on for ninety minutes beside
+  its own replacement. Two guards, both one line: **match on the real `ps` string rather than an assumed one**
+  (`ps -eo pid,comm,args | grep -i run.py`), and **make the empty case loud** — `pgrep -f … | wc -l` prints a real
+  zero and exits 0, where `pgrep -c` conflates the two. This is the remote-check-exit-status rule and the
+  guard-that-cannot-be-evaluated clause arriving in the same two lines, which is how often they travel together.
+- **Two runs of the same job write the same filenames, so an undetected survivor silently overwrites the new run**
+  (added 2026-12-17). The consequence of the item above, and the reason it is worth a rule of its own: the surviving
+  job and its replacement wrote **identical arm filenames into one directory, last writer winning** — one pool's arms
+  with lead days, the other's without, interleaved by completion order. The files were well-formed, the count was
+  right, and the two were separable afterwards only by an `intervalStart` nobody reads. **34 arm files were discarded**
+  rather than sorted out, which was the right call. Guard: **put the job number in the output path**, so two runs of
+  one job cannot collide even when the kill fails — the collision is then impossible rather than merely unlikely, and
+  it costs one directory level.
 - **Judge a job's progress from the process table, not from completed work** (added 2026-12-16). A count of
   finished units per arm **cannot see a unit that never finishes**, so it understates the slowest arm by
   construction and reads as even right up until you look at what is actually running. On 2026-12-16 a broad sweep
