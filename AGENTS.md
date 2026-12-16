@@ -138,6 +138,20 @@ how a number must be READ: a definition the reader needs ("a settings change is 
 editing session, hour-collapsed"), or a limit that bounds the claim. The reader wants the
 cohort, not the story of measuring it.
 
+**A lesson about a silent failure records the one-line check that would have caught it.**
+The recurring failure in this project is not a wrong number, it is a *key that looks like the
+key and isn't*: a join, index, sort or lookup that silently matches nothing, or matches the
+wrong thing, and returns output that reads as a good result — so nothing in the output invites
+a check. Vigilance does not fix that, because the failure's whole character is that it looks
+fine. A cheap independent disagreer does: correlating a substituted series against the column
+it was supposed to come from (0.9973 when it worked, 0.22 when it silently missed); `ls -1tr`
+against `ls -1` when a runner's order is mtime and the names are numbers; a screen's own floor
+checked against the quantity it screens for. Each is one line. **So when a lessons entry records
+one of these, it names the guard beside the defect** — which key, which check, what the passing
+and failing values looked like. The reason the family keeps recurring is less that people skip
+the check than that nobody writes down which one-line check guards which silent key (ice's
+observation, 2026-12-16, after seven instances across five authors in one day).
+
 ---
 
 ## Private site config (`PRIVATE.md`)
@@ -293,6 +307,20 @@ disturbances.
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
   path can express the quantity.
+- **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
+  own record and the HealthKit/`other`-source record through different roundings: the gap between a
+  reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
+  donor and 0.98 on another**, with only 24–32 % of readings inside the observed quantization. So
+  matching a reading to its anchor *by value* does not identify it — recovering the matches needs a
+  tolerance (1 mg/dL recovers 97 % on one donor and 54–66 % elsewhere), which is a hand-picked
+  constant moved from the time axis to the value axis. The other end fails too: values recur, up to
+  **897 times** in one donor's 126-day record, so "nearest in time among value-equal candidates" is
+  not window-free — with hundreds of equal candidates, nearest-in-time does all the work and the
+  window returns as the thing choosing between them, worst where glucose is flattest (32.9 % of ties
+  change the verdict on flat overnight data, against 25.5 % in the most variable tercile). Measured
+  while trying to replace `ANCHOR_MATCH_MS` (replay, 2026-12-16, TIDEPOOL-317); the conclusion is
+  **value-identification rules are ruled out as a family**, not one variant, so the constant is
+  carried in the open with its measurement rather than replaced.
 
 ## Repo map
 
