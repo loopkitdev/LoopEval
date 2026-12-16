@@ -167,6 +167,14 @@ instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
   which stores schedules already expanded across the whole window with no upload time, answers **yes for all 27**. The
   quantity that answers it is a content-changing settings era, and even that needs two exclusions: on one donor the
   naive version found four changes, **two of them a DST pump-clock shift and one a window-truncated first day**.
+  **That rule was withdrawn, and what replaced it draws the line worth keeping: an unobserved *change* is ambiguous,
+  an unobserved *period* is not.** "No settings-era change inside the window" has two causes the record cannot
+  separate — didn't retune, or retuned without uploading — so it cannot carry an exclusion. "No settings era covers
+  this window at all" has one meaning and is decidable from the export, and on the same cohort it excluded **10 of 12
+  donors with zero days of therapy coverage over the window their Loop arm is the baseline for** (0/96, 0/38, 0/39,
+  0/84, 0/72 …), where all 13 of the replayable donors cover theirs. Same file, same cohort, opposite epistemic
+  status. **Before resting an exclusion on an absence, say whether the thing absent is a change or a record** (trio,
+  2026-12-16).
 - **An expected value nobody can re-derive.** A recomputed day count was to be compared with the same 3,416, which also
   requires **≥ 20 dosing records of one app with the other absent and ≥ 202 of 288 CGM buckets**. No export reproduces
   that rule. The fix is to check against the **explicit list**, day for day.
