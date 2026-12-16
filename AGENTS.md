@@ -185,6 +185,27 @@ silent failure is a property of the units, not luck:** rows against buckets fail
 inverse would have thrown false alarms and been fixed in a minute (trio). All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
 have surfaced from re-reading the output (replay, trio and project, 2026-12-16).
 
+**A check can be correct and aimed at the wrong object, and passing is what makes it feel finished.** The near
+neighbour of the trap above, and not the same thing: there the expected value belongs to a different quantity, here the
+**check itself** is pointed at a different artifact than the claim. It runs, it passes, and its passing is read as the
+claim being settled — so unlike a check that fails, nothing invites a second look. Two instances in one afternoon from
+one author (frontier, 2026-12-16):
+- **A fix verified against the artifact that was changed rather than the one the consumer reads.** 1,431 stale oref
+  stats were moved out of `stats/` and the per-donor counts came back clean — but `score.py` globs `stats_v37/`, the
+  masked output, which the mask step had already built *before* the move. The hazard was still sitting exactly where a
+  scorer looks, and the move read as done.
+- **Provenance computed for the group that was expected to bind.** Two of a candidate's four provenance lines — an
+  in-window duplication share and a grid-regime split — were prepared for the **partial** group. Partial binds in 13 %
+  of resamples; **stress stop** binds in 83–87 %. A "0.00 % duplication in the binding group" line about the wrong 167
+  donors is worse than no line, because it reads as a check that was run.
+
+**The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
+artifact I am about to read?** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
+on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
+the placement reports, after the placement runs, never from the group you expect to bind. The cheap form of all of it:
+**the check and the claim should name the same object out loud**, and where they don't, the mismatch is visible in one
+sentence and invisible in the output.
+
 **A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
 read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
 an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
