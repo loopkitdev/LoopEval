@@ -69,9 +69,27 @@ def window(root, a, days=28, endcap=True):
 
 def sigma5(root, a, w0, w1) -> float:
     """median over [w0, w1) of the causal EWMA std of the 5-min glucose increment (26-min half-life, variance floored at
-    2 x 1.4^2), on the 5-min grid (snapped), as the engine computes it"""
+    2 x 1.4^2), on the 5-min grid (snapped), as the engine computes it.
+
+    THINNED to >= 240 s between kept readings first, because that is what the engine does
+    (ClosedLoopSimulator sigma5, following the shipped GlucoseVolatility.sigma5) and because the snap alone
+    does not stand in for it: a duplicated reading only merges when both copies round into the SAME 5-min
+    bucket, and on g014 -- 31.6% of readings duplicated over 2026-11-16..12-14 -- only 30.7% of its 3,590
+    close pairs do, leaving 21% of all readings injecting a near-zero increment. Without the thinning this
+    function understated sigma5 by 5.4% there (5.845 against 6.173) while the engine's own live sigma5 was
+    clean, so TWO IMPLEMENTATIONS OF ONE QUANTITY DISAGREED on exactly the donors it matters for, and the
+    docstring's "as the engine computes it" was false on them. Over the 12 testers measured, band_k
+    `min(1, 6.7/sigma5)` moves on g007 only (0.905 -> 0.901); g014's stays 1.000 at both values, so the
+    deflation was harmless THERE BY THE CLIP rather than by the snap (adaptive, 2026-12-16).
+    Margins are thin enough that this is worth getting right rather than screening for per window: g041
+    sits at 6.723 against the 6.7 clip, 0.3% away."""
     g = glucose(root, a)
     g = g[(g.index >= w0 - pd.Timedelta(hours=6)) & (g.index < w1)]
+    keep, last = [], None
+    for t in g.index:
+        if last is None or (t - last).total_seconds() >= 240:
+            keep.append(t); last = t
+    g = g.loc[keep]
     s = g.groupby(g.index.round("5min")).mean().asfreq("5min")
     d = s.diff(); lam = 0.5 ** (5 / 26)
     v = (d ** 2).ewm(alpha=1 - lam, ignore_na=True).mean().clip(lower=2 * 1.4 ** 2)
