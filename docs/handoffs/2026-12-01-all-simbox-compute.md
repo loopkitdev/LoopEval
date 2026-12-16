@@ -97,6 +97,23 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   checkout you invoke it from, so submitting from `~/.loop-eval/sbq` (no checkout) used to attribute the job to nobody.
   Submit from your role's checkout, or pass `OWNER=<role>`. An unattributed job on shared compute is the thing the
   owner field exists to prevent — nobody to ask for an estimate, and nobody to ask before killing it.
+- **Never kill a job by its process group — the runner shares it** (added 2026-12-16). `runner.sh` launches each job
+  with a bare `bash $Q/running/$n` and no `setsid`, so the job is a child *in the runner's own process group*. Verified
+  live while 810 ran: runner pid 3214698 with pgid 3214698, job pid 3215670 with pgid **3214698**. `kill -TERM -$pgid`
+  on a job is therefore a runner restart, and the queue stops dead with whatever was pending still pending. It
+  happened on 2026-12-16 (algo, ~2 minutes down, restarted with `start_runner.sh`). **The hazard is invisible from
+  where the mistake is made**: `ps -o pgid= -p <job pid>` returns a number, nothing marks it as shared, and the minus
+  sign is the whole difference. Kill the engine pids in the run dir, or the job script's own pid — never its group.
+  (A `setsid` in `runner.sh` would remove the trap rather than document it; proposed to simulator, not yet done.)
+- **`submit.sh` snapshots the script; editing the run-dir copy does not change what runs** (added 2026-12-16).
+  `submit.sh` *copies* `JOB.sh` into the box's `pending/`, and `runner.sh` executes `$Q/running/$n` — that copy, not
+  your original. So a `psync` after an edit updates the run dir and leaves the queued script untouched. additive's 807
+  failed exactly here: the run-dir copy was edited and the old map deleted, and the queue then ran its own snapshot,
+  which still named the deleted file. **After editing a submitted script, resubmit it — and when you verify, read the
+  queued copy rather than the one you edited.** This is the "a check aimed at the wrong artifact" family baked into the
+  plumbing, and the simbox has two instances of it: this snapshot, and per-directory copies of a script
+  (algo's 809 added a flag to the run root's `runrep.py` while the job executes `broad/runrep.py`, and wrote stats with
+  zero traces while looking healthy throughout).
 - **Judge a job's progress from the process table, not from completed work** (added 2026-12-16). A count of
   finished units per arm **cannot see a unit that never finishes**, so it understates the slowest arm by
   construction and reads as even right up until you look at what is actually running. On 2026-12-16 a broad sweep
