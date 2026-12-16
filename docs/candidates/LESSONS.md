@@ -128,3 +128,23 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    before the run. Asking beat guessing, but reading beat asking, and it was one file in the directory I was already
    scoring from. **This is the name-the-population rule one step earlier: the artifact usually states its own
    population, so look there before treating a gap as a finding.**
+
+9. **Quote from the computation, not from your reading of it (project's formulation, 2026-12-16).** Four instances in
+   one afternoon, two authors, **none of which changed a conclusion**:
+   - a lift value rounded toward the figure the author already believed (−0.042 written where the array said −0.045);
+   - a lift range quoted from its two weakest endpoints, narrowing to a robust core once the ends were labelled;
+   - an excluded-donor gate range given as 0.531–0.727, which is the **2nd and 25th of 27 sorted**, against the set's
+     0.469–0.742 — and 0.742 against a 0.75 bar is a much closer nearest-miss than 0.727 looks;
+   - the same range quoted by the other author, in the message *ruling* on it, as the min and max of the **eight**
+     donors their script happened to print.
+
+   **The common factor is neither carelessness nor bias: in every case the number was re-read from a display rather
+   than re-derived from the array.** That is why vigilance does not help and why all four survived a careful author —
+   the display was accurate, it was just a *view*. The guard is one line and it is mechanical: **if a range is going
+   into a sentence, print `min()` and `max()`; if a value is, print the value, do not transcribe it from a table you
+   are looking at.** A head, a sorted excerpt and a rounded column are each a correct rendering of something narrower
+   than the claim built on them.
+
+   **Four harmless instances is a habit to fix, not a project rule** — project declined to promote it, and the right
+   bar is that it earns a clause the first time it moves a conclusion. Recorded here because the next one will look
+   exactly like these four: right in type, right in magnitude, and about a smaller set than the sentence says.
