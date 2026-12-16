@@ -6560,7 +6560,9 @@ Per `broad_bed/README.md`, the population is stated as **1,028 weighted donors, 
 broad bed" (rep: 145 of 155).
 
 **The 27 donors between 1,055 scored and 1,028 weighted are correctly excluded, and this was documented before the
-run.** All 27 fail the bed's `days_220 < 0.75` gate (0.531–0.727; `i050` also fails `tdd`), none is wrongly dropped,
+run.** All 27 fail the bed's `days_220 < 0.75` gate — **0.469 (i084) to 0.742 (i203)**, 27 of 27 below the bar, `i050` also
+failing `tdd` — none is wrongly dropped (the nearest miss is i203 at
+0.742 against 0.75),
 and the bed's own README has a paragraph headed *"Scored-but-unweighted is normal, and is not a lost join"* carrying
 both numbers and the instruction to quote the weighted count — which this entry originally did not do, having printed
 1,055 and 1,028 side by side without examining the gap (project, 2026-12-16). The scorer dropped them silently;
