@@ -418,6 +418,20 @@ def _ci(v):
 def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
+    # A NaN placement is a REJECTION, not a coverage gap. place() returns NaN only when no setting on the
+    # whole dial -- including the non-monotone rescue scan -- lets every guard group hold t<70 <= current
+    # Loop's. Everything downstream of it is NaN too, and the extrapolation check then reads "nan grid steps
+    # out ... (within half a step, or a light regime)", which is actively reassuring about an arm that
+    # failed the low-side bar everywhere. So say it first and in its own words.
+    if not np.isfinite(r["x"]):
+        return "\n".join([
+            f"{r['tag']}: NO PLACEMENT -- the t<70 guard fails at EVERY setting on the dial, so this arm is "
+            "rejected on the low side rather than unmeasured.",
+            "  Every number below is NaN for that reason and none of it is a result. This is not the "
+            "'unplaceable off the end of the dial' case, which hides a comparison; here the comparison was "
+            "made at every setting and the arm lost it at all of them.",
+            "  To size the rejection, print the arm's own weighted-mean t<70 per guard group beside current "
+            "Loop's across the dial -- the margin, not the NaN, is the finding."])
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
          "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
@@ -441,6 +455,11 @@ def format_checks(ch):
     s = []
     if not ch["extrapolated"]:
         s.append("  placement inside every regime's replayed grid")
+    elif not all(np.isfinite(e["steps"]) for e in ch["extrapolated"]):
+        # NaN steps mean there was no placement to measure the distance from (see format_rows). Never let
+        # this fall through to the "within half a step" reassurance, which is read as a clean bill.
+        s.append("  NO PLACEMENT: the distance out of grid is undefined because the guard admitted no "
+                 "setting at all. Not a coverage caveat -- see the arm's header line.")
     else:
         s.append("  EXTRAPOLATED: " + "; ".join(
             f"{e['regime']} (w {e['weight']:.2f}, {e['steps']:.2f} grid steps out)" for e in ch["extrapolated"])
