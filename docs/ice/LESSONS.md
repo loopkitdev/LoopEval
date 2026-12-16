@@ -4952,8 +4952,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     exposure - donors with identical purity differ tenfold in rate. Density is a consequence of rate, not an
     independent signal.
 
-    **Exposure here: none on the scoring side, open on the training side.** Duplicates collapse on a 5-min grid, and
-    every arm was rescored raw-rows against a 5-min grid: t<70 moves at most 0.02 and TIR 0.04, so nothing in
-    LESSONS 282-286 is touched. But the mu checkpoints trained on v32-era extracts, where the class is 150 of 478
-    rather than the "1 of 443" first reported, so the training-side exposure is a real open question. Per-donor
-    tables for both pools: `~/dupraw_ice_e32_w2.0.csv`, `~/dupraw_ice_e35_w2.0.csv`.
+    **The window is a per-donor property, not a constant - and "under 0.5 min" was wrong for every pool, mine
+    included.** Taking each donor's window from the valley in its *own* gap histogram (midpoint of the longest empty
+    run of 0.1-min bins in [0.2, 4.6)) gives a **median window of 2.45 min** in all three pools with a real spread,
+    0.7 to 4.35. The "near-empty middle below 0.5 min" came from a histogram **pooled over 40 donors**, where the
+    unaffected majority buries the affected donors' cluster. A pooled distribution cannot show a per-donor cluster -
+    the same aggregation error as reading a cohort median for a per-person property, two hours after the per-donor
+    hourly-need spread made that exact point.
+
+    **Exposure: none on the scoring side, and the training side is the pilot pool, where it is large.** Duplicates
+    collapse on a 5-min grid, and every arm was rescored raw-rows against a 5-min grid: t<70 moves at most 0.02 and
+    TIR 0.04, so nothing in LESSONS 282-286 is touched - a check run for one purpose that happens to bound another
+    exactly. The right population for the training question is the **pilot `i`** donors, not the `e` pool: with
+    per-donor windows, `ice_v32` carries the signature in **71 of 206 donors** (top rate 32.7% of readings, i115; p90
+    rate 0.102) against **11 of 206** at `ice_v35` (p90 rate 0.002). About a third of the population the mu
+    checkpoints trained on had duplicated readings in the extracts of that era. A duplicated reading is not a
+    duplicated *event*, so the exposed terms are the per-reading hazards and anything normalized by reading count;
+    what it did to them is unmeasured. Tables: `~/dupvalley_ice_v32.csv`, `~/dupvalley_ice_v35.csv`,
+    `~/dupvalley_ice_e32.csv`.
