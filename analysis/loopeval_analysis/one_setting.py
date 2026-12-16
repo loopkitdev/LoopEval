@@ -389,7 +389,14 @@ class Bed:
             ds.append(np.average(va - vb, weights=self.w[i]))
             ms.append(wmed(va, self.w[i]) - wmed(vb, self.w[i]))
         ds = np.array(ds)
-        flags = [f"{t} placed x{x:.3f} outside the replayed dial" for t, x in ((a, xa), (b, xb))
+        # A NaN placement is NOT "outside the replayed dial" -- `inside()` is False for NaN, so the
+        # two used to print the same sentence, and "placed xnan outside the replayed dial" reads as a
+        # coverage problem for an arm that was rejected by the guard at every setting. Distinguish
+        # them here as format_rows does: no placement at all, versus a placement off the grid.
+        flags = [(f"{t} has NO PLACEMENT: the guard fails at every setting, so this comparison is "
+                  "against nothing -- the arm is rejected, not merely off-grid"
+                  if not np.isfinite(x) else f"{t} placed x{x:.3f} outside the replayed dial")
+                 for t, x in ((a, xa), (b, xb))
                  if t is not None and not self.dials[t].inside("nat", x)]
         flags += self.monotone(a) + self.monotone(b)
         return dict(A=a, B=b, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
