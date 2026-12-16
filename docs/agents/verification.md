@@ -103,6 +103,64 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   TIR by +0.44 and flips 7 donors in 250, so it is adopted only as a fidelity exclusion with
   evidence that post-gap replay is measurably less faithful, never on the argument that the
   controller was flying blind (`runs/2026-12-15-review-rescore304/gappolicy.py`).
+- **A received-time gate belongs to decisions, not to outcome measures — and the day-selection question is a
+  separate one from the gate.** A replay admits a glucose sample at `t` only if the controller had *received* it
+  by then; that is a causality requirement on what the controller could act on. **An outcome measure asks what
+  the person's glucose did, and that is true whatever time the uploader synced** — a reading that backfilled
+  overnight is still a reading of a real low — so a field-side outcome window is correctly defined on **sensor
+  time over the calendar**, with coverage entering as a rate denominator and never as day selection (additive's
+  formulation, 2026-12-16). Two consequences follow, and they pull in opposite directions, which is why both
+  have to be said: **do not apply the gate to the field side**, and **do still check that the two sides of a
+  replay-versus-field comparison describe the same hours**, because where an arm cannot step, its predicted
+  change covers a *selected* subset of the window — on one measured cohort the choice of day mask moved a field
+  mean ΔTIR from +1.14 to −0.34. The cheap bound on how much the selection costs is to recompute the field side
+  under the gate and compare: on 127 scored events the field ΔTIR moved a mean of **−0.052** with a worst event
+  of 3.21, negligible against that pool's −2.7 prediction bias. **One event is the instructive case rather than
+  the exception**: a pre-window whose live share is **0.000** — every reading arriving more than 15 min late —
+  has no baseline at all under a gate, which argues for the clock-defined construction rather than against it.
+  **Where the selection risk lives is structural, and it is worth knowing which kind of tool you hold: a replay
+  arm can fail to step and then predict over whatever survived; a forward simulator has no such failure mode,
+  because it generates the window rather than reproducing it** — measured on 60 runs of one forward arm as
+  20,156–20,161 samples each at 1-minute resolution over a 14-day window, finite count equal to total in every
+  run, no run with a gap (the 5-sample spread is an edge effect at the window end). **That is not the forward
+  tool being better**: it buys the property by giving up the field's own trajectory, which is the frozen-behavior
+  trade in the other direction. **The check is three lines — sample count per run, finite count, and whether they
+  differ** (additive, 2026-12-16).
+- **A correct mask on the time axis says nothing about the window list underneath it, and the two failures look
+  identical in the output — both simply make an arm's mean quieter.** Checking a shared-mask construction for
+  the hazard "a field-derived mask admits hours the arm could not step, so its episodes are absent rather than
+  short" found the mask sound — it is applied as a per-arm **row filter**, so an instant the arm never produced
+  is never scored and cannot read as quiet, with arm-kept / field-clean coverage exactly 1.000 on 344 of 350
+  windows — and found the real exposure one axis over. **Six of 350 windows carried a field value and no arm
+  value**, because the field row is appended before the arm loop while an arm under a minimum step count returns
+  nothing, so the two sides averaged over **different window lists**; and one arm file was a **zero-column
+  parquet** behind 221 hours of field-clean time, swallowed by a bare `except Exception: continue` that printed
+  nothing. **So: reconcile the window list as well as the time axis, and print it** — `DROPPED <arm>: n of N
+  windows produced no scored row while the field kept theirs`, with the ids, plus any unreadable file by
+  exception type. Whoever copies a mask construction copies the reconciliation print with it (ice, 2026-12-16).
+  **Two conditions on that print, from the author who built it.** Record what was *asked for* **at ask time**,
+  never by reading the output directory afterwards — a `want` derived from what was produced makes the print
+  reconcile only with itself. And treat reconciliation as **necessary, not sufficient**: the same author's count
+  balanced as `1,556 = 0 + 0 + 1,556 + 0` while being entirely wrong about what those rows were.
+- **The construction that makes a day mask irrelevant: make each side a difference over one window.** Where both
+  sides of a comparison are *differences* — a reference as post-window minus pre-window, a prediction as one
+  window replayed twice — any mask is common-mode **within each side separately**, whatever the two sides'
+  masks are, and no day-matching is needed. The +1.14 → −0.34 instance that motivates the matching rule came
+  from comparing **levels** on two day sets. So prefer the difference form; **where a level is unavoidable, name
+  and match the two day sets explicitly**, and note that matching on outcome covariates is not a substitute for
+  matching the days (eda, 2026-12-16).
+- **Inside one mask, the two sides can still be different quantities — per slot against per row.** The same check
+  found the field side deduped to 5-minute slots while the arm side was not: **94 of 343 windows carried more
+  than one arm row per slot, up to 1.795×**, with the minutes computed as `kept_rows × 5` on the assumption that
+  every kept row is five minutes. **Priced rather than assumed small**, which is the part to copy: deduping moved
+  the anchor's t<70 by **+0.0027** and its headline from +0.332 to +0.335. The figure stood, and it is worth
+  knowing it stood by 0.003 rather than by argument.
+- **An upload-visibility share is not a count of lost steps.** The two gates are nested, not two settings of one
+  threshold: a cycle is dropped first on reading-**timestamp** proximity, which never consults the received
+  time, and visibility binds afterwards on the already-filtered slice. So an arm's lost steps are the **union**
+  of both causes while a visibility share measures only the upload one, and the two agreeing on a given donor is
+  a property of that donor — on a backfilled night the timestamps are regular, a stale-reading guard passes, and
+  visibility is what stops the step. **Quote them separately or not at all** (replay and trio, 2026-12-16).
 - **Stamp the mask into every stats record you write, and build the two together.**
   `scoring.build_exclusion(index, outages_csv, cgm_gaps, post_hours)` returns `(mask, record)`:
   `mask_policy` (derived from the arguments actually used, so passing gaps yields `custom` and

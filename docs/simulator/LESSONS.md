@@ -714,3 +714,136 @@ of pseudonymous donor identifiers in the repo, against the no-quasi-identifiers 
 over the export has neither problem and checks the donor in front of it rather than trusting the
 list's author, which on a day when that author's list was wrong once is the version that reviews
 itself.
+
+## 25. The gate was right and the silence was the defect (2026-12-16)
+
+`InputWindowBuilder.swift:93` admits a glucose sample at `t` only if `receivedDate ?? startDate <= t`.
+That is correct causality — a controller cannot dose off a reading it did not hold — and it is also
+why a window whose uploads backfilled overnight is replayable only where the uploader was live. On
+one Loop→Trio switcher the counter stopped ~22:00–23:50 and resumed ~05:00–06:30 every night: **479
+hole-hours with CGM sitting inside the export**, while the arm exited 0 over the requested date
+range with an empty `provenanceWarnings`, and `glucose.json` read a healthy 284 buckets/day against
+the trace's 186 (trio, `docs/handoffs/2026-12-16-trio-late-received-cgm-thins-windows.md`).
+
+**Nothing in that is a bug to fix, so the whole of the work is the tell.** There was no wrong number
+to find and no branch to correct: the engine does the right thing and says nothing, which is the
+same shape as the empty `glucose.json` that turned a 357-step window into zero steps and exited 0
+(lesson 14). A correct behaviour with no tell and a defect with no tell are indistinguishable
+downstream, and both are read as a clean run.
+
+**What reaches the numbers is not `n`, it is that the surviving days are SELECTED** — the days whose
+uploads behaved are not the days whose glucose behaved. One donor's field Trio TIR is 74.58 over its
+81 complete field days and 65.81 over the 4 days its arm could score, and a 13-donor cohort mean
+moved **+1.14 → −0.34** on that choice alone. So the warning says what to do about it (compare the
+field over the arm's days, not the donor's own complete days), because a reader who learns only that
+`n` fell will fix `n`.
+
+**Measure the consequence, not the cause, and print the discriminator beside it.** The screen walks
+the window at 5-minute resolution and applies the engine's own condition — a decision needs a
+*visible* reading no older than 30 min — then reports the share of instants with none **that hold CGM
+in the export** separately from the total. That second number is what tells a withheld upload from a
+sensor gap, and the two separate cleanly: over one 4-day window sw01 is dead at 3.0 % of instants with
+**0.0 %** holding CGM (its sensor was off), against sw26's 45.2 % dead of which 26.7 % holds CGM, and
+sw12's 97.0 % / 97.0 %. Without the second number a quiet donor and a withheld one print the same.
+It also keeps the measure independent of the other input a second-app window can lose: **cadence and
+visibility are separate**, a Trio window carries no `dosingDecision` and steps 187 times across 97
+days for a reason that has nothing to do with uploads, so a steps-per-day ratio would have conflated
+the two.
+
+**The cut is a reporting floor and says so.** Across 25 switcher exports the whole-file withheld share
+is 0.0 % on twelve donors and then 0.1, 0.3, 0.8, 1.6, 3.2, 3.2, 7.2, 9.9, 12.9, 17.2, 35.4, 57.7 % —
+**no empty band**, unlike the sub-cycle window cut of lesson 22, so there is nothing to derive and
+pretending otherwise would be the "a cut chosen to show that a measure behaves" trap. 2 % of a 4-day
+window is ~2 h; the message carries the measured share so the reader judges.
+
+**What it found on the way in: `i008`, the donor behind most golden cases and several frontier beds,
+loses 23.6 % of the standard window's instants to late uploads** (i014 8.7 %, i040 1.7 %, i003 1.1 %).
+Nobody had looked, because nothing had ever asked.
+
+**And the screen states when it cannot run.** `receivedDate` arrived at `DATA_VERSION` 32, so on an
+older export the share reads zero because the field is absent, not because the uploads were live —
+and v23–v31 clear the validated-version gate silently. Verified in both directions: sw26 over a
+Trio-era window warns at 26.7 % (119 steps/day) and sw12 at 97.0 % (12 steps/day) where sw01 over the
+same window warns zero (222 steps/day), and a `data_version` 19 export prints the cannot-measure line instead of a
+quiet pass.
+
+**Nested gates, not two settings of one threshold** (trio's flag on the above, same day). The warning's
+dead-instant share is not an arm's missing-step count and must not be quoted as one.
+`--cgm-stale-guard-min` skips a cycle when no reading's **timestamp** is within the guard
+(`DecisionTiming.skip`, which reads `substrate` and never consults `receivedDate`); visibility binds
+*afterwards*, at the 30-min minimum-data check on the already-filtered slice. An arm's lost steps are
+the **union** of the two causes and this screen measures only the second. On a backfilled night the
+timestamps are regular, so a 5-minute guard passes and visibility is what stops the step — which is
+why the step counts tracked this measure on the switcher window. **That agreement is a property of
+those donors, not an identity**, and treating it as one would be the two-quantities-in-a-check trap
+arriving through the back door of a corroboration that happened to work.
+
+## 26. Two implementations of one quantity disagreed on exactly the donors it mattered for (2026-12-16)
+
+`replay_inputs.sigma5`'s docstring said "as the engine computes it" and it did not. The engine thins its
+glucose to **≥ 240 s between kept readings** (following the shipped `GlucoseVolatility.sigma5`), so a
+duplicated stream cannot reach it; the Python only snapped to the 5-minute grid, which merges a duplicate
+**only when both copies round into the same bucket**. On g014 — 31.6 % of readings duplicated over the
+window its arms were scored on — that is **30.7 % of its 3,590 close pairs**, leaving 21 % of all readings
+injecting a near-zero increment and **understating σ5 by 5.4 %** (5.845 against 6.173).
+
+**The disagreement is invisible on every clean donor**, which is the whole shape of it: eleven of twelve
+testers move by under 0.04, and the one duplicated donor moves by 0.33. A comparison of the two
+implementations on a normal bed would have shown them agreeing.
+
+**The conclusion that was right for the wrong reason.** adaptive predicted from reading the code that the
+snap *was* the dedup and the duplication was absorbed; the measurement disagreed with the prediction and
+agreed with the conclusion, because `min(1, 6.7/σ5)` returns **1.000 from both 5.845 and 6.173**. The clip
+saved it, not the snap. That is lesson 20's rule arriving from the other side — a claim about why a number
+came out that way is a claim about a code path — and the number came out right under a mechanism its
+author had not invoked.
+
+**Which is why this is fixed in the function rather than screened for per window.** A manual check before
+every `band_k` derivation is one more thing to forget, and the margins are thin: g041 sits at **6.723
+against the 6.7 clip, 0.3 % away**, and g002 runs 8.131 → k 0.824, so values above the clip are ordinary in
+this bed rather than hypothetical. Thinned to match the engine, `band_k` moves on **g007 only** across the
+twelve testers (0.905 → 0.901).
+
+**And it falsified a comment of my own.** The engine's `sigma5` carried "every donor checked reads 0.0 %
+duplicate CGM in v33 and v35 (2026-12-15)" as the reason the thinning was kept for the package's sake
+rather than ours. That sentence was **40 of 210 donors reported as a pool** — the same denominator error
+corrected on TIDEPOOL-321 the next morning, written into the engine before it was caught. The thinning's
+justification is now the opposite: our inputs need it. **A measured claim inside a comment ages exactly
+like a measured claim anywhere else, and nothing re-checks it**, which is an argument for comments that
+say what the code does and cite the measurement by date rather than asserting the state of the world.
+
+**The same shape, found in ice's code by a flag sent from here, and then found in mine** (2026-12-16,
+their LESSONS 310, `de54eab5`). I flagged `patient_sim.sigma5_p50` as a place to look for the duplication
+above, with no claim of an effect. The duplication did not bite — that file is built from gridded streams —
+but the check found worse: the function reindexes onto `np.arange(min, max+1, 5.0)`, which matches **exact
+labels**, while real donor CGM carries jitter (4.994, 10.0051) and lands on a 5-minute multiple **once in
+40,847 readings**. So every increment is dropped, the median of an empty list is NaN, and
+`min(1.0, nan)` returns **1.0** — the loosest band in the range, printed as a confident `1.000`.
+
+**`min` and `max` are silent NaN filters, and they erase toward whichever operand is written first**:
+`min(1.0, nan)` is 1.0, `max(0.0, nan)` is 0.0. A clamp written to *bound* a quantity therefore also erases
+the evidence that the quantity was never computed, and which way it erases is an accident of argument
+order. Here it erased toward the permissive end, so a wrong index unit produced the most permissive safety
+parameter available, indistinguishable in a command line from a person who genuinely needs no band.
+
+**The rule the third case gives, which two could not** (ice's formulation, taken after they read all three):
+the engine's `v.isNaN ? sqrt(floorVar) : sqrt(v)` is safe **because it says `isNaN ?` out loud and names the
+value it falls back to**, where both failures reached the permissive end by accident of operand order. So
+the rule is not "never clamp a possibly-NaN measurement" — it is that **the fallback direction must be
+chosen and written down rather than inherited from argument order**, and a clamp that happens to be
+conservative is one refactor away from not being. Two instances look like a hazard; the third says what the
+hazard is the absence of.
+
+**My own side had it too, one layer out — and mine was the worse of the two, because the DOCSTRING
+recommended the clamp.** ice's was a wrong index unit nobody had documented; mine was a NaN return by
+design with the erasing call written into this module's own guidance, so every caller did the correct thing
+by the documentation and got the loosest band on the command line. **A defect in guidance reproduces itself
+at every call site**, which is the argument for doing the clamp once inside `band_k()` and raising, rather
+than fixing the callers.
+
+**The fix.** A short window silently produced `--candidate-sigma-band-k 1.000`; `band_k()` now does the
+clamp and **raises**, because a missing band parameter must stop a run rather than quietly widen a safety
+margin.
+
+**Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
+look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.

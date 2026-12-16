@@ -8,7 +8,9 @@ Every function takes the export root (a directory of per-donor exports, e.g. ``~
 - The patient's insulin curve is clamp-like: custom 360 min, peak ``PEAK[insulin(root, a)]`` (100 rapid-acting, 90
   fiasp / lyumjev). The controller keeps its own curve.
 - ``window``: the last 28 full days of glucose, ending no later than the last day Loop was dosing.
-- ``sigma5``: the causal EWMA std of the 5-min glucose increment, median over a span (band k = min(1, 6.7 / sigma5)).
+- ``sigma5``: the causal EWMA std of the 5-min glucose increment, median over a span, thinned to >= 240 s as the
+  engine thins it. ``band_k`` turns it into the band depth and RAISES where sigma5 is NaN -- never write the
+  ``min(1, 6.7 / sigma5)`` clamp by hand, which returns the loosest band from a NaN.
 - ``tdd``: mean daily insulin over complete UTC days in the 14 before a time, the scheduled basal filling basal-record gaps.
   Body ISF = 1266.76 / TDD^0.902.
 - ``rc_mode``: RC mode by era (``rc_mode.csv``), the majority over the window, else the screen's ``config.csv`` ``rc``.
@@ -69,14 +71,62 @@ def window(root, a, days=28, endcap=True):
 
 def sigma5(root, a, w0, w1) -> float:
     """median over [w0, w1) of the causal EWMA std of the 5-min glucose increment (26-min half-life, variance floored at
-    2 x 1.4^2), on the 5-min grid (snapped), as the engine computes it"""
+    2 x 1.4^2), on the 5-min grid (snapped), as the engine computes it.
+
+    THINNED to >= 240 s between kept readings first, because that is what the engine does
+    (ClosedLoopSimulator sigma5, following the shipped GlucoseVolatility.sigma5) and because the snap alone
+    does not stand in for it: a duplicated reading only merges when both copies round into the SAME 5-min
+    bucket, and on g014 -- 31.6% of readings duplicated over 2026-11-16..12-14 -- only 30.7% of its 3,590
+    close pairs do, leaving 21% of all readings injecting a near-zero increment. Without the thinning this
+    function understated sigma5 by 5.4% there (5.845 against 6.173) while the engine's own live sigma5 was
+    clean, so TWO IMPLEMENTATIONS OF ONE QUANTITY DISAGREED on exactly the donors it matters for, and the
+    docstring's "as the engine computes it" was false on them. Over the 12 testers measured, band_k
+    `min(1, 6.7/sigma5)` moves on g007 only (0.905 -> 0.901); g014's stays 1.000 at both values, so the
+    deflation was harmless THERE BY THE CLIP rather than by the snap (adaptive, 2026-12-16).
+    Margins are thin enough that this is worth getting right rather than screening for per window: g041
+    sits at 6.723 against the 6.7 clip, 0.3% away.
+
+    Returns NaN on a window with too few increments. Do not clamp that yourself -- call `band_k`, which
+    raises instead: see its docstring."""
     g = glucose(root, a)
     g = g[(g.index >= w0 - pd.Timedelta(hours=6)) & (g.index < w1)]
+    keep, last = [], None
+    for t in g.index:
+        if last is None or (t - last).total_seconds() >= 240:
+            keep.append(t); last = t
+    g = g.loc[keep]
     s = g.groupby(g.index.round("5min")).mean().asfreq("5min")
     d = s.diff(); lam = 0.5 ** (5 / 26)
     v = (d ** 2).ewm(alpha=1 - lam, ignore_na=True).mean().clip(lower=2 * 1.4 ** 2)
     v = v[(v.index >= w0) & d.notna()]
     return float(np.sqrt(v.median())) if len(v) > 288 else np.nan
+
+
+SIGMA_BAND_CLIP = 6.7
+
+
+def band_k(root, a, w0, w1) -> float:
+    """The guard band depth `min(1, SIGMA_BAND_CLIP / sigma5)` for `--candidate-sigma-band-k`.
+
+    Here rather than at each call site because the obvious one-liner is unsafe: `sigma5` returns NaN on a
+    window with too few increments, every comparison with NaN is False, so `min(1, 6.7 / nan)` returns
+    **1.0** -- the LOOSEST band in the range, formatted as a confident "1.000" and indistinguishable in a
+    command line from a person who genuinely needs no band. `min` and `max` are silent NaN filters that
+    erase toward whichever operand is written first, so a clamp written to BOUND a quantity also erases the
+    evidence that the quantity was never computed, and the direction it erases toward is an accident of
+    argument order. ice hit exactly this in `patient_sim.sigma5_p50`, where a 5-minute reindex against
+    jittered donor CGM matched 1 of 40,847 readings and every band came out 1.000 (their LESSONS 310,
+    fixed in `de54eab5`); the engine's own sigma5 is safe because it falls back to the noise floor rather
+    than to NaN (`ClosedLoopSimulator`, `v.isNaN ? sqrt(floorVar) : sqrt(v)`).
+
+    Raises instead of returning the permissive default, because a missing band parameter must stop a run
+    rather than quietly widen a safety margin."""
+    s = sigma5(root, a, w0, w1)
+    if not np.isfinite(s) or s <= 0:
+        raise ValueError(f"{a}: sigma5 is {s} over {iso(w0)}..{iso(w1)} -- too few 5-min increments for a "
+                         f"band k; widen the window or drop the donor. NOT defaulting to 1.0, which is the "
+                         f"loosest band rather than a neutral one.")
+    return min(1.0, SIGMA_BAND_CLIP / s)
 
 
 def segs(L) -> pd.DataFrame:

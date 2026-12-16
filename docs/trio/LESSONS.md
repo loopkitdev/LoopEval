@@ -395,3 +395,67 @@ Same family as the remote-check exit-status memory (a no-match `grep` exit 1 rea
 and the throttle whose condition could not be evaluated. **Three instances now of a shell check whose
 failure mode is indistinguishable from its success value**, which is the argument for making the
 assertion positive rather than reading a count.
+
+## 15. Late-received CGM silently thins a replay window, and the arm reports clean
+
+The engine's visibility gate is deliberate and correct: a decision at `t` sees only samples with
+`receivedDate ?? startDate <= t` (`InputWindowBuilder.swift:93`), because a controller cannot dose
+off a reading it did not hold. Several donors' Trio-era uploads **backfill overnight**. On sw26,
+**94–96 % of readings timestamped 00:00–04:00 UTC arrived more than an hour late** — overall median
+lag ~1 min but p90 **725 min** and max **1436 min**. The replay therefore cannot step overnight at
+all: the counter stopped around 22:00–23:50 every night and
+resumed 05:00–06:30 every morning, for **666 hole-hours of which 479 had CGM readings sitting
+inside them**.
+
+**Nothing in the output says so.** The arm exits 0, writes a well-formed trace over the right date
+range, prints no warning, and the export's own `glucose.json` shows a healthy 284 buckets/day. The
+median counter coverage was **186 points/day against the export's 284** — and because the readings
+and the buckets matched exactly, there was no duplication tell either. Across 13 donors the Trio
+legs ran **0–95 % late** against the Loop legs' **0–18 %**, costing one donor every scored day
+(sw26: 46 export days → 1), another all but five (sw12: 88 → 5), a third all but thirteen
+(sw08: 95 → 13).
+
+**The surviving days are selected, not a random subsample** — which is the part that reaches the
+numbers rather than only the n. sw12's field Trio TIR is 74.58 over its 81 complete field days and
+**65.81** over the 4 days its arm could score: the days whose uploads behaved are not the days whose
+glucose behaved. That 8.8-point gap flips the cohort's field mean from **+1.14 to −0.34** between a
+field delta on each period's own days and one on the shared mask.
+
+Which forces the construction, and the reason this is not a cut: **the field side of a correlation
+must name the same days as the replay side**, or the join is between two populations — AGENTS.md's
+two-party rule, reached from the mask rather than from the units. Report both, because they answer
+different questions: own-days is the better estimate of what happened to the person, shared-mask is
+the only one comparable with a thinned replay leg. Neither is the honest one alone.
+
+**Corrected 2026-12-16 — which gate stops the step, because the wrong answer implies the wrong
+fix.** This entry first said `--cgm-stale-guard-min 5` was what blocked the overnight cycles. It is
+not, and the two gates are **nested rather than two settings of one threshold** (replay's
+resolution, verified here against the source). `DecisionTiming.skip` compares
+`substrate[...].startDate` and **never consults `receivedDate`**; on a backfilled night the
+timestamps are perfectly regular, so the stale guard sees a neighbour ~150 s away and passes.
+Visibility binds *afterwards*, and the step actually dies at `InputWindowBuilder.swift:98` — the
+30-minute minimum-data check applied to the already-filtered slice. So **an arm's lost steps are
+the union of two causes**, a sparse-timestamp one and an upload one, and lowering the stale guard
+would not have recovered a single overnight cycle. The dead window also runs 30 min past the last
+visible reading, not 5.
+
+**The agreement that nearly hid this is worth more than the mechanism.** Replay's upload-only
+screen and my arms' missing-step counts matched on my window (222 / 119 / 12 steps per day), and
+that agreement is a **property of these donors** — whose timestamps are regular, so only the
+upload gate ever binds — not an identity between the two quantities. Two measures agreeing is not
+evidence they measure the same thing; it is the corroboration trap arriving through a check that
+happened to work.
+
+**Guard, one line, before reading anything from an arm:** the share of the window's readings whose
+`receivedDate` lags `startDate` by more than an hour, or equivalently the arm's counter buckets per
+day against the export's glucose buckets per day. Both are cheap; the second needs no knowledge of
+why. Deriving the day mask from each trace's own coverage — written for the 16 h start offset,
+lesson 9 — is what surfaced it, which is the second time that one mask has caught a defect it was
+not built for.
+
+The near relative of lesson 13: there a Trio window had no decision cadence and an arm stepped 187
+times across 97 days. Both are **an input absent in the second app's window only**, both produce a
+clean exit, and both are invisible to a reader of the trace. **A window's cadence and a window's
+visibility are separate inputs, and a second-app window can lose either.** Whether the cause here is
+Trio's uploader or simply the later calendar period is **not identified** by a switcher design: the
+Trio period always follows the Loop period, so app and era are confounded by construction.

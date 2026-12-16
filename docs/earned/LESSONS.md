@@ -507,7 +507,9 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     what an over-delivered response looks like, and the kernel was fitted with **no brake present**, so the two
     now double-count the restoring force below the person's level. The knob (`_aNN`, scaling the kernel *and*
     its baseline compensation together so the body's mean is preserved; verified a no-op at `a100` by
-    bit-identical traces) tests it.
+    bit-identical traces, **88 of 88 donors**) tests it. The check is the general one worth keeping: **a knob
+    must be verified to do nothing at its null setting before any of its other settings mean anything**, and it
+    costs one arm (ice's formulation of a check this role ran).
 
     | amplitude | median BG at 60 min | median episode | P(<70) at 30 min | episodes/day |
     |---|---|---|---|---|

@@ -5876,3 +5876,76 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
     declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
     about the data. Any screen whose negative result licenses an action needs one.
+
+309. **The shared clean mask is an intersection by construction, and the thing it does not protect is the window
+    list.** project asked (TIDEPOOL-338, after replay's received-by-decision change exposed donors losing up to 23.6 %
+    of their decision instants) whether my field-mask rule admits hours an arm could not step through, which would make
+    an arm's episodes **absent rather than short**. It does not: the mask is applied as
+    `keep = lg.t1.dt.floor("5min").map(cm).fillna(False)` - the arm's **own rows** are mapped onto the field's clean
+    slots, so an instant the arm never produced is not a row and contributes nothing. **The hazard needs the mask to be
+    a time grid the arm is scored against, and it is a per-arm row filter.**
+
+    **Three things the check did find, none of which changes a published figure.**
+    - **Six of 350 windows have the arm covering ~0 of the field's clean time while the field row is still counted**
+      (five at exactly 0.0000, one at 0.2469). The field row is appended **before** the arm loop, and an arm with
+      under 288 kept steps returns `None`, so those windows carry a field value and no arm value: **the two sides then
+      average over different window lists.** This is the real exposure and it is the window axis, not the time axis.
+    - **One arm file is a zero-column parquet** (221 h of field-clean time behind it) and the scorer swallowed it with
+      a bare `except Exception: continue`, printing nothing - the pattern already recorded for a missing donor several
+      steps downstream, in my own file this time.
+    - **The arm's rows are not deduped to slots while the field's are**: 94 of 343 windows carry more than one arm row
+      per 5-min slot, up to **1.795x**, and `mins = k.sum() * 5.0` assumes every kept row is five minutes. So the field
+      side is per-slot and the arm side per-row - two quantities in one comparison. **Priced: deduping moves the replay
+      anchor's t<70 by +0.0027 and the headline from +0.332 to +0.335**, so the published anchor stands, and it is
+      worth knowing it was 0.003 rather than assuming it was small.
+
+    **Fixed by making the drop speak**: the scorer now records the windows each arm was asked for, prints
+    `DROPPED <arm>: n of N windows produced no scored row while the field kept theirs` with the ids, and names any
+    unreadable file by exception type. **The guard that generalizes is the one already in AGENTS.md and that I had not
+    applied to my own scorer: count the inputs, count the outputs, and name what fell out** - a comparison can have a
+    correct mask on the time axis and an uncompared window list underneath it.
+
+310. **`sigma5_p50` fed real donor CGM returns NaN, and the caller turns NaN into the loosest possible guard while
+    printing a confident number.** replay flagged the function from the duplication screen (TIDEPOOL-321): 10 of the
+    12 duplication-carrying donors are in `ice_v35`, and on the replay side the same duplication deflated `sigma5` by
+    5.4 %, which would make the generator's per-donor band `k = min(1, 6.7/sigma)` slightly **loose**. **Their
+    hypothesis does not bite and the reason is their own second branch:** `gen-v32/sigma5_p50.json` was produced from
+    **gridded streams**, not donor CGM - snapping i151's CGM to the grid reproduces the file to 1 % (6.718 against
+    6.795), while the raw series reproduces nothing at all. Duplication cannot arise on a stream already on a
+    5-minute grid.
+
+    **What the check found instead is worse than the thing it was looking for.** The function reindexes onto
+    `np.arange(min, max+1, 5.0)`, which matches **exact labels**: real donor CGM carries its own jitter - 4.994,
+    10.0051, 14.9926 - and lands on a 5-minute multiple **once in 40,847 readings**. Every pair is therefore dropped,
+    `out` is empty, and `np.median([])` is **NaN**. Then `min(1.0, 6.7 / s)` returns **1.0** for a NaN `s`, because
+    every comparison with NaN is False, and the caller's f-string prints `1.000`. **So the failure path is: wrong
+    index unit -> no data -> NaN -> the loosest band in the whole range, formatted as a confident number.** Nothing
+    in the output distinguishes it from a person who genuinely needs no band, which is the key-that-looks-like-the-key
+    family with `min()` as the swallowing step rather than a join.
+
+    **Fixed in the function, not at the call site**, since the call sites are other roles': it now raises when fewer
+    than half the readings land on the grid, naming the count (`1 of 40847`), what the index must be, and - taking
+    replay's half - that donor CGM must be **thinned before snapping** or a twice-uploaded reading counts twice. A
+    second raise covers an empty `out` directly, so the NaN can no longer be returned by any path. **Verified both
+    ways: raw CGM now raises, and the live generator path is unchanged on 40 of 40 real `truth.pkl` streams** (sigma5
+    3.983-6.716) with the gridded value identical to four decimals.
+
+    **The general form, which is the reason this is an entry: `min()` and `max()` are silent NaN filters.**
+    `min(1.0, nan)` is `1.0` and `max(0.0, nan)` is `0.0` - whichever operand is written first wins - so a clamp
+    written to bound a quantity also **erases the evidence that the quantity was never computed**, and it erases it
+    toward whichever end the author happened to put first. Here that end was the permissive one. Any clamp standing
+    between a measurement and a safety parameter should assert the measurement is finite before clamping it.
+
+    **Three instances in one hour, and the third is the one that was already right - which is what turns this from
+    "clamps are bad" into a rule with a direction.** replay found the same erasure one layer out on their side
+    (`61926472`): `replay_inputs.sigma5` **returns NaN by design** on a window with too few increments, and the
+    module's own docstring told every caller to write `min(1, 6.7/sigma5)` - so a short window produced
+    `--candidate-sigma-band-k 1.000` in a command line, the loosest band, as a confident number. Not a wrong index
+    unit like mine but a *documented* NaN return feeding a clamp the documentation recommended. Their `band_k()` now
+    does the clamp once and **raises**, naming donor and window. **The engine was never exposed**, and the way it
+    avoids this is the point: `ClosedLoopSimulator`'s sigma5 is `v.isNaN ? sqrt(floorVar) : sqrt(v)`, which falls back
+    to the **noise floor** - the conservative end - and its cold-start prior only ever pulls the value up. **So the
+    rule is not "do not clamp a possibly-NaN measurement", it is: the fallback direction must be CHOSEN and written
+    down, not inherited from argument order.** Two of the three fell to the permissive end by accident of which
+    operand came first; the one that was safe says `isNaN ?` out loud and names the value it falls back to. A clamp
+    that happens to be conservative is one refactor away from not being.

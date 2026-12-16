@@ -1200,6 +1200,97 @@ struct SimulateCommand: AsyncParsableCommand {
                 }
             }
         }
+        // CGM the export holds and the CONTROLLER did not: `InputWindowBuilder` gates glucose to
+        // `receivedDate ?? startDate <= t` (:93), which is the right causality -- a controller cannot
+        // dose off a reading it did not hold -- so a window whose uploads backfilled overnight is
+        // replayable only where the uploader was live. That is a different input from the decision
+        // cadence, and a window can lose either: on one Loop->Trio switcher the counter stopped
+        // ~22:00-23:50 and resumed ~05:00-06:30 every night, 479 hole-hours with CGM sitting inside,
+        // while the arm exited 0 over the requested date range with an empty `provenanceWarnings` and
+        // `glucose.json` read a healthy 284 buckets/day against the trace's 186 (trio, 2026-12-16,
+        // docs/handoffs/2026-12-16-trio-late-received-cgm-thins-windows.md). The damage is not only
+        // to `n`: the surviving days are SELECTED -- the days whose uploads behaved are not the days
+        // whose glucose behaved, and one donor's field Trio TIR is 74.58 over its 81 complete days
+        // and 65.81 over the 4 its arm could score.
+        //
+        // Measured as the engine's own condition rather than as a lag statistic: a decision at `t`
+        // needs a VISIBLE reading no older than 30 min (the minimum-data guard at :95), so walk the
+        // window at 5-minute resolution and count the instants with none. Reporting the share that
+        // hold CGM in the export SEPARATELY from the total is what tells a withheld upload from a
+        // sensor gap, and the two really do separate: over one 4-day window sw01 is dead at 3.0 % of
+        // instants with 0.0 % holding CGM (its sensor was off), against sw26's 45.2 % dead of which
+        // 26.7 % holds CGM, and sw12's 97.0 % / 97.0 %. Without the second number a quiet donor and a
+        // withheld one print the same.
+        //
+        // NOT the same quantity as an arm's missing-step count, and they must not be quoted as one:
+        // these are NESTED gates, not two settings of one threshold. `--cgm-stale-guard-min` skips a
+        // cycle when no reading's TIMESTAMP is within the guard (`DecisionTiming.skip`, which reads
+        // `substrate` and never consults `receivedDate`), and visibility binds afterwards, at the
+        // 30-min minimum-data check on the already-filtered slice. So an arm's lost steps are the
+        // union of the two causes and this screen measures only the second -- the one about uploads.
+        // On a backfilled night the timestamps are regular, so a 5-minute guard passes and the
+        // visibility check is what stops the step, which is why the step counts tracked this measure
+        // on the switcher window; that agreement is a property of those donors, not an identity
+        // (trio's flag, 2026-12-16).
+        //
+        // The 2 % cut is a REPORTING FLOOR, not a safety threshold, and there is no valley to derive
+        // one from: across 25 switcher exports the whole-file withheld share runs 0.0 % on twelve
+        // donors and then 0.1, 0.3, 0.8, 1.6, 3.2, 3.2, 7.2, 9.9, 12.9, 17.2, 35.4, 57.7 % with no
+        // empty band. It is set where the loss stops being an isolated hour or two (2 % of a 4-day
+        // window is ~2 h) and starts being able to select days; the message carries the measured
+        // share so the reader judges rather than trusting the cut.
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("glucose.json")),
+           let rows = try? JSONSerialization.jsonObject(with: raw) as? [[String: Any]] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            func parse(_ s: Any?) -> Date? {
+                guard let a = s as? String else { return nil }
+                return iso.date(from: a) ?? plain.date(from: a)
+            }
+            var samples: [(start: Double, visible: Double)] = []
+            var carryRecv = 0
+            for r in rows {
+                guard let st = parse(r["startDate"]) else { continue }
+                let s = st.timeIntervalSince1970
+                guard s >= iv.start.timeIntervalSince1970 - 1800, s <= iv.end.timeIntervalSince1970 else { continue }
+                let recv = parse(r["receivedDate"])
+                if recv != nil { carryRecv += 1 }
+                samples.append((s, (recv ?? st).timeIntervalSince1970))
+            }
+            samples.sort { $0.start < $1.start }
+            var lo = 0, hi = 0, slots = 0, dead = 0, deadWithCGM = 0
+            var t = iv.start.timeIntervalSince1970
+            let end = iv.end.timeIntervalSince1970
+            while t < end {
+                slots += 1
+                while lo < samples.count && samples[lo].start < t - 1800 { lo += 1 }
+                while hi < samples.count && samples[hi].start <= t { hi += 1 }
+                let win = samples[lo..<max(lo, hi)]
+                if !win.contains(where: { $0.visible <= t }) {
+                    dead += 1
+                    if !win.isEmpty { deadWithCGM += 1 }
+                }
+                t += 300
+            }
+            let withheld = slots > 0 ? Double(deadWithCGM) / Double(slots) : 0
+            if withheld >= 0.02 {
+                warnings.append(String(format:
+                    "glucose.json: at %.1f%% of 5-minute instants in the replay window the export holds CGM the "
+                    + "controller had NOT received yet (%.1f%% carry no visible reading at all, sensor gaps "
+                    + "included) -- the replay cannot step there however much glucose the file shows, and the days "
+                    + "that survive are selected by upload behaviour, not by glucose; compare the field over the "
+                    + "SAME days as the arm, not over its own complete days",
+                    withheld * 100, slots > 0 ? Double(dead) / Double(slots) * 100 : 0))
+            } else if carryRecv == 0, let v = version, v < 32 {
+                // The resolution half: `receivedDate` arrived at data_version 32, so on an older
+                // export this screen reads zero because the field it needs is absent, not because the
+                // uploads were live -- and v23-v31 clear the validated-version gate above silently.
+                warnings.append("glucose.json carries no receivedDate (data_version \(v) predates 32):"
+                                + " late-received CGM CANNOT be measured on this export, so a quiet result"
+                                + " here is the field being absent rather than the uploads being live")
+            }
+        }
         // Dose history with nothing in the window: the controller replays believing the person took
         // no insulin at all, which completes with a full step count and warns only about the BODY's
         // ISF fallback -- a message about a different quantity than the one that is missing.

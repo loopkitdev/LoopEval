@@ -117,53 +117,54 @@ rule below came from several real failures here; the instances are in the role l
    safeguard the null satisfies reads as a hazard ruled out. Price chance on the same instrument —
    "7 of 10 windows have another thing happening inside them" is usually the base rate — and check
    each outcome you predict is *able* to come out otherwise, since something built on `max()`
-   leaves values untouched, making "they barely move" an identity.
+   leaves values untouched, making "they barely move" an identity. Print the signed statistic,
+   never a verdict string written before the number existed: a test without a direction cannot
+   tell a prediction from its mirror image.
 5. **To find out what code writes, read its output, not the code that reads it**; one grep of the
    written file settles what two careful readings of a consumer cannot. To learn what it does with
    a missing input, remove the input and run it.
 6. **Evidence against your own result can be acted on fresh; evidence for it waits for someone
-   else to re-derive it.** Which way it points matters more than how good it looks.
+   else to re-derive it.** Which way it points matters more than how good it looks. Agreeing with
+   your construction is not re-deriving it: did the second party produce a number, or assent?
 7. **Write the claim for someone who was not in the conversation, and enumerate the population a
-   cut, weight, stratum or control is specified on.** In a thread "without donor X" reads as a
-   decision; beside the member list it is a claim that can be false.
+   cut, weight, control, scope section or quoted statistic is specified on.** In a thread "without
+   donor X" reads as a decision; beside the member list it is a claim that can be false.
 8. **Report the worst case, not the average**, for forecast and dose fidelity both.
 9. **Differences survive an error both arms share; nothing survives an error only one arm has.** A
    mistake in the simulated body cancels between arms, but a controller input differs between arms
    by construction, so the same mistake distorts the difference.
+10. **Audit first the axis where a silently dropped row biases the answer, not where it costs n.**
+    A control that fails to load narrows the null and makes the event look more extreme: reconcile
+    a control pool per reason as you would the sample, and report its size per unit.
+11. **An association that does not reproduce when you intervene on its own axis marks a trait; it
+    is not a lever.** Before building on one, ask whether anyone has moved that axis and watched.
 
 ## Design principle: change the controller's inputs, not its output
 
 Loop is a feedback controller. A rule that overrides its *output* ("cut the basal Loop wanted")
 gets compensated on later cycles: its inputs still say glucose is heading high, so it adds the
-insulin back — measured, with a flag that made the meal bolus follow a carb-ratio edit (bolus
-slope 0.72, total insulin slope 0.16). Change what the controller decides *from* instead. Two
-inputs qualify: **what it believes** (the forecast — ISF, a glucose offset, a model term) and
-**what it aims for** (the correction target). So the first question for any candidate is *is the
-model wrong here, or is the goal wrong for this state?* A persistent forecast residual on a Loop
-user's data is evidence the **model** was wrong at that step: the leverage is in the inputs.
+insulin back. Change what the controller decides *from* instead: **what it believes** (the
+forecast — ISF, a glucose offset, a model term) or **what it aims for** (the correction target).
+The first question for any candidate is *is the model wrong here, or the goal for this state?*
 
 **Loop's forecast leaves out future disturbances on purpose (Pete)**, so it under-predicts on
 average: insulin aimed at a meal that never comes causes lows. Read a raw "beats Loop's forecast"
-result with that in mind. Candidates that anticipate meals are open to explore on two conditions —
-score them over the whole window, so skipped, late and smaller meals appear at their real frequency
-rather than on selected meal days, and hold them to the same guard, with time below 70, the
-newly-over-4% share and time below 54 beside the result.
+result with that in mind. Candidates that anticipate meals are open to explore if scored over the
+whole window, so skipped, late and smaller meals appear at their real frequency, and held to the
+same low-side guard.
 
 ## Metrics and conventions
 
 - **Primary:** time in range 70–180, time below 70. Guard: time below 54. Secondary: time above
   180 and 250, AUC below 70, AUC above 180, mean glucose, dose deltas, `kept_frac`. `bench`
   linearized TIR, `evaluate` forecast metrics and anything computed from future data are
-  diagnostics or upper bounds, never therapy evidence. And a single-window win usually disappears
-  over the full date range, so re-run wide first.
-- **IOB at the crossing of 54** (`iob_cross54_*`): insulin already committed when a severe low
-  begins, which the duration below 54 cannot see, since lows get cut short by rescue carbs in real
-  data and by the counter-regulation floor in sim.
-- **Plots:** x = time in range (right is better), y = time below 54, **up is worse** — never
-  `invert_yaxis()`. Use `plotting.tir_t54_axes`, and `frontier.plot_sweeps` for sweeps, which
-  orders lines by ISF multiplier rather than by outcome. **Dose panels must say whether bars are
-  recommendations or delivered doses**, two streams that legitimately diverge: bars are
-  recommendations, black ▼ markers delivered.
+  diagnostics or upper bounds, never therapy evidence. A single-window win usually disappears
+  over the full date range: re-run wide first.
+- **IOB at the crossing of 54** (`iob_cross54_*`): insulin committed when a severe low begins,
+  which its duration cannot show, since rescue carbs (field) and counter-regulation (sim) cut it.
+- **Plots:** x = time in range, y = time below 54, **up is worse** — never `invert_yaxis()`; use
+  `plotting.tir_t54_axes` and `frontier.plot_sweeps`. **Dose panels say whether bars are
+  recommendations or delivered doses**: bars recommendations, black ▼ markers delivered.
 
 ## Data traps
 
@@ -174,9 +175,8 @@ newly-over-4% share and time below 54 beside the result.
   fabricates suspends: use `effective_delivery_rate()`.
 - Counterfactuals inherit the rescue carbs the person really ate, biasing against hypo-prevention
   candidates and making the field's time below 54 read low.
-- The CGM floor at 40 and ceiling at 400 both distort, and a railed segment corrupts anything
-  computed from recent glucose change for hours afterward while looking flawless. Check
-  `(glucose >= 400).mean()` first.
+- The CGM rails at 40 and 400 distort anything computed from recent glucose change for hours
+  while looking flawless. Check `(glucose >= 400).mean()` first.
 - **A flag can silently move an input you were not changing.** `--data-dir` adopts the export's
   `decision_times.csv`, changing the decision cadence too, and only warns when the donor's
   `replay_config.json` flags are missing, so such a warning means the numbers are not faithful.

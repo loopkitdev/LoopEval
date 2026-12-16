@@ -4,12 +4,16 @@
 `Sources/EvalCore/Engine/`, and the scoring path in `analysis/loopeval_analysis/`.
 
 **Report date:** 2026-12-16. **Tree this report was built against:** `main` at 9c1a310f; ETL `DATA_VERSION` 42;
-controllers `LoopAlgorithm` and `OpenAPSSwift` as pinned submodules.
+controllers `LoopAlgorithm` and `OpenAPSSwift` as pinned submodules. §1.2, §6.7, §7.6, §11 and §12 were amended
+later the same day against `main` at ba7cf6e2, to add a registered prediction that failed and one further scope
+limitation; the rest of the report has not been re-verified against that tree.
 
 **Status of this document.** This is an internal credibility assessment written to the structure of FDA's
 *Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions* (2023) and
 ASME V&V 40. **It is not a regulatory submission and does not claim submission-grade credibility.** The project
-has not frozen the model, has not pre-registered its validation plan, and has run no prospective human study.
+has not frozen the model, has not pre-registered its validation plan as a whole — individual predictions *are*
+registered with acceptance criteria before their runs, including one reported here as failing its criterion
+(§6.7) — and has run no prospective human study.
 Where the two frameworks ask for evidence we do not have, this report says so rather than substituting
 something else. Its purpose is to state, in one place and in auditable terms, **what has been checked, how, on
 what data, and what the model is and is not fit to answer** — so that a reader can tell a supported claim from
@@ -47,8 +51,10 @@ the upstream Loop/LoopAlgorithm project as opt-in experiments.
   single-window results are treated as hypotheses, not findings.
 - Clinical decision support of any kind. The model informs engineering choices, not therapy.
 - Absolute levels of severe hypoglycemia (see §7.2) or the magnitude of any low-range change (§6.4).
-- Prediction of outcomes for a dosing strategy switch (temp-basal ↔ automatic bolus), for which no tool in the
-  project has demonstrated ranking ability.
+- Prediction of outcomes for a **dosing strategy** switch (temp-basal ↔ automatic bolus), for which no tool in
+  the project has demonstrated ranking ability.
+- Prediction of which individual gains from a **controller** switch (one app to another). This was tested
+  against a floor registered before the run and the floor was not met (§6.7).
 - Any population not represented in the donor pool (§8.3).
 
 ### 1.3 Model risk
@@ -412,6 +418,38 @@ From `docs/credibility/prediction-scoreboard.md`, row dated 2026-12-14, engine `
 | Hourly mean-BG RMSE across eight 3-hour bands | **20.3** mg/dL (reference SD 21.5) |
 | n | **97 people, 127 events** |
 
+**A day-mask check against this result was opened after the row was published, and is closed.** Because
+late-received glucose makes parts of some windows unsteppable (§7.6), the field reference and the replay
+prediction must compute their changes over the same days — on another cohort that choice alone moved a field
+mean ΔTIR from +1.14 to −0.34. Audited at source: the reference buckets each reading by its own sensor
+timestamp, admits a window on a reading count alone, and **no function in it opens a replay artifact or a
+received time**; every placebo candidate passes through the same three functions, so the event arm and the
+placebo arm share a day rule by construction. Re-derivation first: stored pre- and post-window TIR reproduce
+from the exports to **max |difference| 0.0000 over all 714 events**. Then the sensitivity — recomputing every
+window under a 15-minute receipt gate shifts field ΔTIR by a **mean of −0.053, worst event 3.21** over the 127
+scored events, **independently reproduced to two decimals by a second role on a different tool** (−0.052). The
+correlation reproduces at **+0.498** (**+0.502** weighted by the days the replay actually scored) and holds under
+every exclusion of thinned events (+0.510 / +0.466 / +0.500, and +0.509 dropping the most-thinned decile).
+
+**The figure carrying the conclusion is the association, on all 127 events: corr(an event's late share,
+|predicted ΔTIR|) = 0.009.** Splitting by late tercile gives r +0.58 / +0.47 / +0.48, which is consistent with
+it, but at n = 42 per tercile those three values are not separated by anything and are **not** evidence that any
+particular third under-predicts more. The claim supported is the narrow one: **thinning does not explain the
+under-prediction of size.** The screen behind it has a positive control — on the four donors measured over the
+standard window the reading-level proxy returns 0.251 / 0.102 / 0.066 / 0.029 against the engine's instant
+measure of 0.236 / 0.087 / 0.017 / 0.011, so it fires, preserves the ordering, and **over-reports in every
+case**, making an event-window median an upper bound on the instant share rather than an estimate of it. The
+5-minute and 15-minute receipt thresholds agree to three decimals in those windows, so a withheld upload is
+hours late rather than minutes and the threshold is not carrying the result.
+
+**Also corrected in the course of that audit:** the two donors named as affected on the routing card carry no
+rows in either event list. The donor *pool* contains them; the **event population does not** — a withheld share
+measured on the pool is a different quantity from one measured on the events. The event lists themselves
+reconcile with the one miss named: 128 predictions asked, 127 joined, and the single prediction without a
+reference row is already enumerated in the reference's own skipped-event file with its reason (under five days
+of glucose in a window), one of 16 so recorded. **"127" and "127 of 128, and here is the one" are different
+claims**, and only the second was checkable.
+
 **Interpretation, stated as the project states it:**
 
 - **Ranking is the demonstrated capability.** ΔTIR correlation +0.50 is the best of the project's three
@@ -480,6 +518,44 @@ The project runs three independent body models. Their validated division of labo
 replay and the generator; **read the size of a change from the generator, never from replay's raw delta**; where
 the two disagree on the *direction* of a t<70 change, there is no verdict.
 
+### 6.7 A registered prediction that was not met: cross-controller switch
+
+Design registered **before** the run, with a pre-specified acceptance floor: rank the people who gained from
+switching controllers by Pearson correlation between replay-predicted and field ΔTIR, **floor r = 0.55 at
+n = 13**, calibration by mean signed error, three pre-specified cuts. Executed as 78 arms over 13 people who
+moved from Loop to Trio, each person replayed on both hosts over both periods, with overrides stripped as the
+primary and as-recorded as a sensitivity.
+
+**The floor was not met, and nothing approached it.** Every correlation's Fisher-z interval contains zero — on
+both hosts, under both field-delta constructions, in all three cuts. Host correlations are **−0.08
+[−0.60, +0.50]** (first-app host) and **+0.19 [−0.43, +0.69]** (second-app host), both in the primary cut on
+each period's own days. The largest magnitude **over every host × field-construction × cut combination run** is
+**0.52 [−0.85, +0.11]** (first-app host, shared-mask, one pre-specified cut); within the primary cut it is
+**0.45 [−0.81, +0.17]**. Both are negative, i.e. pointing the wrong way, and neither excludes zero.
+
+**The per-person numbers look entirely plausible and carry no per-person information.** Predicted ΔTIR spans
+−2.7 to +5.3 against the field's −4.0 to +5.5 — the same size, uncorrelated. The identified cause is not a
+simulator defect: these windows replay on **default second-app preferences, never the person's own**, because
+the record does not contain them. A per-person claim here is a claim about a controller the record cannot
+reconstruct.
+
+**The calibration leg must be read as "no bias detectable", never "no bias".** Detectable bias at n = 13 is
+0.54·SD_d = **2.2 TIR points** on each period's own days and **3.2–3.4** on the shared mask. The first-app host's
+mean signed error of **+0.16** is agreement to a fifth of a point at the cohort mean and is silent about any
+systematic error smaller than that floor.
+
+**The cohort-mean bracket is reported as uninformative, not as support.** Replay cohort-mean ΔTIR is **+1.30**
+(first-app host) and **+1.92** (second-app host) against the field's **+1.14**: the hosts are 0.62 apart and the
+field sits 0.16 below the lower one, which is consistent with the bracket containing the field value and far too
+wide at this n to be evidence either way. It must **not** be read against the 2026-10-24 pilot's −17.8 to −2.1,
+which are TIR gaps at *matched* time below 54 along each engine's dial; these are single-setting differences.
+Different quantity.
+
+**Why this belongs in a credibility report.** The result is negative, the floor was registered before the data
+existed, and it is recorded as unmet rather than reinterpreted. The capability it was built to test —
+**ranking which individual gains from a controller switch** — is accordingly listed as not validated in §7.3,
+and is excluded from the COU in §1.2.
+
 ---
 
 ## 7. Known limitations, confounds and quantified biases
@@ -534,6 +610,7 @@ These are reported because they bound the COU, not as caveats to be discounted.
 | Size of a low-range change | **Not validated for replay generally** — overstated ~2×; the default body is right-sized on these events (slope 0.73/0.94) but this is a body property (§6.4) |
 | Any change in time below 54 | **Not validated. No tool in the project beats predicting no change.** Reported as a guard only |
 | Dosing-strategy switch outcomes | **Not validated.** No tool ranks their t<70 change |
+| Which individual gains from a **controller** switch | **Not validated — tested and negative.** Registered floor r = 0.55 at n = 13; primary cut measured −0.08 and +0.19 on the two hosts, largest magnitude over all cuts 0.52 and negative, every interval containing zero (§6.7) |
 | Retrospective-correction mode switches | **Untested** — too rare in the record |
 | Individual-person prediction | **Not supported.** Field changes at single edits are mostly need and noise; on the largest pool, TIR changes at real edits are barely more spread than at random dates |
 | Populations outside the donor pool | **Not assessed** (§8.3) |
@@ -583,6 +660,71 @@ exactly the cycles that dose.
 **Required check before any cross-dataset or cross-controller comparison:** verify that each arm's step count
 and counter points per day are of the expected order, and set the cadence explicitly rather than inheriting it,
 so that the two arms differ in the thing being compared and not in clock.
+
+### 7.6 Late-received glucose silently selects which days can be scored
+
+Same family as §7.5, and found in the same work. A decision at time *t* sees only samples the controller
+actually held by then (`receivedDate ?? startDate <= t`, `InputWindowBuilder.swift:93`). **This is faithful, not
+a defect** — a controller cannot dose off a reading it did not have. But where an app's uploads **backfill
+overnight**, the replay cannot step through those hours, and the arm still exits successfully with a well-formed
+trace, the right date range and no warning.
+
+Measured on 13 donors across two apps, as the share of glucose readings received more than an hour after their
+timestamp, against the days surviving a ≥ 80 %-of-288-bucket completeness rule:
+
+| | First app window | Second app window |
+|---|---|---|
+| Late share, range over donors | **0–18 %** | **0–95 %** |
+| Worst case | one donor 18 % late: 70 export days → 55 scored | one donor 95 % late: 88 export days → **5 scored**; another 41 % late: 46 days → **1** |
+
+On the worst donor, 94–96 % of readings timestamped 00:00–04:00 UTC arrived over an hour late (overall median
+lag ~1 minute, p90 **725 minutes**, max 1,436).
+
+**The consequence is not a sample-size note — the surviving days are selected, not a random subsample.** On one
+donor the field TIR over its 81 complete days is **74.58** and over the 4 days its arm could score is **65.81**,
+an 8.8-point gap. Across that cohort the **field** cohort-mean ΔTIR changes sign (+1.14 → −0.34) depending on
+whether the field delta is taken over each period's own days or over the days the replay could score.
+
+**Required discipline, which is §4's two-party rule reached from the day mask instead of from the units: the
+field side of any replay-versus-field comparison must name the same days as the replay side**, or the comparison
+joins two different populations. Report both constructions where they differ.
+
+Whether late receipt is a property of the app or of the later calendar period is **not identified** by that
+design: the second period always follows the first, so app and era are confounded. **The era half is since
+excluded**, measured on 478 donors of the first app with no second-app period at all over the same months:
+withheld share 3.45 / 1.63 / 1.02 / 1.49 / 1.36 % for June–October 2026, making the switchers' second-app
+period the *quietest* of the five. That is a between-cohort comparison, not within-person, so it excludes the
+era and does **not** establish any particular uploader.
+
+**This is not confined to the switcher cohort, and the engine now reports it.** `simulate` prints a provenance
+warning, and records it in the trace, giving two shares: instants holding glucose the controller had not
+received, and instants with no visible reading at all. The second discriminates a sensor gap from a withheld
+upload — they are the same hole until both are printed (one donor reads 3.0 % of instants unusable with 0.0 %
+holding glucose, a sensor that was off; another 45.2 % with 26.7 % holding it, an uploader that was behind).
+
+Measured over the **standard golden and frontier window** on the pilot pool, the donor behind most golden cases
+has **23.6 %** of the window's decision instants that the export could not make visible to a controller, with
+three others at 8.7 %, 1.7 % and 1.1 %. Every arm on that bed had been exiting successfully with an empty
+warning list.
+
+**That share is not a count of steps any arm lost, and the two must not be quoted together.** Two gates are
+nested, not two settings of one threshold: a cycle is first dropped on reading-**timestamp** proximity
+(`DecisionTiming.skip`, which never consults the received time), and visibility binds afterwards on the
+already-filtered slice. **An arm's lost steps are therefore the union of both causes, while this share measures
+only the upload one.** On a backfilled night the timestamps are regular, so a stale-reading guard passes and
+visibility is what stops the step — which is why the two track each other on some donors and why that agreement
+is a property of those donors rather than an identity.
+
+**The resulting exposure, in its narrowest correct form:** any figure from such a donor read as a **level** over
+that window is a level over 76.4 % of it, selected by upload behavior. Arm-versus-arm deltas remain common-mode
+and safe.
+
+**The distinction this report draws, and the reason it is a limitation and not a retraction:** comparisons
+**between arms** on such a donor are sound, because both arms carry the same thinning — the common-mode rule of
+§7.2 — and the golden references re-recorded for the new warning string moved **no number** (16 of 25 cases
+gained the string, maximum absolute difference 0, 25/25 identical afterwards). What is exposed is every
+comparison against the **field**, where the two sides can name different days. An audit of each such comparison's
+day mask is open, with the project's own headline prediction claim (§6.3) first in line.
 
 ---
 
@@ -679,6 +821,8 @@ failing before registering it.
 | Input uncertainty quantification | Partial: body sensitivity ×0.75 / ×1.25 / schedule, and both insulin curves, reported beside results | Systematize |
 | The 16-hour window start | Measured, unexplained, mitigated (§7.4) | Identify the composition; or make the coverage-derived day mask standard |
 | Strategy-switch prediction | No tool ranks it | Open |
+| Controller-switch prediction, per person | **Tested against a pre-registered floor and failed it** (§6.7). Identified cause: the second app's own settings are not in the record, so those windows replay on defaults | Not reopenable on this record. A cohort-mean bracket is reachable at larger n; a per-person claim needs the settings |
+| Late-received glucose selecting scored days | Measured, faithful behavior now reported by the engine, consequence quantified (§7.6); reaches the core pilot bed at 23.6 % of one donor's instants | **Audit closed, three of three comparisons clean** (§6.3): the prediction reference is clock-defined and never opens a replay artifact; the forward simulator generates every instant of its window; the generator's shared mask is a per-arm row filter, not a grid. Remaining work is to keep any future **level** comparison matched on days, since differences are common-mode and levels are not |
 | Time below 54 | Unvalidatable at single events | Remains a reported guard, not a ranking axis |
 | Carb-ratio edit gain | Diagnosed; mechanism implemented and measured; the controller compensates (§6.3) | Understood, not closed |
 | Population transfer | Not assessed | Out of scope for the current COU |
@@ -703,8 +847,9 @@ failing before registering it.
 4. The **magnitude** of a predicted change. Replay under-predicts the spread of TIR changes about threefold and
    overstates low-range changes about twofold; magnitude is read from a different tool (§6.3, §6.6).
 5. Any **change in time below 54**, for which no tool in the project outperforms predicting no change (§7.3).
-6. Any claim about an **individual person**, any **dosing-strategy switch**, or any **population outside the
-   donor pool** (§7.3, §8.3).
+6. Any claim about an **individual person**, any **dosing-strategy switch**, any **controller switch** — the
+   last tested against a floor registered before the run and failing it, with the cause identified (§6.7) — or
+   any **population outside the donor pool** (§7.3, §8.3).
 7. **Any prospective clinical claim whatsoever.** No prospective study has been run, and the model's role in the
    project's own process ends at proposing an off-by-default experiment to an independently reviewed
    open-source project.
