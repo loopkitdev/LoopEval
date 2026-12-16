@@ -209,3 +209,135 @@ Four things worth more than the bug:
   category. Same shape as a `pgrep` pattern matching its own arguments, and as an `isin` filter that kept
   every row sharing a timestamp — knowing the shape does not stop you writing it, so the defence is the
   recorded value rather than the vigilance.
+
+## 11. A measurement on a stored export measures that export's ETL version (2026-12-16, TIDEPOOL-105)
+
+One donor's decision-time forecast carried a residual tail: seven cycles over 20 mg/dL against the
+field's own recorded `bgForecast`, in two events, against a median of 1.46. Six candidate causes were
+excluded on measurement — carbs (the field's own COB was 0.00 on all seven), insulin (IOB agreed to
+0.01–0.09 U), RC mode, horizon length, glucose effectiveness, the decision-time offset. What was left
+was a measured lead: 11 of 425 cycles did not start from the latest reading available at the cycle
+instant, and they carried 5.4× the median residual of the rest.
+
+The eleven were the engine's *input*, not its arithmetic. The replay gates glucose on
+`(receivedDate ?? startDate) <= t`, so a decision never sees a reading the controller didn't hold. That
+gate is right. At ETL v32 its input was wrong: a Loop-uploaded reading with no loop cycle in the 6.5
+minutes **before** it was judged a backfill, but a CGM-triggered controller cycles a few seconds *after*
+each reading, so the reading that triggered a cycle was declared invisible to it and postponed by up to
+three hours. **v33 already fixed it** by counting cycles after the reading. The run was on a v32 export.
+
+Same engine, same window, v32 against v35: cycles over 20 mg/dL 6 → 1, worst cycle 60.05 → 18.86,
+stale starts 10 → 0; the eleven's median residual 11.93 → 4.45 while the other 415 did not move. Across
+six pilot beds, three carried it (one lost 11 of 11 bad cycles and 88.55 → 17.38 at the worst), two
+never had it, and one's largest cycles did not move at all — a real residual that this never touched.
+
+- **The export version belongs beside the number.** Medians barely moved; the tail was the whole effect,
+  and its size varied per donor from nothing to 5×. So a residual quoted without its export version is
+  not a quotable number, and the fix is the recorded value — as `scoring.mask_policy()` already does for
+  the mask — not remembering which pool a run used.
+- **"Already fixed upstream" is a live failure mode, not a reassurance.** Nothing was wrong with the
+  shipped ETL. The whole tail was the gap between the code and the stored bytes a run was still reading,
+  and the gap is invisible from the code alone.
+- **Not independently confirmed, and that is part of the finding's status.** The six beds were chosen
+  by me, to test a conclusion I was already committed to. What it has is a per-donor, reproducible
+  table. What it **no longer** has is a negative control: i091 and i071 were cited as the two beds the
+  fix did not move, as evidence the effect was not universal, and lesson 12 then found that **i091 loses
+  79% of its tail to a second, unrelated artifact** — it was not unaffected, it was affected by
+  something the export fix could not touch. **A negative control that is quietly a positive control for
+  a different cause is the most dangerous object in this family**, because it licenses a boundary on the
+  claim rather than just a number inside it. The per-donor table stands for what it measured; the
+  not-universal claim that rested on i091 does not.
+  A genuine second read needs the same engine across two export versions, on donors someone else picked,
+  **screened for the floor convention first** — otherwise the two artifacts are entangled again. A later
+  pool at a newer version is **not** that comparison: the field side is read from the same extraction, so
+  both sides move at once (checked 2026-12-16, after a v35 ICE anchor was offered and withdrawn for this
+  reason).
+
+- **Lesson 10's rule, in a second medium.** There a defect in the engine's output was attributed to the
+  engine before its input was checked. Here the input was checked, was stale, and the defect went with
+  it. The near-miss worth recording: `d19d903`'s momentum anchoring (`start = lastGlucose + 7 s`) sits
+  inside the 3–12 s age band these cycles show, and was the obvious suspect. Naming it would have been
+  the same error twice, and would have fixed nothing.
+
+## 12. A forecast comparison needs both curves on the same floor (2026-12-16)
+
+`i058` was the one pilot forecast residual the v32 → v35 export fix of lesson 11 did not clear:
+16 cycles over 20 mg/dL became 13, and its worst cycle did not move at all (159.84 → 160.00).
+Measured over its full 126-day frame rather than the 3-day pilot window, it was much larger than
+that — 22,031 matched cycles, **654 over 20 mg/dL, 237 over 50, 52 over 100**, across two
+multi-week stretches.
+
+**Four fifths of it was the comparison, not the model.** Loop's recorded `bgForecast` is **floored**:
+once the prediction reaches zero it writes 0.0 mmol/L for the rest of the curve (one cycle reads
+5.44, 3.50, 1.67, 0.11, 0.0, 0.0 … for 79 points). Our exported curve is not floored and keeps
+falling — to **−202 mg/dL** on that cycle. Differencing the two raw scores a cycle where *both*
+sides predict a crash as a residual of whatever our curve does below zero. Applying the field's own
+floor to our curve, changing nothing else:
+
+| | raw | floored |
+|---|---|---|
+| median | 0.29 | 0.28 |
+| p99 | 52.92 | **14.06** |
+| max | 169.75 | **75.52** |
+| cycles over 20 mg/dL | 654 | **127** |
+| over 50 | 237 | **14** |
+| over 100 | 52 | **0** |
+
+The median does not move; the tail is the whole effect — the same shape as lesson 11, from an
+unrelated cause.
+
+- **The guard, and it is one line:** before differencing two forecast curves, assert they share a
+  floor — `min(ours)` against `min(theirs)`. It would have failed loudly on the first affected cycle.
+  More generally, **a floor, a clamp or a cap is part of a recorded quantity's definition**, in the
+  same way lesson 9's resolution is: the field's curve is not a prediction below zero, it is a
+  prediction *and* a display convention, and only one of those is ours to reproduce.
+- **It was visible in plain sight, in a disagreement between two files.** `anat.py` clamps our curve
+  with `np.maximum(c, 0)`; `analyze.py` differences it raw. Two scripts in one run directory, on one
+  convention, and the comparison that mattered used the unclamped one. Nobody had written down which
+  one-line check guards which convention, so neither file was wrong on its face.
+- **The surviving fifth is the better subject.** 127 cycles over 20 and a 75.52 worst case remain,
+  with no COB, IOB agreeing with the field to 0.02–0.38 U, and both sides forecasting a crash. That
+  residual has now survived an export fix and a convention fix — two explanations more than any other
+  pilot residual survived — which is what makes it worth the full frame.
+
+## 13. An input error can manufacture a gradient (2026-12-16)
+
+The registered finding of TIDEPOOL-317 was that replay fidelity degrades with the length of the CGM
+gap before a decision: post-gap per-cycle forecast error rose monotonically across gap bands, on two
+export versions, with the two longest bands over their matched 95th percentiles. On the
+floor-corrected frame of lesson 12 the series is **flat** — 0.46, 0.50, 0.48, 0.48 mg/dL — and the
+threshold loses its basis.
+
+**The artifact was shaped like the finding.** Share of post-gap cycles whose residual the floor
+correction moved at all:
+
+| gap band | touched | median raw → floored |
+|---|---|---|
+| 15–30 min | 2.41% | 0.49 → 0.46 |
+| 30–60 | 2.30% | 0.51 → 0.50 |
+| 60–180 | 4.71% | 0.60 → 0.48 |
+| **180+** | **14.07%** | **1.18 → 0.48** |
+| matched reference | 1.26% | 0.46 → 0.44 |
+
+Eleven times the reference rate in the longest band, rising monotonically with gap length. The
+mechanism is plain in hindsight: after a long CGM gap both sides forecast a deep crash more often,
+our unclamped curve dives below zero, and the whole residual is convention. So the gradient and the
+artifact had the same shape.
+
+- **Checking the input is not sufficient.** Lesson 10's rule — check a component's input before
+  naming the component — would not have caught this, because the input *was* checked (lesson 11) and
+  a second, unrelated artifact was still in it. The stronger rule: **a clean monotone series is not
+  evidence against an artifact**, because an artifact enriched along the same axis produces an
+  orderly series too. Orderliness is what we read as the signature of a real effect, which is exactly
+  why this form survives review.
+- **A uniform error would have been harmless here.** It would have moved every band and changed no
+  verdict. The damage came from the *enrichment*, so the question to ask of any correction is not
+  "how big is it" but **"is it distributed along the axis my conclusion rests on"**.
+- **Pre-registration is what made the reversal catchable, for one specific reason:** the bar was
+  fixed before the corrected frame existed, so when the frame changed there was no room to move the
+  bar with it. Had the threshold been judged after seeing the floored numbers, "one band still over
+  reference" would have been available as a pass.
+- **Check a registration for outcomes that satisfy two clauses with opposite consequences.** This
+  one's "partial" definition and its retirement clause both fire at the observed result, leaving a
+  defensible reading in either direction. Report the overlap rather than choosing; the overlap is a
+  defect in the registration, and the author is the only person positioned to find it.

@@ -85,7 +85,11 @@ second.
 Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
 have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
 pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
-was writing the standard describing them.
+was writing the standard describing them. A fourth the next day (trio, 2026-12-16): a dirty
+`LoopAlgorithm` pointer in the worktree, on the very push that was correcting a different error.
+**Three of the four were caught by the one-line check and none by a reading of the status** —
+which is the argument for running it rather than looking carefully, since in each case the author
+was already looking carefully, at something else.
 
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
@@ -137,6 +141,38 @@ the lessons file and the commit log are for. Method earns a place only where it 
 how a number must be READ: a definition the reader needs ("a settings change is an
 editing session, hour-collapsed"), or a limit that bounds the claim. The reader wants the
 cohort, not the story of measuring it.
+
+**A lesson about a silent failure records the one-line check that would have caught it.**
+The recurring failure in this project is not a wrong number, it is a *key that looks like the
+key and isn't*: a join, index, sort or lookup that silently matches nothing, or matches the
+wrong thing, and returns output that reads as a good result — so nothing in the output invites
+a check. Vigilance does not fix that, because the failure's whole character is that it looks
+fine. A cheap independent disagreer does: correlating a substituted series against the column
+it was supposed to come from (0.9973 when it worked, 0.22 when it silently missed); `ls -1tr`
+against `ls -1` when a runner's order is mtime and the names are numbers; a screen's own floor
+checked against the quantity it screens for. Each is one line. **So when a lessons entry records
+one of these, it names the guard beside the defect** — which key, which check, what the passing
+and failing values looked like. The reason the family keeps recurring is less that people skip
+the check than that nobody writes down which one-line check guards which silent key (ice's
+observation, 2026-12-16, after seven instances across five authors in one day).
+
+**A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
+read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
+an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
+divergence, in a file it had patched itself that morning — while the plant's low-response kernel was live the whole
+time, added to `bgice` and firing on the arm's own BG after the substitution. `grep low_kernel plant_v3.py` would
+have caught both, in less time than either explanation took to write.) The line without the instance reads as
+advice; with it, as a diagnosis.
+
+**Write it for a reader with no context, and the wrong object announces itself.** The cheapest
+guard in that family costs nothing and catches the version no check can: of eleven instances in
+two days, the two caught *before* they reached anyone were both caught while writing the thing
+down for someone who had not been in the conversation — a fact moved from a message thread into
+`docs/agents/trio.md`, and a measure's scope restated for a card. Neither was caught by re-reading,
+and neither would have been: inside the thread both phrases were true enough, because everyone
+present already knew which object was meant. So when a claim is about to matter, write the version
+a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
+than in the thread that produced it (trio, 2026-12-16).
 
 ---
 
@@ -267,6 +303,103 @@ disturbances.
   stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
   the mask policy, source file and sha256 per donor; do the same for anything else a reader would
   otherwise have to reverse-engineer.
+- **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
+  `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
+  decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
+  from `--nightscout-url` to an export — to pick up its `low_response_trigger.json`, say — also
+  moves the replay off the CGM cadence onto the recorded one. On a Nightscout-path export that
+  grid steps **two or three times per bolusing cycle, 1–5 s apart**: the decision, the enact
+  write, and the post-dose residual. The residual is the `devicestatus` trap above reaching the
+  *cadence* rather than a dose comparison, and it is concentrated on exactly the cycles that
+  dose (ns3, 2026-12: 44 % of steps in the recent era are a repeat of the cycle before, against
+  17 % over the whole export). The general form is the one to carry: **a fix to one input can
+  move a different input**, and the move is attributed to the candidate unless an arm on the
+  uncorrected grid is run beside it.
+- **A guard whose condition can't be evaluated passes silently.** The throttle idiom
+  `while (( $(jobs -r | wc -l) >= PAR )); do wait -n; done` does nothing in a **non-interactive**
+  zsh, where `jobs -r` reports no jobs: every arm launches at once. It was copied between run
+  scripts and broke the workmac concurrency cap (18 at once against a cap of 14), and it was
+  caught from `ps` rather than from the script, because a throttle that never fires looks exactly
+  like a throttle. Use `xargs -P N` for parallelism in a script instead. The general form is the
+  same as "make the empty case a recorded value, not a `continue`": if a guard can read as "no
+  work to wait for" when it means "I can't tell", it will.
+- **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
+  *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
+  stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
+  floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
+  anything else is not evidence. Before carrying a screen to a second data path, check that the
+  path can express the quantity.
+- **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
+  inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
+  the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
+  inherited actions are not — so the same substrate that reproduces the field faithfully degrades in proportion to
+  how far the arm travels. **Which stream is frozen differs by harness and has to be checked, not assumed:** a
+  replay counterfactual with no plant person inherits the rescues too (adaptive's ns3 work: on the episodes where
+  the field's rescue is present the candidate's lows run 17.5 min against 13.9, and 65–82 % of the extra time below
+  54 sits in episodes displaced away from a field rescue — an **upper bound** on the artifact, since a floor
+  measured at near-zero divergence can only reduce a displaced share, never raise it); the ICE generator's plant
+  answers its own glucose with a calibrated low-response kernel added to `bgice`, so what is frozen there is the
+  **meal stream**, not the defense. Measured (ice, 2026-12-16, 340 windows / 274 people): the replay anchor, whose ICE and dosing are
+  nearly the field's, lands within **+0.33 t<70** of it; an arm substituting the field's own measured background into
+  the plant reads **t<70 12.52 against the engine's 3.23 on the same ICE and windows**, reproducing **1.6 of the
+  field's 5.5 sub-54 episodes and inventing 23.8**, at 34-minute episodes against 11 and a nadir of 38 against 48.
+  Per person, an arm's mean-glucose divergence from the field correlates **+0.64** with its excess t<70 (+0.48 to
+  +0.60 in the other arms), and that arm sat **13.5 mg/dL** of mean glucose away. So this is an **admission
+  criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
+  arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
+  artifact equally stay sound; no such arm's *level* may be read as the field's.
+
+  **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
+  consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely
+  unset** (`SimulateCommand.swift:696` turns off the default bodies; `ClosedLoopSimulator.swift:533`, `:2067`). **The inputs were never the obstacle:** on the
+  plant path `counterMgdl[ci]` is the plant's own BG, so a low-response hazard already reads plant CGM, plant-driven
+  trend, controller IOB/COB and night. The blocker is one-way — the engine has no way to put glucose *into* the
+  plant.
+
+  **Open bug, do not rely on this pair:** `--low-response-model` is gated on `candidateCounterfactual` alone, so with
+  `--external-plant` it is **accepted, runs every cycle** (`ClosedLoopSimulator.swift:1795`) **and its delta is
+  silently dropped**, because only `ICEReplayBody.advance` consumes it. An arm passing that pair looks as though it
+  had a low defense and had none. `--high-response-model` had the same hole. **Fixed 2026-12-16: both now refuse the
+  combination**, naming why and what to use instead (found by research while reading the path, fixed by replay).
+  Worst form of the "a guard whose condition can't be evaluated passes silently" family above — not a guard that
+  never fires, but a *model* that runs and goes nowhere.
+
+  **And `--plant-behavior` is not the fix for rescues**, though it is the right door for *entered* behavior:
+  `ExternalPlant.Reply` carries the plant person's `carbs`, `boluses` and `overrides`, and `PlantPerson.receive`
+  (`CandidatePerson.swift:88`) puts them in the **candidate's carb store**, where they become COB the controller
+  doses off. Real rescue carbs are mostly **unlogged** — that premise is what the low-response work rests on — so
+  routing them there hands the controller carbs it should not see and biases the arm the other way. An
+  unannounced-glucose channel is a different thing from the entered-carb channel, and only the latter crosses the
+  boundary. An unannounced channel does exist *inside* a plant — the ICE generator adds its low-response kernel to
+  `bgice` and never to `Reply.carbs` (`plant_v3.py:709–731`), so only announced meals reach the controller — but
+  that is the plant's own doing and nothing the engine can offer.
+  (`--plant-behavior` does usefully **drop** the field's post-burn-in carbs and manual boluses,
+  `CandidatePerson.swift:9–11`, all-or-nothing after burn-in by design — a middle mode would double-count meals with
+  no principled attribution. Note that a generator-side switch can put them back: the measurements above were taken
+  with `--plant-behavior` on the whole time and `PLANT_REAL_MEALS=1` preloading the field's actions into the plant,
+  so **check the harness's own env as well as the engine's flags before concluding a capability is unavailable**.
+  And a candidate reading the *field* trace's ICE, such as `--candidate-ice-rise-boost` or the ISF-boost veto, is
+  reading the wrong body under a plant, `:502–505`.)
+
+  **The half no channel fixes:** the inherited rescue is still *in the background*, ending the field's low at the
+  field's time. Whoever eats in the plant, that stale response has to come out of the background first — offline, in
+  the generator — and the add-back should be **absolute, not difference-form**. TIDEPOOL-3's four-arm test is the
+  warning: half the mechanism was worse than none (subtract-only **+7.5 t<54** against plant truth; standard replay
+  best).
+- **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
+  own record and the HealthKit/`other`-source record through different roundings: the gap between a
+  reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
+  donor and 0.98 on another**, with only 24–32 % of readings inside the observed quantization. So
+  matching a reading to its anchor *by value* does not identify it — recovering the matches needs a
+  tolerance (1 mg/dL recovers 97 % on one donor and 54–66 % elsewhere), which is a hand-picked
+  constant moved from the time axis to the value axis. The other end fails too: values recur, up to
+  **897 times** in one donor's 126-day record, so "nearest in time among value-equal candidates" is
+  not window-free — with hundreds of equal candidates, nearest-in-time does all the work and the
+  window returns as the thing choosing between them, worst where glucose is flattest (32.9 % of ties
+  change the verdict on flat overnight data, against 25.5 % in the most variable tercile). Measured
+  while trying to replace `ANCHOR_MATCH_MS` (replay, 2026-12-16, TIDEPOOL-317); the conclusion is
+  **value-identification rules are ruled out as a family**, not one variant, so the constant is
+  carried in the open with its measurement rather than replaced.
 
 ## Repo map
 

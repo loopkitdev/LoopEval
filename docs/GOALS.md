@@ -109,6 +109,39 @@ burden condition so it can't be met by helping announcers alone.
   threshold-crossing count as a level statistic, and bound it: 1.62% of broad weight sits within the
   perturbation of the 4% bar, flips go both ways, and published placements sit clear of the dial top
   where near-bar donors concentrate (review and algo, 2026-12-15).
+- **A number carries the object it was computed on, and a measure crossing beds carries the
+  resolution and population it assumes.** Six corrections in one day (2026-12-15..16) were the same
+  move, across four authors: a duplicate share measured on exports read as one about the scored
+  arrays; a raw `decision_times.csv` median read as a property of a donor's scored grid, which
+  carried a donor out of the bed for four hours; empty files read as unread ones, inverting a
+  denominator; a deployed-era census bounded by its own query window read as complete, hiding half
+  the available days (21 of 43); a module's compatibility stamp read as the behaviour of a code path
+  that never calls it; and the broad bed's *sub-second* duplicate screen read as a clean result on a
+  Nightscout-path export, where timestamps are stored to the second, so the screen's floor is larger
+  than the quantity and it returns 0.000% by construction. So: before quoting a figure, name the
+  object it describes and check the path can express it; before carrying a screen to a second bed,
+  state the resolution and population it was calibrated on. The habit generalizes past measurement —
+  when a defect shows up in a component's output, check its input before naming the component (the
+  duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
+  engine term). **And checking the input is not sufficient, because an input error can *manufacture* a
+  gradient.** The pilot residual table was wrong twice for two unrelated reasons — the v32 export, then
+  an unfloored forecast comparison — and both times the shape looked like an engine finding. The second
+  was worse than a confounder: it was **shaped like the finding**, touching 14.07 % of post-gap cycles in
+  the 180+ band against 1.26 % of the matched reference, rising monotonically with gap length, so the
+  artifact and the claimed gradient had the same shape. A uniform error would have moved every band and
+  changed nothing. **So a clean monotone series is not evidence against an artifact** — the series being
+  orderly is what an enriched artifact produces too (replay, 2026-12-16, TIDEPOOL-317). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
+  insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
+  have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
+  second question has to be asked against the table the sentence sits beside, not the run directory it
+  came from (trio, 2026-12-16; clause withdrawn).
+- **A comparison carries the frame it was run in.** Running the right comparison in the wrong frame
+  produces a confident number about an object nobody is making a claim about. Both of 2026-12-16's
+  errors were this: a 3-day DTR window standing in for the bed, and a raw decision record standing
+  in for the scored set — the second turning a 6.29%-against-1.58% alarm into a 0.39–2.91% share
+  sitting at or below reference in both bands that fired. So the comparison runs on the frame the
+  claim is made in, and **the frame is named beside the number** (replay, 2026-12-16).
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70

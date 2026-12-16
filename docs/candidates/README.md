@@ -156,7 +156,7 @@ hash have no surviving traces.
 | [C75](#c75--fade-only-unexplained-rise-term-on-b-partial-announcers) | Fade-only unexplained-rise term on gr2 + slow RC B: once an unexplained rise decelerates, the forecast's carry of it fades at the observed slope (never above Loop's own RC carry); full form and C46 (oref UAM + SMB) beside | model-side, forecast tail | registered (planned) | Runs after the TIDEPOOL-304 + thinning fix-build rescore. Bar: B's binding groups (partial, no entries, stop) place higher at one setting |
 | [E68e](#e68e--daily-needs-rule-placed-again-on-the-shipped-slow-rc) | *Experiment*: the E68c daily needs rule on gr2 + slow RC as shipped (E69), placed at equal t<70; E68–E68d/C54 rescored with each bed's disruption exclusion | — | done (job 632) | **M2 base moves down on the shipped slow RC:** at the stress guard central +1.28 [+0.67, +2.25] (67.87) against +2.06 on sc3g10 (rescored), stress +2.62 but newly over 4 % 6.0 % (fails ≤ 5 %); held to both guards ≈ central +1.0, stress +2.1; no entries +7.48, burden condition met |
 | [E68f](#e68f--slow-rc-ablation-under-the-needs-rule-clip-and-gain) | *Experiment*: slow RC ablation under the E68c needs rule: shipped + residual clip 3; gain 0.10 + clip 3 stateless. Does the clip alone close E68e's gap to sc3g10? | — | done (job 633) | **The clip closes the gap; B (gain 0.10 + clip 3, stateless) reaches M2:** at both guards B central 68.57 (+1.14 [+0.75, +1.50] over shipped), stress 65.24 (+1.07), stress newly over 4 % 2.9 % (shipped 4.9 %); A (clip alone, gain 0.05) 68.52, the same within noise; B = sc3g10 within ±0.1 |
-| [E89](#e89--loop-adaptive-against-b-on-the-people-already-running-it) | *Experiment*: Loop Adaptive against B (gr2 + slow RC) at equal t<70 on the only people running B in the field — ns3 over its whole deployed-B era with its own low-response trigger, then the gr2 + slow RC field testers, per person | — | planned (part 1 running; part 2 gated on fresh tester exports) | — |
+| [E89](#e89--loop-adaptive-against-b-on-the-people-already-running-it) | *Experiment*: Loop Adaptive against B (gr2 + slow RC) at equal t<70 on the only people running B in the field — ns3 over its whole deployed-B era with its own low-response trigger, then the gr2 + slow RC field testers, per person | ns3: no stable value — ΔTIR −0.4 to +2.2 across windows of one continuous B era; nadir 4 mg/dL deeper, stable | part 1 done, no number published; part 2 running on the 11 v41 testers | [handoff](../handoffs/2026-12-16-adaptive-per-person-window-instability.md) |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
@@ -469,7 +469,9 @@ gap = oref TIR − Loop TIR at oref's t<54, Loop interpolated along its dial, pe
 Replay ranks the engines by host: each wins on the data its own dosing shaped, a bias of about 20 TIR points. The
 additive simulator, built from neither engine's dosing, puts oref 3–5 TIR behind at equal t<54 on two independent draws of
 112 people (second draw −4.1 to −4.7 across ×1.2–1.6, every CI below 0 on CGM, true glucose and t<70);
-oref gives ~10 U/day less insulin at the same setting and the loss grows with insulin need. Field: 28 Loop→Trio
+oref gives ~10 U/day less insulin at the same setting, and that insulin shortfall widens along the dial
+(−9.2 U/day at ×1.0, −11.8 at ×1.2); the TIR gap itself does not — at matched t<54 it is flat across
+×0.8–1.6 (second draw −5.0 at ×0.8, −4.3 at ×1.6). Field: 28 Loop→Trio
 switchers, net of Loop-only users over the same dates, +1.73 TIR [+0.50, +2.94], t<54 −0.03 [−0.15, +0.09]; settings
 changed at the switch are mixed in. **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
 gain is the counterweight and is not attributable to the engine.
@@ -6450,9 +6452,47 @@ lows on people who are already running B?** Reported per person, never pooled.
   - Arms: the deployed arm on its insulin-needs dial against Loop Adaptive on its own dial, matched at equal t<70, with
     t<54 and the newly-over-4 % share beside.
 
-- **Part 2 — the gr2 + slow RC field testers**, the only other people running B: `tester_v35`, C56's bed-2 definition
+- **Part 1 result: the question has no stable answer on one person, and that is the finding.** The era was measured, the
+  export refreshed, the trigger fitted on the whole record, both arms rerun at `cb9f786d`, and the cadence duplication
+  removed — and the headline is still that a single-person estimate cannot carry this comparison.
+  - **The scoring window moves ΔTIR by about the size of the effect.** Rescoring the same traces over the 12-14 run's
+    25 days reproduces the 12-14 numbers; over the full 42 days the same arms read +1.5 to +2.2. **Appending two days to
+    a 25-day window moves the estimate 0.26 to 0.59 TIR.** Across windows of one continuous deployment the quantity
+    reads **−0.4 to +2.2**, sign included. See the handoff; it bears on every per-person number, not on this candidate.
+  - **It is not the cadence and not the engine, and both were controlled rather than assumed.** The deployed dial was
+    rebuilt on the uncollapsed decision grid so the comparison is raw-against-raw as well as collapsed-against-collapsed:
+    the cadence contribution is **−0.07 to +1.51** across three arms, sign-varying and arm-dependent — itself a reason
+    not to quote one cadence number. On the old window the current engine reproduces the old result.
+  - **The bed is sound, which is what makes the instability worth reporting.** The deployed arm tracks the field to
+    **0.23 TIR / 0.04 t<70 / 0.06 t<54** over 42 days with no provenance warnings, against +1.13 TIR before this run.
+    ns3's own low-response trigger, fitted on the whole record, is **49.08 mg/dL / 73.31** against the population's
+    50.0 / 72.25 — within 1 mg/dL on both, so the part of the plan that expected a personal low defense to matter here
+    does not survive its own measurement.
+  - **On the low side, depth survives every check and duration mostly does not.** At equal t<70 the severe-low *count*
+    is flat (within ±1.3 episodes of the dial at every placement); the extra time below 54 is **18 five-minute readings,
+    about 90 minutes across 42 days, on one person** — and **+55 of the +85 excess minutes sit in candidate episodes
+    displaced from every field sub-54 low**, where the person's own rescue is not there to end them, on 2 displaced
+    episodes against the dial's 1. Most of the extra time is the inherited-rescue artifact, on a count too small to say
+    how much. What survives: within the rescue-present class the candidate's mean **nadir is 43.3 against 47.7 mg/dL**,
+    and it holds across windows (−4.3 / −4.9, −4.0 / −4.5, −4.2 / −5.5). Arm against arm with both arms counterfactual,
+    so the CGM 40-floor and compression lows cancel; and the class is defined by the rescue being present, so
+    displacement cannot reach it. One person, 16 episodes against 18, which bounds how far it travels.
+  - **So: at equal t<70 Loop Adaptive buys 1–2 TIR on this person on the full era and nothing on a shorter one; its
+    severe lows are no more frequent, are about 4 mg/dL deeper, and spend more time below 54 — most of that extra time
+    an artifact of lows landing where the person's own rescue wasn't.** No single number is published for ns3.
+  - `runs/2026-12-16-adaptive-ns3-b` (`era.py`, `score.py`, `score_raw.py`, `era_split.py`, `rescue.py`,
+    `stability.py`), engine `cb9f786d`, 25 arms. Reduction lessons 34–36 record the three instrument failures found on
+    the way: a sub-second screen that reads zero by construction, a rescue instrument that cannot discriminate, and
+    hedging a valid result because its sample is small.
+
+- **Part 2 — the gr2 + slow RC field testers**, the only other people running B: `tester_v41` (replay's fresh pull,
+  TIDEPOOL-321), C56's bed-2 definition
   (at least 7 days on gr2 + slow RC) as the starting point, but **every eligible tester, not the high-TIR subgroup** —
   ns3 sits at 65.8 % TIR, so a tight-control filter would drop the people closest to the case that raised the question.
   Each tester's own trigger from their own export; the same equal-t<70 comparison; **the spread reported, not a mean**:
-  with about 20 people the answer is how many gain, how many lose, and by how much. Gated on replay's fresh tester
-  exports (TIDEPOOL-321) — the current ones stop at 2026-12-06 and several testers stop earlier.
+  the answer is how many gain, how many lose, and by how much. **Primary set: the 11 testers running gr2 + slow RC
+  *alone*** — a tester also running IRC or GBAF is on B plus another experiment, and is reported beside the 11, never
+  pooled in. Two of the 11 clear the 7-day floor only just (8 and 7 days) and carry their day counts in the same row as
+  their numbers; one is bounded at its last Loop decision rather than its last reading. Given part 1, the per-person
+  spread *is* the result rather than a robustness check on a mean, and the flatness statistic, its bar and its
+  cohort-level fallback were pre-registered on the card before any tester number existed.
