@@ -717,6 +717,23 @@ struct SimulateCommand: AsyncParsableCommand {
         let lowResponse: LowResponseModel?
         if let path = lowResponseModel {
             guard candidateCounterfactual else { throw ValidationError("--low-response-model requires --candidate-counterfactual") }
+            // REFUSED, not ignored, under an external plant. The model is stepped on both paths
+            // (ClosedLoopSimulator: the lrState loop runs before the plantBody branch), but its delta is
+            // consumed only by ICEReplayBody.advance -- the plant path takes the other branch, so the
+            // model would run every cycle and change nothing. Applying it engine-side is not available
+            // either: writing into counter[] moves the controller's view without moving the plant's
+            // internal state, and the plant's next reply overwrites it. Honoring it needs a plant
+            // channel of its own, NOT the v2 `carbs` channel, which the controller sees as COB while
+            // real rescues are mostly unlogged. Until that exists, fail loudly.
+            // (Found by research reading this path, 2026-12-16; the combination was silently accepted.)
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --low-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded. Run it on the ICE-replay counterfactual, or give the plant's own person \
+                    the behavior (--plant-behavior).
+                    """)
+            }
             var m = try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
             // A model curve with no offset timeline of its own reads day/night in the donor's local time, as the
             // default curve does (before this, such a file read them in UTC unless it carried utcOffsetMin).
@@ -793,6 +810,15 @@ struct SimulateCommand: AsyncParsableCommand {
         }
         let highResponse: LowResponseModel? = try highResponseModel.map {
             guard candidateCounterfactual else { throw ValidationError("--high-response-model requires --candidate-counterfactual") }
+            // Same reason as --low-response-model above: stepped on both paths, consumed only by the
+            // ICE-replay body, so under a plant it would run and change nothing.
+            guard externalPlant == nil else {
+                throw ValidationError("""
+                    --high-response-model cannot be combined with --external-plant: the plant owns the \
+                    glucose trajectory, so the model's output has nowhere to go and would be silently \
+                    discarded.
+                    """)
+            }
             return try JSONDecoder().decode(LowResponseModel.self, from: Data(contentsOf: URL(fileURLWithPath: $0)))
         }
         var lrSubtract: [Int: Double]? = nil

@@ -239,12 +239,19 @@ never had it, and one's largest cycles did not move at all — a real residual t
   shipped ETL. The whole tail was the gap between the code and the stored bytes a run was still reading,
   and the gap is invisible from the code alone.
 - **Not independently confirmed, and that is part of the finding's status.** The six beds were chosen
-  by me, to test a conclusion I was already committed to. What it has instead of a second read is that
-  the table is per-donor and reproducible, and that **two of the six (i091, i071) show no effect at
-  all** — the nearest thing to a negative control available. A genuine second read needs the same
-  engine across two export versions on donors someone else picked; a later pool at a newer version is
-  **not** that comparison, because the field side is read from the same extraction and both sides move
-  at once (checked 2026-12-16, after a v35 ICE anchor was offered and withdrawn for this reason).
+  by me, to test a conclusion I was already committed to. What it has is a per-donor, reproducible
+  table. What it **no longer** has is a negative control: i091 and i071 were cited as the two beds the
+  fix did not move, as evidence the effect was not universal, and lesson 12 then found that **i091 loses
+  79% of its tail to a second, unrelated artifact** — it was not unaffected, it was affected by
+  something the export fix could not touch. **A negative control that is quietly a positive control for
+  a different cause is the most dangerous object in this family**, because it licenses a boundary on the
+  claim rather than just a number inside it. The per-donor table stands for what it measured; the
+  not-universal claim that rested on i091 does not.
+  A genuine second read needs the same engine across two export versions, on donors someone else picked,
+  **screened for the floor convention first** — otherwise the two artifacts are entangled again. A later
+  pool at a newer version is **not** that comparison: the field side is read from the same extraction, so
+  both sides move at once (checked 2026-12-16, after a v35 ICE anchor was offered and withdrawn for this
+  reason).
 
 - **Lesson 10's rule, in a second medium.** There a defect in the engine's output was attributed to the
   engine before its input was checked. Here the input was checked, was stale, and the defect went with
