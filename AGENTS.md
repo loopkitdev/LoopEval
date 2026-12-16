@@ -322,9 +322,10 @@ disturbances.
   reaches your numbers, ask which side of the boundary the quantity sits on. A **plant** quantity is applied
   identically to both arms and cancels in the delta — the body ISF's `measuredTDD` can be wrong and the ΔTIR still
   right. A **controller input** differs between arms by construction, so the same error distorts the delta directly:
-  a candidate reading need from the median *scheduled* basal made every bolus-heavy person read as low-need, and the
-  loss gradient ran from **+3.92 median ΔTIR in the most basal-heavy quintile to −0.23 in the least, with the share
-  losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
+  a candidate scaling its whole dose off the median clock-hour **automatic** delivery (basal plus *automatic* boluses,
+  manual deliberately excluded) made every hand-bolusing person present a small background and so read as low-need,
+  and the loss gradient ran from **+3.92 median ΔTIR in the most-automatic quintile to −0.23 in the least, with the
+  share losing >2 TIR going 9 % → 27 %** across 1,053 people. Same class of error, same engine, one bed affected and the
   other not. This is the delta-versus-absolute rule one level up: **deltas are safe against common-mode error and
   nothing is safe against an error the arms do not hold in common** (algo, 2026-12-16).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
