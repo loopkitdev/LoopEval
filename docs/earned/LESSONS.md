@@ -496,3 +496,39 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     **Reading rule this establishes for the body ladder: compare bodies at matched mean glucose, by
     interpolating each one's own needs dial, never at a shared nominal setting** (`matched.py`). A mechanism
     that changes the body's operating level otherwise gets credit, or blame, for the level shift.
+
+25. **The kernel's amplitude is not the lever: over a 2× range it moves the late overshoot by 16 mg/dL and the
+    episode duration by 2.6 min of a 14.3 min gap, in opposite directions — so no amplitude fixes both, and this
+    role stops testing amplitudes (2026-12-16, simbox job 815, 264 replays, 0 failed; registered before
+    running).**
+
+    Job 814 left two failures standing together: median episode 21.1 min against engine replay's 12.6, and a
+    late overshoot — median BG 60 min after onset 121.0 against the field's 104.0. An overshoot that size is
+    what an over-delivered response looks like, and the kernel was fitted with **no brake present**, so the two
+    now double-count the restoring force below the person's level. The knob (`_aNN`, scaling the kernel *and*
+    its baseline compensation together so the body's mean is preserved; verified a no-op at `a100` by
+    bit-identical traces) tests it.
+
+    | amplitude | median BG at 60 min | median episode | P(<70) at 30 min | episodes/day |
+    |---|---|---|---|---|
+    | field | **104.0** | — | **26.1** | — |
+    | engine replay | 105.6 | **12.59** | 26.4 | 0.97 |
+    | ×0.6 | **110.6** | 23.42 | 31.9 | 0.79 |
+    | ×0.8 | 115.5 | 21.88 | **27.7** | 0.78 |
+    | ×1.0 (as fitted) | 121.0 | 21.09 | 29.7 | 0.77 |
+    | ×1.2 | 126.5 | 20.80 | 35.2 | 0.76 |
+
+    **The registered falsifier fired.** Halving the kernel nearly closes the overshoot (121.0 → 110.6 against
+    104.0) and makes the median episode **worse** (21.09 → 23.42); raising it shortens the episode by 0.3 min and
+    costs 5.5 mg/dL more overshoot. The whole 2× range buys 18% of the duration gap. So the kernel's **size** is
+    not what is wrong with it.
+
+    **What remains, and the honest bound on it.** Two candidates: the response's **shape** in time, and its
+    **trigger**. Lesson 21 withdrew latency as the explanation of the early gap — the field's own response timing
+    is reproduced, and the early deficit was the body's faster descent. But the amplitude trade says more mass
+    shortens lows *and* overshoots, which is what a response distributed too late looks like: the same mass
+    delivered earlier would shorten the low without the late excess. **That is a hypothesis with a mechanism and
+    no measurement**, and it is a different argument from the withdrawn one — not that the field responds
+    earlier than the model, but that a body arriving at the crossing 35% faster (lesson 21) needs its response
+    earlier relative to its own state, from the same measured kernel. It is not tested here and must not be
+    cited as though it were.
