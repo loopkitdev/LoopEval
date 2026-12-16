@@ -8,6 +8,7 @@
 
 import ArgumentParser
 import EvalCore
+import CryptoKit
 import Foundation
 import LoopAlgorithm
 
@@ -480,8 +481,24 @@ struct SimulateCommand: AsyncParsableCommand {
 
         let dataSource: any EvalDataSource
         if let dataDir {
+            // `--apply-overrides` is a parameter of NightscoutEvalDataSource ONLY: JSONFileDataSource
+            // takes no such argument and the engine resolves therapy.overrideWindows unconditionally
+            // (ClosedLoopSimulator:3545, EvaluationEngine:563), so an export's overrides are ALWAYS in
+            // force. ON is the behaviour we want and is the default; `--no-apply-overrides` is the
+            // problem -- it silently does nothing, and overrides-off on an export is a thing someone
+            // genuinely wants. Refuse rather than accept it, as `--low-response-model` under
+            // `--external-plant` now does: a flag that runs and goes nowhere is worse than no flag.
+            // Measured by trio on sw27 over 576 override-hours: 649 predictions bit-identical with the
+            // flag either way, max |delta| 0.0000 (2026-12-16).
+            if !applyOverrides {
+                throw ValidationError("--no-apply-overrides does nothing on --data-dir: an export's"
+                    + " therapy.json overrideWindows are always in force. To replay a donor without"
+                    + " overrides, copy the export and remove `overrideWindows` from therapy.json"
+                    + " (the resulting PROVENANCE WARNING is expected), or replay from"
+                    + " --nightscout-url, where the flag is honoured.")
+            }
             dataSource = JSONFileDataSource(baseURL: URL(fileURLWithPath: dataDir))
-            let prov = Self.checkExportProvenance(dataDir: dataDir, arguments: SimulateConfig.effectiveArguments ?? CommandLine.arguments)
+            let prov = Self.checkExportProvenance(dataDir: dataDir, arguments: SimulateConfig.effectiveArguments ?? CommandLine.arguments, interval: interval)
             exportProvenance = prov
             for w in prov.warnings {
                 printStderr("\n*** PROVENANCE WARNING: \(w)\n")
@@ -525,6 +542,17 @@ struct SimulateCommand: AsyncParsableCommand {
             slowRcPreData = try await engine.prefetchData(for: interval, config: fetchConfig)
         }
         printStderr("done\n")
+
+        // No glucose in the window is not a replay with nothing to report: it is a replay that could
+        // not start. An empty glucose.json used to exit 0 with a 0-step trace and an empty
+        // `provenanceWarnings`, which a scorer reads as a result (2026-12-16 input audit, the worst
+        // of the twelve dataset inputs tested present-but-empty). Refuse, and say which window.
+        if data.glucose.isEmpty {
+            throw ValidationError("no glucose readings in \(interval.start)..\(interval.end)"
+                + (dataDir.map { " from \($0)" } ?? "")
+                + " -- nothing to replay. Check the window against the export's own date range;"
+                + " a trace with zero steps is not a result.")
+        }
 
         // CONTROLLER insulin-model override. The controller's belief lives in two
         // places: the therapy timeline (what new candidate doses get stamped with)
@@ -667,10 +695,24 @@ struct SimulateCommand: AsyncParsableCommand {
                     }
                 }
             }
+            // "0 recorded decision times" read as information rather than as a defect, so say what
+            // it MEANS instead of stating a count: the file carries a header and no rows, which is
+            // the normal export for a window whose app uploads no dosingDecision.
+            if parsedDecisionTimes.isEmpty {
+                printStderr("NOTE: \(csvPath) has a header and no rows — no recorded decisions in this"
+                            + " export. Falling back to the CGM cadence, and the recorded instants are"
+                            + " NOT treated as the controller's decision timestamps (momentum and RC"
+                            + " stay anchored on lastGlucose+7s). Normal for a window whose app uploads"
+                            + " no dosingDecision (every Trio window); on a Loop window it means Loop's"
+                            + " decisions never reached the record, so read fidelity statistics with"
+                            + " that in mind.\n")
+            }
+            if !parsedDecisionTimes.isEmpty {
             printStderr("Stepping at \(parsedDecisionTimes.count) recorded decision times from \(csvPath)"
                         + (parsedNoDoseGuardTimes.isEmpty ? "" : " (\(parsedNoDoseGuardTimes.count) no-dose-guard cycles skipped)")
                         + (parsedBolusInProgressTimes.isEmpty ? "" : " (\(parsedBolusInProgressTimes.count) bolus-in-progress cycles skipped)")
                         + (parsedTempStrategyTimes.isEmpty ? "\n" : " (\(parsedTempStrategyTimes.count) temp-strategy cycles)\n"))
+            }
             // A window whose recorded decisions are all no-dose-guard has nothing to replay (Loop
             // stopped dosing: pumpless, another app dosing, or a controller whose decisions never reached
             // the record: TIDEPOOL-225). Nothing to replay, and the trace would be empty: refuse it.
@@ -679,7 +721,9 @@ struct SimulateCommand: AsyncParsableCommand {
                 throw ValidationError("no dosing decisions in the window: all \(inWindow.count) recorded decisions are no-dose-guard (Loop was not dosing, or another controller was); choose a window where it was")
             }
             // These instants ARE the controller's real decision timestamps — anchor
-            // momentum/RC on them directly, not on the lastGlucose+7s estimate.
+            // momentum/RC on them directly, not on the lastGlucose+7s estimate. With none parsed
+            // this asserts nothing: EvalConfig derives authority from a non-empty timeline, so the
+            // combination "authoritative, zero instants" is not representable.
             baselineConfig.decisionTimesAreAuthoritative = true
             candidateConfig.decisionTimesAreAuthoritative = true
             baselineConfig.decisionTimeline = parsedDecisionTimes.sorted()
@@ -1057,7 +1101,8 @@ struct SimulateCommand: AsyncParsableCommand {
         return (0, nil, nil)
     }
 
-    static func checkExportProvenance(dataDir: String, arguments: [String]) -> (version: Int?, warnings: [String]) {
+    static func checkExportProvenance(dataDir: String, arguments: [String],
+                                      interval: DateInterval? = nil) -> (version: Int?, warnings: [String]) {
         var warnings: [String] = []
         var version: Int? = nil
         let dir = URL(fileURLWithPath: dataDir)
@@ -1069,6 +1114,37 @@ struct SimulateCommand: AsyncParsableCommand {
                 warnings.append("export data_version \(v) is older than \(validatedExportDataVersion), the oldest validated against the field -- re-export before trusting absolute outcomes")
             } else if version == nil {
                 warnings.append("export manifest has no data_version -- cannot tell which ETL fixes it carries")
+            }
+            // The DATA_VERSION gate catches a STALE export and is blind to a MODIFIED one: an
+            // export whose `therapy.json` was rewritten, with an unchanged manifest symlinked in
+            // beside it, replayed clean with an empty `provenanceWarnings` (TIDEPOOL-334). That is
+            // the stale-export failure with the modification deliberate, in the machinery built to
+            // stop it. Size and mtime cannot see it -- a build that symlinks the unchanged files
+            // carries the original's -- so this compares CONTENT.
+            //
+            // Older manifests carry no `files`, so their absence is silent: a hash check that
+            // warned on every pre-hash export would be noise, and this must stay quiet enough to
+            // be read when it does fire.
+            if let files = obj["files"] as? [String: [String: Any]] {
+                var changed: [String] = []
+                var missing: [String] = []
+                for (name, meta) in files.sorted(by: { $0.key < $1.key }) {
+                    let fileURL = dir.appendingPathComponent(name)
+                    guard let bytes = try? Data(contentsOf: fileURL) else { missing.append(name); continue }
+                    guard let want = meta["sha256"] as? String else { continue }
+                    if SHA256.hash(data: bytes).compactMap({ String(format: "%02x", $0) })
+                        .joined().prefix(want.count) != want { changed.append(name) }
+                }
+                if !changed.isEmpty {
+                    warnings.append("export file(s) CHANGED since the ETL wrote them: "
+                        + "\(changed.joined(separator: ", ")) -- the manifest's counts, flags and "
+                        + "data_version describe different bytes than this replay is reading")
+                }
+                if !missing.isEmpty {
+                    warnings.append("export file(s) in the manifest are absent: "
+                        + "\(missing.joined(separator: ", ")) -- the replay is falling back for an "
+                        + "input the export was built with")
+                }
             }
         } else {
             warnings.append("no _export_manifest.json -- this export predates version stamping and may predate the bolus-dedup fix (Loop automatic boluses replayed as manual); re-export before trusting absolute outcomes")
@@ -1082,6 +1158,156 @@ struct SimulateCommand: AsyncParsableCommand {
             if !missing.isEmpty {
                 let note = (obj["notes"] as? String).map { " (\($0))" } ?? ""
                 warnings.append("replay_config.json requires flags not on this command line: \(missing.joined(separator: ", "))\(note) -- the replay is NOT deployment-faithful for this donor")
+            }
+        }
+        // An input that does not COVER the window is as wrong as an absent one, and it is the
+        // version nothing downstream can see: InputWindowBuilder fills an empty schedule slice from
+        // the newest value in the whole timeline (`srcSens.last?.value`, :375, and the same for
+        // basal, carb ratio and target), so a donor whose therapy record begins after the window
+        // replays with POST-window settings and exits 0 with an empty `provenanceWarnings`.
+        // Measured on a Loop->Trio switcher whose only pumpSettings came from Trio: its whole
+        // therapy is one segment dated to the switch, and replaying two months earlier ran the
+        // post-switch ISF of 60.01 at every cycle, silently (2026-12-16, TIDEPOOL-327).
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("therapy.json")),
+           let j = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            for key in ["basal", "sensitivity", "carbRatio", "target"] {
+                guard let segs = j[key] as? [[String: Any]] else { continue }
+                let spans: [(Date, Date)] = segs.compactMap {
+                    guard let a = $0["startDate"] as? String, let b = $0["endDate"] as? String,
+                          let s0 = iso.date(from: a) ?? plain.date(from: a),
+                          let e0 = iso.date(from: b) ?? plain.date(from: b) else { return nil }
+                    return (s0, e0)
+                }
+                if spans.isEmpty {
+                    warnings.append("therapy.json has no \(key) segments at all -- every cycle falls back to a"
+                                    + " hardcoded default; the replay is NOT faithful")
+                    continue
+                }
+                let covered = spans.reduce(0.0) { acc, sp in
+                    acc + max(0, min(sp.1, iv.end).timeIntervalSince(max(sp.0, iv.start)))
+                }
+                let frac = covered / iv.duration
+                if frac < 0.999 {
+                    let firstStart = spans.map(\.0).min()!
+                    warnings.append(String(format:
+                        "therapy.json %@ covers only %.1f%% of the replay window (first segment starts %@): "
+                        + "uncovered cycles silently take the NEWEST value in the timeline, so a window before "
+                        + "the record begins replays with post-window settings -- the replay is NOT faithful",
+                        key, frac * 100, plain.string(from: firstStart)))
+                }
+            }
+        }
+        // CGM the export holds and the CONTROLLER did not: `InputWindowBuilder` gates glucose to
+        // `receivedDate ?? startDate <= t` (:93), which is the right causality -- a controller cannot
+        // dose off a reading it did not hold -- so a window whose uploads backfilled overnight is
+        // replayable only where the uploader was live. That is a different input from the decision
+        // cadence, and a window can lose either: on one Loop->Trio switcher the counter stopped
+        // ~22:00-23:50 and resumed ~05:00-06:30 every night, 479 hole-hours with CGM sitting inside,
+        // while the arm exited 0 over the requested date range with an empty `provenanceWarnings` and
+        // `glucose.json` read a healthy 284 buckets/day against the trace's 186 (trio, 2026-12-16,
+        // docs/handoffs/2026-12-16-trio-late-received-cgm-thins-windows.md). The damage is not only
+        // to `n`: the surviving days are SELECTED -- the days whose uploads behaved are not the days
+        // whose glucose behaved, and one donor's field Trio TIR is 74.58 over its 81 complete days
+        // and 65.81 over the 4 its arm could score.
+        //
+        // Measured as the engine's own condition rather than as a lag statistic: a decision at `t`
+        // needs a VISIBLE reading no older than 30 min (the minimum-data guard at :95), so walk the
+        // window at 5-minute resolution and count the instants with none. Reporting the share that
+        // hold CGM in the export SEPARATELY from the total is what tells a withheld upload from a
+        // sensor gap, and the two really do separate: over one 4-day window sw01 is dead at 3.0 % of
+        // instants with 0.0 % holding CGM (its sensor was off), against sw26's 45.2 % dead of which
+        // 26.7 % holds CGM, and sw12's 97.0 % / 97.0 %. Without the second number a quiet donor and a
+        // withheld one print the same.
+        //
+        // NOT the same quantity as an arm's missing-step count, and they must not be quoted as one:
+        // these are NESTED gates, not two settings of one threshold. `--cgm-stale-guard-min` skips a
+        // cycle when no reading's TIMESTAMP is within the guard (`DecisionTiming.skip`, which reads
+        // `substrate` and never consults `receivedDate`), and visibility binds afterwards, at the
+        // 30-min minimum-data check on the already-filtered slice. So an arm's lost steps are the
+        // union of the two causes and this screen measures only the second -- the one about uploads.
+        // On a backfilled night the timestamps are regular, so a 5-minute guard passes and the
+        // visibility check is what stops the step, which is why the step counts tracked this measure
+        // on the switcher window; that agreement is a property of those donors, not an identity
+        // (trio's flag, 2026-12-16).
+        //
+        // The 2 % cut is a REPORTING FLOOR, not a safety threshold, and there is no valley to derive
+        // one from: across 25 switcher exports the whole-file withheld share runs 0.0 % on twelve
+        // donors and then 0.1, 0.3, 0.8, 1.6, 3.2, 3.2, 7.2, 9.9, 12.9, 17.2, 35.4, 57.7 % with no
+        // empty band. It is set where the loss stops being an isolated hour or two (2 % of a 4-day
+        // window is ~2 h) and starts being able to select days; the message carries the measured
+        // share so the reader judges rather than trusting the cut.
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("glucose.json")),
+           let rows = try? JSONSerialization.jsonObject(with: raw) as? [[String: Any]] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            func parse(_ s: Any?) -> Date? {
+                guard let a = s as? String else { return nil }
+                return iso.date(from: a) ?? plain.date(from: a)
+            }
+            var samples: [(start: Double, visible: Double)] = []
+            var carryRecv = 0
+            for r in rows {
+                guard let st = parse(r["startDate"]) else { continue }
+                let s = st.timeIntervalSince1970
+                guard s >= iv.start.timeIntervalSince1970 - 1800, s <= iv.end.timeIntervalSince1970 else { continue }
+                let recv = parse(r["receivedDate"])
+                if recv != nil { carryRecv += 1 }
+                samples.append((s, (recv ?? st).timeIntervalSince1970))
+            }
+            samples.sort { $0.start < $1.start }
+            var lo = 0, hi = 0, slots = 0, dead = 0, deadWithCGM = 0
+            var t = iv.start.timeIntervalSince1970
+            let end = iv.end.timeIntervalSince1970
+            while t < end {
+                slots += 1
+                while lo < samples.count && samples[lo].start < t - 1800 { lo += 1 }
+                while hi < samples.count && samples[hi].start <= t { hi += 1 }
+                let win = samples[lo..<max(lo, hi)]
+                if !win.contains(where: { $0.visible <= t }) {
+                    dead += 1
+                    if !win.isEmpty { deadWithCGM += 1 }
+                }
+                t += 300
+            }
+            let withheld = slots > 0 ? Double(deadWithCGM) / Double(slots) : 0
+            if withheld >= 0.02 {
+                warnings.append(String(format:
+                    "glucose.json: at %.1f%% of 5-minute instants in the replay window the export holds CGM the "
+                    + "controller had NOT received yet (%.1f%% carry no visible reading at all, sensor gaps "
+                    + "included) -- the replay cannot step there however much glucose the file shows, and the days "
+                    + "that survive are selected by upload behaviour, not by glucose; compare the field over the "
+                    + "SAME days as the arm, not over its own complete days",
+                    withheld * 100, slots > 0 ? Double(dead) / Double(slots) * 100 : 0))
+            } else if carryRecv == 0, let v = version, v < 32 {
+                // The resolution half: `receivedDate` arrived at data_version 32, so on an older
+                // export this screen reads zero because the field it needs is absent, not because the
+                // uploads were live -- and v23-v31 clear the validated-version gate above silently.
+                warnings.append("glucose.json carries no receivedDate (data_version \(v) predates 32):"
+                                + " late-received CGM CANNOT be measured on this export, so a quiet result"
+                                + " here is the field being absent rather than the uploads being live")
+            }
+        }
+        // Dose history with nothing in the window: the controller replays believing the person took
+        // no insulin at all, which completes with a full step count and warns only about the BODY's
+        // ISF fallback -- a message about a different quantity than the one that is missing.
+        if let iv = interval,
+           let raw = try? Data(contentsOf: dir.appendingPathComponent("doses.json")),
+           let rows = try? JSONSerialization.jsonObject(with: raw) as? [[String: Any]] {
+            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            let inWindow = rows.filter {
+                guard let a = $0["startDate"] as? String,
+                      let d = iso.date(from: a) ?? plain.date(from: a) else { return false }
+                return d >= iv.start && d <= iv.end
+            }.count
+            if inWindow == 0 {
+                warnings.append("doses.json has no dose records inside the replay window (\(rows.count) in the"
+                                + " file overall) -- the controller replays believing no insulin was taken;"
+                                + " the replay is NOT faithful")
             }
         }
         return (version, warnings)

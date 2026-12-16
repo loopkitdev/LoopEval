@@ -25,7 +25,7 @@ import pandas as pd
 
 from .scoring import bg_risk
 
-from .frontier import lift as _lift, _ref_polyline
+from .frontier import _lift, _ref_polyline
 from .scoring import exclusion_mask
 
 BLOCK_COLS = ["n", "in_range", "lt54", "lt70", "gt180", "gt250", "sum_bg", "sum_lbgi", "sum_hbgi"]
@@ -106,15 +106,10 @@ def _frame(sweep: Mapping[float, pd.DataFrame], idx=None, lows="t54") -> pd.Data
     return pd.DataFrame(rows)
 
 
-def _ref_for_lift(ref: pd.DataFrame) -> pd.DataFrame:
-    # frontier.lift reads columns TIR and t54; feed it the chosen lows axis as "t54".
-    return ref[["multiplier", "TIR", "lows"]].rename(columns={"lows": "t54"})
-
-
 def dominates(ref: pd.DataFrame, tir: float, lows: float, samples: int = 200) -> bool:
     """Strict dominance: no point on the reference polyline has TIR >= and lows <=
     the candidate point (the candidate is below-and-right of the whole curve)."""
-    P, _ = _ref_polyline(_ref_for_lift(ref))
+    P, _ = _ref_polyline(ref, "lows")
     if P is None:
         return False
     for a, b in zip(P[:-1], P[1:]):
@@ -283,7 +278,7 @@ def band_report(ref: Mapping[float, pd.DataFrame],
 
     def stats(ref_frame, cand_frame):
         cb = band(cand_frame)
-        lifts = [_lift(_ref_for_lift(ref_frame), r.TIR, r.lows) for r in cb.itertuples()]
+        lifts = [_lift(ref_frame, r.TIR, r.lows, "lows") for r in cb.itertuples()]
         # strict dominance also requires being on the better side of the curve AND
         # inside the band's lows range — a point beyond the reference's extent is
         # not "dominant" just because the reference stops short of it.
