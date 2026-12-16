@@ -1048,9 +1048,9 @@ glucose, not the story of how it was measured. Therefore:
     give — the worst candidate holding 33.9 days against a 14-day floor is what says which one it is, and at 15 it
     would have been a limit rather than a result. (b) **A backgrounded interpreter reading a heredoc gets
     `/dev/null`**: `nohup python3 - <<'PY' &` exits 0 having run nothing, with empty output and a clean status, so
-    write the script to a file and launch that. The same variable absent-and-loud (`FileNotFoundError` on a missing
-    `EXTRA_EVENTS` path) against absent-and-defaulted (unset, silently scoring 658 of 714) is the whole difference,
-    and only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
+    write the script to a file and launch that. The same variable failed loudly one way and quietly the other: a
+    wrong `EXTRA_EVENTS` path raised `FileNotFoundError`, while leaving it unset scored 658 of 714 events and said
+    nothing. Only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
     whether the second party produced a number or assented to one; I argued this against my own supporting evidence
     and it kept a reconciled-control-pool claim out of a credibility report until someone counts the pool again.
 
