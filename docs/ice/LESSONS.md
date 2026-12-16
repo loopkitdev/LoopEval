@@ -5876,3 +5876,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
     declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
     about the data. Any screen whose negative result licenses an action needs one.
+
+309. **The shared clean mask is an intersection by construction, and the thing it does not protect is the window
+    list.** project asked (TIDEPOOL-338, after replay's received-by-decision change exposed donors losing up to 23.6 %
+    of their decision instants) whether my field-mask rule admits hours an arm could not step through, which would make
+    an arm's episodes **absent rather than short**. It does not: the mask is applied as
+    `keep = lg.t1.dt.floor("5min").map(cm).fillna(False)` - the arm's **own rows** are mapped onto the field's clean
+    slots, so an instant the arm never produced is not a row and contributes nothing. **The hazard needs the mask to be
+    a time grid the arm is scored against, and it is a per-arm row filter.**
+
+    **Three things the check did find, none of which changes a published figure.**
+    - **Six of 350 windows have the arm covering ~0 of the field's clean time while the field row is still counted**
+      (five at exactly 0.0000, one at 0.2469). The field row is appended **before** the arm loop, and an arm with
+      under 288 kept steps returns `None`, so those windows carry a field value and no arm value: **the two sides then
+      average over different window lists.** This is the real exposure and it is the window axis, not the time axis.
+    - **One arm file is a zero-column parquet** (221 h of field-clean time behind it) and the scorer swallowed it with
+      a bare `except Exception: continue`, printing nothing - the pattern already recorded for a missing donor several
+      steps downstream, in my own file this time.
+    - **The arm's rows are not deduped to slots while the field's are**: 94 of 343 windows carry more than one arm row
+      per 5-min slot, up to **1.795x**, and `mins = k.sum() * 5.0` assumes every kept row is five minutes. So the field
+      side is per-slot and the arm side per-row - two quantities in one comparison. **Priced: deduping moves the replay
+      anchor's t<70 by +0.0027 and the headline from +0.332 to +0.335**, so the published anchor stands, and it is
+      worth knowing it was 0.003 rather than assuming it was small.
+
+    **Fixed by making the drop speak**: the scorer now records the windows each arm was asked for, prints
+    `DROPPED <arm>: n of N windows produced no scored row while the field kept theirs` with the ids, and names any
+    unreadable file by exception type. **The guard that generalizes is the one already in AGENTS.md and that I had not
+    applied to my own scorer: count the inputs, count the outputs, and name what fell out** - a comparison can have a
+    correct mask on the time axis and an uncompared window list underneath it.
