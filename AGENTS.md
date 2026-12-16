@@ -156,6 +156,14 @@ and failing values looked like. The reason the family keeps recurring is less th
 the check than that nobody writes down which one-line check guards which silent key (ice's
 observation, 2026-12-16, after seven instances across five authors in one day).
 
+**A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
+read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
+an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
+divergence, in a file it had patched itself that morning — while the plant's low-response kernel was live the whole
+time, added to `bgice` and firing on the arm's own BG after the substitution. `grep low_kernel plant_v3.py` would
+have caught both, in less time than either explanation took to write.) The line without the instance reads as
+advice; with it, as a diagnosis.
+
 **Write it for a reader with no context, and the wrong object announces itself.** The cheapest
 guard in that family costs nothing and catches the version no check can: of eleven instances in
 two days, the two caught *before* they reached anyone were both caught while writing the thing
