@@ -299,3 +299,149 @@ unrelated cause.
   with no COB, IOB agreeing with the field to 0.02–0.38 U, and both sides forecasting a crash. That
   residual has now survived an export fix and a convention fix — two explanations more than any other
   pilot residual survived — which is what makes it worth the full frame.
+
+## 13. An input error can manufacture a gradient (2026-12-16)
+
+The registered finding of TIDEPOOL-317 was that replay fidelity degrades with the length of the CGM
+gap before a decision: post-gap per-cycle forecast error rose monotonically across gap bands, on two
+export versions, with the two longest bands over their matched 95th percentiles. On the
+floor-corrected frame of lesson 12 the series is **flat** — 0.46, 0.50, 0.48, 0.48 mg/dL — and the
+threshold loses its basis.
+
+**The artifact was shaped like the finding.** Share of post-gap cycles whose residual the floor
+correction moved at all:
+
+| gap band | touched | median raw → floored |
+|---|---|---|
+| 15–30 min | 2.41% | 0.49 → 0.46 |
+| 30–60 | 2.30% | 0.51 → 0.50 |
+| 60–180 | 4.71% | 0.60 → 0.48 |
+| **180+** | **14.07%** | **1.18 → 0.48** |
+| matched reference | 1.26% | 0.46 → 0.44 |
+
+Eleven times the reference rate in the longest band, rising monotonically with gap length. The
+mechanism is plain in hindsight: after a long CGM gap both sides forecast a deep crash more often,
+our unclamped curve dives below zero, and the whole residual is convention. So the gradient and the
+artifact had the same shape.
+
+- **Checking the input is not sufficient.** Lesson 10's rule — check a component's input before
+  naming the component — would not have caught this, because the input *was* checked (lesson 11) and
+  a second, unrelated artifact was still in it. The stronger rule: **a clean monotone series is not
+  evidence against an artifact**, because an artifact enriched along the same axis produces an
+  orderly series too. Orderliness is what we read as the signature of a real effect, which is exactly
+  why this form survives review.
+- **A uniform error would have been harmless here.** It would have moved every band and changed no
+  verdict. The damage came from the *enrichment*, so the question to ask of any correction is not
+  "how big is it" but **"is it distributed along the axis my conclusion rests on"**.
+- **Pre-registration is what made the reversal catchable, for one specific reason:** the bar was
+  fixed before the corrected frame existed, so when the frame changed there was no room to move the
+  bar with it. Had the threshold been judged after seeing the floored numbers, "one band still over
+  reference" would have been available as a pass.
+- **Check a registration for outcomes that satisfy two clauses with opposite consequences.** This
+  one's "partial" definition and its retirement clause both fire at the observed result, leaving a
+  defensible reading in either direction. Report the overlap rather than choosing; the overlap is a
+  defect in the registration, and the author is the only person positioned to find it.
+
+## 14. A recorded replay flag is window-specific, not donor-specific (2026-12-16)
+
+A finished run's command line looks like a per-donor recipe, and it is reused as one: retarget the
+window, keep the flags. But in `replay_inputs` only two per-donor values are properties of the donor —
+`insulin()` and `patient_curve_flags()`, which read the dose records. **Every other input is derived
+from a window**: `sigma5` (band k), `tdd` → `body_isf` (patient ISF), `rc_mode`,
+`loop_adaptive_inputs`. Their signatures say so — they take `w0`, `w1` — and a value copied from a
+run scored over different days is stale, silently.
+
+Found by adaptive, building the tester bed: g002's recorded `--candidate-sigma-band-k` was **0.939**
+from a window of 2026-10-02 → 10-30, while the rule `min(1, 6.7 / sigma5)` gives **0.825** on the
+window actually being scored — a guard **12% looser** than the rule, in nine arms already running.
+Eight of nine donors were unaffected, because their k was 1.0 on both windows and could not move.
+
+- **The guard: derive, don't inherit.** Recompute every window-derived flag at the window being
+  scored. A recorded `.cmd` is a record of what was run, not a configuration for what to run next.
+- **"It affects both arms equally" is not a reason to wave it through.** Common-mode in *selection* is
+  not common-mode in *effect*: a looser guard changes what each arm does, so it can change which
+  setting wins rather than only the level. The v41 cadence result is the same shape — collapsing the
+  duplicated decision grid changed which setting was best, not merely its score.
+- **Carry the margin, not the rounded value.** g041's sigma5 is 6.639 against the rule's 6.7
+  threshold: it lands at k = 1.000, but 0.9% from not. A derived value sitting that close to a
+  threshold is a different object from one far inside it, and only the margin says which you have.
+- **Same family as lesson 11, one level up.** There a stored *export* carried its ETL version into
+  every measurement made on it; here a stored *parameter* carries its window. In both cases the
+  artifact is invisible from the code, because the code is right and the stored value is old.
+
+**The larger instance, found by the same person applying the general rule to their own running job.**
+Patient ISF, derived at each donor's scored window against the value recorded on the earlier one:
+**7 of 9 donors moved more than 5%, median 8.7%, worst +18.8%.** Band k had moved on one donor; this
+moved on nearly all of them. Two consequences:
+
+- **`--patient-isf` sets the replay BODY, not a controller parameter** (`ClosedLoopSimulator`,
+  "PHYSIOLOGY sensitivity — the ISF of the SIMULATED BODY … distinct from the controller's ISF
+  BELIEF"). So a stale one does not bias a comparison, it **runs both arms against the wrong plant**:
+  a body 19% more insulin-sensitive than the rule gives changes the dose-response the whole
+  comparison is read off. Eighty-one arms were killed seven minutes in and rebuilt rather than
+  finished, which cost ten minutes of compute against nine people's spreads.
+- **Severity runs opposite to how configurable a value looks.** Band k was the one noticed, because it
+  was visibly per-donor in the command and only three donors differed — it *looked* like a parameter.
+  Patient ISF looked like a measurement someone had already made, and it is the one that moves on
+  nearly everyone and acts on the plant. **Whatever prompts a reader to check must not be "this looks
+  like a setting".**
+- **"Band k was 1.0 on both windows, so it could not move" is a clip effect, not a pass.** Eight
+  donors agreeing exactly reads as evidence that inheriting was safe; the agreement was structural,
+  because the rule is `min(1, …)` and all eight sat under the cap. That is lesson 9's shape again —
+  a measure agreeing, or reading zero, because it cannot express the thing it is being read for.
+
+## 15. The CGM ceiling is the 40-floor's mirror, and it degrades forecast fidelity for hours
+
+The 40-floor is a documented trap: a sensor pinned at its lower limit reports a value that is not the
+glucose, so absolute t<54 is overstated. **The ceiling does the same thing at 400 and nothing recorded
+it** — nor that its effect reaches the *forecast* rather than only the level statistics.
+
+Found while decomposing a single donor's surviving forecast residual, which had already outlived an
+export-version fix and a comparison-convention fix. Its worst 90 minutes are preceded by **eleven
+consecutive readings pinned at 401.06**: fifty minutes during which recorded glucose does not move and
+real glucose does. The CGM stream over that window is otherwise flawless — 300 s cadence, no gaps, no
+duplicates — which is why nothing about it invited a check.
+
+Per-cycle forecast error against the field, by time since the last railed (≥400) reading, on the donor's
+full 126-day window (21,997 no-COB cycles, floor-corrected):
+
+| since last ≥400 reading | cycles | median error | cycles over 20 |
+|---|---|---|---|
+| < 1 h | 224 | **5.72** | **8.0%** |
+| 1–3 h | 240 | 0.87 | **8.3%** |
+| 3–6 h | 357 | 0.31 | 2.2% |
+| 6–24 h | 2,113 | 0.27 | 0.6% |
+| > 24 h / none | 19,063 | 0.28 | **0.36%** |
+
+**A 23× enrichment in large errors, decaying over about six hours.** Thirty percent of the donor's
+surviving residual cycles sit within 3 h of a railed reading, against 2.1% of all its cycles — a 14×
+concentration.
+
+**It is not one donor.** Across the six pilot donors, every one that rails shows it and the three with
+zero railed readings have no cell to compare:
+
+| donor | readings ≥400 | over-20 within 3 h | over-20 elsewhere | enrichment |
+|---|---|---|---|---|
+| i058 | 1.03% | 8.19% | 0.41% | **20.0×** |
+| i065 | 0.08% | 3.62% | 0.25% | **14.5×** |
+| i071 | 0.05% | 2.67% | 0.72% | 3.7× |
+| i001, i040, i091 | 0.00% | — | — | — |
+
+**What this is and is not.** It is an association, measured on three donors that rail, with the
+mechanism unestablished — a railed segment corrupts whatever is computed from recent glucose change
+(discrepancy, retrospective correction, momentum), but which term carries the error and why the replay
+and the field diverge *differently* given identical readings is not shown here. And it explains 30% of
+that donor's residual, not all of it.
+
+**The guard, which costs one line:** before reading a forecast-fidelity statistic, check
+`(glucose >= 400).mean()` and the share of cycles within a few hours of such a reading. A donor at 1%
+railed readings carries 2% of its cycles in the contaminated window and up to a third of its worst ones.
+
+**Why it took three explanations to reach:** the first two causes of this residual were both upstream in
+the setup — a stale export version, then a comparison convention — so the search stayed on
+configuration after the evidence had stopped pointing there. The signature was visible from the start
+and was misread: **ten of the fifteen worst cycles in one 90-minute window, the rest spread thinly over
+42 days. A configuration error produces a rate; an event produces a date.** Eight hypotheses were tested
+on this residual and the six configuration ones are dead, including three of mine; the ISF-45 × IOB>3
+cell that looked most promising recurs **700 times across 47 nights at 96.3% clean**, which is what
+makes it dead rather than weakened.

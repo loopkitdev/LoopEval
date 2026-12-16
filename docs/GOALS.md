@@ -123,7 +123,34 @@ burden condition so it can't be met by helping announcers alone.
   state the resolution and population it was calibrated on. The habit generalizes past measurement —
   when a defect shows up in a component's output, check its input before naming the component (the
   duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
-  engine term). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  engine term). **And checking the input is not sufficient, because an input error can *manufacture* a
+  gradient.** The pilot residual table was wrong twice for two unrelated reasons — the v32 export, then
+  an unfloored forecast comparison — and both times the shape looked like an engine finding. The second
+  was worse than a confounder: it was **shaped like the finding**, touching 14.07 % of post-gap cycles in
+  the 180+ band against 1.26 % of the matched reference, rising monotonically with gap length, so the
+  artifact and the claimed gradient had the same shape. A uniform error would have moved every band and
+  changed nothing. **So a clean monotone series is not evidence against an artifact** — the series being
+  orderly is what an enriched artifact produces too (replay, 2026-12-16, TIDEPOOL-317). **The population is part of
+  the frame too: a number from a subset, spent as a number about the whole.** A CGM-duplication screen run over the
+  alphabetically first 40 of 210 donors was reported as a pool screen and bounded the defect at one donor; screened
+  properly it is **twelve across two pools**, the densest at 1.43× the nominal reading grid. It was the second
+  instance that day from the same author, and the harder one to catch, because the screen **came with a negative
+  control** — three donors at 0 % confirming the discriminator separates — which is exactly what made it read as
+  thorough. A negative control proves the instrument works; it says nothing about who it was pointed at. **So state
+  the denominator beside the finding, and say which rows were screened** (replay, 2026-12-16). **The preventive form,
+  which is cheaper than any of the detections above: compute at the point of use, and if a number must cross frames,
+  carry its inputs rather than its result.** Every one of the day's frame errors — three denominators from one role
+  in an afternoon, plus the window-derived parameters two others spent the day on — was a number correct in the frame
+  it was computed in, carried into a frame where it was not. The role whose figures held had not been more careful;
+  it had computed each one at the point of use, so there was no opportunity to carry it. **Re-measuring catches a
+  wrong number; it cannot catch a correct number with a missing qualifier** — of four such errors from one author in
+  a day, three were eventually caught by measuring again and the fourth could not have been, because the measurement
+  was right and only the qualifier was absent (a directory listing published as "what is on disk", with no host named
+  anywhere in it, from the one machine where the file was present). **For that one, only writing it for a reader with
+  no context exposes it**: a stranger asks "on which box?" and the author does not, because they know. **And a carried number can
+  point the wrong way, not merely be the wrong size:** the same CGM-duplication artifact read −1.02 and −1.08 TIR on
+  the two windows that consume it and **+0.27 on the whole export**, so anyone deflating a scored-window estimate by
+  the export-wide rate would have corrected in the opposite direction (adaptive, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
   insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
   insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
   have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that

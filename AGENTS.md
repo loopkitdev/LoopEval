@@ -164,6 +164,20 @@ time, added to `bgice` and firing on the arm's own BG after the substitution. `g
 have caught both, in less time than either explanation took to write.) The line without the instance reads as
 advice; with it, as a diagnosis.
 
+**A run of corrections in one direction is a prior toward the opposite error, and the corrections themselves give no
+warning.** A duplication screen was corrected four times in an afternoon and every one was "the screen saw too
+little": its coverage, its ordering, its lead case, and a threshold too tight to see a 60–150 s repeat, which widening
+turned from 1.6 % into 31.7 %. Each correction rewarded reaching further, so the fifth error was always going to be
+"the screen now sees too much" — and it would have been, because past ~240 s the band holds 2,076 identical readings
+against 6,391 differing ones and a wider cut counts flat consecutive readings as duplicates. **Nothing in the first
+four would have warned anyone**, since all four pointed the same way. So when several corrections have moved a
+measure in one direction, the next thing to check is the far end of it, which no one has been looking at. **The same
+asymmetry holds for a run of findings of one *kind*:** having twice found a residual's cause upstream in the setup, the
+same author kept testing configurations for three hours after the evidence had stopped pointing there — while the
+signature was in the first morning's output. **A configuration error produces a rate; an event produces a date.** Ten
+of the fifteen worst cycles fell in one 90-minute window and the rest spread thinly over 42 days, which is the shape of
+an event, and the cause was a fifty-minute railed CGM segment (replay, 2026-12-16).
+
 **Write it for a reader with no context, and the wrong object announces itself.** The cheapest
 guard in that family costs nothing and catches the version no check can: of eleven instances in
 two days, the two caught *before* they reached anyone were both caught while writing the thing
@@ -291,6 +305,19 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
+- **The CGM 400-ceiling is the floor's mirror and it reaches the *forecast*, not only the level statistics.** A railed
+  segment — eleven consecutive readings at 401.06, fifty minutes where recorded glucose does not move and real glucose
+  does — corrupts anything computed from recent glucose change, and the stream over such a window is otherwise
+  flawless (300 s cadence, no gaps, no duplicates), so nothing about it invites a check. Per-cycle forecast error by
+  time since the last ≥400 reading, 21,997 no-COB cycles on one donor: **< 1 h median 5.72 and 8.0 % over 20 mg/dL;
+  1–3 h 0.87 / 8.3 %; 3–6 h 0.31 / 2.2 %; > 24 h or none 0.28 / 0.36 %** — a **23× enrichment decaying over ~6 h**, and
+  **30 % of that donor's worst surviving cycles sit within 3 h of a rail against 2.1 % of all cycles.** Every pilot
+  donor that rails shows it (20.0×, 14.5×, 3.7×); the three with no railed readings have no cell to compare. **The
+  guard is one line: check `(glucose >= 400).mean()` and the share of cycles within a few hours of such a reading
+  before reading any forecast-fidelity statistic** — a donor at 1 % railed readings carries 2 % of its cycles in the
+  contaminated window and up to a third of its worst ones. Association with the mechanism unestablished (which term
+  carries it, and why replay and field diverge *differently* on identical readings, is not shown); it explained 30 %
+  of one donor's residual, not all; measured on the three pilot donors that rail (replay, 2026-12-16, lesson 15).
 - Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
@@ -328,7 +355,25 @@ disturbances.
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity.
+  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
+  `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
+  been written down two months earlier by someone who did not need it; without that number "close pairs differ by
+  0.5" has nothing to be compared against and the bed reads as ambiguous. Four of 2026-12-16's findings turned on
+  the discriminator rather than the measurement — this one, a sub-second screen that could only ever return 0.000 %,
+  a field forecast floored at zero, and a band coefficient that could not move off 1.0 — so **when a screen is
+  built, record the contrast value beside the threshold**, because the next person's bed is the one it will have to
+  separate (replay, 2026-12-16). **A threshold on a separation axis has two failure modes, and the valley between
+  them is usually measurable — so derive it rather than guessing.** Too tight hides the signal: a 60 s duplicate cut
+  missed a donor whose repeats sit 60–150 s apart and reported 1.6 % where the answer was 31.7 %. Too wide
+  manufactures it: past ~240 s the mass is the sampling interval, where 2,076 identical readings sit against 6,391
+  differing ones on flat stretches, so a wider cut counts real readings as duplicates. Split the separations by
+  whether the value repeats and the valley appears — on one donor it ran **60–240 s holding zero pairs of either
+  kind**, which makes the rate identical at every cut in that range and the number derived rather than assumed. The
+  valley is also **per donor, and a histogram pooled over donors cannot show it** — the unaffected majority buries the
+  affected donors' cluster, so pooling 40 donors produced an apparently empty band below 0.5 min while per-donor
+  windows in that same pool run **0.7 to 4.35 min, median 2.45**. The method travels; no constant does (adaptive and
+  ice, 2026-12-16).
 - **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
   inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
   the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
