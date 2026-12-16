@@ -111,11 +111,11 @@ def daily_outcomes(
     parts = {}
     parts["n_samples"]      = bg.groupby(day).count()
     parts["mean_bg"]        = bg.groupby(day).mean()
-    parts["tir_70_180"]     = ((bg >= 70) & (bg < 180)).groupby(day).mean()
+    parts["tir_70_180"]     = ((bg >= 70) & (bg <= 180)).groupby(day).mean()
     parts["t_below_70"]     = (bg < 70).groupby(day).mean()
     parts["t_below_54"]     = (bg < 54).groupby(day).mean()
-    parts["t_above_180"]    = (bg >= 180).groupby(day).mean()
-    parts["t_above_250"]    = (bg >= 250).groupby(day).mean()
+    parts["t_above_180"]    = (bg > 180).groupby(day).mean()
+    parts["t_above_250"]    = (bg > 250).groupby(day).mean()
     parts["gv_cv"]          = bg.groupby(day).std() / bg.groupby(day).mean()
 
     # AUC: sum of clip(thr - bg, 0, ...) × dt

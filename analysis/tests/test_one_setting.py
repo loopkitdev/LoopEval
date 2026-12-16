@@ -1,0 +1,179 @@
+"""one_setting: placement takes the binding guard group, and the rows read at that one setting.
+Run: python3 -m pytest analysis/tests/test_one_setting.py   (or execute directly)
+"""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import numpy as np
+import pandas as pd
+
+from loopeval_analysis import one_setting as O
+
+
+def _bed(n=60):
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}          # lows rise fastest with no entries
+    for i in range(n):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"), t70=base[r] + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 5 * (r == "nat") + 20 * (v - 1) + 1,
+                                 t70=base[r] + jit + slope[r] * (v - 1) - .1, t54=.3))
+    al = [f"p{i:02d}" for i in range(n)]
+    return O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, n), index=al), [O.needs_dial("c")])
+
+
+def test_goals_rule_binds_no_entries():
+    bed = _bed()
+    name, xs = bed.binding("c", "goals")
+    assert name == "no entries"
+    x = bed.place("c", "goals")
+    assert abs(x - xs["no entries"]) < 1e-9 and x < xs["central"]
+    assert abs(x - (1 + .1 / 6)) < 1e-6                   # t<70 back to current Loop's in the steepest regime
+
+
+def test_stress_rule_ignores_whole_bed_cases():
+    bed = _bed()
+    assert bed.binding("c", "stress")[0] == "stress stop"
+    assert bed.place("c", "stress") >= bed.place("c", "goals") - 1e-12
+
+
+def test_rows_at_one_setting_and_burden():
+    bed = _bed()
+    r = bed.rows("c", "goals", n=20)
+    x = r["x"]
+    assert abs(r["cases"]["central"]["d_median"] - (20 * (x - 1) + 1)) < 1e-9
+    assert abs(r["cases"]["no entries"]["t70"] - r["cases"]["no entries"]["cur_t70"]) < 1e-6
+    assert abs(sum(r["binding_freq"].values()) - 1) < 1e-9 and r["group_size"]["central"][0] == bed.N
+    assert r["burden"]["d_median"] == r["cases"]["no entries"]["d_median"] - r["cases"]["central"]["d_median"]
+
+
+def test_non_monotone_guard_still_places():
+    bed = _bed()
+    d = bed.dials["c"]
+    orig = bed._passes
+    bed._passes = lambda tag, x, groups, idx, newly4=True: (x > .8) and orig(tag, x, groups, idx, newly4)   # fails low too
+    import warnings as W
+    with W.catch_warnings(record=True) as caught:
+        W.simplefilter("always")
+        x = bed.place("c", "goals")
+    bed._passes = orig
+    assert abs(x - bed.place("c", "goals")) < 2e-3 and caught
+
+
+def test_checks_extrapolation_and_dial_top():
+    bed = _bed()
+    ch = bed.rows("c", "goals", n=5)["checks"]
+    assert ch["extrapolated"] == [] and not ch["measure_point"]      # x = 1 + .1/6 is inside ×0.90-1.10
+    names = [g["group"] for g in ch["groups"]]
+    assert names == [g[0] for g in bed.groups("goals")]
+    bind = [g for g in ch["groups"] if g["binding"]]
+    assert len(bind) == 1 and bind[0]["group"] == "no entries"
+    # the binding group is the lowest own placement, hence the furthest from its dial top
+    assert bind[0]["steps_below_top"] == max(g["steps_below_top"] for g in ch["groups"])
+    assert not ch["gate_at_risk"]                                    # this bed's t<70 sits near 2 %, not 4 %
+
+    # a dial placed outside a heavy regime's grid is flagged for measurement
+    d = bed.dials["c"]
+    bed.dials["c"] = O.Dial("c", {r: ([1.05, 1.10], ["n105", "n110"]) for r in O.REGS}, .70, 1.30)
+    ch = bed.checks("c", "goals", x=0.90, xs={g[0]: 0.90 for g in bed.groups("goals")}, bnd="no entries")
+    bed.dials["c"] = d
+    assert [e["regime"] for e in ch["extrapolated"]] == ["stop", "partial", "full"]
+    assert abs(ch["extrapolated"][0]["steps"] - 3.0) < 1e-9 and ch["measure_point"]
+    assert "MEASURE THE POINT" in O.format_checks(ch)
+
+
+def test_unplaceable_arm_says_rejected_not_extrapolated():
+    """An arm that fails the guard everywhere must not print as a grid-coverage caveat.
+
+    C75's Bu arm produced this for real: place() returned NaN, every downstream number was NaN, and the
+    extrapolation check rendered it as "nan grid steps out ... (within half a step, or a light regime)" --
+    reassuring text about an arm that missed the low-side bar by 60-76 % in every guard group. The failure
+    is only visible in the rendering, so the guard belongs here.
+    """
+    rng = np.random.default_rng(3)
+    rows = []
+    for i in range(40):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .1)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60, t70=1.5 + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                # t<70 is far over current Loop's at EVERY dial point, and still rising with x, so no
+                # setting passes and the non-monotone rescue scan finds nothing either.
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=70, t70=4.0 + jit + 2.0 * (v - 1), t54=.3))
+    al = [f"p{i:02d}" for i in range(40)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al),
+                pd.Series(np.linspace(0, 1, 40), index=al), [O.needs_dial("c")])
+
+    assert np.isnan(bed.place("c", "goals")), "arm should be unplaceable"
+    txt = O.format_rows(bed.rows("c", "goals"))
+    assert "NO PLACEMENT" in txt
+    assert "rejected on the low side" in txt
+    # The specific regression: the reassurance must not appear for an unplaceable arm.
+    assert "within half a step" not in txt
+    assert "one setting nan" not in txt.lower()
+
+
+def test_placement_names_three_states_and_unplaced_siblings_are_none():
+    """`inside()` collapsed "unplaced" into "outside"; `placement()` names all three.
+
+    And for an unplaced arm the fields derived from the (empty) guard-group list must not render an
+    absence as a clean value: `gate_at_risk` any([]) -> False would tell a consumer "no risk" about an
+    arm rejected at every setting (review, 2026-12-16).
+    """
+    bed = _bed()
+    d = bed.dials["c"]
+    lo, hi = d.values("nat")[0], d.values("nat")[-1]
+    assert d.placement("nat", float("nan")) == "unplaced"
+    assert d.placement("nat", lo) == "inside" and d.placement("nat", (lo + hi) / 2) == "inside"
+    assert d.placement("nat", hi + 1.0) == "outside" and d.placement("nat", lo - 1.0) == "outside"
+    # inside() stays a boolean and is False for BOTH non-inside states -- which is why it is not enough.
+    assert not d.inside("nat", float("nan")) and not d.inside("nat", hi + 1.0)
+
+    ch = bed.checks("c", "goals", x=float("nan"))
+    assert ch["placed"] is False
+    assert ch["extrapolated"] == [], "an unplaced arm has no distance out of grid to report"
+    for k in ("gate_at_risk", "measure_point", "near_top"):
+        assert ch[k] is None, f"{k} must be None for an unplaced arm, not a clean-looking value"
+    # A placed arm still answers those questions.
+    ch2 = bed.checks("c", "goals")
+    assert ch2["placed"] is True and ch2["gate_at_risk"] in (True, False)
+
+
+def test_bed_reports_the_donors_it_drops_and_why():
+    """A bed that prints only survivors invites N to be read as the population.
+
+    On C75's broad bed 27 of 1,055 scored donors (2.6 %, 1,296 replays) were dropped silently for
+    being absent from the weights file, which is how 1,055 became the 1,028 the entry quoted -- both
+    numbers were published side by side and the gap went unexamined (review, 2026-12-16).
+    """
+    bed = _bed(n=10)
+    al = list(bed.aliases)
+    assert bed.dropped_no_weight == [] and bed.dropped_zero_weight == []
+    assert "none dropped" in bed.drop_summary()
+
+    # Rebuild with one donor missing from the weights index and one weighted zero.
+    rows = [dict(alias=a, arm=arm, tir=float(bed.T["tir"].loc[a, arm]),
+                 t70=float(bed.T["t70"].loc[a, arm]), t54=float(bed.T["t54"].loc[a, arm]))
+            for a in al for arm in bed.T["tir"].columns]
+    w = pd.Series(1.0, index=al[:-1]); w[al[-2]] = 0.0          # al[-1] absent, al[-2] zero
+    b2 = O.Bed(pd.DataFrame(rows), w, pd.Series(np.linspace(0, 1, len(al)), index=al),
+               [O.needs_dial("c")])
+    assert b2.dropped_no_weight == [al[-1]], "a donor absent from weights must be named"
+    assert b2.dropped_zero_weight == [al[-2]], "a zero-weighted donor must be named separately"
+    assert b2.N == len(al) - 2
+    txt = b2.drop_summary()
+    # The two reasons mean different things and must not be bundled.
+    assert "ABSENT from the weights file" in txt and "weighted zero" in txt
+    assert al[-1] in txt and al[-2] in txt
+
+
+if __name__ == "__main__":
+    for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated,
+              test_placement_names_three_states_and_unplaced_siblings_are_none,
+              test_bed_reports_the_donors_it_drops_and_why):
+        f(); print("ok", f.__name__)

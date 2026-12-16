@@ -56,6 +56,8 @@ and messages are not localized.
 - how real settings edits and strategy switches check each simulator against the field;
 - how a candidate algorithm change earns a verdict.
 
+**[docs/SIMULATORS.md](docs/SIMULATORS.md)** gives the command to run each of the three simulators from `main`.
+
 ## The two main workflows
 
 Most work with LoopEval is one of these — each has a full walkthrough:

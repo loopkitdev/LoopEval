@@ -49,6 +49,18 @@ def sigma5_p50(cgm: pd.Series, lam: float = 0.875, noise: float = 1.4) -> float:
     c = cgm.dropna().sort_index()
     c = c[~c.index.duplicated()]
     r = c.reindex(np.arange(c.index.min(), c.index.max() + 1, 5.0)).to_numpy()
+    # The reindex matches exact labels, so this wants an index of MINUTES already on the 5-minute grid, which is
+    # what a generator/plant stream is. Real donor CGM carries its own jitter (4.994, 10.0051, ...) and lands on a
+    # multiple essentially never - 1 reading of 40,847 on one pilot donor - so every pair is dropped, `out` is
+    # empty, and the median of nothing is NaN. That NaN does not announce itself anywhere downstream: the caller's
+    # `min(1.0, 6.7 / s)` returns 1.0 for a NaN s, which is the LOOSEST band, printed as a confident "1.000"
+    # (ice LESSONS 310, flagged by replay from the duplication screen, TIDEPOOL-321).
+    if np.isfinite(r).sum() < 0.5 * len(c):
+        raise ValueError(
+            f"sigma5_p50 got an index that does not lie on a 5-minute grid: {int(np.isfinite(r).sum())} of "
+            f"{len(c)} readings landed on it. The index must be minutes at exact 5-minute multiples (a generator "
+            "or plant stream). For donor CGM, snap it to the grid first - and thin close pairs before snapping, "
+            "or a reading uploaded twice counts twice and deflates the result (replay, main 2302de52).")
     floor = 2 * noise ** 2
     var, out = floor, []
     for i in range(1, len(r)):
@@ -56,6 +68,8 @@ def sigma5_p50(cgm: pd.Series, lam: float = 0.875, noise: float = 1.4) -> float:
             d = r[i] - r[i - 1]
             var = lam * var + (1 - lam) * d * d
             out.append(np.sqrt(max(var, floor)))
+    if not out:
+        raise ValueError("sigma5_p50 found no consecutive pair on the grid; it would have returned NaN")
     return float(np.median(out))
 
 

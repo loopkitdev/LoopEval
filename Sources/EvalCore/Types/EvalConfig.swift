@@ -28,7 +28,27 @@ public struct EvalConfig: Codable, Sendable {
     /// instead of the approximation. Default false: sim step times follow the CGM cadence,
     /// so the approximation remains the best available estimate and all existing runs
     /// reproduce bit-for-bit.
-    public var decisionTimesAreAuthoritative: Bool
+    ///
+    /// Authority is NOT spellable without instants to be authoritative about: the getter is
+    /// `stored && !decisionTimeline.isEmpty`, so no caller, decoder or future flag can assert that
+    /// zero recorded decisions are the controller's real timestamps. A header-only
+    /// `decision_times.csv` (the normal export artifact for a window whose app uploads no
+    /// `dosingDecision` — every Trio window, and 12 of 25 switcher donors' Loop windows) used to
+    /// set this true with an empty timeline: the cadence correctly fell back to the CGM grid while
+    /// the engine went on treating CGM sample times as decision instants, anchoring momentum and RC
+    /// on them instead of `lastGlucose+7s`. It asserted a false fact about the data rather than
+    /// merely dropping an effect, and the refusal guard beside it — "all recorded decisions are
+    /// no-dose-guard" — could not fire on "no recorded decisions at all" (trio, 2026-12-16).
+    public var decisionTimesAreAuthoritative: Bool {
+        get { _decisionTimesAreAuthoritative && !decisionTimeline.isEmpty }
+        set { _decisionTimesAreAuthoritative = newValue }
+    }
+    private var _decisionTimesAreAuthoritative: Bool
+
+    /// Every recorded decision time, sorted (set with `decisionTimesAreAuthoritative`; not encoded).
+    /// Loop computes momentum and RC when a new reading arrives and reuses them on cycles that bring
+    /// none, so a decision's windows are anchored at the first decision that saw its newest reading.
+    public var decisionTimeline: [Date] = []
 
     /// How often to advance the prediction start (seconds).  Default: 5 min.
     public var evalStep: TimeInterval
@@ -86,11 +106,11 @@ public struct EvalConfig: Codable, Sendable {
     /// fires on discrepancy SIGN (not BG level). tau=0 or gain=0 == off.
     public var sensitiveModeTauSec: TimeInterval
     public var sensitiveModeGain: Double
-    /// SLOW (autosens-scope) RC, 2026-09-29: a cross-cycle EWMA of the SIGNED per-step discrepancy (ICE minus
+    /// SLOW (day-scale) RC, 2026-09-29: a cross-cycle EWMA of the SIGNED per-step discrepancy (ICE minus
     /// modeled carb effect, mg/dL per step -- the residual RC integrates, here over hours to a day instead of
     /// IRC's 3 h / 1 h time constant) mapped to a controller ISF multiplier clamp(1 - gain * level, min, max).
     /// A sustained POSITIVE residual (BG running above the forecast = resistance) lowers ISF; a sustained NEGATIVE
-    /// one raises it. Applied like autosens: dose sizing and the forecast's insulin effect both move. tau=0 = off.
+    /// one raises it. Applied like the glucose-level ISF: dose sizing and the forecast's insulin effect both move. tau=0 = off.
     public var slowRcTauSec: TimeInterval
     public var slowRcGain: Double
     public var slowRcMin: Double
@@ -213,18 +233,12 @@ public struct EvalConfig: Codable, Sendable {
     /// Default false = the `.nonlinear` (non-adaptive, overrun 1.5) deployed default.
     public var adaptiveCarbAbsorption: Bool
 
-    /// Diagnostic: cap every carb entry's absorptionTime to at most this many
-    /// seconds (0 = no cap). Shortening the logged absorption time raises the
-    /// modeled absorption-rate ceiling, so a fast rise is absorbed into carbs
-    /// instead of spilling into RC. Used to confirm the ICE→carb/RC mechanism.
-    public var carbAbsorptionTimeCapSec: TimeInterval
-
     /// Carb absorption-time overrun (deployed stock = 1.5; the max/min-rate window is
     /// entered x overrun). Some custom builds ship a different constant — bddp04's field
     /// carb-forecast slope matches 2.0, not 1.5. Behavioral inference knob like GBAF.
     public var carbAbsorptionOverrun: Double = 1.5
     /// Post-exercise mitigation (gr2, 2026-10-29): exercise windows (e.g. exercise-preset overrides). For
-    /// postExerciseHours after each window ENDS, ISF × postExerciseIsfMult (through the autosens path, classic split),
+    /// postExerciseHours after each window ENDS, ISF × postExerciseIsfMult (through the sensitivity-adjust path, classic split),
     /// fading linearly to 1 over the last postExerciseFadeHours; postExerciseRunwayOff closes the runway there.
     public var exerciseWindows: [DateInterval] = []
     public var postExerciseIsfMult: Double = 1.0
@@ -391,18 +405,18 @@ public struct EvalConfig: Codable, Sendable {
     public var uncertaintyFmax: Double
     /// Low threshold (mg/dL) the worst-case-with-suspension must stay above. 0 = use suspendThreshold.
     public var uncertaintyLow: Double
-    /// Autosens (sustained-resistance integral action). Scales the dose-sizing AND forecast ISF by
-    /// (1 − gain × avg(BG − target) over autosensWindowMin): BG persistently ABOVE target ⇒ ISF↓
+    /// Glucose-level ISF (C14; not oref autosens): sustained-resistance integral action. Scales the dose-sizing AND forecast ISF by
+    /// (1 − gain × avg(BG − target) over glucoseLevelIsfWindowMin): BG persistently ABOVE target ⇒ ISF↓
     /// (more insulin, resistant/under-counted-carbs); persistently below ⇒ ISF↑. Multi-hour average
     /// ignores transient rises/rebounds (the discrimination fast IRC lacks). 0 = off. Pairs with the
     /// uncertainty cap (anti-windup bound). Folds into RC eventually; separate effect for now.
-    public var autosensGain: Double
-    public var autosensWindowMin: Double
-    public var autosensMin: Double
-    public var autosensMax: Double
-    /// Decouple the uncertainty cap's worst-case ISF from the autosens adjustment: the cap hedges
+    public var glucoseLevelIsfGain: Double
+    public var glucoseLevelIsfWindowMin: Double
+    public var glucoseLevelIsfMin: Double
+    public var glucoseLevelIsfMax: Double
+    /// Decouple the uncertainty cap's worst-case ISF from the sensitivity adjustment: the cap hedges
     /// that the resistance estimate could be wrong (insulin as effective as nominal). false = coupled.
-    public var uncertaintyDecoupleAutosens: Bool
+    public var uncertaintyDecoupleSensitivityAdjust: Bool
 
     /// Export the full baseline forecast curve per step (for point-by-point comparison
     /// against field devicestatus predicted.values). Off by default (trace-size).
@@ -431,13 +445,6 @@ public struct EvalConfig: Codable, Sendable {
     /// - `oapsMaxSmbBasalMinutes`: cap on single-SMB size in minutes of
     ///   current basal (maxSMBBasalMinutes and maxUAMSMBBasalMinutes). Default 30.
     public var oapsMaxSmbBasalMinutes: Double?
-    /// PHYSICAL insulin-model override (experiment): replaces the counter/ICE
-    /// exponential model's PEAK (minutes) and DIA (hours) — the "true" insulin
-    /// physiology the whole sim decomposes against and advances the counter with.
-    /// Pair with the candidate's dosing peak for a self-consistent world (e.g.
-    /// "insulin really peaks at 90"). nil = therapy insulinType preset.
-    public var insulinPhysicalPeakMin: Double? = nil
-    public var insulinPhysicalDiaHours: Double? = nil
     /// oref DIA (hours) = `insulin_action_curve`, which oref uses as the insulin
     /// curve END time (profile.dia). The adapter otherwise hardcodes 6; set this
     /// to the user's profile DIA (e.g. 9) so the IOB tail length matches — a too-
@@ -550,10 +557,13 @@ public struct EvalConfig: Codable, Sendable {
     /// and none unless the 30-min forecast exceeds autoBolusPred30Min mg/dL (0 = off).
     public var autoBolusMinIntervalMin: Double
     public var autoBolusPred30Min: Double
-    /// E6 primer (moved-insulin test): at a rise seen on the candidate's own CGM (trailing 30-min slope >= 1.5
-    /// mg/dL/min, BG at least 30 above its 60-min minimum, no BG < 80 in the last 60 min), deliver one extra
-    /// automatic bolus of primerMgdl / ISF U, then none for 180 min. Loop sees it as IOB. 0 (default) = off.
+    /// E6 primer (moved-insulin test): at a rise seen on the candidate's own CGM (trailing 30-min slope >= primerSlope
+    /// mg/dL/min, BG at least primerRise above its 60-min minimum, no BG < 80 in the last 60 min), deliver one extra
+    /// automatic bolus of primerMgdl / ISF U, then none for primerLockoutMin. Loop sees it as IOB. 0 (default) = off.
     public var primerMgdl: Double
+    public var primerSlope: Double
+    public var primerRise: Double
+    public var primerLockoutMin: Double
     /// > 0: deliver the primer as extra temp basal over this many minutes, cancelled when the rise stalls. 0 = bolus.
     public var primerTempMin: Double
     /// Runway reserve (C40). The extra correction is bounded by what Loop can still undo: with the
@@ -587,20 +597,49 @@ public struct EvalConfig: Codable, Sendable {
     public var plateauUamMinutes: Double = 0
     /// Experiment: plateau UAM gain on the projected appearance rate. Set post-construction.
     public var plateauUamGain: Double = 1
+    /// Experiment C75: fade RC's carry of an unexplained rise (0 off, 1 fade-only, 2 full form). Set post-construction.
+    public var fadeRiseMode: Int = 0
+    /// Experiment C75: longest fade, minutes. Set post-construction.
+    public var fadeRiseMaxMinutes: Double = 180
     /// Slow RC integral form: log multiplier integrates -slowRcGain * residual each cycle. Set post-construction.
     public var slowRcIntegral: Bool = false
     /// Slow RC: per-step residual clip, mg/dL (0 = off). Set post-construction.
     public var slowRcClipMgdl: Double = 0
+    /// Slow RC soft clip (frontier 2026-12-01): 0 = hard clip; p > 0 = r = x / (1 + |x/c|^p)^(1/p), a smooth saturation
+    /// that tends to the hard clip as p grows. Set post-construction.
+    public var slowRcClipP: Double = 0
+    /// Smooth primer (frontier 2026-12-01): the three gates become logistic weights of width primerSlopeW / primerRiseW /
+    /// primerLowW around primerSlope / primerRise / 80 mg/dL (width 0 = a step), the target primer = weight x primerMgdl /
+    /// ISF, and the lockout is replaced by topping up to that target net of earlier primers' insulin still on board
+    /// (exponential model, peak 75 / duration 360 min). Set post-construction.
+    public var primerSmooth: Bool = false
+    public var primerSlopeW: Double = 0
+    public var primerRiseW: Double = 0
+    public var primerLowW: Double = 0
     /// Slow RC integral form: leak of the log multiplier toward 0, seconds (0 = none). Set post-construction.
     public var slowRcLeakSec: TimeInterval = 0
     /// Slow RC: no level updates for this long after counter glucose < 70, seconds (0 = off). Set post-construction.
     public var slowRcPostlowFreezeSec: TimeInterval = 0
+    /// Quiet-period slow RC (frontier 2026-12-05, AGENTS forecast rule): freeze the slow-RC update for this long after a
+    /// meal-like rise on the candidate's own CGM (>= 30 mg/dL above the last hour's minimum, rising >= 1.5 mg/dL/min over
+    /// 20-30 min: the primer's test), so the level learns from quiet-period residual only. 0 = off.
+    public var slowRcQuietSec: TimeInterval = 0
     /// Slow RC, stateless form (the LoopAlgorithm port): the residual is read from a forecast at the SCHEDULED ISF
     /// (no slow-RC multiplier), as a recompute from history must, instead of from this cycle's scaled forecast. Set post-construction.
     public var slowRcScheduleFeed: Bool = false
     /// Slow RC, stateless form: the level is the EWMA of only the residuals of the last this-many seconds, started from 0,
     /// as a recompute from that much history gives (0 = unbounded, the running EWMA). Set post-construction.
     public var slowRcWindowSec: TimeInterval = 0
+    /// Slow RC, stateless form: how often the level is recomputed from the whole window, seconds (LoopAlgorithm does it
+    /// every cycle: 300). Between recomputes each new interval is appended as computed live. Set post-construction.
+    public var slowRcRecomputeSec: TimeInterval = 300
+    /// How far back the input carries carb entries, hours (default 8, the dosing window). A fixture exported for the
+    /// package's slow RC level needs the carbs that explain its whole glucose window. Set post-construction.
+    public var carbLookbackHours: Double = 8
+    /// Momentum on a cycle with no new reading: false (default) keeps the momentum computed when the reading arrived,
+    /// as Loop main does (LoopDataManager caches it until the samples change); true ends the window at the prediction
+    /// start, as LoopAlgorithm run() and Loop next-dev do. Acts only with authoritative decision times. Set post-construction.
+    public var momentumEndsAtPredictionStart = false
     /// Slow RC timing gate: inside a window the lower clamp is the window's min. Set post-construction.
     public var slowRcGateWindows: [SlowRcGateWindow] = []
     /// Slow RC: the level returns to 0 at each of these times. Set post-construction.
@@ -609,6 +648,70 @@ public struct EvalConfig: Codable, Sendable {
     public var slowRcNeeds: Bool = false
     /// Slow RC: at each low onset (< 70 after >= 30 min above) the level is multiplied by this (1 = off). Set post-construction.
     public var slowRcLowShrink: Double = 1
+    /// Post-meal descent damper (frontier 2026-12-04): in the descent state (descentHighBgMin / descentWindowMin /
+    /// descentSlopeMax), the forecast's ISF x descentIsfScale and the correction range + descentTargetRaise mg/dL.
+    /// 1 / 0 = off. Set post-construction.
+    public var descentIsfScale: Double = 1
+    public var descentTargetRaise: Double = 0
+    /// Thinned announcing (frontier 2026-12-05, the announcement-mix curve): the CANDIDATE keeps each logged meal with
+    /// probability carbKeepFraction (deterministic per meal: FNV-1a of its revision key or meal time, with carbKeepSeed),
+    /// and the person's manual boluses within [meal - carbThinBolusBeforeMin, meal + carbThinBolusAfterMin] of a dropped
+    /// meal (meal = earlier of meal time and entry time; window end from the later) are dropped with it. Corrections away
+    /// from meals stay. The baseline keeps every entry. 1 = off. Set post-construction.
+    public var carbKeepFraction: Double = 1
+    public var carbKeepSeed: Int = 0
+    /// Stop entering (C50 test): the CANDIDATE drops every logged meal entered at or after replay start + this many
+    /// days, with its nearby manual boluses as in thinning. Baseline unchanged. 0 = off. Set post-construction.
+    public var carbStopAfterDays: Double = 0
+    public var carbThinBolusBeforeMin: Double = 30
+    public var carbThinBolusAfterMin: Double = 60
+    /// IOB-cover hedge (frontier 2026-12-05): while BG >= coverBgMin and insulin on board x ISF already covers
+    /// coverK x (BG - target midpoint), the forecast's ISF x coverIsfScale and the positive RC discrepancy x
+    /// coverRcRiseScale. 0 K = off. Set post-construction.
+    public var coverK: Double = 0
+    public var coverBgMin: Double = 180
+    public var coverIsfScale: Double = 1
+    public var coverRcRiseScale: Double = 1
+    /// Announced meal entered high (C48, frontier 2026-12-05; gate from eda's high-start meals handoff): a carb entry
+    /// whose glucose had been >= entryHighBg for at least entryHighMinutes before the entry and whose 15-min trend at the
+    /// entry was > entryHighTrendMin is "gated". For entryHighWindowMin after a gated entry (from its entry time),
+    /// (a) its absorption time is capped at entryHighAbsorptionMin (the forecast sees the food
+    /// sooner) and (b) the automatic-bolus application factor is multiplied by entryHighAfScale (capped at 1). Inputs
+    /// from the candidate's own CGM. entryHighMinutes 0 = off. Set post-construction.
+    public var entryHighMinutes: Double = 0
+    public var entryHighBg: Double = 180
+    public var entryHighTrendMin: Double = -0.5
+    public var entryHighWindowMin: Double = 120
+    public var entryHighAbsorptionMin: Double = 0
+    public var entryHighAfScale: Double = 1
+    /// (c) the gated entry's grams x entryHighCarbScale in the forecast (eda: non-insulin glucose appearance after high-start
+    /// entries runs 1.8-2.0x the entered carbs). 1 = off.
+    public var entryHighCarbScale: Double = 1
+    /// C48c, credit carbs already eaten (research 2026-12-05, after Tandem's late-bolus RCT): a carb entry made with glucose
+    /// > entryBackdateBg and rising (15-min trend > 0) has its meal time moved back to the lowest glucose within
+    /// entryBackdateMinutes before the entry, so dynamic absorption credits the rise already seen. 0 = off. Independent
+    /// of the entryHigh gate.
+    public var entryBackdateMinutes: Double = 0
+    public var entryBackdateBg: Double = 180
+    /// C47 screen (frontier 2026-12-06): per-decision signals from eda's history models, evaluated out of fold on the
+    /// FIELD state (broad_bed/predict/per_decision), sorted by time. det = P(this rising step is an unannounced meal-like
+    /// rise) on detector steps, else NaN; noRise = P(no rise >= 30 mg/dL within 2 h), NaN out of domain.
+    public var signalTimes: [Date] = []
+    public var signalDet: [Double] = []
+    public var signalNoRise: [Double] = []
+    /// (a) > 0: the E6 primer fires when det >= this, instead of on the CGM rise test (lockout still applies).
+    public var primerDetThreshold: Double = 0
+    /// (b) > 0: while noRise >= this, the correction range is raised by withholdRaise mg/dL (an input, not the output).
+    public var withholdNoRiseP: Double = 0
+    public var withholdRaise: Double = 0
+    /// The latest signal row in (t - 330 s, t + 30 s], or nil.
+    public func signal(at t: Date) -> (det: Double, noRise: Double)? {
+        var lo = 0, hi = signalTimes.count
+        let tt = t.addingTimeInterval(30)
+        while lo < hi { let m = (lo + hi) / 2; if signalTimes[m] <= tt { lo = m + 1 } else { hi = m } }
+        guard lo > 0, t.timeIntervalSince(signalTimes[lo - 1]) < 330 else { return nil }
+        return (signalDet[lo - 1], signalNoRise[lo - 1])
+    }
     /// DESCENT-gated RC rise-cut (C32). When BG reached >= descentHighBgMin within
     /// descentWindowMin AND the trailing 60-min slope is <= descentSlopeMax (falling),
     /// scale the POSITIVE (unexplained-rise) RC discrepancy by descentRcRiseScale.
@@ -711,11 +814,11 @@ public struct EvalConfig: Codable, Sendable {
         uncertaintyK: Double = 0.5,
         uncertaintyFmax: Double = 1.0,
         uncertaintyLow: Double = 0,
-        autosensGain: Double = 0,
-        autosensWindowMin: Double = 360,
-        autosensMin: Double = 0.7,
-        autosensMax: Double = 1.3,
-        uncertaintyDecoupleAutosens: Bool = false,
+        glucoseLevelIsfGain: Double = 0,
+        glucoseLevelIsfWindowMin: Double = 360,
+        glucoseLevelIsfMin: Double = 0.7,
+        glucoseLevelIsfMax: Double = 1.3,
+        uncertaintyDecoupleSensitivityAdjust: Bool = false,
         applicationFactor: Double = 0.4,
         exportForecastCurve: Bool = false,
         highCorrectionEnabled: Bool = false,
@@ -756,6 +859,9 @@ public struct EvalConfig: Codable, Sendable {
         autoBolusMinIntervalMin: Double = 0,
         autoBolusPred30Min: Double = 0,
         primerMgdl: Double = 0,
+        primerSlope: Double = 1.5,
+        primerRise: Double = 30,
+        primerLockoutMin: Double = 180,
         primerTempMin: Double = 0,
         runwayFraction: Double = 0,
         sigmaPrior: Double = 0,
@@ -831,7 +937,6 @@ public struct EvalConfig: Codable, Sendable {
         useMidAbsorptionISF: Bool = true,
         carbAbsorptionModel: CarbAbsorptionModel = .piecewiseLinear,
         adaptiveCarbAbsorption: Bool = false,
-        carbAbsorptionTimeCapSec: TimeInterval = 0,
         carbRevisionsPath: String? = nil,
         overrideTargetsPath: String? = nil,
         sensitivityMultiplier: Double = 1.0,
@@ -878,11 +983,11 @@ public struct EvalConfig: Codable, Sendable {
         self.uncertaintyK                   = uncertaintyK
         self.uncertaintyFmax                = uncertaintyFmax
         self.uncertaintyLow                 = uncertaintyLow
-        self.autosensGain                   = autosensGain
-        self.autosensWindowMin              = autosensWindowMin
-        self.autosensMin                    = autosensMin
-        self.autosensMax                    = autosensMax
-        self.uncertaintyDecoupleAutosens    = uncertaintyDecoupleAutosens
+        self.glucoseLevelIsfGain                   = glucoseLevelIsfGain
+        self.glucoseLevelIsfWindowMin              = glucoseLevelIsfWindowMin
+        self.glucoseLevelIsfMin                    = glucoseLevelIsfMin
+        self.glucoseLevelIsfMax                    = glucoseLevelIsfMax
+        self.uncertaintyDecoupleSensitivityAdjust    = uncertaintyDecoupleSensitivityAdjust
         self.applicationFactor              = applicationFactor
         self.exportForecastCurve            = exportForecastCurve
         self.highCorrectionEnabled          = highCorrectionEnabled
@@ -923,6 +1028,9 @@ public struct EvalConfig: Codable, Sendable {
         self.autoBolusMinIntervalMin = autoBolusMinIntervalMin
         self.autoBolusPred30Min = autoBolusPred30Min
         self.primerMgdl = primerMgdl
+        self.primerSlope = primerSlope
+        self.primerRise = primerRise
+        self.primerLockoutMin = primerLockoutMin
         self.primerTempMin = primerTempMin
         self.runwayFraction                 = runwayFraction
         self.sigmaPrior                     = sigmaPrior
@@ -958,7 +1066,7 @@ public struct EvalConfig: Codable, Sendable {
         self.evalStep                       = evalStep
         self.includeFutureInsulin           = includeFutureInsulin
         self.includeFutureCarbs             = includeFutureCarbs
-        self.decisionTimesAreAuthoritative  = decisionTimesAreAuthoritative
+        self._decisionTimesAreAuthoritative = decisionTimesAreAuthoritative
         self.insulinLookbackHours           = insulinLookbackHours
         self.glucoseLookbackHours           = glucoseLookbackHours
         self.useIntegralRC                  = useIntegralRC
@@ -998,7 +1106,6 @@ public struct EvalConfig: Codable, Sendable {
         self.useMidAbsorptionISF            = useMidAbsorptionISF
         self.carbAbsorptionModel            = carbAbsorptionModel
         self.adaptiveCarbAbsorption         = adaptiveCarbAbsorption
-        self.carbAbsorptionTimeCapSec       = carbAbsorptionTimeCapSec
         self.carbRevisionsPath              = carbRevisionsPath
         self.overrideTargetsPath            = overrideTargetsPath
         self.sensitivityMultiplier          = sensitivityMultiplier
@@ -1030,17 +1137,17 @@ public struct EvalConfig: Codable, Sendable {
         case evalStep, includeFutureInsulin, includeFutureCarbs, insulinLookbackHours, glucoseLookbackHours
         case decisionTimesAreAuthoritative
         case useIntegralRC, useIntegralRCClamp, ircDropGainScale, ircRiseGainScale, asymmetricStandardRC, ircLowMemoryScale, ircDropDurationScale, ircRiseDurationScale, sensitiveModeTauSec, sensitiveModeGain, slowRcTauSec, slowRcGain, slowRcMin, slowRcMax, iceRiseBoostGain, iceRiseBoostBgLo, iceRiseBoostBgHi, iceRiseBoostTauSec, iceRiseBoostThresh, iceRiseBoostSensSuppress, iceRiseBoostIsfFadeLo, iceRiseBoostIsfFadeHi, bolusIncrement, tempBasalIncrement, basalPulseQuantum, correctionRangeOverrideLow, correctionRangeOverrideHigh, kalmanSmoothing, simRawGlucose, clipInProgressTempBasal, useTempBasalStrategy, horizons, includingPositiveVelocityAndRC, useLegacyRCDecay, correctionAnchor
-        case useMidAbsorptionISF, carbAbsorptionModel, adaptiveCarbAbsorption, carbAbsorptionTimeCapSec, carbAbsorptionOverrun, carbRevisionsPath, overrideTargetsPath, exerciseWindows, postExerciseIsfMult, postExerciseHours, postExerciseFadeHours, postExerciseRunwayOff
+        case useMidAbsorptionISF, carbAbsorptionModel, adaptiveCarbAbsorption, carbAbsorptionOverrun, carbRevisionsPath, overrideTargetsPath, exerciseWindows, postExerciseIsfMult, postExerciseHours, postExerciseFadeHours, postExerciseRunwayOff
         case sensitivityMultiplier, carbRatioMultiplier, basalRateMultiplier
         case targetLow, targetHigh, dangerLow, dangerHigh
         case positiveVelocityCap, useAsymmetricMomentum, momentumAlphaSlow, momentumAlphaFast
         case sensitivityHourlyMultipliers, needsHourlyMultipliers, localTimezoneIdentifier
         case evalWarmupHours
-        case glucoseBasedApplicationFactor, gbafLowAnchor, gbafHighAnchor, gbafFactorLow, gbafFactorHigh, gbafForecastKeyed, gbafForecastMinGuard, softLowGate, lowGateThresholdMgdl, iobAdjustManualBoluses, manualBolusFromRecommendation, manualBolusRecScale, uamProjectionMinutes, earlyRiseMinutes, earlyRiseGain, earlyRiseBgLow, earlyRiseBgHigh, earlyRiseSlopeThreshold, dynIsfMultHigh, dynIsfLowAnchor, dynIsfHighAnchor, uncertaintyCapEnabled, uncertaintyK, uncertaintyFmax, uncertaintyLow, autosensGain, autosensWindowMin, autosensMin, autosensMax, uncertaintyDecoupleAutosens
+        case glucoseBasedApplicationFactor, gbafLowAnchor, gbafHighAnchor, gbafFactorLow, gbafFactorHigh, gbafForecastKeyed, gbafForecastMinGuard, softLowGate, lowGateThresholdMgdl, iobAdjustManualBoluses, manualBolusFromRecommendation, manualBolusRecScale, uamProjectionMinutes, earlyRiseMinutes, earlyRiseGain, earlyRiseBgLow, earlyRiseBgHigh, earlyRiseSlopeThreshold, dynIsfMultHigh, dynIsfLowAnchor, dynIsfHighAnchor, uncertaintyCapEnabled, uncertaintyK, uncertaintyFmax, uncertaintyLow, glucoseLevelIsfGain, glucoseLevelIsfWindowMin, glucoseLevelIsfMin, glucoseLevelIsfMax, uncertaintyDecoupleSensitivityAdjust
         case applicationFactor
         case highCorrectionEnabled, highCorrectionRiseGain, highCorrectionEffectDurationMinutes, highCorrectionFastOffVelocity
         case oapsMaxSmbBasalMinutes, oapsDia, oapsPrefsJson, oapsAfScheduleCSV, oapsOverridePresets, oapsSmoothGlucose, oapsPumpPulse
-        case postlowSuppressMgdl, postlowWindowMin, postlowThresholdMgdl, postlowTrendGain, postlowIsfMult, postlowRcRiseScale, postlowRcBgMax, riseGateSlope, riseGateRcRiseScale, riseGateBgMax, sigmaBandK, sigmaBandHorizonMin, sigmaBandTaperMin, sigmaScalingH, sigmaEwmaLambda, sigmaNoiseMgdl, calmHighAfScale, calmHighBgMin, calmHighSigmaMax, sigmaBandCobGate, calmHighCobGate, calmHighMinSlope, calmHighTargetDelta, lowGateRiseDrop, lowGateRiseSlope, lowGateRiseBgMin, autoBolusMinIntervalMin, autoBolusPred30Min, primerMgdl, primerTempMin, runwayFraction, sigmaPrior, sigmaPriorSteps, runwayZ, runwayHorizonMin, runwayMaxMgdl, runwayBgMin, runwayCobGate, runwayCobMaxG, runwayCobFadeG, splitCurvePeakMin, splitCurveDurationMin, splitCurvePart, splitRiseMgdl, sigmaBandBaseline, sigmaBandFixedSigma, sigmaBandGuardOnly, negativeInsulinDamper, nidAnchorAlpha, nidMarginalSlope, nidLagMin, basalLockBg
+        case postlowSuppressMgdl, postlowWindowMin, postlowThresholdMgdl, postlowTrendGain, postlowIsfMult, postlowRcRiseScale, postlowRcBgMax, riseGateSlope, riseGateRcRiseScale, riseGateBgMax, sigmaBandK, sigmaBandHorizonMin, sigmaBandTaperMin, sigmaScalingH, sigmaEwmaLambda, sigmaNoiseMgdl, calmHighAfScale, calmHighBgMin, calmHighSigmaMax, sigmaBandCobGate, calmHighCobGate, calmHighMinSlope, calmHighTargetDelta, lowGateRiseDrop, lowGateRiseSlope, lowGateRiseBgMin, autoBolusMinIntervalMin, autoBolusPred30Min, primerMgdl, primerSlope, primerRise, primerLockoutMin, primerTempMin, runwayFraction, sigmaPrior, sigmaPriorSteps, runwayZ, runwayHorizonMin, runwayMaxMgdl, runwayBgMin, runwayCobGate, runwayCobMaxG, runwayCobFadeG, splitCurvePeakMin, splitCurveDurationMin, splitCurvePart, splitRiseMgdl, sigmaBandBaseline, sigmaBandFixedSigma, sigmaBandGuardOnly, negativeInsulinDamper, nidAnchorAlpha, nidMarginalSlope, nidLagMin, basalLockBg
         case descentRcRiseScale, descentHighBgMin, descentWindowMin, descentSlopeMax, sigmaBandDescentGate
         case sensDampWindowMin, sensDampThresholdRate, sensDampGain, sensDampMax
     }
@@ -1050,7 +1157,7 @@ public struct EvalConfig: Codable, Sendable {
         self.evalStep             = try c.decode(TimeInterval.self, forKey: .evalStep)
         self.includeFutureInsulin = try c.decode(Bool.self,         forKey: .includeFutureInsulin)
         self.includeFutureCarbs   = try c.decodeIfPresent(Bool.self, forKey: .includeFutureCarbs) ?? false
-        self.decisionTimesAreAuthoritative = try c.decodeIfPresent(Bool.self, forKey: .decisionTimesAreAuthoritative) ?? false
+        self._decisionTimesAreAuthoritative = try c.decodeIfPresent(Bool.self, forKey: .decisionTimesAreAuthoritative) ?? false
         self.insulinLookbackHours = try c.decode(Double.self,       forKey: .insulinLookbackHours)
         self.glucoseLookbackHours = try c.decode(Double.self,       forKey: .glucoseLookbackHours)
         self.useIntegralRC        = try c.decode(Bool.self,         forKey: .useIntegralRC)
@@ -1091,7 +1198,6 @@ public struct EvalConfig: Codable, Sendable {
         self.useMidAbsorptionISF  = try c.decode(Bool.self,         forKey: .useMidAbsorptionISF)
         self.carbAbsorptionModel  = try c.decode(CarbAbsorptionModel.self, forKey: .carbAbsorptionModel)
         self.adaptiveCarbAbsorption = try c.decodeIfPresent(Bool.self, forKey: .adaptiveCarbAbsorption) ?? false
-        self.carbAbsorptionTimeCapSec = try c.decodeIfPresent(TimeInterval.self, forKey: .carbAbsorptionTimeCapSec) ?? 0
         self.carbAbsorptionOverrun = try c.decodeIfPresent(Double.self, forKey: .carbAbsorptionOverrun) ?? 1.5
         self.exerciseWindows = try c.decodeIfPresent([DateInterval].self, forKey: .exerciseWindows) ?? []
         self.postExerciseIsfMult = try c.decodeIfPresent(Double.self, forKey: .postExerciseIsfMult) ?? 1.0
@@ -1149,11 +1255,11 @@ public struct EvalConfig: Codable, Sendable {
         self.uncertaintyK          = try c.decodeIfPresent(Double.self, forKey: .uncertaintyK) ?? 0.5
         self.uncertaintyFmax       = try c.decodeIfPresent(Double.self, forKey: .uncertaintyFmax) ?? 1.0
         self.uncertaintyLow        = try c.decodeIfPresent(Double.self, forKey: .uncertaintyLow) ?? 0
-        self.autosensGain      = try c.decodeIfPresent(Double.self, forKey: .autosensGain) ?? 0
-        self.autosensWindowMin = try c.decodeIfPresent(Double.self, forKey: .autosensWindowMin) ?? 360
-        self.autosensMin       = try c.decodeIfPresent(Double.self, forKey: .autosensMin) ?? 0.7
-        self.autosensMax       = try c.decodeIfPresent(Double.self, forKey: .autosensMax) ?? 1.3
-        self.uncertaintyDecoupleAutosens = try c.decodeIfPresent(Bool.self, forKey: .uncertaintyDecoupleAutosens) ?? false
+        self.glucoseLevelIsfGain      = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfGain) ?? 0
+        self.glucoseLevelIsfWindowMin = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfWindowMin) ?? 360
+        self.glucoseLevelIsfMin       = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfMin) ?? 0.7
+        self.glucoseLevelIsfMax       = try c.decodeIfPresent(Double.self, forKey: .glucoseLevelIsfMax) ?? 1.3
+        self.uncertaintyDecoupleSensitivityAdjust = try c.decodeIfPresent(Bool.self, forKey: .uncertaintyDecoupleSensitivityAdjust) ?? false
         self.applicationFactor    = try c.decodeIfPresent(Double.self, forKey: .applicationFactor) ?? 0.4
         self.highCorrectionEnabled = try c.decodeIfPresent(Bool.self, forKey: .highCorrectionEnabled) ?? false
         self.highCorrectionRiseGain = try c.decodeIfPresent(Double.self, forKey: .highCorrectionRiseGain) ?? 1.0
@@ -1195,6 +1301,9 @@ public struct EvalConfig: Codable, Sendable {
         self.autoBolusMinIntervalMin = try c.decodeIfPresent(Double.self, forKey: .autoBolusMinIntervalMin) ?? 0
         self.autoBolusPred30Min = try c.decodeIfPresent(Double.self, forKey: .autoBolusPred30Min) ?? 0
         self.primerMgdl = try c.decodeIfPresent(Double.self, forKey: .primerMgdl) ?? 0
+        self.primerSlope = try c.decodeIfPresent(Double.self, forKey: .primerSlope) ?? 1.5
+        self.primerRise = try c.decodeIfPresent(Double.self, forKey: .primerRise) ?? 30
+        self.primerLockoutMin = try c.decodeIfPresent(Double.self, forKey: .primerLockoutMin) ?? 180
         self.primerTempMin = try c.decodeIfPresent(Double.self, forKey: .primerTempMin) ?? 0
         self.runwayFraction = try c.decodeIfPresent(Double.self, forKey: .runwayFraction) ?? 0
         self.sigmaPrior = try c.decodeIfPresent(Double.self, forKey: .sigmaPrior) ?? 0
@@ -1275,7 +1384,6 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(useMidAbsorptionISF, forKey: .useMidAbsorptionISF)
         try c.encode(carbAbsorptionModel, forKey: .carbAbsorptionModel)
         try c.encode(adaptiveCarbAbsorption, forKey: .adaptiveCarbAbsorption)
-        try c.encode(carbAbsorptionTimeCapSec, forKey: .carbAbsorptionTimeCapSec)
         try c.encode(carbAbsorptionOverrun, forKey: .carbAbsorptionOverrun)
         try c.encode(exerciseWindows, forKey: .exerciseWindows)
         try c.encode(postExerciseIsfMult, forKey: .postExerciseIsfMult)
@@ -1324,11 +1432,11 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(uncertaintyK, forKey: .uncertaintyK)
         try c.encode(uncertaintyFmax, forKey: .uncertaintyFmax)
         try c.encode(uncertaintyLow, forKey: .uncertaintyLow)
-        try c.encode(autosensGain, forKey: .autosensGain)
-        try c.encode(autosensWindowMin, forKey: .autosensWindowMin)
-        try c.encode(autosensMin, forKey: .autosensMin)
-        try c.encode(autosensMax, forKey: .autosensMax)
-        try c.encode(uncertaintyDecoupleAutosens, forKey: .uncertaintyDecoupleAutosens)
+        try c.encode(glucoseLevelIsfGain, forKey: .glucoseLevelIsfGain)
+        try c.encode(glucoseLevelIsfWindowMin, forKey: .glucoseLevelIsfWindowMin)
+        try c.encode(glucoseLevelIsfMin, forKey: .glucoseLevelIsfMin)
+        try c.encode(glucoseLevelIsfMax, forKey: .glucoseLevelIsfMax)
+        try c.encode(uncertaintyDecoupleSensitivityAdjust, forKey: .uncertaintyDecoupleSensitivityAdjust)
         try c.encode(applicationFactor, forKey: .applicationFactor)
         try c.encode(highCorrectionEnabled, forKey: .highCorrectionEnabled)
         try c.encode(highCorrectionRiseGain, forKey: .highCorrectionRiseGain)
@@ -1370,6 +1478,9 @@ public struct EvalConfig: Codable, Sendable {
         try c.encode(autoBolusMinIntervalMin, forKey: .autoBolusMinIntervalMin)
         try c.encode(autoBolusPred30Min, forKey: .autoBolusPred30Min)
         try c.encode(primerMgdl, forKey: .primerMgdl)
+        try c.encode(primerSlope, forKey: .primerSlope)
+        try c.encode(primerRise, forKey: .primerRise)
+        try c.encode(primerLockoutMin, forKey: .primerLockoutMin)
         try c.encode(primerTempMin, forKey: .primerTempMin)
         try c.encode(runwayFraction, forKey: .runwayFraction)
         try c.encode(sigmaPrior, forKey: .sigmaPrior)

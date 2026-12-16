@@ -23,12 +23,12 @@ from typing import Dict, Mapping, Optional, Tuple, Sequence
 import numpy as np
 import pandas as pd
 
-from .scoring import magni_risk
+from .scoring import bg_risk
 
-from .frontier import lift as _lift, _ref_polyline
+from .frontier import _lift, _ref_polyline
 from .scoring import exclusion_mask
 
-BLOCK_COLS = ["n", "in_range", "lt54", "lt70", "gt180", "gt250", "sum_bg", "sum_magni"]
+BLOCK_COLS = ["n", "in_range", "lt54", "lt70", "gt180", "gt250", "sum_bg", "sum_lbgi", "sum_hbgi"]
 
 
 # --------------------------------------------------------------------------- #
@@ -65,6 +65,7 @@ def block_scores(trace_path: str | Path, block_days: float = 7.0,
         t = json.loads(Path(trace_path).read_text())
         block_origin = pd.to_datetime(t["intervalStart"], utc=True)
     blk = np.floor((bg.index - block_origin) / pd.Timedelta(days=block_days)).astype(int)
+    lo, hi = bg_risk(bg.to_numpy())
     df = pd.DataFrame({
         "block": blk, "n": 1,
         "in_range": ((bg >= 70) & (bg <= 180)).astype(int).to_numpy(),
@@ -73,9 +74,9 @@ def block_scores(trace_path: str | Path, block_days: float = 7.0,
         "gt180": (bg > 180).astype(int).to_numpy(),
         "gt250": (bg > 250).astype(int).to_numpy(),
         "sum_bg": bg.to_numpy(),
-        # Magni risk is a per-sample quantity, so it sums in blocks and divides by n
-        # exactly like the others — which is what lets it survive the block bootstrap.
-        "sum_magni": magni_risk(bg.to_numpy()),
+        # LBGI / HBGI are per-sample means, so they sum in blocks and divide by n
+        # exactly like the others — which is what lets them survive the block bootstrap.
+        "sum_lbgi": lo, "sum_hbgi": hi,
     })
     return df.groupby("block")[BLOCK_COLS].sum()
 
@@ -88,7 +89,7 @@ def pooled(blocks: pd.DataFrame, idx=None) -> dict:
     return {"TIR": 100 * s["in_range"] / n, "t54": 100 * s["lt54"] / n,
             "t70": 100 * s["lt70"] / n, "t180": 100 * s["gt180"] / n,
             "t250": 100 * s["gt250"] / n, "mean": s["sum_bg"] / n,
-            "magni": s["sum_magni"] / n, "n": n}
+            "lbgi": s["sum_lbgi"] / n, "hbgi": s["sum_hbgi"] / n, "n": n}
 
 
 # --------------------------------------------------------------------------- #
@@ -100,19 +101,15 @@ def _frame(sweep: Mapping[float, pd.DataFrame], idx=None, lows="t54") -> pd.Data
     for m, b in sorted(sweep.items()):
         p = pooled(b, idx)
         rows.append({"multiplier": float(m), "TIR": p["TIR"], "t54": p["t54"],
-                     "t70": p["t70"], "mean": p["mean"], "magni": p["magni"], "lows": p[lows]})
+                     "t70": p["t70"], "mean": p["mean"], "lbgi": p["lbgi"],
+                     "hbgi": p["hbgi"], "lows": p[lows]})
     return pd.DataFrame(rows)
-
-
-def _ref_for_lift(ref: pd.DataFrame) -> pd.DataFrame:
-    # frontier.lift reads columns TIR and t54; feed it the chosen lows axis as "t54".
-    return ref[["multiplier", "TIR", "lows"]].rename(columns={"lows": "t54"})
 
 
 def dominates(ref: pd.DataFrame, tir: float, lows: float, samples: int = 200) -> bool:
     """Strict dominance: no point on the reference polyline has TIR >= and lows <=
     the candidate point (the candidate is below-and-right of the whole curve)."""
-    P, _ = _ref_polyline(_ref_for_lift(ref))
+    P, _ = _ref_polyline(ref, "lows")
     if P is None:
         return False
     for a, b in zip(P[:-1], P[1:]):
@@ -217,7 +214,7 @@ def _interp_at(frame: pd.DataFrame, mult: float) -> Optional[pd.Series]:
     if mult < m.min() - 1e-9 or mult > m.max() + 1e-9:
         return None
     out = {}
-    for col in ("TIR", "t54", "t70", "mean", "magni", "lows"):
+    for col in ("TIR", "t54", "t70", "mean", "lbgi", "hbgi", "lows"):
         out[col] = float(np.interp(mult, m, f[col].to_numpy()))
     return pd.Series(out)
 
@@ -281,7 +278,7 @@ def band_report(ref: Mapping[float, pd.DataFrame],
 
     def stats(ref_frame, cand_frame):
         cb = band(cand_frame)
-        lifts = [_lift(_ref_for_lift(ref_frame), r.TIR, r.lows) for r in cb.itertuples()]
+        lifts = [_lift(ref_frame, r.TIR, r.lows, "lows") for r in cb.itertuples()]
         # strict dominance also requires being on the better side of the curve AND
         # inside the band's lows range — a point beyond the reference's extent is
         # not "dominant" just because the reference stops short of it.
@@ -290,7 +287,7 @@ def band_report(ref: Mapping[float, pd.DataFrame],
                for r, l in zip(cb.itertuples(), lifts)]
         rop, cop = _interp_at(ref_frame, op_mult), _interp_at(cand_frame, op_mult)
         d = {k: (cop[k] - rop[k]) if (rop is not None and cop is not None) else np.nan
-             for k in ("TIR", "t54", "t70", "mean", "magni")}
+             for k in ("TIR", "t54", "t70", "mean", "lbgi", "hbgi")}
         # Pete's per-reference-point lift: which in-band reference settings does SOME in-band candidate
         # setting beat on both axes. The reference here is the same op +- (half_width + ref_extra) frame
         # the polyline uses; the candidate side is the op +- half_width band.
@@ -310,13 +307,13 @@ def band_report(ref: Mapping[float, pd.DataFrame],
         for r, l, dm in zip(cb.itertuples(), lifts, dom):
             pts.append({"mechanism": name, "multiplier": r.multiplier, "TIR": r.TIR,
                         "t54": r.t54, "t70": r.t70, "mean": r.mean, "lift": l, "dominates": dm})
-        bs_l, bs_d, bs_dT, bs_d54, bs_d70, bs_dM, bs_rd, bs_od = [], [], [], [], [], [], [], []
+        bs_l, bs_d, bs_dT, bs_d54, bs_d70, bs_dL, bs_dH, bs_rd, bs_od = [], [], [], [], [], [], [], [], []
         for idx in boots:
             rb, cbf = ref_band(_frame(ref, idx, lows=lows_axis)), _frame(sweep, idx, lows=lows_axis)
             l2, d2, dd, _l, _d, _c, rd2 = stats(rb, cbf)
             bs_l.append(l2); bs_d.append(d2); bs_rd.append(rd2[0]); bs_od.append(1.0 if rd2[1] else 0.0)
             bs_dT.append(dd["TIR"]); bs_d54.append(dd["t54"]); bs_d70.append(dd["t70"])
-            bs_dM.append(dd["magni"])
+            bs_dL.append(dd["lbgi"]); bs_dH.append(dd["hbgi"])
         pc = lambda a: (float(np.nanpercentile(a, ci[0])), float(np.nanpercentile(a, ci[1])))
         lo, hi = pc(bs_l)
         verdict = ("IMPROVES" if (lo > 0 and fd > 0) else "WORSE" if hi < 0 else "NEUTRAL")
@@ -362,7 +359,8 @@ def band_report(ref: Mapping[float, pd.DataFrame],
                      "dTIR_op": d["TIR"], "dTIR_lo": pc(bs_dT)[0], "dTIR_hi": pc(bs_dT)[1],
                      "dt54_op": d["t54"], "dt54_lo": pc(bs_d54)[0], "dt54_hi": pc(bs_d54)[1],
                      "dt70_op": d["t70"], "dt70_lo": pc(bs_d70)[0], "dt70_hi": pc(bs_d70)[1],
-                     "dmagni_op": d["magni"], "dmagni_lo": pc(bs_dM)[0], "dmagni_hi": pc(bs_dM)[1],
+                     "dlbgi_op": d["lbgi"], "dlbgi_lo": pc(bs_dL)[0], "dlbgi_hi": pc(bs_dL)[1],
+                     "dhbgi_op": d["hbgi"], "dhbgi_lo": pc(bs_dH)[0], "dhbgi_hi": pc(bs_dH)[1],
                      "dmean_op": d["mean"], "verdict": verdict, "n_blocks": B})
     table = pd.DataFrame(rows).sort_values("band_lift", ascending=False).reset_index(drop=True)
     return table, pd.DataFrame(pts)
@@ -429,6 +427,7 @@ def format_table(table: pd.DataFrame) -> str:
             + (f" ({r.n_ambiguous} ambiguous)" if r.n_ambiguous else "")
             + f"  @op ΔTIR {r.dTIR_op:+.1f} [{r.dTIR_lo:+.1f},{r.dTIR_hi:+.1f}]"
             f"  Δt54 {r.dt54_op:+.2f} [{r.dt54_lo:+.2f},{r.dt54_hi:+.2f}]"
-            f"  ΔMagni {r.dmagni_op:+.2f} [{r.dmagni_lo:+.2f},{r.dmagni_hi:+.2f}]"
+            f"  ΔLBGI {r.dlbgi_op:+.2f} [{r.dlbgi_lo:+.2f},{r.dlbgi_hi:+.2f}]"
+            f"  ΔHBGI {r.dhbgi_op:+.2f} [{r.dhbgi_lo:+.2f},{r.dhbgi_hi:+.2f}]"
             f"  Δt70 {r.dt70_op:+.2f}  ({r.lows_axis}, {r.n_band} pts, {r.n_blocks} blk)")
     return "\n".join(lines)

@@ -217,7 +217,7 @@ struct InputWindowBuilder: Sendable {
         // recommendation path applies a tight, separate same-transaction relaxation —
         // see ClosedLoopSimulator — but normal auto-dosing stays strictly causal here.)
         // Meal time (startDate) can sit anywhere in the absorption window, incl. future.
-        let carbWindowStart = t.addingTimeInterval(-8 * 3600)
+        let carbWindowStart = t.addingTimeInterval(-config.carbLookbackHours * 3600)
         let carbWindowEnd   = t.addingTimeInterval(6 * 3600)
         let cLo = lowerBound(carbs, by: carbWindowStart, key: \.startDate)
         let cHi = upperBound(carbs, by: carbWindowEnd, key: \.startDate)
@@ -302,7 +302,9 @@ struct InputWindowBuilder: Sendable {
         //  • ISF/basal/CR — DailyValueSchedule.applyingOverride(during: activeInterval) applies
         //    the multiplier only over the time-of-day window [start, end], so those DO revert at
         //    the scheduled end within the forecast.
-        // An INDEFINITE active override (end = distantFuture) extends in both.
+        // An INDEFINITE active override extends in both. An active override that ended EARLY
+        // (`plannedEnd` set) reverts its rates at plannedEnd, the end Loop held, not at the
+        // realized `end` it could not know (ETL v40).
         let horizonEnd = t.addingTimeInterval(9 * 3600)
         let ovAtT = applyOv ? OverrideWindow.resolved(therapyTimeline.overrideWindows, at: t) : []
         let gatedTargetWindows: [OverrideWindow] = applyOv ? ovAtT.compactMap { w in
@@ -314,7 +316,12 @@ struct InputWindowBuilder: Sendable {
         } : []
         let gatedRateWindows: [OverrideWindow] = applyOv ? ovAtT.compactMap { w in
             guard w.start <= t else { return nil }
-            guard w.indefinite, t < w.end else { return w }   // ended/definite: [start,end] as-is
+            guard t < w.end else { return w }                  // ended: [start,end] as-is
+            if !w.indefinite {
+                guard let pe = w.plannedEnd, pe > w.end else { return w }   // ran its set duration
+                return OverrideWindow(start: w.start, end: pe,
+                                      factor: w.factor, targetLo: w.targetLo, targetHi: w.targetHi)
+            }
             return OverrideWindow(start: w.start, end: horizonEnd,
                                   factor: w.factor, targetLo: w.targetLo, targetHi: w.targetHi,
                                   indefinite: true)                       // indefinite active → extend
@@ -436,11 +443,23 @@ struct InputWindowBuilder: Sendable {
         // force-unwraps `correctionRange.closestPrior(to: predictionPoint)`, so every
         // considered point (incl. the now-point) must be covered or it crashes.
         let targetStart = min(t, glucoseSlice.last?.startDate ?? t)
-        var targetSlice = sliceTarget(
-            srcTgt,
-            from: targetStart,
-            to: t.addingTimeInterval(6 * 3600)
-        )
+        let targetEnd = t.addingTimeInterval(6 * 3600)
+        var targetSlice = sliceTarget(srcTgt, from: targetStart, to: targetEnd)
+        // Cover the whole window, as the carb-ratio slice does: a dataset's target timeline can
+        // start after the first decision (Tidepool keeps settings from the first pumpSettings
+        // record on, while Loop dosed before it) or end before the last. Extend the nearest
+        // known range rather than leave a gap; `insulinCorrection` traps on an uncovered point.
+        if targetSlice.isEmpty, let near = srcTgt.last(where: { $0.startDate <= targetStart }) ?? srcTgt.first {
+            targetSlice = [AbsoluteScheduleValue(startDate: targetStart, endDate: targetEnd, value: near.value)]
+        } else if !targetSlice.isEmpty {
+            if targetSlice[0].startDate > targetStart {
+                targetSlice[0] = AbsoluteScheduleValue(startDate: targetStart, endDate: targetSlice[0].endDate, value: targetSlice[0].value)
+            }
+            let lt = targetSlice.count - 1
+            if targetSlice[lt].endDate < targetEnd {
+                targetSlice[lt] = AbsoluteScheduleValue(startDate: targetSlice[lt].startDate, endDate: targetEnd, value: targetSlice[lt].value)
+            }
+        }
         // Apply decision-time-gated overrides to the target slice (range ← override).
         if applyOv { targetSlice = TemporaryOverrides.applyTargets(targetSlice, gatedTargetWindows) }
 

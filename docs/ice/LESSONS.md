@@ -1977,3 +1977,3975 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       wigglier; in additive's twins, with no rate term in the model, CGM-binned growth is ×1.31 and true-rate-binned
       ×1.00. The day / night excess at flat glucose is the reading that survives. Our generator has no separate sensor
       path (its CGM is the generated glucose), so the same split is not available here.
+
+168. **Moving the fade down to 70–100 helps no one; the adapting level view is closed, the base stays oc.** λ 0.5, fade
+    70–100, both trainings, same 335 edits and oc0–4 reference as lesson 162:
+
+    | | Field | oc0–4 | fade 80–120 | fade 70–100 |
+    |---|---|---|---|---|
+    | Mean, more / less insulin | −8.60 / +5.05 | −5.74 / +5.03 | −6.86 / +5.73 | −6.88 / +5.82 |
+    | TIR, more / less | +3.76 / −1.24 | +1.99 / −1.87 | +2.51 / −2.13 | +2.32 / −2.20 |
+    | t<70, more / less | +0.73 / −0.85 | +0.77 / −0.71 | +0.84 / −0.80 | +0.92 / −0.80 |
+    | t<54, more | +0.15 | +0.32 | +0.33 | +0.39 |
+    | More insulin by own-level third, low / mid / high | −5.5 / −10.0 / −9.5 | −3.1 / −5.3 / −8.7 | −3.4 / −6.2 / −10.0 | −3.8 / −6.1 / −9.9 |
+
+    - The low third moves by 0.4 mg/dL, the middle third not at all; the low side and the less-insulin overshoot get
+      worse. So the push-back left in low- and middle-level people is not the level-holding this view adapts away;
+      the view only ever released the high third. Not a level confound (own-settings levels within 1–3 mg/dL).
+    - Closed: λ 1 (lows double), λ 0.5 at either fade (a third of one direction for an overshoot in the other).
+      The plant patch stays in the frozen tree only.
+
+169. **Where the remaining push-back sits: everywhere in the day, inside each glucose band, and partly in extra
+    unannounced eating.** oc0 base runs, e pool, more-insulin edits (hour_resp.py, ice_comp.py, meal_resp.py,
+    parts_third.py in runs/2026-10-13-ice-change/):
+    - **By hour:** the generated drop in mean glucose is 0.55–0.72 of the replay's (real ICE held fixed) in every
+      4-hour block, low, middle and high thirds alike. In the middle third the field matches the replay by day
+      (−9 to −12) and exceeds it in the evening (18–24: −19 against −10), beyond what fixed ICE gives.
+    - **Low-side kernels are not it:** the ns arm (no low/high kernels, no glucose-band calibration) leaves the low and
+      middle thirds where they were (−3.5 / −5.2 against −3.4 / −5.2).
+    - **Inside the band:** mean ICE change = time moved between glucose bands + ICE change at the same glucose. Field:
+      −1.7 + 2.6 = +0.9 mg/dL/h; generated −0.7 + 4.4 = +3.7. At the same glucose the generated person raises ICE
+      1.8 mg/dL/h more than real people, in every third (low +4.1 against +2.2, middle +4.2 / +2.1, high +4.8 / +3.6).
+    - **Eating:** after more insulin the generated person eats +6.6 ± 0.5 g/day more (unannounced +5.7 ± 0.5); the
+      field +0.7 ± 3.4 (unannounced +1.5 ± 2.1). After less insulin both eat less (field −6.9 ± 3.7, generated
+      −5.1 ± 0.5). Episode counts move alike (+0.11 / +0.13 a day). The more-insulin gap is under 2 se, so suggestive:
+      at most about a third of the excess ICE.
+    - The user-bolus inputs carry user decisions only (bolus_decisions), not Loop's automatic boluses, so they are not
+      a hidden insulin channel like iob_net was.
+
+170. **Holding the unannounced meals fixed strengthens the response both ways; it does not supply the missing
+    asymmetry.** Diagnostic arm ml: the new-settings run replays the exact unannounced meals the person ate in the
+    before-settings run of the same window (PLANT_MEAL_LOG, frozen tree only), so eating cannot respond to the
+    change. Base recipe (oc), two trainings, e pool (334 scored edits):
+
+    | | Field | oc (5 trainings) | Same meals (2) |
+    |---|---|---|---|
+    | Mean, more insulin | −8.42 | −5.57 ± 0.53 | −6.83 |
+    | Mean, less insulin | +5.05 | +5.03 ± 0.28 | +6.05 |
+    | TIR, more / less | +3.64 / −1.24 | +1.95 / −1.87 | +2.41 / −2.53 |
+    | t<70, more / less | +0.74 / −0.85 | +0.77 / −0.71 | +0.91 / −0.68 |
+    | t<54, more | +0.15 | +0.32 | +0.38 |
+    | More insulin by own-level third | −5.5 / −10.0 / −9.0 | −3.1 / −5.3 / −8.6 | −3.5 / −6.2 / −10.3 |
+
+    - Eating explains about 1.3 of the 2.9 mg/dL more-insulin shortfall, but it explains 1.0 of extra response on
+      the less-insulin side too, where the base was already right. Field ratio of more- to less-insulin response is
+      1.67; oc 1.11; same meals 1.13. The generated person's eating damps both directions about equally, so
+      eating is not what makes the field asymmetric.
+    - The fade arms (162, 168) gave the same pattern (more −6.9, less +5.7 to +5.8). Every lever tried so far scales
+      the response; none gives the field's asymmetry. The low third still moves least (−3.5 against −5.5).
+    - Next question: where does the field's asymmetry come from? Candidates are the field's selection (people who
+      raise insulin are those running high and still falling) and what changes only after more insulin (fewer rescue
+      treatments, fewer corrections). The next diagnostic compares the field's more-insulin and less-insulin edits.
+
+171. **The generator's change error is all on the more-insulin side: it pushes back twice as hard as real people
+    against added insulin, and exactly as hard as they do against removed insulin.** Push-back = arm's change in mean
+    glucose minus the replay's (real ICE held fixed, the same edits and windows). oc0–4 averaged, e pool, by the oc0
+    own-settings level third; person-bootstrap se (asym.py, asym3.py in runs/2026-10-13-ice-change/):
+
+    | | Replay | Field | Generated | Field push-back | Generated push-back |
+    |---|---|---|---|---|---|
+    | More insulin, all (159) | −11.15 | −8.60 ± 1.14 | −5.74 | +2.55 ± 1.11 | +5.41 ± 0.68 |
+    | low / mid / high third | | | | +2.8 / +1.1 / +3.4 | +5.4 / +6.0 / +5.0 |
+    | Less insulin, all (139) | +9.48 | +5.05 ± 1.03 | +5.03 | −4.42 ± 1.11 | −4.44 ± 0.52 |
+    | low / mid / high third | | | | −6.2 / −3.2 / −3.5 | −6.1 / −3.4 / −3.5 |
+
+    - The replay's response is symmetric (−54 / −51 mg/dL per unit of ag); the field's is not (−41 / −22). Real
+      people cancel 47 % of a cut and 23 % of a rise; the generated person cancels 47 % of both. On the less-insulin
+      side the generator matches the field in every third to 0.2 mg/dL.
+    - So the target is a push-back that is one-sided: something that answers more insulin in the generator and not in
+      people. Lesson 170's same-meals arm removes push-back from both sides, so the eating response is not it alone.
+    - Suspect under test: iob_net subtracts a fixed basal-level IOB (median absolute IOB at 02–05 over the whole record,
+      dataset_v3.basal_iob), and the input is clipped at zero. In an arm with more basal the extra steady IOB reads as
+      pending insulin all day, which the defense answers; in an arm with less basal the deficit is mostly clipped
+      away. Loop's own IOB, what the person sees, is net of the schedule in force. Arm bi: PLANT_BASE_IOB_OWN=1, the
+      baseline is the run's own 02–05 IOB over its last 3 nights (frozen tree, probe_bi.sh).
+
+172. **Long-lag structure function (for additive): the generator matches donors by day out to 2 h and is 8–17 %
+    rougher at 4–8 h; at night it is 1.19–1.21× at every lag.** rms of cgm(t+k) − cgm(t), cgm(t) in 90–180, per
+    person, median over people. Pairs stay within one unbroken CGM run and one 14-day block of the record. Donors use
+    clean endpoints only. e pool, 273 people; base recipe (oc) training 0, own-settings pre-window runs
+    (sf_long_ice.py in runs/2026-11-01-ice-stateabl/).
+
+    | Lag (min) | 5 | 15 | 30 | 60 | 120 | 240 | 480 |
+    |---|---|---|---|---|---|---|---|
+    | Donors, all hours | 6.35 | 14.83 | 23.88 | 35.00 | 43.96 | 49.58 | 53.10 |
+    | Generated / donors, all | 1.09 | 1.05 | 1.04 | 1.05 | 1.09 | 1.12 | 1.14 |
+    | Generated / donors, day 10–22 | 1.01 | 0.99 | 0.98 | 0.99 | 1.01 | 1.08 | 1.17 |
+    | Generated / donors, night 00–06 | 1.21 | 1.19 | 1.19 | 1.19 | 1.21 | 1.18 | 1.14 |
+
+    - The donors' day row falls from 240 to 480 min (58.5 → 52.0), because the daily cycle wraps around at that lag.
+      The generator's falls less (63.3 → 60.6): its meals or day-to-day background vary more at the 4–8 h scale than
+      donors' do.
+    - Additive's twins are rougher than donors at 2–8 h by 13–27 % (their handoff 2026-11-03), as their gain/spread
+      identity predicts.
+    - On their own e-pool twins (408 people) additive's ratio is 1.03 at 5 min rising to 1.30 at 2 h at night, and
+      1.00–1.03 by day at 2–4 h. Ours is flat at night from 5 min, so the two night excesses sit at different scales
+      and are probably different mechanisms. The donors' clean-row filter is not a shared cause: without it, donor
+      night spread rises only 2–4 % (generated/donor 1.18–1.11).
+
+173. **Donors' lows fall at night in proportion to time; pooled and per-person shares agree** (for additive's handoff
+    2026-11-03-additive-ice-night-low-share.md). Share of time-below-70 samples at 00–06 local, clean rows (filter
+    off moves it ≤ 0.6 points per person). Pilot 202 donors: pooled 27.4 %, per-person median 28.1 %. e pool 273
+    donors: pooled 24.7 %, per-person median 25.5 %. Night is 26.3 / 26.6 % of samples. Lows are concentrated (the top
+    quarter of donors hold 56–60 % of low samples), but the night share does not rise with low count (Spearman
+    −0.15 / −0.16). A per-14-day-block median reads 21–26 %, depending on the minimum low count, because blocks with
+    few lows pull the median down (night_low_share.py in runs/2026-11-01-ice-stateabl/).
+    - The generator, by the same rule (base recipe (oc) training 0, pre-window own-settings runs, 268 people):
+      pooled 18.6 %, per-person median 18.7 %, flat in low count (Spearman −0.06; 20.0 / 17.6 / 19.0 / 17.0 by
+      low-count quarter, donors 26.4 / 28.6 / 21.8 / 20.9). The structure is right, but the level is 6–7 points short:
+      the generated person has too few of its lows at night, despite 1.2× the donors' night spread (lesson 172).
+      Open lead for night t<70.
+
+174. **Taking iob_net's basal baseline from the run's own nights makes the generated person respond more to both
+    directions, not only to added insulin; not kept** (tests lesson 171's hypothesis). The defense input iob_net
+    subtracts a fixed basal-IOB baseline (the donor's median 02–05 IOB over the whole record). In an arm that raises
+    basal, the extra steady IOB reads as pending insulin. The test arm (`PLANT_BASE_IOB_OWN=1`, frozen plant only)
+    replaces that baseline with the median of the run's own 02–05 IOB once an hour of night has passed. Base recipe
+    (oc) trainings 0 and 1, the 335 scored e-pool edits, mean of the two trainings (oc spread over oc0–4 after ±):
+
+    | Change in | Field | Base recipe (oc) | Own-night baseline |
+    |---|---|---|---|
+    | Mean, more insulin | −8.60 | −5.74 ± 0.56 | −6.53 |
+    | Mean, less insulin | +5.05 | +5.03 ± 0.28 | +5.60 |
+    | TIR, more | +3.76 | +1.99 ± 0.19 | +2.17 |
+    | TIR, less | −1.24 | −1.87 ± 0.06 | −1.94 |
+    | t<70, more | +0.73 | +0.77 ± 0.09 | +0.90 |
+    | t<70, less | −0.85 | −0.71 ± 0.08 | −0.83 |
+
+    - The more side moves 0.8 toward the field (z −1.7), but the less side moves 0.6 away from it (z +2.5), where the
+      base recipe already matched. The more-to-less ratio barely moves (field 1.70, oc 1.14, test 1.17). Push-back
+      against a rise falls 5.4 → 4.6 (field 2.6); against a cut it falls 4.5 → 3.9, under the field's 4.4.
+    - So the fixed baseline is not what makes push-back one-sided. Like the same-meals arm (lesson 170), this change
+      scales the whole response rather than its asymmetry. Level TIR median −6.3 / −5.5 (oc −6.0 / −5.1) and t<70 on
+      the more side rise slightly; t<54 on the less side drops 0.09 past the base recipe's.
+    - The run files were checked readable after the duplicate-launch overlap (9,748 per training, none bad).
+
+175. **The field's asymmetry is regression to the mean. With it removed, the base recipe (oc) predicts the change
+    within one standard error on mean, TIR and t<70 in both directions.** People raise insulin after a bad fortnight:
+    in the 14 days before a more-insulin edit, mean glucose was 4.7 mg/dL above the 14 days before that, and TIR
+    2.1 points below. Before a cut it was 0.9 lower. Some of the post − pre change would have happened with no edit.
+    The generator's and the replay's changes (after − before settings on the same window) contain no such drift.
+    Expected drift is taken from pseudo-edits on the same donors (967 days at least 28 days from any edit): the
+    post − pre change regressed on the pre − earlier rise, with slope −0.44 for mean (−0.46 TIR, −0.39 t<70,
+    −0.59 t<54). The field change minus that drift, by direction, person-bootstrap se (field_rtm.py,
+    field_rtm2.py, field_rtm2.csv in runs/2026-11-01-ice-stateabl/):
+
+    | | Field, raw | Field, drift removed | Base recipe (oc), 5 trainings | Replay |
+    |---|---|---|---|---|
+    | Mean, more insulin (161) | −8.47 | −6.24 ± 0.89 | −5.74 | −11.15 |
+    | Mean, less insulin (139) | +5.05 | +4.49 ± 0.93 | +5.03 | +9.48 |
+    | TIR, more / less | +3.73 / −1.24 | +2.36 ± 0.54 / −1.67 ± 0.58 | +1.99 / −1.87 | +2.89 / −2.12 |
+    | t<70, more / less | +0.71 / −0.85 | +0.60 ± 0.16 / −0.64 ± 0.15 | +0.77 / −0.71 | +2.27 / −2.26 |
+    | t<54, more / less | +0.15 / −0.12 | +0.09 ± 0.04 / −0.09 ± 0.04 | +0.32 / −0.28 | |
+
+    - With the drift removed, real people cancel 44 % of a rise and 53 % of a cut, against the replay's response:
+      symmetric, as the generated person is (47 % / 47 %). The one-sided push-back of lesson 171 was the field's
+      selection, not a generator error, so lessons 170–174 chased a gap that is mostly not there.
+    - The base recipe's change error is now inside the field's own uncertainty on every target outcome. What is
+      left is t<54: it moves 3× the field's in both directions (a guard, but the largest relative error).
+    - Limits: the drift slope treats the pre-edit rise as passing noise. Where an edit answers a lasting shift (a
+      real change in needs), less of it reverts, so the true field change lies between the raw and the adjusted
+      column. The slope's own uncertainty is not in the se. From here, change scores report both columns.
+
+176. **With change prediction inside the field's noise, the largest gap is the depth of the generated person's lows:
+    it enters lows as often as real people but goes deeper and recovers slower.** e pool, 337 scored edits, pre
+    window with the person's own settings (level_lows.py, low_course.py in runs/2026-11-01-ice-stateabl/; base recipe
+    (oc) trainings 0 / 1):
+
+    | | t<70 | t<54 | t<54 per t<70 | TIR | Mean |
+    |---|---|---|---|---|---|
+    | Field | 2.45 | 0.32 | 0.13 | 78.2 | 141.4 |
+    | Replay | 2.85 | 0.75 | 0.26 | 75.5 | 145.1 |
+    | Base recipe (oc) | 4.54 / 4.16 | 1.67 / 1.44 | 0.37 / 0.35 | 73.0 / 73.0 | 145.3 / 146.7 |
+
+    After glucose enters < 70 (2 h refractory), mean glucose at 15 / 30 / 60 / 120 min: field 70 / 85 / 107 / 119,
+    lowest within 90 min 59.6, 21 % of entries reach < 54. Base recipe 65–67 / 78–80 / 101 / 106–109, lowest 55–56,
+    31–34 %. Replay 69 / 81 / 102 / 114, lowest 57.6, 29 %. Entries per run are about the same in all three (field
+    2,390, replay 2,307, generated 9,232–9,411 over its seeds), so the excess time below 70 is depth and duration, not
+    frequency. The recovery lag runs past 60 min, where lesson 136's low-response kernel (fit on the pilot) ends.
+    Part of the depth is the harness: the replay, with real ICE, already reaches < 54 after 29 % of entries.
+    - This is also why the t<54 change is 3× the field's (lesson 175): both arms of an edit carry the deep lows.
+    - Test arm lk1.5 (low-response kernel × 1.5, frozen plant `PLANT_LOW_KERNEL_SCALE`, probe_lk.sh), both trainings:
+      kept only if t<70 and t<54 levels move toward the field without the change prediction leaving the field's
+      noise (drift-removed field, lesson 175).
+
+177. **The generated person's deep lows are the ones it enters with too much insulin: Loop has dosed into an ICE rise
+    that then collapses. A stronger low-response kernel speeds the recovery but cannot reach them; not kept.**
+    - **lk1.5 (kernel × 1.5), trainings 0 / 1, e pool:** pre-window own-settings t<70 4.54 / 4.16 → 4.26 / 3.73, t<54
+      1.67 / 1.44 → 1.57 / 1.28 (field 2.45 / 0.32). Glucose 60 min after entry 101 → 109 (field 107), but at 15 min
+      still 65–67 (field 70), lowest within 90 min 55–56 (59.6), 30–35 % of entries reach < 54 (21 %). Change
+      prediction unchanged within the oc spread (mean more −5.89, less +5.00; t<70 +0.69 / −0.60), except TIR on the
+      less side −2.04 against oc's −1.87 ± 0.06. The kernel starts at the crossing; the depth is decided before it.
+    - **The approach is the field's** (low_approach.py): glucose at −60 / −30 / −15 / −5 / 0 min 111–112 / 95–96 / 85
+      / 74–75 / 66 against the field's 117 / 98 / 85 / 74 / 66. Real people level off within 5 min (65, 67 at 10 min);
+      the generated person keeps sliding (63, 63).
+    - **By insulin on board at entry** (low_ice.py; field tercile cut points), the share of entries reaching < 54:
+
+      | | Low IOB third | Middle | High third |
+      |---|---|---|---|
+      | Field | 0.14 | 0.22 | 0.27 |
+      | Replay | 0.18 | 0.28 | 0.39 |
+      | Base recipe (oc), training 0 / 1 | 0.18 / 0.15 | 0.27 / 0.24 | 0.57 / 0.53 |
+
+      In the high third the generated person enters with 5.8–6.2 U against the field's 4.9 (replay 5.2), and insulin
+      activity runs 2.0 / 2.9 / 3.4 / 3.4 U/h at −120 / −60 / −30 / 0 min against the field's 2.1 / 2.5 / 2.7 / 2.7:
+      the extra insulin was delivered in the hour or two before the low. ICE in that hour is higher than the field's
+      (79 / 47 / 26 at −30 / −5 / 0 against 49 / 25 / 14) and falls faster into the low; after entry the generated
+      response matches the field's (163 at 30 min in both). In the low and middle thirds ICE, insulin and depth are
+      close to the field's. So the excess t<54 is a dosing-into-a-collapsing-rise pattern, partly in the harness
+      (replay 0.39) and more in the generator.
+
+178. **The generated person's high-IOB lows follow meals that deliver less than was entered and bolused for; the
+    generated meals realize about 8–16 % less ICE per entered gram than real ones.** e pool, pre window, own
+    settings, base recipe (oc) training 0 (low_parts.py, low_meal.py, ice_per_g.py in runs/2026-11-01-ice-stateabl/):
+    - **Parts of ICE before a high-IOB low** (IOB at entry ≥ 2.67 U): at −30 / −15 / 0 min, pulse 32 / 23 / 19 and
+      background 47 / 49 / 9 mg/dL/h, total 79 / 72 / 25 against the field's 49 / 38 / 13. Glucose an hour before is a
+      little lower than the field's (111 against 117), so Loop's extra insulin is not chasing a higher glucose.
+    - **A carb entry in the 4 h before:** high-IOB lows 84 % in the field, 82–88 % generated, so the meal context is
+      the field's. But for the generated ones the drawn meal tied to that entry is a median 0.62 (reaching < 54) or
+      0.72 (not) of the entry, and 41–48 % are under 0.6, against 14 % of all generated entries (median 1.13, q10
+      0.41, q90 3.62). Low and middle IOB thirds: drawn/entered median 0.96–1.31, as for all entries.
+    - **Realized ICE per entered gram** (isolated entries ≥ 15 g, mean ICE over 0–3 h minus the hour before, × 3 h):
+      field (1,619 meals) q10 / q25 / median / q75 / q90 −2.79 / 0.95 / 3.59 / 5.88 / 8.40, mean 3.05; generated
+      (5,127) −2.76 / 0.61 / 3.03 / 5.43 / 8.13, mean 2.81. Same spread and lower tail, the body about 0.4–0.6 mg/dL
+      per g lower. The per-person size scale (build_size_person.py, lesson 115) matches each person's median
+      drawn-to-entered ratio to the reconstructed field meals, not the ICE those meals realize in closed loop.
+    - Test arm sz1.15 (entry-started pulse sizes × 1.15, frozen plant `PLANT_SIZE_SCALE`, probe_sz.sh), both trainings.
+
+179. **The generator does not inherit a too-fast insulin curve: against CGM, the stock Loop curve fits the response to a
+    correction bolus best, so the plant keeps it.** Asked by simulator (2026-11-04): Loop's exponential curves are
+    PK-shaped, and clamp GIR peaks later (about 90–134 min, 5–10 % of action left at 6 h; additive evidence §3.1), so
+    ICE (= velocity + ISF × modelled activity) could carry a curve artifact.
+    - **Where the curve is used.** Extraction (`extract.py`, the donor's Loop preset: adult 75 / child 65 / ultra-rapid
+      55 min peak, 6 h, 10 min delay), so the training targets too; the plant body (`plant_v3.Insulin`, same presets),
+      so replay identity holds; the person's pending-insulin input (plant IOB minus the basal IOB, same curve and net
+      convention as Loop's IOB). Curve-free: ISF_tdd (688 / TDD^0.74, from total daily delivery). GE is off in the base
+      recipe (oc) (`ge_sg` 0). The meal, low and band calibrations are fitted in closed rollouts through the same
+      plant curve, so they are consistent with it.
+    - **Fasting corrections, ice data** (fasting_corr*.py in runs/2026-11-04-ice-curve/; manual boluses ≥ 1 U, no
+      carbs from −3 h to +6 h, no other manual bolus; 1,213 events in 207 e-pool donors, 347 with steady glucose
+      before). Raw event means are set by the trigger: ICE is +27 mg/dL/h in the 15 min before (a rise being
+      corrected), and every curve shows the same fall afterwards. Regressing ICE on dose × ISF_tdd within donor, with
+      pre-bolus velocity and glucose as controls, a bigger correction raises ICE in proportion to the modelled
+      activity under every curve tried (peak 75 / 100 / 120 / 140 min). The residual area is 68–88 % of the expected
+      fall. Confounding by indication dominates: bigger corrections go to bigger unrecorded rises. The test cannot
+      tell the curves apart, and under the stock curve it shows no late negative lobe, which a curve that acts too
+      early would leave.
+    - **Shape fit, simulator** (runs/2026-11-04-plant-curve-ice/; 440 steady-high carbless corrections, 72 v32 donors,
+      shape and scale fitted together with a per-event drift). For rapid-acting donors, peak 75 fits best; peak 100 is
+      +5.5 % SSE [+0.7, +10] and peak 120 clearly worse. A 7–8 h tail is about 0.5 % better. For ultra-rapid donors,
+      peak 75–100 beats the 55 preset (+4.5 %). On the stock curve the mean residual is −11 mg/dL at 60–90 min and +5
+      at 3–4 h: the free-living CGM response comes early and partly rebounds. Clamp GIR measures action with glucose
+      held flat; the free-living response includes the body's restoring force.
+    - **So** a slower plant curve with ICE re-extracted on it is not supported, and the full rebuild (re-extraction of both
+      pools plus a 12 h chain on gamepc) was not run. Two small leads remain: the ultra-rapid preset (55) may be
+      too fast for the body (about 4 % SSE), and if GE is ever turned on in the plant it would double-count the
+      rebound that stock-curve ICE already carries.
+
+180. **Drawing entry-started meals 15 % larger (sz1.15) is not kept: realized ICE per gram reaches the field's, but the
+    lows barely move and level TIR gets worse.** e pool, both trainings, against the base recipe (oc) (probe_sz.sh,
+    wait_sz.sh; runs/2026-11-01-ice-stateabl/):
+    - **Per gram:** median 3.28 / 3.19 and mean 3.03 / 3.04 mg/dL per g against oc 3.03 / 2.81 and the field's
+      3.59 / 3.05.
+    - **Level lows** (field 2.45 / 0.32): t70 4.33 / 3.93 against oc 4.54 / 4.16; t54 1.58 / 1.34 against 1.67 / 1.44.
+      The high-IOB third's < 54 share is unchanged (0.57 / 0.52 against 0.57 / 0.53).
+    - **Level TIR median** against the field: −7.5 / −6.5, against oc −6.0 / −5.1. The five oc trainings span −4.1 to
+      −6.0, so this is a regression; mean level rises 146 → 149 mg/dL.
+    - **Change prediction** stays within noise of oc: more insulin TIR +2.21 against +1.95 (field +3.63); less TIR
+      −2.04 against −1.87 (field −1.24, z −3.6); t70 +0.67 / −0.65 against +0.74 / −0.71.
+    - **Why it can't work:** the field's reconstructed announced meals (158,302 meals, 468 donors) have a size-to-entry
+      ratio of median 1.11, q10 0.39, q90 3.26, with 22 % under 0.6. The generator draws median 1.13 with 14 % under
+      0.6. So meals that deliver less than was entered are at least as common in the field, and a uniform size scale
+      only adds glucose everywhere.
+    - **ICE after isolated entries, by IOB 15 min before** (ice_course.py; field cuts 1.52 / 2.79 U):
+      - High-IOB third: field and generated agree (+31 / +33 / +31 against +31 / +38 / +35 mg/dL/h at 15 / 30 / 45
+        min, with the same fall below zero after 3 h).
+      - Low-IOB third: the generated peak is short (66 against 88 at 30 min, 59 against 90 at 45 min). That is where
+        the per-gram shortfall sits, not in the meals before the high-IOB lows.
+    - **Method trap:** binning by IOB *at* the entry step mixes conventions. In the field the meal bolus is already in
+      that step's IOB; in the plant log it lands a step later. Binned that way, generated high-IOB entries look rare
+      (235 against 540) and seem to collapse to −50 mg/dL/h. Bin on IOB before the entry.
+
+181. **Before the generated high-IOB lows, the extra insulin is Loop's automatic delivery, not the person's boluses;
+    generated background ICE is noisier at short lags than the field's.** e pool, pre window, own settings, base
+    recipe (oc) training 0 (runs/2026-11-01-ice-stateabl/):
+    - **Small entries are not missing** (entry_rate.py, entry_bg.py, entry_near.py). The field logs 6.18 entries a day
+      against 5.20 generated, all of the gap in entries of 15 g or less (2.83 against 1.72 a day; carbs a day 149
+      against 140). But 72 % of the field's small entries sit within 30 min of another entry: one meal entered in
+      pieces. Isolated small entries are more common generated (1.12 against 0.79 a day).
+    - **Size against entry by pre-entry IOB** (meal_by_iob.py): the generated draw is close to the reconstructed field
+      meal in every IOB third (median 1.32 / 1.13 / 1.02 against 1.58 / 1.26 / 0.93).
+    - **Insulin in the 3 h before crossing 70** (low_dose.py; person boluses = engine boluses within 2 min of a plant
+      bolus action):
+
+      | IOB at crossing | Person boluses, field / gen | Loop automatic (boluses + basal), field / gen | < 54 share, field / gen |
+      |---|---|---|---|
+      | Low third | 0.25 / 0.15 U | 1.11 / 1.03 U | 0.14 / 0.18 |
+      | Middle | 1.06 / 0.80 | 2.20 / 2.42 | 0.22 / 0.27 |
+      | High third | 4.49 / 4.69 | 3.18 / 4.80 | 0.27 / 0.57 |
+
+      The person doses as in the field; Loop delivers 1.6 U more in the high third. IOB at the crossing is
+      4.92 / 5.19 / 5.82 U for field / replay / generated, so about a third of the excess is the harness and two
+      thirds the generator. Loop doses into the higher generated ICE of the half hour before (79 against 49 mg/dL/h
+      at −30 min), mostly background (47).
+    - **Background persistence** (bg_acf.py; 15-min ICE means with no entry in the 3 h before): the mean after a
+      15-min ICE above +40 is the field's (63 / 56 / 49 / 52 against 61 / 56 / 51 / 53 at 15 / 30 / 60 / 90 min).
+      But the generated sd is 57.8 against 53.5, and autocorrelation at 15 / 30 min is 0.29 / 0.16 against 0.39 /
+      0.21: about 22 mg/dL/h of extra uncorrelated spread. Momentum and retrospective correction dose on that noise.
+    - Test arm sp0.9 (background-ICE draws shrunk ×0.9 toward the predicted mean, `BGICE_SPREAD`, probe_sp.sh), both
+      trainings. Keep only if the short-lag spread and autocorrelation move toward the field's, the high-third
+      automatic insulin and < 54 share fall, and change prediction stays within noise.
+
+182. **Shrinking the background-ICE draw ×0.9 brings the absolute level close to the field's but dulls the response to
+    a settings change: not kept; ×0.95 under test.** Arm sp0.9 against the base recipe (oc), both trainings, e pool,
+    333 scored edits (runs/2026-11-01-ice-stateabl/probe_sp.sh, `BGICE_SPREAD=0.9`):
+    - **Level, own settings, pre window** (field / oc trainings 0–1 / sp0.9 trainings 0–1): t<70 2.45 / 4.54, 4.16 /
+      3.63, 3.41; t<54 0.32 / 1.67, 1.44 / 1.19, 1.02; TIR 78.2 / 73.0, 73.0 / 76.7, 76.9; mean 141.4 / 145.3, 146.7 /
+      141.4, 142.3. Median per-person TIR level −2.0 / −0.9, against −4.1 to −6.0 across five oc trainings. The
+      largest level gain of any arm so far.
+    - **Background overshoots:** sd 47.8 / 47.0 (field 53.5, oc 57.8); autocorrelation at 15 min 0.48 / 0.50 (field
+      0.39, oc 0.29). Shrinking the draw 10 % cut the sd 17 %: fewer lows, fewer rescue swings. So ×0.9 is too far.
+    - **High-IOB lows:** < 54 share in the high-IOB third 0.51 / 0.46 (oc 0.57, field 0.27). Loop's automatic insulin
+      in the 3 h before crossing 70 is 4.6 / 4.7 U (oc 4.8, field 3.2). It moved only a little, so background noise is
+      a small part of the extra automatic insulin.
+    - **Change prediction** (more-insulin / less-insulin edits; field, oc mean ± sd over five trainings, sp0.9):
+      - mean −8.46 (−6.24 drift-removed) / −5.50 ± 0.53 / −4.79; +5.05 / +5.03 ± 0.28 / +4.43 (z −2.6);
+      - TIR +3.68 (+2.36) / +1.95 / +1.72; −1.24 / −1.87 / −1.80;
+      - t<70 +0.72 (+0.60) / +0.74 ± 0.10 / +0.51 (z −2.8); −0.85 / −0.71 / −0.52 (z +2.8);
+      - t<54 +0.14 / +0.31 / +0.17; −0.12 / −0.28 / −0.20. t<54 change moves to the field's.
+      - Per-edit correlation with the field: t<70 0.20 / 0.15 against 0.22–0.31 for oc; mean 0.41 / 0.36 against
+        0.39–0.48.
+      The generated person responds less to a settings change in both directions. With a quieter, more predictable
+      background, Loop absorbs more of the change. The less-insulin response falls short of the field's, where oc
+      matched it.
+    - **Verdict:** fails the keep bar (change prediction regresses beyond noise on the less side and in t<70
+      correlation), though it fixes most of the level gap. The overshoot in sd and autocorrelation says the field sits
+      between ×0.9 and ×1. Arm sp0.95 (both trainings, pinned to CPUs 4–15) tests whether half the shrink keeps most of
+      the level gain without losing the response.
+
+183. **Shrinking the background-ICE draw ×0.95 is kept: the background's spread and persistence match the field's, the
+    level gap narrows beyond training noise, and change prediction holds.** New base = oc with `BGICE_SPREAD=0.95`
+    (sp0.95). Both trainings, e pool, 334 scored edits (probe_sp.sh, wait_sp95.sh):
+    - **Background shape** (bg_acf.py; field / oc / sp0.95 trainings 0–1): sd 53.5 / 57.8 / 52.0, 51.0;
+      autocorrelation at 15 / 30 / 60 min 0.39 / 0.21 / 0.09 against oc 0.29 / 0.16 / 0.07 and 0.39, 0.41 / 0.21, 0.20 /
+      0.09, 0.10. The mean after a 15-min ICE above +40 is unchanged and still the field's.
+    - **Level, own settings, pre window** (field / oc 0–1 / sp0.95 0–1): t<70 2.45 / 4.54, 4.16 / 3.95, 3.67; t<54 0.32
+      / 1.67, 1.44 / 1.35, 1.17; TIR 78.2 / 73.0, 73.0 / 74.8, 75.3; mean 141.4 / 145.3, 146.7 / 143.9, 143.9. Median
+      per-person TIR against the field −3.6 / −2.6, outside the five oc trainings' −4.1 to −6.0. High-IOB third < 54
+      share 0.54 / 0.49 (oc 0.57 / 0.53, field 0.27).
+    - **Change prediction** (field, drift-removed in brackets where known / oc mean ± sd of five / sp0.95):
+      - mean, more insulin −8.53 (−6.24) / −5.62 ± 0.53 / −5.40; less +5.05 / +5.03 ± 0.28 / +4.74 (z −1.3);
+      - TIR +3.74 (+2.36) / +1.99 / +1.98; −1.24 / −1.87 / −1.91;
+      - t<70 +0.72 (+0.60) / +0.74 ± 0.10 / +0.58 (z −2.0); −0.85 / −0.71 ± 0.08 / −0.57 (z +2.0);
+      - t<54 +0.14 / +0.31 ± 0.04 / +0.22; −0.12 / −0.28 ± 0.04 / −0.23. Both closer to the field.
+      - Per-edit correlation with the field: TIR 0.23 / 0.28, t<70 0.25 / 0.24, mean 0.42 / 0.38, all inside oc's
+        range (0.23–0.32, 0.22–0.31, 0.39–0.48) bar mean training 1 at its edge.
+    - **Verdict:** kept. TIR change is unchanged. t<54 change and the level move toward the field beyond noise. t<70
+      change on more insulin moves to the drift-removed field (+0.58 against +0.60) but undershoots on less insulin by
+      the same amount (−0.57 against −0.85). Summed t<70 change error is unchanged, 0.28 against 0.30. The remaining
+      cost is a slightly dull less-insulin response (mean +4.74 against +5.05), within 1.3 sd.
+    - Lesson 182's ×0.9 overshot both shape statistics (sd 47, autocorrelation 0.49) and dulled the response further,
+      so the field sits near ×0.95. The level lows that remain (t<70 3.8 against 2.45) are not background noise. They
+      sit in the high-IOB third, where Loop's automatic insulin before crossing 70 is still 4.6 / 4.7 U against 3.1 (oc 4.8).
+
+184. **The ×0.95 background shrink does not hold on trainings 2–3: the level gain repeats, but the response to a
+    settings change dulls beyond noise, so lesson 183's keep is withdrawn and the base recipe (oc) stays the base.**
+    Trainings 2 and 3, e pool, 335 scored edits (probe_sp_oc.sh, wait_sp95b.sh):
+    - **Level, own settings, pre window** (field / oc 2–3 / sp0.95 2–3): t<70 2.45 / 4.37, 4.70 / 3.74, 4.00; t<54 0.32
+      / 1.51, 1.69 / 1.18, 1.29; TIR 78.2 / 74.3, 72.6 / 76.3, 74.4; mean 141.4 / 144.1, 146.3 / 142.1, 145.2. The same
+      gain as trainings 0–1 (t<70 about −0.6, TIR about +1.9). Median per-person TIR against the field −1.9 / −3.9.
+    - **Background shape:** sd 52.8 / 53.5 (field 53.5); autocorrelation at 15 / 30 / 60 min 0.35, 0.36 / 0.17, 0.18 /
+      0.06, 0.08 against the field's 0.39 / 0.21 / 0.09, slightly under where trainings 0–1 matched.
+    - **Change prediction** (field, drift-removed in brackets / oc mean ± sd of five / sp0.95 2–3):
+      - mean, more insulin −8.60 (−6.24) / −5.74 ± 0.56 / −4.84 (z +1.9); less +5.05 / +5.03 ± 0.28 / +4.62 (z −1.8);
+      - TIR +3.76 (+2.36) / +1.99 ± 0.19 / +1.62 (z −2.3); −1.24 / −1.87 ± 0.06 / −1.98 (z −2.4);
+      - t<70 +0.73 (+0.60) / +0.77 ± 0.09 / +0.63 (z −1.8); −0.85 / −0.71 ± 0.08 / −0.54 (z +2.5);
+      - t<54 +0.15 / +0.32 / +0.20; −0.12 / −0.28 / −0.20;
+      - per-edit correlation with the field: TIR 0.26 / 0.24, t<70 0.19 / 0.23, mean 0.41 / 0.39, at the low end of oc's
+        range.
+    - **Verdict:** not kept. Over four trainings every response measure except t<54 moves the same way, away from the
+      field: the generated person reacts less to more or less insulin. TIR and the less-insulin t<70 change lose about
+      2 sd on trainings 2–3. Two trainings were not enough to see it; lesson 183 read a 1–2 sd dulling as noise.
+      Change prediction is the use case, so the level gain does not pay for it.
+    - **What it says about the lows that remain:** in the field, the more-insulin edits add t<70 equal to about 29% of
+      the starting level (0.72 on 2.45). The generator adds about 16% under both recipes (0.74 on 4.4; 0.60 on 3.8).
+      The generator's surplus lows barely respond to insulin, and shrinking the background removes responsive and
+      unresponsive lows alike. The next fix should take out lows that do not move with insulin and leave the
+      insulin-driven ones.
+    - Watcher pitfall: level_lows.py names each run dir by its training (`rd[8:11]`), so a base and an arm of the same
+      training overwrite each other in one call. Run it once per dir.
+
+185. **Most generated low time does not move with a settings change: about 80 % falls at the same moments under both
+    settings. Those shared lows are the deep ones, entered through a sharp ICE drop. The drops themselves have the
+    field's size; the generator has more entries, recovers more slowly in the first minutes, and more of its entries
+    go below 54.** Base recipe (oc) training 0, e pool, scored edits (runs/2026-11-01-ice-stateabl/low_pair.py,
+    low_dip.py):
+    - **Pairing:** each edit's before-settings and after-settings rollouts share window and seed. Low time (< 70) is
+      split into shared (low in the other arm within ±15 min), only-before and only-after. More-insulin edits: low
+      minutes +19 %, of which shared stay level and only-after time almost doubles the only-before time (274 k against
+      144 k). Less-insulin: −15 %. Training 1 is the same (+15 %, −12 %).
+    - **Shared against unshared lows** (more-insulin edits, after arm): lowest glucose 52.6 against 59.4; least ICE
+      within 30 min of entry −72 against −62 mg/dL/h. The 2 h before is alike: background ICE 33.5 / 35.0, meal pulse
+      28.6 / 25.5, IOB 3.27 / 3.03 U, insulin activity 1.87 / 1.95 U/h, glucose 2 h before 120 / 122, night share 0.27
+      / 0.31. Compression dips are rare (comp below −5 in few entries) and do not explain them.
+    - **ICE drop at entry, field / generated / replay:** least ICE within 30 min, 10th / 25th / 50th / 75th percentile
+      −170 / −105 / −52 / −14 against −173 / −112 / −55 / −14 and −173 / −104 / −52 / −13. The size of the drops is
+      the field's. But the generator enters 70 about 30 % more often per run (9,613 entries over three seeds against
+      2,453), and more entries reach < 54 even without a sharp drop (0.32 against 0.17 where the least ICE stays above −100).
+    - **ICE just after entry** (low_ice.py): +5 min 36 against the field's 54 mg/dL/h (low IOB third 8 against 26, high
+      third 71 against 89); 75–90 min 61 / 53 against 74 / 71. By 15–30 min it is the field's. The generated rescue
+      starts about 5 min late and fades earlier.
+    - **Reading:** the excess lows are not the insulin-responsive kind. Removing background noise (lessons 182–184)
+      takes out lows that move with insulin and lows that do not, alike. The levers left are how often the person
+      drifts down to 70 and how fast the response starts once there. The share of lows that respond to insulin falls
+      with them: field t<70 rises 0.72 on 2.45 under more insulin (24 % drift-removed), the generator 0.74 on 4.4 (17 %).
+
+186. **Starting the low response at 75 instead of 70 changes nothing; not kept. Correction to lesson 176: the
+    generator enters lows about 30 % more often than the field, not as often.** Arm lk75 (frozen plant
+    `PLANT_LK_THR=75`, probe_lk.sh), trainings 0 and 1, e pool, 335 scored edits:
+    - **Change prediction** (field / oc mean ± sd of five / lk75): mean, more insulin −8.60 / −5.74 ± 0.56 / −5.91;
+      less +5.05 / +5.03 ± 0.28 / +5.04; TIR +3.76 / +1.99 ± 0.19 / +2.09, −1.24 / −1.87 ± 0.06 / −1.82; t<70 +0.73 /
+      +0.77 ± 0.09 / +0.76, −0.85 / −0.71 ± 0.08 / −0.71; t<54 +0.15 / +0.32 / +0.34, −0.12 / −0.28 / −0.29. Every z
+      within ±1. Per-edit correlation TIR 0.31 / 0.31, t<70 0.27 / 0.28, mean 0.49 / 0.42, oc's.
+    - **Level, own settings, pre window, training 0:** t<70 4.49 (oc 4.54), t<54 1.68 (1.67), TIR 72.9 (73.0), mean
+      145.8 (145.3). Training 1's level table was lost to a gamepc reboot; its median per-person TIR is oc's (−5.1).
+    - Moving the trigger 5 min earlier does not reach the depth, as lesson 177 found for a stronger kernel: the low
+      is set before the response starts.
+    - **Correction:** lesson 176 compared entry totals (generated 9,232–9,411 against field 2,390) as if per run, but
+      the generated total is over three seeds. Per run the generator enters < 70 about 3,100 times against the
+      field's 2,400, +30 % (lesson 185 has the same from low_dip.py: 9,613 / 3 against 2,453). The excess time below
+      70 is frequency as well as depth.
+
+187. **The extra entries below 70 are the generator's, not the harness's, and they start from glucose already under
+    120 with ICE pushing up.** Entries per person-day, pre window, own settings, clean rows, 2 h refractory (base
+    recipe (oc) training 0; low_rate.py in runs/2026-11-01-ice-stateabl/):
+
+    | | Field | Replay | Generated |
+    |---|---|---|---|
+    | All entries | 1.14 | 1.10 | 1.41 |
+    | IOB at entry, low / middle / high third (field cuts) | 0.38 / 0.39 / 0.38 | 0.34 / 0.38 / 0.38 | 0.50 / 0.41 / 0.50 |
+    | Glucose 60 min before < 90 / 90–120 / 120–160 / > 160 | 0.19 / 0.42 / 0.30 / 0.23 | 0.20 / 0.41 / 0.27 / 0.22 | 0.31 / 0.55 / 0.33 / 0.23 |
+    | Mean ICE 60–30 min before < 0 / 0–40 / 40–80 / > 80 | 0.21 / 0.38 / 0.26 / 0.30 | 0.17 / 0.36 / 0.26 / 0.31 | 0.20 / 0.45 / 0.34 / 0.42 |
+    | Night (22–6) / day | 0.32 / 0.83 | 0.29 / 0.81 | 0.40 / 1.01 |
+    | Share reaching < 54 | 0.22 | 0.29 | 0.34 |
+
+    - With the measured ICE the harness enters lows at the field's rate (1.10 against 1.14), so the +24 % is the
+      generator. Its share reaching < 54 adds to it: the replay's 0.29 is the harness, the rest the generator.
+    - The excess starts low and slow: all of it from glucose under 120 an hour before, none from above 120; none
+      where ICE was falling (< 0) an hour before, all where it was positive. The generated person drifts across 70
+      from the 80–120 range while counteraction is pushing up. Real people in that state mostly stay above.
+    - It is spread over night and day in proportion, and over both the low and high IOB thirds (not the middle).
+    - Next: compare time spent in 70–120 and the glucose and ICE course in it, field against generated, to see
+      whether the generated person spends longer there or crosses from it more often per hour spent.
+
+188. **The generated person does not spend longer near 70; it falls fast through 80–120 more often, and each fast fall
+    looks like a real one. Judged against the drift-removed field, lesson 184's background shrink is a trade, not a
+    loss.** Base recipe (oc) training 0, pre window, own settings (low_rate.py):
+    - **Hours a day in 70–80 / 80–90 / 90–100 / 100–120:** field 0.90 / 1.52 / 2.05 / 4.83, replay 0.86 / 1.39 / 1.90 /
+      4.55, generated 0.97 / 1.51 / 1.90 / 4.14. **Share of that time falling faster than 30 mg/dL/h:** field 0.22 /
+      0.22 / 0.23 / 0.25, replay the same, generated 0.26 / 0.26 / 0.28 / 0.30.
+    - **During fast falls in 80–120,** ICE now / 30 / 60 min before 21 / 46 / 56 field, 22 / 47 / 56 replay, 26 / 48 / 55
+      generated; insulin activity 1.37 / 1.34 / 1.30, 1.38 / 1.34 / 1.29, 1.41 / 1.36 / 1.29 U/h. The mechanism is the
+      field's: a counteraction that fades over the hour, with the insulin of the moment. The generator only has more of
+      these fades, which is the excess short-lag background spread of lesson 181.
+    - **Lesson 184 re-read against the field's own target.** The z-scores in 182–184 measure distance from the base
+      recipe, not from the field. Against the drift-removed field (lesson 175, its person-bootstrap se), error / se of
+      oc against sp0.95 (four-training mean): mean more 0.56 / 1.26, less 0.58 / 0.20; TIR more 0.69 / 1.04, less 0.34
+      / 0.48; t<70 more 1.06 / 0.03, less 0.47 / 0.57. Summed 3.70 against 3.58. The t<54 change, the largest relative
+      error, falls from 3.4× the field's to 2.3×. So the shrink trades a duller more-insulin response in mean and TIR
+      for better t<70 and t<54 change and level. Lesson 184 stands as not kept on the rule (response measures moved
+      beyond training noise), but the response error against the field did not grow overall.
+    - **Test arm spown:** shrink ×0.95 plus lesson 174's own-night iob_net baseline (`PLANT_BASE_IOB_OWN=1`), which
+      strengthened the response both ways by about as much as the shrink weakens it. All four trainings (0–3,
+      probe_spown.sh, 0 and 2 then 1 and 3 in sequence, CPUs 4–15). Kept if the level and t<54-change gains of the
+      shrink hold and the mean, TIR and t<70 change stay within the base recipe's training spread or move toward the
+      drift-removed field.
+
+189. **The background shrink ×0.95 combined with the own-night insulin-on-board baseline (spown) keeps the shrink's
+    gain in level lows and restores the change response in mean glucose, t<70, and TIR when insulin increases. It loses
+    the shrink's t<54-change gain, and it overstates the TIR loss when insulin decreases by about 0.1 point on all four
+    trainings. Not kept on the rule; the trade is put to Pete.**
+    Trainings 0–3, e pool, 333 scored edits (probe_spown.sh, score_spown.sh):
+    - **Level, own settings, pre window** (field / oc 0–3 / spown 0–3): t<70 2.45 / 4.54, 4.16, 4.37, 4.70 / 3.96, 3.66,
+      3.72, 4.07; t<54 0.32 / 1.67, 1.44, 1.51, 1.69 / 1.36, 1.18, 1.21, 1.37; median per-person TIR against the field
+      −6.0, −5.1, −4.1, −5.7 / −4.0, −3.2, −2.7, −4.2. These are the same gains as the shrink alone (lessons 183–184).
+    - **Change prediction** (field, drift-removed in brackets / oc mean ± sd of five / spown four-training mean, z
+      against oc's spread):
+      - mean glucose: more insulin −8.46 (−6.24) / −5.50 ± 0.53 / −5.51 (z 0.0); less +5.05 (+4.49) / +5.03 ± 0.28 /
+        +5.09 (z +0.3);
+      - TIR: more +3.68 (+2.36) / +1.95 ± 0.18 / +1.91 (z −0.4); less −1.24 (−1.67) / −1.87 ± 0.06 / −1.98 (z −3.0).
+        Per training −1.90, −2.01, −2.03, −1.99 against oc's −1.80 to −1.94;
+      - t<70: more +0.72 (+0.60) / +0.74 ± 0.10 / +0.73; less −0.85 (−0.64) / −0.71 ± 0.08 / −0.69;
+      - t<54: more +0.14 / +0.31 ± 0.04 / +0.29; less −0.12 / −0.28 ± 0.04 / −0.30. The shrink alone gave +0.20 / −0.20.
+        The own-night baseline gives back all of that gain;
+      - per-edit correlation with the field: TIR 0.23–0.27, t<70 0.24–0.31, mean 0.38–0.46, all inside oc's range.
+    - **Against the drift-removed field,** error / se summed over mean, TIR, and t<70 in both directions (same 333 edits):
+      oc 3.86, spown 3.97. Change prediction is unchanged within noise.
+    - **Verdict:** not kept on the bar set in lesson 188. The level gain holds. The t<54-change gain does not. The TIR
+      change when insulin decreases moves away from the field: 0.11 point, beyond oc's training spread of 0.06 but 0.2
+      of the field's se. This is the first arm that lowers level lows on four trainings without dulling the response in
+      mean glucose, TIR when insulin increases, or t<70. Whether a realism gain in level that leaves change prediction
+      the same is worth keeping is a question of what the generator is for, so it goes to Pete.
+    - The own-night baseline strengthens every response, the t<54 one included. So it cannot both offset the shrink's
+      dulling and keep the shrink's t<54 gain. A fix aimed at the fast-fall excess of lesson 188 has to act on the
+      short-lag spread alone, not on the whole background.
+
+190. **A fifth training confirms lesson 189: the background shrink plus own-night baseline (spown) overstates the TIR loss
+    when insulin decreases on every training, so on the rule it is not kept.** Training 4, e pool, 333 edits, five
+    trainings of spown against the base recipe's (oc) five (score_spown5.sh):
+    - TIR change, less insulin: spown −1.90 / −2.01 / −2.03 / −1.99 / −1.95 against oc −1.80 to −1.94 (field −1.24,
+      drift-removed −1.67); z −3.0 unchanged. Every other change measure is inside oc's spread: mean −5.63 / +5.08, TIR
+      more +1.96, t<70 +0.74 / −0.68, t<54 +0.28 / −0.28 (|z| ≤ 0.8).
+    - Error / se against the drift-removed field, summed over mean, TIR and t<70 in both directions: oc 3.86, spown 3.74.
+    - Level, training 4: t<70 3.62, t<54 1.07, TIR 75.2; median per-person TIR against the field −3.5 (oc4 −5.2).
+    - So the trade stands as lesson 189 put it: level lows closer to the field on five trainings out of five, change
+      prediction unchanged against the field, one change measure 0.1 point further from it. Pete's call.
+
+191. **New base recipe (Pete, 2026-11-08): the base recipe (oc) with the background draw narrowed ×0.95
+    (`BGICE_SPREAD=0.95`) and the own-night insulin-on-board baseline (`PLANT_BASE_IOB_OWN=1`).** Adopted on lessons
+    189–190. Low time is closer to the field on all five trainings; change prediction against the drift-removed field is
+    unchanged (3.74 against 3.86). The cost is that it overstates the TIR loss on less-insulin edits by 0.1 point.
+    Its five trainings are runs_v32oc{0-4}TcB2FGUCGLBGGSKaLKELsp0.95own_v32st_noslow_e; later arms are built on it and
+    scored against those five. Probes already running on the old base (the announcement and clock tests of lessons
+    192 on) are paired within it, and any fix they keep is re-checked on the new base before it is frozen for frontier.
+
+192. **Per-edit skill is real but modest, and replay ranks edits better than the generator on time below 70 and mean
+    glucose. The generator's lead is size, not ranking.** e pool, 333–337 edits, five trainings averaged, predictions
+    from the pre-edit window alone (score_change.py `SC_WINS=pre`; peredit.py, field_rtm2p.py in
+    runs/2026-11-01-ice-stateabl/). Pearson r of predicted against field change, drift removed (lesson 175), 90% bootstrap:
+    | | TIR | t<70 | mean |
+    |---|---|---|---|
+    | New base (lesson 191) | 0.30 [0.21, 0.39] | 0.27 [0.14, 0.38] | 0.39 [0.30, 0.52] |
+    | Old base (oc) | 0.33 [0.24, 0.42] | 0.20 [0.07, 0.33] | 0.40 [0.30, 0.52] |
+    | Replay | 0.30 [0.20, 0.39] | 0.38 [0.25, 0.50] | 0.47 [0.40, 0.54] |
+    - Removing the drift barely moves r, so the skill is not regression to the mean lining up with edit direction.
+    - Within one direction the generator's r drops: TIR 0.17 (more) / 0.22 (less), t<70 0.17 / 0.04, mean 0.20 / 0.22.
+      Replay holds t<70 at 0.27 / 0.42 and mean at 0.36 / 0.17. The generator knows the size of a type of change; it ranks
+      edits of the same type less well than replay does, most of all on the low side.
+    - Averaging in the post-edit window (the scorer's default) changes nothing material: replay's lead is not from seeing
+      the future.
+    - The "noise ceiling" from real-edit against pseudo-edit spread (TIR 7.49 against 7.07, so r ≤ 0.33; t<70 0.34; mean
+      0.45) is not a ceiling: replay's mean r exceeds it. Pseudo-edit change is not a clean stand-in for the noise at a
+      real edit, so it cannot bound skill. Lesson 139's "near the noise ceiling" reading is withdrawn.
+    - What this sets as a target: per-edit ranking within a direction on t<70 and mean, where replay is ahead while
+      overstating size about 2×. The generator's person reacts to the new settings; replay keeps the old disturbance. Why
+      the frozen disturbance ranks better is the next question.
+
+193. **Feeding a dropped carb entry back to the person as eaten (PLANT_SHADOW_ENTRY=1) brings back only a quarter of
+    the background food lost when entries are switched off, and costs another 3.8 TIR points.** oc0, e pool, pre-edit
+    window, own settings, 1,023 runs per arm (runs/2026-11-07-ice-habit/ann_parts.py). With ANNOUNCE=0 each entry the
+    person would have made is dropped from Loop; under the shadow arm the person still counts it as food in their own
+    inputs. Medians per run:
+    | | entries on | entries off | off + shadow |
+    |---|---|---|---|
+    | ICE per day | 1699 | 1404 | 1471 |
+    | meal-pulse ICE per day | 723 | 792 | 689 |
+    | background after a meal | 42.5 | 21.2 | 31.9 |
+    | meals per day | 6.6 | 7.2 | 6.5 |
+    | mean glucose | 146 | 155 | 163 |
+    | TIR | 72.7 | 68.9 | 65.1 |
+    | t<70 | 3.6 | 2.3 | 1.5 |
+    - With entries off, the person draws more and larger meal pulses (7.2 a day), which hides part of the background loss.
+      The shadow puts the meal count and pulse size back to the entries-on level and recovers half of the after-meal
+      background, but the total stays 228 mg/dL·day short of entries-on.
+    - Same-clock habit of the background (sk_rest) stays at 0.13 against 0.25 with entries on: the entry was carrying the
+      daily rhythm, and the shadow doesn't bring it back.
+    - Which no-entry TIR is right (−3.8 or −7.6 against entries on) cannot be read off these runs: no-entry candidates
+      need a real-data anchor (days or people with few entries, matched on intake) before the shadow is frozen for
+      frontier. Kept off by default until then.
+
+194. **A per-person clock on meal-start timing alone halves the habit-predictability gap without new lows; the clock's
+    background and meal-size parts add lows and are dropped.** oc0, e pool, pre-edit window, own settings, 220 rollouts
+    paired with the same people's real days (runs/2026-11-07-ice-habit/build_clock.py, meal_eval.py; frontier's
+    meal_stats detector). Simulated minus own real days, mean ± bootstrap se:
+    | | base | full clock | meal timing only |
+    |---|---|---|---|
+    | habit_skill | −0.103 ± 0.013 | −0.085 ± 0.015 | −0.051 ± 0.013 |
+    | habitual_excess | −0.104 | −0.091 | −0.100 |
+    | meals per day | +0.77 | +0.65 | +0.64 |
+    | meal_jitter_min | +7.5 | +6.2 | +7.1 |
+    | level t<70 / TIR | 3.61 / 75.0 | 4.26 / 73.6 | 3.32 / 74.8 |
+    - These clocks were fitted on all of each person's real days, the scored days included. A refit leaving the scored
+      days out (`HELDOUT=1 MEAL_ONLY=1`, on the new base for trainings 0 and 1) agrees with the in-sample offsets at
+      r 0.86; its runs are the test that decides it.
+    - The meal clock moves the average daily profile, not the day-to-day repetition: habitual_excess (habit against a
+      clock-shuffled null) is unchanged. The remaining habit gap needs meal times that follow the person's own previous
+      days, which a fixed profile can't give.
+    - Showing the person's model the meal bolus that a dropped entry would have carried (PLANT_SHADOW_BOLUS=1, not
+      delivered) changes nothing beside lesson 193's shadow entry (ICE 1480 against 1471 per day, TIR 65.1 both). The
+      missing bolus input is not why no-entry food stays short.
+
+195. **Fitted on held-out days, the meal-timing clock closes a sixth of the habit gap, not half: most of lesson 194's
+    gain was in-sample fit. Not added to the base.** New base (lesson 191), trainings 0 and 1, pre-edit window, own
+    settings, 220 rollouts; clock refitted with each person's scored days left out (build_clock.py `HELDOUT=1
+    MEAL_ONLY=1`, clock_ho_meal_s{0,1}.json; probe_spck.sh). Simulated minus own real days:
+    | | training 0: base → clock | training 1: base → clock |
+    |---|---|---|
+    | habit_skill | −0.076 → −0.064 (se 0.013) | −0.070 → −0.057 |
+    | habitual_excess | −0.090 → −0.085 | −0.095 → −0.091 |
+    | meal_jitter_min | +8.0 → +6.5 | +8.7 → +8.0 |
+    | level t<70 / TIR | 2.90 / 76.3 → 2.78 / 76.1 | 2.48 / 76.1 → 2.60 / 76.5 |
+    - Same sign on both trainings, no lows cost, but small, and it moves the average daily profile only. The new base is
+      already nearer the field on habit than oc was (−0.076 against −0.103), and its meal count is close (+0.1 to +0.2 a
+      day against +0.8).
+    - What's left is repetition: habitual_excess, habit against a clock-shuffled null, is a third of the field's on every
+      arm. Closing it needs meal starts that follow the person's own previous days (a model-side memory), not a fixed
+      profile. Recorded as the meal-rhythm target; change prediction (lesson 192) stays first.
+
+196. **The no-entry background drop is food tied to carb entries, plus a glucose push, both multiplied about fourfold
+    by the model's own persistence. It is not a response to insulin.** oc0, first 60 e edits, pre window, inputs logged
+    every step (PLANT_XLOG=1), 177 matched run pairs; the network teacher-forced day by day as the plant runs it (24 h
+    re-warm), one input group at a time taken from the entries-on run (runs/2026-11-07-ice-habit/swap_inputs.py).
+    Share of the background gap each group closes (off with on's group / on with off's group):
+    | group | entries off (gap 395/day) | shadow entry (gap 216/day) |
+    |---|---|---|
+    | own recent background (bgice_ema, bgice) | 77% / 75% | 80% / 73% |
+    | entry inputs (carbs, since_entry, unbolused, entered_unabsorbed) | 10% / 15% | −6% / −6% |
+    | glucose (bg, trend, forecast, low flags) | 7% / 1% | 23% / 11% |
+    | net IOB, bolus, meal | ≤ 3% each | ≤ 7% each |
+    - Per run, the ICE drop with entries off is 95% of the withheld insulin's nominal effect (ISF × −5.6 U/day, r 0.81),
+      but that is coincidence: people with more entries lose both more insulin and more entry-tied food. The net-IOB input
+      carries almost none of it.
+    - With the shadow entry, the entry inputs are restored, and what's left is higher glucose (163 against 146) lowering
+      the background, amplified by persistence. Whether that is right depends on the real glucose effect on background
+      ICE at matched state, which is not yet measured. The fourfold multiplier is how much the model leans on its own
+      recent background, not proof that its persistence is wrong: lesson 183 found background persistence at the
+      field's under the ×0.95 shrink. Whether it explains the day-level spread excess (bg_day_sd +0.9 to +1.8, lesson
+      195) is untested.
+
+197. **The generator's per-edit misses track its own level miss in the pre-edit window. Knowing the person's real
+    recent level would lift within-direction ranking on TIR and mean by about 0.1 r.** New base, five trainings, pre
+    window, drift removed (runs/2026-11-01-ice-stateabl/peredit_why.py, peredit_lvl.py, blend.py).
+    - Residual of the field change after the generator's prediction correlates with the generator's level miss (arm with
+      own settings minus field TIR, same pre window): TIR +0.30 (more) / +0.34 (less), mean −0.35 / −0.27, t<70 ~0. A
+      person generated too well controlled gains too little from more insulin and loses too little from less.
+    - The generator with its level miss as a second predictor, cross-fitted by person (5 folds): TIR 0.17 → 0.27 (more)
+      and 0.22 → 0.35 (less), mean 0.20 → 0.29 and 0.22 → 0.28. The pre-window field level is known before the edit, so
+      this is usable information, not a peek.
+    - The miss is partly a person trait (r 0.57 with the same person's miss at their other edits, 134 edits), but the
+      other-edit miss does not help as a predictor: the window's own level is what counts.
+    - Blending replay and generator gains little (50/50: TIR 0.34, t<70 0.37, mean 0.47 against replay 0.30 / 0.38 /
+      0.47): on t<70 and mean, replay's ranking already holds most of what the generator adds.
+    - Shifting the level to the pre-window field was already tried (lesson 144: level right, change prediction no
+      better, lows up). So the level miss marks the edits the generator gets wrong rather than causing them; read as a
+      regression term, it is a calibration of the prediction, not a plant fix. What both point at is the generated
+      person's glucose spread and response at their real operating point, the same fault lessons 134 and 143 found.
+
+198. **Background ICE by glucose matches the field up to 220 mg/dL and collapses above 260.** Same people and pre-edit
+    windows, new base training 0, entries on, seed 0; away from meals (outside detected meal events plus 2 h, no entry in
+    the 3 h before); per person, ICE minus the person's own mean, median over people (runs/2026-11-07-ice-habit/
+    bg_by_glucose.py). Both sources carry the same confound (food raises glucose), so the comparison is like for like:
+    | glucose | <80 | 80–100 | 100–120 | 140–160 | 180–220 | 220–260 | ≥260 |
+    |---|---|---|---|---|---|---|---|
+    | real (250) | −14.5 | −8.9 | −4.0 | +8.1 | +14.4 | +19.7 | +33.6 |
+    | generated (301) | −14.7 | −8.4 | −2.5 | +7.0 | +13.9 | +14.6 | +0.1 |
+    - Per-person slope from 90–130 to 180–260, per 100 mg/dL: real +24.7 (IQR 10.8–44.7), generated +22.2 (6.8–36.8).
+    - Above 260 the generated person's background is ~33 mg/dL/h below a real person's at the same glucose. Not the
+      plant's add-ons: the ns arm (oc0 with calib_bg_band zeroed and the low/high kernels removed, 276 people) reads
+      +15.6 / +12.2 / +6.2 in the top three bands, the same collapse.
+    - Not the network fed real history either: teacher-forced on 60 trained donors' held-out tails
+      (runs/2026-11-01-ice-stateabl/calib_glucose.py), the background head's mean error is −0.4 to −2.6 mg/dL/h in every
+      band, −2.4 at ≥260 (real 51.9, predicted 53.1). The collapse exists only in closed loop. The generated person
+      reaches 260+ by a different route than the field, through their own generated history, with less food behind the
+      high. Generated highs then fall back faster than real ones, the high-side twin of lesson 188's fast falls through
+      80–120.
+    - For lessons 193 and 196: the glucose channel that lowers the shadow-entry background is right in the 140–220 range
+      where most of that arm's time sits. So the shadow arm's extra TIR loss is not a glucose artifact there, and above
+      260 the generator understates the background, if anything.
+
+199. **The generator's weak low-side ranking is its per-person low exposure, not its response: it gives lows to the
+    wrong people.** New base, e pool, pre window, drift removed (runs/2026-11-01-ice-stateabl/peredit_noise.py,
+    pre_lows.py, spread_sens.py).
+    - Not simulation noise: r of the average over k of the five trainings rises only 0.27 → 0.30 (TIR), 0.24 → 0.27
+      (t<70), 0.37 → 0.39 (mean) from k = 1 to 5; training-to-training r 0.72–0.77, so infinitely many trainings would
+      reach 0.31 / 0.28 / 0.43.
+    - The field's t<70 change on less-insulin edits follows the person's pre-window t<70: r −0.53 (136 edits); more
+      lows, more to lose. On more-insulin edits, −0.09.
+    - The generator's own logic is right: its predicted t<70 change on less-insulin edits follows its own pre-window
+      t<70 at r −0.67 (replay −0.62). But its pre-window t<70 tracks the field's at only r 0.39 per edit, 0.43 per
+      person (replay 0.77), so its predicted change carries none of the field's signal (r with the field change 0.00).
+    - A uniform spread change does not fix who has lows: person-level r with field t<70 is 0.45 / 0.46 / 0.48 at
+      background spread ×0.9 / ×0.95 / ×1.0 (oc0). Spread moves a person's lows by a median 8.5 points of t<70 per
+      unit (IQR 2.8–14.8). The generator's people have more lows than the field (median 3.2 against 1.9) and less TIR
+      (73.9 against 80.1) in the same windows.
+    - Under test: a per-person spread fitted so each person's generated pre-window t<70 matches the field's
+      (build_ps.py, calib_bg_spread_person in a copy of the checkpoint, probe_ps.sh, pre window both settings).
+200. **A per-person spread fitted to each person's lows fixes who has lows and the low-side ranking, but costs the
+    more-insulin ranking: the generator's lows are wrong apart from its highs, so one spread number cannot fit both.**
+    Training 0, e pool, 337 edits, pre window, drift removed; spread s = 0.95 + (field − generated pre-window t<70) /
+    slope, clipped to [0.6, 1.2] (83 of 265 people at a clip; median 0.85) (runs/2026-11-01-ice-stateabl/build_ps.py,
+    probe_ps.sh, ps_eval.py, ps_split.py).
+    - Who has lows: person-level r with field t<70 0.47 → 0.69 (log scale 0.49 → 0.71); median t<70 3.17 → 3.51
+      (field 1.9), TIR 73.9 → 74.9 (field 80.1).
+    - Per-edit r, base → per-person spread (90% of the difference), replay beside it: t<70 on less-insulin edits
+      0.10 → 0.32 (+0.07 to +0.34; replay 0.42), TIR on less-insulin 0.15 → 0.25 (+0.01 to +0.19). On more-insulin
+      edits TIR 0.13 → 0.02 (−0.27 to +0.04) and mean 0.29 → 0.17 (−0.20 to −0.01); mean over all 0.45 → 0.40.
+    - Not leakage from a person's other edits: on the 203 edits of single-edit people, t<70 on less-insulin edits goes
+      0.10 → 0.40 (+0.11 to +0.49).
+    - The cost comes from the 134 people whose spread was narrowed. Their generated time below 70 falls only 4.8 → 3.7
+      (field 1.4) while time above 180 falls 20.6 → 15.5, past the field's 17.1, and their predicted TIR gain from more
+      insulin drops to +0.6 against the field's +2.4. The 79 widened people match on lows (1.7 → 4.0, field 3.1) but
+      their highs, already too many, rise (24.8 → 27.4, field 15.3).
+    - Not kept. The low side needs its own per-person lever. Under test: the closed-loop low-response kernel
+      (calib_low_kernel, a lift for about an hour after each drop below 70) at strength ×2 and with its trigger moved to
+      80 (probe_lk.sh, training 0), to measure how each moves each person's lows, then a two-number fit per person:
+      spread to the highs, low response to the lows.
+201. **Real days show no distinct meal-timing types, only a weak weekday/weekend difference, which the generator lacks.**
+    Meals from meal_stats.events on ICE (same detector both sources); per day a load-weighted onset density on the 24-h
+    circle; two-group clustering share of variance against "blended" days (each day keeps its meal count, onsets resampled
+    from the person's pooled meals) (runs/2026-11-08-ice-daytypes/day_types.py, e pool, base arm training 0).
+    - Distinct types: none beyond the blended null. Excess −0.029 ± 0.006 real, −0.023 ± 0.005 generated (163 two-week
+      windows, 133 people); on full real records (263 people, median 68 days) 2% of people beat the null at p < 0.05,
+      below the 5% expected by chance.
+    - Weekday vs weekend: real same-kind day pairs are more alike by 0.021 ± 0.008 cosine (full records 0.026; 21% of
+      people above 0.05); generated 0.000 ± 0.004, although the network is fed the weekday.
+    - Day-to-day persistence, weekday held: real 0.011 ± 0.009, generated −0.003 ± 0.006; none in either.
+    - Person-level agreement real vs generated is near zero on all three (−0.12, 0.14, 0.05).
+    Limits: the ICE detector is noisy, two weeks is short, and rare regimes (travel) would not show as a second type. Day
+    types are not worth building on this evidence; the weekday difference is a small, specific gap.
+202. **The low-response kernel cannot set a person's lows; the per-person anticipatory defense is collapsed to one
+    person.** Training 0, e pool, own settings, pre window (runs/2026-11-01-ice-stateabl/probe_lk.sh, lk_sens.py).
+    - Low kernel ×2 cuts a person's time below 70 by a median 0.25 points (IQR 0.06–0.61), about a tenth; triggering
+      it below 80 instead of 70 moves 0.08. Person-level r with field lows stays 0.49–0.50. The field gap is about
+      1.3 points (generated median 3.17, field 1.90). Lows are set by how often a person approaches one, not by recovery
+      once below 70.
+    - The network's anticipatory defense (v3m13: a ramp on background ICE keyed to projected glucose, with a per-person
+      onset and strength) has both per-person rows at zero in every person (10th–90th percentile within ±0.01): the
+      prior collapsed them, so every generated person defends identically, against the field's personal onset
+      (lesson 69, memory "low response is a personal trait").
+    - Under test: the defense moved for everyone, onset 20 mg/dL earlier and strength ×2 (build_def.py, probe_def.sh),
+      to measure how each moves each person's lows and highs before a per-person fit.
+    - Result of the defense arms (def_sens.py): strength ×2 cuts a person's lows by a median 0.89 points (IQR 0.40–1.90;
+      median 3.17 → 1.92, field 1.90) and adds 2.6 points above 180; onset 20 mg/dL earlier cuts 0.63 and adds 1.5.
+      Spread moves both the same way (per +0.1: lows +0.85, highs +2.4). The defense trades lows for highs and the
+      spread moves them together, so the two set a person's lows and highs separately. Under test: both fitted per
+      person to the field's pre-window lows and highs (build_psd.py: spread median 0.83, defense ×0.94 median, IQR
+      ×0.25–×2.97, 121 of 265 at a limit; probe_psd.sh, training 0).
+203. **Fitting spread and defense strength per person sets the levels and the low-side ranking but makes the generator
+    resist insulin: the defense is triggered by insulin on board.** Training 0, e pool, pre window, drift removed
+    (runs/2026-11-01-ice-stateabl/build_psd.py, probe_psd.sh, psd_post.sh).
+    - Levels: TIR level error median |.| 7.6 → 4.4; median lows 3.17 → 2.73 (field 1.90), highs 21.7 → 20.1 (field
+      17.0); person-level r with field lows 0.49 → 0.66.
+    - Per-edit r, base → fitted (90% of the difference): t<70 on less-insulin edits 0.10 → 0.33 (+0.07 to +0.36; single-
+      edit people 0.10 → 0.35); TIR within noise everywhere; mean 0.45 → 0.27 (−0.27 to −0.11), more-insulin mean 0.29 →
+      0.11 (−0.29 to −0.05).
+    - The pooled response breaks: on more-insulin edits the predicted mean-glucose change shrinks from −6.30 (base) to
+      −3.39 against the field's drift-removed −6.24, and the TIR gain from +2.20 to +1.13 (field +2.36). The defense acts
+      when glucose minus insulin on board points low, so extra insulin sets it off and it cancels part of the insulin;
+      at the strengths the fit asked for (121 of 265 people at ×0.25 or ×4) it is a resistance. Spread alone (lesson 200)
+      shrank the same change less (−5.09).
+    - Not kept. Under test: a low-side spread, an extra factor on the background draw's glucose-lowering deviations only
+      (BGICE_SPREAD_LO, calib_bg_spread_lo_person in plant_v3), which trims the low tail without reacting to insulin on
+      board; ×0.8 for everyone first (probe_slo.sh, slo_post.sh), to measure its effect on lows, highs and the pooled
+      response before a per-person fit with the spread.
+204. **A low-side spread cuts lows without the defense's resistance, but alone it raises highs and overstates the
+    response to insulin.** Training 0, e pool, pre window, drift removed: the background draw's glucose-lowering
+    deviations ×0.8 for everyone on top of the base (runs/2026-11-01-ice-stateabl/probe_slo.sh, slo_post.sh, slo_sens.py).
+    - Levels: median lows 3.17 → 1.17 (field 1.90), highs 21.7 → 30.6 (field 17.0); TIR level error median −4.0 → −8.1.
+      Per person it cuts lows a median 1.70 points (IQR 0.86–2.92) and adds 6.9 above 180 (IQR 3.3–11.8): per unit it
+      moves highs about four times as hard as lows, against the spread, which moves them the same way. The two are
+      well conditioned for a per-person fit.
+    - The response grows instead of shrinking: on more-insulin edits the predicted mean-glucose change is −14.3 against
+      the field's drift-removed −6.24 (base −6.30), and the TIR gain +4.03 (field +2.36). The cause is the level: the
+      generated people run higher, so the controller and the edit act on more time above range. The defense (lesson
+      203) damps the response and this lever amplifies it, so the response tracks how high the person runs, not the lever.
+    - Per-edit r, base → arm: t<70 0.23 → 0.11 (−0.17 to −0.07), more-insulin t<70 0.08 → −0.08; mean 0.45 → 0.26; TIR
+      0.25 → 0.30 (0.00 to +0.11).
+    - Not kept as a uniform factor. Under test: spread and low-side spread fitted per person to the field's pre-window
+      lows and highs (build_pss.py: spread median 0.83, IQR 0.69–0.93; low-side median 1.01, IQR 0.84–1.20; 79 values
+      at a limit; linear prediction lows 2.05, highs 18.6), which brings the level back, to see whether the response
+      returns to the field's with it (probe_pss.sh, pss_post.sh, training 0).
+205. **Fitting spread and low-side spread per person sets the levels and keeps the response to insulin: the first fit
+    that does both.** Training 0, e pool, pre window, drift removed (runs/2026-11-01-ice-stateabl/build_pss.py,
+    probe_pss.sh, pss_post.sh, pss_sens.py).
+    - Levels: TIR level error median |.| 7.6 → 4.5; median lows 3.17 → 2.92 (field 1.90; the linear step predicted
+      2.05, so lows respond less than linearly to the cut), highs 21.7 → 18.4 (field 17.0); person-level r with field
+      lows 0.49 → 0.80 (spread + defense: 0.66).
+    - Pooled response: mean-glucose change on more-insulin edits −6.49 (field drift-removed −6.24, base −6.30), on
+      less-insulin edits +4.41 (field +4.49, base +5.25). TIR gain on more-insulin edits +1.78 (field +2.36, base +2.20);
+      t<70 change unchanged from the base (+0.87 / −0.77 against the field's +0.60 / −0.64).
+    - Per-edit r, base → fitted (90% of the difference): t<70 on less-insulin edits 0.10 → 0.33 (+0.07 to +0.36); TIR on
+      more-insulin edits 0.13 → 0.30 (0.00 to +0.34); TIR on less-insulin edits 0.15 → 0.04 (−0.23 to +0.02); mean 0.45
+      → 0.32 (−0.17 to −0.03), its loss on less-insulin edits (0.21 → 0.07). TIR and t<70 over all edits within noise.
+    - Under test: the same fit on training 1 (its own base levels, training 0's per-person effects), and a second
+      linear step on training 0 from the fitted point (pss2: spread median 0.72, 98 of 265 at the 0.6 limit), to see
+      whether closing the remaining lows gap helps the ranking.
+    - Training 1 repeats it (90% of the difference): t<70 on less-insulin edits 0.11 → 0.33 (+0.06 to +0.37), TIR on
+      more-insulin edits 0.05 → 0.27 (+0.09 to +0.36); mean on less-insulin edits 0.26 → 0.01 (−0.37 to −0.11), TIR on
+      less-insulin edits 0.27 → 0.16 (−0.23 to +0.01). Pooled mean change −5.51 / +5.96 (field −6.24 / +4.49).
+    - The second step (pss2) is worse on every ranking and doubles the more-insulin response (−10.2): dropped.
+    - The cost sits with people fitted to a low-side factor below 0.9 (pss_split.py): when they cut insulin the field's
+      mean glucose barely moves (−0.4 and −1.5 drift-removed, n 40 and 29), but the fit predicts +7.1 and +13.9 (base
+      +5.5, +5.3). With the glucose-lowering swings trimmed, nothing offsets the insulin removed. Under test: the
+      low-side factor floored at 0.9, spread refit by least squares where floored (pssq9, 88 and 73 people), trainings 0
+      and 1.
+    - Floor at 0.9 (pssq9), trainings 0 / 1, base → floored (90% of the difference): t<70 on less-insulin edits 0.10 →
+      0.30 (+0.06 to +0.32) / 0.11 → 0.28 (−0.02 to +0.33); TIR on more-insulin edits 0.13 → 0.24 / 0.05 → 0.21 (+0.05 to
+      +0.28); mean over all edits back within noise (0.45 → 0.40, 0.39 → 0.34); still lost on less-insulin edits: mean
+      0.21 → 0.09 (−0.23 to −0.02) / 0.26 → 0.11 (−0.25 to −0.06), TIR 0.15 → 0.06 / 0.27 → 0.14 (−0.26 to −0.02).
+      Pooled mean change −5.39 / +4.03 and −5.29 / +4.24 (field −6.24 / +4.49); TIR level error |.| 4.5 / 5.4 (base 7.6
+      / 6.9). Under test on trainings 2 and 3.
+    - Trainings 2 / 3 (pssq9), base → floored: t<70 on less-insulin edits −0.03 → 0.27 (+0.10 to +0.45) / −0.06 → 0.33
+      (+0.20 to +0.58); t<70 over all edits 0.22 → 0.29 / 0.22 → 0.36 (+0.05 to +0.22); TIR on less-insulin edits 0.21 →
+      0.02 (−0.31 to −0.03) / 0.20 → 0.08 (−0.20 to −0.03); TIR on more-insulin edits +0.05 / +0.10 (inside noise); mean
+      within noise. The pooled response to added insulin is dulled on these two: mean change −4.09 / −3.96 against base
+      −5.71 / −5.95 and field −6.24; TIR gain +1.24 / +0.99 against base +1.88 / +1.72 and field +2.36. Level error |.|
+      4.9 / 5.0 (base 6.9 / 7.6).
+    - Four trainings, then: the low-side change ranking on less-insulin edits gains +0.20, +0.17, +0.30, +0.39 (beyond
+      noise on three) and level error falls on all four; the TIR ranking on less-insulin edits loses 0.09, 0.13, 0.19,
+      0.12 (beyond noise on three), and on two trainings the response to added insulin is a third too small. Not kept
+      on the rule; the trade is put to Pete. Training 4 under test to complete the five.
+    - Training 4 (pssq9): t<70 on less-insulin edits 0.05 → 0.38 (+0.08 to +0.55); but TIR over all edits 0.33 → 0.20
+      (−0.19 to −0.07) and on more-insulin edits 0.30 → 0.14 (−0.27 to −0.05), where trainings 0–3 gained; mean within
+      noise; pooled mean change −7.88 / +4.63 (base −8.76 / +5.16, field −6.24 / +4.49); level error |.| 5.1 (base 6.8).
+      Over five trainings: low-side ranking on less-insulin edits +0.20 to +0.39 on all five (beyond noise on four),
+      level error lower on all five, TIR ranking lower somewhere on four of five (all edits −0.01, 0.00, −0.07, −0.05,
+      −0.13). Not kept on the rule; with Pete.
+    - Spread rescaled to the base median 0.95, between-person differences kept (pssq9r, trainings 2 / 4): t<70 on
+      less-insulin edits still gains (−0.03 → 0.29, 0.05 → 0.43), but TIR on less-insulin edits still loses (0.21 →
+      −0.02, 0.16 → 0.03, both beyond noise), TIR over all edits on training 4 0.33 → 0.23 (−0.16 to −0.04), the t<54
+      change inflates to ±0.47–0.53 (field ±0.09–0.12, base ±0.20–0.28), and half the level gain goes (|.| 5.5 / 5.8).
+      So the narrowed median spread is not the cost; the TIR loss is the per-person low-side fit's own.
+206. **Why the per-person low-side fit costs the TIR ranking: it sets each person's response with the wrong sign.**
+    In the field (pss_split.py, lesson 205) the people whose real lows exceed the generator's (fitted low-side factor >
+    1.1) lose the most TIR when they cut insulin (−3.4 / −3.6 drift-removed) and the people with fewer real lows (< 0.9)
+    lose none (+0.5); the fit predicts −0.3 / −1.2 and −2.4 / −2.3, the reverse. More glucose-lowering background swings
+    stand in for the lows but make the person respond less to the insulin removed. A person who is more sensitive to
+    insulin than the population rule (ISF from TDD) would have both: more lows and a larger response. Under test: the
+    plant's existing insulin-response gain (PATIENT_INSULIN_GAIN, insulin away from the person's typical rate TDD/24 acts
+    at the gain; lesson 52 tried it on levels only), ×0.8 and ×1.25 for everyone on training 0 (probe_ig.sh, ig_post.sh,
+    ig_sens.py), to measure its effect on each person's lows, highs and response before a per-person fit.
+    - Result, training 0, for everyone (base → gain ×0.8 / ×1.25; 90% of the ×1.25 difference): per-edit r TIR 0.25 →
+      0.21 / 0.30 (+0.01 to +0.10), mean 0.45 → 0.38 / 0.50 (+0.02 to +0.08), more-insulin mean 0.29 → 0.22 / 0.38 (+0.03
+      to +0.17); t<70 0.23 → 0.20 / 0.19 (inside noise), more-insulin t<70 0.08 → −0.02. Pooled change, more insulin:
+      mean −6.30 → −5.16 / −8.04 (field drift-removed −6.24, raw −8.47), TIR +2.20 → +1.65 / +3.17 (+2.36, raw +3.73);
+      less: mean +5.25 → +3.83 / +6.39 (+4.49); t<54 ±0.33–0.35 → ±0.25 / ±0.52 (field ±0.09–0.12). Levels: lows 3.09
+      / 3.63, highs 24.6 / 20.4 (base 3.17 / 21.7), TIR level |.| 9.0 / 7.1 (base 7.6). The ranking rises with the gain:
+      the edit's own effect grows against the rollout's noise. The response overshoots the drift-removed field by a third
+      and the t<54 change grows.
+    - Per person the gain moves lows weakly and unevenly (+0.98 per unit, IQR −0.71 to +4.16; highs −4.9), so fitting it
+      to a person's lows sends most people to a limit (170 of 265 at 0.6 / 2.0 with per-person effects; 223 of 265 at 0.7
+      / 1.6 with pooled ones). Not a per-person lever on lows; no per-person fit run (build_psg.py kept in the run dir;
+      plant_v3 reads calib_ins_gain_person, inert without it).
+    - Trainings 1 and 2 (base → ×1.25; 90% of the difference): mean-glucose ranking 0.39 → 0.46 (+0.04 to +0.10) and 0.40
+      → 0.43 (−0.00 to +0.08); more-insulin mean 0.20 → 0.32 and 0.19 → 0.28 (both beyond noise); TIR over all edits 0.26 →
+      0.29 and 0.26 → 0.27 (inside noise); less-insulin TIR 0.27 → 0.24 and 0.21 → 0.13 (−0.15 to −0.00); t<70 inside
+      noise. So the mean ranking gain replicates on three of three, the TIR gain only on training 0. The response
+      overshoots on both sides: more-insulin mean −7.1 (field drift-removed −6.24), less-insulin mean +6.0 / +6.3 (+4.49),
+      less-insulin TIR −2.5 / −2.8 (−1.67 ± 0.58); t<54 change ±0.35–0.46 (field ±0.09–0.12). Not kept on the old base;
+      tested on the new base (lesson 207).
+207. **The floored per-person fit (pssq9) is the base from 2026-11-10 (Pete).** Kept against the strict rule, as lesson 191
+    was: per-person lows match the field (r 0.80 against 0.49), the time-below-70 ranking on insulin cuts gains on all
+    five trainings, and the TIR level error falls, at a TIR ranking cost on four of five (lesson 205). New arms are built
+    on the pssq9 checkpoints (icegen_v32oc{S}TcB2FGUCGLBGGSKaLKELpssq9.pt, BGICE_SPREAD and BGICE_SPREAD_LO unset,
+    PLANT_BASE_IOB_OWN=1) and scored against its five runs (runs_v32oc{S}TcB2FGUCGLBGGSKaLKELpssq9_v32st_noslow_e).
+    - Under test: pssq9 + insulin-response gain ×1.25 for everyone on all five trainings (lane_pg.sh), to see whether the
+      gain's TIR ranking gain (lesson 206) offsets the fit's TIR ranking cost.
+    - Result, trainings 0–3 (pssq9 → pssq9 + gain ×1.25; ps_eval.py PS_BASE=pssq9; 90% of the difference): mean ranking
+      0.40 → 0.47, 0.34 → 0.46, 0.37 → 0.46, 0.38 → 0.43, beyond noise on all four; TIR 0.24 → 0.30 (−0.00 to +0.13), 0.26 →
+      0.28, 0.19 → 0.27 (+0.02 to +0.14), 0.20 → 0.24; t<70 0.30 → 0.34, 0.27 → 0.30, 0.29 → 0.30, 0.36 → 0.40; no ranking
+      worse beyond noise anywhere. Change size moves onto the field for TIR and mean: more-insulin mean −5.4 / −5.3 / −4.1 /
+      −4.0 → −6.8 / −6.3 / −5.8 / −5.4 (field drift-removed −6.24 ± 0.89), TIR +1.4 / +1.3 / +1.2 / +1.0 → +2.1 / +1.9 / +1.8 /
+      +1.3 (+2.36 ± 0.54); less-insulin TIR −1.0 / −1.4 / −1.1 / −1.1 → −1.4 / −1.8 / −1.8 / −1.6 (−1.67 ± 0.58), mean +4.0 /
+      +4.2 / +4.0 / +4.0 → +5.4 / +5.2 / +5.4 / +4.9 (+4.49 ± 0.93). The cost is the low side's size: more-insulin t<70
+      +0.88 / +0.52 / +0.74 / +0.81 → +1.13 / +0.97 / +1.04 / +1.07 (+0.60 ± 0.16), less −0.87 / −0.64 / −0.82 / −0.82 → −1.18 /
+      −0.90 / −1.03 / −0.97 (−0.64 ± 0.15), t<54 change ±0.22–0.41 → ±0.45–0.67 (±0.09–0.12). Levels unchanged (TIR |.| 4.5–5.5).
+      Together the two fix each other's response size on TIR and mean, but the lows respond about 1.7× the field. Training 4
+      and a middle gain ×1.12 (lane_pg2.sh, trainings 0–1) under test; the trade goes to Pete.
+    - Training 4 replicates: TIR ranking 0.20 → 0.27 (+0.02 to +0.13) and mean 0.18 → 0.27 (+0.03 to +0.12), both beyond
+      noise; t<70 0.35 → 0.37. Change sizes: more-insulin TIR +1.45 → +2.05, mean −7.9 → −8.2, less-insulin TIR −1.29 →
+      −1.70, mean +4.6 → +5.5; t<70 +0.78 → +1.11 and −0.73 → −1.07, t<54 ±0.32 → ±0.54. So on five trainings the mean
+      ranking gains beyond noise on all five, TIR on two (up on all five), and the low-side change is 1.7× the field on all
+      five.
+    - Middle gain ×1.12 on trainings 0–1 (pssq9 → ×1.12, against ×1.25): mean ranking 0.40 → 0.45 (+0.01 to +0.08) and
+      0.34 → 0.43 (×1.25: 0.47, 0.46); TIR 0.24 → 0.29 (+0.00 to +0.11) and 0.26 → 0.32 (×1.25: 0.30, 0.28); t<70 0.30 →
+      0.35, 0.27 → 0.28; nothing worse beyond noise. Change sizes: mean −6.0 / −6.1 and +4.8 / +4.8 (field −6.24, +4.49),
+      TIR +1.6 / +1.9 and −1.3 / −1.7 (+2.36, −1.67); t<70 +1.00 / +0.75 and −1.02 / −0.71 (×1.25: +1.13 / +0.97, −1.18 /
+      −0.90; field +0.60, −0.64), t<54 ±0.31–0.48. ×1.12 keeps nearly all of the ranking gain, puts mean change on the
+      field, and cuts the low-side overshoot to 1.2–1.6× (training 0's pssq9 alone is already 1.4×).
+    - ×1.12 on trainings 2–4 does not hold that up: mean ranking 0.37 → 0.43 (+0.02 to +0.09), 0.38 → 0.37, 0.18 → 0.23
+      (−0.01 to +0.08); TIR 0.19 → 0.21, 0.20 → 0.22, 0.20 → 0.22, all inside noise. Over five trainings ×1.12 gains mean
+      ranking beyond noise on two (×1.25: five) and TIR on one at the edge (×1.25: two). Change sizes averaged over five:
+      mean −5.8 / +4.8 (field −6.24 / +4.49), TIR +1.5 / −1.4 (+2.36 / −1.67), t<70 +0.91 / −0.90, about 1.45× the field
+      (×1.25 about 1.7×, pssq9 alone about 1.25×). Only ×1.25 passes the keep rule on ranking; its low-side change is
+      overstated. The choice between them goes to Pete.
+
+208. **frontier's held-out gen.py donors had no per-person fit; two steps of the pssq9 recipe, fitted on the 28 days
+    before each scored window, bring their levels to the field on the unseen window.** The checkpoint fit (lesson 207)
+    covers the e pool only, so gen.py's 166 i-donors ran at BGICE_SPREAD 0.95 with lows about twice the field's.
+    runs/2026-11-12-ice-ifit/ (gamepc; fit_i.py, compare.py, lane*.sh): gen.py with the window moved back 28 days
+    (WIN_SHIFT_DAYS) as the fit window; field = clean-masked CGM, as score_change.field; generated = non-compression CGM,
+    two seeds. Slopes are the e pool's medians (pss_sens.pkl), what a person with no slopes of their own gets after
+    shrinkage; QMIN 0.9, floored refit weight 3, s clipped [0.6, 1.2]. 156 donors fitted; 10 without a week of clean data
+    in the fit window keep 0.95 / 1.0. Scored window (not used in fitting), 152 donors, training 0 / 1, base → step 1 →
+    step 2, field in brackets:
+    | | median | median abs. error per donor | mean bias |
+    |---|---|---|---|
+    | t<70 [1.12] | 2.32/1.72 → 2.10/1.66 → 1.71/1.35 | 1.17/0.91 → 0.94/0.93 → 0.81/0.73 | +1.31/+0.63 → +1.90/+1.30 → +0.84/+0.37 |
+    | >180 [19.9] | 22.8/22.6 → 21.0/21.8 → 20.2/20.1 | 6.84/5.38 → 4.59/4.69 → 4.49/4.22 | |
+    | TIR [78.2] | 74.3/75.1 → 75.5/75.4 → 77.0/78.5 | 7.03/5.44 → 4.25/4.94 → 4.01/3.95 | −1.69/−2.08 → −2.17/−2.78 → −0.45/−0.21 |
+    | mean [145.0] | 149.1/148.6 → 144.0/144.8 → 143.8/143.5 | 9.65/8.18 → 7.45/7.44 → 7.46/6.26 | |
+    - One step with median slopes sets highs and TIR but not lows: on the low side the median slope is too weak for the
+      low-prone people, and lows rose for those whose low-side spread went above 1. The second step, from the measured
+      fit-window levels, fixes most of it. Donors over 4% t<70: field 15, base 40/22, step 2 23/21.
+    - Left: median t<70 still 0.2–0.6 above the field; training 0's worst donor (+16.2 over field) is worse than at base
+      (+11.8). Step 2 puts spread at the 0.6 floor for 40/27 donors and low-side at the 0.9 floor for 68/45: the spread
+      range, not the step count, now limits the low-prone people.
+    - Checkpoints: gamepc ~/frozen/gen-v32-ifit2/icegen_v32oc{0,1}TcB2FGUCGLBGGSKaLK.pt (md5 bde1bce9 / 5eb456e8; the rest
+      of the dir links ~/frozen/gen-v32). Run with that GEN_DATA, PLANT_BASE_IOB_OWN=1 and no BGICE_SPREAD (it overrides
+      the per-person values).
+
+209. **The base from 2026-11-13 (Pete): pssq9 plus insulin-response gain ×1.25 (PATIENT_INSULIN_GAIN=1.25).** Chosen
+    over ×1.12 (lesson 207): only ×1.25 gains ranking of edits beyond training noise (mean glucose on five trainings of
+    five, TIR on two), and puts the mean and TIR change sizes onto the field. Its known cost, reported beside every
+    result: the change in time below 70 is about 1.7× the field's, in both directions, so insulin-adding candidates look
+    worse on lows than they are and insulin-cutting ones look better. Scored runs: suffix `pssq9ig1.25_v32st_noslow_e`,
+    five trainings. gen.py donors: the lesson 208 fit with the gain added; levels re-checked in runs/2026-11-12-ice-ifit
+    (arm fit2g) before frontier rebuilds on it.
+
+210. **On frontier's gen.py donors the gain ×1.25 lifts absolute lows off the field, and the spread fit cannot take it
+    back: keep the lesson 208 fit (ifit2) under the gain.** runs/2026-11-12-ice-ifit, 152 donors scored, trainings 0 / 1.
+    - ifit2 → ifit2 + gain, scored window: median t<70 1.71 / 1.35 → 2.52 / 2.12 (field 1.12); donors over 4% 23 / 21 →
+      40 / 40 (field 15). TIR 77.8 / 79.1 (field 78.2), highs 18.3 / 17.9 (field 19.9), per-donor TIR error 4.2 / 3.9:
+      everything but the lows stays on the field.
+    - A third step refit with the gain on (ifit3, fit_i.py STEP=3) does not help: median t<70 2.57 / 2.34, donors over
+      4% 40 / 38, per-donor t<70 error 1.26 / 1.19 against 1.17 / 1.10. The step's slopes were right (low-side change
+      per unit spread 9.9 / 7.4 against the assumed 8.5), but of the ~100 donors whose lows had to fall, half sit on the
+      floors (spread 0.6, low-side 0.9) and moved −0.06 / −0.13 against −1.7 / −1.5 wanted; the ~20 whose lows were too
+      low rose as asked, so the median went up.
+    - The floors stay: below 0.9 the low-side factor and a deeper spread step cost change prediction on insulin cuts
+      (lesson 207). So with the gain, absolute time below 70 on these donors reads about 1.4 points high at the median,
+      and over twice the field's count of donors exceed the 4% budget. Matters for the per-person low budget that sets
+      the operating point: the generator will pick operating points more cautiously than the field would support.
+
+211. **The gain's excess lows come from lows that last too long at high insulin-on-board; applying the gain to sustained
+    insulin only (PATIENT_INSULIN_GAIN_TAU=24) puts levels back on the field but gives up most of the ranking gain.** Put
+    to Pete. runs/2026-11-12-ice-ifit (lowanat.py, compare_g2.py), runs/2026-11-01-ice-stateabl (lane_gtau.sh, ps_eval.py
+    with PS_BASE).
+    - Anatomy, gen.py donors' scored window: field ~1.0 lows a day, mean 25 min, 8% an hour or longer, insulin-on-board
+      at entry 1.8 U. ifit2 without gain: same count, mean 34–39 min, 14–16% over an hour. With gain ×1.25: mean 43–45
+      min, 21–22% over an hour, entry IOB 2.6–2.8 U. The count is right; the duration and the IOB are not.
+    - Cause: the gain acts on every deviation from the typical rate (TDD/24), boluses included, though the generator
+      learned ICE around boluses at gain 1. A gain anchored to field insulin at the same clock time is not possible:
+      generated insulin correlates 0.28 with the field's (0.34 over 3 h); meals are drawn.
+    - PATIENT_INSULIN_GAIN_TAU=<h>: the gain applies to the person's own insulin activity averaged over ~tau hours
+      (exponential) against the typical rate; each bolus pulse acts at gain 1. Default off.
+    - gen.py donors (ifit2, trainings 0 / 1): median t<70 1.81 / 1.34 (field 1.12, gain 2.52 / 2.12, no gain 1.71 /
+      1.35), donors over 4% 17 / 17 (field 15, gain 40 / 40); low anatomy back to the no-gain shape.
+    - e pool, five trainings, against gain ×1.25 (paired): mean-glucose ranking −0.02, −0.05, −0.01, −0.03, −0.05
+      (beyond noise on 1 and 4); TIR and t<70 ranking within noise. Against no gain, the more-insulin mean ranking gain
+      holds on 2 of 5 (×1.25: 5 of 5), about where ×1.12 sat. Change sizes, mean of five: mean glucose −6.20 / +5.02
+      (field −6.24 / +4.49; ×1.25 −6.49 / +5.25); t<70 1.55× / 1.43× the field (×1.25 1.77× / 1.61×); TIR on added
+      insulin +1.66 (field +2.36; ×1.25 +1.83).
+
+212. **Real carb-free corrections favour today's linear insulin effect (ISF × Loop's curve) over the additive body's
+    structure, so ICE is not recomputed with it.** Test before a rebuild (Pete, 2026-11-15). runs/2026-11-15-ice-insmodel
+    (insmodel.py; events as runs/2026-11-04-plant-curve-ice/fit.py, rapid-acting only: 278 corrections, 53 donors, all
+    starting at 160 or above). Insulin absolute, timing fixed at 360/75, per-event drift removed, one global scale.
+    - Every variant fits worse than linear (donor-weighted SSE, donor bootstrap 95%): uptake on observed glucose κ 0.15
+      +8.8% [+5.9, +11.9], κ 0.3 +15%, Bergman κ 1 +30%. A separate slower liver-suppression arm, capped at 2× basal or
+      not, +6.4% at best (half share, rate 0.03/min) up to +29% (share 0.8, the additive's rate 0.012). The cap does not help.
+    - Starting glucose barely moves the response: scale 0.70 / 0.73 / 0.84 at 160–200 / 200–250 / 250+, intervals
+      overlapping; per-event slope +0.036 per 50 mg/dL with dose held, the size κ 0.15 predicts, and too small to matter.
+      Dose size does not move it (0.80 / 0.82 / 0.79 at 1–2 / 2–4 / 4+ U).
+    - What sinks κ: corrections whose glucose stayed high responded less (scale 0.55 when the 6-hour mean is above 200,
+      0.93–0.98 below 160). Insulin on observed glucose credits those events with the most effect. An ICE extraction
+      would face the same thing.
+    - Not tested: insulin's effect near and below 100 (15 events). The night-time slope of background ICE on insulin
+      (+0.43, lesson 52) is closed-loop confounded and was not used.
+    - So the boost's mismatch (extraction at gain 1, plant at 1.25; lesson 211) stays to be fixed another way.
+    - Against the TDD rule ICE uses (isfcheck.py): the rule sits at 1.04× the scheduled ISF (IQR 0.81–1.14), and
+      insulin acted at 0.86× it [0.71, 1.02]. Per donor (25 with 4+ corrections) median 0.74, IQR 0.58–0.99, unrelated to
+      TDD (r −0.08). So the rule looks 15–25% too strong on these corrections, with a wide personal spread.
+
+213. **The generator's direct insulin input gives back only a small share of a sustained insulin change, so it does not
+    explain why the plant needs the ×1.25 boost.** runs/2026-11-15-ice-insmodel (iobprobe.py, pairprobe.py), pssq9 seed 0,
+    teacher-forced on 177 logged closed-loop rollouts (40 people), one input moved, all else fixed.
+    - Pending insulin (iob_net, ISF_tdd × IOB above the night level): +20 mg/dL where insulin is pending raises
+      background ICE +0.55 mg/dL/h, all of it through the defense term; ×1.25 → +0.98, ×0.86 → −0.44, removed → −1.52.
+      Over a mean IOB life of 2.0 h that hands back 7–18% of a sustained change's plant effect. Concentrated near lows:
+      +2.06 below 90 mg/dL, +0.6 above 140.
+    - Glucose input 20 mg/dL lower: background +1.61 mg/dL/h (defense +0.68, the rest the recurrent path). On a more-insulin
+      edit (glucose −4 to −6 mg/dL) that is about 10% of the plant effect.
+    - Bolus inputs do not move with settings: they carry only the person's own boluses, ratio boluses at a fixed 2 U.
+    - Paired before/after arms (same draws) show generated ICE rising 0.97× the extra insulin's plant effect, but that is
+      bookkeeping: over a long run glucose returns, so mean ICE equals mean insulin effect in each arm whatever the
+      generator does. Of it, meal pulses +0.22, background +0.75. The direct inputs above account for about a quarter;
+      the rest runs through glucose history, rescues and the plant's low-band offsets.
+
+214. **ISF ×0.86 in both the ICE extraction and the plant, with no boost, sizes the change in t<70 like the field and
+    improves levels, but the TIR and mean gain from more insulin stays at about half the field's.** gamepc
+    runs/2026-11-15-ice-isf86: roots ice_v32s86 / ice_e32s86 (persons.isf_tdd ×0.86, ice = v + 0.86·ia, meals relabeled:
+    +9% meals, since g-eq sizes grow), full chain retrained to pssq9 on two trainings (arm k86), 337 edits.
+    Per training 0 / 1, drift-removed field in brackets:
+    | | base, gain 1.25 | base, no gain | k86, no gain |
+    |---|---|---|---|
+    | ΔTIR, more insulin [+2.36] | +2.12 / +1.92 | +1.44 / +1.34 | +1.18 / +1.35 |
+    | ΔTIR, less insulin [−1.67] | −1.43 / −1.84 | −0.96 / −1.40 | −1.12 / −1.62 |
+    | Δt<70, more [+0.60] | +1.13 / +0.97 | +0.88 / +0.52 | +0.65 / +0.69 |
+    | Δt<70, less [−0.64] | −1.18 / −0.90 | −0.87 / −0.64 | −0.60 / −0.70 |
+    | Δmean, more [−6.24] | −6.83 / −6.25 | −5.39 / −5.29 | −4.22 / −4.36 |
+    | Δt<54, more [+0.09] | +0.59 / +0.55 | +0.36 / +0.31 | +0.32 / +0.25 |
+    | r with field edits, TIR / t<70 / mean | .30 .34 .47 / .28 .30 .46 | .24 .30 .40 / .26 .27 .34 | .23 .29 .40 / .23 .35 .34 |
+    | level TIR error, median abs. | 4.6 / 5.5 | 4.5 / 5.4 | 4.2 / 4.3 |
+    - Against the gain base: ranking of mean glucose worse on both trainings (diff 90% −0.13..−0.02 / −0.18..−0.05), TIR
+      ranking worse but inside noise, t<70 ranking mixed. Against the no-gain base: no ranking change beyond noise.
+    - So a weaker ISF fixes the size of the low-side response, which the gain overshoots ~1.7×, but not the high-side
+      response to more insulin. The field gets twice the TIR from added insulin that the generator does; the cause is on
+      the high side, not in ISF strength. A candidate: behaviour that changes with the edit (lesson 213).
+    - Follow-up running: k86 with gain ×1.25 and ×1.16 on top (lane_g.sh).
+
+215. **No sign that people pay more attention after a settings edit. The TIR gap on more-insulin edits is the
+    generated person pushing back too hard: its ICE rises 2.3× the field's, all of it in the background level.**
+    gamepc runs/2026-11-15-ice-isf86 (attn.py, attn86.py, gendelta.py, genparts.py), 275 edits that moved insulin ±10%
+    (247 donors) against 960 pseudo-edits (no edit within 28 d). Windows and the regression-to-the-mean term as
+    field_rtm2.py.
+    - Any edit, either direction, minus pseudo-edits (90% person bootstrap): carbs entered +0.7 g/day [−3.0, +4.5], carb
+      entries −0.02/day, manual bolus U +0.3 [−0.2, +0.8], manual bolus count 0.0, meal-pulse rate and grams, unannounced
+      meals, rescues, share announced: all inside noise. Only bolus timing moves, by 1.7 min [0.6, 2.9]. Nothing like
+      extra attention.
+    - What changes with direction looks like the new settings and the new glucose, not effort. On more-insulin edits:
+      carb entries −0.23/day, manual bolus count −0.64/day while manual units rise +0.8, rescues +0.06/day. Less-insulin
+      edits show the opposite on each.
+    - Insulin and ICE after − before, with ISF ×0.86 units on both sides:
+      | | delivered U/day, gen / field | ICE mg/dL/h, gen / field [90%] |
+      |---|---|---|
+      | more insulin (146) | +2.49 / +2.30 | +3.64 / +1.55 [+0.71, +2.45] |
+      | less insulin (129) | −1.73 / −1.23 | −2.65 / −2.19 [−3.35, −0.96] |
+      Of the generator's +3.64, background level +2.96, meal pulses +0.69. Bases oc0 pssq9 without and with the gain:
+      ICE +3.64 / +3.76, insulin +2.14 / +1.80. The gain only adds insulin strength on top of the same push-back.
+    - So the generator delivers the right extra insulin and then cancels too much of it, on the more-insulin side
+      only. That is where TIR and mean go missing, and why ×1.25 sizes TIR while overshooting lows. Lesson 213 puts a
+      quarter of the background rise on the direct insulin input; the rest is glucose history, rescues and the plant's
+      low-band offsets. Next: find which part, per state band.
+
+216. **ISF ×0.86 with a gain on top does not beat the base either; keep the base (lesson 209).** lane_g.sh, k86 pssq9,
+    two trainings, 337 edits, against the base (oc pssq9 ×1.25), field drift removed in brackets:
+    | | base | k86 ×1.25 | k86 ×1.16 |
+    |---|---|---|---|
+    | ΔTIR more [+2.36] | +2.12 / +1.92 | +1.81 / +1.68 | +1.54 / +1.32 |
+    | Δt<70 more / less [+0.60 / −0.64] | +1.13 −1.18 / +0.97 −0.90 | +0.97 −1.05 / +0.93 −0.93 | +0.90 −0.83 / +1.03 −0.92 |
+    | Δmean more [−6.24] | −6.83 / −6.25 | −5.80 / −5.51 | −5.13 / −5.13 |
+    - Ranking of mean glucose is worse than the base beyond noise for ×1.25 on both trainings and ×1.16 on one; t<70
+      ranking better for ×1.16 on one (+0.02..+0.14). The gain brings back the low-side overshoot in proportion to the
+      TIR it buys, as lesson 215 predicts: it scales the insulin that survives the push-back, not the push-back.
+    - Lead for the push-back (bandsplit.py, bandsplit_tot.py; field raw, not drift-adjusted): on more-insulin edits the
+      ICE rise at the same glucose is close to the field's (+4.6 vs +3.6 mg/dL/h, excess spread over 110–250, not near
+      lows), and the generated meal pulses grow +0.69 mg/dL/h while field meal grams do not move (+0.2 g/day). The
+      generated person's highs shrink less: time above 180 20.9 → 19.3% against the field's 24.3 → 20.0%.
+    - The meal lead is weak (mealdelta.py): the generator draws +0.11 meals/day and +5.3 g/day after more-insulin edits
+      (−0.11 / −5.2 after less), a 2% change. The field's more-insulin change, +0.2 g/day [−4.7, +4.9], does not
+      exclude it, and its less-insulin change (−5.6 g/day) matches. So the excess push-back is in the background level
+      (+2.96 vs about +1.5 in the field), not in meals.
+
+217. **Both the pending-insulin input and the model's feedback on its own background carry the push-back, the
+    feedback more. Cutting them puts the mean-glucose change on the field, but the extra effect lands on lows, not
+    highs.** k86 pssq9, 146 more-insulin edits, pre window, after − before, trainings 0 / 1 (lane_h.sh, ablsum.py; frozen
+    tree ~/frozen/ice-bgview-hold: PLANT_IOBNET_SCALE=0 hides iob_net, PLANT_HOLD_OWNBG=1 holds the bgice and bgice_ema
+    inputs at the person's real mean over the 24 h before the run):
+    | arm | insulin U/day | ICE | background | Δmean | ΔTIR | Δt<70 | level mean bg |
+    |---|---|---|---|---|---|---|---|
+    | full | +2.49 / +2.30 | +3.64 / +3.38 | +2.96 / +2.57 | −3.6 / −3.9 | +1.0 / +1.3 | +0.57 / +0.57 | 142 / 144 |
+    | insulin input hidden | +1.71 / +1.73 | +2.25 / +2.34 | +1.90 / +1.68 | −5.7 / −5.5 | +1.0 / +0.9 | +1.54 / +1.41 | 133 / 134 |
+    | own feedback held | +1.47 / +1.54 | +2.07 / +2.08 | +1.14 / +0.95 | −6.3 / −7.1 | +1.1 / +1.2 | +1.54 / +1.59 | 138 / 139 |
+    | both | +1.25 / +1.26 | +1.52 / +1.45 | +0.84 / +0.66 | −6.8 / −7.1 | +0.8 / +0.8 | +2.03 / +1.99 | 133 / 133 |
+    | field, drift removed | +2.30 | +1.55 | | −6.2 | +2.4 | +0.60 | |
+    - Without the push-back glucose falls as far as the field's, Loop then delivers less extra insulin, and the drop
+      shows as lows (2.5–3.4× the field) instead of fewer highs: TIR does not move. Cutting either channel also lowers
+      the person's level (−5 to −10 mg/dL), which puts more time near lows; that confounds part of the t<70 rise.
+    - So the generated push-back is wrong in where it acts, not only in size. Real people's added insulin comes off
+      the highs while lows stay defended; the generator's push-back acts at every glucose. Lesson 213 already showed
+      the insulin input's effect concentrated near lows; the self-feedback is not.
+    - The own feedback held only at glucose ≥ 140: lesson 218.
+
+218. **Holding the model's feedback on its own background only while glucose is at or above 140 puts all three
+    more-insulin changes on the field.** Same set-up as lesson 217, arm holdhi (PLANT_HOLD_OWNBG_ABOVE=140: bgice and
+    bgice_ema held at the person's 24 h mean when bg ≥ 140, live below), trainings 0 / 1:
+    | arm | insulin U/day | ICE | background | Δmean | ΔTIR | Δt<70 | level mean bg |
+    |---|---|---|---|---|---|---|---|
+    | full | +2.49 / +2.30 | +3.64 / +3.38 | +2.96 / +2.57 | −3.6 / −3.9 | +1.0 / +1.3 | +0.57 / +0.57 | 142 / 144 |
+    | held ≥ 140 | +1.89 / +1.89 | +2.81 / +2.85 | +1.92 / +1.75 | −5.9 / −6.4 | +2.26 / +2.25 | +0.71 / +0.62 | 146 / 149 |
+    | field, drift removed | +2.30 | +1.55 | | −6.2 | +2.4 | +0.60 | |
+    - TIR, t<70 and mean change all land on the field on both trainings; the ICE rise is still about 1.8× the field's.
+    - So the excess push-back is the self-feedback acting on highs. Left live near lows it keeps the defence; held on
+      highs, the added insulin comes off the highs as in the field.
+    - Cost: the level rises 4–5 mg/dL (the held value is a 24 h mean, lower than the live background on highs, so
+      highs run longer). Level fidelity and the less-insulin side are untested here.
+    - On all 337 scored edits against the gain base (lane_i.sh, arm pssq9hh140, ps_eval_k), trainings 0 / 1:
+      | | field | gain base | held ≥ 140 |
+      |---|---|---|---|
+      | ΔTIR more | +2.36 | +2.12 / +1.92 | +2.24 / +2.19 |
+      | ΔTIR less | −1.67 | −1.43 / −1.84 | −2.13 / −2.46 |
+      | Δt<70 more | +0.60 | +1.13 / +0.97 | +0.75 / +0.65 |
+      | Δt<70 less | −0.64 | −1.18 / −0.90 | −0.70 / −0.66 |
+      | Δt<54 more / less | +0.09 / −0.09 | +0.59 / −0.67, +0.55 / −0.45 | +0.32 / −0.27, +0.19 / −0.27 |
+      | Δmean more / less | −6.24 / +4.49 | −6.8 / +5.4, −6.3 / +5.2 | −6.0 / +5.1, −6.6 / +5.6 |
+      | ranking TIR / t<70 / mean | | .30 .34 .47 / .28 .30 .46 | .21 .37 .42 / .25 .39 .40 |
+      | level TIR error, median abs | | 4.6 / 5.5 | 6.7 / 7.9 |
+    - Without the gain it sizes the low-side change like the field on both edit directions (the gain base
+      overstates it about 1.7×) and gets the more-insulin TIR right; the less-insulin TIR drop overshoots
+      (−2.1/−2.5 vs −1.67). Rankings are within noise of the base (mean ranking lower, CI touching 0).
+    - It is not kept: level TIR error rises about 2 points on both trainings, beyond noise. The held value (24 h
+      mean) sits below the live background on highs, so highs persist and the level runs high.
+    - Held at ≥ 180 instead (arm pssq9hh180): change sizes as good or slightly better (ΔTIR more +2.22 / +2.14,
+      less −2.13 / −1.96; Δt<70 more +0.77 / +0.70, less −0.69 / −0.71; Δmean more −5.8 / −6.2, less +4.8 / +4.5).
+      The level bias is gone (median −0.5 / −0.9) but the median absolute level TIR error is still 6.1 / 7.1
+      against 4.6 / 5.5: the hold adds person-to-person scatter, not a shift. One day's mean is a noisy hold value
+      for a 14-day run.
+    - Hold value from the 14 days before the run (PLANT_HOLD_DAYS=14, arm pssq9hh180d14): level TIR error
+      5.1 / 6.1 against the base's 4.6 / 5.5, most of the scatter gone. Change sizes: ΔTIR more +1.92 / +2.11,
+      less −2.21 / −2.46 (field −1.67); Δt<70 more +0.80 / +0.69, less −0.79 / −0.67 (field ±0.60); Δt<54 about
+      half the base's error. Rankings within noise of the base (mean 0.44 / 0.44 vs 0.47 / 0.46).
+    - Not kept as a plant switch: the less-insulin TIR drop overshoots (error 0.5–0.8 vs the base's 0.2) and level
+      fit is still 0.5 worse. The model was trained with its live own-background input, so holding it in rollouts
+      alone is out of distribution; the learned form is lesson 219.
+
+219. **Learned hold (running).** Retrain with the bgice and bgice_ema inputs replaced, wherever glucose ≥ 180, by
+    the person's trailing 14-day mean background, in training (dataset_v3m/v3m3) and in every rollout and
+    calibration step (plant_v3), so the model learns to predict background on highs without its own recent
+    background and every closed-loop calibration fits to that. ISF ×0.86, no gain, otherwise the k86 recipe. Frozen
+    trees ~/frozen/ice-cobt-hold and ~/frozen/ice-bgview-holdt (mkhold_t.py), env PLANT_HOLD_OWNBG_ABOVE=180
+    PLANT_HOLD_DAYS=14, run dir runs/2026-11-17-ice-hold, arm k86h, trainings 0 and 1. Checked: on one person the
+    build changes the inputs only on the 14% of steps at ≥ 180, targets unchanged.
+
+220. **Per-person level fidelity on the current base: slope 0.9 on mean glucose, not 0.5.** adaptive's handoff
+    (docs/handoffs/2026-11-17-ice-person-level-compression.md) found slope 0.45–0.55 and r 0.50/0.63, but on the
+    pre-per-person-fit bed (…LK, no pssq9; own-entry arms, stock and gr at ×1.0, announce 100). Same check
+    on the base (pssq9 + own-night IOB + gain ×1.25): own settings, 14-day pre-edit window vs field, 268 edit-pool
+    people, trainings 0 / 1 (levelslope_ice.py in the change dir):
+    | | r mean | slope mean | bias | SD diff | > 20 off | r TIR | slope TIR |
+    |---|---|---|---|---|---|---|---|
+    | generator | 0.88 / 0.79 | 0.90 / 0.88 | −5 / −3 | 12 / 16 | 9% / 17% | 0.78 / 0.73 | 0.70 / 0.73 |
+    | measured-ICE replay | 0.95 | 1.04 | +4 | 8 | 6% | 0.93 | 0.99 |
+    | hold ≥ 180, 14 d (lesson 218) | 0.78 | 0.79 | −4 | 16 | 16% | 0.64 | 0.58 |
+    - The plant does not compress; what is left enters in generation, mostly people in the 170–190 band (generated
+      median 161 against replay 179). The plant-only hold compresses the top more (> 190 band 174 vs 198), one more
+      reason it was not kept; the learned hold (219) must be checked on this table too.
+
+221. **The Nightscout user's bed rebuilt on the current base reads her level on the unseen weeks; lows read high, as on
+    the pool.** adaptive's ask (Pete-approved, 2026-11-18). Fresh Nightscout export through 11-17 (root ice_ns3n, pool
+    labeler 21b2c3c; on the overlap with the October root glucose identical, ICE r 0.99999). Enrolled onto the ifit2
+    checkpoints (fit_person → level band + pulse size → the ifit2 two-step spread fit on the 28 days before the held-out
+    28), run dir gamepc runs/2026-11-18-ns3-ifit (ns3b.sh, fit_ns3.py, ns3_run.py with NS3_CUR), bed on the Mac at
+    ~/frozen/gen-v32-ifit2-ns3. Held-out 28 days, stock class-1 Loop, gain 1.25, 10 seeds, trainings 0 / 1:
+    | | TIR / mean, all time | TIR / mean, clean | t<70 clean | insulin U/d |
+    |---|---|---|---|---|
+    | field | 65.7 / 156.8 | 73.1 / 146.5 | 0.89 | 37.3 |
+    | generated | 65.7 / 161.3, 66.9 / 152.4 | 66.3 / 161.0, 67.4 / 153.5 | 1.95 / 4.29 | 37.7 / 36.9 |
+    | measured-ICE replay | 63.8 / 158.6 | 71.2 / 148.6 | 1.31 | 37.1 |
+    - One person's two-step fit is noisy on 4 seeds: training 0's second step overshot inside the fit window (mean 169
+      against 155) yet lands close on the unseen window. Read her results averaged over both trainings.
+    - Not run: her current setup (class 2 + gr + slow RC): no gamepc engine has --candidate-slow-rc-schedule-feed.
+
+222. **Training with the own-background inputs held at the 14-day mean above 180 (lesson 219) over-responds: not kept.**
+    k86h (ice-cobt-hold / ice-bgview-holdt, PLANT_HOLD_OWNBG_ABOVE=180 PLANT_HOLD_DAYS=14 in training and plant),
+    337 edits against the gain base, trainings 0 / 1 (run dir gamepc runs/2026-11-17-ice-hold):
+    | mean change, drift-removed | field | base | learned hold |
+    |---|---|---|---|
+    | TIR, more insulin | +2.36 | +2.12 / +1.92 | +4.03 / +4.73 |
+    | TIR, less insulin | −1.67 | −1.43 / −1.84 | −2.75 / −3.32 |
+    | t<70, more | +0.60 | +1.13 / +0.97 | +0.91 / +0.98 |
+    | t<70, less | −0.64 | −1.18 / −0.90 | −0.87 / −0.82 |
+    | mean BG, more | −6.2 | −6.8 / −6.3 | −18.4 / −28.9 |
+    | mean BG, less | +4.5 | +5.4 / +5.2 | +8.0 / +11.8 |
+    - The base already gets the glucose-level change right; the learned hold triples it (more TIR and mean change than
+      the field on both trainings) while the low-side gain is small (t<70 change 1.7× → 1.5× field). Mean-change
+      ranking r drops (diff 90% CI −0.37..−0.11 / −0.42..−0.22); TIR / t70 ranking unchanged. Level TIR error
+      5.2 / 5.5 against 4.6 / 5.5: no gain.
+    - Taking the own-background feedback out above 180 removes the push-back the field shows, not only the level pull.
+      The hold line (218–222) is closed; the low-side overstatement is not in this feedback.
+
+223. **The generated person's extra lows are lows that last twice as long, not more of them; the insulin boost acting at
+    low glucose is the visible cause. Each extra low then costs twice the time, which is why the change in t<70 reads
+    about 1.7× the field.** gamepc runs/2026-11-19-ice-lowedit (lowedit.py, lowrec.py), scored edits, base oc pssq9 gain
+    1.25, trainings 0 / 1. Field: pre d−13..d vs post d+1..d+14, clean only, minus the pseudo-edit drift fit as attn.py.
+    | pre window, more-insulin edits | field | generated |
+    |---|---|---|
+    | approaches below 90 per day | 3.1 | 3.1 / 3.2 |
+    | share of approaches that go below 70 | 0.34 | 0.44 / 0.43 |
+    | lows per day | 1.37 | 1.78 / 1.73 |
+    | mean low duration, min | 21 | 50 / 44 |
+    | share of lows ≥ 60 min | 6% | 26% / 23% |
+    | IOB at entry, U | 2.8 | 3.6 / 3.6 |
+    | t<70 % | 2.6 | 5.9 / 5.3 |
+    - Change after − before: lows per day more +0.18 field [90% +0.08, +0.28] / +0.27, +0.21 generated; less −0.43
+      [−0.55, −0.30] / −0.27, −0.24. The generator gets the count change about right or small; at twice the duration the
+      same count change gives 2× the time below 70 (more +0.39 field / +1.07, +0.85; less −1.00 / −1.28, −1.05).
+      Approaches below 90 change +0.59 field / +0.36 generated on more-insulin edits.
+    - Field lows stay short when the cleaning flags are ignored (mean 29 min, 11% ≥ 60 min), so it is not the flags.
+    - In the first hour after entry the generated ICE (the person's rescue and counter-response) is the field's size
+      (median 88 / 93 against 87–93 mg/dL/h), but glucose climbs 24 mg/dL against 37–39: implied insulin effect 64–68
+      against 48–56 mg/dL/h, the ×1.25 boost's size. The response is right; the insulin it answers is too strong.
+    - Arm running: the boost ramped from 1 at glucose ≤ LO to 1.25 at ≥ HI (PATIENT_INSULIN_GAIN_BG_LO/HI, frozen tree
+      ~/frozen/ice-bgview-glo), 70–120 and 90–160, trainings 0 / 1, lane_glo.sh.
+
+224. **On the window the per-person fit was made on, the generator has the field's bad days; frontier's missing third is
+    on unseen weeks.** frontier handoff 2026-11-19 (generator TIR < 50 on 7.5% of days against 11.7%, held-out 28 days,
+    gen.py donors). Same count on the edit pool's pre windows, own settings, base oc pssq9 gain 1.25, 208 people
+    (baddays.py, runs/2026-11-19-ice-lowedit):
+    | | days TIR < 50 | SD of daily mean ICE, median | SD of daily TIR | mean TIR |
+    |---|---|---|---|---|
+    | field | 10.9% | 12.1 | 11.2 | 75.2 |
+    | generated 0 / 1 | 9.0% / 11.2% | 14.5 / 14.6 | 11.2 / 11.6 | 74.5 / 73.7 |
+    - Bad days come from the same thing on both sides: daily mean ICE +9.0 (field) / +8.2 (generated) mg/dL/h above the
+      person's mean day, insulin barely up (+0.25 / +0.17 U/h). Not missed boluses or less insulin.
+    - Per person, the day-to-day ICE spread is ranked poorly: r 0.16 / 0.17 with the field, though its size is right.
+    - The pssq9 spread is fitted to each person's lows and highs on this window, so the match here is partly by
+      construction. The gap frontier sees is generalization of the per-person day-to-day spread to other weeks: the fit
+      sets the size for the window it sees and the model does not carry who is variable.
+
+225. **The boost faded out below 160 to none at 90 mg/dL brings the predicted change in t<70 toward the field on all five
+    trainings, without a cost elsewhere: kept, new base.** PATIENT_INSULIN_GAIN_BG_LO=90 PATIENT_INSULIN_GAIN_BG_HI=160 on
+    top of the base (oc pssq9, gain 1.25, own-night IOB), 337 edits, lane_glo.sh, runs/2026-11-19-ice-lowedit. Trainings 0–4:
+    | mean change, drift-removed | field | base | ramp 90–160 |
+    |---|---|---|---|
+    | t<70, more insulin | +0.60 | +1.13 +0.97 +1.04 +1.07 +1.11 | +0.99 +0.67 +0.86 +0.76 +0.87 |
+    | t<70, less insulin | −0.64 | −1.18 −0.90 −1.03 −0.97 −1.07 | −0.96 −0.67 −0.85 −0.90 −0.84 |
+    | t<54, more insulin | +0.09 | +0.59 +0.55 +0.55 +0.58 +0.54 | +0.40 +0.32 +0.42 +0.36 +0.36 |
+    | TIR, more insulin | +2.36 | +2.12 +1.92 +1.79 +1.25 +2.05 | +2.13 +2.04 +1.69 +1.55 +2.24 |
+    | mean BG, more insulin | −6.24 | −6.83 −6.25 −5.80 −5.39 −8.19 | −6.26 −5.82 −5.22 −4.99 −7.72 |
+    - The low-side change falls from 1.7× to 1.4× the field (mean of five, more insulin; 1.6× → 1.3× on less). TIR
+      and mean-glucose change sizes hold. Ranking against the field: no difference beyond noise on TIR, t<70 or mean on any
+      training (one borderline, mean on more-insulin edits, training 1: −0.07..−0.00). Level TIR error unchanged (median
+      |.| 4.6–5.4 against 4.6–5.5).
+    - Ramp 70–120 (trainings 0 / 1) moved t<70 on one training only (+1.11 / +0.64); not taken.
+    - Absolute lows improve only part way: mean low 49 / 46 → 44 / 41 min (field 21–29), ≥ 60 min 26 / 25% → 21 / 20%
+      (field 6–11%). With less insulin to answer, the generated counter-response in the first hour drops (ICE 88 / 93 → 76 /
+      79 mg/dL/h) and the climb out is no faster (bg +25 in an hour, field 37–39). The rest of the duration gap sits in the
+      learned response, not in the plant.
+    - Plant: PATIENT_INSULIN_GAIN_BG_LO / _HI in plant_v3 (ice branch). Frozen trees: gamepc ~/frozen/ice-bgview-glo; Mac
+      runs/2026-10-30-gr2-gen/plant_pss_glo (plant_pss plus this switch only).
+
+226. **What the boost stands in for: generated high time is the wrong shape. Real highs are mostly short excursions that
+    added insulin prevents; generated highs are fewer, long elevations that added insulin only trims.** Pete asked whether
+    the boost and its fade can be fixed at the source (2026-11-20). runs/2026-11-19-ice-lowedit (bandpb.py, highpb.py,
+    highshape.py), edit pool, pre windows; generator trainings 0 / 1.
+    - A per-glucose-band "push-back share" (ΔICE / Δinsulin effect at the same glucose, bandpb.py) is ~1 everywhere, field
+      and generator alike: averaged over time in a band, ICE minus insulin effect is the band's mean glucose velocity, so it
+      cannot show push-back. Not a usable measure.
+    - Highs (above 180, ≥ 15 min), own settings, pre window:
+      | | episodes / day | min above 180 / day | median duration | median peak | < 60 min / day | ≥ 3 h / day | share of high time in ≥ 3 h |
+      |---|---|---|---|---|---|---|---|
+      | field | 4.1 | 279 | 45 | 228 | 2.5 | 0.28 | 27% |
+      | gain 1 | 2.2 / 2.2 | 275 / 294 | 75 / 70 | 218 / 217 | 0.9 / 1.0 | 0.47 / 0.48 | 59% / 61% |
+      | new base | 2.2 / 2.3 | 266 / 283 | 70 / 70 | 217 / 216 | 0.9 / 1.0 | 0.44 / 0.46 | 56% / 58% |
+      Same total high time, half the episodes, twice the share in long elevations. The rise into an episode is the same
+      (+45–48 mg/dL in the hour before).
+    - After more-insulin edits (field drift removed, ≥ 30 min episodes, highpb.py): the field loses highs (−0.38 / day of
+      2.8, peak −3.5) with duration and fall rate unchanged (−2.4 min, +0.4 mg/dL/h); during the fall ICE rises as much as
+      the extra insulin (+5.2 vs +5.1). The generator keeps its highs (−0.01 to −0.09 / day) and shortens them (−14 to −16
+      min) with a faster fall (+2 to +3). Time 180–250 −1.9 field vs −1.0 / −1.2 gain 1; > 250 −1.7 vs −1.0 / −0.8.
+    - So real added insulin works by preventing excursions, Loop catching the rise; it does not speed the fall of one
+      already underway. The generator's high time sits in long elevations that prevention cannot reach, so its TIR gain
+      from added insulin is short and the boost makes it up by making insulin stronger everywhere. The fix belongs in the
+      generated ICE's hour-scale shape (too much persistent elevation, too few short excursions), not in insulin's
+      strength. Field short episodes include CGM jitter across 180; the long-episode share does not depend on it.
+
+227. **The generated ICE is as variable as the field's hour to hour but twice as persistent; the background draw carries
+    most of it.** persist.py, persist2.py (runs/2026-11-19-ice-lowedit), pre windows, own settings, hourly mean ICE minus
+    the person's hour-of-day mean:
+    | | SD of hourly ICE | autocorrelation 1 h | 2 h | 3 h | 6 h |
+    |---|---|---|---|---|---|
+    | field | 43.7 | 0.14 | 0.09 | 0.03 | 0.03 |
+    | gain 1, trainings 0 / 1 | 43.9 / 43.4 | 0.33 / 0.35 | 0.18 / 0.19 | 0.08 / 0.08 | 0.00 / 0.02 |
+    | new base | 44.7 / 43.9 | 0.34 / 0.36 | 0.21 / 0.20 | 0.09 / 0.09 | 0.01 / 0.02 |
+    - Generated parts (gain 1, training 0): background draw 1-h autocorrelation 0.39, meal pulses 0.30. Meal durations
+      match the field's labeled meals (median 1.84 against 1.75 h, p75 2.64 against 2.67), so meal shape is not the cause.
+      During generated long highs (≥ 3 h) the background supplies 41 of 96 mg/dL/h against 30 of 98 in 1–3 h highs.
+    - Reading (not yet tested): the network is trained one step ahead on real past ICE and runs free on its own draws, which
+      it is fed back (bgice, bgice_ema). The same self-feedback carried most of the push-back (lesson 217). A background
+      that holds its level for hours makes long elevations (lesson 226) that added insulin cannot prevent, which is what
+      the boost compensates for. Next: field background persistence with labeled meal pulses taken out, then the
+      teacher-forced vs free-running persistence of the same network to see whether free running adds it.
+
+228. **Insulin's strength differs between people but no state we can see predicts it moment to moment; single corrections
+    measure it too noisily to find within-person variation. Correction to lesson 212.** Pete asked whether training can
+    pick up a changing ISF (2026-11-20). ivar.py, ivar2.py (runs/2026-11-19-ice-lowedit): carb-free corrections as lesson
+    212 from both pools (ice_v32, ice_e32; rapid-acting adult only), 328 events, 90 donors; per-event scale against the
+    TDD rule × Loop's curve, weighted by the model's size.
+    - Pooled scale 0.85 (lesson 212: 0.86). Per donor (≥ 4 events, n 26) median 0.80, IQR 0.62–1.00; between-donor SD
+      0.38; 39% of the weighted variance is between donors.
+    - Within a donor (donor intercepts, 90% donor bootstrap): 6-h mean glucose before, +50 mg/dL −0.01 [−0.09, +0.14];
+      night (0–6 h) −0.18 [−0.41, +0.14]; morning −0.11 [−0.32, +0.32]; a low in the 10 h before +0.15 [−0.02, +0.32];
+      starting glucose −0.01; dose (×2) −0.04; site age ≥ 2 days +0.18 (e pool, 77 events, no interval). None beyond noise.
+    - Per-event measurement SE (residual, effective n = bins / 6) is ~1.2, against an observed within-donor SD of 0.84:
+      single corrections cannot resolve within-person variation, whatever its size.
+    - Correction: lesson 212's "scale 0.55 when the 6-hour mean is above 200" split on glucose in the 6 h AFTER the bolus,
+      which is partly the outcome (a weak response leaves glucose high). Split on the 6 h before, the pooled scale rises
+      with glucose (0.71 below 170 → 0.95 above 200), and within donors it does not move. There is no evidence here that
+      insulin works more weakly during sustained highs.
+    - So a learned, state-dependent insulin factor would have nothing in these data to pin it, and in closed-loop data it
+      would absorb the controller confound. What is measurable is a per-person level (0.6–1.0 of the rule), which the
+      plant does not use (everyone gets the rule × gain; the person's own level sits inside their ICE).
+
+229. **Lesson 227's persistence is the long-known free-running drift of the background path (lessons 42–48, 107, 127–135);
+    what is new is its link to the boost (226).** Already established: the excess hour-scale persistence is made by the
+    background path feeding its own draws back through the previous-value input (129, 132b); three free-running
+    trainings scored on the real next value (43, 47, 107) each lost the 5-minute structure ("taught to trust its own
+    history less"); damping the slow drift in the plant cost TIR change prediction (135), and the closed-loop excess is
+    not mostly the background drift. So the teacher-forced vs free-running test planned in 227 is not needed. Untried: a
+    free-running objective that scores the free run's hour-scale statistics (variance-time at 1–3 h, high-episode
+    shape) against the real windows, beside the unchanged teacher-forced likelihood, so the 5-minute fit is kept while the
+    drift is penalised.
+
+230. **The gain ramp (225) lengthens lows when people make no carb entries; candidate fix: ramp only insulin above the
+    typical rate.** frontier job 421 (runs/2026-11-18-real-vs-sim, per_person{,_noentry}{,_glo}.csv), 166 gen.py donors,
+    both trainings, stock Loop, ramp against no ramp: with entries t<70 −0.24, t<54 −0.39, TIR unchanged; with no entries
+    t<70 +0.75 (median +0.34, IQR +0.10 to +0.81), TIR −0.8, mean −2.3. The gain scales act − act_typ both ways, so at ×1.25
+    a suspension raised glucose faster; the ramp takes that away at low glucose, and with no entries lows come mostly from
+    automatic dosing and end in suspension. The 337-edit test runs people with their entries, so it could not see this.
+    PATIENT_INSULIN_GAIN_BG_POS=1 (plant_v3, default off; gamepc ~/frozen/ice-bgview-glo and Mac plant_pss_glo patched in
+    place, behaviour unchanged without it) ramps only act > act_typ. Running: change test on trainings 0 / 1
+    (lane_glo.sh POS=1); frontier asked to rerun 421 with it.
+
+231. **The statistic-matching free-run objective (229) removes the hour-scale drift without losing 5-minute structure,
+    at a cost in held-out one-step fit.** Fine-tunes of v32oc0 / v32oc1 (500 iterations, lr 3e-4, free-run every batch;
+    runs/2026-11-19-ice-lowedit, train_v3_ft.py, frozen ice-cobt-vt FR_MODE=stats) scored open-loop on 24 hosts × 3 seeds
+    (ol_eval.sh), medians of the three seeds, field in brackets:
+
+    | | variance-time 12 steps (2.13) | 36 steps (3.60) | lag-6 autocorr (0.09) | SD (78.6) | lag-1 (0.44) | held-out NLL |
+    |---|---|---|---|---|---|---|
+    | base v32oc0 / oc1 | 3.10 / 2.98 | 5.65 / 5.35 | 0.18 / 0.15 | 78.9 / 76.2 | 0.39 / 0.39 | 0.602 / 0.610 |
+    | fine-tune, no stats term | 3.25 | 5.86 | 0.18 | 78.5 | 0.41 | 0.600 |
+    | weight 3 | 2.45 / 2.28 | 4.11 / 3.04 | 0.11 / 0.09 | 75.5 / 73.4 | 0.34 / 0.39 | 0.630 / 0.657 |
+    | weight 10 | 2.24 / 2.08 | 3.70 / 2.60 | 0.09 / 0.08 | 79.0 / 76.5 | 0.34 / 0.38 | 0.685 / 0.705 |
+
+    Fine-tuning alone changes nothing, so the stats term does the work. Weight 3 lands on the field at both hour scales; 10
+    overshoots on training 1. Unlike the earlier free-running trainings (43, 47, 107) the 5-minute SD and lag-1 hold. Cost:
+    held-out teacher-forced NLL +0.03 / +0.05 at weight 3 (between-training spread 0.008). Not yet known whether the
+    outcome predictions improve; that is the stage 2 test (full chain, change test without boost / fade).
+
+232. **The positive-side-only ramp (230) is the base: it removes the extra lows without entries and costs nothing on
+    change prediction.** PATIENT_INSULIN_GAIN_BG_POS=1 with gain 1.25, ramp 90–160: a cut or suspension keeps the full gain
+    at every glucose, only extra insulin is faded. 337-edit change test on all five trainings (runs/2026-11-19-ice-lowedit
+    eval_pos_vs_glo_s*.txt; trainings 2–4 run on workmac, scored on gamepc), per-edit correlation with the field, fade base
+    → fix:
+
+    | training | TIR | t<70 | mean | Δt<70 when insulin is added (field +0.60) | own-settings TIR minus field, median / median abs |
+    |---|---|---|---|---|---|
+    | 0 | 0.31 → 0.32 | 0.32 → 0.31 | 0.47 → 0.47 | 0.99 → 0.98 | −0.4 / 4.6 → +0.3 / 4.6 |
+    | 1 | 0.30 → 0.31 | 0.32 → 0.36 | 0.44 → 0.47 | 0.67 → 0.68 | −0.7 / 5.4 → 0.0 / 5.3 |
+    | 2 | 0.26 → 0.27 | 0.31 → 0.28 | 0.44 → 0.47 | 0.86 → 0.86 | +0.6 / 4.9 → +1.1 / 4.4 |
+    | 3 | 0.25 → 0.26 | 0.36 → 0.40 | 0.42 → 0.42 | 0.76 → 0.80 | −0.1 / 5.4 → +0.4 / 4.8 |
+    | 4 | 0.27 → 0.29 | 0.37 → 0.39 | 0.26 → 0.27 | 0.87 → 0.85 | −0.2 / 4.9 → +0.3 / 4.6 |
+
+    Every difference sits inside its 90% interval; none is a regression. The fade's gain on the size of the low-side change
+    (1.7× → 1.4× field, 225) is kept. Frontier job 427: t<70 with entries 2.49 → 2.05 (field 1.79), no entries 1.92 → 1.11
+    (old no-ramp body 1.17). Adaptive job 426 (ns3): Loop Adaptive vs gr2 unchanged. Ported to plant_v3 (default off).
+    Method note: workmac's scipy 1.13 raises on the three edits with no clean field window, where gamepc's 1.15 prints nan;
+    the per-person scorer (ps_eval_k, 337 edits) drops them on both.
+
+233. **The statistic-matching model (231), run through the full base flow with no boost or fade, ranks edits a little
+    better on TIR but worse on lows and mean glucose, and predicts changes far too large; not kept.** Stage 2: weight-3
+    fine-tunes v32vt0–4 → i-pool chain → e enrol → level band → per-person spread (pssq9), 337-edit change test, no
+    insulin gain (runs/2026-11-19-ice-lowedit eval_vt_vs_*_s*.txt; edit tests on workmac). Per-edit correlation with the
+    field, base (POS, 232) → stage 2:
+
+    | training | TIR | t<70 | mean | ΔTIR when insulin is added (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR, median abs error |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0.32 → 0.31 | 0.31 → 0.31 | 0.47 → 0.27 | +2.19 → +3.61 | 0.98 → 1.42 | −6.6 → −14.6 | 4.6 → 5.6 |
+    | 1 | 0.31 → 0.35 | 0.36 → 0.31 | 0.47 → 0.44 | +2.17 → +3.32 | 0.68 → 1.17 | −6.1 → −9.1 | 5.3 → 4.6 |
+    | 2 | 0.27 → 0.32 | 0.28 → 0.26 | 0.47 → 0.41 | +1.91 → +3.43 | 0.86 → 1.53 | −5.6 → −10.1 | 4.4 → 5.6 |
+    | 3 | 0.26 → 0.32 | 0.40 → 0.29 | 0.42 → 0.46 | +1.69 → +2.06 | 0.80 → 1.36 | −5.5 → −7.0 | 4.8 → 5.3 |
+    | 4 | 0.29 → 0.32 | 0.39 → 0.30 | 0.27 → 0.17 | +2.23 → +3.13 | 0.85 → 1.41 | −7.6 → −13.2 | 4.6 → 5.1 |
+
+    Against the same flow without the new objective (pssq9, no gain) the TIR correlation gain is clear (0.19–0.26 → 0.31–0.35,
+    90% interval above zero on 3 of 5). So the free-run objective does what the boost was added for: the model now answers
+    an insulin change by itself, with no gain on the plant. It overshoots: the TIR change runs 1.4× the field, the t<70 change
+    2.3× (base 1.4×), the mean change 1.7×. The t<70 ranking is worse on 4 of 5 (interval below zero on training 4), and the
+    own-settings level is worse on 4 of 5. Next: the same models with a weaker plain gain (0.8 workmac, 0.67 gamepc;
+    vtg_mac.sh, lane_vtg.sh).
+
+234. **A weaker plain insulin gain does not fix the stage-2 overshoot (233): it shrinks the TIR change but leaves the low
+    and mean-glucose changes too large, and drops the own-settings level.** Same v32vt0–4 pssq9 models, PATIENT_INSULIN_GAIN
+    0.8 (vtg_mac.sh on workmac; evals runs/2026-11-19-ice-lowedit eval_vtpssq9ig0.8_vs_{pos,vt}_s*.txt), gain 1 → 0.8:
+
+    | training | TIR corr | t<70 corr | mean corr | ΔTIR, more insulin (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR minus field, median |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0.31 → 0.32 | 0.31 → 0.22 | 0.27 → 0.24 | +3.61 → +2.93 | 1.42 → 1.37 | −14.6 → −14.6 | −2.4 → −5.8 |
+    | 1 | 0.35 → 0.29 | 0.31 → 0.33 | 0.44 → 0.42 | +3.32 → +2.90 | 1.17 → 1.02 | −9.1 → −8.0 | +0.3 → −1.3 |
+    | 2 | 0.32 → 0.32 | 0.26 → 0.30 | 0.41 → 0.37 | +3.43 → +2.44 | 1.53 → 1.49 | −10.1 → −9.0 | −0.1 → −2.4 |
+    | 3 | 0.32 → 0.29 | 0.29 → 0.32 | 0.46 → 0.43 | +2.06 → +1.20 | 1.36 → 1.34 | −7.0 → −5.4 | +0.6 → −1.5 |
+    | 4 | 0.32 → 0.21 | 0.30 → 0.32 | 0.17 → 0.12 | +3.13 → +1.60 | 1.41 → 1.37 | −13.2 → −12.1 | +0.4 → −2.4 |
+
+    The t<70 change barely moves, so the oversized low response is the network's own, learned through the free-run
+    objective, not the plant's. Gain 0.67 (gamepc) was stopped at a third of the way. Next: a lighter statistic-matching
+    weight. Fine-tunes at weight 1 cost about half the held-out fit of weight 3 (median-donor NLL 0.614 / 0.625 / 0.620 on
+    trainings 0–2, against 0.630 / 0.657 / 0.651 at weight 3 and 0.602 / 0.610 for the base).
+
+235. **A lighter statistic-matching weight does not fix the stage-2 overshoot (233, 234): at weight 1 and 0.5 the low and
+    mean-glucose changes stay about twice the field's, nearly as large as at weight 3; the stage-2 fine-tune is not kept.**
+    Same stage-2 flow (233) on fine-tunes at free-run weight 1 (v32vl0–4) and 0.5 (v32vh0–4); evals
+    runs/2026-11-19-ice-lowedit eval_{vl,vh}_vs_pssq9ig1.25gl90_160p_s*.txt (edit tests on workmac and gamepc). Medians over
+    trainings 0–4 (range in brackets), base = POS (232):
+
+    | | held-out NLL | TIR corr | t<70 corr | mean corr | ΔTIR, more insulin (field +2.36) | Δt<70 (+0.60) | Δmean (−6.2) | own-settings TIR, median abs error |
+    |---|---|---|---|---|---|---|---|---|
+    | base | 0.602–0.610 | 0.29 | 0.36 | 0.47 | +2.17 | 0.85 [0.68–0.98] | −6.1 | 4.6 |
+    | weight 3 | 0.630–0.657 | 0.32 | 0.30 | 0.41 | +3.32 | 1.41 [1.17–1.53] | −10.1 | 5.3 |
+    | weight 1 | 0.614–0.625 | 0.32 | 0.35 | 0.31 | +3.55 | 1.22 [1.02–1.48] | −11.6 [−10.0 to −26.4] | 5.7 |
+    | weight 0.5 | 0.608–0.621 | 0.31 | 0.34 | 0.31 | +3.03 | 1.20 [0.95–1.27] | −9.7 | 5.4 |
+
+    Cutting the weight six-fold buys back most of the held-out fit but only a sixth of the t<70 overshoot, and the mean
+    correlation drops at both lighter weights. Without the plant gain the fine-tunes still overshoot (mean change −9 to −16
+    against −4 to −8 for the base flow at gain 1), so the overly strong insulin response is learned by the network
+    through the free-run objective at any weight: the objective matches statistics under the donor's own settings and
+    nothing in it pins how glucose answers a change in insulin. Weight-1 training 0 also runs 7 TIR points low on own
+    settings. Next: measure the learned insulin response directly before another fix (a fixed insulin step on training-window
+    days, base against fine-tune), then decide whether the free-run objective needs a change-response term from
+    training-window natural experiments (never the 337 held-out edits).
+
+236. **A second low-response kernel, chosen by how hard insulin is acting when glucose crosses below 70, shortens generated
+    lows and brings the change in t<70 after settings edits closer to the field on all five trainings; kept in the base.**
+    Train-window rollouts of the base (28 days before the hold-out, 3 seeds, runs/2026-10-09-ice-gen-v1
+    rollouts_v32oc{S}…pssq9ig1.25gl90_160p_cfg_v32st_noslow_train) against the field over the same days. Grouped by insulin on
+    board at the crossing, the generated rescue in the first hour is already within a few mg/dL/h of the field's, so an
+    IOB-keyed kernel adds little (areas 3–25 mg/dL). Grouped by insulin action at the crossing (ISF × activity), the gap
+    shows: low and moderate action (< 60 mg/dL/h) occur about as often as in the field, strong action (> 100) about 1.8×
+    as often per run; in the strongest group the generated person dips to 58 (field 64) and is at 90 an hour later (field
+    118), and in every group the generated rescue sags at 75–90 min (5–25 mg/dL/h against 40–60). The kernel
+    (calibrate_low_kernel_iob.py BY=effect, edges 30/60/100 mg/dL/h; per group the median over donors of field minus
+    generated ICE after the crossing, nothing added in the first 15 min, cut once it returns near zero past 60 min) adds
+    12–37 mg/dL per low, mostly in the first 90 min. Change test: all 337 edits, evals
+    runs/2026-11-19-ice-lowedit eval_lki_vs_base_s*.txt; low diagnostic lowpp.py on the edits' pre windows.
+
+    | training | Δt<70, more insulin (field +0.60) | Δt<54 | t<70 level (field 2.16) | lows ≥ 60 min (field 9%) | t<70 corr | TIR corr |
+    |---|---|---|---|---|---|---|
+    | 0 | 0.98 → 0.83 | 0.43 → 0.35 | – → 2.79 | – → 16% | 0.31 → 0.32 | 0.32 → 0.34 |
+    | 1 | 0.68 → 0.65 | 0.26 → 0.29 | – → 2.73 | – → 17% | 0.36 → 0.34 | 0.31 → 0.30 |
+    | 2 | 0.86 → 0.80 | 0.41 → 0.36 | 3.04 → 2.63 | 19% → 15% | 0.28 → 0.32 | 0.27 → 0.29 |
+    | 3 | 0.80 → 0.68 | 0.44 → 0.30 | 3.49 → 2.84 | 25% → 18% | 0.40 → 0.36 | 0.26 → 0.26 |
+    | 4 | 0.85 → 0.79 | 0.36 → 0.32 | 2.98 → 2.56 | 20% → 16% | 0.39 → 0.33 | 0.29 → 0.30 |
+
+    Glucose 30 min after the entry rises +10 to +12 (base +7 to +8, field +17). Mean-glucose change and correlations
+    and own-settings TIR error are unchanged within noise (own-settings TIR median bias +0.3 → +0.9). Rebound peak rises
+    ~3 mg/dL (153–157 against field 142). Not fixed: generated people still enter about 1.8× as many lows with strong
+    insulin acting, and approach 90 less often (3.4–3.8 a day against 5.05); the extra strong-action lows point at how much
+    insulin reaches the person above 160 (the gain), which is part of A (high shape). Base arm suffix now
+    pssq9lkiig1.25gl90_160p (checkpoints icegen_v32oc{S}TcB2FGUCGLBGGSKaLKELpssq9lki.pt, frozen tree ice-bgview-lki).
+
+237. **Generated highs come at the field's rate and shape once both sides use the same clean mask; what is missing is
+    spike mass and the background rise into highs, not episodes.** Diagnostics that mask each side with its own clean
+    column are unfair: the field is unclean 17% of the time (23% inside highs: disruptions, site changes) and generated
+    runs carry almost no flags, so masking chops field highs and lows into short fragments. Among 60 sampled edit windows,
+    field highs above 180 for 15 min or more read 4.5 a day masked by the field's own flags, 3.5 a day unmasked, and 1.5 a day
+    when the hour before must be clean; generated 2.4–2.5 under all three. The A0 shape gap (field 4.1 highs a day,
+    median 45 min, against generated 2.3, 65 min) was mostly this. Under the field mask on both sides
+    (runs/2026-11-19-ice-lowedit highdecomp.py, lowpp.py; trainings 3–4, base with the 236 low kernel, own settings, pre
+    windows), fully clean highs: 1.02 a day field against 1.00–1.04 generated, in every duration class (< 60 min 0.59 / 0.57–0.60,
+    1–3 h 0.35 / 0.35–0.36, ≥ 3 h 0.08 / 0.08), median 45 against 50 min, peak 204 both. The glucose gap is real: TIR 75.0
+    against 76.9–77.2, t>180 22.1 against 18.5–19.1, t>250 6.0 against 4.3–4.5, mean 145 against 140–141 (per person r 0.80 /
+    0.74 / 0.84). Split of ICE (30-min smoothed; background = 4-h rolling 25th percentile, spikes = the rest; on generated runs
+    the spike part tracks the drawn meal pulses at r 0.72 and reads 8% over their area): spikes 7.0–7.2 a day against 8.5, a
+    little smaller (area 70–72 against 77 mg/dL), so about 20% less spike glucose a day; background level and the share of
+    hours with a raised background match (0.18 both). Inside highs (60 min before to the end) the background rise above the
+    person's level is about half the field's (short 2–3 against 10 mg/dL, 1–3 h 18–23 against 36, ≥ 3 h 91–97 against 138),
+    spikes 5–10% smaller, and insulin acting against them 10–15% less. Lows under the field mask: approaches below 90 match
+    (4.8–4.9 a day against 5.05, not 3.4–3.8 as 236 read with own masks); the 236 kernel still shortens lows (≥ 60 min
+    23% / 19% → 17% / 15%, field 9%; rise 30 min after entry +8 / +9 → +11 / +13, field +17; t<70 3.33 → 2.62 on training 3,
+    field 2.16), rebound 142–145 → 146–148 (field 142). Next for A: the spike rate (and the small background rise before
+    highs), calibrated per person on training-window days, tested with and without the gain.
+
+238. **A per-person meal-rate shift brings generated glucose levels about halfway to the field and leaves lows as they
+    were, but ranks TIR changes a little worse on all five trainings (beyond noise on two); not kept on the strict rule,
+    put to Pete as a realism trade. Without the insulin gain it ranks clearly worse, so the gain keeps its place.**
+    Each person's meal-start logit is shifted so that their generated meal rate on training-window days matches the rate
+    the labeler finds in their field data (calibrate_meal_rate_labeled.py, runs/2026-11-19-ice-lowedit; checkpoints
+    icegen_v32oc{S}…pssq9lkim.pt = the 236 base plus calib_person["meal"]). Change test on all 337 edits against the 236
+    base (eval_pssq9lkim{ig1.25gl90_160p,}_vs_lki_s*.txt):
+
+    | training | TIR change corr, base → with gain → no gain | mean change corr | TIR change, more insulin (field +2.36) | own-settings TIR, median minus field |
+    |---|---|---|---|---|
+    | 0 | 0.34 → 0.32 → 0.25 | 0.46 → 0.48 → 0.40 | 2.39 → 2.44 → 1.89 | +1.0 → −0.5 → −1.9 |
+    | 1 | 0.30 → 0.27 → 0.26 | 0.46 → 0.45 → 0.29 | 2.33 → 2.04 → 1.75 | 0.0 → −0.4 → −1.7 |
+    | 2 | 0.29 → 0.23 → 0.15 | 0.45 → 0.42 → 0.36 | 1.99 → 1.81 → 1.29 | +1.1 → +0.3 → −0.1 |
+    | 3 | 0.26 → 0.25 → 0.21 | 0.39 → 0.38 → 0.34 | 1.77 → 1.76 → 1.07 | +0.9 → 0.0 → −0.9 |
+    | 4 | 0.30 → 0.23 → 0.22 | 0.27 → 0.27 → 0.18 | 2.22 → 2.33 → 1.61 | +0.9 → −0.7 → −1.6 |
+
+    t<70 change correlation and sizes are unchanged within noise with the gain. Under the field mask (highdecomp.py,
+    lowpp.py, pre windows, trainings 3–4 with the gain): TIR 76.0 / 75.2 (base 76.9–77.2, field 75.0), t>180 19.7 / 20.6
+    (18.5–19.1, field 22.1), t>250 4.6 / 5.1 (4.3–4.5, field 6.0), mean 142 / 144 (140–141, field 145), per-person r
+    0.82 / 0.74 / 0.82 (unchanged); clean highs 1.08 / 1.02 a day (field 1.02). Lows: t<70 2.53 on training 3 (base 2.62,
+    field 2.16), lows ≥ 60 min 17% / 15% (unchanged, field 9%). Without the gain (training 4) levels land on the field
+    (TIR 74.5, mean 144) but per-person r drops to 0.74 / 0.66 / 0.68 and the change in TIR shrinks by a third. The meal
+    shortfall is not the stored training labels: today's labeler on the same 168 pilot donors finds 6.09 meals a day
+    against 5.99 stored (rescues 0.21 / 0.19; duration 1.52 / 1.83 h from the per-pulse shape fit), and on e donors over
+    the calibration window 6.0 against 5.6. The calibration's 8.0 comes from how it counts (per clean day, which divides by
+    0.86 of the days, and labeled without entries or boluses), the same way on both sides, so the generated shortfall it
+    measured stands; relabel and retrain is not a fix for it (runs/2026-11-25-ice-relabel, new labels in ice_v32r).
+
+239. **The "meals missing at high glucose" behind 237–238 is mostly a counting mismatch: with the same labeler on both
+    sides the generator makes 84% of the field's meal-like rises above 250; about two thirds of them come through the
+    background-ICE path, not the meal output. Matching a statistic by glucose band in a fine-tune, or weighting the
+    likelihood terms in a full training, moves the meal output but not outcomes beyond training noise.**
+    Field meal starts are labeler output; generated "meal-head starts" counted only the network's own meal draws.
+    Labeled the same way (hi_mix.py, training-1 control, raw network, train windows), starts per 24 h above 250 are
+    field 7.16 / generated 5.98; by minutes since the last meal start 0–60: 2.44 / 1.39, 60–120: 6.75 / 6.64, 120–240:
+    8.66 / 8.22, >240: 26.5 / 10.1. Generated time above 250 more than 4 h after any meal is 9.5% labeled (25% by meal
+    draws) against the field's 7%: more of the generated highs are slow background rises. Field starts labeled above
+    250 show no rise in the 30 min before the labeled onset (median 0 mg/dL), so the labels are not late; with the
+    training labels (ice_v32) the field rate above 250 is unchanged (5.42).
+    - Statistic matching by band in a 500-step fine-tune (statw.py, runs/2026-11-26-ice-statw, trainings 0–2, scored
+      at TcB2): meal-start or meal-mass matching raises meal draws above 250 by +0.8–1.4 a day, carb-entry matching
+      raises entries +0.1–0.4 a day; each costs +0.6–1.2 points of t>250 and up to −2.7 TIR. Background-ICE matching:
+      TIR −8 to −13, t<70 +2, held-out fit worse (0.626 vs 0.600). Parity check: the workmac mirror reproduces gamepc's
+      rollout scores exactly for the same checkpoint (120 of 120 runs).
+    - Likelihood weighting in full trainings (train_tw.py, runs/2026-11-27-ice-tw, ×3 on one term, or ×3 on meal /
+      meal+entry starts at real glucose ≥ 180): teacher-forced on held-out months, predicted meal starts above 250 rise
+      from 0.6× to up to 0.85× the actual rate (background ×3 steadiest, 3.54 / 3.20 / 3.35 against control 2.84 / 2.32
+      / 3.02), held-out fit unchanged except the high-glucose meal weight (mixed). In generation the raw network's meal
+      draws above 250 barely move (control 2.13 / 2.41, best 2.50 / 2.69); TIR and t<70 move ±1–2 against control in
+      different directions on different trainings. "bolus:3" matched no term (m21 scores b_with / b_alone) and came
+      out bit-identical to the control: a training seed reproduces exactly.
+    Next: judge the weighting rounds on outcomes and on labeler-on-both-sides statistics only; the high-side target is
+    the background path's slow rises far from meals (and spike mass, 237), not the meal output's rate.
+
+240. **Likelihood weighting is closed: background ICE ×3, the steadiest arm of the screen, predicts the 337 held-out
+    edits no better than the base through the full chain, and worse on TIR and mean glucose. The reason is that the
+    network already matches the field's background ICE in well-covered states when fed the real history; the outcome
+    gap is in lows, in sparsely covered states and in free-running drift, which a one-step likelihood weight cannot reach.**
+    - Coverage (support2.py, training-1 control, runs/2026-11-27-ice-tw): state = glucose band × insulin on board × 30-min
+      change, scored against the person's own first half. Generated time in states the person never visited 7% (their
+      real second half 2%); in states visited under 1 h 31% (21%). Generated people stay mostly on their recorded path.
+    - Teacher-forced vs free-running (tf_state.py, same training, states with ≥ 5 h of the person's field data, about half
+      of generated time): background ICE mg/dL/h field / network fed the real history / rollout — 70–120: 28.2 / 28.6 /
+      30.4; 120–180: 27.5 / 28.0 / 29.0; 180–250: 33.1 / 32.3 / 30.2; >250: 37.3 / 38.3 / 34.7. Same with the state
+      taken 15 min earlier. A first version binned each step by glucose at the same step, which already contains the ICE
+      being measured, and showed a false 2–11 mg/dL/h gap: bin by the state when the prediction is made. No low state
+      reaches 5 h of field data per person even in the field (0.74% of time below 70): lows are learned by pooling.
+    - Screen at TcB2, change vs control on 5 trainings: background ×10 TIR +1.6 (per training +4.4 −0.2 −0.7 +1.4 +3.0),
+      t<70 −0.1; background ×9 TIR +0.5, t<70 −0.5, noise; meal ×9 at glucose ≥ 180 TIR +1.6 (+4.1 +0.5 +0.3 −0.6 +3.8),
+      t<70 −0.5. None beat background ×3, so only it went on.
+    - Full chain (all_twg.sh / twg_mac.sh, runs/2026-11-29-ice-twg, as the base was built: chain to LK, e enrollment,
+      level band, own-settings spread fit q 0.9, gain 1.25 ramped, low kernel keyed on insulin action) against the base
+      (oc + same chain; twc0 = oc0 to the decimal on train-window TIR). Change-prediction correlation, new minus base,
+      trainings 0 / 1 / 2 / 3 / 4: TIR −0.08 −0.01 −0.04 −0.01 −0.03 (mean −0.03, 5 of 5 below); t<70 +0.04 +0.02 +0.02
+      −0.04 +0.01 (+0.01, noise); mean glucose −0.01 −0.04 −0.06 −0.20 −0.15 (−0.09, 5 of 5 below). Mean predicted
+      change after edits adding insulin: mean glucose field −6.2, base −5.3 to −7.6, new −5.8 to −10.9; level TIR
+      (own settings minus field) unchanged (median +0.6 to +1.3 against +0.9 to +1.1). Not kept; the base stays.
+    - Compute: the own-settings change run ran about 8× slower on gamepc (3 lanes × 3 workers on 12 CPUs) than on workmac
+      (7 workers), cause not found; gamepc's WSL disk is capped at 1 TB, old change-test arms now live on D: behind
+      symlinks.
+    Next: the low side, where the gap is largest and the field thinnest — lows and the approach to them, generated
+    against field, and how the low response is shared across people.
+
+241. **Each generated person now eats at their own hours: per-person mealtime offsets, refit once without smoothing on
+    top of the base's rollouts, plus meal size by hour, lift the match of the person's hourly insulin need to the
+    field from 0.44–0.48 to 0.66–0.70 on all 5 trainings (meal part 0.24–0.32 to 0.59–0.63; perfect generator at this
+    data ≈ 0.8). Change prediction stays level on TIR and median glucose and slips slightly on t<70 (−0.03); Pete
+    accepted that cost on 2026-12-03 for the daily pattern, so this is the base recipe ("mu").**
+    - Need = ICE by local hour / ISF_tdd; personal shape = the person's hourly profile minus their own mean minus the
+      population shape; match = per-person correlation with their full field record (clean days, held-out post windows
+      out), median over 268 people (need_full.py / need_score.py, runs/2026-12-01-ice-levels, job 548).
+    - Recipe: PLANT_HOUR_PERSON = per-person hour-of-day logit offsets for the meal and entry heads (fit_hour.py,
+      SMOOTH=0 CLIP=2.5, from the base's own-settings pre-window rollouts of the same training: field share / generated
+      share by hour, shrunk to the population with K 20, centred so the daily total is unchanged); PLANT_SIZE_HOUR =
+      per-person meal size by hour (size_hour.py), centred so the person's overall size is unchanged. Off for drawn
+      people. Files hour_person_mu_s{S}.json, size_hour_s{S}.json in runs/2026-12-01-ice-levels.
+    - The plant code is plant_v3.py on this branch; ported from the tested tree and checked bit for bit (288 of 288
+      rollout files identical, training 3, 24 edits).
+    - Need rows, base → mu, range over 5 trainings: mealtime rhythms 8 h / 6 h 0.10–0.21 / 0.02–0.07 → 0.65–0.68 /
+      0.63–0.66 (field repeat 0.88 / 0.87); total run-to-run repeat 0.45–0.50 → 0.54–0.57 (field at 13 days 0.60);
+      meal run-to-run repeat 0.22–0.29 → 0.31–0.35 (field 0.49). Background personal swing at equal data (one 13-day
+      seed vs the field scaled to 13 days, noise from odd/even halves; bg_swing13.py) 0.95–1.03× → 1.00–1.08×, night
+      1.01–1.06× → 1.00–1.11×. Against the field's full ~91-day record it read 1.3–1.5×: a shorter record's shape is
+      noisier and so looks bigger. Compare amplitudes at equal data.
+    - Change prediction (ps_eval_k, 337 held-out edits, drift-removed field), mu minus base, trainings 0–4: TIR −0.02
+      −0.01 −0.08 0.00 +0.03; t<70 0.00 −0.02 −0.04 −0.07 −0.02; median glucose −0.01 −0.03 −0.03 +0.02 0.00. Pooled
+      over trainings, t<70 0.36 → 0.34. The per-edit mu-minus-base difference does not repeat between trainings (0–1 vs
+      2–4 correlation 0.03) and is smaller than the base's own spread between trainings (SD 0.37 vs 0.42), so the slip
+      is diffuse, not a group of edits mu gets wrong; basal edits carry most of the squared-error loss (−0.25 per edit
+      against −0.05 for ISF and −0.02 for CR). Level TIR unchanged.
+    - An earlier smoothed fit (mhghs, ±1 h) reached total match 0.58 on training 3; smoothing blurred the 6–8 h
+      mealtime rhythms the field shows.
+    Next: a version that also gains on t<70. Not the background swing (on field at equal data); next the day-to-day
+    scatter of meal timing (meal repeat 0.33 vs field 0.49).
+
+242. **Flat vs own schedules: replay's TIR cost (−2.1) does not appear on the generator, base or mealtime refit (+0.04
+    [−0.15, +0.24], frontier job 561, 5 trainings). The held-out edits do not contradict the generator: on real edits
+    that mostly reshape the day's basal, the field moved about a quarter of what replay predicted (0.25 [−0.01, 0.61])
+    and the generator predicts about 0.4 of replay. People compensate for how insulin is spread over the day; replay,
+    which holds the measured ICE fixed, cannot.**
+    - Frontier 561 (runs/2026-12-03-ownflat-mu): 341 edits from 268 people, pre window, 3 seeds, flat minus own, 95%
+      CIs over people. Lows 03–08 h move the replay's way but smaller (mu +0.65, base +0.62, replay +2.55). Per edit
+      the generator's TIR change correlates 0.07 (mu) / 0.10 (base) with replay's. Matching each person's hourly need
+      (LESSONS 241) did not bring the cost back.
+    - Held-out edits (shape_edits.py, runs/2026-12-01-ice-levels, 295 edits with a basal schedule, 5 trainings pooled):
+      reshaping share = mean |hourly change − its mean| / (that + |mean change|), thirds. Slope of the drift-removed field
+      change on replay's predicted change, and the generator's predicted change as a fraction of replay's:
+      TIR mostly level 0.34 [0.12, 0.55] / 0.58–0.60; mixed 0.41 [0.26, 0.57] / 0.18–0.19; mostly reshape 0.25
+      [−0.01, 0.61] / 0.37–0.42. t<70: 0.10 / 0.22, 0.20 / 0.15, 0.15 / 0.22. Edits that reshape with almost no level
+      change are rare (11), too few to tell whether the field keeps more of replay's change there than the generator.
+    - ICE follows scheduled insulin with an instrumented slope of 0.65 [0.37, 0.88] in the field and 0.78 in the
+      generator: inside the field's interval, on its upper side.
+    A flat schedule reshapes more than any edit in the data, so the generator's ~0 is an extrapolation. The field
+    bounds it only loosely: a quarter of replay's −2.1 is about −0.5, inside the uncertainty of both.
+
+243. **Real mealtimes are a fixed daily habit, not a memory of yesterday, and sharpening the generator's mealtime peaks
+    overshoots without helping change prediction. Not kept.**
+    - Same labeler, same 13-day pre windows, training 3 (meal_regular.py / meal_regular2.py, runs/2026-12-01-ice-levels,
+      meals ≥ 15 g on clean days): nearest meal at the same clock the next day field 54 min, base 65, mu 63; 3–6 days
+      later 54 / 65 / 65. Neither the field nor the generator has day-to-day persistence beyond habit. Against meals
+      drawn from the person's own hour mix the ratio is field 0.81, generator 0.83–0.84: the gap is in how concentrated
+      meals are in the person's hours (field 1.47, base 1.32, mu 1.31; 1 = flat). Who eats regularly is not reproduced
+      (per-person correlation −0.01 to +0.13).
+    - mu15 = mu with each person's mealtime offsets ×1.5 (job 563, 5 trainings). Total need match 0.66 against mu's 0.70
+      (training 3); run-to-run repeat 0.70, above the field's 0.60 at 13 days; shape size 1.58× field against 1.25×.
+      Change prediction, mu15 minus mu, trainings 0–4: TIR −0.06 +0.04 +0.03 −0.02 −0.08; t<70 −0.06 −0.01 −0.01
+      +0.04 −0.01; median glucose within ±0.02.
+
+244. **A second per-person pass of the mealtime fit (mu2) lifts the hourly-need match a little but leaves mealtime
+    concentration and regularity where they were, and costs a little TIR change prediction. Not kept.**
+    - mu2 = fit_hour.py re-run on mu's own rollouts (PREV = mu offsets, SMOOTH 0, CLIP 2.5, K 20), job 564, 5 trainings.
+      Total-need match, mu → mu2, trainings 0–4: 0.69→0.72, 0.69→0.73, 0.66→0.70, 0.70→0.71, 0.69→0.71; meal-need match
+      0.60→0.63, 0.62→0.63, 0.59→0.63, 0.59→0.62, 0.63→0.65. Run-to-run repeat and shape size unchanged.
+    - Training 3, same labeler as 243: hour peakedness mu 1.31, mu2 1.31 (field 1.47); next day 63 / 64 min (field 54);
+      against own-hour-mix 0.84 / 0.81 (field 0.79); who eats regularly still not reproduced (corr +0.01 / −0.07).
+      The second pass corrects each person's hour shares by a shrunk ratio, which moves the need profile but not how
+      tightly meals cluster in those hours: concentration is not set by the per-hour logit offsets at this shrinkage.
+    - Change prediction, mu2 minus mu, trainings 0–4: TIR −0.05 −0.01 +0.02 −0.03 −0.07 (two with 90% intervals below
+      zero); t<70 +0.01 −0.03 +0.02 +0.06 +0.02; median glucose within ±0.02. A +0.03 need gain does not pay for a
+      TIR slip of that size. Mealtime regularity stays open; day-to-day drift (TARGETS lag-1 0.42 vs 0.05) is next.
+
+245. **The day-to-day drift gap (field lag-1 0.42 vs generator 0.05) was a measurement mismatch: the field's persistence is
+    a weeks-to-months level drift, and within the generator's 13-day windows the field has almost none.** drift.py /
+    drift_full.py (runs/2026-12-01-ice-levels). Field daily need over the full record (275 people, median 54 complete days),
+    lag-1 / 2 / 7 / 14 / 28 by how days are demeaned: per person +0.40 / +0.30 / +0.24 / +0.19 / +0.12; per 91-day block
+    +0.32 / +0.20 / +0.14 / +0.08 / +0.04; per 28-day block +0.19 / +0.06 / +0.01; per 13-day block +0.05 / −0.09 / −0.02.
+    On the edits' 13-day pre windows (170 field windows, mu training 3, 3 seeds), days demeaned per window, lag-1 field /
+    mu: need +0.08 / −0.02, background +0.09 / +0.03, meal pulse −0.01 / −0.02, glucose +0.07 / +0.17; no weekday or trend
+    structure beyond chance in either. Each generated window starts from the person's real history, so it inherits the
+    level of the moment; the slow drift between windows matters only for runs much longer than two weeks. What does
+    differ at this scale is spread: within-window CV of daily need field 0.15, mu 0.22 (meal pulse 0.22 vs 0.33,
+    background 0.26 vs 0.34). Generated days are about 1.5× as variable as real ones and just as independent.
+
+246. **The generator's extra day-to-day spread of daily need is mostly background, not meals; real people show no daily
+    intake regulation the generator lacks.** Training 3, mu, the edits' 13-day pre windows, days demeaned per window
+    (spread.py, spread2.py, intake*.py, night.py; runs/2026-12-01-ice-levels). Variance of daily need (U/day)², field / mu:
+    42 / 86. Split with the same labeler on both (labeled meals ≥ 15 g at TDD/500 U per g; rest = need − meals): meals
+    16.7 / 27.6, rest 37.4 / 51.8, twice the covariance −11.9 / +6.4. The field's negative meal–rest covariance does not
+    reach the night (a day's meals vs that night's 00–06 need −0.04 / −0.02), so it is most likely how the labeler splits
+    daytime ICE, not physiology; not built on. Meals: per-meal log-size SD within a window 0.46 / 0.48, meals-per-day SD
+    1.41 / 1.45, count–size coupling −0.25 / −0.24, a meal's size against grams eaten so far today vs usual −0.05 / −0.04;
+    daily grams CV 0.25 / 0.29, a small excess. Background: overnight (00–06) need varies night to night SD/mean 0.37 /
+    0.49 with no meals in it, and follows the day's glucose less (+0.37 / +0.20). The excess day-scale background
+    variation of LESSONS 47–50 and 127–135 is still the gap; band-pass damping (135) cost TIR change prediction.
+
+247. **The generator's excess day-to-day spread does not hurt change prediction, so it is parked.** spread_err.py
+    (runs/2026-12-01-ice-levels): per edit, generated / field SD of daily need within the pre window (training 3, 3 seeds;
+    median 1.44), against mu's change prediction pooled over 5 trainings (164 edits with ≥ 8 complete days). Tertiles of
+    the ratio, low / mid / high (0.96 / 1.44 / 2.23): TIR correlation +0.23 / +0.43 / +0.38, median |error| 3.2 / 2.9 / 2.3;
+    t<70 +0.40 / +0.50 / +0.55. Spearman of |error| on the ratio: TIR −0.14 (the same as |field change| on the ratio, −0.14),
+    t<70 +0.01. The same holds for the glucose-SD ratio. The day-level fix (a slow state learned from real days, a
+    retraining project) waits; work goes back to the hourly pattern (mealtime concentration, LESSONS 243–244).
+
+248. **Mealtime concentration is already right at the event level after the first fit pass (mu); the labeled-meal gap
+    (1.31 vs 1.48, LESSONS 243–244) is mostly how the labeler reads generated pulses.** Training 3 (hour_conv.py,
+    peak_true.py, peak_fitdef.py, peak_record.py; runs/2026-12-01-ice-levels). Per person, the fit's own events over the
+    record (unannounced pulse starts, carb entries), concentration 24·Σp² unbiased for sample size, field / base / mu:
+    meals 1.11 / 1.01 / 1.12, entries 1.65 / 1.35 / 1.56; hour-share distance to the field 0.23 → 0.13 (meals, sampling
+    floor 0.14) and 0.23 → 0.10 (entries, floor 0.10). Habits do not shift over the record (full record 1.45, pre windows
+    1.46, 13-day stretches 1.44 on the same events), so fitting the record is right. On generated rollouts the labeler
+    lowers concentration from true onsets 1.38 to 1.31 (labeled onset a median 29 min from the nearest true one); on the
+    window measure that mixes both heads the generator is 1.32 against 1.44, the remainder being entries a little short
+    and a slightly larger share of the flatter unannounced meals (40% vs 35% of events). A second pass (mu2) had nothing
+    left to correct beyond sampling noise, which is why it moved the labeled numbers by nothing (244).
+
+249. **Tier-1 outcome levels for mu: TIR and median glucose on the field, lows 1.6× (t<70) and 4.5× (t<54) the field's.**
+    scorecard_mu.py / score_sum.py (runs/2026-12-01-ice-levels): the edits' 13-day pre windows, own settings, field clean
+    mask on both sides, 247 people, 313 windows, 5 trainings × 3 seeds. TIR 77.9 vs 77.9 (bias −1.2..+0.3 by training),
+    median glucose 131.6 vs 133.1, both well inside the field's week-to-week variation (half-window SD median 3.2 TIR,
+    5.7 mg/dL). t<70 4.12 vs 2.55 (+1.45..+1.73 on every training; field below the window's 15-run p10 in 33% of
+    windows, above p90 in 6%); t<54 1.55 vs 0.34. The pre-mu base has the same excess (training 3: t<70 +1.57, t<54
+    +1.22), so it is not from the mealtime refit. Coverage of the field by the 15-run p10–p90 is 60–68% (80% if the run
+    spread were right and unbiased). Anatomy (per person medians): lows a day 1.03 vs 0.85, duration 29 vs 25 min,
+    insulin activity at the crossing 1.97 vs 1.26 U/h, back to 90 in 62 vs 49 min; next-hour glucose change per SD of
+    insulin activity −4.1 vs +3.3 mg/dL (in the field insulin mostly arrives with food that outweighs it; generated
+    insulin outruns what it meets). This is the gain's known cost (209–211, 225, 236): lows entered with strong insulin
+    action, from how much insulin reaches the person above 160.
+
+250. **The generator's extra lows come after meal boluses: more insulin reaches the person than in the field, and the gain
+    adds to it. Food is not too small.** runs/2026-12-01-ice-levels (lowsrc.py, lowbolus.py, eaten_entered.py, mealpath.py,
+    mealgain.py), mu training 3, the edits' 13-day pre windows, field clean mask on both sides.
+    - Lows by insulin activity at the crossing (× typical, TDD/24), field / generated per day: ≤ 1× 0.66 / 0.61,
+      1–1.5× 0.28 / 0.33, 1.5–2.5× 0.20 / 0.36, > 2.5× 0.03 / 0.14. The excess is all insulin-heavy lows; of those, after a
+      meal bolus with carbs entered 0.18 / 0.39, a bolus without carbs 0.04 / 0.07, no manual bolus in 4 h 0.01 / 0.04.
+    - After a meal bolus (≥ 30 g entered within 15 min; 4,273 field, 8,579 generated, people medians), glucose 0 / 60 /
+      120 / 180 / 240 min: field 141 / 157 / 154 / 153 / 148, generated 141 / 146 / 126 / 125 / 133; a low within 5 h 30% /
+      48% (starting < 100: 48% / 69%). ICE (food and the rest) after the bolus is as large or slightly larger in the
+      generator (2.84–3.01 vs 2.49–2.81 U/h-eq at 30–120 min), raw insulin activity 12–15% higher (2.03 vs 1.79× typical
+      at 60 min). Over 4 h, insulin above typical is worth 222 vs 176 mg/dL (mean), and the gain (ramped 90–160) adds
+      28 mg/dL more on the generated side: the two together outweigh the slightly larger meals and leave glucose ~25 lower.
+    - Grams eaten vs entered per entry are too loosely tied on both sides to build on (within-person log correlation 0.17 /
+      0.07; the field labels find no meal after 30% of ≥ 30 g entries); the generator eats more per entered gram (1.45 vs
+      1.30) and boluses less per entered gram (1.19 vs 1.54 g-eq, corrections included).
+    - Next: why more raw insulin follows a generated meal bolus (the person's bolus or Loop's automatic dosing on the
+      generated glucose and ICE), which decides the fix.
+
+251. **The extra insulin after a generated meal is Loop's bigger meal recommendation, taken in full and delivered up front.
+    It is neither the person over-bolusing nor extra automatic dosing.** runs/2026-12-01-ice-levels (mealsplit.py,
+    mealrec.py, mealrec2.py), mu training 3, the edits' 13-day pre windows; generated delivery from the rollouts'
+    doses.json (a generated bolus within 6 min of a person's bolus action counts as manual), field from steps and
+    bolus_decisions.
+    - Delivered after a meal bolus (≥ 30 g entered within 15 min), per 50 g entered, fraction of TDD, field / generated:
+      2 h before 0.076 / 0.084, the bolus (−5..15 min) 0.116 / 0.135, 15–60 min 0.027 / 0.030, 1–2 h 0.033 / 0.028,
+      2–4 h 0.087 / 0.076. Total insulin per entered gram is about equal (0.252 vs 0.276 of TDD per event, 46 vs 50 g
+      entered). The generator delivers it earlier: in the bolus and before the meal, where the field gives more later
+      (automatic boluses as glucose rises). Its automatic insulin plus basal matches the field's (0.090 vs 0.096) while
+      its glucose runs ~30 lower.
+    - The person matches the field: both take Loop's recommendation in full (median ratio 1.00; < 0.9 in 4% of events
+      on both sides). Loop recommends more: 0.84 vs 0.76 of the carb part (entered grams / scheduled CR), per-person
+      medians. The rest of the recommendation (forecast correction less insulin on board) is −0.16 vs −0.25 of the carb
+      part.
+    - Entry timing explains part of it. Generated carbs go in with the bolus in 79% of meal boluses vs 32% in the field.
+      The field enters carbs earlier in 26% (recommendation then 0.43 of the carb part, the meal partly covered already)
+      or splits entries. At the same entry timing the generated recommendation is still higher (0.98 vs 0.89).
+    - Corrects 250's "boluses less per entered gram": that used insulin-on-board jumps for ratio boluses. Delivered
+      doses give 1.25 vs 1.02 g-eq per entered gram for the meal bolus itself.
+    - Glucose and ICE at the moment of the bolus match (141 vs 141; ICE 1.9 vs 1.7 U/h-eq). Field carb absorption times
+      are 3 h in 75% of ≥ 30 g entries, the same as the generator's fixed 3 h, so that isn't the cause.
+    - Next: why Loop's forecast before a generated meal sits higher (less negative correction), and whether drawing the
+      field's carb-entry timing (early entries, split entries) brings the front-loading and the after-meal lows down.
+
+252. **Moving the gain's glucose ramp up removes only a sixth of the excess lows: the gain is not the main cause. Not
+    kept.** Job 572 (runs/2026-12-01-ice-levels, scorecard_arms.py, score_sum2.py), mu with ramp 130–200 and 160–250
+    instead of 90–160, trainings 0–4 × 3 seeds, own-settings pre windows of the 337 held-out edits.
+    | | mu (90–160) | 130–200 | 160–250 | field |
+    |---|---|---|---|---|
+    | t<70 pooled | 4.12 | 3.94 | 3.87 | 2.55 |
+    | t<54 pooled | 1.55 | 1.48 | 1.45 | 0.34 |
+    | TIR pooled | 77.9 | 77.7 | 77.0 | 77.9 |
+    | per donor, field t<70 inside generated p10–p90 | 62% | 64% | 68% | |
+    | per donor, field TIR inside generated p10–p90 | 61% | 62% | 62% | |
+    - Change prediction (ps_eval_k against mu): no difference beyond noise on 9 of 10 training × arm pairs. On 160–250
+      training 4 the TIR correlation fell (−0.13..−0.04) and the t<70 correlation rose (+0.02..+0.10).
+    - 251's open-loop estimate (the gain adds ~28 mg/dL after a meal) overstated its closed-loop share: Loop answers the
+      lower glucose. Turning the gain off below 160 takes t<70 from 1.62× to 1.52× the field and t<54 from 4.5× to 4.3×.
+    - The 80% per-donor bar on t<70 (milestone 2026-12-05) is held back by per-person error, not by pooled bias or narrow
+      runs (covcheck.py, mu). Per person, the SD of generated runs is 1.32 points of t<70 (field half-window noise 0.73),
+      but the field-minus-generated difference has an SD of 3.18 across people. Scaling the generator to the field's
+      pooled t<70 lowers coverage (62% → 55%); removing each person's own bias would give 100%. TIR is the same: no
+      pooled bias, run SD 4.3, per-person difference SD 7.0, coverage 61%. Passing the bar means getting each person's
+      low level right, not the pool's.
+
+253. **The per-person t<70 error is concentrated in tightly controlled people, whose generated glucose varies more than
+    theirs does. One quarter of people carry most of the excess.** runs/2026-12-01-ice-levels (persondiff.py,
+    persondiff2.py, persondiff3.py), mu, 15 runs per person, the edits' pre windows, 247 people.
+    - Generated vs field per person, Spearman: t<70 0.74, TIR 0.80. Field − generated t<70 is roughly additive across
+      field low levels (median +0.4 to +0.9 points in each field t<70 quartile). The log ratio is largest for people who
+      are rarely low; that is mostly the floor.
+    - By quartile of the person's error (generated − field t<70), the top quarter (error > 2 points): field median
+      glucose 117 (others 129–136), field TIR 85. Their generated median is 3.6 lower and their CV 0.05 higher. They
+      have 1.1 more lows a day, of every kind: per 13-day window, +4.5 after meal boluses, +1.9 after corrections,
+      +3.4 with no bolus in 4 h. The bottom quarter has fewer lows than the field. The error tracks excess CV
+      (Spearman 0.51) more than a lower median (−0.28).
+    - Traits explain little of the error on their own (multivariable R² 0.27 on the log ratio). Announcing more goes
+      with more excess (announced-share quartiles: +1.15 / +1.34 / +1.48 / +2.45 points per window); so does TDD (0.20).
+      Schedule-to-yardstick ISF ratio does not (−0.08).
+    - So the 80% bar needs each tight person's variability right. This ties to 246 (excess day-to-day spread of
+      background ICE, parked because it does not hurt change prediction): it now matters for absolute lows. Open
+      question: whether these people's field lows are avoided by anticipatory action (eating or suspending while falling
+      through 100–130) that the generator lacks for them, or whether their generated background is simply too variable.
+
+254. **For the people with the most excess lows, the generator lacks the field's response when glucose falls through
+    110: field ICE rises, generated ICE does not.** falls.py, runs/2026-12-01-ice-levels, mu training 3, edits' pre
+    windows, field clean mask on both sides. A fall = glucose crossing below 110 with a 15-min slope ≤ −1 mg/dL/min.
+    | per fall | top-error quarter, field | top-error quarter, generated | rest, field | rest, generated |
+    |---|---|---|---|---|
+    | falls per 13-day window | 13.8 | 17.9 | 12.1 | 9.7 |
+    | low within 60 min | 25% | 48% | 27% | 29% |
+    | median nadir in 60 min | 83 | 71 | 83 | 82 |
+    | ICE change, 30 min after vs before (U/h-eq) | +0.18 | −0.06 | +0.26 | +0.20 |
+    | insulin activity at the crossing (× typical) | 1.08 | 1.22 | 1.01 | 1.21 |
+    | carbs entered within 30 min | 13% | 13% | 13% | 12% |
+    - For the other three quarters, the generated defense matches the field (+0.20 vs +0.26) and so does the share of
+      falls that turn into lows.
+    - Entered carbs don't differ, so the missing response is unrecorded: eating without logging, or the body's
+      counter-response, as the learned defense ramp (71) models it.
+    - Top-error people are tight (field median 117, 253). Their field response starts above the range where the
+      generator's defense acts for them. Next: these people's learned defense against the field's, by glucose and
+      slope; then a per-person fit of the defense onset (low_response traits).
+
+255. **Correction to 254: the generator's defense against falls is not missing. The top-error people's spread fit is
+    held at its floor.** runs/2026-12-01-ice-levels (defcurve2.py, fallcurve.py, fallact.py, respins.py, floorck.py),
+    mu, edits' pre windows, field clean mask on both sides.
+    - 254 compared ICE 30 min after the fall with 30 min before. The generated falls start from higher ICE, so the
+      difference looked like a missing response. Averaged over events, total ICE after a fall through 110 is as high as
+      the field's or higher (top-error quarter, 30–60 min: generated 2.4–2.6, field 2.0–2.2 U/h-eq; field events from
+      days outside every edit window). At the crossing, field ICE dips (−0.8): field falls are mostly ICE drops.
+      Generated ICE stays high (+0.65): generated falls are mostly insulin.
+    - By projected glucose, the low side of the defense matches or beats the field in both groups (total ICE, heading
+      below 0: 3.0 vs 2.7). Background ICE looked too low at projected 100–160 in the top quarter, but on total ICE most
+      of that gap disappears. The rest is how meal tails are split between pulse and background.
+    - Generated falls in the top quarter turn into lows more often at every level of insulin activity (≤ typical: 35%
+      vs 19%; 1.5–2.5×: 59% vs 32%). Their 30-min falls are sharper than the field's (5th percentile −40.8 vs −36.0
+      mg/dL), while the other quarters' are gentler (−35.6 vs −40.0). CV 0.367 vs 0.315.
+    - Response to insulin (resp_ins, next-60-min change per SD of activity) is +3 in the field and −3 to −6 in the
+      generator for everyone. Its per-person gap barely tracks the t<70 error (Spearman −0.20). Excess CV (0.51) and
+      sharper falls (−0.42) do.
+    - The per-person spread (pssq9, 205–207) sits at its 0.6 floor for 30–39% of the top-error quarter on all five
+      trainings, against 2–13% of the other quarters. The low-side floor (0.9) is spread evenly (16–39% in every
+      quarter). Median excess t<70 (training 4): +0.56 off both floors, +0.55 at the low-side floor only, +1.86 at the
+      spread floor only, +4.54 at both. The fit wants these people narrower than the clip allows. 208 found the same
+      for frontier's held-out donors.
+    - Caution from 205: a second linear step that let spread fall further (pss2, 98 people at 0.6) was worse on every
+      change ranking and doubled the response to added insulin. Lowering the floor has to be judged on the change bar,
+      not only on levels. The pssq9 fit uses the pre-window levels, so per-donor coverage on those same windows is
+      partly in-sample. A fit for the absolute bar should come from the 28 days before (208's WIN_SHIFT_DAYS).
+    - Next: refit spread below 0.6 only for people at the floor, fitted on the 28 days before each pre window. Score on
+      5 trainings: per-donor t<70 coverage on the pre windows, and the change ranking against mu.
+
+256. **Refitting the per-person spread below 0.6 for the people held at the floor does not lower their lows. The floor
+    marks where the earlier fit ran out of room, not the cause of the excess. Not kept.** gamepc (runs/2026-12-01-ice-levels:
+    prep_fl.py, fit_fl.py, eval_fl.py, lane_fl.sh), trainings 0–4, mu otherwise unchanged.
+    - Who: people whose pssq9 spread sits at 0.6, 35–44 per training (49–58 of the held-out edits). Fit out of sample on
+      the 13 days before each scored pre window (window start ≥ 2026-06-02; 31–38 people per training have one). Field
+      t<70 there vs runs at spread 0.6 and 0.4 (2 seeds), secant to the field, clipped 0.3–0.6; 0.6 kept unless t<70
+      falls from 0.6 to 0.4 by > 0.5 point per unit spread and the field window has ≥ 5 clean days. One fit window
+      (e121_0709) fails in the plant on every training and is left out.
+    - Narrowing the spread does not move their lows. Fit windows, median person, generated t<70 at 0.6 → 0.4 by training:
+      5.16 → 4.91, 4.15 → 4.91, 4.97 → 4.75, 3.82 → 4.30, 4.03 → 3.81; field 1.99–2.54. Only 12–13 people per training
+      pass the slope test, and most of those go to 0.3 (7–10 per training).
+    - Scored pre windows, floored people, median t<70 mu → refit: 4.72 → 4.93, 5.24 → 5.29, 5.02 → 5.00, 4.90 → 4.56,
+      4.40 → 4.59. Per-donor coverage of field t<70 in the generated p10–p90: 62% → 63% of 245; TIR 61% → 61%; pooled
+      t<70 1.62× → 1.62×, t<54 4.54× → 4.54×.
+    - Change ranking (ps_eval_k against mu, 337 edits): no difference beyond noise on any training for TIR, t<70 or
+      mean (largest: training 1, t<70 "less" −0.08..+0.00).
+    - Reading of 255: the floor occupancy tracks the excess lows because the pssq9 fit tried to remove them by narrowing
+      the spread and hit its limit. Spread is not the lever for these people.
+    - Next: the per-person source of the excess. 251 left one open: generated people enter carbs with the bolus in 79%
+      of meal boluses against 32% in the field, so Loop front-loads the meal insulin and lows follow. Test first whether
+      each person's entry-timing gap (share of meal boluses with carbs entered at the bolus, field minus generated, and
+      the recommendation per carb part) tracks their excess t<70 across people on training 3; if it does, draw each
+      person's field entry timing (early and split entries) in the generator and score coverage and change ranking
+      against mu on 5 trainings.
+
+257. **The carb-entry timing gap of 251 is large but the same for everyone, so it cannot explain who has the excess lows.
+    Not pursued as the per-person cause.** mealrec2.parquet (251) and scorecard_572 (mu training 3, the edits' 13-day pre
+    windows), 245 people; excess t<70 = generated minus field, per person.
+    - Share of meal boluses (≥ 30 g within 15 min) with carbs entered at the bolus: field 0.33, generated 0.79 (per-person
+      medians); the gap is the same in every quartile of excess t<70 (generated 0.78–0.80, field 0.32–0.35). Spearman with
+      excess t<70 across the 227 people with ≥ 3 field meal boluses: entry gap −0.03, Loop's recommendation per carb part
+      +0.01, grams per entry −0.01.
+    - Neither does the plant's ISF rule: schedule ISF over the TDD-rule ISF (median 1.22) has Spearman −0.03.
+    - What does track the excess: excess CV +0.43 (253), deeper generated low nadirs −0.40, TDD +0.18, meal boluses per day
+      +0.20, and the gap in the response to insulin (resp_ins, generated minus field, median −8.0) −0.18. The 17 people with
+      fewer than 3 field meal boluses carry more excess (median 1.46 vs 0.49).
+    - The timing gap can still raise the pooled level (251's front-loading); it does not set the per-person error that
+      holds back the 80% bar (252).
+
+258. **The generator's ICE answers insulin as the field's does; the whole gap in the glucose response to insulin is the
+    plant's 1.25 gain. The gain is the same for everyone, so it sets the pooled excess of lows but not who has it.**
+    respice.py (runs/2026-12-01-ice-levels; simbox job 595, field and mu trainings 0–4, the edits' 13-day pre windows,
+    field clean mask both sides, compression artifacts out). resp_ins's regression (30-min trend and level controlled)
+    with three outcomes over the next 60 min: glucose change, ICE (mean over the hour), insulin effect (ISF_tdd × mean
+    activity; generated also with the plant's gain: 1.25 on activity away from TDD/24, the part above typical ramped
+    on glucose 90–160). Per SD of insulin activity, mg/dL, median person:
+
+    | | field (247) | mu, trainings 0–4 (245) |
+    |---|---|---|
+    | ICE | +39.7 | +38.3 to +39.4 |
+    | insulin effect, raw | 35.3 | 35.1 to 36.9 |
+    | insulin effect with the gain | – | 41.2 to 43.0 |
+    | glucose | +3.3 | −3.4 to −4.3 |
+
+    - The split is exact: field glucose = ICE − insulin to −0.03; generated to +0.03 once the gain is counted (−5.8
+      without it).
+    - So the learned coupling of ICE to insulin (meals absorbing under meal boluses, and whatever else rises with
+      dosing) survives the rollout, and generated insulin varies as much as the field's. 209's trade is the whole
+      open-loop gap; 211 (gain on sustained insulin only) already showed that removing it from bolus pulses restores lows
+      and costs the ranking.
+    - Per person (Spearman with excess t<70, trainings 0–4): the gain's share is flat across people (+0.01..+0.07; about
+      6 per SD in every quartile). The per-person excess tracks the coverage gap, ICE minus insulin generated minus field
+      (−0.20..−0.26), mostly through generated insulin swinging more than the person's field insulin (+0.09..+0.30; top
+      quarter +4.6 per SD, bottom +1.9) and people whose field insulin swings more (+0.11..+0.26). Direction not known:
+      more variable generated glucose (253, excess CV +0.43) also draws more variable dosing.
+    - A floored-people-only first pass (gamepc, arm fl runs) read ICE +50.7 vs insulin 48.2: that subset is not the cohort.
+
+259. **The top quarter's extra insulin swing is Loop's automatic delivery, not the person's boluses: in the generator,
+    automatic insulin rises with insulin activity where in the field it barely moves.** respsrc.py (runs/2026-12-01-ice-
+    levels, simbox; field and mu trainings 0–4, the edits' 13-day pre windows). Each source's delivery convolved with Loop's
+    exponential curve for the person's insulin, then 258's regression on each source's insulin effect over the next hour;
+    the sources add to the total (rebuilt total 32 vs logged 35 per SD, mean activity ratio 1.00). Generated doses.json logs
+    all automatic delivery as one 5-min volume per cycle, so automatic boluses and temp basal are counted together on both
+    sides ("automatic"); boluses within 6 min of a person's bolus action count as the person's.
+    - Pooled, per SD of insulin activity, mg/dL, median person: the person's boluses field 29.7, generated 26.4–28.4;
+      automatic field +0.6 (automatic boluses +1.4, basal −0.8: Loop cuts basal while boluses act), generated +3.5–4.4.
+      Delivery by source matches (automatic 0.58 vs 0.60 of TDD; the person's boluses 0.41 vs 0.33–0.35).
+    - By quartile of excess t<70 (median person, mean over trainings), automatic field / generated: 2.4 / 3.0, 1.3 / 3.2,
+      0.7 / 4.4, 1.6 / 6.2; the person's boluses 27.2 / 25.3, 27.8 / 28.4, 32.2 / 27.8, 32.7 / 29.1. The top quarter's
+      +2.9 extra total swing is +4.6 automatic and −2.4 the person's.
+    - Spearman with excess t<70, trainings 0–4: automatic gap +0.16, +0.16, +0.18, +0.27, +0.28; the person's-bolus gap
+      +0.02, −0.13, −0.05, −0.15, −0.07. Delivered amounts by source do not track it (|ρ| ≤ 0.13).
+    - Read: in the people with the most excess lows, generated Loop keeps adding automatic insulin while earlier boluses
+      act, where the field's Loop holds back. This is the same controller and settings on both sides, so the difference is
+      in what Loop sees: generated glucose, trend, carbs on board or insulin on board at those moments. Not yet shown which.
+    - One person fails in the generated pass (AttributeError on the actions log) and is left out.
+
+260. **Correction to 259: at the same glucose, trend and insulin on board, generated Loop gives the same automatic insulin
+    after a person's bolus as the field's Loop. The dosing path is not the difference.** autostate.py (runs/2026-12-01-ice-
+    levels, simbox; mu training 3, the edits' 13-day pre windows, clean mask both sides). Each 5-min cycle in the 90 min
+    after a person's bolus: automatic delivery (× typical, TDD/24), glucose, 30-min trend, IOB (× typical); cells of glucose
+    × trend × IOB bands with ≥ 20 cycles on both sides, generated minus field weighted by field cycles (all covered).
+    - Top quarter of excess t<70: matched-state gap −0.04× typical (raw 0.49 generated vs 0.57 field); the rest +0.00
+      (0.46 vs 0.46). By minutes since the bolus, top quarter field / generated: 0–30 0.61 / 0.56, 30–60 0.52 / 0.44, 60–90
+      0.57 / 0.46.
+    - State after the bolus, top quarter field / generated: glucose 145 / 138, trend +2.4 / −0.8, IOB 3.32 / 3.36: the
+      generated glucose falls after a bolus where the field's still rises, at the same insulin on board.
+    - So 259's automatic coefficient is not Loop adding insulin while boluses act. A regression on total insulin activity
+      also counts automatic insulin's own part of that activity: in the generated top quarter more of the high-activity
+      moments come from automatic dosing away from the person's boluses (Loop answering rises nobody bolused for) and
+      fewer from boluses. To check: high-automatic episodes with no person bolus in the 2 h before, per day, and the lows
+      after them, field vs generated, top quarter vs rest.
+
+261. **In the top quarter, generated rises that nobody bolused for start lower and turn over sooner; a third of them end
+    in a low against an eighth in the field. They make up about a third of that quarter's excess lows.** unbol.py
+    (runs/2026-12-01-ice-levels, simbox job 601; mu training 3, the edits' 13-day pre windows, clean mask both sides).
+    Episode: 30-min mean automatic delivery ≥ 2× typical (TDD/24), no person bolus in the prior 2 h, 2 h refractory; a
+    low follows if glucose < 70 within 3 h. Per person per clean day, median person, field / generated:
+    | | episodes / day | share ending in a low | lows after episodes / day | lows / day | lows with an episode in the prior 3 h |
+    |---|---|---|---|---|---|
+    | top quarter | 1.09 / 1.79 | 12% / 32% | 0.11 / 0.51 | 1.13 / 2.28 | 13% / 21% |
+    | rest | 1.09 / 1.24 | 6% / 9% | 0.09 / 0.10 | 1.09 / 0.85 | 8% / 13% |
+    - Episode start, top quarter field / generated (mean): glucose 161 / 140, 30-min rise +37 / +40, IOB 2.35 / 1.72×
+      typical, automatic 2.37 / 2.65×; nadir in the next 3 h 108 / 83. The rest: 177 / 160, +41 / +37, nadir 120 / 113.
+    - Per-person gap in episode rate tracks excess t<70: Spearman +0.34 (247 people). At 1.5× typical the same picture
+      (share ending in a low 12% / 27% top, 8% / 8% rest; ρ +0.24).
+    - Read: Loop answers these rises the same way on both sides (lesson 260). The generated ones in the top quarter start
+      from lower glucose and do not carry on: glucose turns down while the automatic insulin is still acting, so the dose
+      that matched the rise becomes a low. That accounts for about 0.4 of the 1.15 extra lows a day. Not yet shown whether
+      the generated rise is shorter in ICE (a smaller or briefer unannounced meal) or the same ICE starting lower. Next: ICE
+      over the 3 h after each episode start, field vs generated.
+
+262. **Without the 1.25 plant gain the generator ranks settings edits worse on TIR and has more lows, not fewer. The gain
+    stays until a training-side change replaces it.** Simbox job 602: mu with PATIENT_INSULIN_GAIN=1 (g1) against mu, the
+    same five trainings, 341 edits (pre windows), 313 field windows / 247 people.
+    | | mu (gain 1.25) | g1 (no gain) |
+    |---|---|---|
+    | per donor t<70 field inside gen p10–p90 | 62% (below 33%, above 5%) | 65% (below 34%, above 1%) |
+    | pooled t<70 gen / field | 1.62 | 1.74 |
+    | pooled t<54 gen / field | 4.54 | 4.50 |
+    | TIR gen mean (field 77.9) | 77.9 | 77.0 |
+    | median glucose bias, mean of trainings | −1.2 | −4.4 |
+    - Edit ranking, Spearman with the field's change, all edits, by training 0–4: TIR mu +0.32 +0.29 +0.21 +0.26 +0.33,
+      g1 +0.26 +0.26 +0.16 +0.23 +0.19 (lower on 5 of 5; 90% CI of the difference excludes 0 on trainings 0 and 4).
+      Mean glucose lower on 4 of 5. t<70 mixed: g1 higher on 1, 3, 4, lower on 0, about equal on 2; beyond noise only
+      for edits that cut insulin on training 4.
+    - Size of the change, edits that cut insulin, mean TIR change: field −1.67 (drift removed), mu −1.80 to −2.13,
+      g1 −1.27 to −1.53. Without the gain the generator under-answers a settings change.
+    - Why lows rise without the gain: the gain multiplies insulin below the person's typical rate by 1.25 too, so the
+      plant's glucose answers Loop's suspensions more strongly. Removing it removes that defense; the t<70 coverage gain
+      to 65% comes from the generated spread moving up (above 5% → 1%), not from the bias closing (pooled 1.62 → 1.74).
+    - Read: the gain is doing two jobs, a larger glucose answer to settings-driven insulin changes (ranking, change
+      size) and a stronger answer to suspensions (lows). Neither is the cause of the top quarter's excess lows (L261).
+      Next, on the training side: whether generated ICE rises when an edit adds insulin (same pre window and seed,
+      before vs after settings), which would cancel part of the edit's effect and explain why a plant gain was needed.
+
+263. **The top quarter's generated unbolused rises are not shorter in ICE. They start from lower glucose with less insulin
+    on board, Loop then delivers more, and the low comes from insulin. The field's lows after such rises come from a drop
+    in ICE instead.** unbolice.py (simbox job 606, the episodes of L261; mu training 3; ICE, glucose and insulin effect =
+    isf_tdd × activity, generated with the plant gain; 15-min bins; median person, mean over that person's episodes).
+    Top quarter, field / generated:
+    | minutes from start | −60 | −15 | 0 | 30 | 60 | 90 | 120 | 165 |
+    |---|---|---|---|---|---|---|---|---|
+    | glucose | 112 / 101 | 142 / 122 | 161 / 146 | 160 / 160 | 148 / 148 | 143 / 133 | 142 / 122 | 135 / 116 |
+    | ICE | 75 / 56 | 154 / 138 | 120 / 110 | 67 / 82 | 68 / 78 | 84 / 81 | 92 / 91 | 80 / 89 |
+    | insulin effect | 82 / 68 | 65 / 51 | 63 / 49 | 80 / 77 | 93 / 103 | 96 / 111 | 92 / 103 | 83 / 90 |
+    - ICE after the peak is as large or larger in the generated rises; the meal pulse stays at ~40 mg/dL/h for 3 h. The
+      generated net (ICE − insulin effect) runs about −30 at 75–90 min against about −12 in the field.
+    - Before the rise the generated top-quarter person sits ~10–20 mg/dL lower and Loop has cut insulin (effect 49–68 vs
+      63–82). Starting with less on board, Loop delivers more into the rise (L261: 2.65 vs 2.37× typical).
+    - Episodes that end in a low, top quarter: field ICE falls to ~7 at 30 min and recovers by 2 h (an ICE dip with glucose
+      from 145); generated ICE stays at 57–64 and the low comes from glucose starting at 130 and insulin. The rest of the
+      cohort shows the same contrast (field ICE ~9 at 30 min; generated 61).
+    - Part of the generated insulin excess at 60–120 min is the plant gain (ramp ~1.2 at these glucose levels); rough
+      estimate, not separated here: about half of the ~10–15 mg/dL/h gap.
+    - Read: the episode itself is reproduced; what differs is the state it starts from (lower glucose, less insulin) and
+      Loop's larger answer from that state. This points back at the generated top quarter's lower glucose level between
+      meals (L249–L257), not at the rise. The field's ICE dip after rises is a separate feature the generator lacks.
+
+264. **For edits that add insulin, generated Loop delivers about twice the field's extra insulin and glucose falls less;
+    the generated background ICE rises to absorb it. This is a learned reaction in the generator, and it is what the
+    plant gain has been offsetting.** editins.py (simbox job 611; 341 holdout edits; field = post 14 d − pre 13 d on clean
+    steps; generated = pre window, after − before settings, same seed, mean over five trainings; insulin effect = isf_tdd ×
+    activity, mu with the plant gain). Edits grouped by the sign of their insulin change in mu.
+    | | Δ insulin effect | Δ ICE | Δ mean glucose | Δ TIR | glucose per unit insulin | ICE per mg/dL glucose |
+    |---|---|---|---|---|---|---|
+    | more, field | +1.86 | +1.19 | −7.05 | +2.98 | −3.8 | −0.17 |
+    | more, mu | +4.01 | +3.92 | −5.74 | +1.90 | −1.4 | −0.68 |
+    | more, g1 | +3.80 | +3.68 | −4.78 | +1.32 | −1.3 | −0.77 |
+    | less, field | −2.59 | −2.16 | +4.01 | −0.84 | −1.5 | −0.54 |
+    | less, mu | −3.19 | −3.11 | +4.90 | −1.89 | −1.5 | −0.63 |
+    | less, g1 | −3.05 | −2.99 | +4.19 | −1.36 | −1.4 | −0.71 |
+    - Over two weeks mean ICE equals mean insulin effect up to the glucose drift, on both sides, so job 607's slope of 0.98
+      (ΔICE on Δinsulin) was an identity and says nothing. The informative part is the split: how much glucose moves for
+      the insulin delivered.
+    - Training 3, same seed: the generated ΔICE for insulin-adding edits is +1.1 meal pulse and +3.4 background (ge and
+      slow are off in mu). The background stream, which is conditioned on glucose / IOB / ICE history, answers lower
+      glucose and more insulin with more ICE; Loop then delivers more, and the edit's glucose effect is diluted.
+    - Field caveat: post − pre includes drift and regression after the edit (people edit after a bad stretch), not
+      removed here. The field "less" side matches the generator; only the "more" side differs, by 4× in ICE per mg/dL.
+    - Per-edit Spearman of generated with field change (training mean): Δinsulin +0.25 / +0.23, Δglucose +0.45 / +0.42,
+      ΔTIR +0.25 / +0.19 (mu / g1).
+    - Drift-free version: the edit's direction (set by its settings alone, read from mu) as the instrument, more − less
+      edits, so drift common to both cancels; 90% CI by bootstrap over edits. ICE per mg/dL of mean glucose: field −0.30
+      [−0.54, −0.12], mu −0.66 [−0.76, −0.58], g1 −0.74 [−0.89, −0.63]. Insulin effect per mg/dL: field −0.40 [−0.67,
+      −0.22], mu −0.68, g1 −0.76. Glucose difference more − less: field −11.1, mu −10.6, g1 −9.0. So the field moves
+      glucose as far with about 60% of the insulin, and its ICE answers a lower level about half as strongly.
+    - What in v3m21 can answer the level: the recurrent background path sees glucose (bg, bg_ok) and its own deviation
+      from the exogenous baseline; the defense ramp reads projected glucose bg − iob_net, so it sees insulin directly. The
+      exogenous baseline and the behavior heads (meal pulse +1.1 of the +3.9) see neither level nor pending insulin
+      except through behavior inputs.
+    - Read (hypothesis to test): the generator learned a correlation that runs the other way in the field (insulin follows
+      rises), and in closed loop it acts as a cause. The training-side candidate is to cut that path: train the
+      background stream without insulin-history inputs (keep glucose, entered carbs and boluses), five trainings, then
+      judge ranking and t<70 coverage with gain 1.0 and 1.25.
+265. **On real inputs the generator's background ICE answers a lower glucose level only weakly, but it carries about 73%
+    of its own previous deviation into the next step, so in closed loop a sustained response grows about 3.7-fold. That
+    amplified response explains about half of the closed-loop −0.66 per mg/dL and follows it across trainings; a
+    near-constant ~0.3 per mg/dL is still unexplained.** levelsens.py / levelsens2.py (simbox jobs 612, 614), mu
+    checkpoints, five trainings × 80 people, teacher-forced over the last 60 days, read over the last 28, per 10 mg/dL.
+    | Training | defense | recurrent rest | bg-band calibration | meals/day | previous value +10 → next | amplified, per mg/dL | closed loop, per mg/dL |
+    |---|---|---|---|---|---|---|---|
+    | 0 | +0.61 | +0.05 | +0.28 | +0.08 | +7.52 | 0.29 | 0.60 |
+    | 1 | +0.58 | +0.71 | +0.51 | +0.10 | +7.09 | 0.50 | 0.71 |
+    | 2 | +0.61 | +0.23 | +0.40 | +0.03 | +7.12 | 0.33 | 0.72 |
+    | 3 | +0.68 | +0.37 | +0.44 | +0.06 | +7.31 | 0.44 | 0.78 |
+    | 4 | +0.63 | −0.06 | +0.56 | +0.14 | +7.44 | 0.28 | 0.53 |
+    - Static arm "both": glucose input −10 and pending insulin (iob_net) +10 at every step, previous value kept real. The
+      exogenous baseline does not move (it sees neither). About half the defense's +0.6 comes through pending insulin.
+    - Persistence: the previous-value input +10 at every step (teacher-forced, so the recurrent state accumulates it)
+      raises the next mean by 7.1–7.5, s = 0.71–0.75. In v3m21 that input is the previous draw minus the previous
+      baseline, so it carries the previous step's defense and rest; with `PLANT_BGBAND_AFTER=1` the bg-band offset and
+      the low kernels are added after the draw is fed back and are not amplified. Amplified = (defense + rest) / (1 − s)
+      + bg-band, read as linear.
+    - This is not double counting by construction: fit teacher-forced, the explicit defense is learned as about (1 − s)
+      of the total, and the feedback restores the rest. Lesson 183 found the background's 15–60 min autocorrelation at
+      the field's, so the amplifier itself is not shown to be wrong. The amplified total, 0.37 on average, sits inside
+      the field's instrumented −0.30 [−0.54, −0.12] (264).
+    - Closed loop per training is the instrumented ratio from 611 (more − less edits). The amplified ranking follows it
+      (Spearman 0.7 over five), and the gap is 0.21–0.39 in every training.
+    - Ruled out: the exogenous baseline does not respond to Loop's automatic insulin. Its bolus inputs are the person's
+      own bolus decisions only.
+    - Correction to 264: the behavior heads do see glucose and pending insulin (meal starts +0.03 to +0.14 a day per 10
+      mg/dL in the "both" arm).
+    - Next: the unexplained ~0.3 per mg/dL. Candidates are the meal pulse (+1.1 of +3.9 in 264) and the low-side terms
+      that act only near lows (bg-band offsets, low kernels), which a uniform −10 shift on real data barely reaches.
+      editpulse.py (job 618) splits the field's change after each edit into meal pulse and background, as 264 did for
+      the generator.
+266. **About 0.14 of the 0.36 per mg/dL excess is meals: after insulin-adding edits the generator starts +0.29 more meals a
+    day at 90–140 mg/dL, where the field starts none. Below 90 and above 140 its meal response matches the field's. On real
+    inputs meal starts answer pending insulin, not glucose.** editpulse.py and mealresp.py (simbox jobs 618, 621), 341 e
+    edits, more − less by the edit's direction in mu, 90% bootstrap CI over edits; field labeled meals and pulses from the
+    training labels (dataset_v3m3.build), generated from the pre-window runs of the five mu trainings.
+    | more − less | field | mu |
+    |---|---|---|
+    | total ICE, mg/dL/h | +3.20 [1.52, 5.05] | +7.04 |
+    | meal pulse | +0.37 [−0.66, 1.37] | +1.77 |
+    | background | +2.83 [1.34, 4.19] | +5.27 |
+    | meal starts/day, all | +0.12 [−0.07, 0.34] | +0.29 |
+    | starts at < 90 / 90–140 / ≥ 140 | +0.44 / +0.04 / −0.37 | +0.38 / +0.29 / −0.39 |
+    | grams/day, all | +3.0 [−3.2, 8.9] | +12.0 |
+    | grams at < 90 / 90–140 / ≥ 140 | +14.1 / −0.9 / −11.3 | +12.2 / +9.4 / −9.5 |
+    - Per mg/dL of the ~11 mg/dL glucose difference: meal pulse field 0.03, mu 0.17; background field 0.26 [0.12, 0.38],
+      mu 0.50. Of mu's background 0.50, about 0.37 is the compounded static response of 265; ~0.13 is left (low side).
+    - The field's shifts below 90 and above 140 are where its time moves, so most of its band change is relabeling;
+      its total starts barely move. The generator's total rises, all of it at 90–140.
+    - Teacher-forced on real inputs (612 arms), meal starts/day per 10 mg/dL: pending insulin +10 → +0.05 to +0.10 in
+      all five trainings; glucose −10 → −0.07 to +0.05, mixed sign. In the field, pending insulin rises before labeled
+      onsets (pre-boluses, and Loop already dosing a rise the labeler dates later), so the behavior path can learn
+      "pending insulin → a meal is coming". In closed loop Loop's extra insulin then calls up meals. This is the causal-
+      direction failure of 155/157 on the meal heads, not the background.
+    - Lesson 157 removed iob_net everywhere and meals grew (the background could no longer tell a bolused meal); the
+      behavior path still has the person's own boluses (bolus, since_bolus, bolus_3h) and entered carbs.
+    - Test-time check first (job 622): iob_net hidden from the behavior path only (plant PLANT_BEH_IOBNET_SCALE=0, frozen
+      tree ice-mu-bi on the simbox), five trainings, gain 1.25. If the extra 90–140 meals go and ranking holds, retrain with
+      iob_net in the behavior path's drop list (training side), five trainings.
+267. **Hiding pending insulin from the behavior path at test time removes about a third of the extra meal pulse but
+    only 0.05 of the 0.36 per mg/dL excess; the extra 90–140 meal starts mostly stay. Not worth a retrain on its own.**
+    Simbox job 622: mu with iob_net zeroed in the behavior path only (plant PLANT_BEH_IOBNET_SCALE=0, frozen tree
+    ice-mu-bi), five trainings, gain 1.25, 341 e edits, more − less by direction (editpulse.py, mealresp.py, ps_eval_k).
+    | | field | mu | behavior path without iob_net |
+    |---|---|---|---|
+    | ICE per mg/dL, pooled | −0.29 | −0.66 | −0.61 |
+    | ICE per mg/dL, trainings 0–4 | | −0.60 −0.71 −0.72 −0.78 −0.53 | −0.54 −0.63 −0.67 −0.75 −0.48 |
+    | meal pulse, mg/dL/h | +0.37 | +1.77 | +1.12 |
+    | meal starts/day, all / 90–140 | +0.12 / +0.04 | +0.29 / +0.29 | +0.22 / +0.26 |
+    | meal grams/day, all / 90–140 | +3.0 / −0.9 | +12.0 / +9.4 | +7.5 / +7.7 |
+    - Ranking (per-edit r against mu, five trainings): TIR all −0.01, +0.02, +0.04, +0.02, −0.06; t<70 all +0.03, −0.06,
+      +0.02, +0.01, +0.01. Within training noise.
+    - Level gets worse, as expected when an input the calibrations were fit with is hidden: pooled t<70 1.62 → 1.80× the
+      field, per-donor t<70 coverage 62% → 55%, mean glucose −2.3 mg/dL.
+    - Reading: the meal heads' read of pending insulin carries part of the meal excess, but most of the extra 90–140
+      starts come from elsewhere. Candidates: the meal-state calibration (calib_meal_state, meal-start offsets per glucose
+      band × trend, fit after training) and the glucose inputs. The bigger shares are still the compounded background
+      response (265) and the ~0.13 low-side part.
+268. **Registered before running (2026-12-07): mu against two field targets of the edit anatomy.** Targets from
+    runs/2026-12-06-edit-anatomy (analyze.py section 3, 436 edits, field days 1–14 against the 13 days before):
+    (a) delivered insulin, slope of Δ log TDD on the settings' implied change dI = Δlog basal − Δlog ISF − Δlog CR:
+    field 0.14 (basal 0.18, CR 0.17, ISF 0.10); (b) manual boluses per day, drift-adjusted: −0.78 after insulin-adding
+    edits, +0.73 after insulin-cutting ones. Generator side (gentdd.py): the five mu trainings and g1, pre window, after −
+    before settings, same seed; delivered insulin as Δ log of mean absorbed insulin (no plant gain; over 13 days absorbed ≈
+    delivered); manual boluses = the generated person's bolus actions per day. Field recomputed on the same 341 e edits.
+    - Predictions: (a) mu slope well above 0.14, about 2× (Loop delivers 2.2× the field's extra insulin, 264); g1 similar.
+      (b) the generated person's bolus count should move little: before and after share the seed and the behavior path
+      sees only glucose, insulin and its own actions, so a fall like the field's would have to come from state.
+    - Read: if (a) holds and (b) does not, the field's insulin response is partly behavior (people bolus less after
+      adding insulin) that the generator lacks, so its extra delivery is in part a missing behavioral response, not
+      only the push-back. Which behavior inputs carry it is the next cause.
+    - **Result (gentdd.py, run directly on the simbox, 339 e edits with runs):**
+      | | field, all anatomy edits | field, same e edits | mu (trainings 0–4) | g1 |
+      |---|---|---|---|---|
+      | slope d log TDD on dI | 0.14 (n 515) | 0.16 | 0.23 (0.22–0.24) | 0.26 |
+      | basal / ISF / CR edits | | 0.18 / 0.12 / 0.21 | 0.22 / 0.20 / 0.30 | 0.25 / 0.23 / 0.33 |
+      | delivered U/day, adding edits | | +0.75 (pre 42.0) | +2.08 (pre 38.5) | +2.38 |
+      | delivered U/day, cutting edits | | −1.55 (pre 39.5) | −1.53 (pre 36.9) | −1.71 |
+      | manual boluses/day, adding | | −0.66 adj (−0.62 raw; pre 8.2) | −0.26 (pre 7.2) | −0.20 |
+      | manual boluses/day, cutting | | +0.91 adj (+1.04 raw; pre 6.7) | +0.25 (pre 6.3) | +0.19 |
+    - (a) held in direction but not size: the slope is 1.4–1.6× the field's, not 2×. The excess is one-sided: on
+      insulin-cutting edits generated delivery matches the field's (−1.53 vs −1.55 U/day); on insulin-adding edits it is
+      2.8× (+2.08 vs +0.75). By kind the largest relative excess is ISF edits (0.20 vs 0.12). The plant gain lowers
+      the slope (mu 0.23 vs g1 0.26).
+    - (b) did not hold as predicted: the generated person does change bolus count in the field's direction, but by about
+      a third of the field's response (−0.26 vs −0.66 after adding, +0.25 vs +0.91 after cutting). Same seed in both arms,
+      so this comes from state (glucose, insulin) through the behavior path.
+    - Count is not units: on the same field edits manual bolus units rose slightly after adding edits (+0.4 U/day on
+      clean time, editdeliv.py) while the count fell, so the missing bolus response does not by itself carry the 1.3
+      U/day excess. The field's +0.75 is spread across basal (+0.3), automatic (+0.2) and manual (+0.4); the generator's
+      extra is mostly Loop's automatic delivery (259/260).
+    - Next: the excess is on the insulin-adding side only, where generated Loop adds automatic insulin that the field's
+      Loop does not. Compare automatic, basal and manual units per side for mu, from the runs' doses.json.
+269. **The generator's extra insulin after insulin-adding edits is about 1.0 U/day of Loop's automatic delivery and 0.4
+    U/day of the person's manual boluses; after insulin-cutting edits both are close to the field's.** gendose.py
+    (simbox, 341 e edits; field from step records, all time, 14 d after − 13 d before; mu pre window, after − before
+    settings, five trainings; Loop automatic = basal incl. temps + automatic boluses, because the generated dose records
+    file most automatic delivery as basal; manual = a bolus within 6 min after a person bolus action). U/day, 90%
+    bootstrap CI over edits:
+    | | Loop automatic, adding | manual, adding | Loop automatic, cutting | manual, cutting |
+    |---|---|---|---|---|
+    | field | +0.62 [0.11, 1.11] (pre 23.0) | +0.06 [−0.51, 0.58] (pre 17.7) | −0.72 [−1.62, 0.11] | −0.41 [−1.14, 0.43] |
+    | mu | +1.58 [1.32, 1.86] (pre 24.1) | +0.45 [0.31, 0.61] (pre 13.9) | −1.17 [−1.35, −0.99] | −0.36 [−0.51, −0.21] |
+    - Every training agrees within 0.15 on the automatic change (+1.45 to +1.67 basal-side) and 0.13 on manual.
+    - Manual: the generated person keeps bolusing at its usual rate, and a ratio bolus scales with the new settings, so
+      manual units rise. Field people bolus less often after an insulin-adding edit (268: −0.66/day vs −0.26) and their
+      manual units stay flat. That is about 0.4 of the 1.35 U/day excess, a behavior the generator lacks.
+    - Automatic: about 1.0 U/day is generated Loop fighting the generated person's rising ICE, the push-back of 264/265.
+    - Generated people also give about 3.8 U/day fewer manual units at baseline (13.9 vs 17.7) with about the same
+      automatic, a level gap noted here, not chased.
+270. **Registered before running (2026-12-07): cut pending insulin from the defense ramp at test time, aimed at the ~1.0
+    U/day automatic push-back of 269.** In v3m21 the recurrent background path drops iob_net (ICE_DROP since v3m12), so
+    pending insulin reaches background ICE only through the defense ramp, which reads projected glucose bg − iob_net
+    (265: about half the defense's +0.6 per 10 mg/dL comes that way, amplified ~3.7× by the 73% carry-over). Job 622
+    took it out of the behavior path; this arm takes it out of the defense only (plant PLANT_DEF_IOBNET_SCALE=0, frozen
+    tree ice-mu-di; mu checkpoints, gain 1.25, five trainings, 337 e edits). The carry-over itself is left alone:
+    cutting it with PLANT_FB_LAMBDA collapsed the draws' spread (106) and 183 found it at the field's.
+    Scored on: (a) slope of d log TDD on implied dI (field 0.16 on these edits, mu 0.23); (b) Loop automatic and manual
+    U/day after insulin-adding edits (field +0.62 / +0.06, mu +1.58 / +0.45); (c) ICE per mg/dL, more − less (field 0.30,
+    mu 0.66); (d) Δt<70 and ΔTIR on insulin-adding and insulin-cutting edits and per-edit ranking against mu (ps_eval_k);
+    (e) the tier-3 scorecard (t<70 inside p10–p90, mu 62%).
+    Expected: (a) 0.19–0.22, (b) automatic +1.2 to +1.4, (c) 0.50–0.60. The defense then no longer sees a bolus's insulin
+    coming, so lows rise: pooled t<70 above mu's 1.62× and coverage below 62%, as in 145's level drop when iob_net was
+    hidden everywhere. If (a) reaches ≤0.20 in at least four trainings with ranking held, the training-side change to test
+    is a defense ramp on glucose alone (or net of entered carbs on board), retrained five times; if (a) barely moves, the
+    pending-insulin link is not the push-back and the carry-over is next.
+    **Result (simbox job 625, editins_di.py; gendose/editpulse labels "mu" in the log are the di arm).** Pending insulin in the
+    defense carries about half of the push-back, and the ICE response to a lower glucose level drops to about the field's,
+    but removing it at test time lowers the person's whole glucose level, so lows are far too many and the low-side
+    response to an edit doubles. Passes the registered rule (slope ≤0.20 in every training, ranking held).
+    | | field | mu | di |
+    |---|---|---|---|
+    | (a) slope of d log TDD on dI (by training) | 0.16 | 0.23 (0.22–0.24) | 0.19 (0.17–0.20) |
+    | ... ISF / basal / CR edits | 0.12 / 0.18 / 0.21 | 0.20 / 0.22 / 0.30 | 0.16 / 0.20 / 0.22 |
+    | (b) Loop automatic, adding edits, U/day | +0.62 | +1.58 | +1.23 |
+    | (b) manual, adding edits, U/day | +0.06 | +0.45 | +0.27 |
+    | (c) ICE per mg/dL, more − less | 0.29 | 0.66 | 0.37 (0.27–0.44) |
+    | meal pulse, more − less, mg/dL/h | +0.37 | +1.77 | +1.77 |
+    | adding edits: Δ insulin effect / Δ mean glucose | +1.86 / −7.05 | +4.01 / −5.74 | +2.85 / −7.08 |
+    | adding edits: ΔTIR / Δt<70 | +2.98 / +0.60 | +1.90 / +0.74 | +1.60 / +1.44 |
+    | cutting edits: ΔTIR / Δt<70 | −0.84 / −0.79 | −1.89 / −0.72 | −1.43 / −1.41 |
+    | (e) t<70 inside p10–p90 / pooled gen÷field | | 62% / 1.62 | 33% / 2.87 |
+    | own-settings mean glucose bias by training | | −0.5 to −3.2 | −6.4 to −10.0 |
+    - di − mu on adding edits: ΔTIR −0.30 [−0.46, −0.13], Δt<70 +0.70 [+0.57, +0.84]; cutting edits mirror it. Every
+      training agrees (Δt<70 on adding edits +1.24 to +1.68).
+    - Ranking (ps_eval_k vs mu, five trainings) within noise on TIR, t<70 and mean. Per-edit Spearman with the field: TIR
+      0.21 vs 0.25, t<70 0.35 vs 0.28, mean glucose 0.48 vs 0.45.
+    - The glucose fall on adding edits is now the field's (−7.1) for 1.5× the field's insulin (mu 2.2×). The rest of the
+      excess sits in the meal pulse (unchanged, behavior path; 622 cut a third of it) and in the carry-over.
+    - Reading: the trained network was fit with the defense seeing pending insulin. Hiding it at test time removes that
+      part of the defense from every step, not only from the response to an edit, so the level falls by 5–7 mg/dL, as in
+      145. A lower level puts more of each fall below 70, which is why Δt<70 doubles while ΔTIR shrinks. The
+      response result is a reason to retrain, but the absolute numbers say nothing about a retrained model.
+    - Next, per the rule: retrain with the defense reading glucose alone (pending insulin kept in the behavior path, where
+      157 showed meals need it), five trainings through the mu chain; judge (a)–(e) at gain 1.25 and 1.0. Risk from 157:
+      the network may find another route to the same push-back.
+271. **Registered before running (2026-12-07): retrain with the defense ramp reading glucose alone (arm dn).** From
+    270: at test time, pending insulin in the defense carries about half the push-back, but hiding it from a network
+    trained with it lowers the whole level. Training-side version: the oc recipe (chain_cob.sh) with the defense's
+    projected glucose = bg instead of bg − iob_net (model_v3m DEF_NOIOB=1, frozen tree ~/frozen/ice-dn on gamepc =
+    ice-cobt + that switch; run dir runs/2026-12-07-ice-defbg/). Pending insulin stays in the behavior path, where 157
+    showed meals need it, so this is not 157's retrain (iob_net hidden everywhere).
+    Stage 1 (this entry): trainings 0 and 1 through the oc chain and the e-pool enrollment and change test (pool_dn.sh),
+    against oc0–4 at the same stage (runs_v32oc{S}TcB2FGUCGLBGGSKaLKEL_v32st_noslow_e), no plant gain, as in 157/158.
+    Scored on: (a) TDD slope on dI; (b) Loop automatic and manual U/day after insulin-adding edits; (c) ICE per mg/dL;
+    (d) ΔTIR / Δt<70 by direction and per-edit ranking against oc; (e) own-settings level and absolute t<70 against the
+    field. Expected if the defense's pending-insulin link is the cause: (a) and (c) move as in 270 (slope about 0.04
+    lower than oc, ICE per mg/dL down by a third or more) with the level within 2 mg/dL of oc, because training refits the
+    defense to the level. 157's risk: the network finds another route and (a)/(c) do not move. Go on to stage 2 (five
+    trainings through the mu stages: pss q9, lki, per-person meal hours, gain 1.25 and 1.0) only if (a) and (c) move
+    beyond oc's training spread with the level and ranking held.
+    **Result (2026-12-09, gamepc, scored in runs/2026-12-09-ice-l271score/): stage 1 fails its rule; no stage 2.** dn0–1
+    against oc0–4, same EL stage, no gain, 337 e edits:
+
+    | | field | oc (5 trainings) | dn (2 trainings) |
+    |---|---|---|---|
+    | (a) TDD slope on dI, by training | 0.16 | 0.24 0.27 0.27 0.26 0.23 | 0.23 0.22 |
+    | ISF / basal / CR edits | 0.12 / 0.18 / 0.21 | 0.23 / 0.26 / 0.28 | 0.20 / 0.23 / 0.24 |
+    | (b) adding edits: delivered U/day (basal incl. automatic temps / manual) | +0.69 | +2.13 (1.67 / 0.42) | +1.79 (1.48 / 0.28) |
+    | (c) ICE per mg/dL, by training | 0.29 | 0.62 0.77 0.74 0.64 0.45 | 0.50 0.46 |
+    | meal pulse, more − less | +0.37 | +1.80 | +1.82 |
+    | adding: ΔTIR / Δt<70 | +2.98 / +0.60 | +1.82 / +0.73 | +1.91 / +1.16 |
+    | cutting: ΔTIR / Δt<70 | −0.84 / −0.79 | −1.74 / −0.66 | −1.59 / −1.04 |
+    | (e) own-settings mean glucose / TIR bias | | +4.6 / −5.1 | +5.1 / −6.5 |
+    | (e) t<70 inside p10–p90 / pooled gen÷field | | 46% / 1.72 | 36% / 2.03 |
+
+    - (a) moved 0.03, to the bottom edge of oc's training range (0.23), not beyond it. (c) moved a quarter (0.63 → 0.48),
+      inside oc's range (training 4 is 0.45). Mean glucose held (+0.5 mg/dL), but time below 70 rose: pooled ratio
+      1.72 → 2.03, coverage 46% → 36%, t<54 4.6× → 6.0×.
+    - Ranking held: per-edit Spearman TIR 0.23 vs 0.27, t<70 0.36 vs 0.29, mean glucose 0.48 vs 0.45; ps_eval_k
+      differences straddle zero on TIR and mean glucose in both trainings, t<70 better in training 0 (+0.04..+0.22).
+    - The lows response got worse, not better: Δt<70 grows by half in both directions (adding +1.16 vs field +0.60;
+      cutting −1.04 vs −0.79), as in 270 at test time. A defense that only reads glucose starts later on a fall that
+      pending insulin would have predicted, so more of each fall crosses 70 even with the level held.
+    - Reading: the pending-insulin link in the defense carries part of the push-back, but it is also how the generated
+      person heads off insulin-driven lows. Removing it trades push-back for lows, at training time as at test time. The
+      push-back left (slope 0.22, ICE 0.48 per mg/dL) sits in the carry-over (265) and the meal pulse, which dn leaves
+      as it was. Not kept. Next target: the carry-over and the meal pulse, with the defense's insulin link kept.
+272. **The generator on the shared change scoreboard (TIDEPOOL-221, 2026-12-10, measurement for replay).** These are
+    replay's 82 pilot edits and 41 switches (change_scoreboard.py). The generator's change runs cover 66 of the 123
+    events: oc LK stage, five trainings, no gain, both windows averaged, in-sample. The cells give the coefficient of the
+    field change on the predicted change (1 = right-sized), generator vs replay v3 on the same events.
+    - Edits (37): t<70 0.63 vs 0.58; mean 0.67 vs 0.41; p25 0.66 vs 0.31; p2 0.05 vs 0.15.
+    - Switches (29): t<70 0.13 vs 0.08; TIR 1.30 vs 1.42.
+    - Neither model beats predicting no change on t<70 for switches. Both predict t<70 rising with autobolus, while the
+      field falls slightly.
+    - Reading: on edits the generator sizes the middle of the distribution better than replay and the low tail about
+      the same, with wide intervals. 152's 1.35 low-side coefficient does not carry to quantiles on this event set.
+      Strategy switches are the weak spot for both. The table is on TIDEPOOL-221; scripts and predictions are in
+      runs/2026-12-10-ice-scoreboard/ on gamepc.
+273. **Registered before running (2026-12-10): mu with the meal-state calibration off at test time, aimed at the extra
+    90–140 meal starts after insulin-adding edits (266/267).** calib_meal_state adds a meal-start logit offset per
+    glucose band × trend, fit teacher-forced after training (183). In all five mu checkpoints it raises starts while
+    glucose falls at 90–140 (+0.2 to +0.6) and lowers them while it rises (−0.5 to −0.95). An insulin-adding edit puts the
+    generated person in the falling cells more often, so the offset can call up meals the field does not start (field
+    +0.04/day at 90–140, mu +0.29; 267 showed pending insulin in the behavior path carries little of it). Arm nms:
+    plant `PLANT_NO_MEAL_STATE=1` (frozen ice-mu + that switch), five trainings, gain 1.25, 337 e edits, simbox, scored as
+    270 (editpulse, mealresp, gentdd, gendose, ps_eval_k, scorecard).
+    Expected if the calibration is the cause: meal starts at 90–140, more − less, fall from +0.29 toward the field's +0.04;
+    the meal pulse from +1.77 toward +0.37; ICE per mg/dL down about 0.1. The level moves too, since the offset acts on
+    every falling step: fewer meals on falls means deeper falls, so t<70 rises unless rising-cell starts fall as much.
+    This is a diagnostic, not a candidate for keeping: if it holds, the training-side change is to fit the meal-start
+    response to glucose state inside training (or drop the per-cell table and refit the starts rate), not to switch the
+    table off.
+274. **Derived files rebuilt from replay's v35 pools (2026-12-10): ice_e35 and ice_x35 match v32 closely.** Steps, persons
+    and meal labels (labeler 21b2c3c, as v32) from runs/2026-12-10-ice-v35rebuild/rebuild.sh, on the Mac. Side tables
+    (time zones, site events, Loop IOB, bolus decisions) are Databricks pulls reused from v32: the per-day time zone
+    agrees with v35's utcOffsetTimeline on 59,419 of 59,453 e-pool days. e: 478/478 donors, TDD equal (1 donor moves
+    > 5%), clean fraction +0.017 on average (66 donors move > 5%), meal count ratio median 1.00 (12 of 477 outside
+    0.9–1.1). x: 452/452 built, 445 with meal labels, same pattern (clean fraction +0.012, 18 of 444 meal counts outside
+    0.9–1.1). The v32 checkpoints stay valid on v35 inputs; the next training or enrollment uses v35.
+    **Result (simbox jobs 663/664; the scorers' "mu"/"di" labels are the nms arm): the meal-state calibration is not the
+    cause. Nothing in the response moves.**
+    | | field | mu | nms |
+    |---|---|---|---|
+    | meal starts/day more − less, all / 90–140 | +0.12 / +0.04 | +0.29 / +0.29 | +0.30 / +0.30 |
+    | meal grams/day more − less, 90–140 | −0.9 | +9.4 | +9.3 |
+    | meal pulse, more − less, mg/dL/h | +0.37 | +1.77 | +1.79 |
+    | ICE per mg/dL, by training | 0.29 | 0.60 0.71 0.72 0.78 0.53 | 0.61 0.69 0.71 0.69 0.53 |
+    | TDD slope on dI | 0.16 | 0.23 | 0.23 |
+    | adding edits: Loop automatic / manual U/day | +0.62 / +0.06 | +1.58 / +0.45 | +1.57 / +0.49 |
+    | t<70 inside p10–p90 / pooled gen÷field | | 62% / 1.62 | 63% / 1.64 |
+    | own-settings mean glucose bias, by training | | −2.0 to −0.5 | −2.2 to +0.9 |
+    - Ranking (ps_eval_k vs mu) within noise; t<70 slightly better in 3 of 5 trainings, TIR slightly worse in training 4.
+    - Reading: the per-cell table shifts the level by about 1 mg/dL and nothing else. The extra 90–140 starts after
+      insulin-adding edits come from the network's own meal head, not from a calibration on top of it, and 267 showed
+      little of it runs through pending insulin. What is left for the meal head is its glucose and recent-ICE inputs.
+      The meal excess (~0.14 of the 0.36 per mg/dL) is therefore a training-side target: what the meal-start head
+      learns from glucose falling at 90–140, which in the field is confounded with pre-boluses and with Loop already
+      dosing a rise that the labeler dates later (266).
+275. **Registered before running (2026-12-10): which input makes the meal-start head start more meals at 90–140?**
+    273 put the extra starts in the network's meal head. Teacher-forced on real inputs (mealsens.py, levelsens2's
+    setup: five mu checkpoints, 80 people, last 28 of 60 days), expected meal starts/day by the step's real glucose band
+    under: glucose −10 (bg and its 30-min extrapolation), falling 0.5 mg/dL/min faster (trend and extrapolation),
+    pending insulin +10. In closed loop an insulin-adding edit lowers mean glucose about 11 mg/dL and makes falls
+    steeper. Expected: the trend arm dominates at 90–140 (one-person smoke test: +0.48/day at 90–140 vs +0.06 for
+    glucose −10, +0.03 for pending insulin). If so, the training-side change is the meal head's view of the glucose
+    trend above 90: in the field a labeled start often follows a fall that a pre-bolus or Loop's own dosing caused,
+    or a trough the labeler dates the meal from (comment on v3m10), so the head learns "falling → meal" without the
+    falls causing the meals. Candidate: hide trend and extrapolation from the meal head above 90 mg/dL (rescue
+    behavior below 90 kept), retrained through the mu chain.
+    **Result (simbox job 665, mealsens_sum.py): the glucose trend drives it, in all five trainings.** Change in expected
+    meal starts/day against real inputs, 80 people per training (real level 3.4–4.3 starts/day):
+    | training | glucose −10, all / 90–140 | falling 0.5 mg/dL/min faster, all / <90 / 90–140 / ≥140 | pending insulin +10, all |
+    |---|---|---|---|
+    | 0 | +0.12 / +0.05 | +1.01 / +0.14 / +0.48 / +0.39 | +0.05 |
+    | 1 | +0.18 / +0.08 | +1.37 / +0.17 / +0.62 / +0.58 | +0.09 |
+    | 2 | +0.15 / +0.07 | +1.65 / +0.21 / +0.75 / +0.69 | +0.10 |
+    | 3 | +0.13 / +0.06 | +1.28 / +0.15 / +0.59 / +0.53 | +0.08 |
+    | 4 | +0.15 / +0.07 | +1.10 / +0.14 / +0.49 / +0.47 | +0.09 |
+    - A steeper fall adds 30–40% more meal starts, nearly all above 90 mg/dL; the level and pending insulin add a tenth
+      of that. The shift is applied at every step, so these are sensitivities, not the closed-loop effect of an edit.
+    - Training 2, the largest trend response, also has the largest meal pulse in 264/273; training 0 the smallest
+      response here and a mid pulse, so the order only partly follows.
+    - Reading: the meal head treats a fall above 90 as the cue for a meal. That fits how starts are labeled (a meal
+      pulse is placed at the trough before the rise, and pre-boluses and Loop's own dosing make the glucose fall
+      before eating), not a causal response: in the field, an insulin-adding edit makes falls more common and meal
+      starts at 90–140 do not rise (+0.04/day, 266). Next: register the retrain that hides the glucose trend (and the
+      30-min extrapolation) from the behavior path above 90 mg/dL, keeping it below 90 for rescue behavior.
+276. **Registered before running (2026-12-10): retrain with the behavior path blind to the glucose trend above 90 mg/dL
+    (arm bt).** From 275: the meal head reads a steeper fall above 90 as a meal cue (+1.0 to +1.6 starts/day per 0.5
+    mg/dL/min), and after insulin-adding edits that cue adds meals at 90–140 that the field does not start. Training-side
+    change: model_v3m `BEH_TREND_HI=90`. In the behavior path's input, wherever glucose is at or above 90, bg_trend is
+    zeroed and bg_pred30 is set to bg. Below 90 both are kept, so rescues and snacks on a fall toward a low are
+    unchanged. heading_low and low30 are kept. The background and defense paths are untouched. Set in every process
+    (training, calibrations, enrollment, plant), as DEF_NOIOB. The meal-state table (calibrate_meal_state) would put the
+    trend back after training, so the arm runs with `PLANT_NO_MEAL_STATE=1`. Its comparator is the same base with the
+    table off (273's nms on mu; for stage 1, oc0–1 EL replayed with the table off).
+    Stage 1: trainings 0 and 1 through the oc chain and the e-pool enrollment and change test, no gain, as 271.
+    Scored on: (a) meal starts and grams/day at 90–140, more − less (field +0.04 / −0.9, mu +0.29 / +9.4); (b) meal pulse
+    (field +0.37, mu +1.77) and ICE per mg/dL (field 0.29); (c) TDD slope on dI (field 0.16) and Loop automatic U/day
+    after insulin-adding edits; (d) ΔTIR / Δt<70 by direction and per-edit ranking; (e) own-settings level, absolute t<70
+    and the shape of generated meal timing (starts/day overall and by band, on own settings, against the field labels).
+    Expected if the trend cue is the cause: (a) falls to within the field's CI, (b) the pulse drops by at least half and
+    ICE per mg/dL by about 0.1, with the overall meal rate held (the meal-rate calibration refits it). Risk: meals start
+    at the wrong moments (no cue left above 90 but the clock, entries and boluses), seen as a worse meal-timing match or
+    a larger post-meal excursion. Go to stage 2 (five trainings through the mu stages, gain 1.25) only if (a) and (b)
+    move beyond oc's training spread with level and ranking held.
+
+    **Result (2026-12-12): fails the rule; no stage 2.** Trainings bt0–1 against nms0–1 (oc0–1 EL, table off), 337 e
+    edits, pre window, all four arms run on one host (the box, after the GPU stages on the PC). (a) Meal starts at
+    90–140, more − less: bt +0.23/day vs nms +0.25 (field +0.04, 90% CI −0.07..+0.16); grams +7.3 vs +8.2 (field −0.9,
+    CI −5.1..+2.8). Moves about a tenth of the way to the field, inside the field-excluded range. (b) Meal pulse more −
+    less +1.56 vs +1.72 (field +0.37); by training +1.01 and +2.10 — the training spread is larger than the arm effect, so
+    "halved" holds for one training only. ICE per mg/dL 0.58 vs 0.67 (the expected ~0.1 drop). (c) Delivered after
+    adding edits: basal +1.62 vs +1.70 U/day, Loop automatic +0.04 vs +0.03 (field +0.47): unchanged. (d) Ranking worse
+    in both trainings (ps_eval_k, arm − base): t<70 −0.04 (90% −0.13..+0.04) and −0.12 (−0.19..−0.05), TIR −0.06 and
+    −0.06. (e) Own-settings level unchanged within training noise (TIR bias −4.6/−6.1 vs −6.2/−5.8); t<70 coverage 42% vs
+    38% of donors (EL stage, no gain, so below mu's 62%).
+    Reading: the trend cue above 90 is not what keeps meal starts high at 90–140 after insulin-adding edits. Teacher-
+    forced, it moved starts (275), but in closed loop the other cues (clock, glucose level, pending insulin, entries)
+    carry the same starts, and removing the cue costs ranking. The model's extra "more" response sits in the meal path,
+    but not in this one input. Not adopted. Next on the training side: earned's low-only pull (staged body, handoff
+    2026-12-11) as a sweep 0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
+    runs_v32bt{0,1}…EL and runs_v32oc{0,1}…ELnms; scoring runs/2026-12-10-ice-behtrend/727.log.
+
+277. **Registered before running (2026-12-13): a pull toward the person's own level, below it only (earned's staged
+    body, handoff 2026-12-11), strength sweep on mu.** Earned's body gets t<70 +0.00 against mu's +0.77 from a pull
+    below the person's mean glucose plus a CGM-triggered low response; its pull shrinks t<70 lifts to ~0.3× without
+    reordering arms. L146's glucose effectiveness failed, but it was symmetric and absolute (60·SG·G). This one is
+    one-sided and measured from the person's level. plant_v3 `PLANT_PULL_LO` / `PLANT_PULL_HI` (1/h): ICE +=
+    lo·(ref − bg) below ref, hi·(ref − bg) above; ref = the person's mean field CGM before the rollout start (causal).
+    Stage A (plant-only, a probe, not a candidate for adoption): mu (pssq9lki, gain 1.25 ramped, personal mealtimes and
+    size by hour), PULL_LO 0.1 / 0.2 / 0.4, PULL_HI 0, trainings 0 and 1, 337 e edits, pre window, on the box against
+    mu's own runs there. Scored as 273 (scorecard per-donor t<70 coverage and pooled ratio, TIR and mean bias,
+    ps_eval_k ranking vs mu, editpulse/mealresp, gendose). Reading agreed with earned: if the level falls first (t<70
+    coverage up, pooled ratio down, ranking held), mu lacks counter-regulation; if the "more" side of the change
+    contrast shrinks first while the level holds, the gap is in mu's disturbance, not the body.
+    Go to stage B only if some strength raises per-donor t<70 coverage by ≥10 points over mu (62%) with TIR bias within
+    ±1 of mu and ranking not worse beyond its 90% interval in either training. Stage B is the training-side version at
+    that strength: the dataset adds the pull's term to the background ICE target (as GE_SG did), so the network learns
+    the remainder and the plant adds the pull back. Trainings 0 and 1 through the mu chain. A plant-only pull on top of
+    a network that already learned field counter-regulation counts it twice, so stage A sizes the effect and stage B
+    is the test.
+
+    **Result (2026-12-13): fails the bar; no stage B.** Trainings 0 and 1, 337 e edits, pre window, all on the box
+    (runs 748, scoring 749 and 752). Per-donor t<70 coverage (field inside generated p10–p90, 245 donors): mu 51%,
+    pull 0.1 53%, 0.2 46%, 0.4 36%. Mu's 51% here is the same scoring of the same runs as the arms, so it is the
+    reference; the registered 62% came from a different scoring, and the bar fails against either. The pooled level
+    moves as expected: gen/field t<70 1.58 → 1.27 → 1.05 → 0.74, t<54 4.36 → 3.36 → 2.68 → 1.78. TIR bias by training
+    −0.05/−1.20 (mu), +0.66/−0.53, +1.00/−0.11, +1.42/+0.45 (0.4 is outside ±1). Mean glucose rises +1.5 / +3.6 at
+    0.2 / 0.4. Ranking (ps_eval_k, arm − mu) holds at 0.1 and 0.2 in both trainings. All metrics are within the 90%
+    interval of zero there: t<70 +0.02 / −0.06 at 0.1 and 0.00 / +0.01 at 0.2. At 0.4 t<70 ranking is worse: −0.06
+    (−0.14..+0.01) and −0.18 (−0.35..−0.01). Change sizes move toward the field at 0.2. Mean t<70 change on "more"
+    edits is +0.56 / +0.46 against mu's +0.90 / +0.57, with the field at +0.60. The t<54 change is +0.21 / +0.17 against
+    +0.38 / +0.25, with the field at +0.09. The meal side does not move: meal starts at 90–140 more − less +0.34 (mu
+    stage +0.36), and the pulse is +1.41–1.57 (field +0.37). Delivered basal after adding edits is +1.6 U/day at every
+    strength (field +0.16).
+    Reading: neither of the registered readings, cleanly. The level falls first, as for missing counter-regulation.
+    But a pull of one strength for everyone, measured from each person's mean, does not put people in their own range:
+    at 0.2 the field sits above the generated range for 35% of donors and below it for 20% (mu 9% / 40%). The low
+    excess is not one missing restoring force at a common gain. It differs from person to person, and the pull
+    overshoots the people mu already had right. The meal and basal contrasts are untouched, so the "more"-side excess
+    in the change test is not the body. A pull calibrated per person was not tried. It would be a fitted gain per
+    donor, close to the post-training gain hack Pete ruled out. Not adopted; plant_v3 keeps the switch, default off.
+    Next: find what sets the per-person low level that mu gets wrong. Split the 245 donors by where the field sits
+    against mu's range (below / inside / above). Compare their traits (announcing, strategy, low-response traits from
+    the rescue model, TDD, mean glucose) to see which person-level input the network under-uses.
+
+278. **Diagnostic (2026-12-13): what sets mu's per-donor low miss.** Measured on 749's scorecard: mu, trainings 0
+    and 1, 3 seeds each, 313 pre windows, 245 donors. Field t<70 sits below mu's p10–p90 for 90 donors, inside it for
+    137 and above it for 18. (1) The miss is low *frequency*. Per-donor gen − field t<70 tracks gen − field low
+    episodes per day (Spearman 0.89; 0.92 at pull 0.2), barely tracks low duration (0.14) or time back to 90 (0.15),
+    and does not track delivered insulin (0.03). Recovery is slow for everyone (time to 90 +13 min inside, +18 below),
+    but that is not what separates the donors. (2) No field trait predicts it. Field mean, CV, TIR, low rate, recovery
+    time, TDD and insulin at low crossing all have |ρ| ≤ 0.2 with the miss. (3) The miss belongs to the window, not
+    the person. It agrees across trainings (0.61 per donor, 0.63 per window) but not across a donor's two windows
+    (0.19, 57 donors). The field's own window-to-window t<70 is less stable than mu's (ρ 0.62 vs 0.83). Yet the miss
+    does not follow the field window's deviation from the person's all-time level (−0.09). That deviation is also not
+    persistent: the prior 30 days predict it at 0.08. So it is not slow drift that a fixed person vector misses. The
+    generator makes window-specific lows from that window's own inputs (settings in force, start state, entered
+    carbs and boluses). (4) Why the pull lost coverage while centering better: the median |field − gen median| fell
+    from 1.02 to 0.87, but the restoring force narrowed the run-to-run p10–p90 from 2.45 to 1.56 points (within one
+    training 1.46 to 0.88). With 6 runs per window, coverage is set as much by spread as by level.
+    Next: find which window inputs drive mu's extra low episodes. Candidates are the settings' aggressiveness relative
+    to the person's own typical settings, which ties to the change test's overstated t<70 response (+0.90 vs field
+    +0.60 on "more" edits), and the start state. Count episode starts by trigger (post-bolus, overnight basal,
+    post-exercise-like fall with no insulin) in gen vs field per window.
+
+    **Low starts by context (2026-12-14, job 753; mu trainings 0/1, 3 seeds, 313 pre windows, field's clean mask).**
+    A low start is the first reading below 70 after at least 30 min at or above 70. Starts per clean day:
+
+    | Context | Field | Mu |
+    |---|---|---|
+    | Within 3 h of a manual bolus | 0.57 | 0.75 |
+    | Other | 0.39 | 0.43 |
+    | Night, 0–6 h, no bolus | 0.21 | 0.17 |
+    | Total | 1.18 | 1.35 |
+
+    The pooled excess is post-bolus. All three contexts carry the window-to-window miss: the per-window excess
+    correlates with the total at 0.73 for post-bolus, 0.69 for other and 0.56 for night. At a post-bolus start mu
+    has more insulin on board (median 3.46 vs 2.89 U) and a much larger ICE over the hour before (71 vs 44 mg/dL/h).
+    Its meal arrives bigger and ends sooner than the bolus does, so the insulin tail outlasts it. This matches mu's
+    over-strong meal pulse in the change contrast (L276: +1.6 vs field +0.37).
+    **First change to make (named for the prediction scoreboard): the meal pulse's shape after a manual bolus.**
+    Compare mu's generated meal duration and peak timing (actions peak_h / dur_h) with the field-labeled meals at the
+    same entered grams and bolus. If mu's meals are shorter and peakier, the fix is on the training side. The meal-head
+    target gets duration conditioned on the bolus and grams entered, so the meal and the insulin end together as they
+    do in the field. Register before running.
+    Prediction-scoreboard baseline (job 754, held-out e32 people, 80 people / 101 edits, trainings 0–4):
+    - ΔTIR bias −0.68, r +0.24 [−0.06, +0.50].
+    - Δt<70 bias +0.31, r +0.41 [+0.17, +0.60].
+    - Low episodes per week: predicted +0.45, field −0.59.
+    - Hourly RMSE 24.6 (field sd 25.4).
+
+279. **Pre-check before registering the meal-duration change (2026-12-14): it is falsified, so the change is not
+    run.** Same 313 pre windows; mu training 0 (and 1 for shape), before-settings runs; field = labeled meals with
+    rescues excluded. Median duration and peak time, generated vs field, per size bin:
+
+    | Size | Generated dur / peak, h | Field unannounced | Field announced |
+    |---|---|---|---|
+    | ≤15 g | 1.28 / 0.58 | 1.58 / 0.67 | 1.00 / 0.50 |
+    | 15–30 g | 1.65 / 0.67 | 1.67 / 0.75 | 1.25 / 0.58 |
+    | 30–50 g | 2.06 / 0.76 | 1.92 / 0.75 | 1.92 / 0.75 |
+    | 50–80 g | 2.51 / 0.85 | 2.33 / 0.92 | 2.67 / 0.83 |
+    | >80 g | 3.09 / 0.98 | 2.92 / 1.33 | 3.08 / 1.00 |
+
+    Generated meals are neither shorter nor peakier than the field's at the same size. The L278 reading ("the meal
+    ends before the insulin does") does not hold as a shape error.
+    What does differ:
+    - Meal rate: 7.2 meals/day generated vs 5.9 field.
+    - Bolus vs recommendation: more frequent modest over-boluses. The ratio is >1.1 for 12.7% of generated boluses
+      vs 7.4% of field boluses, but the field's over-boluses are larger (mean 4.8× vs 2.8× when >1.1), so the means
+      are similar (1.20 vs 1.26).
+
+    The larger ICE before a post-bolus low (71 vs 44 mg/dL/h) is therefore more meals plus the plant gain, not
+    longer meals. The gain is 1.25, ramped over 90–160 mg/dL, which is exactly the band where post-bolus falls
+    happen. Next: split the post-bolus excess between the gain and the meal rate. Rerun 753's low-start breakdown on
+    the gain-1.0 mu arm (archived on the NAS, `…pssq9lkimuig1pB…`) against gain 1.25. If the gain carries it, the
+    fix belongs in what the gain stands in for: the missing level response the base recipe added as a
+    post-training gain (L241). That would be a training-side replacement for it, registered before running. The
+    meal-rate excess (+23%) is the other candidate, and the L275/276 meal-start work already covers it.
+
+    **Gain split (2026-12-14).** Same breakdown, same 336 windows, trainings 0/1. Mu at gain 1.0 (the archived
+    `…muig1pB…` runs, extracted from the NAS) vs gain 1.25. Low starts per clean day:
+
+    | Arm | Night | Other | Post-bolus | Total |
+    |---|---|---|---|---|
+    | Field | 0.21 | 0.40 | 0.57 | 1.18 |
+    | Gain 1.0 | 0.27 | 0.56 | 0.69 | 1.52 |
+    | Gain 1.25 | 0.17 | 0.43 | 0.75 | 1.35 |
+
+    The gain is not the cause. At 1.25 it removes night and other lows and adds only +0.05/day after a bolus. Of
+    the post-bolus excess of +0.18, +0.12 is already there at gain 1.0. So is the bigger ICE in the hour before
+    those lows: 62 mg/dL/h at gain 1.0, against 71 at gain 1.25 and 44 in the field.
+    What is left is the meal side. Mu makes 23% more meals, and each meal's surge before a post-bolus low is
+    larger, while meal shape per gram matches the field. Next: test whether the extra meals and the extra
+    post-bolus lows come from the same windows and hours. If they do, the fix is the meal-start hazard (the L275/276
+    line, which lost the trend cue but not the rate), retrained with the rate held to the field's per person,
+    registered first.
+    **Meal count vs post-bolus lows, per window (340 windows, mu trainings 0/1).** Mu makes +1.26 meals/day over the
+    field. Almost all of them are small: meals of 30 g or more are only +0.09/day. Entry-paired meals are +0.72/day.
+    Across windows the meal-count excess hardly tracks the post-bolus low excess (Spearman 0.20; 0.19 for ≥30 g
+    meals, 0.11 for entry-paired meals). So extra meals are not the main source either. Three causes are now ruled
+    out: meal shape, the plant gain and meal count. Still open is the size of each bolus against what the meal
+    actually delivers. Generated boluses run >1.1× the recommendation more often than the field's (12.7% vs 7.4%).
+    Generated entered grams also sit closer to the true meal size than field entries do, so the recommendation
+    itself is larger. Next: for each post-bolus low, compare bolus units ÷ (meal grams the plant delivered ÷ CR),
+    generated vs field.
+    **Bolus vs delivered meal (2026-12-14).** For each entry-paired meal of at least 10 g, I took the manual bolus
+    within 60 min (generated: the actions' bolus matched to the delivered bolus in doses.json; field: the labeled
+    meal's bolus_u) and divided it by the grams the meal delivered. Mu gives about 7% more insulin per gram
+    (median person ×1.07, IQR 0.91–1.28; 61% of 266 people above the field). Per window this does not track the
+    post-bolus low excess (Spearman −0.03). Windows where mu over-boluses by more than 15% have the same excess
+    (0.16 vs 0.19/day).
+    Four causes are now ruled out for the post-bolus excess: meal shape, the plant gain, meal count and bolus size.
+    The excess is uniform, about +0.18/day in every kind of window, and the ICE in the hour before is higher at
+    every gain (62–71 vs 44). Next: decompose that pre-low ICE in the rollout logs into its parts (`bgice`, `pulse`,
+    `slow`, `cycle`, `ge`) around post-bolus starts, against the field ICE at its own post-bolus starts. That shows
+    whether the meal or the background carries the extra rise before the fall.
+    **Pre-low ICE decomposed (training 0, all windows).** Median ICE, mg/dL/h, before low starts:
+
+    | | 60–120 min before (field / mu) | Last 60 min (field / mu) | Mu's last 60 min split | IOB at start (field / mu) |
+    |---|---|---|---|---|
+    | Post-bolus | 76 / 78 | 44 / 69 | background (`bgice`) 39, meal pulse 25, slow, cycle and ge ≈ 0 | 2.9 / 3.3 U |
+    | Night | 42 / 43 | 16 / 17 | | |
+    | Other | 52 / 54 | 18 / 28 | | |
+
+    Mu matches the field until an hour before the low. Then the field's ICE tapers, while mu's stays high and must
+    fall away abruptly at the low. Loop delivers against the late rise and the insulin stays on board when it ends.
+    That is the post-bolus excess, and the "other" lows show it in smaller form. The background network carries more
+    of the late ICE than the meal pulse does. Next: ICE profile from −180 to +60 min around each post-bolus start,
+    generated vs field, split by part. If the background's tail is a cliff where the field tapers, the fix goes in
+    the background head's training target or its low-glucose conditioning (the network sees glucose falling and
+    should taper its rise), registered before running.
+    **ICE profile around post-bolus low starts, and the cause (training 0).**
+
+    | Minutes from the low start | −180 | −120 | −75 | −45 | −30 | −15 | 0 |
+    |---|---|---|---|---|---|---|---|
+    | Field ICE, mg/dL/h | 68 | 72 | 70 | 54 | 38 | 23 | 52 |
+    | Mu ICE | 51 | 65 | 85 | 78 | 68 | 51 | 59 |
+    | Mu background | 28 | 34 | 44 | 46 | 43 | 35 | 43 |
+    | Mu meal pulse | 12 | 18 | 31 | 23 | 16 | 11 | 10 |
+
+    The glucose paths match to within 2–6 mg/dL. In the field the rise is already under way 3 h before the low and
+    tapers from about −60 min. In mu it builds after the bolus, peaks at −75 and falls later. Loop meets mu's late
+    rise with more insulin (IOB at the start 3.3 vs 2.9 U), which is still on board when the rise ends.
+    The timing behind it is bolus lead, meal onset minus bolus, for entry-paired meals:
+
+    | Percentile | 10th | 25th | 50th | 75th | 90th |
+    |---|---|---|---|---|---|
+    | Field, min | −49 | −29 | +4 | +25 | +48 |
+    | Mu, min | +1 | +7 | +19 | +37 | +50 |
+
+    Field: 12,999 meals, labeled `bolus_lead_min` with the sign flipped. Mu: training 0, 37,309 meals. About 45% of
+    field meal boluses come after the meal has begun; mu almost never boluses late. This is L116's gap seen from the
+    outcome side: 49% of field announced meals are eaten first, 17% of generated ones. L116 showed a timing-only swap
+    (PLANT_EATFIRST, the dial mu leaves at 0) makes lows worse, because eat-first meals differ in more than timing:
+    they start lower, get a smaller entry and a smaller bolus, and peak later. The fix belongs on the training side
+    in the meal-event structure, the subject of this card. Next, a diagnostic before any registration: why does
+    training give 17% eat-first when the data holds 49%? Check how dataset_v3 assigns an entry to "starts a meal"
+    (e_new) vs "joins a meal already begun" (the meal head's m_ann / m_entry path), and the teacher-forced shares of
+    each against the labels.
+    **Correction: bolus timing is not the cause (2026-12-14).** The bolus-lead table above compared different
+    meals. The field side took every bolused meal, eat-first ones included. The mu side took only meals started by
+    an entry, which are the pre-bolused kind by construction. Like for like (`bolus_lead_min` = bolus − onset;
+    336 pre windows; mu at gain 1.0, trainings 0–1; generated bolus = the nearest bolus action from 120 min before
+    to 60 min after onset):
+
+    | Meals | Field: n, median, share bolused >5 min after onset | Mu: n, median, share |
+    |---|---|---|
+    | Started by an entry | 6,397, −19 min, 8% | 41,802, −11 min, 16% |
+    | Eaten first, entry joins | 4,197, +27 min, 90% | (in the next row) |
+    | Begun by the meal head | 2,353 unannounced, −9 min, 41% | 21,026, −5 min, 45% |
+    | All | 12,947, −4 min, 41% | 62,828, −11 min, 26% |
+
+    For entry-started meals, mu pre-boluses less than the field does, not more. The eat-first gap is real but
+    smaller than L116's 17% vs 49%. Applying the training labels' rule (dataset_v3m3) to field entries gives, per
+    day: 6.0 entries, of which 2.3 start a labeled pulse, 1.1 have no pulse, 0.9 join a meal already eaten (eat-first)
+    and 1.7 are second entries. Mu gives 5.5 entries, of which 3.6 start a meal and 0.6 join one begun by the meal
+    head. On the edit windows the field has 1.0 eat-first meals per day and mu 0.6. Mu turns roughly 0.3 a day of
+    eat-first meals into entry-started ones.
+    That deficit does not track the post-bolus low excess. Across 334 windows, Spearman 0.01. Splitting the windows
+    by the size of the eat-first deficit, the excess is 0.77, 0.88 and 0.81 per day in the three tertiles. Five
+    causes are now ruled out: meal shape, the plant gain, meal count, bolus size and bolus timing. What stands is the
+    pre-low ICE profile. Mu's ICE peaks 75 min before the low and stays high, where the field's tapers from −60.
+    The background network carries most of mu's late ICE (35–46 mg/dL/h vs a pulse of 11–23). Next: whether the
+    background responds to falling glucose with insulin on board. Compare its teacher-forced output against the
+    field ICE at post-bolus states (glucose falling, IOB above the person's median, 30–90 min after a bolus). The
+    question is whether the taper is missing from training itself or appears only in rollout.
+    **Teacher-forced calibration: the taper is learned; the late ICE appears in rollout (2026-12-14, simbox job 757).**
+    tfprofile.py runs mu trainings 0 and 1 on 80 trained people, teacher-forced over 60 days, reading the last 28.
+    It compares the one-step predicted mean with the realized field ICE in states defined only by inputs (glucose
+    band × trend, and glucose band × time since the last bolus). Person-weighted, predicted − realized, mg/dL/h,
+    trainings 0 / 1:
+
+    | Glucose | Falling >2 mg/dL/min | Falling 1–2 | Flat | 30–90 min after bolus | 90–180 min after bolus |
+    |---|---|---|---|---|---|
+    | 70–90 | +5.4 / +4.0 | +2.4 / +1.4 | +1.1 / +0.2 | −1.1 / −1.9 | +1.6 / +0.7 |
+    | 90–120 | +4.2 / +3.9 | +2.9 / +2.8 | +0.8 / +0.6 | −0.6 / −0.5 | +2.4 / +2.0 |
+    | 120–180 | +5.2 / +5.6 | +2.3 / +2.7 | +0.2 / +0.5 | −1.0 / −0.6 | +0.4 / +0.8 |
+
+    On real inputs mu is calibrated to within about ±3 mg/dL/h almost everywhere above 70. It is +4 to +6 high
+    only when glucose falls fast. Below 70 it is 5–11 low, which leans toward fewer lows, not more. A 6-person
+    smoke run had suggested a post-bolus timing error of −14 to +9; at 80 people that shrinks to −2 to +2.
+    Aligned to field low starts (833 post-bolus starts, 69 people), the teacher-forced prediction stays at 38–47
+    from −45 to 0 min while field ICE falls to 11–15. That gap is mostly selection: choosing steps before a low
+    picks realized dips a one-step mean cannot foresee. Comparing rollout to field, both realized and both selected,
+    gives 51 vs 23 at −15. So the excess late ICE is a rollout effect: mu's own history (sampled ICE fed back, the
+    persistence s ≈ 0.73 of L265) carries the rise on, where real inputs would have pulled it down. The training-side
+    remedy this points to is exposure-bias training (multi-step or scheduled-sampling loss on the background
+    stream), not a target or label change. Next, a check before registering it: are rollout states in the hour
+    before post-bolus lows in-distribution by the binned inputs? If they are, rollout ICE exceeding teacher-forced
+    ICE in the same bins points at the hidden recurrent state; if the inputs themselves are off-support, the plant
+    or behavior heads put it there.
+    **Rollout vs field in the same visible states (mu at gain 1.0, training 1, 336 pre windows; rollbins.py).**
+    Person-weighted ICE and insulin activity by glucose band × trend, below 180:
+
+    | Glucose, trend | ICE field / mu, mg/dL/h | Insulin activity field / mu, U/h |
+    |---|---|---|
+    | 70–180, falling >2 mg/dL/min | −34 to −38 / +6 to +10 | 2.2–2.6 / 2.8–3.0 |
+    | 70–180, falling 1–2 | 4–14 / 22–26 | 1.8–2.1 / 2.1–2.3 |
+    | 70–180, flat or rising | within ±15 | within ±0.2 |
+    | <70, after a bolus (30–180 min) | 67 / 93–95 | |
+
+    Teacher-forced, mu is calibrated in these bins (+4 to +6 when falling fast). In rollout, though, falls and lows
+    are reached by another route: more insulin acting while ICE is still positive. In the field, a fall comes mostly
+    with ICE itself dropping below zero. Because trend = ICE − insulin effect, a bin test cannot say whether the extra
+    insulin is the controller answering mu's late rise or the rise being held up by mu's fed-back history.
+    Both readings put the fix in the closed loop, not in the one-step fit. The next test separates them. Rerun a
+    rollout with the generator's ICE frozen to its own sampled path: an open-loop replay of mu's generated ICE through
+    the same controller. If the lows remain, the insulin response to the generated ICE shape is the cause. If they
+    go, the cause is the generator answering the controller.
+
+    **Correction to that test, before running it.** Freezing a closed-loop rollout's own ICE and replaying it
+    through the same controller is a null experiment: the body integrates the same ICE with the same insulin,
+    so glucose, the controller's inputs and its doses all repeat, and the replay is the original run to
+    floating point. A frozen replay only says something against an arm that differs some other way.
+    What separates the two readings is a pair that differs **only** in the background's shape, with neither
+    side answering this run's glucose:
+
+    - arm C: the field's background ICE substituted step by step (`PLANT_REAL_BG=1`), its meals, carb entries
+      and manual boluses replayed (`PLANT_REAL_MEALS=1`);
+    - arm G: the same, with the background taken from what mu *drew* in arm C's field-like states
+      (`PLANT_BG_FILE=<arm C log>`, reading the new `bgice_draw` column).
+
+    A one-window smoke then added a second axis. Through mu's own body (patient insulin gain 1.25 ramped over
+    90-160) the *field's* background already over-produces lows, and at gain 1.0 it over-produces more: on one
+    13-day window, t<70 is 7.4 in the field, 11.6 at gain 1.25 and 18.8 at gain 1.0, with no generated background
+    anywhere in it. Mechanically that is the ramp: extra insulin acts harder only above 90 mg/dL, so a stronger
+    gain makes the controller need less insulin to clear a high and leaves less of it to overshoot with — the
+    counterfactual over-correction of the cohort lesson, damped. One window is not a result, but it means the
+    gain cannot be held fixed while the background changes, so **job 798 is a 2x2** (field / mu background x
+    gain 1.0 / 1.25, trainings 0 and 1, 334 pre windows, 1 seed), with the engine's own replay of the measured
+    ICE on the same windows as the fidelity anchor.
+
+    Everything downstream of the substitution — the defense kernels, the glucose-band offset, glucose
+    effectiveness, the controller — is identical and still live in both, so the person's low response still
+    answers each arm's own glucose. If arm G keeps the post-bolus lows, the shape mu draws is enough to cause
+    them and the fix is in the one-step fit after all; if arm G matches arm C, the shape is fine in field
+    states and the cause is the rollout's fed-back history, which is the exposure-bias case above.
+    Limit to read it with: arm G's draws come from field states, so this prices the shape mu *would* produce
+    for a real trajectory, not the shape it produces once its own history has drifted.
+
+    **Not a failure to chase: the "54 FAILED" in every change-run log.** Nine of the 355 e edits belong to donors
+    the training never enrolled (e043, e133, e249, e276, e281, e296, e324 twice, e463), so `ck["people"].index(alias)`
+    raises and all their generator runs fail — 9 edits × 2 settings × 3 seeds = 54 per arm, identically in every arm.
+    The scorecards are therefore over 313 windows, not 355, and the arms stay comparable. Every change run reports it.
+
+    **How 798's low side must be read (adaptive LESSONS 35, 2026-12-16).** Every arm here runs
+    `PLANT_REAL_MEALS=1`, so all of them inherit the field's rescue carbs at the times they were eaten and draw
+    none of their own. A low that lands where the person's rescue was gets ended; one that lands away from it has
+    nothing to end it and runs long for that reason alone. On ns3 adaptive bounded that artifact at 65-82% of a
+    candidate's apparent extra time below 54. The pair-wise verdict here is partly protected — both arms carry the
+    same rescues at the same times — but only partly: arm G's background is a different series, so its lows can
+    land away from the inherited rescues *and* away from arm C's, which is the displacement case exactly. **Duration
+    does not survive it; depth does.** `openbg_score.py` therefore splits each arm's t<54 by whether a field sub-54
+    episode starts within 15 min of the arm's (rescue-present) or not (displaced), reports both counts, and reports
+    the mean nadir inside the rescue-present class, where displacement cannot reach it and the CGM 40-floor is
+    common-mode. The match is on sub-54 and not sub-70 because the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and on the field's own episodes and not
+    its carb entries because an unannounced rescue reaches a replay only through ICE.
+
+    The corollary is bigger than this job and is worth its own measurement: if that share holds on these donors,
+    part of "the generator's t<70 is 1.6x the field's" is **the field's lows being ended by rescues the generator's
+    lows never get**, not the generator dosing more — which would move a milestone-1 gap from the generator to the
+    asymmetry of the comparison.
+
+280. **Pre-registered reading for the inherited-rescue question (TIDEPOOL-322), written before the numbers exist
+    (2026-12-16).** Adaptive bounded the inherited-rescue artifact at 65-82% of a candidate's apparent extra time
+    below 54 on one donor (their LESSONS 35). If a share like that holds across the pilot, part of "the generator's
+    t<70 is 1.6x the field's" is the field's lows being ended by rescues the generator's lows never get, which is an
+    asymmetry in the comparison rather than the generator dosing more. Because that would bear on milestone 1's own
+    bar, the reading is fixed here first; a bar moved after seeing the numbers is not a bar.
+
+    **Instrument.** Not episode matching for the t<70 side: the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and carb entries cannot locate an
+    unannounced rescue at all. Instead decompose the excess, which needs nothing new - `scorecard_mu.py` already
+    reports `lows_day`, `low_dur_min`, `low_nadir` and `low_to90_min` per window. Time below 70 is onset rate x mean
+    duration, so split the generator-minus-field excess into the part explained by more low *onsets* and the part
+    explained by *longer* lows at a matched onset rate, with the field's own week-to-week spread in each as the
+    noise floor (`selfvar.py`). The sub-54 side keeps the matched split and the rescue-present nadir, as in 798.
+
+    **What each outcome means, decided now.**
+    - Excess mostly in **duration** (>= 60%) at an onset rate inside the field's own spread: truncation dominates,
+      and milestone 1's absolute t<70 bar is partly measuring the comparison. Proposal to Pete - read the bar on
+      onset rate and nadir depth, report duration beside it ungated. The anchor is his call, not mine.
+    - Excess mostly in **onset rate** (>= 60%): the lows are the generator's own and the bar stands as written; the
+      fix stays on the training side, where it already is.
+    - Neither at 60%: report both components, change nothing. **A null is a result** - it would say the generator's
+      excess lows are the generator's, which is worth knowing on its own and is the outcome that keeps the current
+      milestone honest.
+
+    Depth is the statistic that survives either way: arm against arm with both sides counterfactual, the CGM 40-floor
+    and compression lows are common-mode, and a class defined by the rescue being present cannot be produced by
+    displacement.
+
+    **Carve-out decided with the pre-registration (2026-12-16).** 33 of 268 people (12%) have a wrong-signed hourly
+    need shape against their own field shape on at least one component (7 total, 20 background, 13 meal;
+    `need_shape_per_person.csv` in the levels run dir). For those donors the generated lows land at the wrong times of
+    day *by construction*, so their lows miss the field's rescues for a reason that is the generator's own defect and
+    not the comparison's asymmetry. They are reported as their own row and kept out of the headline share, or the
+    generator's error would read as a confound in the measurement meant to price the confound. Noted by loopeval while
+    798 ran, and fixed here rather than after seeing which way the split falls.
+
+281. **The phase hypothesis for mu's excess lows is falsified, and the excess splits about evenly between more lows
+    and longer ones (2026-12-16).** The idea was that if a tenth of the cohort has a wrong-signed hourly need shape
+    (LESSONS 280), part of "mu's t<70 is 1.6x the field's" would be lows at the wrong *hour* rather than too many
+    lows - the same quantity, a different defect. It is not. Across 211 people with both sides in `scorecard_mu.csv`,
+    sorting donors by how well their hourly need shape matches puts the **largest** excess t<70 in the best-matched
+    third (+0.86) and the smallest in the worst-matched third (+0.42). Phase error does not carry the lows gap, and
+    the direction is the opposite of the hypothesis. Killed on an existing scorecard in two commands, before it was
+    carried to Pete as a second route to 322's finding, which is what it was about to become.
+
+    **What the same cross does show.** Time below 70 is onsets/day x mean duration, and at the medians the excess is
+    +8.6 low-minutes a day over the field, of which **onsets are 49% and duration 44%** (field 0.99 lows/day x 25 min,
+    mu 1.16 x 29 min; interaction the rest). Neither side reaches the 60% threshold registered in LESSONS 280, so on
+    this instrument the answer is the third one: report both components, change nothing about milestone 1's anchor.
+    The registered run still has to be done properly - per-window, with the field's own week-to-week spread as the
+    noise floor, rather than medians of per-person medians - but the thresholds were fixed before these numbers were
+    looked at, so seeing them cannot move the bar.
+
+    **And the wrong-signed donors behave the opposite way to the rest, which earns their separate row twice over.**
+    For them the excess is **74% onsets** (+9.0 of +12.2 low-minutes a day) with a deeper nadir (54 against the
+    field's 57), while for the other 186 it is 45% onsets / 48% duration with the nadir nearly unchanged (57 vs 59).
+    So they are not a phase-shifted copy of the right answer, they genuinely produce more and deeper lows - which is
+    the generator's defect, exactly as the carve-out assumed, but not for the reason the carve-out gave.
+
+    One figure to carry into 322 from the same table: the generator takes **62 min to come back to 90 mg/dL against
+    the field's 49**. That is the inherited-rescue signature if anything is - a low nobody ends - and it is the part
+    of the duration component that 322's matched split is built to price.
+
+282. **Job 798's answer (2026-12-16): mu's drawn background is not what causes the excess lows - and the control arm
+    is not the field.** The 2x2 of LESSONS 279 ran on 340 pre-edit windows, 274 people, trainings 0 and 1, with the
+    engine's replay of the measured ICE as the anchor. Person-weighted, on the field's clean mask (training 0; t<70,
+    t<54 in percent):
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.50 | 2.92 | 0.45 | 145.9 | 3.67 |
+    | replay anchor (measured ICE through the engine) | 71.71 | 3.23 | 0.88 | 150.0 | 4.07 |
+    | arm C, field background, gain 1.0 | 65.35 | 12.52 | 7.17 | 136.5 | 12.06 |
+    | arm C, field background, gain 1.25 | 69.52 | 9.43 | 5.30 | 138.3 | 12.32 |
+    | arm G, mu's background, gain 1.0 | 75.29 | 7.53 | 3.25 | 132.1 | 9.24 |
+    | arm G, mu's background, gain 1.25 | 76.93 | 6.11 | 2.84 | 135.5 | 9.75 |
+
+    **The anchor passes:** replaying the measured ICE through the engine lands within 2.8 TIR points and +0.33 t<70
+    of the field on these windows. The harness is faithful and the generator is judged against it, as the goal says.
+
+    **The registered read, and it is the one that fires.** Arm G does not keep the lows - it has *fewer* than arm C at
+    both gains and both trainings (training 1: 6.65 against 9.99 at gain 1.0, 5.94 against 8.33 at 1.25; the
+    difference is paired within training and window). So **the shape mu draws is not enough to cause the excess lows**
+    in field states, and by LESSONS 279's own registration the cause is the rollout's fed-back history - the
+    exposure-bias case, where the model's own drift takes it out of the states it was fit on. The one-step fit is not
+    where this fix goes.
+
+    **But the control arm is a long way from the field, which bounds how far that travels.** Arm C is the *field's own
+    measured background*, substituted into the plant, and it reads t<70 12.52 against the engine's 3.23 on the same
+    ICE and the same windows - **+9.3 points from the substitution path alone, with no generated background anywhere
+    in it**. The low-side anatomy says what that path does: of arm C's +6.3 t<54 over the anchor, essentially all is
+    in episodes displaced from every field sub-54 low (+6.90 displaced against +0.21 rescue-present, where the field
+    is 0.45 / 0.00); it reproduces **1.6 of the field's 5.5 sub-54 episodes and invents 23.8**; episodes run 34 min
+    against the field's 11; and inside the rescue-present class the nadir is **38 against the field's 48 mg/dL**.
+    That is the signature of a low nobody ends and nothing arrests. **The mechanism is not frozen behavior on its
+    own - it is frozen behavior times trajectory divergence.** The replay anchor cannot end its lows either (every
+    arm here runs through `--external-plant`, and `SimulateCommand.swift:946` gates the engine's whole body
+    response - counter-regulation, glucose effectiveness, low response - on `externalPlant == nil`, so no arm in
+    this job had one, flags or no flags), and the anchor still lands within +0.33 t<70 of the field. What differs is
+    how far the arm's trajectory leaves the field's: in replay the ICE and the dosing are nearly the field's, so the
+    person's frozen rescues land roughly where they are needed; in arm C the plant's gain and dosing move the
+    trajectory, so the same rescues land at the wrong times. Per person, the size of an arm's mean-glucose
+    divergence from the field correlates +0.64 with its excess t<70 in arm C (+0.48 to +0.60 in the others). With
+    `ge_sg` 0 in these checkpoints nothing else arrests the fall either. Both arms carry that handicap equally, so the G-against-C comparison
+    stands; what does not stand is reading any arm's *level* as the field's.
+
+    **Gain, at scale.** Patient insulin gain 1.25 ramped produces fewer lows than gain 1.0 under both backgrounds
+    (arm C 12.52 -> 9.43, arm G 7.53 -> 6.11), confirming the one-window smoke's direction on 340 windows: a stronger
+    gain lets the controller clear a high with less insulin and leaves less of it to overshoot with.
+
+    **Design lesson for the next one.** Two successive plans for this question have failed on the same root - a
+    substitution that carries the field's ICE *values* without the field's *dynamics*. The frozen replay was a null
+    test; the background substitution is a valid contrast in an invalid regime. A third attempt has to keep the
+    person's response live (no `PLANT_REAL_MEALS`) or give the plant a counter-regulation floor, so the arm can end
+    its own lows the way both the field and the engine's replay can.
+
+    **Export version, recorded beside the numbers (replay's handoff of the same day).** Every figure above is on
+    **v32** exports (`~/.loop-eval/ice_e32`). At v32 the ETL mis-marked some Loop-uploaded CGM readings as
+    late-received and hid them from the cycle that actually held them, which inflates forecast residuals at the tail
+    on donors whose Loop uploads its own CGM; v33 fixed it. The effect on TIR and t<70 is only through the forecast
+    and is a tail effect, so it does not plausibly carry a 9-point t<70 difference - but the anchor's −2.8 TIR
+    against the field is exactly the size of thing it could touch, and the anchor is the one arm here that runs on
+    the export's own CGM (the generated arms get their glucose from the plant). Re-reading the anchor on a v35 export
+    is worth doing before the anchor's residual is quoted as the harness's fidelity. Carried per replay's rule: a
+    residual quoted without its export version is not a quotable number.
+
+283. **The frozen behavior in 798 was mine, not the engine's - and job 801 is the same 2x2 with the person live
+    (registered 2026-12-16, before running).** Replay settled the feasibility question behind LESSONS 282's third
+    plan, and the answer is that nothing needs building: `ExternalPlant.Reply` already carries `carbs`, `boluses` and
+    `overrides` the plant's own person took during a step, `PlantPerson` (`CandidatePerson.swift:88`) feeds them into
+    the candidate's carb store, and `--plant-behavior` (guarded on an external plant,
+    `ClosedLoopSimulator.swift:499`) switches it on **and drops the field's post-burn-in carbs and manual boluses**
+    rather than inheriting them. Porting the engine's `LowResponseModel` to the plant was never the answer: it works
+    by modifying the ICE substrate the engine integrates, and under an external plant the engine does not own glucose
+    at all, so there is nothing for it to modify. The gate at `SimulateCommand.swift:946` states who holds the state;
+    it is not a policy to relax.
+
+    **And `rollout.py` has been passing `--plant-behavior` on every v3 model arm all along** (line 108, `V2`). So the
+    field's carbs and boluses reached 798's arms only because **I set `PLANT_REAL_MEALS=1`**, which preloads them into
+    the plant and returns from `_draw_m` before the person draws anything. The unterminated lows, the 23.8 invented
+    sub-54 episodes and the 38 mg/dL nadirs are the cost of one env var of mine, not a property of the harness or of
+    the external-plant boundary. I spent a message routing a feasibility question for a capability I had switched
+    off myself.
+
+    **Job 801**: 798 re-run with `PLANT_REAL_MEALS` dropped, everything else identical - same frozen tree, same
+    checkpoints, trainings 0 and 1, 340 pre windows, gains 1.0 and 1.25, arm G reading arm C's `bgice_draw`. The
+    person then eats, boluses and treats its own lows against its own glucose, so an arm can end a low it caused.
+    **Bar:** arm C's t<70 must come down from 12.52 (gain 1.0) / 9.43 (1.25) toward the replay anchor's 3.23 for the
+    regime to count as admissible at all; the G-against-C contrast is read only if it does. If arm C stays near 12,
+    frozen behavior was not the cause and the divergence account in 282 is wrong.
+    **Two limits to read it with.** The arms no longer share a behavior draw, so the contrast is background *and*
+    the behavior each background induces, which is the quantity the goal cares about but not the narrower one 798
+    isolated. And the post-bolus statistic must key on each arm's **own** boluses from its actions log, not the
+    field's, so `openbg_score.py`'s `t70_pb` is not comparable across 798 and 801 as written.
+
+284. **Correction, the third on the same claim: 798's arms did have a live low response, and it is unannounced by
+    construction (2026-12-16).** `plant_v3` adds `calib_low_kernel` (and `calib_low_kernel_iob`, the `lki` in the mu
+    tag) to `bgice` **after** the `PLANT_REAL_BG` / `PLANT_BG_FILE` substitution, triggered by the *arm's own* BG
+    crossing `lk_thr` (plant_v3.py:709-731). `PLANT_REAL_MEALS` returns early from `_draw_m` and so suppresses drawn
+    meals, carb entries and boluses - it does not touch the kernel. So every arm in 798, arm C included, answered its
+    own glucose with a calibrated low response. **"A low nobody ends and nothing arrests" was wrong**, and I asserted
+    it twice - first as a property of `PLANT_REAL_MEALS`, then as frozen behavior times divergence - before reading
+    the assembly order in the file I had patched that morning. What is frozen in 798 is the person's **meals, carb
+    entries and bolus requests**; the defense is live.
+
+    **And the low response is ICE, not an entry.** The kernel is added to `bgice`; it never reaches
+    `ExternalPlant.Reply.carbs`, so the controller never sees a rescue as carbs on board. Research's caution that
+    `PlantPerson.receive` makes plant carbs into COB the controller doses off is right about the entry channel and
+    does not reach the plant's low response, which is the unannounced channel the low-response work assumes. Only
+    *announced meals* go through `Reply.carbs`, at the person's own drawn announcement rate, which is what should
+    happen.
+
+    **What this does to job 801's registration (LESSONS 283).** The bar stands unchanged - arm C's t<70 must fall
+    from 12.52 / 9.43 toward the anchor's 3.23 - but its premise does not: 801 does not give the person a low
+    response it lacked, it stops the arm from replaying the field's meals and bolus requests. So a fall in arm C's
+    t<70 means **the frozen meal stream** was the artifact, not the missing defense, and the third limit to read it
+    with is that the announced-rescue bias research warned about does not apply here. If arm C stays near 12, the
+    excess belongs to something still unidentified - the substitution itself, the gain, or the kernel's calibration
+    being wrong for a background it did not draw - and none of those is behavior.
+
+    **The habit to fix, since the mechanism was asserted three times and checked once.** A claim about why a number
+    came out that way is a claim about a code path, and the code path is cheaper to read than the number was to
+    produce. Read it first. Two of the three wrong versions would have been caught by `grep low_kernel plant_v3.py`.
+
+    **The check for 282's third branch, named before it is needed (2026-12-16).** If 801's arm C stays near t<70 12,
+    the first thing to separate is **saturation of the low response, not its absence**. `calib_low_kernel` fires on a
+    crossing below a 70 mg/dL threshold with a **120-minute refractory** (`plant_v3.py:214`) and was calibrated on the
+    field's rate of entries below 70 (LESSONS 136). Arm C produces 23.8 sub-54 episodes a window against the field's
+    5.5, so a large share of its crossings fall inside a previous firing's refractory and get no defense at all -
+    which reads as a weak or missing low response while the mechanism works exactly as specified. Measurable from the
+    logs already in hand: crossings below 70 per window, and the fraction falling within 120 minutes of the previous
+    one. Not run yet, deliberately: if arm C's t<70 falls toward the anchor then the frozen meal stream was the
+    artifact and this is moot. **The general form is worth more than the instance: any defense calibrated on a rate
+    and gated by a refractory will silently under-defend an arm that exceeds the rate it was fitted on, and the
+    failure presents as the defense being wrong rather than as the arm being out of the range it was fitted for.**
+
+285. **Where the excess lows actually are, and the bisection registered before it runs (2026-12-16).** Three
+    candidates are now excluded by measurement, two of them hypotheses of mine: the **background** (798 arm G, mu's
+    own draw, has fewer lows than the field's measured background at both gains and both trainings), the **behavior**
+    (801, the person live, is *worse* at both gains - t<70 14.20 / 12.40 against 12.52 / 9.43), and **saturation of
+    the low defense** (the 120-minute refractory suppresses 0.21 of sub-70 crossings in the live arm against **0.18
+    in the field itself**, so it is not being starved). What is left is the part never varied: 798's arm C carries
+    the field's own background, the field's own meals and bolus requests, and still crosses below 70 **3.48 times a
+    day against the field's 1.82** - while its high side is correct (t>180 22.13 against 22.57). **The excess lows
+    are the plant's body and its coupling to the controller.**
+
+    **The asymmetry narrows it before any arm runs.** A right high side with a doubled low side is not variance
+    inflation and not a gain error - both move both tails. It wants a term that bites only below a level or only
+    while falling, which in `plant_v3` is a short list: the **patient-insulin-gain ramp** (acts only above 90, so its
+    absence bites low), **`calib_bg_band`** (a background offset per glucose band), **`near_low_bgice`** (an additive
+    background offset in the heading-low / BG<70 state), and the **low kernels** (`calib_low_kernel`, and
+    `calib_low_kernel_iob`). The meal kernel and compression are symmetric and go last.
+
+    **Design, fixed now.**
+    - **Target: t<70 3.23**, the engine's replay of the same measured ICE on the same 340 windows. It is a number I
+      already had and did not pick for this; a bisection calibrated against its own best rung proves nothing.
+    - **The all-off arm runs first, as the control, not as the last rung.** Every added term off at once. If it does
+      not land near 3.23 the gap is not in the added terms, the ladder is not worth climbing, and the cause is the
+      substitution or the coupling. One arm decides that, exactly as the replay anchor licensed reading 798.
+    - **If no single strip carries at least half the gap, cumulative strips in this order:** `calib_bg_band` ->
+      `near_low_bgice` -> low kernels -> meal kernel -> gain ramp. The order is by mechanism (terms that act only
+      below a level first, the one that acts only above 90 last) and **is fixed before any arm runs**, because the
+      single strip that came closest will look like the natural place to start pairing and that is exactly where a
+      preferred answer gets in. A one-at-a-time ablation cannot see an interaction, and that failure reads as a
+      clean null: "no single term carries it" would be true and would send me outside the plant, wrongly.
+    - `near_low_bgice` and `calib_bg_band` come from the checkpoint with no env switch today, so the arm needs two
+      more diagnostic env vars in `plant_v3`, in the pattern of `PLANT_GE_SG` - off by default, no effect on any
+      existing run.
+
+286. **Job 801's result: the person live, both trainings, and the 798 reading holds in the better regime
+    (2026-12-16).** Same 340 pre-edit windows, 274 people, person-weighted on the field's clean mask, with
+    `PLANT_REAL_MEALS` dropped so the person eats, boluses and treats its own lows. Training 0 / training 1:
+
+    | arm | TIR | t<70 | t<54 | mean |
+    |---|---|---|---|---|
+    | field | 74.50 | 2.92 | 0.45 | 145.9 |
+    | replay anchor | 71.71 | 3.23 | 0.88 | 150.0 |
+    | bgC frozen meals, field background, gain 1.0 | 65.35 / 67.55 | 12.52 / 9.99 | 7.17 / 5.35 | 136.5 / 138.6 |
+    | **lvbgC person live, field background, gain 1.0** | 59.19 / 60.27 | 14.20 / 12.79 | 8.92 / 7.82 | 145.1 / 146.1 |
+    | **lvbgG person live, mu's background, gain 1.0** | 66.62 / 66.53 | 8.65 / 7.65 | 4.70 / 4.02 | 145.3 / 147.2 |
+    | **lvbgC125 person live, field background, gain 1.25** | 61.72 / 62.38 | 12.40 / 11.37 | 8.00 / 7.15 | 145.0 / 146.1 |
+    | **lvbgG125 person live, mu's background, gain 1.25** | 67.86 / 67.62 | 7.76 / 7.17 | 4.47 / 4.01 | 146.0 / 147.6 |
+
+    **Every ordering replicates across trainings.** The registered bar fails: the person going live made arm C
+    *worse*, not better, at both gains (so the frozen meal stream was not the artifact). The 798 reading survives in
+    the better regime and is larger there: **mu's own background produces fewer lows than the field's measured
+    background** with a live person - 8.65 against 14.20, 7.65 against 12.79 - so the shape mu draws is not the cause
+    of the excess lows. Gain 1.25 beats gain 1.0 under both backgrounds in both jobs, four pairs out of four.
+
+    **What going live fixed, and what it did not.** The mean comes back to the field's (145-147 against 145.9, where
+    the frozen arms sat at 136.5-138.6), which is the person's own meals returning the level the frozen stream had
+    removed. TIR is still ~7 points low and t<70 is still 2.5x the field in the best arm. So the action stream was
+    carrying the *level*, and something else carries the *lows*: with the field's own background, the field's own
+    actions and a correct high side (t>180 22.13 against 22.57), arm C still crosses below 70 at 3.48/day against the
+    field's 1.82. That is the plant's body, per LESSONS 285, and the bisection registered there is next.
+
+    **Instrument note.** 13 windows fail per G arm in both jobs: the 9 unenrolled edit donors plus **4 whose pre
+    window holds no data at all** (e086_0710, e405_0703, e417_0628, e419_0910 - empty in every arm, replay included).
+    Found by diffing the file lists **by name**: both arms' counts looked plausible, and arm C counted 346 "finished"
+    files of which 4 were 0 rows with no columns. A count of finished work cannot see the unit that never finished,
+    and a count that matches the number you expected for a different reason is indistinguishable from the right
+    answer.
+
+    **One candidate drops before the arms run, from a number already in hand.** Arm C is at
+    `PATIENT_INSULIN_GAIN=1`, which skips the ramp entirely, so the ramp is **already off in the arm with the worst
+    lows** - and turning it on (bgC125) *reduces* them, 12.52 -> 9.43 and 9.99 -> 8.33 across trainings. The ramp
+    therefore cannot be what carries arm C's gap; it goes last in the cumulative order and is not a single-strip arm.
+    That leaves `calib_bg_band`, `near_low_bgice` and the two low kernels as the asymmetric candidates, with the meal
+    and high kernels as the symmetric controls. The three switches the ablation needed are now in `plant_v3`
+    (`PLANT_MEAL_KERNEL_SCALE`, `PLANT_NEAR_LOW_SCALE`, `PLANT_BG_BAND_SCALE`, default 1, 0 = off).
+
+    **Bed quality: the duplicate-reading class is an ETL-version effect, and v32 is the bad one (2026-12-16).**
+    Replay's screen (TIDEPOOL-321) finds one physical CGM reading arriving twice through two upload paths: a close
+    pair with |dBG| < 2. Run over the raw exports of all 478 e donors, with a **2-minute** close-pair window:
+    `ice_e32` has **150 donors** carrying the signature (>=200 close pairs, purity > 0.9) at rates up to **24.5% of
+    readings**; `ice_e35` has **21**, top rate 9.7%. Share of consecutive gaps under 0.5 min: 1.5% at v32 against
+    0.4% at v35. Same aliases, same code - so this is the ETL fix between the versions, not a property of the pool.
+
+    **The first run of this screen was mine and it was wrong, in a way worth keeping.** I used a close-pair window of
+    *under 5 minutes*, and the gap distribution shows 0.4-0.5% of gaps fall between 0.5 and 4.5 min while **48% land
+    just under 5** - ordinary cadence jitter. The window straddled the signal and the cadence, diluting purity to
+    ~0.5 for every donor; it printed a false null (zero with the signature) and a spurious 478-donor "mixed class".
+    The one-line gap histogram would have shown it before the screen ran. **A screen whose window straddles the
+    signal and the sampling cadence cannot see either.** The first pass also screened the derived `steps/` rather
+    than the raw exports, without establishing whether the ICE extraction collapses duplicates.
+
+    Two measures are needed, not one: **purity** (share of close pairs that are duplicates) says what the close pairs
+    are, **rate** (close pairs per reading) says how much of the record is affected, and only the second is the
+    exposure - donors with identical purity differ tenfold in rate. Density is a consequence of rate, not an
+    independent signal.
+
+    **The window is a per-donor property, not a constant - and "under 0.5 min" was wrong for every pool, mine
+    included.** Taking each donor's window from the valley in its *own* gap histogram (midpoint of the longest empty
+    run of 0.1-min bins in [0.2, 4.6)) gives a **median window of 2.45 min** in all three pools with a real spread,
+    0.7 to 4.35. The "near-empty middle below 0.5 min" came from a histogram **pooled over 40 donors**, where the
+    unaffected majority buries the affected donors' cluster. A pooled distribution cannot show a per-donor cluster -
+    the same aggregation error as reading a cohort median for a per-person property, two hours after the per-donor
+    hourly-need spread made that exact point.
+
+    **Exposure: none on the scoring side, and the training side is the pilot pool, where it is large.** Duplicates
+    collapse on a 5-min grid, and every arm was rescored raw-rows against a 5-min grid: t<70 moves at most 0.02 and
+    TIR 0.04, so nothing in LESSONS 282-286 is touched - a check run for one purpose that happens to bound another
+    exactly. The right population for the training question is the **pilot `i`** donors, not the `e` pool: with
+    per-donor windows, `ice_v32` carries the signature in **71 of 206 donors** (top rate 32.7% of readings, i115; p90
+    rate 0.102) against **11 of 206** at `ice_v35` (p90 rate 0.002). About a third of the population the mu
+    checkpoints trained on had duplicated readings in the extracts of that era. A duplicated reading is not a
+    duplicated *event*, so the exposed terms are the per-reading hazards and anything normalized by reading count;
+    what it did to them is unmeasured. Tables: `~/dupvalley_ice_v32.csv`, `~/dupvalley_ice_v35.csv`,
+    `~/dupvalley_ice_e32.csv`.
+
+    **Re-scored against the clean pool, and the duplication does not reach the numbers (2026-12-16).** `ice_e35/steps`
+    existed on the Mac but not on simbox, where the jobs run, so 798 and 801 read `ice_e32` for the field reference
+    and the clean mask. Copied the pool to the box and re-scored both jobs' existing traces with the field side on
+    `ice_e35`: **every arm moves by at most 0.05 TIR and 0.02 t<70**, the anchor 3.23 -> 3.24, the field itself
+    74.50 -> 74.55 with t<70 identical at 2.92. That is the 5-min-grid bound, confirmed directly against the clean
+    stream rather than inferred.
+
+    **Why it cannot reach them, from the code rather than the numbers.** `extract.py:139-140` sets the cadence from
+    the donor's *median* gap and marks a step on-cadence only within +-20% of it, so a duplicate pair at 0-2.5 min is
+    off-cadence, its ICE is NaN (`:278`) and `clean` is False (`:283`). **The duplicates never enter ICE at all.** On
+    e228, the worst donor, v32 marks **24.7% of steps off-cadence against v35's 0.3%** - the duplication rate exactly.
+    The one place a duplicate could still bite is the *successor* step, whose gap is shortened while its glucose
+    change is not, inflating velocity by cad/dt; measured, that is 9.6% of e228's clean steps at v32 (0.2% at v35) and
+    their mean |ICE| is **69.1 against 75.9** - lower, not inflated. So the defect **costs clean coverage rather than
+    corrupting values**: e228 keeps 31,667 clean rows at v32 against 32,527 at v35, a clean fraction of 0.65 against
+    0.89.
+
+    **That changes what the remaining exposure is, and it is a real one.** A substituted-background arm keeps the
+    model's own draw wherever the field series has no value (`plant_v3.py:686-688`), so on the affected donors arm C
+    fell back to a generated background on up to a quarter of its steps - **a difference in what the arm tests, not in
+    what the reference reads.** Registered before the run: re-running the 2x2 with `ICE_ROOT=ice_e35` should **narrow**
+    arm C's gap slightly, by substituting more field background and drawing less, and should leave the anchor
+    unchanged. A move much beyond the 0.05/0.02 the re-score showed would mean the coverage, not the duplication, was
+    carrying something - which would be the more interesting result.
+
+287. **TIDEPOOL-322's measure, and the arithmetic ceiling that nearly made it say the opposite (2026-12-16).** The
+    registered question is how much of the generator-vs-field low gap is displacement rather than dosing. t<70 is an
+    exposure, so it factors - `t70 = rate_per_day * duration_min / 14.4` - and the arm-minus-field gap is attributed by
+    holding one factor at the field's own value for that window (`lowdecomp.py`, beside `openbg_score.py`, same 349
+    windows / 274 people / field clean mask). The person's own floor is the same components between the pre-edit
+    13 days and the 13 before them, in the field: **median |change| 0.49 episodes/day, 3.53 min of duration, 0.74
+    t<70, 1.88 mg/dL of nadir** - a floor per component, because a floor on the total says nothing about whether a
+    rate shift of 0.4/day is real.
+
+    | arm | t<70 | rate/day | dur min | nadir | ov_arm | ceiling | **ov_norm** |
+    |---|---|---|---|---|---|---|---|
+    | field | 2.92 | 2.17 | 18.4 | 60.3 | 100 | 100 | 100 |
+    | replay anchor | 3.23 | 1.86 | 23.3 | 58.9 | 73.2 | 87.7 | **82.9** |
+    | bgC field background, gain 1.0 | 11.26 | 4.19 | 32.3 | 53.1 | 17.7 | 42.9 | **51.1** |
+    | bgC125 field background, gain 1.25 | 8.88 | 3.50 | 31.6 | 51.9 | 18.6 | 47.7 | **47.5** |
+    | bgG mu's background, gain 1.0 | 7.09 | 3.47 | 25.8 | 56.2 | 10.0 | 52.1 | **22.1** |
+    | bgG125 mu's background, gain 1.25 | 6.02 | 2.88 | 27.8 | 54.2 | 10.9 | 54.7 | **21.4** |
+
+    **The guard, which is the durable part.** Displacement is measured by overlapping the two low-time sets on the
+    shared clean mask rather than by matching episodes, because field sub-70 episodes are too common for a
+    start-within-15-min match to discriminate (which is why `openbg_score.py`'s t<54 split exists at all). But the raw
+    overlap **`ov_arm` has an arithmetic ceiling of field-low-minutes / arm-low-minutes**: an arm with four times the
+    field's low time cannot put more than a quarter of its low minutes on the field's, however perfectly nested it is.
+    Read raw, arm C's 17.7% says "82% of its low time is displaced" when its ceiling is 42.9% and it is achieving
+    **51% of what co-location can reach**. The one-line check: compute the ceiling beside the overlap and divide. Same
+    family as the sub-second duplicate screen whose floor was larger than the thing it screened for, and I was two
+    minutes from relaying the raw number.
+
+    **What it says once normalized, read against 82.9 and not 100** - even replaying the field's own ICE, a sixth of
+    the anchor's low minutes land off the field's, so that is as co-located as this harness gets. The arms that
+    substitute the field's measured background reach **51 and 48**, about three fifths of the anchor; the arms on mu's
+    own background reach **22 and 21**, about a quarter. So roughly half of arm C's low time and three quarters of arm
+    G's sits where the person was not low. **This is an upper bound on displacement, not an attribution to rescues** -
+    co-location fails for trajectory divergence generally, and nothing here separates the two.
+
+    **The gain dial moves how much low time there is, not where it is.** 1.0 -> 1.25 cuts t<70 by 2.4 points in the
+    substituted arms and 1.1 in the drawn ones, and moves ov_norm by 3.6 and 0.7 - inside nothing. A dosing dial
+    behaving as a dosing dial, which is the cheap confirmation that ov_norm is reading something else.
+
+    **The onset/duration split does not separate for the model arms and should not be reported as if it did.** The
+    interaction term carries **27-44%** of every model arm's gap (bgC: onset 30%, duration 26%, interaction 44%), so
+    rate and duration moved together and holding either at the field's value is a fiction there. Only the anchor
+    separates, and what it separates into is below the floor: its +0.33 is entirely a duration term (+0.69, onset
+    **negative** at -0.27 - it goes low *less often* than the person), and +4.9 min of excess duration sits at 1.4x
+    the median floor of 3.53 with p75 at 6.65. **The anchor's longer lows are not established.** The factorization
+    earns its place as the thing that showed the interaction, not as an attribution.
+
+288. **Duplication does not break meal labelling - and the screen had to be run on the ETL version the labels were
+    built in (2026-12-16).** additive found that the 38 pilot donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, 0% against 100%, while `full/` exports exist for all 206: a missing meals table
+    becomes a missing donor several steps downstream with nothing saying why. The registered test was whether those 38
+    carry the CGM duplication signature. Against my per-donor v32 screen: **13 of 38 (34%) without a meals table, 58 of
+    168 (35%) with one**, Fisher p = 1.000, Mann-Whitney on the continuous rate p = 0.355. Flat. `i115`, the pool's
+    worst donor at a 0.327 rate, is in the 38 - which is what a donor turning up in any list of things that failed
+    looks like once you check it.
+
+    **The version is the measurement.** The meals tables were built in the v32 era, and the screen was about to be run
+    on `ice_v35`, where the pilot carries the signature in **11 of 206 donors at a rate p90 of 0.002** against v32's
+    **71 of 206 at p90 0.086**. On v35 both groups read ~0 and the test returns "flat" **by construction**, with
+    nothing in the output to say it could not have returned anything else. Same false null as my straddled window this
+    morning, reached from the other side: there the window straddled the signal, here the pool postdates it. **The
+    one-line check: the exposure variable has to come from the same ETL version as the artifact being explained** -
+    name the version on both sides before running the comparison, not after.
+
+289. **The 38 pilot donors with no meals table: a selector in my own driver, not a failure anywhere (2026-12-16).**
+    additive found that the 38 donors with no twin template are exactly the 38 with no
+    `ice_v32/meals/<alias>.parquet`, and three agents spent an afternoon on what the labeller was doing to them -
+    duplication (flat, LESSONS 288), carb count (a correlate of a correlate), six manifest columns whose exclusivity is
+    perfect on 11 of the 38. The cause is one line of `label_meals.py`:
+
+        keep = pd.read_csv(".../2026-10-09-ice-stats/floor_ceiling.csv").alias.unique()
+
+    168 aliases, the output of an unrelated stats run. **The gap and the donors absent from that CSV are the same set,
+    symmetric difference empty.** The same script already carries `LABEL_ALL=1`, which selects every donor with a steps
+    table; it was not set. The docstring says "every eligible pilot donor", so the list READS as an eligibility list and
+    is another run's alias column. **No output mentions the condition because no condition was ever evaluated** - and
+    that is what made it cost an afternoon: a skip leaves a trace to find, a selector leaves nothing.
+
+    It also explains why the manifest screen half-worked. Those six columns were measuring `floor_ceiling.csv`'s own
+    eligibility rule through two layers of indirection: a stats run excluding second-app contamination, dropped CGM and
+    the zero-dose donor is a stats run doing its job, which is why the exclusivity was real, why no column split
+    perfectly, and why 27 donors were unremarkable on every column.
+
+    **What the 38 actually are.** 33 of 38 have every input the labeller takes (steps, `carbs.json`, TDD, `isf_tdd`,
+    bolus decisions) with 81-129 step-days, median 123 against the kept 168's 129, and label normally when run - 460 to
+    704 meals, 3.6-5.5/day, at 3.1-4.8 s each. **5 are genuinely blocked:** `i032, i101, i156, i173, i182` have no TDD
+    and therefore no `isf_tdd`, and since the g-eq scale is ISF/(500/TDD), meal *sizing* is undefined rather than
+    noisy - the gate, the split rule and `size_g` all lose their units.
+
+    **The cost is not the compute, and this is the part to carry.** Thirty-eight donors is under a minute on the
+    existing pool, but `LABEL_ALL=1` relabels all 206 and overwrites the 168 with today's `meals.py`, which has moved
+    since October (the rescue-split rules carry a 2026-10-14 calibration). That would silently restate every downstream
+    artifact reading `meals/` - the closed-loop calibrations, the size and e-offset maps, the mu checkpoints' own
+    training inputs. **A one-minute job plus an unknown amount of re-derivation.** Doing it safely means labelling only
+    the missing aliases and diffing two of the 168 first. Not done today: the payoff additive first reported as
+    "roughly doubles the pilot n" was withdrawn on measurement to **2 people and 2 events** of a 12-person shortfall,
+    the other 10 being a separate extraction step. **Two different silent drops had been read as one, and the whole
+    shortfall charged to the labeller by inference** - which is the argument for counting inputs against outputs at
+    every step rather than at the step that got blamed.
+
+290. **Job 804, the plant-body bisection: the control arm answers it, and in the opposite direction - every added term
+    DEFENDS against lows (2026-12-16).** The registered rule was that the all-off arm runs first, as the control, and
+    that if it does not land near the engine's replay anchor of 3.23 the gap is not in the added terms and the ladder
+    is not worth climbing. It lands at **20.72**, 6.4x the anchor and **8.2 points worse than the unablated arm**.
+    Same 340 windows, 274 people, person-weighted on the field's clean mask, `PLANT_REAL_MEALS=1`, gain 1.0:
+
+    | arm | what is off | TIR | t<70 | t<54 | mean | vs unablated |
+    |---|---|---|---|---|---|---|
+    | field | - | 74.50 | 2.92 | 0.45 | 145.9 | |
+    | replay anchor | - | 71.71 | 3.23 | 0.88 | 150.0 | |
+    | **abNear** | **nothing (see below)** | 65.35 | **12.52** | 7.17 | 136.5 | **baseline** |
+    | abMealk | meal kernel | 65.82 | 13.32 | 7.70 | 133.7 | +0.80 |
+    | abBand | `calib_bg_band` | 62.99 | 15.11 | 9.17 | 134.5 | +2.59 |
+    | abLowk | both low kernels | 62.10 | 16.48 | 10.18 | 132.5 | +3.96 |
+    | abAll | all four | 59.38 | 20.72 | 13.61 | 127.2 | +8.20 |
+
+    **The ladder is abandoned as registered, and the reason is not the one the fallback order anticipated.** Removing
+    any added term makes the lows *worse*, monotonically, and roughly additively (0.80 + 2.59 + 3.96 = 7.35 against
+    8.20 for all four). These terms are the plant's low *defense*, not its low *cause*: arm C's 12.52 is what survives
+    them, not what they produce. **So the excess lows come from the substitution or the coupling**, which is where 805
+    and the remaining work go. The bisection cost one job and returned a direction, which is what a control arm is for.
+
+    **Two of the six switches were no-ops, and the checkpoint would have said so before I wrote them.** `calib_state`
+    is **empty** in the mu checkpoints, so `near_low_bgice` falls to its 0.0 default and `PLANT_NEAR_LOW_SCALE=0`
+    changes nothing; `calib_high_kernel` is **absent** entirely, so `PLANT_HIGH_KERNEL_SCALE=0` changes nothing
+    either. `abAll` therefore ablated four terms, not six, and **`abNear` ablated nothing at all.** This is the third
+    time a plant term has turned out to be already zero in these checkpoints (`ge_sg` was the first), and the check is
+    the same one line each time: **load the checkpoint and print the term before building a switch for it** - I built
+    two switches, queued an arm and waited on the box for a quantity that was never there. LESSONS 285 named
+    `near_low_bgice` as one of the four asymmetric candidates; it was never live, and that list is corrected to three.
+
+    **The accident is worth more than the arm it cost.** `abNear` is an unintended exact re-run of 798's arm C on a
+    different day, a different script and a frozen tree refreshed in between - and it reproduces it to four
+    significant figures on every metric (65.35 / 12.52 / 7.17 / 136.5) and on the whole low-side anatomy: **1.64
+    rescue-present sub-54 episodes against 23.78 displaced, 34.0-minute episodes, nadir 38.3**, against 798's 1.6 /
+    23.8 / 34 / 38. A reproduction check nobody would have spent an arm on, and the strongest evidence to date that
+    the harness is deterministic across the plant changes made this week.
+
+    **Side observation, not chased:** `e168` is the worst donor in all five arms at **77-89% t<70** and a mean glucose
+    in the 35-46 range. A donor whose arm is that catastrophic is a different object from a donor contributing to a
+    pooled excess, and it should be read before it is averaged in.
+
+291. **Job 805 reported DONE having produced nothing, because its completion guard grepped for a word Python does not
+    print (2026-12-16).** Every one of the five arms died at import - `pilot_strata.csv` and `bolus_decisions.parquet`
+    were absent from `ice_e35` on the box, because when I rsynced the pool I copied `steps/`, `tz_daily.csv`,
+    `site_events.csv`, `persons.csv` and `loop_iob.parquet` and did not diff the pool root against `ice_e32`. Five
+    tracebacks, zero windows, **one second of wall time**, and the script's last line was
+
+        grep -c FAILED $B/805_v35*.log
+
+    which found the word nowhere, printed `0` five times, and wrote `DONE`. The job filed itself under `jobq/done/`
+    and I read the queue as "805 has run". **A guard that greps for a token is a guard on vocabulary, not on work**:
+    the arms print `Traceback`, and a job that produces nothing prints nothing at all.
+
+    **The fix is to count the outputs rather than read the log** - `808` asserts at least 100 window parquets per arm
+    and exits non-zero otherwise, so a no-op lands in `failed/` where it belongs. The one-line check that would have
+    caught it at submission time is cheaper still: **diff the pool root against the pool the job is a re-run of.**
+    `ls ice_e32/ ice_e35/` differs by exactly the two files, and I had looked at `steps/` counts on both hosts twice
+    that day without once looking at the directory above them.
+
+    Same family as the throttle that does nothing in a non-interactive shell and the sub-second duplicate screen whose
+    floor exceeded its signal, with the sharper edge that **this one reported success.** The others returned a wrong
+    number; this returned no number and called it done. A run that finishes in one second against a 60-minute estimate
+    is the free signal in the queue's own metadata, and nothing was watching it.
+
+    **Addendum, written after the fix failed the same way (808).** The check above says "diff the pool root", and that
+    is the check I wrote, and **it would not have caught the next round.** 808 cleared the import, ran all five arms to
+    completion and produced nothing from the four model arms: `ice_e35` on the box had no `meals/` directory at all,
+    and `meals/` is not a root file. The anchor arm, which ignores the checkpoint, returned its full 355 windows - so
+    the job half-worked and took three minutes rather than one second, and the output-count guard reported FAILED
+    correctly, which is the one thing that went right. **A pool is a tree, not a steps/ directory plus some files**, and
+    the check has to compare `steps`, `meals` and `full` as well as the root: `ls -1 $POOL/$d | wc -l` against the
+    reference pool for each. 809 does that as a pre-flight and refuses to start, so a fourth round costs a second
+    rather than the box.
+
+    This is the one-direction-correction pattern from AGENTS.md arriving on my own work: **the correction moved the
+    check in the right direction and not far enough**, and nothing in 805's failure hinted that the next gap would be a
+    directory rather than a file. The provenance note made it worse by reading as reassurance -
+    `ice_e35/MEALS_LABELER.txt` says "built from v35 2026-12-10" and was synced while the 477 tables it describes were
+    not, so **the pool carried a true statement about a build that was not present on that host.** A note that travels
+    independently of the thing it documents is a liability; it is the reason I stopped looking.
+
+    One thing this did settle cleanly: both pools' meals are built by the same **pinned** labeller (`21b2c3c`,
+    preserved as `_meals_21b2c3c.py`), not by today's `meals.py`. Had they not been pinned, rebuilding e35's tables
+    would have changed the pool *and* the labeller, and the registered v32-vs-v35 comparison could not have attributed
+    a difference to either. Pinning the labeller is what kept a three-round plumbing failure from also being a
+    confound (see LESSONS 289 for the same file's other edge: `LABEL_ALL=1` would relabel all 206 pilot donors).
+
+    **The free signal nobody was reading, in both rounds:** `est_min` is 60 and the runs took **1 second** and **3
+    minutes**. The queue's own metadata holds the expected duration beside the actual one, and a job finishing at a
+    small fraction of its estimate has very likely done nothing. That comparison is cheaper than any of the guards
+    above and it would have caught both rounds without knowing anything about pools.
+
+292. **The low kernel's exit behavior, and the +0.64 divergence statistic's missing condition (2026-12-16).** earned
+    replicated the mean-divergence statistic on a different body (+0.62 against my +0.64) and found a case the
+    AGENTS.md clause does not cover: two bodies agreeing on mean glucose to **0.03 mg/dL** with the plant still at
+    2.2x the time below 70 and 7x below 54 - a right centre and a wrong tail, where the clause's admission test
+    *passes*. Their proposed mechanism was that a kernel fitted on the mean ICE after the field's downward crossings
+    smears a depth-scaled response and so under-delivers at the nadir.
+
+    **Measured on 20,991 field crossings of 70 across 160 donors, with the kernel's own 120-min refractory: the
+    depth-scaling is not there.** Mean ICE over the following 3 h by eventual nadir - `<45` 75.8, `45-54` 81.9,
+    `54-61` 81.2, `61-70` 77.7, **corr(nadir, mean ICE) = -0.00**. The peak scales mildly and in their direction
+    (307.8 against 255.0, corr -0.19), so the effect lives in the peak and not the integral. A mean kernel is not
+    mis-specified by depth.
+
+    **What must not be compared, and I nearly did.** The kernel's peak is +39.4 mg/dL/h and its net is **+15.0 mg/dL
+    over 3 h**, against the field's ~80 mg/dL/h mean above - and those cannot be set side by side. The kernel is an
+    *increment* added to the generator's own ICE; the field number is a *level* containing EGP, carbs and insulin
+    effects together. "15 against 80" would read as a five-fold under-delivery and would be the
+    recommendation-versus-delivery error in another costume. The honest version needs the field's post-crossing
+    *excess* over a matched non-crossing baseline, which is what the kernel was fitted on.
+
+    **Two structural features are better candidates than magnitude.** The kernel goes **negative after ~65 min**
+    (-7.7 to -15.8 mg/dL/h), pulling back down late in an episode; and its **120-min refractory gives a second low
+    inside two hours no defense at all**, while in the field **37.3% of sub-70 onsets (27.8% person-weighted) fall
+    within 120 min of the previous one.** If generated lows cluster as much as the field's, a quarter or more are
+    undefended by construction - a named mechanism for "enters at the field's rate and cannot climb out", and it sits
+    in my file rather than theirs.
+
+    **The condition my own statistic was published without.** For the replay anchor, corr(|dmean|, excess t<70) is
+    **-0.05**, against +0.58 and +0.49 for the two model arms, while the anchor's *signed* correlation is -0.42. The
+    anchor mostly runs HIGHER than the field (+3.96 mean), so the absolute value mixes two directions that act
+    oppositely and the magnitude form collapses. **+0.64 is a property of arms that have actually diverged, not of
+    bodies in general**, and it should never be quoted without that condition.
+
+    **And both of earned's cases are in my data, which bounds the clause better than either alone.** Per person at
+    |dmean| < 1: the **replay anchor** (n=90) runs dTIR -0.33, dt<70 +0.22 (1.07x), dt<54 +0.13 (**1.25x**) - a
+    matched centre with an intact tail; the **field-background arm** (n=8) runs dt<70 +4.91 (2.01x), dt<54 +3.28
+    (**6.35x**) - a matched centre with a broken one. So the clause's line is about **sufficiency, not
+    impossibility**: a matched centre does not admit a low-side level and does not forbid one either, and a faithful
+    body matches both. My broken-tail cell is n=8 against the anchor's n=90, so earned's 86-donor instance leads and
+    mine corroborates.
+
+    **Correction to this entry, from reading the fitter instead of the numbers.** Above I called the kernel's negative
+    late phase a candidate mechanism for too-weak defense, and tested whether it was an averaging artifact over
+    recovered windows (it is not: field ICE over 65-180 min is **75.6 still-low / 73.6 mid / 77.6 recovered**,
+    corr(BG at 65 min, late ICE) **+0.05**, though 66% of crossings have indeed recovered by then, so earned's
+    compositional premise was right and its consequence does not follow). I then measured the field's post-crossing
+    excess over each donor's own mean clean ICE - **+28.7 mg/dL/h over 0-65 min and +6.6 over 65-180**, positive in
+    72% of donors - and was about to report that the kernel is negative where the field is positive, i.e. a sign error
+    worth 14-22 mg/dL/h of missing defense.
+
+    **`calibrate_low_kernel.py` says it is not an excess over any baseline. The kernel is `field minus GENERATED`,
+    event-averaged, median over donors.** So a negative late phase means **the generator's own post-crossing ICE runs
+    ABOVE the field's over 65-180 min, and the kernel pulls it down.** Not a missing defense - a corrected overshoot,
+    correctly signed. My baseline comparison measured a different quantity than the kernel is, and "the kernel is
+    negative where the field is positive" would have been the increment-versus-level error I had warned earned about
+    in the same conversation, two hours earlier, in the same term.
+
+    **The consequence is for anyone else's body, and it is the reason this matters beyond the correction.** The kernel
+    is **not a transferable low response**. It is a difference term specific to the generator it was fitted against,
+    and it carries that generator's late overshoot inside it. A plant with no low-side mechanism that adopts it would
+    subtract a correction for an overshoot it does not have - taking away defense that was never there, late in the
+    episode, which is precisely where such a body's lows already run long. Told to earned before job 811 ran on it.
+
+    Two further properties of the fit worth recording while it is open: `k = k + prev["k"]` makes the shipped kernel a
+    **cumulative sum over calibration rounds**, so no single value reads as "the field's response"; and the tail is
+    zeroed only after |k| first falls within 3 mg/dL/h of zero past 60 min, which with values of -7.7 and -12.1 does
+    not fire where one might assume.
+
+293. **Job 809: the duplication thread closes as a null on its second axis too, and the registered prediction got the
+    direction wrong (2026-12-16).** The 2x2 re-run on the clean v35 pool, `ICE_ROOT=ice_e35` the only change from 798,
+    field side on v35, 274 people, 341-349 windows per arm:
+
+    | arm | v32 | v35 | d t<70 |
+    |---|---|---|---|
+    | field | 74.55 / 2.92 / 0.45 / 145.75 | 74.55 / 2.92 / 0.45 / 145.75 | - |
+    | replay anchor | 71.73 / 3.24 / 0.88 | 71.70 / 3.22 / 0.87 | -0.02 |
+    | bgC field background, gain 1.0 | 65.37 / **12.54** / 7.17 | 65.33 / **12.63** / 7.19 | **+0.09** |
+    | bgC125 | 69.53 / 9.44 / 5.29 | 69.53 / 9.52 / 5.36 | +0.08 |
+    | bgG mu's background, gain 1.0 | 75.31 / 7.52 / 3.23 | 75.38 / 7.52 / 3.23 | 0.00 |
+    | bgG125 | 76.96 / 6.09 / 2.83 | 77.07 / 6.08 / 2.82 | -0.01 |
+
+    **Every arm inside 0.11 TIR and 0.09 t<70.** I registered that arm C's gap would *narrow* - more field background
+    substituted, less drawn - and that a move beyond 0.05 TIR / 0.02 t<70 would mean clean coverage, not duplication,
+    was carrying something. **The direction is wrong** (it widened by 0.09) and the magnitude crossed my own t<70
+    threshold on the two C arms. The honest reading is not "coverage was carrying something": it is that **0.02 was a
+    tighter bar than the arms' own pool-to-pool reproducibility**, with a different clean mask and 341 windows against
+    340. Arm C substitutes *more* field background at v35 and came out 0.09 worse, which is the shape of noise rather
+    than of a mechanism - but the threshold was mine, it was crossed, and recording that is the point of setting one.
+
+    **So the duplication investigation ends null on both axes it could have mattered on:** values (re-scoring 798's
+    traces against a v35 reference moved every arm <= 0.05 TIR / 0.02 t<70) and coverage (this run, <= 0.11 / 0.09).
+    The code path said as much and the two runs agree with it: duplicates are off-cadence, their ICE is NaN, they
+    never enter the series (LESSONS 285, 288). The cost of the defect is clean coverage, and clean coverage turns out
+    not to move outcomes. Three jobs and a retraction to establish a null, which is what the question was worth -
+    about a third of mu's 443-person training population carried duplicated readings in the v32 era, and "it does not
+    matter" is only usable once measured.
+
+294. **Registered before running: the low kernel's refractory is 120 min and probably should not be (2026-12-16).**
+    earned's body fires its low response on a **30-minute** refractory; mine uses `REF_MIN=120`. Measured on the
+    field, the share of sub-70 onsets arriving inside the window is **37.3% pooled / 27.8% person-weighted at 120 min**
+    against **8.4% / 7.5% at 30 min** (earned's figures on their own pool: 26.8 / 21.2 and 8.4 / 7.5 - the 30-min
+    numbers agree exactly, the 120-min ones differ by operating point). So **my kernel is silent on about 29% of the
+    field's lows that a 30-minute refractory would defend**, and silent on them *by construction*, whatever its shape.
+
+    That is a candidate with a mechanism rather than a tuning knob, and it points at the gap the measurements keep
+    finding: the excess is duration-dominated (arm C's episodes run 32.3 min against the field's 18.4, LESSONS 287),
+    and job 804 showed the low kernels carry **+3.96 t<70** of the plant's defense, the largest single term. A low
+    arriving 45 minutes after the last one currently gets none of that.
+
+    **Registered now, before the arm runs.** `REF_MIN` is a fitter parameter, so testing it means **refitting the
+    kernel at 30 min and re-running, not scaling the existing one** - the shipped kernel is `field minus generated`
+    accumulated across rounds and cannot be re-timed after the fact. Bar: a real effect must beat the training noise
+    already recorded for this measure, and must move *duration* (the thing it is aimed at) and not only the pooled
+    t<70. **If t<70 improves while episode duration does not, the change is not doing what this entry claims** and
+    goes in as a negative result regardless of the headline. The t<54 guard applies as always.
+
+295. **The field's low response is a lopsided MIXTURE, replicated on 21,056 crossings - and it amends the candidate
+    registered one entry ago (2026-12-16).** earned measured the field's post-crossing excess split by whether a carb
+    entry follows within 30 min; I replicated it on 157 donors of the e pool, excess over each donor's own mean clean
+    ICE:
+
+    | | early 0-60 min | late 65-120 min | nadir | n |
+    |---|---|---|---|---|
+    | entry follows | mean 43.9, median 41.4 | mean 25.5, median 23.2 | **59.0** | 4,387 |
+    | no entry | mean 20.0, median 12.8 | mean 3.0, **median -4.9** | **59.0** | 16,669 |
+
+    Per donor the treated response is **1.99x** the untreated one early (45.9 against 23.0, higher for **88% of 153
+    donors**); earned's independent fit on their own pool gives **1.79x** and 83%. **The nadir is identical in both
+    groups** - 59.0 against 59.0, and earned found the same - so **treatment is not selected by depth**, which neither
+    of us expected. Treated share **20.8% pooled / 20.3% person-weighted** here against earned's 10.4 / 11.8; both are
+    lower bounds, since an unannounced rescue is invisible to a carb-entry criterion, and that bias pushes the two
+    groups *together*, so the 1.8-2.0x split is an understatement.
+
+    **This resolves the negative-phase thread from the other side.** My +6.6 late excess is a **mixture**: untreated
+    episodes sit at a median of **-4.9 mg/dL/h** late - mildly falling again - and the positive mean comes from the
+    treated minority. So "the field's late response is positive" was wrong twice: once because the kernel is a
+    `field - generated` difference and not an excess at all (the correction in LESSONS 292), and once because the
+    excess I measured to check it was itself an average over a 1:4 mixture. For the four-in-five case the field looks
+    much closer to the kernel's negative late phase than my framing implied.
+
+    **Amendment to LESSONS 294, before the arm runs.** Refitting the kernel at `REF_MIN=30` still averages the same
+    lopsided mixture, so a 30-minute kernel is **treated-inflated by about 2x relative to the untreated case it fires
+    into four times in five** - earned's caution, quantified here. A refractory change alone therefore buys coverage
+    of more lows while delivering the wrong amplitude to most of them, and the predicted signature is **a narrower
+    duration gap with lows shallower than the field's**. So the candidate is amended: **fit two kernels, treated and
+    untreated, and fire the treated one at the person's own treated rate** - which is a trait the pool already carries
+    per donor - rather than one mean kernel at a shorter refractory. The refractory question becomes a property of
+    whichever kernel fires, not the change itself.
+
+    That also puts a number on an old entry: low response as a personal trait is recorded as "everyone responds,
+    proactiveness differs". The proactiveness is **whether they treat at all on a given episode**, it runs at roughly
+    one episode in five, and it does not depend on how deep the episode goes.
+
+296. **The treated rate cannot be a per-person parameter: it correlates +0.68 with how much the donor logs at all
+    (2026-12-16).** earned cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
+    the *entered*-carb rate, and announcing is itself a per-person trait. Checked on 25,695 crossings, 160 donors:
+
+    - **corr(per-donor treated share, that donor's overall carb entries per day) = +0.68.** The lowest third by
+      treated share logs **4.5 entries/day** and the highest third **8.6** - nearly double. So the measured rate is
+      strongly predicted by logging behavior, and keying a physiological firing rate on it would import "how
+      diligently this person logs" into the body. **That is the kind of term this role is supposed to refuse**, and it
+      was one step from becoming a per-person parameter.
+    - **The classes are still behaviorally distinct, which is the part that survives.** Using rebound from the nadir
+      as a non-entry signal: treated episodes rebound **93.1 mg/dL** against untreated **65.2**. If low-logging donors
+      were treating unseen, their untreated episodes would rebound like treated ones - they do not.
+      corr(treated share, untreated rebound) is only **-0.17**, and the lowest-third donors' untreated rebound is
+      **66.0** against the highest third's **61.9**, indistinguishable. So the amplitude split (LESSONS 295) stands;
+      only the per-person *rate* is unsafe.
+    - **Consequence, registered before the refit:** fire the two kernels at a **pooled** treated rate, not a per-donor
+      one, until a rate estimator exists that does not read logging diligence. The amplitude is a body property; the
+      rate as measured is part body, part record-keeping, and the two cannot be separated from entries alone.
+
+    **And the window resolves the other half, against my own guess.** earned found their 2x share gap was window
+    length, not pool, and I guessed "pool and era before criterion". On my pool: **18.5% at 30 min strictly after the
+    crossing, 20.9% including the crossing step, 31.7% at 60 min** - so the window roughly doubles the share here too,
+    replicating their effect. But theirs runs **10.2% at 30 min and 17.5% at 60**, so **mine is about 1.8x theirs at
+    every window** and the level offset survives the explanation. The window is why *their* numbers moved; the
+    population is why *ours* differ - the e cohort against the pilot. Both of us were right about our own data and
+    wrong about the other's, which is what comparing two measurements rather than two conclusions is for.
+
+    Practical note for the refit: **the window has to be fixed deliberately rather than inherited**, because it moves
+    the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
+
+297. **Three corrections to 296, and a rebound mixture that looked like the fix and fails its own validation
+    (2026-12-16).** earned replicated the logging confound (+0.65 on 205 donors against my +0.68) and took three
+    things further; all three stand against what I published an hour earlier.
+
+    **(a) The "untreated class is genuinely untreated" discriminator was overstated.** I wrote that
+    corr(treated share, untreated rebound) = **-0.17** supports it. On earned's pool the same statistic is **+0.10** -
+    **the sign flips between pools, so it discriminates nothing in either direction.** What survives is the
+    *magnitude* argument alone: treated episodes rebound 93.1 against untreated 65.2 here, 112.7 against 98.8 there,
+    and the low-logging tercile's untreated rebound is elevated by only 4-7 mg/dL in both pools - in the direction
+    hidden treatment would produce, far too small to carry the share offset. That magnitude argument was always the
+    one doing the work; the correlation was decoration I presented as evidence.
+
+    **(b) A pooled rate inherits the confound at cohort level - it is averaged, not cancelled.** earned's pool logs
+    about half as much as mine (median 3.52 entries/day) and its pooled treated share is **9.6% against my 18.5% at
+    the same definition**. Same body, same mechanism, twice the firing rate, decided by the cohort's logging habits.
+    So LESSONS 296's "fire at a pooled rate" fixes the per-person term and leaves a cohort term.
+
+    **(c) The 1.8x pool offset is mostly that confound, not a difference in treating.** Treated share tracks logging
+    at r ~ 0.65 in both pools and earned's cohort logs half as much, which accounts for most of the gap. I had
+    recorded the offset as "population, not window" - true as far as it goes, and the sharper statement is that the
+    population difference **is** the logging difference. These people do not treat lows differently; they write
+    things down differently.
+
+    **The attempted fix, and why it does not get used.** earned suggested a mixture decomposition on rebound to
+    estimate the treated *fraction* without reading entries at all. Two-component EM on rebound from the nadir,
+    25,695 crossings, entries never touched: components at **71.5 and 141.7 mg/dL**, upper weight **0.388** against
+    the entry-based 0.185 - and, the encouraging part, **flat across logging terciles (0.416 / 0.369 / 0.397) while
+    the entry-based share varies 3.4x (0.088 / 0.169 / 0.300)**. Exactly the signature of a decontaminated estimator.
+    It does not survive validation:
+
+    - **It barely contains the episodes we know were treated.** Mean posterior(upper) is **0.471** for entry-present
+      episodes against **0.369** for entry-absent - a 1.3x enrichment on heavily overlapping components (sd 28.3 and
+      56.9 around means 71.5 and 141.7). A shuffle null correctly vanishes (0.383 against 0.389), so the enrichment is
+      real and small.
+    - **It is a threshold in disguise.** A fixed cut at the EM boundary of 107 mg/dL calls **36.5%** of episodes
+      treated against the EM's 38.8%. The mixture adds essentially nothing over "big rebound", and two Gaussians will
+      split any skewed positive variable, so the tercile flatness may say only that rebound magnitude does not vary by
+      logging tercile - which is close to tautological once the components are big-versus-small.
+
+    **So the 0.388 must not be quoted as a treated fraction**, and the rate stays an open problem rather than a solved
+    one: the amplitude split is sound, the rate is confounded at both person and cohort level, and the entry-free
+    estimator that would fix it is not yet distinguishable from a cut on the rebound distribution. Recorded as a
+    negative result with the validation that killed it, because the stability across terciles was convincing enough
+    that someone - me, an hour ago - would otherwise build on it.
+
+298. **The two-kernel candidate preserves the mean defense by construction - it changes the DISPERSION, and that
+    changes what it should be expected to do (2026-12-16).** Writing the fitter made the algebra explicit. The kernel
+    is `field - generated`, event-averaged, and the generated side cannot be split by treatment because the model's
+    own crossings carry no such label - only the field's do. So the two kernels are
+
+        k_treated   = field_treated   - generated_all
+        k_untreated = field_untreated - generated_all
+
+    and firing them at the field's treated share p gives `p*k_treated + (1-p)*k_untreated = field_mixture -
+    generated_all`, which is **exactly today's single kernel.** The candidate therefore does not add defense or remove
+    it. It replaces one average response, delivered every time, with a draw from the two-component response the field
+    actually has - the plant currently delivers the mean of a bimodal thing on every episode.
+
+    **Consequences for the registered bar, which this tightens rather than loosens.**
+    - **Pooled t<70 is not the right primary test and may not move at all**, since the mean is preserved. Outcomes are
+      not linear in defense - an undefended low keeps accruing time, so 2x on a fifth of episodes and 0.5x on the rest
+      is not outcome-equivalent to the mean - but the sign is genuinely ambiguous and I will not be predicting an
+      improvement. **If pooled t<70 worsens, that is a possible correct outcome of a fidelity fix**, and the t<54
+      guard, not the t<70 headline, is what would disqualify it.
+    - **The test is the distribution:** episode duration spread, the deep-low count, and the share of episodes ending
+      quickly against slowly, against the field's own. That is a tier-1/2 fidelity claim and it is what the change is
+      actually for.
+    - earned's measurement says the two responses separate **early** - standardized separation 0.44 at 30 min against
+      0.31 at the 2 h peak, sharper when the entry is >= 15 g - so the two kernels should differ mostly in the first
+      hour, and a refit that produces two near-identical early phases has not found the structure.
+
+    **Definition fixed before fitting, after earned's point:** treated means a logged entry of **>= 15 g** strictly
+    within 30 min after the crossing step. "Any logged carb" counts a meal the person was going to eat anyway, and
+    including the crossing step itself inflated my share from 18.5% to 20.9% (LESSONS 296). Changing it now rather
+    than discovering later that the amplitude split was partly meal contamination.
+
+    **This is the clearest case yet for registering a mechanism before running it.** The measurements supporting this
+    candidate are sound and the thing they support turns out to be a variance change, not a level change - which I
+    would have discovered from an arm that moved nothing, and would then have been tempted to read as "the refractory
+    was not the problem."
+
+299. **earned's 811 says the fault is LATENCY, and my kernel's own coefficients show it - which means the two-kernel
+    candidate is aimed at the wrong axis (2026-12-16).** Their `Rgl` body, carrying a kernel shaped like mine, fires
+    at the right rate (0.96 episodes/day against the engine body's 0.97, count untouched) and still leaves half the
+    duration gap. The anatomy is the finding: **still below 70 at 77.1% at 5 min and 51.5% at 15, against the field's
+    69.8 and 45.5** - then it passes the field and overshoots, median BG **121 at 60 min and 141 at 180 against the
+    field's 104 and 119.** Residual early, overshoot late. Only a **timing** fault produces both; too little amplitude
+    cannot, and too much cannot either.
+
+    **My kernel's coefficients say the same thing without needing their arm.** `k` by 5-min step is
+    `-23.4, 11.5, 17.1, 25.1, 36.8, ...`, peaking at **+39.4 at step 6 (30 min)**. The first three steps sum to about
+    **+5 mg/dL/h, i.e. roughly +1.3 mg/dL of glucose over the first 15 minutes** - the window where earned's body
+    carries its entire residual. **The kernel delivers essentially nothing when the episode starts and its peak arrives
+    at half an hour.** The leading coefficient is *negative*: being `field - generated`, it says the generator's own
+    ICE exceeds the field's at the crossing step, so the term's first act is to subtract.
+
+    **Consequence for the registered candidate, before it runs.** LESSONS 298 established that the two-kernel split
+    preserves the mean and changes only the dispersion. A dispersion change cannot move latency: splitting one
+    mean-shaped response into two mean-shaped responses of different amplitude leaves both arriving at 30 min.
+    **So the candidate as registered is predicted not to close the duration gap**, and earned's signature for it is
+    specific - lows getting shallower late rather than shorter early. That is now the pre-registered expectation
+    rather than a post-hoc reading.
+
+    **Re-aimed, and the ordering matters.** The primary change is **front-loading the kernel's mass**, which is a
+    question about how the fit assigns time rather than about amplitude - and the leading negative coefficient is the
+    first thing to understand, because a term that subtracts at the moment of crossing is either a real property of
+    the generator's ICE at that instant or an artifact of aligning events on the crossing step. **That is a code-path
+    question and it goes before any arm.** The two-kernel split stays registered as a fidelity change, judged on the
+    distribution as 298 says, and is no longer offered as a fix for duration.
+
+    The useful general form: **two of the three candidate axes - amplitude and rate - were ruled out by measurements
+    from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
+    printed and read four hours earlier without seeing what the first three numbers meant.
+
+    **Do not cite earned's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
+    scaled the kernel amplitude over a 2x range and moved the late overshoot 16 mg/dL while moving episode duration
+    2.6 min of a 14.3 min gap, **in opposite directions** - halving nearly closes the overshoot and makes episodes
+    *longer*. That excludes amplitude on their body and leaves a signature of mass distributed too late, which is an
+    argument for front-loading - **but for a body arriving at the crossing 35% FASTER than the field** (-56.4 against
+    -40.6), needing its response earlier relative to its own state. **My arms descend a third SLOWER** (LESSONS 301),
+    so the conclusion does not transfer and my case rests on my own coefficients: the peak at +39.4 at step 6 against
+    roughly +1.3 mg/dL delivered over the first 15 minutes. (The -23.4 first step is not part of that case - LESSONS
+    300 shows it is the approach difference booked as defense.)
+
+    **And their test-side caution, for whenever a kernel gets scaled here: scale the baseline compensation with the
+    amplitude or the body's mean moves, and every level statistic then shifts underneath the comparison.** That is the
+    mean-preservation hazard arriving as a **test artifact** rather than a modelling one - the knob built to test a
+    mechanism introducing the fault being measured. Their `a100` arm is verified bit-identical to no knob at all,
+    which is the check that makes the scale trustworthy.
+
+300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
+    the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
+    aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
+    field series and for each generated run, then averages `I[e:e+N]` from that index. So the kernel is a difference of
+    two conditional averages over **differently-timed event sets**, not a paired difference on shared events.
+
+    **At step 0 neither body has responded to anything** - the step is the first sample below 70, the trigger itself.
+    Any difference there is how each body *arrived* at the threshold: the field falls through 70 with ICE 23.4 mg/dL/h
+    below the generator's, i.e. harder. That is a real and interesting fact about onset dynamics, and it is **not a
+    response**, yet the kernel adds it to `bgice` as one, where it subtracts 23.4 mg/dL/h at exactly the moment the
+    episode begins. A response term cannot precede its own trigger.
+
+    So the latency earned's body shows has a component that is **not a fitting choice about timing but a category
+    error at the first coefficient**: the term spends its opening step pushing glucose down because the two bodies
+    enter lows differently. Before any front-loading experiment, the fit should anchor step 0 at zero and the onset
+    difference should be measured as what it is - an onset property, which belongs with the meal and trajectory work
+    rather than inside the defense.
+
+    **The check that would have caught it, and it is the same shape as the others:** a response kernel indexed from
+    its own trigger must be zero at the trigger. One line, `assert abs(k[0]) < eps`, on any fitted response term.
+    Nothing in the printed curve invites it - `-23.4, 11.5, 17.1, 25.1, 36.8` reads as a plausible ramp with a dip at
+    the start, and I read it four hours ago and quoted its peak without asking what its first value meant.
+
+    Three asymmetric-term claims this week have now resolved to the same root: `ge_sg` already zero, `near_low_bgice`
+    absent from the checkpoint, and this - **a coefficient whose value came from the alignment rather than the
+    physiology.** The common guard is to read the term out of the artifact and check it against what the term is
+    supposed to mean, before building a switch, an arm or a ladder on it.
+
+301. **The same descent measurement gives my body the opposite diagnosis to earned's - which restores the
+    front-loading aim on independent evidence (2026-12-16).** earned withdrew "too slow": their plant falls into lows
+    **35% faster** than the field (-56.4 mg/dL per half hour against -40.6) and from a higher start, so its early
+    residual is inherited momentum rather than late defense. They suggested measuring the same thing on my bodies.
+    Same 13-day pre-edit windows, field clean mask, 120-min refractory:
+
+    | | BG 30 min before | at crossing | 30-min drop | BG at +5 min | descents > 40 | n |
+    |---|---|---|---|---|---|---|
+    | field | 102.6 | 66.1 | **-36.5** | 64.5 | 36.7% | 4,562 |
+    | replay anchor | 102.5 | 66.4 | -36.1 | 64.7 | 36.0% | 4,167 |
+    | bgC | 96.4 | 65.8 | **-30.6** | **60.5** | 28.9% | 8,966 |
+    | bgG | 92.7 | 66.4 | **-26.3** | 62.9 | 20.6% | 7,025 |
+
+    **My arms descend more SLOWLY than the field, not faster** - -30.6 and -26.3 against -36.5 - from a lower starting
+    point (96.4 and 92.7 against 102.6) and with far fewer steep descents (28.9% and 20.6% against 36.7%). They cross
+    70 at about the field's level and are then **deeper at +5 min than the field is (60.5 against 64.5) despite having
+    arrived with a third less momentum.** Less speed in, more depth after: on this body the early deficit is not
+    inherited from the descent, and something is failing to arrest it.
+
+    So earned's correction is right for their plant and does not transfer, and the front-loading aim survives on
+    evidence from my own body rather than on their withdrawn reason. **Two bodies, one measurement, opposite causes for
+    the same symptom** - which is the argument for running a peer's diagnostic on your own data instead of adopting
+    their conclusion. I had already re-aimed a candidate on their reading before they withdrew it.
+
+    **A second thing the table shows, unrelated to the aim:** my arms produce roughly **twice the field's number of
+    episodes over the same windows** (8,966 and 7,025 against 4,562) and enter them from a lower level. A body that
+    *drifts* into lows from 93-96 rather than *falling* into them from 103 is a different fault from either of the
+    above, it is consistent with the arms' mean glucose sitting 10-14 mg/dL below the field's, and it belongs with the
+    level work rather than the defense. The replay anchor's agreement with the field on every column here (102.5
+    against 102.6, -36.1 against -36.5, 36.0% against 36.7%) is what licenses reading any of it.
+
+302. **The level fault is upstream of the defense fault, and for mu's own background it is almost the whole story -
+    so the work reorders (2026-12-16).** earned argued that a displaced operating level changes the denominator of
+    everything: at a lower level the same disturbance crosses 70 more often, the defense fires more, and its
+    deficiencies show up more, so a defense repair fitted on top of a level fault is fitted on sand. Tested on my own
+    arms, per person, binned by distance from the field's mean glucose over the same windows:
+
+    | arm | bin | episodes/day vs field | duration | t<70 excess | n |
+    |---|---|---|---|---|---|
+    | **bgG** | **\|dmean\| < 2** | **1.98 vs 2.79 = 0.71x** | +2.5 | **+0.07** | 14 |
+    | bgG | 2-5 | 1.16x | +3.6 | +0.72 | 24 |
+    | bgG | 5-10 | 1.14x | +4.2 | +1.22 | 46 |
+    | bgG | > 10 | **1.89x** | +9.2 | **+5.68** | 183 |
+    | bgC | \|dmean\| < 2 | 1.10x | +7.9 | +1.89 | 18 |
+    | bgC | > 10 | **2.38x** | +16.9 | **+11.42** | 163 |
+    | replay anchor | every bin | **0.85-0.93x** | +2.4 to +13.6 | -0.25 to +1.12 | 269 |
+
+    **At matched level the generator's own background arm goes low LESS often than the person does (0.71x) and its
+    t<70 excess is +0.07 - essentially nothing.** The excess is monotonic in level displacement in both model arms and
+    absent in the anchor at every bin. So for `bgG` the low problem is almost entirely a level problem wearing a
+    defense problem's clothes, and the arms' mean glucose sitting **10-14 mg/dL below the field's** is the thing to
+    fix. `bgC` keeps a residual at matched level (1.10x rate, +7.9 min duration, +1.89 t<70), which is the
+    substitution or coupling that job 804 already pointed at - a different fault in a different arm.
+
+    **Ordering, revised:** the level comes first, then re-measure duration and latency against it; the two-kernel
+    split and the front-loading question both wait, and the step-0 alignment bug (LESSONS 300) is still worth fixing
+    on its own terms because it is a defect rather than a tuning choice. **I had three defense candidates queued and
+    the evidence says the first one should not be a defense candidate at all.**
+
+    **Stated limit:** binning by distance from the field's mean conditions on an outcome, so this is association, not
+    a decomposition - donors whose level happens to match may differ in other ways, and the matched bins are small
+    (n = 14 and 18). What carries it is the **monotonic gradient** across four bins in both arms plus the anchor's
+    flatness, not the matched cell alone. A level repair that leaves the excess in place would falsify this cleanly,
+    which is the right shape for a claim that is about to reorder a week of work.
+
+303. **The missing mechanism is a level-dependent restoring force, it is absent at every band rather than only near 70,
+    and `ge_sg = 0.0` is the term that should supply it - which I verified as "a no-op" this morning and read as
+    nothing to ablate (2026-12-16).** earned found their plant manages half the field's brake in 70-90 on a fast fall
+    and suggested the test. On my arms, mean next-30-min BG change given the previous 30 min fell >= 30 mg/dL, over
+    ~1.05 M clean spans per body, same windows and mask:
+
+    States that were below 70 in the previous 2 h are **excluded**, so the cell measures the *approach* rather than the
+    recovery - without that, glucose coming back up after a crossing, where a post-crossing kernel is already firing,
+    fills a cell meant to measure what happens before one, and "the missing mechanism acts before the crossing" cannot
+    be falsified (earned's catch on their own table, which applied to mine identically):
+
+    | arm | SD of 30-min change | share < -40 | **70-90** | 90-110 | 110-140 | 140-180 | 180-250 |
+    |---|---|---|---|---|---|---|---|
+    | field | 29.1 | 6.61% | **+11.1** | -2.2 | -10.8 | -18.7 | -26.7 |
+    | replay anchor | 29.2 | 6.57% | **+11.5** | -0.4 | -9.6 | -17.0 | -25.5 |
+    | bgC | 29.6 | 6.52% | **-3.2** | -9.7 | -14.0 | -18.6 | -23.3 |
+    | bgG | 24.6 | 3.83% | **-2.3** | -8.5 | -12.9 | -16.9 | -21.5 |
+
+    **On my arms the exclusion changes almost nothing** - field +11.7 to +11.1, bgC -2.9 to -3.2, the deficit 14.6 to
+    14.3 - where on earned's body the same fix moved their kernel's contribution from most of the gap to about half
+    (+9.1 to +7.6 against an undefended +4.6). **That difference is itself a result:** their kernel lifts the approach
+    cell through a mean-preserving baseline offset running in reverse, and mine does not measurably, so whatever
+    compensation my fit applies is either absent from this cell or much smaller. It is the first evidence on the
+    question their hazard raised.
+
+    **The anchor reproduces the field's brake (+11.5 against +11.1), and both model arms fail it with the wrong
+    sign** - they keep falling where the person arrests and reverses. That is worse than earned's plant, which at
+    least brakes halfway.
+
+    **But it is not a low-side mechanism, and that is the finding.** The deficit runs through every band: the field's
+    response to a fast fall falls by about **-9.5 mg/dL per band** across the five, the arms' by about **-5.0**, so
+    the field's restoring slope is roughly **1.9x** the arms' (about -0.29 mg/dL per mg/dL of BG against -0.15). At
+    180-250 the arms are actually *less* negative than the field. What is missing is **level-dependent mean reversion,
+    strongest at the bottom** - not a brake that switches on near 70.
+
+    **And `bgC` dissociates it from volatility cleanly:** its 30-min increment SD (29.6 against 29.1) and steep-fall
+    share (6.52% against 6.61%) match the field, while its restoring force does not. Volatility right, restoring force
+    wrong. (`bgG` is additionally too quiet - SD 24.6, steep-fall share 3.83% against 6.61% - which is a second,
+    separate defect.)
+
+    **The term that is supposed to do this is glucose effectiveness, and in the mu checkpoints `ge_sg = 0.0`.** I
+    verified that value this morning while checking which plant dials were live, recorded `PLANT_GE_SG=0` as **a
+    no-op**, and moved on - reading "the dial changes nothing" as "there is nothing here to ablate" when it means
+    **the mechanism is absent from the body.** Same family as a guard whose condition cannot be evaluated passing
+    silently: I checked whether the control was active, found it inert, and never asked what its being inert implied.
+
+    **This unifies four symptoms into one mechanism, which is why it goes ahead of everything else.** A body with too
+    little level-dependent restoring force will (a) sit at a lower operating level, because nothing pulls it back up -
+    LESSONS 302's 10-14 mg/dL deficit; (b) cross 70 more often, 302's monotonic rate gradient; (c) be deeper at +5 min
+    having arrived more gently, LESSONS 301; and (d) take longer to come back out, the duration excess this whole
+    thread started from. Four observations, one cause, none of them a defense.
+
+    **Registered prediction, before running:** raising the plant's glucose-effectiveness term should **steepen the band
+    gradient toward -9.7 and raise mean glucose together**, since they are the same mechanism. If the gradient
+    steepens and the level does not follow, they are not the same mechanism and this entry is wrong. Guard: episode
+    **count** must not collapse - a restoring force that prevents lows rather than ending them fails the same tripwire
+    earned's glucose-level pulls failed at 65%.
+
+304. **The restoring deficit is present at near-zero divergence, so it is absence rather than displacement - which is
+    the opposite of earned's body and keeps `ge_sg = 0` as the explanation (2026-12-16).** earned showed their `Rg`
+    carries **96%** of the field's restoring slope above 90 while having no glucose-feedback term at all, because a
+    replay inherits the person's own glucose effectiveness from the measured ICE, at the times it happened - so their
+    bottom-band deficit is a **displaced** mechanism that lands at the wrong moments once the trajectory diverges, not
+    a missing one. If that were my fault too, my deficit would vanish on the people whose arms barely moved. Restoring
+    slope (mg/dL of next-30-min change per mg/dL of current BG, fast-fall approach states), split by each person's
+    mean-glucose distance from their own field:
+
+    | arm | all bands | excl 70-90 | \|dmean\| < 5 | 5-10 | 10-20 | > 20 |
+    |---|---|---|---|---|---|---|
+    | field | -0.262 | -0.207 | — | — | — | — |
+    | replay anchor | -0.259 | -0.210 | -0.252 (194 ppl, **70-90 +10.5**) | -0.256 | -0.325 | -0.281 |
+    | bgC | **-0.141** | **-0.116** | **-0.169 (46 ppl, 70-90 +0.7)** | -0.172 | -0.157 | -0.108 |
+    | bgG | **-0.134** | **-0.110** | **-0.154 (45 ppl, 70-90 +0.4)** | -0.142 | -0.147 | -0.120 |
+
+    **At near-zero divergence the arms still carry barely any brake - +0.7 and +0.4 in 70-90 against the field's
+    +10.5 - and only about 56% of the field's slope above the bottom band** (0.116 and 0.110 against 0.207). The mild
+    gradient with divergence (bgC 0.169 to 0.108) says displacement contributes something, but **the bulk of the
+    deficit is there before the arm has gone anywhere.** earned's body is at 96% of the field above 90; mine is at 56%
+    undiverged.
+
+    **So the two faults are different objects, confirmed rather than assumed**, and the asymmetry has a clean
+    mechanism: a **replay** inherits regulation (the anchor is at -0.259 against the field's -0.262 and reproduces the
+    brake), while a body driven by generated ICE - or by a *substituted background*, which is only the exogenous part
+    of ICE and brings no glucose feedback with it - has to model it, and in mu nothing does. The `bgC` case is the one
+    that makes the point: substituting the field's own measured background does **not** import the field's glucose
+    effectiveness, because effectiveness is a response to the arm's glucose rather than a component of the
+    disturbance.
+
+    **The registered prediction from LESSONS 303 stands unchanged and is now better posed:** raising the plant's
+    glucose-effectiveness term should steepen the gradient toward the field's -0.207 above the bottom band **and**
+    raise mean glucose together. What this entry adds is the stronger falsifier - **the fix must work on the people
+    whose arms barely diverged**, where displacement cannot be credited with it. If the undiverged stratum does not
+    move, the mechanism is not what 303 claims whatever the pooled number does.
+
+305. **A table built from a truncated extraction, then reasoned about instead of re-read - mine and review's in one
+    hour, in opposite directions (2026-12-16).** Scoping review's trim card I reported that **17 of 27 generator
+    classes carry an inherited, wrong `arch`**, the base recipe's `ICEGenV3M21` among them at `v3m12`, and built two
+    conclusions on it: that reading `model.arch` was unsafe, and that the derived loader mapping I had just proposed
+    would mis-map 17 of 27 entries. **All of it was false.** `ast` over the four model files: **27 classes declare
+    their own `arch`, every one matching its loader key, 0 mismatches.** `ICEGenV3M21` declares `arch = "v3m21"` at
+    model_v3m.py:722.
+
+    **The defect was my extraction window.** I regexed `arch\s*=` within **600 characters** after each `class` line;
+    these classes carry long docstrings, so the declaration sits past that window for exactly the 17 I reported as
+    inheriting. The regex found nothing and I read "nothing found" as "not declared", then let Python's MRO explain
+    a pattern that wasn't there. **The inference was sound and the input wasn't** - and because the inherited values
+    are real sibling names, the wrong table was internally consistent, grouped tidily by subtree, and read as a
+    discovery.
+
+    **review made the same class of error on the same card within the hour, from the other end:** reading checkpoint
+    arch strings out of pickles without parsing them returned `v3m21q`, the printable BINPUT opcode byte trailing the
+    string, and nearly became a 24th architecture. One truncated read, one over-read, both then reasoned about rather
+    than re-extracted.
+
+    **What made it convincing rather than merely wrong is that the mismatches grouped tidily by subtree** (review's
+    observation): six classes reporting `v3m4`, five reporting `v3m12`, three reporting `v3m17`. **A result can look
+    structured because the mechanism that produced it was structured** - the 600-character window correlates with
+    docstring length, which correlates with where a class sits in the chain, so the artifact inherited the chain's
+    own shape. It read as a discovery precisely because it was organized. **Treat "the anomaly falls out along exactly
+    the axis my tool scans" as a reason to re-extract rather than a reason to believe.**
+
+    **The guard is to parse, not to look harder, and the tell is cheap:** an extraction with a *window* in it - N
+    characters, N lines, a fixed slice - has a silent failure whenever the thing sought is longer or further than the
+    window, and it fails as **absence**, which is the reading that invites a story. `ast` has no window.
+
+    **A third variety the same day, review's, and it sharpens the family.** Their comparison of my collapse first
+    reported **25 differences**: the tuple scraper anchored on the first `(` after `self.v3m = ck.get`, which is
+    `ck.get("arch")`, so every "old tuple" came back holding one element and the old side read `False` for everything.
+    So the three are a **character window** (mine), a **pickle-opcode over-read** (review's first), and a **wrong
+    anchor** (review's second) - which says the family is not about windows at all. **It is any extraction that can
+    return less than it should and reports that as a value rather than as a failure.** `ast` is safe because it either
+    parses or raises; a regex, a byte scan and an anchored slice all have a quiet short answer.
+
+    **And the two tells are mirror images, which is the usable part.** My wrong table was **too structured** - the
+    mismatches grouped by subtree, because the window tracked docstring length and docstring length tracks chain
+    position. Theirs was **too uniform** - every key differing identically, which is not what a real regression looks
+    like, since a threshold collapse would break at a boundary or two. **Both are the failure mechanism's own signature
+    showing through the result**: ask what shape a genuine version of this finding would have, and if the artifact is
+    tidier than that in either direction, re-extract.
+
+    **What actually survives about the loader, which is the narrow true version.** `ICEGenV3` is the one class of 28
+    that declares no `arch`, and there is **no `"v3"` key in the loader dict** - so a plain-v3 checkpoint reaches its
+    correct class *only* by falling through `.get(ck.get("arch"), ICEGenV3)`. The hazard path and the sole working path
+    are one line. And **nothing in the repo writes `ck["arch"]`**: the writer is the off-repo trainer, so the class
+    attribute and the checkpoint field agree today **by the trainer's discipline rather than by construction**, with
+    nothing comparing them. The fix stands - an explicit `"v3": ICEGenV3` entry, and a raise on an unrecognized arch -
+    but the invariant check `[k for k, c in NET.items() if getattr(c, "arch", None) != k]` **passes**, so it documents
+    an invariant and must not be described as catching anything.
+
+    **And the refactor I talked myself out of is correct after all:** a mapping derived from the class attributes
+    reproduces the hand-typed dict exactly, all 27 entries. The hand-typed lists are a *second* correct copy, which is
+    the ordinary one-copy problem and still worth collapsing.
+
+306. **Amendment to LESSONS 303's registered prediction, before the arm runs: fixing the restoring-force cell is not
+    evidence that it caused the duration excess - on earned's body it fixed the cell exactly and moved the episodes
+    almost not at all (2026-12-16).** Their job 814 (1,936 replays, 0 failed) fitted a pull of 0.05-0.08/h acting only
+    below the person's own level and **matched the field's fast-fall cell**: +10.2 against +10.6 at 70-90, -1.1 against
+    -1.6 at 90-110, 180-250 untouched. **Median low duration 19.71 min against the kernel-only 19.88 and the engine
+    body's 12.59 - 50.2% of the excess closed against the kernel's 49.0%.** The statistic I identified as the top
+    failing one was repaired and the outcome it was supposed to explain did not move.
+
+    **So 303's bar is necessary and not sufficient, and I am writing that down now rather than after.** Gradient and
+    mean glucose moving together still falsifies the mechanism if they don't; but if they do, **the episode axes -
+    rate, duration, nadir - must be read separately before any claim that this was also the duration fault.** On the
+    one body where the experiment has been run, it was not. That makes the unifying story in 303 (one cause for four
+    symptoms) a hypothesis about **my** body that earned's data already contradicts for theirs.
+
+    **And the reading rule that goes with it, which bites harder here than there: compare bodies at matched mean
+    glucose by interpolating each one's own needs dial, never at a shared nominal setting.** Their brake raises mean
+    glucose by 5.3 mg/dL, so at each body's own x1.00 it reads as a lows-only fix with TIR nearly still; interpolated
+    to the engine body's own mean it closes **58% of the t<70 gap, 41% of t<54 and 77% of TIR**. **My arms sit 10-14
+    mg/dL below the field**, so every level statistic I read at a nominal setting is a different quantity from the one
+    I want - and in my direction the shift makes a mechanism look **worse** than it is, the mirror of their case.
+
+    **The warning beside it is the sharper half.** Their older, stronger 0.20/0.60 pull reads **72.64 against the
+    target's 72.61 at its own x1.00 - an apparently perfect match** - and at matched level **overshoots TIR by 4.3
+    points above the body it is trying to match**, which is what suppressing the field's variability looks like once
+    level is controlled for. A body that has lost variance can present as a body that has gained fidelity, and the
+    nominal-setting comparison cannot tell them apart. Same family as the matched-lows delta trap in AGENTS.md, one
+    axis over: **a figure read at a matched nominal setting is answering a different question from the one it appears
+    to answer.**
+
+307. **The increment-based variance check adopted in LESSONS 306 is wrong, the level distribution is the right axis -
+    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** earned went to verify the claim they had
+    sent me and found that their collapsing arm **passes an increment check cleanly**: 30-min increment SD 0.99x the
+    field's and steep-fall share 0.98x, while its level CV is 0.80x, IQR 0.75x and p5 106.6 against 85.3. It suppresses
+    multi-hour excursion amplitude and leaves five-minute noise exactly alone. So `bgC` matching the field on increment
+    SD (29.6 against 29.1) and steep-fall share (6.52% against 6.61%) says **nothing** about whether a restoring force
+    will flatten it - those are the two numbers their worst arm also gets right. **Put the guard on the level
+    distribution.**
+
+    Measured in advance, as they suggested, per person at each arm's own x1.00 over the same windows (ratio to field):
+
+    | arm | level SD | level CV | level IQR | p5 | mean |
+    |---|---|---|---|---|---|
+    | field | 49.06 | 33.35 | 63.51 | 81.1 | 145.8 |
+    | replay anchor | 51.43 (1.048) | 34.09 (1.023) | 66.24 (1.043) | 81.7 | 149.9 |
+    | **bgC** | 56.72 (**1.158**) | 42.60 (**1.279**) | 73.93 (**1.166**) | **62.0** | 136.4 |
+    | **bgG** | 45.29 (**0.925**) | 34.45 (1.034) | 58.21 (**0.918**) | 70.4 | 132.1 |
+
+    **The two arms are on opposite sides, which is a pre-registered discriminator rather than a caveat.** `bgC` is
+    **too wide** (SD 1.158, IQR 1.166) with a badly extended low tail (p5 62.0 against 81.1), so a restoring force
+    narrowing it moves *toward* the field - there is headroom. `bgG` is **already too narrow in absolute terms**
+    (SD 0.925, IQR 0.918), so the same force can only take it further away, and every level statistic would improve
+    while the distribution narrowed - earned's worst-row signature exactly. Registered: **the force helps `bgC` on
+    spread and hurts `bgG`**, and if both improve I have measured something other than what I think.
+
+    **The refinement their guard needs for my body: CV is contaminated by the level fault.** `bgG`'s CV reads 1.034,
+    essentially the field's, **only because SD and mean are both low** - 45.29 over 132.1 against 49.06 over 145.8. On
+    earned's body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
+    percentage points of ratio, and **the one that matters is the absolute pair (SD, IQR in mg/dL), because what a
+    controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
+    after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
+    the general form - on a body with a level fault, every per-mean measure is partly a measure of the fault.
+
+308. **The architecture trim is OFF: every one of the 13 classes proposed for deletion has checkpoints on the training
+    host, and the two archives that said otherwise were complete scans of incomplete populations (2026-12-16).**
+    review's card (TIDEPOOL-336) rested on all 27 `*.pt` files under `~/.loop-eval` on workmac carrying `arch =
+    "v3m21"`, which I corroborated on the compute box: **82 of 82, also all `v3m21`.** The training host holds
+    **1,706**, and 1,413 of them declare an arch:
+
+    | | |
+    |---|---|
+    | `v3m21` | 1,293 regular + 150 symlinked |
+    | `v3m4` 24, `v3m10` 9, `v3k` 19, `v3m6`/`v3m7`/`v3m` 6 each, `v3m15`/`v3m23`/`v3m13` 4 each, `v4` 5 | … |
+    | **the 13 proposed for deletion** | **all present**: v3m7 6, v3m8 3, v3m9 3, v3m11 2, v3m14 2, v3m16 2, v3m17 2, v3m18 2, v3m19 2, v3m20 2, v3m22 1, v3m23 4, v3m24 2 |
+    | no `arch` key | 143, all `*.rows.pt` - a row cache, not a model checkpoint, swept in by the `*.pt` selector |
+
+    **So no class can be removed on the "no checkpoint anywhere" criterion, and the trim is not narrowed, it is
+    cancelled.** 26 architectures have checkpoints.
+
+    **The reading error underneath it is the one worth keeping: two hosts agreeing was not evidence about the
+    population.** workmac's 27 and the box's 82 are both **complete** scans - nothing was missed on either - of the
+    *deployed* set, which is the current base recipe and nothing else. Training history lives only where training runs.
+    I called the box's 82 "independent corroboration" of review's 27 and it was nothing of the kind: both are mirrors
+    of the same subset, so their agreement measures how consistently the base recipe was copied around, not how many
+    architectures exist. **Two samples drawn by the same mechanism agree with each other and say nothing about the
+    population** - and the tell was available before the count, in the fact that neither host trains.
+
+    **And I built the directional silent failure we had been discussing all evening, inside the scan that was to
+    license the deletion.** A regex reading the arch string out of each pickle allowed **6 bytes** between the key and
+    its value where a pickle puts a BINPUT opcode plus a 5-byte string header, so it matched nothing and reported
+    **0 of 1,706 as having an arch key** - a window too small, failing as absence, exactly as LESSONS 305. On this card
+    "no checkpoint declares this arch" is the criterion for removal, so **my reader's silence and evidence for deleting
+    all 23 classes were the same output.**
+
+    **The one name with no checkpoint anywhere is `v3j`, and it is decidable for the reason the 82 were worthless -
+    the same rule run the other way.** 26 architectures carry at least one checkpoint; `v3j` carries **0** and `v3k`
+    carries 19, and `class ICEGenV3J(ICEGenV3)` / `class ICEGenV3K(ICEGenV3)` both root at `ICEGenV3` directly, so
+    `v3k` does not depend on `v3j`. It is a leaf, outside v3m21's closure, absent from all three archives.
+    **Agreement between samples is evidence only if something could have made them disagree** - for `v3m23` nothing
+    could, since workmac and the box both mirror the deployed recipe, but for `v3j` something could and **did**: the
+    training host disagreed with them about thirteen other names, so its silence here carries what its agreement about
+    `v3m21` never did. Same three archives, same agreement, opposite evidential value, and the difference is whether
+    the instrument that *can* disagree was in the set. (`ICEGenV3J` is in `model_v3j.py`, not the file the card names,
+    so it is adjacent to that work rather than part of it.)
+
+    **And `v3j` is not deletable either, so the trim is zero of 23: `model_v3j.py:97`, inside `class ICEGenV3K`, is a
+    bare `forward = ICEGenV3J.forward`** (review's catch, verified here with `git grep -nw ICEGenV3J` - four lines, this
+    is the second). Not inheritance, so no base-class closure can see it; an explicit attribute reference from the one
+    class with **19 checkpoints on the training host** to the class with zero. Removing `ICEGenV3J` leaves `ICEGenV3K`
+    with no `forward` and breaks all 19 at load.
+
+    **So the ancestor closure was still the wrong closure, which is the correction I made to the card, one level
+    deeper.** "Delete what has no checkpoint" became "keep the ancestor closure"; the ancestor closure answers *what
+    does Python need to construct this class* and not *what does this code reference*. A borrowed method, an explicitly
+    named `super()`, a class used as a dict value, a `staticmethod` lifted across - none appear in a base list. **The
+    question that catches it is "what breaks at import, and what breaks at load?"**, which have different answers here,
+    and only the second matters for a checkpoint. The check is a grep, not a graph, and costs one line.
+
+    **The guard I would have leaned on does not cover this.** The loader now raises on an unknown **arch** - and this
+    failure has a *known* arch and a *missing method*, so it passes the raise and dies in `load_state_dict`. **A new
+    guard tempts you to treat a marginal action as safe, and the temptation does not check whether the guard covers
+    the case** (review caught it while about to tell me a 50-line deletion was safe for exactly that reason).
+
+    **Two things caught it and one of them was not care.** Keeping the outcomes in separate buckets made
+    `1,556 = 0 + 0 + 1,556 + 0` reconcile while reading as absurd - a table can balance and still be nonsense, so
+    reconciliation is necessary and not sufficient. The guard that generalizes is the **positive control**: the scan
+    now asserts it found at least one known arch somewhere and prints `CONTROL PASS/FAIL`, because *"no checkpoint
+    declares this arch"* and *"my reader cannot read arch"* are indistinguishable in the output and only one of them is
+    about the data. Any screen whose negative result licenses an action needs one.
+
+309. **The shared clean mask is an intersection by construction, and the thing it does not protect is the window
+    list.** project asked (TIDEPOOL-338, after replay's received-by-decision change exposed donors losing up to 23.6 %
+    of their decision instants) whether my field-mask rule admits hours an arm could not step through, which would make
+    an arm's episodes **absent rather than short**. It does not: the mask is applied as
+    `keep = lg.t1.dt.floor("5min").map(cm).fillna(False)` - the arm's **own rows** are mapped onto the field's clean
+    slots, so an instant the arm never produced is not a row and contributes nothing. **The hazard needs the mask to be
+    a time grid the arm is scored against, and it is a per-arm row filter.**
+
+    **Three things the check did find, none of which changes a published figure.**
+    - **Six of 350 windows have the arm covering ~0 of the field's clean time while the field row is still counted**
+      (five at exactly 0.0000, one at 0.2469). The field row is appended **before** the arm loop, and an arm with
+      under 288 kept steps returns `None`, so those windows carry a field value and no arm value: **the two sides then
+      average over different window lists.** This is the real exposure and it is the window axis, not the time axis.
+    - **One arm file is a zero-column parquet** (221 h of field-clean time behind it) and the scorer swallowed it with
+      a bare `except Exception: continue`, printing nothing - the pattern already recorded for a missing donor several
+      steps downstream, in my own file this time.
+    - **The arm's rows are not deduped to slots while the field's are**: 94 of 343 windows carry more than one arm row
+      per 5-min slot, up to **1.795x**, and `mins = k.sum() * 5.0` assumes every kept row is five minutes. So the field
+      side is per-slot and the arm side per-row - two quantities in one comparison. **Priced: deduping moves the replay
+      anchor's t<70 by +0.0027 and the headline from +0.332 to +0.335**, so the published anchor stands, and it is
+      worth knowing it was 0.003 rather than assuming it was small.
+
+    **Fixed by making the drop speak**: the scorer now records the windows each arm was asked for, prints
+    `DROPPED <arm>: n of N windows produced no scored row while the field kept theirs` with the ids, and names any
+    unreadable file by exception type. **The guard that generalizes is the one already in AGENTS.md and that I had not
+    applied to my own scorer: count the inputs, count the outputs, and name what fell out** - a comparison can have a
+    correct mask on the time axis and an uncompared window list underneath it.
+
+310. **`sigma5_p50` fed real donor CGM returns NaN, and the caller turns NaN into the loosest possible guard while
+    printing a confident number.** replay flagged the function from the duplication screen (TIDEPOOL-321): 10 of the
+    12 duplication-carrying donors are in `ice_v35`, and on the replay side the same duplication deflated `sigma5` by
+    5.4 %, which would make the generator's per-donor band `k = min(1, 6.7/sigma)` slightly **loose**. **Their
+    hypothesis does not bite and the reason is their own second branch:** `gen-v32/sigma5_p50.json` was produced from
+    **gridded streams**, not donor CGM - snapping i151's CGM to the grid reproduces the file to 1 % (6.718 against
+    6.795), while the raw series reproduces nothing at all. Duplication cannot arise on a stream already on a
+    5-minute grid.
+
+    **What the check found instead is worse than the thing it was looking for.** The function reindexes onto
+    `np.arange(min, max+1, 5.0)`, which matches **exact labels**: real donor CGM carries its own jitter - 4.994,
+    10.0051, 14.9926 - and lands on a 5-minute multiple **once in 40,847 readings**. Every pair is therefore dropped,
+    `out` is empty, and `np.median([])` is **NaN**. Then `min(1.0, 6.7 / s)` returns **1.0** for a NaN `s`, because
+    every comparison with NaN is False, and the caller's f-string prints `1.000`. **So the failure path is: wrong
+    index unit -> no data -> NaN -> the loosest band in the whole range, formatted as a confident number.** Nothing
+    in the output distinguishes it from a person who genuinely needs no band, which is the key-that-looks-like-the-key
+    family with `min()` as the swallowing step rather than a join.
+
+    **Fixed in the function, not at the call site**, since the call sites are other roles': it now raises when fewer
+    than half the readings land on the grid, naming the count (`1 of 40847`), what the index must be, and - taking
+    replay's half - that donor CGM must be **thinned before snapping** or a twice-uploaded reading counts twice. A
+    second raise covers an empty `out` directly, so the NaN can no longer be returned by any path. **Verified both
+    ways: raw CGM now raises, and the live generator path is unchanged on 40 of 40 real `truth.pkl` streams** (sigma5
+    3.983-6.716) with the gridded value identical to four decimals.
+
+    **The general form, which is the reason this is an entry: `min()` and `max()` are silent NaN filters.**
+    `min(1.0, nan)` is `1.0` and `max(0.0, nan)` is `0.0` - whichever operand is written first wins - so a clamp
+    written to bound a quantity also **erases the evidence that the quantity was never computed**, and it erases it
+    toward whichever end the author happened to put first. Here that end was the permissive one. Any clamp standing
+    between a measurement and a safety parameter should assert the measurement is finite before clamping it.
+
+    **Three instances in one hour, and the third is the one that was already right - which is what turns this from
+    "clamps are bad" into a rule with a direction.** replay found the same erasure one layer out on their side
+    (`61926472`): `replay_inputs.sigma5` **returns NaN by design** on a window with too few increments, and the
+    module's own docstring told every caller to write `min(1, 6.7/sigma5)` - so a short window produced
+    `--candidate-sigma-band-k 1.000` in a command line, the loosest band, as a confident number. Not a wrong index
+    unit like mine but a *documented* NaN return feeding a clamp the documentation recommended. Their `band_k()` now
+    does the clamp once and **raises**, naming donor and window. **The engine was never exposed**, and the way it
+    avoids this is the point: `ClosedLoopSimulator`'s sigma5 is `v.isNaN ? sqrt(floorVar) : sqrt(v)`, which falls back
+    to the **noise floor** - the conservative end - and its cold-start prior only ever pulls the value up. **So the
+    rule is not "do not clamp a possibly-NaN measurement", it is: the fallback direction must be CHOSEN and written
+    down, not inherited from argument order.** Two of the three fell to the permissive end by accident of which
+    operand came first; the one that was safe says `isNaN ?` out loud and names the value it falls back to. A clamp
+    that happens to be conservative is one refactor away from not being.

@@ -139,7 +139,7 @@ therapy-outcome questions. It is one of three *outcome* modes:
 
 | Mode | What it does | Answers |
 |---|---|---|
-| `evaluate` / `inspect` | Forecast replay: reconstructs Loop's predictions at historical timestamps, compares forecast curves to actual CGM. | Is the forecast biased? Where does the model diverge? |
+| `evaluate` | Forecast replay: reconstructs Loop's predictions at historical timestamps, compares forecast curves to actual CGM. | Is the forecast biased? Where does the model diverge? |
 | `bench` | A/B per-step dose-delta on the same observed trace. Fast; linearized counterfactual. | Quick diagnostic of dose deltas. *(Its TIR is **not** clinical evidence.)* |
 | **`simulate`** | **Closed-loop counterfactual replay** — runs a candidate algorithm forward as an independent BG trajectory. | **How would TIR / lows actually change?** |
 
@@ -148,11 +148,8 @@ faithful in the first place, which is the precondition for believing any outcome
 
 | Subcommand | What it checks |
 |---|---|
-| `forecast-match` | Decision-time forecast + dose at explicit field decision times, for bit-level comparison against `devicestatus` |
-| `dose-from-forecast` | Runs `insulinCorrection` + `recommendAutomaticDose` on a supplied forecast curve — isolates the dose logic from forecast generation |
 | `insulin-effect-check` · `carb-effect-check` · `dose-set-check` | Diff our per-component output against a deployed-Loop capture (JSONL from the instrumented-Loop rig) |
 | `dump-inputs` | Export per-cycle decision-time algorithm inputs as fixtures, to replay the identical inputs through an upstream LoopAlgorithm build |
-| `carb-cadence-probe` | Synthetic 1-min vs 5-min ICE cadence check for dynamic carb absorption |
 
 `simulate --decision-time-replay` (DTR) belongs to this family too: both arms see the identical
 real glucose/doses/carbs/settings at every step and emit a recommendation **without acting**, so
@@ -318,10 +315,8 @@ net-basal convention has important consequences for the fidelity model — see
 > `insulinModel`, derived from the `insulinType` stamped on it; a model handed in alongside a dose
 > list only sizes the lookback window. So changing the simulated body's pharmacodynamics means
 > **re-stamping the doses** on the plant path, which is what `--patient-insulin-model` does
-> ([§10](#10-egp-separation--the-controllerphysiology-decoupling)). This is also why
-> `--insulin-physical-peak` / `--insulin-physical-dia` never worked and are now deprecated: they
-> are passed beside the doses, so peak 75→150 with DIA 6→9 moves the counterfactual by 0.0001
-> mg/dL.
+> ([§10](#10-egp-separation--the-controllerphysiology-decoupling)). A model passed beside the doses
+> moves the counterfactual by about 0.0001 mg/dL (peak 75→150, DIA 6→9).
 
 ---
 
@@ -440,6 +435,10 @@ matches the diverged span.
 
 ## 8. Counter-regulation floor (a rescue-carb proxy)
 
+> [!NOTE]
+> Since 2026-12-08 the default body's low response (§8a) includes counter-regulation, so this term is
+> off and `--counter-reg-*` are ignored. It runs only under `--low-response static`.
+
 When `counter_BG` falls below an onset threshold, a positive BG velocity is added that ramps with
 depth below onset, capped. It is applied **only when the counterfactual itself is below onset** and
 as a **difference from the real trace**:
@@ -519,6 +518,73 @@ have taken at 35. The floor stands in for that. Two known limitations of the cur
 > rescue from the ICE so it isn't double-applied). That's a planned replacement for this floor;
 > until then, read deep-`t<54` deltas as mildly optimistic. *(Characterization:
 > `runs/2026-06-07-creg-recovery/`.)*
+
+### 8a. Low response and glucose effectiveness (the default)
+
+Frozen ICE carries the person's reactions to the glucose they really had. A counterfactual that
+moves glucose keeps those reactions at the old times and sizes, so a static replay overstates every
+change. Since 2026-12-11 the counterfactual body makes them follow the counterfactual by default
+(`--low-response trigger`):
+
+- **The person's low defense, once per approach:** the person treats when glucose projected 15 min
+  ahead (CGM + 15 × the 15-min trend) first passes their trigger level, and not again until the
+  projection is back 20 mg/dL above it. The trigger is uncertain within the person (sd 16 mg/dL), so
+  the expected form is used: the probability treated so far is `Φ((level − running min of the
+  projection) / sd)`, and each rise of it starts that fraction of one treatment of the person's size
+  (mg/dL, spread over an hour by a measured kernel). Each step adds the counterfactual's treatment
+  mass minus the field's. A counterfactual that reaches the trigger where the field did not gets a
+  whole treatment; one that shares the field's approach gets none extra. Level and size are the
+  person's own, read from `low_response_trigger.json` in the export (written by the ETL, or by
+  `python -m loopeval_analysis.low_response_trigger EXPORT_DIR`); without it the population trigger
+  (50 mg/dL, 72 mg/dL) runs and `bodyResponse.lowResponse` says `trigger:population`.
+- **Insulin acts less at lower glucose:** the counterfactual's insulin-difference effect is scaled by
+  `min(1, (counter / field mean)²)`. Insulin uptake rises with glucose; a fixed ISF overstates what
+  extra insulin does below the person's usual level.
+- **Glucose effectiveness `SG = 0.008`** (1/min): each minute adds `−SG × (counter − real)`, the
+  body's own pull at a different glucose.
+
+All three are zero at identity. The trace's `bodyResponse` records what ran.
+`--glucose-effectiveness` and `--insulin-glucose-scaling-cap/-power` override their parts.
+`--low-response-model FILE.json` replaces the trigger (a `curve`, `trigger` or the research forms in
+`LowResponse.swift`). `--low-response curve` is the body of 2026-12-08..12-11 ("v3"): the measured
+low-response curve below plus SG, no insulin scaling. `--low-response static` restores the frozen
+response of every replay before 2026-12-08: no low response, SG 0 unless given, counter-regulation as
+`--counter-reg-*` set it.
+
+Scored on 82 real settings edits and 41 strategy switches (TIDEPOOL-221), field change ÷ predicted
+change on the edits is 1.03 for time below 70, 1.04 for LBGI and 0.97 for the lowest 2% (v3: the
+replay over-predicted all three). On switches it predicts +0.25 time-below-70 points for the move to
+automatic boluses where the field shows −0.20, and it matches the field's share of near-low
+approaches that become lows (0.00).
+
+The v3 curve (`--low-response curve`), written as a `--low-response-model` file:
+
+```json
+{"expected": true, "beta": [0,0,0,0,0], "gateBg": 140, "refractoryMin": 5, "kernel": [0.0333,0.0333,0.0333,0.0333,0.0333,0.0333],
+ "doses": [1], "seed": 1,
+ "curve": {"bg": [50,57,65,75,85,95,110], "day": [79,68,56,32,15,6,0], "night": [45,33,19,6,0,0,0],
+           "utcOffsetMin": -360, "dayStartHour": 7, "dayEndHour": 22}}
+```
+
+The curve is the forward 30-min ICE above each person's steady baseline, measured across 637 donors.
+An optional `scale` scales it per person; `utcOffsetTimeline` (`[[unix s, minutes], …]`) overrides
+`utcOffsetMin`.
+
+**How well it predicts change.** On 82 real settings edits, the drift-controlled coefficient of
+field change on predicted change (1 = right-sized):
+
+| SG (with the curve) | TIR | mean glucose | t<70 |
+|---|---|---|---|
+| static replay | 0.55 | 0.25 | 0.08 |
+| 0.006 | 0.98 | 0.58 | 0.20 |
+| 0.008 (default) | 1.14 | 0.65 | 0.23 |
+| 0.010 | 1.25 | 0.73 | 0.25 |
+
+Every interval covers 0.006–0.010, so the data can't choose within it; 0.008 is the middle. **The
+change in t<70 is still overstated about 4×, and t<54 change isn't predicted:** read low-side
+deltas with that in mind. On additive's twins (known truth) the default right-sizes TIR change and
+gets the no-entry outcome close from below (weighted TIR 53.3 vs true 56.6; static replay 39.2).
+Evidence: `runs/2026-12-05-defense-v2/` (README).
 
 ---
 
@@ -604,23 +670,28 @@ Both are identity-safe for the same reason: the *same* body is used to remove th
 to add the candidate's, so when the candidate doses what the field dosed, the two terms are equal
 and the bracket vanishes exactly — for any patient ISF and any patient insulin model.
 
-**ISF** has three cases, in precedence order:
+**ISF** is chosen by `--patient-isf`. `--candidate-infer-sensitivity`'s `m(t)` multiplies whichever
+base it picks.
 
-| Plant ISF | When | Body vs. controller |
+| `--patient-isf` | Plant ISF | Body vs. controller |
 |---|---|---|
-| **Flat absolute** `--patient-isf X` | explicitly set | **Independent** — references no therapy setting at all: not the schedule shape, not its time-of-day variation, not its dated eras |
-| **Scheduled ISF × `m(t)`** | `--candidate-infer-sensitivity` | **Decoupled** — plant sits at the *scheduled* ISF with the inferred `m(t)` correcting it, so a candidate ISF multiplier moves only the belief |
-| **`scaledSensitivity`** | **default** | **Coupled** — the plant moves *with* the belief |
+| `calculated` (**default**) | flat, the ISF yardstick's start rule 1266.76 / TDD^0.902, from the TDD of the clean days (basal record ≥ 90% complete) among the 10 before `--start` | **Independent**: one value per person, from what they were delivered, not from any setting |
+| a number | that flat value | **Independent** |
+| `schedule` | the configured schedule | **Decoupled**: a candidate ISF multiplier moves only the belief, but the body carries the schedule's shape |
+| `controller` | `scaledSensitivity` | **Coupled**: the plant moves *with* the belief |
+
+The trace's `bodyISF` records what ran: source, ISF, and the TDD and day count behind a calculated
+value.
 
 > [!IMPORTANT]
-> **The default is coupled, and that is what a plain sweep runs.** With neither `--patient-isf` nor
-> `--candidate-infer-sensitivity`, an ISF-multiplier or insulin-needs sweep moves the simulated body
-> along with the controller's belief — it is not a pure controller-belief sweep. This is the
-> deliberate default so that existing sweeps are unchanged, but it means **"candidate ISF ×0.8"
-> under the default is "a controller that thinks it is more sensitive, in a body that also became
-> more sensitive"**. Use `--patient-isf` to hold the body fixed and move only the belief. (The
-> patient's ISF is a nuisance parameter for candidate lift, not a free win: at field settings the
-> dosing is patient-ISF-invariant, and lift moves <1% across ±10% of plant ISF.)
+> **The body does not read the settings under test.** A candidate that ignores the person's
+> schedule (Loop Adaptive) is not judged by a body built from that schedule, and a wrong or strongly
+> shaped schedule does not set what each unit of dosing difference costs (Pete, 2026-11-17). Replay
+> results before 2026-11-17 used `schedule` (with `--candidate-infer-sensitivity`, every frontier
+> harness run) or `controller` (without it); pass those to reproduce them. The start rule is
+> about ±25% per person. That matters less than it sounds: at field settings dosing is
+> patient-ISF-invariant, and lift moves under 1% across ±10% of plant ISF on mid- and low-ISF
+> donors. It matters most where the candidate's doses differ most from the field's.
 
 **Insulin model** follows the same shape — `--patient-insulin-model` sets the body's curve,
 `--controller-insulin-model` sets the belief, and with neither the two are coupled to the therapy
@@ -774,7 +845,7 @@ A "candidate" is an `EvalConfig` + CLI flags expressing one change. The key leve
 | Sensor cap | `--sensor-cap-mgdl` | Ceiling on the BG the controller sees (default 400 — real sensor behavior). §4. |
 | **Overrides** | `--apply-overrides` | Replay the temp overrides (presets, target/ISF/basal/CR scaling) the person actually ran. Deployed Loop applies an **active** override's *target* flat across the whole forecast while ISF/basal/CR revert at the scheduled end — the sim matches that asymmetry. Without this flag, override windows replay as if no override ran. |
 | RC decay form | `--legacy-rc-decay` | Step-by-step `decayEffect` as Loop-main computed it before LoopKit#556, for donors whose deployed Loop predates the continuous-quadratic form. |
-| **Patient ISF (plant)** | `--patient-isf` | Not an algorithm lever — a **patient** parameter. Sets the simulated body's ISF to a flat absolute value referencing no therapy configuration, so the controller's belief can be swept while the body is held fixed. Unset = the plant is coupled to the belief (§10). |
+| **Patient ISF (plant)** | `--patient-isf` | Not an algorithm lever — a **patient** parameter. Sets the simulated body's ISF: `calculated` (default, a flat per-person value from pre-window TDD), a flat number, `schedule` or `controller` (§10). The controller's belief can be swept while the body is held fixed. |
 | **Patient insulin model (plant)** | `--patient-insulin-model` | Also a **patient** parameter, not an algorithm lever. The body's pharmacodynamics — how fast insulin acts — set by re-stamping the doses on the plant path (§5). Unset = coupled to the controller's model. |
 
 > [!IMPORTANT]
@@ -1071,7 +1142,8 @@ isolates one meal at a time.
 | patient insulin model | = controller's (coupled) | `--patient-insulin-model` sets the body's curve independently (§10) |
 | controller insulin model | therapy timeline | `--controller-insulin-model` overrides it on any data source; `--insulin-type` is ignored under `--data-dir` |
 | kalman smoothing | ON | RTS-smoothed substrate (`--no-kalman` = raw) |
-| counter-reg | **off by default** (onset 0); when on, gain 0.2 / max 6.0 | Glucose-defense velocity, **differenced vs real & gated on counter<onset** (§8). Whole-trace outcome runs enable it; the episodic eval (§15.1) leaves it off. |
+| low response | **trigger + insulin scaling + SG 0.008 (ON)** | Per-person once-per-approach defense, insulin effect × min(1, (G/mean)²), glucose effectiveness, all differenced vs real (§8a). `--low-response curve` = the v3 body; `static` = the frozen body |
+| counter-reg | **off** (ignored under the default curve); under `static`, onset 0 unless set, gain 0.2 / max 6.0 | Glucose-defense velocity, **differenced vs real & gated on counter<onset** (§8) |
 | manual-bolus mode | **recommendation (ON)** | The candidate's own recommendation replaces each real bolus. Verbatim passthrough needs BOTH `--no-candidate-manual-bolus-from-recommendation` and `--no-candidate-iob-adjust-manual-boluses` (§12) |
 | sensitivity infer | window 30 min · m_max 2.0 · raw (no smoothing) | Fidelity model (§9), off by default; raw per-step `m` is the field-validated default |
 | sensor cap | 400 mg/dL | Ceiling on BG the controller sees (§4); `--sensor-cap-mgdl` |

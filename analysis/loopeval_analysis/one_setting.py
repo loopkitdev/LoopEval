@@ -1,0 +1,584 @@
+"""One setting per candidate: the shared scorer for stress and burden rows (GOALS.md, "One setting per candidate").
+
+Every stress-case row and every burden comparison (central against no entries) goes through this module.
+
+The rule
+- **One setting.** A candidate's dial (insulin needs ×, Loop Adaptive's scale g, the needs rule's d) is placed once and used in
+  every case and regime, because a person who stops announcing keeps the same algorithm.
+- **The binding group sets it.** The setting is the largest dial value at which every guard group holds the guard. The group
+  that fails first above it is reported as binding. If the guard fails at the dial's low end (a candidate whose lows don't
+  fall with the dial), the largest passing setting is still found, with a warning.
+- **The guard, per group.** In each group, the candidate's weighted mean t<70 is no higher than current Loop's on the same
+  people in the same regime, and at most 5 % of them (by weight) are newly over 4 % t<70.
+- **Guard groups,** `bind="goals"` (the default):
+  - *central:* everyone with their own entries (regime `nat`);
+  - *no entries:* everyone with no entries (regime `fa`);
+  - *stress stop / partial / full:* the stress mix's three regime groups, each in its own regime.
+  `bind="stress"` uses only the three stress groups. It is the rule frontier's C61–C73 rows were placed under, kept so they
+  reproduce.
+- **Stress mix.** People are sorted by announced share, the least-announcing first. The first 29 % of weight stop (`fa`, no
+  entries), the next 19 % are partial (`t50`, entries thinned to half), and the rest are full (`nat`, own entries).
+- **Current Loop** is the reference arm (`pure` by default) at ×1.00, in the same regime.
+
+Rows at the setting
+- Central, stress and no entries: weighted median and mean TIR, the change against current Loop, t<70, t<54 and newly over 4 %.
+  The stress row adds each regime's guard columns and the stop group's t<54.
+- **Burden condition:** the no-entry gain over current Loop minus the central gain, at the one setting. It is met when that
+  difference is above 0 (GOALS: "non-announcers gain most").
+- **Binding frequency:** on each resample, the group with the lowest own placement binds. The share of resamples each group
+  binds is reported with its size (donors, weight share), as GOALS asks whenever a small group binds.
+- **Placement checks** printed with every row: whether the setting fell outside a regime's replayed grid (GOALS 0a8c77a7),
+  and each guard group's headroom to its dial top with the weight sitting near the 4 % bar (GOALS 0b9dc255).
+- **Intervals:** 300 donor resamples, `numpy.random.default_rng(0)`, `integers(0, N, N)`. Weights travel with each drawn donor;
+  regimes stay as assigned on the full cohort; the placement is redone on every resample.
+
+Mechanics
+- An arm's value at a dial setting is linear interpolation between its replayed dial points, extrapolated from the end
+  segments. Placement bisects 40 times on a 601-point grid over the dial's range; the grid includes every replayed point, so
+  interpolation on it is exact.
+- Stats come in long form, one row per (alias, arm) with `tir`, `t70`, `t54`. Arm names are `{regime}_{tag}_{label}_calc`, e.g.
+  `fa_adp_g080_calc` or `nat_pure_n100_calc`.
+
+Usage
+    python -m loopeval_analysis.one_setting --stats RUN/stats --weights rep_weights.csv --weight-col weight_cal_dev \\
+        --announce announce.csv --arm Bv:n --arm Bzs20:n --compare Bzs20:Bv
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import warnings
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+REGS = ("fa", "t50", "nat")
+REG_NAME = {"fa": "stop", "t50": "partial", "nat": "full"}
+METRICS = ("tir", "t70", "t54")
+STRESS_CUTS = (0.29, 0.48)
+N_RESAMPLES = 300
+# Replay's median |dt<70| between the cycle-counted grid the harness scores on today and the uniform
+# 5-min CGM-cadence grid GOALS has ruled for (2026-12-15). Bed.checks uses it to bound how much the
+# newly-over-4 gate -- the one column that is a threshold on an absolute level, not a delta -- could
+# move when the convention changes.
+GATE_EPS = 0.0274
+
+
+@dataclass(frozen=True)
+class Dial:
+    """One arm's dial: replayed points per regime, and the range placement searches."""
+    tag: str
+    points: dict          # regime -> (values, labels)
+    lo: float
+    hi: float
+
+    def values(self, reg):
+        return np.asarray(self.points[reg][0], float)
+
+    def placement(self, reg, x):
+        """The THREE states a placement can be in, named: ``"unplaced"``, ``"outside"``, ``"inside"``.
+
+        A placement has three states and only two were ever spelled. ``place()`` returns NaN when the
+        guard admits no setting at all, and ``inside()`` is False for that as well as for a genuine
+        off-grid placement -- so every caller that tested the boolean collapsed "rejected at every
+        setting" into "placed outside the replayed grid", which are opposite findings. Four call sites
+        did, in four separate spellings of ``np.isfinite``.
+
+        Returning the state by name means a caller cannot collapse them without writing the word
+        "unplaced", instead of having to remember at each new site (review, 2026-12-16).
+        """
+        if not np.isfinite(x):
+            return "unplaced"
+        v = self.values(reg)
+        return "inside" if v[0] - 1e-9 <= x <= v[-1] + 1e-9 else "outside"
+
+    def inside(self, reg, x):
+        """True only for a placement ON the replayed grid. **An unplaced arm is False here too** --
+        if that distinction matters to the caller, and it usually does, use :meth:`placement`."""
+        return self.placement(reg, x) == "inside"
+
+
+def _same(values, labels):
+    return {r: (list(values), list(labels)) for r in REGS}
+
+
+def needs_dial(tag, three=False):
+    """Insulin-needs ×0.90–1.10 (or ×0.95–1.05 with three=True), placed in ×0.70–1.30."""
+    v, l = ([.95, 1.00, 1.05], ["n095", "n100", "n105"]) if three else \
+        ([.90, .95, 1.00, 1.05, 1.10], ["n090", "n095", "n100", "n105", "n110"])
+    return Dial(tag, _same(v, l), .70, 1.30)
+
+
+def adaptive_dial(tag="adp"):
+    """Loop Adaptive's scale g, with E77's per-regime grids, placed in g 0.40–1.60."""
+    return Dial(tag, {"nat": ([.8, .9, 1., 1.1, 1.2], ["g080", "g090", "g100", "g110", "g120"]),
+                      "t50": ([.7, .8, .9, 1., 1.1, 1.2], ["g070", "g080", "g090", "g100", "g110", "g120"]),
+                      "fa": ([.6, .7, .8, .9], ["g060", "g070", "g080", "g090"])}, .40, 1.60)
+
+
+def needs_rule_dial(tag="nrB"):
+    """The E68c needs rule's offset d −0.12 … +0.02, placed in −0.30 … +0.10."""
+    return Dial(tag, _same([-.12, -.09, -.06, -.03, 0., .02], ["dm12", "dm09", "dm06", "dm03", "dp00", "dp02"]), -.30, .10)
+
+
+KINDS = {"n": needs_dial, "n3": lambda t: needs_dial(t, three=True), "g": adaptive_dial, "d": needs_rule_dial}
+
+
+def read_stats(paths):
+    """Long-form stats from stats dirs of per-replay JSON (alias, arm, tir, t70, t54) and/or pickled DataFrames.
+    The first occurrence of an (alias, arm) pair wins."""
+    frames = []
+    for p in paths:
+        if os.path.isdir(p):
+            frames.append(pd.DataFrame([json.load(open(f)) for f in sorted(glob.glob(f"{p}/*.json"))]))
+        else:
+            frames.append(pd.read_pickle(p))
+    return pd.concat(frames, ignore_index=True).drop_duplicates(["alias", "arm"])
+
+
+def wmed(v, w):
+    """Weighted median: the lowest value whose cumulative weight reaches half."""
+    k = np.isfinite(v)
+    v, w = v[k], w[k]
+    if not len(v):
+        return np.nan
+    o = np.argsort(v)
+    c = np.cumsum(w[o])
+    return v[o][np.searchsorted(c, c[-1] / 2)]
+
+
+class Bed:
+    """A scored cohort: the people with every needed replay, their weights and their stress regimes."""
+
+    def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS):
+        self.dials = {d.tag: d for d in dials}
+        self.current = current
+        T = {m: stats.pivot_table(index="alias", columns="arm", values=m, aggfunc="first").astype(float) for m in METRICS}
+        T = {m: T[m].reindex(index=T["tir"].index, columns=T["tir"].columns) for m in METRICS}
+        need = [f"{r}_{d.tag}_{l}_calc" for d in dials for r in REGS for l in d.points[r][1]] + \
+               [f"{r}_{current}_{current_label}_calc" for r in REGS]
+        missing = [c for c in need if c not in T["tir"]]
+        if missing:
+            raise KeyError(f"no replays for {missing[:5]}{' …' if len(missing) > 5 else ''}")
+        ok = T["tir"][need].notna().all(axis=1)
+        # Count what LEAVES, and for which of the three distinct reasons, instead of only what
+        # survives. This filter used to bundle "no stats for some arm", "absent from the weights
+        # index" and "weighted zero" into one comprehension, dropping each silently -- so a bed
+        # printed an exact-looking N while 27 of broad's 1,055 scored donors (2.6 %, 1,296 replays
+        # computed and discarded) and 10 of rep's 155 went unmentioned. `N` makes the total visible,
+        # which is exactly what made it read as precise rather than lossy. The absence of a donor
+        # from the weights file should be a decision, not a side effect of a join, so it is now
+        # reported and the caller can tell the three cases apart (review, 2026-12-16).
+        scored = list(ok[ok].index)
+        self.dropped_no_stats = sorted(set(ok.index) - set(scored))
+        self.dropped_no_weight = sorted(a for a in scored if a not in weights.index)
+        self.dropped_zero_weight = sorted(a for a in scored
+                                          if a in weights.index and not weights[a] > 0)
+        self.aliases = sorted(a for a in scored if a in weights.index and weights[a] > 0)
+        self.N = N = len(self.aliases)
+        self.w = weights.reindex(self.aliases).to_numpy(float)
+        self.T = {m: T[m].loc[self.aliases] for m in METRICS}
+        an = announce.reindex(self.aliases)
+        an = an.fillna(an.median()).to_numpy()
+        o = np.argsort(an, kind="stable")
+        cw = np.cumsum(self.w[o]) / self.w.sum()
+        reg = np.full(N, "nat", dtype=object)
+        reg[o[cw <= cuts[0]]] = "fa"
+        reg[o[(cw > cuts[0]) & (cw <= cuts[1])]] = "t50"
+        self.regime = reg
+        self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in METRICS} for r in REGS}
+        self._grid = {}
+
+    def col(self, arm, m):
+        return self.T[m][arm + "_calc"].to_numpy()
+
+    # case = per-donor regime: everyone in one regime (central, no entries) or the stress mix
+    def case(self, name):
+        if name == "central":
+            return np.full(self.N, "nat", dtype=object)
+        if name in ("none", "no entries"):
+            return np.full(self.N, "fa", dtype=object)
+        if name == "stress":
+            return self.regime
+        raise ValueError(name)
+
+    def groups(self, bind="goals"):
+        """Guard groups as (name, regime, mask over donors)."""
+        one = np.ones(self.N, bool)
+        stress = [(f"stress {REG_NAME[r]}", r, self.regime == r) for r in REGS]
+        if bind == "stress":
+            return stress
+        if bind == "goals":
+            return [("central", "nat", one), ("no entries", "fa", one)] + stress
+        raise ValueError(bind)
+
+    def _at(self, dial, reg, x, m):
+        V, L = dial.points[reg]
+        V = np.asarray(V, float)
+        i = int(np.clip(np.searchsorted(V, x) - 1, 0, len(V) - 2))
+        f = (x - V[i]) / (V[i + 1] - V[i])
+        return (1 - f) * self.col(f"{reg}_{dial.tag}_{L[i]}", m) + f * self.col(f"{reg}_{dial.tag}_{L[i + 1]}", m)
+
+    def value(self, tag, reg, m, x):
+        """Every donor's metric m for arm tag in regime reg at dial setting x (exact on the 601-point grid)."""
+        key = (tag, reg, m)
+        if key not in self._grid:
+            d = self.dials[tag]
+            X = np.linspace(d.lo, d.hi, 601)
+            self._grid[key] = (X, np.array([self._at(d, reg, x_, m) for x_ in X]))
+        X, A = self._grid[key]
+        j = np.clip(np.searchsorted(X, x) - 1, 0, len(X) - 2)
+        f = (x - X[j]) / (X[j + 1] - X[j])
+        return (1 - f) * A[j] + f * A[j + 1]
+
+    def drop_summary(self):
+        """One line naming every donor the bed dropped and why -- print it beside N.
+
+        A bed that reports only its survivors invites the reader to take N for the population. Each
+        reason is separate because they mean different things: no stats is a run problem, absent from
+        the weights file is a bed-definition problem (and may be unintended), and a zero weight is a
+        deliberate exclusion.
+        """
+        parts = []
+        for lab, al in (("no stats for some arm", self.dropped_no_stats),
+                        ("ABSENT from the weights file", self.dropped_no_weight),
+                        ("weighted zero", self.dropped_zero_weight)):
+            if al:
+                shown = ", ".join(al[:8]) + (" …" if len(al) > 8 else "")
+                parts.append(f"{len(al)} {lab} ({shown})")
+        if not parts:
+            return f"{self.N} donors scored, none dropped"
+        return (f"{self.N} donors scored; dropped " + "; ".join(parts)
+                + ". An absence from the weights file should be a decision, not a side effect of a join.")
+
+    def in_case(self, tag, case, m, x):
+        """Per-donor metric with each donor in its case regime; tag None = current Loop."""
+        regs = self.case(case)
+        out = np.zeros(self.N)
+        for r in REGS:
+            k = regs == r
+            if k.any():
+                out[k] = (self.cur[r][m] if tag is None else self.value(tag, r, m, x))[k]
+        return out
+
+    # placement
+    def _passes(self, tag, x, groups, idx, newly4=True):
+        ww = self.w[idx]
+        for _, r, mask in groups:
+            k = mask[idx]
+            if not k.any():
+                continue
+            v = self.value(tag, r, "t70", x)[idx][k]
+            c = self.cur[r]["t70"][idx][k]
+            if np.average(v, weights=ww[k]) > np.average(c, weights=ww[k]) + 1e-12:
+                return False
+            if newly4 and 100 * np.average(((v > 4) & (c <= 4)).astype(float), weights=ww[k]) > 5:
+                return False
+        return True
+
+    def place(self, tag, bind="goals", idx=None, newly4=True, groups=None):
+        """Largest setting at which every guard group passes; NaN if none in range does."""
+        if tag is None:
+            return 1.0
+        d = self.dials[tag]
+        idx = np.arange(self.N) if idx is None else idx
+        groups = self.groups(bind) if groups is None else groups
+        ok = lambda x: self._passes(tag, x, groups, idx, newly4)
+        a, c = d.lo, d.hi
+        if not ok(a):
+            # The guard fails at the low end. For a candidate whose lows don't fall with the dial (e.g. a part that doesn't
+            # scale with it), it can still pass higher up: take the largest passing grid point and bisect above it.
+            X = np.linspace(d.lo, d.hi, 601)
+            top = next((x for x in X[::-1] if ok(x)), None)
+            if top is None:
+                return np.nan
+            if idx is None or len(idx) == self.N:
+                warnings.warn(f"{tag}: guard fails at the dial's low end ({d.lo}) but passes at {top:.3f}; the guard is not "
+                              "monotone in the dial, so the placement is the largest passing setting on the grid")
+            a = top
+            c = X[min(np.searchsorted(X, top) + 1, len(X) - 1)]
+            if c <= a or ok(c):
+                return a
+        if ok(c):
+            return c
+        for _ in range(40):
+            mid = (a + c) / 2
+            a, c = (mid, c) if ok(mid) else (a, mid)
+        return a
+
+    def binding(self, tag, bind="goals"):
+        """Each guard group's own placement; the lowest binds."""
+        xs = {g[0]: self.place(tag, groups=[g]) for g in self.groups(bind)}
+        return min(xs, key=lambda k: xs[k] if np.isfinite(xs[k]) else -np.inf), xs
+
+    def checks(self, tag, bind="goals", x=None, xs=None, bnd=None):
+        """The two placement checks every published row carries.
+
+        **Extrapolation** (GOALS 0a8c77a7): the one setting may land outside a regime's replayed
+        grid, because placement searches [lo, hi] and the guard is read by interpolation. More than
+        about half a grid step outside a regime carrying over a third of the bed's weight means the
+        point has to be measured before the row is published, not inferred.
+
+        **The newly-over-4 gate** (GOALS 0b9dc255): `_passes` applies `(v > 4) & (c <= 4)`, a
+        threshold on an absolute per-person t<70 on both arms, so unlike every other column it is
+        not common-mode in the scoring convention — a donor near 4 % can sit on either side of the
+        bar under cycle-counted and uniform-grid scoring, and the gate sets the published setting.
+        The exposure concentrates near the top of a dial, where near-bar donors do. The binding
+        group is by definition the one with the LOWEST own placement, hence structurally the
+        furthest from its dial top, so the convention can only reach a published setting when every
+        group sits near its top at once: clear by construction rather than by luck.
+        """
+        d, groups = self.dials[tag], self.groups(bind)
+        if x is None:
+            x = self.place(tag, bind)
+        if xs is None or bnd is None:
+            bnd, xs = self.binding(tag, bind)
+        reg_w = {r: self.w[self.regime == r].sum() / self.w.sum() for r in REGS}
+        # `placed` is carried in the DATA, not only in the rendered strings. `inside()` is False
+        # both for a genuine off-grid placement and for NaN, so every consumer that tests it was
+        # unable to tell "rejected at every setting" from "placed outside the replayed grid" --
+        # two opposite findings. The renderings were fixed first (format_rows, format_checks,
+        # Bed.compare); this is the same defect one level down, where a programmatic reader lives.
+        placed = all(d.placement(r, x) != "unplaced" for r in REGS)
+        extrap = []
+        for r in REGS:
+            # A NaN placement is not extrapolated: there is no placement to be outside the grid.
+            # Reporting it here as an extrapolation with NaN steps is what made an arm rejected by
+            # 60-76 % read as a coverage caveat.
+            if d.placement(r, x) == "outside":
+                v = d.values(r)
+                off = (v[0] - x) if x < v[0] else (x - v[-1])
+                extrap.append(dict(regime=REG_NAME[r], weight=reg_w[r], steps=off / float(v[1] - v[0])))
+        gate = []
+        for name, r, mask in groups:
+            v, xg = d.values(r), xs[name]
+            w = self.w[mask]
+            if not np.isfinite(xg) or not mask.any() or w.sum() <= 0:
+                continue
+            # The gate's t<70 is read at xg CLAMPED into the dial. value() extrapolates
+            # linearly outside it (the segment index is clipped, the interpolation
+            # fraction is not), and an extrapolated t<70 compared against the 4 % bar
+            # would manufacture the very level the gate tests. Clamping is the honest
+            # choice, but it means an out-of-dial group's near-bar and newly-over-4
+            # numbers are read AT THE DIAL EDGE, not at its placement -- so the row
+            # says `at edge` and the reader does not take them for the placement's own.
+            xc = min(max(xg, float(v[0])), float(v[-1]))
+            vt = self.value(tag, r, "t70", xc)[mask]
+            ct = self.cur[r]["t70"][mask]
+            near = (np.abs(vt - 4) <= GATE_EPS) | (np.abs(ct - 4) <= GATE_EPS)
+            gate.append(dict(group=name, x=float(xg), steps_below_top=float((v[-1] - xg) / (v[1] - v[0])),
+                             near_bar=float(100 * w[near].sum() / w.sum()), binding=name == bnd,
+                             at_edge=bool(xc != xg),
+                             newly4=float(100 * w[(vt > 4) & (ct <= 4)].sum() / w.sum())))
+        hot = [g for g in gate if g["steps_below_top"] <= 0.5 and g["near_bar"] > 1.0]
+        # For an UNPLACED arm every guard group is skipped, so `groups` is empty and the fields
+        # derived from it would each render an absence as a clean value: `gate_at_risk` any([]) ->
+        # False, `measure_point` sum([]) > 1/3 -> False, `near_top` []. A consumer reading
+        # `gate_at_risk` alone would get "no risk" for an arm rejected at every setting. `placed`
+        # makes that possible to detect; None makes it hard to get wrong, which is the difference
+        # review asked for (2026-12-16). Not "no risk" -- no answer.
+        return dict(placed=placed, extrapolated=extrap, groups=gate, near_top=[g["group"] for g in hot] if placed else None,
+                    measure_point=(sum(e["weight"] for e in extrap if e["steps"] > 0.5) > 1 / 3) if placed else None,
+                    gate_at_risk=any(g["binding"] for g in hot) if placed else None)
+
+    # rows
+    def rows(self, tag, bind="goals", n=N_RESAMPLES):
+        """Central, stress and no-entry rows and the burden condition for one arm at its one setting."""
+        x = self.place(tag, bind)
+        bnd, xs = self.binding(tag, bind)
+        rng = np.random.default_rng(0)
+        draws = [rng.integers(0, self.N, self.N) for _ in range(n)]
+        xb = [self.place(tag, bind, idx=i) for i in draws]
+        w = self.w
+        groups = self.groups(bind)
+        hits = {g[0]: 0 for g in groups}
+        for i in draws:                      # which group binds on each resample: the lowest own placement
+            gx = {g[0]: self.place(tag, idx=i, groups=[g]) for g in groups}
+            hits[min(gx, key=lambda k: gx[k] if np.isfinite(gx[k]) else -np.inf)] += 1
+        sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
+        out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
+               "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
+               # `inside` is False for a NaN placement as well as an off-grid one; `placed`
+               # separates them for any consumer reading the dict rather than the printed block.
+               "placed": all(self.dials[tag].placement(r, x) != "unplaced" for r in REGS),
+               "inside": all(self.dials[tag].inside(r, x) for r in REGS), "cases": {},
+               "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
+        gain = {}
+        for case in ("central", "stress", "no entries"):
+            v = {m: self.in_case(tag, case, m, x) for m in METRICS}
+            c = {m: self.in_case(None, case, m, 1.0) for m in METRICS}
+            dmed = wmed(v["tir"], w) - wmed(c["tir"], w)
+            dmean = np.average(v["tir"] - c["tir"], weights=w)
+            bm, bd = [], []
+            for i, xi in zip(draws, xb):
+                vt = self.in_case(tag, case, "tir", xi)[i]
+                ct = c["tir"][i]
+                bm.append(wmed(vt, w[i]) - wmed(ct, w[i]))
+                bd.append(np.average(vt - ct, weights=w[i]))
+            gain[case] = (np.array(bm), np.array(bd), dmed, dmean)
+            row = dict(median=wmed(v["tir"], w), cur_median=wmed(c["tir"], w), d_median=dmed, d_median_ci=_ci(bm),
+                       mean=np.average(v["tir"], weights=w), d_mean=dmean, d_mean_ci=_ci(bd),
+                       t70=np.average(v["t70"], weights=w), cur_t70=np.average(c["t70"], weights=w),
+                       t54=np.average(v["t54"], weights=w), cur_t54=np.average(c["t54"], weights=w),
+                       newly4=100 * np.average(((v["t70"] > 4) & (c["t70"] <= 4)).astype(float), weights=w))
+            if case == "stress":
+                row["regimes"] = {}
+                for r in REGS:
+                    k = self.regime == r
+                    row["regimes"][REG_NAME[r]] = dict(
+                        weight=w[k].sum() / w.sum(), median=wmed(v["tir"][k], w[k]), cur_median=wmed(c["tir"][k], w[k]),
+                        t70=np.average(v["t70"][k], weights=w[k]), cur_t70=np.average(c["t70"][k], weights=w[k]),
+                        t54=np.average(v["t54"][k], weights=w[k]), cur_t54=np.average(c["t54"][k], weights=w[k]),
+                        newly4=100 * np.average(((v["t70"][k] > 4) & (c["t70"][k] <= 4)).astype(float), weights=w[k]))
+            out["cases"][case] = row
+        (nm, nd, nm0, nd0), (cm, cd, cm0, cd0) = gain["no entries"], gain["central"]
+        out["burden"] = dict(d_median=nm0 - cm0, d_median_ci=_ci(nm - cm), d_mean=nd0 - cd0, d_mean_ci=_ci(nd - cd),
+                             met=bool(nm0 - cm0 > 0))
+        return out
+
+    def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES):
+        """Arm a against arm b (None = current Loop), each at its own one setting: weighted median and mean TIR difference
+        in the given case, 2.5/97.5 % over n resamples with both placements redone. bind="stress" with case="stress" is
+        frontier's replace.py (C61–C73)."""
+        full = np.arange(self.N)
+        xa, xb = self.place(a, bind), self.place(b, bind)
+        ta, tb = self.in_case(a, case, "tir", xa), self.in_case(b, case, "tir", xb)
+        d0 = np.average(ta - tb, weights=self.w)
+        m0 = wmed(ta, self.w) - wmed(tb, self.w)
+        rng = np.random.default_rng(0)
+        ds, ms, outs = [], [], 0
+        for _ in range(n):
+            i = rng.integers(0, self.N, self.N)
+            xai, xbi = self.place(a, bind, idx=i), self.place(b, bind, idx=i)
+            outs += not ((a is None or self.dials[a].inside("nat", xai)) and (b is None or self.dials[b].inside("nat", xbi)))
+            va, vb = self.in_case(a, case, "tir", xai)[i], self.in_case(b, case, "tir", xbi)[i]
+            ds.append(np.average(va - vb, weights=self.w[i]))
+            ms.append(wmed(va, self.w[i]) - wmed(vb, self.w[i]))
+        ds = np.array(ds)
+        # Branch on the NAMED state rather than re-deriving it: "unplaced" and "outside" are opposite
+        # findings that both used to print "placed xnan outside the replayed dial".
+        flags = [(f"{t} has NO PLACEMENT: the guard fails at every setting, so this comparison is "
+                  "against nothing -- the arm is rejected, not merely off-grid"
+                  if st == "unplaced" else f"{t} placed x{x:.3f} outside the replayed dial")
+                 for t, x, st in ((a, xa, a and self.dials[a].placement("nat", xa)),
+                                  (b, xb, b and self.dials[b].placement("nat", xb)))
+                 if t is not None and st != "inside"]
+        flags += self.monotone(a) + self.monotone(b)
+        return dict(A=a, B=b, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
+                    med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
+                    hi=round(np.nanpercentile(ds, 97.5), 2), p=round(float(np.mean(ds > 0)), 2), out_of_dial=outs, flags=flags)
+
+    def monotone(self, tag):
+        """Regimes where the arm's weighted t<70 falls as the dial rises (placement assumes it rises)."""
+        if tag is None:
+            return []
+        bad = []
+        for r in REGS:
+            self.value(tag, r, "t70", self.dials[tag].lo)
+            A = self._grid[(tag, r, "t70")][1]
+            k = self.regime == r
+            d = np.diff(np.average(A[:, k], axis=1, weights=self.w[k]))
+            if (d < -1e-9).any():
+                bad.append(f"{r}: t<70 falls with x over {int((d < -1e-9).sum())} of {len(d)} steps")
+        return bad
+
+
+def _ci(v):
+    return tuple(np.nanpercentile(np.asarray(v, float), [2.5, 97.5]))
+
+
+def format_rows(r):
+    """Plain-text block for one arm's rows."""
+    f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
+    # A NaN placement is a REJECTION, not a coverage gap. place() returns NaN only when no setting on the
+    # whole dial -- including the non-monotone rescue scan -- lets every guard group hold t<70 <= current
+    # Loop's. Everything downstream of it is NaN too, and the extrapolation check then reads "nan grid steps
+    # out ... (within half a step, or a light regime)", which is actively reassuring about an arm that
+    # failed the low-side bar everywhere. So say it first and in its own words.
+    if not np.isfinite(r["x"]):
+        return "\n".join([
+            f"{r['tag']}: NO PLACEMENT -- the t<70 guard fails at EVERY setting on the dial, so this arm is "
+            "rejected on the low side rather than unmeasured.",
+            "  Every number below is NaN for that reason and none of it is a result. This is not the "
+            "'unplaceable off the end of the dial' case, which hides a comparison; here the comparison was "
+            "made at every setting and the arm lost it at all of them.",
+            "  To size the rejection, print the arm's own weighted-mean t<70 per guard group beside current "
+            "Loop's across the dial -- the margin, not the NaN, is the finding."])
+    s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
+         + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
+             f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
+    for case, c in r["cases"].items():
+        s.append(f"  {case:10s} median TIR {c['median']:.2f} vs current Loop {c['cur_median']:.2f}: {c['d_median']:+.2f} "
+                 f"{f(c['d_median_ci'])}, mean {c['d_mean']:+.2f} {f(c['d_mean_ci'])}; t<70 {c['t70']:.2f}/{c['cur_t70']:.2f}, "
+                 f"t<54 {c['t54']:.3f}/{c['cur_t54']:.3f}, newly >4 % {c['newly4']:.1f} %")
+        for name, g in c.get("regimes", {}).items():
+            s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
+                     f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
+    b = r["burden"]
+    s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
+             f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")
+    s.append(format_checks(r["checks"]))
+    return "\n".join(s)
+
+
+def format_checks(ch):
+    """The placement checks, printed with every row (Bed.checks)."""
+    # An extrapolation record cannot carry a NaN distance: checks() only appends one for a placement
+    # whose state is "outside". Asserted rather than handled -- an earlier version of this function
+    # rendered a message for that case, which became unreachable once the source was guarded, and a
+    # tripwire that prints instead of failing is the check-that-cannot-fail shape (review, 2026-12-16).
+    assert all(np.isfinite(e["steps"]) for e in ch["extrapolated"]), \
+        "extrapolation record with a non-finite distance: checks() should not produce one"
+    s = []
+    if not ch["extrapolated"]:
+        s.append("  placement inside every regime's replayed grid")
+
+    else:
+        s.append("  EXTRAPOLATED: " + "; ".join(
+            f"{e['regime']} (w {e['weight']:.2f}, {e['steps']:.2f} grid steps out)" for e in ch["extrapolated"])
+            + ("  <-- MEASURE THE POINT BEFORE PUBLISHING (GOALS 0a8c77a7)" if ch["measure_point"]
+               else "  (within half a step, or a light regime)"))
+    s.append("  newly-over-4 gate, per group (* binds; the binding group is the lowest placement, so"
+             " structurally furthest from its dial top):")
+    for g in ch["groups"]:
+        s.append(f"      {g['group']:15s}{'*' if g['binding'] else ' '} x {g['x']:+.3f}, "
+                 f"{g['steps_below_top']:5.2f} steps below the dial top, newly >4 % {g['newly4']:4.2f}, "
+                 f"near-bar {g['near_bar']:4.2f} % of group weight"
+                 + ("   [gate read AT THE DIAL EDGE, not at this placement]" if g.get("at_edge") else ""))
+    if ch["gate_at_risk"]:
+        s.append("    <-- BINDING GROUP NEAR ITS DIAL TOP: the scoring convention can move this setting")
+    elif ch["near_top"]:
+        s.append(f"    (near the dial top but not binding, so it cannot move the setting: "
+                 f"{', '.join(ch['near_top'])})")
+    return "\n".join(s)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--stats", action="append", required=True, help="stats dir of JSON or a pickled DataFrame; repeatable")
+    ap.add_argument("--weights", required=True, help="CSV with alias and a weight column")
+    ap.add_argument("--weight-col", default="weight_cal_dev")
+    ap.add_argument("--announce", required=True, help="CSV with alias, announced_share")
+    ap.add_argument("--arm", action="append", required=True, help="tag:kind, kind n | n3 | g | d")
+    ap.add_argument("--current", default="pure", help="current-Loop arm tag (at n100)")
+    ap.add_argument("--bind", default="goals", choices=("goals", "stress"))
+    ap.add_argument("--compare", action="append", default=[], help="A:B (B may be 'current'), stress case")
+    a = ap.parse_args(argv)
+    dials = [KINDS[k](t) for t, k in (s.split(":") for s in a.arm)]
+    bed = Bed(read_stats(a.stats), pd.read_csv(a.weights).set_index("alias")[a.weight_col],
+              pd.read_csv(a.announce).set_index("alias").announced_share, dials, current=a.current)
+    print(f"{bed.N} weighted donors; stress mix " + ", ".join(
+        f"{REG_NAME[r]} {bed.w[bed.regime == r].sum() / bed.w.sum():.3f}" for r in REGS) + f"; guard groups: {a.bind}")
+    for d in dials:
+        print(format_rows(bed.rows(d.tag, a.bind)))
+    for c in a.compare:
+        A, B = c.split(":")
+        print(bed.compare(A, None if B == "current" else B, bind=a.bind))
+
+
+if __name__ == "__main__":
+    main()
