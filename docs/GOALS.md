@@ -130,7 +130,14 @@ burden condition so it can't be met by helping announcers alone.
   the 180+ band against 1.26 % of the matched reference, rising monotonically with gap length, so the
   artifact and the claimed gradient had the same shape. A uniform error would have moved every band and
   changed nothing. **So a clean monotone series is not evidence against an artifact** — the series being
-  orderly is what an enriched artifact produces too (replay, 2026-12-16, TIDEPOOL-317). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  orderly is what an enriched artifact produces too (replay, 2026-12-16, TIDEPOOL-317). **The population is part of
+  the frame too: a number from a subset, spent as a number about the whole.** A CGM-duplication screen run over the
+  alphabetically first 40 of 210 donors was reported as a pool screen and bounded the defect at one donor; screened
+  properly it is **twelve across two pools**, the densest at 1.43× the nominal reading grid. It was the second
+  instance that day from the same author, and the harder one to catch, because the screen **came with a negative
+  control** — three donors at 0 % confirming the discriminator separates — which is exactly what made it read as
+  thorough. A negative control proves the instrument works; it says nothing about who it was pointed at. **So state
+  the denominator beside the finding, and say which rows were screened** (replay, 2026-12-16). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
   insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
   insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
   have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
