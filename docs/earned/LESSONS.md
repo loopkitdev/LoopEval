@@ -460,8 +460,13 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     The strong pull holds its **increment** SD at the field's (0.99×) while its **level** CV falls to 0.80× and
     its IQR to 0.75×: it suppresses multi-hour excursion amplitude and leaves five-minute noise alone. **An
     increment-SD or steep-fall-share variance check passes it** — the measure says 0.99 and 0.98 — so the guard
-    against a variance-suppressing mechanism has to be on the **level** distribution (CV, IQR, p5), not on
-    increments. The brake moves the level spread the right way as a side benefit: SD 1.105 → 1.070, CV 1.104 →
+    against a variance-suppressing mechanism has to be on the **level** distribution, not on increments.
+    **State it as SD and IQR in mg/dL, with CV only on a level-matched body** (ice's refinement, measured on its
+    own: an arm reads CV 1.034, essentially the field's, purely because SD *and* mean are both low — 45.29 over
+    132.1 against 49.06 over 145.8 — so its SD ratio is 0.925 and its CV ratio 1.034, eleven points apart). A
+    normalized statistic divides out exactly the quantity under repair; the two agree here only because this
+    body is level-matched by construction (152.12 against 152.09), and that agreement is what makes CV look
+    universal. What a controller feels is mg/dL, not a ratio to a mean it does not know. The brake moves the level spread the right way as a side benefit: SD 1.105 → 1.070, CV 1.104 →
     1.032, IQR 1.047 → 1.016, p5 76.0 → 87.2 against the field's 85.3. And engine replay matching the field's
     spread to within 1% on every one of these is a further reason to treat it as the proxy (`lvl.py`).
 
