@@ -308,6 +308,16 @@ present already knew which object was meant. So when a claim is about to matter,
 a stranger would read. That is also the reason a cross-role fact belongs in a tracked file rather
 than in the thread that produced it (trio, 2026-12-16).
 
+**The strongest form of that stranger is a `for` loop: write the claim as something that must enumerate, and a
+membership error cannot survive.** Two of four pre-specified sensitivity cuts named a donor the cohort does not
+contain — the donor had been excluded for a header-only `decision_times.csv`, in the same message that proposed it —
+so "without sw16" was identical to the primary by construction and "without both" identical to "without sw27". **It
+was visible only when writing the scorer put the cohort list beside the cuts**; reading the registration had not shown
+it, twice, because inside a registration "without X" reads as a *decision* rather than as a claim about membership,
+and only the member list makes it a claim that can be false. **A cut, a weight, a stratum and a control are all
+specified on a population — name the population and enumerate it in the same breath as the thing you specify on it**
+(project and trio, 2026-12-16).
+
 ---
 
 ## Private site config (`PRIVATE.md`)
