@@ -138,6 +138,20 @@ how a number must be READ: a definition the reader needs ("a settings change is 
 editing session, hour-collapsed"), or a limit that bounds the claim. The reader wants the
 cohort, not the story of measuring it.
 
+**A lesson about a silent failure records the one-line check that would have caught it.**
+The recurring failure in this project is not a wrong number, it is a *key that looks like the
+key and isn't*: a join, index, sort or lookup that silently matches nothing, or matches the
+wrong thing, and returns output that reads as a good result — so nothing in the output invites
+a check. Vigilance does not fix that, because the failure's whole character is that it looks
+fine. A cheap independent disagreer does: correlating a substituted series against the column
+it was supposed to come from (0.9973 when it worked, 0.22 when it silently missed); `ls -1tr`
+against `ls -1` when a runner's order is mtime and the names are numbers; a screen's own floor
+checked against the quantity it screens for. Each is one line. **So when a lessons entry records
+one of these, it names the guard beside the defect** — which key, which check, what the passing
+and failing values looked like. The reason the family keeps recurring is less that people skip
+the check than that nobody writes down which one-line check guards which silent key (ice's
+observation, 2026-12-16, after seven instances across five authors in one day).
+
 ---
 
 ## Private site config (`PRIVATE.md`)
