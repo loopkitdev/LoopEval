@@ -123,7 +123,14 @@ burden condition so it can't be met by helping announcers alone.
   state the resolution and population it was calibrated on. The habit generalizes past measurement —
   when a defect shows up in a component's output, check its input before naming the component (the
   duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
-  engine term). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
+  engine term). **And checking the input is not sufficient, because an input error can *manufacture* a
+  gradient.** The pilot residual table was wrong twice for two unrelated reasons — the v32 export, then
+  an unfloored forecast comparison — and both times the shape looked like an engine finding. The second
+  was worse than a confounder: it was **shaped like the finding**, touching 14.07 % of post-gap cycles in
+  the 180+ band against 1.26 % of the matched reference, rising monotonically with gap length, so the
+  artifact and the claimed gradient had the same shape. A uniform error would have moved every band and
+  changed nothing. **So a clean monotone series is not evidence against an artifact** — the series being
+  orderly is what an enriched artifact produces too (replay, 2026-12-16, TIDEPOOL-317). **And it reaches the prose, not only the figures:** C17 carried "the loss grows with
   insulin need" beside a table of TIR confidence intervals, where it reads as a TIR claim — true of the
   insulin shortfall (−9.2 U/day at ×1.0, −11.8 at ×1.2) and false of TIR, whose gap is flat. It would
   have passed any check asking *is this sentence true?* and failed one asking *true of what?* — and that
