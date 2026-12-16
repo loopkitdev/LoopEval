@@ -48,6 +48,11 @@ On the raw grid ΔTIR increases monotonically with the candidate's scale; on the
 and the best arm changes — ad_s090 on one grid, ad_s110 on the other. **The two grids disagree about which
 setting is best, not merely by how much.**
 
+**A confound that changes a ranking is categorically worse than one that changes a magnitude**, because
+rankings are what this project outputs: which candidate, which setting, which operating point. A magnitude
+error makes a number wrong. A ranking error makes the *decision* wrong while every number on the page still
+looks reasonable.
+
 So the consequence is stronger than "don't quote a cadence number": **no cadence correction can be applied
 to a sweep at all.** A nuisance offset can be corrected for; an interaction cannot, because any single
 correction factor is right at one point of the dial and wrong everywhere else. A scored comparison is run
