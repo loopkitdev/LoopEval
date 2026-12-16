@@ -5485,3 +5485,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     The useful general form: **two of the three candidate axes - amplitude and rate - were ruled out by measurements
     from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
     printed and read four hours earlier without seeing what the first three numbers meant.
+
+300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
+    the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
+    aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
+    field series and for each generated run, then averages `I[e:e+N]` from that index. So the kernel is a difference of
+    two conditional averages over **differently-timed event sets**, not a paired difference on shared events.
+
+    **At step 0 neither body has responded to anything** - the step is the first sample below 70, the trigger itself.
+    Any difference there is how each body *arrived* at the threshold: the field falls through 70 with ICE 23.4 mg/dL/h
+    below the generator's, i.e. harder. That is a real and interesting fact about onset dynamics, and it is **not a
+    response**, yet the kernel adds it to `bgice` as one, where it subtracts 23.4 mg/dL/h at exactly the moment the
+    episode begins. A response term cannot precede its own trigger.
+
+    So the latency earned's body shows has a component that is **not a fitting choice about timing but a category
+    error at the first coefficient**: the term spends its opening step pushing glucose down because the two bodies
+    enter lows differently. Before any front-loading experiment, the fit should anchor step 0 at zero and the onset
+    difference should be measured as what it is - an onset property, which belongs with the meal and trajectory work
+    rather than inside the defense.
+
+    **The check that would have caught it, and it is the same shape as the others:** a response kernel indexed from
+    its own trigger must be zero at the trigger. One line, `assert abs(k[0]) < eps`, on any fitted response term.
+    Nothing in the printed curve invites it - `-23.4, 11.5, 17.1, 25.1, 36.8` reads as a plausible ramp with a dip at
+    the start, and I read it four hours ago and quoted its peak without asking what its first value meant.
+
+    Three asymmetric-term claims this week have now resolved to the same root: `ge_sg` already zero, `near_low_bgice`
+    absent from the checkpoint, and this - **a coefficient whose value came from the alignment rather than the
+    physiology.** The common guard is to read the term out of the artifact and check it against what the term is
+    supposed to mean, before building a switch, an arm or a ladder on it.
