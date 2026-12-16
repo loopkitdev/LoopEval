@@ -4723,3 +4723,49 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     One figure to carry into 322 from the same table: the generator takes **62 min to come back to 90 mg/dL against
     the field's 49**. That is the inherited-rescue signature if anything is - a low nobody ends - and it is the part
     of the duration component that 322's matched split is built to price.
+
+282. **Job 798's answer (2026-12-16): mu's drawn background is not what causes the excess lows - and the control arm
+    is not the field.** The 2x2 of LESSONS 279 ran on 340 pre-edit windows, 274 people, trainings 0 and 1, with the
+    engine's replay of the measured ICE as the anchor. Person-weighted, on the field's clean mask (training 0; t<70,
+    t<54 in percent):
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.50 | 2.92 | 0.45 | 145.9 | 3.67 |
+    | replay anchor (measured ICE through the engine) | 71.71 | 3.23 | 0.88 | 150.0 | 4.07 |
+    | arm C, field background, gain 1.0 | 65.35 | 12.52 | 7.17 | 136.5 | 12.06 |
+    | arm C, field background, gain 1.25 | 69.52 | 9.43 | 5.30 | 138.3 | 12.32 |
+    | arm G, mu's background, gain 1.0 | 75.29 | 7.53 | 3.25 | 132.1 | 9.24 |
+    | arm G, mu's background, gain 1.25 | 76.93 | 6.11 | 2.84 | 135.5 | 9.75 |
+
+    **The anchor passes:** replaying the measured ICE through the engine lands within 2.8 TIR points and +0.33 t<70
+    of the field on these windows. The harness is faithful and the generator is judged against it, as the goal says.
+
+    **The registered read, and it is the one that fires.** Arm G does not keep the lows - it has *fewer* than arm C at
+    both gains and both trainings (training 1: 6.65 against 9.99 at gain 1.0, 5.94 against 8.33 at 1.25; the
+    difference is paired within training and window). So **the shape mu draws is not enough to cause the excess lows**
+    in field states, and by LESSONS 279's own registration the cause is the rollout's fed-back history - the
+    exposure-bias case, where the model's own drift takes it out of the states it was fit on. The one-step fit is not
+    where this fix goes.
+
+    **But the control arm is a long way from the field, which bounds how far that travels.** Arm C is the *field's own
+    measured background*, substituted into the plant, and it reads t<70 12.52 against the engine's 3.23 on the same
+    ICE and the same windows - **+9.3 points from the substitution path alone, with no generated background anywhere
+    in it**. The low-side anatomy says what that path does: of arm C's +6.3 t<54 over the anchor, essentially all is
+    in episodes displaced from every field sub-54 low (+6.90 displaced against +0.21 rescue-present, where the field
+    is 0.45 / 0.00); it reproduces **1.6 of the field's 5.5 sub-54 episodes and invents 23.8**; episodes run 34 min
+    against the field's 11; and inside the rescue-present class the nadir is **38 against the field's 48 mg/dL**.
+    That is the signature of a low nobody ends and nothing arrests - which is what `PLANT_REAL_MEALS` buys, since it
+    freezes the person's behavior and `ge_sg` is 0 in these checkpoints, so neither the person nor glucose
+    effectiveness answers the arm's own glucose. Both arms carry that handicap equally, so the G-against-C comparison
+    stands; what does not stand is reading any arm's *level* as the field's.
+
+    **Gain, at scale.** Patient insulin gain 1.25 ramped produces fewer lows than gain 1.0 under both backgrounds
+    (arm C 12.52 -> 9.43, arm G 7.53 -> 6.11), confirming the one-window smoke's direction on 340 windows: a stronger
+    gain lets the controller clear a high with less insulin and leaves less of it to overshoot with.
+
+    **Design lesson for the next one.** Two successive plans for this question have failed on the same root - a
+    substitution that carries the field's ICE *values* without the field's *dynamics*. The frozen replay was a null
+    test; the background substitution is a valid contrast in an invalid regime. A third attempt has to keep the
+    person's response live (no `PLANT_REAL_MEALS`) or give the plant a counter-regulation floor, so the arm can end
+    its own lows the way both the field and the engine's replay can.
