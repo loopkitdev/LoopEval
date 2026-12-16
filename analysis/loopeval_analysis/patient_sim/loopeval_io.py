@@ -43,17 +43,26 @@ BURN_H = 6.0            # LoopEval's default counterfactual burn-in; the first p
 EXPORT_MARGIN_MIN = 120
 
 
-def _override_windows(world: World) -> list:
-    """The person's planned Temporary Overrides in the export's therapy-timeline form. LoopEval applies each one
-    only from its start (InputWindowBuilder's causal gate), so a planned future override never leaks backward."""
+def _clipped_overrides(world: World) -> list:
+    """The person's planned Temporary Overrides, each clipped at the next one's start: a new override REPLACES the
+    running one, as in Loop (the engine's active() otherwise keeps the earlier-starting window until it ends)."""
     out = []
     ws = sorted(world.beh.overrides, key=lambda w: w["start"])
     for i, w in enumerate(ws):
-        # a new override REPLACES the running one, as in Loop: clip each window at the next one's start (the engine's
-        # active() otherwise keeps the earlier-starting window until it ends)
         if i + 1 < len(ws) and ws[i + 1]["start"] < w["end"]:
             w = dict(w, end=ws[i + 1]["start"])
         if w["end"] <= 0 or w["end"] <= w["start"]: continue
+        out.append(w)
+    return out
+
+
+def _override_windows(world: World, burn_end: float) -> list:
+    """The planned Temporary Overrides that START inside the exported history, in therapy-timeline form. Later ones are
+    sent by the plant at their start (`World.plant_overrides`): written into the timeline, a future override reached
+    LoopEval's mid-absorption-ISF path up to 4.5 h before its start (L 832), though the causal gate holds for class 1."""
+    out = []
+    for w in _clipped_overrides(world):
+        if w["start"] >= burn_end: continue
         d = dict(start=ts(max(0.0, w["start"])), end=ts(w["end"]), indefinite=False)
         if abs(w["factor"] - 1.0) > 1e-6: d["factor"] = float(w["factor"])
         if "lo" in w: d.update(targetLo=float(w["lo"]), targetHi=float(w["hi"]))
@@ -121,7 +130,7 @@ def export(world: World, out: Path, days: int, burn_end: float):
               carbRatio=seg_eras("cr", st["cr"]), target=tgt,
               rawBasal=seg_eras("basal", st["basal_uh"]), rawSensitivity=seg_eras("isf", st["isf"]),
               rawCarbRatio=seg_eras("cr", st["cr"]), rawTarget=tgt,
-              overrideWindows=_override_windows(world), scheduleShifts=[], suspendThreshold=st["suspend"], maxBolus=st["max_bolus"],
+              overrideWindows=_override_windows(world, burn_end), scheduleShifts=[], suspendThreshold=st["suspend"], maxBolus=st["max_bolus"],
               maxBasalRate=st["max_basal"], maxBolusTimeline=seg(st["max_bolus"]),
               maxBasalRateTimeline=seg(st["max_basal"]), suspendThresholdTimeline=seg(st["suspend"]),
               insulinType=itype)
@@ -146,6 +155,9 @@ def serve(person_dir: Path):
     meta = json.load(open(person_dir / "meta.json"))
     person = pickle.load(open(person_dir / "person.pkl", "rb"))
     world = World(person, meta["days"], enable=meta.get("enable"))
+    for w in _clipped_overrides(world):          # planned overrides after the exported history: sent at their start
+        if w["start"] >= meta["burn_end"]:
+            world.plant_overrides.setdefault(math.ceil(w["start"]), []).append(w)
     started = False
     out = sys.stdout
     for line in sys.stdin:
@@ -171,6 +183,7 @@ def save_truth(world: World, path: Path):
                      illness=world.mods.ill, sensor_log=None, received=world.received,
                      person=world.person.name, fat_log=world.fat_log, fat_rho=world.fat_rho,
                      metmax=float(world.beh_traits.metmax),
+                     loop_iob=world.loop_iob, s1=getattr(world, "s1", None),
                      state=None if world.state_log is None else pd.DataFrame(world.state_log, columns=STATE_COLS)),
                 open(path, "wb"))
 

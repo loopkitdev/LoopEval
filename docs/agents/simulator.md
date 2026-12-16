@@ -5,6 +5,9 @@
 Building and maintaining the evaluator itself — the simulator, the dosing adapters, the CLI
 and the Python analysis package — rather than drawing conclusions with it.
 
+**Owner: agent `loopeval-replay`** (Pete, 2026-12-06). It took over from `loopeval`, which moved to the project
+role. The state at handover is in `docs/handoffs/2026-12-06-replay-simulator-handoff.md`.
+
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md**: a change to the engine
 is only correct if replay fidelity and the identity checks still hold, so those are the
 acceptance criteria for this role's work.

@@ -27,6 +27,7 @@ struct LoopAdapter: DosingEngine {
             timeBasedAFScale: req.timeBasedAFScale,
             lastAutoBolusAt: req.lastAutoBolusAt
         )
+        let gr2 = req.config.sigmaBandK > 0 || req.config.runwayFraction > 0 || req.config.postlowRcRiseScale != 1.0
         return EngineStepResult(
             dose: r.dose,
             bolus: r.bolus,
@@ -34,7 +35,11 @@ struct LoopAdapter: DosingEngine {
             prediction: r.prediction,
             manualBolusRec: r.manualBolusRec,
             tempAction: r.tempAction,
-            algorithmInputFixture: r.fixture
+            algorithmInputFixture: r.fixture,
+            // gr2 diagnostics only when a gr2 part is configured: nan elsewhere, so traces without gr2 don't change.
+            runwayShift: gr2 ? r.runwayShift : .nan,
+            postlowRiseCut: gr2 ? (r.postlowRiseCut ? 1 : 0) : .nan,
+            bandDepth: gr2 ? r.bandDepth : .nan
         )
     }
 }

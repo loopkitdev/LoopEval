@@ -30,7 +30,7 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | Role | Overlay | Job |
 |---|---|---|
 | frontier | `docs/agents/frontier.md` | Does a candidate change actually help? Lift, scoring, the ledger. |
-| simulator | `docs/agents/simulator.md` | Building LoopEval itself — engine, adapters, CLI, analysis package. |
+| simulator | `docs/agents/simulator.md` | The replay simulator, owned by agent `loopeval-replay`: engine, dosing adapters, CLI, analysis package, replay fidelity and the ETL fixes that divergences lead to. |
 | eda | `docs/agents/eda.md` | Observational analysis of the data; the live distribution study. |
 | scenarios | `docs/agents/scenarios.md` | Synthetic scenarios: hand-built cycles with no donor record behind them. Overlay still a placeholder. |
 | research | `docs/agents/research.md` | Literature review: how the field builds and evaluates AID algorithms, set against our work; proposes new paths. |
@@ -39,7 +39,9 @@ for that checkout (copy `ROLE.example.md`, exactly like `PRIVATE.md`).
 | trio | `docs/agents/trio.md` | Trio (oref) under LoopEval: oref fidelity on Trio donors, and Loop vs Trio on the same people. |
 | myloop | `docs/agents/myloop.md` | CamAPS FX (Cambridge adaptive MPC, mylife myLoop) as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged on closed-loop outcomes against LoopAlgorithm. |
+| earned | `docs/agents/earned.md` | Earned complexity: the simplest body model and dosing function that reproduce outcomes, each mechanism added only when a decision-relevant statistic fails. |
 | review | `docs/agents/review.md` | Independent check of the other roles' results before they reach Pete: claims, statistics, reproducibility, and faithful replay; finds what to simplify, merge or remove. |
+| project | `docs/agents/project.md` | The project as a whole: keeps the roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to Pete. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role self-checks against; run independently by review. |
 
 **Keep to your own overlay.** One file, one owner: roles never edit each other's overlay, so
@@ -63,6 +65,27 @@ others need — a new analysis module, a CLI flag, a fix in shared code — publ
 the current `main`. If it refuses, `main` moved while you worked — merge it again and retry.
 The invariant it buys is that `main` is a strict superset of every role branch, which is what
 makes "pick it up on the next merge" mean anything.
+
+**What `--ff-only` does *not* catch: carrying someone else's file back a version.** A branch
+that merged `main` an hour ago, then fast-forwards, publishes its hour-old copy of every file
+it didn't touch. `--ff-only` succeeds precisely then, because the stale content is on top. So
+check what you are actually about to publish, not just that the merge is clean:
+
+```bash
+git fetch origin && git merge origin/main      # in your own worktree
+git diff origin/main HEAD --stat               # every file listed must be one you own
+```
+
+Read that `--stat` twice: every file listed must be one you own, **and nothing may be listed
+that you did not deliberately change**. A submodule pointer swept in by `git commit -a` appears
+only as `LoopAlgorithm | 2 +-`, and a deletion of someone else's new code appears as a line
+count beside a file you do own — both pass a casual reading of the first test and fail the
+second.
+
+Found the honest way, by review, three times in one day (2026-12-15): a stale merge that would
+have reverted a GOALS edit made an hour earlier, a `commit -a` that swept a dirty submodule
+pointer, and a stale merge that would have deleted 38 lines of `scoring.py` landed while review
+was writing the standard describing them.
 
 **Who approves a publish (Pete, 2026-12-05).** A role publishes its own work to LoopEval's
 `main` without waiting for Pete (board review mode self_approve). It still writes the exact
@@ -114,6 +137,20 @@ the lessons file and the commit log are for. Method earns a place only where it 
 how a number must be READ: a definition the reader needs ("a settings change is an
 editing session, hour-collapsed"), or a limit that bounds the claim. The reader wants the
 cohort, not the story of measuring it.
+
+**A lesson about a silent failure records the one-line check that would have caught it.**
+The recurring failure in this project is not a wrong number, it is a *key that looks like the
+key and isn't*: a join, index, sort or lookup that silently matches nothing, or matches the
+wrong thing, and returns output that reads as a good result — so nothing in the output invites
+a check. Vigilance does not fix that, because the failure's whole character is that it looks
+fine. A cheap independent disagreer does: correlating a substituted series against the column
+it was supposed to come from (0.9973 when it worked, 0.22 when it silently missed); `ls -1tr`
+against `ls -1` when a runner's order is mtime and the names are numbers; a screen's own floor
+checked against the quantity it screens for. Each is one line. **So when a lessons entry records
+one of these, it names the guard beside the defect** — which key, which check, what the passing
+and failing values looked like. The reason the family keeps recurring is less that people skip
+the check than that nobody writes down which one-line check guards which silent key (ice's
+observation, 2026-12-16, after seven instances across five authors in one day).
 
 ---
 
@@ -232,10 +269,58 @@ disturbances.
 - Compression lows / the CGM 40-floor inflate absolute t<54 (common-mode: deltas and
   rankings hold, absolutes are overstated). The counter isn't floored at 40, so its lows
   can read deeper than the field trace during a floored event.
-- `insulin_hole` / oracle metrics use **future** data — evaluation upper-bounds only,
+- Oracle metrics (anything computed from **future** data) are evaluation upper bounds only,
   never deployable signals.
 - Single-window wins frequently disappear on the full date range; re-run wide before
   believing anything.
+- **A stored stat can outlive the code that made it.** Two runs in 2026-12 could not be
+  reproduced: one whose `compact.py` was modified hours after its stats were written, and one
+  whose pinned binary no longer existed on the machine. Both were discovered only when someone
+  tried to re-derive a number already quoted. So for any run whose numbers you expect to quote
+  again: keep the pinned binary (or the commit and the build recipe that yields it), and let the
+  stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
+  the mask policy, source file and sha256 per donor; do the same for anything else a reader would
+  otherwise have to reverse-engineer.
+- **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
+  `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
+  decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
+  from `--nightscout-url` to an export — to pick up its `low_response_trigger.json`, say — also
+  moves the replay off the CGM cadence onto the recorded one. On a Nightscout-path export that
+  grid steps **two or three times per bolusing cycle, 1–5 s apart**: the decision, the enact
+  write, and the post-dose residual. The residual is the `devicestatus` trap above reaching the
+  *cadence* rather than a dose comparison, and it is concentrated on exactly the cycles that
+  dose (ns3, 2026-12: 44 % of steps in the recent era are a repeat of the cycle before, against
+  17 % over the whole export). The general form is the one to carry: **a fix to one input can
+  move a different input**, and the move is attributed to the candidate unless an arm on the
+  uncorrected grid is run beside it.
+- **A guard whose condition can't be evaluated passes silently.** The throttle idiom
+  `while (( $(jobs -r | wc -l) >= PAR )); do wait -n; done` does nothing in a **non-interactive**
+  zsh, where `jobs -r` reports no jobs: every arm launches at once. It was copied between run
+  scripts and broke the workmac concurrency cap (18 at once against a cap of 14), and it was
+  caught from `ps` rather than from the script, because a throttle that never fires looks exactly
+  like a throttle. Use `xargs -P N` for parallelism in a script instead. The general form is the
+  same as "make the empty case a recorded value, not a `continue`": if a guard can read as "no
+  work to wait for" when it means "I can't tell", it will.
+- **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
+  *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
+  stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
+  floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
+  anything else is not evidence. Before carrying a screen to a second data path, check that the
+  path can express the quantity.
+- **A glucose value is not an identifier across streams.** The same physical reading reaches Loop's
+  own record and the HealthKit/`other`-source record through different roundings: the gap between a
+  reading's value and its nearest-in-time anchor's value has a median of **0.02 mg/dL on one pilot
+  donor and 0.98 on another**, with only 24–32 % of readings inside the observed quantization. So
+  matching a reading to its anchor *by value* does not identify it — recovering the matches needs a
+  tolerance (1 mg/dL recovers 97 % on one donor and 54–66 % elsewhere), which is a hand-picked
+  constant moved from the time axis to the value axis. The other end fails too: values recur, up to
+  **897 times** in one donor's 126-day record, so "nearest in time among value-equal candidates" is
+  not window-free — with hundreds of equal candidates, nearest-in-time does all the work and the
+  window returns as the thing choosing between them, worst where glucose is flattest (32.9 % of ties
+  change the verdict on flat overnight data, against 25.5 % in the most variable tercile). Measured
+  while trying to replace `ANCHOR_MATCH_MS` (replay, 2026-12-16, TIDEPOOL-317); the conclusion is
+  **value-identification rules are ruled out as a family**, not one variant, so the constant is
+  carried in the open with its measurement rather than replaced.
 
 ## Repo map
 

@@ -74,6 +74,40 @@ The tools are in `~/.loop-eval/sbq/` on workmac (outside the repo; they hold the
   Evidence: trio, `runs/2026-12-02-trio-af/rounding`.
 - **Write output to files only.** The box ships its system journal to Tidepool's log service. Never run a job as
   a systemd service, and never log donor identifiers anywhere the journal can see.
+- **Pick `NN` from `jobq/meta/`, never from the live queue** (added 2026-12-16). `submit.sh` takes the number from
+  you; `meta/` is the only complete record of which numbers have been handed out. `pending/` and `running/` show
+  live jobs only, so a number goes invisible the moment its job finishes or fails, and the next role picks it
+  again. Two jobs sharing a number share a log file name and the second clobbers the first — which is how the
+  failure diagnostic for `793_frontier_c75_rep` was lost (frontier's job and simulator's `793_replay_rescore304_ids`,
+  34 minutes apart on 2026-12-15, both logs 0 bytes). `submit.sh` now refuses a number already used by a different
+  job name and names the next free one; resubmitting the same name is a retry and still works. `status.sh` still
+  shows the live queue — it is the right tool for *when the box frees up* and the wrong one for *which number is free*.
+  `submit.sh` also now **refuses rather than recording `owner: unknown`**: it reads the owner from the `ROLE.md` of the
+  checkout you invoke it from, so submitting from `~/.loop-eval/sbq` (no checkout) used to attribute the job to nobody.
+  Submit from your role's checkout, or pass `OWNER=<role>`. An unattributed job on shared compute is the thing the
+  owner field exists to prevent — nobody to ask for an estimate, and nobody to ask before killing it.
+- **Judge a job's progress from the process table, not from completed work** (added 2026-12-16). A count of
+  finished units per arm **cannot see a unit that never finishes**, so it understates the slowest arm by
+  construction and reads as even right up until you look at what is actually running. On 2026-12-16 a broad sweep
+  ran at 370 replays/h against 4,011/h for the same bed the day before; completed-stats-per-arm looked even
+  (~322 each, slowest ~280) and the process table showed six engines alive with **four hours each on the clock**,
+  every one of them the same five arm-points. The guard is one line — `ps -eo etime,args --sort=-etime` beside the
+  completion count — and the two disagreeing is the finding. Give any arm that can run unbounded its own job with a
+  per-replay timeout, so one pathological replay cannot hold a slot hostage. **Which sweeps can develop this at all:**
+  the cost spread lives in parameters that change *which controller runs or how hard it works* (oref-vs-Loop, a needs
+  multiplier on top of it), not in parameters that change *what it is fed* — a sweep varying only inputs, gains or
+  source files is homogeneous by construction and cannot starve itself (ice, 2026-12-16; its own sweep measured at a
+  10× replay-arm-to-model-arm spread with four homogeneous model arms, against 150× in the mixed sweep).
+- **Price a mixed sweep before you queue it: one timed replay per arm-point, not an estimate scaled from the last
+  job.** A sweep whose arm-points differ in engine cost cannot be sized from the previous job's throughput, however
+  recently that job ran on the same bed — throughput is a property of the arms, not of the box or the pool. Time one
+  replay at each arm-point first and sum; ten minutes of measurement prices the job honestly. The failure this
+  prevents: C75's broad sweep (job 796) was estimated at 14 h from job 792's measured 4,011 replays/h on the same bed
+  half an hour earlier, which was sound arithmetic over the wrong unit. Five of its twenty-one arm-points were oref,
+  costing 10–15× the Loop arms at the bottom of the oref dial and hours each at the top; the job ran at 370/h and was
+  stopped at 9.8 % after a day. **A per-arm cost is not an estimate you can inherit.** (algo, 2026-12-16. Read this
+  as the pair it is with the process-table guard above: the process table tells you a job is sick, the per-arm
+  pricing stops you queueing a sick one.)
 - Aliases only, as everywhere.
 
 ## What was measured

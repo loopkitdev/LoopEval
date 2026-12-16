@@ -113,7 +113,7 @@ Every cleared system ended up with roughly the same set of features:
 | UAM / early-rise / ICE-boost (C05–C07), primer (myloop E6) | Meal detection: 25–40 min delay, ~88% sensitivity, median precision 93%, false positives reported at about 0.05–1 a day (Ibrahim 2026); GRID fixed bolus; UVA Bolus Priming System; oref1 UAM | Trials: about +5 to +11 pp post-meal, none significant, no 24-h gain (DCLP6, Bolus Priming System, OHSU detector). Our results match: the bounded primer beat the dial in replay, not on the generator |
 | Circadian needs C12, daily-habit C39 | Hinshaw 2013: no population diurnal ISF pattern; individual patterns noisy. Meal anticipation (Corbett 2022 in silico: +3 pp alone, roughly additive with priming; DCLP6 clinical: not significant, no added lows) | Our C12 failure is expected from physiology. C39 (habit) neutral matches DCLP6 |
 | Learned forecaster C19, oracle O1 | **Lee et al. 2024 IEEE TBME**: LSTM beat Loop's forecaster on RMSE but lost in closed loop (77% vs 86% TIR in silico, both inside the authors' controller) because carbs and insulin are confounded in observational data. GlucoBench: deep models not uniformly better out of distribution | Strong independent confirmation of our "R² ≳ 0.7 or it hurts" bar and of judging forecasters only by closed-loop counterfactual. It also suggests why C19 per-patient GBM underperformed (§5G) |
-| Slow RC C38, autosens C14 | oref autosens/autotune/dynamic ISF: community-only, no controlled data; Trio docs: "no empirical data analysis to support Sigmoid" | Measured: slow RC is mostly an automatic settings correction (+0.39 tailored, about +0.2 on gr2); shipped off by default |
+| Slow RC C38, glucose-level ISF C14 | oref autosens/autotune/dynamic ISF: community-only, no controlled data; Trio docs: "no empirical data analysis to support Sigmoid" | Measured: slow RC is mostly an automatic settings correction (+0.39 tailored, about +0.2 on gr2); shipped off by default |
 | Loop and Learn ports C36/C37; GBAF C03; IRC C02 | Shipped "Algorithm Experiments" and customizations backed by n-of-1 data and "people like it" | We have **feature-level evidence nobody else has**: GBAF is a slider; IRC is a hotter dial; Basal Lock adds lows; the Negative Insulin Damper gives the largest single lows reduction |
 | oref as engine (C17) | Loop vs oref head-to-head on the same subjects: one pig study (Lal 2021, AAPS 58% vs Loop 35% TIR, unannounced meals); FINESSE planned (Loop vs Loop + GBPA + IRC vs iAPS + autoISF), no results | Measured in the natural regime: oref behind at equal lows (§5F). The no-entry comparison is open |
 
@@ -237,7 +237,7 @@ Venues: JDST or DT&T for (1) and (2); a short methods note could pair with GluPr
 ### I. Multi-day shifts in insulin need: the menstrual cycle
 
 The one multi-day change in insulin need that is both well documented and recurrent. It is also the subgroup where
-our cohort-wide nulls for slow adaptation (C14 autosens, C38 slow RC, the lookback study) may not hold.
+our cohort-wide nulls for slow adaptation (C14 glucose-level ISF, C38 slow RC, the lookback study) may not hold.
 
 **What the literature establishes** [pub]:
 

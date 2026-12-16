@@ -999,6 +999,32 @@ glucose, not the story of how it was measured. Therefore:
       (low ≥ 70, no reading < 70 in the 45 min before it). Ask where the number would come from
       at the decision, and whether a controller could compute it live.
 
+57. **A low rate observed under today's dosing says nothing about the margin for more insulin**
+    (2026-12-05, item 5, scored by algo in job 592). The item-5 gate (>= 60 min above 180, not falling)
+    picked high-start meals that went low LEAST often in the field (11-15% at 2-5 h) and were short a
+    mean 1 U at the scheduled ISF, so I called it the safest pool for added insulin. In closed-loop
+    replay it is the opposite: +0.27 U in the first 2 h (c13) raised t<70 2-5 h after by +3.6 to +4.1
+    points and the share of meals with any low by 8-9 points, against +0.6 to +1.4 outside the gate.
+    The person's own bolus is about enough there. Two reasons the observational numbers misled:
+    a low rate is the outcome of the dose people actually chose, not the slope of lows against dose;
+    and "shortfall = (g at +2 h - 180) / ISF" assumes glucose would not have turned by itself, which
+    on these meals it mostly does. **Never hand frontier an observed low rate as a safety margin or a
+    glucose excess as an insulin deficit; give them as cells to score, and say only replay prices a
+    dose.**
+
+58. **Quiet-hours time-zone inference is wrong by an hour or more for most donors** (2026-12-07,
+    caught by loopeval). `dists.infer_utc_offset` places the quietest 6 h at 02:00 local. Against
+    M1's `utcOffsetMin` (from Tidepool's per-record time zone, carried in the ice steps table's
+    local `hour`; it matches `scheduleTimeZoneIdentifier` on all 197 donors that have one) it was
+    exact for **17%** of broad-bed donors and within 1 h for 55%, mostly 1-2 h too far east. Every
+    panel's `tod_min`/`dow` carried it. The broad bed now reads `broad_bed/utc_offsets.csv`
+    (`broad_panels.py --offsets-from / --retime`; `panel.attrs["tz_source"]`). Rankings and shares
+    survived (item 4 moved <= 0.2 pts, the unannounced night share 0.32 -> 0.31), but the hour
+    profile of high-start meals moved by up to 14 points in one hour. The 159-person cohort still
+    uses the inference: 56 of its donors can be matched to an M1 offset (exact for 16% of them);
+    the rest need a re-export that keeps the time zone. **Treat any clock-hour finding on the
+    cohort as +-2 h, and never trust an inferred offset where a recorded one exists.**
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
