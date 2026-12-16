@@ -6512,20 +6512,25 @@ lows on people who are already running B?** Reported per person, never pooled.
   - **g033's −10.16 is entirely on the high side**: time above 180 is **13.31 % against the field's 2.87 %**, mean
     glucose 133 against 119, and 1.78 % above 250 where the field has none. The candidate under-doses that person
     badly, at equal lows.
-  - **The loss tracks basal share of TDD, and that gradient holds on 1053 people — it is the most useful thing in
-    this run.** Across the placed testers the loss tracked basal share (29.5 % and 36.0 % for the two largest losses;
-    57.8 % and 66.9 % for the two smallest) better than prior control. Rather than re-run four people, the same axis
-    was taken to the broad bed's own per-donor deltas, where the arms already existed: **median ΔTIR runs −0.23 →
-    +0.16 → +0.85 → +2.19 → +3.92 from the lowest basal-share quintile to the highest, and the share losing more than
-    2 TIR falls 27 % → 25 % → 22 % → 17 % → 9 %** (Spearman +0.249, n = 1053). The four testers sit on that gradient.
-    - **It is not the control gradient in disguise.** Spearman(basal share, current-Loop TIR) is **−0.159**, and the
-      share gradient survives inside **every** control tercile (+0.244 / +0.184 / +0.192). Control remains the stronger
-      single axis (−0.565) but is not actionable; this one names an input. **`basal_uh` is the median *scheduled*
-      basal**, so a person whose insulin arrives mostly as boluses reads to the candidate as a low-need person and is
-      under-dosed — g033's entirely high-side loss is the signature.
-    - **Observational, consistent with a code path, not yet a cause.** The confirming test re-derives `basal_uh` from
-      **delivered** basal, and its prediction is registered: g033's and g004's losses shrink substantially while
-      g006's and g028's barely move. If all four move together it is not this mechanism.
+  - **The loss tracks how much of the person's insulin they bolus by hand, and that gradient holds on 1053 people —
+    it is the most useful thing in this run.** `basal_uh` is `reduction.tdd.basal_hat`: the median clock-hour
+    **automatic** delivery, basal plus *automatic* boluses, with **manual boluses deliberately excluded**. So a person
+    who hand-boluses most of their insulin presents a small hourly background, and the candidate — which scales its
+    whole dose off that background — under-doses them. The two largest tester losses are the two highest manual-bolus
+    shares (**g033 70.5 %, g004 64.0 %**); the two smallest are the lowest (g006 42.2 %, g028 33.1 %).
+    - **On the broad bed's own per-donor deltas, where the arms already existed, it replicates monotonically:** median
+      ΔTIR runs **−0.23 → +0.16 → +0.85 → +2.19 → +3.92** from the lowest automatic-share quintile to the highest,
+      and the share losing more than 2 TIR falls **27 % → 25 % → 22 % → 17 % → 9 %** (Spearman +0.249, n = 1053).
+      **The finding is the tail, not the median** — Q1's median is near-neutral at −0.23, and what separates it from
+      Q5 is 27 % against 9 % losing more than 2 TIR.
+    - **It is not the control gradient in disguise.** Spearman(automatic share, current-Loop TIR) is **−0.159**, and
+      the gradient survives inside **every** control tercile (+0.244 / +0.184 / +0.192). Control remains the stronger
+      single axis (−0.565) but names only a trait; this names an input.
+    - **Observational, consistent with a code path, not yet a cause.** The confirming test raises `basal_uh` for
+      hand-bolusing people, with its prediction registered: g033's and g004's losses shrink substantially while
+      g006's and g028's barely move. **If all four move together it is not this mechanism**, and if the highest-
+      automatic-share quintile moves materially the intervention is doing something other than correcting a misread
+      background, since for those people the background already represents their delivery.
   - **The pre-registered flatness statistic fails, and the registration is what makes that reportable.** Median
     SD(weekly TIR) ratio **1.035 against the ≤0.80 bar**, below 1.00 in **2 of 5**, and the min-weekly-TIR bar passing
     in **1 of 5**; only 5 of 8 have a valid pairing within 0.25 pp of t<70 at all. ns3 read **0.469–0.712** on the same
