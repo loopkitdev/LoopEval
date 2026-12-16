@@ -58,6 +58,9 @@ STEP_H = 5 / 60
 class Body:
     def __init__(self, alias, rung, par, seed):
         self.ge = self.ge_lo = 0.0                     # pull per h above / below the person's level
+        self.low_amp = 1.0                             # the low response's amplitude, x1 = as fitted
+        if "_a" in rung:                               # scales the kernel AND its baseline compensation together,
+            rung, as_ = rung.split("_a"); self.low_amp = int(as_) / 100   # so the body's mean is preserved at any amplitude
         if "_j" in rung:                                 # extra pull only below the person's level (counter-regulation)
             rung, ks = rung.split("_j"); self.ge_lo = int(ks) / 100
         if "_k" in rung:                                 # glucose-level feedback ge per h (residual refitted at ge)
@@ -80,7 +83,7 @@ class Body:
             pm = kern["pulse_mean"]
             par["mu"] -= pm; par["q"] = [v - pm for v in par["q"]]
         if self.lowresp:
-            lm = kern["low_mean"]
+            lm = kern["low_mean"] * self.low_amp
             par["mu"] -= lm; par["q"] = [v - lm for v in par["q"]]
             par["res_phi5"] = kern["res_phi5"]; par["res_sd"] = kern["res_sd"]
             self.bg_ref = kern["bg_ref"]
@@ -97,7 +100,7 @@ class Body:
                 if rung.startswith("B3s"):                # one pooled smooth shape: gamma(k=2), peak 45 min, 3 h
                     tm = (np.arange(36) + 0.5) * 5
                     g = tm * np.exp(-tm / 45); par["up_shape"] = (g / (g.sum() * STEP_H)).tolist()
-            self.low_k = np.asarray(kern["low"]); self.low_buf = {}; self.last_low = None; self.prev_cgm = None
+            self.low_k = np.asarray(kern["low"]) * self.low_amp; self.low_buf = {}; self.last_low = None; self.prev_cgm = None
         self.alias, self.rung, self.p = alias, rung, par
         P = pd.read_csv(ROOT / "persons.csv").set_index("alias")
         self.isf = c * float(P.isf_tdd[alias])
