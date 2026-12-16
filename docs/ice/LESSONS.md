@@ -5188,3 +5188,44 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     minutes**. The queue's own metadata holds the expected duration beside the actual one, and a job finishing at a
     small fraction of its estimate has very likely done nothing. That comparison is cheaper than any of the guards
     above and it would have caught both rounds without knowing anything about pools.
+
+292. **The low kernel's exit behavior, and the +0.64 divergence statistic's missing condition (2026-12-16).** earned
+    replicated the mean-divergence statistic on a different body (+0.62 against my +0.64) and found a case the
+    AGENTS.md clause does not cover: two bodies agreeing on mean glucose to **0.03 mg/dL** with the plant still at
+    2.2x the time below 70 and 7x below 54 - a right centre and a wrong tail, where the clause's admission test
+    *passes*. Their proposed mechanism was that a kernel fitted on the mean ICE after the field's downward crossings
+    smears a depth-scaled response and so under-delivers at the nadir.
+
+    **Measured on 20,991 field crossings of 70 across 160 donors, with the kernel's own 120-min refractory: the
+    depth-scaling is not there.** Mean ICE over the following 3 h by eventual nadir - `<45` 75.8, `45-54` 81.9,
+    `54-61` 81.2, `61-70` 77.7, **corr(nadir, mean ICE) = -0.00**. The peak scales mildly and in their direction
+    (307.8 against 255.0, corr -0.19), so the effect lives in the peak and not the integral. A mean kernel is not
+    mis-specified by depth.
+
+    **What must not be compared, and I nearly did.** The kernel's peak is +39.4 mg/dL/h and its net is **+15.0 mg/dL
+    over 3 h**, against the field's ~80 mg/dL/h mean above - and those cannot be set side by side. The kernel is an
+    *increment* added to the generator's own ICE; the field number is a *level* containing EGP, carbs and insulin
+    effects together. "15 against 80" would read as a five-fold under-delivery and would be the
+    recommendation-versus-delivery error in another costume. The honest version needs the field's post-crossing
+    *excess* over a matched non-crossing baseline, which is what the kernel was fitted on.
+
+    **Two structural features are better candidates than magnitude.** The kernel goes **negative after ~65 min**
+    (-7.7 to -15.8 mg/dL/h), pulling back down late in an episode; and its **120-min refractory gives a second low
+    inside two hours no defense at all**, while in the field **37.3% of sub-70 onsets (27.8% person-weighted) fall
+    within 120 min of the previous one.** If generated lows cluster as much as the field's, a quarter or more are
+    undefended by construction - a named mechanism for "enters at the field's rate and cannot climb out", and it sits
+    in my file rather than theirs.
+
+    **The condition my own statistic was published without.** For the replay anchor, corr(|dmean|, excess t<70) is
+    **-0.05**, against +0.58 and +0.49 for the two model arms, while the anchor's *signed* correlation is -0.42. The
+    anchor mostly runs HIGHER than the field (+3.96 mean), so the absolute value mixes two directions that act
+    oppositely and the magnitude form collapses. **+0.64 is a property of arms that have actually diverged, not of
+    bodies in general**, and it should never be quoted without that condition.
+
+    **And both of earned's cases are in my data, which bounds the clause better than either alone.** Per person at
+    |dmean| < 1: the **replay anchor** (n=90) runs dTIR -0.33, dt<70 +0.22 (1.07x), dt<54 +0.13 (**1.25x**) - a
+    matched centre with an intact tail; the **field-background arm** (n=8) runs dt<70 +4.91 (2.01x), dt<54 +3.28
+    (**6.35x**) - a matched centre with a broken one. So the clause's line is about **sufficiency, not
+    impossibility**: a matched centre does not admit a low-side level and does not forbid one either, and a faithful
+    body matches both. My broken-tail cell is n=8 against the anchor's n=90, so earned's 86-donor instance leads and
+    mine corroborates.
