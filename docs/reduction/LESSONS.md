@@ -613,15 +613,23 @@ causal test — move `basal_uh`, the input the gradient is keyed to, and see whe
 - **The result.** g033, the highest hand-bolus share in the bed at 70.5 %, gets **worse** under both interventions
   (-10.16 -> -10.42). g004 is the only mover (+0.87 / +0.91 / +0.69 across the three scales) and **fails the low-side
   guard at all three** (t<70 2.12->2.17, 2.27->2.38, 2.49->2.65; t<54 up at each). Fallback improvement against manual
-  share runs **-0.26 / +0.91 / +0.03 / +0.21** from 70.5 % down to 33.1 %: **Spearman -0.40 where the mechanism predicts
-  positive.** The correction helps the automatic-heavy and hurts the top hand-boluser — the prediction mirrored.
+  share runs **-0.26 / +0.91 / +0.03 / +0.21** from 70.5 % down to 33.1 %, rank correlation -0.40.
   **An association that does not reproduce when you intervene on its own axis is a trait marker, not a lever.**
+  - **And the -0.40 is worth nothing, which I did not check before reporting it or publishing it.** The exact null over
+    the 24 orderings of four points puts **9 at -0.40 or lower, p = 0.375**; two-sided, 18 of 24 reach |0.40|. Chance
+    supplies that value more than a third of the time, so it cannot show a mirrored direction, only the absence of the
+    predicted one. Having just replaced a direction-free test with a signed one, I reported the signed number without
+    pricing it — **the fix for one half of a defect reads as a fix for the whole of it.** The verdict is unaffected
+    because it never rested on the correlation: g033 worse under both interventions, g004's guard failing 3 of 3, and
+    a +0.91 best effect against a -10.16 loss are per-person facts. One-line check: for any rank statistic on a handful
+    of people, enumerate the null — `sorted(spearmanr(r, p).statistic for p in permutations(r))` — before quoting it.
 - **A direction-free test cannot tell a prediction from its mirror image.** The registered falsifier was coded as "do the
   four directions differ?" — they do — followed by a verdict string composed before the run saying that is what the
   mechanism predicts. Both halves pass under the prediction *and* under its exact inverse. The one-line guard: **print
   the signed statistic (here Spearman against the axis the mechanism names), never a verdict composed in advance.**
   Passing value +0.249 on the bed it was found on; failing value **-0.40** on the bed it was tested on, and the canned
-  string called that a pass. This is the null-satisfying-safeguard family with the sign removed.
+  string called that a pass. It is the same family as a safeguard that the mechanism doing nothing would also pass
+  (AGENTS.md self-check 4), with the direction removed as well as the discrimination.
 - **A guard printed on one scale is a one-person statistic one object over** (lesson 39's shape). The first run printed
   levels and the guard verdict at `ad_s100` only; g004 read GUARD FAIL there, and **three of three** is a different claim
   from one of one. One-line check: assert the guard prints once per arm, not once per person.

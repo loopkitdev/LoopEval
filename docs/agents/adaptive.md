@@ -6,7 +6,7 @@ LoopAlgorithm reads more than 24 h of glucose, every dose, every carb entry and 
 schedules, and returns one number: the insulin for the next 5 minutes. This role looks for much
 simpler functions g of a small input set — the recent glucose trajectory, a long-term scale such as
 TDD, a variability measure, a little insulin state, carbs only as an optional extra — that reach the
-same or better outcomes. Mandate: Pete's brief, `ADAPTIVE-BRIEF.md` in this checkout (git-ignored).
+same or better outcomes. Mandate: the user's brief, `ADAPTIVE-BRIEF.md` in this checkout (git-ignored).
 
 Read with **AGENTS.md** (shared) and **docs/agents/verification.md**. A candidate is judged by what it
 does in closed loop, never by how closely its doses match Loop's: TIR up AND t<70 down, t<54 as the
@@ -39,10 +39,10 @@ pool, then B and C. Every result names its commit, binary, command and run dir s
 ## How a candidate plugs in
 
 LoopEval has no hook for a non-Loop controller: `DosingEngine` hosts only `LoopAdapter` and
-`OpenAPSAdapter`. Candidates run through an **external-controller adapter** (proposed to Pete
+`OpenAPSAdapter`. Candidates run through an **external-controller adapter** (proposed to the user
 2026-10-30, branch-only until he approves): each cycle the engine sends a process the candidate's own
 state and gets back a dose — the same pattern as `--external-plant`. Delivery is shaped as automatic
-boluses with the temp basal used only to withhold (Pete 2026-10-29: no basal controller).
+boluses with the temp basal used only to withhold (the user, 2026-10-29: no basal controller).
 
 ## Where the work lives
 
