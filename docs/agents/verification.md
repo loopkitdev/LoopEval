@@ -125,6 +125,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   there" is written down rather than inferred from silence. The same goes for a pre-registered
   threshold: an unreachable one (an `n` floor no band can meet) passes as a null without ever having
   been tested, so check that each bar is attainable on the data before the data arrives.
+  **A reassuring null closes a question, and closes it harder the better the surrounding work looks.**
+  The above says why a number from a measure that cannot express what it screens for is uninformative;
+  this is why it is expensive. A silent null invites a second look eventually; a null that reads as a
+  hazard excluded stops anyone looking, and the more rigorous the rest of the analysis appears, the
+  more weight that clean number carries. Four instances across four roles in one day (2026-12-16), each
+  a measure that *could not have produced a dirty number*, none of which failed: a sub-second duplicate
+  screen whose floor exceeded its signal; an increment-based variance check that a collapsing arm passes
+  at 0.99×; an exposure era that postdates what it screens for; a cell count measuring post-crossing
+  recovery while reporting on the approach. **In three of the four, the author was the person best
+  placed to know the measure's floor and read the clean number as a result anyway** (formulation ice,
+  observation earned). Knowing the floor is not the same as remembering it is the floor while reading
+  the output — which is why *record the contrast value beside the threshold* has to be a written guard
+  rather than a habit of care. The guard sits beside the number because the author's knowledge
+  demonstrably does not travel the few minutes from building a screen to reading its output. Note what
+  this clause deliberately does *not* say: that the clean number carries more weight *because* the
+  surrounding work looks rigorous. The correlation is in the instances; the causal direction is not, and
+  asserting it would be the same error the clause is about — a claim that reads as explained because the
+  sentences around it are well evidenced.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
