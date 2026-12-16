@@ -298,7 +298,14 @@ from . import cgm_streams as _cgm
 #      either row. Episodic, not a donor or era property: 46 of 1,275 donor files above 1%, and 36 donors
 #      read more than twice as high inside a scored window as over their whole record, so screen in-window
 #      (TIDEPOOL-317).
-DATA_VERSION = 41
+#  42  override windows are SUPERSEDED: two windows of DIFFERENT enactments overlapping is a state
+#      deployed Loop cannot be in (enacting an override ends the one running), and reached the file
+#      because _extend_missing_override_ends reconstructs an end that can pass the cap _overrides
+#      applied. 32 of 1,410 donors using overrides carried one, all at depth 2 (TIDEPOOL-334).
+#      Versions of ONE override still overlap by design and are untouched. The manifest also carries
+#      per-file content hashes now, so a MODIFIED export cannot pass as the one the ETL wrote.
+
+DATA_VERSION = 42
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -2391,6 +2398,51 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
             w["targetLo"] = round(d["tgt_low"] * MMOL, 1)
             w["targetHi"] = round(d["tgt_high"] * MMOL, 1)
         override_windows.append(w)
+    # Supersession, re-applied AFTER the reconstruction passes. `_overrides` already caps each
+    # enactment at the next one's start, but `_extend_missing_override_ends` then reconstructs a
+    # missing end from the pump's scheduled rates and can push it past that cap -- which is how an
+    # overlap between two DISTINCT enactments reaches the file, a state deployed Loop cannot be in
+    # (enacting an override ends the one running). Versions of ONE override are a different thing
+    # and must NOT be touched here: they deliberately span the whole override and the engine
+    # collapses them by `revisionKey`. Measured 2026-12-16 (TIDEPOOL-334): 32 of 1,410 donors using
+    # overrides carried an overlap that survived the revision collapse, all at depth 2.
+    #
+    # A window shorter than one decision cycle is dropped FIRST when it overlaps another: it cannot
+    # change any dose, and superseding by start time would otherwise let a 1-second window throw
+    # away a reconstructed hour (e035). The cut is the decision cadence rather than a tuned
+    # constant, and the observed pairs leave it in an empty band -- six pairs have a side of 1, 14
+    # or 15 s and no real window lies between 15 s and 781 s.
+    def _supersede(wins):
+        if len(wins) < 2:
+            return wins
+        def ov(w):
+            # Overlap with a DIFFERENT enactment only. Versions of one override overlap each other
+            # by design, so counting them here dropped short versions from 14 donors that were
+            # already resolving to depth 1 -- the drop rule exists for the impossible state, not
+            # for the mechanism.
+            k = w.get("revisionKey")
+            return any(x is not w and (k is None or x.get("revisionKey") != k)
+                       and x["start"] < w["end"] and w["start"] < x["end"] for x in wins)
+        keep = [w for w in wins
+                if not ((_iso_to_ms(w["end"]) - _iso_to_ms(w["start"])) < 300_000 and ov(w))]
+        keep.sort(key=lambda w: w["start"])
+        out = []
+        for i, w in enumerate(keep):
+            key = w.get("revisionKey")
+            nxt = next((x for x in keep[i + 1:]
+                        if key is None or x.get("revisionKey") != key), None)
+            if nxt is not None and nxt["start"] < w["end"]:
+                w = dict(w, end=nxt["start"])
+            if w["end"] > w["start"]:
+                out.append(w)
+        return out
+
+    n_before = len(override_windows)
+    override_windows = _supersede(override_windows)
+    if len(override_windows) != n_before:
+        print(f"{user}: superseded {n_before - len(override_windows)} override window(s) that "
+              f"overlapped a later enactment")
+
     if override_windows:
         tot_h = sum((e - s) for s, e, _ in ovs) / 3600000.0
         print(f"{user}: {len(override_windows)} override windows ({tot_h:.0f}h) — applied CAUSALLY per-decision (not baked)")

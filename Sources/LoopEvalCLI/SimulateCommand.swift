@@ -8,6 +8,7 @@
 
 import ArgumentParser
 import EvalCore
+import CryptoKit
 import Foundation
 import LoopAlgorithm
 
@@ -1113,6 +1114,37 @@ struct SimulateCommand: AsyncParsableCommand {
                 warnings.append("export data_version \(v) is older than \(validatedExportDataVersion), the oldest validated against the field -- re-export before trusting absolute outcomes")
             } else if version == nil {
                 warnings.append("export manifest has no data_version -- cannot tell which ETL fixes it carries")
+            }
+            // The DATA_VERSION gate catches a STALE export and is blind to a MODIFIED one: an
+            // export whose `therapy.json` was rewritten, with an unchanged manifest symlinked in
+            // beside it, replayed clean with an empty `provenanceWarnings` (TIDEPOOL-334). That is
+            // the stale-export failure with the modification deliberate, in the machinery built to
+            // stop it. Size and mtime cannot see it -- a build that symlinks the unchanged files
+            // carries the original's -- so this compares CONTENT.
+            //
+            // Older manifests carry no `files`, so their absence is silent: a hash check that
+            // warned on every pre-hash export would be noise, and this must stay quiet enough to
+            // be read when it does fire.
+            if let files = obj["files"] as? [String: [String: Any]] {
+                var changed: [String] = []
+                var missing: [String] = []
+                for (name, meta) in files.sorted(by: { $0.key < $1.key }) {
+                    let fileURL = dir.appendingPathComponent(name)
+                    guard let bytes = try? Data(contentsOf: fileURL) else { missing.append(name); continue }
+                    guard let want = meta["sha256"] as? String else { continue }
+                    if SHA256.hash(data: bytes).compactMap({ String(format: "%02x", $0) })
+                        .joined().prefix(want.count) != want { changed.append(name) }
+                }
+                if !changed.isEmpty {
+                    warnings.append("export file(s) CHANGED since the ETL wrote them: "
+                        + "\(changed.joined(separator: ", ")) -- the manifest's counts, flags and "
+                        + "data_version describe different bytes than this replay is reading")
+                }
+                if !missing.isEmpty {
+                    warnings.append("export file(s) in the manifest are absent: "
+                        + "\(missing.joined(separator: ", ")) -- the replay is falling back for an "
+                        + "input the export was built with")
+                }
             }
         } else {
             warnings.append("no _export_manifest.json -- this export predates version stamping and may predate the bolus-dedup fix (Loop automatic boluses replayed as manual); re-export before trusting absolute outcomes")

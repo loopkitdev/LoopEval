@@ -248,11 +248,23 @@ percentages and differenced them against the replay's genuine percentages.
 **The level convicted it and the delta would not have.** `field_loop` printed 145–268, impossible for
 a TIR, which is what prompted the check. The per-person **deltas** from the same wrong numbers were
 +15.68, −13.20, +11.03, −14.83 — an entirely ordinary-looking spread of TIR changes. A per-person
-agreement table naturally prints deltas; had it printed only those, there was nothing to notice. This
-is the **mirror of the matched-lows clause**: there the delta is the safe figure and the level
-misleads, here the level is the disagreer and the delta conceals. **So which of level and delta can
-convict a unit error is a property of the error, not a general rule, and it is worth asking which way
-round a given table sits.**
+agreement table naturally prints deltas; had it printed only those, there was nothing to notice.
+
+**This is not a new shape: it is the common-mode clause doing exactly what it says** (project's
+correction, and it is the better reading). The error was **asymmetric** — counts on the field side,
+genuine percentages on the replay side — so it was never going to cancel in the difference, and
+*"deltas are safe against common-mode error and nothing is safe against an error the arms do not hold
+in common"* already covers it. **The remedy is also already written**, in the matched-lows clause:
+*emit each arm's own levels beside every delta.* Had the per-person table done that from the first
+run, 145–268 would have been sitting in it. I had reached for "mirror of the matched-lows clause",
+which made it sound novel; it is that clause's own guard, unapplied.
+
+**The part that does generalize past units: a VARYING rescale corrupts a correlation in a way a
+constant one cannot.** `n` varies 202–288 per day, so count → percent is a per-day factor. A constant
+factor would have left `r` untouched and only broken the bias leg. Here the bias leg fails **loudly**,
+on units, and `r` fails **quietly** — and `r` is the leg that looks robust, so it is the one a reader
+trusts. **When checking whether a rescale matters, ask whether it is constant across the units being
+correlated, not merely whether it is a rescale.**
 
 **It is not a constant rescale, which is why it reaches `r` and not only the bias.** `n` varies
 202–288 per day, so count → percent is a per-day factor: the calibration leg would have been wrong
@@ -262,8 +274,10 @@ computed once, with the unit in the name.
 **Guard, and it is the cheap one: in a per-day CGM table, say in the column name whether a column is
 a count or a percentage.** `tir` is the name of a percentage everywhere else in this project.
 
-**What found it was dry-running the scorer against 8 of 78 finished arms**, three hours after learning
-*smoke-test before submitting, not after* from killing job 812. A scorer run on 8 arms costs seconds
+**The practice, which is the headline over this entry and over entry 10: a scorer run against 8 arms
+costs nothing and tells you what a scorer run against 78 would have told you two hours later.** The
+812 kill is only the occasion that taught it — *smoke-test before submitting, not after* — and this
+entry is the payoff, three hours later, on the first run where it could have paid. A scorer run on 8 arms costs seconds
 and tells you what a run on 78 would tell you two hours later. **The previously published field
 number was checked rather than assumed**: corrected per-person deltas mean **+1.14** against the
 **+1.28 [−0.39, +2.92]** reported earlier from the same CSV, the gap being the day mask — so the bug
@@ -272,3 +286,53 @@ was fresh in the scorer and had not reached the registration or any card.
 Fourth unit mismatch in the project in one day and the second in this file family, after a coverage
 screen comparing CGM **rows** against a mask's **buckets**. Both in per-day CGM tables, both counts
 meeting percentages, both failing in the direction that reports health.
+
+## 12. A search whose own filter excluded the answer reads exactly like a search that found nothing (2026-12-16)
+
+Auditing which scripts consume `per_user_day.csv` before renaming its columns, the first attempt —
+`grep -rln per_user_day ~/.loop-eval/runs/` across 605 run directories and >100 GB — timed out. The
+narrower retry, `find . -maxdepth 2 -name '*.py' -newermt 2026-10-01 | xargs grep -ln`, returned
+**nothing**, and for a moment that read as *no consumers*. Both `did.py` and `tdd.py` contain the
+string on their line 5 and 6; the `-newermt` filter excluded them.
+
+**Nothing in the output distinguishes "the filter removed the answer" from "the answer does not
+exist."** Same family as the throttle that can read as "no work to wait for" when it means "I cannot
+tell", and as the sub-second duplicate screen whose floor exceeded the quantity it screened for — a
+search is a measurement and its filters are its resolution.
+
+**Guard: put a known positive in the scan.** I caught it only because I could name two consumers and
+they were absent from the result. A scan over a corpus you cannot enumerate needs a case you know it
+must return; if it comes back without that case, the scan is broken rather than the corpus empty.
+
+**Amended an hour later by the same episode, which falsified the line I first wrote here.** I had
+concluded *"for a rename, the enumerable list beats the search — the consumers were the three I could
+name, not the three a grep found."* **Then the abandoned exhaustive grep finished and returned six, in
+two run directories.** My enumeration had missed an entire later field run
+(`runs/2026-11-24-trio-vs-loop-field`, with its own `pull_days.py`, its own `per_user_day.csv` and
+three more consumers) because I had forgotten it existed. **Both instruments failed, in opposite
+directions and for opposite reasons** — the filtered search excluded what it could have found, and my
+memory could not enumerate what it had never indexed. So the guard is not "prefer enumeration": it is
+**use both and reconcile them, because each one's blind spot is the other's coverage**, and the
+disagreement is the finding. The known-positive check is what makes the search's half trustworthy;
+nothing makes memory's half trustworthy, which is the stronger half of the lesson and the opposite of
+what I first wrote.
+
+(Outcome: all six consumers convert correctly — `did.py:6`, `behavior.py:10`, `compare.py:8`,
+`switchers.py:7`, with `tdd.py` joining on the column and never reading it — so no published number
+was ever affected, and the scorer was the only offender.)
+
+**And a cost that showed up immediately: editing working historical code is not free.** A purely
+cosmetic comment appended to `tdd.py` ran past the end of a continued line and left a `SyntaxError`,
+caught only because the rename made me re-run it. I had re-run `did.py` after patching and not
+`tdd.py` — the same rule applied to one of two consumers. That is why the November run was **annotated
+rather than renamed** (`COLUMN_UNITS.md` in both directories, recording that the corpus is knowingly
+inconsistent): where every consumer is already correct, the scripts are the record of how a published
+number was produced, and a rename buys nothing a note cannot.
+
+Corollary on the rename itself: **rename the artifact the consumer reads, not only the producer.** The
+column names were fixed in `pull_days.py` *and* in the existing CSV's header, because fixing only the
+producer leaves the hazard in the file everyone reads until somebody pays for a 104 GB re-pull — the
+"verified against the artifact that was changed rather than the one the consumer reads" trap. Then
+re-run the consumer: `did.py` reproduced **DiD +1.73 [+0.50, +2.94]**, t<54 **−0.03 [−0.15, +0.09]**,
+washout **+2.31 [+0.52, +3.89]** — identical to the published figures, which is the evidence that the
+rename changed names and not results.
