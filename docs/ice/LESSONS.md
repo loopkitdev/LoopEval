@@ -4659,3 +4659,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     part of "the generator's t<70 is 1.6x the field's" is **the field's lows being ended by rescues the generator's
     lows never get**, not the generator dosing more — which would move a milestone-1 gap from the generator to the
     asymmetry of the comparison.
+
+280. **Pre-registered reading for the inherited-rescue question (TIDEPOOL-322), written before the numbers exist
+    (2026-12-16).** Adaptive bounded the inherited-rescue artifact at 65-82% of a candidate's apparent extra time
+    below 54 on one donor (their LESSONS 35). If a share like that holds across the pilot, part of "the generator's
+    t<70 is 1.6x the field's" is the field's lows being ended by rescues the generator's lows never get, which is an
+    asymmetry in the comparison rather than the generator dosing more. Because that would bear on milestone 1's own
+    bar, the reading is fixed here first; a bar moved after seeing the numbers is not a bar.
+
+    **Instrument.** Not episode matching for the t<70 side: the field's sub-70 episodes are too common to
+    discriminate (adaptive: 55 in 42 days matched every candidate episode), and carb entries cannot locate an
+    unannounced rescue at all. Instead decompose the excess, which needs nothing new - `scorecard_mu.py` already
+    reports `lows_day`, `low_dur_min`, `low_nadir` and `low_to90_min` per window. Time below 70 is onset rate x mean
+    duration, so split the generator-minus-field excess into the part explained by more low *onsets* and the part
+    explained by *longer* lows at a matched onset rate, with the field's own week-to-week spread in each as the
+    noise floor (`selfvar.py`). The sub-54 side keeps the matched split and the rescue-present nadir, as in 798.
+
+    **What each outcome means, decided now.**
+    - Excess mostly in **duration** (>= 60%) at an onset rate inside the field's own spread: truncation dominates,
+      and milestone 1's absolute t<70 bar is partly measuring the comparison. Proposal to Pete - read the bar on
+      onset rate and nadir depth, report duration beside it ungated. The anchor is his call, not mine.
+    - Excess mostly in **onset rate** (>= 60%): the lows are the generator's own and the bar stands as written; the
+      fix stays on the training side, where it already is.
+    - Neither at 60%: report both components, change nothing. **A null is a result** - it would say the generator's
+      excess lows are the generator's, which is worth knowing on its own and is the outcome that keeps the current
+      milestone honest.
+
+    Depth is the statistic that survives either way: arm against arm with both sides counterfactual, the CGM 40-floor
+    and compression lows are common-mode, and a class defined by the rescue being present cannot be produced by
+    displacement.
