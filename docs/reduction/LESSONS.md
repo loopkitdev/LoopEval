@@ -477,3 +477,21 @@ The algorithm these lessons call "the surrogate" is named the **Loop Adaptive Al
    - **Additive** (21 people in partial): partial fails at every g in 40 % of resamples, and no setting exists in 42 %.
    On replay a mechanism has to lift no entries and stop as well as partial. GOALS now asks for group size, counts and
    binding frequency wherever a small group binds (4f849c33). runs/2026-12-15-adaptive-partial (`bind_stability.txt`).
+
+
+34. **A clean sub-second reading can mean two unrelated things; say which one you have (2026-12-16).** The two-phase
+   decision write (TIDEPOOL-317) duplicates a cycle's row, so anything scored per cycle over-weights the affected
+   periods. The screen for it is the share of sub-second decision steps, and on E89's two beds it reads near zero on
+   both — for opposite reasons:
+   - **The tester bed at v41: 0.00 % because the defect was fixed.** At v35 g039 carried **46.00 %** sub-second steps
+     (median step 286.2 → 299.9 s at v41); g007 3.15 %, g031 1.03 %, g006 0.94 %. Scored per cycle on the v35 export,
+     g039's affected periods would have carried close to double weight, inside a result whose whole claim is the
+     per-person spread.
+   - **ns3: 0.000 % because Nightscout cannot store one.** `created_at` has one-second resolution, so a sub-second pair
+     is unrepresentable. The measure is not evidence about ns3's cadence; it is a statement about the field widths.
+     ns3's duplication shows up a decimal place over instead — the minimum step is exactly 1.000 s, and **41.7 %** of
+     steps in the deployed-B era are ≤ 5 s.
+   A screen carried to a second bed states the resolution and the population it was calibrated on (GOALS b7b14875).
+   The corollary here is narrower and worth keeping separate: **a pass and an inapplicable both print as a pass**, so
+   two beds reading zero is not two beds corroborating each other. Measured by replay on the v35/v41 exports; ns3 side
+   from runs/2026-12-16-adaptive-ns3-b (`subsec.py` → `subsec.txt`).
