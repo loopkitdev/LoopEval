@@ -105,8 +105,8 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   confident wrong numbers, in opposite directions.
   **(a) A missing mask file reads as "no outages".** `read_outages_csv` returns `[]` for a
   path that does not exist, so a scorer that takes its data dir from the job commands scores
-  every replay *unmasked* when those paths don't resolve (the commands hold the container's
-  `/Users/pete/...`): one donor read 7,119 points instead of 1,411, worth +27 TIR, and turned a
+  every replay *unmasked* when those paths don't resolve (stored commands carry absolute paths
+  from the machine that wrote them): one donor read 7,119 points instead of 1,411, worth +27 TIR, and turned a
   clean identity check into 296 donors "differing". Resolve the pool per donor and make an absent
   mask a hard error, never a default. A bed can span several pools: scoring only the first leaves
   most donors silently unscored.
