@@ -75,7 +75,10 @@ public struct OverrideWindow: Sendable, Codable {
     /// `t` is invisible, and of an edited override's visible versions only the latest stands.
     /// No-op (returns `ws`) when nothing is edited.
     public static func resolved(_ ws: [OverrideWindow], at t: Date) -> [OverrideWindow] {
-        guard ws.contains(where: { $0.revisionKey != nil }) else { return ws }
+        // NOT `return ws`: the donors with no keyed window at all are the cleanest instances of the
+        // residual overlap (e035, e137, i058 -- the revision mechanism entirely absent rather than
+        // partly applied), and an early return here is what let their impossible state through.
+        guard ws.contains(where: { $0.revisionKey != nil }) else { return supersede(ws) }
         var latest: [String: OverrideWindow] = [:]
         var out: [OverrideWindow] = []
         for w in ws {
@@ -85,7 +88,58 @@ public struct OverrideWindow: Sendable, Codable {
             if let cur = latest[key], (cur.visibleFrom ?? cur.start) >= vis { continue }
             latest[key] = w
         }
-        return (out + latest.values).sorted { $0.start < $1.start }
+        return supersede((out + latest.values).sorted { $0.start < $1.start })
+    }
+
+    /// Deployed Loop holds ONE override at a time: enacting one ends the one running. So two
+    /// windows of DIFFERENT enactments overlapping is not a state the app can be in -- it is two
+    /// independently reconstructed end times, the same root as the early-cancel and
+    /// flat-extension defects. Versions of one override are a different thing and are collapsed
+    /// above by `revisionKey`; this handles what is left.
+    ///
+    /// Measured across eight local beds (2026-12-16, TIDEPOOL-334): of 1,410 donors using
+    /// overrides, 275 carry overlapping windows and **32 carry an overlap that survives the
+    /// revision collapse**, all at depth 2 -- 42 pairs in two populations with an empty band
+    /// between them. Six pairs have one side of **1, 14 or 15 s**; the rest have both sides over
+    /// 13 minutes and nothing lies between 15 s and 781 s.
+    ///
+    /// Two rules, in this order, because reversing them destroys the real window:
+    ///  1. A window too short to contain a single decision cycle cannot change any dose, so when
+    ///     one overlaps another it is dropped rather than allowed to truncate it. (e035: a 1-second
+    ///     window sits 31 s inside a reconstructed hour of x0.6 -- superseding by start time would
+    ///     throw the hour away for a window that cannot dose.) The threshold is the decision
+    ///     cadence, not a tuned constant: below one cycle the window is unobservable to the
+    ///     controller, and the observed gap 15 s .. 781 s means no real window is near it.
+    ///  2. Then the later enactment supersedes the earlier, which is what the app does, and which
+    ///     the Nightscout builder already does on ingest (`windows(from:)`).
+    static func supersede(_ ws: [OverrideWindow]) -> [OverrideWindow] {
+        guard ws.count > 1 else { return ws }
+        // Overlap with a DIFFERENT enactment only, and identified by INDEX: two windows can share a
+        // start (i058 carries an exact duplicate pair), so `start != start` is not an identity test.
+        // Scoping by key matters on the keyless path, where nothing has been collapsed yet.
+        func overlapsOther(_ i: Int) -> Bool {
+            let w = ws[i]
+            return ws.indices.contains { j in
+                j != i && (w.revisionKey == nil || ws[j].revisionKey != w.revisionKey)
+                    && ws[j].start < w.end && w.start < ws[j].end
+            }
+        }
+        let kept = ws.indices.filter { i in
+            !(ws[i].end.timeIntervalSince(ws[i].start) < 300 && overlapsOther(i))
+        }.map { ws[$0] }.sorted { $0.start < $1.start }
+        var out: [OverrideWindow] = []
+        for (i, w) in kept.enumerated() {
+            var end = w.end
+            // The next window of a DIFFERENT enactment; versions of this one must not truncate it.
+            if let nxt = kept[(i + 1)...].first(where: { w.revisionKey == nil || $0.revisionKey != w.revisionKey }),
+               nxt.start < end { end = nxt.start }
+            guard end > w.start else { continue }
+            out.append(OverrideWindow(start: w.start, end: end, factor: w.factor,
+                                      targetLo: w.targetLo, targetHi: w.targetHi,
+                                      indefinite: w.indefinite, revisionKey: w.revisionKey,
+                                      visibleFrom: w.visibleFrom, plannedEnd: w.plannedEnd))
+        }
+        return out
     }
 }
 

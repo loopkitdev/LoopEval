@@ -75,6 +75,34 @@ def _uid_fingerprint(user: str) -> str:
     return hmac.new(_uid_salt(), str(user).encode(), hashlib.sha256).hexdigest()[:16]
 
 
+def file_hashes(outdir):
+    """SHA-256 (first 16) and byte count per exported file — so a MODIFIED export cannot pass as
+    the one the ETL wrote.
+
+    The DATA_VERSION gate above catches a STALE export; it cannot see a file edited after the
+    fact, which is the same failure with the modification deliberate. Confirmed 2026-12-16
+    (TIDEPOOL-334): an export whose `therapy.json` had been rewritten, with this manifest
+    symlinked in unchanged beside it, replayed with no stderr warning and an empty
+    `provenanceWarnings`.
+
+    **Size and mtime are not sufficient and that is why this hashes content**: a build that
+    symlinks the unchanged files carries the ORIGINAL's size and mtime, so only the bytes
+    distinguish it. Written last, after every other file, which is what makes hashing the
+    directory here correct. The manifest cannot hash itself.
+    """
+    out = {}
+    for name in sorted(os.listdir(outdir)):
+        path = os.path.join(outdir, name)
+        if name == MANIFEST or not os.path.isfile(path):
+            continue
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        out[name] = {"sha256": h.hexdigest()[:16], "bytes": os.path.getsize(path)}
+    return out
+
+
 def write_manifest(outdir, user, start, end, counts=None):
     m = {
         "data_version": _current_data_version(),
@@ -83,6 +111,7 @@ def write_manifest(outdir, user, start, end, counts=None):
         "window": {"start": str(start), "end": str(end)},
         "uid_fingerprint": _uid_fingerprint(user),
         "counts": counts or {},
+        "files": file_hashes(outdir),
     }
     with open(os.path.join(outdir, MANIFEST), "w") as fh:
         json.dump(m, fh, indent=2)
