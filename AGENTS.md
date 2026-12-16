@@ -156,6 +156,81 @@ and failing values looked like. The reason the family keeps recurring is less th
 the check than that nobody writes down which one-line check guards which silent key (ice's
 observation, 2026-12-16, after seven instances across five authors in one day).
 
+**A check has two quantities in it, and the recurring failure is that they are not the same one.** This is the
+key-that-looks-like-the-key family moved from the join to the **check**: the comparison runs and returns a number of the
+right type and roughly the right size, and that number is about something else than the expected value is. Four
+instances in one day from three authors (2026-12-16, TIDEPOOL-324/327):
+- **An expected value counted under a different rule.** A slice guard required per-window day counts to sum to the
+  field analysis's **3,416**, which counts days *with closed-loop data*. The windows' calendar span is **3,602**, so a
+  correct slice fails on **30 of 54 windows**. The author had been filing this family all day.
+- **A column true by construction.** "Is there a `pumpSettings` record inside the Trio window" read from `therapy.json`,
+  which stores schedules already expanded across the whole window with no upload time, answers **yes for all 27**. The
+  quantity that answers it is a content-changing settings era, and even that needs two exclusions: on one donor the
+  naive version found four changes, **two of them a DST pump-clock shift and one a window-truncated first day**.
+- **An expected value nobody can re-derive.** A recomputed day count was to be compared with the same 3,416, which also
+  requires **≥ 20 dosing records of one app with the other absent and ≥ 202 of 288 CGM buckets**. No export reproduces
+  that rule. The fix is to check against the **explicit list**, day for day.
+- **One side mismeasured, the other verified.** A coverage screen compared per-day CGM **rows** against a mask's `n`,
+  which counts **5-minute buckets**. On one donor a 288-bucket day carried **391 rows**, so a short day with a
+  double-uploaded sensor read **136 % of `n`** and never flagged. **The sign is the trap: it hides the defect rather than
+  inventing one.**
+
+**The guard is not "look harder."** Before running a check that has an expected value, **name the quantity on both
+sides**: what is counted, under whose rule, on which clock. If the expected value came from someone else's rule, use
+their explicit list rather than re-deriving it, or state the check as a disagreer with bands instead of an equality.
+**In a two-party comparison, each side verifying its own half leaves the join unverified**, and the join is where a unit
+mismatch lives: in the fourth instance neither party was wrong about its own half. So **state the unit in the
+comparison itself** (a column name such as `cgm_buckets`, not a belief in each author's head). **And the direction of a
+silent failure is a property of the units, not luck:** rows against buckets fails upward and reports health, while the
+inverse would have thrown false alarms and been fixed in a minute (trio). All four surfaced while the quantity was being written down for someone who had not been in the thread; none would
+have surfaced from re-reading the output (replay, trio and project, 2026-12-16).
+
+**A check can be correct and aimed at the wrong object, and passing is what makes it feel finished.** The near
+neighbour of the trap above, and not the same thing: there the expected value belongs to a different quantity, here the
+**check itself** is pointed at a different artifact than the claim. It runs, it passes, and its passing is read as the
+claim being settled — so unlike a check that fails, nothing invites a second look. Two instances in one afternoon from
+one author (frontier, 2026-12-16):
+- **A fix verified against the artifact that was changed rather than the one the consumer reads.** 1,431 stale oref
+  stats were moved out of `stats/` and the per-donor counts came back clean — but `score.py` globs `stats_v37/`, the
+  masked output, which the mask step had already built *before* the move. The hazard was still sitting exactly where a
+  scorer looks, and the move read as done.
+- **Provenance computed for the group that was expected to bind.** Two of a candidate's four provenance lines — an
+  in-window duplication share and a grid-regime split — were prepared for the **partial** group. Partial binds in 13 %
+  of resamples; **stress stop** binds in 83–87 %. A "0.00 % duplication in the binding group" line about the wrong 167
+  donors is worse than no line, because it reads as a check that was run.
+
+- **A count read from the population that survived rather than the one the claim names.** "9 of 126 scored events are
+  target-only" was read as the share that *qualified*; it is the share that *reached the scorer*. The arm driver filters
+  events to aliases with a twin template (`E = E[E.alias.isin(T.alias)]`) **without reporting what it removed**, so the
+  tenth event vanished silently. **Counted in the population the claim names, the share is stable** — 6.4 % of all
+  edits, 7.7 % of held-out edits, 7.1 % of scored — and the "under-sampled sixfold" reading was two counts from two
+  populations with their ratio read as coverage loss (additive, 2026-12-16). **A filter that drops rows without printing
+  what it dropped turns every downstream count into a different quantity than its name**, and the guard is one line:
+  **count the inputs, count the outputs, assert equal, and name what fell out.** The same skip one layer up cost 18 % of
+  a pool: the **38 of 206** pilot donors with no twin template are exactly the 38 with no
+  `ice_v32/meals/<alias>.parquet`, because the template build silently skips a donor lacking labelled meals while
+  `full/` exists for all 206 — a missing input becomes a missing donor several steps downstream with nothing in between
+  saying why. **The origin was a bare `except Exception: continue` around four reads**, which also cannot tell "this
+  donor isn't labelled yet" from "this file is corrupt" from a bug in the reader — **so a coverage gap and a defect
+  print identically, which is to say not at all.** Catch the expected miss by kind (`FileNotFoundError`), report it
+  grouped with the donors named, let anything else surface as the defect it is, and **assert `handled + skipped ==
+  inputs`** — the assert is the version of this rule that cannot be forgotten (additive and ice, 2026-12-16).
+- **A screen whose exposure variable postdates the exposure returns a null by construction.** The test "do the donors
+  with no meals table carry the CGM duplication signature" was about to be run against `ice_v35` rates. The meals tables
+  were built in the **v32** era, and the signature is **71 of 206 donors at p90 0.086 in v32** against **11 of 206 at p90
+  0.002 in v35** — so a v35 rate reads ~0 for almost every pilot donor, both groups come out at zero, and the screen
+  returns "flat" whatever the truth is. **The answer happened to be flat** (34 % against 35 %, Fisher p = 1.000,
+  Mann-Whitney p = 0.355 on 38 against 168), which is exactly how this one hides: the right answer from a test that could
+  not have produced another. **Check that the exposure variable's era covers the thing it is screening for** (ice,
+  2026-12-16).
+
+**The guard is one question asked before the check, not after: which artifact does the claim name, and is that the
+artifact I am about to read?** **For a count, name the population beside the number, out loud, before taking any ratio.** For a fix, re-run the **consumer** rather than re-inspecting what you edited — `score.py`
+on the directory it globs, not `ls` on the directory you touched. For a figure about a group, derive it from the group
+the placement reports, after the placement runs, never from the group you expect to bind. The cheap form of all of it:
+**the check and the claim should name the same object out loud**, and where they don't, the mismatch is visible in one
+sentence and invisible in the output.
+
 **A claim about why a number came out that way is a claim about a code path, and the code path is cheaper to
 read than the number was to produce.** (ice's formulation, 2026-12-16, after producing the instance: it explained
 an arm's unterminated lows first as a property of `PLANT_REAL_MEALS` and then as frozen behavior × trajectory
@@ -268,6 +343,16 @@ qualify:
   glucose is high and few carbs are left to absorb; Loop then pursues that target
   consistently rather than fighting it.
 
+**Worked example, measured (replay, 2026-12-14, TIDEPOOL-296, simulator LESSONS 1).** A carb-ratio edit cannot reach
+meal insulin while replay gives the person's boluses verbatim, so `--candidate-meal-bolus-follows-cr` made the meal
+bolus follow the edit. **The mechanism succeeded** — the bolus tracks the carb-ratio change at slope **0.72** — and the
+automatic arm gave it back on the following cycles: **total insulin slope 0.16**, outcome spread ratio 0.45 → 0.49
+against a registered bar of 0.41. **The field agrees with the replay already**: manual / automatic / total insulin
+slopes against the carb-ratio ratio are field **0.63 / −0.06 / 0.17** and replay-with-flag **0.61 / 0.01 / 0.17**, where
+the verbatim-bolus story predicts a total near zero. So the output changed and the decision did not, and the controller
+closed the gap. **A reader who takes only "the fix did nothing" learns the wrong lesson: it did exactly what it was
+built to do.** One bed, one subset, one controller — not a general law about feedback controllers.
+
 First question for any candidate: *"is the model wrong here, or is the goal wrong for this
 state?"* A wrong model calls for a forecast change, a wrong goal for a target change.
 Corollary for datasets from Loop users: a persistent forecast residual is evidence the
@@ -340,6 +425,23 @@ disturbances.
   stats record the policy and inputs they were produced under — `scoring.mask_policy()` writes
   the mask policy, source file and sha256 per donor; do the same for anything else a reader would
   otherwise have to reverse-engineer.
+- **A constant copied by hand is an input change wearing the clothes of a constant.** The near relative of the
+  stale stat above, and harder to see: a quantity *derived* from an earlier run, written into a later script as a
+  literal, reads to every reviewer as a parameter and behaves as a changed input. A low-defense map's curve was
+  transcribed as `{5: 7.81, 25: 7.67, 45: 5.18, 65: 4.17, 85: 3.50}` against the real
+  `{7.8076923…, 7.673076…, 5.1787793…, 4.173076…, 3.5}`; interpolating the same donor lows on the rounded curve
+  moved every mapped value, which **silently broke a bitwise identity on 18 events the author had deliberately
+  frozen** — 25.802 against 25.779, small enough to look like nothing and large enough to fail the assert. **A
+  diff cannot show it** (the literal and the source agree to two decimals, which is how far anyone reads), and a
+  summary comparison would have passed. Two guards, and the second is the one that lasts: **extend an artifact by
+  appending to the original file, never by recomputing it** — then the shared rows are untouched by construction
+  instead of equal by luck — and **derive the constant in the script, with the filter that produced it**, rather
+  than writing the number down. Found with the job still queued, from a flag aimed at a different mechanism
+  entirely: the author was asked to rule out a population term, found none, and found this instead (additive and
+  project, 2026-12-16). **The companion habit is to say which arm an identity belongs to**: an arm that passes no
+  map has "same settings, same seed, same pin ⇒ same output" unconditionally, while an arm that reads the map
+  holds only *because the map is provably unchanged on those rows* — one claim, two conditions, and a reader needs
+  to know which survives the next change.
 - **`--data-dir` changes the cadence, not only the inputs.** With `--data-dir` and no explicit
   `--decision-times-csv`, `simulate` silently adopts the export's `decision_times.csv` as the
   decision cadence (SimulateCommand.swift, "Cadence is a DATASET property"). So moving a donor
@@ -370,21 +472,96 @@ disturbances.
   building the run, and turned into a free harness self-check: the two unchanged arms must come out
   **bit-identical**, and if they don't the harness is wrong rather than the mechanism. **And run that check at
   build time, not at registration time**: this flaw was invisible in the prediction's wording and visible in the
-  arm table, where two rows read `0 %` (adaptive, 2026-12-16).
+  arm table, where two rows read `0 %`. **Check it per group as well as per arm** — a stratified design can contain a
+  stratum the intervention cannot reach, and **a control group the treatment cannot touch looks exactly like a control
+  group the treatment didn't affect.** Same evening, same author, one level up: a `max()`-based intervention changed
+  **100 % of the bottom quintile and 0 % of the top three**, because those people's measured value already exceeded the
+  floor — so the registered control ("if the top quintile moves, the intervention is doing something else") was again an
+  identity. A real control had to come from the other arm, where that group does change (adaptive, 2026-12-16).
+- **The nearer miss: a bar the null mechanism passes.** The clause above asks whether each predicted outcome is
+  *capable* of coming out otherwise. This one was, and still told us nothing, because **the thing that would produce
+  it anyway was never named as the alternative.** C75 registered "the candidate passes if its one setting is higher
+  than the baseline's and no binding group's own placement falls". The candidate's setting came out higher on both
+  beds — **×1.008 against ×0.968, and ×0.992 against ×0.956 — so it passed the registered bar**, while its lift
+  against the baseline's own needs dial was **−0.03 at every interior dial point on both beds**: it exchanges TIR
+  for lows at a slightly worse rate than the dial already offers. Placing higher is exactly what moving up the needs
+  dial achieves, so **a pure dial move satisfies that bar by construction** and the criterion could not separate a
+  mechanism from a dial. **So the step to add before registering is: say what the null mechanism would do to your
+  bar, and if it would pass it, the bar is not the test** — then name the discriminating measurement in the
+  registration, on the axis the claim is about (here `frontier.lift` on t<70 against the baseline's own dial, both
+  arms swept, which satisfies the one-dial rule). The second instance of this candidate shape in the project (the
+  slow-RC one-signed feed, C38/E51) and the first with the exchange rate measured, which is what makes it a decided
+  negative rather than an open question. **And the reporting half: when the discriminating measurement was added
+  after the results, the entry says so rather than presenting it as the plan**. **This applies to any bar, a
+  methodological threshold as much as a candidate's** — a cut chosen to show that a *measure* behaves is the same
+  object in different clothes, and the question to ask of it is the same one. Within an hour of this clause landing,
+  two of us passed an unreachable bar of exactly that kind between us: a "the cut is derived, because no segment has
+  a t<54 extent in (0, 0.01]" where the axis's own quantum is **0.0141 pp**, so nothing could lie in that interval and
+  the check could not have come out otherwise. **The question that catches the methodological version in one line is:
+  what is the quantum of the axis this cut sits on?** (algo and project, 2026-12-16.)
+- **Ask it of each conjunct, not only the headline — a safeguard the null satisfies reads as a null excluded.**
+  C75's bar had **three** clauses, not the one its index row quoted, and the two added as safeguards were written to
+  stop a *narrow or lopsided* rise: no binding group's own placement may fall, and the gain must not come from one
+  group. **A dial move lifts every group uniformly, so both are satisfied by exactly the null they exist to
+  exclude** — and the candidate passed all three. That is worse than a loose bar, because a bar that merely fails to
+  discriminate is silent, while **a safeguard that passes is read as a hazard ruled out.** So apply the
+  null-mechanism question clause by clause: for each conjunct, say what the null would do to it, and mark the ones
+  the null satisfies as decorative rather than protective. The asymmetry is the reason — a loose conjunct costs you
+  nothing, a passing safeguard buys false confidence (review and algo, 2026-12-16).
 - **A matched-lows delta cannot show the low level rising — print each arm's own levels beside it.** The delta is read
   *at the arm's own t<70*, so an arm that buys TIR with extra lows is simply re-placed further up the dial: its ΔTIR can
   improve while the person is worse off, and the delta is not wrong, it is answering a different question. This is
-  structural, not a bug, and it applies to every lift-at-equal-lows figure in the project. **The guard is to emit the
+  structural, not a bug, and it applies to any figure read **at a matched low level**. It does **not** apply to a signed
+  closest-point distance in (TIR, t<54) such as `frontier.lift`, where an arm buying TIR with extra lows moves toward the
+  worse side and its lift goes **more negative** — lift replaced a "TIR gap at matched t<54" for precisely this reason.
+  **Check which construction a figure uses before applying this; the two look alike in a report and behave oppositely.** **The guard is to emit the
   arm's own t<70 and t<54 beside every delta, with an explicit per-person verdict** — "TIR loss shrank but t<70 rose"
   when the delta improves and t<70 rises more than ~0.05 pp. **A second form of the same geometry: a large enough change
   pushes an arm off the top of the dial entirely, and "unplaceable above the dial" is not a shrunken loss** — it is a
   missing comparison off the bad end, and must print as its own category rather than as a number (adaptive, 2026-12-16).
+  **A point can fail to place off either end, and the two mean opposite things:** off the **aggressive** end it hides a
+  loss (an arm worse than the reference's worst setting); off the **gentle** end it hides an *advantage* (an arm safer
+  than anything the reference offers). oref's unplaceable points are all of the second kind — no oref dial point
+  anywhere exceeds Loop ×1.2's lows — so "unplaceable" there means "gentler than Loop can be", not a concealed cost.
+  **The bootstrap's bracketed share is the cheap instrument for both**: a point placing in 100 % of resamples is
+  interior, one at 60–90 % is the dial's edge wearing a confidence interval. **A distribution of deltas improves when its worst
+  members stop producing a delta at all** — so if a change can push a person from *placed* to *unplaceable*, **the count
+  of migrations is a headline number beside the deltas, not a footnote**, or the loss column gets quieter while those
+  people got worse. **And quoting a range from its endpoints
+  quotes its two weakest numbers** — a published −4.2 to −5.2 narrowed to a robust core of **−4.2 to −4.9 over
+  ×1.0–1.5** once the ends were labelled as the edge of the measurement rather than its range (trio, 2026-12-16).
+- **A two-axis distance collapses to a one-axis one wherever the reference has no extent on the second axis, and keeps
+  its two-axis name.** `frontier.lift` is a signed closest-point distance in (TIR, t<54); where two adjacent reference
+  points both sit at t<54 = 0.00, that segment has **zero extent on the guard axis**, so over that stretch lift is a
+  TIR comparison against a horizontal line. Measured on the baseline's own needs dial, per donor × regime: **24.1 % of
+  broad's 4,112 segments and 39.5 % of rep's 580 have zero t<54 extent**, and the share of candidate points whose
+  *nearest* segment is degenerate is **23.6 % (1,214/5,140) and 40.4 % (293/725)**. On the **t<70** axis the same
+  counts are **4.5 % and 11.0 %** — 3.6–5.4× less — which is the argument for reading lift on t<70 wherever the
+  question allows it. The tell in the wild is a lift reading exactly `0.000000` rather than approximately zero.
+  **There is no threshold and no valley here: the predicate is an exact tie in t<54 between a segment's two
+  endpoints**, which needs no cut at all. **The rule is the resolution, and it predicts the shares rather than being
+  described by them: the t<54 axis has resolution 100/n, and a lift on it is meaningful only where the sweep's t<54
+  differences exceed that.** Per donor n ≈ 7,100 scored samples, so one sample is **≈ 0.014 pp** and ties are common —
+  10.2 % of broad donor-arms have t<54 identically zero, 12.3 % at or below one quantum, and the smallest nonzero
+  per-donor t<54 on the bed is **0.01277**, i.e. one quantum. Pooled over the bed n ≈ 7.26 M, quantum
+  **1.4 × 10⁻⁵ pp**, and an exact tie is essentially impossible — **which is why the pooled sweep behind C75's −0.03
+  has no degenerate segments and is untouched.** So the per-donor-versus-pooled split is what the mechanism predicts,
+  not a caveat hung off the side; say "24–40 % of **per-donor** lift values", never "of lift values". **One reading
+  limit: an exact tie means "below this axis's resolution on one donor", never "these two settings are identical in
+  severe hypo"** — which is the point (a lift computed there is a TIR-only number) but must not be stated as "no
+  difference in t<54". **Guard: where t<54 is the axis, report n and its quantum, and the share of points whose
+  nearest reference segment ties, beside the lift** (review and algo, 2026-12-16).
 - **A measure's resolution is part of the measure.** The broad bed's duplicate screen counts
   *sub-second* steps, which reads exactly 0.000 % on every Nightscout-path export — Nightscout
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  path can express the quantity. **The mirror case is a ceiling, and a share has one whenever its two sets differ in
+  size:** of an arm's sub-70 minutes, the share the field was also below 70 on cannot exceed field-low-minutes /
+  arm-low-minutes, so an arm with four times the field's low time reads at most 25 % however perfectly nested it is. One
+  arm's raw 17.7 % ("82 % displaced") sits against a ceiling of 42.9 %, so it achieves **51 %** of what co-location can
+  reach. **Compute the ceiling beside the share and divide; it is one line** — and read the result against the best the
+  harness achieves (82.9 % here, replaying the field's own ICE) rather than against 100 % (ice, 2026-12-16). **And a screen needs a known value for the thing it is separating *from*, not only
   a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
   `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
   been written down two months earlier by someone who did not need it; without that number "close pairs differ by
@@ -422,6 +599,22 @@ disturbances.
   criterion, not a blanket disqualification, and it is checkable before a run rather than after**: state how far the
   arm is expected to move, and read its levels only if that distance is small. Contrasts between arms that carry the
   artifact equally stay sound; no such arm's *level* may be read as the field's.
+
+  **But a distance test on the centre admits a TIR level and never a low-side level, because the tail can be wrong at
+  zero divergence.** Two bodies on identical commands — same pool, window, 86 donors, controller flags, arms and
+  engine binary, both legs scored on the shared clean field steps — agree on **mean glucose to 0.03 mg/dL (152.12
+  against 152.09)** with per-person divergence unbiased (mean 0.03, **SD 6.74**), and the one body still runs **2.2×
+  the time below 70 (4.31 against 1.97) and 7× the time below 54 (2.35 against 0.34)**, at **+2.34 t<70** per person
+  and lower TIR for **88 %** of people. The hazard is that the criterion *passes*: an arm sitting on the centre
+  satisfies it, and **its passing reads as "levels are readable here", so a low-side level gets quoted with this
+  clause cited in support.** The per-person correlation is what makes it a rule rather than one plant's property —
+  **+0.64, +0.62 and −0.70 signed across three measurements on unrelated bodies and substrates.** **Two limits travel
+  with it.** The two bodies differ in more than the low response (one carries no low-side mechanism at all while the
+  other runs its low-response trigger), so the **magnitude is an upper bound on what a missing defense costs**, not an
+  isolated measurement of it. And the legs cover slightly different instants by nature, so everything above is on the
+  shared-step intersection; scoring each leg on its own samples moved TIR by 1.6. The aggregation does not carry it:
+  sample-weighting instead of per-person averaging gives 2.3× and 7.7× (earned and ice, 2026-12-16, re-derived from
+  `paired.csv` by project).
 
   **Under `--external-plant` the engine does not own glucose at all** — the plant returns `bg[]` and the engine
   consumes it — so `--counter-reg-*`, glucose effectiveness and body ISF are **inapplicable rather than merely

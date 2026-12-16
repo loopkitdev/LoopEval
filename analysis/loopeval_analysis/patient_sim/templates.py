@@ -103,7 +103,8 @@ def build_pilot(root: Path | None = None, sensor_csv: str | None = None, age_csv
     sensor = sm.groupby(["alias", "kind"]).n.sum().reset_index().sort_values("n").groupby("alias").tail(1)
     sensor = dict(zip(sensor.alias, sensor.kind.replace({"Libre 3 (twiist)": "Libre 3", "Libre (other)": "Libre 3"})))
     rows = []
-    for _, p in P.iterrows():
+    skipped: dict[str, list[str]] = {}                         # alias -> why, printed at the end: a donor dropped here is a
+    for _, p in P.iterrows():                                  # donor with no twin, and silence made that invisible (LESSONS 835)
         a = p.alias; d = PILOT / "full" / a
         try:
             th = json.load(open(d / "therapy.json"))
@@ -111,9 +112,16 @@ def build_pilot(root: Path | None = None, sensor_csv: str | None = None, age_csv
             corr = pd.read_parquet(PILOT / "meals" / f"{a}_corrections.parquet")
             g = pd.Series([x["quantity"] for x in json.load(open(d / "glucose.json"))], dtype=float)
             doses = json.load(open(d / "doses.json"))
-        except Exception:                                      # noqa: BLE001
+        except FileNotFoundError as err:                       # a missing input, named by KIND not by filename, so the
+            miss = Path(err.filename or "?")                   # donors group into one line: most often ice has not
+            kind = "meals table" if miss.parent.name == "meals" else miss.name        # labelled this donor's meals
+            skipped.setdefault(f"no {kind}", []).append(a)                           # (38 of 206 in ice_v32)
             continue
-        if "rescue" not in meals or not len(meals): continue          # no labelled pulses (an empty table)
+        except Exception as err:                               # noqa: BLE001  — anything else is a defect, not a coverage gap
+            skipped.setdefault(f"{type(err).__name__} reading inputs", []).append(a)
+            continue
+        if "rescue" not in meals or not len(meals):                   # no labelled pulses (an empty table)
+            skipped.setdefault("empty meals table", []).append(a); continue
         days = max(float(p.clean_days), 1.0)
         span = (pd.Timestamp(th["basal"][-1]["endDate"]) - pd.Timestamp(th["basal"][0]["startDate"])).days or days
         auto = sum(1 for x in doses if x["deliveryType"] == "bolus" and x.get("automatic"))
@@ -154,6 +162,12 @@ def build_pilot(root: Path | None = None, sensor_csv: str | None = None, age_csv
                  t54=float(100 * (g < 54).mean()), bg_mean=float(g.mean()), bg_cv=float(100 * g.std() / g.mean()))
         rows.append(r)
     t = pd.DataFrame(rows)
+    # Count the inputs, count the outputs, name what fell out: every donor skipped here is a donor with no twin, and any
+    # arm that templates its people silently loses that donor's events too (LESSONS 835).
+    print(f"templates: {len(t)} of {len(P)} donors in {PILOT.name}/persons.csv", flush=True)
+    for why, al in sorted(skipped.items(), key=lambda kv: -len(kv[1])):
+        print(f"  SKIPPED {len(al):3d}  {why}: {', '.join(sorted(al))}", flush=True)
+    assert len(t) + sum(len(v) for v in skipped.values()) == len(P), "donors neither templated nor accounted for"
     age = pd.read_csv(age_csv or (PILOT / "age.csv"))
     acol = next(c for c in age.columns if "age" in c.lower() and "group" not in c.lower())
     age[acol] = np.minimum(np.floor(pd.to_numeric(age[acol], errors="coerce")), 90)   # whole years, 90+ as 90: a fractional age dates a birthday
