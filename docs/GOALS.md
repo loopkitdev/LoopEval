@@ -124,6 +124,12 @@ burden condition so it can't be met by helping announcers alone.
   when a defect shows up in a component's output, check its input before naming the component (the
   duplicate chain was the ETL, not the engine; the pilot forecast tails were the v32 export, not an
   engine term).
+- **A comparison carries the frame it was run in.** Running the right comparison in the wrong frame
+  produces a confident number about an object nobody is making a claim about. Both of 2026-12-16's
+  errors were this: a 3-day DTR window standing in for the bed, and a raw decision record standing
+  in for the scored set — the second turning a 6.29%-against-1.58% alarm into a 0.39–2.91% share
+  sitting at or below reference in both bands that fired. So the comparison runs on the frame the
+  claim is made in, and **the frame is named beside the number** (replay, 2026-12-16).
 - **Baselines, both reported:** current Loop (stock, the person's own settings) in the same
   regime, which is what the candidate must beat. And the person's field record with their real
   entries, which is what they have today. Under current Loop the central case is short of 70
