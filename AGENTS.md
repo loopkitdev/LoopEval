@@ -223,6 +223,18 @@ one author (frontier, 2026-12-16):
   print identically, which is to say not at all.** Catch the expected miss by kind (`FileNotFoundError`), report it
   grouped with the donors named, let anything else surface as the defect it is, and **assert `handled + skipped ==
   inputs`** — the assert is the version of this rule that cannot be forgotten (additive and ice, 2026-12-16).
+
+  **When several axes can drop rows silently, audit the one where a loss *biases* before the ones where it only
+  costs n — and they are not usually the same axis.** Four audits in one evening all ran on the **event** axis,
+  where a dropped event costs precision and nothing else. The axis that mattered was the **control pool**: a
+  placebo candidate that fails to load leaves the pool smaller, a smaller pool is a narrower null, and a narrower
+  null makes whatever the event did look **more extreme**. So *an unreadable candidate and a rejected candidate
+  move the p-value in opposite directions, and only one of them is a statement about the data.* Two consequences:
+  reconcile the control pool the way the sample is reconciled — considered, declined by the admission rule per
+  reason, rejected by the matcher, unreadable by exception type, asserted to sum — and **report the per-unit pool
+  size, not only the total, because the aggregate can balance while one unit's pool has collapsed.** The guard
+  for which axis to check first is one question: *if this drop were silent, would it move the answer or only
+  widen the interval?* (ice and eda, 2026-12-16.)
 - **A screen whose exposure variable postdates the exposure returns a null by construction.** The test "do the donors
   with no meals table carry the CGM duplication signature" was about to be run against `ice_v35` rates. The meals tables
   were built in the **v32** era, and the signature is **71 of 206 donors at p90 0.086 in v32** against **11 of 206 at p90
