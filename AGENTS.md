@@ -328,7 +328,15 @@ disturbances.
   stores `created_at` to the second, so the smallest possible step is 1.000 s and the screen's
   floor is larger than the thing it screens for. A clean 0 from a measure that cannot return
   anything else is not evidence. Before carrying a screen to a second data path, check that the
-  path can express the quantity.
+  path can express the quantity. **And a screen needs a known value for the thing it is separating *from*, not only
+  a floor.** The screen that told a duplicated CGM stream (one reading arriving twice through two upload paths,
+  `|ΔBG| < 2`) from a genuine two-sensor overlap worked only because a donor's two-sensor median of **14 mg/dL** had
+  been written down two months earlier by someone who did not need it; without that number "close pairs differ by
+  0.5" has nothing to be compared against and the bed reads as ambiguous. Four of 2026-12-16's findings turned on
+  the discriminator rather than the measurement — this one, a sub-second screen that could only ever return 0.000 %,
+  a field forecast floored at zero, and a band coefficient that could not move off 1.0 — so **when a screen is
+  built, record the contrast value beside the threshold**, because the next person's bed is the one it will have to
+  separate (replay, 2026-12-16).
 - **A frozen-behavior substrate is a level instrument only as far as the arm stays near the field.** Behavior
   inherited from the record lands at the times the person really acted, so it fits the *field's* trajectory and not
   the arm's. A counterfactual that moves the trajectory puts its lows and its meals somewhere else, where the
