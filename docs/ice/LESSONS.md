@@ -5486,6 +5486,22 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
     printed and read four hours earlier without seeing what the first three numbers meant.
 
+    **Do not cite earned's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
+    scaled the kernel amplitude over a 2x range and moved the late overshoot 16 mg/dL while moving episode duration
+    2.6 min of a 14.3 min gap, **in opposite directions** - halving nearly closes the overshoot and makes episodes
+    *longer*. That excludes amplitude on their body and leaves a signature of mass distributed too late, which is an
+    argument for front-loading - **but for a body arriving at the crossing 35% FASTER than the field** (-56.4 against
+    -40.6), needing its response earlier relative to its own state. **My arms descend a third SLOWER** (LESSONS 301),
+    so the conclusion does not transfer and my case rests on my own coefficients: the peak at +39.4 at step 6 against
+    roughly +1.3 mg/dL delivered over the first 15 minutes. (The -23.4 first step is not part of that case - LESSONS
+    300 shows it is the approach difference booked as defense.)
+
+    **And their test-side caution, for whenever a kernel gets scaled here: scale the baseline compensation with the
+    amplitude or the body's mean moves, and every level statistic then shifts underneath the comparison.** That is the
+    mean-preservation hazard arriving as a **test artifact** rather than a modelling one - the knob built to test a
+    mechanism introducing the fault being measured. Their `a100` arm is verified bit-identical to no knob at all,
+    which is the check that makes the scale trustworthy.
+
 300. **The kernel's leading negative coefficient is the two bodies' APPROACH to 70, not a difference in response - and
     the fit books it as defense (2026-12-16).** Read before running anything, as 299 required. `calibrate_low_kernel.py`
     aligns each side on **its own** crossings: `avg()` collects `i` where `b[i] < THR <= b[i-1]`, independently for the
