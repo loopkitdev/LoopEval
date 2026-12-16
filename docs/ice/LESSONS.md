@@ -4815,3 +4815,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the behavior each background induces, which is the quantity the goal cares about but not the narrower one 798
     isolated. And the post-bolus statistic must key on each arm's **own** boluses from its actions log, not the
     field's, so `openbg_score.py`'s `t70_pb` is not comparable across 798 and 801 as written.
+
+284. **Correction, the third on the same claim: 798's arms did have a live low response, and it is unannounced by
+    construction (2026-12-16).** `plant_v3` adds `calib_low_kernel` (and `calib_low_kernel_iob`, the `lki` in the mu
+    tag) to `bgice` **after** the `PLANT_REAL_BG` / `PLANT_BG_FILE` substitution, triggered by the *arm's own* BG
+    crossing `lk_thr` (plant_v3.py:709-731). `PLANT_REAL_MEALS` returns early from `_draw_m` and so suppresses drawn
+    meals, carb entries and boluses - it does not touch the kernel. So every arm in 798, arm C included, answered its
+    own glucose with a calibrated low response. **"A low nobody ends and nothing arrests" was wrong**, and I asserted
+    it twice - first as a property of `PLANT_REAL_MEALS`, then as frozen behavior times divergence - before reading
+    the assembly order in the file I had patched that morning. What is frozen in 798 is the person's **meals, carb
+    entries and bolus requests**; the defense is live.
+
+    **And the low response is ICE, not an entry.** The kernel is added to `bgice`; it never reaches
+    `ExternalPlant.Reply.carbs`, so the controller never sees a rescue as carbs on board. Research's caution that
+    `PlantPerson.receive` makes plant carbs into COB the controller doses off is right about the entry channel and
+    does not reach the plant's low response, which is the unannounced channel the low-response work assumes. Only
+    *announced meals* go through `Reply.carbs`, at the person's own drawn announcement rate, which is what should
+    happen.
+
+    **What this does to job 801's registration (LESSONS 283).** The bar stands unchanged - arm C's t<70 must fall
+    from 12.52 / 9.43 toward the anchor's 3.23 - but its premise does not: 801 does not give the person a low
+    response it lacked, it stops the arm from replaying the field's meals and bolus requests. So a fall in arm C's
+    t<70 means **the frozen meal stream** was the artifact, not the missing defense, and the third limit to read it
+    with is that the announced-rescue bias research warned about does not apply here. If arm C stays near 12, the
+    excess belongs to something still unidentified - the substitution itself, the gain, or the kernel's calibration
+    being wrong for a background it did not draw - and none of those is behavior.
+
+    **The habit to fix, since the mechanism was asserted three times and checked once.** A claim about why a number
+    came out that way is a claim about a code path, and the code path is cheaper to read than the number was to
+    produce. Read it first. Two of the three wrong versions would have been caught by `grep low_kernel plant_v3.py`.
