@@ -627,3 +627,61 @@ flat-extension, future-override leak). Not yet shown to be what any residual is 
 **The guard that found it, which is trio's:** a coverage figure quoted as a **share of something it
 cannot exceed** convicts itself — summing those windows read **103.0 % of the window**, where the same
 quantity as a bare hour count would have passed unremarked. Union, don't sum, and quote the share.
+
+## 22. A 19.5 % share can be a mechanism working, and the consumer does not tell you which (2026-12-16, TIDEPOOL-334)
+
+I counted overlapping `overrideWindows` across eight beds — **275 of 1,410 donors using overrides,
+19.5 %, concurrent depth up to 37** — and reported it as a defect reaching every export-path arm,
+having read `TemporaryOverrides.swift` and **inferred** what the ETL writes. Project converted it
+into a project-wide invalidation question and opened a card; trio put it in a dataset README.
+
+`etl.py:2360` emits an **edited** override as **one window per version, each spanning the whole
+override**, keyed `revisionKey = "ov-<enact>"` with a `visibleFrom`, with a comment saying so.
+Those versions overlap each other **by design**, and `resolved()` exists to collapse exactly them.
+Re-counted with resolution applied: **32 donors, 2.3 %, every one at depth 2.** 243 of the 275 were
+the mechanism working. `sw27` went from depth 8 to depth 1, which withdrew a diagnosis trio had
+already published.
+
+**The guard is one line and it is `grep revisionKey etl.py`.** What makes it necessary rather than
+pedantic: `resolved()`'s early return is real, and from the consumer alone **there is no way to know
+whether the Tidepool case reaches it** — that is a property of what the producer writes. Two careful
+readings of the consumer cannot settle it; one line of the producer does.
+
+**The shape, which is why it is a lesson and not just an error:** lesson 16 says a 0 %/100 % split
+is a list rather than a condition. This is the same failure with the share in the middle, and the
+middle is worse — **0 % and 100 % invite suspicion, while 19.5 % reads as a measurement.** Both are
+describing a population before asking what produced it. (Not promoted to AGENTS.md: one author, two
+instances, and the bar that day was two authors.)
+
+**The fix, and the two rules it needs in order:** the residue is real — two **distinct** enactments
+overlapping is a state deployed Loop cannot be in — so the ETL now supersedes, as the Nightscout
+builder already did, and `resolved()` does the same so exports already on disk replay correctly
+without a re-export. The order matters: a window **shorter than one decision cycle** is dropped
+first, because superseding by start time would otherwise let e035's **1-second** window throw away a
+reconstructed hour of ×0.6. The cut is the decision cadence rather than a tuned constant, and the 42
+observed pairs leave it in an empty band — six have a side of 1, 14 or 15 s, and **nothing lies
+between 15 s and 781 s**.
+
+**Two checks earned their keep while building it.** Scoping: the first version's overlap test ignored
+`revisionKey`, so the drop rule fired on same-key versions and **changed 14 donors that were already
+resolving to depth 1** — visible only from a run over all 1,410 asserting that nothing but the 32
+moves. Final state: **32 changed, 32 fixed, 0 remaining, 0 collateral.** And the end-to-end hash test
+"passed" on its first run because I had typed `--out` for `--trace-out`, so the binary exited on an
+argument error and the replay never happened — **a check that cannot run reports the same clean
+result as a check that passes**, which is this file's recurring subject and was worth catching on my
+own test rather than someone else's.
+
+## 23. The provenance manifest could not see a modified export (2026-12-16, TIDEPOOL-334)
+
+`checkExportProvenance` read `_export_manifest.json` and hashed nothing, so trio's deliberately
+modified export — `therapy.json` rewritten, the manifest symlinked in unchanged beside it — replayed
+with **no stderr warning and `provenanceWarnings: []`**. That is the stale-bddp11 failure with the
+modification deliberate, inside the machinery built to stop it.
+
+The manifest now carries **per-file sha256 and byte count** (`provenance.file_hashes`, written last,
+after every other file), and the loader compares content. **Size and mtime would not have caught
+it**: a build that symlinks the unchanged files carries the *original's* size and mtime, so only the
+bytes distinguish the copy. Verified both ways — the modified export warns, naming `therapy.json`,
+and an unmodified export in a covered window stays at zero warnings and `provenanceWarnings: []`,
+which is the half that keeps the warning readable when it does fire. Manifests without `files`
+(every export before this) are silent by design.

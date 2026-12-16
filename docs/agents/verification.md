@@ -67,6 +67,64 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **Disruption handling**: clamp delivery during pump outages (`--outages-csv`), skip
   cycles on stale CGM (`--cgm-stale-guard-min 5`), and score with the disruption
   *interval* excluded (`loopeval_analysis.scoring.score_counterfactual`, `post_hours=0`).
+- **One scoring exclusion, and only one** (project, 2026-12-15): the **outage interval**,
+  `post_hours=0`, **empty CGM-gap list**, the reading before a gap **kept**. A gap holds no
+  samples, so excluding it changes nothing on a sample metric, and dropping the valid reading
+  that brackets it has no principled stopping point. One shared function computes it; a stats
+  file records the policy and its mask file with a hash, so a convention cannot travel
+  unrecorded. Two conventions in circulation is what forced a baseline rebuild (lesson 8).
+  Measured, so the cost of the old one is known: also excluding the pre-gap reading moves a
+  paired lift by −0.0003 TIR with no donor changing sign, so stored stats scored that way are
+  readable **for deltas** — they just cannot be mixed with freshly scored ones in one table.
+  Excluding a *recovery window after* a gap is a different proposition: 60 min moves absolute
+  TIR by +0.44 and flips 7 donors in 250, so it is adopted only as a fidelity exclusion with
+  evidence that post-gap replay is measurably less faithful, never on the argument that the
+  controller was flying blind (`runs/2026-12-15-review-rescore304/gappolicy.py`).
+- **Stamp the mask into every stats record you write, and build the two together.**
+  `scoring.build_exclusion(index, outages_csv, cgm_gaps, post_hours)` returns `(mask, record)`:
+  `mask_policy` (derived from the arguments actually used, so passing gaps yields `custom` and
+  cannot claim otherwise), `mask_post_hours`, `mask_cgm_gaps`, the pool-relative `mask_outages`
+  path with its `mask_outages_sha256`, and the counts `mask_outages_n` / `mask_cgm_gaps_n` /
+  `mask_excluded` / `mask_steps`. Prefer it to `exclusion_mask` plus `mask_policy()`: those are two
+  statements of one fact, and a record that *declares* a policy instead of *observing* the mask
+  beside it is worse than no record, because the next reader trusts it. A mask that excluded
+  nothing then says so numerically rather than by absence, which is the lesson-7 trap written into
+  the record. A stored stat whose record does not say what it masked cannot be compared with a
+  fresh one — the stamp, not the directory name, is what makes a baseline reusable.
+- **A rule added to shared scoring code does not reach the jobs until the frozen copy is re-made.**
+  Replays import the tree `LOOPEVAL_ANALYSIS` points at — a frozen copy of `analysis/`, named for the
+  commit it was taken from — not the checkout: same file names, different contents, and the jobs
+  always take the frozen one. (Which tree a given machine defaults to belongs in `PRIVATE.md` or a
+  dated run note, not here.)
+  So a policy added to `main` is inert there until someone re-freezes, and a stamp added without
+  testing against the frozen path fails every queued job on its first replay. This is the
+  split-rule failure AGENTS.md warns about in another guise — the rule on `main`, the code the run
+  actually executes somewhere else. Test a shared-scoring change against the frozen tree, and have
+  any fallback derive its record the same way rather than assert a policy string.
+- **Re-scoring from stored glucose arrays: two traps, each silent.** Both have produced
+  confident wrong numbers, in opposite directions.
+  **(a) A missing mask file reads as "no outages".** `read_outages_csv` returns `[]` for a
+  path that does not exist, so a scorer that takes its data dir from the job commands scores
+  every replay *unmasked* when those paths don't resolve (stored commands carry absolute paths
+  from the machine that wrote them): one donor read 7,119 points instead of 1,411, worth +27 TIR, and turned a
+  clean identity check into 296 donors "differing". Resolve the pool per donor and make an absent
+  mask a hard error, never a default. A bed can span several pools: scoring only the first leaves
+  most donors silently unscored.
+  **(b) Mask timestamps are sub-second; don't truncate them.** Disruption windows carry
+  fractional seconds and their ends often land on a CGM sample time, so flooring to whole
+  seconds widens each window and drops boundary samples (one donor: 59 of 6,192 kept, 0.15 TIR).
+  Compare at full precision.
+  The check that needs neither: **bitwise equality of the stored glucose arrays** implies equal
+  TIR, t<70 and t<54 under *any* mask, so an identity gate should be proven there first.
+- **Absence must not read as a clean result.** The general form of the trap above, and the one to
+  look for in any check you write: a missing outage file reads as "no outages"; a `pkill` / `pgrep`
+  pattern that matches nothing reports "none running"; a record that names a policy it never derived
+  reads as a verified policy; a filter that greps only for the success marker stays silent through a
+  crash. **A check that cannot fail is worse than no check, because it gets quoted.** Make the empty
+  case loud — a hard error, a null digest, an explicit count of what was excluded — so "nothing was
+  there" is written down rather than inferred from silence. The same goes for a pre-registered
+  threshold: an unreachable one (an `n` floor no band can meet) passes as a null without ever having
+  been tested, so check that each bar is attainable on the data before the data arrives.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
