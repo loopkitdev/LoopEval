@@ -12,13 +12,20 @@ raise. The failing value looks exactly like the passing one (hours 0-23, a plaus
 profile); what differs is that every donor's hours are UTC, and across a cohort spanning
 20 hours of offset a clock-hour average is then taken over arbitrary phases.
 
-`tz_daily.csv` sits beside the donor pool (written by `nightscout_export`) and gives each UTC
-day's modal IANA zone per donor, which also covers a donor who changed zone inside the window.
+Two clocks exist, in this order of preference. `tz_daily.csv` sits beside the donor pool (written by
+`nightscout_export`) and gives each UTC day's modal IANA zone per donor, so it survives a donor who moved
+inside the window. `therapy.json`'s `scheduleTimeZoneIdentifier` (ETL data_version 31+) is one identifier
+for the whole window -- the zone in force longest, wrong for a traveller's other stints, and the only
+clock a v33 pool has. Across the 1012-donor bed the two are disjoint and together cover 987: tz_daily for
+`ice_e32` and `ice_x32` (805), the schedule identifier for `ice_v33` (182), and neither for `cycle_v32`
+(25). Reading only the first one costs 182 donors, which is how this function was first written.
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -49,6 +56,36 @@ def tz_daily(alias: str, root: str | Path) -> pd.DataFrame | None:
     return t if len(t) else None
 
 
+def schedule_zone(alias: str, root: str | Path) -> str | None:
+    """The export's own `scheduleTimeZoneIdentifier` (the phone's zone, ETL data_version 31+), or None.
+
+    The zone in force longest, so it is wrong for a traveller's other stints -- prefer tz_daily, which is
+    per day. It is the only clock the v33 pool has, and the only one the engine can use without a flag.
+    """
+    p = Path(root)
+    f = p / "therapy.json" if (p / "therapy.json").exists() else p / alias / "therapy.json"
+    if not f.exists():
+        return None
+    try:
+        z = json.load(open(f)).get("scheduleTimeZoneIdentifier")
+    except Exception:
+        return None
+    if not z:
+        return None
+    try:
+        ZoneInfo(z)
+    except Exception:
+        return None
+    return z
+
+
+def zone_source(alias: str, root: str | Path) -> str | None:
+    """Which clock this donor has: 'tz_daily' (per day), 'schedule' (one identifier), or None."""
+    if tz_daily(alias, root) is not None:
+        return "tz_daily"
+    return "schedule" if schedule_zone(alias, root) else None
+
+
 def local_hour(t: pd.Series, alias: str, root: str | Path, *, strict: bool = True) -> np.ndarray:
     """Local clock hour (float) for each timestamp.
 
@@ -56,11 +93,17 @@ def local_hour(t: pd.Series, alias: str, root: str | Path, *, strict: bool = Tru
     NoDonorTimezone rather than quietly reading the hours in UTC.
     """
     z = tz_daily(alias, root)
-    if z is None:
-        if strict:
-            raise NoDonorTimezone(f"{alias}: no tz_daily row under {_pool(root)}; clock hours would be UTC")
-        return local_clock(t, None)[0]
-    return local_clock(t, z)[0]
+    if z is not None:
+        return local_clock(t, z)[0]
+    one = schedule_zone(alias, root)
+    if one is not None:
+        loc = t.dt.tz_convert(one)
+        return (loc.dt.hour + loc.dt.minute / 60).to_numpy()
+    if strict:
+        raise NoDonorTimezone(
+            f"{alias}: no tz_daily row under {_pool(root)} and no scheduleTimeZoneIdentifier in its "
+            f"therapy.json (data_version < 31); clock hours would be UTC")
+    return local_clock(t, None)[0]
 
 
 def offset_minutes(t: pd.Series, alias: str, root: str | Path, *, strict: bool = True) -> np.ndarray:
