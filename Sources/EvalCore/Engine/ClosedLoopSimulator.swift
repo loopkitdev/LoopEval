@@ -1881,13 +1881,16 @@ extension EvaluationEngine {
                     // 22:00-07:00, because that is the window ITS push curves were measured on
                     // (runs/2026-12-05-defense-v2/pushfit). Neither window may be changed to match
                     // the other without refitting what reads it; a result that moves between the two
-                    // forms moves partly for this reason. Flagged by research, 2026-12-17.
+                    // forms moves partly for this reason. Flagged by research, 2026-12-17; a model
+                    // file now states its own window in `nightStartHour`/`nightEndHour`, defaulting
+                    // to the 0..<6 this line used to hardcode, so a fit carries the window it was
+                    // fitted on instead of inheriting whichever path reads it.
                     // The zone is the donor's, resolved once in SimulateCommand from
                     // --local-timezone or therapy.json's scheduleTimeZoneIdentifier; the CLI refuses
                     // a fitted model with a non-zero beta[4] when neither exists, because before
                     // 2026-12-17 this silently read TimeZone.current, the host machine's zone.
                     var cal = Calendar(identifier: .gregorian); cal.timeZone = candidateConfig.localTimezone
-                    let night = cal.component(.hour, from: t) < 6
+                    let night = lr.isNight(at: t, calendar: cal)
                     let fNow = counterGlucose[ci].quantity.doubleValue(for: mgdlUnit)
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value

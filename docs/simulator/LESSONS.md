@@ -931,3 +931,41 @@ before the read rather than after the result. The reason this one bit for a mont
 own note on v34/v35 — "Replays don't read it: no replay number moves" — which was true of the field
 they added and false of the quantity, because a replay was reading the same clock through two other
 doors.
+
+## 28. An alias is not an identifier across pools (2026-12-17)
+
+A footnote to 27, published twice wrong in one evening, and the only one of the three claims in that
+thread that nobody had to measure to settle.
+
+Checking whether research's hand-written exports had dropped the timezone key, I took each alias,
+asked which pool directories hold a donor of that name, and treated that as the source. First answer:
+4 donors dropped a key. Research pointed out those four read from `ice_v32`, not `ice_v33`. Second
+answer, after adding `cycle_v35`: 30. Research pointed out their study uses `cycle_v32`. Read against
+**`roots.csv`, which states each alias's source root**, the answer is **0** — all 191 sources with
+`scheduleTimeZoneIdentifier` keep it, and the 864 keyless written files come from `ice_e32` (443),
+`ice_x32` (391), `cycle_v32` (26) and `ice_v32` (4), none of which ever had one.
+
+**The same alias is a different export in different pools, with a different clock.** `i056` is
+`America/Toronto` in `ice_v33` and has no zone at all in `ice_v32`; so are `i167`, `i186` (`Europe/Rome`)
+and `i195` (`Europe/Istanbul`). The alias names the person; it does not name the export, the
+data_version, or what fields the export carries. Lesson 7 of the shared file says a glucose value is
+not an identifier across streams; this is the same sentence with "alias" and "pool" substituted, and
+it cost two wrong published claims about somebody else's code.
+
+**The one-line check**, and it is the cheap half of what made this embarrassing:
+
+```bash
+cut -d, -f2 roots.csv | sort | uniq -c    # ask the run which root each alias came from
+```
+
+The mapping existed, in the run directory, named `roots.csv`, and I inferred instead of reading it
+twice in a row. **When a study tells you where its inputs came from, that file is the population;
+directory membership is a guess that looks like an answer** — and the second guess was wrong in the
+same way as the first, which is the tell that the method was wrong rather than the execution.
+
+**Two notes on how it ran.** The first wrong version was caught by my own check before it was
+published and corrected to a second wrong version — so a correction is not evidence of a method
+repaired, and AGENTS' clause about a run of corrections in one direction applies to *this* kind too:
+both of mine moved the count up, and the direction nobody was checking was "zero". And the claim was
+against someone else's code rather than my own, which is exactly where AGENTS rule 6's asymmetry says
+to be slowest: it cost nothing to hold it for one re-derivation, and research produced one.
