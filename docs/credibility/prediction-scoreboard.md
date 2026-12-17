@@ -6,6 +6,21 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 
 **Metrics.** Each person's predicted change (after − before) is compared with their field change.
 
+**A spread ratio is not a size measure (added 2026-12-17).** Several rows below note that a tool's predicted
+spread is "a third" or "half" of the reference's, and read that as under-predicting the size of a change. **It
+does not show that.** The field change is the dosing effect plus everything else that happened over the two
+windows; subtracting the matched placebo removes the *mean* of those other things, not their *variance*, and adds
+the sampling variance of a 10-day mean from other people. So the reference's spread contains terms the
+prediction's cannot, and **a correctly sized simulator must show the smaller spread**. Those sentences stand as
+dated records of what each run reported; none of them is evidence of mis-sizing.
+
+The measure that does carry it is the **regression of the reference on the prediction across events**, slope 1 =
+right-sized — already used for every low-side figure here, and not yet computed for ΔTIR by any tool. Noise in
+the dependent variable depresses r and widens residuals without biasing that slope; noise in the *prediction*
+does attenuate it, so a tool averaging over seeds or trainings must state its own run-to-run spread beside the
+slope or it will flatter itself in the understating direction. The **mean** comparisons in these rows are
+unaffected and stand as written.
+
 **Field reference.** Every column compares the prediction with the `ref_` columns of
 `natural-experiment-placebo.csv`, not the raw field change. `ref_` is the field change minus the change on matched
 settings-free days from other people. Rows posted before 2026-12-14's reference used the raw field change and are

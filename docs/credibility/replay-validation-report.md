@@ -8,6 +8,12 @@ controllers `LoopAlgorithm` and `OpenAPSSwift` as pinned submodules. §1.2, §6.
 later the same day against `main` at ba7cf6e2, to add a registered prediction that failed and one further scope
 limitation; the rest of the report has not been re-verified against that tree.
 
+**Amended 2026-12-17: a size claim withdrawn.** §6.3, §6.6, §7.3 and §12 reported that replay under-predicts the
+size of a TIR change about threefold, on the ratio of the predicted spread to the reference's. That comparison
+sets a component's variance against a total's and cannot support the claim; it is withdrawn, together with the
+half of the operating rule that rested on it. Raised by the user. The mean shortfall it accompanied is unaffected
+and still reported. No measurement was re-run for this amendment and no other section was re-verified.
+
 **Status of this document.** This is an internal credibility assessment written to the structure of FDA's
 *Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions* (2023) and
 ASME V&V 40. **It is not a regulatory submission and does not claim submission-grade credibility.** The project
@@ -457,8 +463,25 @@ claims**, and only the second was checkable.
 - **Direction tracks the edit.** Predicted change correlates r 0.68 with the log insulin change implied by the
   edit. Edits that cut insulin predict t<70 −0.8 against a reference of −1.1; edits that add insulin predict
   +0.5 against +0.4.
-- **Size is under-predicted on TIR.** The predicted spread is **a third of the reference's** (ΔTIR predicted SD
-  2.8 against reference 7.9), and replay predicts +0.7 where the reference shows +2.9.
+- **Size on TIR has no calibrated measure yet, and the one reported until 2026-12-17 was invalid.** The claim
+  was that the predicted spread is a third of the reference's (ΔTIR predicted SD 2.8 against reference 7.9).
+  **That comparison cannot support it.** The field change is the dosing effect plus every other thing that
+  happened over the two windows; subtracting the matched placebo removes the *mean* of those other things and
+  not their *variance*, and adds the sampling variance of a 10-day mean taken from other people. So
+  Var(reference) = Var(dosing effect) + Var(other real-world change) + Var(placebo estimate), while
+  Var(prediction) is the dosing term alone: **a correctly sized simulator must show the smaller spread**, and the
+  ratio measures the design, not the model. Withdrawn as evidence of mis-sizing (raised by the user, 2026-12-17).
+- **What survives is the mean, and the measure that replaces the ratio is the slope.** Means are not inflated by
+  independent noise in the reference, so *replay predicts +0.7 where the reference shows +2.9* stands as stated.
+  The calibrated measure is the **regression of the reference on the prediction across events** — the form already
+  used for every low-side number in §6.3 and §6.4, where 1 is right-sized — because noise in the dependent
+  variable widens the residuals and depresses r without biasing that slope. **It has never been computed for
+  ΔTIR.** Two consequences are recorded as open, not as findings: the slope implied by this row's own r and SDs
+  (0.50 × 7.9 / 2.8) is about 1.4 rather than 3, and a slope near 1.4 against a mean reference of +2.9 implies an
+  **intercept near +2 points** — a gain at every edit that does not track the prediction. An intercept is not
+  evidence of a non-dosing cause: an edit the model is structurally blind to, such as a carb-ratio edit (below),
+  has its true effect land in the intercept rather than the slope. Separating the two needs the slope and
+  intercept fitted on basal and ISF edits against carb-ratio edits, which is requested and not run.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
@@ -509,14 +532,22 @@ The project runs three independent body models. Their validated division of labo
 
 | | Measured-ICE replay | ICE generator | Additive simulator |
 |---|---|---|---|
-| Ranks ΔTIR / Δmean | **best** | close behind | weaker |
-| Ranks Δt<70 | tied with generator; ahead on largest pool | tied; ahead on other two pools | weaker |
-| **Size** of change | **overstated** (insulin response ~1.7×, t<70 ~2×) | **closest**, slightly under | understated (~2× mean, 2–4× t<70) |
+| Ranks ΔTIR / Δmean | **best**, r +0.50 | close behind, r +0.48 | weaker, r +0.35…+0.37 |
+| Ranks Δt<70 | r +0.31 | **best**, r +0.51 | weaker, r +0.23…+0.29 |
+| **Size** of a low-range change, as a reference-on-prediction slope | **0.73 / 0.94** (default body) | not reported in this form | 0.61 / 0.74, improving to 0.76 / 0.79 with each twin's own defense |
+| **Size** of a TIR change | **not measured** (see §6.3) | not measured | not measured; mean predicted ≈ 0 against a reference of +2.9 |
 | Δt<54 | **no tool beats predicting no change** | same | same |
 
-**Operating rule, derived from this table and binding on every candidate verdict:** rank on ΔTIR and Δt<70 from
-replay and the generator; **read the size of a change from the generator, never from replay's raw delta**; where
-the two disagree on the *direction* of a t<70 change, there is no verdict.
+**Operating rule, as it stands.** Rank on ΔTIR and Δt<70 from replay and the generator; where the two disagree on
+the *direction* of a t<70 change, there is no verdict.
+
+**The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
+from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
+before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
+a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
+on the low range the ordering has reversed, with replay's default body the best-sized of the three. Until the
+reference-on-prediction slope is fitted for ΔTIR, **the size of a TIR gain is a floor from every tool** and the
+rule names no tool to prefer. Replaced 2026-12-17.
 
 ### 6.7 A registered prediction that was not met: cross-controller switch
 
@@ -609,7 +640,7 @@ These are reported because they bound the COU, not as caveats to be discounted.
 |---|---|
 | Ranking candidates on ΔTIR | **Validated** on held-out people, r +0.50 (§6.3) |
 | Ranking candidates on Δt<70 | **Validated**, r +0.31; tied with the generator pooled |
-| Size of a TIR change | **Not validated** — under-predicted ~3× in spread; use the generator |
+| Size of a TIR change | **Not validated, and not yet measured.** The mean is short (+0.7 predicted against +2.9); the spread ratio that stood here is withdrawn as invalid, and the slope that replaces it is not computed (§6.3) |
 | Size of a low-range change | **Not validated for replay generally** — overstated ~2×; the default body is right-sized on these events (slope 0.73/0.94) but this is a body property (§6.4) |
 | Any change in time below 54 | **Not validated. No tool in the project beats predicting no change.** Reported as a guard only |
 | Dosing-strategy switch outcomes | **Not validated.** No tool ranks their t<70 change |
@@ -847,8 +878,11 @@ failing before registering it.
 
 **Not supported, and stated as such wherever a result is reported:**
 
-4. The **magnitude** of a predicted change. Replay under-predicts the spread of TIR changes about threefold and
-   overstates low-range changes about twofold; magnitude is read from a different tool (§6.3, §6.6).
+4. The **magnitude** of a predicted change. On TIR the mean predicted gain is +0.7 against a reference of +2.9,
+   and the scaling has no valid measurement: the spread ratio reported until 2026-12-17 compares a component's
+   variance with a total's and is withdrawn, and the reference-on-prediction slope that replaces it has not been
+   run (§6.3). On the low range the magnitude is a property of the body model, right-sized for the default body
+   on these events and overstated three to five times by the previous one (§6.4).
 5. Any **change in time below 54**, for which no tool in the project outperforms predicting no change (§7.3).
 6. Any claim about an **individual person**, any **dosing-strategy switch**, any **controller switch** — the
    last tested against a floor registered before the run and failing it, with the cause identified (§6.7) — or
@@ -857,8 +891,10 @@ failing before registering it.
    project's own process ends at proposing an off-by-default experiment to an independently reviewed
    open-source project.
 
-The project's own operating rule is the honest summary of the above: **rank on replay and the generator, size on
-the generator, and give no verdict where they disagree on the direction of a low-range change.**
+The project's own operating rule is the honest summary of the above: **rank on replay and the generator, treat
+the size of a TIR gain as a floor from every tool, name the body beside any low-range number, and give no verdict
+where the two disagree on the direction of a low-range change.** Its middle clause read *"size on the
+generator"* until 2026-12-17; §6.6 records why that was withdrawn and what is not yet measured in its place.
 
 ---
 
