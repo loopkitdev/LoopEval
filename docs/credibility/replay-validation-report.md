@@ -8,11 +8,14 @@ controllers `LoopAlgorithm` and `OpenAPSSwift` as pinned submodules. §1.2, §6.
 later the same day against `main` at ba7cf6e2, to add a registered prediction that failed and one further scope
 limitation; the rest of the report has not been re-verified against that tree.
 
-**Amended 2026-12-17: a size claim withdrawn.** §6.3, §6.6, §7.3 and §12 reported that replay under-predicts the
-size of a TIR change about threefold, on the ratio of the predicted spread to the reference's. That comparison
-sets a component's variance against a total's and cannot support the claim; it is withdrawn, together with the
-half of the operating rule that rested on it. Raised by the user. The mean shortfall it accompanied is unaffected
-and still reported. No measurement was re-run for this amendment and no other section was re-verified.
+**Amended 2026-12-17: a size claim withdrawn, and the measurement that replaces it.** §6.3, §6.6, §7.3 and §12
+reported that replay under-predicts the size of a TIR change about threefold, on the ratio of the predicted spread
+to the reference's. That comparison sets a component's variance against a total's and cannot support the claim; it
+is withdrawn, together with the half of the operating rule that rested on it. Raised by the user. The
+reference-on-prediction slope that replaces it was then fitted from the event rows by a second role and is
+reported in §6.3: **the scaling is not the defect (slope +1.32, interval containing 1); an intercept of +1.88
+points, at every edit and flat across edit classes, is.** No simulation was re-run for either amendment — the fit
+uses the predictions and reference values as published — and no other section was re-verified.
 
 **Status of this document.** This is an internal credibility assessment written to the structure of FDA's
 *Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions* (2023) and
@@ -475,22 +478,47 @@ claims**, and only the second was checkable.
   Var(reference) = Var(dosing effect) + Var(other real-world change) + Var(placebo estimate), while
   Var(prediction) is the dosing term alone: **a correctly sized simulator must show the smaller spread**, and the
   ratio measures the design, not the model. Withdrawn as evidence of mis-sizing (raised by the user, 2026-12-17).
-- **What survives is the mean, and the measure that replaces the ratio is the slope.** Means are not inflated by
-  independent noise in the reference, so *replay predicts +0.7 where the reference shows +2.9* stands as stated.
-  The calibrated measure is the **regression of the reference on the prediction across events** — the form already
-  used for every low-side number in §6.3 and §6.4, where 1 is right-sized — because noise in the dependent
-  variable widens the residuals and depresses r without biasing that slope. **It has never been computed for
-  ΔTIR.** Two consequences are recorded as open, not as findings: the slope implied by this row's own r and SDs
-  (0.50 × 7.9 / 2.8) is about 1.4 rather than 3, and a slope near 1.4 against a mean reference of +2.9 implies an
-  **intercept near +2 points** — a gain at every edit that does not track the prediction. An intercept is not
-  evidence of a non-dosing cause: an edit the model is structurally blind to, such as a carb-ratio edit (below),
-  has its true effect land in the intercept rather than the slope. Separating the two needs the slope and
-  intercept fitted on basal and ISF edits against carb-ratio edits, which is requested and not run.
+- **Size on TIR, measured** (eda, 2026-12-17, `docs/handoffs/2026-12-17-project-predboard-tir-slope.md`, evidence
+  in `runs/2026-12-17-predboard-tir-slope/`; nothing re-run, every prediction and reference value as published).
+  The reference regressed on the prediction, 95 % intervals bootstrapped over people:
+
+  | Tool | Slope (1 = right-sized) | Intercept, points | r | n |
+  |---|---|---|---|---|
+  | replay, trigger body | **+1.32** [+0.85, +1.76] | **+1.88** [+0.65, +3.11] | +0.50 | 127 events, 97 people |
+  | additive twins, nr5 | +1.00 [+0.41, +1.49] | +2.68 [+1.46, +3.91] | +0.39 | 127, 96 |
+  | additive twins, nr5 + `pro_own` | +1.03 [+0.41, +1.62] | +2.79 [+1.52, +4.02] | +0.39 | 127, 96 |
+
+  **Every slope interval contains 1, and every intercept interval excludes 0.** So the simulators are **not**
+  understating the scaling of a TIR change — the threefold claim was an artifact of the withdrawn measure — and
+  **about two points of TIR appear at every edit that no tool predicts.** The mean shortfall (+0.7 against +2.9)
+  is that intercept, not a scaling error. Robustness: the fit returns slope 1.000 / intercept −0.000 on the
+  reference itself and 2.000 on it halved; Theil–Sen gives +1.30 / +1.89; trimming the extreme 5 % moves the slope
+  to +0.98 while the intercept holds between +1.1 and +1.9 under every trim and leave-one-person-out, so the
+  slope's excess over 1 rests on a few large events and the intercept does not. The generator's row is missing —
+  its scoreboard file exists only on the compute host. The twins' slope is **not yet readable as right-sized**:
+  their run-to-run spread is needed first, because noise in the *predictor* attenuates this slope toward
+  "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665, which would
+  move +1.00 to about +1.50. Replay is deterministic and needs no such correction.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
+- **The carb-ratio deficit sits in the slope, not the intercept** (eda, 2026-12-17, same fit). Fitted as one model
+  with a class term, carb-ratio-only against basal/ISF-only edits: the **slope difference is +0.89**
+  [−0.25, +1.88], 95 % of resamples positive and stable at a 2, 5 and 10 % class threshold; the **intercept
+  difference is +0.17** [−2.78, +2.91], flat, with the sign unsettled. So replay under-predicts a carb-ratio
+  edit's effect by about half while sizing a basal or ISF edit correctly, and the ~2-point intercept above is
+  **flat across both classes** — a constant gain at every edit regardless of what was predicted, which is not
+  something a simulator should reproduce. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign
+  reverses; that is the sample size.)
+- **Corrected 2026-12-17: "replay cannot see a carb-ratio edit" is too strong**, and the correction is why the
+  shortfall can land in the slope at all. It holds for the **manual bolus** and not for the **forecast** — an
+  edited carb ratio enters Loop's carb-effect forecast and so reaches automatic dosing. On the 12 events where the
+  carb ratio moved and basal and ISF are exactly unchanged, replay predicts a ΔTIR with a spread of 1.27 points
+  and a largest magnitude of 3.18, not zero, and fitted on those alone the slope is +2.68. The control that
+  settles it: a predictor that truly sees nothing returns slope 0 and an intercept equal to the mean reference,
+  which is exactly what this fit returns when handed a column of zeros — and these events do not match that shape.
 - **Diagnosed cause of the carb-ratio deficit, with the fix measured.** Replay gives the person's manual boluses
-  verbatim, so a carb-ratio edit structurally cannot reach meal insulin. A flag was added to make the meal bolus
+  verbatim, so a carb-ratio edit cannot reach **meal** insulin. A flag was added to make the meal bolus
   follow the edited ratio. **The mechanism works** — the bolus tracks the edit at slope 0.72 — **and the
   automatic arm gives it back**: total insulin slope 0.16, against a registered bar of 0.41. The field agrees
   with the replay here (manual / automatic / total insulin slopes: field 0.63 / −0.06 / 0.17; replay with the
@@ -539,7 +567,8 @@ The project runs three independent body models. Their validated division of labo
 | Ranks ΔTIR / Δmean | **best**, r +0.50 | close behind, r +0.48 | weaker, r +0.35…+0.37 |
 | Ranks Δt<70 | r +0.31 | **best**, r +0.51 | weaker, r +0.23…+0.29 |
 | **Size** of a low-range change, as a reference-on-prediction slope | **0.73 / 0.94** (default body) | not reported in this form | 0.61 / 0.74, improving to 0.76 / 0.79 with each twin's own defense |
-| **Size** of a TIR change | **not measured** (see §6.3) | not measured | not measured; mean predicted ≈ 0 against a reference of +2.9 |
+| **Size** of a TIR change, as the same slope | **+1.32** [+0.85, +1.76], interval contains 1 | missing (file on the compute host) | +1.00 [+0.41, +1.49], not yet readable: needs its run-to-run spread, which would move it to about +1.50 |
+| **Intercept** of that fit, points of TIR | **+1.88** [+0.65, +3.11] | — | +2.68 [+1.46, +3.91] |
 | Δt<54 | **no tool beats predicting no change** | same | same |
 
 **Operating rule, as it stands.** Rank on ΔTIR and Δt<70 from replay and the generator; where the two disagree on
@@ -549,9 +578,10 @@ the *direction* of a t<70 change, there is no verdict.
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
 before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
 a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
-on the low range the ordering has reversed, with replay's default body the best-sized of the three. Until the
-reference-on-prediction slope is fitted for ΔTIR, **the size of a TIR gain is a floor from every tool** and the
-rule names no tool to prefer. Replaced 2026-12-17.
+on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
+2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
+TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
+from every tool for a reason that is not about any tool's physiology.
 
 ### 6.7 A registered prediction that was not met: cross-controller switch
 
@@ -644,7 +674,7 @@ These are reported because they bound the COU, not as caveats to be discounted.
 |---|---|
 | Ranking candidates on ΔTIR | **Validated** on held-out people, r +0.50 (§6.3) |
 | Ranking candidates on Δt<70 | **Validated**, r +0.31; tied with the generator pooled |
-| Size of a TIR change | **Not validated, and not yet measured.** The mean is short (+0.7 predicted against +2.9); the spread ratio that stood here is withdrawn as invalid, and the slope that replaces it is not computed (§6.3) |
+| Size of a TIR change | **Scaling is not refuted and not demonstrated:** the reference-on-prediction slope is +1.32 [+0.85, +1.76], interval containing 1. What is established is an **intercept of +1.88** [+0.65, +3.11] — about two points of TIR at every edit that no tool predicts (§6.3) |
 | Size of a low-range change | **Not validated for replay generally** — overstated ~2×; the default body is right-sized on these events (slope 0.73/0.94) but this is a body property (§6.4) |
 | Any change in time below 54 | **Not validated. No tool in the project beats predicting no change.** Reported as a guard only |
 | Dosing-strategy switch outcomes | **Not validated.** No tool ranks their t<70 change |
@@ -882,11 +912,13 @@ failing before registering it.
 
 **Not supported, and stated as such wherever a result is reported:**
 
-4. The **magnitude** of a predicted change. On TIR the mean predicted gain is +0.7 against a reference of +2.9,
-   and the scaling has no valid measurement: the spread ratio reported until 2026-12-17 compares a component's
-   variance with a total's and is withdrawn, and the reference-on-prediction slope that replaces it has not been
-   run (§6.3). On the low range the magnitude is a property of the body model, right-sized for the default body
-   on these events and overstated three to five times by the previous one (§6.4).
+4. The **magnitude** of a predicted change, with the failure now located. The scaling is **not** the defect: the
+   reference-on-prediction slope on TIR is +1.32 [+0.85, +1.76], an interval containing 1, and the threefold
+   under-prediction reported until 2026-12-17 was an artifact of comparing a predicted spread with the field's
+   (§6.3). What the same fit establishes is an **intercept of +1.88 points** [+0.65, +3.11], flat across edit
+   classes: a gain at every edit that tracks no tool's prediction, and that a settings-only simulation should not
+   be expected to produce. On the low range the magnitude is a property of the body model, right-sized for the
+   default body on these events and overstated three to five times by the previous one (§6.4).
 5. Any **change in time below 54**, for which no tool in the project outperforms predicting no change (§7.3).
 6. Any claim about an **individual person**, any **dosing-strategy switch**, any **controller switch** — the
    last tested against a floor registered before the run and failing it, with the cause identified (§6.7) — or
