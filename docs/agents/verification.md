@@ -307,6 +307,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   exactly the shape that lets a misread survive looking plausible. Evidence:
   `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
   rows for the donor side.
+- **A ratio of spreads is not a calibration measure when one side carries variance the other cannot**
+  (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
+  threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
+  modelled effect plus everything else that happened over the window, and subtracting a matched placebo removes
+  the *mean* of those other things, not their *variance* — it also adds the sampling variance of the control
+  mean. So Var(reference) = Var(effect) + Var(other change) + Var(control estimate) while Var(prediction) is the
+  first term alone, and **a correctly sized model must show the smaller spread**: the ratio measures the study
+  design, not the model. The tell that it was never a model property: three bodies sharing no physiology — frozen
+  measured ICE, a neural generator, named components with fitted behaviour — all came out at about the same
+  factor, which points at what they share (one reference, one window design, a settings-only intervention) rather
+  than at three separate failures. **The measure that does carry it is the regression of the reference on the
+  prediction**, slope 1 = right-sized: noise in the dependent variable depresses r and widens residuals without
+  biasing that slope. Two cautions travel with it. Noise in the *predictor* does attenuate the slope, so a tool
+  averaging over seeds or trainings states its own run-to-run spread beside it or flatters itself in the
+  understating direction. And the intercept is not a residue to ignore: **an intervention the model is
+  structurally blind to has its true effect land in the intercept rather than the slope**, so a constant
+  unrelated to the prediction is not thereby unrelated to the intervention, and separating "the model cannot see
+  this edit" from "this gain was never the edit's" needs the fit run on the arms the model can and cannot see.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
