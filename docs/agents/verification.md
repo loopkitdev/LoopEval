@@ -59,6 +59,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   delivery stream over the same window (and plant boluses must equal the trace's `plantBolusU`).
   Identity can't see this: Loop's IOB counts a dose the body never got, and every step still
   looks self-consistent (8e86860 sent no plant bolus to the plant at all).
+- **Fixing one half of a defect feels like fixing all of it, and the remaining half is usually the cheaper
+  one.** A scorer printed a conclusion written before the number existed; the author replaced it with a signed
+  rank correlation and treated signing the statistic as the whole repair — then quoted that correlation,
+  **−0.40 on four people**, as showing the mechanism ran backwards. Enumerating the 24 orderings of four points
+  puts **9 of them at −0.40 or lower (p = 0.375)**, and 18 of 24 reach that size in either direction, so chance
+  supplies the value more than a third of the time and it shows nothing in either direction. One call to
+  `permutations` settles it. **For any rank statistic on a handful of people, enumerate the exact null before
+  quoting it** — and when you repair a check, say which part of it you repaired and what the other part now
+  rests on. The narrower claim that survived is worth the distinction: four people can show that a prediction
+  fails on its own strongest case; they cannot show that it fails in the opposite direction (adaptive,
+  2026-12-16).
 - **A variance-suppressing mechanism is checked on the LEVEL distribution — SD and IQR in mg/dL — and the
   increment check that everyone reaches for first will pass.** A body can suppress multi-hour excursion amplitude
   while leaving five-minute noise exactly alone, so a 30-minute-increment SD ratio of **0.99x** and a steep-fall
@@ -276,6 +287,44 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   surrounding work looks rigorous. The correlation is in the instances; the causal direction is not, and
   asserting it would be the same error the clause is about — a claim that reads as explained because the
   sentences around it are well evidenced.
+- **A bias measured on one population and applied to another has to be indexed on the quantity the
+  two share, not on the knob that produced it** (research, 2026-12-17). A replay-versus-plant bias
+  in time below 70 was measured by sweeping a settings multiplier, then read off at a candidate's
+  *delivered insulin ratio*, as though the two axes were one. They are not even close, because the
+  controller absorbs most of the knob and absorbs a different share in each population: a settings
+  multiplier of 1.10 delivers +0.9 % more insulin on the simglucose plant subjects and 1.50 delivers
+  +7.4 %, a pass-through of 9–15 %, while on the Tidepool donors pass-through is about 52 %. Reading
+  the curve at 1.104 delivered insulin instead of the arm's actual multiplier of 1.20 understated the
+  bias by roughly half, +1.98 against +3.5…+4.2. Both numbers are dimensionless, both sit near 1.1,
+  and both print as "×1.10" — nothing in the figure says which axis it is on, which is why the unit
+  belongs in the column name and a table indexed on the knob must never be read across to one indexed
+  on the effect. The transfer itself survives this fix only as a bound: indexing on delivered insulin
+  makes the two populations comparable on the axis the bias actually depends on, but the function's
+  slope still comes from one plant's glucose-dependent insulin action, and applying it per person to
+  a different population remains a transfer, not a correction. The donor-side pass-through is close
+  to linear (multiplier 1.198 → delivered 1.102, correlation 0.97 across the 139), so the two axes
+  are related by a factor that is stable within a population and different between them — which is
+  exactly the shape that lets a misread survive looking plausible. Evidence:
+  `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
+  rows for the donor side.
+- **A ratio of spreads is not a calibration measure when one side carries variance the other cannot**
+  (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
+  threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
+  modelled effect plus everything else that happened over the window, and subtracting a matched placebo removes
+  the *mean* of those other things, not their *variance* — it also adds the sampling variance of the control
+  mean. So Var(reference) = Var(effect) + Var(other change) + Var(control estimate) while Var(prediction) is the
+  first term alone, and **a correctly sized model must show the smaller spread**: the ratio measures the study
+  design, not the model. The tell that it was never a model property: three bodies sharing no physiology — frozen
+  measured ICE, a neural generator, named components with fitted behaviour — all came out at about the same
+  factor, which points at what they share (one reference, one window design, a settings-only intervention) rather
+  than at three separate failures. **The measure that does carry it is the regression of the reference on the
+  prediction**, slope 1 = right-sized: noise in the dependent variable depresses r and widens residuals without
+  biasing that slope. Two cautions travel with it. Noise in the *predictor* does attenuate the slope, so a tool
+  averaging over seeds or trainings states its own run-to-run spread beside it or flatters itself in the
+  understating direction. And the intercept is not a residue to ignore: **an intervention the model is
+  structurally blind to has its true effect land in the intercept rather than the slope**, so a constant
+  unrelated to the prediction is not thereby unrelated to the intervention, and separating "the model cannot see
+  this edit" from "this gain was never the edit's" needs the fit run on the arms the model can and cannot see.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

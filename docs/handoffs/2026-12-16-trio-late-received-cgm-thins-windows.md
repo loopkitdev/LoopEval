@@ -35,13 +35,13 @@ each trace's own coverage.
 **The surviving days are selected.** Donor sw12's field Trio TIR is **74.58** over its 81 complete
 field days and **65.81** over the 4 days its arm could score: the days whose uploads behaved are
 not the days whose glucose behaved. That moved a 13-donor cohort field mean from **+1.14 to
-−0.34** depending on whether the field delta is taken over each period's own complete days or over
-the shared mask.
+−0.34** depending on whether the field delta is taken over all of each period's own complete field
+days or only over the days the replay arms could score.
 
 So for any comparison against the field: **the field side must name the same days as the replay
-side**, or the join is between two populations. Report both constructions — own-days is the better
-estimate of what happened to the person, shared-mask is the only one comparable with a thinned
-leg.
+side**, or the join is between two populations. Report both: the field delta over all of the
+person's complete field days is the better estimate of what actually happened to them, and the one
+restricted to the days the replay could score is the only one comparable with a thinned leg.
 
 ## Guard (one line, before reading anything from an arm)
 
