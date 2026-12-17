@@ -106,3 +106,8 @@ python3 -m loopeval_analysis.patient_sim.cohort --n 12 --days 14 --seed0 1000 --
 A candidate is the same set of engine flags in all three: the replay command line, the `flags` of a `gen.py` arm and
 the `--flags-json` of an additive arm. Rank on ΔTIR and Δt<70, report t<54 beside them, and give no verdict where the
 simulators disagree on the direction of t<70 ([FRONTIERS.md](FRONTIERS.md)).
+
+**Before quoting a number from any of them**, read [OVERVIEW.md → Natural experiments](OVERVIEW.md) for which measure
+answers which question. Three apply to every comparison here: the size of a TIR gain is a floor from all three tools
+and has no measured scaling; a ratio of a predicted spread to a field spread is evidence of nothing; and every
+low-range figure names the body that produced it.
