@@ -447,8 +447,10 @@ every exclusion of thinned events (+0.510 / +0.466 / +0.500, and +0.509 dropping
 **The figure carrying the conclusion is the association, on all 127 events: corr(an event's late share,
 |predicted ΔTIR|) = 0.009.** Splitting by late tercile gives r +0.58 / +0.47 / +0.48, which is consistent with
 it, but at n = 42 per tercile those three values are not separated by anything and are **not** evidence that any
-particular third under-predicts more. The claim supported is the narrow one: **thinning does not explain the
-under-prediction of size.** The screen behind it has a positive control — on the four donors measured over the
+particular third under-predicts more. The claim supported is the narrow one: **an event's late share does not
+track how large a change replay predicts for it.** (Until 2026-12-17 this read "thinning does not explain the
+under-prediction of size", which presumed the size claim since withdrawn; the negative result itself is unchanged
+and does not depend on it.) The screen behind it has a positive control — on the four donors measured over the
 standard window the reading-level proxy returns 0.251 / 0.102 / 0.066 / 0.029 against the engine's instant
 measure of 0.236 / 0.087 / 0.017 / 0.011, so it fires, preserves the ordering, and **over-reports in every
 case**, making an event-window median an upper bound on the instant share rather than an estimate of it. The
@@ -485,6 +487,7 @@ claims**, and only the second was checkable.
   | Tool | Slope (1 = right-sized) | Intercept, points | r | n |
   |---|---|---|---|---|
   | replay, trigger body | **+1.32** [+0.85, +1.76] | **+1.88** [+0.65, +3.11] | +0.50 | 127 events, 97 people |
+  | replay, same fit per person | +1.40 [+0.86, +1.97] | +1.92 [+0.61, +3.09] | +0.499 | 97 people |
   | additive twins, nr5 | +1.00 [+0.41, +1.49] | +2.68 [+1.46, +3.91] | +0.39 | 127, 96 |
   | additive twins, nr5 + `pro_own` | +1.03 [+0.41, +1.62] | +2.79 [+1.52, +4.02] | +0.39 | 127, 96 |
 
@@ -494,7 +497,12 @@ claims**, and only the second was checkable.
   is that intercept, not a scaling error. Robustness: the fit returns slope 1.000 / intercept −0.000 on the
   reference itself and 2.000 on it halved; Theil–Sen gives +1.30 / +1.89; trimming the extreme 5 % moves the slope
   to +0.98 while the intercept holds between +1.1 and +1.9 under every trim and leave-one-person-out, so the
-  slope's excess over 1 rests on a few large events and the intercept does not. The generator's row is missing —
+  slope's excess over 1 rests on a few large events and the intercept does not. **Independently reproduced by a
+  second role** from the prediction file joined to the reference by event id, at both aggregations (per person
+  +1.40 / +1.92, per event +1.32 / +1.88), which also settles that the row's r and its two SDs are computed on one
+  per-person table after the merge and so are not over different subsets. The decomposition it gives is the
+  clearest statement of the result: of the reference's +2.9, **scaling accounts for about +0.9 (1.4 × 0.67) and
+  the constant for about +1.9** — the scaling is roughly right and the level is not. The generator's row is missing —
   its scoreboard file exists only on the compute host. The twins' slope is **not yet readable as right-sized**:
   their run-to-run spread is needed first, because noise in the *predictor* attenuates this slope toward
   "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665, which would
@@ -510,6 +518,18 @@ claims**, and only the second was checkable.
   **flat across both classes** — a constant gain at every edit regardless of what was predicted, which is not
   something a simulator should reproduce. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign
   reverses; that is the sample size.)
+- **A second, independent fit of the same split disagrees, and the question is open.** Review fitted it from the
+  replay row's own prediction file joined to the reference by event id, classing edit kind from a different
+  source, and found the intercept carrying the difference instead: **+2.53** [+0.85, +4.16] where the carb ratio
+  was touched (40 events) against **+1.54** [−0.35, +3.17] on basal/ISF-only edits (47), with slopes +1.72 and
+  +0.92. **The two fits are not over the same populations** — review's blind set is *carb ratio touched*, which
+  includes edits that also moved basal or ISF; eda's is *carb-ratio-only* — and that difference alone could
+  produce the disagreement, so neither result is quotable as the split yet. Review's own cautions stand with it:
+  the split was chosen after seeing the pooled fit, both slopes cover 1, and only 87 of the 127 events carry an
+  edit-kind row of which 83 are from one pool, making it effectively a single-pool result. **Recorded as
+  unresolved rather than resolved in the direction this report's author proposed:** review's reading supports the
+  structural-blindness hypothesis that eda's refutes, and the author raised that hypothesis, so it waits for the
+  two fits to be reconciled on one definition of the classes.
 - **Corrected 2026-12-17: "replay cannot see a carb-ratio edit" is too strong**, and the correction is why the
   shortfall can land in the slope at all. It holds for the **manual bolus** and not for the **forecast** — an
   edited carb ratio enters Loop's carb-effect forecast and so reaches automatic dosing. On the 12 events where the
