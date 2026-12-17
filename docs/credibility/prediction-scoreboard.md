@@ -6,6 +6,10 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 
 **Metrics.** Each person's predicted change (after − before) is compared with their field change.
 
+**The method is `docs/OVERVIEW.md` → "Natural experiments", including the table of which measure answers what.**
+Every row here states which measure it used; a row that quotes a statistic the method says answers nothing is a
+defect in the row.
+
 **A spread ratio is not a size measure (added 2026-12-17).** Several rows below note that a tool's predicted
 spread is "a third" or "half" of the reference's, and read that as under-predicting the size of a change. **It
 does not show that.** The field change is the dosing effect plus everything else that happened over the two

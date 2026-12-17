@@ -371,6 +371,10 @@ every candidate verdict depends on that second claim.
 
 ### 6.1 Design: natural experiments
 
+**The method this section applies, including which measure answers which question and which answers none, is
+`docs/OVERVIEW.md` → "Natural experiments".** It is stated there once and quoted here; where a figure below
+names a measure, it names the one the method prescribes for that question.
+
 The donor record contains real changes made by real people. The validation uses:
 
 - **Settings edits** — basal, ISF, carb ratio or target changed by ≥ 10 % (or target by ≥ 10 mg/dL) and held for
