@@ -287,6 +287,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   surrounding work looks rigorous. The correlation is in the instances; the causal direction is not, and
   asserting it would be the same error the clause is about — a claim that reads as explained because the
   sentences around it are well evidenced.
+- **A bias measured on one population and applied to another has to be indexed on the quantity the
+  two share, not on the knob that produced it** (research, 2026-12-17). A replay-versus-plant bias
+  in time below 70 was measured by sweeping a settings multiplier, then read off at a candidate's
+  *delivered insulin ratio*, as though the two axes were one. They are not even close, because the
+  controller absorbs most of the knob and absorbs a different share in each population: a settings
+  multiplier of 1.10 delivers +0.9 % more insulin on the simglucose plant subjects and 1.50 delivers
+  +7.4 %, a pass-through of 9–15 %, while on the Tidepool donors pass-through is about 52 %. Reading
+  the curve at 1.104 delivered insulin instead of the arm's actual multiplier of 1.20 understated the
+  bias by roughly half, +1.98 against +3.5…+4.2. Both numbers are dimensionless, both sit near 1.1,
+  and both print as "×1.10" — nothing in the figure says which axis it is on, which is why the unit
+  belongs in the column name and a table indexed on the knob must never be read across to one indexed
+  on the effect. The transfer itself survives this fix only as a bound: indexing on delivered insulin
+  makes the two populations comparable on the axis the bias actually depends on, but the function's
+  slope still comes from one plant's glucose-dependent insulin action, and applying it per person to
+  a different population remains a transfer, not a correction.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
