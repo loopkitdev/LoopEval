@@ -86,6 +86,29 @@ def _one(args):
         return seed, f"FAIL {e}"[:200]
 
 
+def _known_switches():
+    """Every switch name the package can read, scanned from the source rather than listed, so it
+    cannot drift from the code. Three forms: `enable.get("x")` / `"x" in enable`, a trait field a
+    switch sets (`night_pro: bool = False`), and a modulator turned on by keyword (`menstrual=True`).
+
+    A misspelled --enable name used to be accepted and the arm then ran as its own control without a
+    word; that is what voided the ex_surge_mets arms (2026-11-01), the same trap as the --enable k=v
+    check below. The scan is deliberately generous: a name it cannot see is a false error, which is
+    worse than a name it lets through."""
+    import re
+    pats = [re.compile(r"""\.get\(\s*["']([a-z_0-9]+)["']|["']([a-z_0-9]+)["']\s+in\s+(?:enable|en)\b"""),
+            re.compile(r"""enable\[\s*["']([a-z_0-9]+)["']"""),
+            re.compile(r"^\s{4}([a-z][a-z_0-9]*)\s*:\s*[A-Za-z\[\"']", re.M),    # a trait field
+            re.compile(r"\b([a-z][a-z_0-9]*)=(?:True|False)\b")]                  # a modulator default
+    names = set()
+    for f in Path(__file__).parent.rglob("*.py"):
+        t = f.read_text()
+        for pat in pats:
+            for m in pat.findall(t):
+                names |= {x for x in ((m,) if isinstance(m, str) else m) if x}
+    return names
+
+
 # experiment switches deleted on 2026-12-03 with their code (L 819); each arm stays reproducible from its own frozen tree
 REMOVED = set("""kabs_m meal_lag ge_beta sg_rate sg_rate_tau sg_km sg_g0 sg_h_lo sg_h_lo_ins pro_g_own pro_shift ov_dur_own act_rho
 meal_slow meal_wave2 meal_wave2_delay ge_spare ge_split ex_dur_cap unent_light unent_split entry_size_b kappa_ins ex_up_mult
@@ -100,7 +123,10 @@ def main():
     ap.add_argument("--par", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--out", required=True)
     ap.add_argument("--templates", default=str(Path.home() / ".loop-eval/runs/2026-10-15-additive-templates/templates_pilot_resid_nr2.csv"))   # the reference's (L 818)
-    ap.add_argument("--bin", default=os.environ.get("LOOPEVAL_BIN", str(Path.home() / "dev/LoopEval/.build/release/loop-eval")))
+    # no host or home-directory path in committed code (AGENTS.md): LOOPEVAL_BIN, else this checkout's build.
+    # Pass an immutable copy of the engine for a real arm (L 728) — the checkout's binary moves under you.
+    ap.add_argument("--bin", default=os.environ.get(
+        "LOOPEVAL_BIN", str(Path(__file__).resolve().parents[3] / ".build/release/loop-eval")))
     ap.add_argument("--controller", default="loop-main", choices=["loop-main", "loopalgorithm"])
     ap.add_argument("--disable", default="")
     ap.add_argument("--enable", default="", help="switches to turn ON (e.g. perfect_person, menstrual)")
@@ -117,6 +143,15 @@ def main():
     gone = sorted(set(k.split("=")[0] for k in (a.enable + "," + a.disable + "," + a.set).split(",") if k) & REMOVED)
     if gone: ap.error(f"removed in L 819 (declined / null experiments): {gone}. A removed key would run as its own control "
                       f"without a word; use the frozen tree that arm was measured on.")
+    known = _known_switches()
+    unknown = sorted({k.split("=")[0] for k in (a.enable + "," + a.disable + "," + a.set).split(",") if k}
+                     - known - REMOVED)
+    if unknown:
+        import difflib
+        hint = "; ".join(f"{u} -> {', '.join(difflib.get_close_matches(u, sorted(known), 3)) or 'no near match'}"
+                         for u in unknown)
+        ap.error(f"no such switch: {unknown}. An unknown name changes nothing, so the arm would run as its own "
+                 f"control without a word. Near matches: {hint}")
     enable.update({k: True for k in a.enable.split(",") if k})
     enable.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.set.split(",") if "=" in kv})
     root = Path(a.out); root.mkdir(parents=True, exist_ok=True)

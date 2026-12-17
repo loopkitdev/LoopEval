@@ -30,7 +30,8 @@ import pandas as pd
 
 from .world import EPOCH, DAY, World, minute_of, ts
 
-DEFAULT_BIN = os.environ.get("LOOPEVAL_BIN", str(Path.home() / "dev/LoopEval/.build/release/loop-eval"))
+# No host or home-directory path in committed code (AGENTS.md): LOOPEVAL_BIN, else this checkout's build.
+DEFAULT_BIN = os.environ.get("LOOPEVAL_BIN", str(Path(__file__).resolve().parents[3] / ".build/release/loop-eval"))
 # The controller the donors actually ran: deployed Loop-main ("class 1", docs/loop-algo-classes.md). The
 # binary's default is the LoopAlgorithm package ("class 2"), whose gradual-transitions gate suppresses
 # momentum and RC on any >40 mg/dL CGM step and under-doses fast unannounced rises (LESSONS 17).

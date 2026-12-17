@@ -62,9 +62,11 @@ test the engine is anchored on. Because both arms share the same day, day-to-day
 difference, so paired effects are measured several times more tightly than the levels.
 
 - **Strength:** no fitted cohort and no scenario generator. The messy real world is included for free.
-- **Limit:** ICE is frozen. The person's reactions stay where they were in the record even when the candidate changes
-  what they would have reacted to. That matters most for rescue carbs: a candidate that prevents a low still inherits
-  the carbs eaten to treat it, and one that causes a deeper low gets no extra rescue.
+- **Limit:** measured ICE is frozen, so the person's reactions stay where they were in the record even when the
+  candidate changes what they would have reacted to. Their **low treatments** are the exception: since 2026-12-11 the
+  body treats its own lows (`--low-response trigger`), at the person's own trigger level and size, so a candidate that
+  reaches a low the field never had gets a treatment and one that shares the field's approach gets no extra. Meals,
+  exercise and illness are still fixed where they were.
 - **Run it:** `simulate --candidate-counterfactual`, with no plant. This is the mode documented in depth in the
   [simulator guide](simulator-guide/).
 
@@ -79,8 +81,8 @@ recent glucose, insulin, ICE and clock time, plus a learned per-person profile. 
 person's own carb entries, manual boluses and low treatments **in response to the simulated state**. In effect it
 models the person as a second controller.
 
-- **Strength:** reactive behavior follows the counterfactual. A candidate that prevents a low no longer inherits the
-  rescue, which is exactly where static replay is weakest.
+- **Strength:** all of the person's behavior follows the counterfactual — carb entries and meal boluses as well as
+  low treatments, where replay moves only the treatments.
 - **Limit:** a learned model interpolates. Where a candidate drives a person into states the data rarely visited, the
   model is extrapolating. A new person must be **enrolled**, with their profile fitted onto a frozen checkpoint and
   checked against held-out days, before the model can stand in for them. How well a change is predicted tracks how
@@ -233,8 +235,10 @@ candidate tried, failed ones included, is the [candidate ledger](candidates/READ
 
 Candidates that pass go to the upstream algorithm as opt-in experiments. Guard + runway is in the LoopAlgorithm
 experiments PR and landing in Loop's development branch. It is a volatility-aware lower forecast band, a post-low cut
-to retrospective correction, and a correction reserve sized to what Loop could still take back. While it lands, its
-constants are frozen, and new candidates stack on top of it.
+to retrospective correction, and a correction reserve sized to what Loop could still take back. Its constants are
+frozen while it lands. **A candidate is built on and scored against gr2**, its second version — the flag list is in
+[SIMULATORS.md](SIMULATORS.md) — and counts only if it gains over the insulin-needs dial applied to gr2, not over
+the stock algorithm.
 
 ## Known confounds to keep in mind
 
