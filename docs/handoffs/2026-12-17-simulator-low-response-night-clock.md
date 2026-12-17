@@ -52,8 +52,16 @@ for that reason.
 ## 3. Night response is population-level, where it is most likely to be personal
 
 The per-donor `low_response_trigger.json` is a trigger spec — `level`, `sigma`, `sizeMgdl`, `horizonMin`,
-`resetAbove`, `approaches`, `onsets`, `window`. It has no day/night term. The day/night split exists only
-in `populationCurve`: at CGM 65 the push is 56 mg/dL/h by day against 19 at night, and at 85 it is 15 by
+`resetAbove`, `approaches`, `onsets`, `window`. **It has no day/night term**, and it is the body most runs
+are actually using: the CLI takes the person-trigger path whenever the export carries that file, with no
+flag asked for and nothing in the command naming it. The schedule study's own replays run it
+(`Low response: person trigger 42.6 mg/dL, size 85.5 mg/dL` on one donor), which I first read off a run's
+stderr after concluding from the absence of a flag that no low-response body was active at all — the flag
+is not how it is switched on. So in those runs the body answers a 4am low exactly as it answers a 2pm one,
+at a per-person level and size fitted across all hours together. An arm that moves insulin into the night
+then has its extra lows rescued as though the person were awake, and scores better overnight than it should.
+
+The day/night split exists only in `populationCurve`: at CGM 65 the push is 56 mg/dL/h by day against 19 at night, and at 85 it is 15 by
 day against 0 — so the model already says people barely defend themselves asleep, which is right. But it
 says it with one population factor for everyone.
 
@@ -68,7 +76,8 @@ The population day/night curves came from forward 30-minute ICE above the person
 person's night lows are rare — so this probably wants shrinkage toward the population night curve rather
 than a free per-person fit, with the shrinkage weight reported. Your call whether it is worth it; the
 reason to think it is: a counterfactual that changes overnight insulin is scored almost entirely on how
-the body answers an overnight low, and right now every donor answers it identically.
+the body answers an overnight low, and on the trigger path every donor answers a night low exactly
+as they answer a day one.
 
 ## Why this came up
 
