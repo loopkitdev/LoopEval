@@ -847,3 +847,87 @@ margin.
 
 **Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
 look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.
+
+## 27. One quantity, three resolvers, two of them guessing (2026-12-17)
+
+Research read `LowResponse.swift` and found that the low-response curve's day/night split is read in
+UTC on every v32/v33 export, because its resolver looks only for `therapy.json`'s
+`utcOffsetTimeline`, which ETL v35 added. True, and worth the handoff. Measuring it turned up
+something larger that the reading could not see, and it is the reason this is a lesson rather than a
+fix: **the donor's clock was being resolved in three independent places, and two of the three were
+guessing.**
+
+- `ClosedLoopSimulator` installs `data.therapyTimeline.scheduleTimeZone` as the process default
+  timezone, deliberately, so oref's internal time-of-day lookups match the field's phone. Correct,
+  and in place since the oref work.
+- `LowResponseModel.Curve` reads `utcOffsetMin` / `utcOffsetTimeline`, filled by the CLI from
+  `utcOffsetTimeline` or `--local-timezone`, and **fell back to UTC** with a provenance warning.
+- The hourly multipliers (`--candidate-needs-hourly`, `--candidate-isf-hourly`) and the hazard
+  form's `night` covariate read `config.localTimezone`, which **fell back to `TimeZone.current`:
+  the host machine's zone.**
+
+`scheduleTimeZoneIdentifier` has been in `therapy.json` since ETL v31 and is already decoded into
+`TherapySettings.scheduleTimeZone`. **206 of 206 `ice_v33` donors carry it, 30 distinct zones from
+America/Los_Angeles to Europe/Istanbul.** The clock the other two readers fell back from was sitting
+in the export, parsed, installed as the process default, one field away.
+
+**The host fallback was the bigger half, and only a run could show it.** Same command, same donor
+(i023, America/Chicago), `--candidate-needs-hourly` 1.3 over hours 0-5, three host zones:
+
+| host TZ | TIR | t<70 | t<54 |
+|---|---|---|---|
+| UTC | 82.80 | 12.92 | 4.36 |
+| America/Chicago | 82.61 | 11.05 | 2.69 |
+| Europe/Istanbul | 83.54 | 12.75 | 4.74 |
+
+The guard metric nearly doubles on nothing but which machine ran it, and with `--local-timezone`
+passed all three agree to the last printed digit. Workmac is America/Chicago and gamepc is UTC, so
+an hourly-needs arm was not reproducible across the two hosts we both use — and the stored stat
+carries no record of which one it came from. **It is worse than a wrong constant, because it is not
+even a fixed wrong constant.**
+
+**The curve half does not cancel between arms.** Four `ice_v33` donors with 5-25 % field low time,
+30-day window, needs 1.10 against 0.90, UTC against the donor's own zone: each arm's absolute
+outcome moved 0.17-0.40 TIR, and **the candidate difference moved 0.09-0.36 TIR and 0.10-0.15
+t<70** — nearly the whole of it survives, because the two arms' lows fall at different hours, so the
+mislabelled nine hours are not the same mislabelling on both sides. That is the size of the
+candidate effects this bed adjudicates. The `t<70` of the two arms also moved in *opposite*
+directions by donor (i100 reads lower t<70 under UTC, i116 higher), so it is not a bias with a sign
+you could correct for.
+
+**Fixed by giving the two stragglers the clock the engine already had**, and by refusing rather than
+guessing when there is none: `--low-response curve`, the hourly multipliers and a fitted model with
+a non-zero `beta[4]` now fail with the two ways to fix it named, and `--local-timezone UTC` is how
+you say you meant UTC. Golden 25/25 identical — the default `trigger` body reads no clock at all,
+which is finding 3 below restated: **the body we actually run has no day/night term.** That body is
+itself chosen by a file's presence rather than by a flag — `--low-response` defaults to `trigger` and
+the person's `low_response_trigger.json` is picked up silently where the export has one — so "which
+body ran" is a third thing nobody selected, and research had read their own commands for a flag and
+concluded there was no body at all.
+
+**What to take from it, beyond the clock.** Lesson 26 said the fallback direction must be chosen and
+written down rather than inherited from argument order. This is the same rule on a second axis:
+**say who owns the value, not only which way it falls back.** Both bad fallbacks here were locally
+reasonable — offset 0 is what "no offset recorded" naturally means, `TimeZone.current` is what you
+write when you need a calendar — and each was written by someone who did not know another resolver
+existed. Neither warning nor care finds that; counting the resolvers does.
+
+**The one-line checks**, and the second one is the general instrument:
+
+```bash
+grep -n "localTimezone\|TimeZone.current\|scheduleTimeZone" Sources/   # how many resolvers?
+TZ=UTC <cmd> ; TZ=Europe/Istanbul <cmd>                               # does the host move the number?
+```
+
+The second is worth running on anything whose numbers get stored: a difference between those two
+runs is a statement that the result belongs to a machine rather than to the data. Research's own
+one-line check for the absence — `donor_tz.tz_daily(alias, root) is not None` — is the right guard
+on the analysis side; this is its engine-side twin.
+
+**And research's generalization is the cheap preventive, worth AGENTS if it recurs:** *check the
+export's `data_version` against the version that added the field you are about to read.* The
+manifest carries it and `etl.py`'s version log says which version added what, so it is answerable
+before the read rather than after the result. The reason this one bit for a month is in the ETL's
+own note on v34/v35 — "Replays don't read it: no replay number moves" — which was true of the field
+they added and false of the quantity, because a replay was reading the same clock through two other
+doors.
