@@ -61,7 +61,7 @@ whole system against pump + CGM (research report 02 §3.1).
 ## What LoopEval already has that overlaps
 
 - **Daily-needs adaptation:** C43 outcome-keyed needs rule (static per window, 28-day lookback;
-  promising, ICE check pending), C38 slow RC (6–24 h; NEUTRAL, wins only on two-sided beds), C14 autosens.
+  promising, ICE check pending), C38 slow (day-scale) RC (6–24 h; NEUTRAL, wins only on two-sided beds), C14 glucose-level ISF (multi-hour mean BG vs target).
 - **Diurnal learning:** C12 learned hourly needs, closed on every bed type (E54). C39 habit term NEUTRAL.
 - **Learned forecast correction:** C19, closed on hands-off beds, reopened for announcers.
 - **Model-misspecification term:** Loop's RC/IRC plays the role of CamAPS's Kalman glucose flux;

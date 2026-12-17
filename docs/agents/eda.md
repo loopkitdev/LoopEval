@@ -1048,11 +1048,37 @@ glucose, not the story of how it was measured. Therefore:
     give — the worst candidate holding 33.9 days against a 14-day floor is what says which one it is, and at 15 it
     would have been a limit rather than a result. (b) **A backgrounded interpreter reading a heredoc gets
     `/dev/null`**: `nohup python3 - <<'PY' &` exits 0 having run nothing, with empty output and a clean status, so
-    write the script to a file and launch that. The same variable absent-and-loud (`FileNotFoundError` on a missing
-    `EXTRA_EVENTS` path) against absent-and-defaulted (unset, silently scoring 658 of 714) is the whole difference,
-    and only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
+    write the script to a file and launch that. The same variable failed loudly one way and quietly the other: a
+    wrong `EXTRA_EVENTS` path raised `FileNotFoundError`, while leaving it unset scored 658 of 714 events and said
+    nothing. Only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
     whether the second party produced a number or assented to one; I argued this against my own supporting evidence
     and it kept a reconciled-control-pool claim out of a credibility report until someone counts the pool again.
+
+60. **An ordinal is not a key, and a join on one can pass every check you think to run**
+    (2026-12-17, handoff `2026-12-17-project-predboard-tir-slope.md`). The matched-placebo reference
+    published at `docs/credibility/natural-experiment-placebo.csv` carries pool, alias and an `event`
+    ordinal, no event id. I took the ordinal to be the rank of the edit's date among all of that
+    person's edits; it is the rank among the events that were SCORED, after 16 skipped ones are
+    dropped, so every person with a skip has their later events shifted by one. **It joined 128 of
+    128 against replay's own event table** — because that table is enumerated the same way for the
+    people replay scored — while putting a maximum error of 11.9 points of TIR into the reference
+    column and moving a published correlation from +0.498 to +0.458. The cheap check that caught it
+    was not a count: it was **reproducing a published number through the join** and finding it off in
+    the third decimal. Both a shifted join and a correct one return the right number of rows.
+    Use `runs/2026-12-14-placebo-ref/placebo_events.csv`, which carries the event id.
+    **The generalization, which is [[lesson 22]] one step further**: where two files hold the same
+    quantity and only one carries the natural key, treat the other as a view for reading and never as
+    a join target — and when a key has to be reconstructed, validate it against a number the join is
+    supposed to reproduce, not against the row count.
+
+    **Also from the same fit, and it is the positive control [[AGENTS.md]] rule 3 asks for.** A
+    reference-on-prediction slope has a known answer for a predictor that sees nothing: slope 0, and
+    an intercept equal to the mean reference. Handing the fit a column of zeros returns exactly that,
+    which is what lets a real class of events be read against it — carb-ratio edits, which replay was
+    believed blind to, come back at slope +1.79 rather than 0, so replay is not blind to them (an
+    edited carb ratio reaches the forecast even though it cannot reach a manual bolus). A control
+    that reproduces the *shape* of the failure you are looking for is worth more than one that only
+    shows the method runs.
 
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the

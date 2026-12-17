@@ -2,6 +2,25 @@
 
 Numbered, newest last. Negative results, method traps, bars changed and why.
 
+**What the body and arm names below mean.** They are `analysis/earned/plant.py` identifiers, used
+in tables where the plain description will not fit a column. A claim in prose states the thing
+itself; these are for finding the file.
+
+| Name | What it is |
+|---|---|
+| field | The person's recorded glucose. |
+| `E` | The engine's own counterfactual body, reading glucose from the trace's `counter` series and running the engine's low-response trigger. |
+| `Rg` | This role's plant replaying the person's recorded disturbance gross, through their deployed controller, with **no low-side mechanism at all**. |
+| `Rgl` | `Rg` plus the measured post-crossing low-response kernel (the person's own response to going below 70, fitted from the field). |
+| `_kNN` | An added glucose pull of NN/100 per hour toward the person's own level, acting **above** that level. |
+| `_jNN` | An added pull of NN/100 per hour **below** that level — and it is *extra*: the code adds it to `_k`, so `k20_j40` is 0.20 above and **0.60** below. Reading this as the total cost 352 replays (lesson 22). |
+| `_aNN` | Scales the kernel's amplitude to NN/100 of as-fitted, with its baseline compensation, so the body's mean is preserved. Must be written **last** in a name; the suffix parsers strip from the right. |
+| `gr2nNNN` | The insulin-needs dial at ×NN/100 — the arm series every body is swept over, so bodies are compared at matched mean glucose rather than at a shared nominal setting (lesson 24). |
+
+A pull arm needs the kernel present: with no kernel the body has no reference level and raises
+`AttributeError: 'Body' object has no attribute 'bg_ref'`, so "the pull without the kernel" is not
+a runnable ablation as named.
+
 1. **"Within the person's own range" is a coin flip for a perfect model (2026-12-10).** If a model's
    period is exchangeable with the person's real periods, |model − held| ≤ |early − held| holds for
    about 50% of people, so a pass bar of "≥ 80% of people within their own range" fails a perfect
@@ -534,3 +553,50 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     earlier than the model, but that a body arriving at the crossing 35% faster (lesson 21) needs its response
     earlier relative to its own state, from the same measured kernel. It is not tested here and must not be
     cited as though it were.
+
+26. **The level-spread statistic discriminates — the faithful floor on it is ±0.04 per person — and read against
+    that floor the staged body fails it in the direction opposite to the one this role retired: its glucose
+    spread is too WIDE, by about twice the floor's dispersion (2026-12-17, 86 people, `lvlfloor.py`).**
+
+    Lesson 24 reported cohort means of per-person means: the staged body with the brake at 0.08/h below the
+    person's own level reads SD 1.070 of the field's and the strong pull 0.835, and called the brake's move "the
+    right way as a side benefit". **A cohort mean cannot say whether a statistic can tell bodies apart**, which
+    is what a rung statistic has to do before it can force a mechanism in. Per person, against the same person's
+    own field over the same clean steps:
+
+    | body | SD ratio, mean | per-person SD | below the field on | paired against the engine body |
+    |---|---|---|---|---|
+    | engine's own counterfactual body | **0.995** | **0.043** | 62% | — (the floor) |
+    | gross replay, no low-side mechanism | 1.111 | 0.135 | 9% | **+0.117**, below it on 7% of people |
+    | + the measured post-crossing kernel | 1.108 | 0.146 | 12% | +0.113, below it on 7% |
+    | + 0.08/h pull below the person's level | 1.078 | 0.143 | 28% | **+0.083**, below it on 17% |
+    | + 0.20/h above and 0.60/h below | 0.843 | 0.112 | 95% | **−0.152**, below it on 94% |
+
+    **The floor is the engine's own counterfactual body, not 1.000.** A faithful body on this construction reads
+    0.995 with a per-person spread of 0.043 (IQR 0.989 ± 0.055), slightly under the field on about three people
+    in five — consistent with a small CGM measurement term no body should reproduce, and **bounding that term at
+    about 1%**, so it explains none of what follows. That number is the contrast value this statistic needed and
+    did not have: without it 1.078 reads as "close to the field" and 0.843 as "the only failure".
+
+    **Read against it, both are failures and they point opposite ways.** The staged body sits +0.083 above the
+    floor, about twice its per-person dispersion, and is below the engine body on only 17% of people; the strong
+    pull sits −0.152 below, nearly four times, on 94% of people. So the brake moves the spread toward the field
+    **from above and does not arrive**, and lesson 24's "the right way as a side benefit" is right about the
+    direction and wrong to imply the axis is settled. The thing the role retired was over-suppression; what is
+    left is still an excess.
+
+    **Why this was measured now: a peer's warning about a different statistic.** Project withdrew a size claim
+    resting on the ratio of a tool's predicted change-spread to the field reference's, because the reference
+    carries terms the prediction cannot (`docs/handoffs/2026-12-17-all-roles-change-prediction-measures.md`), and
+    pointed out that this role's rule — nothing enters until a failing statistic forces it in — makes the
+    validity of each statistic load-bearing in a way it is not elsewhere: **a statistic that cannot fail for the
+    reason you think will force in a mechanism that was never needed.** The level-spread ratio here is a
+    different object (same window, same people, no control subtraction, so none of the withdrawn one's extra
+    variance terms exist), but the question transfers, and **the answer for a same-window spread ratio is to
+    measure the faithful body's own reading on it rather than to assume 1.000.**
+
+    **The general form, for every remaining rung statistic: a statistic earns its weight from the gap between
+    the faithful body's reading and the candidate's, divided by the faithful body's per-person spread — not from
+    the gap to the ideal value.** On this axis that is 0.08/0.043 and 0.15/0.043, so it discriminates; a
+    statistic whose floor dispersion swallows the bodies' separation cannot force anything in, however
+    decision-relevant it is.
