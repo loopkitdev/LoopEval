@@ -301,7 +301,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   on the effect. The transfer itself survives this fix only as a bound: indexing on delivered insulin
   makes the two populations comparable on the axis the bias actually depends on, but the function's
   slope still comes from one plant's glucose-dependent insulin action, and applying it per person to
-  a different population remains a transfer, not a correction.
+  a different population remains a transfer, not a correction. The donor-side pass-through is close
+  to linear (multiplier 1.198 → delivered 1.102, correlation 0.97 across the 139), so the two axes
+  are related by a factor that is stable within a population and different between them — which is
+  exactly the shape that lets a misread survive looking plausible. Evidence:
+  `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
+  rows for the donor side.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
