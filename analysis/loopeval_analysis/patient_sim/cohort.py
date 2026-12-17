@@ -72,6 +72,10 @@ def _one(args):
                           prof_np=bool(enable.get("prof_np")))   # default since 2026-10-19 (LESSONS 358)   # default since 2026-10-19 (LESSONS 300)   # per-person gastric emptying, default on (Pete 2026-10-16, LESSONS 88)
         if enable.get("settings_mismatch") is False:      # ablation: the person tells Loop the truth
             P.settings.update(isf=P.truth["isf"], cr=P.truth["cr"], basal_uh=P.truth["basal_uh"])
+        if enable.get("flat_basal_schedule"):
+            # ablation: Loop's basal schedule is flat at the person's own daily mean; the body's need keeps its shape
+            # (truth["basal_profile"] untouched), so this is the controller losing the day's shape, not the body
+            P.settings["basal_profile"] = [1.0] * 24
         if _num(enable.get("preg_week")) and P.sex == "F" and 13 <= P.age <= 50:
             # X9: settings titrated to the need at the starting week (clinic care adjusts doses as pregnancy goes on), so
             # only the change inside the window is new to the controller
