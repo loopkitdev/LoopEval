@@ -3654,9 +3654,12 @@ M3 needs central and stress above 70 under the guard. With the needs rule at the
     it reads as one pool there. Full announcers have under 2 points. **Size against the recoverable column instead** —
     what fixing the worse half of a context would return is the quantity a candidate competes for — and on it the two
     are ordered, daytime drift ahead by +0.19 [+0.08, +0.32] (review, `runs/2026-12-18-review-reccol/`).
-    **The two columns' orderings must never be read onto each other:** on this very pair their point estimates have
-    opposite signs, and paired on the same donors that difference separates at +0.27 [+0.04, +0.50]. A tie on one
-    column is not a weaker version of an order on the other; they are different comparisons.
+    **The two columns must never have an ordering read from one onto the other, and this pair is the demonstration.**
+    The ceiling column's point estimate puts *unannounced rises* nominally ahead (+0.08 [−0.27, +0.41] — tied, so that
+    column asserts no order on them); the recoverable column separates them the *other way*, daytime drift ahead. Paired
+    on the same donors the two columns' difference separates at +0.27 [+0.04, +0.50], so the reversal is a changed
+    estimand and not noise. A tie on one column is not a weaker version of an order on the other; they are different
+    comparisons, and neither column's order is the other's.
   - *additive* (O4, `2026-12-05-frontier-eda-meal-detection-headroom.md`): on gr2 a detection beats the needs dial
     only if it arrives within about 15 min (+0.8 TIR at equal t<70, +0.1 at 30 min). False alarms bind, not misses:
     half the meals caught with no false alarms is +0.7, eda's detector A (1.9 false alarms a day) −1.3. A typical
