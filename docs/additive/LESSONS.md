@@ -11331,3 +11331,47 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      our median, so the distributions overlap heavily and 152 is not unusual for our own cohort either. Neither raw
      maximum answers anything. **The per-person quantile at matched
      exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
+
+839. **THE BODY MOVES TOO FAST AND TOO FAR: our twins' TRUE glucose reaches 191 mg/dL in a 5-minute step and sits
+   above 400 for up to a third of one person's record — and the "sensor tail" chased all day was this, not the sensor
+   model.** Found 2026-12-18 by printing the true glucose beside the reported value for four on-cadence large
+   increments, after an afternoon of inferring from stream statistics with the sensor parameter file open.
+   - **The decisive number: our sampled >= 40 mg/dL increment rate is 0.152 per person-day and our TRUE rate is 0.143
+     — about 94% of the extreme tail is the body and almost none is the sensor.** It could not have been the sensor:
+     G7's innovations are near-Gaussian by construction (`df` 30), which one `grep` would have shown.
+   - **Per-person largest TRUE 5-min step, all three configurations** (clean / all-on / clean `meal_k` 2.0): median
+     **45 / 45 / 44**, p90 **74 / 95 / 75**, max **131 / 191 / 129**. So it is not a clean-configuration artifact.
+     55% of 448 people have at least one true step >= 40, 93% at least one >= 20.
+   - **The threshold I used to call that impossible, 3-4 mg/dL/min, is a RECALLED RULE OF THUMB and is not sourced.**
+     It was asserted to two roles and is the exclusion threshold one of them will use. eda's field tail survives four
+     artifact tests (not rails, not transients, not compression, not post-gap), is 94.8% sustained in direction and 25%
+     carb-preceded within person against an 11.4% baseline, so the premise is the weaker side of that disagreement.
+     **Mark it unsourced; the defensible claim is that 191 is ours and is 2.4x the largest value in their whole field
+     G7 sample at comparable total exposure.**
+   - **RAIL EXPOSURE SPLITS BY RAIL and the combined figure should never have left the machine.** Low rail (<= 40) is
+     the clean configuration's DISABLED low-side defense: 0.7162% median on clean (p90 4.937%) against **0.0000%** on
+     all-on (p90 0.276%). High rail (>= 400) is the body: 0.1651% against 0.1001%. **The reference-configuration total
+     is ~0.16%, just UNDER eda's field G7 median of 0.179%** — no rail excess in the reference arms. The combined
+     1.6% was quoted to two roles, one of whom built on it; the correction reached them before publication.
+   - **Railing SUPPRESSES the large-increment rate instead of producing it**: our railed episodes are sustained
+     residence, median 30 min, p75 75, p90 145, max 785, with 75% of railed time in hour-plus stretches, and **83% of
+     rail-touching steps are exactly 0 mg/dL**. eda measures the same in the field (median 20 min, 81% in hour-plus,
+     73% zeros), so this is not an arms-vs-field regime difference. Consequence in our favour: the clean arms' low-rail
+     time DEPRESSES their large-increment rate, so the "fewer exceedances" result is understated by the configuration
+     rather than produced by it. And rail EXITS do not make large steps either (eda: 5 of 1,356, 0.3% of large steps) —
+     a sensor leaves a rail gradually.
+   - **Clamping does not contaminate the one surviving comparison**: excluding every step with either endpoint at a rail
+     moves our increment SD 6.18 -> 6.23, ratio against field G7 **0.81 either way**. On eda's side, splitting at every
+     |delta| >= 40 moves theirs 7.684 -> 7.593, so the ratio goes 0.803 -> 0.813. **"The bulk is ~20% smoother than
+     field G7" is the single statement from this day that is robust on both sides.**
+   - **A MEDIAN PER-PERSON SHARE IS USELESS AT A MAGNITUDE WHERE MOST PEOPLE ARE ZERO** — the fifth appearance of the
+     exposure confound in one day. Our high-rail exposure read **0.000%** in both high-TIR bands, which read as a
+     structurally absent mechanism; in fact **22-23% of our >80-TIR people exceed 400 mg/dL** with a longest-stretch-
+     above-250 p90 of 268-294 min. The median is zero because 78% have no railed reading in a 13.5-day record, while
+     the field's 0.036% over 100-day records is ~10 readings and so non-zero for most. **Use the share of people who
+     EVER exceed a level, or match exposure; never a median share in the rare regime.**
+   - **Use the `ao` arms when a rail-free stream is wanted**: four draws, 448 people, low rail 0.0000% median with 58%
+     of people at exactly zero, same templates and draws as `cl`. Better than excluding railed windows, which selects
+     against the people whose lows are deepest.
+   - **What is still open and is MINE**: why the body produces 40-191 mg/dL 5-minute steps at all, and whether the
+     high-rail excess in the two low-TIR bands (1.9x and 1.8x) has the same cause. Not fixed as of 2026-12-18.
