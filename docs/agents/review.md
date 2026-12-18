@@ -80,6 +80,12 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
     adapter) is checked for what repeated application does, not only for one static window.
 11. **One copy.** Does the result rest on a private copy of shared code or data (a forked harness, a local σ file, a
     re-typed flag list)? If so, does the copy match the shared one, and could the shared one have been used?
+    **Before pooling two run directories, prove they are two samples and not one sample twice** — by a column
+    neither instrument should have touched, not by the row count. Instance: two `--selftest 3000` directories
+    differing only in a flag agree on `pre_dev` row for row, which two independent draws of 3,000 days from
+    25,826 cannot; pooled, they reported 6,000 rows for a sample of 3,000 and averaged two instruments over
+    one sample (review's own error, 2026-12-18). Two runs differing only in a flag write output identical in
+    every column except the one being measured, so the artifacts cannot disclose the difference themselves.
 12. **Two intervals are not a test of their difference.** Any sentence quoting two arms' intervals and
     concluding something about the gap between them is unsupported until the arms are refit inside one
     resample with the difference taken per replicate, which cancels the variance they share. Search for
