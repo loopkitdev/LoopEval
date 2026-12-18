@@ -113,3 +113,81 @@ TIR in %; contexts in ceiling / excess TIR points.
   offset from the M1 models, which matches the export's declared time zone wherever one exists.
 - **The broad bed is v32 exports** (pilot v33). TIR here counts every CGM step, disrupted stretches
   included; M1's field figure is computed on replay decisions.
+
+## Addendum (2026-12-18): the ranking is four tiers, not nine ranks — and the device mix does not touch it
+
+Two checks on this handoff's own table, both run from `broad_bed/context_loss/per_person.csv` with no
+re-run of the decomposition.
+
+**Ranks 2 to 8 are one tier.** Fitting each adjacent pair as a paired contrast, bootstrapping over the
+1,057 donors (the ceiling column, weighted with `weight_cal`), only three gaps in the whole table are
+distinguishable from zero:
+
+| adjacent pair | difference (TIR pts) |
+|---|---|
+| announced meal, entered high − announced meal, entered in range | +0.01 [−0.46, +0.52] |
+| announced meal, entered in range − unannounced rises | **+2.74 [+2.16, +3.29]** |
+| unannounced rises − daytime drift | +0.08 [−0.27, +0.41] |
+| daytime drift − disruption | +0.07 [−0.58, +0.67] |
+| disruption − night drift | **+0.92 [+0.42, +1.52]** |
+| night drift − rebound | +0.08 [−0.21, +0.42] |
+| rebound − lows | +0.13 [−0.13, +0.39] |
+| lows − after a correction | +0.34 [−0.05, +0.70] |
+| after a correction − sensor | **+1.01 [+0.71, +1.34]** |
+
+So the table supports **four tiers** — announced meals (12.6 together, the two halves not separable from
+each other); then daytime drift, unannounced rises and disruption as one group of roughly 3.4; then night
+drift, rebound, lows and post-correction as one group of roughly 2.1; then sensor. **The rank-1 claim is
+unaffected and is the one this handoff was written for**: announced meals over the next context is
++2.74 [+2.16, +3.29], so "the biggest pool by a factor of three" stands and C48's target is where it was.
+What does not survive is the ordering below it — "daytime drift is the second context" was a rank read off
+point estimates 0.08 apart, and the three contexts in that tier should be chosen between on mechanism and
+reach, not on this column ([[lesson 61]]).
+
+**The v33 device-mix calibration does not reach this table.** The broad bed carries no device column, but
+strategy stands in for it closely here (lesson 49), and its weighted temp-basal share is **0.239** under
+`weight_cal` against the reference mix's twiist share of 0.35 — a real gap, so the question is not empty.
+Forcing the share to 0.35 moves no context by more than **+0.13** points, and only two shifts exclude zero
+against their own donor-sampling intervals: after a correction +0.13 [+0.03, +0.26] and night drift
++0.08 [+0.00, +0.18]. No rank changes at the reference target; the only order change anywhere in a 0.30 to
+0.40 sweep is the 0.02-point swap of daytime drift and disruption, which the table above already calls a
+tie. **A re-run of the decomposition under device-calibrated weights would return this table**, which is
+worth recording so the next person does not spend the compute to find out.
+
+Two limits on that second result: `strategy` is a proxy for device and is missing for 176 of the 1,057,
+who keep their own weights in the reweighting; and the broad bed and the 147-donor v33 representative
+cohort share only **53 donors**, so `rep_weights.csv`'s `weight_cal_dev` cannot be applied to this bed at
+all — what is tested here is the device *correction*, on this bed's own population, not that weight column.
+
+### Correction to the addendum above: it is a partial order, and one of my four tiers splits
+
+project asked two things before carrying this to frontier — whether the table can resolve the gaps that
+span zero, and whether the groups are ordered against *each other* rather than only pair-by-pair. Both
+were the right questions and the second one broke my own grouping.
+
+**Resolving power, by injection.** Adding a known offset to every donor's daytime-drift points and
+refitting the daytime-drift − unannounced-rises contrast 200 times per level: **+0.3 is recovered in 0 %
+of refits and +0.5 in 100 %** (+0.2 also 0 %). So "these contexts are one group" is a measured statement
+at half a point and **not** at a third of one: the table rules out a gap of 0.5 or more between them, and
+is silent about a gap of 0.3. State it with that floor or it reads as a demonstrated equality.
+
+**The groups ARE ordered against each other** — every cross-group pair, not only the adjacent ones, and
+all nineteen clear zero. Smallest in each block: daytime drift − night drift +0.99 [+0.72, +1.27],
+disruption − night drift +0.92 [+0.43, +1.49], after a correction − sensor +1.01 [+0.71, +1.34], and
+disruption − sensor +2.47 [+1.96, +3.10]. Adjacent-pair testing does not give this and I should not have
+implied it did; tested directly, the ordering between groups holds everywhere.
+
+**But the third group is not one group.** Within it, **night drift − after a correction is
++0.55 [+0.30, +0.79] and rebound − after a correction is +0.46 [+0.08, +0.83]** — both separate — while
+lows − after a correction spans zero. So the honest structure is a **partial order**, not four tiers:
+
+- announced meals (12.6), clear of everything;
+- daytime drift, unannounced rises, disruption — mutually unordered at the 0.5 floor, all three above
+  everything below;
+- night drift, rebound, lows — mutually unordered; night drift and rebound are above after a correction,
+  lows are not distinguishable from it;
+- sensor, below everything.
+
+**What this changes for frontier** is only the sentence about choosing within the second group, which
+stands: daytime drift, unannounced rises and disruption cannot be ordered by this column and must be
+chosen between on mechanism and reach. The rank-1 target and C48 are unaffected throughout.

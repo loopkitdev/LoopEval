@@ -710,3 +710,15 @@ which is the only way to ask this ([[lesson 61]]). Against that, the at-floor sl
 and would move replay − twins by about +0.6 and twins − generator by about +1.2 per unit of weight given
 to the restored events. **The pairs at risk of changing status are the two that currently span zero**,
 not the one the table already separates.
+
+**Inputs for an independent re-derivation of the pairwise contrast**, which is what rule 6 asks for on a
+result of mine that overturns a published headline — a second party has to produce the number, not run
+my script. Everything needed is four files and no new scoring: the reference column is `ref_tir` in
+`runs/2026-12-14-placebo-ref/placebo_events.csv` (base) and `runs/2026-12-18-before-only-ref/dev_before/placebo_events.csv`
+(clean), joined on `(pool, eid)` — never on the `event` ordinal ([[lesson 60]]); the three predictions are
+`p_tir` in `runs/2026-12-14-replay-predboard/pred.csv` and `runs/2026-12-14-additive-predboard/pb_lb1.csv`,
+and `g_tir` in `runs/2026-12-10-ice-behtrend/756_scoreboard_mu.csv` (pool `e32`). The contrast is the two
+arms' predictors stacked against the same reference with an arm dummy on slope and intercept, resampling
+**donors** and not events, taking the slope difference per replicate rather than from two fitted
+intervals. My own run is `runs/2026-12-18-before-only-ref/pairs.py` (and `ivl3.py` for the floor class),
+cited so it can be checked against, not so it can be rerun in place of a fit.
