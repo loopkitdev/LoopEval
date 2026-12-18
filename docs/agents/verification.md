@@ -590,6 +590,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   small the honest answer is that the pair **cannot be ordered at all** — not that the marginal intervals may be
   used instead, which is the reading this rule otherwise invites. State the shared n beside every contrast, and
   resample donors rather than events, since the arms' errors are correlated within a person.
+  **The gate is the pair's resolving power, not its overlap count** (review, 2026-12-18): overlap is a proxy, and
+  a pair with 105 shared events that cannot resolve +0.3 and a pair with 40 that can are not the same situation.
+  So a contrast reporting no difference carries a **detection check** the way one reporting a zero carries a
+  positive control — inject a synthetic predictor with a known slope offset into that pair, on its own events and
+  people, and report the smallest offset it recovers. In the instance both unseparated pairs recovered +0.50 and
+  +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
+  difference as large as the separated pair's would have been seen and was not**, with the real differences of
+  +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
+  **Also state which population the shared set leaves:** the same instance's separated pair is one pool only,
+  because one arm has no rows in the other, so its ordering claim describes that pool's donors and not the
+  population the marginal rows describe — near-neutral on the reference there (kept mean +1.77 against dropped
+  +1.58) and not on the predictor (dropped sd 4.10 against 2.88). Both arms losing the same events keeps the
+  contrast sound; it is the population sentence that needs the qualifier.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
