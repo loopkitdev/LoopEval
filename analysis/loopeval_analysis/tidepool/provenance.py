@@ -75,6 +75,34 @@ def _uid_fingerprint(user: str) -> str:
     return hmac.new(_uid_salt(), str(user).encode(), hashlib.sha256).hexdigest()[:16]
 
 
+def file_hashes(outdir):
+    """SHA-256 (first 16) and byte count per exported file — so a MODIFIED export cannot pass as
+    the one the ETL wrote.
+
+    The DATA_VERSION gate above catches a STALE export; it cannot see a file edited after the
+    fact, which is the same failure with the modification deliberate. Confirmed 2026-12-16
+    (TIDEPOOL-334): an export whose `therapy.json` had been rewritten, with this manifest
+    symlinked in unchanged beside it, replayed with no stderr warning and an empty
+    `provenanceWarnings`.
+
+    **Size and mtime are not sufficient and that is why this hashes content**: a build that
+    symlinks the unchanged files carries the ORIGINAL's size and mtime, so only the bytes
+    distinguish it. Written last, after every other file, which is what makes hashing the
+    directory here correct. The manifest cannot hash itself.
+    """
+    out = {}
+    for name in sorted(os.listdir(outdir)):
+        path = os.path.join(outdir, name)
+        if name == MANIFEST or not os.path.isfile(path):
+            continue
+        h = hashlib.sha256()
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        out[name] = {"sha256": h.hexdigest()[:16], "bytes": os.path.getsize(path)}
+    return out
+
+
 def write_manifest(outdir, user, start, end, counts=None):
     m = {
         "data_version": _current_data_version(),
@@ -83,16 +111,79 @@ def write_manifest(outdir, user, start, end, counts=None):
         "window": {"start": str(start), "end": str(end)},
         "uid_fingerprint": _uid_fingerprint(user),
         "counts": counts or {},
+        "files": file_hashes(outdir),
     }
     with open(os.path.join(outdir, MANIFEST), "w") as fh:
         json.dump(m, fh, indent=2)
     return m
 
 
+def _v42_affected(dirpath):
+    """v42 superseded override windows of DIFFERENT enactments. An export is affected iff it holds
+    such an overlap; versions of ONE override (shared `revisionKey`) overlap by design and the
+    engine collapses them, so they are not it."""
+    try:
+        ws = json.load(open(os.path.join(dirpath, "therapy.json"))).get("overrideWindows") or []
+    except Exception:
+        return None                       # can't tell -- treat as affected
+    ws = sorted(ws, key=lambda w: w["start"])
+    for i, a in enumerate(ws):
+        ka = a.get("revisionKey")
+        for b in ws[i + 1:]:
+            if b["start"] >= a["end"]:
+                break
+            if ka is None or b.get("revisionKey") != ka:
+                return True
+    return False
+
+
+# What each bump actually CHANGED, keyed by the version that introduced it.
+#
+# A bump marks every older export STALE -- "known-wrong, re-export" -- and `--purge --yes` deletes.
+# For v42 the honest scope was **32 of 1,410 donors using overrides**, with the rest replaying
+# correctly as they stand (the engine supersedes at read time too), so the single STALE overstated
+# the damage ~44x while attached to a destructive command, aimed at whoever next scans a bed they
+# did not export. A bed is >100 GB and a warehouse-sourced one costs ~104 GB of scan per block to
+# rebuild, so a wrongful purge costs far more than a re-export.
+#
+# The value is a PREDICATE over the export dir, not a list of donors: the manifest is written at
+# export time and cannot know what a FUTURE bump affects, which is most of the problem since every
+# export on disk already has its manifest. A predicate needs no identifiers, is machine-independent
+# (a `uid_fingerprint` list would be meaningless off the machine holding the salt), and checks the
+# donor in front of it. A version with NO entry means "effect not characterized" -> affected, which
+# is the safe default and keeps this honest: the record only ever narrows a STALE, never widens it.
+_VERSION_EFFECT = {
+    42: ("override windows of two distinct enactments overlapped (the engine now supersedes at read"
+         " time as well, so an affected export replays correctly -- re-export only to fix the file)",
+         _v42_affected),
+}
+
+
+def version_effect(dirpath, from_version, to_version):
+    """(affected, note) for the span (from_version, to_version]. affected is True, False, or None
+    when any bump in the span has no predicate."""
+    reasons = []
+    for v in range(int(from_version) + 1, int(to_version) + 1):
+        entry = _VERSION_EFFECT.get(v)
+        if entry is None:
+            return None, f"v{v} effect not characterized"
+        why, pred = entry
+        hit = pred(dirpath)
+        if hit is None:
+            return None, f"v{v} could not be evaluated on this export"
+        if hit:
+            reasons.append(f"v{v}: {why}")
+    return (bool(reasons), "; ".join(reasons) if reasons else "no characterized change touches this donor")
+
+
 def scan(root="runs"):
     """[(dir, status, detail)] — status 'ok' | 'STALE' | 'UNKNOWN'.
 
-    STALE  = manifest says an older DATA_VERSION → data is known-wrong, re-export.
+    STALE  = an older DATA_VERSION, and a bump in between changed THIS donor's data (or a bump's
+             effect is not characterized) → re-export.
+    behind = an older DATA_VERSION, and every bump in between is characterized and does not touch
+             this donor → the file is old, the data is right, and it must NOT be purged. See
+             `_VERSION_EFFECT`.
     UNKNOWN = no manifest (predates provenance) → provenance can't be established;
               treat with suspicion but don't assume it's wrong.
     """
@@ -115,7 +206,13 @@ def scan(root="runs"):
         v = int(m.get("data_version", -1))
         when = m.get("exported_at", "?")
         if v < cur:
-            out.append((dirpath, "STALE", f"data_version {v} < current {cur} · exported {when}"))
+            affected, why = version_effect(dirpath, v, cur)
+            if affected is False:
+                out.append((dirpath, "behind", f"data_version {v} < current {cur} · exported {when}"
+                                               f" · {why} — replays correctly as it stands, DO NOT purge"))
+            else:
+                detail = f"data_version {v} < current {cur} · exported {when} · {why}"
+                out.append((dirpath, "STALE", detail))
         else:
             drift = "" if m.get("etl_source_hash") == cur_hash else "  (etl source drifted — cosmetic unless DATA_VERSION bumped)"
             out.append((dirpath, "ok", f"data_version {v} · exported {when}{drift}"))
@@ -135,6 +232,7 @@ def main(argv):
         return 0
     stale = [r for r in rows if r[1] == "STALE"]
     unknown = [r for r in rows if r[1] == "UNKNOWN"]
+    behind = [r for r in rows if r[1] == "behind"]
     ok = [r for r in rows if r[1] == "ok"]
 
     print(f"current DATA_VERSION={_current_data_version()}  etl_source_hash={etl_source_hash()}\n")
@@ -142,7 +240,8 @@ def main(argv):
         if status == "ok" and not ("-v" in argv or "--verbose" in argv):
             continue
         print(f"[{status:^8}] {d}\n           {detail}")
-    print(f"\n{len(rows)} export(s): {len(ok)} ok, {len(stale)} STALE, {len(unknown)} UNKNOWN")
+    print(f"\n{len(rows)} export(s): {len(ok)} ok, {len(behind)} behind (old version, data unaffected), "
+          f"{len(stale)} STALE, {len(unknown)} UNKNOWN")
 
     targets = list(stale) + (list(unknown) if include_unknown else [])
     if not purge:

@@ -28,7 +28,22 @@ public struct EvalConfig: Codable, Sendable {
     /// instead of the approximation. Default false: sim step times follow the CGM cadence,
     /// so the approximation remains the best available estimate and all existing runs
     /// reproduce bit-for-bit.
-    public var decisionTimesAreAuthoritative: Bool
+    ///
+    /// Authority is NOT spellable without instants to be authoritative about: the getter is
+    /// `stored && !decisionTimeline.isEmpty`, so no caller, decoder or future flag can assert that
+    /// zero recorded decisions are the controller's real timestamps. A header-only
+    /// `decision_times.csv` (the normal export artifact for a window whose app uploads no
+    /// `dosingDecision` — every Trio window, and 12 of 25 switcher donors' Loop windows) used to
+    /// set this true with an empty timeline: the cadence correctly fell back to the CGM grid while
+    /// the engine went on treating CGM sample times as decision instants, anchoring momentum and RC
+    /// on them instead of `lastGlucose+7s`. It asserted a false fact about the data rather than
+    /// merely dropping an effect, and the refusal guard beside it — "all recorded decisions are
+    /// no-dose-guard" — could not fire on "no recorded decisions at all" (trio, 2026-12-16).
+    public var decisionTimesAreAuthoritative: Bool {
+        get { _decisionTimesAreAuthoritative && !decisionTimeline.isEmpty }
+        set { _decisionTimesAreAuthoritative = newValue }
+    }
+    private var _decisionTimesAreAuthoritative: Bool
 
     /// Every recorded decision time, sorted (set with `decisionTimesAreAuthoritative`; not encoded).
     /// Loop computes momentum and RC when a new reading arrives and reuses them on cycles that bring
@@ -1051,7 +1066,7 @@ public struct EvalConfig: Codable, Sendable {
         self.evalStep                       = evalStep
         self.includeFutureInsulin           = includeFutureInsulin
         self.includeFutureCarbs             = includeFutureCarbs
-        self.decisionTimesAreAuthoritative  = decisionTimesAreAuthoritative
+        self._decisionTimesAreAuthoritative = decisionTimesAreAuthoritative
         self.insulinLookbackHours           = insulinLookbackHours
         self.glucoseLookbackHours           = glucoseLookbackHours
         self.useIntegralRC                  = useIntegralRC
@@ -1142,7 +1157,7 @@ public struct EvalConfig: Codable, Sendable {
         self.evalStep             = try c.decode(TimeInterval.self, forKey: .evalStep)
         self.includeFutureInsulin = try c.decode(Bool.self,         forKey: .includeFutureInsulin)
         self.includeFutureCarbs   = try c.decodeIfPresent(Bool.self, forKey: .includeFutureCarbs) ?? false
-        self.decisionTimesAreAuthoritative = try c.decodeIfPresent(Bool.self, forKey: .decisionTimesAreAuthoritative) ?? false
+        self._decisionTimesAreAuthoritative = try c.decodeIfPresent(Bool.self, forKey: .decisionTimesAreAuthoritative) ?? false
         self.insulinLookbackHours = try c.decode(Double.self,       forKey: .insulinLookbackHours)
         self.glucoseLookbackHours = try c.decode(Double.self,       forKey: .glucoseLookbackHours)
         self.useIntegralRC        = try c.decode(Bool.self,         forKey: .useIntegralRC)

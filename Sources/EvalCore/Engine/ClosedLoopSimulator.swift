@@ -1874,8 +1874,23 @@ extension EvaluationEngine {
                         ?? physiologySensitivity.closestPrior(to: t)?.value)?.doubleValue(for: mgdlUnit) ?? 0
                     let crv = data.therapyTimeline.carbRatio.first(where: { $0.startDate <= t && $0.endDate > t })?.value
                         ?? data.therapyTimeline.carbRatio.closestPrior(to: t)?.value ?? 0
+                    // TWO DEFINITIONS OF NIGHT live in this one model, and they are not
+                    // interchangeable: the hazard form's `night` covariate below is local
+                    // 00:00-06:00, seven hours, because that is the window its beta was fitted on;
+                    // `Curve` splits at dayStartHour 7 / dayEndHour 22, so its night is nine hours,
+                    // 22:00-07:00, because that is the window ITS push curves were measured on
+                    // (runs/2026-12-05-defense-v2/pushfit). Neither window may be changed to match
+                    // the other without refitting what reads it; a result that moves between the two
+                    // forms moves partly for this reason. Flagged by research, 2026-12-17; a model
+                    // file now states its own window in `nightStartHour`/`nightEndHour`, defaulting
+                    // to the 0..<6 this line used to hardcode, so a fit carries the window it was
+                    // fitted on instead of inheriting whichever path reads it.
+                    // The zone is the donor's, resolved once in SimulateCommand from
+                    // --local-timezone or therapy.json's scheduleTimeZoneIdentifier; the CLI refuses
+                    // a fitted model with a non-zero beta[4] when neither exists, because before
+                    // 2026-12-17 this silently read TimeZone.current, the host machine's zone.
                     var cal = Calendar(identifier: .gregorian); cal.timeZone = candidateConfig.localTimezone
-                    let night = cal.component(.hour, from: t) < 6
+                    let night = lr.isNight(at: t, calendar: cal)
                     let fNow = counterGlucose[ci].quantity.doubleValue(for: mgdlUnit)
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value
@@ -3241,11 +3256,16 @@ extension EvaluationEngine {
             // EXACTLY 0.000 on both donors -- a silent no-op that looked like a clean negative result.
             let unit = LoopUnit.milligramsPerDeciliter
             // As the shipped package (GlucoseVolatility.sigma5): thin to readings >= 4 min after the last one
-            // kept, then the last 60 (~5 h). We keep it because the package does, not because our inputs
-            // need it: the near-duplicate readings it was first noticed on (i058's 17-s pairs, σ5 ~5 % high)
-            // were a v32-era export artifact that the v33 ETL removed -- every donor checked reads 0.0 %
-            // duplicate CGM in v33 and v35 (2026-12-15). Duplication now enters through decision times
-            // rather than glucose; see ETL v41.
+            // kept, then the last 60 (~5 h). CORRECTION to what this comment said on 2026-12-15 ("every
+            // donor checked reads 0.0 % duplicate CGM in v33 and v35"): that was 40 of 210 donors reported as
+            // a pool, and a full screen the next day found 12 donors carrying the signature -- g014 at 19.6 %
+            // of readings over its export and 31.6 % over the window its arms were scored on, 10 donors in
+            // ice_v35, every close pair under 2 mg/dL apart with none above 5, so duplicates rather than
+            // sensor swaps. So we keep the thinning because the package does AND because our inputs need it:
+            // it is what makes this sigma5 immune where the Python helper's 5-min snap was not (only 30.7 % of
+            // g014's close pairs round into one bucket; `replay_inputs.sigma5` understated sigma5 by 5.4 %
+            // there until it was thinned to match, 2026-12-16). Decision-time duplication is a separate
+            // defect, fixed at ETL v41.
             var thinned: [EvalGlucoseSample] = []
             for s in effectiveInput.glucose {
                 if let last = thinned.last, s.startDate.timeIntervalSince(last.startDate) < 240 { continue }

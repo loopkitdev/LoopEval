@@ -154,7 +154,8 @@ Numbers don't transfer between datasets as absolutes.
   no lift.
 - The low side is judged on time below 70; t<54 is a guard. On real edits, replay ranks Δt<70 about as well as the ICE
   generator but overstates it about twofold, and no tool predicts Δt<54 better than no change (M11, ice LESSONS 147).
-  Rank on ΔTIR and Δt<70, read the size of a change from the generator, and give no verdict where the two disagree on
+  Rank on ΔTIR and Δt<70, treat the size of a TIR gain as a floor from every tool (the clause naming the generator
+  was withdrawn 2026-12-17; see OVERVIEW.md → Natural experiments), and give no verdict where the two disagree on
   the direction of t<70 ([OVERVIEW.md](OVERVIEW.md)).
 - **Meal announcement** is the largest factor by far, and it is user behavior, not algorithm: announcing users operate
   far above anything hands-off automation reaches.

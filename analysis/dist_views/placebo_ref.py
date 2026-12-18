@@ -150,7 +150,7 @@ def main():
     ap.add_argument("--dev", type=float, default=0.0, help="weight on matching the pre window's deviation from the person's own level outside the span (0 = off)")
     A = ap.parse_args(); OUT.mkdir(parents=True, exist_ok=True)
     held = set(pd.read_csv(HO).query("held_out").alias)
-    rows, log, skipped, pdays = [], [], [], []
+    rows, log, skipped, pdays, asked = [], [], [], [], 0
     for pool, P in POOLS.items():
         sd = settings_days(P["ps"], P["amap"])
         E = events(pool, P["ev"])
@@ -175,12 +175,13 @@ def main():
         if A.selftest:      # pseudo-events: settings-free days, matched by the same rule, so ref_ should be 0
             q = C.sample(min(A.selftest, len(C)), random_state=0).assign(src="selftest", other_eid="")
             E = q.assign(eid=q.alias + "_" + pd.to_datetime(q.day).dt.strftime("%m%d"))[["alias", "day", "eid", "src", "other_eid"]]
+        asked += len(E)                 # recorded at ask time, so the balance below cannot reconcile with itself
         for e in E.itertuples():
             f = change(DD[e.alias], e.day) if e.alias in DD else None
             if f is None: skipped.append(dict(pool=pool, eid=e.eid, src=e.src, other_eid=e.other_eid, why="no export" if e.alias not in DD else "< 5 days of CGM in a window")); continue
             c = C[(C.alias != e.alias) & ((C.day - e.day).abs() <= pd.Timedelta(days=A.win))].copy()
             if A.selftest: c = c[~((c.alias == e.alias) & (c.day == e.day))]
-            if c.empty: continue
+            if c.empty: skipped.append(dict(pool=pool, eid=e.eid, src=e.src, other_eid=e.other_eid, why=f"no placebo candidate within +-{A.win} days")); continue
             unm = c[KEYS].mean()
             c["dist"] = np.sqrt(((c.pre_tir - f["pre_tir"]) / s_tir) ** 2 + ((c.pre_t70 - f["pre_t70"]) / s_t70) ** 2
                                 + (A.recent * (c.pre_l4 - f["pre_l4"]) / s_l4) ** 2
@@ -198,7 +199,8 @@ def main():
     R = pd.DataFrame(rows); R.to_csv(OUT / "placebo_events.csv", index=False)
     pd.DataFrame(skipped).to_csv(OUT / "skipped.csv", index=False)
     pd.DataFrame(pdays).to_csv(OUT / "placebo_days.csv", index=False)     # each event's matched placebo person-days
-    log.append(f"{len(R)} events scored, {len(skipped)} skipped; summary below is the scoreboard (additive) list")
+    assert len(R) + len(skipped) == asked, f"{len(R)} scored + {len(skipped)} skipped != {asked} asked"
+    log.append(f"{len(R)} events scored, {len(skipped)} skipped, {asked} asked; summary below is the scoreboard (additive) list")
     R = R[R.src.str.contains("additive")]
     for lab, d in [("all", R)] + [(f"{p}{' held-out' if h else ''}", R[(R.pool == p) & (R.held_out == h)])
                                    for p in POOLS for h in (False, True)]:
