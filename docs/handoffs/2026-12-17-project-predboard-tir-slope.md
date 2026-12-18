@@ -653,3 +653,37 @@ of the 16 dropped (median 58 days) against 199 of the 714 kept (median 33), and 
 for 2 of 16 (58) against 202 of 714 (33), because **349 of 517 donors contribute exactly one event** and
 a single event has no neighbor in either direction. The clear-span columns above are the same axis
 measured on every row, which is why they carry the answer instead.
+
+### Does the 14-day rule touch the slopes? A bound, from the events already scored
+
+project's question before any rebuild is whether the restriction to isolated edits moves the **scaling**
+rather than the means. It can be bounded with no new scoring, by asking whether the kept events' slope
+differs between those sitting at the 14-day boundary and the rest. Fitted as **one model per arm**, with
+the floor indicator on both slope and intercept, so the difference has its own interval ([[lesson 61]]):
+
+| arm | n (at the floor) | slope off the floor | slope difference at the floor, clean reference |
+|---|---|---|---|
+| replay trigger | 127 (16) | +1.05 | **+2.41 [−0.34, +3.69]** |
+| additive twins nr5 | 127 (17) | +0.81 | **+1.81 [−0.11, +3.25]** |
+| ice generator mu | 106 (12) | +0.54 | +0.61 [−0.85, +3.11] |
+
+(The floor class is `min(clear_before, clear_after) ≤ 15` days; it is larger than the 8 events at the
+*interval* floor because an edit can also be bounded by a settings change that was never itself scored.
+On the base reference the same three differences are +2.03, +1.28 and +0.57.)
+
+**Every interval contains zero, so this is not a difference** — but the sign is the same in all three
+arms, two of them nearly exclude zero, and the arms are not three independent tests, since they score
+the same events. Two nulls disagree in a way that is itself the answer: **permuting the floor label over
+the 127 events returns |difference| ≥ +2.41 in 0.002 of 2,000 draws**, while the bootstrap over people
+spans zero. The permutation asks whether the label is arbitrary among these events; the bootstrap asks
+whether another sample of people would show it, and the 16 events come from only 14 donors, so that is
+the interval a published slope has to clear. The detection floor on the pre-registered median split is
++1.0 (flagged 71 % of the time) and +0.5 (30 %), so a difference of the size seen here is detectable
+there and was not seen — the signal is specific to the boundary class, not to long-against-short.
+
+**So the honest bound is: if the 14-day rule touches anything it is the slope, not the mean, and in the
+direction that the edits nearest the boundary are where the tools track hardest.** It is not explained by
+range restriction — the at-floor prediction spread is *narrower* (sd 2.02 against 3.26), which attenuates
+a slope rather than steepening it. Nothing here is published as a slope, nothing was regenerated, and
+the next step if anyone wants one is scoring edits inside 14 days against a window pair built to fit
+them, which is a different reference and not a reweighting of this one.
