@@ -80,6 +80,16 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
     adapter) is checked for what repeated application does, not only for one static window.
 11. **One copy.** Does the result rest on a private copy of shared code or data (a forked harness, a local σ file, a
     re-typed flag list)? If so, does the copy match the shared one, and could the shared one have been used?
+12. **Two intervals are not a test of their difference.** Any sentence quoting two arms' intervals and
+    concluding something about the gap between them is unsupported until the arms are refit inside one
+    resample with the difference taken per replicate, which cancels the variance they share. Search for
+    the shape, not the word: of six instances found in two documents on 2026-12-18, one said
+    "indistinguishable" and five did not. Where the arms score a shared event set, pair on it and name its
+    size **and its population** — a pair restricted to the events both scored can be a different population
+    from the one either marginal row describes. Where they score no shared set, the pair cannot be ordered;
+    the marginals are not a fallback. And a contrast reporting no difference needs a detection check, the
+    way one reporting a zero needs a positive control: inject a known offset and report the smallest one
+    the pair recovers, because an event count cannot tell "not separated" from "could not have been".
 
 ## How results are reported
 
