@@ -37,8 +37,8 @@ it does not affect correlations or slopes except through the reference mean.**
 **The ratio of a predicted change spread to the reference's is not a size measure (added 2026-12-17).**
 Spelled out in full because at least three different quantities in this project have been called a "spread
 ratio": this one; the ratio of a generator's own day-to-day glucose spread to the field's, which is the
-closed-loop widening measure and a standing result of ice's; and the glucose level-spread ratio earned reads off
-a body. Only the first is withdrawn. Name the quantity, never the shorthand. Several rows below note that a tool's predicted
+closed-loop widening measure and a standing result of ice's; and the glucose level-spread ratio a staged body reads off
+itself. Only the first is withdrawn. Name the quantity, never the shorthand. Several rows below note that a tool's predicted
 spread is "a third" or "half" of the reference's, and read that as under-predicting the size of a change. **It
 does not show that.** The field change is the dosing effect plus everything else that happened over the two
 windows; subtracting the matched placebo removes the *mean* of those other things, not their *variance*, and adds

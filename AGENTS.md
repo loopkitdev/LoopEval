@@ -37,7 +37,6 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 | trio | `docs/agents/trio.md` | Trio (oref) under LoopEval: oref fidelity on Trio donors, and Loop vs Trio on the same people. |
 | myloop | `docs/agents/myloop.md` | CamAPS FX as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged against LoopAlgorithm. |
-| earned | `docs/agents/earned.md` | The simplest body model and dosing function that reproduce outcomes, each mechanism added only when a statistic that matters to a decision fails. |
 | review | `docs/agents/review.md` | Independent check of other roles' results before they reach the user: claims, statistics, reproducibility, faithful replay; finds what to simplify, merge or remove. |
 | project | `docs/agents/project.md` | The project as a whole: keeps roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to the user. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role checks its own work against, run independently by review. |

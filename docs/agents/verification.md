@@ -88,11 +88,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   setting.** A mechanism that shifts the operating level otherwise takes credit or blame for the shift: read at its
   own x1.00 one brake looks like a lows-only fix with TIR almost still (69.32 -> 69.76), and at matched level it
   closes **77%** of the TIR gap. Same construction as `frontier.lift` against the dial, applied to bodies instead of
-  candidates. `matched.py` and `lvl.py` in `runs/2026-12-16-earned-rvse/` do both on any per-person outcomes table.
-  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are earned's, LESSONS 24; the CV
+  candidates. Both run on any per-person outcomes table.
+  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are a staged-body harness's; the CV
   precondition and the second confirmation are ice's, LESSONS 307. Incidental to both, and the best evidence either
   has for **engine replay as the proxy**: each one's replay anchor reproduces its field's spread — ice
-  1.048 / 1.023 / 1.043 on 270 people, earned 0.996 / 0.994 / 0.989 on 86.)
+  1.048 / 1.023 / 1.043 on 270 people, the staged body 0.996 / 0.994 / 0.989 on 86.)
 - **Deployment-faithful config per dataset**: match the deployed insulin model, RC mode
   (`--integral-rc` for IRC eras), Loop-main emulation flags
   (`--no-mid-absorption-isf --no-gradual-transitions-gate`), overrides
@@ -230,11 +230,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   against would both raise the number. Note its direction: the contamination made the candidate body
   look *better*, so it concealed a gap rather than inventing one. **In three of the four, the author was
   the person best placed to know the measure's floor and read the clean number as a result anyway**
-  (formulation ice, observation earned). In the sharpest case the author had written down, 2m20s
+  (formulation ice, observation the staged-body harness). In the sharpest case the author had written down, 2m20s
   earlier and in the same file, the very fact that made the cell wrong — that the kernel fires only at
   or after a crossing — and still did not see they were counting post-crossing states. The guard that
-  fixes it is two lines with the hazard named in a comment above them (`brake.py`,
-  `runs/2026-12-16-earned-rvse/`): obvious once named, invisible before, which is the argument for it
+  fixes it is two lines with the hazard named in a comment above them: obvious once named, invisible before, which is the argument for it
   living beside the threshold rather than in a lessons file.
 - **Quote a number from the record, not from a view of it.** Print `min()` and `max()` when a range is
   going into a sentence; print the value rather than transcribing it from a table you are reading; take
@@ -244,7 +243,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   corrected section it sits above says not to restate; an architecture invented out of a printable
   pickle opcode byte that a byte scan ran together with the string before it; and a table of 17
   inheritance mismatches produced by a 600-character extraction window, where the declarations sat just
-  past it. **The sharpest case is the one where the unreliable view was the author's own.** earned
+  past it. **The sharpest case is the one where the unreliable view was the author's own.** One author
   reported correcting a contaminated cell "ten minutes" after publishing it — in good faith, about an
   event two hours old that they had personally performed. The record says **2m20s** (`b1b0d6aa`
   12:36:57 → `2367d2bf` 12:39:17, chain and dates verified, both on `main`): wrong by a factor of four,
@@ -372,7 +371,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
   (reverted, files untouched on disk).
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
-  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  value** (2026-12-17). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
   statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
   report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
@@ -388,21 +387,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
   its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
   correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
-  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
-  twice within the evening, the second time against earned's own interest.) The failure it
+  the bracket and the split method, never a point share.** Objection from review, measured by the staged-body
+  harness, amended twice within the evening, the second time against its own interest.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
   arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
-  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  expected to reproduce. Instance: on a staged-body harness, the engine's own counterfactual body reads
   0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
   candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
   failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
   none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
   value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
   available, and saying which of the two you are using is part of the claim.
-- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
-  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (2026-12-17).
+  An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
   difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
   moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
   slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
@@ -418,7 +417,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
   correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
 - **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
-  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  one people drop** (review, 2026-12-17). Pair every equality check with a control that has a known
   non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
   every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
