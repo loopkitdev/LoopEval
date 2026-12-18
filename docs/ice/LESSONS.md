@@ -6450,162 +6450,98 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     behavior", never "what is the input missing". The complement is the A/B against a *restored*
     input (322), which is a different experiment and the one that answers an exclusion.
 
-325. **TIDEPOOL-346 level 1: the labeller recovers about a third of gross appearance, and that is
-    the net-versus-gross identity, not a defect in the labeller.** Run on additive's all-on arms with
-    the dose record rebuilt from `truth.pkl` (see below), 12 people, 277 labelled meals against 80
-    true events per person. The partition closes exactly — `max |app_runs + app_gap + app_outside −
-    total| = 0.000000 mg/dL` — and **every true event is caught: 0 of 82 gids per person have no
-    labelled meal over them**, with 1 of 44 labelled meals having no appearance under it.
+325. **TIDEPOOL-346 level 1: the meal labeller recovers a third of gross appearance, and the
+    shortfall is the ISF term ICE is *defined* at — about half of it unavoidable, the rest the bed.**
+    Run on additive's all-on arms with the dose record rebuilt from `truth.pkl` (326), 12–16 people,
+    277 labelled meals against 80 true events each. Rewritten 2026-12-18 from four amendments into
+    the current position; what was published and retracted along the way is listed at the end,
+    because three of the four retracted claims were mine and two reached other roles.
 
     | quantity | median | p10 | p90 |
     |---|---|---|---|
+    | closing identity, `max abs(app_runs + app_gap + app_outside − total)` | **0.000000 mg/dL** | | |
     | `app_runs` share of true carb appearance | 0.766 | 0.719 | 0.809 |
-    | `app_outside` (no labelled window at all) | 0.234 | 0.191 | 0.281 |
-    | **`size_mgdl` / carb appearance in the support** | **0.343** | 0.237 | 0.426 |
-    | `floor_mgdl` / integrated EGP over the support | 0.433 | 0.331 | 0.568 |
-    | **whole-record `sum(ICE)` / gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
+    | `app_outside` — inside no labelled window at all | 0.234 | 0.191 | 0.281 |
+    | **`size_mgdl` ÷ carb appearance in the support** | **0.343** | 0.237 | 0.426 |
+    | **whole-record `sum(ICE)` ÷ gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
+    | `isf_needed` ÷ `isf_pop` | **3.11** | 2.61 | 3.54 |
+    | `ISF_pop × absorbed` ÷ gross | 0.322 | 0.282 | 0.383 |
 
-    **CORRECTED — the net-versus-gross reading below is wrong; see the amendment at the end of this
-    entry. The shortfall is in the ISF term, not in the disposal term ICE omits.**
+    **What the labeller gets right:** the partition closes exactly, and **every true event is caught**
+    — 0 of 82 gids per person with no labelled meal over them, 1 of 44 labelled meals with no
+    appearance under it. The sizing shortfall is not a detection failure.
 
-    **The last row looked like the explanation and was not.** ICE is velocity plus
-    ISF × insulin absorbed, so over any window `sum(ICE) = (carbs + EGP) − disposal`, with
-    BG-proportional clearance the one large term ICE does not model. The whole-record ratio lands at
-    **0.316** against the meal support's 0.343 — the same number — so the ~3× shortfall is the
-    identity, and the floor, the runs and the phase merge add nothing on top of it. Had the support
-    figure sat well below the whole-record one, the machinery would have been implicated; it sits
-    marginally above, which is what meals being the most net-positive stretches predicts.
-    **Supersedes the reading I reached one step earlier** that "the floor explains 69% of the
-    shortfall": that compared `size + floor` against *carb* appearance with EGP left out of the truth
-    side, and the floor in fact captures only 43% of EGP. Disposal dominates; the floor is secondary
-    and itself under-captures what it is subtracting.
+    **Where the shortfall is.** `ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
+    so the ISF term accounts for all of it and nothing else is left to find. Over a long window
+    ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed` while gross inflow equals insulin-mediated disposal at
+    the **mass-balance coefficient** (mg/dL of inflow offset per unit delivered) — a different
+    quantity from the **clinical ISF** eda's rule fits (acute BG drop per unit), and systematically
+    larger, because the acute drop is measured over hours against ongoing EGP and appearance that
+    partly refill what the unit removed.
 
-    **What this licenses: ranking, not absolute sizing.** The recovery fraction spans 0.237–0.426
-    across twelve people, a factor of 1.8, so it is not a constant that can be divided out — a
-    labelled size is a monotone but person-dependent transform of the appearance behind it. And the
-    magnitude is additive's plant: the *identity* is general, the *0.32* is a property of their
-    glucose-effectiveness parameterization, and the field has no truth to measure it against.
-    `app_gap` read exactly 0.0000, which is **not an informative zero** — only 1.8% of arm meals are
-    multi-run and the window-minus-run span totals 30 minutes across 277 meals, so the bucket is
-    structurally empty on this bed (cf. the shared rule on empty results needing proof the method
-    could have returned something else).
+    **So ICE as defined measures roughly half of gross appearance, everywhere, by construction** —
+    for any body obeying mass balance, real donors included. Over 729 assumption combinations
+    (60–80 kg, EGP 2.0–2.8 mg/kg/min, 120–200 g/day, TDD 35–55 U, VG 1.5–1.7 dL/kg, bioavailability
+    0.8–1.0) the definitional ratio is **1.85, p10 1.52, p90 2.24**, at or above 1.5 in 91%. With the
+    arms' own parameters (67.2 kg, VG 1.672 dL/kg, TDD 37.9, 206 g/day — weight and volume since
+    confirmed by additive across 112 people) it is **2.02–2.23**. Sharing the population rule is what
+    makes the field *inherit* this, not escape it: it bears on every absolute ICE quantity in this
+    role, not only on meal sizes. The ratio is not a lever — `isf_from_tdd` **is** the definition ICE
+    is stated at, and substituting a body's own sensitivity would make ICE a different quantity from
+    the one every field result uses.
 
-    **Amendment (same day), after additive measured the disposal terms directly: the shortfall is
-    the ISF term — the one ICE does model — and the factor is 3.11.** Their measurement, 40 people,
-    every constant read live per person: glucose-effectiveness disposal is 2,581 mg/dL and renal loss
-    94 mg/dL against a gross inflow of ~68,000, so the terms ICE omits remove **3.8%** of gross
-    (p90 8.5%), two orders too small to carry a 3× shortfall. The identity predicts a recovery of
-    0.962, not 0.316. Re-measured on my side, 16 people: **`isf_needed` ÷ `isf_pop` = 3.11**
-    (p10 2.61, p90 3.54) and **`ISF_pop × absorbed` ÷ gross = 0.322**, matching the 0.316 to within
-    ΔBG — so the term accounts for the whole of it and nothing else is left to find.
+    **What is left for the bed is inside the uncertainty of that factor.** `3.11 / 1.42 = 2.19` and
+    additive's `2.95 / 1.42 = 2.08` (1.42× being their realized EGP against the literature band) both
+    sit **inside the sweep's own p10–p90 of 1.52–2.24**. A residual smaller than the spread of the
+    factor it is a residual of **needs no separate mechanism, and equally evidences no closure.** The
+    two unmeasured candidates if it is real are carb bioavailability — which additive reports is
+    applied per meal and not stored as a trait, so still unread — and glucose distribution volume,
+    now measured and as assumed.
 
-    **The cause is the bed, not the extractor, and the deciding figure is the TDD the rule would need:
-    7.7 U/day against the arms' actual 37.9.** `isf_needed` is the sensitivity a flat 336-hour trace
-    implies given the insulin absorbed: 151 mg/dL per U at the median, against the population rule's
-    47. So the arms deliver ~5× more insulin than their own effective sensitivity implies, or
-    equivalently their ~5,400 mg/dL/day of gross inflow is ~3× what 38 U/day offsets at population
-    sensitivity. Their plant is internally consistent — BG is flat — just consistent at a different
-    point on the TDD-to-sensitivity curve than eda's fit describes. `isf_from_tdd` is not free to
-    change: it *is* the definition ICE is stated at, and substituting the body's own sensitivity would
-    make ICE a different quantity from the one every field result uses.
+    **Licence: ranking, not absolute sizing.** The recovery fraction spans 0.237–0.426 across twelve
+    people, a factor of 1.8, so a labelled size is a monotone but person-dependent transform of the
+    appearance behind it and no constant divides it out. `app_gap` read exactly 0.0000 and is **not an
+    informative zero** — 1.8% of arm meals are multi-run and window-minus-run spans total 30 minutes
+    across 277 meals, so the bucket is structurally empty on this bed.
 
-    **Second amendment, and it reverses the field consequence: most of the 3.11 is definitional and
-    the field DOES inherit it.** I first wrote that a field labeller escapes the factor because ICE
-    and the closed-loop plant use the same rule by construction. Wrong. additive's decomposition,
-    checked here over 729 assumption combinations (60–80 kg, EGP 2.0–2.8 mg/kg/min, 120–200 g/day,
-    TDD 35–55 U, VG 1.5–1.7 dL/kg, bioavailability 0.8–1.0): **the ratio is 1.85 (p10 1.52, p90
-    2.24), at or above 1.5 in 91% of combinations**, and 1.82–1.89 at their stated textbook point.
-    A **mass-balance coefficient** (mg/dL of inflow offset per unit delivered, which is what a flat
-    long trace implies) and a **clinical ISF** (acute BG drop per unit, which is what eda's rule
-    fits) are different quantities, the first systematically ~1.85× larger, because the acute drop is
-    measured over hours against ongoing EGP and appearance that partly refill what the unit removed.
+    **Retracted in the course of this, with what each cost.** (a) *The shortfall is the net-versus-gross
+    identity* — mine, published; killed by additive measuring glucose-effectiveness and renal disposal
+    directly at **3.8% of gross**, two orders too small, where the identity needs two thirds. (b) *The
+    field escapes the factor because ICE and the plant share the rule* — mine, published; exactly
+    backwards, sharing the rule is what transmits it. (c) *The arms cannot calibrate absolute sizing
+    at all* — mine, published; too strong while the bed's departure is a named component rather than a
+    structural property, though ranking-only has since been reinstated for a different reason. (d)
+    *1.85 × 1.72 = 3.18 closes the budget with nothing left over* — mine, published as the session's
+    one uncorrected result; two point estimates agreeing to 2%, one of which moved 20% within the hour.
+    additive additionally retracted the EGP **level** (1.72× was a dawn selection: 67% of
+    lowest-appearance-decile minutes fall 04:00–12:00 where EGP peaks; the 24-hour figure is 1.35× over
+    the parameter, 1.42× over the band) and then the EGP **normalization** (`egp_mult` is mean-1 as
+    built; the `se` ceiling argument used one person's 0.215 where the cohort spans 0.142–1.081). From
+    the EGP thread **one observation stands and no diagnosis does**: realized EGP averages 1.346× its
+    own `egp_b` at every hour, 3.41 mg/kg/min against a 1.75–2.4 band, cause unknown — and part of a
+    rise above basal is by design when plasma insulin is below the body's basal reference.
 
-    So for **any** body obeying mass balance, real donors included, `sum(ICE) / gross ≈ 1/1.85 ≈
-    0.54`: over a long window ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed`, while gross inflow equals
-    insulin-mediated disposal at the mass-balance coefficient. **ICE as defined measures about half
-    of gross appearance, by construction, everywhere** — which bears on every absolute ICE quantity
-    in this role, not only on meal sizes. What is left for the bed is `3.11 / 1.85 = 1.68×` on my 16
-    people and `2.95 / 1.85 = 1.59×` on their 40, matching the ~1.5× their EGP sits above its
-    literature band (3.27 mg/kg/min against ~2.0–2.5; `egp_share` 0.62 is already flagged in their
-    overlay as below its evidenced band).
+    **Two failure classes worth the entry more than the result.** (1) *A mechanism proposed for a
+    measured ratio, treated as the explanation because it is the only one to hand.* Three of mine in a
+    session — the floor as a known positive offset (318), the floor as 69% of the shortfall, disposal
+    as two thirds of gross — each killed by someone else's direct measurement, each a short script on
+    data already on disk. (2) *A check that runs, prints numbers contradicting the sentence above them,
+    and the sentence survives.* I wrote that the definitional ratio rises with TDD, from the rule
+    falling as TDD^−0.74 against mass balance falling as TDD^−1; the exponents give TDD^−0.26, so it
+    falls — 2.24 at 20 U/day to 1.57 at 80 — as the table printed two lines below. Worse than (1),
+    because it carries the authority of having been run. Also: holding inflow fixed while TDD varies is
+    unphysical, so that sweep's TDD axis is an artifact either way.
 
-    **Fourth amendment, retiring the exact closure claimed in the third: the EGP excess is 1.42×,
-    not 1.72×, and the budget closes only within the definitional factor's own spread.** additive
-    found their "basal-comparable" state was itself a selection — 67% of lowest-appearance-decile
-    minutes fall in 04:00–12:00, where EGP peaks. By clock hour the ratio to their own `egp_b` runs
-    1.08 (00–02) to 1.57 (08–10), and the 24-hour unweighted and record-weighted means agree at
-    1.353/1.346, so **1.35× over the parameter and 1.42× over EGP0**. The parameter itself is at its
-    evidenced prior (`egp_b` median 2.520 against N(2.5, 0.33)); what is wrong is the profile
-    multiplying it, which has to average above 1 where the component specifies mean 1 — a
-    normalization, not a value, and so invisible to a review of the component's constants.
-
-    **The residual needs no mechanism, but the closure is no longer demonstrated.** Recomputing the
-    definitional ratio with the arms' *own* parameters rather than a textbook stand-in (67.2 kg, VG
-    1.655 dL/kg, TDD 37.9, 206 g/day, EGP at the literature 2.4) gives **2.02–2.23** across
-    bioavailability 0.8–1.0, not 1.85; with their corrected EGP the predicted ratio is **2.51–2.72**
-    against the measured 3.11 and 2.95, leaving **1.08–1.24**. And `3.11 / 1.42 = 2.19` with
-    `2.95 / 1.42 = 2.08`, both inside the 729-combination sweep's own p10–p90 of 1.52–2.24. **A
-    residual smaller than the spread of the factor it is a residual of does not need a separate
-    term — and does not evidence a closure either.** The third amendment's "two factors multiplying
-    to the observed ratio with nothing left over" was the strongest claim of the session and it was
-    the product of two point estimates, one of which has since moved by 20%. **Ranking-only stands;
-    the absolute-bed reversal does not.**
-
-    **The selection class, which is the one new kind of failure today.** A state chosen to be
-    *comparable to a literature definition* is itself a cut and needs the scrutiny any cut gets. This
-    is AGENTS.md check 12 — a measurement taken at a point the data itself chose — reached from a
-    direction the rule's own examples do not cover, since the choosing was done by a definition
-    rather than by an arm's outcome. The one-line guard is printing the hour profile beside the
-    conditioned figure; the unconditioned 24-hour mean was on disk throughout and agrees with itself
-    two ways.
-
-    **Third amendment (superseded in part by the fourth, above): the factor closes with no remainder,
-    and the bed conclusion below is too strong.** additive re-measured EGP with each person's own weight and glucose volume, in the state
-    a literature *basal* figure is comparable to — the lowest-appearance decile of 2-hour rolling carb
-    appearance, at euglycemia, ~1,785 min per person: **4.12 mg/kg/min** (p10 2.95, p90 5.69, above
-    2.5 in 96%), which is **1.72×** UVA/Padova's EGP0 of 2.4. Against the definitional 1.85 that gives
-    **1.85 × 1.72 = 3.18 against my measured 3.11**, and 1.85 × 1.59 = 2.94 against their 2.95. **Two
-    factors, measured by different people from different data, multiplying to the observed ratio with
-    nothing left over.** (Their first EGP figure, 3.27, used one person's 50 kg for all; the median is
-    67.2 kg. EGP is *higher* when carbs are scarce than over the whole record, which is post-meal
-    suppression working correctly at the wrong level.)
-
-    So **"the arms cannot calibrate absolute sizing at all" was too strong.** If the only bed-specific
-    factor is a named component 1.72× above its evidenced band, then bringing EGP inside the band puts
-    the arms on the same ~1.85 definitional ratio as the field, and absolute calibration becomes
-    possible up to a factor that is known, common to both and divisible out. Ranking-only was the
-    right call for the bed *as it stands*, not a permanent property of it.
-
-    **Also from their query, and it bites anything fasting-conditioned here: carb appearance is never
-    exactly zero on these arms** — a median 0.0% of minutes at zero appearance even with grazing
-    disabled, because 3-hour absorption tails overlap continuously. **No true fasting window exists on
-    this bed.** Checked on my side: nothing in `ice_gen` conditions on an absence of carbs, so no
-    current extractor quantity is affected; the exposure is re-deriving anything whose field
-    justification reads "fasting overnight" (e.g. the slope behind `PATIENT_INSULIN_GAIN`,
-    `plant_v3.py:135`) on arm data, where that set is empty rather than small.
-
-    **The bed conclusion survives all three amendments but for a third reason.** Not the identity, not the
-    TDD-to-sensitivity point alone: the arms cannot calibrate *absolute* sizing because ~1.85× of the
-    gap is a property of the ICE definition that no bed can inform, and the remaining 1.6× is a body
-    term under active revision. Ranking survives, bounded by the 1.8× person-to-person spread.
-    additive's judgement that the arms should **not** be moved onto eda's curve is right and I had
-    half-proposed the opposite: fitting body sensitivity to a population regression is retuning a
-    parameter to chase a statistic, and it would break the yardstick fit that is that parameter's only
-    evidence. Moving EGP back inside its literature band is legitimate on its own evidence and buys
-    about 1.5× of 2.95 — the arms would still sit off the curve.
-
-    **And one assertion of mine inside this check was contradicted by the check's own output:** I
-    wrote that the ratio rises with TDD, reasoning that the population rule falls as TDD^−0.74 while
-    the mass-balance coefficient falls as TDD^−1. The exponents give TDD^−0.26, so it *falls* — 2.24
-    at 20 U/day to 1.57 at 80, as the table printed two lines below the sentence. Holding inflow
-    fixed while TDD varies is also unphysical, since a higher-TDD person eats more, so the
-    TDD-dependence is partly an artifact of the sweep and not a property to lean on.
-
-    **Three terms in one session that I reasoned about instead of measuring, all three wrong:** the
-    floor as a known positive offset (318), the floor as 69% of the shortfall (above), and disposal as
-    two thirds of gross (above). Each was a plausible mechanism for a number already in hand, and each
-    took someone else's direct measurement to kill. The pattern is proposing a mechanism for a
-    measured ratio and treating the proposal as the explanation because it is the only one to hand.
+    **And one new entry point to AGENTS.md check 12.** A state chosen to be *comparable to a literature
+    definition* is itself a cut. Every instance in `verification.md` has an **outcome** doing the
+    choosing; here the chooser was a definition — "comparable to a basal figure" selected the dawn
+    hours because that is where low carb appearance lives, with nothing about the arm's behavior
+    involved, which is why it reads as methodological care rather than as a cut. Guard: print the hour
+    profile beside the conditioned figure. Related: **no true fasting window exists on these arms** —
+    carb appearance is never exactly zero, since 3-hour absorption tails overlap continuously, so
+    re-deriving anything whose field justification reads "fasting overnight" (the slope behind
+    `PATIENT_INSULIN_GAIN`, `plant_v3.py:135`) would condition on an empty set rather than a small one.
+    Nothing in `ice_gen` currently conditions on an absence of carbs; checked.
 
 326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
     as one would have produced a full set of plausible, meaningless numbers.** It stops at
