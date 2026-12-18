@@ -6198,12 +6198,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     errors, which is the replication rather than a second result.
 
     **Why this matters beyond the arm: it is a candidate explanation for the largest outstanding tier-3 gap.** A
-    restoring force pushes ICE *up* at low glucose as well as down at high - eda's field estimate runs from about
-    +7 mg/dL/h at a glucose of 50 to -2 above 300. A generator missing it produces lows that are deeper and longer
-    than the field's, which is the direction of the standing gap (pooled t<70 1.6x the field, t<54 4.5x). **One
-    missing mechanism, pointing the right way on the measure the goal is set on.** Not yet demonstrated - that needs
-    the term implemented and the outcome re-scored - but it is the first mechanical account of that gap rather than a
-    restatement of it.
+    restoring force pushes ICE *up* at low glucose as well as down at high. A generator missing it produces lows that
+    are deeper and longer than the field's, which is the direction of the standing gap (pooled t<70 1.6x the field,
+    t<54 4.5x). **One missing mechanism, pointing the right way on the measure the goal is set on.** Not yet
+    demonstrated - that needs the term implemented and the outcome re-scored - but it is the first mechanical account
+    of that gap rather than a restatement of it.
+
+    **CORRECTED 2026-12-18, and the correction changes how the term has to be built.** This entry first cited eda's
+    field force as "+7 mg/dL/h at a glucose of 50 to -2 above 300". **Those magnitudes are wrong** - they were a
+    paraphrase that eda found, on going to fetch the curve, was not in their published page and not what their code
+    gives; corrected at `loopkitdev/LoopEval@43f2626c`. The published quantities are the set point (94-253, median
+    152) and the stiffness (median 14, range 3-44, in 1e-3 per five minutes) = **0.168 mg/dL/h per mg/dL**, which is
+    within 0.02 of the field slopes measured here - corroboration of the quantity, not of the third decimal. Their
+    banded median force, mg/dL/h against the lagged level:
+
+    | glucose | 50 | 70 | 90 | 110 | 135 | 165 | 200 | 240 | 280 | 350 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | force | **+40** | **+26** | +12 | +6 | +1.5 | -3 | -8 | -14 | -18 | -21 |
+
+    **The force is strongly non-linear and the slopes above are single linear fits, so they are the wrong magnitude
+    to build from.** The local slope is **-0.70 below 90 against -0.05 above 280** (-0.58 below 120, -0.09 above
+    180): a single stiffness **understates the low end 6.7-fold**, putting the force at a glucose of 50 near +17
+    instead of +40. Setting the term's magnitude from the pooled slope shortfall of +0.283 would deliver roughly the
+    right force at 200 and about a sixth of it at 60 - under-delivering in exactly the region the standing gap lives
+    in. So the term is fitted to the **banded curve**, and the generated force is reported at 60, 90 and 200
+    separately rather than as one coefficient. (Not a despiking artifact: raw +37 against cleaned +40 at 50. Caveat
+    on the low bins - 118 of 159 donors have 40+ samples below 60, so that column is the people who go there.)
 
     **Three independent corroborations, each of which could have disagreed.** The field set point is **147 (IQR
     94-217 and 95-221)** against eda's **152 (range 94-253)** on a different pool with a different ISF yardstick. The
