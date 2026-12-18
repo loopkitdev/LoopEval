@@ -11393,6 +11393,22 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **What is still open and is MINE**: why fast moves, when they happen, go further than the field's — conditional
      p90 excess +23 / +29 against a replicated +13 / +14, band-robust at 1.6-2.4x in every TIR band, single maximum
      ~1.4x the field's exposure-matched cohort maximum. NOT a frequency defect. Not fixed as of 2026-12-18.
+   - **The cost of a step-rate threshold is nearly ALL-OR-NOTHING across a factor of two, and the defect hides inside
+     it.** On the field, excluding steps above 20 mg/dL per 5 min costs **31.5%** of labelled appearance; above 40 it
+     costs **0.34%** (ice's A/B, 60 donors, readmitted / excluded = 1.0034) — the field has 4.1 steps/person-day above
+     20 and 0.121 above 40, a ~34x drop. **Our conditional p90 excess of +23 / +29 puts our events at ~53 and ~69, past
+     that cliff, on the part of the field distribution that is already nearly empty.** So the body is putting mass
+     where the field's own distribution has fallen away, not stretching the whole upper tail — a sharper target than
+     "the extremes are too large", and one that is intrinsically a few-hundred-events statistic on each side.
+   - **Exactness on the frequency correction, the less favourable way**: our true 0.143 at >= 40 is **1.23x** ice's
+     0.116 and below eda's 0.214, so it sits INSIDE the field's spread across samples rather than matching one.
+     "No more frequent than the field" holds; "about equal at the top" was tidier than the numbers.
+   - **OPEN (asked 2026-12-18, unanswered): which stream produced the field conditional-size numbers.** ice's labeller
+     `clean` drops every step above 8 mg/dL/min — exactly 40 per 5-min step — and removes 0.121 steps/person-day, the
+     same number as the field >= 40 rate quoted to me (0.116). So the cleaned stream has essentially no >= 40 steps, and
+     the +13.2 / +14.0 p90 excess must come from the readmitted stream (a +13.2 excess means events near 53, which the
+     filter removes). The arithmetic says it does. **But a comparison of our size distribution against one truncated at
+     exactly our threshold would read as an excess whatever our body did** — confirm before the terms are read.
    - **A threshold borrowed from a convention cannot carry an exclusion.** ice was about to exclude meals containing a
      step above 20 mg/dL per 5 min, on my premise; on the field that is **24.2% of labelled meals carrying 31.5% of all
      labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
