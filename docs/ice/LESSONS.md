@@ -6062,3 +6062,43 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     rather than fitted (no mystery terms), re-registered against the LESSONS 307 split once the knob does what its
     name says. The registration in 303/306/307 is unchanged in substance - the mechanism it names is still a
     level-dependent restoring force - but it cannot be tested through `PLANT_GE_SG` as that knob currently stands.
+
+314. **The local floor in `meals.label` does absorb more of a large meal than a small one, as eda predicted - but the
+    larger finding is that the floor's specification reorders meals, so `size_g` is not one measurement with a bias, it
+    is a family of measurements (2026-12-17).** eda asked whether the floor could compress large meals from the
+    reconstruction side alone: it is `sm.rolling(72, center=True).quantile(0.25)`, a **centred 6 h window**, so a
+    meal's floor is estimated partly from the meal, and with a median 3.00 announced meals per donor-day a 6 h window
+    rarely holds a meal-free stretch. Tested on 45,988 meals over 59 donors by **holding the production run boundaries
+    fixed** and re-sizing under other floors, so only the floor moves and never the segmentation. Control: re-sizing at
+    the production floor reproduces the production size, correlation 0.9981, median ratio 1.0000, 99.5% within 1%.
+
+    | floor | median size gain | smallest quintile -> largest |
+    |---|---|---|
+    | 12 h, 25th percentile | 1.05x | 1.00 -> 1.07 |
+    | 24 h, 25th percentile | 1.08x | 0.99 -> 1.11 |
+    | 6 h, 10th percentile | 1.40x | 1.52 -> 1.31 |
+    | 24 h, 10th percentile | 1.46x | 1.57 -> 1.36 |
+    | 24 h, 5th percentile | 1.71x | 1.98 -> 1.53 |
+
+    **Widening the window at a fixed percentile runs in eda's predicted direction and is modest**: the largest size
+    quintile (median 61.1 g) gains 11% going from 6 h to 24 h while the smallest (14.1 g) gains nothing, so the
+    compression attributable to the centred window is about 10 percentage points across the whole size range.
+    **Lowering the percentile runs the other way and matters far more in absolute terms** - 1.4 to 1.7x on every meal,
+    gaining proportionally *more* on small ones, because the 25th percentile sits above the baseline by roughly a rate
+    that multiplies into duration.
+
+    **What I nearly wrote and the data refused.** I was about to report that a floor change is a near-monotone
+    transform, so it can bias `size_g` and cannot explain eda's entry-against-reconstruction correlation of 0.21,
+    because rank would be preserved. **It is not monotone: two defensible floors (6 h/25th against 24 h/25th) agree at
+    Spearman 0.862 and log-correlation 0.841.** So the choice of floor reorders meals, and 14% of the rank information
+    in `size_g` is specification rather than measurement. It still cannot carry eda's 0.21 on its own - taking 0.84 as
+    an optimistic reliability, an independent measurement would have to be reliable at about 0.05 to land there - but
+    "it is only a bias" was wrong and I had the number that showed it before I had the sentence.
+
+    **The consequence that outlasts the question: `size_g`'s absolute scale has never been calibrated against a known
+    truth, and its own knobs move it 1.4-1.7x.** So LESSONS 313's 2.9 mg/dL/h meal shortfall is a difference between
+    the generator's drawn pulses and *this particular reconstruction*, and the sentence has to carry that. Which is the
+    argument for eda's first route: run `meals.label` over additive's forward simulator, where the grams fed are known
+    by construction, and measure the reconstruction's own per-meal error directly. That is the one measurement in this
+    whole chain that nobody has, and without it neither "the generator draws meals too small" nor "the labels are too
+    large" can be said.
