@@ -175,7 +175,11 @@ glucose, not the story of how it was measured. Therefore:
     a null field → `TypeError` in `_therapy`). Retrying is wasted time; fix the ETL or drop.
 14. **`pgrep -f <script>` matches your own polling shell.** A wait-loop whose command line
     contains the script name reports the script as running forever. Match on the
-    interpreter + path (`"python3 -u /tmp/x.py"`) or use the pid.
+    interpreter + path (`"python3 -u /tmp/x.py"`) or use the pid. Better fix, from ice meeting
+    the identical failure over ssh on 2026-12-18: `ps -eo cmd | grep "[7]65_ge"` — the bracket
+    makes the pattern unmatchable by the grep's own command line. Their framing is the one to
+    keep: **a liveness check that cannot return false is the same object as a filter that cannot
+    return anything** ([[AGENTS.md]] rule 3).
 15. **Cohort selection: order by a hash of the id, never by record volume.** Volume ordering
     selects multi-device duplicate uploaders (duplicate ratio up to 3×).
 16. **Check every grid-searched parameter for pinning at the grid edge — every time the
@@ -650,7 +654,11 @@ glucose, not the story of how it was measured. Therefore:
     independent spread in stiffness — a far better result than the broken version, whose
     third panel put one person's set point at −60,000 mg/dL. **Condition the forward
     increment on the PREVIOUS reading**, not the one it starts from: sharing a reading puts
-    its sensor error inside both terms and biases the slope toward zero. When a figure and
+    its sensor error inside both terms and biases the slope toward zero. When the comparison is
+    field against simulation (ice, 2026-12-18), that attenuation is **one-sided** — the field's
+    reading carries sensor error and the plant's may carry none — so lagging BOTH sides is what
+    makes them comparable, not merely less biased, which is a reason to lag even where the bias
+    would be harmless on one side alone. When a figure and
     its caption disagree about a SIGN, believe neither until you have recomputed it.
 
     Three more of the same family, all found by looking at rendered PNGs beside the data:
