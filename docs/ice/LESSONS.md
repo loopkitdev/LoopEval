@@ -6057,8 +6057,21 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     -0.006** on the field-background arm, **-0.031 and -0.002** on the model-background arm, with the quartile means
     non-monotone (-3.66, -1.52, -2.53, -3.97) as noise rather than a gradient. Reweighting toward the pool by the
     inverse kept share moves the figure from -2.92 to **-3.16** and from -5.29 to **-5.28** - the first by 0.24, well
-    inside its own interval. **So these figures carry to the donor pool and not only to the slice**, bounded by the
-    260 donors with arm logs being representative of the 478 on this axis, which is not itself checked.
+    inside its own interval. **So these figures carry to the donor pool and not only to the slice.**
+
+    **The bound on that - the 261 donors with arm logs standing for the 478 - was then checked by eda, who did not
+    choose them, and it holds with a detection floor that has to be quoted with it.** Union of 261 (not 260: each arm
+    has 260 but they are not the same 260, so the paired intersection is 259 and the union is the right denominator
+    for "has an arm log at all"), all 261 joining, against the 217 without. No axis separates: kept share +0.035
+    (p 0.180), clean share +0.012, **readings per day +0.9 (p 0.425)** - the axis I nominated, since arm logs exist
+    where the rollout ran to completion - time in range +0.98, CV -0.02, mean glucose -0.35, time below 70 +0.12,
+    with a KS test beside each median test because a median passes while a tail differs. **But the floor sits above
+    the observed gap**: biasing a draw of the same size by the kept share to a power, a gap of +0.052 is flagged 80%
+    of the time and +0.091 always, while **+0.033 is flagged only 30%** - and the observed gap is +0.035. A
+    deliberately biased draw is caught on every axis at p <= 0.003 **except time below 70 at p 0.21, where the
+    battery has no power at this n**, which is the axis the generator's gap lives on. **So the sentence is "no
+    difference detected, and the test could have seen 0.05", never "no difference"** - the two results compose: the
+    deficit does not ride the kept share within the 261, and the 261 are not selected on it by more than about 0.05.
 
     **The consequence for the registered arm, found by reading the knob rather than running it.** `plant_v3.py:767`
     computes `ge = 60.0 * ge_sg * bg` and subtracts it, so the term is a **pure drag proportional to glucose with no
