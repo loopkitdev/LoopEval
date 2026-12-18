@@ -656,8 +656,11 @@ claims**, and only the second was checkable.
   what random days do not is a statement about their *difference*, and neither marginal is a test of it — the
   mildest of the six instances of that error found in these documents, because both marginals point the same way,
   and the most load-bearing, because the term it establishes is subtracted from every row of the scoreboard.
-  Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.534 [+0.247, +0.815]**, fraction
-  above zero 1.0000. **It holds.** Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
+  Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.590 [+0.298, +0.876]**, fraction
+  above zero 1.0000. **It holds** — and it holds against **either** matching, so the conclusion does not depend on
+  which of the two self-test runs is taken as the control: on `self1` the difference is +0.477 [+0.155, +0.799],
+  fraction above zero 0.9984. (An earlier +0.534 [+0.247, +0.815] was withdrawn by its author the same day: it
+  pooled the two self-test directories, which are one sample of 3,000 days scored twice rather than 6,000 days.) Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
   and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
   against **+0.481** on the random one. The provenance of the random arm was open for an hour and is
   closed (eda, 2026-12-18): **+0.086 [−0.230, +0.406] is `runs/2026-12-14-placebo-ref/self0/` alone**, 3,000
@@ -667,9 +670,14 @@ claims**, and only the second was checkable.
   against 0.376) and `ref_tir` differing. `--selftest` draws its days on a fixed seed, so the two runs score the
   same 3,000 days under two different matchings; pooling them averages two instruments over one sample and
   reports the row count as if the sample had doubled. That is exactly why one arm reproduced and the other did
-  not — the deviation arm is a single run with nothing to pool. **So the contrast above is to be refitted on
-  `self0` alone**, which widens the gap rather than narrowing it (+0.676 against +0.086 rather than +0.142); the
-  restated interval is review's to publish, not this report's to assume.
+  not — the deviation arm is a single run with nothing to pool. The contrast above is refitted on `self0` alone, which
+  widened the gap as expected (+0.676 against +0.086 rather than +0.142). **The identity was verified on every
+  checkable column by the author of the pooling** — same 3,000 `(alias, day)` as a multiset, `pre_tir`, `pre_dev`
+  and `n_placebo` identical row for row — and the symmetric check nobody asked for was run on the other arm:
+  the deviation draw is **6,000 rows with 6,000 distinct `(alias, day)`**, 3,002 `e32` and 2,998 pilot, no row
+  shared across the two pools, so that arm is two pools of distinct days and not one sample scored twice. The
+  one-line check that distinguishes them: **`self0` and `self1` agree on `pre_dev` row for row, and two
+  independent draws of 3,000 days from 25,826 cannot.**
   **And one control has been sitting beside the wrong column.** On eda's reading — inferred from `self1` carrying
   the larger matching distance on identical days and identical pre-window quantities, which is what adding a
   deviation term to the distance does — `self0` is the level-only self-test and belongs beside the base

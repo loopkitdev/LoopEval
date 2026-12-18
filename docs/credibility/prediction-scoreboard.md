@@ -16,8 +16,9 @@ not on that deviation — so regression toward a person's own mean lands in the 
 inferred: 6,000 settings-free pseudo-events drawn to carry the edits' own deviation distribution return +0.68
 through the identical machinery, against +0.086 [−0.248, +0.410] on randomly drawn days, **with no edit in
 either**. **The comparison between those two draws is tested, not read off the two intervals** (review,
-2026-12-18): as a difference in one bootstrap over donors, taken per replicate, **+0.534 [+0.247, +0.815]**,
-fraction above zero 1.0000 — and the mechanism sits beside it, pre-window deviation −1.609 on the
+2026-12-18): as a difference in one bootstrap over donors, taken per replicate, **+0.590 [+0.298, +0.876]**,
+fraction above zero 1.0000 — and separated against the second matching too (+0.477 [+0.155, +0.799]), so it does
+not depend on which self-test run is the control — and the mechanism sits beside it, pre-window deviation −1.609 on the
 deviation-carrying draw against +0.481 on the random one. The random arm is `self0` alone (3,000 pseudo-events, 617
 donors); review's +0.142 came from pooling it with `self1`, which scores **the same 3,000 days under a second
 matching** rather than 3,000 more days, so the pool averages two instruments over one sample. The contrast is to
