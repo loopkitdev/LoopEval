@@ -106,3 +106,38 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
      answer, not a reason to loosen the pattern until something matches. This is AGENTS.md rule 5 in
      flag form: the artifact was opened and the thing quoted was not the thing in it.
    - Cost if undetected: an unknown-option error in an overnight job file, found the next morning.
+
+6. **An instantaneous dose carries its volume with no duration; a rate-based allocator credits it zero
+   (2026-12-18, daily-pattern study).** Building a per-local-hour table of delivered insulin, each dose
+   was turned into a rate (`volume / duration`) and spread over the hours it spanned. Every bolus in
+   `doses.json` has `startDate == endDate`, so duration is 0, and the zero-duration branch wrote
+   `0.0` units. The table was **basal-only** while looking entirely plausible: a basal-only day
+   profile is smooth, sensibly shaped, and peaks where you would expect.
+   - **The one-line check:** per-person daily insulin total against `persons_pooled_valid.csv`'s `tdd`,
+     one row per person. Failing value: median 12.8 U/day against the table's 38.1, correlation 0.47.
+     Passing value after the fix: 38.9 against 38.1, correlation 0.934. The residual spread is
+     expected and must be stated — the table's TDD covers the 14 days *before* each window
+     (`replay_inputs.tdd`), the new table covers the window, so they are different days by construction.
+   - **What localized it was a second quantity that passed.** Glucose from the same extraction matched
+     the same table exactly (TIR and time-below-70 correlation 1.0000, median absolute difference
+     0.000), which placed the fault on the insulin side rather than in the window or the clock. Compute
+     one statistic you already know the answer to per axis, not one overall.
+   - A smaller instance of the same bug class, found by the same check: basal-record **gaps** were not
+     filled with scheduled basal (a gap means scheduled basal is running, per AGENTS.md's data traps).
+     Worth 2.9% of basal here — real, and far too small to explain the 3× discrepancy, which is why
+     the check had to be re-run rather than assumed fixed after the first repair.
+
+7. **`pgrep -f` matches the waiting loop's own command line (2026-12-18).** A background job was watched
+   with `until [ -z "$(pgrep -f 'python3 sched.py')" ]; do sleep 10; done`. The pattern matched the
+   `until` loop's own shell, whose command text contains that string, so the loop waited on itself and
+   could never exit. Two such waiters ran for over an hour reporting a job that had in fact **crashed
+   within a second**: `multiprocessing.Pool` at module level under the spawn start method, with no
+   `if __name__ == "__main__"` guard. The empty log read as "buffered output from a running job" and
+   was in fact the whole story.
+   - **The check:** `ps -o pid,etime,%cpu -p $(pgrep ...)` — the matches were the waiters, at 0% CPU,
+     and no Python process existed. Better, match on something only the real process has (the
+     interpreter path), or wait on the PID you launched.
+   - **A silent failure in the watcher is worse than one in the job**, because it converts a crash
+     into an indefinite wait, and the usual signal of a crash — no output — is exactly what a buffered
+     pipe looks like. Have the job itself write a terminal line (`echo EXIT=$?`), so the log
+     distinguishes "not finished" from "finished badly".
