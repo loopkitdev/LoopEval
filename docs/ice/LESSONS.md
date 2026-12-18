@@ -6529,7 +6529,32 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     literature band (3.27 mg/kg/min against ~2.0–2.5; `egp_share` 0.62 is already flagged in their
     overlay as below its evidenced band).
 
-    **The bed conclusion survives both amendments but for a third reason.** Not the identity, not the
+    **Third amendment: the factor closes with no remainder, and the bed conclusion below is too
+    strong.** additive re-measured EGP with each person's own weight and glucose volume, in the state
+    a literature *basal* figure is comparable to — the lowest-appearance decile of 2-hour rolling carb
+    appearance, at euglycemia, ~1,785 min per person: **4.12 mg/kg/min** (p10 2.95, p90 5.69, above
+    2.5 in 96%), which is **1.72×** UVA/Padova's EGP0 of 2.4. Against the definitional 1.85 that gives
+    **1.85 × 1.72 = 3.18 against my measured 3.11**, and 1.85 × 1.59 = 2.94 against their 2.95. **Two
+    factors, measured by different people from different data, multiplying to the observed ratio with
+    nothing left over.** (Their first EGP figure, 3.27, used one person's 50 kg for all; the median is
+    67.2 kg. EGP is *higher* when carbs are scarce than over the whole record, which is post-meal
+    suppression working correctly at the wrong level.)
+
+    So **"the arms cannot calibrate absolute sizing at all" was too strong.** If the only bed-specific
+    factor is a named component 1.72× above its evidenced band, then bringing EGP inside the band puts
+    the arms on the same ~1.85 definitional ratio as the field, and absolute calibration becomes
+    possible up to a factor that is known, common to both and divisible out. Ranking-only was the
+    right call for the bed *as it stands*, not a permanent property of it.
+
+    **Also from their query, and it bites anything fasting-conditioned here: carb appearance is never
+    exactly zero on these arms** — a median 0.0% of minutes at zero appearance even with grazing
+    disabled, because 3-hour absorption tails overlap continuously. **No true fasting window exists on
+    this bed.** Checked on my side: nothing in `ice_gen` conditions on an absence of carbs, so no
+    current extractor quantity is affected; the exposure is re-deriving anything whose field
+    justification reads "fasting overnight" (e.g. the slope behind `PATIENT_INSULIN_GAIN`,
+    `plant_v3.py:135`) on arm data, where that set is empty rather than small.
+
+    **The bed conclusion survives all three amendments but for a third reason.** Not the identity, not the
     TDD-to-sensitivity point alone: the arms cannot calibrate *absolute* sizing because ~1.85× of the
     gap is a property of the ICE definition that no bed can inform, and the remaining 1.6× is a body
     term under active revision. Ranking survives, bounded by the 1.8× person-to-person spread.
