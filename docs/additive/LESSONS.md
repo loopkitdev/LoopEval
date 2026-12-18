@@ -11416,3 +11416,23 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
      own signal. Recommended dropping it and keeping the RAIL exclusion, which has a measured cause and depends on no
      premise of mine.
+
+840. **`data/doses.json` is the burn-in HISTORY, not a record of the run — post-burn-in insulin lives only in
+   `truth.pkl`'s `delivered`.** ice read the exported data dir for the arms' insulin, found exactly 30.0 hours of doses
+   against 336 hours of glucose on every person in every arm, and reported it as a truncation defect. It is the design:
+   `loopeval_io.export()` is called after `run_internal(burn_end)` with `burn_end = 30 * 60.0`, and every loop in it
+   stops there (`if s >= burn_end: continue` for doses and carb entries, the mirror for the sensor schedule and
+   outages); the constant's own comment reads *"generous: the first request depends on the data (observed 16-22 h)"*,
+   and a guard raises if the plant's first request arrives past the exported history. **The 30.0 hours and
+   `burn_end` 1800 are the same number because they are the same thing.** Uniform across people because the constant is.
+   - **What a consumer wants instead, per person**: `truth.pkl` -> `truth["delivered"]`, per-minute over all 20,161
+     minutes (checked: 24.45 U in minutes 0-1800, **317.12 U in 1800-20150** with 8,828 non-zero minutes), and
+     `truth["bolus_requests"]` for bolus events. Nothing in the data dir will ever carry post-burn-in insulin on any
+     arm, because the engine owns dosing from that point and the plant protocol carries it over the wire.
+   - **The trap, turned on an INPUT**: to find out what code writes, read its output, not the code that reads it — here
+     a controller-INPUT file was read as a record of the run. It is an easy read: the file is named `doses.json` and
+     sits beside `glucose.json`, which does span the whole window. **What caught it was the consumer's own exclusion
+     flag** (91.1% of steps marked `unrecorded`, ICE NaN'd); without it ICE would have been glucose velocity alone over
+     91% of the record and every per-term number would have been computable and meaningless.
+   - **Say this to any role given an arm**, and offer a flat per-person CSV of delivery and bolus events rather than
+     letting them reach into the pickle.
