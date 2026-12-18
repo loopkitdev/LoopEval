@@ -11471,6 +11471,18 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    at ~2.0-2.5); carb appearance ~206 g/day, inside the donors' entered range; TDD 43 U/day = 0.86 U/kg/day. **Gross
    inflow is only ~20% above a textbook turnover**, so the inflow is not wild — but EGP specifically is 1.3-1.6x its
    band, and `egp_share` 0.62 is already recorded as below ITS band, so the EGP arm is mis-set in two places at once.
+   - **CORRECTED AND SHARPENED the same evening, with each person's OWN bw and vg (median 67.2 kg, not the 50 kg of
+     one person I first read) and measured in the state comparable to a literature BASAL figure** — the
+     lowest-appearance decile of the 2 h rolling carb appearance, at euglycemia (BG 70-180), median 1,785 minutes per
+     person: **EGP 4.12 mg/kg/min (p10 2.95, p90 5.69), with 96% of people above 2.5.** Whole-record 3.31 (`ao1000`) /
+     3.50 (`cl1000`), p90 4.69 / 4.84, 85% above 2.5. **EGP is HIGHER when carbs are absent than over the record**,
+     which is the right qualitative behaviour (post-meal suppression) at roughly **1.7-2.4x the band**.
+     Carb appearance is never exactly zero — median **0.0%** of minutes at zero appearance even with `graze` disabled,
+     because 3 h absorption tails overlap continuously, so a true fasting window does not exist on this bed and the
+     lowest-appearance decile is the closest comparable state.
+   - **Possible lead on the TDD bias, which L 605 recorded as reached by no body parameter**: EGP is on the
+     gross-inflow side of everything, so a level this far above band inflates the insulin requirement directly. The
+     closed-directions list covers `egp_share` and `egp_low_fade` but NOT the EGP LEVEL. Untested as of 2026-12-18.
    - **Context: ice measured the labeller recovering 0.32 of gross on these arms, i.e. an implied sensitivity 3.11x
      the population rule** (688/TDD^0.74). Reproduced independently from the mass balance: implied 134.6 mg/dL per U
      (p10 71.6, p90 203.9) against the rule's 42.6, **ratio 2.95**.
