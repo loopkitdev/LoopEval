@@ -217,8 +217,14 @@ high by construction. The diagnostic is to bin on the other side:
 
 **The gradient reverses end to end.** That is the signature of regression toward the mean in whichever
 variable the bands are cut on, and with a log-log correlation of only **+0.208** the two quantities are weakly
-enough related that conditioning on either produces a near-complete mirror of the other. A size-dependent
-bias in the labeller would not reverse when the bins are cut on the other measurement.
+enough related that conditioning on either produces a near-complete mirror of the other.
+
+**What that licenses is narrower than "there is no size-dependence"** (additive's correction to a stronger
+sentence I first published here). A real size-dependent bias *combined with* strong regression toward the mean
+can also reverse, because attenuation does not merely shrink a relationship. So the defensible statement is
+that **binning on either variable is uninformative about size-dependence in either direction — it can neither
+establish it nor exclude it.** A reader's next inference would be "no size-dependence in the field", and that
+is not established either.
 
 **What survives, and it is what the handoff's conclusion already rested on:** the log-log correlation
 +0.208, the forward slope +0.278 against the inverse of the reverse slope +6.410 — a bracket that contains
@@ -232,4 +238,19 @@ the single-phase stratum still retires phase merging as a cause, because that co
 fixed on both sides, but what it retires merging as a cause *of* is a gradient that is mostly this artifact.
 **Any synthetic measurement of the labeller's size-dependence must bin on the known fed grams**, which is
 measured independently of the labeller and carries none of this — additive's axis, and it is the right one.
-Binning on labelled size while measuring error against truth conditions on the quantity under test.
+Binning on labelled size while measuring error against truth conditions on the quantity under test. **Fed
+grams are the right axis and not the comparand** (ice's correction to a compressed sentence of mine): grams
+reach a labelled size only through `ISF_tdd / (500/TDD)`, so comparing a labelled size *to* fed grams puts
+back the conversion that this leg exists to avoid. Axis fed grams, comparand appearance, both sides in mg/dL.
+
+**A time-of-day effect that is also composition, checked because it would have been the field's proxy for
+non-meal ICE inside the labelled size.** Binned on hour — independent of both measurements, so not subject to
+the above — the ratio runs 0.665 overnight against 0.985 in the evening, and within person on donors with
+meals in both blocks it is **0.617 against 0.936** (paired difference −0.291, p < 0.0001), surviving the
+exclusion of rescues and of meals with a low beforehand (0.619 against 0.933). **It does not survive holding
+the entry fixed.** Inside entry bands of 10–20, 20–30, 30–45 and 45–70 g the night-against-day paired
+differences are −0.011, −0.014, −0.015 and −0.011, with p from 0.05 to 0.83 — nothing. The overnight median
+entry is 20 g against 37 g in the middle of the day, so the whole apparent hour effect is the entry
+distribution moving, which is the same artifact as the band table in a second costume. **There is no
+measurable time-of-day signal in this ratio**, and the field therefore offers no proxy for the non-meal ICE
+term; it has to come from additive's arms, where endogenous appearance is known minute by minute.
