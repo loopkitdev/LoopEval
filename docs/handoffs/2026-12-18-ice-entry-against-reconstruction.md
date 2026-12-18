@@ -174,12 +174,24 @@ without the synthetic run, because **`phases` says whether merging operated at a
 | 80+ | 0.509 | 0.534 | 0.459 |
 | log-log slope of entry on reconstruction | +0.278 | **+0.286** | +0.405 |
 
-**The gradient is intact where merging cannot operate** — 2.084 down to 0.534, slope +0.286 against the
-pooled +0.278 — on 468 donors, the same donor count as the pooled table. So merging neither produces the
-gradient nor masks one: if it were doing either, the stratum it cannot touch would differ, and it does not.
-(The merged stratum's steeper slope is a size-restricted subset — merging requires a second above-floor run,
-so there are no merged meals in the smallest band at all, and 530 in the next. Its slope is not comparable
-to the others and is listed only to show where those meals sit.)
+**The gradient is intact where merging cannot operate** — 2.084 down to 0.534, slope **+0.286** on 138,529
+meals and 468 donors. **That retires merging as the gradient's cause**: a mechanism absent from a stratum
+cannot produce an effect present in it.
+
+**It does not show that merging fails to mask a steeper gradient, and an earlier version of this paragraph
+said it did** (ice, who read the claim rather than the table). Masking would mean the true gradient is
+steeper and merging flattens it, which could only appear as a **shallower** merged stratum; the merged slope
+is +0.405, steeper, on a sample with no meals in the smallest band at all and 530 in the next. Calling that
+slope non-comparable, as the column note below does, also makes it unable to show that masking is absent.
+**Masking is untestable on this cut**, because the only stratum that could exhibit it cannot be compared to
+anything.
+
+**And the side-by-side columns carry less than their placement suggests.** Single-phase meals are 87.5 % of
+the sample, and the agreement is tightest exactly where it is arithmetic: the 0–15 band is **100 %**
+single-phase, 15–30 is 99 %, and the two columns only have room to differ at the top, where single-phase
+falls to 73.5 % and 68.3 %. So "all against single-phase" is not a two-sample check that could have
+disagreed much ([[AGENTS.md]] rule 3), and the load-bearing number is the single-phase slope standing on its
+own, which is what the argument needs.
 
 **What this does not rule out is the rest of the exclusion.** Merging is only the *recovery* term. The
 floor subtraction and the tail that never re-crosses the floor are present in single-phase meals exactly as
