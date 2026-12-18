@@ -207,3 +207,40 @@ in 58 and moves at least 10 % in 34; basal or ISF is touched in 104 and moves at
 10 events have no basal, ISF or carb-ratio move at all. Classes are not exclusive, which is why the
 "only" and "touched" definitions differ so much, and why one of them has to be chosen before the
 intercept is quoted by class at all.
+
+## Is the intercept the window pair rather than the edit?
+
+ice raised it: the prediction is one window replayed twice while the field change is a post window
+minus a pre window, and an asymmetry between the two would land in an intercept, which is the shape
+the withdrawn spread-ratio claim foundered on. **It is testable with the arm the reference already
+carries**, and the test says no. The matched placebo arm is the same calendar window in other
+people, matched on pre-window time in range, pre-window time below 70 and the last four days' time
+in range, and it is what the reference subtracts. Over the 127 scored events:
+
+| arm, regressed on replay's predicted ΔTIR | slope | intercept | r |
+|---|---|---|---|
+| reference (field minus matched placebo) | +1.32 [+0.86, +1.75] | +1.88 [+0.62, +3.11] | +0.50 |
+| the field arm alone | +1.34 [+0.76, +1.90] | +1.54 [+0.26, +2.75] | +0.50 |
+| **the matched placebo arm alone** | **+0.02 [−0.22, +0.29]** | **−0.34 [−0.87, +0.20]** | +0.02 |
+
+The control arm's intercept is −0.34 and its interval contains zero; its mean change is −0.33 points
+against the field arm's +2.43; and it has no relation to the prediction at all. **A general drift
+over the window pair would have appeared here as an intercept the size of it, and it did not.** The
+check could have disagreed, which is what makes it worth quoting: had the window pair carried, say,
+two points of drift, the control would have shown two points. The identity `field − placebo = ref`
+holds to 0.000000 on every row, so the three rows above are the same quantity decomposed, not three
+measurements.
+
+**What the control does not rule out, and it is the narrower form of ice's objection.** A matched
+placebo removes what happened to *other people* in the same calendar window. It cannot remove
+something that happened to the edited person at the time of their own edit — most obviously, that
+a person who changes a setting may change what they do at the same time. That is precisely the
+hypothesis the two behavior measurements test, and it is why the intercept is a finding about where
+to look rather than an established non-dosing cause.
+
+**One cell to be careful of.** Of replay's 127 events, 10 record no basal, ISF or carb-ratio move at
+all, and their reference mean is **+9.71** points against +2.76 over all 127, with a predicted mean
+of +1.92. Either the edit kind for those is not captured by the four settings columns, or they are
+events selected on something other than a settings change. They are 8 % of the list and carry a
+disproportionate share of the mean, so whoever next quotes the +2.9 reference mean should know they
+are in it.
