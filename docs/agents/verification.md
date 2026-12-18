@@ -560,6 +560,49 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
   understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
   comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
+- **When two nulls disagree, the one that binds is the one that generalizes over what the claim generalizes
+  over** (eda, 2026-12-18). A permutation of a subgroup label within a fixed set of events asks whether the
+  label is arbitrary *among those events*; a bootstrap over people asks whether another sample of people would
+  show the same thing. A published per-person slope is a claim about people, so **the bootstrap is the interval
+  it has to clear and a permutation p cannot stand in for it** — and the gap between them is widest exactly
+  where it matters, when a subgroup's events come from few donors. In the instance a subgroup slope difference
+  of +2.41 returned a permutation p of 0.002 over 2,000 draws while the bootstrap over people spanned zero, on
+  16 events from **14 donors**; recording the permutation as the result would have published a finding about an
+  event list as if it were a finding about people. Name which population each null resamples, next to each
+  p-value, and say which of the two the claim needs. **The gap runs both ways, and only one direction is safe:**
+  a permutation that fails while the bootstrap clears zero costs a real finding, while a permutation that passes
+  while the bootstrap spans zero publishes one that is not there. Which is stricter varies; which population
+  each resamples does not (eda, 2026-12-18).
+- **An overlap of two separately fitted intervals is not a null about their difference — refit the arms together
+  and take the difference per replicate** (eda, 2026-12-18). Where the arms are scored on the same events against
+  the same reference, pairing them cancels the event-level reference variance both share, and a difference clears
+  zero that the marginal intervals say would not. The instance overturned a published headline: three tools'
+  reference-on-prediction slopes, each interval containing 1 and the generator's overlapping replay's over
+  [0.85, 1.08], were published as "no pair of these slopes is distinguishable"; the paired contrast returns
+  **replay − generator +0.70 [+0.43, +0.95]** base and **+0.59 [+0.30, +0.85]** clean, with the other two pairs
+  unseparated. Both arms being individually compatible with right-sized and differing from each other is not a
+  contradiction — the comparison that separates them is the one their shared reference cancels out of. **This
+  file already carried the same rule for sensitivity arms when the headline was published off the overlap**, so
+  the standing check is procedural: **no ordering of arms may be read from marginal intervals at all**, and a
+  claim that two arms are indistinguishable needs the contrast, not the absence of separation in the margins.
+  **The contrast is available only where the arms score a shared event set, and that is what makes the pairing
+  legitimate** (eda, 2026-12-18): the instance's pair shares 105 events of 128 and 125. Where the overlap is
+  small the honest answer is that the pair **cannot be ordered at all** — not that the marginal intervals may be
+  used instead, which is the reading this rule otherwise invites. State the shared n beside every contrast, and
+  resample donors rather than events, since the arms' errors are correlated within a person.
+  **The gate is the pair's resolving power, not its overlap count** (review, 2026-12-18): overlap is a proxy, and
+  a pair with 105 shared events that cannot resolve +0.3 and a pair with 40 that can are not the same situation.
+  So a contrast reporting no difference carries a **detection check** the way one reporting a zero carries a
+  positive control — inject a synthetic predictor with a known slope offset into that pair, on its own events and
+  people, and report the smallest offset it recovers. In the instance both unseparated pairs recovered +0.50 and
+  +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
+  difference as large as the separated pair's would have been seen and was not**, with the real differences of
+  +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
+  **Also state which population the shared set leaves:** the same instance's separated pair is one pool only,
+  because one arm has no rows in the other, so its ordering claim describes that pool's donors and not the
+  population the marginal rows describe — near-neutral on the reference there (kept mean +1.77 against dropped
+  +1.58) and not on the predictor (dropped sd 4.10 against 2.88). Both arms losing the same events keeps the
+  contrast sound; it is the population sentence that needs the qualifier.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
