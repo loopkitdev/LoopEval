@@ -262,6 +262,11 @@ direction effect at all: **my grid had no 0.6 step**, so a centred 0.6 was repor
 "state the grid" rule landing on my own table. **A reader told the bias runs one way will treat an
 uncentred floor as conservative and quote it, and that is exactly what it is not.**
 
+**If these floors are requoted, take review's grid rather than mine**: theirs steps 0.05 / 0.08 / 0.10 /
+0.12 / 0.15 / 0.20 / 0.25 / 0.30 / 0.40 / 0.50 / 0.60 / 0.70 / 0.80, against mine which ran 0.5 → 0.7 with
+nothing between. Where two centred measurements of the same pair disagree it is the grid and not the
+measurement, and the finer one is in `runs/2026-12-18-review-reccol/centred.py`.
+
 **Centring is what makes two people's floors comparable, and it is a third defect in the injection check.**
 Review and I measured 0.5 and 0.3 on the same pair from the same file, because **the floor depends on which
 arm the offset is injected into whenever the observed difference is not zero.** On the drift pair it is
