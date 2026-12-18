@@ -11073,3 +11073,57 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      bitwise comparison three steps later. Recompute the curve from its source; do not transcribe it. And `submit.sh`
      **snapshots** the script at submit time, so editing the run-dir copy afterwards changes nothing: re-submit, and
      verify the queued copy under `jobq/pending/`, not the one you edited.
+
+837. **At INCREMENT scale the twins' reported stream is ROUGHER than the field, not smoother, and the sensor error
+   carries a smooth dynamic component that neither white nor AR(1) noise describes — so the roughness the ICE
+   labeller sees is more sensor and less glucose than the field's, which is the mixture its floor is a percentile
+   of.** Measured 2026-12-18 on 60 people of `runs/2026-10-26-additive-pulse/mA` (an October tree, NOT the clean
+   configuration — re-measure on the labeller arms), raw samples at the stream's own 5-min cadence, contiguous runs
+   split on any gap, no interpolated grid, using `traits._hurst_and_noise` and `traits._acf` so the method is eda's.
+   Field targets are eda's, 159 people off `wholerecord.csv`.
+
+   | quantity | twins (median, p10–p90) | field (median, p10–p90) |
+   |---|---|---|
+   | SD of the 5-min increment | 6.74 (5.18–8.91) | 5.92 (4.59–8.44) |
+   | implied measurement sigma (structure-function intercept) | 1.50 (0.65–2.04) | 1.24 (0.67–1.97) |
+   | excess kurtosis of the increment | **4.41** (2.18–15.68) | **2.30** (1.43–3.91) |
+   | `acf_zero_min` (first lag with negative increment ACF) | 55 min (24–70) | 45 (33–62) |
+
+   - **The kurtosis is the row that matters**: +92% on the median with a p90 of 15.7 against 3.9 is a different
+     distribution, not a shifted one. Heavy increment tails manufacture spurious above-floor crossings, so the
+     labeller's fragmentation term is inflated by construction — and **the same defect deflates the truncation term**,
+     because shorter runs cut off more tail. Opposite directions under one cause, so **never report a net or summed
+     version of the two**; a net statement is exactly where this disappears.
+   - **The error series' own increment ACF, which is the decisive measurement for OUR sensor** (`cgm` minus true
+     glucose at the sampled minutes): lag 1 **+0.4240 (positive in 100% of people)**, lag 2 +0.0661 (97%), then
+     negative from lag 3 (−0.1099, 13% positive) through lag 11 (−0.0358, 8%). Not iid (−0.5 at lag 1, exactly 0
+     beyond) and not AR(1) (negative throughout): a smoothly drifting error — interstitial lag and filter — has
+     POSITIVELY correlated increments. So "noise can only move a sign change earlier" is **false for our sensor at
+     lags 1–2**, and the `acf_zero_min` reading holds only where the crossing is past lag 3. At the median (lag 11)
+     it holds; **for our own p10 at 24 min, lag 4–5, it does not** — state that per person, not per cohort.
+   - **Three roughness rows establish the MIXTURE (too much sensor, too little glucose); they do not establish the
+     persistence**, which rests on L 648's night/day motion measurement. Those are different claims on different
+     evidence and letting them merge is the error both sides of that thread made.
+   - **A field-family comparison was offered, taken, and withdrawn — read the withdrawal before reaching for one
+     again.** eda's core stratum cannot be split by sensor even in principle: Dexcom G7 is Omnipod 16 of 16 and
+     Libre 3 is twiist 37 of 38, field TIR 70.0 against 76.7, so a family contrast there is a therapy contrast
+     wearing a sensor label. Consequence for us: the planned family-to-family comparison of these statistics is
+     **dead**, because it would set our clean split (the twins draw a sensor independently of therapy) against a
+     confounded one. Compare **mixture against mixture with both mixtures named**; compute our per-family split as
+     information about our own sensor model, never as a match to a field family.
+   - **Two method lessons from the same thread, both general.** (1) *A mechanism says where its effect must appear,
+     and a result at the wrong place is not that effect even when it is the only interval clearing zero.* Vendor
+     filtering attenuates high-frequency content, so it must act hardest at the shortest lag and fade; the observed
+     differences RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), so the single significant row was
+     the artifactual one and the null rows were the informative ones. Write the prediction down before reading the
+     table — the clearing interval attracts the reading on its own. (2) *A null that cannot exclude the effect under
+     test is not a bound*: those k = 5–15 intervals reach +24% to +30% at their upper ends, consistent with zero and
+     with an effect larger than the 19% they were meant to bound. **And the consumer-side half is not smaller**: the
+     intervals were asked for precisely so a summary sentence would not have to be trusted, and the summary sentence
+     was taken anyway. A bound that arrives pre-digested is where the person who asked for the raw numbers stops
+     checking.
+   - **The asymmetry to state with any of this, both halves or neither.** Our sensor error is measurable against
+     truth and the field's is not, by any design short of within-person sensor switchers — but what ours measures is
+     **our model's own error, not a sensor's**. We can decompose and our object is synthetic; the field cannot be
+     decomposed and its object is real. "Measurable" is construction fidelity, not realism, and alone it reads as a
+     ranking in our favor, which is the opposite of what the pair says.
