@@ -103,3 +103,56 @@ to agree meal by meal.
   weight either quantity can carry, and does not say which of the two is the worse measurement.
 - The reconstruction's conversion is settings-free by design, so a person's own carb ratio does not
   enter either side, which is what makes the two instruments independent in the first place.
+
+---
+
+# Addendum: how little the entry explains, and the reading that fits it
+
+## A repeated identical entry barely narrows the reconstruction
+
+The sharpest form of the result does not need a regression. Taking every cell of one person entering
+one exact gram value at least ten times — **4,403 cells covering 112,968 of the 158,302 announced
+meals** — the SD of the log reconstruction *within* a cell has a median of **0.513**, against 0.548
+across all of that person's meals. **Knowing that a person logged the same number removes 12 % of the
+within-person variance of the reconstruction.** The same person entering the same grams produces
+reconstructed sizes spread by a factor of 1.67 at one standard deviation, where the spread over all
+their meals is 1.73. Read the other way: within one person and one reconstruction band, the SD of the
+entry is 18.9 g on a median entry of 35 g.
+
+## The reconstruction's own specification moves its ranking, which ice measured
+
+ice re-sized 45,988 meals over 59 donors under other floors, holding the production run boundaries
+fixed so only the floor moved, with a control that reproduces the production size at correlation
+0.9981. Two defensible floors — a 25th percentile over 6 hours against the same over 24 hours — agree
+at **Spearman 0.862 and log-correlation 0.841**, so a floor change *reorders* meals and about 14 % of
+the rank information in `size_g` is specification rather than measurement. The widening is also the
+mechanism this handoff asked about and it is in the predicted direction and modest: the largest size
+quintile gains 11 % going from a 6-hour to a 24-hour window while the smallest gains nothing, which is
+about 10 percentage points across the size range and nowhere near the 2.08 → 0.51 ratio gradient.
+
+## What is left, and the reading that fits
+
+Taking 0.84 as an optimistic reliability for the reconstruction, an observed log-correlation of 0.208
+requires the entry's reliability to be about 0.05 **if the two measure the same quantity**. Three
+readings survive and the third is the one that fits:
+
+1. the entry is nearly uninformative about the grams eaten — which 73 % of entries being multiples of
+   5 g makes tempting, and which 40 distinct values over 340 meals per person makes insufficient;
+2. the reconstruction is far noisier than its specification-only 0.84 — possible and unmeasured, which
+   is exactly what the known-truth run would settle;
+3. **they measure different quantities.** `size_g` is summed excess ICE, which is the glucose
+   appearance a meal produced; `entry_g` is the grams the person believed they ate. Composition stands
+   between them: 60 g of carbohydrate as juice and as pizza are the same entry and are not the same
+   appearance, in height, in duration or in how much of it lands inside a 30-minute excess window at
+   all. On that reading a correlation of 0.2 is not a defect in either instrument and the two were
+   never calibratable against each other.
+
+The name is what invited the comparison: "gram-equivalents" reads as grams, and the quantity is an
+appearance expressed in the units grams would have had. Nothing above says `size_g` is wrong for what
+the generator uses it for — driving a disturbance — only that it is not a measurement of how much
+somebody ate, and so cannot be checked against one.
+
+**Which makes the known-truth run necessary rather than merely better.** A reconstruction over
+additive's forward simulator, where the grams fed are written down, separates readings 2 and 3: it
+measures the reconstruction's error against a truth with no composition in it, so whatever error
+remains is the method's. ice has agreed to raise it as a card across the three roles.
