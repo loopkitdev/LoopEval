@@ -603,6 +603,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   population the marginal rows describe — near-neutral on the reference there (kept mean +1.77 against dropped
   +1.58) and not on the predictor (dropped sd 4.10 against 2.88). Both arms losing the same events keeps the
   contrast sound; it is the population sentence that needs the qualifier.
+- **A disclosed limit that nothing acts on is a defect with its own measurement attached** (review's wording,
+  2026-12-18, from two instances of mine). When a document states that two artifacts disagree by a known amount,
+  that number is the size of an error in everything downstream that crosses both — so the limit is not discharged
+  by being stated. On finding one, **enumerate what in the document is computed across those two artifacts and
+  check each**; that is a list you can write down, where "check what else is affected" is not. Both instances,
+  2026-12-18 and both in the credibility report: a 0.4-point median discrepancy between the posted predictions
+  and the per-seed file, disclosed four lines from a reliability computed across exactly those two files, which it
+  invalidated; and a phase join quarantining fabricated zeros, disclosed and then crossed. The defect is the gap
+  between disclosure and use, never the disclosing — a document is better for the habit, not worse.
+- **A run directory has to record its own flags** (eda, 2026-12-18). Two outputs that differ only in a flag are
+  indistinguishable afterwards, and a careful reader working from the artifacts as instructed will treat them as
+  independent. The instance: two self-test directories hold the **same 3,000 `(alias, day)` pairs** on a fixed
+  seed under two different matchings — identical `pre_tir`, `pre_dev` and `n_placebo` row for row, differing only
+  in `match_dist` and the result — so pooling them averaged two instruments over one sample while reporting the
+  row count as if the sample had doubled. Which matching each used had to be **inferred from the matching
+  distances**, because `summary.txt` records pool sizes and the event count and not one flag.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

@@ -45,6 +45,11 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
 conflict-free. What turns out to matter to every role moves into *this* file as its own commit.
 
+**A `—` in the Role column means ownerless by design, not unsettled.** `verification.md` is the
+shared standard every role checks itself against, kept by **project**; review runs its checks
+independently rather than holding the file. A clause a role wants in it, project places — ask.
+(Two roles have read the dash as an open question and held back from editing it; it is not one.)
+
 ## Publishing to `main`
 
 Tooling, the engine and the analysis package are common property: commit them to `main` and other
