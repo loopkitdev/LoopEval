@@ -539,6 +539,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   one that was not. **Screen both arms for adoption dates of our own changes before calling either comparable**,
   and do not import the change's ledger lift as the size of the term — it was measured on a different
   population than people adopting it weeks after a platform move.
+- **A minimum-length rule on a pre-period is a selection on time-to-event, because the pre-period's length *is*
+  the time to the event** (project, 2026-12-18). It reads as a quality floor and acts as a cut on the exposure.
+  The instance: trimming the last 28 days off each switcher's pre-period and then requiring ≥20 days to remain
+  drops 12 of 27 people, and those 12 switched sooner — **median 50 days from their first record to the switch
+  against the survivors' 95**, pre-period spans of 38 days against 67, with remaining arms of 4, 7, 8, 9, 10,
+  10, 11, 11, 14, 15, 17 and 19 days against 47–110-day post-periods. Dropping the rule looks like keeping more
+  of the cohort and is keeping people whose "before" is four days. **Neither the strict nor the permissive rule
+  is the robust one** — they are one estimator over two populations, and the sensitivity they disagree about is
+  not evidence either way. Report the retention rule beside every row whose n moves (rule 7), and where the
+  pre-period's length carries information about the event, say which of the two the floor is selecting on.
+  **Whether such a floor threatens a result or only bounds it depends on the estimand** (algo, 2026-12-18): a
+  cohort mean is moved directly by who is in the cohort, while a within-person agreement statement — this
+  person's predicted change against their own observed change — keeps its value and loses scope, becoming true
+  of the measured set and unverified for the excluded one. Say which of those two a floor has done.
+  **A pipeline with floors on both periods selects in opposite directions on the same axis, and pooling the
+  exclusions cancels part of what either one did.** In the instance, `b.days >= 14` and `g.days >= 7` drop six
+  of eighteen people: four fail the pre-period floor at a median of 8.5 days from baseline start to adoption,
+  and two fail the post-period floor with 27 baseline days and the shortest lag in the set, because a short
+  post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
+  understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
+  comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
