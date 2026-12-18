@@ -628,7 +628,39 @@ claims**, and only the second was checkable.
   | twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91] | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31] |
   | generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38] | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25] |
 
-  **That refit used the leaking column and is therefore the most pessimistic reading available, not the best
+  **The selection term is now demonstrated through the reference's own machinery rather than inferred, and it is
+  smaller than the reweighting said.** 6,000 pseudo-events drawn from settings-free days so that their pre-window
+  deviation carries the edit events' own distribution (drawn mean −1.609 against the events' −1.592, both from
+  data strictly before the window pair), scored with the same base level-only matching: **the machine returns
+  +0.676 [+0.362, +0.978]**, against **+0.086 [−0.248, +0.410]** on days drawn at random — +2.92 below −3, +1.29
+  between −3 and −1, −1.35 above −1. Their matched controls come back at a deviation of −0.040 against the
+  pseudo-events' own −1.609, which is the mechanism in one line: **level-only matching does not match the
+  deviation.** eda withdrew its own +1.095 on this, the reweighting having leaned on a handful of extreme-deviation
+  days through tail-heavy weights. This is the must-not-be-zero half of the control pair, and it fired.
+
+  **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
+  reference untouched:
+
+  | Tool | Base reference | `--dev`, leaking column | **`--dev`, clean** |
+  |---|---|---|---|
+  | replay, trigger | +1.32, int +1.88 [+0.62, +3.08], ref +2.76 | +0.85, int +0.89 [−0.06, +1.83], ref +1.45 | **+1.18** [+0.75, +1.60], int **+0.95 [−0.19, +2.08]**, ref +1.73 |
+  | twins, nr5 | +1.00, int +2.68, ref +2.77 | +0.79, int +1.42, ref +1.49 | +0.93, int **+1.68** [+0.50, +2.82], ref +1.76 |
+  | generator, mu | +0.69, int +2.26, ref +2.65 | +0.47, int +1.39, ref +1.66 | +0.64, int **+1.65** [+0.51, +2.75], ref +2.02 |
+
+  The leaking column was the pessimistic end on every row and the clean run sits between it and the base fit.
+  **Replay's intercept is the only one that stops clearing zero; the twins' and the generator's survive at about
+  +1.7.** Identity check that makes the three columns comparable: with base matching, replacing the own-level
+  column changes the reference by **0.000000 over all 714 events**, since it enters only the matching distance and
+  only under `--dev` — so the columns differ by the matching and by nothing else.
+
+  **Where the +2.76 stands: selection 0.68 to 1.03, edit effect 1.73 to 2.08**, of which the ten target-only edits
+  carry about 0.4. **The two routes bracket rather than agree, and the gap is itself the open question:** 0.68 is
+  the self-test on days with no edit, 1.03 is what deviation matching removes from the edits themselves, so
+  matching removes more than the selection term the self-test measures, and part of what it removes is either a
+  real effect correlated with the deviation or a second difference the deviation proxies. **Nothing in this run
+  separates those two**, and no fit can settle it.
+
+  **That earlier refit used the leaking column and is therefore the most pessimistic reading available, not the best
   estimate** (eda's own correction, within the hour): a deviation-matched reference built on the before-only level
   would sit between it and the base fit, so **replay's intercept is somewhere between "not clear of zero" and
   +1.88** and +0.89 must not be quoted as the corrected figure. The clean run — `--dev` with the before-only level

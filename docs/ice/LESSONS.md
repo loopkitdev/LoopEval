@@ -6102,3 +6102,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     by construction, and measure the reconstruction's own per-meal error directly. That is the one measurement in this
     whole chain that nobody has, and without it neither "the generator draws meals too small" nor "the labels are too
     large" can be said.
+
+315. **I wrote a harness control whose passing value was the failure condition, on an arm pair I do not own, and the
+    owner caught it (2026-12-17).** Proposing the meal-labeller calibration run on additive's simulator (TIDEPOOL-346),
+    I asked for a bitwise control between the two arms that differ only in absorption speed: "every other logged stream
+    must be bit-identical, and if it is not, the harness is wrong rather than the mechanism." **That is backwards.**
+    The knob changes the body, so glucose differs from the first emptying step and everything downstream of glucose
+    differs by construction - so **an arm that reproduces its control means the knob never arrived.** additive has the
+    instance: a JSON integer silently dropped by a type guard made an arm score bit-identical to its control, and the
+    result was recorded as "prediction neutral" on the strength of a no-op.
+
+    **The check that is wanted is on the plan, not the outcome**, and the line between them is *when it was drawn*: meal
+    minutes, true grams, fat, protein, entered grams and bolus ratios are all drawn before any glucose exists, so they
+    must match exactly; anything reactive - corrections, rescues, proactive snacks - legitimately differs. **Plan
+    identical, outcome different. Either one alone passes on a broken harness.**
+
+    **Where my own version came from, which is the part worth carrying.** I had the right idea from the wrong arm.
+    A bitwise control *is* correct where I first used it - LESSONS 285's bisection, where two arms are meant to be the
+    same run, and the identity is the claim. I carried the form across to an arm pair where the knob is *supposed* to
+    bite and never re-asked what the pass condition meant. **A control copied from a null arm to a knob arm inverts**,
+    because the quantity it asserts is identity and the thing under test is difference. The one-line version: before
+    reusing an identity check, say which arms are supposed to be the same and in what, and whether the knob is
+    upstream or downstream of the stream being compared.
+
+    This is the third time in one evening that a sentence of mine was available before the number that refuted it (the
+    duplicate assert, LESSONS 314's rank check, and this), and the second where the refutation came from the person
+    who owns the file I was describing.
