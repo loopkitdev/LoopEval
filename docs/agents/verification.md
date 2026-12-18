@@ -598,7 +598,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   toward zero** (eda, 2026-12-18): a test that shrinks the pair difference and finds it still separates at a
   fraction of its size **cannot fail**, because scaling shrinks the spread proportionally, and it reads as a
   strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
-  a method. **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
+  a method. **Inject only against a null, and state the grid** (eda, 2026-12-18, found while running the method above
+  across all 28 pairs): every one of the 24 pairs that already separated returned the **smallest offset on the
+  grid**, because adding an offset to an already-separated difference keeps it separated — so there too the check
+  cannot fail, and it returns the grid rather than a property of the data. **The interval and the floor are two
+  instruments**: the interval says whether this difference is distinguishable, the floor says how large a
+  difference would have had to be to show up **had there been none**. Running the floor on a separated pair reads
+  as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
+  measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
+  above: it *is* injection, applied where it does not apply.
+  **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
   floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
   the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
   remembering this clause** (algo, 2026-12-18, after both of us quoted a pair's floor as a column's within an
