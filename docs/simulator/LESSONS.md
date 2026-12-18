@@ -1007,12 +1007,16 @@ either way.
 
 **The real defect is now visible and was hidden by the ratio.** The ΔTIR scaling is fine; the mean shortfall is
 an **intercept of +1.88 [0.65, 3.11]** — the reference gains about two points where the replay predicts no
-change. Project's split by edit class puts the carb-ratio deficit in the **slope** (carb-ratio-only 1.79 against
-basal/ISF-only 0.90, slope difference +0.89, stable across class thresholds) and finds the intercept **flat**
-across classes (difference +0.17, sign unsettled). My own first split was coarser — carb-ratio-moved against
-everything else, which lumps the mixed edits in — and gave 1.59 against 1.10, reading the basal/ISF arm as
-oversized when the clean split shows it right-sized at 0.90. **A split is only as good as its classes are
-exclusive**, and a nuisance class left inside the comparison moves the answer by as much as the effect.
+change.
+
+**Where that constant sits is not settled, and the way the three fits differ is the lesson inside the lesson.**
+eda's split is *carb-ratio-only* against *basal/ISF-only* and puts the deficit in the slope (1.79 against 0.90,
+difference +0.89) with the intercept flat (+0.17, sign unsettled). Review's is *carb ratio touched*, which keeps
+the mixed edits in, and puts it in the intercept (+2.53 against +1.54). My own, run before I had read either, was
+review's class definition at a lower threshold and agreed with review (1.59 against 1.10). **Three fits, two
+populations, two answers** — so the agreement I thought I had with eda was never a re-derivation, and the
+disagreement with review is a different cut of the same events rather than a different result. A class a split
+names must be exclusive of the other, or the two fits are not comparable at all; the report records it open.
 
 Months of work went into the scaling story the ratio told (lessons 1 and 4, two body variants, a new flag); the
 constant had no owner until the measure changed.
