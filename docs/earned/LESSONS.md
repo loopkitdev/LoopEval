@@ -652,3 +652,37 @@ a runnable ablation as named.
     (max |difference| 0.000e+00 across 86 people, the bit-identical traces of lesson 25), and the
     no-low-mechanism body must read **differently** from the kernel body (median 0.0120, differing on 98%).
     **A control that must be zero and a control that must not be, in the same assertion block.**
+
+    **Amendment, same day, on review's test: the contiguous half-split was about half drift, and my "no
+    per-person verdict survives" was wrong at both ends.** Review's objection was that a half-window read is
+    computed on half the data, so the figure overstates the full-window wobble by a sample-size factor before
+    drift is counted at all — and, more sharply, that the *same* bound applies to the candidate bodies, so I was
+    supporting "no per-person verdict" with a number biased toward supporting it. Their fix removes the drift
+    term: interleave **alternate days** into two reads of equal length drawn across the same conditions.
+
+    | body | between-person SD | interleaved, full-window | contiguous, full-window | drift share | heterogeneity share |
+    |---|---|---|---|---|---|
+    | engine's own counterfactual body | 0.0421 | **0.0084** | 0.0115 | 47% | **96%** |
+    | gross replay, no low-side mechanism | 0.1358 | 0.0569 | 0.0936 | 63% | 82% |
+    | + the measured post-crossing kernel | 0.1470 | 0.0530 | 0.0917 | 67% | 87% |
+    | + 0.08/h pull below the person's level | 0.1435 | 0.0567 | 0.0910 | 61% | 84% |
+
+    **About half to two thirds of the contiguous split's variance was drift between halves of the window**, not
+    sampling — which for the deterministic engine body means the person's own spread-versus-body relationship is
+    genuinely non-stationary over the window. The floor's heterogeneity share rises from 85% to **96%**, so that
+    half of the correction above is larger than stated. **And the per-person reading moves the other way: on the
+    interleaved denominator the staged body's +0.083 is 1.45 SD, not 0.6** — past review's own 0.6–0.9 estimate.
+
+    **The honest statement is a bracket, not a number, and the reason is the mirror of review's objection.**
+    Alternate-day reads are positively correlated wherever consecutive days resemble each other, which deflates
+    the difference and makes the interleaved figure a **lower** bound on sampling wobble, just as the contiguous
+    one is an upper bound. So the per-person reading is **between 0.9 and 1.5 SD — weak across that whole range,
+    but not absent**, and "no per-person verdict survives" overstated the correction in my own favour in the
+    course of correcting an error in my own favour. The cohort reading (+0.083 ± 0.015) is unaffected.
+
+    **What the between-person spread then says, which is the decision-relevant part and was buried under the
+    denominator argument.** Net of sampling, genuine between-person variation in the staged body's spread error
+    is **0.132** around a mean of +0.083 — larger than the mean itself. The body's spread is right for a
+    substantial share of people and badly wrong for others, and **a cohort mean of +0.083 is the wrong summary
+    of that**: it points at a per-person rung rather than a cohort-level mechanism, which is a conclusion the
+    denominator dispute had entirely obscured.
