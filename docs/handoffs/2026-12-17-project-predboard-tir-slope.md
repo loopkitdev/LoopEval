@@ -23,12 +23,13 @@ Every slope's interval contains 1. Every intercept's interval excludes 0. The ic
 list is not on this machine — `runs/2026-12-10-ice-behtrend/754_scoreboard_mu.csv` was written by
 job 754 on simbox — so its row is pending, requested from ice.
 
-**The twins' slope cannot yet be read as right-sized.** Noise in a predictor attenuates this slope
-toward zero, so +1.00 is either a right-sized predictor or an oversized one measured with noise. The
-e32 arm ran one seed and the pilot arm three, and `pb_lb1.csv` holds only their average, so the
-twins' own run-to-run spread is unmeasured; it has been requested from additive. Replay is
-deterministic and needs no such correction, which is why its slope and the twins' are not comparable
-as they stand.
+**The twins' slope above is uncorrected for their own run-to-run spread, and the addendum below
+corrects it.** Noise in a predictor attenuates this slope toward zero, so +1.00 is either a
+right-sized predictor or an oversized one measured with noise. Both arms ran three seeds (corrected
+by additive; the one-seed figure in `predboard.py`'s header describes `pqe1`, the arm behind the
+withdrawn raw row). With the correction inside the bootstrap the nr5 slope is **+1.42 [+0.65, +2.26]**,
+so the twins understate the size of a real change by about a third. Replay is deterministic and needs
+no correction.
 
 ## The split that decides something
 
@@ -114,7 +115,7 @@ two decimals. **Join on the event id**, which that run file carries and the publ
 ## Limits
 
 - The ice generator's row is missing, so this is not yet the whole scoreboard.
-- The twins' slope is uncorrected for their own run-to-run spread, which is not measured.
+- The `lp1` arm's corrected slope borrows the `lb1` arm's seed variance; see the addendum.
 - Two classes are too small to fit: the 11 events where both a carb ratio and a basal or ISF moved,
   and the 12 where nothing moved by the 10 % threshold. Their intercepts are the largest in the
   table (+4.33 and +4.83) and their intervals are correspondingly wide; they are also where any
@@ -123,3 +124,86 @@ two decimals. **Join on the event id**, which that run file carries and the publ
 - A slope and an intercept are one linear summary of 127 points. Nothing here tests whether the
   shortfall is constant in the size of the edit — which is exactly what the behavior measurement on
   edit-size gradient is for.
+
+---
+
+# Addendum, same day: the twins' slope corrected, and the class split reconciled with review
+
+## The twins' slope, with the correction inside the fit
+
+additive supplied per-seed predictions for the `lb1` arm (`runs/2026-12-14-additive-predboard/perseed_lb1e.csv`,
+`perseed_lb1p.csv`; 384 runs, 128 events, three seeds each, one row per event and seed) and corrected
+the seed count: **both arms ran three seeds, not one.** The one-seed figure was `predboard.py`'s
+header describing `pqe1`, the arm behind the withdrawn raw row, and I repeated it.
+
+**Which spread sets the attenuation.** The posted prediction is the mean of three seeds, so the error
+in the number that was fitted is the error of that mean, not the per-seed spread. Measured: pooled
+within-event seed sd **2.948** (variance 8.691), sd of the three-seed mean **1.702** (variance 2.897),
+exactly a third of the variance. Using the per-seed spread instead would overstate the correction by
+a factor of √3, and both are "run-to-run spread". The variance of the mean is the one used below.
+
+**Reference on prediction, nr5 (`lb1`), correction inside a bootstrap resampling people** — each
+replicate refits and re-estimates the reliability from the within-event seed variances of the people
+drawn, so the interval carries the correction rather than being scaled by it:
+
+| | reliability | observed slope | corrected slope | intercept |
+|---|---|---|---|---|
+| over events (127) | 0.709 | +1.00 [+0.39, +1.48] | **+1.42 [+0.65, +2.26]** | +2.68 [+1.47, +3.92] |
+| over people (96) | 0.712 | +1.02 [+0.19, +1.70] | +1.43 [+0.27, +2.58] | +2.65 [+1.20, +4.04] |
+
+This reproduces additive's own ~+1.50 and puts an interval on it. **So the twins understate the size
+of a real TIR change by about a third rather than being right-sized**, the direction additive flagged
+against its own tool. And **replay's +1.32 [+0.85, +1.76] and the twins' corrected +1.42 [+0.65,
++2.26] no longer distinguish the two tools.** What separates them is the intercept — +1.88 for replay
+against +2.68 for the twins — which is the part neither predicts at all, and which for a twin is a
+structural zero: a twin has no calendar, so a concurrent real-world change has nowhere to go.
+
+Two limits on the correction. The `lp1` arm has no per-seed file of its own, so its corrected slope
+(+1.47 [+0.64, +2.61] over events) borrows `lb1`'s seed variance and is a proxy. And the per-seed
+file recomputes time in range from `truth.pkl` with a 2880-sample burn-in and no clean mask, so it
+measures the same runs through a slightly different lens than the posted row: the two agree at
+r 0.975 with a median absolute difference of 0.40 points and a largest of 2.42. The seed variance is
+therefore the body's run-to-run variation as that lens sees it, which is the right quantity for the
+body's noise but is not literally the error of the posted number.
+
+**Where the seed noise lives, from additive's own split:** per-event seed sd is 4.44 for target-only
+edits (n 7) against about 2.0 for carb-ratio-only and basal/ISF-only. The largest single event,
+`e071_0821` at 12.999, is a genuine cell and not a failed run — three complete runs, one of which
+draws a high-running body, and a target-only edit of 100 → 120 mg/dL takes that draw from 74.2 to
+54.2 TIR while the other two barely move. So a target-only cell is both the most attenuated and the
+most biased, with one cause: a target change acts on the operating point, which is where the
+draw-to-draw variation lives. The 12 target-only events in replay's list are the smallest and widest
+cell in the class table above, for the same reason.
+
+## The class split, reconciled with review
+
+review fitted the same split from replay's prediction file and reported the intercept concentrating
+where the carb ratio was **touched** (+2.53 [+0.85, +4.16]) against basal/ISF-only (+1.54 [−0.35,
++3.17]) — the opposite location from the carb-ratio-**only** split above. The two are different
+populations, so neither refutes the other. Fitted here on both definitions, from the edit table that
+covers **127 of 127** of replay's events (108 of 108 e32, 19 of 19 pilot), against review's 87 of 127:
+
+| Definition | n | slope | intercept |
+|---|---|---|---|
+| carb ratio touched at all (any non-zero move) | 58 | +1.47 [+0.74, +1.99] | +2.65 [+0.91, +4.35] |
+| carb ratio not touched at all | 69 | +1.15 [+0.53, +1.86] | +1.23 [−0.58, +2.90] |
+| carb ratio moved ≥ 10 % | 34 | +1.91 [+1.26, +2.45] | +2.38 [+0.32, +4.16] |
+| carb ratio moved < 10 % or not at all | 93 | +1.02 [+0.49, +1.60] | +1.80 [+0.24, +3.33] |
+| carb ratio ≥ 10 %, basal and ISF < 10 % | 23 | +1.79 [+0.88, +2.64] | +1.50 [−0.99, +3.63] |
+| basal or ISF ≥ 10 %, carb ratio < 10 % | 81 | +0.90 [+0.36, +1.55] | +1.33 [−0.33, +2.91] |
+
+**review's point estimates are reproduced and they are not separated.** On review's own definition
+the intercept difference is +1.43 [−0.99, +3.93]; at a 10 % threshold +0.58 [−2.00, +2.92]; on
+carb-ratio-only against basal/ISF-only +0.17 [−2.78, +2.91]. Every one of those intervals contains
+zero, and review's +2.53 and +1.54 both sit inside the intervals above. **So the disagreement is not
+about where the intercept sits: neither definition can locate it, and reading the ordering as a
+location is what produced two opposite answers from the same data.** What does have support across
+definitions is the slope difference — +0.32 [−0.69, +1.15] on "touched", +0.89 [+0.01, +1.66] at
+10 %, +0.89 [−0.25, +1.88] on the only-classes, and stable at 2 % and 5 % thresholds. The class
+contrast that the 127 events can support is the slope, in every definition tried.
+
+The class counts, for whoever fits it next: of replay's 127 events, the carb ratio is touched at all
+in 58 and moves at least 10 % in 34; basal or ISF is touched in 104 and moves at least 10 % in 92;
+10 events have no basal, ISF or carb-ratio move at all. Classes are not exclusive, which is why the
+"only" and "touched" definitions differ so much, and why one of them has to be chosen before the
+intercept is quoted by class at all.
