@@ -733,12 +733,15 @@ days under two different matchings**, because `--selftest` draws its days with a
 them averages two instruments over one sample and reports the row count as if it were 6,000 independent
 pseudo-events.
 
-Which matching each one used is **inferred, not recorded** — the outputs carry no flag line, and the basis
-is that `self1`'s matching distance is the larger while its days and pre-window quantities are identical,
-which is what adding the deviation term to the distance does. On that reading `self0` is the level-only
-self-test, and it is the right companion to the base reference; `self1`, at **+0.198 [−0.035, +0.434]**, is
-the must-be-zero control for the deviation-matched column and belongs beside it. Re-running
-`--selftest 3000` with and without `--dev` would settle the attribution exactly, and nothing published
-turns on it. **The fix to carry forward is that a run directory has to record its own flags**: two outputs
+**Which matching each one used is recorded after all, in the output rather than in a flag line** — review's
+method, and better than the inference from matching distances I first published here. `plc_pre_dev` is in
+every one of these directories, so whether a run matched on the deviation is a question its own output
+answers: deviation matching drives the correlation between an event's `pre_dev` and its matched controls'
+toward 1, while level-only leaves it near the pool's. Re-derived independently here, every figure
+reproducing: `base` +0.412 (median |residual| 3.52), `dev` +0.995, `dev2` +0.999, `dev_before` +0.994,
+`base_before` +0.276, `self_match` +0.308, **`self0` +0.320 and `self1` +0.987**. So `self0` is level-only
+and is the right companion to the base reference, and **`self1`, at +0.198 [−0.035, +0.434], is the
+must-be-zero control for the deviation-matched column** and belongs beside it; we had been quoting the
+level-only self-test next to both. No re-run was needed to settle it. **The fix to carry forward is that a run directory has to record its own flags**: two outputs
 that differ only in a matching term are indistinguishable afterwards, and here that is what let one of them
 be pooled with the other.
