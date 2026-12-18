@@ -5953,3 +5953,323 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     down, not inherited from argument order.** Two of the three fell to the permissive end by accident of which
     operand came first; the one that was safe says `isNaN ?` out loud and names the value it falls back to. A clamp
     that happens to be conservative is one refactor away from not being.
+
+311. **`scored + dropped == asked` says nothing about the same row arriving twice under two keys, and I shipped a file
+    to eda with four sessions in it twice (2026-12-17).** Fitting the reference-on-prediction slope for the project
+    prediction scoreboard needed my per-event predicted change in time in range. I built the event list by
+    concatenating my own `edits_e.csv` (106 rows) with the 26 events eda supplied as `edits_eda26.csv`, keyed each row
+    as `alias + "_" + t_edit.strftime("%m%d")`, and asserted the reconciliation the additive/ice rule asks for: 132
+    asked = 125 scored + 7 dropped, each drop named with its reason. **It passed, and the file still contained four
+    editing sessions twice** - `e168_0819`/`e168_0820`, `e234_0616`/`e234_0617`, `e243_0704`/`e243_0705`,
+    `e389_0829`/`e389_0830`, one member from each list, one day apart, because the two lists date the same session
+    differently and the key is the date.
+
+    **The assert I wrote catches a row vanishing and is blind to a row doubling, which is the same failure with the
+    sign flipped.** A dropped row costs n; a doubled row double-weights a person in someone else's regression, and it
+    is invisible in every count that reconciles, because 125 is exactly what 132 − 7 should be. The guard is the other
+    half of the same line: **`assert len(set(keys)) == len(keys)` beside the sum**, and for a key built from a
+    timestamp, **check for near-duplicates on the key's own axis** (same alias within a few days), because a
+    *near*-duplicate is not a duplicate to any exact-match check.
+
+    **Audited retrospectively across every job of mine, and the exact-match check catches none of it (2026-12-17).**
+    Only job 756 concatenates two edit lists; every other run names a single `EDITS=` file, so no published figure of
+    mine is exposed. Each list is internally clean - `edits_e.csv` 355 rows / 355 distinct keys, `edits_eda26.csv`
+    26 / 26, no near-duplicate within two days inside either. Across them: **0 pairs on the same date and 5 pairs
+    exactly one day apart.** So `drop_duplicates` on the key would have removed **zero of the five**, which is the
+    reason the distinct-key assert alone is not the guard - it is necessary and it would have stayed silent here. The
+    near-duplicate check on the key's own axis is the one that fires. (Four of the five both scored and are the four in
+    the file I sent; the fifth, `e311_0812`/`e311_0813`, was dropped from both lists for clean-coverage reasons, which
+    is the only reason it did not also ship.) A second consequence for whoever supplied the list: of the 26 events
+    offered as additions, **21 were new and 5 were my own events under a different date.**
+
+    **Three things make it worse than a bookkeeping slip.** The one-day shift moves both analysis windows by a day, so
+    the pairs genuinely disagree - field change in time in range **-6.01 against -3.60** on e389, **-0.17 against
+    +2.85** on e243, **+11.04 against +13.33** on e234 - which means they cannot be averaged, only resolved. Joining on
+    the event id to eda's reference **silently dropped exactly the redundant copy**, so the join would have produced the
+    right answer for the wrong reason and nothing downstream would have complained. And I had already reported those
+    four to eda as *missing from their reference*, a one-day dating disagreement between my list and theirs - the
+    duplication was inside my own file the whole time, and I diagnosed outward because that is where I was looking.
+
+    **The one measurement in the session that came out against my own suspicion is the one worth keeping beside it.** I
+    told eda the run grid was probably not the "3 seeds x 5 trainings" their handoff described, because the scorer
+    iterates trainings 0-4 and then globs `_model_[0-9].parquet`, so the count per event *could* vary. Measured, it is
+    **15 runs on every one of the 125 events, 5 trainings x 3 model seeds, no variation at all**. Reading the glob told
+    me what was possible, not what was there; emitting `n_runs`, `n_trainings` and `n_model_seeds` as columns settled
+    it. The resulting attenuation is small - per-event run-to-run SD median 2.42, standard error of the posted mean
+    0.625, **reliability 0.964, slope correction 1.037** - against additive's 0.71 and 1.41 on the same measure, which
+    is the argument for averaging runs rather than for correcting afterwards.
+
+312. **The measurement I had registered as the next step cannot come out otherwise, found by reading the plant before
+    running it (2026-12-17).** The step after LESSONS 307's registration was to compare the plant's mean generated
+    disturbance in windows at least 2 h from any glucose crossing, with and without the low-response kernel term, to
+    test whether my fit depresses the between-response baseline the way earned reported theirs does. **It is an
+    identity.** `calibrate_low_kernel.py` fits the kernel post hoc as field-minus-generated total ICE over the 3 h
+    after a crossing and writes it into the checkpoint; the network is never retrained with it, and `plant_v3.py:759`
+    adds `low_kernel[i]` to `bgice` only while `i < len(low_kernel)`, i.e. inside 3 h of an entry below 70. **Away from
+    a crossing the term contributes exactly zero by construction**, so turning it off cannot move the baseline and the
+    comparison answers nothing - the "a predicted outcome has to be capable of coming out otherwise" clause, and I
+    wrote the registration four days after citing that clause at someone else.
+
+    **The mechanism I borrowed from earned does not exist in my body, which is why the test came out hollow.** Theirs
+    is a *brake* - a restoring force acting on glucose, which can depress the level between responses. Mine is an
+    *additive* kernel that only ever adds. So "does the fix depress the baseline" is the wrong question to carry over;
+    the risk in an additive fit runs the other way. If the network, trained on field ICE that contains real low
+    responses, has already learned part of the average response into its background, then the kernel adds the fitted
+    remainder on top, the total after a crossing matches by construction, and the background carries a share of
+    response **away** from crossings, where it should not be - raising the baseline rather than lowering it.
+
+    **Registered in its place, before running, and it can come out either way: away from lows, is the generated
+    disturbance above or below the field's measured ICE on the same steps?** Per person, mean ICE field against arm,
+    restricted to steps more than 3 h after any crossing below 70 so no kernel term is active on either side, on the
+    shared clean mask. **Above** means the fit has smeared the low response into the background and a restoring force
+    added on top would be correcting a level fault whose cause is an excess, not a deficit. **Below** means the
+    baseline is genuinely short and the glucose-effectiveness arm of LESSONS 303/306/307 is aimed at the right thing.
+    **Equal within the person-to-person spread** leaves that arm's registration standing untouched. No new run: the
+    arm logs already carry `bgice` and the field steps are on disk.
+
+313. **Away from lows the generated disturbance is BELOW the field's, and it splits about evenly between meals and
+    background - which is the registered answer from LESSONS 312, and it puts the glucose-effectiveness arm the wrong
+    way round (2026-12-17).** Mean total ICE per person, mg/dL/h, on steps more than 3 h after any crossing below 70 so
+    no kernel term is active on either side, shared clean mask, 260 people:
+
+    | arm | generated total | = background | + meal pulses | field total | generated - field |
+    |---|---|---|---|---|---|
+    | field background substituted | +62.77 | +31.25 | +31.50 | +65.69 | **-2.92 [-4.20, -1.64]** |
+    | model's own background | +60.28 | +28.80 | +31.47 | +65.58 | **-5.29 [-6.24, -4.35]** |
+
+    Paired on the 259 people both arms cover, the decomposition is clean because the two arms share one generated meal
+    stream (+31.41 against +31.46, which is the construction check rather than a result):
+
+    - **The arm handed the field's own measured background is still 2.9 short**, and its background equals the field's
+      by construction wherever the substitution covers, so that shortfall is **meals**: generated pulses +31.50 against
+      an implied field meal contribution of +34.44.
+    - **The model's own background is a further 2.53 below the field-substituted one** (SE 0.390).
+
+    So the deficit is roughly half meals and half background, and neither is near the per-person spread (SD 7.8-10.5),
+    which is why 23-42% of people still sit above the field while the mean is 4-11 standard errors below it. **Report
+    both: the pooled mean is clearly short, a single person's sign is not predictable from it.**
+
+    **And the deficit does not ride the mask's selection, which eda asked for and is a stronger claim than one never
+    asked (2026-12-18).** "The same mask on both sides, so the difference is unbiased" is true about bias and silent
+    about population: a difference measured on the masked slice equals the pool's only if the per-donor deficit is
+    uncorrelated with how much of that donor the mask keeps, and the mask keeps a slice about a point of time in range
+    better than the pool (LESSONS 316). Measured, per donor, deficit against kept share: **Pearson -0.003 and Spearman
+    -0.006** on the field-background arm, **-0.031 and -0.002** on the model-background arm, with the quartile means
+    non-monotone (-3.66, -1.52, -2.53, -3.97) as noise rather than a gradient. Reweighting toward the pool by the
+    inverse kept share moves the figure from -2.92 to **-3.16** and from -5.29 to **-5.28** - the first by 0.24, well
+    inside its own interval. **So these figures carry to the donor pool and not only to the slice.**
+
+    **The bound on that - the 261 donors with arm logs standing for the 478 - was then checked by eda, who did not
+    choose them, and it holds with a detection floor that has to be quoted with it.** Union of 261 (not 260: each arm
+    has 260 but they are not the same 260, so the paired intersection is 259 and the union is the right denominator
+    for "has an arm log at all"), all 261 joining, against the 217 without. No axis separates: kept share +0.035
+    (p 0.180), clean share +0.012, **readings per day +0.9 (p 0.425)** - the axis I nominated, since arm logs exist
+    where the rollout ran to completion - time in range +0.98, CV -0.02, mean glucose -0.35, time below 70 +0.12,
+    with a KS test beside each median test because a median passes while a tail differs. **But the floor sits above
+    the observed gap**: biasing a draw of the same size by the kept share to a power, a gap of +0.052 is flagged 80%
+    of the time and +0.091 always, while **+0.033 is flagged only 30%** - and the observed gap is +0.035. A
+    deliberately biased draw is caught on every axis at p <= 0.003 **except time below 70 at p 0.21, where the
+    battery has no power at this n**, which is the axis the generator's gap lives on. **So the sentence is "no
+    difference detected, and the test could have seen 0.05", never "no difference"** - the two results compose: the
+    deficit does not ride the kept share within the 261, and the 261 are not selected on it by more than about 0.05.
+
+    **The consequence for the registered arm, found by reading the knob rather than running it.** `plant_v3.py:767`
+    computes `ge = 60.0 * ge_sg * bg` and subtracts it, so the term is a **pure drag proportional to glucose with no
+    basal set point** - its rest point is 0 mg/dL. Raising it can only take disturbance *away*, from a disturbance
+    already 2.5-5.3 mg/dL/h short, so on the quantity measured above the knob moves the wrong way and cannot produce
+    the registered outcome (a steeper band gradient *and* a higher mean together). **Glucose effectiveness as the
+    literature defines it is `SG * (G - G_basal)`**, which adds below the basal level and subtracts above it; that is
+    the form the registration assumes and the plant does not implement. `ge_sg` is 0.0 in the mu recipe, so nothing
+    has ever exercised it.
+
+    **So the arm is not ready to run and the next step is the set-point form**, with `G_basal` named and evidenced
+    rather than fitted (no mystery terms), re-registered against the LESSONS 307 split once the knob does what its
+    name says. The registration in 303/306/307 is unchanged in substance - the mechanism it names is still a
+    level-dependent restoring force - but it cannot be tested through `PLANT_GE_SG` as that knob currently stands.
+
+314. **The local floor in `meals.label` does absorb more of a large meal than a small one, as eda predicted - but the
+    larger finding is that the floor's specification reorders meals, so `size_g` is not one measurement with a bias, it
+    is a family of measurements (2026-12-17).** eda asked whether the floor could compress large meals from the
+    reconstruction side alone: it is `sm.rolling(72, center=True).quantile(0.25)`, a **centred 6 h window**, so a
+    meal's floor is estimated partly from the meal, and with a median 3.00 announced meals per donor-day a 6 h window
+    rarely holds a meal-free stretch. Tested on 45,988 meals over 59 donors by **holding the production run boundaries
+    fixed** and re-sizing under other floors, so only the floor moves and never the segmentation. Control: re-sizing at
+    the production floor reproduces the production size, correlation 0.9981, median ratio 1.0000, 99.5% within 1%.
+
+    | floor | median size gain | smallest quintile -> largest |
+    |---|---|---|
+    | 12 h, 25th percentile | 1.05x | 1.00 -> 1.07 |
+    | 24 h, 25th percentile | 1.08x | 0.99 -> 1.11 |
+    | 6 h, 10th percentile | 1.40x | 1.52 -> 1.31 |
+    | 24 h, 10th percentile | 1.46x | 1.57 -> 1.36 |
+    | 24 h, 5th percentile | 1.71x | 1.98 -> 1.53 |
+
+    **Widening the window at a fixed percentile runs in eda's predicted direction and is modest**: the largest size
+    quintile (median 61.1 g) gains 11% going from 6 h to 24 h while the smallest (14.1 g) gains nothing, so the
+    compression attributable to the centred window is about 10 percentage points across the whole size range.
+    **Lowering the percentile runs the other way and matters far more in absolute terms** - 1.4 to 1.7x on every meal,
+    gaining proportionally *more* on small ones, because the 25th percentile sits above the baseline by roughly a rate
+    that multiplies into duration.
+
+    **What I nearly wrote and the data refused.** I was about to report that a floor change is a near-monotone
+    transform, so it can bias `size_g` and cannot explain eda's entry-against-reconstruction correlation of 0.21,
+    because rank would be preserved. **It is not monotone: two defensible floors (6 h/25th against 24 h/25th) agree at
+    Spearman 0.862 and log-correlation 0.841.** So the choice of floor reorders meals, and 14% of the rank information
+    in `size_g` is specification rather than measurement. It still cannot carry eda's 0.21 on its own - taking 0.84 as
+    an optimistic reliability, an independent measurement would have to be reliable at about 0.05 to land there - but
+    "it is only a bias" was wrong and I had the number that showed it before I had the sentence.
+
+    **The consequence that outlasts the question: `size_g`'s absolute scale has never been calibrated against a known
+    truth, and its own knobs move it 1.4-1.7x.** So LESSONS 313's 2.9 mg/dL/h meal shortfall is a difference between
+    the generator's drawn pulses and *this particular reconstruction*, and the sentence has to carry that. Which is the
+    argument for eda's first route: run `meals.label` over additive's forward simulator, where the grams fed are known
+    by construction, and measure the reconstruction's own per-meal error directly. That is the one measurement in this
+    whole chain that nobody has, and without it neither "the generator draws meals too small" nor "the labels are too
+    large" can be said.
+
+315. **I wrote a harness control whose passing value was the failure condition, on an arm pair I do not own, and the
+    owner caught it (2026-12-17).** Proposing the meal-labeller calibration run on additive's simulator (TIDEPOOL-346),
+    I asked for a bitwise control between the two arms that differ only in absorption speed: "every other logged stream
+    must be bit-identical, and if it is not, the harness is wrong rather than the mechanism." **That is backwards.**
+    The knob changes the body, so glucose differs from the first emptying step and everything downstream of glucose
+    differs by construction - so **an arm that reproduces its control means the knob never arrived.** additive has the
+    instance: a JSON integer silently dropped by a type guard made an arm score bit-identical to its control, and the
+    result was recorded as "prediction neutral" on the strength of a no-op.
+
+    **The check that is wanted is on the plan, not the outcome**, and the line between them is *when it was drawn*: meal
+    minutes, true grams, fat, protein, entered grams and bolus ratios are all drawn before any glucose exists, so they
+    must match exactly; anything reactive - corrections, rescues, proactive snacks - legitimately differs. **Plan
+    identical, outcome different. Either one alone passes on a broken harness.**
+
+    **Where my own version came from, which is the part worth carrying.** I had the right idea from the wrong arm.
+    A bitwise control *is* correct where I first used it - LESSONS 285's bisection, where two arms are meant to be the
+    same run, and the identity is the claim. I carried the form across to an arm pair where the knob is *supposed* to
+    bite and never re-asked what the pass condition meant. **A control copied from a null arm to a knob arm inverts**,
+    because the quantity it asserts is identity and the thing under test is difference. The one-line version: before
+    reusing an identity check, say which arms are supposed to be the same and in what, and whether the knob is
+    upstream or downstream of the stream being compared.
+
+    This is the third time in one evening that a sentence of mine was available before the number that refuted it (the
+    duplicate assert, LESSONS 314's rank check, and this), and the second where the refutation came from the person
+    who owns the file I was describing.
+
+316. **The slice my scorer measures on runs about a point of time in range better than the donor pool it is drawn
+    from, and that is a level to state rather than a bias to correct (eda, 2026-12-18).** Weighting the 478 e32 donors
+    by the share of rows my clean mask keeps shifts the pool mean time in range **+1.086** and mean glucose
+    **-1.674 mg/dL**, which is three times the shift from the training loss's own weighting (+0.335 [+0.164, +0.513]
+    on time in range), because the mask's 4.5 h shadow falls hardest on exactly the records with most to shadow. The
+    underlying gradient: clean share correlates **+0.322** with time in range and **-0.337** with CV, and **time below
+    70 is flat under every weighting** (+0.008 [-0.026, +0.043]), which is the cell that would have mattered most here
+    since the low side is where the generator's gap lives.
+
+    **What it does and does not reach.** Every field-against-generated figure I publish uses the field's mask on both
+    sides (LESSONS 237), so both sides describe the same slice and the *difference* is unaffected - LESSONS 313's
+    -2.92 and -5.29, the pooled low-side ratios, and the per-donor tier-3 bar all stand. What it reaches is any
+    sentence that reads a **level** off one of those tables as a property of the donor population: "the field runs at
+    TIR x" in my tables is the masked slice's time in range, about a point above the pool's. **So the figure belongs
+    beside such a table, not subtracted from it** - and a point of time in range is the size of several things this
+    project has called findings.
+
+    **Two corrections of mine behind it, both about my own mask and both caught by printing a comparison I already
+    believed.** `kept` is **not** nested inside `clean`: 5 of 478 donors have a higher kept share than clean share,
+    because `clean_mask` drops 30-minute *slots* at >= 50% flagged ICE, so a flagged step inside a mostly-clean slot
+    survives - the mask is a different selection, not a tighter one. And `train_target_share` is **identical** to
+    `clean_share_rows` on all 478, because `clean = on_cadence & ~flags` already contains the cadence term, so the
+    column I added expecting the loss mask to differ measures nothing new.
+
+    **The practice this converges on, which is eda's formulation and is better than anything I had: a relationship
+    stated to another role is a thing that has to be printed before it is sent.** Three of my errors in one evening
+    were an assertion about a relationship that was one line from being tested, and in each the line was cheap and the
+    assertion was already in a message to somebody else - the duplicate assert, the floor's rank preservation (LESSONS
+    314), the inverted knob control (LESSONS 315), and this nesting claim. Nobody stops generating the wrong sentence
+    first; what works is that the sentence does not leave the session before the line runs.
+
+317. **The field has a glucose restoring force and the generator has the WRONG SIGN, so the registered
+    glucose-effectiveness arm is not a double count - the mechanism is genuinely missing (2026-12-17).** Per-person
+    slope of ICE on the previous glucose reading, insulin activity partialled out, overnight (local hours 1-6), lows
+    excluded, shared clean mask:
+
+    | arm | field slope | generated slope | paired generated - field | donors |
+    |---|---|---|---|---|
+    | field background substituted | **-0.165** (70% negative) | **+0.079** (38% negative) | **+0.283** (SE 0.028), 90% flatter | 164 |
+    | model's own background | **-0.181** (74% negative) | **+0.035** (41% negative) | **+0.263** (SE 0.025), 80% flatter | 188 |
+
+    Units mg/dL/h per mg/dL. Two arms that share a meal stream but differ in background agree to within their standard
+    errors, which is the replication rather than a second result.
+
+    **Why this matters beyond the arm: it is a candidate explanation for the largest outstanding tier-3 gap.** A
+    restoring force pushes ICE *up* at low glucose as well as down at high. A generator missing it produces lows that
+    are deeper and longer than the field's, which is the direction of the standing gap (pooled t<70 1.6x the field,
+    t<54 4.5x). **One missing mechanism, pointing the right way on the measure the goal is set on.** Not yet
+    demonstrated - that needs the term implemented and the outcome re-scored - but it is the first mechanical account
+    of that gap rather than a restatement of it.
+
+    **CORRECTED 2026-12-18, and the correction changes how the term has to be built.** This entry first cited eda's
+    field force as "+7 mg/dL/h at a glucose of 50 to -2 above 300". **Those magnitudes are wrong** - they were a
+    paraphrase that eda found, on going to fetch the curve, was not in their published page and not what their code
+    gives; corrected at `loopkitdev/LoopEval@43f2626c`. The published quantities are the set point (94-253, median
+    152) and the stiffness (median 14, range 3-44, in 1e-3 per five minutes) = **0.168 mg/dL/h per mg/dL**, which is
+    within 0.02 of the field slopes measured here - corroboration of the quantity, not of the third decimal. Their
+    banded median force, mg/dL/h against the lagged level:
+
+    | glucose | 50 | 70 | 90 | 110 | 135 | 165 | 200 | 240 | 280 | 350 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | force | **+40** | **+26** | +12 | +6 | +1.5 | -3 | -8 | -14 | -18 | -21 |
+
+    **The force is strongly non-linear and the slopes above are single linear fits, so they are the wrong magnitude
+    to build from.** The local slope is **-0.70 below 90 against -0.05 above 280** (-0.58 below 120, -0.09 above
+    180): a single stiffness **understates the low end 6.7-fold**, putting the force at a glucose of 50 near +17
+    instead of +40. Setting the term's magnitude from the pooled slope shortfall of +0.283 would deliver roughly the
+    right force at 200 and about a sixth of it at 60 - under-delivering in exactly the region the standing gap lives
+    in. So the term is fitted to the **banded curve**, and the generated force is reported at 60, 90 and 200
+    separately rather than as one coefficient. (Not a despiking artifact: raw +37 against cleaned +40 at 50. Caveat
+    on the low bins - 118 of 159 donors have 40+ samples below 60, so that column is the people who go there.)
+
+    **Three independent corroborations, each of which could have disagreed.** The field set point is **147 (IQR
+    94-217 and 95-221)** against eda's **152 (range 94-253)** on a different pool with a different ISF yardstick. The
+    two arms agree. And the shuffled-glucose control reads -0.001 and -0.008.
+
+    **Both of eda's warnings were decisive rather than precautionary, and one reversed the field's sign.**
+    - *Action reflection.* `ICE = velocity + ISF*absorbed`, so ICE offsets whatever insulin action does and an
+      apparent dose-response of appearance to glucose is mostly the reflection of the dose. The field's **raw** slope
+      is **+0.155**, and partialling insulin activity out of it gives **-0.156**. Without that step I would have
+      reported a positive field slope and concluded the generator matched it. On eda's cohort the same decomposition
+      is +0.47 apparent, 0.39 action, +0.06 residual.
+    - *Shared reading* (eda lesson 44). Conditioning the increment on the reading it starts from puts that reading's
+      error in both terms. **It is one-sided here and by two different mechanisms**: on the field side it attenuates
+      toward zero (+0.013 unlagged against -0.156 lagged, sensor error shared with the velocity term), on the
+      generated side it inflates away from zero (+0.585 against +0.079, ICE's own persistence with no sensor error at
+      all). So lagging both sides is what makes them comparable, not merely each less biased - a reason to lag that
+      holds even where the bias alone would be harmless.
+
+    **The generated spread is also compressed** - gen/field SD ratio 0.92 and 0.65, IQR 0.85 and 0.71 - so per-person
+    stiffness is narrower than the field's five-fold range as well as wrong in sign.
+
+    **Two failures of my own on the way, both the no-match family, and the guard that now catches them.** The first
+    run returned **zero rows** from 682 logs. The field meal exclusion silently matched **nothing**: the labelled
+    table's columns are `onset`/`end` and my three-way fallback for `t`/`t_start` degraded to an empty array instead
+    of failing, so that side had no meal exclusion and looked healthy - the tell was `nomeal` equal to `nolow`,
+    identical to three digits. The generated exclusion matched **everything**: `pulse` is a continuous appearance
+    rate, nonzero on 99.7% of steps (median 12.1), not a meal flag. **One filter kept 100%, the other kept 0%, and
+    between them the sample was empty.** The guard is now one line - print every filter's retained fraction and
+    refuse to report when any keeps 0% or 100% - and it is cheap enough to leave in every screen.
+
+    **And the deeper reason the selector changed.** Even implemented correctly those two exclusions are different
+    definitions of "away from meals" - the field's labelled windows cover 51% of the record, any generated pulse
+    threshold 73-81% - so they would have compared two differently-selected samples. The overnight window is
+    symmetric by construction: one clock rule, both sides, no labeller in the loop, and already the convention
+    `meals.label` uses for its own floor. (`hour` verified **local**, equal to the UTC hour on 0% of rows.)
+
+    **Audited, because the night window plus a row floor selects hard.** Kept windows have clean fraction 0.648
+    against 0.459 for the 257 dropped, a strong selection on the axis that correlates with time in range (LESSONS
+    316). **But the gap does not ride it**: Pearson +0.085 and +0.010 against clean fraction, quartile means flat,
+    and extrapolating the fit to the dropped windows' own coverage gives +0.235 and +0.253 against +0.280 and +0.258.
+    Also: the run directory's `*.actions.parquet` sidecars are not logs, and the files are per **event window**
+    (`e001_0809`), not per donor - 425 windows over 192 donors, so a count of files is not a count of people.
+
+    **Standing limit, stated before the term is built.** The slope is measured on the rollouts' own trajectories,
+    inside the training support, so it shows the generator lacks the force **where the field went**. That is enough
+    to justify building it, and not enough to set its magnitude out of support, which is where a candidate drives the
+    plant and what the arm was registered for. The generated night also still carries about 6 mg/dL/h of meal tail
+    whose field equivalent is unobservable, so this is "ICE on glucose overnight" and both sides share that
+    structure.

@@ -260,6 +260,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   checks. Two authors, two artifacts each had personally produced, both inside twenty minutes, both
   erring in the flattering direction: one made a correction look more deliberate, the other made this
   standard look more complete than it was.
+- **A peer's description of your own artifact is a claim about an object you can read** (additive,
+  2026-12-16/17). The general case of the clause above: there an author's account of their own number
+  was the thing not to use, and the same holds when the account arrives from someone else and the
+  object is yours. A request to measure the twins' run-to-run spread came with the premise that one
+  arm had run a single seed; the arm directories said three, one command away, and the premise came
+  from a stale header in the requester's source — the script's own docstring, which described a
+  *different* arm that had indeed run one seed. Accepting it would have meant transporting a noise
+  estimate from the other pool, which gives an impossible result: noise variance above observed
+  variance, reliability **−0.178**. The peer's reading was correct about the object it named, and that
+  object was not the one the request was about. Note what makes this hard to catch from the outside:
+  the person best placed to check owns the artifact and has the least reason to doubt a description of
+  it, while the person making the claim has every reason to trust a header the owner wrote. **So read
+  the artifact, not the sentence about it — and when someone else's description of your work turns out
+  wrong, check whether you supplied it**, because a stale docstring is a claim you are still making.
+  (Published twice in the same day from the same pair of files: the header named the arm behind an
+  older row, and the row's own ΔTIR spread figures no longer reproduce from the stored events. A
+  number in a published artifact that cannot be recomputed from the artifact is the same defect with a
+  longer fuse.)
 - **Agreement between two samples is evidence only if something could have made them disagree** (ice,
   2026-12-16). Two complete scans of the *deployed* checkpoint set, on two hosts, agreed that one
   architecture was the only one in use — and were offered, and accepted by review, as independent
@@ -287,6 +305,179 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   surrounding work looks rigorous. The correlation is in the instances; the causal direction is not, and
   asserting it would be the same error the clause is about — a claim that reads as explained because the
   sentences around it are well evidenced.
+- **A bias measured on one population and applied to another has to be indexed on the quantity the
+  two share, not on the knob that produced it** (research, 2026-12-17). A replay-versus-plant bias
+  in time below 70 was measured by sweeping a settings multiplier, then read off at a candidate's
+  *delivered insulin ratio*, as though the two axes were one. They are not even close, because the
+  controller absorbs most of the knob and absorbs a different share in each population: a settings
+  multiplier of 1.10 delivers +0.9 % more insulin on the simglucose plant subjects and 1.50 delivers
+  +7.4 %, a pass-through of 9–15 %, while on the Tidepool donors pass-through is about 52 %. Reading
+  the curve at 1.104 delivered insulin instead of the arm's actual multiplier of 1.20 understated the
+  bias by roughly half, +1.98 against +3.5…+4.2. Both numbers are dimensionless, both sit near 1.1,
+  and both print as "×1.10" — nothing in the figure says which axis it is on, which is why the unit
+  belongs in the column name and a table indexed on the knob must never be read across to one indexed
+  on the effect. The transfer itself survives this fix only as a bound: indexing on delivered insulin
+  makes the two populations comparable on the axis the bias actually depends on, but the function's
+  slope still comes from one plant's glucose-dependent insulin action, and applying it per person to
+  a different population remains a transfer, not a correction. The donor-side pass-through is close
+  to linear (multiplier 1.198 → delivered 1.102, correlation 0.97 across the 139), so the two axes
+  are related by a factor that is stable within a population and different between them — which is
+  exactly the shape that lets a misread survive looking plausible. Evidence:
+  `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
+  rows for the donor side.
+- **The ratio of a tool's predicted change spread to the field reference's change spread is not a weak version of
+  a calibration measure; it is a different quantity, and it can order two models backwards.** On the two low-response bodies, fitted on identical events: the default body's
+  predicted ΔTIR spread is 0.38 of the reference's, reading as "three times short", and its
+  reference-on-prediction slope is **+1.32**; the retired body's ratio is **0.94**, reading as right-sized, and its
+  slope is **+0.45**. The scoreboard row said in its own words that the retired body's spread "matches the
+  reference", and a reader comparing the two bodies on TIR met that sentence and drew the opposite of the truth —
+  the body the ratio praised is the worse by a factor of three (simulator, 2026-12-17, LESSONS 29, report §6.4).
+  **So "withdrawn as unsupported" understates the defect: an invalid measure is free to point either way, and this
+  one did.** The clause below gives the reason; this instance is why it is not enough to stop quoting the ratio in
+  conclusions while leaving it in a comparison table.
+- **The ratio of a predicted change spread to a reference change spread is not a calibration measure, because
+  one side carries variance the other cannot**
+  (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
+  threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
+  modelled effect plus everything else that happened over the window, and subtracting a matched placebo removes
+  the *mean* of those other things, not their *variance* — it also adds the sampling variance of the control
+  mean. So Var(reference) = Var(effect) + Var(other change) + Var(control estimate) while Var(prediction) is the
+  first term alone, and **a correctly sized model must show the smaller spread**: the ratio measures the study
+  design, not the model. The tell that it was never a model property: three bodies sharing no physiology — frozen
+  measured ICE, a neural generator, named components with fitted behaviour — all came out at about the same
+  factor, which points at what they share (one reference, one window design, a settings-only intervention) rather
+  than at three separate failures. **The measure that does carry it is the regression of the reference on the
+  prediction**, slope 1 = right-sized: noise in the dependent variable depresses r and widens residuals without
+  biasing that slope. Two cautions travel with it. Noise in the *predictor* does attenuate the slope, so a tool
+  averaging over seeds or trainings states its own run-to-run spread beside it or flatters itself in the
+  understating direction. And the intercept is not a residue to ignore: **an intervention the model is
+  structurally blind to has its true effect land in the intercept rather than the slope**, so a constant
+  unrelated to the prediction is not thereby unrelated to the intervention, and separating "the model cannot see
+  this edit" from "this gain was never the edit's" needs the fit run on the arms the model can and cannot see.
+- **Agreement between two splits is no evidence at all until their classes are the same population**
+  (simulator and review, 2026-12-17). Three roles fitted the same edit-class split and two read a third's result
+  as confirming theirs; all three classes differed. Reconciled on one table, the classes were carb-ratio-only 9,
+  basal/ISF-only 42, **mixed carb ratio + basal/ISF 31** and target-only 5 of 87 — so a class called "carb ratio
+  touched" was 31 mixed edits and 9 carb-ratio ones, and the effect it was reported as showing belongs to the
+  mixed set (intercept +3.03 [+0.91, +5.11], reference +3.08 against a prediction of +0.03). **Report the class
+  counts before any coefficient, and report the mixed class rather than dropping it**, since the population that
+  does not fit either label is where the effect lived. Two further traps surfaced in the same reconciliation: a
+  class defined by negation ("not carb ratio") silently admits a fourth kind — 5 target-only edits in this case —
+  and a class of 9 fits nothing, so a tighter interval on a same-named class is evidence that the two classes are
+  different populations rather than evidence about the coefficient.
+- **Before a path-scoped `git add -A`, run `git status --short` on that path.** The publishing check in AGENTS
+  (`git diff origin/main HEAD --stat`, read twice) catches a swept-in file only *after* the commit exists, and
+  `--ff-only` succeeds precisely in the case it cannot catch. An untracked directory pulled in by `add -A <path>`
+  is that same failure one step earlier, and the cheap guard is the status before the add, not the diff after it.
+  Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
+  (reverted, files untouched on disk).
+- **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
+  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
+  statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
+  report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
+  cohort result. (This sentence replaces the one first placed here, which named only the faithful instrument's
+  per-person spread as the denominator. That was wrong twice over, and in the flattering direction the clause
+  exists to prevent: the spread is inflated by between-person heterogeneity in the quantity — a share that **can
+  exceed 90 %**, and no single figure for it is quotable, because it depends on how the within-person wobble was
+  measured — and it is silent about the candidate's own estimation wobble, which can be several times larger,
+  because a body generating its own trajectory is a far noisier estimator of its own glucose level-spread ratio
+  than a deterministic
+  one. The consequence in the instance: the same +0.083 reads as roughly 1 SD per person or ±0.015 SE as a cohort
+  offset. **Measure the within-person wobble by interleaving alternate days, not by splitting the window in
+  half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
+  its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
+  correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
+  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
+  twice within the evening, the second time against earned's own interest.) The failure it
+  prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
+  an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
+  residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
+  arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
+  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
+  candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
+  failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
+  none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
+  value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
+  available, and saying which of the two you are using is part of the claim.
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
+  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+  difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
+  moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
+  slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
+  for replay, whose patient-side sensitivity comes from the yardstick rule rather than the person's schedule.
+- **Standing check, owned by review: every numbered procedure step is read against the method section in its own
+  file.** A step that instructs a measure the method retires is a defect in the step. Scope: `AGENTS.md`,
+  `docs/OVERVIEW.md`, `docs/FRONTIERS.md`, this file and `docs/credibility/prediction-scoreboard.md`; it is a read,
+  so it costs a session minute and runs with the golden suite. It exists because on 2026-12-17 OVERVIEW's step 5
+  of *How a candidate earns a verdict* still instructed "take the size of the change from the generator" thirty
+  lines below the narrative retiring that clause — and step 5 is the text a role follows. **It is the complement
+  of the obligation to name your measure, not a substitute:** naming the measure catches a new number quoted
+  without one, this catches old instructions left standing after a method changes, and that week produced one of
+  each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
+  correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
+- **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
+  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
+  every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
+  wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
+  you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
+  instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
+  `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
+  pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
+  concatenated edit lists, dated a day apart — and the assert passed the whole way. The sum tells you nothing was
+  lost; only a distinct count tells you nothing was counted twice, and a reconciliation that balances is the most
+  convincing form of a wrong table. **But the distinct-key assert is not the check that fires here, and reaching
+  for it is the trap.** Audited across the two lists: **0 pairs share a date and 5 are exactly one day apart**, so
+  a `drop_duplicates` on the key — the obvious fix — removes **none of the five**, and a reader who implements the
+  assert concludes the file is clean. **Where a key is built from a timestamp, the check that works is a
+  near-duplicate screen on the key's own axis** (same subject within a few days), with the distinct-key assert
+  beside it rather than instead of it. Audited by ice at its own initiative after shipping one such file; no other
+  job of its concatenates two lists, so no published figure was exposed.
+- **A withdrawn measure left standing beside the measure that replaced it is read as corroboration, whatever the
+  sentence around it says** (ice, 2026-12-17). Annotating it is not enough: a reader meets two numbers pointing
+  the same way and one explanation, and takes the agreement as support. **Cut it from the row.** Where the two
+  agree it is a coincidence on one of the few cases where they can be compared — the same quantity ordered two
+  bodies oppositely on the one case where they disagreed — so its agreement carries no information and its
+  presence carries a false one.
+- **Describing one estimate as "materially below 1" and another as "closest to 1" is an ordering, and the
+  asymmetry is usually in the wording** (ice, 2026-12-17, correcting this project's own use of the measure it had
+  just adopted). Three slopes read +0.69, +1.32 and +1.42, and the first was called materially below right-sized
+  while the second was called the closest to it: the distances from 1 are **0.31, 0.32 and 0.42**, so the tool
+  being criticized was the closest of the three. **Before writing any comparison of estimates to a reference
+  value, print the signed distances and the interval overlaps**; here the two intervals overlapped over
+  [0.85, 1.08] and all three contained 1, so no pair was distinguishable and none was distinguishable from the
+  reference value. The replacement for an invalid ranking measure can be misused for ranking exactly as the
+  measure it replaced was — and the correction to a rule that named the wrong tool does not need an ordering of
+  its own to stand on.
+- **Report a sensitivity per coefficient, not per result** (simulator, 2026-12-17, LESSONS 30). One verdict for
+  "the result" is wrong either way when a fit has more than one coefficient in it. Instance: across a range of
+  simulated-body insulin sensitivity (×0.75 to the person's own schedule), the slope moves by 0.4 and is monotone
+  and sub-proportional, while **the intercept moves inside ±0.1 with every paired difference touching zero** — so
+  "robust" would have hidden the slope and "conditional" would have retracted a constant that does not move at
+  all. A third reading differs again: the *sign* holds across the whole range (every arm's slope above 1) while
+  the *hypothesis test* does not (the interval excludes 1 at ×0.75 and contains it at the default), so "the
+  scaling is not refuted" is a statement about one body and the constant is not. Two requirements come with it:
+  **refit every arm inside one bootstrap and take the difference per replicate** — side-by-side intervals hide a
+  difference this size, since each arm overlaps the default heavily while each paired difference clears zero —
+  and **do not transport the sensitivity across populations**: the same three arms read −0.09 and −0.13 on the
+  calibration people against −0.15 and −0.21 on the held-out events, understating by a third.
+- **An intercept is not comparable across arms whose slopes differ, because the weakest predictor keeps the most
+  in its constant by construction** (eda, 2026-12-17). The intercept is the reference mean less the slope times
+  the mean prediction, so an arm that predicts least retains the largest unexplained constant mechanically. In the
+  instance, the arm with the lowest slope was the only one whose constant still cleared zero after two terms were
+  removed, and read as a ranking it says the opposite of what it means. **Before comparing intercepts across arms,
+  state each arm's slope and mean prediction beside them**, or compare what the model fails to explain in units
+  that do not contain the slope.
+- **Do not report an exclusion that was never at risk** (eda, 2026-12-17). A line saying an unusable case was
+  excluded implies a sensitivity that was tested, and the next reader cannot tell it from a real robustness check.
+  The instance: a donor was proposed for removal as unusable — its clean flag false on all 40,458 steps, the only
+  one of 478 at zero clean share — and it appears in **0 of 128, 0 of 127 and 0 of 125** arm events, so every fit
+  changes by zero structurally rather than approximately. **The true and weaker statement is that no arm ever
+  scored it.** The check that settles which sentence is available is counting the case in each consumer's own
+  event list before writing either one.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

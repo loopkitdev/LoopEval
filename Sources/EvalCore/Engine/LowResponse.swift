@@ -35,6 +35,15 @@ public struct LowResponseModel: Codable, Sendable {
     /// How soon: + a * (p0 - P)/10 with projected glucose P = CGM + horizonMin * trend - ISF * IOB + CSF * COB
     /// (the candidate's own IOB and announced COB, scheduled ISF / CR: what the person's app shows).
     public var anticipation: Anticipation? = nil
+    /// The hours `night` is true for, on the donor's local clock, as a half-open [start, end).
+    /// Default 0..<6, the window `beta[4]` was fitted on. `Curve` carries its OWN window
+    /// (dayStartHour 7 / dayEndHour 22, so night is 22..<7) because its push curves were measured on
+    /// that one; the two are not interchangeable and neither may be moved to match the other without
+    /// refitting what reads it. State it here rather than inheriting whichever window the code path
+    /// you landed on happens to use (research, 2026-12-17). Wrapping windows are allowed: start 22,
+    /// end 7 means 22:00-07:00.
+    public var nightStartHour: Double? = nil
+    public var nightEndHour: Double? = nil
     /// Glucose effect per gram-equivalent (mg/dL), replacing the app's CSF (ISF / CR): the person's real response
     /// strength. With it, `kernel` should integrate to 1.
     public var mgdlPerGram: Double? = nil
@@ -201,6 +210,16 @@ public struct LowResponseModel: Codable, Sendable {
 
 final class LowResponseState {
     let model: LowResponseModel
+
+    /// Is `t` inside this model's own night window, on the donor's clock? The caller supplies the
+    /// calendar, already set to the donor's timezone (resolved once in SimulateCommand), because a
+    /// model file carries hours and not a zone.
+    func isNight(at t: Date, calendar: Calendar) -> Bool {
+        let h = Double(calendar.component(.hour, from: t))
+        let s = model.nightStartHour ?? 0, e = model.nightEndHour ?? 6
+        return s <= e ? (h >= s && h < e) : (h >= s || h < e)   // wrapping window, e.g. 22..<7
+    }
+
     private var rng: UInt64
     private var active: [(start: Date, grams: Double, csf: Double)] = []
     private(set) var started: [(t: Date, grams: Double)] = []

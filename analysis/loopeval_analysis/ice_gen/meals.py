@@ -11,6 +11,17 @@ A meal is a pulse of excess ICE, with whatever the person logged and bolused for
   entry     carb entries logged (entryDate) from ENTRY_BEFORE before to ENTRY_AFTER after onset,
             each entry assigned to its nearest onset -> announced, grams, entry delay, estimate
             ratio (grams / pulse g-eq)
+
+`size_g` is NOT grams eaten, despite the name and the unit. It is the glucose APPEARANCE the meal
+produced, expressed in the grams that would have produced it at the population ISF/TDD rule. Meal
+composition sits between the two - 60 g of juice and 60 g of pizza are one entry and are not one
+appearance, in height, in duration, or in how much of it lands inside a 30-min excess window at all -
+so `size_g` and `entry_g` are measurements of different quantities and do not calibrate each other.
+Measured: on 158,302 announced meals they agree at log-correlation 0.21, flat across every entry-delay
+band including entries made within 30 min of onset, and the same person entering the same gram value
+still produces reconstructed sizes spread by a factor of 1.67 at one SD (eda, 2026-12-18). The only
+grams-eaten quantity in this table is `entry_g`. `size_g`'s absolute scale has never been calibrated
+against a known truth and its own floor knobs move it 1.4-1.7x (ice LESSONS 314).
   bolus     manual boluses (calculator decision records) in the same window -> mode (calculator
             ratio or override units), lead time vs onset
   rescue    an unannounced pulse whose onset follows BG < 70 within 30 min

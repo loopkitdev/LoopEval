@@ -9,7 +9,10 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    `replay/cr-follow`, not on main) scales each meal bolus by crField/crCandidate on the carbs it covered.
    - **The switch works but changes nothing that matters.** On calibration people's carb-ratio edits (99 people,
      118 edits), manual insulin follows the edit (log slope 0.61 on log CR ratio). The scoreboard statistics
-     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33, spread ratio 0.45 → 0.49.
+     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33. (The third statistic reported here was the ratio of
+     the predicted spread to the reference's, 0.45 → 0.49. It answers nothing — lesson 29 — and is replaced by
+     the reference-on-prediction slope, which on the same calibration events moves 0.91 → 0.83 with the switch
+     on, overlapping intervals, so the conclusion is the one stated: the switch changes nothing that matters.)
    - **The field shows the same insulin response, so the replay with the switch is faithful.** On the same edits,
      netted against matched settings-free days (the placebo reference), the log slopes are: manual 0.63 field vs
      0.61 replay; automatic plus basal −0.06 vs 0.01; total 0.17 vs 0.17. Loop does not take the change back in
@@ -36,12 +39,17 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - tell the fitter before refitting;
    - from the next refit on, record `fitAt` / `source` inside the file.
 
-4. **The replay's under-dispersion is not the body ISF level (2026-12-14, TIDEPOOL-300).** On the calibration
-   people's settings edits (322 events, 228 people), a body 25 % more sensitive than the calculated one widens
-   the predicted ΔTIR spread only from 0.40 to 0.45 of the placebo-netted reference, with r flat at about 0.36.
-   The schedule ISF body overstates low-side change (Δt<70 ref~pred 0.75 → 0.39). The body ISF default stays
-   (Pete, 2026-11-17). With lesson 1, what is left is behavior. Evidence: `runs/2026-12-14-replay-predboard/`
-   (score_isf{sched,125}_cal.log).
+4. **The body ISF level does not change what the ΔTIR prediction misses (2026-12-14, amended 2026-12-17,
+   TIDEPOOL-300).** On the calibration people's settings edits (322 events, 228 people), a body 25 % more
+   sensitive than the calculated one leaves r flat at about 0.36, and leaves the reference-on-prediction slope
+   where it was: 0.91 [0.64, 1.25] calculated against 0.81 [0.57, 1.11] at ×1.25 and 0.78 [0.55, 1.11] on the
+   schedule, intervals overlapping throughout. The schedule ISF body overstates low-side change (Δt<70 ref~pred
+   0.75 → 0.39). The body ISF default stays (Pete, 2026-11-17). With lesson 1, what is left is behavior.
+   **As first written this lesson was titled "the replay's under-dispersion is not the body ISF level" and
+   measured the predicted ΔTIR spread as a fraction of the reference's, 0.40 → 0.45.** There is no
+   under-dispersion to explain — see lesson 29 — so the question the lesson answered was not a real one; the
+   answer it gave survives restatement, which is luck rather than method. Evidence:
+   `runs/2026-12-14-replay-predboard/` (score_isf{sched,125}_cal.log, tirslope.log).
 
 5. **Check the export before blaming the engine (2026-12-14, TIDEPOOL-303/304).** Review ran
    `--export-algorithm-inputs` fixtures through shipped LoopAlgorithm. It found the engine's slow RC level
@@ -847,3 +855,221 @@ margin.
 
 **Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
 look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.
+
+## 27. One quantity, three resolvers, two of them guessing (2026-12-17)
+
+Research read `LowResponse.swift` and found that the low-response curve's day/night split is read in
+UTC on every v32/v33 export, because its resolver looks only for `therapy.json`'s
+`utcOffsetTimeline`, which ETL v35 added. True, and worth the handoff. Measuring it turned up
+something larger that the reading could not see, and it is the reason this is a lesson rather than a
+fix: **the donor's clock was being resolved in three independent places, and two of the three were
+guessing.**
+
+- `ClosedLoopSimulator` installs `data.therapyTimeline.scheduleTimeZone` as the process default
+  timezone, deliberately, so oref's internal time-of-day lookups match the field's phone. Correct,
+  and in place since the oref work.
+- `LowResponseModel.Curve` reads `utcOffsetMin` / `utcOffsetTimeline`, filled by the CLI from
+  `utcOffsetTimeline` or `--local-timezone`, and **fell back to UTC** with a provenance warning.
+- The hourly multipliers (`--candidate-needs-hourly`, `--candidate-isf-hourly`) and the hazard
+  form's `night` covariate read `config.localTimezone`, which **fell back to `TimeZone.current`:
+  the host machine's zone.**
+
+`scheduleTimeZoneIdentifier` has been in `therapy.json` since ETL v31 and is already decoded into
+`TherapySettings.scheduleTimeZone`. **206 of 206 `ice_v33` donors carry it, 30 distinct zones from
+America/Los_Angeles to Europe/Istanbul.** The clock the other two readers fell back from was sitting
+in the export, parsed, installed as the process default, one field away.
+
+**The host fallback was the bigger half, and only a run could show it.** Same command, same donor
+(i023, America/Chicago), `--candidate-needs-hourly` 1.3 over hours 0-5, three host zones:
+
+| host TZ | TIR | t<70 | t<54 |
+|---|---|---|---|
+| UTC | 82.80 | 12.92 | 4.36 |
+| America/Chicago | 82.61 | 11.05 | 2.69 |
+| Europe/Istanbul | 83.54 | 12.75 | 4.74 |
+
+The guard metric nearly doubles on nothing but which machine ran it, and with `--local-timezone`
+passed all three agree to the last printed digit. Workmac is America/Chicago and gamepc is UTC, so
+an hourly-needs arm was not reproducible across the two hosts we both use — and the stored stat
+carries no record of which one it came from. **It is worse than a wrong constant, because it is not
+even a fixed wrong constant.**
+
+**The curve half does not cancel between arms.** Four `ice_v33` donors with 5-25 % field low time,
+30-day window, needs 1.10 against 0.90, UTC against the donor's own zone: each arm's absolute
+outcome moved 0.17-0.40 TIR, and **the candidate difference moved 0.09-0.36 TIR and 0.10-0.15
+t<70** — nearly the whole of it survives, because the two arms' lows fall at different hours, so the
+mislabelled nine hours are not the same mislabelling on both sides. That is the size of the
+candidate effects this bed adjudicates. The `t<70` of the two arms also moved in *opposite*
+directions by donor (i100 reads lower t<70 under UTC, i116 higher), so it is not a bias with a sign
+you could correct for.
+
+**Fixed by giving the two stragglers the clock the engine already had**, and by refusing rather than
+guessing when there is none: `--low-response curve`, the hourly multipliers and a fitted model with
+a non-zero `beta[4]` now fail with the two ways to fix it named, and `--local-timezone UTC` is how
+you say you meant UTC. Golden 25/25 identical — the default `trigger` body reads no clock at all,
+which is finding 3 below restated: **the body we actually run has no day/night term.** That body is
+itself chosen by a file's presence rather than by a flag — `--low-response` defaults to `trigger` and
+the person's `low_response_trigger.json` is picked up silently where the export has one — so "which
+body ran" is a third thing nobody selected, and research had read their own commands for a flag and
+concluded there was no body at all.
+
+**What to take from it, beyond the clock.** Lesson 26 said the fallback direction must be chosen and
+written down rather than inherited from argument order. This is the same rule on a second axis:
+**say who owns the value, not only which way it falls back.** Both bad fallbacks here were locally
+reasonable — offset 0 is what "no offset recorded" naturally means, `TimeZone.current` is what you
+write when you need a calendar — and each was written by someone who did not know another resolver
+existed. Neither warning nor care finds that; counting the resolvers does.
+
+**The one-line checks**, and the second one is the general instrument:
+
+```bash
+grep -n "localTimezone\|TimeZone.current\|scheduleTimeZone" Sources/   # how many resolvers?
+TZ=UTC <cmd> ; TZ=Europe/Istanbul <cmd>                               # does the host move the number?
+```
+
+The second is worth running on anything whose numbers get stored: a difference between those two
+runs is a statement that the result belongs to a machine rather than to the data. Research's own
+one-line check for the absence — `donor_tz.tz_daily(alias, root) is not None` — is the right guard
+on the analysis side; this is its engine-side twin.
+
+**And research's generalization is the cheap preventive, worth AGENTS if it recurs:** *check the
+export's `data_version` against the version that added the field you are about to read.* The
+manifest carries it and `etl.py`'s version log says which version added what, so it is answerable
+before the read rather than after the result. The reason this one bit for a month is in the ETL's
+own note on v34/v35 — "Replays don't read it: no replay number moves" — which was true of the field
+they added and false of the quantity, because a replay was reading the same clock through two other
+doors.
+
+## 28. An alias is not an identifier across pools (2026-12-17)
+
+A footnote to 27, published twice wrong in one evening, and the only one of the three claims in that
+thread that nobody had to measure to settle.
+
+Checking whether research's hand-written exports had dropped the timezone key, I took each alias,
+asked which pool directories hold a donor of that name, and treated that as the source. First answer:
+4 donors dropped a key. Research pointed out those four read from `ice_v32`, not `ice_v33`. Second
+answer, after adding `cycle_v35`: 30. Research pointed out their study uses `cycle_v32`. Read against
+**`roots.csv`, which states each alias's source root**, the answer is **0** — all 191 sources with
+`scheduleTimeZoneIdentifier` keep it, and the 864 keyless written files come from `ice_e32` (443),
+`ice_x32` (391), `cycle_v32` (26) and `ice_v32` (4), none of which ever had one.
+
+**The same alias is a different export in different pools, with a different clock.** `i056` is
+`America/Toronto` in `ice_v33` and has no zone at all in `ice_v32`; so are `i167`, `i186` (`Europe/Rome`)
+and `i195` (`Europe/Istanbul`). The alias names the person; it does not name the export, the
+data_version, or what fields the export carries. Lesson 7 of the shared file says a glucose value is
+not an identifier across streams; this is the same sentence with "alias" and "pool" substituted, and
+it cost two wrong published claims about somebody else's code.
+
+**The one-line check**, and it is the cheap half of what made this embarrassing:
+
+```bash
+cut -d, -f2 roots.csv | sort | uniq -c    # ask the run which root each alias came from
+```
+
+The mapping existed, in the run directory, named `roots.csv`, and I inferred instead of reading it
+twice in a row. **When a study tells you where its inputs came from, that file is the population;
+directory membership is a guess that looks like an answer** — and the second guess was wrong in the
+same way as the first, which is the tell that the method was wrong rather than the execution.
+
+**Two notes on how it ran.** The first wrong version was caught by my own check before it was
+published and corrected to a second wrong version — so a correction is not evidence of a method
+repaired, and AGENTS' clause about a run of corrections in one direction applies to *this* kind too:
+both of mine moved the count up, and the direction nobody was checking was "zero". And the claim was
+against someone else's code rather than my own, which is exactly where AGENTS rule 6's asymmetry says
+to be slowest: it cost nothing to hold it for one re-derivation, and research produced one.
+
+## 29. The invalid measure was not merely unsupported: it ranked two bodies backwards (2026-12-17)
+
+Project withdrew the project-wide claim that the simulators under-predict the size of a TIR change about
+threefold (`docs/handoffs/2026-12-17-all-roles-change-prediction-measures.md`, raised by the user). It rested on
+the ratio of each tool's predicted spread to the field reference's. A simulator changes the controller and
+nothing else, so its prediction carries the dosing term alone, while the reference carries that plus every other
+real-world change over the two windows plus the sampling error of a 10-day control mean; the matched placebo
+removes the **mean** of the second term, not its **variance**. A correctly sized tool must therefore show the
+smaller spread, and the ratio measures the window design.
+
+**The part worth keeping is what happened when the right measure was finally run.** Project fitted it the same
+day (`docs/handoffs/2026-12-17-project-predboard-tir-slope.md`, `runs/2026-12-17-predboard-tir-slope/`) and this
+role refitted replay's arm independently from the same stored predictions, to the same values — slope 1.32,
+intercept 1.88, Theil–Sen 1.30, per-person 1.40. Both numbers were available at the cost of one regression — no
+engine run, no new data:
+
+| Body, held-out, 127 events / 97 people | spread ratio | slope of reference on prediction |
+|---|---|---|
+| trigger (default) | 0.38 — "three times short" | **1.32 [0.85, 1.76]**, Theil–Sen 1.30 |
+| static (`--low-response static`) | 0.94 — "right-sized" | **0.45 [0.29, 0.62]** |
+
+**The two statistics order the two bodies oppositely.** An invalid measure is usually described as supporting
+nothing; this one actively asserted the reverse of the truth, and it did so for weeks in a published report, a
+scoreboard and an artifact, against the method `docs/OVERVIEW.md` had named since it was written. A ratio of a
+component to a total is not a weak version of a scaling measure — it is a different quantity, free to point
+either way.
+
+**The real defect is now visible and was hidden by the ratio.** The ΔTIR scaling is fine; the mean shortfall is
+an **intercept of +1.88 [0.65, 3.11]** — the reference gains about two points where the replay predicts no
+change.
+
+**Where that constant sits is not settled, and the way the three fits differ is the lesson inside the lesson.**
+eda's split is *carb-ratio-only* against *basal/ISF-only* and puts the deficit in the slope (1.79 against 0.90,
+difference +0.89) with the intercept flat (+0.17, sign unsettled). Review's is *carb ratio touched*, which keeps
+the mixed edits in, and puts it in the intercept (+2.53 against +1.54). My own, run before I had read either, was
+review's class definition at a lower threshold and agreed with review (1.59 against 1.10). **Three fits, two
+populations, two answers** — so the agreement I thought I had with eda was never a re-derivation, and the
+disagreement with review is a different cut of the same events rather than a different result. A class a split
+names must be exclusive of the other, or the two fits are not comparable at all; the report records it open.
+
+Months of work went into the scaling story the ratio told (lessons 1 and 4, two body variants, a new flag); the
+constant had no owner until the measure changed.
+
+**One-line checks.**
+
+```bash
+python3 -c "import numpy as np,pandas as pd;d=...;print(np.polyfit(d.p_tir,d.ref_tir,1))"  # reference ON prediction
+```
+
+and, before trusting either: run it on a second body that should differ. The static body returning 0.45 where
+trigger returns 1.32 is what makes 1.32 a measurement rather than an artifact of the fit.
+
+**The rule.** *State the measure beside the number, and check it answers the question asked.* A statistic that
+was computed because it was in the script is not evidence; "predicted spread / reference spread" was never
+anybody's decision, which is exactly why nobody defended it and it survived. Related: lesson 2 (both slopes near
+1 is unachievable at small r) — the same confusion, caught a fortnight earlier on the low side and not carried
+across to TIR.
+
+## 30. A sensitivity that does not cancel, and the two halves of a result that answer to it differently (2026-12-17)
+
+Earned raised it about its own body and project passed it on: an error in the **patient-side** insulin
+sensitivity is common-mode in an arm-versus-arm *difference*, which is the usual reason to set it aside, but it
+also sets how far an insulin-side edit moves glucose — so it does **not** cancel in a reference-on-prediction
+slope for a basal or ISF edit. Replay's patient sensitivity is the yardstick rule, not the person's own schedule,
+so the ΔTIR slope of +1.32 was conditional on a choice nobody had stated.
+
+Measured on the 127 held-out events, only `--patient-isf` differing, every arm refitted inside one person
+bootstrap with the difference taken per replicate:
+
+| Body sensitivity | slope | intercept | paired Δslope |
+|---|---|---|---|
+| ×0.75 | +1.59 [+1.15, +2.06] | +1.81 | +0.27 [+0.18, +0.38] |
+| calculated (default) | +1.32 [+0.95, +1.70] | +1.88 | — |
+| ×1.25 | +1.17 [+0.84, +1.51] | +1.94 | −0.15 [−0.20, −0.10] |
+| the person's own schedule | +1.11 [+0.81, +1.45] | +1.79 | −0.21 [−0.33, −0.09] |
+
+**The two halves of the same fit answer to the body differently, and that is the lesson.** The slope moves by 0.4
+across the range and is monotone in it; the **intercept does not move at all** (1.79–1.94, every paired
+difference inside ±0.1). A sensitivity analysis reported as one verdict for "the result" would have been wrong
+either way — "robust", hiding a slope that moves, or "conditional", retracting a constant that does not.
+**Report it per coefficient, not per result.**
+
+Two further readings worth keeping:
+
+- **The sign survives and the hypothesis test does not.** Every arm's slope is above 1, so no body in this range
+  makes replay overstate a TIR change; but the interval contains 1 only at the default and above, and at ×0.75 it
+  excludes it. "Not distinguishable from right-sized" is a statement about the yardstick body.
+- **Do not transport a sensitivity across populations.** The same two arms on the calibration people gave −0.09
+  and −0.13 where the held-out people give −0.15 and −0.21 — half again as large. Had I quoted the cheap
+  calibration number as the answer, as I was about to, it would have understated the dependence by a third.
+
+**One-line checks.** Paired, not side-by-side: refit every arm on the *same* bootstrap resample and difference
+per replicate, because two overlapping intervals hide a difference this size (every arm above overlaps the
+default heavily, and every paired difference clears zero). And confirm the paired test can return nothing: here
+the intercept differences came back containing zero on the same resamples where the slope differences cleared it.

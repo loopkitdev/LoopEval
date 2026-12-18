@@ -51,7 +51,29 @@ struct SimulateCommand: AsyncParsableCommand {
         let endDate = try parseISO8601Date(end)
         guard endDate > startDate else { throw ValidationError("--end must be after --start") }
         let interval = DateInterval(start: startDate, end: endDate)
-        let resolvedTz: TimeZone = localTimezone.flatMap { TimeZone(identifier: $0) } ?? .current
+        // ONE donor clock for the whole run. Three things read a local hour and, before 2026-12-17,
+        // each resolved it differently: the low-response curve's day/night split read
+        // therapy.json's `utcOffsetTimeline` and fell back to UTC with a provenance warning; the
+        // hourly multipliers (--candidate-needs-hourly, --candidate-isf-hourly) and the hazard
+        // form's `night` covariate read --local-timezone, which fell back to `TimeZone.current` --
+        // THE HOST MACHINE'S ZONE. Measured on i023 (America/Chicago) with
+        // `--candidate-needs-hourly` 1.3 over hours 0-5, the same command, same export, on three
+        // host zones: TIR 82.80 / 82.61 / 83.54, t<70 12.92 / 11.05 / 12.75 and t<54 4.36 / 2.69 /
+        // 4.74 -- the guard metric nearly doubling on nothing but which machine ran it, and the
+        // curve meanwhile reading UTC in all three, so one run held two different clocks. With the
+        // flag passed, all three host zones agree to the last printed digit.
+        // `scheduleTimeZoneIdentifier` has been in therapy.json since ETL v31 and is already
+        // decoded into `TherapySettings.scheduleTimeZone`; the engine installs it as the process
+        // default for oref's internal lookups (ClosedLoopSimulator, "Run in the USER's timezone").
+        // These two paths simply did not consult it. 206 of 206 ice_v33 donors carry it, 30
+        // distinct zones from America/Los_Angeles to Europe/Istanbul, so it resolves the pool that
+        // predates `utcOffsetTimeline` (v35) with no re-export and no flag.
+        let explicitTz = localTimezone.flatMap { TimeZone(identifier: $0) }
+        let exportTz = Self.donorScheduleTimeZone(dataDir: dataDir)
+        // Explicit beats the export: a caller passing the per-day modal zone from a pool's
+        // tz_daily.csv is being more specific than one identifier for the whole window.
+        let donorTz = explicitTz ?? exportTz
+        let resolvedTz: TimeZone = donorTz ?? .current
 
         // A Tidepool export ships its edited carbs' as-seen versions (carb_revisions.json,
         // ETL v25); replay them unless an overlay was given explicitly.
@@ -357,6 +379,17 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.basalRateMultiplier   *= needs
             candidateConfig.sensitivityMultiplier *= 1.0 / needs
             candidateConfig.carbRatioMultiplier   *= 1.0 / needs
+        }
+        if (candidateNeedsHourly != nil || candidateIsfHourly != nil), donorTz == nil {
+            throw ValidationError("""
+                per-local-hour multipliers need the donor's clock, and this run has none: \
+                therapy.json carries no scheduleTimeZoneIdentifier (ETL v31+) and no \
+                --local-timezone was given, so the hours would be read on the HOST machine's zone. \
+                That is not a conservative default and it is not even a fixed one: the same command \
+                on three host zones gave t<54 4.36 / 2.69 / 4.74 on one donor. Pass \
+                --local-timezone <zone> (a pool's tz_daily.csv gives each donor's own), or \
+                --local-timezone UTC to say deliberately that you mean UTC, or re-export at v31+.
+                """)
         }
         if let spec = candidateNeedsHourly {
             let csv = spec.hasPrefix("@")
@@ -784,6 +817,27 @@ struct SimulateCommand: AsyncParsableCommand {
             if var cv = m.curve, cv.utcOffsetTimeline == nil {
                 let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
                 if source != nil { cv.utcOffsetMin = offset; cv.utcOffsetTimeline = timeline; m.curve = cv }
+                else if cv.utcOffsetMin == 0 {
+                    throw ValidationError("""
+                        this --low-response-model carries a day/night curve with no clock of its own \
+                        (no utcOffsetTimeline, utcOffsetMin 0) and the run has no donor clock either \
+                        (no therapy.json utcOffsetTimeline or scheduleTimeZoneIdentifier, no \
+                        --local-timezone), so its night would be read in UTC. Pass --local-timezone \
+                        <zone>, or UTC to mean it, or write utcOffsetMin into the model.
+                        """)
+                }
+            }
+            // `night` in the hazard form is a 0/1 covariate on the donor's local hour, read through
+            // config.localTimezone (ClosedLoopSimulator, `cal.component(.hour, from: t) < 6`).
+            // Inert while beta[4] is 0, which both default bodies are, so this refuses only for a
+            // fitted model that actually uses it.
+            if m.beta.count > 4, m.beta[4] != 0, donorTz == nil {
+                throw ValidationError("""
+                    this --low-response-model has a non-zero night coefficient (beta[4] \
+                    \(m.beta[4])) and the run has no donor clock, so `night` would be read on the \
+                    HOST machine's zone and the same command would differ between machines. Pass \
+                    --local-timezone <zone>, or UTC to say you mean UTC.
+                    """)
             }
             lowResponse = m
             printStderr("Low-response model: \(path)\n")
@@ -802,9 +856,25 @@ struct SimulateCommand: AsyncParsableCommand {
             }
         } else if curveBody {
             let (offset, timeline, source) = Self.lowResponseUtcOffset(dataDir: dataDir, localTimezone: localTimezone, interval: interval)
+            // REFUSED, not warned. This was a provenance warning until 2026-12-17, and every curve
+            // run on a pre-v31 export printed it and carried on: UTC day/night looks exactly like
+            // local day/night in the output -- hours 0-23 either way, a plausible push profile
+            // either way -- so nothing downstream could tell. The curve's night (22:00-07:00) lands
+            // on the donor's mid-afternoon at a -7 offset, and it does NOT cancel between arms: on
+            // four ice_v33 donors the needs 1.10 - 0.90 difference moved 0.09-0.36 TIR and
+            // 0.10-0.15 t<70 between UTC and the donor's own zone, because the two arms' lows fall
+            // at different hours. That is the size of the candidate effects this bed adjudicates.
             if source == nil {
-                if exportProvenance == nil { exportProvenance = (version: nil, warnings: []) }
-                exportProvenance?.warnings.append("low-response curve: no donor UTC offset (no therapy.json utcOffsetTimeline, no --local-timezone); day/night read in UTC")
+                throw ValidationError("""
+                    --low-response curve splits day from night on the donor's local hour and this \
+                    run has no donor clock: therapy.json carries neither utcOffsetTimeline (ETL \
+                    v35) nor scheduleTimeZoneIdentifier (v31), and no --local-timezone was given. \
+                    Reading it in UTC applies the night curve to a different nine hours per donor \
+                    -- the cohort spans 20 hours of offset -- and the result looks identical to a \
+                    correct one. Pass --local-timezone <zone> (a pool's tz_daily.csv gives each \
+                    donor's own), or --local-timezone UTC to say deliberately that you mean UTC, \
+                    or re-export at v31+.
+                    """)
             }
             lowResponse = LowResponseModel.populationCurve(utcOffsetMin: offset, utcOffsetTimeline: timeline)
             bodyLowResponse = "curve"
@@ -1074,6 +1144,18 @@ struct SimulateCommand: AsyncParsableCommand {
     /// The donor's UTC offset for the low-response curve's day/night: the export's therapy.json utcOffsetTimeline,
     /// else --local-timezone (sampled daily over the window, so DST is followed), else nil (UTC). Never the host zone.
 
+    /// The donor's own clock as the export records it: `therapy.json`'s `scheduleTimeZoneIdentifier`
+    /// (ETL v31+, the pump's schedule zone). One identifier for the window, so it misses a
+    /// mid-window move -- for those, pass `--local-timezone` from the pool's `tz_daily.csv`, which
+    /// carries each UTC day's modal zone. Nothing here falls back to the host.
+    static func donorScheduleTimeZone(dataDir: String?) -> TimeZone? {
+        guard let dir = dataDir,
+              let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let id = j["scheduleTimeZoneIdentifier"] as? String else { return nil }
+        return TimeZone(identifier: id)
+    }
+
     static func lowResponseUtcOffset(dataDir: String?, localTimezone: String?, interval: DateInterval) -> (Double, [[Double]]?, String?) {
         if let dir = dataDir,
            let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
@@ -1097,6 +1179,18 @@ struct SimulateCommand: AsyncParsableCommand {
                 t = t.addingTimeInterval(3600)
             }
             return (rows.first?[1] ?? 0, rows, "--local-timezone \(id)")
+        }
+        // The export's own zone (v31+), expanded to an offset timeline so DST inside the window is
+        // honored rather than frozen at the first day's offset.
+        if let tz = donorScheduleTimeZone(dataDir: dataDir) {
+            var rows: [[Double]] = []
+            var t = interval.start.addingTimeInterval(-86400)
+            while t <= interval.end.addingTimeInterval(86400) {
+                let o = Double(tz.secondsFromGMT(for: t)) / 60
+                if rows.last?[1] != o { rows.append([t.timeIntervalSince1970, o]) }
+                t = t.addingTimeInterval(3600)
+            }
+            return (rows.first?[1] ?? 0, rows, "therapy.json scheduleTimeZoneIdentifier \(tz.identifier)")
         }
         return (0, nil, nil)
     }
