@@ -1186,26 +1186,6 @@ glucose, not the story of how it was measured. Therefore:
     which sounds alarming and threatens nothing, because a drift with no mean is already inside a
     bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
 
-69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
-    effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
-    Testing whether vendor filtering depressed the field's daytime roughness, the G7-minus-Libre-3
-    difference in the day/night rms ratio came out +0.084, +0.080, +0.142, **+0.274** at k = 5, 10,
-    15, 30 min, and only the last cleared zero. I reported that row as filtering confirmed at 30
-    min. **It is backwards**: filtering attenuates high-frequency content, so an instrument effect
-    must be LARGEST at k = 5 and fade with k, and at 30 min the rms is dominated by real
-    excursions rather than sensor roughness. The significant row was the artifactual one and the
-    null rows were the informative ones.
-    - **Write down which cell the mechanism predicts before reading the table**, because the
-      clearing interval attracts the reading on its own — additive's framing, and the reason this
-      is worth a lesson rather than a footnote: the instinct is to treat the one significant
-      result as the finding, and a monotone trend across scales is exactly the shape that says a
-      mechanism acting at one end is not what produced it.
-    - **And state what a null row licenses**: on a base of 1.3 the k = 5 to 15 intervals reach
-      +24% to +30% at their upper ends, so they are consistent with zero AND with an effect
-      larger than the 19% they were meant to bound. "Not materially depressing" was never
-      available from them. A null that cannot exclude the effect under test is not a bound,
-      and reporting its point estimate as reassurance is [[lesson 65]] in a new costume.
-
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
@@ -1342,3 +1322,62 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
       effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
       Report the **signed** median with a sign test beside it, never an absolute threshold.
+
+69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
+    effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
+    Testing whether vendor filtering depressed the field's daytime roughness, the G7-minus-Libre-3
+    difference in the day/night rms ratio came out +0.084, +0.080, +0.142, **+0.274** at k = 5, 10,
+    15, 30 min, and only the last cleared zero. I reported that row as filtering confirmed at 30
+    min. **It is backwards**: filtering attenuates high-frequency content, so an instrument effect
+    must be LARGEST at k = 5 and fade with k, and at 30 min the rms is dominated by real
+    excursions rather than sensor roughness. The significant row was the artifactual one and the
+    null rows were the informative ones.
+    - **Write down which cell the mechanism predicts before reading the table**, because the
+      clearing interval attracts the reading on its own — additive's framing, and the reason this
+      is worth a lesson rather than a footnote: the instinct is to treat the one significant
+      result as the finding, and a monotone trend across scales is exactly the shape that says a
+      mechanism acting at one end is not what produced it.
+    - **And state what a null row licenses**: on a base of 1.3 the k = 5 to 15 intervals reach
+      +24% to +30% at their upper ends, so they are consistent with zero AND with an effect
+      larger than the 19% they were meant to bound. "Not materially depressing" was never
+      available from them. A null that cannot exclude the effect under test is not a bound,
+      and reporting its point estimate as reassurance is [[lesson 65]] in a new costume.
+
+
+70. **A correlation with a plausible mechanism attached is still only a correlation, and I circulated the
+    mechanism as a finding** (2026-12-18, with ice and additive). Across 57 field Dexcom G7 donors the rate of
+    large glucose increments correlates with time spent at the CGM clamps at Spearman **+0.673**, and I told
+    ice that a sensor coming off a rail produces a large step by construction. They built on it — their own
+    +0.559 replication and a quantitative account of a cross-sample divergence — before I tested the mechanism
+    itself. **It fails from both directions**: of 1,987 steps at |Δ| ≥ 40, **0.7%** have an endpoint at a rail
+    (3.7% within 20 of one); and of 1,356 rail exits, **5 — 0.4% — produce a step that large**, so exits
+    account for 0.3% of them. A sensor leaves a rail gradually (401 → 395 → 380), so the exit step is
+    ordinary-sized; and 73% of rail-touching steps report exactly 0, because a pinned sensor reports no
+    increment at all. **Time at a rail produces zeros; only entry and exit produce steps, and they are small.**
+    The correlation is real, replicated, and entirely the glycemic-control confound ice measured as a monotone
+    gradient across four TIR bands (≥20 rate 11.30 → 4.23, rail exposure 1.039% → 0.036%).
+    - **The ceiling was never the constraint, which is the part a count would have hidden.** Had every rail
+      exit produced a large step it would have covered 68% of them — so the mechanism was *capable* of
+      explaining the association on volume grounds, and only the event-level test distinguishes "could
+      account for it" from "does". Checking that the numbers are the right size is not checking the mechanism.
+    - **What distinguished the one claim that survived the day was not whose data it was.** ice drew the right
+      self-criticism from having relayed other people's aggregates and computed the good result themselves —
+      but mine was computed on data I own and was wrong. The difference is that their carb-context test had a
+      **prediction an artifact could not make** (a large rise preferring the hour after a carb entry: 25.0%
+      against an own-baseline 11.4%, +0.144 median per-donor lift, 66 of 84 donors, p 6.5e-12). Ownership is
+      not the discriminator; a prediction the rival explanation cannot share is. Note they bound it correctly
+      as a **floor on the meal-driven fraction**, since absence of a carb entry is weak evidence of absence of
+      a meal.
+    - **And the negatives are what the population is now known by, which is worth more than the retraction.**
+      Not rails (0.7%, 0.4%), not transient spikes — **the next step reverses sign in 5.2%**, median
+      next/this ratio **+0.51**, so 94.8% are sustained — and none of compression, clamp, alternating or
+      post-gap fires on them at all (0.0000 on all four against baselines of 0.0006–0.0066). 60.3% are rises,
+      from a median glucose of 194. **The weight of the evidence is real excursions**, which inverts the
+      premise I had accepted from additive — that real glucose cannot move 40 mg/dL in five minutes, so a
+      field tail must be artifact. Their twins' tail is 94% body, measured; mine is of unknown composition,
+      and the honest sentence names the asymmetry rather than resolving it.
+    - **One magnitude to carry: 0.158% of increments hold 22.5% of the field's excess kurtosis** (3.208 →
+      2.487 when every run is split at each |Δ| ≥ 40; increment SD moves only 7.684 → 7.593, `sigma_meas`
+      +3.7%). So a kurtosis comparison between two streams is a comparison of a few hundred events per side,
+      not of a distributional shape — the same conditioning as a threshold statistic, carried implicitly.
+      Say what the events in each tail are, or do not quote the ratio.
