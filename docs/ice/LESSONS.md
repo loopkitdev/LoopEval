@@ -5998,3 +5998,67 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     it. The resulting attenuation is small - per-event run-to-run SD median 2.42, standard error of the posted mean
     0.625, **reliability 0.964, slope correction 1.037** - against additive's 0.71 and 1.41 on the same measure, which
     is the argument for averaging runs rather than for correcting afterwards.
+
+312. **The measurement I had registered as the next step cannot come out otherwise, found by reading the plant before
+    running it (2026-12-17).** The step after LESSONS 307's registration was to compare the plant's mean generated
+    disturbance in windows at least 2 h from any glucose crossing, with and without the low-response kernel term, to
+    test whether my fit depresses the between-response baseline the way earned reported theirs does. **It is an
+    identity.** `calibrate_low_kernel.py` fits the kernel post hoc as field-minus-generated total ICE over the 3 h
+    after a crossing and writes it into the checkpoint; the network is never retrained with it, and `plant_v3.py:759`
+    adds `low_kernel[i]` to `bgice` only while `i < len(low_kernel)`, i.e. inside 3 h of an entry below 70. **Away from
+    a crossing the term contributes exactly zero by construction**, so turning it off cannot move the baseline and the
+    comparison answers nothing - the "a predicted outcome has to be capable of coming out otherwise" clause, and I
+    wrote the registration four days after citing that clause at someone else.
+
+    **The mechanism I borrowed from earned does not exist in my body, which is why the test came out hollow.** Theirs
+    is a *brake* - a restoring force acting on glucose, which can depress the level between responses. Mine is an
+    *additive* kernel that only ever adds. So "does the fix depress the baseline" is the wrong question to carry over;
+    the risk in an additive fit runs the other way. If the network, trained on field ICE that contains real low
+    responses, has already learned part of the average response into its background, then the kernel adds the fitted
+    remainder on top, the total after a crossing matches by construction, and the background carries a share of
+    response **away** from crossings, where it should not be - raising the baseline rather than lowering it.
+
+    **Registered in its place, before running, and it can come out either way: away from lows, is the generated
+    disturbance above or below the field's measured ICE on the same steps?** Per person, mean ICE field against arm,
+    restricted to steps more than 3 h after any crossing below 70 so no kernel term is active on either side, on the
+    shared clean mask. **Above** means the fit has smeared the low response into the background and a restoring force
+    added on top would be correcting a level fault whose cause is an excess, not a deficit. **Below** means the
+    baseline is genuinely short and the glucose-effectiveness arm of LESSONS 303/306/307 is aimed at the right thing.
+    **Equal within the person-to-person spread** leaves that arm's registration standing untouched. No new run: the
+    arm logs already carry `bgice` and the field steps are on disk.
+
+313. **Away from lows the generated disturbance is BELOW the field's, and it splits about evenly between meals and
+    background - which is the registered answer from LESSONS 312, and it puts the glucose-effectiveness arm the wrong
+    way round (2026-12-17).** Mean total ICE per person, mg/dL/h, on steps more than 3 h after any crossing below 70 so
+    no kernel term is active on either side, shared clean mask, 260 people:
+
+    | arm | generated total | = background | + meal pulses | field total | generated - field |
+    |---|---|---|---|---|---|
+    | field background substituted | +62.77 | +31.25 | +31.50 | +65.69 | **-2.92 [-4.20, -1.64]** |
+    | model's own background | +60.28 | +28.80 | +31.47 | +65.58 | **-5.29 [-6.24, -4.35]** |
+
+    Paired on the 259 people both arms cover, the decomposition is clean because the two arms share one generated meal
+    stream (+31.41 against +31.46, which is the construction check rather than a result):
+
+    - **The arm handed the field's own measured background is still 2.9 short**, and its background equals the field's
+      by construction wherever the substitution covers, so that shortfall is **meals**: generated pulses +31.50 against
+      an implied field meal contribution of +34.44.
+    - **The model's own background is a further 2.53 below the field-substituted one** (SE 0.390).
+
+    So the deficit is roughly half meals and half background, and neither is near the per-person spread (SD 7.8-10.5),
+    which is why 23-42% of people still sit above the field while the mean is 4-11 standard errors below it. **Report
+    both: the pooled mean is clearly short, a single person's sign is not predictable from it.**
+
+    **The consequence for the registered arm, found by reading the knob rather than running it.** `plant_v3.py:767`
+    computes `ge = 60.0 * ge_sg * bg` and subtracts it, so the term is a **pure drag proportional to glucose with no
+    basal set point** - its rest point is 0 mg/dL. Raising it can only take disturbance *away*, from a disturbance
+    already 2.5-5.3 mg/dL/h short, so on the quantity measured above the knob moves the wrong way and cannot produce
+    the registered outcome (a steeper band gradient *and* a higher mean together). **Glucose effectiveness as the
+    literature defines it is `SG * (G - G_basal)`**, which adds below the basal level and subtracts above it; that is
+    the form the registration assumes and the plant does not implement. `ge_sg` is 0.0 in the mu recipe, so nothing
+    has ever exercised it.
+
+    **So the arm is not ready to run and the next step is the set-point form**, with `G_basal` named and evidenced
+    rather than fitted (no mystery terms), re-registered against the LESSONS 307 split once the knob does what its
+    name says. The registration in 303/306/307 is unchanged in substance - the mechanism it names is still a
+    level-dependent restoring force - but it cannot be tested through `PLANT_GE_SG` as that knob currently stands.
