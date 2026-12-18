@@ -598,7 +598,37 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   toward zero** (eda, 2026-12-18): a test that shrinks the pair difference and finds it still separates at a
   fraction of its size **cannot fail**, because scaling shrinks the spread proportionally, and it reads as a
   strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
-  a method. **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
+  a method. **Inject only against a null, and state the grid** (eda, 2026-12-18, found while running the method above
+  across all 28 pairs): every one of the 24 pairs that already separated returned the **smallest offset on the
+  grid**, because adding an offset to an already-separated difference keeps it separated — so there too the check
+  cannot fail, and it returns the grid rather than a property of the data. **The interval and the floor are two
+  instruments**: the interval says whether this difference is distinguishable, the floor says how large a
+  difference would have had to be to show up **had there been none**. Running the floor on a separated pair reads
+  as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
+  measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
+  above: it *is* injection, applied where it does not apply.
+  **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
+  on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
+  names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
+  invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
+  by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
+  asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **Two columns of the same table can be different estimands, and then an ordering from one must not be read
+  onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
+  quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
+  because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
+  different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
+  shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
+  is a change of units in the **dispersions**, not the removal of a component**. Say *dispersions*: the
+  estimates are **not** rescaled — they reverse sign on one pair here — and "a change of units" read literally
+  says the orderings must agree and the coarser column is merely the noisier view, which is the back-reading this
+  clause forbids (algo, 2026-12-18). **The two columns' dispersions scale near-uniformly while their estimates do
+  not**, and that pairing is the whole reason the rule is needed. — here the two columns' spreads stood in a ratio of
+  median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
+  with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
+  **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
+  cannot reverse an order, a different question can.
+  **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
   floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
   the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
   remembering this clause** (algo, 2026-12-18, after both of us quoted a pair's floor as a column's within an
