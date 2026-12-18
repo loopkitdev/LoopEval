@@ -613,6 +613,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **Two columns of the same table can be different estimands, and then an ordering from one must not be read
+  onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
+  quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
+  because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
+  different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
+  shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
+  is a change of units, not the removal of a component** — here the two columns' spreads stood in a ratio of
+  median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
+  with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
+  **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
+  cannot reverse an order, a different question can.
   **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
   floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
   the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
