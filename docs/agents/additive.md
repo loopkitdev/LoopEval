@@ -144,9 +144,9 @@ episodes). Read any run's configuration from its own `cohort.json`, never from p
   (spread = sigma / sqrt(2 lam), L 678), so a force cut buys response with dispersion.
 - **TDD** +3.4 U/day (+1.4 to 1.7 paired, L 598), the only robust outcome bias; no body parameter reaches it (L 605).
 - **Per-person level compression** ~0.72 (held-out, L 752); every level mechanism tried buys level with t70 (L 754–758).
-- **Short-scale motion**: true glucose ~19% too smooth by day at 5–15 min (a CONSTANT sensor term excluded, two sensor
-  components unresolved — L 648, not "sensor exonerated"), while the REPORTED stream is rougher than the field at
-  increment scale, kurtosis worst (L 837); post-entry fall rate 0.74 (L 703, 707); no adoptable mechanism (L 713).
+- **Short-scale motion is too smooth on BOTH sides, with heavy tails the exception**: true glucose ~19% too smooth by
+  day at 5–15 min (a CONSTANT sensor term excluded, two unresolved — L 648, not "sensor exonerated"); sensor-matched,
+  the reported stream is 20% too smooth in its increments carrying 2x the excess kurtosis (L 837); fall rate 0.74 (L 703).
 - **Meal tail** short (`meal_d3h` ~33 against 38); only `ge_order` 3 closes it, at a TIR and guard cost (L 617, 696).
 - **Night lows** too spread across people (L 684, 685); **6–8 MET band** shallow, needs data we lack (L 631, 688).
 - **Per-edit ranking** is the worst of three tools (L 824, 825). **Absolute t<54** is soft: rank on deltas.

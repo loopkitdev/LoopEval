@@ -11074,10 +11074,12 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **snapshots** the script at submit time, so editing the run-dir copy afterwards changes nothing: re-submit, and
      verify the queued copy under `jobq/pending/`, not the one you edited.
 
-837. **At INCREMENT scale the twins' reported stream is ROUGHER than the field, not smoother, and the sensor error
-   carries a smooth dynamic component that neither white nor AR(1) noise describes — so the roughness the ICE
-   labeller sees is more sensor and less glucose than the field's, which is the mixture its floor is a percentile
-   of.** Measured 2026-12-18 on 60 people of `runs/2026-10-26-additive-pulse/mA` (an October tree, NOT the clean
+837. **CORRECTED the same day, twice — read the correction block at the end of this entry before any number in it.
+   What stands: at INCREMENT scale the twins' stream is ~20% TOO SMOOTH against a SENSOR-MATCHED field group while
+   carrying TWICE the excess kurtosis, so it is quieter than the field most of the time and jumpier occasionally;
+   and the sensor error carries a smooth dynamic component that neither white nor AR(1) noise describes.** The
+   original claim here — "rougher than the field, more sensor and less glucose" — was measured against a field
+   MIXTURE whose sensor composition is nearly the opposite of ours, and it reverses under matching.** Measured 2026-12-18 on 60 people of `runs/2026-10-26-additive-pulse/mA` (an October tree, NOT the clean
    configuration — re-measure on the labeller arms), raw samples at the stream's own 5-min cadence, contiguous runs
    split on any gap, no interpolated grid, using `traits._hurst_and_noise` and `traits._acf` so the method is eda's.
    Field targets are eda's, 159 people off `wholerecord.csv`.
@@ -11127,3 +11129,45 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **our model's own error, not a sensor's**. We can decompose and our object is synthetic; the field cannot be
      decomposed and its object is real. "Measurable" is construction fidelity, not realism, and alone it reads as a
      ranking in our favor, which is the opposite of what the pair says.
+
+   - **CORRECTION 1 (same day, the four statistics re-measured on the CLEAN arms, 448 people, 4 draws).** The
+     October-arm numbers above are superseded for the labeller work: increment SD **6.21**, sigma **1.30**, excess
+     kurtosis **5.59**, `acf_zero_min` **65 min**. Closer to the field mixture on the first two, worse on the other two.
+   - **CORRECTION 2, which REVERSES the headline: the comparison was mixture against mixture, and the two mixtures are
+     nearly opposite.** Ours is Dexcom G7 353 / G6 81 / Libre 3 14 (79% G7); eda's modelling cohort is 87 Libre 3 /
+     50 G7 / 14 G6 / 6 unlabelled / 2 Libre-Abbott (and their lesson's "38/13/3/8" is the stale 60-donor era). Field
+     roughness runs G7 > G6 > Libre-via-twiist, so ours sits at the rough end of that ordering and theirs at the
+     smooth end. **Matched G7 against G7** (ours n 353, theirs n 50):
+
+     | statistic | ours | field G7 | ratio |
+     |---|---|---|---|
+     | SD of the 5-min increment | 6.17 | 7.67 | **0.80** |
+     | implied sigma | 1.27 | 1.54 | **0.82** |
+     | excess kurtosis | 4.90 | 2.44 | **2.01** |
+
+     So sensor-matched the stream is **20% too smooth** on the increment SD and **18% too low** on sigma, not 5% too
+     rough; the +5% against the mixture was composition and more than all of it. **"Too much sensor and too little
+     glucose at increment scale" is RETRACTED** — matched, both components are low, and the simpler statement agrees
+     with L 648 instead of sitting awkwardly beside it. The kurtosis survives at **+101%** instead of +143% (p90 14.45
+     against 3.30): it shrinks by a third under matching and still doubles, so the heavy tails are not composition.
+   - **The reversal makes the tails a SHARPER finding.** A stream 20% too smooth in its ordinary increments with twice
+     the excess kurtosis is quieter than the field most of the time and jumpier occasionally. For a floor that is a
+     rolling percentile of smoothed ICE those pull opposite ways — the quiet majority lowers the floor, the rare jumps
+     cross it — so which dominates is not predictable from either number and has to be measured.
+   - **The crossing is WITHDRAWN on these arms, and the configuration argument is the one that stands alone**: the
+     clean configuration disables grazing and the behavioral low-side defense, which removes real glucose motion and
+     pushes a crossing later BY CONSTRUCTION, whatever the noise does. The sign-table reason is secondary (positive in
+     25% of people at lag 11, and a 65-min crossing is lag 13, past where the sign is determined). All four numbers
+     are the CLEAN configuration's, not the reference's — state it per row, since it bites very differently by row.
+   - **Our family split does not reproduce the field's family ordering**: ours is Libre 3 roughest (inc SD 6.93, n 14)
+     and G7 smoothest (6.17), the field's is the reverse. Most likely the absence of an upload path, not a wrong
+     sensor — eda's Libre is Libre-via-twiist in 86 of 87 people and sigma is a property of the REPORTED stream — but
+     n 14 cannot settle it.
+   - **Caveat on every matched row: in eda's cohort family IS pump** (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87,
+     G6 Omnipod 13 of 14), so a family-matched comparison is instrument-matched only to the extent that
+     increment-scale roughness is sensor-dominated — which rests on the recorded-and-unverified switcher result.
+     Better posed than mixture against mixture; not clean.
+   - **The method lesson of the reversal, which is the one to keep.** A composition difference that reverses a sign is
+     not a caveat on a finding, it IS the finding — and the version of the claim that sat awkwardly beside an existing
+     measurement (L 648's body deficit) was the wrong one, while the corrected version agrees with it. Discomfort
+     between a new result and an old one is a reason to check the new one's population, not to reconcile them in prose.
