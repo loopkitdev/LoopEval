@@ -11548,6 +11548,22 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      L 827's best-case +30 RMSE of 21.2, **nearly half of the irreducible short-horizon error is measurement noise in
      the target, not forecast error.** A latent-BG estimate would let forecasts be scored against the quantity they
      are about.
+   - **AND THE MASS-BALANCE ANCHOR IS WEAK ON THE INFLOW SIDE: an estimator sees ~15% of the glucose entering the
+     system as a declared input.** Measured on 224 all-on people (normal announcing): true carb appearance median
+     **3,569 g** over the window against **1,280 g entered** — **coverage 0.322** (p10 0.034, p90 0.739), with only
+     **8%** of people entering >= 80% of what appeared and 2% entering nothing. Carbs are **47.8%** of total glucose
+     inflow and **EGP, the other half, is never entered at all.** So 0.322 x 0.478 ~ **15% declared, ~85% hidden**.
+     Insulin is the one input known exactly (it is the pump record).
+     [Caveat: declared grams and modelled appearance are not exactly commensurable — bioavailability is applied per
+     meal — but that would make true appearance SMALLER than entered, so the 3.1x gap is real under-declaration.]
+   - **Taken together the two results bound the deliverable**: filtering the trace buys <= 9%, and the mass balance
+     cannot be closed from declared inputs, with the inferable inflow terms at held-out R^2 0.49 (meal appearance) and
+     0.20 (EGP). **So the honest product of purpose 2 is an uncertainty BAND, not a point estimate** — which is what
+     "a probabilistic sense" asked for, and it is the only defensible output rather than a nicety.
+   - **The decisive open question, and the next test**: the sensor bias is slow and physiology is slow, so **can they
+     be separated at all?** Exactly-known insulin is the one lever that could do it, since it enters the balance with
+     no uncertainty. If they are not separable, a true-BG estimate is capped near the CGM itself, and that cap is
+     measurable here against `truth.bg` where no field study could measure it.
    - **Transfer caveat**: this is the MODEL's sensor. Its error is smooth because our increment ACF is +0.41 at lag 1
      (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
      unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
