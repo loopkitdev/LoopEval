@@ -6418,6 +6418,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     chosen cap with this table beside it, never as removing the physiologically impossible.
     The check that would have caught it: `grep -n "df\[df.clean\]" stats.py` beside
     `grep -n "^EXCLUDE" extract.py` — one line each, and they answer what the labeller never sees.
+    **0.34% does not mean the threshold sits in a flat region — the cost is superlinear in how far
+    it comes in, and the natural reading of the A/B is wrong.** eda placed the removed events: on
+    field G7, 1,709 interior ≥40 steps sit at a median glucose of 195 with 77% above 140 and 58%
+    above 180, 45% already risen ≥30 over the preceding hour, and **92% have another ≥20 step within
+    ±15 min — only 8% are isolated**. So each removal punches a hole *inside* an above-floor run
+    rather than clipping its edge, which is the truncation mechanism 323 predicted; it does not bite
+    here only because there are 14 of them per record. Bring the threshold to 4 mg/dL/min and the
+    count rises 30–60× (0.121 → 4.08 steps/day here, 8.08 in eda's sample) while the clustering means
+    the removals **fragment runs rather than thinning them**, so the 31.5%-of-appearance figure at
+    that threshold understates the damage — it counts meals touched, not runs split. Placement and
+    count are both needed: count alone would not license the cut at a larger count, and placement
+    alone predicted a truncation that did not happen.
 
 323. **A threshold's cost is not interpolable from a threshold twice as close in, and I predicted
     one from the other.** I measured that 24.2% of labelled field meals, carrying **31.5%** of
