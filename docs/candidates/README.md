@@ -3859,8 +3859,9 @@ unannounced rises (excess 1.2) and daytime drift (1.4, which C45's quiet-period 
 - **Replay limit:** the person's own meal bolus is replayed as delivered, so in the central case the candidate can only
   change the automatic insulin after the entry. A bigger meal bolus at a high start needs the user-scaled replay
   (`--candidate-manual-bolus-from-recommendation`) and is a separate arm.
-- **Guard:** full announcers lose 3.5 points to lows, a large context for them (not a rank — that column's pairwise
-  resolution is 0.5 points, so ordering within a few tenths is not supported; eda, `33e8e579`). Report t<70 and the newly-over-4 % share by
+- **Guard:** full announcers lose 3.5 points to lows, a large context for them (not a rank — that table's resolution is
+  measured **per pair of contexts and per column**, so read eda's handoff before ordering anything from it rather than
+  comparing point estimates). Report t<70 and the newly-over-4 % share by
   announcing group; nothing here may trade t<70 for TIR in that group.
 - **REJECTED (job 592, 2026-12-06; 1,023 donors, entries replayed, weight_cal, engine 66acfa02).** The gate: an entry at
   least 60 min into a stretch above 180 with a 15-min trend above −0.5 (`--candidate-entry-high-min 60`). The backdate (C48c,
