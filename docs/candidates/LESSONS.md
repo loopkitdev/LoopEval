@@ -148,3 +148,30 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
    **Four harmless instances is a habit to fix, not a project rule** — project declined to promote it, and the right
    bar is that it earns a clause the first time it moves a conclusion. Recorded here because the next one will look
    exactly like these four: right in type, right in magnitude, and about a smaller set than the sentence says.
+
+10. **A near-zero average can be two real effects of opposite sign, and the pooling hides both.** Three instances in
+    one day, from three roles, all of which would have deleted a candidate class or a finding if left pooled:
+    - **Pre-period floors (frontier, this file's own instance).** `phases2.py` applies a baseline floor and a
+      post-period floor to the same paired set. The baseline floor removes the **earliest** adopters, the post-period
+      floor the **latest** — a short post-period means adopting near the data cutoff. Read as one group of six
+      exclusions the median lag to adoption is 11.0 days; split, the baseline floor's own is **8.5** on four people.
+      Pooling understated the effect and overstated its n at the same time.
+    - **An hourly dose schedule (research).** Averaged over the day, an optimized schedule looked worth about nothing.
+      Resolved by local hour, the evening shape earns up to **−0.81 TIR an hour** and the overnight shape loses
+      **+0.17 to +0.31**. The whole-day near-zero was those two cancelling, diluted further by the 15 % of people
+      carrying no shape at all. The pooled version had already been written up as "an optimized day schedule is worth
+      nothing" — a result that silently removes a whole class of candidate from consideration.
+    - **The low-response term (frontier).** At equal needs the slow-RC arm's t<70 equals current Loop's in the central
+      case and slightly exceeds it in two others, so the arm's *placed* low-side advantage is the dial's doing and not
+      the mechanism's. The headline delta pooled the two.
+
+    **The tell is cheap and it is not the confidence interval** (an interval around a cancelled mean is narrow and
+    honest): research's version is **a mean that is large while the per-person medians sit at exactly 0.000**, and the
+    general form is that **a null and a cancellation look identical in the aggregate and different in every
+    disaggregation you try.** So when a pooled result comes out near zero on a quantity you had a mechanism for,
+    disaggregate on the axis the mechanism names — hour, direction of selection, dial setting — *before* writing the
+    null down. A null is a finding and deserves the same split a positive would get.
+
+    **The asymmetry that makes this worth a clause rather than a habit:** a cancelled positive publishes as "no
+    effect" and nobody asks again, because a null closes a question. Every other error in this file makes some
+    statement false and invites disagreement; this one removes the question.

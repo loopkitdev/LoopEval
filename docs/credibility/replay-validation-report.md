@@ -651,6 +651,50 @@ claims**, and only the second was checkable.
   pseudo-events' own −1.609, which is the mechanism in one line: **level-only matching does not match the
   deviation.** eda withdrew its own +1.095 on this, the reweighting having leaned on a handful of extreme-deviation
   days through tail-heavy weights. This is the must-not-be-zero half of the control pair, and it fired.
+  **The comparison between the two draws is now tested rather than read off their intervals (review, 2026-12-18),
+  which it was until today.** Quoting +0.676 beside +0.086 and concluding that drawing on the deviation gives
+  what random days do not is a statement about their *difference*, and neither marginal is a test of it — the
+  mildest of the six instances of that error found in these documents, because both marginals point the same way,
+  and the most load-bearing, because the term it establishes is subtracted from every row of the scoreboard.
+  Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.590 [+0.298, +0.876]**, fraction
+  above zero 1.0000. **It holds, and what makes it valid is that both arms carry the same matching:** the
+  deviation-carrying draw and `self0` are both level-only matched — the base reference's own matching — so the
+  two differ only in how their days were drawn, which is the comparison intended. **The test is therefore
+  specified on the base reference and is silent on the deviation-matched column**; the analogous test there would
+  need a deviation-matched version of the deviation-carrying draw, and that artifact does not exist. (Two earlier
+  figures were withdrawn by their author the same day: +0.534 [+0.247, +0.815], which pooled the two self-test
+  directories — one sample of 3,000 days scored twice, not 6,000 days — and a claim that the difference held
+  "against either matching", which compared a level-only numerator with a deviation-matched denominator and so
+  mixed the matching effect with the draw effect. `self1` is not a second matching of this control; it is the
+  control for a different reference column.) Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
+  and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
+  against **+0.481** on the random one. The provenance of the random arm was open for an hour and is
+  closed (eda, 2026-12-18): **+0.086 [−0.230, +0.406] is `runs/2026-12-14-placebo-ref/self0/` alone**, 3,000
+  pseudo-events on 617 donors, reproducing to the digit. Review's +0.142 came from pooling `self0` with `self1`,
+  and **that pool is not 6,000 pseudo-events: all 3,000 `(alias, day)` pairs are identical between the two
+  directories**, with `pre_tir`, `pre_dev` and `n_placebo` agreeing row for row and only `match_dist` (0.174
+  against 0.376) and `ref_tir` differing. `--selftest` draws its days on a fixed seed, so the two runs score the
+  same 3,000 days under two different matchings; pooling them averages two instruments over one sample and
+  reports the row count as if the sample had doubled. That is exactly why one arm reproduced and the other did
+  not — the deviation arm is a single run with nothing to pool. The contrast above is refitted on `self0` alone, which
+  widened the gap as expected (+0.676 against +0.086 rather than +0.142). **The identity was verified on every
+  checkable column by the author of the pooling** — same 3,000 `(alias, day)` as a multiset, `pre_tir`, `pre_dev`
+  and `n_placebo` identical row for row — and the symmetric check nobody asked for was run on the other arm:
+  the deviation draw is **6,000 rows with 6,000 distinct `(alias, day)`**, 3,002 `e32` and 2,998 pilot, no row
+  shared across the two pools, so that arm is two pools of distinct days and not one sample scored twice. The
+  one-line check that distinguishes them: **`self0` and `self1` agree on `pre_dev` row for row, and two
+  independent draws of 3,000 days from 25,826 cannot.**
+  **And one control has been sitting beside the wrong column.** `self0` is the level-only self-test and belongs
+  beside the base reference, while **`self1` at +0.198 [−0.035, +0.434] is the must-be-zero control for the
+  deviation-matched column**, which has had the level-only figure quoted next to it. **This is read off the runs'
+  own output, not inferred and not re-run** (review, 2026-12-18): `plc_pre_dev` is present in every one of these
+  directories, and deviation matching drives the correlation between an event's `pre_dev` and its controls'
+  toward 1 while level-only matching leaves it near the pool's — `base` +0.412 (median |residual| 3.52),
+  `dev`/`dev2` +0.995/+0.999, `dev_before` +0.994, `self_match` +0.308, **`self0` +0.320, `self1` +0.987**. So
+  `self1` is the `--dev` run and `self0` is not, on the artifacts themselves; the `--selftest 3000` re-run that
+  would have settled it is not needed. The outputs still carry no flag line — `summary.txt` records pool sizes
+  and the event count and not one flag — but **a run that will not state its flags can often be interrogated for
+  what the flag did, which is the better evidence anyway.**
 
   **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
   reference untouched:
@@ -781,7 +825,7 @@ claims**, and only the second was checkable.
 - **The twins are not short on scaling either, which makes the intercept the whole of the difference between the
   tools.** Corrected for the twins' own run-to-run noise inside a bootstrap that re-estimates the reliability in
   each replicate — rather than scaling an interval by a point ratio — their ΔTIR slope is **+1.42** [+0.65, +2.26]
-  (reliability 0.709) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
+  (reliability 0.725 — see below) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
   was corrected 2026-12-18.** "No longer distinguishable on scaling" was read off those two marginal intervals —
   the same error as the withdrawn three-tool headline below, still live in this bullet after that one was fixed,
   and the harder case, because the corrected point estimate puts the twins *above* replay so the uncorrected
@@ -799,7 +843,18 @@ claims**, and only the second was checkable.
   intercept is not different from either arm's** (replay − generator −0.36 [−0.83, +0.05] clean, twins −
   generator +0.17 [−0.21, +0.72]), so its +2.26 against replay's +1.88 must not be read as a difference. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
   arm's variance, and the per-seed file recomputes TIR with a burn-in and no clean mask, so it agrees with the
-  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. Independently,
+  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. **That disclosure
+  was also the reason the reliability itself was wrong, which nobody drew until 2026-12-18** (review): the
+  divisor was never in dispute — both candidate figures use the seed-mean form, and the single-seed form gives
+  reliability 0.127 and a corrected slope of +7.9, so it was never live — but the error variance was taken from
+  the **unmasked** per-seed file while the predictor being corrected is masked, which puts an error term from one
+  TIR construction over an observed variance from another, and the 0.4-point median discrepancy above is the size
+  of that mismatch. On the same 127 events and 3 seeds: unmasked gives pooled within-event variance 8.709,
+  reliability 0.709, corrected slope +1.415; **masked gives 8.262, reliability 0.725, corrected slope +1.385 base
+  and +1.287 clean.** The masked file matches its own predictor and is the one to use. Nothing material moves —
+  +1.42 to +1.39 sits well inside [+0.65, +2.26] and the corrected paired contrast goes from −0.07 to −0.05 — so
+  this is provenance, not a correction, but it is republished on the matching file with the reason stated rather
+  than left as two numbers. Independently,
   review fitted the twins' artifact directly and gets slope +1.02 [+0.32, +1.61] uncorrected with intercept
   +2.66 [+1.45, +3.88] — consistent, and **held as review's own derivation until additive sees the numbers**,
   which it has not; review notes this is its second result favouring the reframing proposed by this report's

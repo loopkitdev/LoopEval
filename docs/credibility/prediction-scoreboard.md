@@ -15,7 +15,18 @@ People edit when they are temporarily below their own level, and the placebo mat
 not on that deviation — so regression toward a person's own mean lands in the field arm alone. Demonstrated, not
 inferred: 6,000 settings-free pseudo-events drawn to carry the edits' own deviation distribution return +0.68
 through the identical machinery, against +0.086 [−0.248, +0.410] on randomly drawn days, **with no edit in
-either**. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
+either**. **The comparison between those two draws is tested, not read off the two intervals** (review,
+2026-12-18): as a difference in one bootstrap over donors, taken per replicate, **+0.590 [+0.298, +0.876]**,
+fraction above zero 1.0000 — valid because both arms carry the base reference's own level-only
+matching and differ only in how their days were drawn, and therefore specified on the base reference and silent
+on the deviation-matched column — and the mechanism sits beside it, pre-window deviation −1.609 on the
+deviation-carrying draw against +0.481 on the random one. The random arm is `self0` alone (3,000 pseudo-events, 617
+donors); review's +0.142 came from pooling it with `self1`, which scores **the same 3,000 days under a second
+matching** rather than 3,000 more days, so the pool averages two instruments over one sample. The contrast is to
+be refitted on `self0`, which widens the gap. Separately, **`self1` (+0.198 [−0.035, +0.434]) is the must-be-zero
+control for the deviation-matched column** and the level-only figure has been quoted beside both — attribution read
+off the runs' own `plc_pre_dev` column (`self1` +0.987 against `self0` +0.320), not inferred and not re-run,
+though the directories still carry no flag line. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
 rather than matched away, because deviation matching removes about 1.03 points — more than the demonstrated term —
 and the excess cannot be identified. **Subtract it from any reference mean before reading a bias or a constant;
 it does not affect correlations or slopes except through the reference mean.**

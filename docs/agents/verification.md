@@ -593,7 +593,87 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   a pair with 105 shared events that cannot resolve +0.3 and a pair with 40 that can are not the same situation.
   So a contrast reporting no difference carries a **detection check** the way one reporting a zero carries a
   positive control — inject a synthetic predictor with a known slope offset into that pair, on its own events and
-  people, and report the smallest offset it recovers. In the instance both unseparated pairs recovered +0.50 and
+  people, and report the smallest offset it recovers. **Inject an offset; never scale the observed difference
+  toward zero** (eda, 2026-12-18): a test that shrinks the pair difference and finds it still separates at a
+  fraction of its size **cannot fail**, because scaling shrinks the spread proportionally, and it reads as a
+  strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
+  a method. **Inject only against a null, and state the grid** (eda, 2026-12-18, found while running the method above
+  across all 28 pairs): every one of the 24 pairs that already separated returned the **smallest offset on the
+  grid**, because adding an offset to an already-separated difference keeps it separated — so there too the check
+  cannot fail, and it returns the grid rather than a property of the data. **The interval and the floor are two
+  instruments**: the interval says whether this difference is distinguishable, the floor says how large a
+  difference would have had to be to show up **had there been none**. Running the floor on a separated pair reads
+  as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
+  measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
+  above: it *is* injection, applied where it does not apply.
+  **And a tied pair is not a null — centre the difference before injecting** (review, 2026-12-18, reversing its
+  own published direction). Injecting into the **raw** difference of a pair whose interval merely spans zero lets
+  the offset **borrow** the pair's observed difference where the two share a sign and **fight** it where they
+  oppose, so the floor is biased in a **sign-dependent** direction: over 8 tied pairs the uncentred floor
+  understated 2 and overstated 4. **Do not state that bias as one-directional** — a reader told it runs one way
+  will treat an uncentred floor as conservative and quote it, which is exactly what it is not. Worst instance:
+  observed +0.34, floor **0.08 uncentred against 0.50 centred**, a sixfold understatement.
+  **This is the variant that matters most, because it walked through an implementation written to stop it:** the
+  checklist already said inject only against a null and the script already identified the tied set before
+  injecting — and "tied pair" was taken to mean "null". A list of forbidden variants cannot carry this family;
+  what carries it is the question below — what is this answer invariant to, and **what does it borrow from the
+  data it is measuring?**
+  **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
+  on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
+  names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
+  invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
+  by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
+  asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
+  had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
+  derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose
+  that looks like a name: `var candidateNeedsHourly` with help reading "Per-local-hour INSULIN-NEEDS multipliers"
+  is `--candidate-needs-hourly`, and I relayed `--candidate-insulin-needs-hourly`. **The artifact was opened and
+  the thing quoted was not the thing in it**, which is the failure the rule about reading output rather than code
+  exists to prevent, in the one place where the source genuinely cannot answer. `--help` on the built binary can.
+- **Restating a contrast means restating its sign convention, and the sign convention lives in the artifact**
+  (algo caught this in my relay, 2026-12-18). A difference has a direction that the number does not carry: the
+  published row read `unannounced rises − daytime drift | +0.08`, I relayed it as `daytime drift − unannounced
+  rises is +0.08`, and the consumer was one step from publishing a contradiction between the relay and the file
+  it cites. **Quote the row's own label, or recompute the sign from the artifact — never restate a contrast from
+  memory**, because the plausible-sounding order is the one you were thinking in, not the one that was measured.
+  **And never relay a rank on a pair the source calls tied**: a point estimate hardens into an order in the
+  retelling, which is the very claim this file forbids reading off marginals. Three relay slips in one day — a
+  cohort's effect size, a resolution figure's scope, a contrast's direction — were all the same act: restating
+  someone else's artifact without reopening it.
+- **State the enumeration beside a tied set, because two true counts can disagree** (review and eda,
+  2026-12-18). "Four tied pairs" and "six tied pairs" were both true of one table: one pass fitted **adjacent
+  pairs in the ranking**, the other **all 28**, and on the pairs both tested the contrasts reproduced to the
+  digit. Neither sentence said which question had been asked, and the two counts read as a measurement
+  disagreement for an hour — a resolution figure was pulled from a published file on the strength of it. Each
+  enumeration has its own cost, so name the one you used: **adjacent-only can miss a tie between non-adjacent
+  members, all-pairs inflates the count by testing pairs nobody would order.** This is the same defect as
+  quoting a resolution without its pair, one level up.
+- **Two columns of the same table can be different estimands, and then an ordering from one must not be read
+  onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
+  quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
+  because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
+  different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
+  shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
+  is a change of units in the **dispersions**, not the removal of a component**. Say *dispersions*: the
+  estimates are **not** rescaled — they reverse sign on one pair here — and "a change of units" read literally
+  says the orderings must agree and the coarser column is merely the noisier view, which is the back-reading this
+  clause forbids (algo, 2026-12-18). **The two columns' dispersions scale near-uniformly while their estimates do
+  not**, and that pairing is the whole reason the rule is needed. — here the two columns' spreads stood in a ratio of
+  median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
+  with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
+  **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
+  cannot reverse an order, a different question can.
+  **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
+  floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
+  the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
+  remembering this clause** (algo, 2026-12-18, after both of us quoted a pair's floor as a column's within an
+  hour — mine in the commit *after* publishing this clause): **write the pair's name in the same sentence as the
+  figure**, so there is no place to put a resolution without the pair it came from. And a resolution figure is
+  the one number here that is **permission rather than a claim**: every other error of this family makes some
+  statement false, while a wrong floor makes a region of the table unexaminable and does it silently, because
+  "below the floor" reads as a finished check. **Carry no figure rather than an unchecked one** — the failure
+  mode of having none is that someone asks, and of having a wrong one that nobody does. In the instance both unseparated pairs recovered +0.50 and
   +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
   difference as large as the separated pair's would have been seen and was not**, with the real differences of
   +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
@@ -602,6 +682,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   population the marginal rows describe — near-neutral on the reference there (kept mean +1.77 against dropped
   +1.58) and not on the predictor (dropped sd 4.10 against 2.88). Both arms losing the same events keeps the
   contrast sound; it is the population sentence that needs the qualifier.
+- **A disclosed limit that nothing acts on is a defect with its own measurement attached** (review's wording,
+  2026-12-18, from two instances of mine). When a document states that two artifacts disagree by a known amount,
+  that number is the size of an error in everything downstream that crosses both — so the limit is not discharged
+  by being stated. On finding one, **enumerate what in the document is computed across those two artifacts and
+  check each**; that is a list you can write down, where "check what else is affected" is not. Both instances,
+  2026-12-18 and both in the credibility report: a 0.4-point median discrepancy between the posted predictions
+  and the per-seed file, disclosed four lines from a reliability computed across exactly those two files, which it
+  invalidated; and a phase join quarantining fabricated zeros, disclosed and then crossed. The defect is the gap
+  between disclosure and use, never the disclosing — a document is better for the habit, not worse.
+- **A run directory has to record its own flags** (eda, 2026-12-18). Two outputs that differ only in a flag are
+  indistinguishable afterwards, and a careful reader working from the artifacts as instructed will treat them as
+  independent. The instance: two self-test directories hold the **same 3,000 `(alias, day)` pairs** on a fixed
+  seed under two different matchings — identical `pre_tir`, `pre_dev` and `n_placebo` row for row, differing only
+  in `match_dist` and the result — so pooling them averaged two instruments over one sample while reporting the
+  row count as if the sample had doubled. Which matching each used had to be **inferred from the matching
+  distances** — and then settled exactly, from the same artifacts, because `plc_pre_dev` was in every directory
+  and deviation matching drives an event's correlation with its controls' deviation toward 1 (+0.987 against
+  +0.320) where level-only matching leaves it near the pool's. **A run that will not state its flags can often be
+  interrogated for what the flag did, which is the better evidence anyway** (review, 2026-12-18): the output of
+  the thing the flag changes is a fact about the run, where a flag line is a claim about it. Look for the column
+  the flag acts on before asking for a re-run.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
