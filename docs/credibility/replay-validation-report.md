@@ -514,8 +514,21 @@ claims**, and only the second was checkable.
   aside — but it also sets how far an insulin-side edit moves glucose, so it does **not** cancel in a
   reference-on-prediction slope for a basal or ISF edit. Replay's patient sensitivity comes from the yardstick
   rule rather than the person's own schedule (`--patient-isf` selects otherwise), so **+1.32 is conditional on
-  that choice** and a sensitivity set 25 % away would move it. Raised by earned about its own future slope, and it
-  applies to this one; not yet quantified for replay.
+  that choice**. Raised by earned about its own future slope; it applies to this one. **First quantification, on
+  the calibration people** (322 events, 228 people), all three arms refitted inside one person bootstrap with the
+  difference taken per replicate rather than by comparing overlapping intervals: a 25 % more sensitive body moves
+  the slope by **−0.09** [−0.14, −0.06] and the person's own schedule by **−0.13** [−0.19, −0.06], both in the
+  direction they should go, while **the intercept does not move** (+0.03 [−0.00, +0.05] and −0.04 [−0.13, +0.02],
+  on the same resamples where the slope's difference cleared zero — which is also the check that the paired test
+  could have returned a difference and did not). So the sensitivity is **about 0.1 of slope per 25 % of body
+  sensitivity**: an error large enough to carry +1.32 to 3 would have to be a factor of several, not a quarter,
+  and the intercept — the finding — is untouched. **Not yet on the held-out events**, where the base slope is
+  +1.32 rather than the calibration people's +0.91, so transporting −0.09 across the two populations is an
+  assumption; the same three arms plus a ×0.75 downward arm are running there.
+- **The determinism claim holds for a fixed binary and a fixed export**, not unconditionally: the identity gate
+  covers the engine's own reproducibility and not the export beneath it, and a refit of a shared input has broken
+  a role's bit-reproduction once before. Any slope quoted against determinism in place of a reliability correction
+  names its engine commit and pool version, as the scoreboard rows do.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
