@@ -452,6 +452,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   reference value. The replacement for an invalid ranking measure can be misused for ranking exactly as the
   measure it replaced was — and the correction to a rule that named the wrong tool does not need an ordering of
   its own to stand on.
+- **Report a sensitivity per coefficient, not per result** (simulator, 2026-12-17, LESSONS 30). One verdict for
+  "the result" is wrong either way when a fit has more than one coefficient in it. Instance: across a range of
+  simulated-body insulin sensitivity (×0.75 to the person's own schedule), the slope moves by 0.4 and is monotone
+  and sub-proportional, while **the intercept moves inside ±0.1 with every paired difference touching zero** — so
+  "robust" would have hidden the slope and "conditional" would have retracted a constant that does not move at
+  all. A third reading differs again: the *sign* holds across the whole range (every arm's slope above 1) while
+  the *hypothesis test* does not (the interval excludes 1 at ×0.75 and contains it at the default), so "the
+  scaling is not refuted" is a statement about one body and the constant is not. Two requirements come with it:
+  **refit every arm inside one bootstrap and take the difference per replicate** — side-by-side intervals hide a
+  difference this size, since each arm overlaps the default heavily while each paired difference clears zero —
+  and **do not transport the sensitivity across populations**: the same three arms read −0.09 and −0.13 on the
+  calibration people against −0.15 and −0.21 on the held-out events, understating by a third.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

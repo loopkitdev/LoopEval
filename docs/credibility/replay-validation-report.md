@@ -608,14 +608,32 @@ claims**, and only the second was checkable.
   random settings-free days. On days with no edit the same machinery returns a reference change that tracks that
   deviation (+0.09 overall, +3.53 in the most-below band), and **reweighted to the edits' own deviation
   distribution it returns +1.445 against the +2.758 observed** — so the edit-attributable remainder is about
-  **+1.31**. Re-running the reference with the deviation in the match reproduces the reweighting to three decimals
+  **+1.31**. **Amended within the hour, in the direction that favours the result:** that own-level column is
+  computed outside the span and so includes post-edit data, which manufactures part of the correlation. Recomputed
+  from a level built **strictly before** the window pair (every day earlier than `day−13`, 14 days minimum,
+  available for 107 of the 127 events whose reference mean is +2.84, so the subset does not carry the effect), the
+  deviation at the edits is **−1.59** [−2.79, −0.40] against **+0.31** [−0.07, +0.70] at no-edit days, the
+  reweighted no-edit reference is **+1.095**, and the remainder is **+1.75**. Part of the first estimate was
+  manufactured by the leak and most of it was not, so the figures to quote are brackets: **selection 1.1 to 1.45
+  points and edit effect 1.3 to 1.75, of a reference mean of 2.8.** Two things the leak does not touch, which is
+  why the finding stands rather than collapsing with its first estimate: **the deviation gap between edit days and
+  no-edit days is 1.9 points measured on the pre-window against a level built entirely from earlier data**, and
+  the no-edit reference's dependence on the deviation holds at every band on days with no edit at all (−0.24 at
+  [−1, +3), +1.53 at [−5, −1), +2.95 at [−10, −3)). Re-running the reference with the deviation in the match reproduces the reweighting to three decimals
   from a different construction (+1.45 on the same 127 events), and refitting every tool against it:
 
   | Tool | Base reference (every published row above) | Deviation-matched reference |
   |---|---|---|
-  | replay, trigger | +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08] | +0.85 [+0.41, +1.26], **intercept +0.89 [−0.06, +1.83]** |
+  | replay, trigger | +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08] | +0.85 [+0.41, +1.26], intercept +0.89 [−0.06, +1.83] |
   | twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91] | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31] |
   | generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38] | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25] |
+
+  **That refit used the leaking column and is therefore the most pessimistic reading available, not the best
+  estimate** (eda's own correction, within the hour): a deviation-matched reference built on the before-only level
+  would sit between it and the base fit, so **replay's intercept is somewhere between "not clear of zero" and
+  +1.88** and +0.89 must not be quoted as the corrected figure. The clean run — `--dev` with the before-only level
+  as the matching column — is one change to `placebo_ref.change()` and a rerun, and it is being built in a scratch
+  output rather than over the published reference.
 
   **Every slope falls as well, so this is not a correction that flatters any tool** — against the deviation-matched
   reference all three look less right-sized, not more. **The limit, stated and not buried:** the person's own level
