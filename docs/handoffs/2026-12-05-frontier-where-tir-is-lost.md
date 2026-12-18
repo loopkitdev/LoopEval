@@ -231,3 +231,34 @@ table.
 should use the recoverable column, where daytime drift and unannounced rises *are* ordered; and the
 mechanism-and-reach instruction applies to the ceiling column's unordered group, which is not the column a
 candidate is sized against.
+
+### Which column to read, and the per-pair floors on it
+
+**Default to the recoverable column.** It is what sizes a candidate, it is better resolved on every pair,
+and the two corrections in the addenda above exist because the ceiling column was treated as this table's
+primary — by me when I wrote it and by two readers an hour ago. The ceiling column answers one question
+only: how much out-of-range time a context holds. **Any comparison between contexts, and any sizing,
+belongs on the recoverable column.** The headline claim is on it: announced meals recover
+**4.49 [4.25, 4.75]** points against the 2.4-point gap to 70 %, every resample above the gap.
+
+**Per-pair floors on the recoverable column, measured by injection.** Only four pairs are tied there, and
+only a tied pair has a floor worth quoting:
+
+| tied pair | observed | per-donor sd | floor |
+|---|---|---|---|
+| announced meal entered in range − entered high | +0.04 | 1.46 | **0.15** |
+| lows − night drift | +0.01 | 1.36 | **0.15** |
+| rebound − lows | +0.01 | 1.34 | **0.10** |
+| rebound − night drift | +0.02 | 0.72 | **0.08** |
+
+So the 0.10 I quoted earlier is the rebound − lows figure and does not transfer: on this column the floors
+run 0.08 to 0.15, and on the ceiling column 0.2 to 0.7. **Quote the floor of the pair.**
+
+**A limit on the injection method itself, which matters now that it is being adopted as a check.** Running
+it on a pair that *already* separates returns the smallest offset tested, because adding an offset to an
+already-separated difference keeps it separated — in the sweep above, every one of the twenty-four
+separated pairs returned "0.02", which is the floor of the grid and not a property of the data. **Injection
+estimates a resolution floor only where the observed difference is near zero**; on a separated pair it
+answers nothing and reads as precision. The floor and the interval are two different instruments: the
+interval says whether this difference is distinguishable, the floor says how large a difference would have
+had to be to show up had there been none.
