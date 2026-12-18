@@ -460,7 +460,7 @@ every exclusion of thinned events (+0.510 / +0.466 / +0.500, and +0.509 dropping
 
 **The figure carrying the conclusion is the association, on all 127 events: corr(an event's late share,
 |predicted ΔTIR|) = 0.009.** Splitting by late tercile gives r +0.58 / +0.47 / +0.48, which is consistent with
-it, but at n = 42 per tercile those three values are not separated by anything and are **not** evidence that any
+it, but at n = 42 per tercile there are too few events to separate those three values, and they are **not** evidence that any
 particular third under-predicts more. The claim supported is the narrow one: **an event's late share does not
 track how large a change replay predicts for it.** (Until 2026-12-17 this read "thinning does not explain the
 under-prediction of size", which presumed the size claim since withdrawn; the negative result itself is unchanged
@@ -782,9 +782,23 @@ claims**, and only the second was checkable.
 - **The twins are not short on scaling either, which makes the intercept the whole of the difference between the
   tools.** Corrected for the twins' own run-to-run noise inside a bootstrap that re-estimates the reliability in
   each replicate — rather than scaling an interval by a point ratio — their ΔTIR slope is **+1.42** [+0.65, +2.26]
-  (reliability 0.709) against replay's +1.32 [+0.85, +1.76]: **the two tools are no longer distinguishable on
-  scaling.** What separates them is the intercept, +1.88 against +2.68, which for a twin is a structural zero
-  because it has no calendar. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
+  (reliability 0.709) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
+  was corrected 2026-12-18.** "No longer distinguishable on scaling" was read off those two marginal intervals —
+  the same error as the withdrawn three-tool headline below, still live in this bullet after that one was fixed,
+  and the harder case, because the corrected point estimate puts the twins *above* replay so the uncorrected
+  contrast does not even report the same sign. Fitted as a paired contrast with the reliability re-estimated
+  inside each replicate (review, 2026-12-18, `runs/2026-12-18-review-pairslope/`): replay − twins corrected is
+  **−0.07 [−0.72, +0.46]** base and **−0.13 [−0.76, +0.40]** clean — so the two tools really are not separated
+  on scaling, on a test that could have said otherwise. Two limits travel with it: the resolving power of that
+  corrected pair is only about ±0.6, wider than the uncorrected one, and review's reliability comes out **0.733**
+  against the 0.709 above — near enough not to matter here, but which per-seed file and which seed-mean divisor
+  give which needs settling before the figure is republished.
+  What separates them is the intercept, **−0.70 [−1.35, −0.16]** base and **−0.61 [−1.18, −0.14]** clean as a
+  paired difference (+1.88 against +2.68 as point estimates), which for a twin is a structural zero because it
+  has no calendar. **The interval is carried because that sentence is load-bearing** — it is the only cross-tool
+  difference in either coefficient besides the replay − generator slope. By the same test **the generator's
+  intercept is not different from either arm's** (replay − generator −0.36 [−0.83, +0.05] clean, twins −
+  generator +0.17 [−0.21, +0.72]), so its +2.26 against replay's +1.88 must not be read as a difference. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
   arm's variance, and the per-seed file recomputes TIR with a burn-in and no clean mask, so it agrees with the
   posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. Independently,
   review fitted the twins' artifact directly and gets slope +1.02 [+0.32, +1.61] uncorrected with intercept
@@ -895,9 +909,24 @@ separately fitted intervals above, which is not a null about their difference. F
 shared events — arm dummy on slope and intercept, bootstrap over people, so the event-level reference variance
 both arms share cancels — **replay's slope exceeds the generator's by +0.70 [+0.43, +0.95] on the base reference
 and +0.59 [+0.30, +0.85] on the clean one**, on the **105 events both arms score** (eda, 2026-12-18;
-verified here by joining the two prediction files on `eid` — replay 128 rows, generator 125, shared 105). The other two pairs are not separated at this n:
+verified here by joining the two prediction files on `eid` — replay 128 rows, generator 125, shared 105).
+**That pair is `e32` only, and the ordering claim's population is the `e32` donors, not the 127-event population
+the marginal rows describe** (review, 2026-12-18): the generator has no pilot rows, so all 20 of replay's pilot
+events drop and the shared 105 are 105 of replay's 108 `e32` events; twins − generator (106) is likewise all
+`e32`. The restriction is near-neutral on the reference (kept mean +1.77 against dropped +1.58) and not on the
+predictor — the dropped events carry the wider prediction spread, sd 4.10 against 2.88 — but both arms lose the
+same events, so the contrast is sound and it is the population sentence that needs the qualifier. Neither arm's
+own slope moves materially on the restriction (replay +1.179, generator +0.637 → +0.592 clean). Independently
+re-derived from the artifacts with its own join, seed and 20,000 replicates, reproducing every digit but the
+last percentile; a delete-one-person jackknife, which does not resample at all, gives [+0.45, +0.95] base and
+[+0.31, +0.86] clean, and no single donor carries it (delete-one range +0.65 to +0.75). The other two pairs are not separated at this n:
 replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. **No pair
-is thin**, so "not separated at this n" is the right description for those two rather than "cannot be ordered":
+is thin**, and — better than a count — **both unseparated pairs can resolve a difference the size of the one
+that separates**: injecting a synthetic predictor with a known slope offset into each pair, on its own events and
+people, both recover +0.50 and +0.70 (interval excluding zero) and both return nothing at +0.30 and at a true
+zero (review, 2026-12-18). So the statement is not merely "not separated at this n" but **a difference as large
+as replay − generator's would have been seen in either pair and was not**, while their real differences of +0.21
+and +0.24 sit below the floor — undetermined, not shown to be absent. The overlaps:
 joining the three prediction files on `eid`, replay & twins share **125** events (98 % of 128 and of 127),
 replay & generator **105** (82 / 84 %) and twins & generator **106** (83 / 85 %) — the two unseparated pairs are
 contrasted on as many shared events as the pair that separates, or more. **The generator's two contrasts are not
