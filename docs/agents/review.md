@@ -96,6 +96,27 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
     the marginals are not a fallback. And a contrast reporting no difference needs a detection check, the
     way one reporting a zero needs a positive control: inject a known offset and report the smallest one
     the pair recovers, because an event count cannot tell "not separated" from "could not have been".
+    **The detection check has a family of unfailable variants, and forbidding one licenses the next** —
+    two came out of a single measurement in one afternoon (2026-12-18). *Scaling* the difference toward
+    zero cannot fail: it shrinks the spread proportionally. *Injecting into a pair that already
+    separates* cannot fail either: adding an offset to a difference that clears zero keeps it clearing
+    zero, and 24 of 28 pairs then returned the grid's smallest step. So: **inject, never scale; inject
+    only against a null — identify the tied pairs first; and state the grid**, since a floor reported at
+    the smallest grid value is indistinguishable from no measurement. The interval and the floor are two
+    instruments: the interval says whether *this* difference is distinguishable, the floor says how large
+    one *would have had to be* to show up had there been none.
+13. **A resolution floor belongs to a pair, not to a table — so write the pair's name in the same
+    sentence as the figure**, leaving no grammatical place to put a number without the pair it came
+    from. Floors do not transfer between pairs or between columns: on one table the four tied pairs ran
+    0.08–0.15 where the other column's ran 0.2–0.7, and a single pair's 0.10 was twice published as the
+    column's (2026-12-18, caught by a third role both times — knowing the rule stopped nobody).
+14. **Two columns of the same table can be different estimands, not one quantity at two precisions.**
+    Where a measure has a raw and a trimmed form, check whether the trimming removes the nuisance term
+    it is said to remove — if the ratio of their spreads is near-constant across every pair, it is a
+    change of units and not the removal of a component. The test that settles it: pair the two columns
+    on the same units and fit their difference. They can order a pair *oppositely* and have that
+    disagreement be itself resolved, in which case an ordering read off one column must not be read back
+    onto the other (instance 2026-12-18: +0.272 [+0.039, +0.504] between columns, with opposite signs).
 
 ## How results are reported
 
