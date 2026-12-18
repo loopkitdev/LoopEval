@@ -399,8 +399,16 @@ glucose, not the story of how it was measured. Therefore:
     **Same person, different sensor, 60% difference in the SD of the five-minute step** —
     comparable to the whole between-person spread the study reports for these
     quantities. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
-    velocity, noise, momentum or tail weight is a mix of people and sensors until it is
-    split by family, and our cohort is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
+    velocity, noise, momentum or tail weight is a mix of people and sensors, and our cohort
+    is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
+    **But "split it by family" is not available in the core cohort, and this sentence used to
+    say it was** (corrected 2026-12-18, after I offered additive a family split as a cheap
+    substitute for a switcher pull and had to withdraw it). In the core stratum **Dexcom G7 is
+    Omnipod 16 of 16 and Libre 3 is twiist 37 of 38**, with TIR 70.0 against 76.7 and mean
+    glucose 155.1 against 146.9 — so a between-person family contrast moves sensor, pump,
+    dosing strategy and outcome together. It is a therapy comparison wearing a sensor label,
+    and no amount of care inside it recovers an instrument effect. The within-person switchers
+    are the only design here that separates the two, which is why they exist.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
@@ -1170,6 +1178,26 @@ glucose, not the story of how it was measured. Therefore:
     4.34 when the two arms interleave alternate days, 40,646 settings-free person-days, 666 donors),
     which sounds alarming and threatens nothing, because a drift with no mean is already inside a
     bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
+
+69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
+    effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
+    Testing whether vendor filtering depressed the field's daytime roughness, the G7-minus-Libre-3
+    difference in the day/night rms ratio came out +0.084, +0.080, +0.142, **+0.274** at k = 5, 10,
+    15, 30 min, and only the last cleared zero. I reported that row as filtering confirmed at 30
+    min. **It is backwards**: filtering attenuates high-frequency content, so an instrument effect
+    must be LARGEST at k = 5 and fade with k, and at 30 min the rms is dominated by real
+    excursions rather than sensor roughness. The significant row was the artifactual one and the
+    null rows were the informative ones.
+    - **Write down which cell the mechanism predicts before reading the table**, because the
+      clearing interval attracts the reading on its own — additive's framing, and the reason this
+      is worth a lesson rather than a footnote: the instinct is to treat the one significant
+      result as the finding, and a monotone trend across scales is exactly the shape that says a
+      mechanism acting at one end is not what produced it.
+    - **And state what a null row licenses**: on a base of 1.3 the k = 5 to 15 intervals reach
+      +24% to +30% at their upper ends, so they are consistent with zero AND with an effect
+      larger than the 19% they were meant to bound. "Not materially depressing" was never
+      available from them. A null that cannot exclude the effect under test is not a bound,
+      and reporting its point estimate as reassurance is [[lesson 65]] in a new costume.
 
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
