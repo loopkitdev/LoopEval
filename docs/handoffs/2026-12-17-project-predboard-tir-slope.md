@@ -477,3 +477,80 @@ reading available. A deviation-matched reference built on the before-only level 
 and the base fit, so replay's intercept is somewhere between "not clear of zero" and +1.88 — which is
 why the decomposition should be quoted as a bracket until that run exists, and why the `--dev`
 adoption question should go to the user with the before-only column in it rather than the current one.
+
+---
+
+# Fourth addendum: the clean run, and the selection term demonstrated by the reference's own self-test
+
+Run at the user's direction: the deviation-matched reference rebuilt with the own level taken from data
+strictly **before** the window pair, into a scratch output (`runs/2026-12-18-before-only-ref/`,
+`pr_before.py`), leaving the published reference untouched. **`--dev` is not adopted and the published
+rows stay on the base reference**; every figure below names which reference it is on.
+
+## The control that had to not be zero
+
+The reference's placebo-on-placebo self-test returns **+0.086 [−0.248, +0.410]** on settings-free days
+drawn at random — with no edit, the machine returns zero. That half of the control pair was already on
+disk and it cannot see a selection effect, because its days are drawn uniformly and an edit is not.
+Drawing the pseudo-events instead so their pre-window deviation has the **edit events' own
+distribution** (6,000 days, drawn deviation mean −1.609 against the 107 events' −1.592), through the
+same base, level-only matching:
+
+| placebo-on-placebo, base matching | pseudo-events | reference ΔTIR returned |
+|---|---|---|
+| days drawn at random | 3,000 | **+0.086 [−0.248, +0.410]** |
+| **days drawn to match the edits' deviation** | **6,000** | **+0.676 [+0.362, +0.978]** |
+
+By deviation band within the matched draw: +2.92 below −3, +1.29 between −3 and −1, −1.35 above −1.
+Their matched controls come back at a deviation of −0.040 against the pseudo-events' −1.609, which is
+the mechanism in one line: **level-only matching does not match the deviation, and the reference is
+then the difference between a person temporarily below their own level and controls who are not.**
+
+**So the selection term is demonstrated by the reference's own self-test rather than inferred from a
+reweighting, and it is smaller than the reweighting said.** +0.68 [+0.36, +0.98] against the +1.10 the
+reweighted estimate gave: a weighted mean over tail-heavy weights leans on a handful of extreme days,
+and a direct draw of 6,000 matched days is the better instrument. **The earlier +1.10 is withdrawn in
+favour of +0.68.**
+
+## The clean deviation-matched fits
+
+| arm | base reference (published rows) | `--dev`, own level outside the span (leaking) | `--dev`, own level **before** the span |
+|---|---|---|---|
+| replay, trigger | +1.32 [+0.85, +1.76], **+1.88 [+0.62, +3.08]**, ref +2.76 | +0.85 [+0.40, +1.25], +0.89 [−0.06, +1.83], ref +1.45 | **+1.18 [+0.75, +1.60]**, **+0.95 [−0.19, +2.08]**, ref +1.73 |
+| additive twins, nr5 | +1.00 [+0.42, +1.48], +2.68 [+1.45, +3.95], ref +2.77 | +0.79 [+0.33, +1.15], +1.42 [+0.50, +2.31], ref +1.49 | +0.93 [+0.35, +1.35], **+1.68 [+0.50, +2.82]**, ref +1.76 |
+| ice generator, mu | +0.69 [+0.29, +1.08], +2.26 [+1.05, +3.36], ref +2.65 | +0.47 [+0.14, +0.76], +1.39 [+0.50, +2.25], ref +1.66 | +0.64 [+0.31, +0.97], **+1.65 [+0.51, +2.75]**, ref +2.02 |
+
+**The leaking column was the pessimistic end on every row, as expected, and the clean run sits between
+it and the base fit.** Replay's intercept is +0.95 [−0.19, +2.08] — still the one that does not clear
+zero. The twins' and the generator's survive at +1.68 and +1.65. Every slope falls against the base
+reference and none falls as far as the leaking column said.
+
+**Identity check on the run: with base matching, replacing the own level changes nothing.** The
+before-only `own_tir` and the published reference agree to **0.000000 over all 714 events**, because
+`own_tir` enters only the matching distance and only when `--dev` is on. So the three columns above
+differ by the matching and by nothing else, which is what makes them comparable.
+
+## Where the reference's mean change now stands
+
+Of the base reference's +2.76 on these 127 events:
+
+- **selection: 0.68 to 1.03 points.** 0.68 is the matched self-test, measured on days with no edit;
+  1.03 is what deviation matching removes from the edits themselves (2.76 → 1.73).
+- **edit effect: 1.73 to 2.08 points**, the complements of those two.
+- of which the 10 target-only edits carry about 0.4 on the base reference.
+
+The two routes bracket rather than agree, and the gap between them is itself informative: deviation
+matching removes more than the selection term the self-test measures, so part of what it removes is
+either a real effect correlated with the deviation, or a second difference between the arms that
+matching on the deviation also happens to close. Nothing here separates those.
+
+## What is now settled and what is not
+
+Settled: **the reference's machinery returns zero on days with no edit and +0.68 on days with no edit
+selected the way an edit is selected.** Both halves measured on the same instrument, with the second
+drawn to match a deviation computed entirely from data before the window pair. That is a positive
+control in the strict sense in both directions — one that must be zero and one that must not.
+
+Not settled: which of the two routes' 0.68 and 1.03 is the selection term, and therefore whether
+replay's constant is 0.95 or 1.88. `--dev` is not adopted; the published rows stay on the base
+reference; and no result should quote a constant without naming which reference produced it.
