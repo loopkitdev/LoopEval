@@ -514,8 +514,21 @@ claims**, and only the second was checkable.
   aside — but it also sets how far an insulin-side edit moves glucose, so it does **not** cancel in a
   reference-on-prediction slope for a basal or ISF edit. Replay's patient sensitivity comes from the yardstick
   rule rather than the person's own schedule (`--patient-isf` selects otherwise), so **+1.32 is conditional on
-  that choice** and a sensitivity set 25 % away would move it. Raised by earned about its own future slope, and it
-  applies to this one; not yet quantified for replay.
+  that choice**. Raised by earned about its own future slope; it applies to this one. **First quantification, on
+  the calibration people** (322 events, 228 people), all three arms refitted inside one person bootstrap with the
+  difference taken per replicate rather than by comparing overlapping intervals: a 25 % more sensitive body moves
+  the slope by **−0.09** [−0.14, −0.06] and the person's own schedule by **−0.13** [−0.19, −0.06], both in the
+  direction they should go, while **the intercept does not move** (+0.03 [−0.00, +0.05] and −0.04 [−0.13, +0.02],
+  on the same resamples where the slope's difference cleared zero — which is also the check that the paired test
+  could have returned a difference and did not). So the sensitivity is **about 0.1 of slope per 25 % of body
+  sensitivity**: an error large enough to carry +1.32 to 3 would have to be a factor of several, not a quarter,
+  and the intercept — the finding — is untouched. **Not yet on the held-out events**, where the base slope is
+  +1.32 rather than the calibration people's +0.91, so transporting −0.09 across the two populations is an
+  assumption; the same three arms plus a ×0.75 downward arm are running there.
+- **The determinism claim holds for a fixed binary and a fixed export**, not unconditionally: the identity gate
+  covers the engine's own reproducibility and not the export beneath it, and a refit of a shared input has broken
+  a role's bit-reproduction once before. Any slope quoted against determinism in place of a reliability correction
+  names its engine commit and pool version, as the scoreboard rows do.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
@@ -524,9 +537,9 @@ claims**, and only the second was checkable.
   [−0.25, +1.88], 95 % of resamples positive and stable at a 2, 5 and 10 % class threshold; the **intercept
   difference is +0.17** [−2.78, +2.91], flat, with the sign unsettled. So replay under-predicts a carb-ratio
   edit's effect by about half while sizing a basal or ISF edit correctly, and the ~2-point intercept above is
-  **flat across both classes** — a constant gain at every edit regardless of what was predicted, which is not
-  something a simulator should reproduce. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign
-  reverses; that is the sample size.)
+  flat across both classes. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign reverses; that
+  is the sample size.) **The "flat" reading is withdrawn by its own author — see two bullets down. What survives
+  from this fit is the slope difference, not any statement about where the intercept sits.**
 - **A second, independent fit of the same split disagrees, and the question is open.** Review fitted it from the
   replay row's own prediction file joined to the reference by event id, classing edit kind from a different
   source, and found the intercept carrying the difference instead: **+2.53** [+0.85, +4.16] where the carb ratio
@@ -556,6 +569,71 @@ claims**, and only the second was checkable.
   target-only edits; strictly basal/ISF-only is 42, and the numbers are weaker than first reported, unchanged in
   direction. **Nine carb-ratio-only events fit nothing**, so any coefficient comparison with eda's carb-ratio-only
   class needs the edit sources compared first: if eda's is better determined than ±2.3, it is not this population.
+- **Withdrawn by its author: neither class definition locates the intercept** (eda, 2026-12-17). Fitted on both
+  definitions from an edit table covering **127 of 127** replay events, every intercept *difference* interval
+  contains zero: +1.43 [−0.99, +3.93] on "carb ratio touched", +0.58 [−2.00, +2.92] at a 10 % threshold, +0.17
+  [−2.78, +2.91] on the only-classes. Review's +2.53 and +1.54 both reproduce and both sit inside those intervals.
+  **So this was never a disagreement about where the intercept sits — neither definition can locate it, and
+  reading an ordering as a location is what produced two opposite answers from the same 127 events.** eda records
+  its own earlier "flat across classes" as the same error in the other direction. What has support in every
+  definition and at 2, 5 and 10 % thresholds is the **slope** difference, so a class contrast should be quoted on
+  the slope and not the intercept. Counts for whoever fits next: carb ratio touched in 58 of 127 and ≥ 10 % in 34;
+  basal or ISF touched in 104 and ≥ 10 % in 92. **The classes are not exclusive**, which is why the definitions
+  diverge, so one must be chosen before any by-class figure is published.
+- **The intercept is not an artifact of the window pair** (eda, answering ice's objection, which could have
+  overturned it). The prediction replays one window twice while the field change is post minus pre, so a drift
+  across the window pair would land in an intercept. The reference already carries the arm that tests it:
+  regressed on replay's prediction, the **matched placebo arm alone gives slope +0.02** [−0.22, +0.29] **and
+  intercept −0.34** [−0.87, +0.20], against the field arm's +1.34 / +1.54, with `field − placebo = ref` to
+  0.000000 on every row. A window-pair drift of the intercept's size would have appeared there. It did not. What
+  survives is the narrower statement: a matched placebo removes what *other people* did in the same calendar
+  window, not what the edited person did at the time of their own edit.
+- **The size of that narrower term has a first measurement, and it is not small.** Reading the *same deterministic
+  body* on two contiguous halves of a person's ~6-month record, **47 % of the split's variance is drift between
+  the halves** — with nothing stochastic in the instrument at all, so it is the person's own record that is
+  non-stationary (earned, 2026-12-17). The field arm of the reference is post-window minus pre-window on one
+  person, so a drift of that kind is a term in it that the cross-person placebo does not remove. **What is
+  reported about settling this is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
+  people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
+  the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
+  than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
+  and assigned to whoever owns the reference fit; the intercept survives ice's objection on the arm eda ran, but
+  this is the one term neither that arm nor the placebo controls.
+- **10 of the 127 events record no basal, ISF or carb-ratio move at all**, and their reference mean is **+9.71**
+  points against +2.76 over all 127, on a predicted mean of +1.92. Either the four settings columns do not capture
+  their edit kind or they were selected on something else. They are 8 % of the list and carry a disproportionate
+  share of the gain being decomposed above, so **the +0.9 scaling / +1.9 constant decomposition must either
+  exclude them or state that they are in it** — at present they are in it. Found by eda, unprompted, and not
+  previously named by anyone.
+- **A second tool puts the constant in the same class — and the comparison is not yet valid.** The additive twins,
+  fitted the same way on 133 events, give **mixed carb-ratio-plus-basal/ISF +3.17** [+0.74, +5.28] on 40 events
+  against replay's +3.03 on 31, with basal/ISF-only +1.26 and carb-ratio-only +2.64, neither clearing zero. Two
+  tools with different bodies, substrates and failure modes locating the unexplained constant in the same class
+  would be evidence that **the intercept is a property of the events rather than of either simulator**, which is a
+  stronger claim than either row supports alone. **It is withheld, because the classification rules are not known
+  to match.** Additive classes from its own event table — target-only as |Δtarget| > 0.5 mg/dL with no other
+  change, mixed as carb ratio and basal/ISF both moving with target unchanged — and replay's partition of edits
+  that touch target *and* something else is not written down. This is the two-party comparison in which each side
+  verifies its own half and the join goes unchecked, and it is the same defect as the class disagreement above one
+  level up. Raised by additive against its own result before quoting it.
+- **The twins are not short on scaling either, which makes the intercept the whole of the difference between the
+  tools.** Corrected for the twins' own run-to-run noise inside a bootstrap that re-estimates the reliability in
+  each replicate — rather than scaling an interval by a point ratio — their ΔTIR slope is **+1.42** [+0.65, +2.26]
+  (reliability 0.709) against replay's +1.32 [+0.85, +1.76]: **the two tools are no longer distinguishable on
+  scaling.** What separates them is the intercept, +1.88 against +2.68, which for a twin is a structural zero
+  because it has no calendar. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
+  arm's variance, and the per-seed file recomputes TIR with a burn-in and no clean mask, so it agrees with the
+  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. Independently,
+  review fitted the twins' artifact directly and gets slope +1.02 [+0.32, +1.61] uncorrected with intercept
+  +2.66 [+1.45, +3.88] — consistent, and **held as review's own derivation until additive sees the numbers**,
+  which it has not; review notes this is its second result favouring the reframing proposed by this report's
+  author, so it asks for eda's fit rather than offering its agreement.
+- **Read as an intercept, the worst cell is target-only edits, and it dwarfs everything else:** **+10.67**
+  [+4.57, +16.64] on 9 events, reference +11.02 against a prediction of +0.47. The cell is already named by both
+  tools as their worst (additive ΔTIR −10.68; replay −7.79 and −7.88 across two bodies), so the population is not
+  new — what is new is its size relative to the mixed class once expressed this way. Nine events, and the three
+  classes reconciled above account for 82 of 87, so target-only was outside that reconciliation rather than absent
+  from it. It belongs in the comparison and does not yet have a reconciled class rule either.
 - **A third explanation, which needs no model deficiency at all.** Mixed edits carry a *smaller* visible component
   than pure ones (median |Δbasal| 0.041 against 0.105, median |ΔISF| 0.061 against 0.090), a correspondingly
   smaller median |prediction| (1.57 against 2.15), and the *largest* reference change of the three classes

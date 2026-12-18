@@ -10,6 +10,20 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 Every row here states which measure it used; a row that quotes a statistic the method says answers nothing is a
 defect in the row.
 
+**Two standing checks on every row (review owns both, run with the golden suite).**
+
+1. **Each numbered procedure step is read against the method section in its own file.** A step instructing a
+   measure the method retires is a defect in the step.
+2. **Each quoted figure either recomputes from the cited artifact or is emitted by a script in it**, and **the
+   population each quoted spread is specified on is named beside it**. A figure neither recomputed nor emitted is a
+   defect in the row. The cheapest form of this is a grep rather than a recompute: *does the cited artifact's own
+   code print this number at all?* The instance that produced it — an additive row's "ΔTIR pred sd 2.2 vs ref 7.2"
+   recomputes to nothing, because `rescore_ref.py` prints pred and ref spreads for Δt<70 and Δlows and **never for
+   ΔTIR**, so that pair was never an output of the scorer the row cites and had nothing to drift from. Everything
+   else on that row reproduces exactly. The population half of the check comes from the same instance: **7.2 is the
+   e32-only reference spread while the row is the all-pool row (7.895), and replay's row quotes its all-pool pair
+   (2.8 / 7.9)** — the two read as comparable and are specified on different populations.
+
 **A spread ratio is not a size measure (added 2026-12-17).** Several rows below note that a tool's predicted
 spread is "a third" or "half" of the reference's, and read that as under-predicting the size of a change. **It
 does not show that.** The field change is the dosing effect plus everything else that happened over the two
