@@ -1181,3 +1181,35 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       TIR **+1.086** and mean glucose **−1.674**, three times the training loss's weighting, because a
       post-flag shadow falls hardest on the records with most to shadow. **A level, not a difference**,
       so it is stated beside a field-against-generated comparison rather than corrected out of one.
+
+65. **A disclosed exclusion implies a check that could have failed; count the case in each consumer's
+    own list before writing either sentence** (2026-12-18, fifth addendum to
+    `2026-12-17-project-predboard-tir-slope.md`). project asked me to drop donor `e276` — clean ICE
+    flag false on all 40,458 steps — from the ΔTIR fits, reasoning that one event cannot move a slope
+    so keeping it is harder to defend than dropping it. It appears in **0 of replay's 128 events, 0 of
+    the twins' 127, 0 of the generator's 125 and 1 of the reference's 714**: no arm ever scored it, so
+    every fit changes by zero *structurally* rather than approximately, and the premise was wrong, not
+    the stakes. The claim had travelled from ice ("it contributes one event to your 120 and to the
+    105-event intersection") through project to me without anyone running the count, which is two
+    assents and no measurement ([[AGENTS.md]] rule 6).
+    - **So do not report the exclusion either.** "An unusable donor was excluded" reads as a robustness
+      check that was run and passed, and the next reader cannot distinguish it from one that could have
+      moved the answer. The true, weaker sentence is that no arm scored the donor. This is the inverse
+      of the failure this file is full of: a dozen lessons about claiming a check that did not run, and
+      this is the first about claiming a check that **could not have failed** — the same family as
+      [[lesson 59]]'s zero needing its margin beside it.
+    - **And the check that decides which sentence is available is a count in each consumer's own event
+      list**, not in the pool or the reference. The reference scores every pool donor with a settings
+      history whether or not any tool predicted them, so its 714 rows are the wrong denominator for a
+      question about what a fit contains.
+
+66. **An intercept cannot compare arms, because it contains their slopes** (2026-12-18, same addendum).
+    On the deviation-matched reference with the target-only edits removed, only the ICE generator's
+    intercept still cleared zero (+1.46 [+0.31, +2.63]) while replay's and the twins' did not — and the
+    generator is the weakest predictor of the three by slope. That ordering is mechanical: an intercept
+    is the reference mean less the slope times the mean prediction, so **the arm that predicts least
+    keeps the largest constant by construction.** Before comparing intercepts across arms, state each
+    arm's slope and mean prediction beside them, or compare in units that do not contain the slope.
+    This was the fourth tool comparison in one day available to be read off a quantity that cannot
+    compare tools — after the predicted-to-reference spread ratio, the replacement slopes, and
+    [[lesson 61]]'s orderings-read-as-locations — and the first caught before publication.
