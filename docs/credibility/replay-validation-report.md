@@ -896,7 +896,14 @@ shared events — arm dummy on slope and intercept, bootstrap over people, so th
 both arms share cancels — **replay's slope exceeds the generator's by +0.70 [+0.43, +0.95] on the base reference
 and +0.59 [+0.30, +0.85] on the clean one**, on the **105 events both arms score** (eda, 2026-12-18;
 verified here by joining the two prediction files on `eid` — replay 128 rows, generator 125, shared 105). The other two pairs are not separated at this n:
-replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. So the
+replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. **No pair
+is thin**, so "not separated at this n" is the right description for those two rather than "cannot be ordered":
+joining the three prediction files on `eid`, replay & twins share **125** events (98 % of 128 and of 127),
+replay & generator **105** (82 / 84 %) and twins & generator **106** (83 / 85 %) — the two unseparated pairs are
+contrasted on as many shared events as the pair that separates, or more. **The generator's two contrasts are not
+two independent samples:** the generator scores only the `e32` pool, and the same 20 events are missing from both,
+so a donor absent from its list is absent from both rows — they are nearly the same people and their agreement
+supports only what one of them does. So the
 accurate statement is **replay's slope exceeds the generator's, and the remaining two pairs are not separated**,
 which is a stronger result about the scoreboard than the one it replaces and was available from the events
 already scored. The distances from 1 are unchanged — **0.31 for the generator, 0.32 for replay and 0.42 for the
