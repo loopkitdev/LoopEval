@@ -1162,6 +1162,32 @@ glucose, not the story of how it was measured. Therefore:
     which sounds alarming and threatens nothing, because a drift with no mean is already inside a
     bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
 
+67. **Two runs differing only in a flag write output identical in every column except the one being
+    measured, so the artifacts cannot disclose the difference and a reader working from the files alone
+    cannot detect it** (2026-12-18, wording settled with review). Record the flags a run was invoked with,
+    in the run directory, as a line the outputs carry. **Pool sizes and row counts are the wrong axis**:
+    `summary.txt` recorded both and neither could have shown it. The instance is two `--selftest 3000`
+    directories agreeing on `(alias, day)`, `pre_tir`, `pre_dev` and `n_placebo` row for row, differing
+    only in `match_dist` and the result, pooled by a careful reader as 6,000 rows for a sample of 3,000.
+    **"Cannot", not "does not"** — the reader was not careless, the information was absent from the files,
+    and that is a stronger argument for the rule than any amount of care. This defect is aimed precisely at
+    **the most careful reader**, the one working from the artifacts as instructed rather than asking the
+    author.
+    - **Check the output before the flag line, because the flag's effect is usually recoverable from what
+      it wrote, and that is the better evidence** (review's half, and it is the half that settled this).
+      Whether a run matched on the deviation is answered by `corr(pre_dev, plc_pre_dev)` in its own
+      `placebo_events.csv` — +0.99 under deviation matching against +0.3 to +0.4 under level-only, across
+      nine directories — which closed a provenance question I had published as unsettleable without a
+      re-run. **A flag line records what was asked for; a column records what happened**, and only the
+      second survives a flag that was set and had no effect, or was ignored.
+    - **But the two halves are complementary and the order matters**: `plc_pre_dev` settled this only
+      because the matching writes its own effect into a column. A flag that leaves no trace in any written
+      column is exactly the case the flag line exists for, so recording it is not made redundant by being
+      the weaker evidence.
+    - The pooling half is review's own ([[docs/agents/review.md]] item 11): before pooling two run
+      directories, prove they are two samples and not one sample twice, by a column neither instrument
+      should have touched.
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and

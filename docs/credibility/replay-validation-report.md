@@ -657,10 +657,16 @@ claims**, and only the second was checkable.
   mildest of the six instances of that error found in these documents, because both marginals point the same way,
   and the most load-bearing, because the term it establishes is subtracted from every row of the scoreboard.
   Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.590 [+0.298, +0.876]**, fraction
-  above zero 1.0000. **It holds** — and it holds against **either** matching, so the conclusion does not depend on
-  which of the two self-test runs is taken as the control: on `self1` the difference is +0.477 [+0.155, +0.799],
-  fraction above zero 0.9984. (An earlier +0.534 [+0.247, +0.815] was withdrawn by its author the same day: it
-  pooled the two self-test directories, which are one sample of 3,000 days scored twice rather than 6,000 days.) Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
+  above zero 1.0000. **It holds, and what makes it valid is that both arms carry the same matching:** the
+  deviation-carrying draw and `self0` are both level-only matched — the base reference's own matching — so the
+  two differ only in how their days were drawn, which is the comparison intended. **The test is therefore
+  specified on the base reference and is silent on the deviation-matched column**; the analogous test there would
+  need a deviation-matched version of the deviation-carrying draw, and that artifact does not exist. (Two earlier
+  figures were withdrawn by their author the same day: +0.534 [+0.247, +0.815], which pooled the two self-test
+  directories — one sample of 3,000 days scored twice, not 6,000 days — and a claim that the difference held
+  "against either matching", which compared a level-only numerator with a deviation-matched denominator and so
+  mixed the matching effect with the draw effect. `self1` is not a second matching of this control; it is the
+  control for a different reference column.) Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
   and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
   against **+0.481** on the random one. The provenance of the random arm was open for an hour and is
   closed (eda, 2026-12-18): **+0.086 [−0.230, +0.406] is `runs/2026-12-14-placebo-ref/self0/` alone**, 3,000
@@ -678,13 +684,17 @@ claims**, and only the second was checkable.
   shared across the two pools, so that arm is two pools of distinct days and not one sample scored twice. The
   one-line check that distinguishes them: **`self0` and `self1` agree on `pre_dev` row for row, and two
   independent draws of 3,000 days from 25,826 cannot.**
-  **And one control has been sitting beside the wrong column.** On eda's reading — inferred from `self1` carrying
-  the larger matching distance on identical days and identical pre-window quantities, which is what adding a
-  deviation term to the distance does — `self0` is the level-only self-test and belongs beside the base
-  reference, while **`self1` at +0.198 [−0.035, +0.434] is the must-be-zero control for the deviation-matched
-  column**, which has had the level-only figure quoted next to it. The attribution is **inferred, not recorded**:
-  the outputs carry no flag line, and `summary.txt` records pool sizes and the event count and not one flag.
-  Re-running `--selftest 3000` with and without `--dev` settles it exactly; nothing published turns on it.
+  **And one control has been sitting beside the wrong column.** `self0` is the level-only self-test and belongs
+  beside the base reference, while **`self1` at +0.198 [−0.035, +0.434] is the must-be-zero control for the
+  deviation-matched column**, which has had the level-only figure quoted next to it. **This is read off the runs'
+  own output, not inferred and not re-run** (review, 2026-12-18): `plc_pre_dev` is present in every one of these
+  directories, and deviation matching drives the correlation between an event's `pre_dev` and its controls'
+  toward 1 while level-only matching leaves it near the pool's — `base` +0.412 (median |residual| 3.52),
+  `dev`/`dev2` +0.995/+0.999, `dev_before` +0.994, `self_match` +0.308, **`self0` +0.320, `self1` +0.987**. So
+  `self1` is the `--dev` run and `self0` is not, on the artifacts themselves; the `--selftest 3000` re-run that
+  would have settled it is not needed. The outputs still carry no flag line — `summary.txt` records pool sizes
+  and the event count and not one flag — but **a run that will not state its flags can often be interrogated for
+  what the flag did, which is the better evidence anyway.**
 
   **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
   reference untouched:
