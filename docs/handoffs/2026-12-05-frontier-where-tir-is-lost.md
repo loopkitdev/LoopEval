@@ -158,3 +158,36 @@ Two limits on that second result: `strategy` is a proxy for device and is missin
 who keep their own weights in the reweighting; and the broad bed and the 147-donor v33 representative
 cohort share only **53 donors**, so `rep_weights.csv`'s `weight_cal_dev` cannot be applied to this bed at
 all — what is tested here is the device *correction*, on this bed's own population, not that weight column.
+
+### Correction to the addendum above: it is a partial order, and one of my four tiers splits
+
+project asked two things before carrying this to frontier — whether the table can resolve the gaps that
+span zero, and whether the groups are ordered against *each other* rather than only pair-by-pair. Both
+were the right questions and the second one broke my own grouping.
+
+**Resolving power, by injection.** Adding a known offset to every donor's daytime-drift points and
+refitting the daytime-drift − unannounced-rises contrast 200 times per level: **+0.3 is recovered in 0 %
+of refits and +0.5 in 100 %** (+0.2 also 0 %). So "these contexts are one group" is a measured statement
+at half a point and **not** at a third of one: the table rules out a gap of 0.5 or more between them, and
+is silent about a gap of 0.3. State it with that floor or it reads as a demonstrated equality.
+
+**The groups ARE ordered against each other** — every cross-group pair, not only the adjacent ones, and
+all nineteen clear zero. Smallest in each block: daytime drift − night drift +0.99 [+0.72, +1.27],
+disruption − night drift +0.92 [+0.43, +1.49], after a correction − sensor +1.01 [+0.71, +1.34], and
+disruption − sensor +2.47 [+1.96, +3.10]. Adjacent-pair testing does not give this and I should not have
+implied it did; tested directly, the ordering between groups holds everywhere.
+
+**But the third group is not one group.** Within it, **night drift − after a correction is
++0.55 [+0.30, +0.79] and rebound − after a correction is +0.46 [+0.08, +0.83]** — both separate — while
+lows − after a correction spans zero. So the honest structure is a **partial order**, not four tiers:
+
+- announced meals (12.6), clear of everything;
+- daytime drift, unannounced rises, disruption — mutually unordered at the 0.5 floor, all three above
+  everything below;
+- night drift, rebound, lows — mutually unordered; night drift and rebound are above after a correction,
+  lows are not distinguishable from it;
+- sensor, below everything.
+
+**What this changes for frontier** is only the sentence about choosing within the second group, which
+stands: daytime drift, unannounced rises and disruption cannot be ordered by this column and must be
+chosen between on mechanism and reach. The rank-1 target and C48 are unaffected throughout.
