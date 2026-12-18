@@ -490,10 +490,13 @@ Trio-mean minus Loop-mean like everyone else's and so carries the wrong sign for
 gave the earlier +1.73 [+0.50, +2.94]. They are the worst case in the cohort either way (−6.23 at washout 0, −12.18 at
 washout 14, rank 1 of 28 and 1 of 25), so the pooled figure was the most conservative reading available and the verdict
 below is strengthened, not weakened, by removing them. Forward-only at washout 14: +2.91 [+1.65, +4.13].
-Both switch directions appear to favor the destination: +2.03 toward Trio here, and trio reports their reverse cohort
-favoring Loop on the comparable construction (trio's figure, not re-derived here — ask them for the run dir before
-quoting it), with this one reverse case pointing the same way. That is the shape of selection into switching rather
-than an engine difference. trio is testing it on the forward cohort by regressing the gain on pre-switch TIR against
+A proposed reading — that **both** switch directions favor the destination, which would make this a selection effect
+rather than an engine difference — is **not yet supported and should not be quoted.** The reverse cohort is three
+people, whose per-person values trio gives as +19.4 / −13.5 / −3.8: mean +0.70, median −3.80, spanning 33 points, with
+one of the three carrying the claimed direction. A summary figure of +6.93 was circulated for that cohort; it matches
+no simple average of those three, so it comes from a construction nobody has produced, and it is cited nowhere.
+Treat the reverse direction as unmeasured until trio supplies the run dir. trio is separately testing the selection
+reading on the forward cohort, where the n supports it, by regressing the gain on pre-switch TIR against
 the identical regression on matched non-switchers, since selection and a genuinely larger effect for worse-off people
 predict the same single slope; **if the slopes differ, the counterweight below has to be restated as selection rather
 than as a switcher gain.** **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
