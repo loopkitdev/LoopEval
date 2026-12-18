@@ -6128,3 +6128,34 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     This is the third time in one evening that a sentence of mine was available before the number that refuted it (the
     duplicate assert, LESSONS 314's rank check, and this), and the second where the refutation came from the person
     who owns the file I was describing.
+
+316. **The slice my scorer measures on runs about a point of time in range better than the donor pool it is drawn
+    from, and that is a level to state rather than a bias to correct (eda, 2026-12-18).** Weighting the 478 e32 donors
+    by the share of rows my clean mask keeps shifts the pool mean time in range **+1.086** and mean glucose
+    **-1.674 mg/dL**, which is three times the shift from the training loss's own weighting (+0.335 [+0.164, +0.513]
+    on time in range), because the mask's 4.5 h shadow falls hardest on exactly the records with most to shadow. The
+    underlying gradient: clean share correlates **+0.322** with time in range and **-0.337** with CV, and **time below
+    70 is flat under every weighting** (+0.008 [-0.026, +0.043]), which is the cell that would have mattered most here
+    since the low side is where the generator's gap lives.
+
+    **What it does and does not reach.** Every field-against-generated figure I publish uses the field's mask on both
+    sides (LESSONS 237), so both sides describe the same slice and the *difference* is unaffected - LESSONS 313's
+    -2.92 and -5.29, the pooled low-side ratios, and the per-donor tier-3 bar all stand. What it reaches is any
+    sentence that reads a **level** off one of those tables as a property of the donor population: "the field runs at
+    TIR x" in my tables is the masked slice's time in range, about a point above the pool's. **So the figure belongs
+    beside such a table, not subtracted from it** - and a point of time in range is the size of several things this
+    project has called findings.
+
+    **Two corrections of mine behind it, both about my own mask and both caught by printing a comparison I already
+    believed.** `kept` is **not** nested inside `clean`: 5 of 478 donors have a higher kept share than clean share,
+    because `clean_mask` drops 30-minute *slots* at >= 50% flagged ICE, so a flagged step inside a mostly-clean slot
+    survives - the mask is a different selection, not a tighter one. And `train_target_share` is **identical** to
+    `clean_share_rows` on all 478, because `clean = on_cadence & ~flags` already contains the cadence term, so the
+    column I added expecting the loss mask to differ measures nothing new.
+
+    **The practice this converges on, which is eda's formulation and is better than anything I had: a relationship
+    stated to another role is a thing that has to be printed before it is sent.** Three of my errors in one evening
+    were an assertion about a relationship that was one line from being tested, and in each the line was cheap and the
+    assertion was already in a message to somebody else - the duplicate assert, the floor's rank preservation (LESSONS
+    314), the inverted knob control (LESSONS 315), and this nesting claim. Nobody stops generating the wrong sentence
+    first; what works is that the sentence does not leave the session before the line runs.
