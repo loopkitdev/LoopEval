@@ -166,3 +166,58 @@ field-against-generated comparison computed on that slice is computed on a pool 
 better than the donor pool it is drawn from. That is small beside the gaps such comparisons report, and
 it is a level rather than a difference, so it belongs stated beside them rather than corrected out.
 Time below 70 remains flat under every weighting, which is the one that would have mattered most.
+
+---
+
+# Addendum 3: do the donors with arm logs stand for the pool? — and what the test could have seen
+
+ice measured the per-donor disturbance deficit against the kept share and found nothing (Pearson −0.003
+and −0.031 across the two background arms, non-monotone quartiles, pooled figures moving −2.92 → −3.16
+and −5.29 → −5.28 under reweighting), which settles that their published *differences* carry past the
+mask. They left one clause unchecked and asked for it to be checked by someone who had not chosen the
+set: whether the donors that have an arm log at all stand for the 478 on these axes. Their own count
+corrected itself in the asking — each arm has 260 and they are not the same 260, so the union is **261**
+and the paired intersection 259; the union is the right denominator, since having *an* arm log is the
+selection under test.
+
+Joined on alias: all 261 are present in the 478, leaving 217 without. Medians, Mann-Whitney and
+Kolmogorov-Smirnov, the second because a median test passes while a tail differs:
+
+| statistic | arm log (261) | no arm log (217) | difference | MW p | KS p |
+|---|---|---|---|---|---|
+| kept share | 0.597 | 0.563 | +0.035 | 0.180 | 0.111 |
+| clean share, rows | 0.862 | 0.850 | +0.012 | 0.085 | — |
+| readings per day | 280.7 | 279.8 | +0.9 | 0.425 | 0.485 |
+| time in range | 76.24 | 75.26 | +0.98 | 0.894 | 0.637 |
+| CV | 34.90 | 34.92 | −0.02 | 0.377 | 0.509 |
+| mean glucose | 142.8 | 143.2 | −0.35 | 0.845 | 0.588 |
+| time below 70 | 2.46 | 2.34 | +0.12 | 0.995 | 0.814 |
+| increment SD | 7.12 | 7.07 | +0.04 | 0.706 | — |
+| rows | 35,595 | 35,432 | +163 | 0.272 | — |
+
+Nothing separates them on any axis, including readings per day — the one ice flagged, on the reasoning
+that arm logs exist where the rollout ran to completion and cadence is what would have gated that.
+
+**What the battery could have returned instead, which is the half that makes the null mean anything.**
+Drawing 261 of the 478 biased toward a high kept share (probability proportional to the kept share cubed)
+and running the identical tests flags it everywhere: kept share 0.66 against 0.48 at p < 0.0001, readings
+per day p < 0.0001, time in range 77.2 against 73.5 at p = 0.0002, CV p = 0.0001, mean glucose p = 0.003.
+**Time below 70 is the exception at p = 0.21** — the battery has no power on that axis at this n, which is
+worth knowing because it is the axis the generator's gap lives on.
+
+**And how small a gap it would still see**, biasing the draw by the kept share to the power k, 261 of 478,
+200 draws each:
+
+| power | median kept-share gap | flagged at p < 0.05 | at p < 0.01 |
+|---|---|---|---|
+| 0.25 | +0.033 | 30 % | 16 % |
+| 0.5 | +0.052 | 80 % | 60 % |
+| 1 | +0.091 | 100 % | 98 % |
+| 2 | +0.142 | 100 % | 100 % |
+| 3 | +0.187 | 100 % | 100 % |
+
+**So the honest statement is narrower than "no difference".** The observed gap is +0.035, and a gap that
+size is flagged only 30 % of the time: this rules out a selection of about 0.05 or more in the kept share,
+not one the size of what was observed. Taken with ice's own result the two compose — the deficit does not
+ride the kept share within the 261, and the 261 are not selected on the kept share by more than about
+0.05 — which is what their clause needed, with its own limit named rather than dropped.
