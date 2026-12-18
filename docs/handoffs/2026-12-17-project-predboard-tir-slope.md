@@ -238,9 +238,114 @@ a person who changes a setting may change what they do at the same time. That is
 hypothesis the two behavior measurements test, and it is why the intercept is a finding about where
 to look rather than an established non-dosing cause.
 
-**One cell to be careful of.** Of replay's 127 events, 10 record no basal, ISF or carb-ratio move at
-all, and their reference mean is **+9.71** points against +2.76 over all 127, with a predicted mean
-of +1.92. Either the edit kind for those is not captured by the four settings columns, or they are
-events selected on something other than a settings change. They are 8 % of the list and carry a
-disproportionate share of the mean, so whoever next quotes the +2.9 reference mean should know they
-are in it.
+**One cell to be careful of, named correctly in the second addendum.** Of replay's 127 events, 10
+record no basal, ISF or carb-ratio move at all, and their reference mean is **+9.71** points against
++2.76 over all 127, with a predicted mean of +1.92. **All ten are correction-target edits** — not
+events of unknown kind, as this paragraph first said — so the class is target-only, and it is an
+intervention replay can see. They are 8 % of the list and carry 28 % of the reference mean.
+
+
+---
+
+# Second addendum: the generator's row, the common event set, and the target-only class
+
+## The ice generator, the last unfitted row on the scoreboard
+
+ice supplied `runs/2026-12-10-ice-behtrend/756_scoreboard_mu.csv` and corrected which file to use:
+756 runs on the union list (ice's `edits_e.csv` plus the 26 events supplied from `edits_eda26.csv`),
+while 754 runs on ice's list alone, so 754 is the file that does **not** contain the 26. Every row is
+`e32` and `held_out=True`, checked by ice against the holdout table rather than read off the
+filename, and the prediction is keyed by an event id built from the edit time rather than any rank.
+
+**120 of its 125 events join the reference. Five do not appear in it at all** — `e168_0820`,
+`e234_0617`, `e243_0705`, `e389_0829`, `e448_0920`, checked against all 634 e32 rows and not only the
+held-out ones. Four have a one-day neighbour in the reference for the same person and **they are not
+resolved by proximity**: joining those on a nearest day would attach a reference row belonging to a
+differently dated detection of the same editing session. ice ruled out the obvious cause — every
+`t_edit` in the edit list is exactly `00:00:00+00:00`, so a time-zone offset would move every donor
+away from UTC rather than four of 125. What is left is the two lists dating the same editing session
+differently, which belongs to whoever owns the edit list. **Fitted on the 120, with the five declared
+unmatched.**
+
+| | n | people | slope | intercept | reference mean = scaling + constant |
+|---|---|---|---|---|---|
+| ice generator, mu (`756`) | 120 | 81 | **+0.69 [+0.29, +1.08]** | **+2.26 [+1.12, +3.38]** | +2.65 = +0.40 + 2.26 |
+
+Its predictor's own run-to-run spread is not yet measured — the scorer averages over trainings and
+model seeds and writes only the mean — so this slope is uncorrected and will rise when ice's
+per-event spread and per-event run count arrive. It is the only row of the four that is below 1 even
+before correction.
+
+## Every tool on one event set
+
+The four arms are fitted on overlapping but different lists — replay 127, the twins 127, the
+generator 120 — so a difference between two slopes is partly a difference between two event sets.
+ice asked for the comparison of like with like and it is the right ask. **The intersection of all
+four is 105 events in 80 people**, and the full-coverage column is beside it:
+
+| arm | own list: n, slope, intercept | intersection (105 events): slope, intercept |
+|---|---|---|
+| replay, trigger body | 127, +1.32 [+0.85, +1.76], +1.88 [+0.62, +3.10] | **+1.35 [+0.82, +1.81]**, +1.73 [+0.52, +2.95] |
+| additive twins, nr5 | 127, +1.00 [+0.40, +1.49], +2.68 [+1.42, +3.91] | **+0.97 [+0.31, +1.51]**, +2.32 [+1.04, +3.60] |
+| additive twins, nr5 + `pro_own` | 127, +1.03 [+0.41, +1.62], +2.79 [+1.46, +4.03] | **+0.95 [+0.28, +1.57]**, +2.32 [+1.04, +3.57] |
+| ice generator, mu | 120, +0.69 [+0.29, +1.08], +2.26 [+1.12, +3.38] | **+0.65 [+0.22, +1.06]**, +2.16 [+0.86, +3.42] |
+
+No slope moves by more than 0.08 and no ordering changes, so **the event sets were not driving the
+comparison** — but that is now measured rather than assumed, and the intersection column is the one
+to quote when two tools are set against each other. On the shared 105 the reference mean is +2.43,
+and the four arms split it as +0.70 / +0.12 / +0.11 / +0.27 of scaling against +1.73 / +2.32 / +2.32
+/ +2.16 of constant. The constant is the larger term for every tool and the dominant term for three
+of the four.
+
+## The twins corrected on each arm's own seed variance
+
+additive rebuilt the per-seed files through the scoreboard's own mask — `perseed.py` now imports
+`predboard.py`'s `twin()` rather than carrying a second copy of the mask — and the per-seed means now
+reproduce the posted predictions to **0.000000 over all 127 events** in both arms. So the variance
+below is literally the error of the number that was fitted, and the earlier r 0.975 limit is
+withdrawn. Each arm also has its own file now, so the proxy is gone.
+
+| arm | pooled within-event seed variance | variance of the posted three-seed mean | reliability | observed slope | corrected slope |
+|---|---|---|---|---|---|
+| nr5 (`lb1`) | 8.226 | 2.742 | 0.725 | +1.00 [+0.39, +1.48] | **+1.39 [+0.64, +2.18]** |
+| nr5 + `pro_own` (`lp1`) | 9.684 | 3.228 | 0.669 | +1.03 [+0.41, +1.64] | **+1.55 [+0.68, +3.11]** |
+
+**Borrowing the base arm's variance was not safe**, which is why it was marked as a proxy rather than
+folded in: the own-donor defense arm carries 16–21 % more draw-to-draw variance than the base arm, so
+it is the *more* attenuated of the two, not the equally attenuated one, and its corrected slope moves
+further from the base arm than the proxy suggested (+1.55 against the proxy's +1.47; per person
++1.89 against +1.68, on a reliability of 0.604).
+
+## The target-only class, which three roles reached independently
+
+The 10 events are all correction-target edits. review joined the same edit table and found the same
+10 with the same +9.71; additive finds 9 of them on its own 133-event list with a reference mean of
++11.02 against +2.78 and a twin prediction of +0.47. The one event additive does not have is
+`i115_0809` (pilot, target 112.5 → 100.0). The target moves are not small: 100 → 90, 150 → 110,
+164 → 115, 100 → 120.
+
+**This is a model gap, not the carb-ratio blind spot, and it is an intervention replay can see.** On
+the three largest, replay predicts +1.6, +7.6 and +7.6 against reference changes of +20.1, +11.7 and
++18.7. A simulator predicting about zero where the field moved +11 is failing hardest exactly where
+there is most to predict, which bounds how much of the twins' −10.68 bias on that cell can be
+attributed to the body at all. It is also the noisiest cell for the twins (per-event seed sd 4.44
+against about 2.0 elsewhere) for one reason: a target change acts on the operating point, which is
+where the draw-to-draw variation lives. additive reports separately that the people in it did not
+change their logging or rescue behavior (carb entries −0.09/day, manual boluses −0.54/day, coverage
++2.9 points), and that all three repeat editors in it later reversed the target change.
+
+**What dropping them does to the decomposition**, which project asked for both ways:
+
+| arm | with the target-only events | without them |
+|---|---|---|
+| replay, trigger | n 127, slope +1.32, intercept +1.88; ref +2.76 = +0.87 + 1.88 | n 117, +1.26 [+0.76, +1.73], **+1.46 [+0.14, +2.70]**; ref +2.16 = +0.70 + 1.46 |
+| twins, nr5 | n 127, +1.00, +2.68; ref +2.77 = +0.09 + 2.68 | n 116, +1.03, **+1.98 [+0.64, +3.24]**; ref +2.05 = +0.07 + 1.98 |
+| twins, nr5 + `pro_own` | n 127, +1.03, +2.79 | n 116, +1.13, **+2.08 [+0.77, +3.35]** |
+| ice generator, mu | n 120, +0.69, +2.26 | n 98, +0.69, **+1.83 [+0.49, +3.19]** |
+
+**The constant survives and loses about a fifth to a quarter of itself; the slope barely moves.** So
+the headline is not "two points at every edit" alone and not "it is all the target edits" either: it
+is about 1.5 points at every edit on replay's list, with ten target edits carrying a further 0.4 on
+top. Both numbers belong beside any intercept that is quoted, and target edits belong in their own
+class rather than as residue in whichever class a definition sweeps them into — on review's
+definition they fell into "not carb ratio", which inflated the basal/ISF side of its split.
