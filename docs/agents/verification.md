@@ -500,6 +500,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   people were dosing normally; nothing published consumed them, but only because a later join kept rows
   carrying a phase and the phase table started after the floor — **protection by an incidental join is not
   protection, and the next variant of the script does not inherit it.**
+  **Fix it by deriving each member's coverage from the pull's own span, never by writing the floor date into
+  the filter** (algo, 2026-12-18): the same pipeline's floor was 2026-09-19 in one run and 2026-09-01 in the
+  previous one, so a literal cutoff repairs one run and silently mis-cuts the other. Exclude from that
+  derivation any member whose record arrives through a different pull, or its wider span widens every other
+  member's apparent coverage — the same substitution that made the aggregate read as reassurance. Where a
+  dose-derived column lies outside the pull's span, leave it null: `fillna(0)` is only safe where the pull is
+  known to cover the day, and a zero obliges the next consumer to nothing while a null makes them decide.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
