@@ -600,6 +600,10 @@ claims**, and only the second was checkable.
   drift sits at long lags, so six-month non-stationarity says little about ten days; the population is an 86-donor
   bed at one needs-dial setting, not the 61 control people or the 87 edits. A correct measurement pointed at the
   wrong artifact — rule 2 — and it establishes that the term should be checked rather than how big it is.
+  **"Unmeasured" is itself the tilted word, and the neutral reading is weaker again:** because the drift has power
+  at long lags and not short ones, a 28-day window pair is exposed to it only if short-lag power exists, which is
+  **evidence that the term may be small at this design's timescale** rather than a hidden term awaiting
+  measurement. Recorded this way at the number's author's insistence, against its own earlier wording.
   **What is reported about settling it is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
   people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
   the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
