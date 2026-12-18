@@ -607,6 +607,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
   measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
   above: it *is* injection, applied where it does not apply.
+  **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
+  on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
+  names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
+  invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
+  by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
+  asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
   **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
   floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
   the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
