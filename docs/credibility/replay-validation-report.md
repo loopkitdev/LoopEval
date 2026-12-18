@@ -903,7 +903,13 @@ replay & generator **105** (82 / 84 %) and twins & generator **106** (83 / 85 %)
 contrasted on as many shared events as the pair that separates, or more. **The generator's two contrasts are not
 two independent samples:** the generator scores only the `e32` pool, and the same 20 events are missing from both,
 so a donor absent from its list is absent from both rows — they are nearly the same people and their agreement
-supports only what one of them does. So the
+supports only what one of them does. **One input defect was raised against these contrasts and measured to zero
+effect** (additive, 2026-12-18): the fit reads the twins' predictions from `pb_lb1.csv`, whose pilot half is the
+screened list additive withdrew, while the published twins row takes its pilot half from `pb_lb2p.csv`, rebuilt
+on the unscreened list. Checked rather than argued — all **17** shared pilot predictions are byte-identical
+between the two files (maximum absolute difference 0.0000), and the **6** events `pb_lb2p.csv` adds appear in
+neither replay's list, nor the generator's, nor the reference itself, so they cannot enter a shared-event
+contrast at all. The exposure is real and reaches none of these numbers. So the
 accurate statement is **replay's slope exceeds the generator's, and the remaining two pairs are not separated**,
 which is a stronger result about the scoreboard than the one it replaces and was available from the events
 already scored. The distances from 1 are unchanged — **0.31 for the generator, 0.32 for replay and 0.42 for the
