@@ -889,11 +889,22 @@ measure, and the withdrawn rule named the wrong tool:**
 | additive twins (nr5) | +1.00 [+0.41, +1.49] | **+1.42** [+0.65, +2.26] | +2.68 [+1.47, +3.92] | 127 |
 | ICE generator (mu) | **+0.69** [+0.29, +1.08] | **+0.72** | +2.26 | 120 |
 
-**The rule named a tool to size from, and this measure supports naming none of the three.** No pair of these
-slopes is distinguishable from another and none is distinguishable from right-sized: the generator's interval
-[+0.29, +1.08] and replay's [+0.85, +1.76] overlap over [0.85, 1.08] and both contain 1, and the distances from 1
-are **0.31 for the generator, 0.32 for replay and 0.42 for the twins** — the generator's point estimate is
-marginally *closer* to 1 than replay's, on the other side of it. **Corrected 2026-12-17, hours after the first
+**The rule named a tool to size from, and this measure supports naming none of the three** — but **"no pair of
+these slopes is distinguishable" was wrong, and is withdrawn (2026-12-18).** It was read off the overlap of the
+separately fitted intervals above, which is not a null about their difference. Fitted as a paired contrast on the
+shared events — arm dummy on slope and intercept, bootstrap over people, so the event-level reference variance
+both arms share cancels — **replay's slope exceeds the generator's by +0.70 [+0.43, +0.95] on the base reference
+and +0.59 [+0.30, +0.85] on the clean one** (eda, 2026-12-18). The other two pairs are not separated at this n:
+replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. So the
+accurate statement is **replay's slope exceeds the generator's, and the remaining two pairs are not separated**,
+which is a stronger result about the scoreboard than the one it replaces and was available from the events
+already scored. The distances from 1 are unchanged — **0.31 for the generator, 0.32 for replay and 0.42 for the
+twins**, each arm's own interval still containing 1 — and the two facts are consistent: both arms can be
+individually compatible with right-sized while differing from each other, because the comparison that separates
+them is the one their shared reference cancels out of. **This report carried a clause since 2026-12-17 requiring
+every arm to be refit inside one bootstrap with the difference taken per replicate, written after side-by-side
+intervals hid a difference of exactly this size in the body-sensitivity arms; the headline above was then read
+off side-by-side intervals.** **Corrected 2026-12-17, hours after the first
 version of this paragraph, by the role whose tool it favoured:** that version said the generator was "materially
 below 1" while replay's was "the closest to 1", which is an asymmetry in the wording and not in the numbers, and
 it read a tool ordering off the replacement measure exactly as the retired rule had read one off the withdrawn
