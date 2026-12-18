@@ -5953,3 +5953,37 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     down, not inherited from argument order.** Two of the three fell to the permissive end by accident of which
     operand came first; the one that was safe says `isNaN ?` out loud and names the value it falls back to. A clamp
     that happens to be conservative is one refactor away from not being.
+
+311. **`scored + dropped == asked` says nothing about the same row arriving twice under two keys, and I shipped a file
+    to eda with four sessions in it twice (2026-12-17).** Fitting the reference-on-prediction slope for the project
+    prediction scoreboard needed my per-event predicted change in time in range. I built the event list by
+    concatenating my own `edits_e.csv` (106 rows) with the 26 events eda supplied as `edits_eda26.csv`, keyed each row
+    as `alias + "_" + t_edit.strftime("%m%d")`, and asserted the reconciliation the additive/ice rule asks for: 132
+    asked = 125 scored + 7 dropped, each drop named with its reason. **It passed, and the file still contained four
+    editing sessions twice** - `e168_0819`/`e168_0820`, `e234_0616`/`e234_0617`, `e243_0704`/`e243_0705`,
+    `e389_0829`/`e389_0830`, one member from each list, one day apart, because the two lists date the same session
+    differently and the key is the date.
+
+    **The assert I wrote catches a row vanishing and is blind to a row doubling, which is the same failure with the
+    sign flipped.** A dropped row costs n; a doubled row double-weights a person in someone else's regression, and it
+    is invisible in every count that reconciles, because 125 is exactly what 132 − 7 should be. The guard is the other
+    half of the same line: **`assert len(set(keys)) == len(keys)` beside the sum**, and for a key built from a
+    timestamp, **check for near-duplicates on the key's own axis** (same alias within a few days), because a
+    *near*-duplicate is not a duplicate to any exact-match check.
+
+    **Three things make it worse than a bookkeeping slip.** The one-day shift moves both analysis windows by a day, so
+    the pairs genuinely disagree - field change in time in range **-6.01 against -3.60** on e389, **-0.17 against
+    +2.85** on e243, **+11.04 against +13.33** on e234 - which means they cannot be averaged, only resolved. Joining on
+    the event id to eda's reference **silently dropped exactly the redundant copy**, so the join would have produced the
+    right answer for the wrong reason and nothing downstream would have complained. And I had already reported those
+    four to eda as *missing from their reference*, a one-day dating disagreement between my list and theirs - the
+    duplication was inside my own file the whole time, and I diagnosed outward because that is where I was looking.
+
+    **The one measurement in the session that came out against my own suspicion is the one worth keeping beside it.** I
+    told eda the run grid was probably not the "3 seeds x 5 trainings" their handoff described, because the scorer
+    iterates trainings 0-4 and then globs `_model_[0-9].parquet`, so the count per event *could* vary. Measured, it is
+    **15 runs on every one of the 125 events, 5 trainings x 3 model seeds, no variation at all**. Reading the glob told
+    me what was possible, not what was there; emitting `n_runs`, `n_trainings` and `n_model_seeds` as columns settled
+    it. The resulting attenuation is small - per-event run-to-run SD median 2.42, standard error of the posted mean
+    0.625, **reliability 0.964, slope correction 1.037** - against additive's 0.71 and 1.41 on the same measure, which
+    is the argument for averaging runs rather than for correcting afterwards.
