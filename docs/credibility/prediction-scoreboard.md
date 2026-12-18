@@ -10,6 +10,16 @@ Each role adds a dated row when its simulator changes; project keeps the table.
 Every row here states which measure it used; a row that quotes a statistic the method says answers nothing is a
 defect in the row.
 
+**Every row's reference carries a known upward bias of +0.68 [+0.36, +0.98] TIR points (added 2026-12-17).**
+People edit when they are temporarily below their own level, and the placebo matches on the pre-window *level*,
+not on that deviation — so regression toward a person's own mean lands in the field arm alone. Demonstrated, not
+inferred: 6,000 settings-free pseudo-events drawn to carry the edits' own deviation distribution return +0.68
+through the identical machinery, against +0.086 [−0.248, +0.410] on randomly drawn days, **with no edit in
+either**. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
+rather than matched away, because deviation matching removes about 1.03 points — more than the demonstrated term —
+and the excess cannot be identified. **Subtract it from any reference mean before reading a bias or a constant;
+it does not affect correlations or slopes except through the reference mean.**
+
 **Two standing checks on every row (review owns both, run with the golden suite).**
 
 1. **Each numbered procedure step is read against the method section in its own file.** A step instructing a

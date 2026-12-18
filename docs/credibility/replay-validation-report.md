@@ -653,6 +653,14 @@ claims**, and only the second was checkable.
   column changes the reference by **0.000000 over all 714 events**, since it enters only the matching distance and
   only under `--dev` — so the columns differ by the matching and by nothing else.
 
+  **Decision, the user, 2026-12-17: the base reference stays primary and the measured selection term is disclosed
+  beside every result.** `--dev` is not adopted and no published row is regenerated. The reason is in the gap
+  below: deviation matching removes about 1.03 points where the self-test demonstrates 0.68, so adopting it
+  over-corrects by about 0.35 points of something this run cannot identify, and a disclosed bias of known size is
+  preferable to a correction of unknown excess. **So every number in this report that rests on the field arm
+  carries a known upward bias of +0.68 [+0.36, +0.98] points from people editing when they are below their own
+  level**, and the ~2-point constant should be read as about 1.2 points after it.
+
   **Where the +2.76 stands: selection 0.68 to 1.03, edit effect 1.73 to 2.08**, of which the ten target-only edits
   carry about 0.4. **The two routes bracket rather than agree, and the gap is itself the open question:** 0.68 is
   the self-test on days with no edit, 1.03 is what deviation matching removes from the edits themselves, so
