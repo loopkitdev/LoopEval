@@ -588,6 +588,17 @@ claims**, and only the second was checkable.
   0.000000 on every row. A window-pair drift of the intercept's size would have appeared there. It did not. What
   survives is the narrower statement: a matched placebo removes what *other people* did in the same calendar
   window, not what the edited person did at the time of their own edit.
+- **The size of that narrower term has a first measurement, and it is not small.** Reading the *same deterministic
+  body* on two contiguous halves of a person's ~6-month record, **47 % of the split's variance is drift between
+  the halves** — with nothing stochastic in the instrument at all, so it is the person's own record that is
+  non-stationary (earned, 2026-12-17). The field arm of the reference is post-window minus pre-window on one
+  person, so a drift of that kind is a term in it that the cross-person placebo does not remove. **What is
+  reported about settling this is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
+  people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
+  the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
+  than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
+  and assigned to whoever owns the reference fit; the intercept survives ice's objection on the arm eda ran, but
+  this is the one term neither that arm nor the placebo controls.
 - **10 of the 127 events record no basal, ISF or carb-ratio move at all**, and their reference mean is **+9.71**
   points against +2.76 over all 127, on a predicted mean of +1.92. Either the four settings columns do not capture
   their edit kind or they were selected on something else. They are 8 % of the list and carry a disproportionate
