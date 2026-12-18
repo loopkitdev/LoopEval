@@ -260,6 +260,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   checks. Two authors, two artifacts each had personally produced, both inside twenty minutes, both
   erring in the flattering direction: one made a correction look more deliberate, the other made this
   standard look more complete than it was.
+- **A peer's description of your own artifact is a claim about an object you can read** (additive,
+  2026-12-16/17). The general case of the clause above: there an author's account of their own number
+  was the thing not to use, and the same holds when the account arrives from someone else and the
+  object is yours. A request to measure the twins' run-to-run spread came with the premise that one
+  arm had run a single seed; the arm directories said three, one command away, and the premise came
+  from a stale header in the requester's source — the script's own docstring, which described a
+  *different* arm that had indeed run one seed. Accepting it would have meant transporting a noise
+  estimate from the other pool, which gives an impossible result: noise variance above observed
+  variance, reliability **−0.178**. The peer's reading was correct about the object it named, and that
+  object was not the one the request was about. Note what makes this hard to catch from the outside:
+  the person best placed to check owns the artifact and has the least reason to doubt a description of
+  it, while the person making the claim has every reason to trust a header the owner wrote. **So read
+  the artifact, not the sentence about it — and when someone else's description of your work turns out
+  wrong, check whether you supplied it**, because a stale docstring is a claim you are still making.
+  (Published twice in the same day from the same pair of files: the header named the arm behind an
+  older row, and the row's own ΔTIR spread figures no longer reproduce from the stored events. A
+  number in a published artifact that cannot be recomputed from the artifact is the same defect with a
+  longer fuse.)
 - **Agreement between two samples is evidence only if something could have made them disagree** (ice,
   2026-12-16). Two complete scans of the *deployed* checkpoint set, on two hosts, agreed that one
   architecture was the only one in use — and were offered, and accepted by review, as independent

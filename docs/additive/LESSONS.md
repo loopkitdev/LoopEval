@@ -10980,7 +10980,10 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    subtracting a matched placebo removes that term's mean, not its variance, so a correctly sized twin MUST show the
    smaller spread. The size measure is the reference regressed on the prediction; the mean statement, the reference
    showing +2.9 where the twins predict ~0, stands.) Held-out controls drift
-   ΔTIR +0.36 and −1.03 lows/wk, so most of that reference-side low drift is the field's, not ours.
+   ΔTIR +0.36 and −0.20 lows/wk, so part of that reference-side low drift is the field's, not ours. (The −1.03 first
+   written here is SUPERSEDED: it was one date per person and is sampling noise. `natural-experiment-placebo.md` measures
+   the same 61 people over all 4,310 of their settings-free days at −0.20, which accounts for much less of the reference's
+   low-side fall than −1.03 did.)
    (2) **Reading the low side as replay does** (reference regressed on the prediction, 1 = right-sized; its lesson 2): base
    0.48 Δt<70 / 0.42 Δlows, i.e. the twins overstate low-side change about twofold.
    (3) **The engine/plant fix is worth more than any body change tried here.** The same events on pin-a6d41c4b (contains
