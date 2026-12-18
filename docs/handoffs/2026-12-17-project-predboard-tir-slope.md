@@ -722,3 +722,23 @@ arms' predictors stacked against the same reference with an arm dummy on slope a
 **donors** and not events, taking the slope difference per replicate rather than from two fitted
 intervals. My own run is `runs/2026-12-18-before-only-ref/pairs.py` (and `ivl3.py` for the floor class),
 cited so it can be checked against, not so it can be rerun in place of a fit.
+
+**Provenance of the +0.086 self-test, which review could not reproduce.** It is
+`runs/2026-12-14-placebo-ref/self0/placebo_events.csv` alone: 3,000 pseudo-events on 617 donors,
+**+0.086 [−0.230, +0.406]**, reproducing to the digit. Review's +0.142 [−0.117, +0.401] is `self0` pooled
+with `self1`, and that pool is not a larger sample — **all 3,000 `(alias, day)` pairs are identical
+between the two directories.** `pre_tir`, `pre_dev` and `n_placebo` agree exactly row for row; only
+`match_dist` (0.174 against 0.376) and `ref_tir` differ. The two runs score **the same 3,000 settings-free
+days under two different matchings**, because `--selftest` draws its days with a fixed seed. So pooling
+them averages two instruments over one sample and reports the row count as if it were 6,000 independent
+pseudo-events.
+
+Which matching each one used is **inferred, not recorded** — the outputs carry no flag line, and the basis
+is that `self1`'s matching distance is the larger while its days and pre-window quantities are identical,
+which is what adding the deviation term to the distance does. On that reading `self0` is the level-only
+self-test, and it is the right companion to the base reference; `self1`, at **+0.198 [−0.035, +0.434]**, is
+the must-be-zero control for the deviation-matched column and belongs beside it. Re-running
+`--selftest 3000` with and without `--dev` would settle the attribution exactly, and nothing published
+turns on it. **The fix to carry forward is that a run directory has to record its own flags**: two outputs
+that differ only in a matching term are indistinguishable afterwards, and here that is what let one of them
+be pooled with the other.
