@@ -549,6 +549,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   is the robust one** — they are one estimator over two populations, and the sensitivity they disagree about is
   not evidence either way. Report the retention rule beside every row whose n moves (rule 7), and where the
   pre-period's length carries information about the event, say which of the two the floor is selecting on.
+  **Whether such a floor threatens a result or only bounds it depends on the estimand** (algo, 2026-12-18): a
+  cohort mean is moved directly by who is in the cohort, while a within-person agreement statement — this
+  person's predicted change against their own observed change — keeps its value and loses scope, becoming true
+  of the measured set and unverified for the excluded one. Say which of those two a floor has done.
+  **A pipeline with floors on both periods selects in opposite directions on the same axis, and pooling the
+  exclusions cancels part of what either one did.** In the instance, `b.days >= 14` and `g.days >= 7` drop six
+  of eighteen people: four fail the pre-period floor at a median of 8.5 days from baseline start to adoption,
+  and two fail the post-period floor with 27 baseline days and the shortest lag in the set, because a short
+  post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
+  understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
+  comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
