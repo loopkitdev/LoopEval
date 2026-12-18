@@ -11275,6 +11275,31 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      assignment) means one sample is not measuring this and the comparison must be rebuilt rather than averaged; a
      people difference means the field's own per-person rate is heavily right-skewed, which is the same finding as our
      19.8% on the field side and would make our wider spread normal rather than excessive.
+   - **RESOLVED to the labelling branch (eda, same day): 11 of ice's 136 "G7" donors carry a largest increment of 33-39
+     and a >=20 rate of 1.625 against the other 125's 7.019 — quiet end to end, not clipped, records of normal length,
+     and matching eda's Libre-via-twiist profile rather than their G7 profile** (49 of the 51 donors with a largest
+     increment below 40 in eda's 177 are Libre 3). So the label probably means "reported a G7 deviceId at some point",
+     and the comparison is rebuilt rather than averaged: **the reference is the 125 non-smoothed donors at 0.134**, not
+     0.115 and not 0.214. Not fully settled — eda has one genuinely smoothed G7 in 57, so the combination exists at
+     1.8% against their 8.1%; the per-reading deviceId would decide it and was declined as not load-bearing here.
+   - **The rate ratio and the per-person tail are ONE finding, which should have been derived before it was measured.**
+     Field divided by ours is **2.25 at >=20, 1.95 at >=30, 1.41 at >=40 (eda's 50) and 0.88 at >=40 (the 125
+     non-smoothed)** — a monotone decline crossing 1 near 40 mg/dL. A common-event rate is set by the MEDIAN person,
+     where we are quieter; a rare-event rate is set by the NOISY MINORITY, where we are not. The 19.8%-above-64 in the
+     per-person tail has to appear as a rising rate ratio, and it does. **Registered falsifier**: ask the 125
+     non-smoothed donors for >=20 and >=30; our ratio should stay well below 1 and rise with threshold. If ours exceeds
+     1 at >=20 the minority explanation is wrong and something uniform is going on.
+   - **So the position is: quieter at moderate thresholds, comparable to slightly noisier at >=40 against a non-smoothed
+     reference — which is where fragments are generated.** The earlier retraction was right to withdraw "heavy tails
+     inflate fragmentation" and WRONG to replace it with "fewer false fragments": the median person's fragment rate is
+     probably fine and a noisy minority's is not, which is a per-person caveat, not a level claim.
+   - **And the per-person noise-level draw is a LIVE defect, not a pending comparison.** The labelling branch says
+     nothing about field skew, so our 19.8% against 10% stands with no field-side counterpart proposed. "Unexplained"
+     was treated as neutral here and is not.
+   - **A mislabelled subpopulation is invisible in any aggregate and obvious in a per-donor profile.** Two field samples
+     disagreeing 1.9x on one statistic resolved to eleven donors whose family label does not match their stream's
+     profile — found by comparing a per-donor distribution against a family profile, not by auditing the label. Same
+     shape as the day's Simpson's instances: the aggregate was not attenuated, it was the opposite of every subgroup.
    - **Consequence for the labeller, narrower than either earlier version**: the terms are driven by rates of
      above-floor crossings, so IF eda's sample is the right reference the MEDIAN person's labeller error is not
      inflated by our tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
