@@ -600,3 +600,55 @@ a runnable ablation as named.
     the gap to the ideal value.** On this axis that is 0.08/0.043 and 0.15/0.043, so it discriminates; a
     statistic whose floor dispersion swallows the bodies' separation cannot force anything in, however
     decision-relevant it is.
+
+27. **The denominator in lesson 26 was wrong in both directions at once, and the clause it produced is now in the
+    shared standard on my say-so: the faithful body's per-person spread is 85% between-person heterogeneity, and
+    it omits the candidate body's own estimation wobble, which is three times larger (2026-12-17, same 86 people,
+    `lvlterm.py`, no new replays).**
+
+    Lesson 26 weighted a statistic by (faithful reading − candidate reading) ÷ **the faithful reading's
+    per-person spread**, and review objected without needing my data: that spread contains real
+    between-person variation in the quantity as well as the statistic's own wobble, so dividing by it scales
+    the candidate's deviation by something larger than what it should be read against — **which flatters the
+    candidate, the opposite direction from the failure the clause prevents.** Measured, by splitting each
+    person's own window in half and re-reading the same body on each half:
+
+    | body | between-person SD (lesson 26's denominator) | within-person wobble, half-window | heterogeneity share |
+    |---|---|---|---|
+    | engine's own counterfactual body | 0.0427 | **0.0167** | **85%** |
+    | gross replay, no low-side mechanism | 0.1351 | 0.1317 | 5% |
+    | + the measured post-crossing kernel | 0.1462 | 0.1289 | 22% |
+    | + 0.08/h pull below the person's level | 0.1426 | 0.1279 | 20% |
+
+    **Review was right, and the second error is larger than the one it caught.** The floor's denominator is
+    inflated ~2.6× (0.0427 against 0.0167, and about 0.012 for a full window, since a half-window estimate
+    carries √2 more error) — so the staged body's +0.083 reads as 1.9 floor-spreads in lesson 26 and as **about
+    5 estimation SDs** on the scale that belongs there. But the **candidate** bodies' own wobble is 0.128–0.132,
+    only 5–22% heterogeneity: a body that generates its own trajectory is a far noisier estimator of its spread
+    ratio than deterministic replay is, and lesson 26's denominator left that out entirely.
+
+    **What survives, and what the right reading is.** The direction of every finding in lesson 26 holds — the
+    floor is 0.995 and not 1.000, and the two bodies fail in opposite directions — because those rest on means,
+    not on the denominator. What does not survive is any **per-person** verdict: against a per-person wobble of
+    ~0.13 the staged body's +0.083 is **0.6 SD, weak per person**, while as a cohort offset it is +0.083 with a
+    standard error of 0.015, which is strong. **The two readings differ by a factor of eight and lesson 26 gave
+    the flattering one without saying which question it answered.**
+
+    **The clause as it should read**: weight a statistic by the gap divided by **the standard error of that
+    gap** for a cohort claim, and report the per-person wobble of *both* instruments beside it so no per-person
+    verdict can be read in. Naming only the floor's spread is wrong twice over — too large for the floor, and
+    silent about the candidate. (Placed in `docs/agents/verification.md` as `e13531cf` in my wording before this
+    was measured; correction sent the same day.)
+
+    **The method lesson, which is the durable part: a denominator is a quantity and needs its two sides named
+    like any other comparison.** I wrote "per-person spread" as though it were noise, in a clause whose whole
+    purpose was to stop people reading a bar off an unexamined quantity. The check that exposed it costs one
+    half-window split of data already on disk, and **the instrument that must be checked is the one the
+    denominator describes, not the one the claim is about.**
+
+    **A positive control on the join, which an equality cannot give.** `handled + skipped == inputs` holds
+    trivially when every row is skipped, and says nothing about joining the *wrong* body (review's point). Two
+    known answers do: the amplitude knob at its null setting must read **identically** to the body it scales
+    (max |difference| 0.000e+00 across 86 people, the bit-identical traces of lesson 25), and the
+    no-low-mechanism body must read **differently** from the kernel body (median 0.0120, differing on 98%).
+    **A control that must be zero and a control that must not be, in the same assertion block.**
