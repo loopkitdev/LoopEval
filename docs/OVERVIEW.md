@@ -130,7 +130,8 @@ only in the body.
 | Ranks ΔTIR and Δmean | best, r +0.50 | close behind, r +0.48 | weaker, r +0.35–0.37 |
 | Ranks Δt<70 | r +0.31 | best, r +0.51 | weaker, r +0.23–0.29 |
 | Size of a low-range change | **right-sized** with the default body, slope 0.73 / 0.94; 0.18 / 0.27 with the previous one | not reported in this form | 0.61 / 0.74, improving to 0.76 / 0.79 with each twin's own defense |
-| Size of a TIR change | **not measured** — for any tool. The mean is short everywhere (+0.7 predicted against +2.9); the slope has never been fitted | not measured | not measured |
+| Size of a TIR change, same slope | **+1.32** [+0.85, +1.76] — contains 1, so the scaling is not the defect | missing (file on the compute host) | +1.00 [+0.41, +1.49], pending its run-to-run spread |
+| Intercept of that fit | **+1.88** [+0.65, +3.11] points at every edit, predicted by nothing | — | +2.68 [+1.46, +3.91] |
 | Δt<54 | no tool beats predicting no change | same | same |
 | Situations nobody recorded | no | partly | yes |
 | Cost | cheap, deterministic | GPU training, seeds, two checkpoints | CPU, seeds, many draws |
@@ -197,6 +198,7 @@ construction. Which statistics survive that follows directly:
 | **Correlation** of predicted with reference change, per person | Ranking: does the tool put people in the right order? | Yes in expectation, but **depressed** by them — the ceiling here is low, and ~0.5 is near it |
 | **Mean** predicted against mean reference | Bias: is the average effect the right size? | **Yes.** Independent noise does not move a mean |
 | **Slope** of the reference regressed on the prediction, 1 = right-sized | Scaling: is a predicted 3 points followed by 3 points? | **Yes.** Noise in the dependent variable widens residuals and lowers r without biasing the slope |
+| **Intercept** of that same fit | What appears at every event regardless of the prediction | **Yes**, and it is where a blind spot or a non-dosing gain shows up |
 | **Ratio of spreads**, predicted SD against reference SD | *Nothing.* | **No.** The reference's SD contains terms the prediction's cannot, so a correctly sized tool **must** show the smaller spread. Never quote it as evidence of mis-sizing |
 
 Three rules follow, and all three come from a real failure here:
@@ -277,10 +279,14 @@ candidate tried, failed ones included, is the [candidate ledger](candidates/READ
    person-bootstrap CIs, the worst donors, and the split by **typical glucose** (tight, middle, high). Who gains often
    differs by control level. A multi-donor result is the only headline; a single-donor or single-window win is a
    hypothesis.
-5. **Cross-check across tools.** Rank ΔTIR and Δt<70 on replay and the generator, take the size of the change from
-   the generator, and give no verdict where they disagree on the direction of t<70. Use the additive
-   simulator for situations no donor recorded, such as reduced carb entry or a strategy switch, and for ablations,
-   reading its numbers as category means.
+5. **Cross-check across tools.** Rank ΔTIR and Δt<70 on replay and the generator, and give no verdict where they
+   disagree on the direction of t<70. **Treat the size of a TIR gain as a floor from every tool** — the measured
+   reference-on-prediction slope is +1.32 [+0.85, +1.76] for replay, an interval containing 1, beside an intercept
+   of about two points that no tool predicts, so the shortfall is not a scaling any tool can be preferred on.
+   Name the body beside any low-range number. Use the additive simulator for situations no donor recorded, such as
+   reduced carb entry or a strategy switch, and for ablations, reading its numbers as category means.
+   *(Until 2026-12-17 this step read "take the size of the change from the generator"; see Natural experiments
+   above for why that was withdrawn.)*
 6. **Robustness.** Run the full date range, the operating band, both directions of the dial, the alternative
    manual-bolus handling, and ±10% patient sensitivity. Check IOB at the moment of crossing 54 alongside the t<54 guard.
 

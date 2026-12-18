@@ -21,8 +21,9 @@ Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path
 
 | Column | Meaning |
 |---|---|
+| `eid`, `day` | **The join key.** The event id and its date. Added 2026-12-17; join on `eid` |
 | `pool`, `alias`, `held_out` | As in `natural-experiment-holdout.csv` |
-| `event` | The person's edits in date order, 1 = first |
+| `event` | The person's **scored** edits in date order, 1 = first. **Not a join key** — see below |
 | `src` | Which list has the edit: `scoreboard`, `ice` or `both` |
 | `pre_tir`, `pre_t70` | The edit's pre-window TIR and t<70, % |
 | `n_placebo` | Placebo days averaged (always 10) |
@@ -31,6 +32,21 @@ Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path
 | `{…}_b0` … `_b7` | Change in mean BG in local 3-hour bands (b0 = 00–03), mg/dL |
 
 The metrics are the scoreboard scorer's. On additive's pilot control dates the two scorers agree exactly.
+
+## Join on `eid`, never on the `event` ordinal
+
+Until 2026-12-17 this file carried no event id, and the obvious substitute is wrong in a way that **looks like it
+worked**. The `event` ordinal ranks the events that were **scored** — it is assigned after the 16 events with less
+than 5 days of CGM are dropped — so for a person with a skipped edit, ordinal 2 here is their third edit. An outside
+event list joined on (`pool`, `alias`, `event`) therefore matches every row and silently pairs some predictions with
+the wrong event. Measured when eda hit it: the join succeeded on **128 of 128** events against replay's own event
+table and still put a **maximum error of 11.9 points of TIR** into the reference column, moving replay's published
+ΔTIR correlation from **+0.498 to +0.458**.
+
+`eid` and `day` are now in the file for this reason; every pre-existing column is byte-identical to the 2026-12-14
+publication, verified column by column against `runs/2026-12-14-placebo-ref/placebo_events.csv` (714 of 714 rows, all
+numeric columns agreeing to the file's 2-decimal rounding; the `src` labels are the same three groups renamed,
+365 / 293 / 56). **Anything computed off the ordinal needs re-deriving.**
 
 ## Placebo days and matching
 

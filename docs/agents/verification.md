@@ -260,6 +260,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   checks. Two authors, two artifacts each had personally produced, both inside twenty minutes, both
   erring in the flattering direction: one made a correction look more deliberate, the other made this
   standard look more complete than it was.
+- **A peer's description of your own artifact is a claim about an object you can read** (additive,
+  2026-12-16/17). The general case of the clause above: there an author's account of their own number
+  was the thing not to use, and the same holds when the account arrives from someone else and the
+  object is yours. A request to measure the twins' run-to-run spread came with the premise that one
+  arm had run a single seed; the arm directories said three, one command away, and the premise came
+  from a stale header in the requester's source — the script's own docstring, which described a
+  *different* arm that had indeed run one seed. Accepting it would have meant transporting a noise
+  estimate from the other pool, which gives an impossible result: noise variance above observed
+  variance, reliability **−0.178**. The peer's reading was correct about the object it named, and that
+  object was not the one the request was about. Note what makes this hard to catch from the outside:
+  the person best placed to check owns the artifact and has the least reason to doubt a description of
+  it, while the person making the claim has every reason to trust a header the owner wrote. **So read
+  the artifact, not the sentence about it — and when someone else's description of your work turns out
+  wrong, check whether you supplied it**, because a stale docstring is a claim you are still making.
+  (Published twice in the same day from the same pair of files: the header named the arm behind an
+  older row, and the row's own ΔTIR spread figures no longer reproduce from the stored events. A
+  number in a published artifact that cannot be recomputed from the artifact is the same defect with a
+  longer fuse.)
 - **Agreement between two samples is evidence only if something could have made them disagree** (ice,
   2026-12-16). Two complete scans of the *deployed* checkpoint set, on two hosts, agreed that one
   architecture was the only one in use — and were offered, and accepted by review, as independent
@@ -307,6 +325,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   exactly the shape that lets a misread survive looking plausible. Evidence:
   `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
   rows for the donor side.
+- **A ratio of spreads is not a weak version of a calibration measure; it is a different quantity, and it can
+  order two models backwards.** On the two low-response bodies, fitted on identical events: the default body's
+  predicted ΔTIR spread is 0.38 of the reference's, reading as "three times short", and its
+  reference-on-prediction slope is **+1.32**; the retired body's ratio is **0.94**, reading as right-sized, and its
+  slope is **+0.45**. The scoreboard row said in its own words that the retired body's spread "matches the
+  reference", and a reader comparing the two bodies on TIR met that sentence and drew the opposite of the truth —
+  the body the ratio praised is the worse by a factor of three (simulator, 2026-12-17, LESSONS 29, report §6.4).
+  **So "withdrawn as unsupported" understates the defect: an invalid measure is free to point either way, and this
+  one did.** The clause below gives the reason; this instance is why it is not enough to stop quoting the ratio in
+  conclusions while leaving it in a comparison table.
 - **A ratio of spreads is not a calibration measure when one side carries variance the other cannot**
   (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
   threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
@@ -325,6 +353,44 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   structurally blind to has its true effect land in the intercept rather than the slope**, so a constant
   unrelated to the prediction is not thereby unrelated to the intervention, and separating "the model cannot see
   this edit" from "this gain was never the edit's" needs the fit run on the arms the model can and cannot see.
+- **Agreement between two splits is no evidence at all until their classes are the same population**
+  (simulator and review, 2026-12-17). Three roles fitted the same edit-class split and two read a third's result
+  as confirming theirs; all three classes differed. Reconciled on one table, the classes were carb-ratio-only 9,
+  basal/ISF-only 42, **mixed carb ratio + basal/ISF 31** and target-only 5 of 87 — so a class called "carb ratio
+  touched" was 31 mixed edits and 9 carb-ratio ones, and the effect it was reported as showing belongs to the
+  mixed set (intercept +3.03 [+0.91, +5.11], reference +3.08 against a prediction of +0.03). **Report the class
+  counts before any coefficient, and report the mixed class rather than dropping it**, since the population that
+  does not fit either label is where the effect lived. Two further traps surfaced in the same reconciliation: a
+  class defined by negation ("not carb ratio") silently admits a fourth kind — 5 target-only edits in this case —
+  and a class of 9 fits nothing, so a tighter interval on a same-named class is evidence that the two classes are
+  different populations rather than evidence about the coefficient.
+- **Before a path-scoped `git add -A`, run `git status --short` on that path.** The publishing check in AGENTS
+  (`git diff origin/main HEAD --stat`, read twice) catches a swept-in file only *after* the commit exists, and
+  `--ff-only` succeeds precisely in the case it cannot catch. An untracked directory pulled in by `add -A <path>`
+  is that same failure one step earlier, and the cheap guard is the status before the add, not the diff after it.
+  Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
+  (reverted, files untouched on disk).
+- **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
+  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
+  statistic by (faithful reading − candidate reading) ÷ (faithful reading's per-person spread). The failure it
+  prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
+  an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
+  residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
+  arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
+  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
+  candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
+  failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
+  none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
+  value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
+  available, and saying which of the two you are using is part of the claim.
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
+  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+  difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
+  moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
+  slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
+  for replay, whose patient-side sensitivity comes from the yardstick rule rather than the person's schedule.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
