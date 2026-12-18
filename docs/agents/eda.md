@@ -1134,3 +1134,42 @@ glucose, not the story of how it was measured. Therefore:
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
 therapy proposals go to `docs/candidates/README.md`, not here.
+
+63. **A control that must return zero and one that must NOT are two different instruments, and the second
+    is the one that locates the effect** (2026-12-18, fourth addendum to
+    `2026-12-17-project-predboard-tir-slope.md`). The matched-placebo reference's placebo-on-placebo
+    self-test returns **+0.086 [−0.248, +0.410]** on settings-free days drawn at random, which is as
+    clean as a must-be-zero control gets and says nothing about [[lesson 62]]'s selection term, because
+    its days are drawn uniformly and an edit is not. Drawing 6,000 pseudo-events so their pre-window
+    deviation carries the edit events' own distribution (−1.609 against −1.592), through the same
+    level-only matching, the SAME machinery returns **+0.676 [+0.362, +0.978]** — by band +2.92 below
+    −3, +1.29 between −3 and −1, −1.35 above −1, with their matched controls coming back at −0.040
+    against their own −1.609. **So build the second control by drawing the null's units the way the real
+    ones were selected**; the pair together says the machine is unbiased and that the selection axis is
+    what it is sensitive to.
+    - **It withdrew my own estimate, in the direction that favours my result, which is the direction to
+      distrust.** The reweighting in [[lesson 62]] gave the selection term as +1.10; the direct draw
+      gives +0.68. A weighted mean over tail-heavy weights leans on a handful of extreme days, so
+      **reweighting estimates a quantity a direct matched draw measures** — prefer the draw whenever the
+      units can be drawn. Deviation matching nonetheless removes 1.03 from the edits themselves
+      (2.76 → 1.73), so the two routes bracket rather than agree, and the gap is not separable here.
+    - **The identity check that makes a set of fits comparable**: under base matching, replacing the own
+      level changed the reference by **0.000000 over all 714 events**, because `own_tir` enters only the
+      matching distance and only under `--dev`. Without that, three columns differing in two things at
+      once would have read as one effect.
+
+64. **A denominator can carry a confounder its numerator does not** (2026-12-18, addendum 2 to
+    `2026-12-18-ice-clean-share-is-not-outcome-neutral.md`). The ICE clean share has a
+    duration-weighted and a row-weighted form. The duration form correlates **+0.492** with readings per
+    day; the row form **−0.060**. I measured a TIR gradient of +0.318 on the duration form and spent a
+    partial correlation holding cadence to defend it; on the row form it is +0.322 with nothing left to
+    hold. **Ask which weighting a share uses before controlling for what the weighting itself brought
+    in** — the control was not wrong, it was answering a question the other denominator does not raise.
+    Also: two selections of the same records can rank a pool very differently (Spearman +0.751, 242 of
+    478 donors moving more than 50 places) and give **identical correlations**, because the gradient
+    rides their common component — a reordering is not by itself a reason to expect a different answer,
+    and saying so needs the rerun rather than the rank correlation.
+    - And the figure to carry forward from it: weighting donors by the scorer's own mask shifts pool mean
+      TIR **+1.086** and mean glucose **−1.674**, three times the training loss's weighting, because a
+      post-flag shadow falls hardest on the records with most to shadow. **A level, not a difference**,
+      so it is stated beside a field-against-generated comparison rather than corrected out of one.
