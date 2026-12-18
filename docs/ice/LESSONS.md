@@ -6400,3 +6400,40 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     floor/size range does not transfer either, since those bodies have no sensor noise and no dose-model error.
     eda's own caveat rides along: the comparison is G7-against-G7, which is sensor-matched only as far as roughness
     is sensor-dominated, and family is pump-confounded (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87).
+
+322. **The meal labeller has always excluded steps above 8 mg/dL/min, and the cost is 0.34% of
+    labelled appearance.** `extract.py:51` sets `JUMP = 8.0` mg/dL/min (40 mg/dL per 5-min step),
+    line 212 flags it, line 283 puts `jump` in `EXCLUDE` (every flag but `post_gap`), and
+    `stats.grid5:34` keeps `clean` rows only — so the step is **dropped from the grid the labeller
+    runs on**, not merely flagged, and this overlay said the opposite until now. The A/B, 60 cleaned
+    G7 donors re-labelled with `jump` readmitted (the flag is stored per row, so no re-extraction):
+    labelled meals ×1.0015, **total labelled appearance ×1.0034**, median meal size ×1.0008,
+    **p90 meal size ×1.0004**, 58 of 60 donors moved so the comparator was live. It removes 0.121
+    steps/day, 0.0449% of on-cadence steps, a median 14 steps per 129-day record. The removed steps
+    are ~2× enriched for a carb entry in the preceding 60 min (22.5% against an 11.4% own-baseline),
+    so the exclusion does delete real meal-driven rises — just very few of them. **Disclosed, not
+    changed:** the justification is a display convention (eda traced every "3–4 mg/dL/min" figure to
+    trend-arrow bands, iCGM accuracy criteria that bound agreement rather than rate, and a vendor
+    shipping a 5.0 mg/dL/min alert; no clinical source for a kinetic ceiling), so state it as a
+    chosen cap with this table beside it, never as removing the physiologically impossible.
+    The check that would have caught it: `grep -n "df\[df.clean\]" stats.py` beside
+    `grep -n "^EXCLUDE" extract.py` — one line each, and they answer what the labeller never sees.
+
+323. **A threshold's cost is not interpolable from a threshold twice as close in, and I predicted
+    one from the other.** I measured that 24.2% of labelled field meals, carrying **31.5%** of
+    labelled appearance, contain a step above **20** mg/dL per 5 min, and reasoned from it that the
+    live cut at **40** would truncate the large meals — p90 meal size moved **0.04%**. The step-rate
+    distribution falls off so steeply across that factor of two that the choice is nearly
+    all-or-nothing, not a knob. Two numbers of mine, measured an hour apart, and the second's
+    consequence inferred from the first instead of run: **the A/B cost four minutes and I ran it
+    last**, after a provenance search, a carb-context test and three messages to two roles arguing
+    from the inferred version. Corollary to 321 from the other side — don't model a quantity you can
+    compute, and don't *argue* one either. Where a one-line A/B exists, it comes before the argument,
+    not after it.
+
+324. **An identity check between two versions of a consumer cannot see an exclusion both inherit.**
+    LESSONS 318's control — 20 columns bitwise identical old-against-new labeller, with a positive
+    control proving the comparator could fail — was sound for what it tested and silent on what the
+    grid had already removed before either version saw it. A same-input diff answers "did I change
+    behavior", never "what is the input missing". The complement is the A/B against a *restored*
+    input (322), which is a different experiment and the one that answers an exclusion.

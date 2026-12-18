@@ -127,7 +127,10 @@ to **simulator**, or built to the existing `--external-plant` protocol, which ne
   checked against Loop's recorded IOB (`gapcheck.py`) — schedule fill where it ran, zero where
   nothing was delivered, excluded where it can't tell. A set removed without a suspend is
   invisible to every record and stays inside ICE, as behavior.
-- eda's exclusion flags plus pod/site-change windows; flagged rows are kept, never dropped.
+- eda's exclusion flags plus pod/site-change windows. `steps/` keeps every flagged row, but the
+  consumers do not: `stats.grid5` builds its grid from `clean` only, which is `on_cadence` minus
+  every flag but `post_gap` (`extract.py:283`) — so a flagged step is absent from the meal labeller
+  and everything downstream of the grid. Name the consumer when stating what is excluded.
 - Model inputs: glucose / insulin-on-board / ICE history (behavior responds to state), local
   clock (per-day timezone — travel is common), carbs and boluses entered, a learned per-person
   profile vector. One step = one CGM interval; ~24 h lookback; judged on 1- and 14-day rollouts.
