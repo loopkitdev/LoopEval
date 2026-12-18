@@ -613,6 +613,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
+  had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
+  derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose
+  that looks like a name: `var candidateNeedsHourly` with help reading "Per-local-hour INSULIN-NEEDS multipliers"
+  is `--candidate-needs-hourly`, and I relayed `--candidate-insulin-needs-hourly`. **The artifact was opened and
+  the thing quoted was not the thing in it**, which is the failure the rule about reading output rather than code
+  exists to prevent, in the one place where the source genuinely cannot answer. `--help` on the built binary can.
+- **Restating a contrast means restating its sign convention, and the sign convention lives in the artifact**
+  (algo caught this in my relay, 2026-12-18). A difference has a direction that the number does not carry: the
+  published row read `unannounced rises − daytime drift | +0.08`, I relayed it as `daytime drift − unannounced
+  rises is +0.08`, and the consumer was one step from publishing a contradiction between the relay and the file
+  it cites. **Quote the row's own label, or recompute the sign from the artifact — never restate a contrast from
+  memory**, because the plausible-sounding order is the one you were thinking in, not the one that was measured.
+  **And never relay a rank on a pair the source calls tied**: a point estimate hardens into an order in the
+  retelling, which is the very claim this file forbids reading off marginals. Three relay slips in one day — a
+  cohort's effect size, a resolution figure's scope, a contrast's direction — were all the same act: restating
+  someone else's artifact without reopening it.
 - **State the enumeration beside a tied set, because two true counts can disagree** (review and eda,
   2026-12-18). "Four tied pairs" and "six tied pairs" were both true of one table: one pass fitted **adjacent
   pairs in the ranking**, the other **all 28**, and on the pairs both tested the contrasts reproduced to the
