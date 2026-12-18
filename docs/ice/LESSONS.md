@@ -6273,3 +6273,80 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     plant and what the arm was registered for. The generated night also still carries about 6 mg/dL/h of meal tail
     whose field equivalent is unobservable, so this is "ICE on glucose overnight" and both sides share that
     structure.
+
+318. **`size_mgdl` for the labeller calibration, and the two defects that an identity assertion caught before any
+    consumer ran (2026-12-18).** TIDEPOOL-346 compares the labelled meal size against a known appearance, so
+    `meals.label` now emits `size_mgdl` - the same sum before the `geq = ISF_tdd / (500/TDD)` conversion - beside
+    `size_g` (`loopkitdev/LoopEval@56e24c2c`). Two things were wrong on the way, both invisible in the output and
+    neither reachable by reading the diff:
+
+    - **The phase merge folds `size_g` and nothing else.** `meals.py:172` adds a later absorption phase's size into
+      its host and drops the phase's row, so `size_g` is a sum across merged phases. Emitting `size_mgdl` unfolded
+      made it the host's run alone, and a conversion-free comparison would have measured **a different meal
+      definition than every existing result uses**, silently. The one-line check: assert `size_mgdl / geq == size_g`
+      - it read **31 to 119 instead of 0**, and after folding both it is exactly 0 on single-phase meals and 1e-14
+      on merged ones. It was in the control only because the agreed wording said "conversion-free on both sides",
+      and it is the line of the script I cared least about.
+    - **`onset`..`end` is NOT the support of the sum.** On a merge, `end` becomes the max of the two runs' ends, so
+      the window can span a below-floor gap contributing nothing. Now emitted as `run_starts` / `run_ends`, one
+      element until a fold. Measured on 8 donors / 6,827 meals: 3-10% of meals merged, **10-48% of those gapped**,
+      gap median 35-57 min and max 110, holding 0.6-7.8% of labelled appearance - and **their median size is about
+      twice the rest (43-71 g against 22-33 g)**, so substituting the window for the runs over-counts large meals
+      specifically. I had asserted the gap to eda in the wrong magnitude before measuring it.
+
+    **The floor is not a small positive offset** (`loopkitdev/LoopEval@c21dd07a`, `floor_mgdl` = the floor integrated
+    over the meal's own support, since the floor is a rolling quantile and varies inside one meal, so floor x support
+    and a per-donor value are both wrong). Median `floor_mgdl` 18.7-101.6 mg/dL against a median `size_mgdl` of
+    61-98: **0.19 to 1.10 times the labelled size, a 5.8x spread across eight donors**, and **negative on 0.8% to 29%
+    of meals per donor**, where the labelled size exceeds the integral of smoothed ICE rather than falling short.
+    Netting a uniformly positive floor pushes those the wrong way. A pooled residual is governed by whoever has the
+    deepest floor, so the residual is per person.
+
+    Control for all three: the old labeller and the new one on the same donors, **every one of the 20 shared columns
+    bitwise identical**, with a positive control nudging one `size_g` by 1e-6 to confirm the comparator can fail; the
+    run boundaries checked through a parquet round-trip rather than from the code (`len(run_starts) == phases` on
+    every row, support equals the window span on every single-phase meal and is strictly shorter exactly on the
+    gapped ones).
+
+319. **A gate on the ABSOLUTE median licenses exactly the bins that carry no treatment (2026-12-18).** I registered,
+    before additive's arms existed, that I would not form an error-per-minute ratio in a size bin whose
+    **median |delta time-to-50%|** was under 5 minutes - the guard against dividing by something small, which is
+    LESSONS 287's shape. The pilot (112 people, 8,691 paired meals, `meal_k` 1.5 / 2.0 / 3.0) shows the gate is
+    backwards: median |delta| runs **5-13 min in the 100-179 g bins where the signed median is 0.0 and the share of
+    pairs getting faster is 36-48%, at or below chance**. `|delta|` of a minute-valued paired difference is bounded
+    below by its own dispersion, so it is comfortably positive when the effect is exactly zero. **A gate that cannot
+    return "no effect" admits the untreated bins and excludes nothing.** Amended to the **signed median with the
+    share-faster beside it**, keeping the 5-minute number.
+
+    **The amendment was made after seeing the numbers, which is what pre-registration exists to prevent**, so what
+    makes it admissible is recorded with it: it is strictly tighter (every bin it excludes, the original admitted,
+    and it admits nothing new); its justification is a property of the statistic that was true before the pilot ran;
+    and it costs me the bins I had asked for four draws to populate. An amendment that fails any of those three is
+    not one. Both wordings belong in the write-up, not only the surviving rule.
+
+    **And the exclusion it produces is not a second check.** additive's scope limit - above ~100 g the three arms are
+    not three conditions, so a flat result there is no treatment rather than no effect - excludes the same bins, but
+    both are read off **the same flat signed median on the same pilot**. Presenting them as agreeing checks is rule 3
+    on our own work: one exclusion with two consequences, no power and no treatment.
+
+320. **A corollary launders its premise (2026-12-18).** additive measured that `meal_k` does not move meals above
+    100 g **in their stomach model**, and wrote one clause extending it to real stomachs: "large meals empty at a
+    ceiling-governed rate in the field too". I restated it in my own words and drew a further corollary - "so the
+    size error is what to chase at the large end" - which inherits the whole assumption while reading as a conclusion
+    about **the labeller**. Neither clause was measured. eda's field check (158,302 announced meals, appearance rate
+    binned on **entered grams**, an axis not derived from the appearance series) has the rate **rising about a third**
+    over that range, +5.9 g-eq/h within person from 20-40 against 80-120 g (366 donors, p 6e-53).
+
+    **That is not the opposite finding either, and the reason is the useful part: the known bias runs toward it.** The
+    duration there is still the labeller's floor-truncated support, so a slow flat large meal has its tail cut and its
+    rate inflated - exactly the large slow meals the comparison turns on. So eda's rises are an **upper bound on any
+    real rise**, not a measurement of one, on a weak axis (r +0.208). The state is **unknown in the field**, and
+    neither of the two available clauses may be written as settled. The signal I actually had was noticing that the
+    replacement claim was the one I would have found more interesting.
+
+    The mechanism was worth naming *because* it is ours - the energy ceiling is a parameter with its own knob - and
+    naming it is what made it feel established. It is testable on additive's own arms as an **interaction**, not a
+    main effect: (raised ceiling: 2.0 - 1.0) minus (normal: 2.0 - 1.0) in signed median delta-t50 over the 100 g+
+    bins, which needs all four cells of the 2x2 and is not computable from three. A positive result earns only "in
+    this model, the energy ceiling is what holds large meals flat" - a fact about the construction, which is what
+    matters here because the construction is what the arms hand the labeller.
