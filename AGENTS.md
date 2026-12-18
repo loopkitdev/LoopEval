@@ -45,6 +45,11 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
 conflict-free. What turns out to matter to every role moves into *this* file as its own commit.
 
+**A `—` in the Role column means ownerless by design, not unsettled.** `verification.md` is the
+shared standard every role checks itself against, kept by **project**; review runs its checks
+independently rather than holding the file. A clause a role wants in it, project places — ask.
+(Two roles have read the dash as an open question and held back from editing it; it is not one.)
+
 ## Publishing to `main`
 
 Tooling, the engine and the analysis package are common property: commit them to `main` and other
@@ -126,6 +131,10 @@ rule below came from several real failures here; the instances are in the role l
 6. **Evidence against your own result can be acted on fresh; evidence for it waits for someone
    else to re-derive it.** Which way it points matters more than how good it looks. Agreeing with
    your construction is not re-deriving it: did the second party produce a number, or assent?
+   And when you are the second party, **the piece of someone's argument most worth re-deriving is
+   the one that lets them stop worrying** — the fact that makes a known defect harmless, not the
+   result itself. It is where the care runs out, on both sides: they found it and were relieved,
+   you are being told the problem is already handled.
 7. **Write the claim for someone who was not in the conversation, and enumerate the population a
    cut, weight, control, scope section or quoted statistic is specified on.** In a thread "without
    donor X" reads as a decision; beside the member list it is a claim that can be false.
@@ -138,6 +147,18 @@ rule below came from several real failures here; the instances are in the role l
     a control pool per reason as you would the sample, and report its size per unit.
 11. **An association that does not reproduce when you intervene on its own axis marks a trait; it
     is not a lever.** Before building on one, ask whether anyone has moved that axis and watched.
+12. **Ask what a statistic is invariant to, and what it borrows from the data it is measuring.** The
+    recurring shape is **a measurement taken at a point the data itself chose**, and it is invisible
+    because the output has the right type and the right size. Three instances, three roles, one
+    afternoon: a resolution floor injected into a pair's *own* observed difference (so the offset
+    borrows that difference where the signs agree and fights it where they oppose, biasing the floor
+    in **both** directions); a matched-lows delta read at the arm's own time below 70, so an arm
+    buying range with lows is merely re-placed and its delta improves while the person is worse off;
+    and a lower low-time read as a mechanism's doing when the placement it was read at was chosen
+    *from* the lows that arm produced. The invariance question is askable **before** the check is
+    written, which "is this answer suspiciously clean" is not — and it catches the variant a list of
+    forbidden variants misses, as one did here after walking through both a written rule and an
+    implementation built to enforce it.
 
 ## Design principle: change the controller's inputs, not its output
 
