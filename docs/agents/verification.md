@@ -464,6 +464,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   difference this size, since each arm overlaps the default heavily while each paired difference clears zero —
   and **do not transport the sensitivity across populations**: the same three arms read −0.09 and −0.13 on the
   calibration people against −0.15 and −0.21 on the held-out events, understating by a third.
+- **An intercept is not comparable across arms whose slopes differ, because the weakest predictor keeps the most
+  in its constant by construction** (eda, 2026-12-17). The intercept is the reference mean less the slope times
+  the mean prediction, so an arm that predicts least retains the largest unexplained constant mechanically. In the
+  instance, the arm with the lowest slope was the only one whose constant still cleared zero after two terms were
+  removed, and read as a ranking it says the opposite of what it means. **Before comparing intercepts across arms,
+  state each arm's slope and mean prediction beside them**, or compare what the model fails to explain in units
+  that do not contain the slope.
+- **Do not report an exclusion that was never at risk** (eda, 2026-12-17). A line saying an unusable case was
+  excluded implies a sensitivity that was tested, and the next reader cannot tell it from a real robustness check.
+  The instance: a donor was proposed for removal as unusable — its clean flag false on all 40,458 steps, the only
+  one of 478 at zero clean share — and it appears in **0 of 128, 0 of 127 and 0 of 125** arm events, so every fit
+  changes by zero structurally rather than approximately. **The true and weaker statement is that no arm ever
+  scored it.** The check that settles which sentence is available is counting the case in each consumer's own
+  event list before writing either one.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
