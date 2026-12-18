@@ -11288,7 +11288,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      where we are quieter; a rare-event rate is set by the NOISY MINORITY, where we are not. The 19.8%-above-64 in the
      per-person tail has to appear as a rising rate ratio, and it does. **Registered falsifier**: ask the 125
      non-smoothed donors for >=20 and >=30; our ratio should stay well below 1 and rise with threshold. If ours exceeds
-     1 at >=20 the minority explanation is wrong and something uniform is going on.
+     1 at >=20 the minority explanation is wrong and something uniform is going on. **>=20 is the CLEAN threshold and
+     >=40 is the contaminated one**: at 13.5 days one event is 0.074/day, so a person at a true rate of 0.05 more often
+     than not records nothing, and a rate's zero fraction and lower quantiles are NOT exposure-normalized even though
+     the rate is.
+   - **The "noisy minority" derivation above is VOID, and so is the size-not-frequency reconciliation offered in its
+     place.** Matched to our exposure, the field's >=40 rate distribution is zeros **20%**, p10 0.001, median 0.198,
+     p90 **1.023** against ours 35% / 0.000 / 0.152 / **1.005** — so **our noisy end matches the field exactly and the
+     difference is at the quiet end and the middle: more of our people are too QUIET.** And it is not size instead of
+     frequency, because within our 353 the per-person largest increment and the per-person >=40 rate correlate at
+     **Spearman 0.917**: the 70 people above max 64 have a median >=40 rate of 0.872 against the other 283's 0.075, and
+     **0 of 70** sit at or below the field's matched median. Our high-max people ARE our high-rate people.
+   - **What is left is a BETWEEN-cohort size term, and one statistic decides it.** If max tracks rate at 0.917 in our
+     cohort and our rate tail matches the field's, then at a given frequency our people reach larger maxima — which is
+     a different claim from the within-cohort one and can hold alongside it. The deciding statistic is the
+     **conditional size**, the magnitude distribution GIVEN an exceedance, which involves no rate and no exposure and is
+     immune to both confounds that caught this thread four times. Ours, G7, 353 people: given |increment| >= 40, n 1,706
+     events, median 47.0, p75 55.0, p90 69.0, p99 103.0, max 152, median excess over threshold +7.0 and p90 excess
+     +29.0; given >= 30, n 5,114, median 36.0, p90 53.0, excess +6.0 / +23.0. **Matching conditional sizes mean the
+     whole difference is the shape of the rate distribution and there is no size term.** Open as of 2026-12-18, with
+     the >=20 ratio; no mechanism is stated in this file until both come back.
    - **So the position is: quieter at moderate thresholds, comparable to slightly noisier at >=40 against a non-smoothed
      reference — which is where fragments are generated.** The earlier retraction was right to withdraw "heavy tails
      inflate fragmentation" and WRONG to replace it with "fewer false fragments": the median person's fragment rate is
