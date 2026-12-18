@@ -90,3 +90,19 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
      isotonic-interpolated-only agreed in sign and size for every arm.
    - **Say which side of the match extrapolates.** For the insulin-amount arm, 71 of 140 fall outside the
      swept dial range, so its headline figure must be read on the 69 that interpolate.
+
+5. **Ask the binary, not the source, for a flag's spelling (2026-12-18).** A handoff told the next
+   study to use `--candidate-insulin-needs-hourly`. **No such flag exists**; it is
+   `--candidate-needs-hourly`. The declaration does not contain the name —
+   `SimulateFlags.swift:225` is `@Option(name: .long)` on `var candidateNeedsHourly`, so
+   ArgumentParser derives it — and the help text beside it opens with "Per-local-hour INSULIN-NEEDS
+   multipliers", which reads like a name and is not one. The behavior described in that handoff was
+   right; only the spelling was invented, by reading prose as an identifier.
+   - **The check:** `loop-eval simulate --help | grep <flag>` on the built binary. One line, and it
+     disagrees immediately.
+   - **The signal that was read past:** `grep -rn "candidate-insulin-needs-hourly" Sources/` returned
+     **nothing**, and a second, looser grep for `insulin-needs` then matched the help text, which was
+     treated as confirmation of the name. An empty result for the exact string you are checking is the
+     answer, not a reason to loosen the pattern until something matches. This is AGENTS.md rule 5 in
+     flag form: the artifact was opened and the thing quoted was not the thing in it.
+   - Cost if undetected: an unknown-option error in an overnight job file, found the next morning.

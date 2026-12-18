@@ -93,9 +93,16 @@ schedules are worth*.
 
 ## Also noticed, not a defect
 
-`--candidate-insulin-needs-hourly` already does what our schedule-optimum study hand-builds with written
+`--candidate-needs-hourly` already does what our schedule-optimum study hand-builds with written
 `therapy.json` files: per-local-hour insulin-needs multipliers, `basal × h`, `ISF ÷ h`, `CR ÷ h`, hours
 interpreted in `--local-timezone`. Ours passed a known-answer test (1.5 in one block comes back as 1.5047
 on basal and 0.6667 on ISF and CR in exactly those hours, 1.000 elsewhere) and is mid-run, so it stays for
 this study, but anything after it should use the flag — not least because the flag resolves the local
 clock through the path in finding 1 rather than in Python.
+
+The flag's spelling is `--candidate-needs-hourly`, taken from `simulate --help` on the built binary. It is
+*not* spelled out in the source: `SimulateFlags.swift:225` is `@Option(name: .long)` on
+`var candidateNeedsHourly`, so ArgumentParser derives the name, and the help text beside it opens with
+"Per-local-hour INSULIN-NEEDS multipliers", which reads like a name and is not one. This file first said
+`--candidate-insulin-needs-hourly`, reconstructed from that prose. Ask the binary, not the source, for a
+flag's spelling.
