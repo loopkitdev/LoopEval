@@ -11171,3 +11171,10 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      not a caveat on a finding, it IS the finding — and the version of the claim that sat awkwardly beside an existing
      measurement (L 648's body deficit) was the wrong one, while the corrected version agrees with it. Discomfort
      between a new result and an old one is a reason to check the new one's population, not to reconcile them in prose.
+     **eda's sharpening, which is the mechanism**: a composite claim that needs two components to point OPPOSITE ways is
+     held up by whichever is weaker, so **the version that fits with LESS strain is the one to check first** — the
+     opposite of how a two-sided story feels while it is being assembled, which is why it needs writing down.
+   - **The same failure has a level-up form, flagged before it happened on the floor regression**: a slope fitted on a
+     MIXTURE and applied to a MATCHED offset carries family structure the offset does not. Fit the slope on the matched
+     subgroup, or fit it pooled and test the interaction; never pair an offset and a slope estimated on different
+     populations.
