@@ -613,6 +613,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
+  had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
+  derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose
+  that looks like a name: `var candidateNeedsHourly` with help reading "Per-local-hour INSULIN-NEEDS multipliers"
+  is `--candidate-needs-hourly`, and I relayed `--candidate-insulin-needs-hourly`. **The artifact was opened and
+  the thing quoted was not the thing in it**, which is the failure the rule about reading output rather than code
+  exists to prevent, in the one place where the source genuinely cannot answer. `--help` on the built binary can.
 - **Restating a contrast means restating its sign convention, and the sign convention lives in the artifact**
   (algo caught this in my relay, 2026-12-18). A difference has a direction that the number does not carry: the
   published row read `unannounced rises − daytime drift | +0.08`, I relayed it as `daytime drift − unannounced
