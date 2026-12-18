@@ -11513,3 +11513,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    appearance is at exactly zero for a median **0.0%** of minutes, 3 h tails overlapping even with grazing disabled).
    Both read as ordinary conditioning and both fail silently. **Print the distribution, never the share above a
    threshold** — and a column whose name and sign both point the wrong way, like `haaf_a9`, is visible only that way.
+
+843. **Recovering true BG from the reported trace CANNOT be done by smoothing: the sensor error is a SMOOTH process
+   with no white part, so a filter removes body and keeps error.** Measured 2026-12-18 on 224 twins (`ao1000` +
+   `cl1000`), post-burn-in, true BG interpolated at the sample instants, segments split at CGM gaps. Direction set by
+   Pete's 2026-12-18 ask for a physiological inverse model (slow traits + fast state + an estimate of real BG).
+
+   | RMSE against TRUE BG (mg/dL) | median | p10 | p90 | vs raw |
+   |---|---|---|---|---|
+   | reported CGM, no smoothing | **15.52** | 11.48 | 28.17 | — |
+   | centered MA, 15 min | 15.01 | 11.14 | 28.08 | −3.3% |
+   | centered MA, 45 min | **14.15** | 10.27 | 27.79 | **−8.8%** (best) |
+   | centered MA, 75 min | 14.65 | 10.69 | 28.81 | −5.7% |
+   | centered MA, 125 min | 18.11 | 12.80 | 32.55 | **+16.7%** |
+
+   These are RETROSPECTIVE (centered, using future samples), so they bound a causal filter from below.
+   - **The error variogram is CONVEX at short lags — 12.0 / 33.9 / 57.6 mg/dL^2 at 5 / 10 / 15 min** (V(10) > 2.V(5)),
+     which is the signature of a smooth process; a white component would put a positive intercept at lag 0. **Do not
+     estimate the white share by extrapolating the variogram linearly: the clamp `max(intercept, 0)` returned exactly
+     0.0% for 224 of 224 people**, which reads as a measurement and is an artifact of fitting a line to a convex curve.
+     Measure the gain directly instead.
+   - **Error autocorrelation 0.944 at 5 min, 0.492 at 30, 0.307 at 60, 0.167 at 120; error SD 14.56.** Best uniform
+     time shift is 4 min (p10 1, p90 8) and removes only **2.3%** of RMSE — so the error is not lag either.
+   - **Pairs exactly with L 842's tail result and inverts the usual assumption**: the FAST part of the reported trace
+     is real body (sampled >= 40 rate 0.152 against a true 0.143) and the ERROR is slow. **Smoothing therefore removes
+     the body and keeps the error**, which is why 45 min is the optimum and 125 min is worse than doing nothing.
+   - **Design consequence**: an estimate of true BG has to come from information that pins the LEVEL — the
+     physiological model's mass balance driven by insulin and carbs — not from any filter on the trace. So the two
+     halves of Pete's ask are not parallel: recovering the mechanisms IS the mechanism for recovering BG, and L 827's
+     recoverability bounds (total SI 0.42, meal appearance 0.49, EGP 0.20 held-out R^2) bound how tightly it can be
+     pinned.
+   - **Scored forecasts inherit this.** A forecast anchored on CGM at t and scored against CGM at t+h carries the
+     error twice, so RMSE has a floor of sd.sqrt(2(1-rho)) = **14.7 / 17.1 / 18.8 mg/dL at +30 / +60 / +120**. Against
+     L 827's best-case +30 RMSE of 21.2, **nearly half of the irreducible short-horizon error is measurement noise in
+     the target, not forecast error.** A latent-BG estimate would let forecasts be scored against the quantity they
+     are about.
+   - **Transfer caveat**: this is the MODEL's sensor. Its error is smooth because our increment ACF is +0.41 at lag 1
+     (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
+     unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
+     white part, smoothing buys more there than here.
