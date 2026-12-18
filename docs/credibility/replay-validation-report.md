@@ -894,7 +894,8 @@ these slopes is distinguishable" was wrong, and is withdrawn (2026-12-18).** It 
 separately fitted intervals above, which is not a null about their difference. Fitted as a paired contrast on the
 shared events — arm dummy on slope and intercept, bootstrap over people, so the event-level reference variance
 both arms share cancels — **replay's slope exceeds the generator's by +0.70 [+0.43, +0.95] on the base reference
-and +0.59 [+0.30, +0.85] on the clean one** (eda, 2026-12-18). The other two pairs are not separated at this n:
+and +0.59 [+0.30, +0.85] on the clean one**, on the **105 events both arms score** (eda, 2026-12-18;
+verified here by joining the two prediction files on `eid` — replay 128 rows, generator 125, shared 105). The other two pairs are not separated at this n:
 replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. So the
 accurate statement is **replay's slope exceeds the generator's, and the remaining two pairs are not separated**,
 which is a stronger result about the scoreboard than the one it replaces and was available from the events
