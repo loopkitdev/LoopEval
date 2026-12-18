@@ -598,3 +598,115 @@ settings history whether or not any tool predicted it. What is true and worth st
 thing: no arm scored this donor in the first place. (It does sit in the 478-donor clean-share pool,
 where dropping it moves the pool mean by 0.012 — measured in
 `2026-12-18-ice-clean-share-is-not-outcome-neutral.md`.)
+
+## The 5-day CGM floor: not neutral, not established, and one level below the real selection
+
+project asked whether the reference's coverage floor — the 16 of 730 asked events dropped for fewer
+than 5 days of CGM in a window — removes events that sit closer to the person's other edits than the
+ones it keeps, on the reasoning that a quality floor on a pre-period acts as a cut on time-to-event.
+Two things came back, and the second is larger than the question.
+
+**The event definition already requires 14 clear days on each side, so short-interval edits are not in
+the asked list at all.** Every row of `events_e.csv` and `events_pilot.csv` carries `clear_before` and
+`clear_after` — days free of any other settings change — and both have a **minimum of exactly 14.0 and
+no value below it**, against a median of 37 and 41. The interval between a person's consecutive asked
+events has the same floor: minimum 14.0 days over the 197 consecutive pairs, median 32. So the
+selection on time-to-event is in the **event definition**, not in the CGM floor, and it is not small:
+an edit made a week after the previous one cannot be an event here, whatever its CGM coverage. This is
+by construction — the window pair is `[day−13, day+14)`, so a nearer edit would sit inside the window —
+but by construction is not the same as harmless, and nothing published states it as an exposure. **The
+scored events are the isolated edits**; the population is people's well-separated settings changes, not
+their settings changes.
+
+**On the question as asked, the floor cannot be called neutral.** Of the 16 dropped, 12 are measurable
+(10 in the e32 base list, 2 in the pilot's; the other 4 come from ice's extra list, which carries no
+clear-span columns). Against the 658 kept:
+
+| | kept (n=658) | dropped (n=12) | Mann-Whitney |
+|---|---|---|---|
+| days clear before the edit | 37.0 | 58.5 | p = 0.081 |
+| days clear after the edit | 41.0 | 26.0 | p = 0.062 |
+
+The two sides point in opposite directions — the dropped events sit **farther** from the previous edit
+and **closer** to the next one — and neither reaches 0.05. **The detection floor says that is not a
+null.** Drawing 12 of the 658 kept with weight `clear_after^−k`, 400 draws per level: k = 0 gives a
+median of 41.5 and flags 6 % of the time, k = 0.5 gives 33.0 and 14 %, **k = 1 gives 26.2 and flags
+48 %**, k = 2 gives 20.5 and 96 %. The observed median of 26.0 is exactly where a real k = 1 selection
+lands, and at that strength this test is a coin flip. So p = 0.062 on twelve events is what both a
+genuine bias of the observed size and chance look like, and the two are not separable at this n.
+
+**What that bounds, and what it does not.** The dropped events are 16 of 730, and they have fewer than
+5 days of CGM in a window, so **no one can score them** — the quantity they would have contributed does
+not exist in the data, and reweighting cannot recover it. The exposure is therefore better recorded as
+small and unmeasurable than as checked and neutral: it is 2.2 % of the asked events, with a point
+estimate consistent with mild selection toward edits that are followed sooner by another edit. Nothing
+in this addendum changes a slope, and no regeneration was done.
+
+**The 16 are one failure mode, and the neighbor medians are mostly undefined.** `placebo_ref.py` can skip
+an event for three distinct reasons — no export for the alias, fewer than 5 days of CGM in a window, and
+no placebo candidate within ±28 days — and `skipped.csv` records **all 16 under the CGM-coverage reason
+and none under the other two**, so there is nothing to split and no pooling of opposite-facing screens
+here. (The other two zeros are structural rather than measured: every asked alias has an export, and
+every event has candidates inside a window drawn from 25,826 and 14,820 settings-free person-days.) The
+direct form of the question — days since that person's **previous asked event** — is defined for only 5
+of the 16 dropped (median 58 days) against 199 of the 714 kept (median 33), and days to the next event
+for 2 of 16 (58) against 202 of 714 (33), because **349 of 517 donors contribute exactly one event** and
+a single event has no neighbor in either direction. The clear-span columns above are the same axis
+measured on every row, which is why they carry the answer instead.
+
+### Does the 14-day rule touch the slopes? A bound, from the events already scored
+
+project's question before any rebuild is whether the restriction to isolated edits moves the **scaling**
+rather than the means. It can be bounded with no new scoring, by asking whether the kept events' slope
+differs between those sitting at the 14-day boundary and the rest. Fitted as **one model per arm**, with
+the floor indicator on both slope and intercept, so the difference has its own interval ([[lesson 61]]):
+
+| arm | n (at the floor) | slope off the floor | slope difference at the floor, clean reference |
+|---|---|---|---|
+| replay trigger | 127 (16) | +1.05 | **+2.41 [−0.34, +3.69]** |
+| additive twins nr5 | 127 (17) | +0.81 | **+1.81 [−0.11, +3.25]** |
+| ice generator mu | 106 (12) | +0.54 | +0.61 [−0.85, +3.11] |
+
+(The floor class is `min(clear_before, clear_after) ≤ 15` days; it is larger than the 8 events at the
+*interval* floor because an edit can also be bounded by a settings change that was never itself scored.
+On the base reference the same three differences are +2.03, +1.28 and +0.57.)
+
+**Every interval contains zero, so this is not a difference** — but the sign is the same in all three
+arms, two of them nearly exclude zero, and the arms are not three independent tests, since they score
+the same events. Two nulls disagree in a way that is itself the answer: **permuting the floor label over
+the 127 events returns |difference| ≥ +2.41 in 0.002 of 2,000 draws**, while the bootstrap over people
+spans zero. The permutation asks whether the label is arbitrary among these events; the bootstrap asks
+whether another sample of people would show it, and the 16 events come from only 14 donors, so that is
+the interval a published slope has to clear. The detection floor on the pre-registered median split is
++1.0 (flagged 71 % of the time) and +0.5 (30 %), so a difference of the size seen here is detectable
+there and was not seen — the signal is specific to the boundary class, not to long-against-short.
+
+**So the honest bound is: if the 14-day rule touches anything it is the slope, not the mean, and in the
+direction that the edits nearest the boundary are where the tools track hardest.** It is not explained by
+range restriction — the at-floor prediction spread is *narrower* (sd 2.02 against 3.26), which attenuates
+a slope rather than steepening it. Nothing here is published as a slope, nothing was regenerated, and
+the next step if anyone wants one is scoring edits inside 14 days against a window pair built to fit
+them, which is a different reference and not a reweighting of this one.
+
+**The position on the excluded edits**, which is what the published rows rest on: the published slopes
+contain the boundary events; the excluded events have no window pair that fits them and so cannot be
+scored, which makes "more of the same kind" an assumption nothing in this data can check; and if that
+assumption holds, the direction of the bias is known in sign and is **not the same size in every arm**.
+
+That last clause is what matters, and it bears on the comparative claim rather than on any one arm's
+distance from 1. **Fitted as a paired contrast on the shared events** — each arm's predictor against the
+same reference, arm dummy on slope and intercept, bootstrap over people — the pairs stand as:
+
+| pair | base reference | clean reference |
+|---|---|---|
+| replay − generator | **+0.70 [+0.43, +0.95]** | **+0.59 [+0.30, +0.85]** |
+| replay − twins | +0.29 [−0.10, +0.74] | +0.21 [−0.13, +0.63] |
+| twins − generator | +0.31 [−0.11, +0.72] | +0.24 [−0.22, +0.59] |
+
+So **replay and the generator are already distinguishable in slope** and the other two pairs are not —
+paired on the same events the contrast is tighter than a comparison of two separately fitted intervals,
+which is the only way to ask this ([[lesson 61]]). Against that, the at-floor slope differences are
++2.41, +1.81 and +0.61: restoring edits at the boundary would widen the pair that is already separated,
+and would move replay − twins by about +0.6 and twins − generator by about +1.2 per unit of weight given
+to the restored events. **The pairs at risk of changing status are the two that currently span zero**,
+not the one the table already separates.

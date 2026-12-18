@@ -71,7 +71,7 @@ hash have no surviving traces.
 | [C14](#c14--glucose-level-isf-multi-hour-mean-bg-vs-target) | Glucose-level ISF (multi-hour mean BG vs target) | learned (short memory) | built, unswept | — |
 | [C15](#c15-rc-window-knobs) | RC window knobs (retro / duration) | dial-like | scored (panel) | no lift; dur120 harmful |
 | [C16](#c16-manual-bolus-rec-scaling) | Manual-bolus rec scaling | announcer behaviour | scored | +0.185 ISF-dial → +0.036 needs-dial (cautionary case) |
-| [C17](#c17-oref-as-candidate-engine) | oref/OpenAPS as candidate engine | engine | scored (40 pilot donors, 2 Trio hosts, 112 additive people) | **Host-dependent in replay** — each engine wins on its own host (Loop donors −4.1 TIR at equal t<54; Trio hosts +18.2 / +15.6). Host-neutral: additive sim **oref 3–5 TIR behind at equal t<54** (Trio 1.0.2 defaults; replicated on a second draw); field Loop→Trio switchers +1.7 TIR, t<54 flat |
+| [C17](#c17-oref-as-candidate-engine) | oref/OpenAPS as candidate engine | engine | scored (40 pilot donors, 2 Trio hosts, 112 additive people) | **Host-dependent in replay** — each engine wins on its own host (Loop donors −4.1 TIR at equal t<54; Trio hosts +18.2 / +15.6). Host-neutral: additive sim **oref 3–5 TIR behind at equal t<54** (Trio 1.0.2 defaults; replicated on a second draw); field 27 Loop→Trio switchers +2.0 TIR, t<54 flat |
 | [C18](#c18-asymmetric-standard-rc) | Asymmetric **standard** RC (rise-cut without integral RC) | pull-back | scored (4 donors) | **NEUTRAL / dial-like** — closed |
 | [C20](#c20-post-low-gated-rc-rise-cut) | Post-low-gated RC rise-cut (corner candidate) | pull-back, gated | scored (7 beds) | **IMPROVES on 3/7 beds** at (0.3,720,180) — b11_90d +0.019, bddp03 +0.014 (TIR up AND t54 down at op), bddp08 +0.008 — and positive on all 7 (mean ≈ +0.02); best multi-donor result so far |
 | [C21](#c21-fast-rise-gated-rc-rise-cut) | Fast-rise-gated RC rise-cut (meal-rise-stacking corner) | pull-back, gated | scored (bddp11) | NEUTRAL (+0.007 best) — closed |
@@ -483,9 +483,40 @@ additive simulator, built from neither engine's dosing, puts oref 3–5 TIR behi
 112 people (second draw −4.1 to −4.7 across ×1.2–1.6, every CI below 0 on CGM, true glucose and t<70);
 oref gives ~10 U/day less insulin at the same setting, and that insulin shortfall widens along the dial
 (−9.2 U/day at ×1.0, −11.8 at ×1.2); the TIR gap itself does not — at matched t<54 it is flat across
-×0.8–1.6 (second draw −5.0 at ×0.8, −4.3 at ×1.6). Field: 28 Loop→Trio
-switchers, net of Loop-only users over the same dates, +1.73 TIR [+0.50, +2.94], t<54 −0.03 [−0.15, +0.09]; settings
-changed at the switch are mixed in. **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
+×0.8–1.6 (second draw −5.0 at ×0.8, −4.3 at ×1.6). Field: 27 Loop→Trio
+switchers, net of Loop-only users over the same dates, +2.03 TIR [+0.87, +3.12], t<54 −0.03 [−0.16, +0.09]; settings
+changed at the switch are mixed in. The same screen caught one **Trio→Loop** person, whose per-person quantity is
+Trio-mean minus Loop-mean like everyone else's and so carries the wrong sign for the switch they made; pooling all 28
+gave the earlier +1.73 [+0.50, +2.94]. They are the worst case in the cohort either way (−6.23 at washout 0, −12.18 at
+washout 14, rank 1 of 28 and 1 of 25), so the pooled figure was the most conservative reading available and the verdict
+below is strengthened, not weakened, by removing them. Forward-only at washout 14: +2.91 [+1.65, +4.13].
+A reading that **both** switch directions favor the destination — which would make this selection into switching rather
+than an engine difference — **does not survive, and must not be quoted as a pattern.** Forward side: **19 of 27**
+people favor the destination at washout 0 (18 of 24 at 14), mean +2.03. Reverse side: **three people**, and on days free
+of a known algorithm change (trio's run dir) **one of the three** favors it — +19.4 / −13.5 / −3.8, mean +0.70, median
+−3.80, 33 points of spread. A +6.93 circulated for that cohort is those same three on a Loop arm that *includes* days
+after they adopted guard+runway (+18.5 / −0.6 / +2.9, adoption 2026-10-25 to 11-17); the forward study's Loop arm sits
+*before* its switch while that contamination sits *after* it, so the arm described as comparable was the one that was
+not. **And the single reverse case inside this cohort is the same person as one of trio's three** — their uid is the
+reverse case here, and trio's join on 49 overlapping days agrees on the app label every day — so the two screens are one
+person under two windows, not independent evidence, and that person is the most extreme value in both.
+trio's confound screen on the forward side is worth citing because it rules a confound out by data rather than by
+argument: only **1 of the 28** forward switchers appears in the algorithm-experiment census, and the forward window ends
+2026-10-12, before the rollout — so the pending regression does not inherit an adoption confound on its switcher side.
+How +2.03 must be read: the Trio arm is trimmed at its start and the Loop arm is not, so the Loop side ends on whatever
+the person was experiencing when they chose to switch. Trimming the Loop arm symmetrically decays it — +1.77 at 7 days,
++1.82 at 14 — which is what selection into switching predicts rather than a defect. **The 28-day trim settles nothing
+either way and should not be cited:** requiring the Loop arm to keep ≥20 days (the rule the Trio side already uses) it
+reads +0.40 [−1.94, +2.42] on n=15, and without that rule +1.54 [−0.07, +2.94] on n=27 — but the 12 people the second
+version restores contribute Loop arms of 4 to 19 days against 30-plus-day Trio arms. Two cohorts, one cut, and the
+retention rule decides the answer. Coverage and contamination were checked and are clean: Loop and Trio days average
+280.1 and 276.2 CGM buckets with 1.1 % of days under 75 % either side, and **0 of 1,517** Loop days fall at or after the
+person's first Trio day, so the arms are temporally disjoint for every one of the 27 (project, re-derived here).
+trio is testing the selection reading on that forward cohort, where the n supports it, by regressing the gain on
+pre-switch TIR against
+the identical regression on matched non-switchers, since selection and a genuinely larger effect for worse-off people
+predict the same single slope; **if the slopes differ, the counterweight below has to be restated as selection rather
+than as a switcher gain.** **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
 gain is the counterweight and is not attributable to the engine.
 
 ## C18 · Asymmetric standard RC

@@ -12,7 +12,17 @@ It covers the edits on two lists:
 
 Where the two lists date the same edit a day apart, it is one row on the scoreboard's day. The other list's event id is
 kept locally as `other_eid`. 16 events are left out because a window has less than 5 days of CGM; they are listed, with
-that reason, in the run's `skipped.csv`.
+that reason, in the run's `skipped.csv`. `placebo_ref.py` can skip an event for three reasons — no export for the
+alias, under 5 days of CGM in a window, no placebo candidate within ±28 days — and all 16 fall under the second,
+none under the other two. **Those two zeros are structural, not screens that passed:** every asked alias has an
+export, and candidates are drawn from 25,826 and 14,820 settings-free person-days.
+
+**These are isolated edits, not edits.** The window pair spans [day−13, day+14), so an edit made less than 14 days
+after the person's previous one would sit inside its own window and cannot be an event here. Over the 197
+consecutive intervals in this file the minimum is **exactly 14.0 days, with none below it** (median 32, 8 at the
+floor), and **349 of 517 donors contribute exactly one event**. This follows from the window pair rather than from
+any screen, and it is the population every statistic built on this file describes — state it wherever those
+statistics are read as being about settings changes in general.
 
 Built by `analysis/dist_views/placebo_ref.py`, with `EXTRA_EVENTS="e32:ice:<path to ice's edits_e.csv>"`. The run is in
 `runs/2026-12-14-placebo-ref/`, where `placebo_events.csv` keys the same rows by event id.
