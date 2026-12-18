@@ -349,3 +349,98 @@ is about 1.5 points at every edit on replay's list, with ten target edits carryi
 top. Both numbers belong beside any intercept that is quoted, and target edits belong in their own
 class rather than as residue in whichever class a definition sweeps them into — on review's
 definition they fell into "not carb ratio", which inflated the basal/ISF side of its split.
+
+---
+
+# Third addendum: most of the constant is selection, and the intercept stops clearing zero
+
+Sent before it is polished, because it cuts against the result this handoff has been building.
+
+## What was asked
+
+earned found that 47 % of a deterministic body's split variance on one person's six-month record is
+drift between contiguous halves, so a person's own record is non-stationary over months. The matched
+placebo removes what other people did in the same calendar window; it cannot reach the per-person
+part. project asked for the per-person spread of a no-edit window pair, interleaving alternate days
+rather than halving the window, since a contiguous split carries drift as well as wobble.
+
+## The spread, measured
+
+Population: **40,646 settings-free person-days on 666 donors** — the reference's own placebo candidate
+pool, every one with settings known, no material settings change anywhere in `[day−13, day+14]`, and
+at least five days of readings in each arm. Contiguous is the reference's own window pair; interleaved
+splits the same 27-day span by the parity of the day offset, so both arms cover the same calendar
+span and a monotone drift cancels.
+
+| | pooled sd | mean | per person: median sd | p90 | max |
+|---|---|---|---|---|---|
+| contiguous no-edit change | **6.67** | −0.27 | 5.28 | 8.90 | 18.89 |
+| interleaved no-edit change | **4.34** | −0.00 | 3.82 | 6.15 | 13.17 |
+
+**58 % of the contiguous variance is drift** (25.65 of 44.45; drift sd 5.06), close to earned's 47 %
+on one person with a deterministic body, and the same in both pools (57 % e32, 59 % pilot). The
+per-person *mean* no-edit change is median −0.24 with p10 −2.76 and p90 +1.84.
+
+**That spread does not threaten the intercept, and the reason is a control that already existed.**
+A drift with no mean inflates the variance of each event's reference, and the bootstrap interval
+already carries it — which is why the interval is ±1.2 points wide. The reference's own placebo-on-
+placebo self-test, 3,000 settings-free days scored as pseudo-events through the identical machinery
+under the same level-only matching, returns **+0.086 [−0.248, +0.410]**. With no edit, the machine
+returns zero.
+
+## But the days it returns zero on are not selected the way an edit is
+
+**People edit when they are below their own level.** The pre-window deviation from the person's own
+level outside the span is **−2.06 [−3.20, −0.94]** points at the 127 edit events against **+0.48
+[+0.20, +0.77]** at randomly drawn settings-free days. The matching is on the pre-window *level*, so
+a control is a person who is normally at that level rather than a person temporarily below their own
+— and regression toward a person's own mean then appears in the field arm and not in the control arm.
+
+**On no-edit days, the same machine returns a reference change that tracks the deviation:**
+
+| no-edit pseudo-events, base matching | reference ΔTIR |
+|---|---|
+| all 3,000, drawn at random | +0.09 [−0.25, +0.41] |
+| pre-window deviation in [−1, +3) | −0.29 [−0.72, +0.13] |
+| in [−4, 0) | +1.76 [+1.26, +2.26] |
+| in [−5, −1) | +2.28 [+1.69, +2.86] |
+| in [−10, −3) | +3.53 [+2.85, +4.18] |
+| **reweighted to the 127 edits' own deviation distribution (10 bins)** | **+1.445** |
+
+Against **+2.758 [+1.41, +4.10]** observed at the edits. So **about half of the reference's mean
+change is reproduced by no-edit days selected the way edits are selected**, leaving an
+edit-attributable remainder near **+1.31**.
+
+**Two independent routes agree.** Re-running the reference with the deviation added to the matching
+(`placebo_ref.py --dev`, already on disk as `runs/2026-12-14-placebo-ref/dev/`) gives the same 127
+events a reference mean of **+1.45** — the reweighting estimate to three decimals, from a different
+construction. Refitting every tool against it:
+
+| arm | base reference (every published row) | deviation-matched reference |
+|---|---|---|
+| replay, trigger | slope +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08], ref +2.76 | +0.85 [+0.41, +1.26], **+0.89 [−0.06, +1.83]**, ref +1.45 |
+| additive twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91], ref +2.77 | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31], ref +1.49 |
+| ice generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38], ref +2.65 | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25], ref +1.66 |
+
+**Replay's intercept stops clearing zero.** The twins' and the generator's survive at about +1.4.
+Every slope falls, so the tools look *less* right-sized against the deviation-matched reference, not
+more — this is not a correction that flatters anybody.
+
+## The limit that stops this being the final word
+
+`own_tir` is the person's level outside `[day−13, day+14)`, which includes data **after** the edit. If
+an edit raised a person's level, their own level rises, the pre-window reads as further below it, and
+the correlation this whole section rests on is partly manufactured. **Both routes share that
+dependence** — the reweighting and the `--dev` run use the same column — so their agreement does not
+address it. The leakage-free version computes the own level from data strictly before the window pair
+and is the next thing to run; until it exists, read the +1.31 remainder as a lower bound on the edit
+effect and the +1.45 as an upper bound on the selection component, not as a settled split.
+
+What is not in doubt either way: the deviation gap between edit days and random settings-free days is
+2.5 points and is measured on the pre-window alone, which no post-edit data can reach; and the
+no-edit reference's dependence on the deviation is measured on days with no edit at all.
+
+**This also settles a question that has been open since the `--dev` flag was written.** Matching on
+the deviation is not a cosmetic refinement of the match: it removes about 1.3 points from the
+reference's mean change and takes one tool's intercept below significance. Whether to adopt it as the
+scoreboard reference is the user's decision, and it now has a measured consequence attached.
