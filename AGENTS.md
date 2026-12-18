@@ -126,6 +126,10 @@ rule below came from several real failures here; the instances are in the role l
 6. **Evidence against your own result can be acted on fresh; evidence for it waits for someone
    else to re-derive it.** Which way it points matters more than how good it looks. Agreeing with
    your construction is not re-deriving it: did the second party produce a number, or assent?
+   And when you are the second party, **the piece of someone's argument most worth re-deriving is
+   the one that lets them stop worrying** — the fact that makes a known defect harmless, not the
+   result itself. It is where the care runs out, on both sides: they found it and were relieved,
+   you are being told the problem is already handled.
 7. **Write the claim for someone who was not in the conversation, and enumerate the population a
    cut, weight, control, scope section or quoted statistic is specified on.** In a thread "without
    donor X" reads as a decision; beside the member list it is a claim that can be false.
