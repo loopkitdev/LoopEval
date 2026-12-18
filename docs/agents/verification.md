@@ -607,6 +607,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
   measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
   above: it *is* injection, applied where it does not apply.
+  **And a tied pair is not a null — centre the difference before injecting** (review, 2026-12-18, reversing its
+  own published direction). Injecting into the **raw** difference of a pair whose interval merely spans zero lets
+  the offset **borrow** the pair's observed difference where the two share a sign and **fight** it where they
+  oppose, so the floor is biased in a **sign-dependent** direction: over 8 tied pairs the uncentred floor
+  understated 2 and overstated 4. **Do not state that bias as one-directional** — a reader told it runs one way
+  will treat an uncentred floor as conservative and quote it, which is exactly what it is not. Worst instance:
+  observed +0.34, floor **0.08 uncentred against 0.50 centred**, a sixfold understatement.
+  **This is the variant that matters most, because it walked through an implementation written to stop it:** the
+  checklist already said inject only against a null and the script already identified the tied set before
+  injecting — and "tied pair" was taken to mean "null". A list of forbidden variants cannot carry this family;
+  what carries it is the question below — what is this answer invariant to, and **what does it borrow from the
+  data it is measuring?**
   **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
   on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
   names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
