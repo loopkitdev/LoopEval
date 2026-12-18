@@ -6465,7 +6465,10 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | `floor_mgdl` / integrated EGP over the support | 0.433 | 0.331 | 0.568 |
     | **whole-record `sum(ICE)` / gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
 
-    **The last row is the explanation and it was the decisive check.** ICE is velocity plus
+    **CORRECTED — the net-versus-gross reading below is wrong; see the amendment at the end of this
+    entry. The shortfall is in the ISF term, not in the disposal term ICE omits.**
+
+    **The last row looked like the explanation and was not.** ICE is velocity plus
     ISF × insulin absorbed, so over any window `sum(ICE) = (carbs + EGP) − disposal`, with
     BG-proportional clearance the one large term ICE does not model. The whole-record ratio lands at
     **0.316** against the meal support's 0.343 — the same number — so the ~3× shortfall is the
@@ -6486,6 +6489,40 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     multi-run and the window-minus-run span totals 30 minutes across 277 meals, so the bucket is
     structurally empty on this bed (cf. the shared rule on empty results needing proof the method
     could have returned something else).
+
+    **Amendment (same day), after additive measured the disposal terms directly: the shortfall is
+    the ISF term — the one ICE does model — and the factor is 3.11.** Their measurement, 40 people,
+    every constant read live per person: glucose-effectiveness disposal is 2,581 mg/dL and renal loss
+    94 mg/dL against a gross inflow of ~68,000, so the terms ICE omits remove **3.8%** of gross
+    (p90 8.5%), two orders too small to carry a 3× shortfall. The identity predicts a recovery of
+    0.962, not 0.316. Re-measured on my side, 16 people: **`isf_needed` ÷ `isf_pop` = 3.11**
+    (p10 2.61, p90 3.54) and **`ISF_pop × absorbed` ÷ gross = 0.322**, matching the 0.316 to within
+    ΔBG — so the term accounts for the whole of it and nothing else is left to find.
+
+    **The cause is the bed, not the extractor, and the deciding figure is the TDD the rule would need:
+    7.7 U/day against the arms' actual 37.9.** `isf_needed` is the sensitivity a flat 336-hour trace
+    implies given the insulin absorbed: 151 mg/dL per U at the median, against the population rule's
+    47. So the arms deliver ~5× more insulin than their own effective sensitivity implies, or
+    equivalently their ~5,400 mg/dL/day of gross inflow is ~3× what 38 U/day offsets at population
+    sensitivity. Their plant is internally consistent — BG is flat — just consistent at a different
+    point on the TDD-to-sensitivity curve than eda's fit describes. `isf_from_tdd` is not free to
+    change: it *is* the definition ICE is stated at, and substituting the body's own sensitivity would
+    make ICE a different quantity from the one every field result uses.
+
+    **So the conclusion holds and its mechanism was wrong**, and the field consequence is the
+    reassuring one: ICE is defined at the population rule **and the closed-loop plant uses the same
+    rule**, so a field labeller does not inherit this factor — the mismatch exists here only because
+    the arms set sensitivity independently of TDD. Agreeing by construction is not evidence that real
+    bodies satisfy the rule, so this says the real factor is not *this* 3.11, not that it is 1.0.
+    **The bed cannot calibrate absolute sizing** while its TDD-to-sensitivity point sits off the
+    curve — not because of the factor, which could be divided out, but because the quantity being
+    calibrated is defined relative to a rule the bed does not satisfy.
+
+    **Three terms in one session that I reasoned about instead of measuring, all three wrong:** the
+    floor as a known positive offset (318), the floor as 69% of the shortfall (above), and disposal as
+    two thirds of gross (above). Each was a plausible mechanism for a number already in hand, and each
+    took someone else's direct measurement to kill. The pattern is proposing a mechanism for a
+    measured ratio and treating the proposal as the explanation because it is the only one to hand.
 
 326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
     as one would have produced a full set of plausible, meaningless numbers.** It stops at
