@@ -254,3 +254,20 @@ entry is 20 g against 37 g in the middle of the day, so the whole apparent hour 
 distribution moving, which is the same artifact as the band table in a second costume. **There is no
 measurable time-of-day signal in this ratio**, and the field therefore offers no proxy for the non-meal ICE
 term; it has to come from additive's arms, where endogenous appearance is known minute by minute.
+
+**How tight that null is, and why only one of the two conditionings can test it.** Conditioning on the
+*reconstruction* instead gives a large night effect — paired differences −0.689, −0.447, −0.302 and −0.186
+across the same four bands, every interval clear of zero — and it would be a mistake to read the two as
+bracketing anything. Inside a fixed reconstruction band the ratio is almost exactly the entry, so that arm
+mostly reproduces the known overnight entry distribution (median 20 g against 37 g). Inside a fixed entry
+band it is almost exactly one over the reconstruction, which is the quantity the mechanism acts on. **So the
+conditioning has to be on the side the mechanism does not touch**: non-meal ICE inflates the labelled size,
+so hold the entry and ask whether the labelled size moved. Conditioning on the reconstruction conditions on
+the variable under test, which is the band artifact yet again, and an earlier draft of this paragraph
+proposed running both as a bracket.
+
+The null is therefore real but **looser than its p-values suggest**, for additive's reason: entry correlates
+with reconstruction at only +0.208, so true meal size varies widely inside an entry band and the test sees
+the term through a weak proxy. It bounds the field footprint of non-meal ICE to something that does not show
+through entry bands; it does not bound it tightly, and the per-band intervals ([−0.035, +0.005] at 10–20 g
+widening to [−0.116, +0.113] at 45–70 g) are the honest statement of how loose.
