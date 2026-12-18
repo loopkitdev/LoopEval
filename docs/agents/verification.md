@@ -391,6 +391,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
   slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
   for replay, whose patient-side sensitivity comes from the yardstick rule rather than the person's schedule.
+- **Standing check, owned by review: every numbered procedure step is read against the method section in its own
+  file.** A step that instructs a measure the method retires is a defect in the step. Scope: `AGENTS.md`,
+  `docs/OVERVIEW.md`, `docs/FRONTIERS.md`, this file and `docs/credibility/prediction-scoreboard.md`; it is a read,
+  so it costs a session minute and runs with the golden suite. It exists because on 2026-12-17 OVERVIEW's step 5
+  of *How a candidate earns a verdict* still instructed "take the size of the change from the generator" thirty
+  lines below the narrative retiring that clause — and step 5 is the text a role follows. **It is the complement
+  of the obligation to name your measure, not a substitute:** naming the measure catches a new number quoted
+  without one, this catches old instructions left standing after a method changes, and that week produced one of
+  each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
+  correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
