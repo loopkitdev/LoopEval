@@ -15,7 +15,12 @@ People edit when they are temporarily below their own level, and the placebo mat
 not on that deviation — so regression toward a person's own mean lands in the field arm alone. Demonstrated, not
 inferred: 6,000 settings-free pseudo-events drawn to carry the edits' own deviation distribution return +0.68
 through the identical machinery, against +0.086 [−0.248, +0.410] on randomly drawn days, **with no edit in
-either**. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
+either**. **The comparison between those two draws is tested, not read off the two intervals** (review,
+2026-12-18): as a difference in one bootstrap over donors, taken per replicate, **+0.534 [+0.247, +0.815]**,
+fraction above zero 1.0000 — and the mechanism sits beside it, pre-window deviation −1.609 on the
+deviation-carrying draw against +0.481 on the random one. Review's independent run reproduces the deviation arm
+to three decimals and reads the random arm at +0.142 [−0.118, +0.401]; which artifact produced +0.086 is open and
+is eda's to name, and the difference is separated on either value. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
 rather than matched away, because deviation matching removes about 1.03 points — more than the demonstrated term —
 and the excess cannot be identified. **Subtract it from any reference mean before reading a bias or a constant;
 it does not affect correlations or slopes except through the reference mean.**

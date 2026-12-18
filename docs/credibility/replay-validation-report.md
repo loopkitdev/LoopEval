@@ -651,6 +651,19 @@ claims**, and only the second was checkable.
   pseudo-events' own −1.609, which is the mechanism in one line: **level-only matching does not match the
   deviation.** eda withdrew its own +1.095 on this, the reweighting having leaned on a handful of extreme-deviation
   days through tail-heavy weights. This is the must-not-be-zero half of the control pair, and it fired.
+  **The comparison between the two draws is now tested rather than read off their intervals (review, 2026-12-18),
+  which it was until today.** Quoting +0.676 beside +0.086 and concluding that drawing on the deviation gives
+  what random days do not is a statement about their *difference*, and neither marginal is a test of it — the
+  mildest of the six instances of that error found in these documents, because both marginals point the same way,
+  and the most load-bearing, because the term it establishes is subtracted from every row of the scoreboard.
+  Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.534 [+0.247, +0.815]**, fraction
+  above zero 1.0000. **It holds.** Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
+  and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
+  against **+0.481** on the random one. One provenance item is open and is eda's to close: review's random arm
+  reads **+0.142 [−0.118, +0.401]** from `runs/2026-12-14-placebo-ref/self0/` and `self1/` pooled (6,000 rows,
+  617 donors), not +0.086 — the deviation arm matching exactly while the random arm does not points at the file
+  rather than the figure, so **which artifact produced +0.086 needs naming**; the difference is separated either
+  way, and larger on the published +0.086 than on +0.142.
 
   **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
   reference untouched:
@@ -782,7 +795,7 @@ claims**, and only the second was checkable.
 - **The twins are not short on scaling either, which makes the intercept the whole of the difference between the
   tools.** Corrected for the twins' own run-to-run noise inside a bootstrap that re-estimates the reliability in
   each replicate — rather than scaling an interval by a point ratio — their ΔTIR slope is **+1.42** [+0.65, +2.26]
-  (reliability 0.709) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
+  (reliability 0.725 — see below) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
   was corrected 2026-12-18.** "No longer distinguishable on scaling" was read off those two marginal intervals —
   the same error as the withdrawn three-tool headline below, still live in this bullet after that one was fixed,
   and the harder case, because the corrected point estimate puts the twins *above* replay so the uncorrected
@@ -800,7 +813,18 @@ claims**, and only the second was checkable.
   intercept is not different from either arm's** (replay − generator −0.36 [−0.83, +0.05] clean, twins −
   generator +0.17 [−0.21, +0.72]), so its +2.26 against replay's +1.88 must not be read as a difference. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
   arm's variance, and the per-seed file recomputes TIR with a burn-in and no clean mask, so it agrees with the
-  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. Independently,
+  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. **That disclosure
+  was also the reason the reliability itself was wrong, which nobody drew until 2026-12-18** (review): the
+  divisor was never in dispute — both candidate figures use the seed-mean form, and the single-seed form gives
+  reliability 0.127 and a corrected slope of +7.9, so it was never live — but the error variance was taken from
+  the **unmasked** per-seed file while the predictor being corrected is masked, which puts an error term from one
+  TIR construction over an observed variance from another, and the 0.4-point median discrepancy above is the size
+  of that mismatch. On the same 127 events and 3 seeds: unmasked gives pooled within-event variance 8.709,
+  reliability 0.709, corrected slope +1.415; **masked gives 8.262, reliability 0.725, corrected slope +1.385 base
+  and +1.287 clean.** The masked file matches its own predictor and is the one to use. Nothing material moves —
+  +1.42 to +1.39 sits well inside [+0.65, +2.26] and the corrected paired contrast goes from −0.07 to −0.05 — so
+  this is provenance, not a correction, but it is republished on the matching file with the reason stated rather
+  than left as two numbers. Independently,
   review fitted the twins' artifact directly and gets slope +1.02 [+0.32, +1.61] uncorrected with intercept
   +2.66 [+1.45, +3.88] — consistent, and **held as review's own derivation until additive sees the numbers**,
   which it has not; review notes this is its second result favouring the reframing proposed by this report's
