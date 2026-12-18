@@ -613,6 +613,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **State the enumeration beside a tied set, because two true counts can disagree** (review and eda,
+  2026-12-18). "Four tied pairs" and "six tied pairs" were both true of one table: one pass fitted **adjacent
+  pairs in the ranking**, the other **all 28**, and on the pairs both tested the contrasts reproduced to the
+  digit. Neither sentence said which question had been asked, and the two counts read as a measurement
+  disagreement for an hour — a resolution figure was pulled from a published file on the strength of it. Each
+  enumeration has its own cost, so name the one you used: **adjacent-only can miss a tie between non-adjacent
+  members, all-pairs inflates the count by testing pairs nobody would order.** This is the same defect as
+  quoting a resolution without its pair, one level up.
 - **Two columns of the same table can be different estimands, and then an ordering from one must not be read
   onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
   quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
