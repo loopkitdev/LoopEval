@@ -1080,6 +1080,27 @@ glucose, not the story of how it was measured. Therefore:
     that reproduces the *shape* of the failure you are looking for is worth more than one that only
     shows the method runs.
 
+61. **An ordering of two point estimates is not a location, and two people can read the same data in
+    opposite directions without either of them being wrong about the numbers** (2026-12-17, same
+    handoff). review fitted the intercept of a reference-on-prediction line by edit class and found it
+    larger where the carb ratio was touched (+2.53 against +1.54); I fitted it on carb-ratio-ONLY
+    against basal/ISF-only and found it flat (+1.50 against +1.33). Both sets of point estimates
+    reproduce, and both readings were over-readings: fitted as one model with a class term, the
+    intercept difference is +1.43 [-0.99, +3.93] on review's definition, +0.58 [-2.00, +2.92] at a
+    10 % move threshold and +0.17 [-2.78, +2.91] on the only-classes — **every interval contains
+    zero**. Mine was the same error as theirs with the sign reversed, and calling it "flat" dressed a
+    null result as a finding. **Fit the contrast, not two fits and a comparison of their centres**: a
+    class term in one model gives the difference its own interval, and the difference is the claim.
+    The contrast that did survive here was the SLOPE, in every class definition tried, which is a
+    second rule — when two classes differ, ask which parameter they differ in before saying they
+    differ.
+
+    **And the classes themselves need stating before any by-class number is quoted.** "Carb ratio
+    touched at all" covered 58 of 127 events and "carb ratio moved at least 10 % while basal and ISF
+    did not" covered 23; the classes are not exclusive, so two people naming the same mechanism were
+    describing populations of different sizes. That is [[AGENTS.md]] rule 7 in its smallest form — in
+    a thread "the carb-ratio events" reads as a set; beside the member count it is a claim.
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and

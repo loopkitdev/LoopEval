@@ -373,7 +373,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
   value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
-  statistic by (faithful reading − candidate reading) ÷ (faithful reading's per-person spread). The failure it
+  statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
+  report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
+  cohort result. (This sentence replaces the one first placed here, which named only the faithful instrument's
+  per-person spread as the denominator. That was wrong twice over, and in the flattering direction the clause
+  exists to prevent: the spread is inflated by between-person heterogeneity in the quantity — **85 %** of it in the
+  instance below, 0.0427 against a within-person wobble of 0.0167 — and it is silent about the candidate's own
+  estimation wobble, which at 0.128–0.132 is several times larger, because a body generating its own trajectory is
+  a far noisier estimator of its spread ratio than deterministic replay. The consequence in the instance: the same
+  +0.083 is 0.6 SD per person and ±0.015 SE as a cohort offset, a factor of eight apart. Objection from review,
+  measured by earned by splitting each person's window in half, corrected within the hour.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
