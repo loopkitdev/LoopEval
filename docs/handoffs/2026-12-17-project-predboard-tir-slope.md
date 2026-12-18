@@ -554,3 +554,47 @@ control in the strict sense in both directions — one that must be zero and one
 Not settled: which of the two routes' 0.68 and 1.03 is the selection term, and therefore whether
 replay's constant is 0.95 or 1.88. `--dev` is not adopted; the published rows stay on the base
 reference; and no result should quote a constant without naming which reference produced it.
+
+---
+
+# Fifth addendum: the two remaining items — the target-only decomposition on both references, and `e276`
+
+## The target-only events, on both references
+
+The events whose edit moved the correction target and left basal, ISF and carb ratio exactly unchanged
+(10 of replay's 127, 9 of the twins', 7 of the generator's 120 — the classes differ because the arms
+scored different event sets, not because the definition differs):
+
+| arm | reference | all events | without target-only |
+|---|---|---|---|
+| replay | base | +1.32, int **+1.88 [+0.61, +3.10]**, ref +2.76 | +1.26, int **+1.46 [+0.11, +2.71]**, ref +2.16 |
+| replay | clean deviation-matched | +1.18, int +0.95 [−0.21, +2.09], ref +1.73 | +1.13, int **+0.65 [−0.61, +1.78]**, ref +1.28 |
+| twins nr5 | base | +1.00, int +2.68 [+1.40, +3.88], ref +2.77 | +1.02, int +2.07 [+0.78, +3.35], ref +2.13 |
+| twins nr5 | clean | +0.93, int +1.68 [+0.52, +2.82], ref +1.76 | +0.94, int **+1.22 [−0.08, +2.45]**, ref +1.27 |
+| generator | base | +0.69, int +2.26 [+1.09, +3.38], ref +2.65 | +0.75, int +1.96 [+0.76, +3.20], ref +2.30 |
+| generator | clean | +0.64, int +1.65 [+0.56, +2.73], ref +2.02 | +0.67, int **+1.46 [+0.31, +2.63]**, ref +1.76 |
+
+**No slope moves by more than 0.06 in any row.** The constant loses 0.3 to 0.6 points on either
+reference, and on the clean reference with the target-only events also removed **only the generator's
+intercept still clears zero**.
+
+**That ordering must not be read as the generator doing better.** An intercept is the reference mean
+less the slope times the mean prediction, so the arm with the weakest slope keeps the most in its
+constant by construction — the generator's +1.46 survives because it predicts least, not because it
+predicts best. The honest summary is that **the constant is carried jointly by the selection term and by
+the target-only events, and removing both leaves nothing that can be distinguished from zero in the two
+arms with real slopes.**
+
+## `e276` is not in any arm's event list, so there is nothing to remove
+
+The donor whose clean ICE flag is false on all 40,458 steps appears in **0 of replay's 128 events, 0 of
+the twins' 127, 0 of the generator's 125, and exactly 1 of the reference's 714**. No published fit
+contains it, so dropping it changes every number above by zero — not approximately, structurally.
+
+**The removal should therefore not be made, and should not be reported as having been made**, because a
+disclosure that an unusable donor was excluded implies a sensitivity that was never at risk; the row
+that exists sits in the reference's own event table, which is scored for every pool donor with a
+settings history whether or not any tool predicted it. What is true and worth stating is the weaker
+thing: no arm scored this donor in the first place. (It does sit in the 478-donor clean-share pool,
+where dropping it moves the pool mean by 0.012 — measured in
+`2026-12-18-ice-clean-share-is-not-outcome-neutral.md`.)
