@@ -10729,18 +10729,18 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      REACTIVE traits come from the donor (`treat_thr`, `treat_grams`) and every PRE-EMPTIVE one is a population draw
      (`pro_onset`, `pro_grams`, `p_retreat`, `low_alert`, `p_wake_alarm`, `behavior.py:378-385`). Instrument: quiet
      falls (no carb entry or user bolus in 2 h, CGM crossing down through 110 with a 15-min change <= -10, one per
-     hour), and per fall the mean ICE over the next 30 min — the BRAKE, unlogged eating plus counter-regulation — and
+     hour), and per fall the mean ICE over the next 30 min — unlogged eating plus counter-regulation — and
      whether CGM reaches < 70 within 45 min. Twins use the donors' own ICE recipe (`ice_gen/extract.py`: v +
      ISF_tdd x absorbed, ISF from the person's own TDD); Loop's `candidateICE` uses the settings ISF and is NOT
-     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** brake p10/50/90
+     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** post-fall ICE p10/50/90
      17.7 / 35.4 / 52.8 mg/dL/h, split-half rho **0.85** (odd / even days), against own t70 −0.29 (−0.31 partial on
      TDD; −0.30 cross-half). Dividing by ISF over-corrects (rho −0.86 with ISF), so keep mg/dL/h. **Twins (one nr5
-     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** brake median 30.7 against 36.0; twin vs own donor rho +0.36,
-     **+0.29 partial on TDD**. By donor-brake tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
+     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** post-fall ICE median 30.7 against 36.0; twin vs own donor rho +0.36,
+     **+0.29 partial on TDD**. By donor post-fall-ICE tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
      about a third of the spread. But the low-time consequence is small: t70 donors 2.26 / 2.65 / 0.87 against twins
-     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's brake.
+     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's post-fall ICE.
      So keying `pro_onset` to the donor would sharpen a real trait and close little of L 821's per-person low-side
-     compression (twin-donor t70 rho 0.38 here). The brake is not pure behavior — counter-regulation and insulin-model
+     compression (twin-donor t70 rho 0.38 here). That post-fall ICE is not pure behavior — counter-regulation and insulin-model
      error sit in the same ICE — so a fitted `pro_onset` would also absorb those.
 
 823. **Per-person body parameters below ISF are NOT recoverable from a closed-loop record; ISF's magnitude is.**
@@ -10973,9 +10973,17 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    `runs/2026-12-14-additive-predboard`; `docs/credibility/prediction-scoreboard.md`).** Each held-out settings edit's twin is
    run 14 d under BEFORE and AFTER settings, paired, 3 seeds, and the predicted change is scored against eda's matched-placebo
    reference (`natural-experiment-placebo.csv`, `ref_` columns), 95 people / 126 events (e32 83 / 110, pilot 12 / 16).
-   (1) **Baseline on nr5 (pin-447d6869-era arms)**: ΔTIR bias −2.74, r +0.28; the predicted spread is a third of the
-   reference's and the low side goes the wrong way (lows +0.78/wk against the reference's −0.22). Held-out controls drift
-   ΔTIR +0.36 and −1.03 lows/wk, so most of that reference-side low drift is the field's, not ours.
+   (1) **Baseline on nr5 (pin-447d6869-era arms)**: ΔTIR bias −2.74, r +0.28, and the low side goes the wrong way
+   (lows +0.78/wk against the reference's −0.22). (The spread comparison first written here — predicted spread a third
+   of the reference's — is WITHDRAWN as a size measure, ceec2356: a twin holds the dosing effect alone while the
+   reference holds that plus every other change over the two windows plus the sampling error of the control mean, and
+   subtracting a matched placebo removes that term's mean, not its variance, so a correctly sized twin MUST show the
+   smaller spread. The size measure is the reference regressed on the prediction; the mean statement, the reference
+   showing +2.9 where the twins predict ~0, stands.) Held-out controls drift
+   ΔTIR +0.36 and −0.20 lows/wk, so part of that reference-side low drift is the field's, not ours. (The −1.03 first
+   written here is SUPERSEDED: it was one date per person and is sampling noise. `natural-experiment-placebo.md` measures
+   the same 61 people over all 4,310 of their settings-free days at −0.20, which accounts for much less of the reference's
+   low-side fall than −1.03 did.)
    (2) **Reading the low side as replay does** (reference regressed on the prediction, 1 = right-sized; its lesson 2): base
    0.48 Δt<70 / 0.42 Δlows, i.e. the twins overstate low-side change about twofold.
    (3) **The engine/plant fix is worth more than any body change tried here.** The same events on pin-a6d41c4b (contains
@@ -10986,8 +10994,8 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    +0.35 → +0.41, lows bias +0.74 → +0.57, paired Δlows |error| −0.168 [−0.373, +0.053]. ΔTIR is untouched (bias −2.66 →
    −2.71). Five statistics agreeing in direction is a lead, not a result.
    (5) **The calibration target had to change, and the first one was measurable-wrong.** `pro_onset` swept over its whole
-   range (5 → 105) moves the post-fall brake (L 822's instrument: mean ICE over 30 min after a quiet fall through 110) by only
-   **+2.3 mg/dL/h paired [+0.8, +3.7]**, against a donor spread of ~19 — the brake cannot identify it. It does move lows
+   range (5 → 105) moves the mean ICE over the 30 min after a quiet fall through 110 (L 822's instrument) by only
+   **+2.3 mg/dL/h paired [+0.8, +3.7]**, against a donor spread of ~19 — that measurement cannot identify it. It does move lows
    (t<70 3.85 → 1.91, falls-to-lows conversion 0.135 → 0.083), so the target became the donor's own lows per week over the
    28 days BEFORE the edit (no leak), curve fitted on non-held-out twins only.
    (6) **Limit to quote with the row:** the twins span only 3.5–7.8 lows/week across that whole sweep, and **70% of donors
@@ -11010,3 +11018,43 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    cannot audit is indistinguishable from one nobody measured. The coverage gap itself belongs upstream: whether
    anything systematic (a duplicated CGM stream, say) costs a donor its meal labelling is ice's labeller and replay's
    duplication screen to answer, on 38 against 168, not additive's to assert.
+
+836. **A list built around another simulator's fidelity requirement is not an event universe, and the name said
+   data quality** (TIDEPOOL-293; job 810; `runs/2026-12-14-additive-predboard`;
+   `docs/credibility/prediction-scoreboard.md`). The pilot half of the scoreboard rows was scored on the events in
+   **`clean_pt.txt`**, which reads as a cleanliness list and is a replay-fidelity list: it requires the replay
+   counterfactual's mean glucose within 15 mg/dL of actual and its maximum under 450, in
+   `runs/2026-12-05-defense-v2/real_edits/ctrl.py`. **A twin has no counterfactual-versus-actual identity to pass**, so
+   the requirement is irrelevant to this simulator and silently restricted its pilot half to the windows replay could
+   reproduce — which also means replay's row and those pilot rows were never scored on independently chosen windows.
+   Confirmed by inheritance before it was believed: all 82 edit events in the pilot arm are on that list, and the arm's
+   edits match `edits_pt.csv` exactly. **The guard is the one-line form of L 835's**: the arm driver and the scorer must
+   each count their inputs, count their outputs and name what fell out, because here nothing fell out in the arm at all
+   — the loss was already baked into the list the arm was handed, which is the harder version to see.
+   - **Measured rather than asserted, in three parts, because old-against-new confounds the screen removed with the
+     events added.** (1) The rebuilt run restricted to the previously published events reproduces them exactly, ΔTIR bias
+     −4.963 / r +0.486 against the published −4.963 / +0.486, with all 108 shared runs **byte-identical in `truth.bg`**
+     — so the harness is not what moved. (2) The unscreened list, 23 scored events over 17 people against 17 over 13,
+     gives pilot ΔTIR bias −5.51, r +0.515. (3) Removing the screen therefore costs **0.55 points of pilot ΔTIR bias**,
+     all of it from the six added events, and the combined headline moves −2.50 → −2.69 because e32 carries 110 of 133.
+     **The selection was buying about half a point on the pilot half and a fifth of a point on the scoreboard** — small,
+     real, and in the flattering direction.
+   - **It reverses the own-donor defense's sign on the pilot half.** On the screened list that arm was the better of the
+     two; on the unscreened list it is worse (pilot ΔTIR bias −5.87 against −5.51, r +0.424 against +0.515). Six events
+     flip a difference that never cleared its interval, which is exactly what "a lead, not a result" is for.
+   - **Two sources of noise that have to be stated beside any slope, both measured here.** Predicted ΔTIR varies across
+     seeds with a pooled per-event sd of **2.965 (e32) / 2.837 (pilot)** at 3 seeds per event in both pools, giving a
+     per-person reliability of **0.665** — so a reference-on-prediction slope from these arms is attenuated and
+     understates the twins' shortfall by about a third. And the spread is not uniform: **target-only edits carry more
+     than double the seed spread of any other edit type** (mean per-event sd 4.44 against 2.00–2.38, n 7), with the two
+     largest in the pool both target-only. The worst, e071_0821 at sd 12.999, is **not a failed run** — all six runs are
+     complete and finite — but a genuinely bistable cell: one seed draws a high-running body (pre-edit mean 156 against
+     144 and 139) and a 100 → 120 target raises it to mean 180 / TIR 54, while the other two seeds barely move. So the
+     cell with the worst bias (L 834's target-only −10.68) is also the noisiest, and both facts have the same cause —
+     a target change acts on the operating point, which is where the draw-to-draw variation lives.
+   - **Two things not to repeat from this episode.** A constant copied by hand is an input change wearing the clothes of
+     a constant: writing job 776's calibration curve into a script rounded to 2 dp, `{5: 7.81, 25: 7.67, …}` against
+     `{7.8076923…, 7.673076…, …}`, moved every mapped threshold by up to 0.082 — invisible in review, and fatal to a
+     bitwise comparison three steps later. Recompute the curve from its source; do not transcribe it. And `submit.sh`
+     **snapshots** the script at submit time, so editing the run-dir copy afterwards changes nothing: re-submit, and
+     verify the queued copy under `jobq/pending/`, not the one you edited.

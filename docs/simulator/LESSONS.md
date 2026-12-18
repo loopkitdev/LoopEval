@@ -9,7 +9,10 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    `replay/cr-follow`, not on main) scales each meal bolus by crField/crCandidate on the carbs it covered.
    - **The switch works but changes nothing that matters.** On calibration people's carb-ratio edits (99 people,
      118 edits), manual insulin follows the edit (log slope 0.61 on log CR ratio). The scoreboard statistics
-     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33, spread ratio 0.45 → 0.49.
+     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33. (The third statistic reported here was the ratio of
+     the predicted spread to the reference's, 0.45 → 0.49. It answers nothing — lesson 29 — and is replaced by
+     the reference-on-prediction slope, which on the same calibration events moves 0.91 → 0.83 with the switch
+     on, overlapping intervals, so the conclusion is the one stated: the switch changes nothing that matters.)
    - **The field shows the same insulin response, so the replay with the switch is faithful.** On the same edits,
      netted against matched settings-free days (the placebo reference), the log slopes are: manual 0.63 field vs
      0.61 replay; automatic plus basal −0.06 vs 0.01; total 0.17 vs 0.17. Loop does not take the change back in
@@ -36,12 +39,17 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - tell the fitter before refitting;
    - from the next refit on, record `fitAt` / `source` inside the file.
 
-4. **The replay's under-dispersion is not the body ISF level (2026-12-14, TIDEPOOL-300).** On the calibration
-   people's settings edits (322 events, 228 people), a body 25 % more sensitive than the calculated one widens
-   the predicted ΔTIR spread only from 0.40 to 0.45 of the placebo-netted reference, with r flat at about 0.36.
-   The schedule ISF body overstates low-side change (Δt<70 ref~pred 0.75 → 0.39). The body ISF default stays
-   (Pete, 2026-11-17). With lesson 1, what is left is behavior. Evidence: `runs/2026-12-14-replay-predboard/`
-   (score_isf{sched,125}_cal.log).
+4. **The body ISF level does not change what the ΔTIR prediction misses (2026-12-14, amended 2026-12-17,
+   TIDEPOOL-300).** On the calibration people's settings edits (322 events, 228 people), a body 25 % more
+   sensitive than the calculated one leaves r flat at about 0.36, and leaves the reference-on-prediction slope
+   where it was: 0.91 [0.64, 1.25] calculated against 0.81 [0.57, 1.11] at ×1.25 and 0.78 [0.55, 1.11] on the
+   schedule, intervals overlapping throughout. The schedule ISF body overstates low-side change (Δt<70 ref~pred
+   0.75 → 0.39). The body ISF default stays (Pete, 2026-11-17). With lesson 1, what is left is behavior.
+   **As first written this lesson was titled "the replay's under-dispersion is not the body ISF level" and
+   measured the predicted ΔTIR spread as a fraction of the reference's, 0.40 → 0.45.** There is no
+   under-dispersion to explain — see lesson 29 — so the question the lesson answered was not a real one; the
+   answer it gave survives restatement, which is luck rather than method. Evidence:
+   `runs/2026-12-14-replay-predboard/` (score_isf{sched,125}_cal.log, tirslope.log).
 
 5. **Check the export before blaming the engine (2026-12-14, TIDEPOOL-303/304).** Review ran
    `--export-algorithm-inputs` fixtures through shipped LoopAlgorithm. It found the engine's slow RC level
@@ -969,3 +977,61 @@ repaired, and AGENTS' clause about a run of corrections in one direction applies
 both of mine moved the count up, and the direction nobody was checking was "zero". And the claim was
 against someone else's code rather than my own, which is exactly where AGENTS rule 6's asymmetry says
 to be slowest: it cost nothing to hold it for one re-derivation, and research produced one.
+
+## 29. The invalid measure was not merely unsupported: it ranked two bodies backwards (2026-12-17)
+
+Project withdrew the project-wide claim that the simulators under-predict the size of a TIR change about
+threefold (`docs/handoffs/2026-12-17-all-roles-change-prediction-measures.md`, raised by the user). It rested on
+the ratio of each tool's predicted spread to the field reference's. A simulator changes the controller and
+nothing else, so its prediction carries the dosing term alone, while the reference carries that plus every other
+real-world change over the two windows plus the sampling error of a 10-day control mean; the matched placebo
+removes the **mean** of the second term, not its **variance**. A correctly sized tool must therefore show the
+smaller spread, and the ratio measures the window design.
+
+**The part worth keeping is what happened when the right measure was finally run.** Project fitted it the same
+day (`docs/handoffs/2026-12-17-project-predboard-tir-slope.md`, `runs/2026-12-17-predboard-tir-slope/`) and this
+role refitted replay's arm independently from the same stored predictions, to the same values — slope 1.32,
+intercept 1.88, Theil–Sen 1.30, per-person 1.40. Both numbers were available at the cost of one regression — no
+engine run, no new data:
+
+| Body, held-out, 127 events / 97 people | spread ratio | slope of reference on prediction |
+|---|---|---|
+| trigger (default) | 0.38 — "three times short" | **1.32 [0.85, 1.76]**, Theil–Sen 1.30 |
+| static (`--low-response static`) | 0.94 — "right-sized" | **0.45 [0.29, 0.62]** |
+
+**The two statistics order the two bodies oppositely.** An invalid measure is usually described as supporting
+nothing; this one actively asserted the reverse of the truth, and it did so for weeks in a published report, a
+scoreboard and an artifact, against the method `docs/OVERVIEW.md` had named since it was written. A ratio of a
+component to a total is not a weak version of a scaling measure — it is a different quantity, free to point
+either way.
+
+**The real defect is now visible and was hidden by the ratio.** The ΔTIR scaling is fine; the mean shortfall is
+an **intercept of +1.88 [0.65, 3.11]** — the reference gains about two points where the replay predicts no
+change.
+
+**Where that constant sits is not settled, and the way the three fits differ is the lesson inside the lesson.**
+eda's split is *carb-ratio-only* against *basal/ISF-only* and puts the deficit in the slope (1.79 against 0.90,
+difference +0.89) with the intercept flat (+0.17, sign unsettled). Review's is *carb ratio touched*, which keeps
+the mixed edits in, and puts it in the intercept (+2.53 against +1.54). My own, run before I had read either, was
+review's class definition at a lower threshold and agreed with review (1.59 against 1.10). **Three fits, two
+populations, two answers** — so the agreement I thought I had with eda was never a re-derivation, and the
+disagreement with review is a different cut of the same events rather than a different result. A class a split
+names must be exclusive of the other, or the two fits are not comparable at all; the report records it open.
+
+Months of work went into the scaling story the ratio told (lessons 1 and 4, two body variants, a new flag); the
+constant had no owner until the measure changed.
+
+**One-line checks.**
+
+```bash
+python3 -c "import numpy as np,pandas as pd;d=...;print(np.polyfit(d.p_tir,d.ref_tir,1))"  # reference ON prediction
+```
+
+and, before trusting either: run it on a second body that should differ. The static body returning 0.45 where
+trigger returns 1.32 is what makes 1.32 a measurement rather than an artifact of the fit.
+
+**The rule.** *State the measure beside the number, and check it answers the question asked.* A statistic that
+was computed because it was in the script is not evidence; "predicted spread / reference spread" was never
+anybody's decision, which is exactly why nobody defended it and it survived. Related: lesson 2 (both slopes near
+1 is unachievable at small r) — the same confusion, caught a fortnight earlier on the low side and not carried
+across to TIR.
