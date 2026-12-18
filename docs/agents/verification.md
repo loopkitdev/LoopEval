@@ -569,7 +569,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   of +2.41 returned a permutation p of 0.002 over 2,000 draws while the bootstrap over people spanned zero, on
   16 events from **14 donors**; recording the permutation as the result would have published a finding about an
   event list as if it were a finding about people. Name which population each null resamples, next to each
-  p-value, and say which of the two the claim needs.
+  p-value, and say which of the two the claim needs. **The gap runs both ways, and only one direction is safe:**
+  a permutation that fails while the bootstrap clears zero costs a real finding, while a permutation that passes
+  while the bootstrap spans zero publishes one that is not there. Which is stricter varies; which population
+  each resamples does not (eda, 2026-12-18).
+- **An overlap of two separately fitted intervals is not a null about their difference — refit the arms together
+  and take the difference per replicate** (eda, 2026-12-18). Where the arms are scored on the same events against
+  the same reference, pairing them cancels the event-level reference variance both share, and a difference clears
+  zero that the marginal intervals say would not. The instance overturned a published headline: three tools'
+  reference-on-prediction slopes, each interval containing 1 and the generator's overlapping replay's over
+  [0.85, 1.08], were published as "no pair of these slopes is distinguishable"; the paired contrast returns
+  **replay − generator +0.70 [+0.43, +0.95]** base and **+0.59 [+0.30, +0.85]** clean, with the other two pairs
+  unseparated. Both arms being individually compatible with right-sized and differing from each other is not a
+  contradiction — the comparison that separates them is the one their shared reference cancels out of. **This
+  file already carried the same rule for sensitivity arms when the headline was published off the overlap**, so
+  the standing check is procedural: **no ordering of arms may be read from marginal intervals at all**, and a
+  claim that two arms are indistinguishable needs the contrast, not the absence of separation in the margins.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
