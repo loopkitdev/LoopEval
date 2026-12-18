@@ -11568,3 +11568,58 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
      unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
      white part, smoothing buys more there than here.
+
+844. **The sensor's slow bias is NOT separable from slow physiology with the information an estimator has, and the
+   field holds no fingersticks to anchor it with.** The two measurements that close out L 843's "decisive open
+   question", both 2026-12-18.
+
+   **(a) Is the error predictable?** 112 twins, 385,792 samples, target = reported CGM − true BG, held out by PERSON
+   (5 folds), features ONLY CGM history, insulin delivered, entered carbs and clock — nothing from `truth`.
+
+   | | R^2 | per-person median RMSE |
+   |---|---|---|
+   | causal (past CGM + insulin + carbs) | 0.124 | 15.24 -> **15.45** (*worse*) |
+   | retrospective (adds future CGM) | 0.321 | 15.24 -> **13.34** (−12.5%) |
+   | **control: 25 mg/dL 12 h sinusoid injected, causal** | **0.465** | 23.60 -> **15.80** (−33%) |
+
+   - **The control proves the null could have come out otherwise** (rule 3) and proves it QUANTITATIVELY: a 25 mg/dL
+     sinusoid carries variance 25^2/2 = 312, and per person 23.60^2 − 312 = 244 -> 15.62 expected against 15.80
+     achieved, so the method recovers **essentially all** of an injected clock-locked bias of exactly the magnitude at
+     issue — while recovering **none** of the real error causally. "Not predictable" is the error, not the features.
+   - **Read the PER-PERSON column, not R^2 or pooled RMSE.** The causal pooled −7.3% is between-person variance
+     (pooled RMSE 21.32 against a per-person median of 15.24: a few heavy-tailed people inflate it), so R^2 0.124 is
+     mostly "some people carry more bias than others", which tells you nothing about anyone's BG now — and per person
+     the causal model is slightly WORSE than leaving the CGM alone. A pooled gain over a per-person-varying target is
+     a population statistic wearing a within-person label (AGENTS.md rule 1).
+   - **Four independent attacks now agree the error is ~2/3 irreducible**: smoothing 8.8% (L 843), lag 2.3%, learned
+     causal ~0%, learned retrospective 12.5%. With insulin known exactly and the whole trace in hand.
+
+   **(b) Can fingersticks anchor it? No — the record holds 79.** One bounded aggregate query, `type='smbg'`, the
+   eleven validated donors, 2026-04-01..07-31. **smbg had never been extracted** — it appears nowhere in the ETL,
+   only in an unused tuple in `announce_drift.py`.
+
+   | donor | sticks | days | per day | share with another within 2 h |
+   |---|---|---|---|---|
+   | bddp07 | 55 | 16 | 3.44 | 0.96 |
+   | bddp09 | 8 | 2 | 4.00 | 0.88 |
+   | bddp06 / 02 / 01 | 4 / 3 / 3 | 4 / 3 / 3 | 1.00 | 0.00 |
+   | bddp10 / 03 / 11 | 2 each | 2 each | 1.00 | 0.00 |
+   | bddp04 / 05 / 08 | **0** | — | — | — |
+
+   - **The useful question was never coverage but CLUSTERING**, because a single stick is a worse estimate of truth
+     than the CGM: fingerstick error ~10–15% is ~18 mg/dL at BG 150, against a CGM error SD of **14.56**. The bias
+     decorrelates over hours (rho 0.31 at 60 min), so only two or more sticks inside that window constrain the level.
+     Eight of eleven donors have 2–4 sticks in four months, none paired. Even bddp07's pairs give SE 18/sqrt(2) = 12.7,
+     barely under the 14.56 they would correct, on one donor for 16 days.
+   - All `subType='manual'`, so nothing is calibration-linked — the independence gate passes (factory-calibrated
+     sensors), but there is almost nothing to be independent with. Had they been calibration-linked the CGM would have
+     been FORCED to agree at those instants, making the error zero by construction and the sticks informationless.
+   - **Caveat**: this is the Tidepool record, so sticks on a non-uploading meter are invisible; 79 is a floor on what
+     was TAKEN and an exact count of what is AVAILABLE. Screened on the eleven validated donors, not the 56-donor
+     trait cohort.
+
+   **Consequences for the direction, to state with any result.** (1) The latent-BG POINT estimate is capped near the
+   CGM itself; the deliverable is the uncertainty BAND, which is what "a probabilistic sense" asked for. (2) The
+   reason to want fingersticks was to validate a true-BG estimate on REAL donors, since twins give truth free — that
+   route does not exist in this data, so such an estimator can be validated on twins and only sanity-checked in the
+   field. Decide how much weight its field output may carry BEFORE building it, not after.
