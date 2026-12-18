@@ -112,3 +112,57 @@ One limit on the weight: the file carries a duration-weighted clean share and a 
 step count used above is an estimate rather than the row count the loss actually sees. ice is producing
 the per-donor clean, kept and training-target shares as separate columns; the shift is small enough that
 the estimate is unlikely to be hiding anything, but the exact version replaces this one when that lands.
+
+---
+
+# Addendum 2: the exact weights, and a bigger shift in the scorer's slice than in the loss
+
+ice's `762_kept_share.csv` (478 donors) replaces the estimate this handoff used. Two columns matter and
+they are not the same selection: `clean_share_rows` is what the training loss masks on, and
+`kept_share_rows` is the scorer's mask, which additionally shadows 4.5 h after each flagged stretch.
+Median kept/clean is 0.697, and **the two are not nested** — 5 of 478 donors have kept above clean by at
+most 0.029, because the scorer drops 30-minute slots while the clean flag drops steps, so an isolated
+flagged step inside a mostly-clean slot survives one and not the other. `train_target_share` is
+identical to `clean_share_rows` on all 478 and is not a third measurement.
+
+**The correlations survive the exact column, and the cadence confound turns out to live only in the
+duration-weighted share.** Spearman against each share, 478 donors:
+
+| statistic | clean share, time | clean share, rows | kept share, rows | kept, holding readings/day |
+|---|---|---|---|---|
+| time in range | +0.318 | +0.322 | **+0.333** | +0.319 |
+| CV | −0.354 | −0.337 | −0.350 | −0.321 |
+| mean glucose | −0.259 | −0.294 | −0.271 | −0.277 |
+| increment SD | −0.254 | −0.303 | −0.305 | −0.333 |
+| time below 70 | −0.058 | +0.048 | −0.057 | +0.010 |
+| readings per day | +0.492 | **−0.060** | +0.375 | — |
+
+Spearman between kept and clean is only +0.751 and 242 of 478 donors move more than 50 places between
+the two rankings, **and the correlations are unchanged anyway** — the gradient rides the component the
+two shares have in common. The useful correction is in the last row: the time-weighted share correlates
++0.492 with readings per day while the row share correlates **−0.060**, so the original figure was
+measured on the one share that is confounded with cadence, and on the row share the TIR gradient is
++0.322 with no cadence confound to hold. **That makes the finding cleaner than it was stated.**
+
+**The exact loss weighting, replacing the estimate.** Shift in the pool mean from weighting donors by
+`clean_share_rows × rows`, against the unweighted pool mean:
+
+| statistic | loss weight (exact) | row count alone | **scorer's kept weight** |
+|---|---|---|---|
+| time in range | **+0.335 [+0.164, +0.513]** | +0.060 | **+1.086** |
+| CV | −0.136 [−0.202, −0.070] | −0.033 | −0.479 |
+| mean glucose | −0.583 [−0.900, −0.265] | −0.037 | −1.674 |
+| increment SD | −0.031 [−0.051, −0.009] | −0.001 | −0.124 |
+| time below 70 | +0.008 [−0.026, +0.043] | −0.015 | −0.048 |
+| readings per day | +0.955 [+0.533, +1.370] | +1.791 | +3.144 |
+
+**The exact figure is +0.335 [+0.164, +0.513] against the estimated +0.37 [+0.16, +0.58]** — a third of a
+point either way, and the conclusion is the one this handoff already carried.
+
+**The new thing is the last column, which nobody has quoted.** The scorer's mask shifts the pool it
+describes by **1.09 points of TIR and 1.67 mg/dL of mean glucose** — three times the loss weighting,
+because the 4.5-hour shadow falls hardest on exactly the records that have most to shadow. Any
+field-against-generated comparison computed on that slice is computed on a pool about a point of TIR
+better than the donor pool it is drawn from. That is small beside the gaps such comparisons report, and
+it is a level rather than a difference, so it belongs stated beside them rather than corrected out.
+Time below 70 remains flat under every weighting, which is the one that would have mattered most.
