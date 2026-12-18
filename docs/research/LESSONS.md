@@ -1,0 +1,92 @@
+# Lessons — research
+
+Numbered, newest last. Negative results, method traps, bars changed and why.
+
+1. **A hash-keyed cache written without an atomic rename turns one interrupted write into a permanent
+   wrong answer for one key (2026-12-17, TIDEPOOL-339).** The schedule-optimum study caches a candidate
+   `therapy.json` per multiplier vector, keyed by md5 of (base, vector), via a plain
+   `json.dump(U, open(out, "w"))`. One file was left truncated at 16,354 bytes, ending mid-object just
+   under 16 KiB — the signature of an unflushed write. Because the key is a content hash, every later
+   run that wanted that vector reused the poisoned file, so the failure was **deterministic for that
+   one donor and invisible for all the others**. The same donor succeeded in a later study whose search
+   explored different multipliers, and therefore different hashes, which made it look intermittent.
+   - **The one-line check:** a cached JSON file must parse. `json.load` on every file in the cache
+     settles it, because these files end in `]}` and a truncated one cannot balance its brackets, so
+     parse-validity is a near-complete structural test for this failure mode. Run over the whole cache
+     it found **86,415 profiles, exactly 1 corrupt**. The passing value is "parses"; the failing value
+     was `DecodingError.dataCorrupted: The given data was not valid JSON`.
+   - **The check that could have disagreed is cheap and the diagnosis that replaced it was not.** The
+     recorded cause was "failed on a flag conflict", which came from a `--counter-reg-*` *warning* that
+     all 140 donors emit, surviving as the only text after `p.stderr[-300:]` was truncated again by
+     `str(e)[:200]`. Two truncations composed into a plausible wrong cause, which then propagated into
+     the card, a published document's method line, a message to another role, and that role's report.
+   - **Two fixes, in order of preference.** Do not write the cache to disk at all — hand the engine a
+     temp file and unlink it, or hold it per worker in memory; at ~700 KB per entry the directory
+     reached 67 GB and 90,909 files, 40% of everything on the box. If it must persist, write to a temp
+     name and `os.rename` into place, which is atomic on the same filesystem.
+   - **Never truncate an error string you have not read.** `[-300:]` and `[:200]` on an exception path
+     cost more here than the disk did.
+   - Evidence: `runs/2026-12-16-schedule-optimum`; the full message was recovered by monkeypatching
+     `opt.run` to print it untruncated.
+
+2. **Before deleting a derived cache, prove regeneration is exact, and chase the sample that misses
+   (2026-12-18, TIDEPOOL-339).** Clearing the 67 GB above rested on the claim that the per-event
+   profiles are a pure function of (therapy.json, multiplier vector, base) and that the vectors survive
+   in the aggregates. Both are true, but the test that established it failed first on the case that
+   mattered most.
+   - **The test:** take sampled rows, rebuild the multiplier set from the vector recorded in the rows
+     CSV, move the existing cache file aside, re-run the builder, compare bytes. First pass: **6 of 8
+     byte-identical, 2 hash-misses, both shape-constrained arms** — the arms a population-pooling study
+     needs. The misses were a defect in the *test*, which expanded the vector naively instead of calling
+     `pack()` and its mean-1 renormalization. Corrected: **12 of 12 byte-identical** across free and
+     shape-constrained, coupled and independent, k = 1/4/24, both bases.
+   - **The dependency is worth more than the result.** Recovery is exact only because the CSV stores the
+     **pre**-renormalization vector, which is grid-valued (0.70/0.80/0.90/1.00/1.10/1.25/1.40), so
+     rounding it to 3 decimals is lossless and the division is recomputed at full precision. Had it
+     stored the post-renormalization vector, 3 decimals would have been lossy and the cache would have
+     had to be kept. Name that kind of dependency rather than reporting the pass rate.
+   - A derived cache deleted on an untested claim is not recoverable by care afterwards.
+
+3. **A near-zero whole-day average can be two real effects cancelling; resolve the axis before
+   concluding absence (2026-12-18, TIDEPOOL-337, TIDEPOOL-349).** Three bodies agreed that the
+   basal/sensitivity/carb-ratio day schedules people carry are worth about nothing against the same
+   schedules flattened (replay +0.27, ICE generator −0.57, additive −0.09/−0.40 ΔTIR). This role read
+   that as "there is no useful daily pattern". **That conclusion was wrong and is retracted.**
+   - Resolved by local hour, the same replay data holds structure of **both signs**: the evening shape
+     earns up to −0.81 TIR an hour (basal −0.67 of it), the overnight shape *loses* +0.17 to +0.31, and
+     carb ratio earns in the morning (−0.16 to −0.26 across 07:00–10:00) while losing in the evening.
+     The hourly swing is about five times the whole-day median it averages to.
+   - **Dilution compounded the cancellation:** 15% of the 1041 have a basal schedule already flat to
+     within a median daily max/min of 1.05, so flattening is a null operation for them and contributes
+     an exact zero. The per-person medians read 0.000 while the means were large — that pattern in a
+     result is the tell.
+   - **The check that settles it is a dose–response on the intervened axis.** Split on how shaped the
+     person's own schedule is: the flattest quartile loses 0.13 TIR to flattening, the most-shaped 0.59
+     (Spearman −0.172, n = 1041), and in the evening band the most-shaped quartile earns 1.79 TIR at
+     essentially unchanged insulin. Because the shape is removed and the same window re-run, that is a
+     lever test and not an association (AGENTS.md rule 11).
+   - **What genuinely failed is narrower and still stands:** a per-person fixed multiplier on the local
+     clock, fitted on recent history, does not deploy, and 84 days does not fix it — the
+     in-sample/out-of-sample gap does not close (+1.66 against +0.86 at 14 days, +1.65 against +1.08 at
+     84). A large population pattern and an unrecoverable per-person fit of it are compatible, and only
+     the second was ever tested.
+   - **The general trap:** reporting a whole-day, whole-population average of a quantity whose
+     components have opposite signs, over a population part of which has nothing to measure. Per
+     AGENTS.md rule 1, name what each side counts and on which clock; per rule 7, enumerate the
+     population before the number. Either would have caught this.
+   - Evidence: `runs/2026-12-13-flat-schedules`; write-up `docs/research/SCHEDULE_DAY_SHAPE.md`.
+
+4. **Matching the low side is part of the claim, not a robustness check (2026-12-18, TIDEPOOL-339).**
+   Every ΔTIR in the schedule-optimum study was reported at unequal time below 70 until the user asked
+   whether the comparisons matched lows, on the reasoning that nobody accepts more lows for range. Moving
+   the flat comparison up its insulin dial until its time below 70 equals the candidate's collapses every
+   arm: their own schedules +0.47 → +0.04, the 4-block shape +1.30 → +0.25, and the tuned insulin amount
+   **+5.67 → +0.31 with a 0.00 median and 12% of people better off**.
+   - **A dial sweep is the instrument**, since a one-block coupled multiplier on the flat base *is* the
+     insulin dial, term for term.
+   - **Do not drop the people whose dial curve is not monotone.** 30 of 140 are non-monotone in time
+     below 70 (noise at 14 days on small percentages); excluding them selects on an axis tied to the
+     outcome. Isotonic projection keeps all 140, and strict-exclusion, isotonic-all and
+     isotonic-interpolated-only agreed in sign and size for every arm.
+   - **Say which side of the match extrapolates.** For the insulin-amount arm, 71 of 140 fall outside the
+     swept dial range, so its headline figure must be read on the 69 that interpolate.
