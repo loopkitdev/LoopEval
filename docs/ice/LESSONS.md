@@ -5998,3 +5998,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     it. The resulting attenuation is small - per-event run-to-run SD median 2.42, standard error of the posted mean
     0.625, **reliability 0.964, slope correction 1.037** - against additive's 0.71 and 1.41 on the same measure, which
     is the argument for averaging runs rather than for correcting afterwards.
+
+312. **The measurement I had registered as the next step cannot come out otherwise, found by reading the plant before
+    running it (2026-12-17).** The step after LESSONS 307's registration was to compare the plant's mean generated
+    disturbance in windows at least 2 h from any glucose crossing, with and without the low-response kernel term, to
+    test whether my fit depresses the between-response baseline the way earned reported theirs does. **It is an
+    identity.** `calibrate_low_kernel.py` fits the kernel post hoc as field-minus-generated total ICE over the 3 h
+    after a crossing and writes it into the checkpoint; the network is never retrained with it, and `plant_v3.py:759`
+    adds `low_kernel[i]` to `bgice` only while `i < len(low_kernel)`, i.e. inside 3 h of an entry below 70. **Away from
+    a crossing the term contributes exactly zero by construction**, so turning it off cannot move the baseline and the
+    comparison answers nothing - the "a predicted outcome has to be capable of coming out otherwise" clause, and I
+    wrote the registration four days after citing that clause at someone else.
+
+    **The mechanism I borrowed from earned does not exist in my body, which is why the test came out hollow.** Theirs
+    is a *brake* - a restoring force acting on glucose, which can depress the level between responses. Mine is an
+    *additive* kernel that only ever adds. So "does the fix depress the baseline" is the wrong question to carry over;
+    the risk in an additive fit runs the other way. If the network, trained on field ICE that contains real low
+    responses, has already learned part of the average response into its background, then the kernel adds the fitted
+    remainder on top, the total after a crossing matches by construction, and the background carries a share of
+    response **away** from crossings, where it should not be - raising the baseline rather than lowering it.
+
+    **Registered in its place, before running, and it can come out either way: away from lows, is the generated
+    disturbance above or below the field's measured ICE on the same steps?** Per person, mean ICE field against arm,
+    restricted to steps more than 3 h after any crossing below 70 so no kernel term is active on either side, on the
+    shared clean mask. **Above** means the fit has smeared the low response into the background and a restoring force
+    added on top would be correcting a level fault whose cause is an excess, not a deficit. **Below** means the
+    baseline is genuinely short and the glucose-effectiveness arm of LESSONS 303/306/307 is aimed at the right thing.
+    **Equal within the person-to-person spread** leaves that arm's registration standing untouched. No new run: the
+    arm logs already carry `bgice` and the field steps are on disk.
