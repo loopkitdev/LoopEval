@@ -11091,11 +11091,13 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    | excess kurtosis of the increment | **4.41** (2.18–15.68) | **2.30** (1.43–3.91) |
    | `acf_zero_min` (first lag with negative increment ACF) | 55 min (24–70) | 45 (33–62) |
 
-   - **The kurtosis is the row that matters**: +92% on the median with a p90 of 15.7 against 3.9 is a different
-     distribution, not a shifted one. Heavy increment tails manufacture spurious above-floor crossings, so the
-     labeller's fragmentation term is inflated by construction — and **the same defect deflates the truncation term**,
-     because shorter runs cut off more tail. Opposite directions under one cause, so **never report a net or summed
-     version of the two**; a net statement is exactly where this disappears.
+   - **The kurtosis row was read as a different distribution (+92% on the median, p90 15.7 against 3.9) and that
+     reading is WITHDRAWN — see L 838's retraction block. It is a STANDARDIZATION artifact**: our increment SD is 20%
+     below field G7's, so the same absolute event is a larger sigma multiple here. In mg/dL our extremes are rarer and
+     smaller than the field's at every threshold. The claim that heavy tails inflate the labeller's fragmentation term
+     is therefore withdrawn, and the "opposite directions under one cause, never net the two" argument with it: a
+     uniformly quieter stream moves both terms the same way. Keep them unnetted because they are different
+     mechanisms — the weaker, general reason.
    - **The error series' own increment ACF, which is the decisive measurement for OUR sensor** (`cgm` minus true
      glucose at the sampled minutes): lag 1 **+0.4240 (positive in 100% of people)**, lag 2 +0.0661 (97%), then
      negative from lag 3 (−0.1099, 13% positive) through lag 11 (−0.0358, 8%). Not iid (−0.5 at lag 1, exactly 0
