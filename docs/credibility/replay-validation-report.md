@@ -588,6 +588,28 @@ claims**, and only the second was checkable.
   0.000000 on every row. A window-pair drift of the intercept's size would have appeared there. It did not. What
   survives is the narrower statement: a matched placebo removes what *other people* did in the same calendar
   window, not what the edited person did at the time of their own edit.
+- **That narrower term is established to exist and its size on this design is unmeasured.** Within-person
+  non-stationarity of the record has been demonstrated at a measurable size **on an unrelated statistic and a
+  longer window** — 47 % of a contiguous-split variance is drift between the halves of a ~6-month window, read
+  off the *same deterministic body*, so it cannot be a model artifact (earned, 2026-12-17, `docs/earned/LESSONS.md`
+  27). The field arm of the reference is post-window minus pre-window on one person, so a drift of that kind is a
+  term in it that the cross-person placebo does not remove. **Corrected 2026-12-17, by its own author against this
+  report:** the first version of this bullet called 47 % the first size on that term, and it is not a size on it at
+  all. The statistic is a body-to-field glucose *level*-spread ratio, not ΔTIR and not any quantity the reference
+  fit contains; the timescale is six months against this design's 28-day windows and 10-day control mean, and the
+  drift sits at long lags, so six-month non-stationarity says little about ten days; the population is an 86-donor
+  bed at one needs-dial setting, not the 61 control people or the 87 edits. A correct measurement pointed at the
+  wrong artifact — rule 2 — and it establishes that the term should be checked rather than how big it is.
+  **"Unmeasured" is itself the tilted word, and the neutral reading is weaker again:** because the drift has power
+  at long lags and not short ones, a 28-day window pair is exposed to it only if short-lag power exists, which is
+  **evidence that the term may be small at this design's timescale** rather than a hidden term awaiting
+  measurement. Recorded this way at the number's author's insistence, against its own earlier wording.
+  **What is reported about settling it is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
+  people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
+  the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
+  than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
+  and assigned to whoever owns the reference fit; the intercept survives ice's objection on the arm eda ran, but
+  this is the one term neither that arm nor the placebo controls.
 - **10 of the 127 events record no basal, ISF or carb-ratio move at all**, and their reference mean is **+9.71**
   points against +2.76 over all 127, on a predicted mean of +1.92. Either the four settings columns do not capture
   their edit kind or they were selected on something else. They are 8 % of the list and carry a disproportionate
@@ -664,7 +686,7 @@ The ΔTIR column was added 2026-12-17 and is also the clearest demonstration of 
 go (§6.3, simulator LESSONS 29). The static body's predicted ΔTIR spread **matches** the reference's — ratio 0.94,
 against the trigger body's 0.38 — and this row read, until 2026-12-17, as the static body being the better-sized
 of the two on TIR. By the measure the method names it is the worse by a factor of three: slope +0.45 against
-+1.32. **On these two bodies the spread ratio and the slope order them oppositely**, so the ratio was not a weak
++1.32. **On these two bodies the predicted-to-reference spread ratio and the slope order them oppositely**, so the ratio was not a weak
 form of the right measure but a different quantity, free to point either way. Fitted from the same stored
 predictions as §6.3 (`runs/2026-12-14-replay-predboard/tirslope.py`).
 
@@ -704,12 +726,37 @@ the *direction* of a t<70 change, there is no verdict.
 
 **The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
-before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
-a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
-on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
-2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
-TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
-from every tool for a reason that is not about any tool's physiology.
+before the placebo reference, the drawn holdout and the current bodies. The predicted-to-reference spread ratios
+that ranked the tools are invalid for the reason given in §6.3, and on the low range the ordering has reversed,
+with replay's default body the best-sized of the three. **All three tools have since been fitted on the method's
+measure, and the withdrawn rule named the wrong tool:**
+
+| Tool | Slope, reference on prediction | Corrected for run-to-run noise | Intercept, points | n |
+|---|---|---|---|---|
+| measured-ICE replay (trigger body) | **+1.32** [+0.85, +1.76] | n/a — deterministic | +1.88 [+0.65, +3.11] | 127 |
+| additive twins (nr5) | +1.00 [+0.41, +1.49] | **+1.42** [+0.65, +2.26] | +2.68 [+1.47, +3.92] | 127 |
+| ICE generator (mu) | **+0.69** [+0.29, +1.08] | **+0.72** | +2.26 | 120 |
+
+**The rule named a tool to size from, and this measure supports naming none of the three.** No pair of these
+slopes is distinguishable from another and none is distinguishable from right-sized: the generator's interval
+[+0.29, +1.08] and replay's [+0.85, +1.76] overlap over [0.85, 1.08] and both contain 1, and the distances from 1
+are **0.31 for the generator, 0.32 for replay and 0.42 for the twins** — the generator's point estimate is
+marginally *closer* to 1 than replay's, on the other side of it. **Corrected 2026-12-17, hours after the first
+version of this paragraph, by the role whose tool it favoured:** that version said the generator was "materially
+below 1" while replay's was "the closest to 1", which is an asymmetry in the wording and not in the numbers, and
+it read a tool ordering off the replacement measure exactly as the retired rule had read one off the withdrawn
+measure. The correction to the rule does not need an ordering to stand on and must not be read as "size from
+replay instead", which is not measured either. What the fits do establish about the generator is narrower and
+holds: **its low point estimate is not an artifact of predictor noise.** For the corrected slope to reach 1.00 the
+error variance of its posted mean would have to be 8.6 times the measured value — a per-event SD of 9.16 against a
+measured median of 2.42 and a maximum over all 120 events of 8.66 — and reaching even 0.85 needs 5.2 times. That
+bound needs only the measured SDs to be roughly right, where the point correction (reliability 0.964) assumes
+measurement error independent of the true value, which does not hold here: Spearman(|predicted change|, per-event
+SD) is **+0.66**, the SD running 1.75 → 4.39 across quartiles of prediction size. Replay re-runs bit-identical on
+a fixed binary and a fixed export; the twins correct by 41 % on three seeds. **What the three agree on is the intercept — +1.88, +2.68 and
++2.26 across bodies sharing no physiology** — which is the part that points at the reference and the 28-day design
+rather than at any tool. Replaced 2026-12-17: the size of a TIR gain is a floor from every tool, and the reason is
+not any tool's physiology.
 
 ### 6.7 A registered prediction that was not met: cross-controller switch
 

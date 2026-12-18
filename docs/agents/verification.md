@@ -325,8 +325,8 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   exactly the shape that lets a misread survive looking plausible. Evidence:
   `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
   rows for the donor side.
-- **A ratio of spreads is not a weak version of a calibration measure; it is a different quantity, and it can
-  order two models backwards.** On the two low-response bodies, fitted on identical events: the default body's
+- **The ratio of a tool's predicted change spread to the field reference's change spread is not a weak version of
+  a calibration measure; it is a different quantity, and it can order two models backwards.** On the two low-response bodies, fitted on identical events: the default body's
   predicted ΔTIR spread is 0.38 of the reference's, reading as "three times short", and its
   reference-on-prediction slope is **+1.32**; the retired body's ratio is **0.94**, reading as right-sized, and its
   slope is **+0.45**. The scoreboard row said in its own words that the retired body's spread "matches the
@@ -335,7 +335,8 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   **So "withdrawn as unsupported" understates the defect: an invalid measure is free to point either way, and this
   one did.** The clause below gives the reason; this instance is why it is not enough to stop quoting the ratio in
   conclusions while leaving it in a comparison table.
-- **A ratio of spreads is not a calibration measure when one side carries variance the other cannot**
+- **The ratio of a predicted change spread to a reference change spread is not a calibration measure, because
+  one side carries variance the other cannot**
   (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
   threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
   modelled effect plus everything else that happened over the window, and subtracting a matched placebo removes
@@ -380,7 +381,8 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   exists to prevent: the spread is inflated by between-person heterogeneity in the quantity — a share that **can
   exceed 90 %**, and no single figure for it is quotable, because it depends on how the within-person wobble was
   measured — and it is silent about the candidate's own estimation wobble, which can be several times larger,
-  because a body generating its own trajectory is a far noisier estimator of its spread ratio than a deterministic
+  because a body generating its own trajectory is a far noisier estimator of its own glucose level-spread ratio
+  than a deterministic
   one. The consequence in the instance: the same +0.083 reads as roughly 1 SD per person or ±0.015 SE as a cohort
   offset. **Measure the within-person wobble by interleaving alternate days, not by splitting the window in
   half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
@@ -422,6 +424,34 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
+  `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
+  pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
+  concatenated edit lists, dated a day apart — and the assert passed the whole way. The sum tells you nothing was
+  lost; only a distinct count tells you nothing was counted twice, and a reconciliation that balances is the most
+  convincing form of a wrong table. **But the distinct-key assert is not the check that fires here, and reaching
+  for it is the trap.** Audited across the two lists: **0 pairs share a date and 5 are exactly one day apart**, so
+  a `drop_duplicates` on the key — the obvious fix — removes **none of the five**, and a reader who implements the
+  assert concludes the file is clean. **Where a key is built from a timestamp, the check that works is a
+  near-duplicate screen on the key's own axis** (same subject within a few days), with the distinct-key assert
+  beside it rather than instead of it. Audited by ice at its own initiative after shipping one such file; no other
+  job of its concatenates two lists, so no published figure was exposed.
+- **A withdrawn measure left standing beside the measure that replaced it is read as corroboration, whatever the
+  sentence around it says** (ice, 2026-12-17). Annotating it is not enough: a reader meets two numbers pointing
+  the same way and one explanation, and takes the agreement as support. **Cut it from the row.** Where the two
+  agree it is a coincidence on one of the few cases where they can be compared — the same quantity ordered two
+  bodies oppositely on the one case where they disagreed — so its agreement carries no information and its
+  presence carries a false one.
+- **Describing one estimate as "materially below 1" and another as "closest to 1" is an ordering, and the
+  asymmetry is usually in the wording** (ice, 2026-12-17, correcting this project's own use of the measure it had
+  just adopted). Three slopes read +0.69, +1.32 and +1.42, and the first was called materially below right-sized
+  while the second was called the closest to it: the distances from 1 are **0.31, 0.32 and 0.42**, so the tool
+  being criticized was the closest of the three. **Before writing any comparison of estimates to a reference
+  value, print the signed distances and the interval overlaps**; here the two intervals overlapped over
+  [0.85, 1.08] and all three contained 1, so no pair was distinguishable and none was distinguishable from the
+  reference value. The replacement for an invalid ranking measure can be misused for ranking exactly as the
+  measure it replaced was — and the correction to a rule that named the wrong tool does not need an ordering of
+  its own to stand on.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
