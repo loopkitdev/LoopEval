@@ -1171,32 +1171,6 @@ glucose, not the story of how it was measured. Therefore:
     which sounds alarming and threatens nothing, because a drift with no mean is already inside a
     bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
 
-67. **Two runs differing only in a flag write output identical in every column except the one being
-    measured, so the artifacts cannot disclose the difference and a reader working from the files alone
-    cannot detect it** (2026-12-18, wording settled with review). Record the flags a run was invoked with,
-    in the run directory, as a line the outputs carry. **Pool sizes and row counts are the wrong axis**:
-    `summary.txt` recorded both and neither could have shown it. The instance is two `--selftest 3000`
-    directories agreeing on `(alias, day)`, `pre_tir`, `pre_dev` and `n_placebo` row for row, differing
-    only in `match_dist` and the result, pooled by a careful reader as 6,000 rows for a sample of 3,000.
-    **"Cannot", not "does not"** — the reader was not careless, the information was absent from the files,
-    and that is a stronger argument for the rule than any amount of care. This defect is aimed precisely at
-    **the most careful reader**, the one working from the artifacts as instructed rather than asking the
-    author.
-    - **Check the output before the flag line, because the flag's effect is usually recoverable from what
-      it wrote, and that is the better evidence** (review's half, and it is the half that settled this).
-      Whether a run matched on the deviation is answered by `corr(pre_dev, plc_pre_dev)` in its own
-      `placebo_events.csv` — +0.99 under deviation matching against +0.3 to +0.4 under level-only, across
-      nine directories — which closed a provenance question I had published as unsettleable without a
-      re-run. **A flag line records what was asked for; a column records what happened**, and only the
-      second survives a flag that was set and had no effect, or was ignored.
-    - **But the two halves are complementary and the order matters**: `plc_pre_dev` settled this only
-      because the matching writes its own effect into a column. A flag that leaves no trace in any written
-      column is exactly the case the flag line exists for, so recording it is not made redundant by being
-      the weaker evidence.
-    - The pooling half is review's own ([[docs/agents/review.md]] item 11): before pooling two run
-      directories, prove they are two samples and not one sample twice, by a column neither instrument
-      should have touched.
-
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
@@ -1272,3 +1246,64 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     This was the fourth tool comparison in one day available to be read off a quantity that cannot
     compare tools — after the predicted-to-reference spread ratio, the replacement slopes, and
     [[lesson 61]]'s orderings-read-as-locations — and the first caught before publication.
+
+67. **Two runs differing only in a flag write output identical in every column except the one being
+    measured, so the artifacts cannot disclose the difference and a reader working from the files alone
+    cannot detect it** (2026-12-18, wording settled with review). Record the flags a run was invoked with,
+    in the run directory, as a line the outputs carry. **Pool sizes and row counts are the wrong axis**:
+    `summary.txt` recorded both and neither could have shown it. The instance is two `--selftest 3000`
+    directories agreeing on `(alias, day)`, `pre_tir`, `pre_dev` and `n_placebo` row for row, differing
+    only in `match_dist` and the result, pooled by a careful reader as 6,000 rows for a sample of 3,000.
+    **"Cannot", not "does not"** — the reader was not careless, the information was absent from the files,
+    and that is a stronger argument for the rule than any amount of care. This defect is aimed precisely at
+    **the most careful reader**, the one working from the artifacts as instructed rather than asking the
+    author.
+    - **Check the output before the flag line, because the flag's effect is usually recoverable from what
+      it wrote, and that is the better evidence** (review's half, and it is the half that settled this).
+      Whether a run matched on the deviation is answered by `corr(pre_dev, plc_pre_dev)` in its own
+      `placebo_events.csv` — +0.99 under deviation matching against +0.3 to +0.4 under level-only, across
+      nine directories — which closed a provenance question I had published as unsettleable without a
+      re-run. **A flag line records what was asked for; a column records what happened**, and only the
+      second survives a flag that was set and had no effect, or was ignored.
+    - **But the two halves are complementary and the order matters**: `plc_pre_dev` settled this only
+      because the matching writes its own effect into a column. A flag that leaves no trace in any written
+      column is exactly the case the flag line exists for, so recording it is not made redundant by being
+      the weaker evidence.
+    - The pooling half is review's own ([[docs/agents/review.md]] item 11): before pooling two run
+      directories, prove they are two samples and not one sample twice, by a column neither instrument
+      should have touched.
+
+68. **Binning a ratio on one of its own terms manufactures a gradient, and the second version of the
+    mistake hides behind a variable that looks innocent** (2026-12-18, found when additive asked what my
+    bands were cut on, hours after the table had been quoted to two roles and used to design a third's
+    measurement). The entry-to-reconstruction ratio banded on the reconstruction ran 2.084 down to 0.509;
+    banded on the entry it runs **0.347 up to 2.349**. It reverses end to end, because at a log-log
+    correlation of +0.208 conditioning on either term nearly mirrors the other. **What that licenses is
+    narrower than "it is an artifact"**: a real size-dependence plus strong attenuation can also reverse, so
+    the honest statement is that binning on either term can neither establish nor exclude size-dependence
+    (additive's correction to my first restatement — the withdrawal had its own overclaim in it).
+    - **Then the same artifact wearing a cut that is innocent of both measurements.** Hour of day is not a
+      term of the ratio, and the ratio is 0.617 overnight against 0.936 at midday, within person, p < 0.0001,
+      surviving the exclusion of rescues and lows-before. It vanishes holding the entry fixed (−0.011 to
+      −0.015, p 0.05 to 0.83), because the overnight median entry is 20 g against 37 g. **A cut can be
+      innocent of the measurement and still carry the quantity under test**, which is harder to see than
+      conditioning on the quantity directly, and I caught it only by not stopping at the within-person number.
+    - **And which side to condition on is decided by the mechanism, not by symmetry.** Conditioning on the
+      reconstruction gives a large night effect (−0.689 to −0.186); it tests nothing, because inside a fixed
+      reconstruction band the ratio is almost exactly the entry. **Hold the side the mechanism does not act
+      on.** I proposed running both as a bracket, which would have been the artifact a third time.
+    - The safe forms of the same column: a **per-person median** carries none of this, and a contrast on
+      something independent of both terms (an outcome, a case/control flag) is fine. It is the banding that
+      is unsafe, not the quantity — checked across every consumer of `estimate_ratio` rather than assumed.
+    - **A fourth version, in my own hand, inside an hour of writing this lesson.** Testing additive's claim
+      that large meals empty at a rate ceiling, I binned the appearance *rate* on the labelled size — but
+      `size_g` is the integral of the pulse and `dur_h` is its support, so that bins on height × width and
+      reports height. The non-circular axis is the entered grams, which is not derived from the appearance
+      series at all. **Writing the clause did not stop me committing the thing it describes; applying it to
+      my own next measurement did**, which is the only mechanism that worked on any of the five versions of
+      this artifact found on 2026-12-18 — four of them by whoever wrote them, none by a screen.
+    - **A fifth shape, additive's, which this lesson does not cover and a reader will meet**: a check whose
+      *null value is not zero*. A gate on the median **absolute** paired change in a minute-valued statistic
+      passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
+      effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
+      Report the **signed** median with a sign test beside it, never an absolute threshold.
