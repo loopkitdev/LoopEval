@@ -1408,5 +1408,22 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       it sounds like physiology and nobody is expected to cite a physical constant. **Ask for the source of a
       bound the first time it is used as one** — the tell is that it is quoted without a citation by people who
       would cite anything else.
+    - **But "excluding ordinary data" depends on where the cut is set, and the cost is superlinear in that,
+      which is the part a single number hides.** ice's labeller drops steps above **8** mg/dL/min (40 per
+      5-min step), not 4, and their A/B readmitting them over 60 donors moved total labelled appearance by a
+      ratio of **1.0034** and p90 meal size by 1.0004 — 58 of 60 donors moved, so the comparator was live.
+      It costs almost nothing because at 8 mg/dL/min there are only **0.121 steps per day**, a median 14 per
+      donor over 129 days. At 4 mg/dL/min it is **4.08 per day in their sample and 8.081 in mine**, a 30–60×
+      count increase for a factor of two in the threshold — and in my field G7 **92% of steps ≥40 have another
+      step ≥20 within ±15 minutes** (only 8% isolated; 77% occur above 140 mg/dL, 58% above 180, median
+      glucose 195), so removals near that level land clustered inside the same excursions and **fragment runs
+      rather than thinning them**. So a 0.34% result reads as "the threshold sits in a flat region" and it does
+      not: **state the cost and the step-rate steepness together**, or the next reader moves the threshold in
+      on the strength of the small number.
     - What my own tail is remains unresolved and this does not resolve it ([[lesson 70]]): it removes the
       argument that those events *must* be artifact, which is not the same as showing they are real.
+    - **And the companion failure, which is [[lesson 70]]'s in a second hand**: ice predicted that A/B's result
+      from a figure measured at the *other* threshold an hour earlier, and sent the prediction as a finding.
+      The A/B cost four minutes. Between us that is twice in one hour that a consequence of a correlation or a
+      neighbouring measurement was circulated before the cheap direct test — the measurement being late is not
+      the defect; **sending its predicted result is.**
