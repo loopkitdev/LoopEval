@@ -489,6 +489,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   the tell that it is needed is every member's first record landing on exactly the same date. The same table
   also carried 781 dose rows dated 2037, so **a date range taken from `max(t)` of a record table is not a range
   of the study**: bound it by the window, not by the data.
+  **Read the tell per member, never as an aggregate over the table, because one member pulled from elsewhere
+  masks it.** In the instance `min(t)` over the dose file read 2026-08-01, six weeks before the floor, and was
+  cited as evidence that the floor did not apply — but all 11,156 pre-floor rows belonged to a single donor
+  whose record came from a separate Nightscout pull, while 21 of 24 donors sat on 2026-09-19 between 00:00 and
+  18:06. A true number over the whole file stood in for the warehouse arm, which is rule 1 with the file
+  mistaken for the population. The per-member first-record column settles in one line what the aggregate
+  inverts. Downstream, the floor manufactured **372 person-days across 21 donors whose dose-derived columns
+  were filled with zeros** (manual insulin 0.25 U against 10.84, carb entries 0.08 against 4.15) on days those
+  people were dosing normally; nothing published consumed them, but only because a later join kept rows
+  carrying a phase and the phase table started after the floor — **protection by an incidental join is not
+  protection, and the next variant of the script does not inherit it.**
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
