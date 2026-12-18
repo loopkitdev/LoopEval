@@ -11179,10 +11179,11 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      subgroup, or fit it pooled and test the interaction; never pair an offset and a slope estimated on different
      populations.
 
-838. **The twins' increment-scale tail excess is NOT a heavier distribution — it is localized to about the top 1 in
-   1,000 increments, and part of it has no real counterpart: our largest single 5-minute increment runs to 152 mg/dL
-   against a p90 of 77, which is not a sensor artifact (compressions produce drops, calibration steps are tens) and
-   not physiology.** Measured 2026-12-18 on the clean labeller arms, our Dexcom G7 subgroup, n 353, median 13.5 days
+838. **RETRACTED IN PART THE SAME DAY — see the retraction block at the end. What stands: the excess is a
+   STANDARDIZATION artifact. Per sigma our tail is twice the field's; per mg/dL it is LIGHTER, and ICE and the floor
+   are in mg/dL, so in the units that bear on the labeller our stream is uniformly quieter than field G7 — ordinary
+   increments and extremes alike. What is withdrawn: "part of the excess has no real counterpart", and with it the
+   claim that heavy tails inflate the labeller's fragmentation term.** Measured 2026-12-18 on the clean labeller arms, our Dexcom G7 subgroup, n 353, median 13.5 days
    each, with eda's field side on 158 five-minute-cadence donors.
    - **The broad tail MATCHES the field.** q99 of |increment| divided by the increment SD is **3.35** on our arms
      against **3.08–3.46** across the three field families. The whole excess is further out: our q99.9 scaling slope
@@ -11216,3 +11217,30 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      so a fix belongs at the extreme generator specifically — a cap or a separate artifact component with a real
      mechanism and a real magnitude — and never a uniform reduction of the noise, which would break the row that
      already matches. Unfixed as of 2026-12-18; the limit is stated with any labeller result.
+
+   - **RETRACTION (same day, eda's fixed-threshold count on field Dexcom G7, n 50, UNDESPIKED).** In absolute terms
+     the field's extremes are **larger and more frequent than ours at every threshold**: events per person-day at
+     20 / 30 / 40 / 50 / 60 mg/dL = **8.081 / 1.424 / 0.214 / 0.038 / 0.000** against ours 3.598 / 0.732 / 0.152 /
+     0.000 / 0.000, and 52% of field people reach >= 60 where 77% of ours reach nothing. Cohort maximum 143 mg/dL at
+     comparable total exposure (field 50 x 100 = 5,000 person-days, ours 353 x 13.5 = 4,766), so **our 152 is not
+     anomalous**. The physiology argument against it was true of glucose and irrelevant to a sensor.
+   - **The error to keep: I said the fixed-threshold count was the cleanest form of the question and pre-judged its
+     answer in the same message**, reaching for a plausibility argument when a count was available from the person who
+     had the data. A plausibility argument is what you use when no count exists, not what you use to anticipate one.
+   - **One row of that table is NOT comparable and should not be quoted**: per-person "largest increment" is an
+     extreme-value statistic and the field records are a median 100 days against our 13.5, about **7.4x the exposure
+     per person**, so the field's median-largest 58 against our 46 is mostly record length. The per-person-day RATES
+     are exposure-normalized and carry the conclusion on their own, size included, since a higher rate at a higher
+     threshold is a size statement.
+   - **Consequence: the fragmentation prediction is withdrawn, not qualified.** On the absolute reading there is no
+     excess to surface, so our arms should produce FEWER large false fragments than a field stream, not more. **And
+     the non-netting argument has to be rebuilt**: it rested on one cause pushing fragmentation and truncation in
+     opposite directions, and a uniformly quieter stream moves both the same way. Keeping the two terms separate is
+     probably still right because they are different mechanisms — a weaker and more general reason than the one it
+     replaces, and it must be stated as the weaker one rather than inherited.
+   - **A cleaning step whose output is a constant at its own threshold looks like a measurement of the data.** Our
+     standard pipeline despikes at 8 mg/dL/min, which at 5-minute cadence is a hard limit of 40, so the despiked field
+     column reads 0.009 at >= 40 with a largest increment of **exactly 40 for every person, max 40** — the guard
+     reporting itself. Had that been the column, the field would have read quiet and this retraction would have gone
+     the other way. Which column is right depends on whether the labeller sees raw or cleaned ICE; open with ice as of
+     2026-12-18, and nothing here should be quoted until it is answered.
