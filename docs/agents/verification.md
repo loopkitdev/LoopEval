@@ -613,13 +613,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **State the enumeration beside a tied set, because two true counts can disagree** (review and eda,
+  2026-12-18). "Four tied pairs" and "six tied pairs" were both true of one table: one pass fitted **adjacent
+  pairs in the ranking**, the other **all 28**, and on the pairs both tested the contrasts reproduced to the
+  digit. Neither sentence said which question had been asked, and the two counts read as a measurement
+  disagreement for an hour — a resolution figure was pulled from a published file on the strength of it. Each
+  enumeration has its own cost, so name the one you used: **adjacent-only can miss a tie between non-adjacent
+  members, all-pairs inflates the count by testing pairs nobody would order.** This is the same defect as
+  quoting a resolution without its pair, one level up.
 - **Two columns of the same table can be different estimands, and then an ordering from one must not be read
   onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
   quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
   because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
   different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
   shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
-  is a change of units, not the removal of a component** — here the two columns' spreads stood in a ratio of
+  is a change of units in the **dispersions**, not the removal of a component**. Say *dispersions*: the
+  estimates are **not** rescaled — they reverse sign on one pair here — and "a change of units" read literally
+  says the orderings must agree and the coarser column is merely the noisier view, which is the back-reading this
+  clause forbids (algo, 2026-12-18). **The two columns' dispersions scale near-uniformly while their estimates do
+  not**, and that pairing is the whole reason the rule is needed. — here the two columns' spreads stood in a ratio of
   median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
   with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
   **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
