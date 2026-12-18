@@ -600,7 +600,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
   a method. **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
   floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
-  the silent zone of every pair but the one that was tested. In the instance both unseparated pairs recovered +0.50 and
+  the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
+  remembering this clause** (algo, 2026-12-18, after both of us quoted a pair's floor as a column's within an
+  hour — mine in the commit *after* publishing this clause): **write the pair's name in the same sentence as the
+  figure**, so there is no place to put a resolution without the pair it came from. And a resolution figure is
+  the one number here that is **permission rather than a claim**: every other error of this family makes some
+  statement false, while a wrong floor makes a region of the table unexaminable and does it silently, because
+  "below the floor" reads as a finished check. **Carry no figure rather than an unchecked one** — the failure
+  mode of having none is that someone asks, and of having a wrong one that nobody does. In the instance both unseparated pairs recovered +0.50 and
   +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
   difference as large as the separated pair's would have been seen and was not**, with the real differences of
   +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
