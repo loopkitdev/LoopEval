@@ -96,13 +96,23 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
     the marginals are not a fallback. And a contrast reporting no difference needs a detection check, the
     way one reporting a zero needs a positive control: inject a known offset and report the smallest one
     the pair recovers, because an event count cannot tell "not separated" from "could not have been".
-    **The detection check has a family of unfailable variants, and forbidding one licenses the next** —
-    two came out of a single measurement in one afternoon (2026-12-18). *Scaling* the difference toward
-    zero cannot fail: it shrinks the spread proportionally. *Injecting into a pair that already
-    separates* cannot fail either: adding an offset to a difference that clears zero keeps it clearing
-    zero, and 24 of 28 pairs then returned the grid's smallest step. So: **inject, never scale; inject
-    only against a null — identify the tied pairs first; and state the grid**, since a floor reported at
-    the smallest grid value is indistinguishable from no measurement. The interval and the floor are two
+    **The detection check has a family of broken variants, and forbidding one licenses the next.** Ask
+    of the check itself: *what is this answer invariant to, and what does it borrow from the data it is
+    supposed to be blind to?* Four variants came out of one measurement in a single afternoon
+    (2026-12-18), and each borrows something: *scaling* the difference toward zero cannot fail, because
+    it shrinks the spread proportionally; *injecting into a pair that already separates* cannot fail
+    either, since adding an offset to a difference that clears zero keeps it clearing zero — 24 of 28
+    pairs then returned the grid's smallest step; and **a tied pair is not a null**, so injecting into
+    the raw difference lets the offset borrow it, biased *low* where the observed difference shares the
+    injection's sign and *high* where it opposes. That last one got past an implementation written
+    specifically to enforce "inject against a null", because the tied set was taken for the null. So:
+    inject, never scale; subtract the observed difference first; and **state the grid**, since a floor
+    at the smallest grid value is indistinguishable from no measurement, and a grid with no step between
+    0.5 and 0.7 reports a true 0.6 as 0.7. The bias is **not one-directional and must never be stated
+    as such** — of 8 tied pairs the uncentred floor understated 2 (worst 0.08 against a centred 0.50, on
+    a pair observed at +0.34) and overstated 4; told it runs one way, a reader treats an uncentred floor
+    as conservative and quotes it, which is exactly what it is not.
+    The interval and the floor are two
     instruments: the interval says whether *this* difference is distinguishable, the floor says how large
     one *would have had to be* to show up had there been none.
 13. **A resolution floor belongs to a pair, not to a table — so write the pair's name in the same
