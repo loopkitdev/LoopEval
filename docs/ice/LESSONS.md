@@ -6529,8 +6529,38 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     literature band (3.27 mg/kg/min against ~2.0–2.5; `egp_share` 0.62 is already flagged in their
     overlay as below its evidenced band).
 
-    **Third amendment: the factor closes with no remainder, and the bed conclusion below is too
-    strong.** additive re-measured EGP with each person's own weight and glucose volume, in the state
+    **Fourth amendment, retiring the exact closure claimed in the third: the EGP excess is 1.42×,
+    not 1.72×, and the budget closes only within the definitional factor's own spread.** additive
+    found their "basal-comparable" state was itself a selection — 67% of lowest-appearance-decile
+    minutes fall in 04:00–12:00, where EGP peaks. By clock hour the ratio to their own `egp_b` runs
+    1.08 (00–02) to 1.57 (08–10), and the 24-hour unweighted and record-weighted means agree at
+    1.353/1.346, so **1.35× over the parameter and 1.42× over EGP0**. The parameter itself is at its
+    evidenced prior (`egp_b` median 2.520 against N(2.5, 0.33)); what is wrong is the profile
+    multiplying it, which has to average above 1 where the component specifies mean 1 — a
+    normalization, not a value, and so invisible to a review of the component's constants.
+
+    **The residual needs no mechanism, but the closure is no longer demonstrated.** Recomputing the
+    definitional ratio with the arms' *own* parameters rather than a textbook stand-in (67.2 kg, VG
+    1.655 dL/kg, TDD 37.9, 206 g/day, EGP at the literature 2.4) gives **2.02–2.23** across
+    bioavailability 0.8–1.0, not 1.85; with their corrected EGP the predicted ratio is **2.51–2.72**
+    against the measured 3.11 and 2.95, leaving **1.08–1.24**. And `3.11 / 1.42 = 2.19` with
+    `2.95 / 1.42 = 2.08`, both inside the 729-combination sweep's own p10–p90 of 1.52–2.24. **A
+    residual smaller than the spread of the factor it is a residual of does not need a separate
+    term — and does not evidence a closure either.** The third amendment's "two factors multiplying
+    to the observed ratio with nothing left over" was the strongest claim of the session and it was
+    the product of two point estimates, one of which has since moved by 20%. **Ranking-only stands;
+    the absolute-bed reversal does not.**
+
+    **The selection class, which is the one new kind of failure today.** A state chosen to be
+    *comparable to a literature definition* is itself a cut and needs the scrutiny any cut gets. This
+    is AGENTS.md check 12 — a measurement taken at a point the data itself chose — reached from a
+    direction the rule's own examples do not cover, since the choosing was done by a definition
+    rather than by an arm's outcome. The one-line guard is printing the hour profile beside the
+    conditioned figure; the unconditioned 24-hour mean was on disk throughout and agrees with itself
+    two ways.
+
+    **Third amendment (superseded in part by the fourth, above): the factor closes with no remainder,
+    and the bed conclusion below is too strong.** additive re-measured EGP with each person's own weight and glucose volume, in the state
     a literature *basal* figure is comparable to — the lowest-appearance decile of 2-hour rolling carb
     appearance, at euglycemia, ~1,785 min per person: **4.12 mg/kg/min** (p10 2.95, p90 5.69, above
     2.5 in 96%), which is **1.72×** UVA/Padova's EGP0 of 2.4. Against the definitional 1.85 that gives
