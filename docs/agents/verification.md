@@ -478,6 +478,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   changes by zero structurally rather than approximately. **The true and weaker statement is that no arm ever
   scored it.** The check that settles which sentence is available is counting the case in each consumer's own
   event list before writing either one.
+- **Membership defined by records *inside* a window is silently narrowed by the window's own floor, and no count
+  of the members can show it** (trio, 2026-12-18). A person whose records all fall before the floor is
+  byte-identical, in the pulled table, to a person who never had any: both have zero rows. In the instance a
+  dose pull floored at 2026-09-19 while the glucose pull floored at 2026-08-01; re-pulling origin back to
+  2026-04-01 showed one platform switcher whose other-platform period ended two days before the floor, absent
+  from a four-person cohort, and a second whose 25-day period read as 4 days because its left edge was cut. Two
+  of the four did not belong on any window. **The check is to re-pull the membership axis alone over a wider
+  span than the one being scored** — cheap, because it needs only the one column that defines membership — and
+  the tell that it is needed is every member's first record landing on exactly the same date. The same table
+  also carried 781 dose rows dated 2037, so **a date range taken from `max(t)` of a record table is not a range
+  of the study**: bound it by the window, not by the data.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
