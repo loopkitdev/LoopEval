@@ -6509,14 +6509,42 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     change: it *is* the definition ICE is stated at, and substituting the body's own sensitivity would
     make ICE a different quantity from the one every field result uses.
 
-    **So the conclusion holds and its mechanism was wrong**, and the field consequence is the
-    reassuring one: ICE is defined at the population rule **and the closed-loop plant uses the same
-    rule**, so a field labeller does not inherit this factor — the mismatch exists here only because
-    the arms set sensitivity independently of TDD. Agreeing by construction is not evidence that real
-    bodies satisfy the rule, so this says the real factor is not *this* 3.11, not that it is 1.0.
-    **The bed cannot calibrate absolute sizing** while its TDD-to-sensitivity point sits off the
-    curve — not because of the factor, which could be divided out, but because the quantity being
-    calibrated is defined relative to a rule the bed does not satisfy.
+    **Second amendment, and it reverses the field consequence: most of the 3.11 is definitional and
+    the field DOES inherit it.** I first wrote that a field labeller escapes the factor because ICE
+    and the closed-loop plant use the same rule by construction. Wrong. additive's decomposition,
+    checked here over 729 assumption combinations (60–80 kg, EGP 2.0–2.8 mg/kg/min, 120–200 g/day,
+    TDD 35–55 U, VG 1.5–1.7 dL/kg, bioavailability 0.8–1.0): **the ratio is 1.85 (p10 1.52, p90
+    2.24), at or above 1.5 in 91% of combinations**, and 1.82–1.89 at their stated textbook point.
+    A **mass-balance coefficient** (mg/dL of inflow offset per unit delivered, which is what a flat
+    long trace implies) and a **clinical ISF** (acute BG drop per unit, which is what eda's rule
+    fits) are different quantities, the first systematically ~1.85× larger, because the acute drop is
+    measured over hours against ongoing EGP and appearance that partly refill what the unit removed.
+
+    So for **any** body obeying mass balance, real donors included, `sum(ICE) / gross ≈ 1/1.85 ≈
+    0.54`: over a long window ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed`, while gross inflow equals
+    insulin-mediated disposal at the mass-balance coefficient. **ICE as defined measures about half
+    of gross appearance, by construction, everywhere** — which bears on every absolute ICE quantity
+    in this role, not only on meal sizes. What is left for the bed is `3.11 / 1.85 = 1.68×` on my 16
+    people and `2.95 / 1.85 = 1.59×` on their 40, matching the ~1.5× their EGP sits above its
+    literature band (3.27 mg/kg/min against ~2.0–2.5; `egp_share` 0.62 is already flagged in their
+    overlay as below its evidenced band).
+
+    **The bed conclusion survives both amendments but for a third reason.** Not the identity, not the
+    TDD-to-sensitivity point alone: the arms cannot calibrate *absolute* sizing because ~1.85× of the
+    gap is a property of the ICE definition that no bed can inform, and the remaining 1.6× is a body
+    term under active revision. Ranking survives, bounded by the 1.8× person-to-person spread.
+    additive's judgement that the arms should **not** be moved onto eda's curve is right and I had
+    half-proposed the opposite: fitting body sensitivity to a population regression is retuning a
+    parameter to chase a statistic, and it would break the yardstick fit that is that parameter's only
+    evidence. Moving EGP back inside its literature band is legitimate on its own evidence and buys
+    about 1.5× of 2.95 — the arms would still sit off the curve.
+
+    **And one assertion of mine inside this check was contradicted by the check's own output:** I
+    wrote that the ratio rises with TDD, reasoning that the population rule falls as TDD^−0.74 while
+    the mass-balance coefficient falls as TDD^−1. The exponents give TDD^−0.26, so it *falls* — 2.24
+    at 20 U/day to 1.57 at 80, as the table printed two lines below the sentence. Holding inflow
+    fixed while TDD varies is also unphysical, since a higher-TDD person eats more, so the
+    TDD-dependence is partly an artifact of the sweep and not a property to lean on.
 
     **Three terms in one session that I reasoned about instead of measuring, all three wrong:** the
     floor as a known positive offset (318), the floor as 69% of the shortfall (above), and disposal as
