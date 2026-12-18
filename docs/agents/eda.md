@@ -1101,6 +1101,35 @@ glucose, not the story of how it was measured. Therefore:
     describing populations of different sizes. That is [[AGENTS.md]] rule 7 in its smallest form — in
     a thread "the carb-ratio events" reads as a set; beside the member count it is a claim.
 
+62. **A self-test drawn at random does not test a measurement made on days that were chosen**
+    (2026-12-17, third addendum to the same handoff). The matched-placebo reference has a
+    placebo-on-placebo mode: score settings-free days as pseudo-events through the identical matching
+    machinery, where the answer must be zero. It returns **+0.086 [-0.248, +0.410]** over 3,000 days,
+    which is as clean as a control gets — and it is silent about the thing that was wrong, because its
+    days are drawn uniformly and a real edit is not. **People edit when they are below their own
+    level**: the pre-window deviation from the person's own level is -1.59 [-2.79, -0.40] at edit
+    events against +0.31 at random settings-free days. The reference matches controls on the pre-window
+    LEVEL, so a control is someone normally at that level rather than someone temporarily below their
+    own, and regression toward a person's own mean lands in the event arm alone. Reweighting the
+    no-edit days to the edits' own deviation distribution, the same machinery returns **+1.10 of the
+    +2.84** observed — about 40 % of the measured effect, from days with no edit in them.
+    **So run the null on days selected the way the real ones were selected, not on days drawn at
+    random**: condition the control on whatever predicts selection into the sample, then ask what the
+    machine returns. Matching on a level is not matching on a deviation from that person's own level,
+    and which of the two the selection runs on is the whole question.
+
+    Two more from the same measurement. **A covariate computed "outside the event window" can still
+    contain the event's effect** — the person's own level was taken from all days outside
+    `[day-13, day+14)`, which includes everything after the edit, so an edit that worked raises the
+    level and makes the pre-window read as further below it. Recomputing from data strictly before the
+    window pair moved the selection estimate 1.45 -> 1.10 and the remainder 1.31 -> 1.75: a third of
+    the first estimate was the leak and two thirds were not. **Ask what the window excludes, not what
+    it includes.** And **separate the variance question from the bias question before chasing either**:
+    58 % of the no-edit window-pair variance is drift between the two halves (contiguous sd 6.67 against
+    4.34 when the two arms interleave alternate days, 40,646 settings-free person-days, 666 donors),
+    which sounds alarming and threatens nothing, because a drift with no mean is already inside a
+    bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and

@@ -238,9 +238,242 @@ a person who changes a setting may change what they do at the same time. That is
 hypothesis the two behavior measurements test, and it is why the intercept is a finding about where
 to look rather than an established non-dosing cause.
 
-**One cell to be careful of.** Of replay's 127 events, 10 record no basal, ISF or carb-ratio move at
-all, and their reference mean is **+9.71** points against +2.76 over all 127, with a predicted mean
-of +1.92. Either the edit kind for those is not captured by the four settings columns, or they are
-events selected on something other than a settings change. They are 8 % of the list and carry a
-disproportionate share of the mean, so whoever next quotes the +2.9 reference mean should know they
-are in it.
+**One cell to be careful of, named correctly in the second addendum.** Of replay's 127 events, 10
+record no basal, ISF or carb-ratio move at all, and their reference mean is **+9.71** points against
++2.76 over all 127, with a predicted mean of +1.92. **All ten are correction-target edits** — not
+events of unknown kind, as this paragraph first said — so the class is target-only, and it is an
+intervention replay can see. They are 8 % of the list and carry 28 % of the reference mean.
+
+
+---
+
+# Second addendum: the generator's row, the common event set, and the target-only class
+
+## The ice generator, the last unfitted row on the scoreboard
+
+ice supplied `runs/2026-12-10-ice-behtrend/756_scoreboard_mu.csv` and corrected which file to use:
+756 runs on the union list (ice's `edits_e.csv` plus the 26 events supplied from `edits_eda26.csv`),
+while 754 runs on ice's list alone, so 754 is the file that does **not** contain the 26. Every row is
+`e32` and `held_out=True`, checked by ice against the holdout table rather than read off the
+filename, and the prediction is keyed by an event id built from the edit time rather than any rank.
+
+**120 of its 125 events join the reference. Five do not appear in it at all** — `e168_0820`,
+`e234_0617`, `e243_0705`, `e389_0829`, `e448_0920`, checked against all 634 e32 rows and not only the
+held-out ones. Four have a one-day neighbour in the reference for the same person and **they are not
+resolved by proximity**: joining those on a nearest day would attach a reference row belonging to a
+differently dated detection of the same editing session. ice ruled out the obvious cause — every
+`t_edit` in the edit list is exactly `00:00:00+00:00`, so a time-zone offset would move every donor
+away from UTC rather than four of 125. What is left is the two lists dating the same editing session
+differently, which belongs to whoever owns the edit list. **Fitted on the 120, with the five declared
+unmatched.**
+
+| | n | people | slope | intercept | reference mean = scaling + constant |
+|---|---|---|---|---|---|
+| ice generator, mu (`756`) | 120 | 81 | **+0.69 [+0.29, +1.08]** | **+2.26 [+1.12, +3.38]** | +2.65 = +0.40 + 2.26 |
+
+Its predictor's own run-to-run spread is not yet measured — the scorer averages over trainings and
+model seeds and writes only the mean — so this slope is uncorrected and will rise when ice's
+per-event spread and per-event run count arrive. It is the only row of the four that is below 1 even
+before correction.
+
+## Every tool on one event set
+
+The four arms are fitted on overlapping but different lists — replay 127, the twins 127, the
+generator 120 — so a difference between two slopes is partly a difference between two event sets.
+ice asked for the comparison of like with like and it is the right ask. **The intersection of all
+four is 105 events in 80 people**, and the full-coverage column is beside it:
+
+| arm | own list: n, slope, intercept | intersection (105 events): slope, intercept |
+|---|---|---|
+| replay, trigger body | 127, +1.32 [+0.85, +1.76], +1.88 [+0.62, +3.10] | **+1.35 [+0.82, +1.81]**, +1.73 [+0.52, +2.95] |
+| additive twins, nr5 | 127, +1.00 [+0.40, +1.49], +2.68 [+1.42, +3.91] | **+0.97 [+0.31, +1.51]**, +2.32 [+1.04, +3.60] |
+| additive twins, nr5 + `pro_own` | 127, +1.03 [+0.41, +1.62], +2.79 [+1.46, +4.03] | **+0.95 [+0.28, +1.57]**, +2.32 [+1.04, +3.57] |
+| ice generator, mu | 120, +0.69 [+0.29, +1.08], +2.26 [+1.12, +3.38] | **+0.65 [+0.22, +1.06]**, +2.16 [+0.86, +3.42] |
+
+No slope moves by more than 0.08 and no ordering changes, so **the event sets were not driving the
+comparison** — but that is now measured rather than assumed, and the intersection column is the one
+to quote when two tools are set against each other. On the shared 105 the reference mean is +2.43,
+and the four arms split it as +0.70 / +0.12 / +0.11 / +0.27 of scaling against +1.73 / +2.32 / +2.32
+/ +2.16 of constant. The constant is the larger term for every tool and the dominant term for three
+of the four.
+
+## The twins corrected on each arm's own seed variance
+
+additive rebuilt the per-seed files through the scoreboard's own mask — `perseed.py` now imports
+`predboard.py`'s `twin()` rather than carrying a second copy of the mask — and the per-seed means now
+reproduce the posted predictions to **0.000000 over all 127 events** in both arms. So the variance
+below is literally the error of the number that was fitted, and the earlier r 0.975 limit is
+withdrawn. Each arm also has its own file now, so the proxy is gone.
+
+| arm | pooled within-event seed variance | variance of the posted three-seed mean | reliability | observed slope | corrected slope |
+|---|---|---|---|---|---|
+| nr5 (`lb1`) | 8.226 | 2.742 | 0.725 | +1.00 [+0.39, +1.48] | **+1.39 [+0.64, +2.18]** |
+| nr5 + `pro_own` (`lp1`) | 9.684 | 3.228 | 0.669 | +1.03 [+0.41, +1.64] | **+1.55 [+0.68, +3.11]** |
+
+**Borrowing the base arm's variance was not safe**, which is why it was marked as a proxy rather than
+folded in: the own-donor defense arm carries 16–21 % more draw-to-draw variance than the base arm, so
+it is the *more* attenuated of the two, not the equally attenuated one, and its corrected slope moves
+further from the base arm than the proxy suggested (+1.55 against the proxy's +1.47; per person
++1.89 against +1.68, on a reliability of 0.604).
+
+## The target-only class, which three roles reached independently
+
+The 10 events are all correction-target edits. review joined the same edit table and found the same
+10 with the same +9.71; additive finds 9 of them on its own 133-event list with a reference mean of
++11.02 against +2.78 and a twin prediction of +0.47. The one event additive does not have is
+`i115_0809` (pilot, target 112.5 → 100.0). The target moves are not small: 100 → 90, 150 → 110,
+164 → 115, 100 → 120.
+
+**This is a model gap, not the carb-ratio blind spot, and it is an intervention replay can see.** On
+the three largest, replay predicts +1.6, +7.6 and +7.6 against reference changes of +20.1, +11.7 and
++18.7. A simulator predicting about zero where the field moved +11 is failing hardest exactly where
+there is most to predict, which bounds how much of the twins' −10.68 bias on that cell can be
+attributed to the body at all. It is also the noisiest cell for the twins (per-event seed sd 4.44
+against about 2.0 elsewhere) for one reason: a target change acts on the operating point, which is
+where the draw-to-draw variation lives. additive reports separately that the people in it did not
+change their logging or rescue behavior (carb entries −0.09/day, manual boluses −0.54/day, coverage
++2.9 points), and that all three repeat editors in it later reversed the target change.
+
+**What dropping them does to the decomposition**, which project asked for both ways:
+
+| arm | with the target-only events | without them |
+|---|---|---|
+| replay, trigger | n 127, slope +1.32, intercept +1.88; ref +2.76 = +0.87 + 1.88 | n 117, +1.26 [+0.76, +1.73], **+1.46 [+0.14, +2.70]**; ref +2.16 = +0.70 + 1.46 |
+| twins, nr5 | n 127, +1.00, +2.68; ref +2.77 = +0.09 + 2.68 | n 116, +1.03, **+1.98 [+0.64, +3.24]**; ref +2.05 = +0.07 + 1.98 |
+| twins, nr5 + `pro_own` | n 127, +1.03, +2.79 | n 116, +1.13, **+2.08 [+0.77, +3.35]** |
+| ice generator, mu | n 120, +0.69, +2.26 | n 98, +0.69, **+1.83 [+0.49, +3.19]** |
+
+**The constant survives and loses about a fifth to a quarter of itself; the slope barely moves.** So
+the headline is not "two points at every edit" alone and not "it is all the target edits" either: it
+is about 1.5 points at every edit on replay's list, with ten target edits carrying a further 0.4 on
+top. Both numbers belong beside any intercept that is quoted, and target edits belong in their own
+class rather than as residue in whichever class a definition sweeps them into — on review's
+definition they fell into "not carb ratio", which inflated the basal/ISF side of its split.
+
+---
+
+# Third addendum: most of the constant is selection, and the intercept stops clearing zero
+
+Sent before it is polished, because it cuts against the result this handoff has been building.
+
+## What was asked
+
+earned found that 47 % of a deterministic body's split variance on one person's six-month record is
+drift between contiguous halves, so a person's own record is non-stationary over months. The matched
+placebo removes what other people did in the same calendar window; it cannot reach the per-person
+part. project asked for the per-person spread of a no-edit window pair, interleaving alternate days
+rather than halving the window, since a contiguous split carries drift as well as wobble.
+
+## The spread, measured
+
+Population: **40,646 settings-free person-days on 666 donors** — the reference's own placebo candidate
+pool, every one with settings known, no material settings change anywhere in `[day−13, day+14]`, and
+at least five days of readings in each arm. Contiguous is the reference's own window pair; interleaved
+splits the same 27-day span by the parity of the day offset, so both arms cover the same calendar
+span and a monotone drift cancels.
+
+| | pooled sd | mean | per person: median sd | p90 | max |
+|---|---|---|---|---|---|
+| contiguous no-edit change | **6.67** | −0.27 | 5.28 | 8.90 | 18.89 |
+| interleaved no-edit change | **4.34** | −0.00 | 3.82 | 6.15 | 13.17 |
+
+**58 % of the contiguous variance is drift** (25.65 of 44.45; drift sd 5.06), close to earned's 47 %
+on one person with a deterministic body, and the same in both pools (57 % e32, 59 % pilot). The
+per-person *mean* no-edit change is median −0.24 with p10 −2.76 and p90 +1.84.
+
+**That spread does not threaten the intercept, and the reason is a control that already existed.**
+A drift with no mean inflates the variance of each event's reference, and the bootstrap interval
+already carries it — which is why the interval is ±1.2 points wide. The reference's own placebo-on-
+placebo self-test, 3,000 settings-free days scored as pseudo-events through the identical machinery
+under the same level-only matching, returns **+0.086 [−0.248, +0.410]**. With no edit, the machine
+returns zero.
+
+## But the days it returns zero on are not selected the way an edit is
+
+**People edit when they are below their own level.** The pre-window deviation from the person's own
+level outside the span is **−2.06 [−3.20, −0.94]** points at the 127 edit events against **+0.48
+[+0.20, +0.77]** at randomly drawn settings-free days. The matching is on the pre-window *level*, so
+a control is a person who is normally at that level rather than a person temporarily below their own
+— and regression toward a person's own mean then appears in the field arm and not in the control arm.
+
+**On no-edit days, the same machine returns a reference change that tracks the deviation:**
+
+| no-edit pseudo-events, base matching | reference ΔTIR |
+|---|---|
+| all 3,000, drawn at random | +0.09 [−0.25, +0.41] |
+| pre-window deviation in [−1, +3) | −0.29 [−0.72, +0.13] |
+| in [−4, 0) | +1.76 [+1.26, +2.26] |
+| in [−5, −1) | +2.28 [+1.69, +2.86] |
+| in [−10, −3) | +3.53 [+2.85, +4.18] |
+| **reweighted to the 127 edits' own deviation distribution (10 bins)** | **+1.445** |
+
+Against **+2.758 [+1.41, +4.10]** observed at the edits. So **about half of the reference's mean
+change is reproduced by no-edit days selected the way edits are selected**, leaving an
+edit-attributable remainder near **+1.31**.
+
+**Two independent routes agree.** Re-running the reference with the deviation added to the matching
+(`placebo_ref.py --dev`, already on disk as `runs/2026-12-14-placebo-ref/dev/`) gives the same 127
+events a reference mean of **+1.45** — the reweighting estimate to three decimals, from a different
+construction. Refitting every tool against it:
+
+| arm | base reference (every published row) | deviation-matched reference |
+|---|---|---|
+| replay, trigger | slope +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08], ref +2.76 | +0.85 [+0.41, +1.26], **+0.89 [−0.06, +1.83]**, ref +1.45 |
+| additive twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91], ref +2.77 | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31], ref +1.49 |
+| ice generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38], ref +2.65 | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25], ref +1.66 |
+
+**Replay's intercept stops clearing zero.** The twins' and the generator's survive at about +1.4.
+Every slope falls, so the tools look *less* right-sized against the deviation-matched reference, not
+more — this is not a correction that flatters anybody.
+
+## The limit that stops this being the final word
+
+`own_tir` is the person's level outside `[day−13, day+14)`, which includes data **after** the edit. If
+an edit raised a person's level, their own level rises, the pre-window reads as further below it, and
+the correlation this whole section rests on is partly manufactured. **Both routes share that
+dependence** — the reweighting and the `--dev` run use the same column — so their agreement does not
+address it. The leakage-free version computes the own level from data strictly before the window pair
+and is the next thing to run; until it exists, read the +1.31 remainder as a lower bound on the edit
+effect and the +1.45 as an upper bound on the selection component, not as a settled split.
+
+What is not in doubt either way: the deviation gap between edit days and random settings-free days is
+2.5 points and is measured on the pre-window alone, which no post-edit data can reach; and the
+no-edit reference's dependence on the deviation is measured on days with no edit at all.
+
+**This also settles a question that has been open since the `--dev` flag was written.** Matching on
+the deviation is not a cosmetic refinement of the match: it removes about 1.3 points from the
+reference's mean change and takes one tool's intercept below significance. Whether to adopt it as the
+scoreboard reference is the user's decision, and it now has a measured consequence attached.
+
+## The leakage-free version: the selection is real and smaller than the first estimate
+
+The own level computed from data **strictly before** the window pair — every day earlier than
+`day−13`, needing at least 14 days of readings, so nothing after the edit can reach it. Computable
+for 107 of the 127 edit events and 2,537 of the 3,000 no-edit pseudo-events; the 107 carry a
+reference mean of +2.84 against the full 127's +2.76, so the subset is not doing the work.
+
+| | own level from outside the span (post-edit data included) | own level from before the span only |
+|---|---|---|
+| pre-window deviation at the edits | −2.06 [−3.20, −0.94] | **−1.59 [−2.79, −0.40]** |
+| at no-edit pseudo-events | +0.48 [+0.20, +0.77] | **+0.31 [−0.07, +0.70]** |
+| no-edit reference at deviation in [−5, −1) | +2.28 [+1.69, +2.86] | +1.53 [+0.91, +2.13] |
+| in [−10, −3) | +3.53 [+2.85, +4.18] | +2.95 [+2.24, +3.68] |
+| in [−1, +3) | −0.29 [−0.72, +0.13] | −0.24 [−0.73, +0.25] |
+| **no-edit days reweighted to the edits' deviation** | **+1.445** | **+1.095** |
+| observed at the edits | +2.758 | +2.842 |
+| **edit-attributable remainder** | **+1.31** | **+1.75** |
+
+**So part of the first estimate was manufactured by the leak, and most of it was not.** Removing the
+post-edit data takes the selection component from 1.45 to 1.10 and the remainder from 1.31 to 1.75.
+The honest statement is a bracket: **selection 1.1 to 1.45 points, edit effect 1.3 to 1.75 points**,
+of a reference mean of 2.8. The deviation gap between edit days and no-edit days survives at 1.9
+points with no post-edit data in it at all, so **people editing while below their own level is not an
+artifact of the measurement**; and the no-edit reference's dependence on that deviation survives at
+every band, measured on days with no edit.
+
+What this does to the intercept is bounded rather than settled: the `--dev` refit above (intercept
++0.89 [−0.06, +1.83] for replay) used the leaking column and is therefore the *most* pessimistic
+reading available. A deviation-matched reference built on the before-only level would sit between it
+and the base fit, so replay's intercept is somewhere between "not clear of zero" and +1.88 — which is
+why the decomposition should be quoted as a bracket until that run exists, and why the `--dev`
+adoption question should go to the user with the before-only column in it rather than the current one.
