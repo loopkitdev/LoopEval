@@ -594,7 +594,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   a pair with 105 shared events that cannot resolve +0.3 and a pair with 40 that can are not the same situation.
   So a contrast reporting no difference carries a **detection check** the way one reporting a zero carries a
   positive control — inject a synthetic predictor with a known slope offset into that pair, on its own events and
-  people, and report the smallest offset it recovers. In the instance both unseparated pairs recovered +0.50 and
+  people, and report the smallest offset it recovers. **Inject an offset; never scale the observed difference
+  toward zero** (eda, 2026-12-18): a test that shrinks the pair difference and finds it still separates at a
+  fraction of its size **cannot fail**, because scaling shrinks the spread proportionally, and it reads as a
+  strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
+  a method. **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
+  floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
+  the silent zone of every pair but the one that was tested. In the instance both unseparated pairs recovered +0.50 and
   +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
   difference as large as the separated pair's would have been seen and was not**, with the real differences of
   +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
