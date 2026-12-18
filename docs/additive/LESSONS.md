@@ -11178,3 +11178,41 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      MIXTURE and applied to a MATCHED offset carries family structure the offset does not. Fit the slope on the matched
      subgroup, or fit it pooled and test the interaction; never pair an offset and a slope estimated on different
      populations.
+
+838. **The twins' increment-scale tail excess is NOT a heavier distribution — it is localized to about the top 1 in
+   1,000 increments, and part of it has no real counterpart: our largest single 5-minute increment runs to 152 mg/dL
+   against a p90 of 77, which is not a sensor artifact (compressions produce drops, calibration steps are tens) and
+   not physiology.** Measured 2026-12-18 on the clean labeller arms, our Dexcom G7 subgroup, n 353, median 13.5 days
+   each, with eda's field side on 158 five-minute-cadence donors.
+   - **The broad tail MATCHES the field.** q99 of |increment| divided by the increment SD is **3.35** on our arms
+     against **3.08–3.46** across the three field families. The whole excess is further out: our q99.9 scaling slope
+     is **+1.321** against the field's within-family **+0.457 to +0.706**, all of whose intervals sit well below 1.
+   - **Which confirmed a registered prediction and killed an earlier one of mine.** The field's negative SD-kurtosis
+     relation (−0.805 within G7, against **+0.373** within ours) is produced by a **person-independent tail
+     population** — compressions, pressure events, calibration steps, roughly the same absolute size whoever wears the
+     sensor — sitting on a varying smooth background, so its standardized contribution is largest in the quietest
+     people. My first hypothesis, vendor filtering attenuating bulk more than spikes, was REFUTED by eda's family
+     split: the relation is strongest in the unfiltered families (G7 −0.805, G6 −0.875) and weakest in the filtered
+     one (Libre-via-twiist −0.580), the opposite of its prediction. Our tails scale with the bulk because our sensor
+     draws heteroscedastic innovations; the field's do not scale at all.
+   - **Quantization is ruled out as the asymmetry, checked before it was reached for**: our stream is 100.0% exact
+     integers with 11.3% of increments exactly 0 and 28.7% within 1 mg/dL, so a spiky quantized core is present on
+     both sides.
+   - **The fixed-threshold count, which is the comparison to use** (no quantile matching, no standardization, no fit):
+     events per person-day at or above |increment| of 20 / 30 / 40 / 50 / 60 mg/dL = **3.598 / 0.732 / 0.152 / 0.000 /
+     0.000** at the median, with 35% of people having nothing above 40 and 77% nothing above 60.
+   - **Consequence for the ICE labeller, eda's framing**: a floor that is a 25th percentile of 30-min-smoothed ICE is
+     barely moved by one spike every few days, so the excess should show up as **a few large spurious above-floor
+     crossings rather than a pervasive bias** — a rare large false fragment, which lands on the fragmentation term and
+     not on the floor. A prediction, settled by ice's measured floor: near-zero floor difference with differing
+     fragment counts confirms it; a shifted floor refutes it.
+   - **SIMPSON'S, third instance of the day in these same two variables, and the worst-disguised one.** The pooled
+     q99 slope is **+1.017** against +0.819 to +0.860 within every family, and pooled q99.9 is +0.856 against +0.457
+     to +0.706 — so a pooled fit returns "tails scale with the bulk", refuting the hypothesis that every family
+     confirms, at a slope of almost exactly 1. Nothing about that number invites a second look. (The other two:
+     pooled SD-kurtosis correlation −0.209 against −0.58 to −0.88 per family; the twins' own mixture against the
+     field mixture reversing a sign, L 837.) **Stratify these two by sensor family by default, not on suspicion.**
+   - **What to do with it is NOT to match the distribution.** The q99 agreement says the broad tail is already right,
+     so a fix belongs at the extreme generator specifically — a cap or a separate artifact component with a real
+     mechanism and a real magnitude — and never a uniform reduction of the noise, which would break the row that
+     already matches. Unfixed as of 2026-12-18; the limit is stated with any labeller result.
