@@ -292,6 +292,13 @@ glucose, not the story of how it was measured. Therefore:
     purpose once before trusting it.** It now also tests titles against the figure
     heading, and flags a wide title only when it actually reaches a neighbouring panel —
     the gap between panels is there to be used.
+    **A resolution check can be unfailable in the same way** (2026-12-18): testing whether a
+    context pair's difference survives by SCALING that difference toward zero reports that it
+    separates at a quarter strength, because scaling shrinks the bootstrap spread in the same
+    proportion — the statistic is invariant and the check cannot return "no". Injecting a fixed
+    offset into one arm is the construction that can fail. I caught it because the answer was
+    implausibly good, which is not a method; the rule stays that a new check has to be made to
+    fail on purpose once.
 
 26. **The artifact publishes `web/`, not `figs/` — and nothing links them.** `make_artifact.py`
     inlines the downsampled copies under `runs/.../web`; if a figure is rebuilt and the

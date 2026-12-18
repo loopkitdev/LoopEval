@@ -191,3 +191,43 @@ lows − after a correction spans zero. So the honest structure is a **partial o
 **What this changes for frontier** is only the sentence about choosing within the second group, which
 stands: daytime drift, unannounced rises and disruption cannot be ordered by this column and must be
 chosen between on mechanism and reach. The rank-1 target and C48 are unaffected throughout.
+
+### The column frontier acts on is the recoverable one, and it DOES order these contexts
+
+The two corrections above were both measured on the **ceiling** column. The column a candidate is sized
+against is the **recoverable** one — "fixing the worse half" — and it behaves differently enough that the
+instruction changes. **This reverses part of what I published an hour earlier, in the direction of more
+actionability, so it needs re-deriving by someone else before it is leaned on** (AGENTS rule 6); the inputs
+are `broad_bed/context_loss/per_person.csv`, columns `rec_*`, weighted with `w`, resampling donors.
+
+**The headline claim holds tightly.** Announced meals, both halves together, recover
+**4.49 [4.25, 4.75]** weighted TIR points against the 2.4-point gap to 70 %, with **every** bootstrap
+resample above the gap. That is the most actionable sentence in this handoff and it is the best-resolved
+number in it.
+
+**On the recoverable column only four pairs in the whole table are tied**: the two announced-meal halves
+(+0.04 [−0.13, +0.20]), and rebound, lows and night drift among themselves (all within 0.02). Everything
+else separates, including the pair I withdrew on the ceiling column — **daytime drift − unannounced rises
+is +0.19 [+0.07, +0.32]** — and daytime drift − rebound, unannounced − rebound and night drift − after a
+correction (+0.22 [+0.14, +0.30]). So on the column that sizes a candidate, the order is: announced meals
+(two halves tied), daytime drift, unannounced rises, then {rebound, lows, night drift} tied, then after a
+correction.
+
+**Why the two columns differ is mechanical, not a contradiction.** On the same pair of contexts the
+per-donor difference has a spread of **2.55 points on the ceiling against 0.92 on the recoverable**: the
+ceiling counts every out-of-range minute and so carries how much time a person spends out of range at all,
+while the recoverable trims each episode to that person's own typical one and removes exactly that level.
+A difference between contexts is a within-person quantity, and the ceiling column pays for a
+between-person one it does not need.
+
+**And the resolution floor is per pair, not per column — which corrects my own sentence above.** Measured
+by injection, the ceiling column's floors are 0.5 for daytime drift − unannounced rises but **0.7 for both
+of that group's other two pairs**, and 0.2–0.3 for the lower group; the recoverable column's floor on a
+genuinely tied pair is **0.10**. So "mutually unordered at the 0.5 floor" was right for the pair I tested
+and understated the silent zone for the other two. Quote the floor of the pair in question, not of the
+table.
+
+**What frontier should take from all of it:** the rank-1 target and C48 are unaffected; sizing a candidate
+should use the recoverable column, where daytime drift and unannounced rises *are* ordered; and the
+mechanism-and-reach instruction applies to the ceiling column's unordered group, which is not the column a
+candidate is sized against.
