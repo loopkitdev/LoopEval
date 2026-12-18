@@ -6183,3 +6183,73 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     assertion was already in a message to somebody else - the duplicate assert, the floor's rank preservation (LESSONS
     314), the inverted knob control (LESSONS 315), and this nesting claim. Nobody stops generating the wrong sentence
     first; what works is that the sentence does not leave the session before the line runs.
+
+317. **The field has a glucose restoring force and the generator has the WRONG SIGN, so the registered
+    glucose-effectiveness arm is not a double count - the mechanism is genuinely missing (2026-12-17).** Per-person
+    slope of ICE on the previous glucose reading, insulin activity partialled out, overnight (local hours 1-6), lows
+    excluded, shared clean mask:
+
+    | arm | field slope | generated slope | paired generated - field | donors |
+    |---|---|---|---|---|
+    | field background substituted | **-0.165** (70% negative) | **+0.079** (38% negative) | **+0.283** (SE 0.028), 90% flatter | 164 |
+    | model's own background | **-0.181** (74% negative) | **+0.035** (41% negative) | **+0.263** (SE 0.025), 80% flatter | 188 |
+
+    Units mg/dL/h per mg/dL. Two arms that share a meal stream but differ in background agree to within their standard
+    errors, which is the replication rather than a second result.
+
+    **Why this matters beyond the arm: it is a candidate explanation for the largest outstanding tier-3 gap.** A
+    restoring force pushes ICE *up* at low glucose as well as down at high - eda's field estimate runs from about
+    +7 mg/dL/h at a glucose of 50 to -2 above 300. A generator missing it produces lows that are deeper and longer
+    than the field's, which is the direction of the standing gap (pooled t<70 1.6x the field, t<54 4.5x). **One
+    missing mechanism, pointing the right way on the measure the goal is set on.** Not yet demonstrated - that needs
+    the term implemented and the outcome re-scored - but it is the first mechanical account of that gap rather than a
+    restatement of it.
+
+    **Three independent corroborations, each of which could have disagreed.** The field set point is **147 (IQR
+    94-217 and 95-221)** against eda's **152 (range 94-253)** on a different pool with a different ISF yardstick. The
+    two arms agree. And the shuffled-glucose control reads -0.001 and -0.008.
+
+    **Both of eda's warnings were decisive rather than precautionary, and one reversed the field's sign.**
+    - *Action reflection.* `ICE = velocity + ISF*absorbed`, so ICE offsets whatever insulin action does and an
+      apparent dose-response of appearance to glucose is mostly the reflection of the dose. The field's **raw** slope
+      is **+0.155**, and partialling insulin activity out of it gives **-0.156**. Without that step I would have
+      reported a positive field slope and concluded the generator matched it. On eda's cohort the same decomposition
+      is +0.47 apparent, 0.39 action, +0.06 residual.
+    - *Shared reading* (eda lesson 44). Conditioning the increment on the reading it starts from puts that reading's
+      error in both terms. **It is one-sided here and by two different mechanisms**: on the field side it attenuates
+      toward zero (+0.013 unlagged against -0.156 lagged, sensor error shared with the velocity term), on the
+      generated side it inflates away from zero (+0.585 against +0.079, ICE's own persistence with no sensor error at
+      all). So lagging both sides is what makes them comparable, not merely each less biased - a reason to lag that
+      holds even where the bias alone would be harmless.
+
+    **The generated spread is also compressed** - gen/field SD ratio 0.92 and 0.65, IQR 0.85 and 0.71 - so per-person
+    stiffness is narrower than the field's five-fold range as well as wrong in sign.
+
+    **Two failures of my own on the way, both the no-match family, and the guard that now catches them.** The first
+    run returned **zero rows** from 682 logs. The field meal exclusion silently matched **nothing**: the labelled
+    table's columns are `onset`/`end` and my three-way fallback for `t`/`t_start` degraded to an empty array instead
+    of failing, so that side had no meal exclusion and looked healthy - the tell was `nomeal` equal to `nolow`,
+    identical to three digits. The generated exclusion matched **everything**: `pulse` is a continuous appearance
+    rate, nonzero on 99.7% of steps (median 12.1), not a meal flag. **One filter kept 100%, the other kept 0%, and
+    between them the sample was empty.** The guard is now one line - print every filter's retained fraction and
+    refuse to report when any keeps 0% or 100% - and it is cheap enough to leave in every screen.
+
+    **And the deeper reason the selector changed.** Even implemented correctly those two exclusions are different
+    definitions of "away from meals" - the field's labelled windows cover 51% of the record, any generated pulse
+    threshold 73-81% - so they would have compared two differently-selected samples. The overnight window is
+    symmetric by construction: one clock rule, both sides, no labeller in the loop, and already the convention
+    `meals.label` uses for its own floor. (`hour` verified **local**, equal to the UTC hour on 0% of rows.)
+
+    **Audited, because the night window plus a row floor selects hard.** Kept windows have clean fraction 0.648
+    against 0.459 for the 257 dropped, a strong selection on the axis that correlates with time in range (LESSONS
+    316). **But the gap does not ride it**: Pearson +0.085 and +0.010 against clean fraction, quartile means flat,
+    and extrapolating the fit to the dropped windows' own coverage gives +0.235 and +0.253 against +0.280 and +0.258.
+    Also: the run directory's `*.actions.parquet` sidecars are not logs, and the files are per **event window**
+    (`e001_0809`), not per donor - 425 windows over 192 donors, so a count of files is not a count of people.
+
+    **Standing limit, stated before the term is built.** The slope is measured on the rollouts' own trajectories,
+    inside the training support, so it shows the generator lacks the force **where the field went**. That is enough
+    to justify building it, and not enough to set its magnitude out of support, which is where a candidate drives the
+    plant and what the arm was registered for. The generated night also still carries about 6 mg/dL/h of meal tail
+    whose field equivalent is unobservable, so this is "ICE on glucose overnight" and both sides share that
+    structure.
