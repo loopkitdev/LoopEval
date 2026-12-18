@@ -625,6 +625,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **A path is not a version: check a file's current state, not the copy you were handed** (algo,
+  2026-12-18, on citing a passage that had been deleted two revisions earlier). This is **sharper than
+  misremembering and it inverts the usual guard** — "cite the file and line you can see" is exactly what
+  was done, and it is what produced the error. A stale copy of a live file is the most convincing wrong
+  artifact there is: same path, same prose, no marker saying it is out of date, and every other cue
+  saying it is right. `git log --all -S"<the text>"` settles whether a passage still exists and, if it
+  was removed, whether anything inherited it — two commits and no third means the cut deleted it rather
+  than relocating it.
 - **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
   had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
   derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose
