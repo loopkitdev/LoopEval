@@ -588,12 +588,23 @@ claims**, and only the second was checkable.
   0.000000 on every row. A window-pair drift of the intercept's size would have appeared there. It did not. What
   survives is the narrower statement: a matched placebo removes what *other people* did in the same calendar
   window, not what the edited person did at the time of their own edit.
-- **The size of that narrower term has a first measurement, and it is not small.** Reading the *same deterministic
-  body* on two contiguous halves of a person's ~6-month record, **47 % of the split's variance is drift between
-  the halves** — with nothing stochastic in the instrument at all, so it is the person's own record that is
-  non-stationary (earned, 2026-12-17). The field arm of the reference is post-window minus pre-window on one
-  person, so a drift of that kind is a term in it that the cross-person placebo does not remove. **What is
-  reported about settling this is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
+- **That narrower term is established to exist and its size on this design is unmeasured.** Within-person
+  non-stationarity of the record has been demonstrated at a measurable size **on an unrelated statistic and a
+  longer window** — 47 % of a contiguous-split variance is drift between the halves of a ~6-month window, read
+  off the *same deterministic body*, so it cannot be a model artifact (earned, 2026-12-17, `docs/earned/LESSONS.md`
+  27). The field arm of the reference is post-window minus pre-window on one person, so a drift of that kind is a
+  term in it that the cross-person placebo does not remove. **Corrected 2026-12-17, by its own author against this
+  report:** the first version of this bullet called 47 % the first size on that term, and it is not a size on it at
+  all. The statistic is a body-to-field glucose *level*-spread ratio, not ΔTIR and not any quantity the reference
+  fit contains; the timescale is six months against this design's 28-day windows and 10-day control mean, and the
+  drift sits at long lags, so six-month non-stationarity says little about ten days; the population is an 86-donor
+  bed at one needs-dial setting, not the 61 control people or the 87 edits. A correct measurement pointed at the
+  wrong artifact — rule 2 — and it establishes that the term should be checked rather than how big it is.
+  **"Unmeasured" is itself the tilted word, and the neutral reading is weaker again:** because the drift has power
+  at long lags and not short ones, a 28-day window pair is exposed to it only if short-lag power exists, which is
+  **evidence that the term may be small at this design's timescale** rather than a hidden term awaiting
+  measurement. Recorded this way at the number's author's insistence, against its own earlier wording.
+  **What is reported about settling it is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
   people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
   the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
   than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
@@ -675,7 +686,7 @@ The ΔTIR column was added 2026-12-17 and is also the clearest demonstration of 
 go (§6.3, simulator LESSONS 29). The static body's predicted ΔTIR spread **matches** the reference's — ratio 0.94,
 against the trigger body's 0.38 — and this row read, until 2026-12-17, as the static body being the better-sized
 of the two on TIR. By the measure the method names it is the worse by a factor of three: slope +0.45 against
-+1.32. **On these two bodies the spread ratio and the slope order them oppositely**, so the ratio was not a weak
++1.32. **On these two bodies the predicted-to-reference spread ratio and the slope order them oppositely**, so the ratio was not a weak
 form of the right measure but a different quantity, free to point either way. Fitted from the same stored
 predictions as §6.3 (`runs/2026-12-14-replay-predboard/tirslope.py`).
 
@@ -716,7 +727,7 @@ the *direction* of a t<70 change, there is no verdict.
 **The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
 before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
-a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
+a measured TIR scaling at all — the predicted-to-reference spread ratios that ranked them are invalid for the reason given in §6.3 — and
 on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
 2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
 TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
