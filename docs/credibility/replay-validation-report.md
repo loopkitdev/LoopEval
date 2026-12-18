@@ -659,11 +659,24 @@ claims**, and only the second was checkable.
   Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.534 [+0.247, +0.815]**, fraction
   above zero 1.0000. **It holds.** Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
   and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
-  against **+0.481** on the random one. One provenance item is open and is eda's to close: review's random arm
-  reads **+0.142 [−0.118, +0.401]** from `runs/2026-12-14-placebo-ref/self0/` and `self1/` pooled (6,000 rows,
-  617 donors), not +0.086 — the deviation arm matching exactly while the random arm does not points at the file
-  rather than the figure, so **which artifact produced +0.086 needs naming**; the difference is separated either
-  way, and larger on the published +0.086 than on +0.142.
+  against **+0.481** on the random one. The provenance of the random arm was open for an hour and is
+  closed (eda, 2026-12-18): **+0.086 [−0.230, +0.406] is `runs/2026-12-14-placebo-ref/self0/` alone**, 3,000
+  pseudo-events on 617 donors, reproducing to the digit. Review's +0.142 came from pooling `self0` with `self1`,
+  and **that pool is not 6,000 pseudo-events: all 3,000 `(alias, day)` pairs are identical between the two
+  directories**, with `pre_tir`, `pre_dev` and `n_placebo` agreeing row for row and only `match_dist` (0.174
+  against 0.376) and `ref_tir` differing. `--selftest` draws its days on a fixed seed, so the two runs score the
+  same 3,000 days under two different matchings; pooling them averages two instruments over one sample and
+  reports the row count as if the sample had doubled. That is exactly why one arm reproduced and the other did
+  not — the deviation arm is a single run with nothing to pool. **So the contrast above is to be refitted on
+  `self0` alone**, which widens the gap rather than narrowing it (+0.676 against +0.086 rather than +0.142); the
+  restated interval is review's to publish, not this report's to assume.
+  **And one control has been sitting beside the wrong column.** On eda's reading — inferred from `self1` carrying
+  the larger matching distance on identical days and identical pre-window quantities, which is what adding a
+  deviation term to the distance does — `self0` is the level-only self-test and belongs beside the base
+  reference, while **`self1` at +0.198 [−0.035, +0.434] is the must-be-zero control for the deviation-matched
+  column**, which has had the level-only figure quoted next to it. The attribution is **inferred, not recorded**:
+  the outputs carry no flag line, and `summary.txt` records pool sizes and the event count and not one flag.
+  Re-running `--selftest 3000` with and without `--dev` settles it exactly; nothing published turns on it.
 
   **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
   reference untouched:

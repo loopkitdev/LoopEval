@@ -18,9 +18,12 @@ through the identical machinery, against +0.086 [−0.248, +0.410] on randomly d
 either**. **The comparison between those two draws is tested, not read off the two intervals** (review,
 2026-12-18): as a difference in one bootstrap over donors, taken per replicate, **+0.534 [+0.247, +0.815]**,
 fraction above zero 1.0000 — and the mechanism sits beside it, pre-window deviation −1.609 on the
-deviation-carrying draw against +0.481 on the random one. Review's independent run reproduces the deviation arm
-to three decimals and reads the random arm at +0.142 [−0.118, +0.401]; which artifact produced +0.086 is open and
-is eda's to name, and the difference is separated on either value. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
+deviation-carrying draw against +0.481 on the random one. The random arm is `self0` alone (3,000 pseudo-events, 617
+donors); review's +0.142 came from pooling it with `self1`, which scores **the same 3,000 days under a second
+matching** rather than 3,000 more days, so the pool averages two instruments over one sample. The contrast is to
+be refitted on `self0`, which widens the gap. Separately, **`self1` (+0.198 [−0.035, +0.434]) is the must-be-zero
+control for the deviation-matched column** and the level-only figure has been quoted beside both — attribution
+inferred from the matching distances, not recorded, because the run directories carry no flag line. The user's decision of 2026-12-17 is that the base reference stays primary and this bias is disclosed
 rather than matched away, because deviation matching removes about 1.03 points — more than the demonstrated term —
 and the excess cannot be identified. **Subtract it from any reference mean before reading a bias or a constant;
 it does not affect correlations or slopes except through the reference mean.**
