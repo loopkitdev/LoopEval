@@ -175,3 +175,25 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     **The asymmetry that makes this worth a clause rather than a habit:** a cancelled positive publishes as "no
     effect" and nobody asks again, because a null closes a question. Every other error in this file makes some
     statement false and invites disagreement; this one removes the question.
+
+11. **A shell pipeline is a measurement, and its exit status is the positive control.** `AGENTS.md` rule 3 already
+    says an empty result needs proof the method could have returned something else. Everyone applies it to a *query's
+    result set* and nobody applies it to a *command's exit status*, which is where it keeps biting. Twice in one day,
+    mine:
+    - `grep -nE '<pattern with a lookahead>' FILE || echo "  (none)"` — `ugrep` rejected the pattern, the command
+      failed, the `||` fired, and a **privacy check on text queued for an upstream PR printed a clean bill of health
+      for a check that never ran.** `|| echo none` cannot distinguish "no matches" from "your pattern was invalid".
+    - `for c in $(git log --format=%h …); do git show $c:AGENTS.md | wc -l; done` returning `0` fifteen times, which
+      I read for a moment as fifteen commits where the file was absent. **Fifteen zeroes is a broken command, not
+      fifteen findings** — `git show origin/main:AGENTS.md` into a file gives 221 lines.
+
+    Both were caught by the answer being *too clean*, not by any check in place, and in both the failing form and the
+    passing form print the same thing. The guards are mechanical: **print the exit status beside the result when a
+    grep's emptiness is the finding** (`echo "exit=$?"`, where 1 means no match and 2 means the command broke), use
+    `set -o pipefail` where a pipeline's verdict matters, and **treat a uniform result across many inputs as a
+    suspected broken command until one input is checked by hand.**
+
+    The reason this is worth its own entry rather than a pointer to rule 3: a result set that comes back empty is a
+    *measurement*, and you can ask what it would have taken to be non-empty. A command that fails produces an empty
+    result **and no measurement at all**, while looking identical downstream. The first is evidence; the second is
+    the absence of evidence wearing its clothes.
