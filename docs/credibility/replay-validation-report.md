@@ -675,7 +675,7 @@ The ΔTIR column was added 2026-12-17 and is also the clearest demonstration of 
 go (§6.3, simulator LESSONS 29). The static body's predicted ΔTIR spread **matches** the reference's — ratio 0.94,
 against the trigger body's 0.38 — and this row read, until 2026-12-17, as the static body being the better-sized
 of the two on TIR. By the measure the method names it is the worse by a factor of three: slope +0.45 against
-+1.32. **On these two bodies the spread ratio and the slope order them oppositely**, so the ratio was not a weak
++1.32. **On these two bodies the predicted-to-reference spread ratio and the slope order them oppositely**, so the ratio was not a weak
 form of the right measure but a different quantity, free to point either way. Fitted from the same stored
 predictions as §6.3 (`runs/2026-12-14-replay-predboard/tirslope.py`).
 
@@ -716,7 +716,7 @@ the *direction* of a t<70 change, there is no verdict.
 **The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
 before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
-a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
+a measured TIR scaling at all — the predicted-to-reference spread ratios that ranked them are invalid for the reason given in §6.3 — and
 on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
 2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
 TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
