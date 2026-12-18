@@ -560,6 +560,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
   understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
   comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
+- **When two nulls disagree, the one that binds is the one that generalizes over what the claim generalizes
+  over** (eda, 2026-12-18). A permutation of a subgroup label within a fixed set of events asks whether the
+  label is arbitrary *among those events*; a bootstrap over people asks whether another sample of people would
+  show the same thing. A published per-person slope is a claim about people, so **the bootstrap is the interval
+  it has to clear and a permutation p cannot stand in for it** — and the gap between them is widest exactly
+  where it matters, when a subgroup's events come from few donors. In the instance a subgroup slope difference
+  of +2.41 returned a permutation p of 0.002 over 2,000 draws while the bootstrap over people spanned zero, on
+  16 events from **14 donors**; recording the permutation as the result would have published a finding about an
+  event list as if it were a finding about people. Name which population each null resamples, next to each
+  p-value, and say which of the two the claim needs.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
