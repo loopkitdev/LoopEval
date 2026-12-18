@@ -3649,9 +3649,14 @@ M3 needs central and stress above 70 under the guard. With the needs rule at the
   hindsight (own t<70 at most max(stock's, 4 %)) reaches central 70.4 but stress only 66.7. Even that runs over the
   guard (t<70 3.21 against 2.64). Needs alone cannot close the stress gap.
 - **Sizing:**
-  - *eda* (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`): rare announcers lose 8.2 TIR points to
-    unannounced rises and 8.5 to daytime drift (excess 2.6 + 2.9), which eda reads as one pool. Full announcers have
-    under 2 points there.
+  - *eda* (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`): on the **ceiling** column rare announcers lose
+    8.2 TIR points to unannounced rises and 8.5 to daytime drift (excess 2.6 + 2.9), a pair that column leaves tied, so
+    it reads as one pool there. Full announcers have under 2 points. **Size against the recoverable column instead** —
+    what fixing the worse half of a context would return is the quantity a candidate competes for — and on it the two
+    are ordered, daytime drift ahead by +0.19 [+0.08, +0.32] (review, `runs/2026-12-18-review-reccol/`).
+    **The two columns' orderings must never be read onto each other:** on this very pair their point estimates have
+    opposite signs, and paired on the same donors that difference separates at +0.27 [+0.04, +0.50]. A tie on one
+    column is not a weaker version of an order on the other; they are different comparisons.
   - *additive* (O4, `2026-12-05-frontier-eda-meal-detection-headroom.md`): on gr2 a detection beats the needs dial
     only if it arrives within about 15 min (+0.8 TIR at equal t<70, +0.1 at 30 min). False alarms bind, not misses:
     half the meals caught with no false alarms is +0.7, eda's detector A (1.9 false alarms a day) −1.3. A typical
