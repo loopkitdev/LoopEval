@@ -11550,9 +11550,20 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      1.14-2.08, and my "the term demonstrably cannot carry 1.35x" argument was built on the wrong constant.
    - **With each person's own ceiling, 59 of 112 (59%) still exceed it** (ratio/cap median 1.043, p90 1.378, max
      1.701), so an ADDITIVE term beyond the clipped suppression does contribute. A9 counter-regulation and C4's
-     exercise EGP surge (`ex_egp_surge` 28 mg/kg/min) are the candidates; **unverified** — in the state log
-     `ex_intensity > 0` and `haaf_a9 > 0.01` read 100% of minutes on all four people, which is more likely a wrong
-     threshold test than constant exercise, so those flags settle nothing.
+     exercise EGP surge (`ex_egp_surge` 28 mg/kg/min) were the candidates — **BOTH NOW REMOVED, by printing the
+     DISTRIBUTIONS instead of the share above a threshold** (ice's suggestion):
+     - **`haaf_a9` is not a counter-regulation magnitude at all — it is the HAAF ATTENUATION factor `h`, in
+       [0.655, 1.0], where 1 means no blunting.** So "> 0.01 on 100% of minutes" is trivially true and says nothing;
+       read as an EGP boost it inverts the meaning. Counter-regulation fires essentially never on these people; the
+       column measures how blunted the response WOULD be (v01002 0.655-0.956 after repeated lows, the rest near 1).
+     - **`ex_intensity` has a decay floor that never reaches zero** (min ~1e-36: an exponential filter), so `> 0`
+       selects every minute. At `> 0.01` it is 57-71%, and the median is a flat per-person PLATEAU (p50 = p75 = p90 at
+       0.0449 / 0.0353 / 0.0771 / 0.0263) with real sessions only in the p99 tail (0.22-0.39). C4's surge is gated at
+       >= 8 METs, far above the plateau, so exercise contributes nothing to the EGP excess either.
+     **So both additive candidates are gone and the over-ceiling 59% is unexplained.** The general trap, and it is
+     AGENTS.md check 3 from a new direction: **a threshold of `> 0` on a column with a decay floor silently selects
+     EVERYTHING**, and a flag true everywhere cannot distinguish anything — print the distribution, never the share
+     above zero. Same shape as this bed having no true fasting window.
    - **EGP above basal is BY DESIGN when plasma insulin is below the body's basal reference `ib`**, and the four
      people line up with that: share of minutes below `ib` 5% / 10% / 33% / 37% against EGP/`egp_b` of 0.903 / 1.504 /
      1.376 / 2.014. The one person who is almost never below `ib` is correctly suppressed BELOW basal.
