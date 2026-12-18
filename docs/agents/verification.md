@@ -507,6 +507,38 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   member's apparent coverage — the same substitution that made the aggregate read as reassurance. Where a
   dose-derived column lies outside the pull's span, leave it null: `fillna(0)` is only safe where the pull is
   known to cover the day, and a zero obliges the next consumer to nothing while a null makes them decide.
+- **A diagnostic field that is computed, printed and never used in the arithmetic reads as a check that
+  passed** (algo, 2026-12-18). The instance ran for seven weeks: a difference-in-differences script recorded
+  each person's switch direction, printed the split in its own summary every run — `{'loop->trio': 27,
+  'trio->loop': 1}` — and never branched on it, so the per-person quantity was computed one way for everyone
+  and the one case facing the other way entered with the wrong sign. **Nothing was hidden; the composition was
+  on screen the whole time.** What was hidden is that the arithmetic above the print did not consume the thing
+  being printed. So the guard is not "print the diagnostic", which was already happening: **assert on it, use
+  it, or say in a comment why it is only descriptive.** A printed field with no consumer is a claim that
+  something was handled.
+- **Two separately constructed analyses are independent only if their cases are different people — check the
+  identity, don't infer it from the construction** (project, 2026-12-18). Two cohorts built by different
+  screens, on different windows, from different pulls, agreeing on a direction reads as corroboration and
+  satisfies the letter of the rule that evidence for a result waits for someone else to re-derive it. In the
+  instance it was one person counted twice: the single reverse-direction case inside a 28-person switcher
+  cohort was the same donor as the most extreme of a three-person reverse cohort, which turned "four of four
+  cases favor the destination, from two separately constructed analyses" into one cohort plus two anecdotes,
+  one of them double-counted. **The check is a join on the shared key**, and where the pools use different
+  identifiers, on overlapping days: one person's day-by-day record agrees across both tables wherever they
+  overlap, which two people's cannot — here 49 shared days agreed on the app label on every one. Counting a
+  cohort as a single case is what hides this, so **state how many people support a direction and how many
+  point the other way before stating the direction at all** (the cohort here was 19 of 27, not unanimous).
+- **When a confound turns out to be one of our own measured changes, it is a term to subtract, not a limitation
+  to declare** (trio, 2026-12-18). A generic confound denies you its date and its size; an intervention this
+  project shipped has both, so the days it touches can be split out instead of acknowledged in a caveat. The
+  instance decided a finding: all three people in a reverse-switch cohort adopted guard+runway on the
+  destination side *after* switching, and removing those days moved two of them by 13 and 7 points, the cohort
+  mean from **+6.93 to +0.67**, and the pattern from 2 of 3 to **1 of 3** — the difference between a finding and
+  one person. It also exposed a false symmetry: the contamination sat after the switch on one side while the
+  comparison cohort's own arm sat before its switch, so the construction that was called "comparable" was the
+  one that was not. **Screen both arms for adoption dates of our own changes before calling either comparable**,
+  and do not import the change's ledger lift as the size of the term — it was measured on a different
+  population than people adopting it weeks after a platform move.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
