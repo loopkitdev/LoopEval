@@ -661,6 +661,28 @@ claims**, and only the second was checkable.
   carries a known upward bias of +0.68 [+0.36, +0.98] points from people editing when they are below their own
   level**, and the ~2-point constant should be read as about 1.2 points after it.
 
+  **The constant is carried jointly by the selection term and the target-only edits, and removing both leaves
+  nothing distinguishable from zero in the two arms that have real slopes.** Target-only means the correction
+  target moved and basal, ISF and carb ratio were exactly unchanged — 10 of replay's 127, 9 of the twins', 7 of
+  the generator's 120, the counts differing because the arms scored different event sets and not because the
+  definition does:
+
+  | Tool | Reference | All events | Without target-only |
+  |---|---|---|---|
+  | replay | base | +1.32, int +1.88 [+0.61, +3.10] | +1.26, int **+1.46** [+0.11, +2.71] |
+  | replay | clean `--dev` | +1.18, int +0.95 [−0.21, +2.09] | +1.13, int **+0.65** [−0.61, +1.78] |
+  | twins nr5 | base | +1.00, int +2.68 | +1.02, int +2.07 [+0.78, +3.35] |
+  | twins nr5 | clean `--dev` | +0.93, int +1.68 | +0.94, int **+1.22** [−0.08, +2.45] |
+  | generator | base | +0.69, int +2.26 | +0.75, int +1.96 [+0.76, +3.20] |
+  | generator | clean `--dev` | +0.64, int +1.65 | +0.67, int **+1.46** [+0.31, +2.63] |
+
+  **No slope moves by more than 0.06 in any row**, and the constant loses 0.3 to 0.6 on either reference. On the
+  clean reference with target-only removed, only the generator's intercept still clears zero — **and that is not
+  the generator doing better.** An intercept is the reference mean less the slope times the mean prediction, so
+  **the arm with the weakest slope keeps the most in its constant by construction**: the generator's +1.46 survives
+  because it predicts least. Flagged by eda before publishing the row, and it is the fourth time in one day that a
+  comparison of tools was available to be read off a quantity that cannot compare them.
+
   **Where the +2.76 stands: selection 0.68 to 1.03, edit effect 1.73 to 2.08**, of which the ten target-only edits
   carry about 0.4. **The two routes bracket rather than agree, and the gap is itself the open question:** 0.68 is
   the self-test on days with no edit, 1.03 is what deviation matching removes from the edits themselves, so
