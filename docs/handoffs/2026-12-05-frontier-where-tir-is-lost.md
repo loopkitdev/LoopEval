@@ -213,19 +213,41 @@ correction (+0.22 [+0.14, +0.30]). So on the column that sizes a candidate, the 
 (two halves tied), daytime drift, unannounced rises, then {rebound, lows, night drift} tied, then after a
 correction.
 
-**Why the two columns differ is mechanical, not a contradiction.** On the same pair of contexts the
-per-donor difference has a spread of **2.55 points on the ceiling against 0.92 on the recoverable**: the
-ceiling counts every out-of-range minute and so carries how much time a person spends out of range at all,
-while the recoverable trims each episode to that person's own typical one and removes exactly that level.
-A difference between contexts is a within-person quantity, and the ceiling column pays for a
-between-person one it does not need.
+**Why the two columns differ — and the noise explanation I first published here is wrong** (review
+re-derived it, 2026-12-18; re-checked here, every figure reproducing). The spread fact is right: on the
+same pair the per-donor difference has a spread of **2.55 points on the ceiling against 0.92 on the
+recoverable**. The explanation attached to it was not. **The recoverable column does not remove the
+between-person term** — the correlation between a donor's total and their own out-of-range time is +0.951
+on the ceiling and still **+0.904** on the recoverable — and the decisive evidence is that **the ratio of
+the two columns' spreads is near-constant across all 28 pairs: median 2.80, range 2.42 to 3.03.** Removing
+a named component shrinks the pairs that component dominates and leaves the others alone; one factor
+everywhere is a change of scale.
+
+**What is actually going on is better for the conclusion than the noise story was.** The two columns give
+the drift pair **opposite signs** — ceiling −0.083, recoverable +0.191, with recoverable minus ceiling
++0.272 [+0.039, +0.504], separated and paired on the same donors. So these are **two estimands that order
+the pair differently**, not one quantity measured at two precisions. Nothing is contradicted, because a
+tied pair asserts no order. **The recoverable column is the right default because it *is* the quantity a
+candidate is sized against — what fixing the worse half would return — not because it measures the same
+thing more cleanly.** That distinction closes a door the noise story leaves open: under "same comparison,
+less noise" a recoverable-column ordering could be read back onto the ceiling column, and on this evidence
+it cannot be.
 
 **And the resolution floor is per pair, not per column — which corrects my own sentence above.** Measured
-by injection, the ceiling column's floors are 0.5 for daytime drift − unannounced rises but **0.7 for both
-of that group's other two pairs**, and 0.2–0.3 for the lower group; the recoverable column's floor on a
-genuinely tied pair is **0.10**. So "mutually unordered at the 0.5 floor" was right for the pair I tested
-and understated the silent zone for the other two. Quote the floor of the pair in question, not of the
-table.
+by injection, the ceiling column's floors are **0.4** for daytime drift − unannounced rises, **0.7** for
+both of that group's other two pairs, and 0.2–0.3 for the lower group; the recoverable column's floors on
+its four tied pairs are 0.08 to 0.15. So "mutually unordered at the 0.5 floor" was right for neither the
+table nor, as it turns out, the pair.
+
+**That 0.4 reconciles two correct measurements that disagreed, and the disagreement is a third defect in
+the injection check.** I measured 0.5 and review measured 0.3 on the same pair from the same file, because
+**the floor depends on which arm the offset is injected into whenever the observed difference is not
+zero.** Here it is −0.083: injecting into daytime drift must first overcome that before it can separate
+(0 % at +0.3, 15 % at +0.4, 100 % at +0.5), while injecting into unannounced rises adds to a difference
+already pointing that way (96 % at +0.3). Both numbers are right for what each of us injected. **Centre the
+pair's difference before injecting** — removing the observed difference is what makes the null actually
+zero — and the floor is **0.4** symmetrically. State the grid, inject only against a null, and centre
+first; the third is the one that makes two people's floors comparable.
 
 **What frontier should take from all of it:** the rank-1 target and C48 are unaffected; sizing a candidate
 should use the recoverable column, where daytime drift and unannounced rises *are* ordered; and the
