@@ -6449,3 +6449,55 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     grid had already removed before either version saw it. A same-input diff answers "did I change
     behavior", never "what is the input missing". The complement is the A/B against a *restored*
     input (322), which is a different experiment and the one that answers an exclusion.
+
+325. **TIDEPOOL-346 level 1: the labeller recovers about a third of gross appearance, and that is
+    the net-versus-gross identity, not a defect in the labeller.** Run on additive's all-on arms with
+    the dose record rebuilt from `truth.pkl` (see below), 12 people, 277 labelled meals against 80
+    true events per person. The partition closes exactly — `max |app_runs + app_gap + app_outside −
+    total| = 0.000000 mg/dL` — and **every true event is caught: 0 of 82 gids per person have no
+    labelled meal over them**, with 1 of 44 labelled meals having no appearance under it.
+
+    | quantity | median | p10 | p90 |
+    |---|---|---|---|
+    | `app_runs` share of true carb appearance | 0.766 | 0.719 | 0.809 |
+    | `app_outside` (no labelled window at all) | 0.234 | 0.191 | 0.281 |
+    | **`size_mgdl` / carb appearance in the support** | **0.343** | 0.237 | 0.426 |
+    | `floor_mgdl` / integrated EGP over the support | 0.433 | 0.331 | 0.568 |
+    | **whole-record `sum(ICE)` / gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
+
+    **The last row is the explanation and it was the decisive check.** ICE is velocity plus
+    ISF × insulin absorbed, so over any window `sum(ICE) = (carbs + EGP) − disposal`, with
+    BG-proportional clearance the one large term ICE does not model. The whole-record ratio lands at
+    **0.316** against the meal support's 0.343 — the same number — so the ~3× shortfall is the
+    identity, and the floor, the runs and the phase merge add nothing on top of it. Had the support
+    figure sat well below the whole-record one, the machinery would have been implicated; it sits
+    marginally above, which is what meals being the most net-positive stretches predicts.
+    **Supersedes the reading I reached one step earlier** that "the floor explains 69% of the
+    shortfall": that compared `size + floor` against *carb* appearance with EGP left out of the truth
+    side, and the floor in fact captures only 43% of EGP. Disposal dominates; the floor is secondary
+    and itself under-captures what it is subtracting.
+
+    **What this licenses: ranking, not absolute sizing.** The recovery fraction spans 0.237–0.426
+    across twelve people, a factor of 1.8, so it is not a constant that can be divided out — a
+    labelled size is a monotone but person-dependent transform of the appearance behind it. And the
+    magnitude is additive's plant: the *identity* is general, the *0.32* is a property of their
+    glucose-effectiveness parameterization, and the field has no truth to measure it against.
+    `app_gap` read exactly 0.0000, which is **not an informative zero** — only 1.8% of arm meals are
+    multi-run and the window-minus-run span totals 30 minutes across 277 meals, so the bucket is
+    structurally empty on this bed (cf. the shared rule on empty results needing proof the method
+    could have returned something else).
+
+326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
+    as one would have produced a full set of plausible, meaningless numbers.** It stops at
+    `meta.json`'s `burn_end` (1800 min = 30.0 h) on every person in every arm, uniform because the
+    constant is, while glucose spans 20,161 min; past burn-in the engine owns dosing and delivery
+    travels over the plant protocol. Signature: `dose span / glucose span` = 0.089 at both median and
+    max, 0 of 99 people above 0.95. **It surfaced only because `extract` flagged 3,671 of 4,030 steps
+    (91.1%) `unrecorded` and NaN'd their ICE, so the labeller returned zero meals.** Without that
+    flag, ICE would have been glucose velocity alone over 91% of the record — insulin contributing
+    zero because none was recorded — and every term above would have been computable. Read
+    `truth["delivered"]`, a per-minute column over the full record (317 U after minute 1800 against
+    24 U before it, which is the one-line check that distinguishes a short export from a short run);
+    rebuilding `doses.json` from it as 5-min basal segments drops `unrecorded` from 0.911 to
+    **0.0000** and is exact for ICE, since basal and bolus share one insulin model and ICE never uses
+    the split. Driver: `runs/2026-12-10-ice-behtrend/mealchk/decomp2.py`.
