@@ -370,6 +370,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   is that same failure one step earlier, and the cheap guard is the status before the add, not the diff after it.
   Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
   (reverted, files untouched on disk).
+- **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
+  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
+  statistic by (faithful reading − candidate reading) ÷ (faithful reading's per-person spread). The failure it
+  prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
+  an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
+  residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
+  arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
+  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
+  candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
+  failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
+  none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
+  value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
+  available, and saying which of the two you are using is part of the claim.
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
+  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+  difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
+  moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
+  slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
+  for replay, whose patient-side sensitivity comes from the yardstick rule rather than the person's schedule.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

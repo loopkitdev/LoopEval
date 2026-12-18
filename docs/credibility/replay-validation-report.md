@@ -505,8 +505,17 @@ claims**, and only the second was checkable.
   the constant for about +1.9** — the scaling is roughly right and the level is not. The generator's row is missing —
   its scoreboard file exists only on the compute host. The twins' slope is **not yet readable as right-sized**:
   their run-to-run spread is needed first, because noise in the *predictor* attenuates this slope toward
-  "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665, which would
-  move +1.00 to about +1.50. Replay is deterministic and needs no such correction.
+  "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665 — computed from
+  the variance of the three-seed *mean*, which is the error in the number fitted, and verified as such against the
+  per-seed alternative, which would have returned an impossible −0.178 — moving +1.00 to about +1.50. Replay
+  re-runs bit-identical under the mandatory identity gate (§4.1), so its slope needs no reliability correction.
+- **The slope is conditional on the simulated body's insulin sensitivity, and this had not been stated.** An error
+  in the patient-side sensitivity is common-mode in an arm-versus-arm difference — the usual reason to set it
+  aside — but it also sets how far an insulin-side edit moves glucose, so it does **not** cancel in a
+  reference-on-prediction slope for a basal or ISF edit. Replay's patient sensitivity comes from the yardstick
+  rule rather than the person's own schedule (`--patient-isf` selects otherwise), so **+1.32 is conditional on
+  that choice** and a sensitivity set 25 % away would move it. Raised by earned about its own future slope, and it
+  applies to this one; not yet quantified for replay.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
