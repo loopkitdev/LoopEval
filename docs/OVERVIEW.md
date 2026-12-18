@@ -254,7 +254,9 @@ with the comparison it rested on: the three tools were ranked for size on the ra
 the field's, which is the measure the table above says answers nothing. Against the current reference no tool has a
 measured TIR scaling, and on the low range the ordering has reversed. Worth knowing as a process failure as much as a
 measurement one: **the slope was named as the measure in this section the whole time**, and the results documents
-drifted onto a spread ratio anyway. A method written once in the map does not survive by itself; it survives by the
+drifted onto a ratio of predicted change spread to reference change spread anyway. (Spelled out because at least
+three distinct quantities here have been called a "spread ratio" — see the scoreboard's note; only this one is
+withdrawn.) A method written once in the map does not survive by itself; it survives by the
 documents that quote it saying which measure they used.
 
 Evidence: `docs/credibility/` in full, `docs/handoffs/2026-10-26-frontier-low-side-t70.md`, ledger entries M11 and

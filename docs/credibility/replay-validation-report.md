@@ -403,6 +403,20 @@ calendar days on pre-window TIR, pre-window t<70, and TIR over the last 4 days, 
 **Verification of the matching:** matched sets agree with the edits on all three matching variables (e32
 held-out edits 73.6 / 3.32 / 72.2 against their placebos 73.8 / 3.20 / 72.5).
 
+**What an event can be.** The same `[day−13, day+14)` window pair means an edit made less than 14 days after the
+person's previous edit would place that edit inside its own window, so it is not an event here at all. On the
+published event file, the 197 consecutive asked-event intervals have a **minimum of exactly 14.0 days with none
+below it** (median 32, 8 at the floor), and **349 of 517 donors contribute exactly one event**. So every slope,
+correlation and mean in this report is measured on people's **isolated** settings changes rather than on their
+settings changes. Nothing here is wrong because of it — the window pair is what makes a before-and-after
+comparison possible at all — but the population it defines is narrower than "edits", and the +0.68 selection
+term in §6.3 is measured on the same narrower population. Separately, **16 events (2.2 % of those asked) are
+dropped for having fewer than 5 days of CGM in a window**, all 16 under that one reason; on the 12 of them with
+clear-span columns their edits sit farther from the previous edit (58.5 days against the kept set's 37.0) and
+closer to the next (26.0 against 41.0), neither at p < 0.05, and a detection floor drawn on the kept set flags a
+real selection of that size only 48 % of the time — so the honest record is a point estimate consistent with
+mild selection, and unmeasurable, since under 5 days of CGM is exactly what nothing can score (eda, 2026-12-18).
+
 **What the reference establishes, independent of any simulator:**
 
 | | e32, 83 people | pilot, 15 people |
@@ -446,7 +460,7 @@ every exclusion of thinned events (+0.510 / +0.466 / +0.500, and +0.509 dropping
 
 **The figure carrying the conclusion is the association, on all 127 events: corr(an event's late share,
 |predicted ΔTIR|) = 0.009.** Splitting by late tercile gives r +0.58 / +0.47 / +0.48, which is consistent with
-it, but at n = 42 per tercile those three values are not separated by anything and are **not** evidence that any
+it, but at n = 42 per tercile there are too few events to separate those three values, and they are **not** evidence that any
 particular third under-predicts more. The claim supported is the narrow one: **an event's late share does not
 track how large a change replay predicts for it.** (Until 2026-12-17 this read "thinning does not explain the
 under-prediction of size", which presumed the size claim since withdrawn; the negative result itself is unchanged
@@ -505,8 +519,49 @@ claims**, and only the second was checkable.
   the constant for about +1.9** — the scaling is roughly right and the level is not. The generator's row is missing —
   its scoreboard file exists only on the compute host. The twins' slope is **not yet readable as right-sized**:
   their run-to-run spread is needed first, because noise in the *predictor* attenuates this slope toward
-  "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665, which would
-  move +1.00 to about +1.50. Replay is deterministic and needs no such correction.
+  "understates", and additive reports a per-seed SD of 2.965 / 2.837 giving a reliability of 0.665 — computed from
+  the variance of the three-seed *mean*, which is the error in the number fitted, and verified as such against the
+  per-seed alternative, which would have returned an impossible −0.178 — moving +1.00 to about +1.50. Replay
+  re-runs bit-identical under the mandatory identity gate (§4.1), so its slope needs no reliability correction.
+- **The slope is conditional on the simulated body's insulin sensitivity, and this had not been stated.** An error
+  in the patient-side sensitivity is common-mode in an arm-versus-arm difference — the usual reason to set it
+  aside — but it also sets how far an insulin-side edit moves glucose, so it does **not** cancel in a
+  reference-on-prediction slope for a basal or ISF edit. Replay's patient sensitivity comes from the yardstick
+  rule rather than the person's own schedule (`--patient-isf` selects otherwise), so **+1.32 is conditional on
+  that choice**. Raised by earned about its own future slope; it applies to this one. **First quantification, on
+  the calibration people** (322 events, 228 people), all three arms refitted inside one person bootstrap with the
+  difference taken per replicate rather than by comparing overlapping intervals: a 25 % more sensitive body moves
+  the slope by **−0.09** [−0.14, −0.06] and the person's own schedule by **−0.13** [−0.19, −0.06], both in the
+  direction they should go, while **the intercept does not move** (+0.03 [−0.00, +0.05] and −0.04 [−0.13, +0.02],
+  on the same resamples where the slope's difference cleared zero — which is also the check that the paired test
+  could have returned a difference and did not). So the sensitivity is **about 0.1 of slope per 25 % of body
+  sensitivity**: an error large enough to carry +1.32 to 3 would have to be a factor of several, not a quarter,
+  and the intercept — the finding — is untouched.
+- **Measured on the held-out events themselves** (2026-12-17, the same 127 events and 97 people, only
+  `--patient-isf` differing; `runs/2026-12-14-replay-predboard/isf_arms_ho.sh`, `tirslope_paired_ho.log`). The
+  calibration figure would have understated it, so running these was not redundant:
+
+  | Simulated body's insulin sensitivity | Slope | Intercept | Paired difference in slope / in intercept |
+  |---|---|---|---|
+  | ×0.75 of calculated | +1.59 [+1.15, +2.06] | +1.81 | **+0.27** [+0.18, +0.38] / −0.08 [−0.18, +0.01] |
+  | calculated (yardstick, the default) | **+1.32** [+0.95, +1.70] | **+1.88** | — |
+  | ×1.25 of calculated | +1.17 [+0.84, +1.51] | +1.94 | **−0.15** [−0.20, −0.10] / +0.06 [+0.00, +0.11] |
+  | the person's own schedule | +1.11 [+0.81, +1.45] | +1.79 | **−0.21** [−0.33, −0.09] / −0.09 [−0.27, +0.07] |
+
+  **Monotone, sub-proportional, and about −0.17 of slope per +25 % of body sensitivity** — larger than the
+  calibration people's −0.09, so the dependence is a property of the population as well as of the body. Three
+  things follow. **The intercept is invariant**: 1.79 to 1.94 across a range of body sensitivity that moves the
+  slope by 0.4, every paired difference within ±0.1 of zero and every interval touching it, so the constant gain
+  is not an artifact of the sensitivity choice. **The sign of the conclusion is invariant**: every arm's slope is
+  above 1, so no body in this range makes replay *overstate* the size of a TIR change. **Whether the scaling is
+  distinguishable from right-sized is not invariant**: at the default and above, the interval contains 1; at
+  ×0.75 it excludes it (+1.15 at the low end), where replay would read as understating by about 1.6×. So "the
+  scaling is not refuted" is a statement about the yardstick body, and a reader moving the body down must expect
+  the scaling claim to change even though the intercept does not.
+- **The determinism claim holds for a fixed binary and a fixed export**, not unconditionally: the identity gate
+  covers the engine's own reproducibility and not the export beneath it, and a refit of a shared input has broken
+  a role's bit-reproduction once before. Any slope quoted against determinism in place of a reliability correction
+  names its engine commit and pool version, as the scoreboard rows do.
 - **The deficit is localized, not global.** Basal and ISF edits that cut insulin are right-sized (ΔTIR −1.2
   against reference −1.1). The missing gain sits in **carb-ratio edits** (about 2–3 points short in each
   direction) and in edits that *add* insulin.
@@ -515,9 +570,9 @@ claims**, and only the second was checkable.
   [−0.25, +1.88], 95 % of resamples positive and stable at a 2, 5 and 10 % class threshold; the **intercept
   difference is +0.17** [−2.78, +2.91], flat, with the sign unsettled. So replay under-predicts a carb-ratio
   edit's effect by about half while sizing a basal or ISF edit correctly, and the ~2-point intercept above is
-  **flat across both classes** — a constant gain at every edit regardless of what was predicted, which is not
-  something a simulator should reproduce. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign
-  reverses; that is the sample size.)
+  flat across both classes. (At a 20 % threshold only 7 carb-ratio-only events survive and the sign reverses; that
+  is the sample size.) **The "flat" reading is withdrawn by its own author — see two bullets down. What survives
+  from this fit is the slope difference, not any statement about where the intercept sits.**
 - **A second, independent fit of the same split disagrees, and the question is open.** Review fitted it from the
   replay row's own prediction file joined to the reference by event id, classing edit kind from a different
   source, and found the intercept carrying the difference instead: **+2.53** [+0.85, +4.16] where the carb ratio
@@ -530,6 +585,294 @@ claims**, and only the second was checkable.
   unresolved rather than resolved in the direction this report's author proposed:** review's reading supports the
   structural-blindness hypothesis that eda's refutes, and the author raised that hypothesis, so it waits for the
   two fits to be reconciled on one definition of the classes.
+- **Reconciled, and the answer is neither of the two classes.** Both definitions fitted on one table, same events,
+  same fit (review, 2026-12-17, `runs/2026-12-17-review-tirslope/tir_classes.py`). Of the 87 events carrying an
+  edit-kind row: **carb-ratio-only 9, basal/ISF-only 42, mixed carb ratio + basal/ISF 31, target-only 5.**
+
+  | Class | n | Slope | Intercept, points |
+  |---|---|---|---|
+  | carb-ratio-only | 9 | +2.00 [+0.25, +4.80] | +0.80 [−0.96, +2.52] |
+  | basal/ISF-only, strictly | 42 | +0.70 [+0.07, +1.43] | +1.00 [−0.89, +2.64] |
+  | **mixed carb ratio + basal/ISF** | **31** | — | **+3.03** [+0.91, +5.11] |
+  | carb ratio *touched* (review's original class) | 40 | +1.72 [+0.86, +2.29] | +2.53 [+0.85, +4.16] |
+
+  **The intercept is a property of mixed edits, not of carb-ratio edits.** Review's "blind" class was 31 mixed
+  edits and 9 actual carb-ratio ones, and the mixed set alone carries it: reference +3.08 against a prediction of
+  +0.03. Review also corrected its own seeing-side figure — its first basal/ISF set of 47 had swept in 5
+  target-only edits; strictly basal/ISF-only is 42, and the numbers are weaker than first reported, unchanged in
+  direction. **Nine carb-ratio-only events fit nothing**, so any coefficient comparison with eda's carb-ratio-only
+  class needs the edit sources compared first: if eda's is better determined than ±2.3, it is not this population.
+- **Withdrawn by its author: neither class definition locates the intercept** (eda, 2026-12-17). Fitted on both
+  definitions from an edit table covering **127 of 127** replay events, every intercept *difference* interval
+  contains zero: +1.43 [−0.99, +3.93] on "carb ratio touched", +0.58 [−2.00, +2.92] at a 10 % threshold, +0.17
+  [−2.78, +2.91] on the only-classes. Review's +2.53 and +1.54 both reproduce and both sit inside those intervals.
+  **So this was never a disagreement about where the intercept sits — neither definition can locate it, and
+  reading an ordering as a location is what produced two opposite answers from the same 127 events.** eda records
+  its own earlier "flat across classes" as the same error in the other direction. What has support in every
+  definition and at 2, 5 and 10 % thresholds is the **slope** difference, so a class contrast should be quoted on
+  the slope and not the intercept. Counts for whoever fits next: carb ratio touched in 58 of 127 and ≥ 10 % in 34;
+  basal or ISF touched in 104 and ≥ 10 % in 92. **The classes are not exclusive**, which is why the definitions
+  diverge, so one must be chosen before any by-class figure is published.
+- **About half the reference's mean change is reproduced with no edit at all, because people edit when they are
+  below their own level — and on a reference that matches for it, replay's intercept stops clearing zero** (eda,
+  2026-12-17, `docs/handoffs/2026-12-17-project-predboard-tir-slope.md`). The placebo match is on the pre-window
+  *level*, so a control is someone normally at that level rather than someone temporarily below their own, and
+  regression toward a person's own mean lands in the field arm alone. Measured on the pre-window only: deviation
+  from the person's own level is **−2.06** [−3.20, −0.94] at the 127 events against **+0.48** [+0.20, +0.77] at
+  random settings-free days. On days with no edit the same machinery returns a reference change that tracks that
+  deviation (+0.09 overall, +3.53 in the most-below band), and **reweighted to the edits' own deviation
+  distribution it returns +1.445 against the +2.758 observed** — so the edit-attributable remainder is about
+  **+1.31**. **Amended within the hour, in the direction that favours the result:** that own-level column is
+  computed outside the span and so includes post-edit data, which manufactures part of the correlation. Recomputed
+  from a level built **strictly before** the window pair (every day earlier than `day−13`, 14 days minimum,
+  available for 107 of the 127 events whose reference mean is +2.84, so the subset does not carry the effect), the
+  deviation at the edits is **−1.59** [−2.79, −0.40] against **+0.31** [−0.07, +0.70] at no-edit days, the
+  reweighted no-edit reference is **+1.095**, and the remainder is **+1.75**. Part of the first estimate was
+  manufactured by the leak and most of it was not, so the figures to quote are brackets: **selection 1.1 to 1.45
+  points and edit effect 1.3 to 1.75, of a reference mean of 2.8.** Two things the leak does not touch, which is
+  why the finding stands rather than collapsing with its first estimate: **the deviation gap between edit days and
+  no-edit days is 1.9 points measured on the pre-window against a level built entirely from earlier data**, and
+  the no-edit reference's dependence on the deviation holds at every band on days with no edit at all (−0.24 at
+  [−1, +3), +1.53 at [−5, −1), +2.95 at [−10, −3)). Re-running the reference with the deviation in the match reproduces the reweighting to three decimals
+  from a different construction (+1.45 on the same 127 events), and refitting every tool against it:
+
+  | Tool | Base reference (every published row above) | Deviation-matched reference |
+  |---|---|---|
+  | replay, trigger | +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08] | +0.85 [+0.41, +1.26], intercept +0.89 [−0.06, +1.83] |
+  | twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91] | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31] |
+  | generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38] | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25] |
+
+  **The selection term is now demonstrated through the reference's own machinery rather than inferred, and it is
+  smaller than the reweighting said.** 6,000 pseudo-events drawn from settings-free days so that their pre-window
+  deviation carries the edit events' own distribution (drawn mean −1.609 against the events' −1.592, both from
+  data strictly before the window pair), scored with the same base level-only matching: **the machine returns
+  +0.676 [+0.362, +0.978]**, against **+0.086 [−0.248, +0.410]** on days drawn at random — +2.92 below −3, +1.29
+  between −3 and −1, −1.35 above −1. Their matched controls come back at a deviation of −0.040 against the
+  pseudo-events' own −1.609, which is the mechanism in one line: **level-only matching does not match the
+  deviation.** eda withdrew its own +1.095 on this, the reweighting having leaned on a handful of extreme-deviation
+  days through tail-heavy weights. This is the must-not-be-zero half of the control pair, and it fired.
+  **The comparison between the two draws is now tested rather than read off their intervals (review, 2026-12-18),
+  which it was until today.** Quoting +0.676 beside +0.086 and concluding that drawing on the deviation gives
+  what random days do not is a statement about their *difference*, and neither marginal is a test of it — the
+  mildest of the six instances of that error found in these documents, because both marginals point the same way,
+  and the most load-bearing, because the term it establishes is subtracted from every row of the scoreboard.
+  Fitted as a difference in one bootstrap over donors, taken per replicate: **+0.590 [+0.298, +0.876]**, fraction
+  above zero 1.0000. **It holds, and what makes it valid is that both arms carry the same matching:** the
+  deviation-carrying draw and `self0` are both level-only matched — the base reference's own matching — so the
+  two differ only in how their days were drawn, which is the comparison intended. **The test is therefore
+  specified on the base reference and is silent on the deviation-matched column**; the analogous test there would
+  need a deviation-matched version of the deviation-carrying draw, and that artifact does not exist. (Two earlier
+  figures were withdrawn by their author the same day: +0.534 [+0.247, +0.815], which pooled the two self-test
+  directories — one sample of 3,000 days scored twice, not 6,000 days — and a claim that the difference held
+  "against either matching", which compared a level-only numerator with a deviation-matched denominator and so
+  mixed the matching effect with the draw effect. `self1` is not a second matching of this control; it is the
+  control for a different reference column.) Review's deviation arm reproduces to three decimals (+0.676, [+0.366, +0.980]),
+  and the mechanism sits beside it in one line: pre-window deviation **−1.609** on the deviation-carrying draw
+  against **+0.481** on the random one. The provenance of the random arm was open for an hour and is
+  closed (eda, 2026-12-18): **+0.086 [−0.230, +0.406] is `runs/2026-12-14-placebo-ref/self0/` alone**, 3,000
+  pseudo-events on 617 donors, reproducing to the digit. Review's +0.142 came from pooling `self0` with `self1`,
+  and **that pool is not 6,000 pseudo-events: all 3,000 `(alias, day)` pairs are identical between the two
+  directories**, with `pre_tir`, `pre_dev` and `n_placebo` agreeing row for row and only `match_dist` (0.174
+  against 0.376) and `ref_tir` differing. `--selftest` draws its days on a fixed seed, so the two runs score the
+  same 3,000 days under two different matchings; pooling them averages two instruments over one sample and
+  reports the row count as if the sample had doubled. That is exactly why one arm reproduced and the other did
+  not — the deviation arm is a single run with nothing to pool. The contrast above is refitted on `self0` alone, which
+  widened the gap as expected (+0.676 against +0.086 rather than +0.142). **The identity was verified on every
+  checkable column by the author of the pooling** — same 3,000 `(alias, day)` as a multiset, `pre_tir`, `pre_dev`
+  and `n_placebo` identical row for row — and the symmetric check nobody asked for was run on the other arm:
+  the deviation draw is **6,000 rows with 6,000 distinct `(alias, day)`**, 3,002 `e32` and 2,998 pilot, no row
+  shared across the two pools, so that arm is two pools of distinct days and not one sample scored twice. The
+  one-line check that distinguishes them: **`self0` and `self1` agree on `pre_dev` row for row, and two
+  independent draws of 3,000 days from 25,826 cannot.**
+  **And one control has been sitting beside the wrong column.** `self0` is the level-only self-test and belongs
+  beside the base reference, while **`self1` at +0.198 [−0.035, +0.434] is the must-be-zero control for the
+  deviation-matched column**, which has had the level-only figure quoted next to it. **This is read off the runs'
+  own output, not inferred and not re-run** (review, 2026-12-18): `plc_pre_dev` is present in every one of these
+  directories, and deviation matching drives the correlation between an event's `pre_dev` and its controls'
+  toward 1 while level-only matching leaves it near the pool's — `base` +0.412 (median |residual| 3.52),
+  `dev`/`dev2` +0.995/+0.999, `dev_before` +0.994, `self_match` +0.308, **`self0` +0.320, `self1` +0.987**. So
+  `self1` is the `--dev` run and `self0` is not, on the artifacts themselves; the `--selftest 3000` re-run that
+  would have settled it is not needed. The outputs still carry no flag line — `summary.txt` records pool sizes
+  and the event count and not one flag — but **a run that will not state its flags can often be interrogated for
+  what the flag did, which is the better evidence anyway.**
+
+  **The clean fits**, own level taken strictly before the window pair, in a scratch output with the published
+  reference untouched:
+
+  | Tool | Base reference | `--dev`, leaking column | **`--dev`, clean** |
+  |---|---|---|---|
+  | replay, trigger | +1.32, int +1.88 [+0.62, +3.08], ref +2.76 | +0.85, int +0.89 [−0.06, +1.83], ref +1.45 | **+1.18** [+0.75, +1.60], int **+0.95 [−0.19, +2.08]**, ref +1.73 |
+  | twins, nr5 | +1.00, int +2.68, ref +2.77 | +0.79, int +1.42, ref +1.49 | +0.93, int **+1.68** [+0.50, +2.82], ref +1.76 |
+  | generator, mu | +0.69, int +2.26, ref +2.65 | +0.47, int +1.39, ref +1.66 | +0.64, int **+1.65** [+0.51, +2.75], ref +2.02 |
+
+  The leaking column was the pessimistic end on every row and the clean run sits between it and the base fit.
+  **Replay's intercept is the only one that stops clearing zero; the twins' and the generator's survive at about
+  +1.7.** Identity check that makes the three columns comparable: with base matching, replacing the own-level
+  column changes the reference by **0.000000 over all 714 events**, since it enters only the matching distance and
+  only under `--dev` — so the columns differ by the matching and by nothing else.
+
+  **Decision, the user, 2026-12-17: the base reference stays primary and the measured selection term is disclosed
+  beside every result.** `--dev` is not adopted and no published row is regenerated. The reason is in the gap
+  below: deviation matching removes about 1.03 points where the self-test demonstrates 0.68, so adopting it
+  over-corrects by about 0.35 points of something this run cannot identify, and a disclosed bias of known size is
+  preferable to a correction of unknown excess. **So every number in this report that rests on the field arm
+  carries a known upward bias of +0.68 [+0.36, +0.98] points from people editing when they are below their own
+  level**, and the ~2-point constant should be read as about 1.2 points after it.
+
+  **The constant is carried jointly by the selection term and the target-only edits, and removing both leaves
+  nothing distinguishable from zero in the two arms that have real slopes.** Target-only means the correction
+  target moved and basal, ISF and carb ratio were exactly unchanged — 10 of replay's 127, 9 of the twins', 7 of
+  the generator's 120, the counts differing because the arms scored different event sets and not because the
+  definition does:
+
+  | Tool | Reference | All events | Without target-only |
+  |---|---|---|---|
+  | replay | base | +1.32, int +1.88 [+0.61, +3.10] | +1.26, int **+1.46** [+0.11, +2.71] |
+  | replay | clean `--dev` | +1.18, int +0.95 [−0.21, +2.09] | +1.13, int **+0.65** [−0.61, +1.78] |
+  | twins nr5 | base | +1.00, int +2.68 | +1.02, int +2.07 [+0.78, +3.35] |
+  | twins nr5 | clean `--dev` | +0.93, int +1.68 | +0.94, int **+1.22** [−0.08, +2.45] |
+  | generator | base | +0.69, int +2.26 | +0.75, int +1.96 [+0.76, +3.20] |
+  | generator | clean `--dev` | +0.64, int +1.65 | +0.67, int **+1.46** [+0.31, +2.63] |
+
+  **No slope moves by more than 0.06 in any row**, and the constant loses 0.3 to 0.6 on either reference. On the
+  clean reference with target-only removed, only the generator's intercept still clears zero — **and that is not
+  the generator doing better.** An intercept is the reference mean less the slope times the mean prediction, so
+  **the arm with the weakest slope keeps the most in its constant by construction**: the generator's +1.46 survives
+  because it predicts least. Flagged by eda before publishing the row, and it is the fourth time in one day that a
+  comparison of tools was available to be read off a quantity that cannot compare them.
+
+  **Where the +2.76 stands: selection 0.68 to 1.03, edit effect 1.73 to 2.08**, of which the ten target-only edits
+  carry about 0.4. **The two routes bracket rather than agree, and the gap is itself the open question:** 0.68 is
+  the self-test on days with no edit, 1.03 is what deviation matching removes from the edits themselves, so
+  matching removes more than the selection term the self-test measures, and part of what it removes is either a
+  real effect correlated with the deviation or a second difference the deviation proxies. **Nothing in this run
+  separates those two**, and no fit can settle it.
+
+  **That earlier refit used the leaking column and is therefore the most pessimistic reading available, not the best
+  estimate** (eda's own correction, within the hour): a deviation-matched reference built on the before-only level
+  would sit between it and the base fit, so **replay's intercept is somewhere between "not clear of zero" and
+  +1.88** and +0.89 must not be quoted as the corrected figure. The clean run — `--dev` with the before-only level
+  as the matching column — is one change to `placebo_ref.change()` and a rerun, and it is being built in a scratch
+  output rather than over the published reference.
+
+  **Every slope falls as well, so this is not a correction that flatters any tool** — against the deviation-matched
+  reference all three look less right-sized, not more. **The limit, stated and not buried:** the person's own level
+  is computed outside `[day−13, day+14)` and therefore includes data *after* the edit, so an edit that raised
+  someone's level makes their pre-window read as further below it and manufactures part of the correlation. **Both
+  routes share that column**, so their agreement does not address it; the leakage-free version, with the own level
+  taken strictly before the window pair, is running. Until it exists **+1.31 is a lower bound on the edit effect
+  and +1.45 an upper bound on the selection part, not a settled split.** What no post-edit data can reach either
+  way: the 2.5-point deviation gap is measured on the pre-window alone, and the no-edit reference's dependence on
+  the deviation is measured on days with no edit at all. **Consequence for the decomposition above: the
+  "+0.9 scaling, +1.9 constant" reading is on the base reference and is now bracketed rather than estimated** —
+  on the deviation-matched reference it reads about +0.6 and +0.9 for replay, with the constant touching zero. No
+  constant should be quoted without naming which reference it is on.
+- **The within-person drift term is now measured on the reference's own pool, and it does not threaten the
+  intercept** (eda, closing the item earned opened). 40,646 settings-free person-days on 666 donors, no material
+  settings change in the 27-day span: contiguous window-pair sd **6.67** against **4.34** interleaved by day
+  parity, so **58 % of the variance is drift between the halves** — close to earned's 47 % on one person with a
+  deterministic body, and the same in both pools. But it is a variance term with **no mean** (−0.27), the
+  bootstrap interval already carries it, and the reference's own placebo-on-placebo self-test already existed:
+  3,000 settings-free days scored as pseudo-events through the identical machinery return **+0.086**
+  [−0.248, +0.410]. **With no edit, the machine returns zero.** That self-test cannot see the selection effect
+  above, because its days are drawn at random and an edit is not.
+- **The intercept is not an artifact of the window pair** (eda, answering ice's objection, which could have
+  overturned it). The prediction replays one window twice while the field change is post minus pre, so a drift
+  across the window pair would land in an intercept. The reference already carries the arm that tests it:
+  regressed on replay's prediction, the **matched placebo arm alone gives slope +0.02** [−0.22, +0.29] **and
+  intercept −0.34** [−0.87, +0.20], against the field arm's +1.34 / +1.54, with `field − placebo = ref` to
+  0.000000 on every row. A window-pair drift of the intercept's size would have appeared there. It did not. What
+  survives is the narrower statement: a matched placebo removes what *other people* did in the same calendar
+  window, not what the edited person did at the time of their own edit.
+- **That narrower term is established to exist and its size on this design is unmeasured.** Within-person
+  non-stationarity of the record has been demonstrated at a measurable size **on an unrelated statistic and a
+  longer window** — 47 % of a contiguous-split variance is drift between the halves of a ~6-month window, read
+  off the *same deterministic body*, so it cannot be a model artifact (earned, 2026-12-17, `docs/earned/LESSONS.md`
+  27). The field arm of the reference is post-window minus pre-window on one person, so a drift of that kind is a
+  term in it that the cross-person placebo does not remove. **Corrected 2026-12-17, by its own author against this
+  report:** the first version of this bullet called 47 % the first size on that term, and it is not a size on it at
+  all. The statistic is a body-to-field glucose *level*-spread ratio, not ΔTIR and not any quantity the reference
+  fit contains; the timescale is six months against this design's 28-day windows and 10-day control mean, and the
+  drift sits at long lags, so six-month non-stationarity says little about ten days; the population is an 86-donor
+  bed at one needs-dial setting, not the 61 control people or the 87 edits. A correct measurement pointed at the
+  wrong artifact — rule 2 — and it establishes that the term should be checked rather than how big it is.
+  **"Unmeasured" is itself the tilted word, and the neutral reading is weaker again:** because the drift has power
+  at long lags and not short ones, a 28-day window pair is exposed to it only if short-lag power exists, which is
+  **evidence that the term may be small at this design's timescale** rather than a hidden term awaiting
+  measurement. Recorded this way at the number's author's insistence, against its own earlier wording.
+  **What is reported about settling it is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
+  people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
+  the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
+  than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
+  and assigned to whoever owns the reference fit; the intercept survives ice's objection on the arm eda ran, but
+  this is the one term neither that arm nor the placebo controls.
+- **10 of the 127 events record no basal, ISF or carb-ratio move at all**, and their reference mean is **+9.71**
+  points against +2.76 over all 127, on a predicted mean of +1.92. Either the four settings columns do not capture
+  their edit kind or they were selected on something else. They are 8 % of the list and carry a disproportionate
+  share of the gain being decomposed above, so **the +0.9 scaling / +1.9 constant decomposition must either
+  exclude them or state that they are in it** — at present they are in it. Found by eda, unprompted, and not
+  previously named by anyone.
+- **A second tool puts the constant in the same class — and the comparison is not yet valid.** The additive twins,
+  fitted the same way on 133 events, give **mixed carb-ratio-plus-basal/ISF +3.17** [+0.74, +5.28] on 40 events
+  against replay's +3.03 on 31, with basal/ISF-only +1.26 and carb-ratio-only +2.64, neither clearing zero. Two
+  tools with different bodies, substrates and failure modes locating the unexplained constant in the same class
+  would be evidence that **the intercept is a property of the events rather than of either simulator**, which is a
+  stronger claim than either row supports alone. **It is withheld, because the classification rules are not known
+  to match.** Additive classes from its own event table — target-only as |Δtarget| > 0.5 mg/dL with no other
+  change, mixed as carb ratio and basal/ISF both moving with target unchanged — and replay's partition of edits
+  that touch target *and* something else is not written down. This is the two-party comparison in which each side
+  verifies its own half and the join goes unchecked, and it is the same defect as the class disagreement above one
+  level up. Raised by additive against its own result before quoting it.
+- **The twins are not short on scaling either, which makes the intercept the whole of the difference between the
+  tools.** Corrected for the twins' own run-to-run noise inside a bootstrap that re-estimates the reliability in
+  each replicate — rather than scaling an interval by a point ratio — their ΔTIR slope is **+1.42** [+0.65, +2.26]
+  (reliability 0.725 — see below) against replay's +1.32 [+0.85, +1.76]. **The verdict survives; the route to it did not, and
+  was corrected 2026-12-18.** "No longer distinguishable on scaling" was read off those two marginal intervals —
+  the same error as the withdrawn three-tool headline below, still live in this bullet after that one was fixed,
+  and the harder case, because the corrected point estimate puts the twins *above* replay so the uncorrected
+  contrast does not even report the same sign. Fitted as a paired contrast with the reliability re-estimated
+  inside each replicate (review, 2026-12-18, `runs/2026-12-18-review-pairslope/`): replay − twins corrected is
+  **−0.07 [−0.72, +0.46]** base and **−0.13 [−0.76, +0.40]** clean — so the two tools really are not separated
+  on scaling, on a test that could have said otherwise. Two limits travel with it: the resolving power of that
+  corrected pair is only about ±0.6, wider than the uncorrected one, and review's reliability comes out **0.733**
+  against the 0.709 above — near enough not to matter here, but which per-seed file and which seed-mean divisor
+  give which needs settling before the figure is republished.
+  What separates them is the intercept, **−0.70 [−1.35, −0.16]** base and **−0.61 [−1.18, −0.14]** clean as a
+  paired difference (+1.88 against +2.68 as point estimates), which for a twin is a structural zero because it
+  has no calendar. **The interval is carried because that sentence is load-bearing** — it is the only cross-tool
+  difference in either coefficient besides the replay − generator slope. By the same test **the generator's
+  intercept is not different from either arm's** (replay − generator −0.36 [−0.83, +0.05] clean, twins −
+  generator +0.17 [−0.21, +0.72]), so its +2.26 against replay's +1.88 must not be read as a difference. Limits stated with it: the `pro_own` arm has no per-seed file and borrows the base
+  arm's variance, and the per-seed file recomputes TIR with a burn-in and no clean mask, so it agrees with the
+  posted row at r 0.975 and a median absolute difference of 0.40 points rather than exactly. **That disclosure
+  was also the reason the reliability itself was wrong, which nobody drew until 2026-12-18** (review): the
+  divisor was never in dispute — both candidate figures use the seed-mean form, and the single-seed form gives
+  reliability 0.127 and a corrected slope of +7.9, so it was never live — but the error variance was taken from
+  the **unmasked** per-seed file while the predictor being corrected is masked, which puts an error term from one
+  TIR construction over an observed variance from another, and the 0.4-point median discrepancy above is the size
+  of that mismatch. On the same 127 events and 3 seeds: unmasked gives pooled within-event variance 8.709,
+  reliability 0.709, corrected slope +1.415; **masked gives 8.262, reliability 0.725, corrected slope +1.385 base
+  and +1.287 clean.** The masked file matches its own predictor and is the one to use. Nothing material moves —
+  +1.42 to +1.39 sits well inside [+0.65, +2.26] and the corrected paired contrast goes from −0.07 to −0.05 — so
+  this is provenance, not a correction, but it is republished on the matching file with the reason stated rather
+  than left as two numbers. Independently,
+  review fitted the twins' artifact directly and gets slope +1.02 [+0.32, +1.61] uncorrected with intercept
+  +2.66 [+1.45, +3.88] — consistent, and **held as review's own derivation until additive sees the numbers**,
+  which it has not; review notes this is its second result favouring the reframing proposed by this report's
+  author, so it asks for eda's fit rather than offering its agreement.
+- **Read as an intercept, the worst cell is target-only edits, and it dwarfs everything else:** **+10.67**
+  [+4.57, +16.64] on 9 events, reference +11.02 against a prediction of +0.47. The cell is already named by both
+  tools as their worst (additive ΔTIR −10.68; replay −7.79 and −7.88 across two bodies), so the population is not
+  new — what is new is its size relative to the mixed class once expressed this way. Nine events, and the three
+  classes reconciled above account for 82 of 87, so target-only was outside that reconciliation rather than absent
+  from it. It belongs in the comparison and does not yet have a reconciled class rule either.
+- **A third explanation, which needs no model deficiency at all.** Mixed edits carry a *smaller* visible component
+  than pure ones (median |Δbasal| 0.041 against 0.105, median |ΔISF| 0.061 against 0.090), a correspondingly
+  smaller median |prediction| (1.57 against 2.15), and the *largest* reference change of the three classes
+  (+3.08). So the class where the intercept lives is the one where the model sees least and the field moved most.
+  **Changing three settings at once may be a selection on who the person is and how large the intervention was —
+  a property of the reference rather than of the model's scaling.** Recorded as live beside the blind-spot and
+  placebo-residual explanations, and the one that would require nothing of any simulator.
 - **Corrected 2026-12-17: "replay cannot see a carb-ratio edit" is too strong**, and the correction is why the
   shortfall can land in the slope at all. It holds for the **manual bolus** and not for the **forecast** — an
   edited carb ratio enters Loop's carb-effect forecast and so reaches automatic dosing. On the 12 events where the
@@ -564,7 +907,7 @@ The ΔTIR column was added 2026-12-17 and is also the clearest demonstration of 
 go (§6.3, simulator LESSONS 29). The static body's predicted ΔTIR spread **matches** the reference's — ratio 0.94,
 against the trigger body's 0.38 — and this row read, until 2026-12-17, as the static body being the better-sized
 of the two on TIR. By the measure the method names it is the worse by a factor of three: slope +0.45 against
-+1.32. **On these two bodies the spread ratio and the slope order them oppositely**, so the ratio was not a weak
++1.32. **On these two bodies the predicted-to-reference spread ratio and the slope order them oppositely**, so the ratio was not a weak
 form of the right measure but a different quantity, free to point either way. Fitted from the same stored
 predictions as §6.3 (`runs/2026-12-14-replay-predboard/tirslope.py`).
 
@@ -604,12 +947,77 @@ the *direction* of a t<70 change, there is no verdict.
 
 **The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
-before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
-a measured TIR scaling at all — the spread ratios that ranked them are invalid for the reason given in §6.3 — and
-on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
-2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
-TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
-from every tool for a reason that is not about any tool's physiology.
+before the placebo reference, the drawn holdout and the current bodies. The predicted-to-reference spread ratios
+that ranked the tools are invalid for the reason given in §6.3, and on the low range the ordering has reversed,
+with replay's default body the best-sized of the three. **All three tools have since been fitted on the method's
+measure, and the withdrawn rule named the wrong tool:**
+
+| Tool | Slope, reference on prediction | Corrected for run-to-run noise | Intercept, points | n |
+|---|---|---|---|---|
+| measured-ICE replay (trigger body) | **+1.32** [+0.85, +1.76] | n/a — deterministic | +1.88 [+0.65, +3.11] | 127 |
+| additive twins (nr5) | +1.00 [+0.41, +1.49] | **+1.42** [+0.65, +2.26] | +2.68 [+1.47, +3.92] | 127 |
+| ICE generator (mu) | **+0.69** [+0.29, +1.08] | **+0.72** | +2.26 | 120 |
+
+**The rule named a tool to size from, and this measure supports naming none of the three** — but **"no pair of
+these slopes is distinguishable" was wrong, and is withdrawn (2026-12-18).** It was read off the overlap of the
+separately fitted intervals above, which is not a null about their difference. Fitted as a paired contrast on the
+shared events — arm dummy on slope and intercept, bootstrap over people, so the event-level reference variance
+both arms share cancels — **replay's slope exceeds the generator's by +0.70 [+0.43, +0.95] on the base reference
+and +0.59 [+0.30, +0.85] on the clean one**, on the **105 events both arms score** (eda, 2026-12-18;
+verified here by joining the two prediction files on `eid` — replay 128 rows, generator 125, shared 105).
+**That pair is `e32` only, and the ordering claim's population is the `e32` donors, not the 127-event population
+the marginal rows describe** (review, 2026-12-18): the generator has no pilot rows, so all 20 of replay's pilot
+events drop and the shared 105 are 105 of replay's 108 `e32` events; twins − generator (106) is likewise all
+`e32`. The restriction is near-neutral on the reference (kept mean +1.77 against dropped +1.58) and not on the
+predictor — the dropped events carry the wider prediction spread, sd 4.10 against 2.88 — but both arms lose the
+same events, so the contrast is sound and it is the population sentence that needs the qualifier. Neither arm's
+own slope moves materially on the restriction (replay +1.179, generator +0.637 → +0.592 clean). Independently
+re-derived from the artifacts with its own join, seed and 20,000 replicates, reproducing every digit but the
+last percentile; a delete-one-person jackknife, which does not resample at all, gives [+0.45, +0.95] base and
+[+0.31, +0.86] clean, and no single donor carries it (delete-one range +0.65 to +0.75). The other two pairs are not separated at this n:
+replay − twins +0.29 [−0.10, +0.74] and twins − generator +0.31 [−0.11, +0.72] on the base reference. **No pair
+is thin**, and — better than a count — **both unseparated pairs can resolve a difference the size of the one
+that separates**: injecting a synthetic predictor with a known slope offset into each pair, on its own events and
+people, both recover +0.50 and +0.70 (interval excluding zero) and both return nothing at +0.30 and at a true
+zero (review, 2026-12-18). So the statement is not merely "not separated at this n" but **a difference as large
+as replay − generator's would have been seen in either pair and was not**, while their real differences of +0.21
+and +0.24 sit below the floor — undetermined, not shown to be absent. The overlaps:
+joining the three prediction files on `eid`, replay & twins share **125** events (98 % of 128 and of 127),
+replay & generator **105** (82 / 84 %) and twins & generator **106** (83 / 85 %) — the two unseparated pairs are
+contrasted on as many shared events as the pair that separates, or more. **The generator's two contrasts are not
+two independent samples:** the generator scores only the `e32` pool, and the same 20 events are missing from both,
+so a donor absent from its list is absent from both rows — they are nearly the same people and their agreement
+supports only what one of them does. **One input defect was raised against these contrasts and measured to zero
+effect** (additive, 2026-12-18): the fit reads the twins' predictions from `pb_lb1.csv`, whose pilot half is the
+screened list additive withdrew, while the published twins row takes its pilot half from `pb_lb2p.csv`, rebuilt
+on the unscreened list. Checked rather than argued — all **17** shared pilot predictions are byte-identical
+between the two files (maximum absolute difference 0.0000), and the **6** events `pb_lb2p.csv` adds appear in
+neither replay's list, nor the generator's, nor the reference itself, so they cannot enter a shared-event
+contrast at all. The exposure is real and reaches none of these numbers. So the
+accurate statement is **replay's slope exceeds the generator's, and the remaining two pairs are not separated**,
+which is a stronger result about the scoreboard than the one it replaces and was available from the events
+already scored. The distances from 1 are unchanged — **0.31 for the generator, 0.32 for replay and 0.42 for the
+twins**, each arm's own interval still containing 1 — and the two facts are consistent: both arms can be
+individually compatible with right-sized while differing from each other, because the comparison that separates
+them is the one their shared reference cancels out of. **This report carried a clause since 2026-12-17 requiring
+every arm to be refit inside one bootstrap with the difference taken per replicate, written after side-by-side
+intervals hid a difference of exactly this size in the body-sensitivity arms; the headline above was then read
+off side-by-side intervals.** **Corrected 2026-12-17, hours after the first
+version of this paragraph, by the role whose tool it favoured:** that version said the generator was "materially
+below 1" while replay's was "the closest to 1", which is an asymmetry in the wording and not in the numbers, and
+it read a tool ordering off the replacement measure exactly as the retired rule had read one off the withdrawn
+measure. The correction to the rule does not need an ordering to stand on and must not be read as "size from
+replay instead", which is not measured either. What the fits do establish about the generator is narrower and
+holds: **its low point estimate is not an artifact of predictor noise.** For the corrected slope to reach 1.00 the
+error variance of its posted mean would have to be 8.6 times the measured value — a per-event SD of 9.16 against a
+measured median of 2.42 and a maximum over all 120 events of 8.66 — and reaching even 0.85 needs 5.2 times. That
+bound needs only the measured SDs to be roughly right, where the point correction (reliability 0.964) assumes
+measurement error independent of the true value, which does not hold here: Spearman(|predicted change|, per-event
+SD) is **+0.66**, the SD running 1.75 → 4.39 across quartiles of prediction size. Replay re-runs bit-identical on
+a fixed binary and a fixed export; the twins correct by 41 % on three seeds. **What the three agree on is the intercept — +1.88, +2.68 and
++2.26 across bodies sharing no physiology** — which is the part that points at the reference and the 28-day design
+rather than at any tool. Replaced 2026-12-17: the size of a TIR gain is a floor from every tool, and the reason is
+not any tool's physiology.
 
 ### 6.7 A registered prediction that was not met: cross-controller switch
 

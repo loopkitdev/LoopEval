@@ -600,3 +600,106 @@ a runnable ablation as named.
     the gap to the ideal value.** On this axis that is 0.08/0.043 and 0.15/0.043, so it discriminates; a
     statistic whose floor dispersion swallows the bodies' separation cannot force anything in, however
     decision-relevant it is.
+
+27. **The denominator in lesson 26 was wrong in both directions at once, and the clause it produced is now in the
+    shared standard on my say-so: the faithful body's per-person spread is 85% between-person heterogeneity, and
+    it omits the candidate body's own estimation wobble, which is three times larger (2026-12-17, same 86 people,
+    `lvlterm.py`, no new replays).**
+
+    Lesson 26 weighted a statistic by (faithful reading − candidate reading) ÷ **the faithful reading's
+    per-person spread**, and review objected without needing my data: that spread contains real
+    between-person variation in the quantity as well as the statistic's own wobble, so dividing by it scales
+    the candidate's deviation by something larger than what it should be read against — **which flatters the
+    candidate, the opposite direction from the failure the clause prevents.** Measured, by splitting each
+    person's own window in half and re-reading the same body on each half:
+
+    | body | between-person SD (lesson 26's denominator) | within-person wobble, half-window | heterogeneity share |
+    |---|---|---|---|
+    | engine's own counterfactual body | 0.0427 | **0.0167** | **85%** |
+    | gross replay, no low-side mechanism | 0.1351 | 0.1317 | 5% |
+    | + the measured post-crossing kernel | 0.1462 | 0.1289 | 22% |
+    | + 0.08/h pull below the person's level | 0.1426 | 0.1279 | 20% |
+
+    **Review was right, and the second error is larger than the one it caught.** The floor's denominator is
+    inflated ~2.6× (0.0427 against 0.0167, and about 0.012 for a full window, since a half-window estimate
+    carries √2 more error) — so the staged body's +0.083 reads as 1.9 floor-spreads in lesson 26 and as **about
+    5 estimation SDs** on the scale that belongs there. But the **candidate** bodies' own wobble is 0.128–0.132,
+    only 5–22% heterogeneity: a body that generates its own trajectory is a far noisier estimator of its spread
+    ratio than deterministic replay is, and lesson 26's denominator left that out entirely.
+
+    **What survives, and what the right reading is.** The direction of every finding in lesson 26 holds — the
+    floor is 0.995 and not 1.000, and the two bodies fail in opposite directions — because those rest on means,
+    not on the denominator. What does not survive is any **per-person** verdict: against a per-person wobble of
+    ~0.13 the staged body's +0.083 is **0.6 SD, weak per person**, while as a cohort offset it is +0.083 with a
+    standard error of 0.015, which is strong. **The two readings differ by a factor of eight and lesson 26 gave
+    the flattering one without saying which question it answered.**
+
+    **The clause as it should read**: weight a statistic by the gap divided by **the standard error of that
+    gap** for a cohort claim, and report the per-person wobble of *both* instruments beside it so no per-person
+    verdict can be read in. Naming only the floor's spread is wrong twice over — too large for the floor, and
+    silent about the candidate. (Placed in `docs/agents/verification.md` as `e13531cf` in my wording before this
+    was measured; correction sent the same day.)
+
+    **The method lesson, which is the durable part: a denominator is a quantity and needs its two sides named
+    like any other comparison.** I wrote "per-person spread" as though it were noise, in a clause whose whole
+    purpose was to stop people reading a bar off an unexamined quantity. The check that exposed it costs one
+    half-window split of data already on disk, and **the instrument that must be checked is the one the
+    denominator describes, not the one the claim is about.**
+
+    **A positive control on the join, which an equality cannot give.** `handled + skipped == inputs` holds
+    trivially when every row is skipped, and says nothing about joining the *wrong* body (review's point). Two
+    known answers do: the amplitude knob at its null setting must read **identically** to the body it scales
+    (max |difference| 0.000e+00 across 86 people, the bit-identical traces of lesson 25), and the
+    no-low-mechanism body must read **differently** from the kernel body (median 0.0120, differing on 98%).
+    **A control that must be zero and a control that must not be, in the same assertion block.**
+
+    **Amendment, same day, on review's test: the contiguous half-split was about half drift, and my "no
+    per-person verdict survives" was wrong at both ends.** Review's objection was that a half-window read is
+    computed on half the data, so the figure overstates the full-window wobble by a sample-size factor before
+    drift is counted at all — and, more sharply, that the *same* bound applies to the candidate bodies, so I was
+    supporting "no per-person verdict" with a number biased toward supporting it. Their fix removes the drift
+    term: interleave **alternate days** into two reads of equal length drawn across the same conditions.
+
+    | body | between-person SD | interleaved, full-window | contiguous, full-window | drift share | heterogeneity share |
+    |---|---|---|---|---|---|
+    | engine's own counterfactual body | 0.0421 | **0.0084** | 0.0115 | 47% | **96%** |
+    | gross replay, no low-side mechanism | 0.1358 | 0.0569 | 0.0936 | 63% | 82% |
+    | + the measured post-crossing kernel | 0.1470 | 0.0530 | 0.0917 | 67% | 87% |
+    | + 0.08/h pull below the person's level | 0.1435 | 0.0567 | 0.0910 | 61% | 84% |
+
+    **About half to two thirds of the contiguous split's variance was drift between halves of the window**, not
+    sampling — which for the deterministic engine body means the person's own spread-versus-body relationship is
+    genuinely non-stationary over the window. The floor's heterogeneity share rises from 85% to **96%**, so that
+    half of the correction above is larger than stated. **And the per-person reading moves the other way: on the
+    interleaved denominator the staged body's +0.083 is 1.45 SD, not 0.6** — past review's own 0.6–0.9 estimate.
+
+    **The honest statement is a bracket, not a number, and the reason is the mirror of review's objection.**
+    Alternate-day reads are positively correlated wherever consecutive days resemble each other, which deflates
+    the difference and makes the interleaved figure a **lower** bound on sampling wobble, just as the contiguous
+    one is an upper bound. So the per-person reading is **between 0.9 and 1.5 SD — weak across that whole range,
+    but not absent**, and "no per-person verdict survives" overstated the correction in my own favour in the
+    course of correcting an error in my own favour. The cohort reading (+0.083 ± 0.015) is unaffected.
+
+    **What the between-person spread then says, which is the decision-relevant part and was buried under the
+    denominator argument.** Net of sampling, genuine between-person variation in the staged body's spread error
+    is **0.132** around a mean of +0.083 — larger than the mean itself. The body's spread is right for a
+    substantial share of people and badly wrong for others, and **a cohort mean of +0.083 is the wrong summary
+    of that**: it points at a per-person rung rather than a cohort-level mechanism, which is a conclusion the
+    denominator dispute had entirely obscured.
+
+    **The per-person conclusion holds across the whole bracket, which makes it a different kind of claim from
+    the bracket itself** (review's point, and the one worth separating out). Net of sampling, between-person
+    variation in the staged body's spread error is **0.132** at the interleaved end
+    (√(0.1435² − 0.0567²)) and **0.111** at the contiguous end (√(0.1435² − 0.0910²)), against a mean of
+    **+0.083** either way. So "the cohort mean is the wrong summary and this body's spread error is
+    per-person" needs no part of the sampling dispute settled. **A reader who sees a bracket assumes the
+    conclusion needs its midpoint, so a conclusion that survives both ends has to say so explicitly** — the
+    bracket is about the per-person *resolution* (0.9 to 1.5 SD), not about the result that rests on it.
+
+    **And the bracket should not be tightened, for a reason already in the table above: a drift share of 47–67%
+    IS a large day-to-day correlation.** Variance a contiguous split sees and an interleaved split does not is
+    by construction variance with a long correlation length across days, so the alternate-day difference is
+    deflated by a known-substantial amount and the sample-size factor cannot be divided out exactly. **I wrote
+    "I have not measured it" about a quantity my own table had already measured from the other direction** —
+    which is the same failure as reading a statistic off an unexamined quantity, one level up: I treated two
+    descriptions of one fact as two independent open questions.

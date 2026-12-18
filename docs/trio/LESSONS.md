@@ -462,3 +462,51 @@ clean exit, and both are invisible to a reader of the trace. **A window's cadenc
 visibility are separate inputs, and a second-app window can lose either.** Whether the cause here is
 Trio's uploader or simply the later calendar period is **not identified** by a switcher design: the
 Trio period always follows the Loop period, so app and era are confounded by construction.
+
+## 16. "Four of four" needed a cohort counted as one case and a person counted twice (2026-12-18)
+
+The reverse-direction check (Trio→Loop, TIDEPOOL-348) answered its registered question cleanly: no
+consistent sign across the three switchers, per-person spread ±13 to ±19 TIR against a disputed
+effect of about 2. **The negative is not the lesson.** The lesson is the claim I built beside it and
+reported twice before it was taken apart.
+
+I wrote that **both switch directions favor whichever app the person moved to** — "four of four" —
+and called it independently corroborated. It took three separate errors to say that, found by three
+separate recomputations:
+
+1. **The arm.** The figure carrying it (+6.93 toward Loop) came from the Loop arm that *includes*
+   days after each person adopted guard+runway — N 2026-11-12, P 2026-11-17, W 2026-10-25.
+   Including those days moves P from −13.53 to −0.59 and W from −3.83 to +2.87. On adoption-free
+   days the mean is **+0.67 and the tally is 1 of 3, not 2 of 3**. I had called the contaminated arm
+   "the comparable construction"; it is the opposite, because these adoptions fall *after* the
+   switch while the forward study's Loop arm is *before* its switch, so the contamination has no
+   mirror there.
+2. **The fourth case was the first case.** The single Trio→Loop person inside the forward cohort is
+   `5e5305ffca`, letter N of the reverse cohort — the same human on two windows under two screens,
+   and the most extreme value in both. Established by joining the two day tables: 49 overlapping
+   days, app label agreeing on all 49. Two donors cannot agree on 49 days of app history.
+3. **The forward "case" was a cohort of 27.** Of those, 19 favor the destination and 8 do not
+   (washout 0, mean +2.03, range −4.34…+6.40; 18 of 24 at washout 14). Collapsing 27 people into
+   one case is what made a four-item tally expressible at all, and it is the error I did not find
+   myself.
+
+**A confound that turns out to be one of the project's own measured changes is a term to subtract,
+not a limitation to declare.** Guard+runway has a date and a measured effect, so the adoption days
+come out of the arm; a generic confound ("more attention after any platform move") is exactly the
+one you cannot remove, which is why filing a measured change under it is the costly mistake. Here
+subtracting it turned a 2-of-3 pattern into 1-of-3 — the difference between a finding and one
+person.
+
+**Guard, one line, for a cross-cohort tally:** join the two cohorts on their identifier and count
+overlapping days before adding their cases together; passing is an empty intersection, failing is
+one id in both. And state n as people, never as "cases" — a tally whose items are a cohort and three
+individuals is not a tally.
+
+**What actually worked, across all three.** Not scepticism and not care: arithmetic. Each error died
+to someone recomputing something — a re-derivation of 19-of-27, a join on 49 days, an independent
+bootstrap — and none of us argued another out of anything. Every claim that nearly survived was
+phrased as corroboration: "a fourth case", "the comparable construction", "independently produced".
+Self-check rule 6 relaxes the standard for evidence *for* a result when someone else produces it,
+which makes "someone else produced it" the one phrasing that buys credence cheaply. It is worth
+asking of any such claim whether the second party produced a number, and then whether their number
+and yours are about the same people.

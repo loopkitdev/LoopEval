@@ -1035,3 +1035,41 @@ was computed because it was in the script is not evidence; "predicted spread / r
 anybody's decision, which is exactly why nobody defended it and it survived. Related: lesson 2 (both slopes near
 1 is unachievable at small r) — the same confusion, caught a fortnight earlier on the low side and not carried
 across to TIR.
+
+## 30. A sensitivity that does not cancel, and the two halves of a result that answer to it differently (2026-12-17)
+
+Earned raised it about its own body and project passed it on: an error in the **patient-side** insulin
+sensitivity is common-mode in an arm-versus-arm *difference*, which is the usual reason to set it aside, but it
+also sets how far an insulin-side edit moves glucose — so it does **not** cancel in a reference-on-prediction
+slope for a basal or ISF edit. Replay's patient sensitivity is the yardstick rule, not the person's own schedule,
+so the ΔTIR slope of +1.32 was conditional on a choice nobody had stated.
+
+Measured on the 127 held-out events, only `--patient-isf` differing, every arm refitted inside one person
+bootstrap with the difference taken per replicate:
+
+| Body sensitivity | slope | intercept | paired Δslope |
+|---|---|---|---|
+| ×0.75 | +1.59 [+1.15, +2.06] | +1.81 | +0.27 [+0.18, +0.38] |
+| calculated (default) | +1.32 [+0.95, +1.70] | +1.88 | — |
+| ×1.25 | +1.17 [+0.84, +1.51] | +1.94 | −0.15 [−0.20, −0.10] |
+| the person's own schedule | +1.11 [+0.81, +1.45] | +1.79 | −0.21 [−0.33, −0.09] |
+
+**The two halves of the same fit answer to the body differently, and that is the lesson.** The slope moves by 0.4
+across the range and is monotone in it; the **intercept does not move at all** (1.79–1.94, every paired
+difference inside ±0.1). A sensitivity analysis reported as one verdict for "the result" would have been wrong
+either way — "robust", hiding a slope that moves, or "conditional", retracting a constant that does not.
+**Report it per coefficient, not per result.**
+
+Two further readings worth keeping:
+
+- **The sign survives and the hypothesis test does not.** Every arm's slope is above 1, so no body in this range
+  makes replay overstate a TIR change; but the interval contains 1 only at the default and above, and at ×0.75 it
+  excludes it. "Not distinguishable from right-sized" is a statement about the yardstick body.
+- **Do not transport a sensitivity across populations.** The same two arms on the calibration people gave −0.09
+  and −0.13 where the held-out people give −0.15 and −0.21 — half again as large. Had I quoted the cheap
+  calibration number as the answer, as I was about to, it would have understated the dependence by a third.
+
+**One-line checks.** Paired, not side-by-side: refit every arm on the *same* bootstrap resample and difference
+per replicate, because two overlapping intervals hide a difference this size (every arm above overlaps the
+default heavily, and every paired difference clears zero). And confirm the paired test can return nothing: here
+the intercept differences came back containing zero on the same resamples where the slope differences cleared it.
