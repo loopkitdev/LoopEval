@@ -11501,3 +11501,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **TDD-versus-sensitivity is a FREE consequence here, not a target**: sensitivity is fitted per donor from the
      donor's own glucose response, basal need from the delivered shape, EGP from the tracer arm, each on its own
      evidence, and TDD is an OUTCOME of the closed loop. Nothing ties the pair to a population curve.
+
+843. **L 842's 4.12 was partly a DAWN SELECTION, and the real defect is not the EGP level but the profile multiplying
+   it: `egp_b` is exactly its evidenced prior and the realized EGP sits ~1.35x it at EVERY hour.** Conditioning on the
+   lowest-appearance decile to get a "basal-comparable" state selects the morning: **67% of those minutes fall in
+   04:00-12:00**, where the hourly ratio peaks. Corrected by computing EGP / own `egp_b` by clock hour, 112 people:
+
+   | hours | EGP / `egp_b` | share of lowest-appearance-decile minutes |
+   |---|---|---|
+   | 00-02 | 1.084 | 0.7% |
+   | 04-06 | 1.253 | 11.1% |
+   | 06-08 | 1.467 | 27.7% |
+   | 08-10 | **1.570** | 28.4% |
+   | 12-14 | 1.456 | 7.2% |
+   | 16-18 | 1.252 | 0.8% |
+   | 22-24 | 1.277 | 1.1% |
+
+   **24 h unweighted mean 1.353, record-weighted 1.346** — they agree, so the whole-record figure is not a composition
+   artifact, and the ratio never falls below **1.08** (01h) or above **1.573** (08h).
+   - **`egp_b` median 2.520, p10 2.034, p90 2.884 — exactly its evidenced prior N(2.5, 0.33). The PARAMETER is right.**
+     Realized EGP is 2.52 x 1.353 = **3.41 mg/kg/min**, which is 1.42x UVA/Padova's EGP0 2.4 and 1.7-1.9x Hovorka's
+     1.75-2.0. So the component is outside the band while its own constant is inside it.
+   - **The cause cannot be the suppression term.** `EGP = EGP_b.c(t).clip(1 - sE.X_E, 0, 1+sE)` with `se` median
+     **0.215**, so that factor can contribute at most **1.215x**. A mean of 1.353 and an 08h value of 1.573 exceed the
+     ceiling, so **`c(t)` must average above 1** — i.e. the basal-need / circadian profile multiplying EGP (B1b "the
+     donor's quiet-hour DELIVERED insulin shape (mean 1, full weight)", plus B2 dawn) is NOT mean-1 as applied.
+     **A normalization, not a parameter value** — which is why reviewing the component's constants would never find it.
+   - **EGP exceeds its own basal 79% of the time** (p10 50%, p90 97%). In a closed-loop person it should be suppressed
+     BELOW basal most of the time, since insulin is above basal whenever the loop is correcting.
+   - **Effect on L 842's closure with ice's factor**: their residual was 1.68x (16 people) / 1.59x (40 people) and I
+     reported an EGP excess of 1.72x. The honest figure is **1.35x over the parameter, 1.42x over the band**, so the
+     decomposition no longer closes to within 2% — 1.85 x 1.42 = 2.63 against a measured 2.95-3.11. **A gap of
+     1.12-1.18x remains unaccounted.** Do not quote the closure as exact.
+   - **The method lesson**: a state chosen to be "comparable to the literature definition" is itself a cut, and needs
+     the same scrutiny as any other. I conditioned on low carb appearance to approximate fasting and got the dawn window;
+     printing the hour profile beside it would have shown that in one query, and the unconditioned 24 h mean was
+     available the whole time.
