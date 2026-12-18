@@ -585,6 +585,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   file already carried the same rule for sensitivity arms when the headline was published off the overlap**, so
   the standing check is procedural: **no ordering of arms may be read from marginal intervals at all**, and a
   claim that two arms are indistinguishable needs the contrast, not the absence of separation in the margins.
+  **The contrast is available only where the arms score a shared event set, and that is what makes the pairing
+  legitimate** (eda, 2026-12-18): the instance's pair shares 105 events of 128 and 125. Where the overlap is
+  small the honest answer is that the pair **cannot be ordered at all** — not that the marginal intervals may be
+  used instead, which is the reading this rule otherwise invites. State the shared n beside every contrast, and
+  resample donors rather than events, since the arms' errors are correlated within a person.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
