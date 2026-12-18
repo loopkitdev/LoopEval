@@ -5971,6 +5971,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     timestamp, **check for near-duplicates on the key's own axis** (same alias within a few days), because a
     *near*-duplicate is not a duplicate to any exact-match check.
 
+    **Audited retrospectively across every job of mine, and the exact-match check catches none of it (2026-12-17).**
+    Only job 756 concatenates two edit lists; every other run names a single `EDITS=` file, so no published figure of
+    mine is exposed. Each list is internally clean - `edits_e.csv` 355 rows / 355 distinct keys, `edits_eda26.csv`
+    26 / 26, no near-duplicate within two days inside either. Across them: **0 pairs on the same date and 5 pairs
+    exactly one day apart.** So `drop_duplicates` on the key would have removed **zero of the five**, which is the
+    reason the distinct-key assert alone is not the guard - it is necessary and it would have stayed silent here. The
+    near-duplicate check on the key's own axis is the one that fires. (Four of the five both scored and are the four in
+    the file I sent; the fifth, `e311_0812`/`e311_0813`, was dropped from both lists for clean-coverage reasons, which
+    is the only reason it did not also ship.) A second consequence for whoever supplied the list: of the 26 events
+    offered as additions, **21 were new and 5 were my own events under a different date.**
+
     **Three things make it worse than a bookkeeping slip.** The one-day shift moves both analysis windows by a day, so
     the pairs genuinely disagree - field change in time in range **-6.01 against -3.60** on e389, **-0.17 against
     +2.85** on e243, **+11.04 against +13.33** on e234 - which means they cannot be averaged, only resolved. Joining on
