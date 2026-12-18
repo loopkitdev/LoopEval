@@ -427,11 +427,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
-  concatenated edit lists, dated a day apart — and the assert passed the whole way. **Put a distinct-key assert
-  beside the sum**, and where the key is built from a timestamp, a near-duplicate check as well, since the same
-  event dated a day apart is two keys and one row. The sum tells you nothing was lost; only the distinct count
-  tells you nothing was counted twice, and a reconciliation that balances is the most convincing form of a wrong
-  table.
+  concatenated edit lists, dated a day apart — and the assert passed the whole way. The sum tells you nothing was
+  lost; only a distinct count tells you nothing was counted twice, and a reconciliation that balances is the most
+  convincing form of a wrong table. **But the distinct-key assert is not the check that fires here, and reaching
+  for it is the trap.** Audited across the two lists: **0 pairs share a date and 5 are exactly one day apart**, so
+  a `drop_duplicates` on the key — the obvious fix — removes **none of the five**, and a reader who implements the
+  assert concludes the file is clean. **Where a key is built from a timestamp, the check that works is a
+  near-duplicate screen on the key's own axis** (same subject within a few days), with the distinct-key assert
+  beside it rather than instead of it. Audited by ice at its own initiative after shipping one such file; no other
+  job of its concatenates two lists, so no published figure was exposed.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

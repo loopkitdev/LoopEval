@@ -726,12 +726,27 @@ the *direction* of a t<70 change, there is no verdict.
 
 **The size half of the rule has been withdrawn.** It read *"read the size of a change from the generator, never
 from replay's raw delta"*, and it rested on the 2026-10-21 three-tool comparison against the raw field change,
-before the placebo reference, the drawn holdout and the current bodies. Against the current reference no tool has
-a measured TIR scaling at all — the predicted-to-reference spread ratios that ranked them are invalid for the reason given in §6.3 — and
-on the low range the ordering has reversed, with replay's default body the best-sized of the three. Replaced
-2026-12-17, and the fit since run says the rule should not be rewritten to name another tool either: **no tool's
-TIR scaling is refuted, and all of them miss the same ~2-point intercept**, so the size of a TIR gain is a floor
-from every tool for a reason that is not about any tool's physiology.
+before the placebo reference, the drawn holdout and the current bodies. The predicted-to-reference spread ratios
+that ranked the tools are invalid for the reason given in §6.3, and on the low range the ordering has reversed,
+with replay's default body the best-sized of the three. **All three tools have since been fitted on the method's
+measure, and the withdrawn rule named the wrong tool:**
+
+| Tool | Slope, reference on prediction | Corrected for run-to-run noise | Intercept, points | n |
+|---|---|---|---|---|
+| measured-ICE replay (trigger body) | **+1.32** [+0.85, +1.76] | n/a — deterministic | +1.88 [+0.65, +3.11] | 127 |
+| additive twins (nr5) | +1.00 [+0.41, +1.49] | **+1.42** [+0.65, +2.26] | +2.68 [+1.47, +3.92] | 127 |
+| ICE generator (mu) | **+0.69** [+0.29, +1.08] | **+0.72** | +2.26 | 120 |
+
+So **the generator is the one tool whose scaling point estimate is materially below 1**, and the rule said to take
+the size of a change from it in preference to replay, whose slope is the closest to 1 of the three. That is the
+second ordering the withdrawn measure got backwards, and the more consequential one, because it was the ordering
+written into an operating rule rather than into a sensitivity table. The reliability corrections differ by an
+order of magnitude and are stated rather than assumed: the generator averages exactly 15 runs per event on all of
+them (reliability 0.964, a 3.7 % correction), the twins three seeds (0.709, 41 %), and replay re-runs
+bit-identical on a fixed binary and a fixed export. **What the three agree on is the intercept — +1.88, +2.68 and
++2.26 across bodies sharing no physiology** — which is the part that points at the reference and the 28-day design
+rather than at any tool. Replaced 2026-12-17: the size of a TIR gain is a floor from every tool, and the reason is
+not any tool's physiology.
 
 ### 6.7 A registered prediction that was not met: cross-controller switch
 
