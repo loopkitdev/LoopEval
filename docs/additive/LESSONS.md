@@ -11464,3 +11464,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      gross, so that term's units are wrong and the insulin side cannot be itemized from `truth` alone. **The two terms
      above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
      convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
+
+842. **The twins' EGP runs ~3.27 mg/kg/min, above the 2.0-2.5 literature band — found by converting the disposal
+   budget into physical units, not by reviewing the component.** Same 40 `ao1000` people as L 841, median body weight
+   ~50 kg, VG 1.655 dL/kg: EGP 2,843 mg/dL/day = **3.27 mg/kg/min** (Hovorka F01 and UVA/Padova EGP0 put basal T1D EGP
+   at ~2.0-2.5); carb appearance ~206 g/day, inside the donors' entered range; TDD 43 U/day = 0.86 U/kg/day. **Gross
+   inflow is only ~20% above a textbook turnover**, so the inflow is not wild — but EGP specifically is 1.3-1.6x its
+   band, and `egp_share` 0.62 is already recorded as below ITS band, so the EGP arm is mis-set in two places at once.
+   - **Context: ice measured the labeller recovering 0.32 of gross on these arms, i.e. an implied sensitivity 3.11x
+     the population rule** (688/TDD^0.74). Reproduced independently from the mass balance: implied 134.6 mg/dL per U
+     (p10 71.6, p90 203.9) against the rule's 42.6, **ratio 2.95**.
+   - **Most of that ratio is DEFINITIONAL, not a plant defect.** A mass-balance "mg/dL of inflow offset per unit
+     delivered" and a clinical ISF "acute BG drop per unit of correction" are different quantities, the first
+     systematically larger, because the acute drop is measured against ongoing EGP and appearance that partly refill
+     what the unit removed. Textbook case (70 kg, EGP 2.4 mg/kg/min, 150 g carbs/day, TDD 45 U, VG 1.6 dL/kg):
+     mass-balance coefficient **~78 mg/dL per U** against the rule's 40.7 — **a ratio of ~1.9 with nothing wrong**.
+     Our 2.95 leaves ~**1.55x** to explain, which is the EGP excess. [Back-of-envelope, one assumed weight/volume/EGP —
+     check before building on the split.]
+   - **So a field body obeying mass balance would show the same definitional factor**; a generator whose plant uses the
+     population rule agrees with it by construction, which is the unusual side, not ours.
+   - **Do NOT bring the arms onto the population curve by moving sensitivity**: that is fitting a body parameter to a
+     population regression, and it would break the per-donor yardstick that is the body's only evidence for
+     sensitivity. Moving EGP back inside its band is legitimate on its own evidence but buys only the 1.55x.
+   - **TDD-versus-sensitivity is a FREE consequence here, not a target**: sensitivity is fitted per donor from the
+     donor's own glucose response, basal need from the delivered shape, EGP from the tracer arm, each on its own
+     evidence, and TDD is an OUTCOME of the closed loop. Nothing ties the pair to a population curve.
