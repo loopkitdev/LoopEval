@@ -478,6 +478,88 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   changes by zero structurally rather than approximately. **The true and weaker statement is that no arm ever
   scored it.** The check that settles which sentence is available is counting the case in each consumer's own
   event list before writing either one.
+- **Membership defined by records *inside* a window is silently narrowed by the window's own floor, and no count
+  of the members can show it** (trio, 2026-12-18). A person whose records all fall before the floor is
+  byte-identical, in the pulled table, to a person who never had any: both have zero rows. In the instance a
+  dose pull floored at 2026-09-19 while the glucose pull floored at 2026-08-01; re-pulling origin back to
+  2026-04-01 showed one platform switcher whose other-platform period ended two days before the floor, absent
+  from a four-person cohort, and a second whose 25-day period read as 4 days because its left edge was cut. Two
+  of the four did not belong on any window. **The check is to re-pull the membership axis alone over a wider
+  span than the one being scored** — cheap, because it needs only the one column that defines membership — and
+  the tell that it is needed is every member's first record landing on exactly the same date. The same table
+  also carried 781 dose rows dated 2037, so **a date range taken from `max(t)` of a record table is not a range
+  of the study**: bound it by the window, not by the data.
+  **Read the tell per member, never as an aggregate over the table, because one member pulled from elsewhere
+  masks it.** In the instance `min(t)` over the dose file read 2026-08-01, six weeks before the floor, and was
+  cited as evidence that the floor did not apply — but all 11,156 pre-floor rows belonged to a single donor
+  whose record came from a separate Nightscout pull, while 21 of 24 donors sat on 2026-09-19 between 00:00 and
+  18:06. A true number over the whole file stood in for the warehouse arm, which is rule 1 with the file
+  mistaken for the population. The per-member first-record column settles in one line what the aggregate
+  inverts. Downstream, the floor manufactured **372 person-days across 21 donors whose dose-derived columns
+  were filled with zeros** (manual insulin 0.25 U against 10.84, carb entries 0.08 against 4.15) on days those
+  people were dosing normally; nothing published consumed them, but only because a later join kept rows
+  carrying a phase and the phase table started after the floor — **protection by an incidental join is not
+  protection, and the next variant of the script does not inherit it.**
+  **Fix it by deriving each member's coverage from the pull's own span, never by writing the floor date into
+  the filter** (algo, 2026-12-18): the same pipeline's floor was 2026-09-19 in one run and 2026-09-01 in the
+  previous one, so a literal cutoff repairs one run and silently mis-cuts the other. Exclude from that
+  derivation any member whose record arrives through a different pull, or its wider span widens every other
+  member's apparent coverage — the same substitution that made the aggregate read as reassurance. Where a
+  dose-derived column lies outside the pull's span, leave it null: `fillna(0)` is only safe where the pull is
+  known to cover the day, and a zero obliges the next consumer to nothing while a null makes them decide.
+- **A diagnostic field that is computed, printed and never used in the arithmetic reads as a check that
+  passed** (algo, 2026-12-18). The instance ran for seven weeks: a difference-in-differences script recorded
+  each person's switch direction, printed the split in its own summary every run — `{'loop->trio': 27,
+  'trio->loop': 1}` — and never branched on it, so the per-person quantity was computed one way for everyone
+  and the one case facing the other way entered with the wrong sign. **Nothing was hidden; the composition was
+  on screen the whole time.** What was hidden is that the arithmetic above the print did not consume the thing
+  being printed. So the guard is not "print the diagnostic", which was already happening: **assert on it, use
+  it, or say in a comment why it is only descriptive.** A printed field with no consumer is a claim that
+  something was handled.
+- **Two separately constructed analyses are independent only if their cases are different people — check the
+  identity, don't infer it from the construction** (project, 2026-12-18). Two cohorts built by different
+  screens, on different windows, from different pulls, agreeing on a direction reads as corroboration and
+  satisfies the letter of the rule that evidence for a result waits for someone else to re-derive it. In the
+  instance it was one person counted twice: the single reverse-direction case inside a 28-person switcher
+  cohort was the same donor as the most extreme of a three-person reverse cohort, which turned "four of four
+  cases favor the destination, from two separately constructed analyses" into one cohort plus two anecdotes,
+  one of them double-counted. **The check is a join on the shared key**, and where the pools use different
+  identifiers, on overlapping days: one person's day-by-day record agrees across both tables wherever they
+  overlap, which two people's cannot — here 49 shared days agreed on the app label on every one. Counting a
+  cohort as a single case is what hides this, so **state how many people support a direction and how many
+  point the other way before stating the direction at all** (the cohort here was 19 of 27, not unanimous).
+- **When a confound turns out to be one of our own measured changes, it is a term to subtract, not a limitation
+  to declare** (trio, 2026-12-18). A generic confound denies you its date and its size; an intervention this
+  project shipped has both, so the days it touches can be split out instead of acknowledged in a caveat. The
+  instance decided a finding: all three people in a reverse-switch cohort adopted guard+runway on the
+  destination side *after* switching, and removing those days moved two of them by 13 and 7 points, the cohort
+  mean from **+6.93 to +0.67**, and the pattern from 2 of 3 to **1 of 3** — the difference between a finding and
+  one person. It also exposed a false symmetry: the contamination sat after the switch on one side while the
+  comparison cohort's own arm sat before its switch, so the construction that was called "comparable" was the
+  one that was not. **Screen both arms for adoption dates of our own changes before calling either comparable**,
+  and do not import the change's ledger lift as the size of the term — it was measured on a different
+  population than people adopting it weeks after a platform move.
+- **A minimum-length rule on a pre-period is a selection on time-to-event, because the pre-period's length *is*
+  the time to the event** (project, 2026-12-18). It reads as a quality floor and acts as a cut on the exposure.
+  The instance: trimming the last 28 days off each switcher's pre-period and then requiring ≥20 days to remain
+  drops 12 of 27 people, and those 12 switched sooner — **median 50 days from their first record to the switch
+  against the survivors' 95**, pre-period spans of 38 days against 67, with remaining arms of 4, 7, 8, 9, 10,
+  10, 11, 11, 14, 15, 17 and 19 days against 47–110-day post-periods. Dropping the rule looks like keeping more
+  of the cohort and is keeping people whose "before" is four days. **Neither the strict nor the permissive rule
+  is the robust one** — they are one estimator over two populations, and the sensitivity they disagree about is
+  not evidence either way. Report the retention rule beside every row whose n moves (rule 7), and where the
+  pre-period's length carries information about the event, say which of the two the floor is selecting on.
+  **Whether such a floor threatens a result or only bounds it depends on the estimand** (algo, 2026-12-18): a
+  cohort mean is moved directly by who is in the cohort, while a within-person agreement statement — this
+  person's predicted change against their own observed change — keeps its value and loses scope, becoming true
+  of the measured set and unverified for the excluded one. Say which of those two a floor has done.
+  **A pipeline with floors on both periods selects in opposite directions on the same axis, and pooling the
+  exclusions cancels part of what either one did.** In the instance, `b.days >= 14` and `g.days >= 7` drop six
+  of eighteen people: four fail the pre-period floor at a median of 8.5 days from baseline start to adoption,
+  and two fail the post-period floor with 27 baseline days and the shortest lag in the set, because a short
+  post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
+  understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
+  comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
