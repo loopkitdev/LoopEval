@@ -403,6 +403,20 @@ calendar days on pre-window TIR, pre-window t<70, and TIR over the last 4 days, 
 **Verification of the matching:** matched sets agree with the edits on all three matching variables (e32
 held-out edits 73.6 / 3.32 / 72.2 against their placebos 73.8 / 3.20 / 72.5).
 
+**What an event can be.** The same `[day−13, day+14)` window pair means an edit made less than 14 days after the
+person's previous edit would place that edit inside its own window, so it is not an event here at all. On the
+published event file, the 197 consecutive asked-event intervals have a **minimum of exactly 14.0 days with none
+below it** (median 32, 8 at the floor), and **349 of 517 donors contribute exactly one event**. So every slope,
+correlation and mean in this report is measured on people's **isolated** settings changes rather than on their
+settings changes. Nothing here is wrong because of it — the window pair is what makes a before-and-after
+comparison possible at all — but the population it defines is narrower than "edits", and the +0.68 selection
+term in §6.3 is measured on the same narrower population. Separately, **16 events (2.2 % of those asked) are
+dropped for having fewer than 5 days of CGM in a window**, all 16 under that one reason; on the 12 of them with
+clear-span columns their edits sit farther from the previous edit (58.5 days against the kept set's 37.0) and
+closer to the next (26.0 against 41.0), neither at p < 0.05, and a detection floor drawn on the kept set flags a
+real selection of that size only 48 % of the time — so the honest record is a point estimate consistent with
+mild selection, and unmeasurable, since under 5 days of CGM is exactly what nothing can score (eda, 2026-12-18).
+
 **What the reference establishes, independent of any simulator:**
 
 | | e32, 83 people | pilot, 15 people |

@@ -20,6 +20,17 @@ rather than matched away, because deviation matching removes about 1.03 points �
 and the excess cannot be identified. **Subtract it from any reference mean before reading a bias or a constant;
 it does not affect correlations or slopes except through the reference mean.**
 
+**Every row is scored on people's *isolated* settings changes, not on their settings changes (added 2026-12-18).**
+The window pair is `[day−13, day+14)`, so an edit made less than 14 days after the previous one would put that
+edit inside its own window and cannot be an event at all. Measured on the published event file: over 197
+consecutive asked-event intervals the minimum is **exactly 14.0 days with none below it**, median 32, and **349
+of 517 donors contribute exactly one event**. This is by construction and no number here is wrong because of it,
+but by construction is not harmless: anyone reading these rows as evidence about settings changes is reading
+them as evidence about a subset chosen for being isolated, and **the +0.68 selection term above is measured on
+that same subset**. If the question is selection into editing, this is the exposure to carry beside it — larger
+than the 2.2 % of asked events the CGM-coverage floor removes (eda, 2026-12-18; `docs/handoffs/
+2026-12-17-project-predboard-tir-slope.md`, sixth addendum).
+
 **Two standing checks on every row (review owns both, run with the golden suite).**
 
 1. **Each numbered procedure step is read against the method section in its own file.** A step instructing a
