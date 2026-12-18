@@ -3456,12 +3456,27 @@ daytime motion, with a lag-resolved target for the first time.** ice's L 166 def
   with the 2nd difference at **0.74** on both draws. So the twins' daytime glucose has about the right 30-min
   excursion SIZE and too little motion inside it — which is the same defect as `acf_zero_min` (momentum reverses in
   60 min against the donors' 40) seen at a fixed lag instead of through an ACF.
-- **The sensor is exonerated, which is the structural half of this.** The same sensor model, on the same people,
-  lands on the donors at night and 19% short by day, so the missing variance cannot be sensor noise — it is the
-  body's own daytime motion. (Softener, stated: parts of the sensor model ARE rate-dependent, e.g. the G7 lag x1.5
-  while falling, so its CONTRIBUTION is larger by day than at night. That makes the body deficit larger than 19%,
-  not smaller.) This is the first time the short-scale limit has been split from the sensor by measurement rather
-  than argued.
+- **A CONSTANT sensor term is excluded, which is the structural half of this** (reworded 2026-12-18; it read "the
+  sensor is exonerated", which claims more than the design gives — see below). The same sensor model, on the same
+  people, lands on the donors at night and 19% short by day; the donors' own sensor is likewise common to their
+  night and their day. So no sensor contribution that is the same in both windows can produce the gap, on either
+  side of the comparison.
+- **Two sensor components survive that argument, and as of 2026-12-18 both are unresolved.** (1) *Rate-dependence*:
+  parts of the sensor model are rate-dependent (the G7 lag x1.5 while falling), so its contribution is larger by day
+  than at night, which makes the body deficit larger than 19% — but the donors' real sensors are rate-dependent too,
+  inflating THEIR day roughness, which makes it smaller. Both are true and the net sign is not known; this file
+  previously stated only the first half. (2) *Vendor filtering* of the reference streams attenuates high-frequency
+  content, depressing the donors' day number and so making the deficit an understatement — direction known,
+  magnitude unbounded at 5-15 min. eda's attempted bound (G7 against Libre 3 in the core stratum, their `eff8d7fa`)
+  was WITHDRAWN: in that cohort the sensor split is the pump split (G7 Omnipod 16 of 16, Libre 3 twiist 37 of 38,
+  field TIR 70.0 against 76.7), so it is a therapy contrast wearing a sensor label; and the observed differences
+  RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), where filtering must act most at the shortest
+  lag and fade, so the only interval clearing zero is the one least likely to be instrumental. The k = 5-15
+  intervals reach +24% to +30% at their upper ends, so they do not exclude an effect larger than the 19% either.
+- **So: the short-scale limit is split from a constant sensor term by measurement, not from the sensor as such.**
+  The only design here that separates instrument from person is the within-person sensor switchers (eda L 33),
+  which is a recorded and unverified result; the pull was declined 2026-12-18 because nothing downstream of this
+  number is load-bearing. Do not write "sensor exonerated" for it.
 - **Size, as the component that would close it.** Treating it as independent of what we have, the missing daytime
   rms is **4.30 / 4.20 mg/dL per 5-min step** (robust across draws), rising to 6.5-7.1 at 10 min and 8.2-9.0 at 15.
   At 30 min the two draws disagree (8.3 against 12.0) and `sqrt(k)` growth from the 5-min value predicts 10.5, so

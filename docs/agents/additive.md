@@ -144,7 +144,8 @@ episodes). Read any run's configuration from its own `cohort.json`, never from p
   (spread = sigma / sqrt(2 lam), L 678), so a force cut buys response with dispersion.
 - **TDD** +3.4 U/day (+1.4 to 1.7 paired, L 598), the only robust outcome bias; no body parameter reaches it (L 605).
 - **Per-person level compression** ~0.72 (held-out, L 752); every level mechanism tried buys level with t70 (L 754–758).
-- **Daytime short-scale motion** ~19% too smooth at 5–15 min with the sensor exonerated (L 648); post-entry fall rate
+- **Daytime short-scale motion** ~19% too smooth at 5–15 min, with a CONSTANT sensor term excluded and two sensor
+  components unresolved (L 648 — not "sensor exonerated"); post-entry fall rate
   0.74 of the donors' (L 703, 707); no adoptable mechanism (L 713).
 - **Meal tail** short (`meal_d3h` ~33 against 38); only `ge_order` 3 closes it, at a TIR and guard cost (L 617, 696).
 - **Night lows** too spread across people (L 684, 685); **6–8 MET band** shallow, needs data we lack (L 631, 688).
