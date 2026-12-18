@@ -737,13 +737,23 @@ measure, and the withdrawn rule named the wrong tool:**
 | additive twins (nr5) | +1.00 [+0.41, +1.49] | **+1.42** [+0.65, +2.26] | +2.68 [+1.47, +3.92] | 127 |
 | ICE generator (mu) | **+0.69** [+0.29, +1.08] | **+0.72** | +2.26 | 120 |
 
-So **the generator is the one tool whose scaling point estimate is materially below 1**, and the rule said to take
-the size of a change from it in preference to replay, whose slope is the closest to 1 of the three. That is the
-second ordering the withdrawn measure got backwards, and the more consequential one, because it was the ordering
-written into an operating rule rather than into a sensitivity table. The reliability corrections differ by an
-order of magnitude and are stated rather than assumed: the generator averages exactly 15 runs per event on all of
-them (reliability 0.964, a 3.7 % correction), the twins three seeds (0.709, 41 %), and replay re-runs
-bit-identical on a fixed binary and a fixed export. **What the three agree on is the intercept — +1.88, +2.68 and
+**The rule named a tool to size from, and this measure supports naming none of the three.** No pair of these
+slopes is distinguishable from another and none is distinguishable from right-sized: the generator's interval
+[+0.29, +1.08] and replay's [+0.85, +1.76] overlap over [0.85, 1.08] and both contain 1, and the distances from 1
+are **0.31 for the generator, 0.32 for replay and 0.42 for the twins** — the generator's point estimate is
+marginally *closer* to 1 than replay's, on the other side of it. **Corrected 2026-12-17, hours after the first
+version of this paragraph, by the role whose tool it favoured:** that version said the generator was "materially
+below 1" while replay's was "the closest to 1", which is an asymmetry in the wording and not in the numbers, and
+it read a tool ordering off the replacement measure exactly as the retired rule had read one off the withdrawn
+measure. The correction to the rule does not need an ordering to stand on and must not be read as "size from
+replay instead", which is not measured either. What the fits do establish about the generator is narrower and
+holds: **its low point estimate is not an artifact of predictor noise.** For the corrected slope to reach 1.00 the
+error variance of its posted mean would have to be 8.6 times the measured value — a per-event SD of 9.16 against a
+measured median of 2.42 and a maximum over all 120 events of 8.66 — and reaching even 0.85 needs 5.2 times. That
+bound needs only the measured SDs to be roughly right, where the point correction (reliability 0.964) assumes
+measurement error independent of the true value, which does not hold here: Spearman(|predicted change|, per-event
+SD) is **+0.66**, the SD running 1.75 → 4.39 across quartiles of prediction size. Replay re-runs bit-identical on
+a fixed binary and a fixed export; the twins correct by 41 % on three seeds. **What the three agree on is the intercept — +1.88, +2.68 and
 +2.26 across bodies sharing no physiology** — which is the part that points at the reference and the 28-day design
 rather than at any tool. Replaced 2026-12-17: the size of a TIR gain is a floor from every tool, and the reason is
 not any tool's physiology.

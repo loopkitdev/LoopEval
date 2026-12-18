@@ -436,6 +436,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   near-duplicate screen on the key's own axis** (same subject within a few days), with the distinct-key assert
   beside it rather than instead of it. Audited by ice at its own initiative after shipping one such file; no other
   job of its concatenates two lists, so no published figure was exposed.
+- **A withdrawn measure left standing beside the measure that replaced it is read as corroboration, whatever the
+  sentence around it says** (ice, 2026-12-17). Annotating it is not enough: a reader meets two numbers pointing
+  the same way and one explanation, and takes the agreement as support. **Cut it from the row.** Where the two
+  agree it is a coincidence on one of the few cases where they can be compared — the same quantity ordered two
+  bodies oppositely on the one case where they disagreed — so its agreement carries no information and its
+  presence carries a false one.
+- **Describing one estimate as "materially below 1" and another as "closest to 1" is an ordering, and the
+  asymmetry is usually in the wording** (ice, 2026-12-17, correcting this project's own use of the measure it had
+  just adopted). Three slopes read +0.69, +1.32 and +1.42, and the first was called materially below right-sized
+  while the second was called the closest to it: the distances from 1 are **0.31, 0.32 and 0.42**, so the tool
+  being criticized was the closest of the three. **Before writing any comparison of estimates to a reference
+  value, print the signed distances and the interval overlaps**; here the two intervals overlapped over
+  [0.85, 1.08] and all three contained 1, so no pair was distinguishable and none was distinguishable from the
+  reference value. The replacement for an invalid ranking measure can be misused for ranking exactly as the
+  measure it replaced was — and the correction to a rule that named the wrong tool does not need an ordering of
+  its own to stand on.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
