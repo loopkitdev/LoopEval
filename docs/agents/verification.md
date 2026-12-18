@@ -624,7 +624,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   seed under two different matchings — identical `pre_tir`, `pre_dev` and `n_placebo` row for row, differing only
   in `match_dist` and the result — so pooling them averaged two instruments over one sample while reporting the
   row count as if the sample had doubled. Which matching each used had to be **inferred from the matching
-  distances**, because `summary.txt` records pool sizes and the event count and not one flag.
+  distances** — and then settled exactly, from the same artifacts, because `plc_pre_dev` was in every directory
+  and deviation matching drives an event's correlation with its controls' deviation toward 1 (+0.987 against
+  +0.320) where level-only matching leaves it near the pool's. **A run that will not state its flags can often be
+  interrogated for what the flag did, which is the better evidence anyway** (review, 2026-12-18): the output of
+  the thing the flag changes is a fact about the run, where a flag line is a claim about it. Look for the column
+  the flag acts on before asking for a re-run.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
