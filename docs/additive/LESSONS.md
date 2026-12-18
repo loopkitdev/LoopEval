@@ -11246,3 +11246,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      reporting itself. Had that been the column, the field would have read quiet and this retraction would have gone
      the other way. Which column is right depends on whether the labeller sees raw or cleaned ICE; open with ice as of
      2026-12-18, and nothing here should be quoted until it is answered.
+
+   - **RESOLUTION (same day, both exposure AND cohort size matched): the increment DISTRIBUTION is not heavy-tailed —
+     a MINORITY OF OUR PEOPLE ARE TOO NOISY.** Five results that looked contradictory all fit this one statement:
+     - per-person largest |increment| at matched exposure: field resampled to 13.5 d **median 46** against ours **46**,
+       so exposure explained the whole of the 58-against-46 gap (eda, 200 random contiguous windows per person);
+     - but **82 of our 353 G7 people (23%) exceed the field's matched p90 of 59**, where 10% do by construction —
+       **2.3x the share above that point**; 11 exceed 100 mg/dL, 3 exceed 140;
+     - our per-person spread **p90/p10 = 2.48 against the field's matched 1.51, 64% wider**;
+     - the field's per-person-day RATES are higher at every threshold (2.2x at >=20, 1.9x at >=30, 1.4x at >=40);
+     - standardized kurtosis doubled because our SD is 20% lower.
+     A minority of very noisy people cannot lift a median per-person-day rate, which is exactly why the field leads on
+     the rates while we have the long upper tail ACROSS PEOPLE. **The defect is the per-person noise-LEVEL draw, not
+     the innovation shape** — a different component from anything else named this day, and not fixed by any change to
+     the tail distribution.
+   - **Consequence for the labeller, narrower than either earlier version**: the terms are driven by rates of
+     above-floor crossings and the rates are the field's, so the MEDIAN person's labeller error is not inflated by our
+     tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
+     centre is right** — a caveat on per-person variability in the decomposition, not on its level, to be stated once
+     the per-person terms exist rather than predicted.
+   - **"Our 152 has no field counterpart" stays UNDECIDED, and the reason is worth more than the answer.** A maximum
+     grows with BOTH exposure and cohort size: ours is over 353 people x 13.5 d, the field's 143 over 50 x 100 d.
+     Cohort-size matched, the maximum over a random 50 of our 353 has median **120** (p10 95, p90 152), so 152 is not
+     unusual for our own cohort either. Neither raw maximum answers anything. **The per-person quantile at matched
+     exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
