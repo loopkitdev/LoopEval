@@ -556,6 +556,23 @@ claims**, and only the second was checkable.
   target-only edits; strictly basal/ISF-only is 42, and the numbers are weaker than first reported, unchanged in
   direction. **Nine carb-ratio-only events fit nothing**, so any coefficient comparison with eda's carb-ratio-only
   class needs the edit sources compared first: if eda's is better determined than ±2.3, it is not this population.
+- **A second tool puts the constant in the same class — and the comparison is not yet valid.** The additive twins,
+  fitted the same way on 133 events, give **mixed carb-ratio-plus-basal/ISF +3.17** [+0.74, +5.28] on 40 events
+  against replay's +3.03 on 31, with basal/ISF-only +1.26 and carb-ratio-only +2.64, neither clearing zero. Two
+  tools with different bodies, substrates and failure modes locating the unexplained constant in the same class
+  would be evidence that **the intercept is a property of the events rather than of either simulator**, which is a
+  stronger claim than either row supports alone. **It is withheld, because the classification rules are not known
+  to match.** Additive classes from its own event table — target-only as |Δtarget| > 0.5 mg/dL with no other
+  change, mixed as carb ratio and basal/ISF both moving with target unchanged — and replay's partition of edits
+  that touch target *and* something else is not written down. This is the two-party comparison in which each side
+  verifies its own half and the join goes unchecked, and it is the same defect as the class disagreement above one
+  level up. Raised by additive against its own result before quoting it.
+- **Read as an intercept, the worst cell is target-only edits, and it dwarfs everything else:** **+10.67**
+  [+4.57, +16.64] on 9 events, reference +11.02 against a prediction of +0.47. The cell is already named by both
+  tools as their worst (additive ΔTIR −10.68; replay −7.79 and −7.88 across two bodies), so the population is not
+  new — what is new is its size relative to the mixed class once expressed this way. Nine events, and the three
+  classes reconciled above account for 82 of 87, so target-only was outside that reconciliation rather than absent
+  from it. It belongs in the comparison and does not yet have a reconciled class rule either.
 - **A third explanation, which needs no model deficiency at all.** Mixed edits carry a *smaller* visible component
   than pure ones (median |Δbasal| 0.041 against 0.105, median |ΔISF| 0.061 against 0.090), a correspondingly
   smaller median |prediction| (1.57 against 2.15), and the *largest* reference change of the three classes
