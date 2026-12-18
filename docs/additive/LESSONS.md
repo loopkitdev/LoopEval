@@ -11537,3 +11537,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      the same scrutiny as any other. I conditioned on low carb appearance to approximate fasting and got the dawn window;
      printing the hour profile beside it would have shown that in one query, and the unconditioned 24 h mean was
      available the whole time.
+
+844. **L 843's "profile normalization" diagnosis is WRONG, and so was L 842's "level too high": `egp_mult` is mean-1
+   and the EGP machinery may not be defective at all.** Measured with `--enable state_log` on 4 people (run dir
+   `runs/2026-12-18-additive-labeller/egpdiag`), reading `egp_mult` directly instead of inferring it from a ceiling:
+   - **`egp_mult` mean 0.9963 / 0.9987 / 0.9970 / 1.0093 — the profile IS normalized to mean 1**, as `templates.py`
+     builds it (`prof / prof.mean()`), and B2 dawn is correctly gated off when a donor profile exists
+     (`world.py:193`). The whole excess sits in the suppression factor, not the profile.
+   - **`se` is median 0.276 across 112 people (p10 0.142, p90 0.550, max 1.081), NOT the 0.215 I quoted.** That 0.215
+     was v01000's value, read from one `person.pkl`. **Third time in one day I generalized a single person's
+     parameter** (after body weight 50 vs 67.2 kg, and `body.sg`). The per-person ceiling `1 + se` therefore spans
+     1.14-2.08, and my "the term demonstrably cannot carry 1.35x" argument was built on the wrong constant.
+   - **With each person's own ceiling, 59 of 112 (59%) still exceed it** (ratio/cap median 1.043, p90 1.378, max
+     1.701), so an ADDITIVE term beyond the clipped suppression does contribute. A9 counter-regulation and C4's
+     exercise EGP surge (`ex_egp_surge` 28 mg/kg/min) are the candidates; **unverified** — in the state log
+     `ex_intensity > 0` and `haaf_a9 > 0.01` read 100% of minutes on all four people, which is more likely a wrong
+     threshold test than constant exercise, so those flags settle nothing.
+   - **EGP above basal is BY DESIGN when plasma insulin is below the body's basal reference `ib`**, and the four
+     people line up with that: share of minutes below `ib` 5% / 10% / 33% / 37% against EGP/`egp_b` of 0.903 / 1.504 /
+     1.376 / 2.014. The one person who is almost never below `ib` is correctly suppressed BELOW basal.
+   - **So what stands from L 842-844 is one observation and no diagnosis**: realized EGP averages 1.346x its own
+     `egp_b` over the record, at every hour (1.08-1.57), and 3.41 mg/kg/min against a 1.75-2.4 literature basal band.
+     Whether that is a defect depends on how much of it is the designed below-basal rise, which is not yet separated.
+     **Two published causes retracted; do not act on either.**
