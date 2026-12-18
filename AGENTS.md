@@ -45,10 +45,9 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
 conflict-free. What turns out to matter to every role moves into *this* file as its own commit.
 
-**A `—` in the Role column means ownerless by design, not unsettled.** `verification.md` is the
-shared standard every role checks itself against, kept by **project**; review runs its checks
-independently rather than holding the file. A clause a role wants in it, project places — ask.
-(Two roles have read the dash as an open question and held back from editing it; it is not one.)
+**A `—` in the Role column means ownerless by design, not unsettled** — two roles have read it as an
+open question and held back. `verification.md` is the shared standard, kept by **project**; review runs
+its checks independently rather than holding the file. A clause a role wants in it, project places.
 
 ## Publishing to `main`
 
@@ -147,6 +146,13 @@ rule below came from several real failures here; the instances are in the role l
     a control pool per reason as you would the sample, and report its size per unit.
 11. **An association that does not reproduce when you intervene on its own axis marks a trait; it
     is not a lever.** Before building on one, ask whether anyone has moved that axis and watched.
+12. **Ask what a statistic is invariant to, and what it borrows from the data it is measuring.** The
+    recurring shape is **a measurement taken at a point the data itself chose**, invisible because the
+    output has the right type and size: a matched-lows delta read at the arm's own time below 70 lets
+    an arm buying range with lows be merely re-placed, so its delta improves while the person is worse
+    off. Askable *before* the check is written, which "is this answer suspiciously clean" is not. Three
+    instances and the variant that walked through both a written rule and an implementation built to
+    enforce it are in `verification.md`.
 
 ## Design principle: change the controller's inputs, not its output
 

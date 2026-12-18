@@ -249,8 +249,23 @@ eight tied pairs and their floors run 0.3 to 0.8:
 | rebound − lows | +0.13 | 0.30 |
 
 The recoverable column's four tied pairs run 0.08 to 0.15 against these. So "mutually unordered at the 0.5
-floor" was right for neither the table nor the pair, and **every figure I first published for this column
-was too low** — the silent zone is wider than advertised, not narrower.
+floor" was right for neither the table nor the pair.
+
+**The bias is sign-dependent, not one-directional, and saying "all of them were too low" was wrong**
+(review, who found it while conceding the direction on their own table). An offset injected into one arm
+**borrows the observed difference when the two share a sign and must overcome it when they oppose**, so an
+uncentred floor is understated in the first case and overstated in the second. On the eight pairs above, six
+were understated — every one with a positive observed difference, worst **lows − after a correction at 0.25
+against a centred 0.50 on a pair observed at +0.34** — one was overstated (daytime drift − unannounced,
+observed −0.08, uncentred 0.5 against a centred 0.4), and the announced-meal halves difference is not a
+direction effect at all: **my grid had no 0.6 step**, so a centred 0.6 was reported as 0.7, which is the
+"state the grid" rule landing on my own table. **A reader told the bias runs one way will treat an
+uncentred floor as conservative and quote it, and that is exactly what it is not.**
+
+**If these floors are requoted, take review's grid rather than mine**: theirs steps 0.05 / 0.08 / 0.10 /
+0.12 / 0.15 / 0.20 / 0.25 / 0.30 / 0.40 / 0.50 / 0.60 / 0.70 / 0.80, against mine which ran 0.5 → 0.7 with
+nothing between. Where two centred measurements of the same pair disagree it is the grid and not the
+measurement, and the finer one is in `runs/2026-12-18-review-reccol/centred.py`.
 
 **Centring is what makes two people's floors comparable, and it is a third defect in the injection check.**
 Review and I measured 0.5 and 0.3 on the same pair from the same file, because **the floor depends on which

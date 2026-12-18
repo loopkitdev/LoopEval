@@ -607,12 +607,32 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
   measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
   above: it *is* injection, applied where it does not apply.
+  **And a tied pair is not a null — centre the difference before injecting** (review, 2026-12-18, reversing its
+  own published direction). Injecting into the **raw** difference of a pair whose interval merely spans zero lets
+  the offset **borrow** the pair's observed difference where the two share a sign and **fight** it where they
+  oppose, so the floor is biased in a **sign-dependent** direction: over 8 tied pairs the uncentred floor
+  understated 2 and overstated 4. **Do not state that bias as one-directional** — a reader told it runs one way
+  will treat an uncentred floor as conservative and quote it, which is exactly what it is not. Worst instance:
+  observed +0.34, floor **0.08 uncentred against 0.50 centred**, a sixfold understatement.
+  **This is the variant that matters most, because it walked through an implementation written to stop it:** the
+  checklist already said inject only against a null and the script already identified the tied set before
+  injecting — and "tied pair" was taken to mean "null". A list of forbidden variants cannot carry this family;
+  what carries it is the question below — what is this answer invariant to, and **what does it borrow from the
+  data it is measuring?**
   **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
   on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
   names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
   invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
   by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
   asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **A path is not a version: check a file's current state, not the copy you were handed** (algo,
+  2026-12-18, on citing a passage that had been deleted two revisions earlier). This is **sharper than
+  misremembering and it inverts the usual guard** — "cite the file and line you can see" is exactly what
+  was done, and it is what produced the error. A stale copy of a live file is the most convincing wrong
+  artifact there is: same path, same prose, no marker saying it is out of date, and every other cue
+  saying it is right. `git log --all -S"<the text>"` settles whether a passage still exists and, if it
+  was removed, whether anything inherited it — two commits and no third means the cut deleted it rather
+  than relocating it.
 - **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
   had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
   derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose

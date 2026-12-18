@@ -1085,6 +1085,15 @@ glucose, not the story of how it was measured. Therefore:
     nothing. Only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
     whether the second party produced a number or assented to one; I argued this against my own supporting evidence
     and it kept a reconciled-control-pool claim out of a credibility report until someone counts the pool again.
+    **The instance that shows why this is the clause worth keeping** (2026-12-18, with review): we each measured
+    resolution floors for the same eight context pairs, both carefully, and **both sets were wrong** — every
+    uncentred floor is biased by the pair's own observed difference, low where the injected offset shares its
+    sign and high where it opposes. Nothing in either measurement looked implausible. The three unfailable
+    checks caught earlier that same day were all caught because an answer was too clean; this one's answers
+    were plausible at every step, and it surfaced only because two people published numbers for the same pairs
+    and they did not match. **Had either of us read the other's table and agreed, every figure in that column
+    would still be wrong** — so the rule's value is not that assent is lazy, it is that **assent cannot detect
+    a defect both parties share**.
 
 60. **An ordinal is not a key, and a join on one can pass every check you think to run**
     (2026-12-17, handoff `2026-12-17-project-predboard-tir-slope.md`). The matched-placebo reference
