@@ -530,6 +530,30 @@ claims**, and only the second was checkable.
   unresolved rather than resolved in the direction this report's author proposed:** review's reading supports the
   structural-blindness hypothesis that eda's refutes, and the author raised that hypothesis, so it waits for the
   two fits to be reconciled on one definition of the classes.
+- **Reconciled, and the answer is neither of the two classes.** Both definitions fitted on one table, same events,
+  same fit (review, 2026-12-17, `runs/2026-12-17-review-tirslope/tir_classes.py`). Of the 87 events carrying an
+  edit-kind row: **carb-ratio-only 9, basal/ISF-only 42, mixed carb ratio + basal/ISF 31, target-only 5.**
+
+  | Class | n | Slope | Intercept, points |
+  |---|---|---|---|
+  | carb-ratio-only | 9 | +2.00 [+0.25, +4.80] | +0.80 [−0.96, +2.52] |
+  | basal/ISF-only, strictly | 42 | +0.70 [+0.07, +1.43] | +1.00 [−0.89, +2.64] |
+  | **mixed carb ratio + basal/ISF** | **31** | — | **+3.03** [+0.91, +5.11] |
+  | carb ratio *touched* (review's original class) | 40 | +1.72 [+0.86, +2.29] | +2.53 [+0.85, +4.16] |
+
+  **The intercept is a property of mixed edits, not of carb-ratio edits.** Review's "blind" class was 31 mixed
+  edits and 9 actual carb-ratio ones, and the mixed set alone carries it: reference +3.08 against a prediction of
+  +0.03. Review also corrected its own seeing-side figure — its first basal/ISF set of 47 had swept in 5
+  target-only edits; strictly basal/ISF-only is 42, and the numbers are weaker than first reported, unchanged in
+  direction. **Nine carb-ratio-only events fit nothing**, so any coefficient comparison with eda's carb-ratio-only
+  class needs the edit sources compared first: if eda's is better determined than ±2.3, it is not this population.
+- **A third explanation, which needs no model deficiency at all.** Mixed edits carry a *smaller* visible component
+  than pure ones (median |Δbasal| 0.041 against 0.105, median |ΔISF| 0.061 against 0.090), a correspondingly
+  smaller median |prediction| (1.57 against 2.15), and the *largest* reference change of the three classes
+  (+3.08). So the class where the intercept lives is the one where the model sees least and the field moved most.
+  **Changing three settings at once may be a selection on who the person is and how large the intervention was —
+  a property of the reference rather than of the model's scaling.** Recorded as live beside the blind-spot and
+  placebo-residual explanations, and the one that would require nothing of any simulator.
 - **Corrected 2026-12-17: "replay cannot see a carb-ratio edit" is too strong**, and the correction is why the
   shortfall can land in the slope at all. It holds for the **manual bolus** and not for the **forecast** — an
   edited carb ratio enters Loop's carb-effect forecast and so reaches automatic dosing. On the 12 events where the

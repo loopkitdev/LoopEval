@@ -325,6 +325,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   exactly the shape that lets a misread survive looking plausible. Evidence:
   `runs/2026-10-09-simofsim-cr/worldH54/compare_cl.csv` for the plant side, the TIDEPOOL-339 `res2`
   rows for the donor side.
+- **A ratio of spreads is not a weak version of a calibration measure; it is a different quantity, and it can
+  order two models backwards.** On the two low-response bodies, fitted on identical events: the default body's
+  predicted ΔTIR spread is 0.38 of the reference's, reading as "three times short", and its
+  reference-on-prediction slope is **+1.32**; the retired body's ratio is **0.94**, reading as right-sized, and its
+  slope is **+0.45**. The scoreboard row said in its own words that the retired body's spread "matches the
+  reference", and a reader comparing the two bodies on TIR met that sentence and drew the opposite of the truth —
+  the body the ratio praised is the worse by a factor of three (simulator, 2026-12-17, LESSONS 29, report §6.4).
+  **So "withdrawn as unsupported" understates the defect: an invalid measure is free to point either way, and this
+  one did.** The clause below gives the reason; this instance is why it is not enough to stop quoting the ratio in
+  conclusions while leaving it in a comparison table.
 - **A ratio of spreads is not a calibration measure when one side carries variance the other cannot**
   (the user, 2026-12-17). Three simulators were reported as under-predicting the size of a TIR change about
   threefold, on the ratio of each one's predicted spread to the field reference's. The field change is the
@@ -343,6 +353,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   structurally blind to has its true effect land in the intercept rather than the slope**, so a constant
   unrelated to the prediction is not thereby unrelated to the intervention, and separating "the model cannot see
   this edit" from "this gain was never the edit's" needs the fit run on the arms the model can and cannot see.
+- **Agreement between two splits is no evidence at all until their classes are the same population**
+  (simulator and review, 2026-12-17). Three roles fitted the same edit-class split and two read a third's result
+  as confirming theirs; all three classes differed. Reconciled on one table, the classes were carb-ratio-only 9,
+  basal/ISF-only 42, **mixed carb ratio + basal/ISF 31** and target-only 5 of 87 — so a class called "carb ratio
+  touched" was 31 mixed edits and 9 carb-ratio ones, and the effect it was reported as showing belongs to the
+  mixed set (intercept +3.03 [+0.91, +5.11], reference +3.08 against a prediction of +0.03). **Report the class
+  counts before any coefficient, and report the mixed class rather than dropping it**, since the population that
+  does not fit either label is where the effect lived. Two further traps surfaced in the same reconciliation: a
+  class defined by negation ("not carb ratio") silently admits a fourth kind — 5 target-only edits in this case —
+  and a class of 9 fits nothing, so a tighter interval on a same-named class is evidence that the two classes are
+  different populations rather than evidence about the coefficient.
+- **Before a path-scoped `git add -A`, run `git status --short` on that path.** The publishing check in AGENTS
+  (`git diff origin/main HEAD --stat`, read twice) catches a swept-in file only *after* the commit exists, and
+  `--ff-only` succeeds precisely in the case it cannot catch. An untracked directory pulled in by `add -A <path>`
+  is that same failure one step earlier, and the cheap guard is the status before the add, not the diff after it.
+  Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
+  (reverted, files untouched on disk).
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
