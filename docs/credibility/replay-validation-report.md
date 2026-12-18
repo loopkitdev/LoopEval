@@ -580,6 +580,45 @@ claims**, and only the second was checkable.
   the slope and not the intercept. Counts for whoever fits next: carb ratio touched in 58 of 127 and ≥ 10 % in 34;
   basal or ISF touched in 104 and ≥ 10 % in 92. **The classes are not exclusive**, which is why the definitions
   diverge, so one must be chosen before any by-class figure is published.
+- **About half the reference's mean change is reproduced with no edit at all, because people edit when they are
+  below their own level — and on a reference that matches for it, replay's intercept stops clearing zero** (eda,
+  2026-12-17, `docs/handoffs/2026-12-17-project-predboard-tir-slope.md`). The placebo match is on the pre-window
+  *level*, so a control is someone normally at that level rather than someone temporarily below their own, and
+  regression toward a person's own mean lands in the field arm alone. Measured on the pre-window only: deviation
+  from the person's own level is **−2.06** [−3.20, −0.94] at the 127 events against **+0.48** [+0.20, +0.77] at
+  random settings-free days. On days with no edit the same machinery returns a reference change that tracks that
+  deviation (+0.09 overall, +3.53 in the most-below band), and **reweighted to the edits' own deviation
+  distribution it returns +1.445 against the +2.758 observed** — so the edit-attributable remainder is about
+  **+1.31**. Re-running the reference with the deviation in the match reproduces the reweighting to three decimals
+  from a different construction (+1.45 on the same 127 events), and refitting every tool against it:
+
+  | Tool | Base reference (every published row above) | Deviation-matched reference |
+  |---|---|---|
+  | replay, trigger | +1.32 [+0.85, +1.76], intercept +1.88 [+0.64, +3.08] | +0.85 [+0.41, +1.26], **intercept +0.89 [−0.06, +1.83]** |
+  | twins, nr5 | +1.00 [+0.40, +1.49], +2.68 [+1.40, +3.91] | +0.79 [+0.33, +1.15], +1.42 [+0.51, +2.31] |
+  | generator, mu | +0.69 [+0.30, +1.08], +2.26 [+1.10, +3.38] | +0.47 [+0.13, +0.76], +1.39 [+0.50, +2.25] |
+
+  **Every slope falls as well, so this is not a correction that flatters any tool** — against the deviation-matched
+  reference all three look less right-sized, not more. **The limit, stated and not buried:** the person's own level
+  is computed outside `[day−13, day+14)` and therefore includes data *after* the edit, so an edit that raised
+  someone's level makes their pre-window read as further below it and manufactures part of the correlation. **Both
+  routes share that column**, so their agreement does not address it; the leakage-free version, with the own level
+  taken strictly before the window pair, is running. Until it exists **+1.31 is a lower bound on the edit effect
+  and +1.45 an upper bound on the selection part, not a settled split.** What no post-edit data can reach either
+  way: the 2.5-point deviation gap is measured on the pre-window alone, and the no-edit reference's dependence on
+  the deviation is measured on days with no edit at all. **Consequence for the decomposition above: the
+  "+0.9 scaling, +1.9 constant" reading is on the base reference and is now bracketed rather than estimated** —
+  on the deviation-matched reference it reads about +0.6 and +0.9 for replay, with the constant touching zero. No
+  constant should be quoted without naming which reference it is on.
+- **The within-person drift term is now measured on the reference's own pool, and it does not threaten the
+  intercept** (eda, closing the item earned opened). 40,646 settings-free person-days on 666 donors, no material
+  settings change in the 27-day span: contiguous window-pair sd **6.67** against **4.34** interleaved by day
+  parity, so **58 % of the variance is drift between the halves** — close to earned's 47 % on one person with a
+  deterministic body, and the same in both pools. But it is a variance term with **no mean** (−0.27), the
+  bootstrap interval already carries it, and the reference's own placebo-on-placebo self-test already existed:
+  3,000 settings-free days scored as pseudo-events through the identical machinery return **+0.086**
+  [−0.248, +0.410]. **With no edit, the machine returns zero.** That self-test cannot see the selection effect
+  above, because its days are drawn at random and an edit is not.
 - **The intercept is not an artifact of the window pair** (eda, answering ice's objection, which could have
   overturned it). The prediction replays one window twice while the field change is post minus pre, so a drift
   across the window pair would land in an intercept. The reference already carries the arm that tests it:
