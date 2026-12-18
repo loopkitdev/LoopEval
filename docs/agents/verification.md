@@ -619,7 +619,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
   different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
   shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
-  is a change of units, not the removal of a component** — here the two columns' spreads stood in a ratio of
+  is a change of units in the **dispersions**, not the removal of a component**. Say *dispersions*: the
+  estimates are **not** rescaled — they reverse sign on one pair here — and "a change of units" read literally
+  says the orderings must agree and the coarser column is merely the noisier view, which is the back-reading this
+  clause forbids (algo, 2026-12-18). **The two columns' dispersions scale near-uniformly while their estimates do
+  not**, and that pairing is the whole reason the rule is needed. — here the two columns' spreads stood in a ratio of
   median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
   with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
   **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
