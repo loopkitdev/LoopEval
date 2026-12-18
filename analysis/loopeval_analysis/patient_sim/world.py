@@ -477,6 +477,8 @@ class World:
             self.beh_traits.snack_fast_frac = enable["snack_fast"]          # snacks' fast share (LESSONS 159)
         if enable and _num(enable.get("gi_cv")):
             self.beh_traits.gi_cv = enable["gi_cv"]            # per-meal emptying-speed spread (ablation, LESSONS 147)
+        if enable and _num(enable.get("macro_cv")):
+            self.beh_traits.macro_cv = enable["macro_cv"]      # per-meal fat/protein spread (tool; see behavior.py)
         if enable and _num(enable.get("meal_fast_sd")):
             self.beh_traits.meal_fast_sd = enable["meal_fast_sd"]
         if enable and _num(enable.get("meal_slow_k")):
@@ -706,6 +708,12 @@ class World:
         # internal controller state
         self.int_doses: list = []                          # exported history: (type, start_m, end_m, units, automatic)
         self.state_log = [] if (enable or {}).get("state_log") else None
+        if (enable or {}).get("ra_log"):
+            # ra_log (tool, off): each gut parcel's OWN per-minute appearance, for measuring a meal labeller against a
+            # known meal (ice, TIDEPOOL-346). On: Body.eat records one metadata row per parcel and Body.step appends
+            # that parcel's appearance every minute. It draws nothing, so `truth.bg` must be bit-identical to the same
+            # arm with it off -- check that before reading anything from it.
+            self.body.ra_log = []
         self.ex_log: list = []
         self.received: list = []                           # every dose LoopEval sent, as received: (type, start, end, U)
         self.fat_events: list = []                         # (minute, fat g) — transient fat-induced insulin resistance
