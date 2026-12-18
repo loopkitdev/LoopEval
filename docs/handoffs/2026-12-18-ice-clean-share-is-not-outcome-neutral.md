@@ -57,11 +57,21 @@ would define a population by an instrument that does not enter the measurement.
 
 **Any ICE statistic computed on the clean subset describes a better-controlled, less variable slice of
 the pool than the pool itself**, at about +0.3 of rank correlation on time in range. That is not large
-per donor and it is not nothing across 478 of them, and it bears on three things: the generator's
-training set, any field-against-generator comparison that applies a clean mask to both sides, and any
-"ICE behaves like X" claim whose population is the clean steps. The shared-mask convention — the field
-mask on both sides — is the right handling for the comparison and does not address the population: both
-arms are then describing the same selected slice.
+per donor and it is not nothing across 478 of them. It bears on any field-against-generator comparison
+that applies a clean mask to both sides, and on any "ICE behaves like X" claim whose population is the
+clean steps: the shared-mask convention — the field's mask on both arms — is the right handling for the
+*comparison* and does not address the *population*, since both arms then describe the same selected
+slice.
+
+**It does not, however, select the training population, and the addendum below measures how little it
+does.** An earlier version of this paragraph said the gradient reaches "the generator's training set",
+which invites the wrong picture. ice checked the loader rather than recalling it: no donor is excluded,
+every row is carried through unclean periods with a validity flag, and all 478 donors contribute. What
+the flag selects is the ICE *target*, per step — the loss is masked where ICE is NaN — so the model
+learns ICE from the cleaner parts of each person's record and is then asked to generate everywhere.
+That exposure is **within** a donor. The only between-donor component is a soft one: the loss is
+weighted by each donor's clean step count, so a donor at 0.61 clean contributes about two-thirds the
+targets of one at 0.90.
 
 Two limits. This is 478 e32 donors, not the broad bed, and the clean share has not been split by device
 family, so part of the gradient may be the instrument: smoothed streams generate fewer jumps and
@@ -69,3 +79,36 @@ compression flags, and sensor family is already known to move step SD by 60 % wi
 (eda lesson 33). And the quantity correlated here is the upper bound on comparable time rather than the
 scorer's kept share, which the 4.5-hour shadow makes substantially smaller and possibly differently
 distributed.
+
+
+## Addendum: how much the loss weighting shifts the donor population
+
+ice asked for the diagnostic that separates its three exposures — exclusion (none), the per-step ICE
+target (within-donor), and the loss being weighted by each donor's clean step count (between-donor).
+Weighting each donor by its estimated clean step count and comparing the weighted mean against the
+plain mean over the 478:
+
+| | unweighted | loss-weighted | shift (95 % interval over donors) |
+|---|---|---|---|
+| time in range | 74.37 | 74.74 | **+0.37 [+0.16, +0.58]** |
+| CV | 35.04 | 34.87 | −0.18 [−0.26, −0.09] |
+| mean glucose | 145.92 | 145.38 | −0.55 [−0.95, −0.15] |
+| readings per day | 281.46 | 283.95 | +2.49 [+1.88, +3.17] |
+| SD of the 5-minute increment | 7.25 | 7.22 | −0.03 [−0.06, −0.00] |
+| time below 70 | 3.02 | 2.99 | −0.03 [−0.07, +0.02] |
+
+**So the between-donor component is real and small: about four tenths of a point of time in range.**
+Weighting by the row count alone, with no cleanliness in it, gives +0.06, so the cleanliness weighting
+contributes about +0.31 of the +0.37. Dropping the one zero-clean donor moves the pool mean by 0.012.
+Time below 70 does not shift clear of zero, which matters for reading the generator's low-side gap.
+
+**The answer to the question behind the diagnostic is therefore that the exposure is the per-step
+target, not the population.** A third of a time-in-range point across 478 donors is not what would make
+a generator's disturbance mean 2.9 mg/dL/h short. Where in a person's record the model learns ICE — the
+calmer stretches of it, since a volatile trace generates the flags that remove the target — is a
+different problem from population selection and the one worth the effort.
+
+One limit on the weight: the file carries a duration-weighted clean share and a row count, so the clean
+step count used above is an estimate rather than the row count the loss actually sees. ice is producing
+the per-donor clean, kept and training-target shares as separate columns; the shift is small enough that
+the estimate is unlikely to be hiding anything, but the exact version replaces this one when that lands.
