@@ -686,3 +686,20 @@ a runnable ablation as named.
     substantial share of people and badly wrong for others, and **a cohort mean of +0.083 is the wrong summary
     of that**: it points at a per-person rung rather than a cohort-level mechanism, which is a conclusion the
     denominator dispute had entirely obscured.
+
+    **The per-person conclusion holds across the whole bracket, which makes it a different kind of claim from
+    the bracket itself** (review's point, and the one worth separating out). Net of sampling, between-person
+    variation in the staged body's spread error is **0.132** at the interleaved end
+    (√(0.1435² − 0.0567²)) and **0.111** at the contiguous end (√(0.1435² − 0.0910²)), against a mean of
+    **+0.083** either way. So "the cohort mean is the wrong summary and this body's spread error is
+    per-person" needs no part of the sampling dispute settled. **A reader who sees a bracket assumes the
+    conclusion needs its midpoint, so a conclusion that survives both ends has to say so explicitly** — the
+    bracket is about the per-person *resolution* (0.9 to 1.5 SD), not about the result that rests on it.
+
+    **And the bracket should not be tightened, for a reason already in the table above: a drift share of 47–67%
+    IS a large day-to-day correlation.** Variance a contiguous split sees and an interleaved split does not is
+    by construction variance with a long correlation length across days, so the alternate-day difference is
+    deflated by a known-substantial amount and the sample-size factor cannot be divided out exactly. **I wrote
+    "I have not measured it" about a quantity my own table had already measured from the other direction** —
+    which is the same failure as reading a statistic off an unexamined quantity, one level up: I treated two
+    descriptions of one fact as two independent open questions.
