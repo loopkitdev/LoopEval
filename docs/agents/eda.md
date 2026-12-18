@@ -1095,6 +1095,29 @@ glucose, not the story of how it was measured. Therefore:
     would still be wrong** — so the rule's value is not that assent is lazy, it is that **assent cannot detect
     a defect both parties share**.
 
+68. **Binning a ratio on one of its own terms manufactures a gradient, and the second version of the
+    mistake hides behind a variable that looks innocent** (2026-12-18, found when additive asked what my
+    bands were cut on, hours after the table had been quoted to two roles and used to design a third's
+    measurement). The entry-to-reconstruction ratio banded on the reconstruction ran 2.084 down to 0.509;
+    banded on the entry it runs **0.347 up to 2.349**. It reverses end to end, because at a log-log
+    correlation of +0.208 conditioning on either term nearly mirrors the other. **What that licenses is
+    narrower than "it is an artifact"**: a real size-dependence plus strong attenuation can also reverse, so
+    the honest statement is that binning on either term can neither establish nor exclude size-dependence
+    (additive's correction to my first restatement — the withdrawal had its own overclaim in it).
+    - **Then the same artifact wearing a cut that is innocent of both measurements.** Hour of day is not a
+      term of the ratio, and the ratio is 0.617 overnight against 0.936 at midday, within person, p < 0.0001,
+      surviving the exclusion of rescues and lows-before. It vanishes holding the entry fixed (−0.011 to
+      −0.015, p 0.05 to 0.83), because the overnight median entry is 20 g against 37 g. **A cut can be
+      innocent of the measurement and still carry the quantity under test**, which is harder to see than
+      conditioning on the quantity directly, and I caught it only by not stopping at the within-person number.
+    - **And which side to condition on is decided by the mechanism, not by symmetry.** Conditioning on the
+      reconstruction gives a large night effect (−0.689 to −0.186); it tests nothing, because inside a fixed
+      reconstruction band the ratio is almost exactly the entry. **Hold the side the mechanism does not act
+      on.** I proposed running both as a bracket, which would have been the artifact a third time.
+    - The safe forms of the same column: a **per-person median** carries none of this, and a contrast on
+      something independent of both terms (an outcome, a case/control flag) is fine. It is the banding that
+      is unsafe, not the quantity — checked across every consumer of `estimate_ratio` rather than assumed.
+
 60. **An ordinal is not a key, and a join on one can pass every check you think to run**
     (2026-12-17, handoff `2026-12-17-project-predboard-tir-slope.md`). The matched-placebo reference
     published at `docs/credibility/natural-experiment-placebo.csv` carries pool, alias and an `event`
