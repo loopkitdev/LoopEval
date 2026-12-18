@@ -6026,3 +6026,39 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     baseline is genuinely short and the glucose-effectiveness arm of LESSONS 303/306/307 is aimed at the right thing.
     **Equal within the person-to-person spread** leaves that arm's registration standing untouched. No new run: the
     arm logs already carry `bgice` and the field steps are on disk.
+
+313. **Away from lows the generated disturbance is BELOW the field's, and it splits about evenly between meals and
+    background - which is the registered answer from LESSONS 312, and it puts the glucose-effectiveness arm the wrong
+    way round (2026-12-17).** Mean total ICE per person, mg/dL/h, on steps more than 3 h after any crossing below 70 so
+    no kernel term is active on either side, shared clean mask, 260 people:
+
+    | arm | generated total | = background | + meal pulses | field total | generated - field |
+    |---|---|---|---|---|---|
+    | field background substituted | +62.77 | +31.25 | +31.50 | +65.69 | **-2.92 [-4.20, -1.64]** |
+    | model's own background | +60.28 | +28.80 | +31.47 | +65.58 | **-5.29 [-6.24, -4.35]** |
+
+    Paired on the 259 people both arms cover, the decomposition is clean because the two arms share one generated meal
+    stream (+31.41 against +31.46, which is the construction check rather than a result):
+
+    - **The arm handed the field's own measured background is still 2.9 short**, and its background equals the field's
+      by construction wherever the substitution covers, so that shortfall is **meals**: generated pulses +31.50 against
+      an implied field meal contribution of +34.44.
+    - **The model's own background is a further 2.53 below the field-substituted one** (SE 0.390).
+
+    So the deficit is roughly half meals and half background, and neither is near the per-person spread (SD 7.8-10.5),
+    which is why 23-42% of people still sit above the field while the mean is 4-11 standard errors below it. **Report
+    both: the pooled mean is clearly short, a single person's sign is not predictable from it.**
+
+    **The consequence for the registered arm, found by reading the knob rather than running it.** `plant_v3.py:767`
+    computes `ge = 60.0 * ge_sg * bg` and subtracts it, so the term is a **pure drag proportional to glucose with no
+    basal set point** - its rest point is 0 mg/dL. Raising it can only take disturbance *away*, from a disturbance
+    already 2.5-5.3 mg/dL/h short, so on the quantity measured above the knob moves the wrong way and cannot produce
+    the registered outcome (a steeper band gradient *and* a higher mean together). **Glucose effectiveness as the
+    literature defines it is `SG * (G - G_basal)`**, which adds below the basal level and subtracts above it; that is
+    the form the registration assumes and the plant does not implement. `ge_sg` is 0.0 in the mu recipe, so nothing
+    has ever exercised it.
+
+    **So the arm is not ready to run and the next step is the set-point form**, with `G_basal` named and evidenced
+    rather than fitted (no mystery terms), re-registered against the LESSONS 307 split once the knob does what its
+    name says. The registration in 303/306/307 is unchanged in substance - the mechanism it names is still a
+    level-dependent restoring force - but it cannot be tested through `PLANT_GE_SG` as that knob currently stands.
