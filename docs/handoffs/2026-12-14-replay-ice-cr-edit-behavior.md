@@ -66,3 +66,18 @@ The 89 edits that changed only the carb ratio give the same picture, with wider 
 - `analysis/dist_views/cr_edit_behavior.py`.
 - `runs/2026-12-14-cr-edit-behavior/`: `cr_behavior_events.csv` and `summary.txt`.
 - `placebo_ref.py` now also writes each event's placebo days (`placebo_days.csv`).
+
+## Note added 2026-12-18: the "Entry ÷ ICE meal size" level is not a meaningful quantity; its change is
+
+The baseline level of 1.21 in the table above should not be read as "people enter about 21 % more than they eat".
+Measured since (`2026-12-18-ice-entry-against-reconstruction.md`), the two quantities in that ratio correlate at
+**r +0.208 in logs** over 158,302 announced meals: a person's logged grams and the reconstruction of the same meal's
+ICE rise agree on the average and not on the meal, and the most likely reason is that they measure different things —
+summed excess ICE is the glucose appearance a meal produced, the entry is the grams the person believed they ate, and
+composition stands between them. A ratio of two quantities that cannot calibrate each other has no interpretable level.
+
+**The change at an edit survives, and the reason is structural.** Both sides of the −0.01 [−0.04, +0.02] are the same
+ratio measured before and after, so whatever makes the level uninterpretable is common to both and cancels in the
+difference — the same guard as a day mask on a difference against a level (eda lesson 59). Every "change at the edit"
+column in this handoff is a difference and is unaffected. Only the baseline column's reading changes, and only for that
+one row.
