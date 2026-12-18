@@ -490,13 +490,21 @@ Trio-mean minus Loop-mean like everyone else's and so carries the wrong sign for
 gave the earlier +1.73 [+0.50, +2.94]. They are the worst case in the cohort either way (−6.23 at washout 0, −12.18 at
 washout 14, rank 1 of 28 and 1 of 25), so the pooled figure was the most conservative reading available and the verdict
 below is strengthened, not weakened, by removing them. Forward-only at washout 14: +2.91 [+1.65, +4.13].
-A proposed reading — that **both** switch directions favor the destination, which would make this a selection effect
-rather than an engine difference — is **not yet supported and should not be quoted.** The reverse cohort is three
-people, whose per-person values trio gives as +19.4 / −13.5 / −3.8: mean +0.70, median −3.80, spanning 33 points, with
-one of the three carrying the claimed direction. A summary figure of +6.93 was circulated for that cohort; it matches
-no simple average of those three, so it comes from a construction nobody has produced, and it is cited nowhere.
-Treat the reverse direction as unmeasured until trio supplies the run dir. trio is separately testing the selection
-reading on the forward cohort, where the n supports it, by regressing the gain on pre-switch TIR against
+A reading that **both** switch directions favor the destination — which would make this selection into switching rather
+than an engine difference — **does not survive, and must not be quoted as a pattern.** Forward side: **19 of 27**
+people favor the destination at washout 0 (18 of 24 at 14), mean +2.03. Reverse side: **three people**, and on days free
+of a known algorithm change (trio's run dir) **one of the three** favors it — +19.4 / −13.5 / −3.8, mean +0.70, median
+−3.80, 33 points of spread. A +6.93 circulated for that cohort is those same three on a Loop arm that *includes* days
+after they adopted guard+runway (+18.5 / −0.6 / +2.9, adoption 2026-10-25 to 11-17); the forward study's Loop arm sits
+*before* its switch while that contamination sits *after* it, so the arm described as comparable was the one that was
+not. **And the single reverse case inside this cohort is the same person as one of trio's three** — their uid is the
+reverse case here, and trio's join on 49 overlapping days agrees on the app label every day — so the two screens are one
+person under two windows, not independent evidence, and that person is the most extreme value in both.
+trio's confound screen on the forward side is worth citing because it rules a confound out by data rather than by
+argument: only **1 of the 28** forward switchers appears in the algorithm-experiment census, and the forward window ends
+2026-10-12, before the rollout — so the pending regression does not inherit an adoption confound on its switcher side.
+trio is testing the selection reading on that forward cohort, where the n supports it, by regressing the gain on
+pre-switch TIR against
 the identical regression on matched non-switchers, since selection and a genuinely larger effect for worse-off people
 predict the same single slope; **if the slopes differ, the counterweight below has to be restated as selection rather
 than as a switcher gain.** **Verdict:** with Trio 1.0.2 defaults oref is not better than Loop; the switchers'
