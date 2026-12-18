@@ -373,7 +373,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
   value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
-  statistic by (faithful reading − candidate reading) ÷ (faithful reading's per-person spread). The failure it
+  statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
+  report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
+  cohort result. (This sentence replaces the one first placed here, which named only the faithful instrument's
+  per-person spread as the denominator. That was wrong twice over, and in the flattering direction the clause
+  exists to prevent: the spread is inflated by between-person heterogeneity in the quantity — a share that **can
+  exceed 90 %**, and no single figure for it is quotable, because it depends on how the within-person wobble was
+  measured — and it is silent about the candidate's own estimation wobble, which can be several times larger,
+  because a body generating its own trajectory is a far noisier estimator of its spread ratio than a deterministic
+  one. The consequence in the instance: the same +0.083 reads as roughly 1 SD per person or ±0.015 SE as a cohort
+  offset. **Measure the within-person wobble by interleaving alternate days, not by splitting the window in
+  half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
+  its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
+  correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
+  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
+  twice within the evening, the second time against earned's own interest.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
@@ -401,6 +415,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   without one, this catches old instructions left standing after a method changes, and that week produced one of
   each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
   correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
+- **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
+  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
+  every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
+  wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
+  you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
+  instance was an empty table that passed its own equality and its own zero control and was caught by neither.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
