@@ -11403,12 +11403,14 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Exactness on the frequency correction, the less favourable way**: our true 0.143 at >= 40 is **1.23x** ice's
      0.116 and below eda's 0.214, so it sits INSIDE the field's spread across samples rather than matching one.
      "No more frequent than the field" holds; "about equal at the top" was tidier than the numbers.
-   - **OPEN (asked 2026-12-18, unanswered): which stream produced the field conditional-size numbers.** ice's labeller
-     `clean` drops every step above 8 mg/dL/min — exactly 40 per 5-min step — and removes 0.121 steps/person-day, the
-     same number as the field >= 40 rate quoted to me (0.116). So the cleaned stream has essentially no >= 40 steps, and
-     the +13.2 / +14.0 p90 excess must come from the readmitted stream (a +13.2 excess means events near 53, which the
-     filter removes). The arithmetic says it does. **But a comparison of our size distribution against one truncated at
-     exactly our threshold would read as an excess whatever our body did** — confirm before the terms are read.
+   - **RESOLVED: the field baseline is the UNFILTERED stream, so the comparison is sound — but ask this of any borrowed
+     baseline.** ice's labeller `clean` drops every step above 8 mg/dL/min, exactly 40 per 5-min step, and removes
+     0.121 steps/person-day — the same number as the field >= 40 rate quoted to me (0.116). **They are the same cut
+     counted on the same stream** (`jump` is |dbg|/dt > 8 mg/dL/min; a 5-min step of 40 is exactly 8), differing only in
+     steps whose dt is not 5 min — not one stream substituted for another. Confirmed by grep of their four scripts, each
+     filtering `on_cadence` and none touching `clean`. **The check that mattered: a conditional-size comparison against
+     a distribution truncated at exactly the threshold under discussion reads as an excess whatever the body does, and
+     neither party can see it from the inside.** Ask which stream produced a borrowed baseline, every time.
    - **A threshold borrowed from a convention cannot carry an exclusion.** ice was about to exclude meals containing a
      step above 20 mg/dL per 5 min, on my premise; on the field that is **24.2% of labelled meals carrying 31.5% of all
      labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
