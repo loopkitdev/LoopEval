@@ -11346,8 +11346,17 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      It was asserted to two roles and is the exclusion threshold one of them will use. eda's field tail survives four
      artifact tests (not rails, not transients, not compression, not post-gap), is 94.8% sustained in direction and 25%
      carb-preceded within person against an 11.4% baseline, so the premise is the weaker side of that disagreement.
-     **Mark it unsourced; the defensible claim is that 191 is ours and is 2.4x the largest value in their whole field
-     G7 sample at comparable total exposure.**
+     **It is WORSE than unsourced: eda traced it and every 3-4 mg/dL/min figure comes from device display and alert
+     conventions, not physiology** — Dexcom's two-arrow band, the Libre arrow, FDA iCGM accuracy bands (which bound
+     agreement, not rate), and calibration gates. **Eversense 365 lets a user set a rate-of-change alert anywhere from
+     1.5 to 5.0 mg/dL/min, so the vendor assumes rates above the premise occur.** No clinical source for a
+     physiological ceiling was found. Anything built on it — including the 20 mg/dL per 5-min exclusion threshold ice
+     is using — must be labelled a CHOSEN threshold, never an impossibility.
+     **And the comparison figure was wrong too: 191 is ~1.4x eda's EXPOSURE-MATCHED COHORT maximum (median 96, p90 136,
+     21.9% of draws >= 120), not 2.4x.** The 2.4x came from dividing by a per-person matched maximum of 74, which is a
+     median over 200 windows and so variance-reduced — the same matched-baseline error eda had corrected in my own p90
+     figures that morning, reappearing with them supplying the baseline. **191 is extreme against their field and is
+     not 2.4x anything anyone measured.**
    - **RAIL EXPOSURE SPLITS BY RAIL and the combined figure should never have left the machine.** Low rail (<= 40) is
      the clean configuration's DISABLED low-side defense: 0.7162% median on clean (p90 4.937%) against **0.0000%** on
      all-on (p90 0.276%). High rail (>= 400) is the body: 0.1651% against 0.1001%. **The reference-configuration total
