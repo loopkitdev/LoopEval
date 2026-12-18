@@ -4334,7 +4334,8 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Reading: the trend cue above 90 is not what keeps meal starts high at 90–140 after insulin-adding edits. Teacher-
     forced, it moved starts (275), but in closed loop the other cues (clock, glucose level, pending insulin, entries)
     carry the same starts, and removing the cue costs ranking. The model's extra "more" response sits in the meal path,
-    but not in this one input. Not adopted. Next on the training side: the staged body's low-only pull as a sweep 0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
+    but not in this one input. Not adopted. Next on the training side: the staged body's low-only pull as a sweep
+    0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
     runs_v32bt{0,1}…EL and runs_v32oc{0,1}…ELnms; scoring runs/2026-12-10-ice-behtrend/727.log.
 
 277. **Registered before running (2026-12-13): a pull toward the person's own level, below it only (the staged
