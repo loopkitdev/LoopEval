@@ -409,6 +409,13 @@ glucose, not the story of how it was measured. Therefore:
     dosing strategy and outcome together. It is a therapy comparison wearing a sensor label,
     and no amount of care inside it recovers an instrument effect. The within-person switchers
     are the only design here that separates the two, which is why they exist.
+    **The generalization is about the kind of sentence this was, not about sensors** (additive's,
+    2026-12-18): a stale *enabling clause* in a lessons file is more dangerous than a stale result.
+    A result gets re-derived when it matters; a clause saying a thing CAN be done gets acted on.
+    This one said the cohort could be split by family, was true in the 60-donor era, and sent me
+    to offer another role an instrument contrast that does not exist — so sweep the imperatives
+    and the "until you do X" clauses when the cohort changes, not only the magnitudes
+    ([[lesson 23]] applies to what a lesson tells you to do, not just to what it tells you).
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
