@@ -522,9 +522,28 @@ claims**, and only the second was checkable.
   on the same resamples where the slope's difference cleared zero — which is also the check that the paired test
   could have returned a difference and did not). So the sensitivity is **about 0.1 of slope per 25 % of body
   sensitivity**: an error large enough to carry +1.32 to 3 would have to be a factor of several, not a quarter,
-  and the intercept — the finding — is untouched. **Not yet on the held-out events**, where the base slope is
-  +1.32 rather than the calibration people's +0.91, so transporting −0.09 across the two populations is an
-  assumption; the same three arms plus a ×0.75 downward arm are running there.
+  and the intercept — the finding — is untouched.
+- **Measured on the held-out events themselves** (2026-12-17, the same 127 events and 97 people, only
+  `--patient-isf` differing; `runs/2026-12-14-replay-predboard/isf_arms_ho.sh`, `tirslope_paired_ho.log`). The
+  calibration figure would have understated it, so running these was not redundant:
+
+  | Simulated body's insulin sensitivity | Slope | Intercept | Paired difference in slope / in intercept |
+  |---|---|---|---|
+  | ×0.75 of calculated | +1.59 [+1.15, +2.06] | +1.81 | **+0.27** [+0.18, +0.38] / −0.08 [−0.18, +0.01] |
+  | calculated (yardstick, the default) | **+1.32** [+0.95, +1.70] | **+1.88** | — |
+  | ×1.25 of calculated | +1.17 [+0.84, +1.51] | +1.94 | **−0.15** [−0.20, −0.10] / +0.06 [+0.00, +0.11] |
+  | the person's own schedule | +1.11 [+0.81, +1.45] | +1.79 | **−0.21** [−0.33, −0.09] / −0.09 [−0.27, +0.07] |
+
+  **Monotone, sub-proportional, and about −0.17 of slope per +25 % of body sensitivity** — larger than the
+  calibration people's −0.09, so the dependence is a property of the population as well as of the body. Three
+  things follow. **The intercept is invariant**: 1.79 to 1.94 across a range of body sensitivity that moves the
+  slope by 0.4, every paired difference within ±0.1 of zero and every interval touching it, so the constant gain
+  is not an artifact of the sensitivity choice. **The sign of the conclusion is invariant**: every arm's slope is
+  above 1, so no body in this range makes replay *overstate* the size of a TIR change. **Whether the scaling is
+  distinguishable from right-sized is not invariant**: at the default and above, the interval contains 1; at
+  ×0.75 it excludes it (+1.15 at the low end), where replay would read as understating by about 1.6×. So "the
+  scaling is not refuted" is a statement about the yardstick body, and a reader moving the body down must expect
+  the scaling claim to change even though the intercept does not.
 - **The determinism claim holds for a fixed binary and a fixed export**, not unconditionally: the identity gate
   covers the engine's own reproducibility and not the export beneath it, and a refit of a shared input has broken
   a role's bit-reproduction once before. Any slope quoted against determinism in place of a reliability correction
