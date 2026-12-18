@@ -648,10 +648,10 @@ glucose, not the story of how it was measured. Therefore:
     glucose because you reach a high level by rising. The restoring force is the increment
     that LEAVES. Both curves cross zero near the same place, which is exactly why two years
     of captions saying "it slopes downward" sat above a panel sloping upward without anyone
-    noticing. Corrected (`style.restoring_force`), the force falls from about +7 mg/dL/hr at
-    a glucose of 50 to −2 above 300, **156 of 159 people** have a crossing inside their
-    observed range, and the set point runs 94–253 mg/dL (median **152**) with a five-fold
-    independent spread in stiffness — a far better result than the broken version, whose
+    noticing. Corrected (`style.restoring_force`), **156 of 159 people** have a
+    crossing inside their observed range, and the set point runs 94–253 mg/dL (median **152**)
+    with a five-fold independent spread in stiffness (median 14, range 3–44, in units of
+    10⁻³ per five minutes — 0.168 mg/dL/h per mg/dL at the median) — a far better result than the broken version, whose
     third panel put one person's set point at −60,000 mg/dL. **Condition the forward
     increment on the PREVIOUS reading**, not the one it starts from: sharing a reading puts
     its sensor error inside both terms and biases the slope toward zero. When the comparison is
@@ -660,6 +660,19 @@ glucose, not the story of how it was measured. Therefore:
     makes them comparable, not merely less biased, which is a reason to lag even where the bias
     would be harmless on one side alone. When a figure and
     its caption disagree about a SIGN, believe neither until you have recomputed it.
+    **The magnitudes this lesson used to quote — "+7 mg/dL/hr at a glucose of 50 to −2 above
+    300" — were never in the document and are not what the code gives** (corrected 2026-12-18
+    while handing the curve to ice). `claims.py` tier D is the authority and prints the set
+    point and the stiffness, not a force at a level; the lessons file had a paraphrase with
+    invented numbers sitting beside a correct document, which is [[lesson 23]] inside this file
+    rather than in the prose it warns about. **The measured curve is strongly non-linear**, so
+    a single stiffness is the wrong summary of it: median across the 159, in mg/dL per hour
+    against the lagged level, **+40 at 50, +26 at 70, +12 at 90, +6 at 110, +1.5 at 135, −3 at
+    165, −8 at 200, −14 at 240, −18 at 280, −21 at 350**. The local slope is **−0.70 below 90
+    against −0.05 above 280**, and fitting below 120 gives −0.58 against −0.09 above 180 — a
+    **6.7-fold** understatement at the low end from any single linear stiffness, which matters
+    to anyone building a set-point term whose magnitude comes from a pooled slope. Despiking is
+    not what makes the low end steep (raw +37 against cleaned +40 at 50).
 
     Three more of the same family, all found by looking at rendered PNGs beside the data:
     - **Figure 06's panel title said "falls steeply as glucose rises" while its lines rose.**
