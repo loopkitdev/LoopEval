@@ -234,20 +234,41 @@ less noise" a recoverable-column ordering could be read back onto the ceiling co
 it cannot be.
 
 **And the resolution floor is per pair, not per column — which corrects my own sentence above.** Measured
-by injection, the ceiling column's floors are **0.4** for daytime drift − unannounced rises, **0.7** for
-both of that group's other two pairs, and 0.2–0.3 for the lower group; the recoverable column's floors on
-its four tied pairs are 0.08 to 0.15. So "mutually unordered at the 0.5 floor" was right for neither the
-table nor, as it turns out, the pair.
+by injection **on the centred difference**, over all 45 pairs of the ten contexts, the ceiling column has
+eight tied pairs and their floors run 0.3 to 0.8:
 
-**That 0.4 reconciles two correct measurements that disagreed, and the disagreement is a third defect in
-the injection check.** I measured 0.5 and review measured 0.3 on the same pair from the same file, because
-**the floor depends on which arm the offset is injected into whenever the observed difference is not
-zero.** Here it is −0.083: injecting into daytime drift must first overcome that before it can separate
-(0 % at +0.3, 15 % at +0.4, 100 % at +0.5), while injecting into unannounced rises adds to a difference
-already pointing that way (96 % at +0.3). Both numbers are right for what each of us injected. **Centre the
-pair's difference before injecting** — removing the observed difference is what makes the null actually
-zero — and the floor is **0.4** symmetrically. State the grid, inject only against a null, and centre
-first; the third is the one that makes two people's floors comparable.
+| tied pair, ceiling column | observed | centred floor |
+|---|---|---|
+| daytime drift − disruption | +0.07 | 0.80 |
+| unannounced rises − disruption | +0.15 | 0.80 |
+| announced-meal halves | −0.01 | 0.60 |
+| lows − after a correction | +0.34 | 0.50 |
+| daytime drift − unannounced rises | −0.08 | 0.40 |
+| night drift − rebound | +0.08 | 0.40 |
+| night drift − lows | +0.21 | 0.40 |
+| rebound − lows | +0.13 | 0.30 |
+
+The recoverable column's four tied pairs run 0.08 to 0.15 against these. So "mutually unordered at the 0.5
+floor" was right for neither the table nor the pair, and **every figure I first published for this column
+was too low** — the silent zone is wider than advertised, not narrower.
+
+**Centring is what makes two people's floors comparable, and it is a third defect in the injection check.**
+Review and I measured 0.5 and 0.3 on the same pair from the same file, because **the floor depends on which
+arm the offset is injected into whenever the observed difference is not zero.** On the drift pair it is
+−0.083: injecting into daytime drift must first overcome that before it can separate (0 % at +0.3, 15 % at
++0.4, 100 % at +0.5), while injecting into unannounced rises adds to a difference already pointing that way
+(96 % at +0.3). Both numbers were right for what each of us injected, and both were **too low**, because the
+observed difference was doing part of the work the offset was supposed to do alone. **Centre the pair's
+difference before injecting** — that is what makes the null actually zero. So: inject only against a null,
+state the grid, and centre first.
+
+**State the enumeration beside the tied set, too** (review's point, and it is the floor-without-its-pair
+problem one level up). "Three tied pairs", "six" and "eight" are all true of this table and name different
+questions: adjacent pairs in the ranking, all pairs of the eight contexts that have a recoverable column,
+and all pairs of the ten that have a ceiling one. **Disruption and sensor have a ceiling value and no
+recoverable one**, which is the whole difference between an eight-context and a ten-context enumeration.
+Adjacent-only can miss a tie between non-adjacent contexts; all-pairs inflates the count by testing pairs
+nobody would order.
 
 **What frontier should take from all of it:** the rank-1 target and C48 are unaffected; sizing a candidate
 should use the recoverable column, where daytime drift and unannounced rises *are* ordered; and the
