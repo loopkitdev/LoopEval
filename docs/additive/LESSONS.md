@@ -11465,109 +11465,51 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
      convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
 
-842. **The twins' EGP runs ~3.27 mg/kg/min, above the 2.0-2.5 literature band — found by converting the disposal
-   budget into physical units, not by reviewing the component.** Same 40 `ao1000` people as L 841, median body weight
-   ~50 kg, VG 1.655 dL/kg: EGP 2,843 mg/dL/day = **3.27 mg/kg/min** (Hovorka F01 and UVA/Padova EGP0 put basal T1D EGP
-   at ~2.0-2.5); carb appearance ~206 g/day, inside the donors' entered range; TDD 43 U/day = 0.86 U/kg/day. **Gross
-   inflow is only ~20% above a textbook turnover**, so the inflow is not wild — but EGP specifically is 1.3-1.6x its
-   band, and `egp_share` 0.62 is already recorded as below ITS band, so the EGP arm is mis-set in two places at once.
-   - **CORRECTED AND SHARPENED the same evening, with each person's OWN bw and vg (median 67.2 kg, not the 50 kg of
-     one person I first read) and measured in the state comparable to a literature BASAL figure** — the
-     lowest-appearance decile of the 2 h rolling carb appearance, at euglycemia (BG 70-180), median 1,785 minutes per
-     person: **EGP 4.12 mg/kg/min (p10 2.95, p90 5.69), with 96% of people above 2.5.** Whole-record 3.31 (`ao1000`) /
-     3.50 (`cl1000`), p90 4.69 / 4.84, 85% above 2.5. **EGP is HIGHER when carbs are absent than over the record**,
-     which is the right qualitative behaviour (post-meal suppression) at roughly **1.7-2.4x the band**.
-     Carb appearance is never exactly zero — median **0.0%** of minutes at zero appearance even with `graze` disabled,
-     because 3 h absorption tails overlap continuously, so a true fasting window does not exist on this bed and the
-     lowest-appearance decile is the closest comparable state.
-   - **Possible lead on the TDD bias, which L 605 recorded as reached by no body parameter**: EGP is on the
-     gross-inflow side of everything, so a level this far above band inflates the insulin requirement directly. The
-     closed-directions list covers `egp_share` and `egp_low_fade` but NOT the EGP LEVEL. Untested as of 2026-12-18.
-   - **Context: ice measured the labeller recovering 0.32 of gross on these arms, i.e. an implied sensitivity 3.11x
-     the population rule** (688/TDD^0.74). Reproduced independently from the mass balance: implied 134.6 mg/dL per U
-     (p10 71.6, p90 203.9) against the rule's 42.6, **ratio 2.95**.
-   - **Most of that ratio is DEFINITIONAL, not a plant defect.** A mass-balance "mg/dL of inflow offset per unit
-     delivered" and a clinical ISF "acute BG drop per unit of correction" are different quantities, the first
-     systematically larger, because the acute drop is measured against ongoing EGP and appearance that partly refill
-     what the unit removed. Textbook case (70 kg, EGP 2.4 mg/kg/min, 150 g carbs/day, TDD 45 U, VG 1.6 dL/kg):
-     mass-balance coefficient **~78 mg/dL per U** against the rule's 40.7 — **a ratio of ~1.9 with nothing wrong**.
-     Our 2.95 leaves ~**1.55x** to explain, which is the EGP excess. [Back-of-envelope, one assumed weight/volume/EGP —
-     check before building on the split.]
-   - **So a field body obeying mass balance would show the same definitional factor**; a generator whose plant uses the
-     population rule agrees with it by construction, which is the unusual side, not ours.
-   - **Do NOT bring the arms onto the population curve by moving sensitivity**: that is fitting a body parameter to a
-     population regression, and it would break the per-donor yardstick that is the body's only evidence for
-     sensitivity. Moving EGP back inside its band is legitimate on its own evidence but buys only the 1.55x.
-   - **TDD-versus-sensitivity is a FREE consequence here, not a target**: sensitivity is fitted per donor from the
-     donor's own glucose response, basal need from the delivered shape, EGP from the tracer arm, each on its own
-     evidence, and TDD is an OUTCOME of the closed loop. Nothing ties the pair to a population curve.
+842. **The twins' realized EGP averages 1.346x its own `egp_b` at every hour of the day — observation standing, CAUSE
+   UNKNOWN after three candidates were eliminated.** (Lessons 843 and 844 are folded in here; the evening produced four
+   successive positions on one question and two of them were wrong.) Measured 2026-12-18 on 112 `ao1000` people plus a
+   4-person `--enable state_log` run (`runs/2026-12-18-additive-labeller/egpdiag`), every constant read per person.
 
-843. **L 842's 4.12 was partly a DAWN SELECTION, and the real defect is not the EGP level but the profile multiplying
-   it: `egp_b` is exactly its evidenced prior and the realized EGP sits ~1.35x it at EVERY hour.** Conditioning on the
-   lowest-appearance decile to get a "basal-comparable" state selects the morning: **67% of those minutes fall in
-   04:00-12:00**, where the hourly ratio peaks. Corrected by computing EGP / own `egp_b` by clock hour, 112 people:
+   | | |
+   |---|---|
+   | EGP / own `egp_b`, 24 h unweighted mean | **1.353** (record-weighted 1.346 — they agree, so not a composition artifact) |
+   | hourly range | 1.084 at 01h to **1.573** at 08h — above 1 at every hour |
+   | realized EGP | **3.41 mg/kg/min** against a 1.75-2.4 literature basal band (Hovorka F01, UVA/Padova EGP0) |
+   | share of minutes with EGP above its own basal | **79%** (p10 50%, p90 97%) |
 
-   | hours | EGP / `egp_b` | share of lowest-appearance-decile minutes |
-   |---|---|---|
-   | 00-02 | 1.084 | 0.7% |
-   | 04-06 | 1.253 | 11.1% |
-   | 06-08 | 1.467 | 27.7% |
-   | 08-10 | **1.570** | 28.4% |
-   | 12-14 | 1.456 | 7.2% |
-   | 16-18 | 1.252 | 0.8% |
-   | 22-24 | 1.277 | 1.1% |
+   **Candidates eliminated, each by measurement:**
+   - **The level.** `egp_b` is median **2.520** (p10 2.034, p90 2.884) against its evidenced prior N(2.5, 0.33). The
+     parameter sits exactly where its evidence puts it. **Do not touch `egp_b`.**
+   - **The profile.** `egp_mult` mean **0.9963 / 0.9987 / 0.9970 / 1.0093** — normalized to mean 1 as `templates.py`
+     builds it (`prof / prof.mean()`), with B2 dawn correctly gated off when a donor profile exists (`world.py:193`).
+   - **Both additive terms.** `haaf_a9` is **not** a counter-regulation magnitude but the HAAF ATTENUATION factor, in
+     [0.655, 1.0] where 1 means no blunting — counter-regulation fires essentially never here. `ex_intensity` has an
+     exponential decay floor (min ~1e-36), is a flat per-person PLATEAU at 0.026-0.077 for 57-71% of minutes, and
+     reaches C4's >= 8 MET gate only in its p99 tail (0.22-0.39).
 
-   **24 h unweighted mean 1.353, record-weighted 1.346** — they agree, so the whole-record figure is not a composition
-   artifact, and the ratio never falls below **1.08** (01h) or above **1.573** (08h).
-   - **`egp_b` median 2.520, p10 2.034, p90 2.884 — exactly its evidenced prior N(2.5, 0.33). The PARAMETER is right.**
-     Realized EGP is 2.52 x 1.353 = **3.41 mg/kg/min**, which is 1.42x UVA/Padova's EGP0 2.4 and 1.7-1.9x Hovorka's
-     1.75-2.0. So the component is outside the band while its own constant is inside it.
-   - **The cause cannot be the suppression term.** `EGP = EGP_b.c(t).clip(1 - sE.X_E, 0, 1+sE)` with `se` median
-     **0.215**, so that factor can contribute at most **1.215x**. A mean of 1.353 and an 08h value of 1.573 exceed the
-     ceiling, so **`c(t)` must average above 1** — i.e. the basal-need / circadian profile multiplying EGP (B1b "the
-     donor's quiet-hour DELIVERED insulin shape (mean 1, full weight)", plus B2 dawn) is NOT mean-1 as applied.
-     **A normalization, not a parameter value** — which is why reviewing the component's constants would never find it.
-   - **EGP exceeds its own basal 79% of the time** (p10 50%, p90 97%). In a closed-loop person it should be suppressed
-     BELOW basal most of the time, since insulin is above basal whenever the loop is correcting.
-   - **Effect on L 842's closure with ice's factor**: their residual was 1.68x (16 people) / 1.59x (40 people) and I
-     reported an EGP excess of 1.72x. The honest figure is **1.35x over the parameter, 1.42x over the band**, so the
-     decomposition no longer closes to within 2% — 1.85 x 1.42 = 2.63 against a measured 2.95-3.11. **A gap of
-     1.12-1.18x remains unaccounted.** Do not quote the closure as exact.
-   - **The method lesson**: a state chosen to be "comparable to the literature definition" is itself a cut, and needs
-     the same scrutiny as any other. I conditioned on low carb appearance to approximate fasting and got the dawn window;
-     printing the hour profile beside it would have shown that in one query, and the unconditioned 24 h mean was
-     available the whole time.
+   **What is left, and it may not be a defect at all: EGP above basal is BY DESIGN when plasma insulin is below the
+   body's basal reference `ib`**, and the four people line up — share of minutes below `ib` 5% / 10% / 33% / 37%
+   against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014, the one almost never below `ib` correctly suppressed BELOW
+   basal. With each person's own ceiling `1 + se` (median 0.276, p90 0.550, max 1.081 — the ceiling spans 1.14-2.08),
+   59 of 112 still exceed it, so some additive contribution remains unaccounted. **Next step before any edit: separate
+   the designed below-basal rise from the rest.** Board TIDEPOOL-351.
 
-844. **L 843's "profile normalization" diagnosis is WRONG, and so was L 842's "level too high": `egp_mult` is mean-1
-   and the EGP machinery may not be defective at all.** Measured with `--enable state_log` on 4 people (run dir
-   `runs/2026-12-18-additive-labeller/egpdiag`), reading `egp_mult` directly instead of inferring it from a ceiling:
-   - **`egp_mult` mean 0.9963 / 0.9987 / 0.9970 / 1.0093 — the profile IS normalized to mean 1**, as `templates.py`
-     builds it (`prof / prof.mean()`), and B2 dawn is correctly gated off when a donor profile exists
-     (`world.py:193`). The whole excess sits in the suppression factor, not the profile.
-   - **`se` is median 0.276 across 112 people (p10 0.142, p90 0.550, max 1.081), NOT the 0.215 I quoted.** That 0.215
-     was v01000's value, read from one `person.pkl`. **Third time in one day I generalized a single person's
-     parameter** (after body weight 50 vs 67.2 kg, and `body.sg`). The per-person ceiling `1 + se` therefore spans
-     1.14-2.08, and my "the term demonstrably cannot carry 1.35x" argument was built on the wrong constant.
-   - **With each person's own ceiling, 59 of 112 (59%) still exceed it** (ratio/cap median 1.043, p90 1.378, max
-     1.701), so an ADDITIVE term beyond the clipped suppression does contribute. A9 counter-regulation and C4's
-     exercise EGP surge (`ex_egp_surge` 28 mg/kg/min) were the candidates — **BOTH NOW REMOVED, by printing the
-     DISTRIBUTIONS instead of the share above a threshold** (ice's suggestion):
-     - **`haaf_a9` is not a counter-regulation magnitude at all — it is the HAAF ATTENUATION factor `h`, in
-       [0.655, 1.0], where 1 means no blunting.** So "> 0.01 on 100% of minutes" is trivially true and says nothing;
-       read as an EGP boost it inverts the meaning. Counter-regulation fires essentially never on these people; the
-       column measures how blunted the response WOULD be (v01002 0.655-0.956 after repeated lows, the rest near 1).
-     - **`ex_intensity` has a decay floor that never reaches zero** (min ~1e-36: an exponential filter), so `> 0`
-       selects every minute. At `> 0.01` it is 57-71%, and the median is a flat per-person PLATEAU (p50 = p75 = p90 at
-       0.0449 / 0.0353 / 0.0771 / 0.0263) with real sessions only in the p99 tail (0.22-0.39). C4's surge is gated at
-       >= 8 METs, far above the plateau, so exercise contributes nothing to the EGP excess either.
-     **So both additive candidates are gone and the over-ceiling 59% is unexplained.** The general trap, and it is
-     AGENTS.md check 3 from a new direction: **a threshold of `> 0` on a column with a decay floor silently selects
-     EVERYTHING**, and a flag true everywhere cannot distinguish anything — print the distribution, never the share
-     above zero. Same shape as this bed having no true fasting window.
-   - **EGP above basal is BY DESIGN when plasma insulin is below the body's basal reference `ib`**, and the four
-     people line up with that: share of minutes below `ib` 5% / 10% / 33% / 37% against EGP/`egp_b` of 0.903 / 1.504 /
-     1.376 / 2.014. The one person who is almost never below `ib` is correctly suppressed BELOW basal.
-   - **So what stands from L 842-844 is one observation and no diagnosis**: realized EGP averages 1.346x its own
-     `egp_b` over the record, at every hour (1.08-1.57), and 3.41 mg/kg/min against a 1.75-2.4 literature basal band.
-     Whether that is a defect depends on how much of it is the designed below-basal rise, which is not yet separated.
-     **Two published causes retracted; do not act on either.**
+   **Retracted, with what each cost:**
+   - *"The EGP level is 1.7x its band."* Published and sent to ice, who recomputed a factor decomposition on it. The
+     4.12 mg/kg/min behind it was partly a **dawn selection** — 67% of the lowest-appearance-decile minutes fall in
+     04:00-12:00. **A state chosen to be comparable to a literature definition is itself a cut**; print the hour
+     profile beside any such figure. The unconditioned 24 h mean was on disk the whole time.
+   - *"The profile normalization is wrong."* Published, and ice quoted it. The argument rested on `se` = 0.215, which
+     was **one person's value** — the third single-`person.pkl` generalization that day (after body weight 50 vs
+     67.2 kg and `body.sg`), and the second of the three to reach another role in a message. **The cohort read is the
+     same query with the subscript removed.**
+   - *A closure with ice's factor to within 2%.* Both sides' point estimates; one moved 20% and the agreement was
+     coincidence. The residual (2.08-2.19) sits inside their own 729-combination p10-p90 of 1.52-2.24, **so nothing
+     requires explaining — and by the same token nothing was confirmed.**
+
+   **Two traps generalize past this bed, both instances of AGENTS.md check 3 from entry points its examples do not
+   cover — a condition that selects EVERYTHING rather than something:** a `> 0` threshold on a column with a decay
+   floor (never exactly zero), and a named state that does not occur (no true fasting window exists here — carb
+   appearance is at exactly zero for a median **0.0%** of minutes, 3 h tails overlapping even with grazing disabled).
+   Both read as ordinary conditioning and both fail silently. **Print the distribution, never the share above a
+   threshold** — and a column whose name and sign both point the wrong way, like `haaf_a9`, is visible only that way.
