@@ -1381,3 +1381,32 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       +3.7%). So a kurtosis comparison between two streams is a comparison of a few hundred events per side,
       not of a distributional shape — the same conditioning as a threshold statistic, carried implicitly.
       Say what the events in each tail are, or do not quote the ratio.
+
+71. **There is no sourced physiological ceiling on how fast glucose moves, and the figure everyone reaches
+    for is a trend-arrow display boundary** (2026-12-18, searched when additive's premise became a threshold
+    in ice's labeller). The recalled rule is "3–4 mg/dL/min", i.e. 15–20 mg/dL per 5-minute step. What the
+    literature actually offers:
+    - **Trend arrows are the origin**: the Dexcom two-arrow rise corresponds to under 3 mg/dL/min and the
+      Libre down-arrow to over 2, both computed from the previous 15 minutes. Display categories.
+    - **The FDA iCGM criteria are accuracy bands, not limits** — no more than 1% of readings may indicate a
+      rise above +1 mg/dL/min when the reference is falling faster than −2, and the reverse ([21 CFR
+      862.1355](https://www.law.cornell.edu/cfr/text/21/862.1355)). They constrain the instrument, not the body.
+    - **Vendor alert ranges run above the supposed ceiling**: the Eversense 365 offers a rate-of-change alert
+      anywhere from **1.5 to 5.0 mg/dL/min**. Nobody ships an alert for a rate that cannot occur.
+    - No clinical source for a physiological maximum turned up at all. additive withdrew the premise as
+      unsourced once asked for one.
+
+    **The data settles it more cheaply than the literature does.** A step of 20 mg/dL per 5 min is 4 mg/dL/min —
+    exactly the two-arrow boundary — and ice measures **4.08 such steps per person-day at the median** (p10 1.13,
+    p90 8.38), with my own field Dexcom G7 at **8.081 steps ≥20 per person-day** (p10 3.942). An event occurring
+    four to eight times a day in essentially every donor of two independent samples is not an impossibility.
+    **So a bound anywhere near 15–20 mg/dL per 5 min cannot be asserted, and anything built on one is excluding
+    ordinary data.** Whether some higher figure is a real kinetic ceiling is open; this says only that the
+    familiar one is a convention.
+    - **The shape to recognise, which is [[lesson 33]]'s stale enabling clause in a new place**: a number with
+      no source travelled through three roles in an afternoon and arrived as a threshold in a component, because
+      it sounds like physiology and nobody is expected to cite a physical constant. **Ask for the source of a
+      bound the first time it is used as one** — the tell is that it is quoted without a citation by people who
+      would cite anything else.
+    - What my own tail is remains unresolved and this does not resolve it ([[lesson 70]]): it removes the
+      argument that those events *must* be artifact, which is not the same as showing they are real.
