@@ -1295,3 +1295,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - The safe forms of the same column: a **per-person median** carries none of this, and a contrast on
       something independent of both terms (an outcome, a case/control flag) is fine. It is the banding that
       is unsafe, not the quantity — checked across every consumer of `estimate_ratio` rather than assumed.
+    - **A fourth version, in my own hand, inside an hour of writing this lesson.** Testing additive's claim
+      that large meals empty at a rate ceiling, I binned the appearance *rate* on the labelled size — but
+      `size_g` is the integral of the pulse and `dur_h` is its support, so that bins on height × width and
+      reports height. The non-circular axis is the entered grams, which is not derived from the appearance
+      series at all. **Writing the clause did not stop me committing the thing it describes; applying it to
+      my own next measurement did**, which is the only mechanism that worked on any of the five versions of
+      this artifact found on 2026-12-18 — four of them by whoever wrote them, none by a screen.
+    - **A fifth shape, additive's, which this lesson does not cover and a reader will meet**: a check whose
+      *null value is not zero*. A gate on the median **absolute** paired change in a minute-valued statistic
+      passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
+      effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
+      Report the **signed** median with a sign test beside it, never an absolute threshold.
