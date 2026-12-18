@@ -444,3 +444,36 @@ no-edit reference's dependence on the deviation is measured on days with no edit
 the deviation is not a cosmetic refinement of the match: it removes about 1.3 points from the
 reference's mean change and takes one tool's intercept below significance. Whether to adopt it as the
 scoreboard reference is the user's decision, and it now has a measured consequence attached.
+
+## The leakage-free version: the selection is real and smaller than the first estimate
+
+The own level computed from data **strictly before** the window pair — every day earlier than
+`day−13`, needing at least 14 days of readings, so nothing after the edit can reach it. Computable
+for 107 of the 127 edit events and 2,537 of the 3,000 no-edit pseudo-events; the 107 carry a
+reference mean of +2.84 against the full 127's +2.76, so the subset is not doing the work.
+
+| | own level from outside the span (post-edit data included) | own level from before the span only |
+|---|---|---|
+| pre-window deviation at the edits | −2.06 [−3.20, −0.94] | **−1.59 [−2.79, −0.40]** |
+| at no-edit pseudo-events | +0.48 [+0.20, +0.77] | **+0.31 [−0.07, +0.70]** |
+| no-edit reference at deviation in [−5, −1) | +2.28 [+1.69, +2.86] | +1.53 [+0.91, +2.13] |
+| in [−10, −3) | +3.53 [+2.85, +4.18] | +2.95 [+2.24, +3.68] |
+| in [−1, +3) | −0.29 [−0.72, +0.13] | −0.24 [−0.73, +0.25] |
+| **no-edit days reweighted to the edits' deviation** | **+1.445** | **+1.095** |
+| observed at the edits | +2.758 | +2.842 |
+| **edit-attributable remainder** | **+1.31** | **+1.75** |
+
+**So part of the first estimate was manufactured by the leak, and most of it was not.** Removing the
+post-edit data takes the selection component from 1.45 to 1.10 and the remainder from 1.31 to 1.75.
+The honest statement is a bracket: **selection 1.1 to 1.45 points, edit effect 1.3 to 1.75 points**,
+of a reference mean of 2.8. The deviation gap between edit days and no-edit days survives at 1.9
+points with no post-edit data in it at all, so **people editing while below their own level is not an
+artifact of the measurement**; and the no-edit reference's dependence on that deviation survives at
+every band, measured on days with no edit.
+
+What this does to the intercept is bounded rather than settled: the `--dev` refit above (intercept
++0.89 [−0.06, +1.83] for replay) used the leaking column and is therefore the *most* pessimistic
+reading available. A deviation-matched reference built on the before-only level would sit between it
+and the base fit, so replay's intercept is somewhere between "not clear of zero" and +1.88 — which is
+why the decomposition should be quoted as a bracket until that run exists, and why the `--dev`
+adoption question should go to the user with the before-only column in it rather than the current one.
