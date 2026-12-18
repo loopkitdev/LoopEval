@@ -144,10 +144,10 @@ episodes). Read any run's configuration from its own `cohort.json`, never from p
   (spread = sigma / sqrt(2 lam), L 678), so a force cut buys response with dispersion.
 - **TDD** +3.4 U/day (+1.4 to 1.7 paired, L 598), the only robust outcome bias; no body parameter reaches it (L 605).
 - **Per-person level compression** ~0.72 (held-out, L 752); every level mechanism tried buys level with t70 (L 754–758).
-- **Short-scale motion: the BULK is ~20% too smooth, the EXTREMES are the body.** True glucose ~19% too smooth by day
-  at 5–15 min (a constant sensor term excluded, two unresolved — L 648, not "sensor exonerated"), bulk 20% smoother
-  than field G7 sensor-matched; but true glucose hits 191 mg/dL per 5-min step and the sampled >=40 rate IS the true
-  rate (0.152 against 0.143), so nothing conditioned on the tail is a sensor statement (L 837-9). Fall 0.74 (L 703).
+- **Short-scale motion: the BULK is ~20% too smooth; fast moves are no more FREQUENT than the field's but go FURTHER,
+  and they are the body.** ~19% too smooth by day at 5–15 min (a constant sensor term excluded, two unresolved — L 648,
+  not "sensor exonerated"); our fast-step rates sit at or below the field's at every threshold, but conditional size runs
+  1.6–2.4x in every TIR band, and the sampled >=40 rate IS the true rate (L 837-9). Fall 0.74 (L 703).
 - **Meal tail** short (`meal_d3h` ~33 against 38); only `ge_order` 3 closes it, at a TIR and guard cost (L 617, 696).
 - **Night lows** too spread across people (L 684, 685); **6–8 MET band** shallow, needs data we lack (L 631, 688).
 - **Per-edit ranking** is the worst of three tools (L 824, 825). **Absolute t<54** is soft: rank on deltas.
