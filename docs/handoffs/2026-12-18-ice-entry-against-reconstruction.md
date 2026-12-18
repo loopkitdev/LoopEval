@@ -156,3 +156,33 @@ somebody ate, and so cannot be checked against one.
 additive's forward simulator, where the grams fed are written down, separates readings 2 and 3: it
 measures the reconstruction's error against a truth with no composition in it, so whatever error
 remains is the method's. ice has agreed to raise it as a card across the three roles.
+
+## Addendum: phase merging is not what produces the size gradient
+
+The labeller folds a later absorption phase into its host meal, which recovers part of a large meal's tail
+and so is size-dependent in the opposite direction from the gradient above (ice, 2026-12-18). That makes it
+a candidate for producing or masking the 2.084 → 0.509 band gradient, and it is testable on the field data
+without the synthetic run, because **`phases` says whether merging operated at all**: 138,529 of the
+158,302 announced meals are single-phase, where there is nothing to merge.
+
+| band (g-eq) | all meals | single-phase only | merged only |
+|---|---|---|---|
+| 0 – 15 | 2.084 | 2.084 | — |
+| 15 – 30 | 1.336 | 1.341 | 1.011 |
+| 30 – 50 | 0.837 | 0.849 | 0.771 |
+| 50 – 80 | 0.629 | 0.641 | 0.595 |
+| 80+ | 0.509 | 0.534 | 0.459 |
+| log-log slope of entry on reconstruction | +0.278 | **+0.286** | +0.405 |
+
+**The gradient is intact where merging cannot operate** — 2.084 down to 0.534, slope +0.286 against the
+pooled +0.278 — on 468 donors, the same donor count as the pooled table. So merging neither produces the
+gradient nor masks one: if it were doing either, the stratum it cannot touch would differ, and it does not.
+(The merged stratum's steeper slope is a size-restricted subset — merging requires a second above-floor run,
+so there are no merged meals in the smallest band at all, and 530 in the next. Its slope is not comparable
+to the others and is listed only to show where those meals sit.)
+
+**What this does not rule out is the rest of the exclusion.** Merging is only the *recovery* term. The
+floor subtraction and the tail that never re-crosses the floor are present in single-phase meals exactly as
+they are in merged ones, so they remain live candidates and still need the per-parcel appearance from
+TIDEPOOL-346 to size. What has gone is the possibility that a flat synthetic result would be two
+size-dependent effects cancelling: on the field data, the recovery term is not moving this gradient.
