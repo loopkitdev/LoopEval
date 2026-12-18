@@ -11332,9 +11332,12 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      maximum answers anything. **The per-person quantile at matched
      exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
 
-839. **THE BODY MOVES TOO FAST AND TOO FAR: our twins' TRUE glucose reaches 191 mg/dL in a 5-minute step and sits
-   above 400 for up to a third of one person's record — and the "sensor tail" chased all day was this, not the sensor
-   model.** Found 2026-12-18 by printing the true glucose beside the reported value for four on-cadence large
+839. **CORRECTED the same evening — the frequency half is WRONG. What stands: when our bodies move fast they go
+   FURTHER than the field's do, at a comparable or LOWER rate of moving fast at all; and the "sensor tail" chased all
+   day was the body, not the sensor model.** Our TRUE rates per person-day are **1.714 at >= 20, 0.500 at >= 30, 0.143
+   at >= 40**, which is well below ice's 125 cleaned G7 donors at >= 20 and >= 30 and essentially EQUAL at >= 40 (their
+   0.134, eda's 0.214). The original headline, "the body moves too fast and too far", was asserted from our own
+   extremes without ever putting our rate beside the field's at the same thresholds.** Found 2026-12-18 by printing the true glucose beside the reported value for four on-cadence large
    increments, after an afternoon of inferring from stream statistics with the sensor parameter file open.
    - **The decisive number: our sampled >= 40 mg/dL increment rate is 0.152 per person-day and our TRUE rate is 0.143
      — about 94% of the extreme tail is the body and almost none is the sensor.** It could not have been the sensor:
@@ -11382,5 +11385,16 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Use the `ao` arms when a rail-free stream is wanted**: four draws, 448 people, low rail 0.0000% median with 58%
      of people at exactly zero, same templates and draws as `cl`. Better than excluding railed windows, which selects
      against the people whose lows are deepest.
-   - **What is still open and is MINE**: why the body produces 40-191 mg/dL 5-minute steps at all, and whether the
-     high-rail excess in the two low-TIR bands (1.9x and 1.8x) has the same cause. Not fixed as of 2026-12-18.
+   - **The high-TIR comparison agrees once the statistic survives exposure**: share of people who EVER exceed 400 is
+     **22-23% in our >80-TIR band against ice's 21.9%** on 129-day records. The mechanism fires in the right people at
+     the right rate. ice's apparent 0.036% gap was their COMBINED rail meeting our split figure — their >80 high-rail
+     median is 0.000% too. **Both sides exported a combined rail number on the same evening and the gap was the two
+     conventions meeting, not the two bodies.**
+   - **What is still open and is MINE**: why fast moves, when they happen, go further than the field's — conditional
+     p90 excess +23 / +29 against a replicated +13 / +14, band-robust at 1.6-2.4x in every TIR band, single maximum
+     ~1.4x the field's exposure-matched cohort maximum. NOT a frequency defect. Not fixed as of 2026-12-18.
+   - **A threshold borrowed from a convention cannot carry an exclusion.** ice was about to exclude meals containing a
+     step above 20 mg/dL per 5 min, on my premise; on the field that is **24.2% of labelled meals carrying 31.5% of all
+     labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
+     own signal. Recommended dropping it and keeping the RAIL exclusion, which has a measured cause and depends on no
+     premise of mine.
