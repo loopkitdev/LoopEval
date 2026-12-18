@@ -6350,3 +6350,53 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     bins, which needs all four cells of the 2x2 and is not computable from three. A positive result earns only "in
     this model, the energy ceiling is what holds large meals flat" - a fact about the construction, which is what
     matters here because the construction is what the arms hand the labeller.
+
+    **AMENDED the same day, and the amendment is to my own wording, not additive's.** They ran the 2x2
+    (`meal_k` 1.0/2.0 x ceiling default/raised to 100, 112 people, 8,691 paired meals, plan identity 112 of 112 and
+    knob arrival 112 of 112 in both contrasts). The registered difference of differences came out at
+    **-15 to -24 min across every bin above 100 g**: with the ceiling at its default the knob does nothing there,
+    with it removed the same knob moves t50 by about -16 min. So the ceiling is the governor **in that model**, as
+    registered.
+
+    **But the guard I asked for - that the never-ceiling-bound small bins show an unchanged knob response - failed,
+    and the failure is the better result.** The absorbed share of the knob rises monotonically: **14% at 0-19 g, 43%
+    at 20-39, 53% at 40-59, 68% at 60-79, 94% at 80-99**, total above 100. The ceiling binds from about **20 g** up
+    and 100 g is only where cancellation completes, so **"ceiling-bound above 100 g" was a threshold reading of a
+    gradient** - my phrasing, and wrong. The levels say it more cleanly than the contrast does: with the ceiling
+    raised, t50 is **flat across every size** (35 min at `meal_k` 1.0, 24 at 2.0) against the default arm's 31 min at
+    0-19 g rising to 141 at 100-119 and 235-284 at the top. **The entire size-dependence of emptying time in that
+    model is the energy ceiling**, and without it the knob is a uniform time-rescaling. A statement about levels,
+    falsifiable by one non-flat bin, which is why it should lead.
+
+    **Two consequences for this role.** The raised-ceiling arm is an **identification arm, not a calibration arm** -
+    a gut that empties 200 g as fast as 20 g is not a body, and `size_mgdl` measured against its appearance is
+    measured against a stomach nobody has. And the absorption-sensitivity measurement is **thinner than registered**:
+    the amended signed-median gate admits 0-19 through 60-79 g at `meal_k` 2.0 and excludes 80 g up, so the
+    sensitivity is measurable over **four bins**, over a span where the knob's own achieved effect is size-dependent
+    (-14 to -5.5 min) - enough to ask whether it is one number, not enough to extrapolate above 80 g.
+
+321. **Don't model a quantity you can compute (2026-12-18).** eda proposed regressing my labeller's local floor on
+    per-person increment SD and excess kurtosis across the field cohort, then evaluating it at additive's arms'
+    values (0.80x and 2.01x the field's) to predict whether `size_mgdl` is under- or over-stated there - because a
+    25th percentile of smoothed ICE responds to a narrower bulk and to heavier tails in opposite directions. They
+    declined to re-implement the floor themselves, correctly, since a second implementation is a second definition
+    (their Hurst exponent fitted over two lag ranges in two files, each value individually correct).
+
+    They then found three defects in their own design before I spent anything: a pooled slope carries sensor-family
+    structure that a G7-matched offset does not (field G7 increment SD 7.67 against Libre 5.21, a 47% gap); the
+    arms' **kurtosis sits 48% above the field G7 p90** (4.90 against a p10-p90 of 1.72-3.30), so the fit would be
+    evaluated where it has no data; and within G7 the two predictors are anticorrelated at **-0.805** (VIF 2.85),
+    so at n 50 their coefficients cannot be separated - which was the question.
+
+    **All three disappear because the floor does not need predicting. The calibration job computes ICE on additive's
+    arms and runs the labeller over it, so `floor_mgdl` comes out per meal, on one definition, from one
+    implementation.** The bias is then read by subtraction against the field donors' values. More than that, the
+    framing was wrong end-on: whether `size_mgdl` is under- or over-stated **is the measurement** (`size_mgdl`
+    against `app_runs`, with `floor_mgdl` as an accounted term beside it), not a correction to apply before it.
+
+    **What survives is a limit on generalization, not a correction.** Their stream is ~20% smoother in ordinary
+    increments and carries twice the excess tail, on a statistic the field never reaches - so the labeller error
+    measured on those arms is measured on a stream that is not the field's. Beside the result, stated; and their
+    floor/size range does not transfer either, since those bodies have no sensor noise and no dose-model error.
+    eda's own caveat rides along: the comparison is G7-against-G7, which is sensor-matched only as far as roughness
+    is sensor-dominated, and family is pump-confounded (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87).
