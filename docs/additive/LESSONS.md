@@ -11436,3 +11436,31 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      91% of the record and every per-term number would have been computable and meaningless.
    - **Say this to any role given an arm**, and offer a flat per-person CSV of delivery and bolus events rather than
      letting them reach into the pickle.
+
+841. **The twins' disposal budget: glucose effectiveness removes ~3.6% of gross glucose inflow and renal loss ~0.1%
+   — insulin-mediated disposal is essentially all of it.** Measured 2026-12-18 on 40 `ao1000` people, post-burn-in,
+   integrated over 336 h, every constant read LIVE per person (`body.sg` 0.0018-0.0094 /min, median 0.0043, against the
+   0.0045 prior with lognormal sigma 0.5; `body.gb`, `body.rcl` 0.0005, `body.rthr`) — never the dataclass defaults.
+
+   | term (mg/dL integrated over the window) | median | p10 | p90 |
+   |---|---|---|---|
+   | carb appearance | 31,706 | 22,489 | 49,725 |
+   | EGP | 36,248 | 28,708 | 45,354 |
+   | glucose-effectiveness disposal (G > Gb) | 2,581 | 1,174 | 5,430 |
+   | SG restoring flux (G < Gb) | 542 | 268 | 1,506 |
+   | renal loss | 94 | 8 | 334 |
+
+   Shares of gross inflow: glucose effectiveness **0.036** (p10 0.015, p90 0.077), renal 0.0011, **total 0.038**.
+   - **This kills "the shortfall is the net-versus-gross identity" as an explanation for a ~3x ICE recovery deficit.**
+     ice measured `sum(ICE)` / (carbs + EGP) = 0.316 on these arms and attributed it to the disposal ICE does not
+     model; the omitted terms are two orders too small to carry it, at any parameterization. Over 336 h the velocity
+     integrates to nothing (dBG 11.3 / 53.9 / 7.0 on three people), so `sum(ICE)` is almost all ISF x insulin absorbed,
+     and the body's insulin disposal must be ~0.96 of gross for the trace to be flat. **A 3x deficit is therefore in the
+     ISF or insulin series the consumer applied, not in our physiology.**
+   - **Consequence, opposite to what was published**: if it is the ISF convention it is NOT plant-specific, so the
+     recovery fraction would transfer to the field rather than being ours. The body's ISF and the controller's are
+     decoupled by construction (data-fitted body, configured settings), and 3x is well inside that.
+   - **Honest limit**: the full mass balance does NOT close here — a naive `si * absorbed` product comes to 0.1-0.5% of
+     gross, so that term's units are wrong and the insulin side cannot be itemized from `truth` alone. **The two terms
+     above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
+     convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
