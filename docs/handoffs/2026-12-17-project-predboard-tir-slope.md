@@ -598,3 +598,46 @@ settings history whether or not any tool predicted it. What is true and worth st
 thing: no arm scored this donor in the first place. (It does sit in the 478-donor clean-share pool,
 where dropping it moves the pool mean by 0.012 — measured in
 `2026-12-18-ice-clean-share-is-not-outcome-neutral.md`.)
+
+## The 5-day CGM floor: not neutral, not established, and one level below the real selection
+
+project asked whether the reference's coverage floor — the 16 of 730 asked events dropped for fewer
+than 5 days of CGM in a window — removes events that sit closer to the person's other edits than the
+ones it keeps, on the reasoning that a quality floor on a pre-period acts as a cut on time-to-event.
+Two things came back, and the second is larger than the question.
+
+**The event definition already requires 14 clear days on each side, so short-interval edits are not in
+the asked list at all.** Every row of `events_e.csv` and `events_pilot.csv` carries `clear_before` and
+`clear_after` — days free of any other settings change — and both have a **minimum of exactly 14.0 and
+no value below it**, against a median of 37 and 41. The interval between a person's consecutive asked
+events has the same floor: minimum 14.0 days over the 197 consecutive pairs, median 32. So the
+selection on time-to-event is in the **event definition**, not in the CGM floor, and it is not small:
+an edit made a week after the previous one cannot be an event here, whatever its CGM coverage. This is
+by construction — the window pair is `[day−13, day+14)`, so a nearer edit would sit inside the window —
+but by construction is not the same as harmless, and nothing published states it as an exposure. **The
+scored events are the isolated edits**; the population is people's well-separated settings changes, not
+their settings changes.
+
+**On the question as asked, the floor cannot be called neutral.** Of the 16 dropped, 12 are measurable
+(10 in the e32 base list, 2 in the pilot's; the other 4 come from ice's extra list, which carries no
+clear-span columns). Against the 658 kept:
+
+| | kept (n=658) | dropped (n=12) | Mann-Whitney |
+|---|---|---|---|
+| days clear before the edit | 37.0 | 58.5 | p = 0.081 |
+| days clear after the edit | 41.0 | 26.0 | p = 0.062 |
+
+The two sides point in opposite directions — the dropped events sit **farther** from the previous edit
+and **closer** to the next one — and neither reaches 0.05. **The detection floor says that is not a
+null.** Drawing 12 of the 658 kept with weight `clear_after^−k`, 400 draws per level: k = 0 gives a
+median of 41.5 and flags 6 % of the time, k = 0.5 gives 33.0 and 14 %, **k = 1 gives 26.2 and flags
+48 %**, k = 2 gives 20.5 and 96 %. The observed median of 26.0 is exactly where a real k = 1 selection
+lands, and at that strength this test is a coin flip. So p = 0.062 on twelve events is what both a
+genuine bias of the observed size and chance look like, and the two are not separable at this n.
+
+**What that bounds, and what it does not.** The dropped events are 16 of 730, and they have fewer than
+5 days of CGM in a window, so **no one can score them** — the quantity they would have contributed does
+not exist in the data, and reweighting cannot recover it. The exposure is therefore better recorded as
+small and unmeasurable than as checked and neutral: it is 2.2 % of the asked events, with a point
+estimate consistent with mild selection toward edits that are followed sooner by another edit. Nothing
+in this addendum changes a slope, and no regeneration was done.
