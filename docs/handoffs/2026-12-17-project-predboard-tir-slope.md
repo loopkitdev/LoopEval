@@ -687,3 +687,26 @@ range restriction — the at-floor prediction spread is *narrower* (sd 2.02 agai
 a slope rather than steepening it. Nothing here is published as a slope, nothing was regenerated, and
 the next step if anyone wants one is scoring edits inside 14 days against a window pair built to fit
 them, which is a different reference and not a reweighting of this one.
+
+**The position on the excluded edits**, which is what the published rows rest on: the published slopes
+contain the boundary events; the excluded events have no window pair that fits them and so cannot be
+scored, which makes "more of the same kind" an assumption nothing in this data can check; and if that
+assumption holds, the direction of the bias is known in sign and is **not the same size in every arm**.
+
+That last clause is what matters, and it bears on the comparative claim rather than on any one arm's
+distance from 1. **Fitted as a paired contrast on the shared events** — each arm's predictor against the
+same reference, arm dummy on slope and intercept, bootstrap over people — the pairs stand as:
+
+| pair | base reference | clean reference |
+|---|---|---|
+| replay − generator | **+0.70 [+0.43, +0.95]** | **+0.59 [+0.30, +0.85]** |
+| replay − twins | +0.29 [−0.10, +0.74] | +0.21 [−0.13, +0.63] |
+| twins − generator | +0.31 [−0.11, +0.72] | +0.24 [−0.22, +0.59] |
+
+So **replay and the generator are already distinguishable in slope** and the other two pairs are not —
+paired on the same events the contrast is tighter than a comparison of two separately fitted intervals,
+which is the only way to ask this ([[lesson 61]]). Against that, the at-floor slope differences are
++2.41, +1.81 and +0.61: restoring edits at the boundary would widen the pair that is already separated,
+and would move replay − twins by about +0.6 and twins − generator by about +1.2 per unit of weight given
+to the restored events. **The pairs at risk of changing status are the two that currently span zero**,
+not the one the table already separates.
