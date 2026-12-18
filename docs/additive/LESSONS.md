@@ -11251,22 +11251,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      a MINORITY OF OUR PEOPLE ARE TOO NOISY.** Five results that looked contradictory all fit this one statement:
      - per-person largest |increment| at matched exposure: field resampled to 13.5 d **median 46** against ours **46**,
        so exposure explained the whole of the 58-against-46 gap (eda, 200 random contiguous windows per person);
-     - but **82 of our 353 G7 people (23%) exceed the field's matched p90 of 59**, where 10% do by construction —
-       **2.3x the share above that point**; 11 exceed 100 mg/dL, 3 exceed 140;
-     - our per-person spread **p90/p10 = 2.48 against the field's matched 1.51, 64% wider**;
+     - but **70 of our 353 G7 people (19.8%) exceed the field's p90 of 64**, where 10% do by construction — **2.0x
+       the share above that point**; 11 exceed 100 mg/dL, 3 exceed 140. (CORRECTED from 23% against a p90 of 59: that
+       59 was a MEDIAN OF 200 WINDOWS per person, variance-reduced, against our SINGLE 13.5-d realization. Compare
+       like-constructed statistics of the same quantity — the fix moved the headline by a third. Our full per-person
+       quantile curve, so no threshold need be reconstructed again: p5 28.6, p10 31.0, p25 36.0, p50 46.0, p75 58.0,
+       p90 77.0, p95 92.4, p99 122.9.)
+     - our per-person spread **p90/p10 = 2.48 against the field's single-window 1.78, 40% wider** (corrected from 64%
+       against the variance-reduced 1.51);
      - the field's per-person-day RATES are higher at every threshold (2.2x at >=20, 1.9x at >=30, 1.4x at >=40);
      - standardized kurtosis doubled because our SD is 20% lower.
      A minority of very noisy people cannot lift a median per-person-day rate, which is exactly why the field leads on
      the rates while we have the long upper tail ACROSS PEOPLE. **The defect is the per-person noise-LEVEL draw, not
      the innovation shape** — a different component from anything else named this day, and not fixed by any change to
      the tail distribution.
+   - **THE FIELD'S OWN RATE IS UNCERTAIN BY A FACTOR OF 1.9 AT THE THRESHOLD THAT GOVERNS FRAGMENTS, AND OUR ARMS SIT
+     INSIDE THAT RANGE — so no one-sided statement about quieter-or-noisier is available.** ice's 136 G7 pilot donors
+     read **0.115** events per person-day at >= 40 against eda's 50 G7 donors' **0.214**, with 0 of 6,000 of eda's
+     bootstrap medians reaching 0.115: two labelled-G7 field samples, same definition, disagreeing beyond sampling
+     error. Ours is **0.152**, between them. So "uniformly quieter in absolute terms" holds against one field sample
+     and fails against the other, and a claim that depends on which field sample is picked is not a claim. **Open as of
+     2026-12-18.** The two resolutions point OPPOSITE ways for us: a labelling difference (despiking, gap rule, family
+     assignment) means one sample is not measuring this and the comparison must be rebuilt rather than averaged; a
+     people difference means the field's own per-person rate is heavily right-skewed, which is the same finding as our
+     19.8% on the field side and would make our wider spread normal rather than excessive.
    - **Consequence for the labeller, narrower than either earlier version**: the terms are driven by rates of
-     above-floor crossings and the rates are the field's, so the MEDIAN person's labeller error is not inflated by our
-     tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
+     above-floor crossings, so IF eda's sample is the right reference the MEDIAN person's labeller error is not
+     inflated by our tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
      centre is right** — a caveat on per-person variability in the decomposition, not on its level, to be stated once
      the per-person terms exist rather than predicted.
    - **"Our 152 has no field counterpart" stays UNDECIDED, and the reason is worth more than the answer.** A maximum
      grows with BOTH exposure and cohort size: ours is over 353 people x 13.5 d, the field's 143 over 50 x 100 d.
-     Cohort-size matched, the maximum over a random 50 of our 353 has median **120** (p10 95, p90 152), so 152 is not
-     unusual for our own cohort either. Neither raw maximum answers anything. **The per-person quantile at matched
+     Cohort-size matched, the maximum over a random 50 of our 353 has median **120** (p10 95, p90 152) against the
+     field's matched **96** (p10 80, p90 136) — a quarter higher at the median, not double, with the field's p90 above
+     our median, so the distributions overlap heavily and 152 is not unusual for our own cohort either. Neither raw
+     maximum answers anything. **The per-person quantile at matched
      exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
