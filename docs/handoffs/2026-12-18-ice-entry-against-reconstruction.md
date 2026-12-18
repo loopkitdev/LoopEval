@@ -198,3 +198,38 @@ floor subtraction and the tail that never re-crosses the floor are present in si
 they are in merged ones, so they remain live candidates and still need the per-parcel appearance from
 TIDEPOOL-346 to size. What has gone is the possibility that a flat synthetic result would be two
 size-dependent effects cancelling: on the field data, the recovery term is not moving this gradient.
+
+## Correction: the band gradient is mostly regression to the mean, and must not be used as the target
+
+**The 2.084 → 0.509 band table above is largely an artifact of binning on the quantity in the ratio's
+denominator**, found 2026-12-18 while agreeing definitions with additive, who was about to design a
+decomposition to explain it. The ratio is entry ÷ reconstruction and the bands are cut on reconstruction, so
+within the lowest band the denominator is small partly because of its own measurement error, and the ratio is
+high by construction. The diagnostic is to bin on the other side:
+
+| band (g-eq) | ratio, binned on reconstruction | ratio, binned on entry |
+|---|---|---|
+| 0 – 15 | 2.084 | **0.347** |
+| 15 – 30 | 1.336 | 0.725 |
+| 30 – 50 | 0.837 | 1.100 |
+| 50 – 80 | 0.629 | 1.537 |
+| 80+ | 0.509 | **2.349** |
+
+**The gradient reverses end to end.** That is the signature of regression toward the mean in whichever
+variable the bands are cut on, and with a log-log correlation of only **+0.208** the two quantities are weakly
+enough related that conditioning on either produces a near-complete mirror of the other. A size-dependent
+bias in the labeller would not reverse when the bins are cut on the other measurement.
+
+**What survives, and it is what the handoff's conclusion already rested on:** the log-log correlation
++0.208, the forward slope +0.278 against the inverse of the reverse slope +6.410 — a bracket that contains
+any true slope and is wide because both sides are noisy — and the reading that entry and reconstruction are
+not two measurements of one quantity. None of those involve binning. The announced-meal cut's conclusion is
+unchanged.
+
+**What does not survive is the band table as a description of how the labeller's error varies with meal
+size**, and therefore as a target for TIDEPOOL-346's decomposition. The addendum above is also affected:
+the single-phase stratum still retires phase merging as a cause, because that comparison holds the binning
+fixed on both sides, but what it retires merging as a cause *of* is a gradient that is mostly this artifact.
+**Any synthetic measurement of the labeller's size-dependence must bin on the known fed grams**, which is
+measured independently of the labeller and carries none of this — additive's axis, and it is the right one.
+Binning on labelled size while measuring error against truth conditions on the quantity under test.
