@@ -6049,6 +6049,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     which is why 23-42% of people still sit above the field while the mean is 4-11 standard errors below it. **Report
     both: the pooled mean is clearly short, a single person's sign is not predictable from it.**
 
+    **And the deficit does not ride the mask's selection, which eda asked for and is a stronger claim than one never
+    asked (2026-12-18).** "The same mask on both sides, so the difference is unbiased" is true about bias and silent
+    about population: a difference measured on the masked slice equals the pool's only if the per-donor deficit is
+    uncorrelated with how much of that donor the mask keeps, and the mask keeps a slice about a point of time in range
+    better than the pool (LESSONS 316). Measured, per donor, deficit against kept share: **Pearson -0.003 and Spearman
+    -0.006** on the field-background arm, **-0.031 and -0.002** on the model-background arm, with the quartile means
+    non-monotone (-3.66, -1.52, -2.53, -3.97) as noise rather than a gradient. Reweighting toward the pool by the
+    inverse kept share moves the figure from -2.92 to **-3.16** and from -5.29 to **-5.28** - the first by 0.24, well
+    inside its own interval. **So these figures carry to the donor pool and not only to the slice**, bounded by the
+    260 donors with arm logs being representative of the 478 on this axis, which is not itself checked.
+
     **The consequence for the registered arm, found by reading the knob rather than running it.** `plant_v3.py:767`
     computes `ge = 60.0 * ge_sg * bg` and subtracts it, so the term is a **pure drag proportional to glucose with no
     basal set point** - its rest point is 0 mg/dL. Raising it can only take disturbance *away*, from a disturbance
