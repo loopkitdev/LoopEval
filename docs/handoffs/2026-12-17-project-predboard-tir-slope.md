@@ -641,3 +641,15 @@ not exist in the data, and reweighting cannot recover it. The exposure is theref
 small and unmeasurable than as checked and neutral: it is 2.2 % of the asked events, with a point
 estimate consistent with mild selection toward edits that are followed sooner by another edit. Nothing
 in this addendum changes a slope, and no regeneration was done.
+
+**The 16 are one failure mode, and the neighbor medians are mostly undefined.** `placebo_ref.py` can skip
+an event for three distinct reasons — no export for the alias, fewer than 5 days of CGM in a window, and
+no placebo candidate within ±28 days — and `skipped.csv` records **all 16 under the CGM-coverage reason
+and none under the other two**, so there is nothing to split and no pooling of opposite-facing screens
+here. (The other two zeros are structural rather than measured: every asked alias has an export, and
+every event has candidates inside a window drawn from 25,826 and 14,820 settings-free person-days.) The
+direct form of the question — days since that person's **previous asked event** — is defined for only 5
+of the 16 dropped (median 58 days) against 199 of the 714 kept (median 33), and days to the next event
+for 2 of 16 (58) against 202 of 714 (33), because **349 of 517 donors contribute exactly one event** and
+a single event has no neighbor in either direction. The clear-span columns above are the same axis
+measured on every row, which is why they carry the answer instead.
