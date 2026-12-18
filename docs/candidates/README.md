@@ -503,6 +503,15 @@ person under two windows, not independent evidence, and that person is the most 
 trio's confound screen on the forward side is worth citing because it rules a confound out by data rather than by
 argument: only **1 of the 28** forward switchers appears in the algorithm-experiment census, and the forward window ends
 2026-10-12, before the rollout — so the pending regression does not inherit an adoption confound on its switcher side.
+How +2.03 must be read: the Trio arm is trimmed at its start and the Loop arm is not, so the Loop side ends on whatever
+the person was experiencing when they chose to switch. Trimming the Loop arm symmetrically decays it — +1.77 at 7 days,
++1.82 at 14 — which is what selection into switching predicts rather than a defect. **The 28-day trim settles nothing
+either way and should not be cited:** requiring the Loop arm to keep ≥20 days (the rule the Trio side already uses) it
+reads +0.40 [−1.94, +2.42] on n=15, and without that rule +1.54 [−0.07, +2.94] on n=27 — but the 12 people the second
+version restores contribute Loop arms of 4 to 19 days against 30-plus-day Trio arms. Two cohorts, one cut, and the
+retention rule decides the answer. Coverage and contamination were checked and are clean: Loop and Trio days average
+280.1 and 276.2 CGM buckets with 1.1 % of days under 75 % either side, and **0 of 1,517** Loop days fall at or after the
+person's first Trio day, so the arms are temporally disjoint for every one of the 27 (project, re-derived here).
 trio is testing the selection reading on that forward cohort, where the n supports it, by regressing the gain on
 pre-switch TIR against
 the identical regression on matched non-switchers, since selection and a genuinely larger effect for worse-off people
