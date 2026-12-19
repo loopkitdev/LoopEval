@@ -650,3 +650,30 @@ causal test — move `basal_uh`, the input the gradient is keyed to, and see whe
   three others, down on five, because it also drops genuine sub-240-s readings on a fast CGM, **which the engine drops
   too**: a version that removed only the near-identical pairs would look cleaner and be further from the quantity
   `band_k` is meant to describe. Found by replay (TIDEPOOL-321), measured here, fixed there.
+
+## 42. A flat-dial guard on the x-axis says nothing about a flat column on the y-axis
+
+Lesson 38 built a guard for a dial that does not move t<70: with every x equal, `np.interp` returns an endpoint and
+the comparison silently becomes "against the dial's best arm". Applying the same matched-lows placement to algo's
+overnight columns (E90's measures on my nine testers, `runs/2026-12-19-overnight/testers.csv`, no new replays) showed
+the guard only ever checked the **x**-axis. **The y-column can be flat too, and then the interpolated reference is a
+constant, so the "placed delta" is a raw difference wearing a matched-lows label.**
+
+- **It prints as a clean zero, which is why nothing invites a check.** `wake_in_range` on g004 reads **92.5 on all six
+  dial arms** across a t<70 span of 1.42-4.03 pp, and on g028 **100.0 on all nine arms**. The placed delta came out
+  `+0.00` on three of the four placeable testers and read as "no effect on wake-up in range" when the truth is **the
+  measure cannot be placed on this bed at all** — the dial does not move it, and on g028 it is saturated at its ceiling.
+  The one place it *is* placeable, g006 (dial 100.0 -> 96.97), the answer is a genuine +0.00.
+- **The guard, which is the same shape as 38's and has to be applied per column:** require the dial's span in the
+  column to exceed one unit of **that column's own resolution** — `100/n` for a share, `100/wake_days` for a per-day
+  share, which on these donors is **2.4-5.0 points because they have only 20-42 wake days**. Report `flat` as its own
+  category, never a number. Failing values: span 0.0 against a 2.5-point floor (g004, g028). Passing: g006, span 3.03.
+- **What survived the guard is the result**, and it is per person at matched lows rather than a group mean: night TIR
+  worse on all four (**-3.03 / -3.56 / -1.27 / -0.04**), mean glucose higher on all four (**+14.14 / +5.09 / +5.18 /
+  +0.88**), HBGI worse on all four, and the overnight low side split (g033 **+2.73**, g004 -0.67, g028 -0.24). The
+  broad bed's overnight advantage does not appear on these people; it reverses, in the direction part 2 already named
+  (the candidate under-doses them, so it runs higher, which costs overnight TIR and HBGI).
+- **Free control worth copying:** algo's columns are computed on a different basis from my scorer, so placing *TIR*
+  through their table and comparing with my published deltas tests the two bases against each other. All four
+  reproduced to **0.00** (-10.16 / -2.75 / -1.22 / -0.79), which is what licensed reading their columns beside my
+  results. A borrowed table should be made to re-derive a number you already know before you quote a number you don't.
