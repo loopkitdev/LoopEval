@@ -695,3 +695,32 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     Here the point is each arm's own placement, chosen by the guard from that arm's own t<70. It belongs
     beside the matched-lows instance already recorded in `verification.md`.
 
+
+27. **A grep that returns zero everywhere is not a measurement of zero (2026-12-19).** project passed on
+    research's constraint that arms are not comparable across beds mixing `--mid-absorption-isf`, and I
+    checked my beds for it. `grep -c -- "--mid-absorption-isf"` returned **0 for all four beds**, which is
+    the clean answer the question was hoping for, and I was one keystroke from filing it. The control —
+    *can this pattern fire at all?* — searched every commands file on the machine and found **zero there
+    too**, in a project that has used the flag for months. That is impossible, so the pattern was wrong:
+    `midAbsorptionIsf` **defaults to `true`**, so no command ever writes the positive form, and the token
+    that moves a command between regimes is `--no-mid-absorption-isf`. With the right pattern, every bed
+    mixes the two regimes, and the flag tracks the **arm** — current Loop class 1, every candidate class 2.
+
+    The one-line check: **search for the pattern across the whole corpus, not only the subject, and refuse
+    a zero that the corpus also returns.** `grep -rl -- "<pattern>" ~/.loop-eval/runs/*/jobs/commands*.tsv
+    | head -3` — three paths means the pattern can fire and the subject's zero is real; no paths means the
+    pattern is wrong, whatever the subject said. Passing looked like "0 for the beds, 3 files elsewhere";
+    failing looked like "0 for the beds, 0 everywhere", and the two are one character apart in the output.
+
+    **What makes this version worth its own entry** beside lesson 3's "empty needs proof the method could
+    have returned something else": here the emptiness came from the *pattern*, not the data, and a flag
+    whose default is on is invisible to any search for its name. So the general form is **ask what a
+    default makes unwritable** — a setting that is on unless disabled leaves no trace in the thing that
+    records what was asked for, and a search for the behavior finds the exception rather than the rule.
+    Every boolean flag in `SimulateFlags.swift` with `inversion: .prefixedNo` has this property.
+
+    It is also the fifth instance this week of the same shape and the reassuring outcome again came first:
+    the zero agreed with the answer I expected ("all on one side, a clean answer worth recording"), and the
+    only thing that disagreed was a control costing one command. Lesson 6's asymmetry is the operational
+    form — the evidence that *lets you stop worrying* is the piece to re-derive — and here it was mine, not
+    someone else's, which makes it harder to notice and no less wrong. The result is ledger **E101**.

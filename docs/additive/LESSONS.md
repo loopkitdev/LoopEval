@@ -11700,3 +11700,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      body's, not half of it, so either A1's SG is too strong above Gb or eda's high end is confounded — ice has shown
      it is confounded above 240 by ICE persistence. Do not use eda's high-side level to set anything until settled,
      and do not treat this as resolved in A1's favour: the sign of the discrepancy is the wrong way round.
+
+847. **L 846's force table is a GAIN table, and it omits the largest upward flux there is: at the low end glucose
+   rises because EGP continues while insulin action decays, not because a glucose-keyed force switches on.** Found
+   2026-12-19 when ice reported band-wise insulin action from their own panel as FLAT across the low bands
+   (+53.9 / +52.4 / +54.5 mg/dL/h at 70 / 90 / 110, slope +0.016) and climbing only above them (+82 at 165, +115 at
+   240) — i.e. people are at 70 because insulin action was high, not because it was cut.
+
+   | at G = 70, per person's own parameters | mg/dL/h |
+   |---|---|
+   | EGP at basal suppression x the realized `egp_mult` 1.35 | **119.7** [p10 67.8, p90 125.8 before the multiplier] |
+   | SG restoring | 13.5 |
+   | counter-regulation | 1.3 |
+   | **whole glucose-dependent force (what L 846 tabulates)** | **14.7** |
+
+   - **EGP is 8.1x the entire restoring force at 70 and 5.0x it at 50.** The 119.7 cross-checks against L 841's
+     independently integrated 118.0 mg/dL/h over the record — a parameter calculation agreeing with a trace
+     integration, which is the one place today two routes could have disagreed and didn't.
+   - **The category error this prevents**: a flux (mg/dL/h) and a gain (/h) in one conversation invite subtraction.
+     L 846 answers "what is the glucose-DEPENDENT force", which was the question asked; it is not "what pushes
+     glucose up at 50", where EGP dominates by 5x and is glucose-independent except through counter-regulation.
+   - **Consequence for anyone fitting a low-end restoring term, ours or ice's: the form is probably wrong, not just
+     the magnitude.** Budget at 70: EGP ~120 − action ~54 = +66, plus SG 13.5, against eda's observed ~+40, the
+     residual being rescue and disposal — signs work. So a gain fitted at the low end absorbs an EGP-minus-action
+     imbalance into a glucose-keyed term: a mystery term wearing a mechanism's name, wrong in exactly the regimes
+     where the two differ (overnight against post-bolus). That is a stronger reason to leave such a term unfitted
+     than the rescue-window argument, and it depends on nothing of eda's.
+   - **ice's high-side contribution, recorded at the weight they asked for** (they requested it be weakened): a
+     high-side gain bracketed at **[−0.26, +0.08] /h** above 240 by two estimates — persistence left in, and
+     prior-hour ICE removed — which **share an upward-appearance confound** (high bands are populated partly because
+     appearance was high), with the discriminating measurement (high bands restricted to steps outside labelled meal
+     windows) **not yet run**. Our A1 constant gain is 0.27 and sits above the whole bracket under both corrections.
+     **A confound present at BOTH ends of a bracket is not bounded by the bracket** — worth stating because a bracket
+     looks like a robustness check. A1d's status is unchanged: closed on cost, against known structural infidelity,
+     not vindicated.
+   - **Provenance corrected in A1's own row.** We supplied "UVA/Padova-plant impulse fits 0.0013–0.0047 /min" to
+     another role as though it were literature; it is our own fit of a third-party plant. The row now separates one
+     EXTERNAL route (mechanistic decomposition, 0.0061 /min), one of OURS, and one PUBLISHED OUTLIER (ReplayBG
+     0.022 /min, 4–8x above everything). **Do not quote our own plant fits as a literature range** — it manufactures
+     agreement with our own numbers, which is the shape rule 6 names.

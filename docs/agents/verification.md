@@ -424,6 +424,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
+  the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
+  which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
+  `midAbsorptionIsf` defaults to `true`, **so no command ever writes the positive form**; the token that moves a
+  command is the `--no-` form, and searching for the flag's name finds the exception rather than the rule. **Every
+  flag in `SimulateFlags.swift` declared `inversion: .prefixedNo` has this property**, so the failure is a class,
+  not a typo.
+  - **The check: search the whole corpus for the pattern, not only the subject, and refuse a zero the corpus also
+    returns.** Passing looks like *"0 for the beds, 3 files elsewhere"*; failing looks like *"0 for the beds, 0
+    everywhere"* — **one character apart in the output**, and only one of them is a measurement.
+  - Generally: a default decides which spelling appears in the artifacts at all, so **the written record of a
+    setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
+    departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
+    Sibling of rule 3, approached from the pattern rather than from the data.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
@@ -973,10 +987,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       (TDD, burst concentration, zero-bin share, basal share), anything about settings; the controller is the
       subject of these, not a contaminant. *Treatment-shaped, check before fitting* — volatility and tail
       statistics: increment SD, excess kurtosis, Hurst, volatility memory, momentum zero-crossing; **this is the
-      class that looks like physiology and is not.** *Properties of the reported stream* — `sigma_meas`, the
+      class that looks like physiology and is not.** *Properties of the reported stream* — `sigma_meas` (**but see
+      the clause below: it measures only the white part of sensor error**), the
       increment's lag-1, flat-step share, cadence, the value lattice, rail behaviour; the controller is largely
       absent, and they are **still not body parameters**, so "no controller inside" must not be read as "usable".
       **The exceptions are not worth enumerating: ask the owning role.**
+    - **`sigma_meas` measures only the *white* part of sensor error, so a null from it discriminates nothing**
+      (eda and additive, 2026-12-19). additive's sensor error is autocorrelated at **0.944 over five minutes**, and
+      a structure-function intercept finds nothing for a correlated component whether or not it carries half the
+      variance — **the test could not have come out otherwise**, which is rule 3 again. So anyone using the study's
+      implied sensor noise as a sensor-*magnitude* instrument is reading **a lower bound on one component**, not
+      the sensor. The bound that does work runs off the reported increment's lag-1: since the body's own increment
+      autocorrelation cannot exceed 1, the **white** sensor variance is capped at **13 / 11 / 8 %** of reported
+      increment variance (G7 / G6 / Libre 3). That does **not** refute a 49.7 % sensor share — it says a sensor
+      carrying that much *must* be strongly autocorrelated, which additive's is. **A bound on one component is
+      not a bound on the quantity**, and saying which component it bounds is what makes it usable.
+    - **SD and variance are different magnitudes of the same fact, and the choice decides whether it sounds
+      negligible** (eda, 2026-12-19, their second units slip of the day). A G6→G7 step-SD difference of **+0.87**
+      is **+10.39 mg/dL² — 21 % of the G7 reported increment variance.** Small stated one way, large the other,
+      and the argument built on it ("weak evidence against the other role's resizing") was withdrawn. **Variance
+      is what decomposes; SD is what reads small.** AGENTS rule 1 asks for the unit in the comparison — this is
+      the case where both sides have the right unit and only one of them is the additive one.
     - **And the handoff division that prevents it** (eda, who kept it on themselves): project moves a finding
       between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
       handing it over.** A magnitude handed over with its size and not its object is the same defect as a
