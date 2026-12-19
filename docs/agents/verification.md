@@ -937,6 +937,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
     requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
     read as though it had been.
+  - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
+    the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
+    sentence arriving without its conditions**:
+    - *"The clipped donors are in worse pre-window control"* — true, and definitional, which was the condition.
+    - *"Two roles, two methods, same answer"* — true that two roles agreed, false that the methods differed.
+    - *"A shape fitted under one ISF regime loses ~2 TIR under the other"* — true of **oracle** arms carrying a
+      clock-indexed shape, where deployable shape is worth +0.48–0.86 in total, and near-inert elsewhere. Relayed
+      to four roles as a constraint on arm construction generally.
+    In each case the magnitude survived the relay and the condition did not, and in each case the magnitude is
+    the part that makes someone act. **The fix is not "be careful": it is that a figure whose scope you cannot
+    state in the same breath should not be sent on.** Ask of anything you are about to forward: *who does this
+    not apply to?* A relayed finding with no answer to that is a headline, and headlines are what the receiving
+    role acts on before the caveat arrives. The corollary, from the same exchange: **a hedge protects the person
+    who wrote it; a stated condition protects whoever reads it next.**
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
