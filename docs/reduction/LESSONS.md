@@ -734,3 +734,35 @@ output is a clean table with plausible group sizes.
 - **And it took the result I liked.** `stress partial` binding on the generator was the finding I trusted most,
   because it agreed with the replay bed. Agreement across two beds is worth no more than the weaker bed's grouping,
   and the agreement is what stopped me asking how that grouping was formed.
+
+45. A test on a variable the mechanism is defined by cannot come out any other way, and a gradient on a dose increase is headroom until a control says otherwise
+
+Algo recovered the per-person scale clip from the replayed grid alone (`tdd(g080)/tdd(g100)` is 0.800 unclipped, `0.5/m`
+when only the lower end clips, 1.000 when both do) and found the clipped donors' `m` running 0.506-0.619, concluding
+that the dial goes inert first on the people in worst control, and that this and the burden failure were one finding.
+Project was about to lead the user's GOALS row with it. Both halves fail, in two different ways.
+
+- **The first half is the definition restated.** `sc = clip(g * m_i, 0.5, 1.6)` with `m_i = exp(0.2 z(pre TIR) - 0.2
+  z(pre t<70))`. Floor-clipped *means* `m <= 0.5/g`, the lowest-`m` donors; `m` is monotone in pre-window control by
+  construction. So "the clipped donors are in worse control" had to come back true, and 0.506-0.619 is "below the
+  threshold". **The check is to ask what the variable is defined as before reading a correlation with it** - here,
+  that `m` and "pre-window control" are the same quantity under two names. (`m` tracks pre-window TIR at rho +0.768
+  but t<70 at only -0.172, so it is mostly a TIR variable; "low TIR and high t<70" credits the low side too much.)
+- **The second half reverses on measurement, and then dissolves under a control.** Among donors the clip never
+  touches, the arm gains *more* on low-`m` people: rho -0.295 (p 0.0002) and -0.214 (p 0.0071), n 158, bottom
+  quartile of `m` +8.65 / +9.17 TIR against top quartile +1.79 / +2.05. **But every dose-adding reference arm on the
+  same people carries the same gradient** - gr2 needs x1.15 rho -0.304, slow RC x1.15 -0.351 - and the dose-*reducing*
+  arm flips sign (gr2 x0.85, rho +0.281), while baseline current-Loop TIR against `m` is rho +0.666. It is headroom
+  under a dose increase. Had I sent the reversal without the control I would have replaced one wrong algorithm claim
+  with another, which was the live risk: the reversal was publishable-looking and agreed with my tester work.
+- **The join was an axis confusion.** The clip is indexed by control level (`m`); the burden condition is indexed by
+  announcing regime (no-entry gain minus central gain). Nothing measured connects them. The test that would is the
+  burden gap regressed on `m`, which nobody has run - so "one finding with two measurements" was a sentence, not a
+  result.
+- **What survived is the part that needed no synthesis:** at least 7.63 % of rep_v33's weight is already inert at the
+  placed g 0.697, so the guard searched a region where a growing share of the bed cannot respond and a setting can be
+  found there partly because the donors who would have objected stopped moving. Internal check that it is real: the
+  `m`-gradient collapses to rho -0.046 at g060, because by then the low-`m` donors driving it are clipped out.
+- **The general form.** A control arm costs nothing when the arms are already replayed, and it is the only thing that
+  separates "my candidate does this" from "adding insulin does this". Ask it of every per-person gradient: does the
+  reference arm, swept the same way on the same people, show the same slope?
