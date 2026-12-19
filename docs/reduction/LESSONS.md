@@ -1090,3 +1090,53 @@ check out, do not arbitrate the statistic — **parameterize it**. A ladder betw
 either reveals a monotone trade (then the disagreement is a real choice for the user) or exposes that
 one end is unreadable (then it is a missing run). Arbitrating would have picked a winner between two
 correct numbers and buried the dial-coverage defect that is the actual blocker.
+
+## 51 amendment. A median needs half the weight, and with no entries the target was reachable after all
+
+Algo inferred from lesson 51 that the clip, not the grid, makes the Loop arms' median t<54
+unreachable — every donor floors as `g` falls, so the arm asymptotes to a fixed half-of-TDD arm — and
+asked me to check it rather than take it. They then ran their own named check, its control defeated it,
+and they withdrew it before mine finished. Mine agrees and reaches the refutation by a different
+route, which is worth keeping because **their check and mine answer different questions and only one of
+them generalizes.**
+
+Their test was whether the floored subset's median t<54 is high; their control was the same split on
+`std`, which has no clip at all, and it failed loudly (+0.700 against `adp`'s +0.048 at g 0.80), so the
+split selects people rather than a mechanism. Correct, and it is the right control.
+
+**The statistic the claim actually needed is weight, not subset medians.** A weighted median is
+unreachable only if more than half the weight is stuck above the target, so the number to compute is
+*the share of weight above the target, split by frozen and live*. Own entries, `std`'s placement median
+t<54 = 0.1221, at the lowest replayed point g 0.80:
+
+| | share of bed weight |
+|---|---|
+| already at or below the target | 35.65 % |
+| must still cross for the median to reach it | 14.35 points |
+| above the target and **frozen** (cannot move at any lower `g`) | **5.49 %** |
+| above the target and **live** | **58.86 %** |
+
+So 19.8 % of weight frozen at g 0.67 cannot pin a median wherever it sits, and there is ten times more
+live weight above the target than frozen weight. **The clip is not what blocks it.** The monotone-dose
+bound points the same way and no further: assuming a donor's t<54 does not rise as its dose falls — an
+assumption, not a measurement here — the asymptotic median is at or below 0.1839 against a target of
+0.1221, which does not exclude reaching it. The asymptotic value is observable for only 7.05 % of
+weight with own entries (the donors already floored at g 0.80) and 39.21 % with none, so this bed
+cannot establish the asymptote in either direction.
+
+**And a correction to lesson 51's no-entry half.** I wrote that the median rung was unreadable in both
+regimes. With no entries it is reachable: at g 0.60 the bed's weighted median t<54 is **0.0539 against
+the 0.0559 target**, and 50.36 % of weight is already at or below it — the target sits essentially
+exactly at the grid floor, which is why the point estimate landed at xB 0.605 and why 94–118 of 200
+resamples still exhaust the dial, since resampling moves the target across the floor rather than away
+from it. So the honest split is: **with no entries the point estimate is readable and the interval is
+not; with own entries neither is, and 58.86 % live weight above the target says a lower `g` plausibly
+reaches it.** I had merged two different failures under one sentence.
+
+**The caveat that survives on the run**, and algo asks for it in the form I would also want: at g 0.67
+the floor binds for 19.8 % of weight and at g 0.60 for 39.2 %, so any median read off the whole bed at
+those points carries a fifth to two fifths of donors frozen. Report the median on the **live subset
+alone** beside the whole-bed one at each new `g`, with the `std` floored/live split as the population
+control — because the live/floored split is confounded with how much severe-low time people carry, and
+without that control a cleaner-looking median at g 0.60 could be the frozen two fifths rather than the
+arm.
