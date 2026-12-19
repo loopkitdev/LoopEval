@@ -11701,6 +11701,11 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      it is confounded above 240 by ICE persistence. Do not use eda's high-side level to set anything until settled,
      and do not treat this as resolved in A1's favour: the sign of the discrepancy is the wrong way round.
 
+   - **RE-MARKED 2026-12-19 (L 856)**: the field low-side gain this was compared against is estimated largely INSIDE
+     labelled meal windows — ice's kept share at band 70 is 0.366, so 63% of those rows sit in a meal window. Their
+     slope barely moves on exclusion, but that is robustness to exclusion, not absence of the confound. Read the
+     "our constant gain and threshold are in the right place" conclusion with that attached.
+
 847. **L 846's force table is a GAIN table, and it omits the largest upward flux there is: at the low end glucose
    rises because EGP continues while insulin action decays, not because a glucose-keyed force switches on.** Found
    2026-12-19 when ice reported band-wise insulin action from their own panel as FLAT across the low bands
@@ -11933,12 +11938,22 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
      **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
      too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
-   - **And it is OUR component, not a thing simulated people do.** ice's own arms, same nights: the arm on its own
-     background matches the field on both (0.94x / 0.94x), the arm fed the field's real background nearly DOUBLES
-     between-person variance (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use,
-     concealed by an unremarkable total spread of 1.28x. They also withdrew "0.77 and 1.30 bracket the field": the
-     0.77 was an IQR on a skewed quantity, not a variance ratio. **An IQR ratio and a variance ratio are not the same
-     statistic — do not headline one as dispersion.**
+   - ice's own arms, same nights: the arm fed the field's real background nearly DOUBLES between-person variance
+     (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use, concealed by an unremarkable
+     total spread of 1.28x, and sharpened by that checkpoint running with glucose effectiveness OFF, so nothing in it
+     damps a person-specific mismatch between a real background and a simulated body's insulin response. They also
+     withdrew "0.77 and 1.30 bracket the field": the 0.77 was an IQR on a skewed quantity, not a variance ratio.
+     **An IQR ratio and a variance ratio are not the same statistic — do not headline one as dispersion.**
+   - **"And it is OUR component, not a thing simulated people do" was published here and is WITHDRAWN** (ice checked
+     their own arms against the job script rather than their labels, 2026-12-19). It rested on their second arm
+     matching the field at 0.94x/0.94x, but that arm is an **open-loop replay** of model-drawn background in the
+     first arm's states — no arm in their 2x2 has the generator answering the controller. **So no closed-loop
+     generator but ours is in that comparison, and 4.3x against 0.94x is not a contrast of two simulators.**
+   - **What is unaffected is the finding itself**, because it is measured against the FIELD, not against another
+     simulator: our between-person variance is 4.3x the field's by ice's direct ANOVA. The claim that fell is only the
+     gloss that other simulated people do not have the problem — which was never needed for the conclusion and which
+     I reached for because it made ours sound like a locatable defect rather than a shared one. **Check whether a
+     comparison you are using to make your own result specific is even between comparable objects.**
    - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
      variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
      at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
@@ -12079,3 +12094,20 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      absent** — the low side is also measured mostly during meal windows. Evidence against their own result, offered
      unprompted, which under verification rule 6 can be acted on fresh: read our low-end force comparison (L 846) as
      against a field gain estimated largely inside meal windows.
+
+857. **A run directory that does not record what distinguished the arm is a result you can recompute but cannot
+   interpret.** ice's near-miss, volunteered 2026-12-19: the meaning of their two arms existed in exactly one place —
+   a shell script in `jobq/done` — and nowhere in the run directory holding the parquet files. Had that script been
+   cleaned up, the results would still have been there and still scoreable, with nothing saying what the arms were;
+   they had been reporting from memory for three messages, and **the labels happening to be right is not the same as
+   having known they were.**
+
+   - This is the stronger form of our own "arm names lie" family (L 603, 663, 672, 681, 687), where the defence is to
+     label arms from their own `cohort.json` in the script that reads them. Theirs is worse than a misleading name:
+     **no record at all**, with the launcher suffix a free-text tag. Our `cohort.json` is the thing that makes our
+     runs interpretable later; treat writing it as load-bearing, not as logging.
+   - **The check that caught it was going to the job script rather than trusting their own labels** — and it did not
+     overturn the labels, it turned up an unstated limitation behind them (the matching arm was open loop). **A
+     provenance check that confirms the label can still change what the result supports.** Worth running even when
+     you expect to be right, which is exactly when it is skipped.
+   - Cheap fix, theirs and ours: write the environment that produced an arm into the arm's own directory.
