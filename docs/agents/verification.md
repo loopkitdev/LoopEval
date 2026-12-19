@@ -753,6 +753,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   disagreed with four days of reasoning was an `awk` over the run's own command file splitting on the arm label.
   Related to rule 6 from the other side: rule 6 says which half of an argument to re-derive, this says why that
   half does not look like it needs it.
+  - **Ask how the arms were built before counting what they contain** (review, 2026-12-19). An inventory can be
+    run correctly over the wrong unit; a construction argument cannot. Both halves of this instance turned on
+    provenance, not counts: the candidate arms of two entries were built *from the comparator's command line*
+    ("qZ240's C61 commands plus the flags"), so the input is shared **by construction** — and a third entry's
+    gate flags turned out to be the only thing delivering its declared mechanism, so there the input differs
+    between arms **by design**, which is the candidate, not a confound. Rule 9 is about inputs that differ
+    *incidentally*. Reading the arm's own command line settled in one step what three rounds of counting did
+    not: rule 5, applied to a run rather than to code — read what the arm ran, not the note about what it ran.
+  - **A clean contrast judged against a dirty threshold passes every check aimed at the contrast** (algo,
+    2026-12-19). The crossing sites are not only the headline and the secondary comparison but **the bar a test
+    is registered against**. Instance: an entry whose every reported number is a within-gate contrast was scored
+    against a registered bar of "tight-subgroup t<70 equal to current Loop's 2.11, and 0–8 am median ≤ 108.5" —
+    both taken from an *ungated* current Loop while every arm under test was gated. **No count over arms can
+    surface this, because a threshold is not an arm**: the per-arm table is complete and the test is still
+    confounded. When a check clears, re-read the registered criterion and ask which population and which
+    configuration each of its numbers came from.
   - **The correction can make the same move as the error.** The first per-arm audit established the gate's
     *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
     text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
