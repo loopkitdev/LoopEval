@@ -1443,8 +1443,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The measured size of one component, since it was asked as a yes/no.** Excluding 3 h after every crossing
       below 70 (152 people, 9.8% of samples) takes the slope over lagged glucose 70–110 from **−0.463 to
       −0.349 mg/dL/hr per mg/dL** (−0.0386 → −0.0291 per 5 min), with the 70–80 band +21.6 → +16.0. So the
-      rescue response is about a quarter of the low-end steepness — real, and 5–7× too small to explain a
-      disagreement with an insulin-removed, overnight-only estimator reading −0.205 to −0.220 per 5 min.
+      rescue response is about a quarter of the low-end steepness — real, and a material part of the gap
+      against an insulin-removed, overnight-only estimator reading **−0.205 to −0.220 in the same units**:
+      2.3× as published, **1.7× after the exclusion**, so it removes 44% of the 0.258 excess over theirs.
+      **I first published that as "5–7× too small", which was my own unit error and nothing else** — ice's
+      band values (+20.9 at 70, +12.1 at 110) are mg/dL/h, the same units as this study's +26 and +6, and I
+      divided mine by 12 before comparing. That is [[AGENTS.md]] rule 1, the rule I quote most often, failing
+      on a comparison I built myself: **put the unit in the comparison as a column name**, and note the error
+      ran in the direction that made another role's hypothesis look negligible when it explains nearly half
+      the gap. ice caught it; I had already sent it to project, who had relayed it.
     - **A post-crossing exclusion cannot clean the lowest bands, because the band is defined by the crossing.**
       You cannot sit at 60–70 without having crossed 70, so the exclusion empties that band outright. "Restoring
       force at 50 with the rescue response removed" is **not identified from field data by exclusion** — only by
