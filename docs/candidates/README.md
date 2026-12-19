@@ -7185,11 +7185,34 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   | g | donors clipped | **% of weight** |
   |---|---|---|
   | 1.20 | 0 | 0.00 |
-  | 1.00 | 3 | 1.97 |
+  | 1.00 | 3 | 1.97 |  <!-- superseded by the two-sided table below -->
   | 0.80 (lowest replayed `nat` point) | 11 | 6.98 |
   | 0.764 (the no-entry group's own placement) | 16 | 11.03 |
   | **0.697 (the published placement)** | **29** | **18.07** |
   | 0.60 (a setting this entry proposed replaying) | 60 | **39.79** |
+
+  **The clip is TWO-SIDED and the table above shows only the floor (adaptive, who re-derived the floor
+  figures from the file and then found what it omitted).** `clip(g·m, 0.5, 1.6)` binds at both ends, and
+  because `m` reaches **1.6278** the ceiling bites *inside* the dial range. Re-derived here
+  independently:
+
+  | g | floor, % weight | ceiling, % weight | **total inert** |
+  |---|---|---|---|
+  | 0.60 | 39.79 | 0.00 | **39.79** |
+  | **0.697 (published placement)** | 18.07 | 0.00 | **18.07** |
+  | 0.80 | 6.98 | 0.00 | 6.98 |
+  | **1.00 (nominal centre)** | 1.97 | **0.65** | **2.62** |
+  | 1.10 | 0.00 | 2.68 | 2.68 |
+  | 1.20 | 0.00 | 4.88 | 4.88 |
+  | 1.40 | 0.00 | 13.53 | 13.53 |
+  | **1.60 (top of the 0.40–1.60 search range)** | 0.00 | **33.43** | **33.43** |
+
+  So the `g 1.00` row should read **2.62 %**, not 1.97 % — one donor (`m` = 1.6278) is ceiling-clipped
+  even at the nominal centre of the dial — and **the dial is inert at both ends and live only in a middle
+  band**, with a third of the bed's weight frozen at the top of the range the guard is allowed to search.
+  The placement's "inside the replayed grid" check says nothing about either end. If an arm ever places
+  high the same objection applies in mirror image, so **the guard should refuse to search where a set
+  fraction of weight is frozen rather than discover it afterwards** — registered as the fix, not yet built.
 
   **So the extrapolation cannot be repaired by replaying g060 and g070, and the three replays this entry
   asked for would not rescue the row.** At g 0.697 nearly a fifth of the bed's weight cannot respond to
@@ -7204,7 +7227,12 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   were replayed as a candidate that does not exist: h03, h12, p36, p43, p59, t03, t06, t09, t13, t17,
   t37, t43. The repair needs no `m`: a donor on the floor at g080 is still on it at g070, so their
   correct g070 values are their g080 values **unchanged** — re-run for those 12
-  (`runs/2026-12-19-adp070fix`). **790's own smoke test was a real control pointed at the wrong arm**: it
+  (`runs/2026-12-19-adp070fix`, `DONE [12, 0]`). **The correction is large and one-signed: TIR rises by a
+  median of +2.88 and by up to +9.11** (t03), with t<70 rising a median +0.125, so 790's g070 understated
+  TIR on those donors — it was running them on too little insulin, which is what a below-floor `tdd`
+  does. **Control, and it is the inertness made concrete: the corrected g070 now equals g080 to
+  0.0000 TIR for all 12**, because the clip pins both settings to the same arm, where 790 differed from
+  g080 by up to 9.1118. For these 12 people the dial between g080 and g070 does literally nothing. **790's own smoke test was a real control pointed at the wrong arm**: it
   re-ran two g080 arms and required a bit-match against stored stats, so it could not have caught a defect
   in the scaling it existed to introduce, and both smoke donors were unclipped. *(The recovered `m` for that group
   runs **0.506–0.619**. I read that as "the donors the dial stops moving are the ones in worse control"
