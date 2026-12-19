@@ -7368,6 +7368,29 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   max 61.78**; `c291690f` and `85c0c41f` **51,383 of 51,526 (99.7 %), max 53.44** — the latter two on 7 of
   the 8 donors, one control file not produced. **So C65's and C66's cross-pin comparisons are sound**, and
   this closes the last way the day's defect could have been real.
+- **`qZ240 − iN8z` RE-DERIVED from the stats by a scorer written for the purpose (2026-12-19).** Review
+  asked for it, having made seven corrections in a day and wanting the one finding still standing checked
+  by someone who is not them. It is a number from my own C61 entry, so this is a re-derivation, not an
+  independent party. **Rule 3 control, which is the point: the same call had to reproduce C61's other two
+  published deltas**, or it would be a pipeline returning whatever it is pointed at.
+
+  | contrast | re-derived | published |
+  |---|---|---|
+  | `qZ240 − iN8z` | **+0.28 [−0.14, +0.69]** | +0.33 [−0.06, +0.57] |
+  | `qZ120 − iN8z` | +0.39 [−0.04, +0.63] | +0.30 [−0.04, +0.56] |
+  | `qB240 − B` | +0.23 [−0.42, +0.87] | +0.05 [−0.24, +0.38] |
+
+  **All three agree in sign and all three span zero**, so the conclusion — *quiet slow RC alone, on top of
+  the overnight integral RC, is not established* — survives a second scorer, and the controls could have
+  disagreed and didn't. The point estimates differ by 0.05–0.18 and the placements by ~0.03 (mine ×0.981 /
+  ×0.937, the entry's ×0.953 / ×0.907): my dial grid is the replayed 0.90–1.10 in five steps and **22 of
+  300 resamples wanted a placement outside it**, where the published run used `replace.py`'s full-guard
+  placement. 145 of 155 donors, the 10 dropped being aliases absent from `rep_weights.csv`.
+  **First attempt was wrong and the way it was wrong is worth keeping:** I built the bed with
+  `current="B"`, which silently re-binds the guard every placement is made under from current Loop to B.
+  It returned `qB240 − B` = **−0.63 [−0.84, −0.42]**, a confident sign flip with no error and no warning —
+  placed at ×1.01 where the entry placed at ×0.95. **A guard bound to the wrong arm is invisible in the
+  output and changes the sign**, and the tell was the placement multiplier, not the delta.
 - **The live finding this uncovered is not the flag: it is that five candidates sit on a base one of
   whose two components is not established.** `qZ240 − iN8z` is **+0.33 [−0.06, +0.57]**, spanning zero —
   **quiet slow RC alone, on top of overnight integral RC, is not established** — and C62, C64, C65 and C66
