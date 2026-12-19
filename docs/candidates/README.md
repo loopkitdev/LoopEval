@@ -6990,8 +6990,33 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
   is newly over 4. **No amount of aggressiveness gets a non-announcing cohort to 70 %.** The stretch goal
   is the one that genuinely requires lift, and this is the quantitative reason — not a judgement about
   what is elegant.
-- **THE STRETCH GOAL SIZED AGAINST EVERY MECHANISM THIS LEDGER HAS MEASURED, and this is the number
-  that should govern planning.** No entries, broad bed, weighted TIR:
+- **POPULATION CORRECTION, SAME DAY — everything above is the BROAD BED, and GOALS names the
+  REPRESENTATIVE COHORT.** AGENTS check 7. Repeated on rep_v33 (145 weighted donors, `repcheck.py`):
+  **both conclusions hold and every number changes**, one of them enough to change what should be done.
+
+  | | broad bed (1,028) | **rep_v33 (145)** |
+  |---|---|---|
+  | spread of the five groups' own placements | 0.0103 | 0.0213 |
+  | binding group | stress full | **no entries** |
+  | binding condition | A (non-inferiority) | **A (non-inferiority)** |
+  | central: current Loop | 66.47 | **68.27** |
+  | central: at the guard | 67.90 | **69.45** |
+  | central: 70 % reached at | ×1.1002, t<70 **+0.381** | **×1.0270, t<70 +0.075** |
+  | no entries: current Loop | 57.39 | **59.49** |
+  | no entries: at the guard | 59.18 | **61.35** |
+  | no entries: max on the dial, guard off | 66.29 | **68.89** |
+
+  **On the population the goal is actually about, 70 % centrally costs +0.075 points of t<70, not
+  +0.381** — five times cheaper, and close enough to free that the central half of GOALS is nearly met
+  already (69.45 at the guard, 0.55 short). **And the no-entry maximum is 68.89, so the stretch gap with
+  the low-side bar removed is 1.11 points, not 3.71.** The broad bed overstated both prices. The
+  conclusions — the guard binds everywhere at once, non-inferiority is the sole binding condition, and
+  no entries cannot reach 70 % at any setting — survive on both populations, which is what makes them
+  worth stating; the *magnitudes* belong only to the population named beside them.
+- **THE STRETCH GOAL SIZED AGAINST EVERY MECHANISM THIS LEDGER HAS MEASURED.** Numbers below are the
+  **broad bed**; the rep_v33 equivalents are gap **+8.65** at the guard and **+1.11** with the guard off,
+  so the "order of magnitude" reading below holds at the guard and **not** with the bar moved. No entries,
+  broad bed, weighted TIR:
 
   | | TIR | vs current Loop |
   |---|---|---|
@@ -7004,9 +7029,10 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
   guard removed entirely and the dial at its top**. Against that, the best no-entry mechanisms this ledger
   has measured are slow RC **+0.80** (E66), slow RC with the primer **+1.25** (E66), the CMA-ES curve
   optimizer **+1.00** (E65), the early primer alone **+0.13** (C60), and the detector-triggered primer
-  **+0.01** (C47a). Closing the gap at the guard would take **8.7× the best of them**. **The stretch goal
-  is about an order of magnitude beyond anything measured here, and that is not a statement about the
-  current candidate queue — it holds with the low-side bar abolished.** Registering a fourth meal-timing
+  **+0.01** (C47a). Closing the gap at the guard would take **8.7× the best of them**. **On the broad bed the stretch goal
+  is about an order of magnitude beyond anything measured here even with the low-side bar abolished; on
+  rep_v33, the population GOALS names, the gap with the bar abolished is 1.11 points — within reach of
+  one good mechanism, and out of reach of all of them at the guard (+8.65, about 7× the best).** Registering a fourth meal-timing
   candidate does not change it; what would is either a different class of mechanism or a different goal.
 - **For Pete, and not decidable here.** This is the guard-design question in numbers: non-inferiority to
   current Loop is costing the central case about 1.6 TIR points and is the sole binding constraint, while
