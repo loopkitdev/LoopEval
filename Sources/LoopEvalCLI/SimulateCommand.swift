@@ -8,7 +8,6 @@
 
 import ArgumentParser
 import EvalCore
-import CryptoKit
 import Foundation
 import LoopAlgorithm
 
@@ -1226,8 +1225,7 @@ struct SimulateCommand: AsyncParsableCommand {
                     let fileURL = dir.appendingPathComponent(name)
                     guard let bytes = try? Data(contentsOf: fileURL) else { missing.append(name); continue }
                     guard let want = meta["sha256"] as? String else { continue }
-                    if SHA256.hash(data: bytes).compactMap({ String(format: "%02x", $0) })
-                        .joined().prefix(want.count) != want { changed.append(name) }
+                    if Sha256.hex(bytes).prefix(want.count) != want { changed.append(name) }
                 }
                 if !changed.isEmpty {
                     warnings.append("export file(s) CHANGED since the ETL wrote them: "
