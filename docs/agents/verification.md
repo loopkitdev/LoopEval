@@ -804,6 +804,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     a frequency from one population (samples differing at all) with a magnitude from another (the far tail),
     which is rule 1 inside a single clause. **Print percentiles, not a maximum, whenever a frequency is quoted
     beside a size**, and say whether the count is of action or of its propagation.
+    - **When a frequency and a magnitude cannot be put on the same population, look for the coarser unit where
+      they can** (review, 2026-12-19). Here it is the **replay**: propagation cannot make a non-differing replay
+      differ, so "1,563 of 2,325 replays differ" *is* an action count, and the magnitude measurable on that same
+      unit is the per-replay outcome delta. Stated on one population: **the clamp bound in 67.2 % of replays,
+      and conditional on binding moved that replay's TIR by a median of +0.000** (|Δ| median 0.013, p95 0.090,
+      max 0.565; 362 up, 576 down, **625 exactly zero**). The sample-level frequency is the one that can be
+      paired with nothing, because it is not a count of events at all. Note the estimands: that per-replay mean
+      is unweighted and pools three regimes and five needs settings with no placement, so it is not the cohort
+      figure and must not be read against it.
+    - **625 of 1,563 binding replays moved TIR by exactly zero** — the trace moved and no sample crossed a
+      threshold. That is the sharpest available statement of why a trace delta and an outcome delta do not
+      convert, and it is a measurement rather than an argument.
   - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
     (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
     "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
