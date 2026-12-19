@@ -6557,3 +6557,54 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     rebuilding `doses.json` from it as 5-min basal segments drops `unrecorded` from 0.911 to
     **0.0000** and is exact for ICE, since basal and bolus share one insulin model and ICE never uses
     the split. Driver: `runs/2026-12-10-ice-behtrend/mealchk/decomp2.py`.
+
+327. **My banded restoring force and eda's disagree 2.4-fold at the low end, and the plant term cannot be
+    fitted until that is resolved - the reading registered before the numbers exist (2026-12-19).** LESSONS 317
+    says the term is fitted to eda's banded curve rather than to my pooled linear slope. Running my own banded
+    estimator (`runs/2026-12-10-ice-behtrend/769_geband.py`, 189 donors, two arms) gives a field curve that does
+    not match theirs where it matters:
+
+    | lagged glucose | 70 | 90 | 110 | 135 | 165 | 200 | 240 | 280 |
+    |---|---|---|---|---|---|---|---|---|
+    | mine, field (arm bgG) | +20.9 | +20.7 | +12.1 | +9.3 | +7.0 | +5.0 | +5.6 | -0.7 |
+    | eda's published band | +26 | +12 | +6 | +1.5 | -3 | -8 | -14 | -18 |
+
+    Over the bands we share, 70 to 110, the local slope is **-0.205 and -0.220** (my two arms) against eda's
+    **-0.50**; their published *linear* stiffness, 0.168 per mg/dL, agrees with my linear fits instead. So the
+    disagreement is specifically the low-end curvature - the part LESSONS 317 said the term must be built from.
+
+    **Two things about my own curve stated before any comparison is read off it.** It is **not centered**: the
+    band value is the mean ICE net of insulin activity, so it carries the overnight background appearance level
+    and crosses zero only near 280, where eda's crosses near 145. Only the *slope* is comparable between us
+    without knowing whether theirs is centered. And the field slope **above 240 is positive** (+0.230, +0.264),
+    which a restoring force cannot produce - so at the high end this estimator is reading appearance, not
+    effectiveness, and its low end may be read the same way.
+
+    **The likely mechanism, and why it biases toward the shallow answer I measured.** ICE is persistent over
+    hours. Low lagged glucose goes with low recent ICE and therefore low current ICE, so every band is pulled
+    toward its own appearance level and the fitted force is **flattened**; one reading of lag does not remove a
+    confound that lives on an hours scale. This is the same family as the shared-reading effect in LESSONS 317,
+    which inflated the generated side away from zero, and it points the same way as my own predisposition: a
+    flat curve is the one that lets the plant term be set from the pooled slope and the fit be declared done.
+
+    **Registered: four passes of the same estimator, one variable moved each time, and what each outcome means.**
+    Baseline is 769 as it stands (3 h after a crossing below 70 excluded, five-minute lag, local hours 1-6).
+
+    | pass | moved | if it steepens the 70-110 slope toward -0.50 | if it does not |
+    |---|---|---|---|
+    | B | the post-crossing exclusion turned **off** | eda's low end is partly the **treatment response**, which my low-response kernel already carries (LESSONS 312), so the plant term is fitted to the exclusion-**on** curve and fitting it to eda's published curve would double count rescue behavior | treatment is not the explanation |
+    | C | mean ICE over the previous hour partialled out beside insulin activity | **persistence** is the confound; the band estimator understates the force and neither my curve nor a term fitted to it can be trusted at the low end | persistence is not the explanation |
+    | D | whole day instead of local hours 1-6 | the **night window** is the explanation, and the fit target must be the whole-day curve, since the plant runs all day | the window is not the explanation |
+    | E | glucose shuffled within donor (control) | **stop** - a flat curve is required here, and anything else means the estimator reads something other than the level | the estimator is reading the level |
+
+    If B, C and D all leave the slope near -0.2, the disagreement is definitional - ICE yardstick, statistic, or
+    band construction - and it goes to eda with both curves beside each other **before** any term is fitted,
+    rather than being split down the middle. **No plant term is fitted and no rollout is re-scored until one of
+    these passes accounts for the 2.4-fold gap**, because the quantity the term's low end would be set from is
+    exactly the quantity the two measurements disagree about.
+
+    **And when the re-score does happen, it is reported across the distribution, not at one point** - project's
+    warning from the adaptive and algo lead that existed at one percentile of the severe-low distribution and
+    was gone at the median. A restoring force fitted to close a mean gap can leave the tail untouched; the lows
+    gap is a tail, so the re-score reports time below 70 at the median and at p80 and p90 of the per-person
+    distribution, with the control pair swept over the same points.
