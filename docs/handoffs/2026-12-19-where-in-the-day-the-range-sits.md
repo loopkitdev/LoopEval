@@ -103,7 +103,22 @@ of it.**
 ## What the columns cost to adopt
 
 Nothing per run: they are computed from the kept `bg/` arrays a run already writes, under the run's
-own mask, by `runs/2026-12-19-overnight/night_mask.py`. The one requirement is a donor clock — the
-engine's rule (schedule zone, else `utcOffsetTimeline`), which all 1,055 broad donors have. A donor
-with neither **raises** rather than being read in UTC, because an overnight metric read in UTC looks
-exactly like one read locally and is wrong invisibly for every donor whose offset is not zero.
+own mask, by `runs/2026-12-19-overnight/night_mask.py`. The one requirement is a donor clock, which
+all 1,055 broad donors have. A donor with neither field **raises** rather than being read in UTC,
+because an overnight metric read in UTC looks exactly like one read locally and is wrong invisibly for
+every donor whose offset is not zero.
+
+**Correction (2026-12-19, after this handoff first went out).** The numbers above were computed with
+`scheduleTimeZoneIdentifier` read first and `utcOffsetTimeline` as the fallback, described here as
+"the engine's rule" — a citation that was wrong (`AGENTS.md` states no such rule) and an order that
+was wrong too. The two fields are different facts: the recorded offset is *where the person was*, the
+schedule zone is where the pump's basal schedule is anchored, and a traveller leaves the second
+behind. `overnight.py` now prefers the recorded offset.
+
+**The tables above stand.** Re-scored both ways on the same arrays, the headline moves by +0.084
+(current Loop) and +0.117 (Loop Adaptive) night TIR, and the Loop Adaptive *difference* by +0.032 —
+nothing here changes. But that is because the people it was wrong for are few, not because it was
+right: of 1,275 broad donors carrying both fields, **514 disagree, by up to 960 minutes**, and **3.3 %
+of donors had more than 10 % of their samples in the wrong block.** If you take a per-person cut of
+these columns rather than the weighted headline, recompute it — a donor-level claim about that 3.3 %
+was reading the hours of the country their pump was set up in.
