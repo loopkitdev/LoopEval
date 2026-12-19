@@ -769,6 +769,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     surface this, because a threshold is not an arm**: the per-arm table is complete and the test is still
     confounded. When a check clears, re-read the registered criterion and ask which population and which
     configuration each of its numbers came from.
+  - **A run-label field is not a schema** (project, 2026-12-19). Splitting a job label on `_` and taking a
+    fixed field assumes every run names its jobs the same way. The audit above read field 2 as the arm, which
+    it is in `nat_tR20_n090_calc` (regime first) and is **not** in `qZ240_isf100` (arm first, setting second) —
+    so one run came out as three arm labels each internally split 56 gated / 112 ungated, reported as "mixed
+    inside a single arm label, which no per-entry count could show". There is no such mixing: `qZ240` is gated
+    on 56 of 56 and `pure` and `qB240` on none. **A grouping that silently groups by the wrong thing returns a
+    table of the right shape**, which is rule 1 in the shape of a string split. Print the whole label beside
+    the count before splitting it, and read one row of the output against the run's own job list.
   - **The correction can make the same move as the error.** The first per-arm audit established the gate's
     *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
     text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
