@@ -12421,3 +12421,32 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      velocity is a closed-loop outcome so a parameter's effect is mediated by the controller. **10% is a lower bound
      on the body's contribution, not an exoneration** — which is exactly the distinction this entry exists to stop me
      collapsing again.
+
+868. **Behavior beats the body by ~4x and both together still leave 79% of the explainable between-person
+   dispersion unaccounted for.** 321 person-runs, reported CGM, 5-fold cross-validated linear fit of per-run mean
+   overnight velocity. **Also: L 865's realization measurement sets a CEILING on any person-trait regression, which
+   is how these numbers have to be read.**
+
+   | predictors | in-sample R² | **5-fold CV R²** | share of the explainable part |
+   |---|---|---|---|
+   | 9 body parameters | 0.130 | **0.035** | 5.3% |
+   | 10 behavior traits | 0.200 | **0.134** | 20.3% |
+   | both | 0.239 | **0.140** | 21.2% |
+
+   - **The ceiling**: realization is 17.44 of the 51.54 person-level variance (L 865), and **no person trait can
+     explain a realization term by construction**, so the maximum achievable is 34.10/51.54 = **0.662**, not 1.0.
+     Every R² above is against that, not against unity. **A regression ceiling set by a variance component is worth
+     computing before reading the R², not after.**
+   - **So behavior is the larger channel and is still small**: it reaches a fifth of what is reachable, the body a
+     twentieth. **79% of the explainable between-donor dispersion is explained by neither.** Remaining: the sensor
+     (unmeasured), and nonlinear or interaction structure a linear fit cannot see.
+   - **This refines L 867 downward in the same direction**: the body's 12.3% was in-sample; **cross-validated it is
+     3.5%**, and a shuffled-velocity null returns in-sample 0.033 (p95 0.061) at this k/n — so **the body's
+     in-sample figure is barely outside what noise produces**, and quoting it without the CV figure overstated it.
+   - **Two guards fired and both were mine.** The first attempt found **0 of 19 behavior traits** on the person
+     object and asserted rather than fitting on an empty frame — behavior lives in `traits['template_rates']`, not as
+     an attribute. The second: fitting all **67** available traits gave R² 0.601 on n=180, with coefficients of
+     ±30 mg/dL/h per SD beside Spearman correlations of 0.26 — **large opposing coefficients on near-duplicate
+     columns** (`entered_g_raw`, `entries_raw`, `carb_g_day`, `carb_entries_per_day` are one quantity four ways).
+     **A high R² with uninterpretable coefficients and k/n = 0.37 is a fit to the sample, and the honest reply is to
+     cut to one representative per family and cross-validate, chosen BEFORE seeing any fit.**
