@@ -966,3 +966,72 @@ had put most weight on after the placement defect. Under AGENTS rule 6 this is e
 position and is acted on fresh rather than held for someone else to re-derive. Burden unmet and the
 concentration of the overnight gain (70 % of weight helped against the plainest arm's 90 %) stand
 untouched; the no-entry lead is now measured on a bed that is live for everyone left in it.
+
+## 50. A doubled median t<54 with an unchanged mean is a redistribution, and which one it is decides the verdict
+
+Algo's amended E100 reports that `matched` equalizes the weighted-**mean** t<70 and nothing else, and
+that at that point Loop Adaptive's median t<54 is roughly double the Loop arms'. Their reading is a
+mechanism claim — that t<54 rises *faster* along Adaptive's own dial than along the Loop arms', so the
+upward move to reach their low side costs it more below 54 than below 70. If true, low-side parity is
+unreachable at any dial setting, which would outrank every objection on the card.
+
+The claim is about a slope, so it is read **parametrically**: sweep each arm on its own dial and plot
+weighted t<54 against weighted t<70. Dial units are incommensurable (`g`, an insulin-needs factor, a
+needs-rule delta), so a slope in dial units asks a different question of each arm; a slope in t<70
+asks one question of all of them. The control that makes it a test is the three Loop arms **against
+each other**: if their curves do not coincide either, the method is reading replay noise.
+
+**The control passes and the level claim is confirmed — with own entries.** Mean t<54 gap against
+`std` at equal weighted-mean t<70 1.9144, 300 donor resamples: slow RC B +0.0016 [−0.0109, +0.0103],
+the needs rule −0.0018 [−0.0168, +0.0104], current Loop −0.0050 [−0.0181, +0.0096] — three reference
+arms indistinguishable from each other — against **Loop Adaptive +0.0627 [+0.0239, +0.0990]**. Put
+every arm at that one low side and the per-donor picture is broad, not tail-driven: 70.1 % of weight
+worse than `std`, 19.2 % worse by more than 0.25 points, worst donor +1.518, weight over 0.25 points
+of t<54 rising 35.5 % → 51.0 %. That is a real penalty and it is the disqualifying shape.
+
+**With no entries — the regime the lead is claimed in — the mean shows no penalty and the worst case
+improves.** At mean t<70 1.1558, every arm matched there and read inside its own grid:
+
+| arm | mean | p25 | p50 | p90 | p95 | max | wt over 0.05 | over 0.25 | over 1.00 |
+|---|---|---|---|---|---|---|---|---|---|
+| gr2 + standard RC | 0.2071 | 0.0000 | 0.0552 | 0.6253 | 0.8517 | 3.6952 | 52.5 % | 23.7 % | 3.0 % |
+| gr2 + slow RC B | 0.2134 | 0.0000 | 0.0519 | 0.6709 | 0.8670 | 3.8049 | 50.6 % | 23.4 % | 4.0 % |
+| per-person needs rule | 0.2122 | 0.0000 | 0.0627 | 0.6120 | 0.8843 | 3.6533 | 52.7 % | 22.9 % | 3.5 % |
+| **Loop Adaptive** | **0.2021** | **0.0349** | **0.0994** | **0.4557** | 0.8351 | **1.9382** | **66.1 %** | 22.4 % | **2.8 %** |
+| current Loop | 0.2050 | 0.0000 | 0.0524 | 0.5931 | 0.9761 | 3.8498 | 51.6 % | 20.3 % | 4.6 % |
+
+The mean gap against `std` is −0.0019 [−0.0361, +0.0210]. The median really is up — 0.0994 against
+0.0552, reproducing algo's 0.103 against 0.054–0.066 independently — and the bottom quartile is pushed
+off zero, 0.0349 against 0.0000 for all four others, so 66.1 % of weight carries some severe-low time
+against about 51 %. But the p90 is **lower** (0.456 against 0.593–0.671), the share over a full point
+is the **lowest of the five**, and the worst donor is 1.94 against 3.65–3.85. AGENTS rule 8 asks for
+the worst case, and on the worst case Adaptive is the best arm on the bed.
+
+So with no entries this is not a bigger low side, it is a flatter one: severe-low exposure spread from
+a few people with a lot to many people with a little. Whether that trade is acceptable is the user's
+call and nobody else's — but "the lead is measured where the guard has doubled" is true of the median,
+false of the mean, and backwards on the maximum, and a verdict written from the median alone would
+have been written from one of the three.
+
+**The slope claim is NOT established, and saying so matters more than the level.** Gap against `std`
+in d(t<54)/d(t<70): Adaptive +0.0799 [−0.0013, +0.1667] with own entries and +0.0647 [−0.0075,
++0.1470] with none — both include zero. The controls are +0.011 to +0.029 and all span zero, so the
+method is not manufacturing slope, but it cannot resolve one of the size claimed: the common t<70
+window every dial reaches is only 1.71–2.12 and 1.04–1.33 wide, a central difference needs ±0.10 of it,
+and 76–182 of 300 resamples return no finite estimate at all. **Unreachable parity is not supported by
+this bed; a fixed offset with own entries is what fits.** A wider `adp` dial would settle it, and
+until one exists the honest statement is a level, not a rate.
+
+**One correction back to algo.** Their amendment quotes current Loop's t<54 as 0.129 with own entries
+and compares Adaptive's 0.299 to it. With no entries that is a fair comparison — `pure` reaches mean
+t<70 1.1558 at exactly n100, so its placement *is* the matched low side. With own entries it is not:
+`pure` reaches 1.9144 at x 0.9617, below n100, so current Loop at n100 sits at a **higher** mean t<70
+than the matched point and therefore a higher t<54. Read at equal t<70 its median t<54 is 0.0771, not
+0.129 — so the gap to Adaptive is larger than they reported, not smaller. The direction of their
+amendment survives and understates itself.
+
+**The check that would have caught the whole thing earlier:** when two arms are matched on one
+statistic, print every other statistic the project guards on at that same point, before reading the
+one you matched for. Mean and median t<54, median t<70, and the worst donor were all available from
+the same four `value()` calls that produced the lead, and three of the four say something the lead
+does not.
