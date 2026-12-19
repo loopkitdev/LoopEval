@@ -4118,7 +4118,7 @@ overlay, Current goal items 4 and 5).
     on the instrument that was wrong twice on 2026-12-19. Its logic is self-contained: both axes the
     right way is something no dial setting can produce.
   - **Label correction.** The row previously given here as "+0.15 [−0.05, +0.40] mean TIR in the stress
-    mix" is the **full bed** (155 donors). On the measured-announce bed the same stress-mix figure is
+    mix" is the **full bed** (145 weighted donors). On the measured-announce bed the same stress-mix figure is
     **+0.140 [−0.220, +0.360]**, and the own-entries figure is the +0.060 above. The three differ by
     population and case, not by method; the entry did not say which bed, and I described it to review as
     "own entries", which it is not. Against the published +0.66 mean and +2.56 [+0.19, +4.09] median,
@@ -4157,7 +4157,28 @@ overlay, Current goal items 4 and 5).
     +0.054 to +0.072 — and `sBN` sits *below* current Loop's median t<54 with own entries (0.118 against
     0.129) and half (0.091 against 0.106), above it only with no entries (0.071 against 0.053), where the
     absolute-reference flag fires and nowhere else.
-  - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`:
+  - **PROVENANCE CORRECTED (review, 2026-12-19): the matched table below is the FULL bed (145 weighted donors),
+    not the measured-announce bed the surrounding text calls primary.** I had attributed the +0.873 /
+    +0.865 difference to `extra=`; review disproved that by running it — same bed built both ways gives
+    identical placements to six decimals (`B` 0.954117, `sBN` 0.904345) and an identical +0.8650, which
+    is what the code says it must, since admission is on `tir` alone and `_passes` reads t<70 alone. The
+    actual cause is the bed: `score.py` prints the matched block for *both* beds and the published
+    figures came from the second. **Measured-announce (143): own entries +0.865 [+0.552, +1.199], half
+    +0.514 [+0.313, +0.736], none +0.437 [+0.299, +0.715]; matched t<70 1.8157 / 1.4953 / 1.1557; night
+    TIR +0.755 / +0.537 / +0.512; mean glucose −1.512 / −0.947 / −0.805.** Every difference from the
+    full-bed row below is inside both intervals and nothing turns on it. **Both counts are
+    `drop_summary()`'s, not hand-written** (review, 2026-12-19: my first correction named the population
+    wrong by ten, writing 155 — the rep_v33 cohort — where the bed is 145): *full* "145 donors scored;
+    dropped 10 ABSENT from the weights file (d02, d03, d12, d15, g02, g05, g13, g17 …)", *measured*
+    "143 donors scored; dropped 6 ABSENT from the weights file (d02, d03, g02, g17, t07, t08)". Quoting
+    that line beside every N makes the count unwritable by hand, which is the actual fix. What turns on
+    it is that **this
+    is the second figure in this entry, on the same day, published from the full bed while the text
+    named the measured bed** — and the first explanation I offered for the discrepancy was wrong in the
+    reassuring direction. The announce-coverage guard does not fire on this bed, so the full bed is
+    legitimately usable here; it was never labelled.
+  - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`,
+    **on the full bed (145 weighted donors, weight 0.9925)**:
 
     | regime | matched t<70 (mean) | **TIR mean gap** | TIR median gap | night TIR mean gap | mean glucose mean gap |
     |---|---|---|---|---|---|

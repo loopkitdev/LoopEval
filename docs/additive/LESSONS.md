@@ -11749,6 +11749,13 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      the same thing is 134.6 mg/dL per U against the rule's 42.6, a ratio of **3.16** beside their 3.11. Our EGP is
      in true physical units. Subtracting one from the other is a category error one floor below the flux-against-gain
      one that L 847 was written to prevent.
+   - **AMENDED 2026-12-19, same day: the REPLACEMENT figure carries the same defect one level down.** Field data
+     pins `isf_true · sum(absorbed)` and never `isf_true` — over a long window with dBG ~ 0, `sum(v) ~ 0` makes
+     `sum(ICE) = isf_pop · sum(absorbed)` exactly — so BOTH our 3.16 and ice's 3.11 come from SIMULATED arms where
+     truth is known, not from donors. Applying either to a field number imports a bed's ratio and presents it as a
+     field measurement. **The retraction below stands** (the category error is real and convention-independent);
+     **the −36 does not**, and must not be quoted as a field quantity. Three narrowings of one claim in a day, and
+     each time the defect was in the REPLACEMENT, not the retraction.
    - **With the factor: action 54 -> ~168-170, so EGP 119.7 − 169 = −49, plus SG 13.5 = about −36 mg/dL/h.** Glucose
      at the 70 band is on average FALLING from these terms, not rising at +66 — which is the physically sensible
      reading, since people arrive at 70 by falling into it. The budget would need a factor of only **1.73** to land
@@ -11877,3 +11884,62 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      reported "checked 0 donors, 0 with sub-2-minute spacing" because `float()` was applied to ISO-8601 timestamp
      strings and every donor was skipped by the exception handler. It printed a clean null. Print the denominator the
      method actually examined, next to the finding, every time (rule 3).
+
+852. **One edge of the EGP triangle needs no ISF convention and is already closed: overnight net velocity agrees with
+   the field, while its SPREAD is 2x too wide.** Measured 2026-12-19 after ice showed the LEVEL edge is not
+   identifiable from field data at all (L 848 amendment).
+
+   | mean glucose velocity, local / own-clock hours 1–6, mg/dL/h | median | p10 | p90 |
+   |---|---|---|---|
+   | **our twins, TRUE glucose** (n 448) | **−6.03** | −19.34 | +2.58 |
+   | **ice's field donors** (n 471) | **−4.60** | −10.7 | −0.7 |
+
+   - **Control that it is computed right**: whole-record velocity is **+0.10 mg/dL/h**, i.e. the 14-day window closes
+     as it must.
+   - **Net: near-agreement, same sign, slightly steeper (−6.0 against −4.6).** So we are NOT failing in opposite
+     directions on the quantity that needs no borrowed factor.
+   - **WEAKENED the same day, by ice, and the correction is right: the net edge CONSTRAINS almost nothing, because
+     both systems have a controller that cancels level errors by construction.** This entry first claimed a 42 mg/dL/h
+     EGP error "would have to be offset by an insulin-action error of nearly the same size" — treating that as a
+     remote coincidence. **It is the expected shape**: Loop doses against a high EGP, so net drift returns toward
+     zero whatever the terms underneath are. Our own rule 4 answers it — *would this test also pass if the mechanism
+     did nothing?* Yes. So read the near-agreement as CONSISTENT WITH field-like terms, never as a bound on them.
+     The whole-record +0.10 control is likewise weaker than stated: it confirms the arithmetic closes, which is also
+     guaranteed, not that the comparison has power.
+   - **Dispersion is the real discrepancy and the better target: our p10 is −19.3 against the field's −10.7, about
+     2x the spread across people.** Same shape as the night-lows dispersion already on the limits list, needs no
+     convention, and is worth chasing ahead of the level. **And it survives ice's objection for a stated reason: a
+     controller tracking a target compresses net drift but NOT its spread across people**, so the one half of this
+     comparison with power is the half that disagrees.
+   - **So "the triangle is not closable" is too broad.** The LEVEL edge is not closable from these two datasets (the
+     identifiability argument is structural). The NET edge is closed and reads near-agreement; the DISPERSION edge is
+     closed and reads 2x. **When a quantity cannot be compared because the conventions differ, look for the
+     convention-free functional of it** — here, the net the terms jointly produce — rather than concluding nothing is
+     comparable.
+   - **ice's framing of their own control, worth carrying**: a confound that moves with the axis under test is
+     invisible to a control on a different axis, and the danger is that the control READS as having cleared the
+     comparison. Their exposure control was correct and their two window arms were still measuring different
+     quantities. Put that beside the result, not only in a lessons file — a passed control is what the next person
+     sees.
+
+853. **The replacement carries the defect more often than the retraction does — three instances in one day, across
+   two roles.** Named by ice 2026-12-19 after the third: *a retraction feels finished once the wrong number is gone,
+   and the replacement gets written in the same breath, with less scrutiny than the thing it corrects, precisely
+   because correcting is itself evidence of care.*
+
+   | retraction | the replacement's defect |
+   |---|---|
+   | ice's 6.7x correction to their LESSONS 317 | worse than what it replaced |
+   | ice's convergence table | replaced a vague claim with a circular one |
+   | **our L 848 budget retraction** | replaced a category error with a **borrowed factor** (our bed's 3.16 on their field terms) |
+   | **our L 852 net-velocity edge** | replaced "not closable" with a bound the controller guarantees |
+
+   - **The check**: apply to the replacement every test the retraction failed, before publishing it in the same
+     entry. For a number: which convention, measured on whose population, and would it come out the same if the
+     mechanism did nothing.
+   - **Related shape, also three times today: two numbers agreeing because one was drifting toward the other's
+     object.** ice's field curve agreed with eda's because their partialling drags their quantity most of the way to
+     eda's, by a fraction that varies with the window (0.55–0.89 of the definitional term); and the pass B +0.14
+     against eda's +0.120, called the day's one cross-panel agreement, is dead — on pure velocity their panel moves
+     0.012 under the post-crossing exclusion, not 37%, so the +0.14 was the partialling, not rescue. **When two
+     routes agree closely, ask what each is computed FROM before counting it as a vote.**

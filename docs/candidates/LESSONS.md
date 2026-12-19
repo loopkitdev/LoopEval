@@ -724,3 +724,55 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     only thing that disagreed was a control costing one command. Lesson 6's asymmetry is the operational
     form — the evidence that *lets you stop worrying* is the piece to re-derive — and here it was mine, not
     someone else's, which makes it harder to notice and no less wrong. The result is ledger **E101**.
+
+28. **Two figures in one entry, in one day, published from the bed the text did not name (2026-12-19).**
+    C56's entry names the measured-announce bed (143 donors) as primary. Its unmatched row `+0.15` was
+    the **full** bed (155) *and* the stress mix, and its whole matched table — `+0.873`, the number the
+    candidate rests on — was the **full** bed too. Both because `score.py` prints each block for both
+    beds and I read the figure off the wrong one, twice, in the same log. Nothing turned on either: every
+    difference is inside both intervals. What turned on it is that a reader cannot tell, and that review
+    found both rather than me.
+
+    **The mechanism is a scorer that loops over beds and a log that reports the loop.** Any script
+    shaped `for label, bb in (("measured only", bedm), ("full bed", bed)):` prints two blocks with
+    identical column headers and a one-line label 15 rows up, and the number that reaches the entry is
+    whichever block the eye landed in. The check is to **carry the population into the row, not the
+    section header**: print `N=143` on every line, or read figures from a dict keyed by bed rather than
+    from the log. Related to lesson 7 — enumerate the population a quoted statistic is specified on —
+    but the failure here is not forgetting to state the population, it is stating one and reading the
+    other, which no amount of care about the sentence catches.
+
+    **And the correction itself named the population wrong by ten** (review, same day): I wrote "the full
+    bed (155 donors)" in all three places, where 155 is the rep_v33 *replayed* cohort and the scored bed
+    is **145 weighted** — the entry whose whole subject was which population a figure is on. Two counts
+    live in every one of these runs, replayed and scored, and the replayed one is the one that comes to
+    hand because it appears in the job size (155 × 5 × 3 × 2 = 4,650). `drop_summary()` exists for this
+    and prints the three reasons separately; **quoting its line beside every N makes the count unwritable
+    by hand**, which is the fix rather than resolving to be careful with a number that has two correct
+    values. Say "weighted donors" or "replayed donors" and never "donors".
+
+    **And the explanation I reached for first was wrong in the reassuring direction.** Asked where the
+    0.008 came from, I said `extra=` perturbed the placement in the fourth decimal: harmless, local,
+    plausible. Review disproved it *by running it* — same bed built both ways gives identical placements
+    to six decimals, which is what the code requires, since admission reads `tir` alone and `_passes`
+    reads t<70 alone. My own docstring says extras are reported at the placement and never used to place.
+    **A cause that makes a discrepancy harmless deserves the suspicion that a result does** (lesson 6),
+    and this is the second time in one day I attributed a number to something benign and was wrong — the
+    first was the median-vs-mean match. The one-line check is the one review ran: build the bed both
+    ways and diff the placements, rather than reasoning about whether the argument could matter.
+
+29. **A question passed to the user can name a thing that does not exist (2026-12-19).** I asked Pete
+    twice to decide "whether the guard's t<54 condition is written in the mean or the median".
+    **`_passes` has no t<54 condition.** It tests the weighted mean of t<70 against current Loop's and
+    the weighted share of donors newly over 4 % t<70, and nothing else. The t<54 statistics that
+    prompted the question live in three other places — the prose guard in AGENTS.md, the reference the
+    `above_current` flag compares to, and which statistic of t<54 a matched comparison equalizes
+    (adaptive's decile ladder) — and the three have different answers. Had Pete answered as asked, he
+    would have decided a guard clause and I would have implemented a flag's reference.
+
+    Caught by review reading the question rather than the code. The check: **before putting a choice to
+    the user, grep for the thing the question says they are choosing about, and quote the line.** A
+    question that cannot be answered by changing one named place is not yet a question. The failure is
+    invisible from inside the conversation that produced it, because everyone in the thread knows which
+    statistics were on the table — rule 7's "write the claim for someone who was not in the
+    conversation", applied to the question instead of the claim.
