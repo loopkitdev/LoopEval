@@ -11938,6 +11938,8 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
      **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
      too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
+     **[SUPERSEDED by L 860: the figure is ~3.3x. This 4.3x put the twins' TRUE glucose against the field's CGM; the
+     CGM-to-CGM ratio is 3.20–3.43x. The within-person line is withdrawn outright — see L 859, 861.]**
    - ice's own arms, same nights: the arm fed the field's real background nearly DOUBLES between-person variance
      (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use, concealed by an unremarkable
      total spread of 1.28x, and sharpened by that checkpoint running with glucose effectiveness OFF, so nothing in it
@@ -12139,3 +12141,91 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Standing observation**: our between-person divergence COMPOUNDS over the rollout (1.115x from the first three
      nights to the last three). So the 4.3x is a 12-night figure and would read lower on a shorter rollout and higher
      on a longer one — quote the rollout length with it.
+
+859. **Measured the field's variance components with our OWN code on the donor exports, to test whether our 4.3x is a
+   pipeline artifact. The between-person component reproduces; the within-person component does NOT, by 1.74x — so
+   the within-person claim is withdrawn entirely and the headline is confirmed.** 206 donor exports, 24,546
+   person-nights, local hours 1–6 via `quiet.to_local`, against ice's 780 on their own path.
+
+   | component | ours | ice's | ratio |
+   |---|---|---|---|
+   | field V_between | **17.63** | 18.90 | **0.93** |
+   | field V_within | **209.82** | 120.70 | **1.74** |
+   | median per-person velocity | −5.17 | −3.01 | — |
+
+   - **The headline survives an independently measured denominator**: our twins' between-person variance is **4.34x**
+     against our own field measurement and 4.30x against theirs. Two implementations, two people, agreeing on the one
+     component the conclusion rests on. **This is the check that 4.3x is the body and not the measurement.**
+     **[SUPERSEDED by L 860: the agreement on the DENOMINATOR stands, but the numerator was `truth.bg` against a
+     field CGM trace. Matched CGM-to-CGM the excess is ~3.2–3.7x, not 4.34x.]**
+   - **"Our within-person night-to-night variance is 1.32x the field's" is WITHDRAWN — against our own field number it
+     is 0.77x, so even the SIGN flips.** That line had already been corrected once today (it was published as
+     0.96–1.18x, then corrected to 1.32x against ice's direct ANOVA); the third reading says the quantity is not
+     determined at all. No claim about the within-person component is supportable until the two implementations are
+     reconciled, and that includes the "within-person is the mild side for both of us" agreement I sent ice.
+   - **Likely locus of the disagreement** (not yet established): within-night velocity estimation — we take raw
+     consecutive 5-minute differences, which is noisy by construction, and a smoothed or differently gated estimator
+     would read far lower. The between-person component is insensitive to that, which is exactly why it agreed.
+   - **THE PROCESS LESSON IS THE BIGGER ONE: the first run of this had the offset lookup fail for 206 of 206 donors,
+     and it returned V_between 17.84 — an even CLOSER apparent agreement than the correct 17.63.** `local_offset`
+     returns a Series of minutes over time, not a scalar, so `float(...)` raised for every donor and the bare `except`
+     fell back to UTC hours 1–6. **The headline check would have passed identically on broken code**, because
+     V_between does not care which 5-hour window you take. Only printing the count of failed lookups caught it —
+     `donors with no offset: 206` beside a plausible table. **A check whose passing value is insensitive to the bug
+     cannot detect the bug; print the denominator of every lookup, every time** (AGENTS.md method, and the exact
+     silent-match failure it warns about).
+
+860. **The between-person excess is ~3.3x, not 4.3x: the published figure compared the twins' TRUE glucose against the
+   field's CGM.** Corrected 2026-12-19 by rerunning the twins on their own reported CGM under the identical cadence
+   gate and trims used on the field.
+
+   | twins, reported CGM | V_between | V_within | vs field, same filter |
+   |---|---|---|---|
+   | cadence gate only | 60.52 | 172.85 | **between 3.43x**, within 0.82x |
+   | + \|v\| <= 120 | 39.48 | 102.13 | **between 3.70x**, within 0.87x |
+   | + \|v\| <= 80 | 21.54 | 64.25 | **between 3.21x**, within 0.81x |
+
+   - Against ice's 780 field figure (18.90) the CGM-to-CGM ratio is **3.20x**. So the honest range is **~3.2–3.7x**,
+     and it is stable across trims, which the 4.3x never was tested for. **The twins' 76.5 was `truth.bg`; the field
+     has no truth channel, so every field number is CGM and the only like-for-like comparison is CGM-to-CGM.**
+   - **This is L 845's rule biting the very analysis that cited it.** L 845 says the sensor carries 49.7% of 5-minute
+     increment variance and that true-against-body is the comparison owed — and then this measurement put true
+     glucose on one side and a sensor trace on the other for a whole day of correspondence. **Having written the rule
+     is not having applied it; check which channel each side of a ratio is on, by name, every time.**
+   - **Direction unaffected, magnitude revised**: the twins' people still differ from each other several-fold too
+     much, which is the finding and the target. The 4.3x figure is superseded wherever it appears.
+
+861. **ice's "the cadence gate is the whole difference" does NOT reproduce on our field measurement, and tightening
+   the gate moves V_within the WRONG way — but the half of their claim that could have failed is confirmed.**
+   Varying only the cadence gate, 206 donors, 24,342–24,555 person-nights:
+
+   | gate | V_between | V_within |
+   |---|---|---|
+   | none (dt <= 12 min) | 18.09 | 389.68 |
+   | 3.6–7.2 min (L 859) | 17.63 | 209.82 |
+   | 4.5–5.5 min | 18.04 | 256.30 |
+   | 4.8–5.2 min | 18.43 | 281.25 |
+
+   - **V_between does not move: 17.63–18.43 across four gates**, which is their central claim and it holds on our data
+     independently. It moved only under a `|v|` MAGNITUDE trim (17.63 -> 10.66), which is a different filter that
+     removes real fast physiology rather than irregular intervals — our proxy for their clean mask was the wrong
+     object, and its over-removal is evidence their targeted mask is doing something better.
+   - **But no cadence gate we can apply reaches their 143**: ours bottoms out near 210 and rises in BOTH directions
+     from there. Loosening adds irregular intervals (sigma^2 up); tightening cuts kept readings per night (n down),
+     and V_within absorbs sigma^2/n, so it rises either way. **The residual within-person difference is therefore not
+     the cadence gate** — candidates are their clean mask contributing after all, the donor pool and window, or
+     `steps.v` differing from a raw consecutive difference.
+   - **PARTLY RESOLVED (2026-12-19, same day): the per-night MINIMUM READING COUNT is 61% of the gap.** We applied
+     none; ice's 780/783 require 30 a night. Varying only that, on our field measurement: min 0 -> V_within 209.82,
+     min 10 -> 183.18, min 20 -> 175.76, **min 30 -> 169.12**, min 40 -> 165.36, min 50 -> 160.49, against their
+     142.84–143.06. V_between moves only 17.63 -> 16.83, TOWARD their 15.2–16.2. **Only 1.2% of nights carry fewer
+     than 30 kept readings (median 60, p10 55), and removing that 1.2% takes 20% out of V_within** — the sigma^2/n
+     mechanism in its clearest form: a thin tail with enormously noisy nightly means dominates the component. The
+     residual 169 against 143 is still unexplained (pool, window, or `steps.v` against a raw consecutive difference).
+   - **So do not apply their 1.47x correction to our 0.77x.** They explicitly declined to quote the result for us on
+     borrowed-factor grounds; the run says the factor does not transfer at all. **The within-person component stays
+     unresolved on our side, and the sign question with it.**
+   - **Their canary pair is right and this is the third perturbation it survives**: V_between is insensitive to the
+     window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
+     right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
+     **Carry both: the robust component for the claim, a sensitive one for the check.**
