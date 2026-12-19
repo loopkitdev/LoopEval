@@ -6920,6 +6920,32 @@ replay leg; rung 4's only tuned values are two gains and the whole grid is repor
     **54.8 % of weight the Loop Adaptive difference is smaller than that donor's own resolution**, so
     "this person wakes in range more often" is not sayable from this column for most of the bed. The
     cohort number is a cohort number.
+  - **The same test on every column, because the resolution is per column** and the wake answer does not
+    carry: a sample share's resolution is 100 / samples, a day share's is 100 / wake_days, which differ by
+    two orders of magnitude. Current Loop, 5 dial steps, 1,055 donors:
+
+    | column | median span across the dial | % of weight flat | % of weight below its own resolution |
+    |---|---|---|---|
+    | TIR | 5.91 | 0.0 % | 0.0 % |
+    | night TIR | 4.73 | 0.1 % | 0.1 % |
+    | t<70 | 0.67 | 2.0 % | 3.4 % |
+    | night t<70 | 0.49 | 7.2 % | 11.1 % |
+    | t<54 | 0.15 | 9.3 % | 14.9 % |
+    | night t<54 | 0.10 | 28.7 % | 37.3 % |
+    | wake in range | 2.38 | 38.9 % | 60.2 % |
+    | **wake below 70** | **0.00** | **86.0 %** | **91.5 %** |
+
+    **TIR and night TIR carry full weight; the two wake columns are the weak ones, and `wake_below70` is
+    effectively unmeasurable on this bed** — flat for 86 % of weight, so it should not be reported as a
+    number at all. The ordering is the expected one (a share of 27 days cannot resolve what a share of
+    8,000 samples can), which is why it is worth having measured rather than assumed: it says the
+    overnight TIR result is on the strong end of this set and the wake-up result on the weak end, and
+    both were presented as equals.
+
+    **The check this generalises to, which is loopeval-adaptive's lesson 42 one step further:** before
+    reading any column at a placement, compare *that column's* span across the dial with *that column's*
+    own resolution on *that donor*. A guard on the dial's span in t<70 does not test the column being
+    read, and `flat` belongs as its own category rather than as a number.
 
 frontier (2026-12-19), at Pete's ask: score TIR and t<70 as before, and report BGRI, mean glucose and the overnight
 period beside them, because "people expect to wake up in range". No new replays — these are the published broad-bed
