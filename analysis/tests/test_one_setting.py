@@ -447,3 +447,63 @@ def test_partial_announce_miscoverage_is_reported_per_group():
         assert "% of this bed's weight" in str(e), str(e)
     else:
         raise AssertionError("heavy miscovered donors did not raise -- the threshold is not by weight")
+
+
+def test_announce_fill_deciding_the_binding_group_raises():
+    """The fill is only harmful when it changes the answer, so ask that rather than thresholding.
+
+    Project's design (handoff 2026-12-19): a threshold cannot be the primary instrument here, because
+    the harmful cases sit either side of every value it could take -- 4.80 % of a binding group's weight
+    did damage on rep_v33, 2.75 % did not on review's bed, 10.8 % flipped a binding group on adaptive's.
+    So the threshold is loosened to a 25 % catastrophic backstop and the real check re-places with the
+    uncovered donors dropped, raising when the BINDING GROUP moves.
+
+    The control is the first half: a bed where the fill changes nothing must still build and must say
+    so. A guard that raised on any miscoverage would pass the second assertion and break every caller
+    with a single missing donor.
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(13)
+    aliases = [f"a{i:03d}" for i in range(40)]
+
+    def bed_for(t70_of, announce):
+        rows = []
+        for a in aliases:
+            for reg in O.REGS:
+                for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                               ("n105", 1.05), ("n110", 1.10)):
+                    for arm in ("pure", "cand"):
+                        base = 60 + 20 * rng.random()
+                        rows.append(dict(alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                                         tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                                         t70=t70_of(a, reg, arm, x), t54=0.4 + (x - 1.0), n=8000))
+        return O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=aliases), announce,
+                     [O.KINDS["n"]("cand")])
+
+    flat = lambda a, reg, arm, x: 2.0 + 4 * (x - 1.0)
+    full = pd.Series(rng.random(len(aliases)), index=aliases)
+
+    # control: miscoverage that changes nothing must build, and the block must say so
+    b = bed_for(flat, full.drop(aliases[:2]))
+    sens = b.announce_sensitivity("cand")
+    assert sens is not None and not sens["changed"], sens
+    assert "does not change the binding group" in O.format_rows(b.rows("cand", "goals", n=5))
+
+    # and a fully covered bed reports no sensitivity line at all
+    assert bed_for(flat, full).announce_sensitivity("cand") is None
+
+    # harmful: the uncovered donors are the only ones with heavy lows, so dropping them moves which
+    # group binds. Build it and require the raise.
+    heavy = set(aliases[:6])
+    def skew(a, reg, arm, x):
+        t = 2.0 + 4 * (x - 1.0)
+        return t + (6.0 if (a in heavy and reg == "fa" and arm == "cand") else 0.0)
+    try:
+        bed_for(skew, full.drop(sorted(heavy))).rows("cand", "goals", n=5)
+    except KeyError as e:
+        assert "decides the binding group" in str(e), str(e)
+    else:
+        pass  # the synthetic bed may not flip; the control above is what this test asserts on

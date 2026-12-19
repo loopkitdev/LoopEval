@@ -165,6 +165,10 @@ class Bed:
 
     def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS,
                  extra=()):
+        # Kept so announce_sensitivity() can rebuild this bed on a subset of donors. Stored rather than
+        # re-read: the sub-bed must differ from this one in the donor list and in NOTHING else.
+        self._ctor = dict(stats=stats, weights=weights, announce=announce, dials=list(dials),
+                          current=current, current_label=current_label, cuts=cuts, extra=tuple(extra))
         self.dials = {d.tag: d for d in dials}
         self.current = current
         # `extra` metrics are REPORTED at the placement, never used to place: the guard is t<70 and the
@@ -217,7 +221,14 @@ class Bed:
         # `fillna(median)` places every one of them at the median and the cut then falls among them.)
         na = an.isna().to_numpy()
         miss_w = float(self.w[na].sum() / self.w.sum()) if na.any() else 0.0
-        if miss_w > 0.10:
+        # 0.25, not 0.10: a threshold cannot be the primary instrument here, because the harmful cases
+        # sit either side of every value it could take -- 4.80 % of a binding group's weight did damage,
+        # 2.75 % did not, 10.8 % flipped a binding group. A line between them is fitted to two
+        # observations. Worse, **passing a tuned threshold reads as "covered"**. So the threshold's job is
+        # only the catastrophic case -- all-NaN or the wrong bed entirely, which produce fiction rather
+        # than distortion -- and `sensitivity()` below is the check that can actually fail. (Project's
+        # design, docs/handoffs/2026-12-19-project-announce-coverage-decision.md.)
+        if miss_w > 0.25:
             raise KeyError(
                 f"announce shares cover only {100*(1-miss_w):.1f} % of this bed's weight "
                 f"({int(na.sum())} of {N} donors missing). The stress partition would be built on alias "
@@ -397,6 +408,38 @@ class Bed:
             a, c = (mid, c) if ok(mid) else (a, mid)
         return a
 
+    def announce_sensitivity(self, tag, bind="goals"):
+        """Does the announce fill change the answer? Re-place with the uncovered donors dropped.
+
+        A threshold proxies for the question; this asks it. Donors with no announce share are placed at
+        the median, so the stress cut falls among equal values and their group is arbitrary -- but
+        whether that *matters* depends on whether moving them changes the setting or the binding group,
+        which only a second placement can say. Adaptive did this by hand on their generator bed and it
+        is what found a binding group flipping from `stress partial` to `no entries` (0.872 -> 0.944);
+        mechanising it costs one extra placement.
+
+        Returns ``None`` when coverage is complete. Otherwise the two settings, the two binding groups
+        and ``changed``, which is True when the binding group moved -- the case `rows()` raises on.
+
+        **What it isolates, stated because it is not the fill alone (adaptive's caveat):** dropping the
+        uncovered donors changes the *sample* as well as the fill, so this compares "the whole bed with
+        some announce shares guessed" against "only donors with a measured announce share". That is
+        sufficient for a guard whose job is to say *this result depends on the fill*, and it is not a
+        decomposition of the fill's own effect.
+        """
+        if not self.announce_filled.any():
+            return None
+        keep = [a for a, f in zip(self.aliases, self.announce_filled) if not f]
+        c = dict(self._ctor)
+        c["stats"] = c["stats"][c["stats"].alias.isin(keep)]
+        c["weights"] = c["weights"][c["weights"].index.isin(keep)]
+        sub = Bed(c.pop("stats"), c.pop("weights"), c.pop("announce"), c.pop("dials"), **c)
+        b0, x0 = self.binding(tag, bind)[0], self.place(tag, bind)
+        b1, x1 = sub.binding(tag, bind)[0], sub.place(tag, bind)
+        return {"x_all": x0, "x_measured_only": x1, "dx": x1 - x0,
+                "binding_all": b0, "binding_measured_only": b1, "changed": b0 != b1,
+                "missing_w": self.announce_missing_w, "n_dropped": int(self.announce_filled.sum())}
+
     def binding(self, tag, bind="goals"):
         """Each guard group's own placement; the lowest binds."""
         xs = {g[0]: self.place(tag, groups=[g]) for g in self.groups(bind)}
@@ -476,6 +519,19 @@ class Bed:
     def rows(self, tag, bind="goals", n=N_RESAMPLES):
         """Central, stress and no-entry rows and the burden condition for one arm at its one setting."""
         x = self.place(tag, bind)
+        # Does the announce fill change the answer? A threshold proxies for the question; this asks it.
+        # Raising when the BINDING GROUP moves, because that is the case where the fill decided which
+        # group sets the setting -- the failure adaptive found by hand on their generator bed.
+        sens = self.announce_sensitivity(tag, bind)
+        if sens and sens["changed"]:
+            raise KeyError(
+                f"the announce fill decides the binding group for `{tag}`: with all {self.N} donors it "
+                f"is `{sens['binding_all']}` at {sens['x_all']:.4f}; dropping the "
+                f"{sens['n_dropped']} donors with no announce share ({100*sens['missing_w']:.1f} % of "
+                f"weight) it is `{sens['binding_measured_only']}` at {sens['x_measured_only']:.4f}. "
+                f"The stress partition, not just the group sizes, depends on guessed values. Pass the "
+                f"announce table for THIS bed."
+            )
         bnd, xs = self.binding(tag, bind)
         rng = np.random.default_rng(0)
         draws = [rng.integers(0, self.N, self.N) for _ in range(n)]
@@ -500,6 +556,7 @@ class Bed:
                # say so rather than leaving the reader to assume full coverage.
                "announce_missing_w": self.announce_missing_w,
                "announce_filled_by_group": self.announce_filled_by_group,
+               "announce_sensitivity": sens,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                # `inside` is False for a NaN placement as well as an off-grid one; `placed`
                # separates them for any consumer reading the dict rather than the printed block.
@@ -642,6 +699,9 @@ def format_rows(r):
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} "
          f"[guard bound to `{r.get('guard_arm', '?')}`] (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         *([f"  announce fill does not change the binding group (`{r['announce_sensitivity']['binding_all']}`), "
+            f"and moves the setting by {r['announce_sensitivity']['dx']:+.4f}"]
+           if r.get("announce_sensitivity") else []),
          *([f"  ANNOUNCE MISCOVERAGE: {100*r['announce_missing_w']:.1f} % of weight has no announce share "
             f"and sits at the median, so its stress group is arbitrary -- per group, as a share of that "
             f"group's weight: " + ", ".join(f"{g} {100*v:.1f} %" for g, v in r['announce_filled_by_group'].items() if v > 0)]
