@@ -72,8 +72,16 @@ per donor experiences. **That property is not general and additive's cohort does
 ## 4. What this does NOT establish
 
 - **That the harness correction transfers to model ICE.** The gain map was measured on *replayed measured*
-  ICE. Applying it to *model* ICE is **assumed, not measured**, and it is now the load-bearing step under
-  the 0.13–0.15×. The next control is to impose a known spread on the generator's own output.
+  ICE. Applying it to *model* ICE is **assumed, not measured**, and it is the load-bearing step under the
+  0.13–0.15×. **An attempt to close it on 2026-12-19 failed and the assumption remains open — not closed and
+  not refuted.** Imposing a known spread on the generator's background through `BGFROM` produced output
+  between-person SD of **3.537 / 3.539 / 3.537** against inputs of 8.603 / 17.137 / 34.336: the substitution
+  never happened, because the frozen `ICE_TREE` predates `PLANT_BG_FILE` and the plant ignores the flag the
+  driver passes. **The s = 1.0 control reproducing the source arm to 0.0028 mg/dL, which I had recorded as
+  the route being valid, was the symptom** — additive's own rule, that an arm reproducing its control tells
+  you the knob never came (LESSONS 337). Doing it properly needs a tree whose plant honors the flag, with
+  the ×1.0 anchor re-run on that tree. **Nothing built on 790/792 is affected:** those used `ICE_ROOT` on the
+  replay path, where the output demonstrably moved (4.408 / 5.184 / 6.896), so that manipulation arrived.
 - **That additive's path does not compress too.** Their twins do not go through my harness — different
   plant, different dosing path, variance read off their own CGM. **But a closed loop with a controller
   compressing dispersion toward a fixed point is not specific to my harness.** If their path compresses
