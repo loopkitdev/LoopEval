@@ -877,12 +877,23 @@ class Bed:
                     gap_mean_lo=round(float(np.nanpercentile(g, 2.5)), 3) if len(g) else float("nan"),
                     gap_mean_hi=round(float(np.nanpercentile(g, 97.5)), 3) if len(g) else float("nan"),
                     status=st, resamples_at_edge=int(edge),
+                    # WHETHER EACH SIDE IS READ INSIDE ITS OWN REPLAYED GRID. `match_x` bisects between
+                    # the regime's end points, so xB is inside by construction; xA is `place`'s and can
+                    # land outside, which is how E99 published an extrapolated Loop Adaptive figure. A
+                    # matched gap with an extrapolated side is not a measurement, so it is named here
+                    # rather than left for the caller to remember to ask.
+                    inA=self.dials[a].placement(reg, xa), inB=self.dials[b].placement(reg, xb),
                     # An edge status is a FINDING, not a caveat: `b` cannot be put at `a`'s low side at
                     # all, so `gap` is the distance to the end of b's dial and says nothing about the
                     # mechanism. Named here so a consumer cannot read the number without it.
-                    flags=([] if st == "inside" else
+                    flags=([f"`{t}` is read at x{x:.4f} {stt} its replayed grid in {reg}: a matched gap "
+                            f"with an extrapolated side is not a measurement"
+                            for t, x, stt in ((a, xa, self.dials[a].placement(reg, xa)),
+                                              (b, xb, self.dials[b].placement(reg, xb)))
+                            if stt != "inside"]
+                           + ([] if st == "inside" else
                            [f"`{b}` cannot reach weighted-mean t<70 {tgt:.4f} in {reg}: its dial is exhausted "
-                            f"({st}); `gap` is to the dial end and is NOT a matched comparison"]))
+                            f"({st}); `gap` is to the dial end and is NOT a matched comparison"])))
 
     def monotone(self, tag):
         """Regimes where the arm's weighted t<70 falls as the dial rises (placement assumes it rises)."""

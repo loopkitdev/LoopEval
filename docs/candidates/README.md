@@ -182,10 +182,11 @@ hash have no surviving traces.
 | [E94](#e94--the-no-entry-tir-deficit-is-entirely-hyperglycemia-hour-by-hour-and-the-low-side-improves) | *Experiment*: the broad bed's own-entries and no-entries arms re-read per local hour — where the no-entry TIR deficit sits and which side it is lost to (no new replays) | — | done | **The whole deficit is above 180 and the low side improves: 111 % above 180, −11 % below 70, and t<70 is lower without entries at every one of the 24 hours.** Worst hours 22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5); night is mildest by 4× (00–08 −3.3 against 12–17 −13.9 and 17–24 −13.6). **Non-announcers have low-side room** — the opposite setup from C78, which cut insulin in a window. The hours say when the model is wrong, not how much to dose then (E93) |
 | [E95](#e95--the-guard-binds-everywhere-at-once-so-no-tir-is-available-from-where-the-dial-is-placed) | *Experiment*: where each guard group places `std` and `st2` on the broad bed, and what releasing the stress groups is worth | — | done | **Every group's placement sits within 0.0103 of every other's, so releasing all but central and no-entry moves the dial +0.0029 — worth +0.07 TIR. A binding SHARE is the rate at which one group wins a near-tie, not a ranking** |
 | [E96](#e96--the-low-side-bar-is-the-whole-gap-to-70--at-todays-announcing--and-no-entries-cannot-reach-70--at-any-setting) | *Experiment*: which guard condition binds, and what the 70 % goal costs in t<70, on both beds | — | done | **Non-inferiority binds; newly-over-4 is entirely slack (1.09 %/0.80 % of a 5 % bar). Non-inferiority is worth +1.535/+1.614 TIR. Median 70 % central costs +0.081 (broad) / +0.057 (rep_v33) t<70; no entries unreached on either bed** |
-| [E97](#e97--m1-the-baseline-every-arm-on-the-representative-cohort-at-one-setting-and-the-gap-to-70) | *Experiment*: M1 — all four arms on rep_v33 at one setting, with mean glucose, BGRI and the overnight block | — | done | **Current Loop 68.51/65.78/61.66; best sound arm 69.61/68.07/63.77. Gap 0.39 central, 1.93 stress, 6.23 no entries. No arm is best in all three cases. Loop Adaptive clears 70 % centrally but fails burden, extrapolates, and is 18.07 % inert at its placement** |
+| [E97](#e97--m1-the-baseline-every-arm-on-the-representative-cohort-at-one-setting-and-the-gap-to-70-) | *Experiment*: M1 — all four arms on rep_v33 at one setting, with mean glucose, BGRI and the overnight block | — | done | **Current Loop 68.51/65.78/61.66; best sound arm 69.61/68.07/63.77. Gap 0.39 central, 1.93 stress, 6.23 no entries. No arm is best in all three cases. Loop Adaptive clears 70 % centrally but fails burden, extrapolates, and is 18.07 % inert at its placement** |
 | [E98](#e98--overnight-is-a-per-person-number-and-the-arm-that-helps-most-people-is-not-the-arm-with-the-biggest-gain) | *Experiment*: per-person overnight (00:00–08:00 local) change on the four M1 arms, after fixing the night columns' resolution denominator | — | done | **Night TIR is per-person readable (flat for 6.3 % of weight, not ~75 %). gr2 + standard RC helps 90 % of weight centrally / 94 % no-entry; Loop Adaptive has the biggest median (+2.14) and fewest helped (70 %). Night t<70 and LBGI do not move on any arm** |
 | [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
+| [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std, every interval excluding zero; no entries clean at 0 edge, Loop Adaptive 67.3 vs 62.8-63.7 | measured | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
 | [E93](#e93--what-the-hour-of-day-family-has-now-ruled-out-and-what-it-has-not) | *Synthesis*: C12 + C53 + C77 + C78 — what the hour-of-day idea has ruled out | — | no run | **Changing the insulin *amount* by hour is a dial wherever you place it** — C78's wrong-hours control is the only one in the family that isolates the hours from the amount, and it says the hours earn nothing (eV90 − eN90: t<70 −0.0130 [−0.0356, +0.0092], TIR −0.1322 [−0.2341, −0.0223], indistinguishable per unit insulin removed). The **premise survives**: the hour-of-day mean persists (halves +0.79, fortnight +0.66) and Loop Adaptive does not act on it (moves the level, leaves the shape, r 0.938). Never tried: hour-of-day changing the **target or the forecast** rather than the dose — needs an engine change, and is Pete's to rule on, not a fifth variant on this role's hunch. The variance half is closed on its premise |
@@ -654,7 +655,7 @@ Each component's solo arm is already scored on the same beds, so the decompositi
 | 2026-08-27 | b11_90d / bddp09 | natural | 90 d / 2 mo, op ×1.00 | E12: b11_90d **stk +0.032 [+0.012,+0.057]** (@op ΔTIR −0.4, Δt54 −0.07), **stk3 +0.045 [+0.012,+0.087]** (−1.0, **−0.17**) vs components sb1cob +0.025 / plrc3 +0.019 / ch2p50 +0.014 (Σ 0.058). bddp09 (t70 axis) **stk +0.014 [+0.009,+0.019]**, **stk3 +0.024 [+0.008,+0.041]** | **IMPROVES on both.** `sb1cob == sb1` exactly on b11_90d — the COB gate is inert on a hands-off donor (gate identity check) |
 | 2026-08-27 | bddp10 / bddp01 | natural | 2 mo, op ×1.00 | E12: bddp10 stk +0.005 [−0.010,+0.027], stk3 +0.004 (@op ΔTIR −0.7); bddp01 stk +0.003 (@op **ΔTIR +0.8 at t54 0**), stk3 −0.005, and ch2p50 alone **+0.012 (+1.4 TIR)** | **NEUTRAL-positive on both — the two beds with little or no lows burden.** Restates the class rule: **C23 is the universal component** (the only one that pays on lows-free beds), **C22/C20 pay only where there are lows to trade**. Deployable default: C23 always, + C22/C20 where t54 ≳ 0.3 % |
 | 2026-08-27 | b11_90d / bddp11 / bddp09 / bddp01 / bddp10 | natural | **meal windows** (`meal_window.py`), dial retuned to matched whole-window lows | ΔTIR in unannounced-meal windows [−30, +300 min]: **stk +0.79 / +1.23 / +1.83 / +1.23 / −0.11**; **stk3 +1.13 / +2.06 / +1.83 / +0.57 / −0.84**; ch2p50 +0.58 / +1.00 / +0.37 / +0.21 / −0.39. Meal-window Δt54 flat (−0.04…+0.02), Δ>250 −0.4…−1.4, peak −0.3…−2.0 mg/dL | **Improves meal-window glycemia on 4 of 5 beds** at unchanged lows — the goal's second criterion. bddp10 (smallest lows burden) is the exception |
-| 2026-08-27 | bddp03 / bddp08 (announcers) | natural | 2 mo, op ×1.05 | E12 `cohort_band_e12_ann.csv`: bddp03 **stk3 +0.021 [+0.001,+0.047]** but dom 0.20 and @op Δt54 **+0.06**; stk/ch2p50 NEUTRAL with Δt54 **+0.10** (the heavy-announcer weakness of C23 — fixed by [C25](#c25-cob-gate-on-the-calm-high-licence)). bddp08 **stk3 +0.010 [+0.002,+0.018]** (Δt54 −0.11), **stk +0.007**, ch2p50 +0.008, plrc3 +0.008 | **IMPROVES on both for stk3**; on bddp08 every arm improves, on bddp03 only the RC rise-cut and the stack do |
+| 2026-08-27 | bddp03 / bddp08 (announcers) | natural | 2 mo, op ×1.05 | E12 `cohort_band_e12_ann.csv`: bddp03 **stk3 +0.021 [+0.001,+0.047]** but dom 0.20 and @op Δt54 **+0.06**; stk/ch2p50 NEUTRAL with Δt54 **+0.10** (the heavy-announcer weakness of C23 — fixed by [C25](#c25--cob-gate-on-the-calm-high-licence)). bddp08 **stk3 +0.010 [+0.002,+0.018]** (Δt54 −0.11), **stk +0.007**, ch2p50 +0.008, plrc3 +0.008 | **IMPROVES on both for stk3**; on bddp08 every arm improves, on bddp03 only the RC rise-cut and the stack do |
 | 2026-08-27 | bddp05 / bddp06 / bddp07 | natural | 2 mo, op ×1.15 / 1.20 / 1.00 | E12b `cohort_band_e12b.csv`: bddp05 **ch2p50 +0.039 [+0.027,+0.051] dom 1.00 (lo 1.00), @op ΔTIR +1.0, Δt54 −0.05** (largest single-bed C23 lift yet), stk +0.020, plrc3 +0.017, **sb1cob WORSE −0.012**; bddp06 ch2p50 +0.035, stk/sb1cob NEUTRAL (Δt54 +0.07); bddp07 all inert (ch2p50 exactly 0.000 — σ5 p50 3.5 and only 1.5 % of the record ≥180, so the gate never fires) | **Breadth confirmed for C23** (IMPROVES on both beds where it can fire, inert where it cannot). **C22 alone is NOT universally safe — WORSE on bddp05** |
 | 2026-08-27 | **10 beds** (9 donors) | natural | 2 mo / 90 d | E12 consolidated `cohort_band_e12all.csv`, equal weight per bed: **stk3 (7 beds then) mean +0.022, CI-lo +0.001 — CORRECTED at 10 beds to +0.021, CI-lo −0.006, 6 IMPROVES / 0 WORSE**; **stk mean +0.015, 5/0 (10 beds)**; **ch2p50 mean +0.014, CI-lo +0.004, 8 IMPROVES / 0 WORSE, ΔTIR +0.48 at Δt54 +0.004**; C20 +0.020 (5 beds); sb1cob +0.006 with 1 WORSE | **CORRECTED (E14, 10 beds): only ch2p50's multi-donor mean lower CI clears zero** (stk3 read +0.001 on 7 beds, −0.006 once bddp05/06/07 were filled in; it keeps the most IMPROVES, 6/10, and no WORSE) — against previous program bests of aIRC +0.005 and C20 ≈ +0.02. C23 is the breadth mechanism, C20 the lows mechanism, C22 the one to gate per patient; stk3 gets both effects at once. stk3's row is 7/10 beds — E14 fills bddp05/06/07 |
 
@@ -821,7 +822,7 @@ correction the current BG warrants does *not* separate the harmful cases — the
 *less* committed insulin (median ratio 0.85–1.18) than natural bddp03 (1.36), which is the least harmful
 of them. Third mechanism-level idea killed by measurement rather than a sweep, after the level-dependent
 forecast term and momentum noise-shrinkage. The one built on a cross-bed correlation instead
-([C26](#c26-calm-high-licence-trend-gated)) was a wash.
+([C26](#c26--calm-high-licence-trend-gated)) was a wash.
 
 ## M2 · Method: `lift_lo_mean` is not a CI on the multi-donor mean
 `cohort_band.py` prints `lift_lo_mean` = the **mean of the per-bed lower bounds**. That is not an
@@ -1031,7 +1032,7 @@ that improve outcomes around meals, versus stock LoopAlgorithm on the user's own
 | **Lift across a wide range of pwds** | **met** | [C30](#c30--the-deployable-stack-c29--c23c25--c20): **+0.0205 [+0.0045,+0.0371]** over 8 distinct donors (2 mo) and **+0.0386 [+0.0074,+0.0697]** over 5 beds (90 d), **0 WORSE in either window under all three scorer guards**. [M4](#m4--the-effect-is-homogeneous-across-donors): between-donor variance ≈ 0, so the per-bed scatter is sampling noise — the same effect everywhere rather than helps-some/hurts-others |
 | **Improves outcomes around meals** | **met** | CI-clearing TIR gain in **unannounced**-meal windows on 6 bed-windows, null on 4, **no CI-clearing negative** once 90-day data is in. Best: bddp03 90 d, **+1.37 TIR and −0.10 t54 together** |
 | **vs stock LoopAlgorithm, user's own settings** | **met** | reference is stock swept on the insulin-needs dial, scored at each donor's validated operating point; four beds improve **both axes at op with no retuning** |
-| **Safety axis (TIR ↑ AND t<54 ↓)** | **met** | mean Δt54@op −0.087; both component harms fixed ([C25](#c25-cob-gate-on-the-calm-high-licence) COB gate, [C29](#c29--depth-capped-σ-band) depth cap) |
+| **Safety axis (TIR ↑ AND t<54 ↓)** | **met** | mean Δt54@op −0.087; both component harms fixed ([C25](#c25--cob-gate-on-the-calm-high-licence) COB gate, [C29](#c29--depth-capped-σ-band) depth cap) |
 | **GOALS learned-parameter clauses** | **met** | data-needed **4 weeks**; drift **9 %** median; **hold-out verdicts identical** ([E25](#c30--the-deployable-stack-c29--c23c25--c20)); leakage structural — every σ input is a trailing window, constants fitted on prior data, no future CGM or carbs at any decision time |
 
 **Honest limits on that claim.** Eight to nine donors, all Loop users from one donor pool. **bddp02 has
@@ -1072,7 +1073,7 @@ calm highs instead of the bolus application factor.
 
 ## C31 · Calm-high TARGET shift (the temp-basal-reachable licence)
 `--candidate-calm-high-target-delta X` (added 2026-08-28, `EvalConfig.calmHighTargetDelta`): in the
-**same calm-high state [C23](#c23-calm-high-licence) licences** — BG ≥ 180, σ5 ≤ the donor's median,
+**same calm-high state [C23](#c23--calm-high-licence) licences** — BG ≥ 180, σ5 ≤ the donor's median,
 COB gate available — lower the correction **target range** by X mg/dL.
 
 **Why:** C23's actuator is the automatic-bolus application factor, and
@@ -1590,7 +1591,7 @@ basal × ISF (≈ 1 h of missing basal on rapid-acting, ≈ 44 min on ultra-rapi
 capped at 95 %. Every positive 5-min delta of the **whole assembled forecast** — carbs, RC, momentum included — is
 multiplied by (1 − damper); negative deltas are untouched. So after a low Loop has been suspending into, the predicted
 rebound is flattened and the re-dose that makes the "double low" shrinks. Forecast-side, state-driven, the class of
-[C08](#c08-sensitive-mode-double-low-prevention) / [C10](#c10-post-low-protector) / [C20](#c20-post-low-gated-rc-rise-cut),
+[C08](#c08--sensitive-mode--double-low-prevention) / [C10](#c10--post-low-protector) / [C20](#c20--post-low-gated-rc-rise-cut),
 computed from the controller's own inputs exactly as Loop does. Identity flags-off 0.0; ×1.00 on bddp11 it changes
 2313 / 16347 cycles. E47, nine 2-month beds, Loop's own constants:
 
@@ -8024,6 +8025,58 @@ entry's premise goes with it.
 **Not yet run, and deliberately not queued.** Jobs 814 and 821 hold the queue, and the candidates this
 would score do not exist yet — [defense replay](../../docs/agents/frontier.md) has the nearest thing. The
 next step is a mechanism, not a run.
+
+## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
+frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each
+arm's own route to the central 70 % goal. **Neither compared the arms with each other at equal lows**, so the
+ledger has never answered the question a reader actually has: for the same time below 70, which mechanism buys
+the most time in range? Askable now that `one_setting.Bed.matched` exists (E91, LESSONS 25). No new replays —
+every number is from the m1rep bed (`runs/2026-12-11-m1rep`) with E97's trace-computed extras, re-read.
+- **The prediction was written in the script before it ran** (`runs/2026-12-19-matched/arms.py` docstring):
+  E99's step-size control found all four arms trade TIR for t<70 at 8–11 points per point over a wide
+  difference, so if that were the whole story every matched pairwise gap would be near zero and the four arms
+  would be one mechanism under four names. **That is refuted.** There is a strict, consistent ordering.
+- **Own entries, measured-announce bed (143 weighted donors), weighted-mean TIR gap at matched weighted-mean
+  t<70.** Each row reads arm A at its own one setting and moves B's dial to A's low side:
+
+  | at A's low side | gap vs `std` | gap vs `sB` | gap vs `nrB` | gap vs `adp` |
+  |---|---|---|---|---|
+  | **`nrB`** per-person needs rule (t<70 1.831) | **+1.595 [+1.106, +2.054]** | **+1.010 [+0.674, +1.324]** | — | **−4.159 [−5.434, −2.778]** |
+  | **`sB`** gr2 + slow RC B (t<70 1.931) | **+0.571 [+0.341, +0.770]** | — | −1.022 [−1.320, −0.694] | −5.305 [−6.856, −3.601] |
+  | **`std`** gr2 + standard RC (t<70 2.065) | — | −0.521 [−0.692, −0.310] | −1.514 [−1.866, −1.079] | −5.980 [−7.610, −4.171] |
+
+  **Ordering: Loop Adaptive > per-person needs rule > slow RC B > standard RC**, every interval excluding
+  zero. The two directions of each Loop-arm pair agree to within 0.08 TIR (`nrB − std` +1.595 against
+  `std − nrB` −1.514), which is the internal consistency check: they are matched at different t<70 levels, so
+  exact agreement is not expected, and gross disagreement would mean the method is reading the dial.
+- **No entries is the clean reading, and it is the one GOALS calls the stretch.** At matched t<70 1.155, with
+  **0 of 300 resamples at any dial edge and nothing extrapolated**: `std − adp` **−3.452 [−4.621, −2.458]`,
+  `sB − adp` **−2.911 [−4.160, −1.885]**, `nrB − adp` **−2.433 [−3.586, −1.422]**; among the Loop arms
+  `nrB − std` +1.013 [+0.704, +1.343], `sB − std` +0.541, `nrB − sB` +0.471. **Loop Adaptive reaches 67.3
+  weighted-median TIR where the three Loop arms reach 62.8–63.7, at the same low side.**
+- **This does NOT rescue Loop Adaptive's placement, and the flag that says so is new.** `matched` now reports
+  whether each side is read inside its own replayed grid, and **Loop Adaptive's own one setting is OUTSIDE its
+  replayed `nat` grid on both beds** — E99's extrapolation objection, confirmed independently. Every row with
+  `adp` as the A side is therefore unusable twice over: extrapolated, and 276–295 of 300 resamples sitting at
+  the comparator's dial end. **The rows above are the other direction** — `adp` moved *up* to the other arms'
+  low side, which is inside its grid and away from the inert floor. That is what makes them readable where
+  E99's Adaptive figure was not.
+- **The other three objections to Loop Adaptive stand untouched**: the burden condition unmet, the dial inert
+  for 18.07 % of weight two-sidedly at its placement, and the gain concentrated (70 % of weight helped
+  overnight against the plainest arm's 90 %, E98). A lead at equal lows is not a recommendation while the dial
+  cannot move a sixth of the bed.
+- **Pete's columns agree with the TIR ordering rather than trading against it**, at matched low side, own
+  entries: night TIR `nrB − std` +1.811 [+1.287, +2.315], `nrB − sB` +0.942, `nrB − adp` −3.994 [−5.134,
+  −2.740]; mean glucose `nrB − std` −2.955 [−3.899, −1.965], `nrB − adp` +6.227; HBGI `nrB − std` −0.535,
+  `nrB − adp` +1.041. **LBGI moves the other way for Loop Adaptive** — `nrB − adp` −0.020 [−0.036, −0.004],
+  `std − adp` −0.026 — so at the same mean t<70 Adaptive carries marginally more low-side risk by Kovatchev's
+  index. Small, but it is the one column where the ordering reverses, and it belongs beside the others.
+- **What this changes for the goal.** E99 said the needs rule reaches the central 70 % for +0.021 t<70 and
+  that no entries is unreachable at +0.50 of headroom on every arm. This says **the 4.5-point no-entry gap
+  between Loop Adaptive and the Loop arms is not the dial**, so the stretch target is a mechanism question and
+  not only a headroom question. The next measurement is Loop Adaptive's no-entry lead on donors where its dial
+  is not inert, which is adaptive's clip regeneration, not a frontier run.
+- **Status: measured, no new compute. `runs/2026-12-19-matched/` (`arms.py`, `arms.log`).**
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
 frontier (2026-12-19), registered before it ran. **C61 is the strongest of the three open candidates and it has never
