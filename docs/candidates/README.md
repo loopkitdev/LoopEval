@@ -181,8 +181,9 @@ hash have no surviving traces.
 | [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | — | registered, running | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
+| [E92](#e92--the-integral-rc-clock-gate-turns-integral-rc-on-when-it-was-never-requested) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does, asked because `pin-7a2b641d` rejects it (`b9851c3c` never reached main) | — | done | **The gate overwrites `useIRC` rather than narrowing it**, so setting the hours turns integral RC ON in them on an arm that never requested it: gate-set-IRC-off against gate-set-IRC-on is **0 of 6,631 samples differing**, while gate against no-gate differs by 47.9 mg/dL. Present in every pin used. C59/C60/C61/C61p/C64/C65/C66/E83 describe their base as "gr2 + slow RC B" when it had integral RC live in a window; shared between arms, so rule 9 carries the deltas except C61's, whose mechanism is RC timing too. A host-clock defect I also reported was **withdrawn on measurement** — I had read the introducing commit, not the version that ran; it applies to C58 and C60's pin only |
 | [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
-| [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **registered, not yet run** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. Test written before results: lift70 over B's own dial, **eV90 − eN90 clear of zero** (same pull-back, wrong hours), and the no-entry group's overnight t<70/t<54 down at the same setting. C12 and C53 used this machinery and failed |
+| [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **rejected** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. **A dial.** eV90 − eN90 on whole-window t<70 is −0.0130 [−0.0356, +0.0092] (spans zero) and on TIR −0.1322 [−0.2341, −0.0223] — the evening window is *worse*; the hours are not the mechanism. eV85 is ≈1.5× eV90 on every axis, one line with three points on it. The evening window only RELOCATES the low reduction into the night (night t<70 −0.0726 [−0.1106, −0.0352]) while whole-window t<70 does not move — conjunct 3 alone would have called it a win. HBGI +0.318 for LBGI −0.018. The 9,300-replay dial run was never spent, because the deciding control is cheaper than what it decides. Joins C12 and C53 |
 
 ---
 
@@ -4418,6 +4419,7 @@ the person's own earlier weeks is, like the needs rule and per-person Loop Adapt
   just below the dial and costs the stop share's lows on held-out weeks. It doesn't lower tight-control mornings either.
   The overnight needs level fixes testers' mornings at their own setting (C58's bed), but the cohort guard takes that
   back. C59 is closed.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-f3231a65`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 
 ## C60 · Early primer on the lead stack
@@ -4473,6 +4475,7 @@ on rep_v33 or under the per-regime guard.
 - **Verdict:** not established, on B or on iN8z. The primer's gain is smaller than the noise in where the guard places the
   dial, and on iN8z the 5 % newly-over-4 % cap is what binds its setting. It stays a candidate for a port only if it
   comes free; the evidence doesn't ask for it.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-b9851c3c`. **The window was the host's 0–8, not the donor's** — `pin-b9851c3c` has no `todOffsetTimeline` path, so `Calendar.current` resolved it on the box.
 
 ## E81 · Deployed integral RC leaked into every arm for the 19 field-IRC donors
 Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
@@ -4613,6 +4616,7 @@ the stop share still sets the placement. Quiet slow RC on iN8z keeps iN8z's TIR 
   At ×1.00, iN8z adds +0.17 to B's stop-share t<70 and qZ240 adds +0.03. On B alone, quiet lowers stop-share t<70 by
   0.07–0.09, but then the partial share binds, so B gains little room. That the gain needs both mechanisms is measured. That the
   frozen updates are the ones iN8z's overnight RC would otherwise have amplified is a hypothesis, not tested here.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta, **except here**: C61's mechanism is itself a change to RC timing, the same place as the gate, so it interacts rather than cancelling — which is why E91 re-runs it with the gate dropped. Pin: `pin-f3231a65`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 - **Status:** the stack clears zero over B in the mean; neither part does alone. qZ240 − B is the best of three arms against
   one base, after C56–C60 arms that didn't clear; its lower end survives a 3-arm Bonferroni. It does not move the weighted
   median, GOALS' measure, so it does not move M2. Review (2026-12-13, `runs/2026-12-13-review-c61/`) reproduced every number
@@ -4797,6 +4801,7 @@ cohort setting.
   moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
   remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
 - **Item 5 closed (Pete, 2026-12-13):** no gap at equal subgroup lows. No further item 5 arms.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-c291690f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C65 · Descent target raise on qZ240
 Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13); C61's gain was in the mean only.
@@ -4888,6 +4893,7 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
   - A same-clock-hour low-risk term built on that ×1.29 was considered and not built (loopeval, 2026-12-13). It is too weak
     to separate from a time-of-day dial, and C63 already showed what a learned clock-hour input does. The open question,
     whether these falls are the body's or replay's, is handed off in `docs/handoffs/2026-12-13-replay-review-stop-share-lows.md`.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-c291690f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## E82 · D1 presets only on rep_v33
 Pete's go (2026-12-13, via loopeval). E74 put class 2's cost on D1, mid-absorption ISF, and E76 put that cost in the 4 h around
@@ -5051,6 +5057,7 @@ at equal lows.
 - **Reading:** this is the overnight-level premise check carried into dosing. The 7-night level predicts the next night
   better (ker3), but in dosing it adds overnight insulin to the people who fall without entries. Under the guard that
   sets the setting, so the gain goes back. C66 is closed. Nothing in the unified-RC design remains open.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-85c0c41f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C67 · Unified retrospective correction (one term for standard RC, IRC and slow RC), non-inferiority
 
@@ -5222,6 +5229,7 @@ qZc1 against qZk is the same within 0.5 mg/dL in every row: ends +9.3 / +11.6, c
   - These windows are a small share of time, so the cohort's TIR at equal lows does not move.
   - Its t<54 falls by about 0.02 points, 0.013–0.016 in the stop share.
   - On safety at preset ends, dose-time ISF is better than D1 on both stacks, and it costs no cohort TIR.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-4899779c`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C68 · Staged carb credit: part of the meal bolus up front, the rest as the carbs appear (situation S4)
 Situation S4 in docs/situations.md: carbs entered with no rise yet and IOB high, RR 1.38 / 1.62 in the field.
@@ -7061,7 +7069,58 @@ target has nothing left to cut. So the lever is the evening decision.
   the same full command on two pins with nothing stripped, plus a needs-moved arm that must differ — the first attempt
   stripped every `--candidate-*` option to build a baseline and so removed `--candidate-counterfactual`, making both
   arms field replays that could not differ (LESSONS 12).
-- **Status: registered, not yet run.**
+- **Result (2026-12-19, job 811 + 816, 1,491 replays, 114 donors with every arm): REJECTED — a dial.**
+  Pilot at the needs dial's ×1.00 only, which is all the deciding control needs. Weighted, no entries,
+  against `Bk`:
+
+  | arm | Δ t<70 | Δ t<54 | Δ TIR | Δ night t<70 | Δ mean | Δ LBGI | Δ HBGI |
+  |---|---|---|---|---|---|---|---|
+  | `eV90` evening 0.90 | −0.059 | −0.008 | **−0.846** | −0.061 | +1.87 | −0.018 | +0.318 |
+  | `eN90` daytime 0.90 | −0.046 | −0.011 | −0.713 | +0.012 | +1.48 | −0.017 | +0.236 |
+  | `eV85` evening 0.85 | −0.097 | −0.020 | −1.299 | −0.127 | +2.88 | −0.028 | +0.491 |
+
+  - **Conjunct 2 fails, which decides it.** `eV90 − eN90` on whole-window t<70 is **−0.0130 [−0.0356,
+    +0.0092]**, spanning zero, and on TIR **−0.1322 [−0.2341, −0.0223]** — the evening window is
+    *worse*, not better. The same pull-back in hours whose insulin does not land in sleep buys the same
+    t<70 for slightly less TIR. **The hours are not the mechanism.**
+  - **The whole family sits on the dial's line.** `eV85` is ≈1.5× `eV90` on every axis, which is what a
+    scalar pull-back does; TIR given up per point of t<70 bought is 14.3 (`eV90`), 15.5 (`eN90`),
+    13.4 (`eV85`) — one line, three points on it.
+  - **The one real effect is relocation, not reduction.** `eV90 − eN90` on *overnight* t<70 is
+    −0.0726 [−0.1106, −0.0352], clear of zero, while whole-window t<70 does not move. The evening
+    window moves the low reduction into the night; it does not create any. This is rule 12's shape with
+    the sign reversed — there a candidate's lows are re-placed while its delta improves; here the low
+    *reduction* is re-placed while the total is unchanged. Reading conjunct 3 alone would have called
+    this a win: night t<70 −0.061 is exactly the column the mechanism named, and it is satisfied by
+    moving insulin rather than by needing less.
+  - Mean glucose +1.87 and HBGI +0.318 for LBGI −0.018: the high side pays about eighteen times what
+    the low side gains, on Kovatchev's scale.
+  - **Insulin removed (job 818, 8 donors, no entries, read from delivery): the windows are not matched
+    on insulin, and normalising by it closes the case.** `Bk` 35.028 U/day; `eV90` −0.585 (−1.67 %),
+    `eN90` −0.475 (−1.36 %) — `eV90` removes **1.23×** what `eN90` does. Per unit of insulin removed
+    the two windows are the same thing: t<70 bought per U/day is 0.101 (`eV90`) against 0.097
+    (`eN90`), TIR given up per U/day is 1.45 against 1.50. **The whole effect is accounted for by how
+    much insulin was removed, not when it was removed.**
+  - **The amendment's premise was wrong, and the measurement is why it was worth making.** It said the
+    evening carries more delivery "because meals are in it". With no entries it does not: `Bk` delivers
+    **9.743 U/day in local 18–23 against 10.163 U/day in 09–14**, a ratio of 0.96. There are no meal
+    boluses in a no-entry arm, so the evening is not the heavy window — the 1.23× asymmetry is the
+    feedback response to the unannounced meal, not the bolus for it. Right conclusion (report U/day),
+    wrong reason, and the number would have been quoted with the wrong explanation attached.
+  - **The dial run was not spent.** Conjunct 1 (lift70 over B's own dial) needs 9,300 replays and was
+    never started, because the deciding control is cheaper than the thing it decides. That is the
+    argument for registering the control first.
+  - **Bed.** 114 of 155 rep_v33 donors carry every arm. 85 donors' exports have no
+    `scheduleTimeZoneIdentifier`; 44 were given a fixed-offset `--local-timezone` from their constant
+    `utcOffsetTimeline`, and 42 whose recorded offset *moves* were left out rather than flattened to a
+    modal zone, which would overwrite a known value rather than approximate a noisy one. Every arm is
+    averaged over the same donors per regime — `Bk` has no hourly flag and ran on all 155, so pooling
+    each arm over whatever it had would have compared 155 donors against 70.
+  - **Not checked, and owed if this is ever revisited:** whether the 42 excluded donors are a biased
+    subset on the quantity measured. They are travellers and people who moved, who are not a random
+    slice of anything.
+- **Status: rejected (2026-12-19). Joins C12 and C53** — the third per-hour insulin-needs candidate to
+  fail, and the first to fail against a control that isolates the hours from the pull-back.
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
 frontier (2026-12-19), registered before it ran. **C61 is the strongest of the three open candidates and it has never
@@ -7085,4 +7144,56 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
 - **What this does not re-run.** C56, C57, C58, C59 and C60 are also pre-`9b628587`. C56 is scored on a needs rule that
   does not touch the slow RC update, so its delta rests on the shared-error defense this entry declines for C61; that is
   a judgment, not a measurement, and it is stated here so it can be disagreed with.
+- **Change of plan before it ran (2026-12-19), and it is no longer a replication.** Job 743's commands
+  also carried `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8`, which E92 shows
+  turns integral RC **on** in that window. The gate is absent from every current pin, so reproducing it
+  would need a fresh build of a known-buggy option — and reproducing it is the wrong goal anyway. The
+  re-run **drops the gate**, which makes it a measurement of C61's mechanism on the base its own entry
+  describes (gr2 + slow RC B), not a faithful reproduction of a run with an unrequested mechanism in it.
+  Checked before launch, per row of 4,650: `--candidate-counterfactual` 4,650, `recompute-min 5` 4,650,
+  `--candidate-irc-gate` **0**, `quiet-min` 2,325.
+- **So two things changed at once, and the entry says so rather than attributing the result to one.**
+  If `qZ240 − B` collapses, it is the exact slow RC, the gate's removal, or both; separating them needs
+  a third arm and is only worth running if the collapse happens.
 - **Status: registered, running (job 814).**
+
+## E92 · The integral-RC clock gate turns integral RC ON when it was never requested
+frontier (2026-12-19), found while preparing E91. `pin-7a2b641d` rejected C61's commands with
+`Unknown option '--candidate-irc-gate-start-hour'`: `b9851c3c` never reached `main` and lives only on
+frontier branches. Asking what the flag did on the pin that *had* it turned up a defect in it.
+- **The flag overwrites `useIRC` instead of narrowing it.** `var useIRC = config.useIntegralRC`, then
+  `useIRC = s0 <= e0 ? (h >= s0 && h < e0) : (h >= s0 || h < e0)` — the window result replaces the
+  setting rather than intersecting with it. So passing the hours turns integral RC **on** inside them,
+  on an arm that never passed `--candidate-integral-rc`.
+- **Measured, not inferred** (`runs/2026-12-19-c61x`, one donor, no entries, gate 0–8, `pin-f3231a65`):
+
+  | comparison | differing samples | max abs dBG |
+  |---|---|---|
+  | gate set, IRC **off** vs gate set, IRC **on** | **0 of 6,631** | 0.000 |
+  | gate set, IRC on vs **no gate**, IRC on | 6,559 of 6,631 | 47.851 |
+
+  With the hours set, `--candidate-integral-rc` makes no difference at all. Present in **every** pin
+  used by an affected run (`b9851c3c`, `f3231a65`, `c291690f`, `85c0c41f`, `4899779c`: the overwrite
+  in each, an AND-guard in none).
+- **Affected: C59, C60, C61, C61p, C64, C65, C66, E83**, plus part of `d1p` and `stopshare-lows`, all at
+  gate `0`/`8`. Their entries describe the base as "gr2 + slow RC B"; **it had integral RC live in a
+  window.** C58 is the exception — C58's mechanism *is* the gated window, so its arms are what they say.
+- **What this does and does not invalidate.** The gate is in both arms of every one of those
+  comparisons, so `AGENTS.md` rule 9's shared-error defense carries the deltas. It does **not** carry
+  C61, whose mechanism is itself a change to RC timing: same place as the gate, so it interacts rather
+  than cancelling. The base *label* is wrong in all eight regardless.
+- **A host-clock defect I reported and then withdrew, which is the more useful half.** I read
+  `Calendar.current` in the introducing commit and concluded the window was the box's 0–8, not the
+  donor's. The measurement disagreed: the same gated command on one box under `TZ=UTC` and
+  `TZ=America/Chicago` gave **0 of 6,631 differing samples**, against 6,524 differing on the
+  TZ-propagation control (`--candidate-needs-hourly` on a pre-`40b4e999` pin, which does read the host
+  zone — the control without which the zero says nothing, since "TZ never reached the process" looks
+  identical). `f3231a65` resolves the gate against `config.todOffsetTimeline`, the donor's own recorded
+  offsets, falling back to `Calendar.current` only when absent, and `SimulateCommand` populates it
+  unconditionally. **I had read the commit that introduced the flag instead of the version that ran.**
+  So: C59, C61, C64, C65, C66 and E83 are donor-anchored and have no clock defect. **C58 and C60 ran on
+  `pin-b9851c3c`, which has no `todOffsetTimeline` path at all** — for those two the window really was
+  the host's 0–8, which for C58 is its entire published mechanism.
+- **No fix to `main` is owed**: the flag never reached it. A future clock-gated-IRC candidate has to
+  re-implement it, with the AND and the donor clock.
+- **Status: done; the eight entries' base labels corrected below.**

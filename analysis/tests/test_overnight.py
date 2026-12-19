@@ -141,6 +141,44 @@ def test_masked_wake_day_does_not_count_either_way():
     near(c["wake_in_range"], 100.0)
 
 
+
+
+def test_recorded_offset_beats_a_stale_schedule_zone():
+    """A traveller: pump schedule still anchored to Europe/London, uploader recording UTC-8.
+
+    This is the bug fixed on 2026-12-19. The file read the schedule zone first, so a donor who had
+    moved was scored on the hours of the country their pump was set up in -- up to 960 minutes out on
+    real donors. The recorded offset is where the person was; the schedule zone is where the pump
+    thinks it is.
+    """
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(f"{d}/trav")
+        json.dump({"scheduleTimeZoneIdentifier": "Europe/London",
+                   "utcOffsetTimeline": [{"start": "2026-01-01T00:00:00.000Z", "offsetMinutes": -480}]},
+                  open(f"{d}/trav/therapy.json", "w"))
+        # 2026-06-01 09:00 UTC: 10:00 in London (BST), 01:00 at UTC-8
+        t = np.array([pd.Timestamp("2026-06-01T09:00:00Z").timestamp()])
+        h = ov.local_hour_engine(t, "trav", d)
+        assert abs(h[0] - 1.0) < 1e-6, f"expected the recorded offset's 01:00, got {h[0]}"
+        assert ov.clock_source("trav", d) == "offset_timeline"
+        # and the control: the same instant under schedule-first would have been 10:00, which is
+        # OUTSIDE the night block while 02:00 is inside it -- so the two orders are distinguishable
+        # here, which is what makes the assertion above mean something.
+        assert not (ov.NIGHT[0] <= 10.0 < ov.NIGHT[1])
+        assert ov.NIGHT[0] <= h[0] < ov.NIGHT[1]
+
+
+def test_schedule_zone_is_still_the_fallback():
+    """With no recorded offset the schedule zone is all there is, and must still be used."""
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(f"{d}/sched")
+        json.dump({"scheduleTimeZoneIdentifier": "Europe/London", "utcOffsetTimeline": []},
+                  open(f"{d}/sched/therapy.json", "w"))
+        t = np.array([pd.Timestamp("2026-06-01T09:00:00Z").timestamp()])
+        assert abs(ov.local_hour_engine(t, "sched", d)[0] - 10.0) < 1e-6
+        assert ov.clock_source("sched", d) == "schedule"
+
+
 if __name__ == "__main__":
     fs = [f for k, f in sorted(globals().items()) if k.startswith("test_")]
     for f in fs:

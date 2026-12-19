@@ -222,3 +222,61 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     into the input, and it came back — the input was a *flag*, and the flag was being ignored for a reason upstream of
     the thing under test. "Could the method have returned something else" has to be asked about the comparison, not
     only about the arms.
+
+13. **Read the version that ran, not the commit that introduced the thing (2026-12-19).** Chasing what
+    `--candidate-irc-gate-start-hour` did, I read `b9851c3c`, the commit that added it, and reported two
+    defects: that it overwrites `useIRC` (true, and still true in every pin used) and that its window is
+    on the host's clock (**false for five of the seven runs**). `f3231a65`, the pin C61 actually ran on,
+    resolves the window against the donor's own recorded offsets and falls back to `Calendar.current`
+    only when they are absent. `git show <pin-sha>:<file>` costs exactly what `git show <commit>` costs
+    and is the only one that is about your data.
+
+    What made the stale reading feel settled was a **comment that described an intent, not the code**:
+    "schedule time zone is NSTimeZone.default, set at simulate start" — nothing sets `NSTimeZone.default`
+    anywhere, at that commit or any other. The intent was later met a different way. A comment agreeing
+    with your hypothesis is the weakest evidence in the file and the most convincing to read.
+
+    **And the control is what caught it.** The host-clock test returned 0 of 6,631 differing samples
+    under two `TZ` values, which reads as "donor-anchored" and reads identically as "`TZ` never reached
+    the process". The control — the same two `TZ` values on `--candidate-needs-hourly` on a pre-
+    `40b4e999` pin, which does read the host zone — differed on 6,524 samples. Only then did the zero
+    mean anything. Two further traps on the way: the control must run on the **same pin** as the test (I
+    checked the two wrappers were byte-identical apart from the sha before accepting it), and **a clock
+    test on a donor whose zone matches the box's is not a test** (simulator's, from their own near-miss).
+
+    Also recorded: **in a closed loop you cannot localise an intervention by asking when the traces
+    diverge.** I tried to read the gate's window off the by-hour divergence; it was ~100 % at all 24
+    hours on both clocks, because once a dose differs the trajectory differs forever. A localized cause
+    has a global signature here.
+
+14. **`scheduleTimeZoneIdentifier` and `utcOffsetTimeline` are two different facts, not two estimates
+    of one (2026-12-19).** The schedule zone is where the pump's basal schedule is anchored; the offset
+    timeline is where the person actually was, per UTC day, from the offset the uploader recorded on the
+    CGM rows. A traveller leaves the first behind. `overnight.py` read the schedule zone first, so for
+    anyone who had moved the night block was reading the hours of the country their pump was set up in.
+
+    **The size, measured before the fix:** on 1,275 broad-bed donors carrying both fields the two
+    disagree on **514**, by up to **960 minutes**. The damage is concentrated, not broad — 0.98 % of
+    kept samples change night-block membership weighted, 12.8 % of donors have any change, but **3.3 %
+    of donors have more than 10 % of their samples reclassified.** The published E90 headline moves by
+    +0.084/+0.117 night TIR and its Loop Adaptive *difference* by +0.032, so E90 stands as published;
+    the per-person columns for that 3.3 % did not.
+
+    That split is the point. **A weighted headline that does not move is not evidence that a clock is
+    right** — it is evidence that the people it is wrong for are few. Asking "does the published number
+    change" and asking "is the measurement correct" are different questions, and only the second one is
+    about the 3.3 %.
+
+    **I was also the source of a bad citation that travelled.** I told simulator the engine's rule was
+    "`scheduleTimeZoneIdentifier` else `utcOffsetTimeline`, per AGENTS.md and `f3231a65`". `AGENTS.md`
+    contains neither field name, and `f3231a65` is not an ancestor of `main`. They repeated it in a
+    published comment and a lesson before catching it (`c37de395`). Rule 6's sharper form, theirs:
+    **a citation handed to you is not a re-derivation — it is the same claim with another name on it**,
+    and a reference is the thing most likely to be passed along unexamined, because checking it feels
+    like doubting the person rather than the fact. One `grep -c` and one `git merge-base
+    --is-ancestor` would have settled both, from either end.
+
+    **And a test-harness trap found while fixing it:** `test_overnight.py`'s runner discovers
+    `test_*` from `globals()` inside `if __name__ == "__main__"`, so tests appended *after* that block
+    are never run. It printed "8 tests passed" with 10 in the file. A test suite that silently skips
+    what you just added is worse than one that fails. The runner now sits at the end of the file.
