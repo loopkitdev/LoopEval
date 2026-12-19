@@ -380,14 +380,30 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.carbRatioMultiplier   *= 1.0 / needs
         }
         if (candidateNeedsHourly != nil || candidateIsfHourly != nil), donorTz == nil {
+            // Two different failures, and they want different answers from the reader. A donor whose
+            // recorded offset MOVES is not missing a clock -- the move is the record, travel or DST --
+            // so telling them to pass one zone would be telling them to be wrong on purpose.
+            if let offsets = Self.donorUtcOffsetSummary(dataDir: dataDir) {
+                throw ValidationError("""
+                    per-local-hour multipliers need one clock for the window and this donor's \
+                    recorded UTC offset moves: therapy.json utcOffsetTimeline carries \(offsets) \
+                    (minutes east of UTC) and no scheduleTimeZoneIdentifier. The move is the record, \
+                    not a gap in it, so no single --local-timezone is right -- one would misplace \
+                    part of the window by the difference while looking resolved. Until the hourly \
+                    path reads the offset per interval the way the low-response curve does \
+                    (TIDEPOOL-358), either exclude this donor and say so, or pass --local-timezone \
+                    for a sub-window where the offset is constant.
+                    """)
+            }
             throw ValidationError("""
                 per-local-hour multipliers need the donor's clock, and this run has none: \
-                therapy.json carries no scheduleTimeZoneIdentifier (ETL v31+) and no \
-                --local-timezone was given, so the hours would be read on the HOST machine's zone. \
-                That is not a conservative default and it is not even a fixed one: the same command \
-                on three host zones gave t<54 4.36 / 2.69 / 4.74 on one donor. Pass \
-                --local-timezone <zone> (a pool's tz_daily.csv gives each donor's own), or \
-                --local-timezone UTC to say deliberately that you mean UTC, or re-export at v31+.
+                therapy.json carries neither scheduleTimeZoneIdentifier (ETL v31+) nor a \
+                utcOffsetTimeline (v35) and no --local-timezone was given, so the hours would be \
+                read on the HOST machine's zone. That is not a conservative default and it is not \
+                even a fixed one: the same command on three host zones gave t<54 4.36 / 2.69 / 4.74 \
+                on one donor. Pass --local-timezone <zone> (a pool's tz_daily.csv gives each \
+                donor's own), or --local-timezone UTC to say deliberately that you mean UTC, or \
+                re-export at v31+.
                 """)
         }
         if let spec = candidateNeedsHourly {
@@ -1170,12 +1186,52 @@ struct SimulateCommand: AsyncParsableCommand {
     /// (ETL v31+, the pump's schedule zone). One identifier for the window, so it misses a
     /// mid-window move -- for those, pass `--local-timezone` from the pool's `tz_daily.csv`, which
     /// carries each UTC day's modal zone. Nothing here falls back to the host.
+    /// Second choice, when there is no identifier: `utcOffsetTimeline`, which is what the engine's
+    /// own rule falls back to (AGENTS.md, f3231a65) and what `lowResponseUtcOffset` below already
+    /// reads -- so reading only the identifier here made this resolver STRICTER than the engine,
+    /// and the hourly flags refused on donors the engine resolves fine. Measured by algo on
+    /// 2026-12-19: 85 of 155 rep_v33 donors (prefixes g, p, t) carry a timeline and no identifier,
+    /// 55 % of that bed, which failed 765 of 1,860 C78 replays. Every bddp donor has the identifier,
+    /// and 206 of 206 ice_v33 do, which is why this pool is the one that found it.
+    ///
+    /// **Only when the recorded offset is constant.** `offsetMinutes` is a real UTC offset, not a
+    /// zone, so a single value needs no DST rules and `TimeZone(secondsFromGMT:)` is exact. Where it
+    /// moves -- 42 of those 85, g17 going -480, -420, -240 -- no one zone is right, and returning
+    /// the first would misplace part of the record by one or two hours while looking resolved. Those
+    /// refuse, with the move in the message, until the hourly path takes a per-interval offset the
+    /// way the low-response curve already does (TIDEPOOL-358).
     static func donorScheduleTimeZone(dataDir: String?) -> TimeZone? {
         guard let dir = dataDir,
               let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
-              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-              let id = j["scheduleTimeZoneIdentifier"] as? String else { return nil }
-        return TimeZone(identifier: id)
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
+        if let id = j["scheduleTimeZoneIdentifier"] as? String, let tz = TimeZone(identifier: id) {
+            return tz
+        }
+        let offsets = Set(donorUtcOffsetsMinutes(therapy: j))
+        guard offsets.count == 1, let m = offsets.first else { return nil }
+        return TimeZone(secondsFromGMT: Int(m) * 60)
+    }
+
+    /// Every distinct `offsetMinutes` in the export's `utcOffsetTimeline`, in order of appearance.
+    /// Empty when there is no timeline. Used both to resolve a constant offset and to say, in the
+    /// refusal, which offsets a varying one moves between.
+    static func donorUtcOffsetsMinutes(therapy j: [String: Any]) -> [Int] {
+        guard let tl = j["utcOffsetTimeline"] as? [[String: Any]] else { return [] }
+        var seen: [Int] = []
+        for e in tl {
+            guard let o = (e["offsetMinutes"] as? NSNumber)?.intValue else { continue }
+            if !seen.contains(o) { seen.append(o) }
+        }
+        return seen
+    }
+
+    /// The offsets as the refusal should name them, e.g. "-360, -240". Nil when there is no timeline.
+    static func donorUtcOffsetSummary(dataDir: String?) -> String? {
+        guard let dir = dataDir,
+              let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
+        let o = donorUtcOffsetsMinutes(therapy: j)
+        return o.isEmpty ? nil : o.map(String.init).joined(separator: ", ")
     }
 
     static func lowResponseUtcOffset(dataDir: String?, localTimezone: String?, interval: DateInterval) -> (Double, [[Double]]?, String?) {

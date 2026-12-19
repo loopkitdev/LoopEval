@@ -1151,3 +1151,36 @@ difference that does not exist — the expensive direction of this failure, sinc
 cannot fail) at least announces itself eventually. Compare parsed keys, or compare the scored CSV.
 `docs/agents/verification.md` does not currently tell anyone to byte-compare traces, so there is nothing to
 correct there; this is a note for whoever next reaches for the obvious comparison.
+
+## 34. A guard stricter than the engine it guards, and the 55 % of a bed it refused (2026-12-19)
+
+`40b4e999`'s refusal — per-local-hour multipliers need the donor's clock, never the host's — was right in
+principle and **stricter in practice than the engine's own rule**. The engine resolves
+`scheduleTimeZoneIdentifier` else `utcOffsetTimeline` (AGENTS.md, `f3231a65`); `donorScheduleTimeZone` read
+only the first field. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
+**765 of 1,860 replays failed, 85 of 155 rep_v33 donors, 55 % of the bed.** Census here confirms it exactly —
+72 identifier, 45 constant offset, 42 varying, 159 total.
+
+Every bddp donor carries the identifier and so do 206 of 206 ice_v33, which is why the pool that found this is
+the one that has neither. **A resolver checked against the pool it was written on is checked against the pool
+least able to fail it.** The 206-of-206 count was true and was not evidence about rep_v33.
+
+Fixed for the constant case, which is exact rather than a guess: `offsetMinutes` is a real UTC offset, not a
+zone, so a single recorded value needs no DST rules and `TimeZone(secondsFromGMT:)` is right. 72 → 117 of 159
+usable. The 42 whose offset moves still refuse, now naming the move, because there no single zone is correct
+and returning the first would misplace part of the record by one or two hours *while looking resolved* — the
+same silent-wrongness the refusal exists to prevent. Per-interval offsets are TIDEPOOL-358.
+
+**The check that could have failed, and nearly didn't.** The first donor tried (t42, recorded −300) ran, which
+proved nothing: it was April, workmac was −300 too, so the recorded offset and the host fallback were the same
+number. The decisive donor was t11 at **−240 against a host at −360**: its automatic resolution is bit-equal to
+an explicit `--local-timezone GMT-0400` (zero differing keys) and differs from `GMT-0500` in three
+(`counter`, `predictions`, `delivery`). **A clock test on a donor whose zone matches the host's is not a test.**
+
+**And the reading of `utcOffsetSource: "cbg"` that this corrects.** It names where the field was read, not that
+it was modelled: `_offset_timeline` takes the Tidepool `timezoneOffset` **recorded on the CGM rows** (set by the
+uploader) and keeps each UTC day's modal value, consecutive equal days merged. It is recorded data at day
+granularity, not an inference from glucose. The "about half the donors 1-2 h off" figure belongs to v34's
+*inferred zones*, a different field by a different method. The real caveat for an hour-of-day candidate is the
+day-granularity change-point: a move is attributed to a whole UTC day by its mode, so the transition itself can
+sit up to a day from where the hours actually changed.
