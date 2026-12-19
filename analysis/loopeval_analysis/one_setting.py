@@ -203,6 +203,21 @@ class Bed:
         self.w = weights.reindex(self.aliases).to_numpy(float)
         self.T = {m: T[m].loc[self.aliases] for m in cols}
         an = announce.reindex(self.aliases)
+        # An announce table that does not cover this bed partitions it by ALIAS SORT ORDER, silently.
+        # `fillna(an.median())` leaves NaN when every value is NaN, and np.argsort of an all-NaN array
+        # returns the input order, so every stress group is built from whatever order the aliases came
+        # in -- and `rows()` then prints plausible group sizes and binding shares for groups that mean
+        # nothing. Found 2026-12-19 by handing the broad bed (1,055 donors) rep_v33's announce file
+        # (155 donors): coverage 0.0 %, and the output was a clean table naming `stress partial` as the
+        # binding group on 72 % of resamples. Nothing in it was a result.
+        miss = float(an.isna().mean())
+        if miss > 0.10:
+            raise KeyError(
+                f"announce shares cover only {100*(1-miss):.1f} % of this bed's {N} donors "
+                f"({int(an.isna().sum())} missing). The stress partition would be built on alias sort "
+                f"order, not on announcing, and every group size and binding share would be fiction. "
+                f"Pass the announce table for THIS bed."
+            )
         an = an.fillna(an.median()).to_numpy()
         o = np.argsort(an, kind="stable")
         cw = np.cumsum(self.w[o]) / self.w.sum()

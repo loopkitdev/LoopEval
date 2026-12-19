@@ -341,3 +341,50 @@ def test_printed_block_names_the_arm_the_guard_is_bound_to():
         assert f"guard bound to `{cur}`" in line, f"block does not name {cur}: {line}"
         firsts.add(line)
     assert len(firsts) == 2, "the first line did not change with `current` -- the marker is a fixed string"
+
+
+def test_announce_that_does_not_cover_the_bed_raises_instead_of_sorting_by_alias():
+    """An all-NaN announce column partitions the bed by alias sort order, silently.
+
+    `fillna(an.median())` leaves NaN when every value is NaN, and np.argsort of an all-NaN array
+    returns the input order, so the stress groups come out of the alias ordering and `rows()` prints
+    plausible group sizes and binding shares for groups that mean nothing. Handing the broad bed
+    (1,055 donors) rep_v33's announce file (155) gave coverage 0.0 % and a clean table naming
+    `stress partial` as the binding group on 72 % of resamples.
+
+    The control is the second half: a covering table must still build, or a check that rejected every
+    announce table would pass the first assertion and break every caller.
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(5)
+    aliases = [f"a{i:03d}" for i in range(30)]
+    rows = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows.append(dict(alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                                     tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                                     t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0), n=8000))
+    S = pd.DataFrame(rows)
+    W = pd.Series(1.0, index=aliases)
+    dials = [O.KINDS["n"]("cand")]
+
+    # announce for a DIFFERENT population: reindex gives all-NaN
+    other = pd.Series(0.5, index=[f"z{i:03d}" for i in range(30)])
+    try:
+        O.Bed(S, W, other, dials)
+    except KeyError as e:
+        assert "0.0 %" in str(e) and "alias sort order" in str(e), str(e)
+    else:
+        raise AssertionError("a bed with 0 % announce coverage was built instead of raising")
+
+    # control: the covering table must still build, or the check would break every caller
+    good = pd.Series(rng.random(len(aliases)), index=aliases)
+    bed = O.Bed(S, W, good, dials)
+    assert bed.N == 30, bed.N
