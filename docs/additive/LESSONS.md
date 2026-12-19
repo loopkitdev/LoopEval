@@ -3456,12 +3456,27 @@ daytime motion, with a lag-resolved target for the first time.** ice's L 166 def
   with the 2nd difference at **0.74** on both draws. So the twins' daytime glucose has about the right 30-min
   excursion SIZE and too little motion inside it — which is the same defect as `acf_zero_min` (momentum reverses in
   60 min against the donors' 40) seen at a fixed lag instead of through an ACF.
-- **The sensor is exonerated, which is the structural half of this.** The same sensor model, on the same people,
-  lands on the donors at night and 19% short by day, so the missing variance cannot be sensor noise — it is the
-  body's own daytime motion. (Softener, stated: parts of the sensor model ARE rate-dependent, e.g. the G7 lag x1.5
-  while falling, so its CONTRIBUTION is larger by day than at night. That makes the body deficit larger than 19%,
-  not smaller.) This is the first time the short-scale limit has been split from the sensor by measurement rather
-  than argued.
+- **A CONSTANT sensor term is excluded, which is the structural half of this** (reworded 2026-12-18; it read "the
+  sensor is exonerated", which claims more than the design gives — see below). The same sensor model, on the same
+  people, lands on the donors at night and 19% short by day; the donors' own sensor is likewise common to their
+  night and their day. So no sensor contribution that is the same in both windows can produce the gap, on either
+  side of the comparison.
+- **Two sensor components survive that argument, and as of 2026-12-18 both are unresolved.** (1) *Rate-dependence*:
+  parts of the sensor model are rate-dependent (the G7 lag x1.5 while falling), so its contribution is larger by day
+  than at night, which makes the body deficit larger than 19% — but the donors' real sensors are rate-dependent too,
+  inflating THEIR day roughness, which makes it smaller. Both are true and the net sign is not known; this file
+  previously stated only the first half. (2) *Vendor filtering* of the reference streams attenuates high-frequency
+  content, depressing the donors' day number and so making the deficit an understatement — direction known,
+  magnitude unbounded at 5-15 min. eda's attempted bound (G7 against Libre 3 in the core stratum, their `eff8d7fa`)
+  was WITHDRAWN: in that cohort the sensor split is the pump split (G7 Omnipod 16 of 16, Libre 3 twiist 37 of 38,
+  field TIR 70.0 against 76.7), so it is a therapy contrast wearing a sensor label; and the observed differences
+  RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), where filtering must act most at the shortest
+  lag and fade, so the only interval clearing zero is the one least likely to be instrumental. The k = 5-15
+  intervals reach +24% to +30% at their upper ends, so they do not exclude an effect larger than the 19% either.
+- **So: the short-scale limit is split from a constant sensor term by measurement, not from the sensor as such.**
+  The only design here that separates instrument from person is the within-person sensor switchers (eda L 33),
+  which is a recorded and unverified result; the pull was declined 2026-12-18 because nothing downstream of this
+  number is load-bearing. Do not write "sensor exonerated" for it.
 - **Size, as the component that would close it.** Treating it as independent of what we have, the missing daytime
   rms is **4.30 / 4.20 mg/dL per 5-min step** (robust across draws), rising to 6.5-7.1 at 10 min and 8.2-9.0 at 15.
   At 30 min the two draws disagree (8.3 against 12.0) and `sqrt(k)` growth from the 5-min value predicts 10.5, so
@@ -11058,3 +11073,553 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      bitwise comparison three steps later. Recompute the curve from its source; do not transcribe it. And `submit.sh`
      **snapshots** the script at submit time, so editing the run-dir copy afterwards changes nothing: re-submit, and
      verify the queued copy under `jobq/pending/`, not the one you edited.
+
+837. **CORRECTED the same day, twice — read the correction block at the end of this entry before any number in it.
+   What stands: at INCREMENT scale the twins' stream is ~20% TOO SMOOTH against a SENSOR-MATCHED field group while
+   carrying TWICE the excess kurtosis, so it is quieter than the field most of the time and jumpier occasionally;
+   and the sensor error carries a smooth dynamic component that neither white nor AR(1) noise describes.** The
+   original claim here — "rougher than the field, more sensor and less glucose" — was measured against a field
+   MIXTURE whose sensor composition is nearly the opposite of ours, and it reverses under matching.** Measured 2026-12-18 on 60 people of `runs/2026-10-26-additive-pulse/mA` (an October tree, NOT the clean
+   configuration — re-measure on the labeller arms), raw samples at the stream's own 5-min cadence, contiguous runs
+   split on any gap, no interpolated grid, using `traits._hurst_and_noise` and `traits._acf` so the method is eda's.
+   Field targets are eda's, 159 people off `wholerecord.csv`.
+
+   | quantity | twins (median, p10–p90) | field (median, p10–p90) |
+   |---|---|---|
+   | SD of the 5-min increment | 6.74 (5.18–8.91) | 5.92 (4.59–8.44) |
+   | implied measurement sigma (structure-function intercept) | 1.50 (0.65–2.04) | 1.24 (0.67–1.97) |
+   | excess kurtosis of the increment | **4.41** (2.18–15.68) | **2.30** (1.43–3.91) |
+   | `acf_zero_min` (first lag with negative increment ACF) | 55 min (24–70) | 45 (33–62) |
+
+   - **The kurtosis row was read as a different distribution (+92% on the median, p90 15.7 against 3.9) and that
+     reading is WITHDRAWN — see L 838's retraction block. It is a STANDARDIZATION artifact**: our increment SD is 20%
+     below field G7's, so the same absolute event is a larger sigma multiple here. In mg/dL our extremes are rarer and
+     smaller than the field's at every threshold. The claim that heavy tails inflate the labeller's fragmentation term
+     is therefore withdrawn, and the "opposite directions under one cause, never net the two" argument with it: a
+     uniformly quieter stream moves both terms the same way. Keep them unnetted because they are different
+     mechanisms — the weaker, general reason.
+   - **The error series' own increment ACF, which is the decisive measurement for OUR sensor** (`cgm` minus true
+     glucose at the sampled minutes): lag 1 **+0.4240 (positive in 100% of people)**, lag 2 +0.0661 (97%), then
+     negative from lag 3 (−0.1099, 13% positive) through lag 11 (−0.0358, 8%). Not iid (−0.5 at lag 1, exactly 0
+     beyond) and not AR(1) (negative throughout): a smoothly drifting error — interstitial lag and filter — has
+     POSITIVELY correlated increments. So "noise can only move a sign change earlier" is **false for our sensor at
+     lags 1–2**, and the `acf_zero_min` reading holds only where the crossing is past lag 3. At the median (lag 11)
+     it holds; **for our own p10 at 24 min, lag 4–5, it does not** — state that per person, not per cohort.
+   - **Three roughness rows establish the MIXTURE (too much sensor, too little glucose); they do not establish the
+     persistence**, which rests on L 648's night/day motion measurement. Those are different claims on different
+     evidence and letting them merge is the error both sides of that thread made.
+   - **A field-family comparison was offered, taken, and withdrawn — read the withdrawal before reaching for one
+     again.** eda's core stratum cannot be split by sensor even in principle: Dexcom G7 is Omnipod 16 of 16 and
+     Libre 3 is twiist 37 of 38, field TIR 70.0 against 76.7, so a family contrast there is a therapy contrast
+     wearing a sensor label. Consequence for us: the planned family-to-family comparison of these statistics is
+     **dead**, because it would set our clean split (the twins draw a sensor independently of therapy) against a
+     confounded one. Compare **mixture against mixture with both mixtures named**; compute our per-family split as
+     information about our own sensor model, never as a match to a field family.
+   - **Two method lessons from the same thread, both general.** (1) *A mechanism says where its effect must appear,
+     and a result at the wrong place is not that effect even when it is the only interval clearing zero.* Vendor
+     filtering attenuates high-frequency content, so it must act hardest at the shortest lag and fade; the observed
+     differences RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), so the single significant row was
+     the artifactual one and the null rows were the informative ones. Write the prediction down before reading the
+     table — the clearing interval attracts the reading on its own. (2) *A null that cannot exclude the effect under
+     test is not a bound*: those k = 5–15 intervals reach +24% to +30% at their upper ends, consistent with zero and
+     with an effect larger than the 19% they were meant to bound. **And the consumer-side half is not smaller**: the
+     intervals were asked for precisely so a summary sentence would not have to be trusted, and the summary sentence
+     was taken anyway. A bound that arrives pre-digested is where the person who asked for the raw numbers stops
+     checking.
+   - **The asymmetry to state with any of this, both halves or neither.** Our sensor error is measurable against
+     truth and the field's is not, by any design short of within-person sensor switchers — but what ours measures is
+     **our model's own error, not a sensor's**. We can decompose and our object is synthetic; the field cannot be
+     decomposed and its object is real. "Measurable" is construction fidelity, not realism, and alone it reads as a
+     ranking in our favor, which is the opposite of what the pair says.
+
+   - **CORRECTION 1 (same day, the four statistics re-measured on the CLEAN arms, 448 people, 4 draws).** The
+     October-arm numbers above are superseded for the labeller work: increment SD **6.21**, sigma **1.30**, excess
+     kurtosis **5.59**, `acf_zero_min` **65 min**. Closer to the field mixture on the first two, worse on the other two.
+   - **CORRECTION 2, which REVERSES the headline: the comparison was mixture against mixture, and the two mixtures are
+     nearly opposite.** Ours is Dexcom G7 353 / G6 81 / Libre 3 14 (79% G7); eda's modelling cohort is 87 Libre 3 /
+     50 G7 / 14 G6 / 6 unlabelled / 2 Libre-Abbott (and their lesson's "38/13/3/8" is the stale 60-donor era). Field
+     roughness runs G7 > G6 > Libre-via-twiist, so ours sits at the rough end of that ordering and theirs at the
+     smooth end. **Matched G7 against G7** (ours n 353, theirs n 50):
+
+     | statistic | ours | field G7 | ratio |
+     |---|---|---|---|
+     | SD of the 5-min increment | 6.17 | 7.67 | **0.80** |
+     | implied sigma | 1.27 | 1.54 | **0.82** |
+     | excess kurtosis | 4.90 | 2.44 | **2.01** |
+
+     So sensor-matched the stream is **20% too smooth** on the increment SD and **18% too low** on sigma, not 5% too
+     rough; the +5% against the mixture was composition and more than all of it. **"Too much sensor and too little
+     glucose at increment scale" is RETRACTED** — matched, both components are low, and the simpler statement agrees
+     with L 648 instead of sitting awkwardly beside it. The kurtosis survives at **+101%** instead of +143% (p90 14.45
+     against 3.30): it shrinks by a third under matching and still doubles, so the heavy tails are not composition.
+   - **The reversal makes the tails a SHARPER finding.** A stream 20% too smooth in its ordinary increments with twice
+     the excess kurtosis is quieter than the field most of the time and jumpier occasionally. For a floor that is a
+     rolling percentile of smoothed ICE those pull opposite ways — the quiet majority lowers the floor, the rare jumps
+     cross it — so which dominates is not predictable from either number and has to be measured.
+   - **The crossing is WITHDRAWN on these arms, and the configuration argument is the one that stands alone**: the
+     clean configuration disables grazing and the behavioral low-side defense, which removes real glucose motion and
+     pushes a crossing later BY CONSTRUCTION, whatever the noise does. The sign-table reason is secondary (positive in
+     25% of people at lag 11, and a 65-min crossing is lag 13, past where the sign is determined). All four numbers
+     are the CLEAN configuration's, not the reference's — state it per row, since it bites very differently by row.
+   - **Our family split does not reproduce the field's family ordering**: ours is Libre 3 roughest (inc SD 6.93, n 14)
+     and G7 smoothest (6.17), the field's is the reverse. Most likely the absence of an upload path, not a wrong
+     sensor — eda's Libre is Libre-via-twiist in 86 of 87 people and sigma is a property of the REPORTED stream — but
+     n 14 cannot settle it.
+   - **Caveat on every matched row: in eda's cohort family IS pump** (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87,
+     G6 Omnipod 13 of 14), so a family-matched comparison is instrument-matched only to the extent that
+     increment-scale roughness is sensor-dominated — which rests on the recorded-and-unverified switcher result.
+     Better posed than mixture against mixture; not clean.
+   - **The method lesson of the reversal, which is the one to keep.** A composition difference that reverses a sign is
+     not a caveat on a finding, it IS the finding — and the version of the claim that sat awkwardly beside an existing
+     measurement (L 648's body deficit) was the wrong one, while the corrected version agrees with it. Discomfort
+     between a new result and an old one is a reason to check the new one's population, not to reconcile them in prose.
+     **eda's sharpening, which is the mechanism**: a composite claim that needs two components to point OPPOSITE ways is
+     held up by whichever is weaker, so **the version that fits with LESS strain is the one to check first** — the
+     opposite of how a two-sided story feels while it is being assembled, which is why it needs writing down.
+   - **The same failure has a level-up form, flagged before it happened on the floor regression**: a slope fitted on a
+     MIXTURE and applied to a MATCHED offset carries family structure the offset does not. Fit the slope on the matched
+     subgroup, or fit it pooled and test the interaction; never pair an offset and a slope estimated on different
+     populations.
+
+838. **RETRACTED IN PART THE SAME DAY — see the retraction block at the end. What stands: the excess is a
+   STANDARDIZATION artifact. Per sigma our tail is twice the field's; per mg/dL it is LIGHTER, and ICE and the floor
+   are in mg/dL, so in the units that bear on the labeller our stream is uniformly quieter than field G7 — ordinary
+   increments and extremes alike. What is withdrawn: "part of the excess has no real counterpart", and with it the
+   claim that heavy tails inflate the labeller's fragmentation term.** Measured 2026-12-18 on the clean labeller arms, our Dexcom G7 subgroup, n 353, median 13.5 days
+   each, with eda's field side on 158 five-minute-cadence donors.
+   - **The broad tail MATCHES the field.** q99 of |increment| divided by the increment SD is **3.35** on our arms
+     against **3.08–3.46** across the three field families. The whole excess is further out: our q99.9 scaling slope
+     is **+1.321** against the field's within-family **+0.457 to +0.706**, all of whose intervals sit well below 1.
+   - **Which confirmed a registered prediction and killed an earlier one of mine.** The field's negative SD-kurtosis
+     relation (−0.805 within G7, against **+0.373** within ours) is produced by a **person-independent tail
+     population** — compressions, pressure events, calibration steps, roughly the same absolute size whoever wears the
+     sensor — sitting on a varying smooth background, so its standardized contribution is largest in the quietest
+     people. My first hypothesis, vendor filtering attenuating bulk more than spikes, was REFUTED by eda's family
+     split: the relation is strongest in the unfiltered families (G7 −0.805, G6 −0.875) and weakest in the filtered
+     one (Libre-via-twiist −0.580), the opposite of its prediction. Our tails scale with the bulk because our sensor
+     draws heteroscedastic innovations; the field's do not scale at all.
+   - **Quantization is ruled out as the asymmetry, checked before it was reached for**: our stream is 100.0% exact
+     integers with 11.3% of increments exactly 0 and 28.7% within 1 mg/dL, so a spiky quantized core is present on
+     both sides.
+   - **The fixed-threshold count, which is the comparison to use** (no quantile matching, no standardization, no fit):
+     events per person-day at or above |increment| of 20 / 30 / 40 / 50 / 60 mg/dL = **3.598 / 0.732 / 0.152 / 0.000 /
+     0.000** at the median, with 35% of people having nothing above 40 and 77% nothing above 60.
+   - **Consequence for the ICE labeller, eda's framing**: a floor that is a 25th percentile of 30-min-smoothed ICE is
+     barely moved by one spike every few days, so the excess should show up as **a few large spurious above-floor
+     crossings rather than a pervasive bias** — a rare large false fragment, which lands on the fragmentation term and
+     not on the floor. A prediction, settled by ice's measured floor: near-zero floor difference with differing
+     fragment counts confirms it; a shifted floor refutes it.
+   - **SIMPSON'S, third instance of the day in these same two variables, and the worst-disguised one.** The pooled
+     q99 slope is **+1.017** against +0.819 to +0.860 within every family, and pooled q99.9 is +0.856 against +0.457
+     to +0.706 — so a pooled fit returns "tails scale with the bulk", refuting the hypothesis that every family
+     confirms, at a slope of almost exactly 1. Nothing about that number invites a second look. (The other two:
+     pooled SD-kurtosis correlation −0.209 against −0.58 to −0.88 per family; the twins' own mixture against the
+     field mixture reversing a sign, L 837.) **Stratify these two by sensor family by default, not on suspicion.**
+   - **What to do with it is NOT to match the distribution.** The q99 agreement says the broad tail is already right,
+     so a fix belongs at the extreme generator specifically — a cap or a separate artifact component with a real
+     mechanism and a real magnitude — and never a uniform reduction of the noise, which would break the row that
+     already matches. Unfixed as of 2026-12-18; the limit is stated with any labeller result.
+
+   - **RETRACTION (same day, eda's fixed-threshold count on field Dexcom G7, n 50, UNDESPIKED).** In absolute terms
+     the field's extremes are **larger and more frequent than ours at every threshold**: events per person-day at
+     20 / 30 / 40 / 50 / 60 mg/dL = **8.081 / 1.424 / 0.214 / 0.038 / 0.000** against ours 3.598 / 0.732 / 0.152 /
+     0.000 / 0.000, and 52% of field people reach >= 60 where 77% of ours reach nothing. Cohort maximum 143 mg/dL at
+     comparable total exposure (field 50 x 100 = 5,000 person-days, ours 353 x 13.5 = 4,766), so **our 152 is not
+     anomalous**. The physiology argument against it was true of glucose and irrelevant to a sensor.
+   - **The error to keep: I said the fixed-threshold count was the cleanest form of the question and pre-judged its
+     answer in the same message**, reaching for a plausibility argument when a count was available from the person who
+     had the data. A plausibility argument is what you use when no count exists, not what you use to anticipate one.
+   - **One row of that table is NOT comparable and should not be quoted**: per-person "largest increment" is an
+     extreme-value statistic and the field records are a median 100 days against our 13.5, about **7.4x the exposure
+     per person**, so the field's median-largest 58 against our 46 is mostly record length. The per-person-day RATES
+     are exposure-normalized and carry the conclusion on their own, size included, since a higher rate at a higher
+     threshold is a size statement.
+   - **Consequence: the fragmentation prediction is withdrawn, not qualified.** On the absolute reading there is no
+     excess to surface, so our arms should produce FEWER large false fragments than a field stream, not more. **And
+     the non-netting argument has to be rebuilt**: it rested on one cause pushing fragmentation and truncation in
+     opposite directions, and a uniformly quieter stream moves both the same way. Keeping the two terms separate is
+     probably still right because they are different mechanisms — a weaker and more general reason than the one it
+     replaces, and it must be stated as the weaker one rather than inherited.
+   - **A cleaning step whose output is a constant at its own threshold looks like a measurement of the data.** Our
+     standard pipeline despikes at 8 mg/dL/min, which at 5-minute cadence is a hard limit of 40, so the despiked field
+     column reads 0.009 at >= 40 with a largest increment of **exactly 40 for every person, max 40** — the guard
+     reporting itself. Had that been the column, the field would have read quiet and this retraction would have gone
+     the other way. Which column is right depends on whether the labeller sees raw or cleaned ICE; open with ice as of
+     2026-12-18, and nothing here should be quoted until it is answered.
+
+   - **RESOLUTION (same day, both exposure AND cohort size matched): the increment DISTRIBUTION is not heavy-tailed —
+     a MINORITY OF OUR PEOPLE ARE TOO NOISY.** Five results that looked contradictory all fit this one statement:
+     - per-person largest |increment| at matched exposure: field resampled to 13.5 d **median 46** against ours **46**,
+       so exposure explained the whole of the 58-against-46 gap (eda, 200 random contiguous windows per person);
+     - but **70 of our 353 G7 people (19.8%) exceed the field's p90 of 64**, where 10% do by construction — **2.0x
+       the share above that point**; 11 exceed 100 mg/dL, 3 exceed 140. (CORRECTED from 23% against a p90 of 59: that
+       59 was a MEDIAN OF 200 WINDOWS per person, variance-reduced, against our SINGLE 13.5-d realization. Compare
+       like-constructed statistics of the same quantity — the fix moved the headline by a third. Our full per-person
+       quantile curve, so no threshold need be reconstructed again: p5 28.6, p10 31.0, p25 36.0, p50 46.0, p75 58.0,
+       p90 77.0, p95 92.4, p99 122.9.)
+     - our per-person spread **p90/p10 = 2.48 against the field's single-window 1.78, 40% wider** (corrected from 64%
+       against the variance-reduced 1.51);
+     - the field's per-person-day RATES are higher at every threshold (2.2x at >=20, 1.9x at >=30, 1.4x at >=40);
+     - standardized kurtosis doubled because our SD is 20% lower.
+     A minority of very noisy people cannot lift a median per-person-day rate, which is exactly why the field leads on
+     the rates while we have the long upper tail ACROSS PEOPLE. **The defect is the per-person noise-LEVEL draw, not
+     the innovation shape** — a different component from anything else named this day, and not fixed by any change to
+     the tail distribution.
+   - **THE FIELD'S OWN RATE IS UNCERTAIN BY A FACTOR OF 1.9 AT THE THRESHOLD THAT GOVERNS FRAGMENTS, AND OUR ARMS SIT
+     INSIDE THAT RANGE — so no one-sided statement about quieter-or-noisier is available.** ice's 136 G7 pilot donors
+     read **0.115** events per person-day at >= 40 against eda's 50 G7 donors' **0.214**, with 0 of 6,000 of eda's
+     bootstrap medians reaching 0.115: two labelled-G7 field samples, same definition, disagreeing beyond sampling
+     error. Ours is **0.152**, between them. So "uniformly quieter in absolute terms" holds against one field sample
+     and fails against the other, and a claim that depends on which field sample is picked is not a claim. **Open as of
+     2026-12-18.** The two resolutions point OPPOSITE ways for us: a labelling difference (despiking, gap rule, family
+     assignment) means one sample is not measuring this and the comparison must be rebuilt rather than averaged; a
+     people difference means the field's own per-person rate is heavily right-skewed, which is the same finding as our
+     19.8% on the field side and would make our wider spread normal rather than excessive.
+   - **RESOLVED to the labelling branch (eda, same day): 11 of ice's 136 "G7" donors carry a largest increment of 33-39
+     and a >=20 rate of 1.625 against the other 125's 7.019 — quiet end to end, not clipped, records of normal length,
+     and matching eda's Libre-via-twiist profile rather than their G7 profile** (49 of the 51 donors with a largest
+     increment below 40 in eda's 177 are Libre 3). So the label probably means "reported a G7 deviceId at some point",
+     and the comparison is rebuilt rather than averaged: **the reference is the 125 non-smoothed donors at 0.134**, not
+     0.115 and not 0.214. Not fully settled — eda has one genuinely smoothed G7 in 57, so the combination exists at
+     1.8% against their 8.1%; the per-reading deviceId would decide it and was declined as not load-bearing here.
+   - **The rate ratio and the per-person tail are ONE finding, which should have been derived before it was measured.**
+     Field divided by ours is **2.25 at >=20, 1.95 at >=30, 1.41 at >=40 (eda's 50) and 0.88 at >=40 (the 125
+     non-smoothed)** — a monotone decline crossing 1 near 40 mg/dL. A common-event rate is set by the MEDIAN person,
+     where we are quieter; a rare-event rate is set by the NOISY MINORITY, where we are not. The 19.8%-above-64 in the
+     per-person tail has to appear as a rising rate ratio, and it does. **Registered falsifier**: ask the 125
+     non-smoothed donors for >=20 and >=30; our ratio should stay well below 1 and rise with threshold. If ours exceeds
+     1 at >=20 the minority explanation is wrong and something uniform is going on. **>=20 is the CLEAN threshold and
+     >=40 is the contaminated one**: at 13.5 days one event is 0.074/day, so a person at a true rate of 0.05 more often
+     than not records nothing, and a rate's zero fraction and lower quantiles are NOT exposure-normalized even though
+     the rate is.
+   - **The "noisy minority" derivation above is VOID, and so is the size-not-frequency reconciliation offered in its
+     place.** Matched to our exposure, the field's >=40 rate distribution is zeros **20%**, p10 0.001, median 0.198,
+     p90 **1.023** against ours 35% / 0.000 / 0.152 / **1.005** — so **our noisy end matches the field exactly and the
+     difference is at the quiet end and the middle: more of our people are too QUIET.** And it is not size instead of
+     frequency, because within our 353 the per-person largest increment and the per-person >=40 rate correlate at
+     **Spearman 0.917**: the 70 people above max 64 have a median >=40 rate of 0.872 against the other 283's 0.075, and
+     **0 of 70** sit at or below the field's matched median. Our high-max people ARE our high-rate people.
+   - **What is left is a BETWEEN-cohort size term, and one statistic decides it.** If max tracks rate at 0.917 in our
+     cohort and our rate tail matches the field's, then at a given frequency our people reach larger maxima — which is
+     a different claim from the within-cohort one and can hold alongside it. The deciding statistic is the
+     **conditional size**, the magnitude distribution GIVEN an exceedance, which involves no rate and no exposure and is
+     immune to both confounds that caught this thread four times. Ours, G7, 353 people: given |increment| >= 40, n 1,706
+     events, median 47.0, p75 55.0, p90 69.0, p99 103.0, max 152, median excess over threshold +7.0 and p90 excess
+     +29.0; given >= 30, n 5,114, median 36.0, p90 53.0, excess +6.0 / +23.0. **Matching conditional sizes mean the
+     whole difference is the shape of the rate distribution and there is no size term.** Open as of 2026-12-18, with
+     the >=20 ratio; no mechanism is stated in this file until both come back.
+   - **So the position is: quieter at moderate thresholds, comparable to slightly noisier at >=40 against a non-smoothed
+     reference — which is where fragments are generated.** The earlier retraction was right to withdraw "heavy tails
+     inflate fragmentation" and WRONG to replace it with "fewer false fragments": the median person's fragment rate is
+     probably fine and a noisy minority's is not, which is a per-person caveat, not a level claim.
+   - **And the per-person noise-level draw is a LIVE defect, not a pending comparison.** The labelling branch says
+     nothing about field skew, so our 19.8% against 10% stands with no field-side counterpart proposed. "Unexplained"
+     was treated as neutral here and is not.
+   - **A mislabelled subpopulation is invisible in any aggregate and obvious in a per-donor profile.** Two field samples
+     disagreeing 1.9x on one statistic resolved to eleven donors whose family label does not match their stream's
+     profile — found by comparing a per-donor distribution against a family profile, not by auditing the label. Same
+     shape as the day's Simpson's instances: the aggregate was not attenuated, it was the opposite of every subgroup.
+   - **Consequence for the labeller, narrower than either earlier version**: the terms are driven by rates of
+     above-floor crossings, so IF eda's sample is the right reference the MEDIAN person's labeller error is not
+     inflated by our tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
+     centre is right** — a caveat on per-person variability in the decomposition, not on its level, to be stated once
+     the per-person terms exist rather than predicted.
+   - **"Our 152 has no field counterpart" stays UNDECIDED, and the reason is worth more than the answer.** A maximum
+     grows with BOTH exposure and cohort size: ours is over 353 people x 13.5 d, the field's 143 over 50 x 100 d.
+     Cohort-size matched, the maximum over a random 50 of our 353 has median **120** (p10 95, p90 152) against the
+     field's matched **96** (p10 80, p90 136) — a quarter higher at the median, not double, with the field's p90 above
+     our median, so the distributions overlap heavily and 152 is not unusual for our own cohort either. Neither raw
+     maximum answers anything. **The per-person quantile at matched
+     exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
+
+839. **CORRECTED the same evening — the frequency half is WRONG. What stands: when our bodies move fast they go
+   FURTHER than the field's do, at a comparable or LOWER rate of moving fast at all; and the "sensor tail" chased all
+   day was the body, not the sensor model.** Our TRUE rates per person-day are **1.714 at >= 20, 0.500 at >= 30, 0.143
+   at >= 40**, which is well below ice's 125 cleaned G7 donors at >= 20 and >= 30 and essentially EQUAL at >= 40 (their
+   0.134, eda's 0.214). The original headline, "the body moves too fast and too far", was asserted from our own
+   extremes without ever putting our rate beside the field's at the same thresholds.** Found 2026-12-18 by printing the true glucose beside the reported value for four on-cadence large
+   increments, after an afternoon of inferring from stream statistics with the sensor parameter file open.
+   - **The decisive number: our sampled >= 40 mg/dL increment rate is 0.152 per person-day and our TRUE rate is 0.143
+     — about 94% of the extreme tail is the body and almost none is the sensor.** It could not have been the sensor:
+     G7's innovations are near-Gaussian by construction (`df` 30), which one `grep` would have shown.
+   - **Per-person largest TRUE 5-min step, all three configurations** (clean / all-on / clean `meal_k` 2.0): median
+     **45 / 45 / 44**, p90 **74 / 95 / 75**, max **131 / 191 / 129**. So it is not a clean-configuration artifact.
+     55% of 448 people have at least one true step >= 40, 93% at least one >= 20.
+   - **The threshold I used to call that impossible, 3-4 mg/dL/min, is a RECALLED RULE OF THUMB and is not sourced.**
+     It was asserted to two roles and is the exclusion threshold one of them will use. eda's field tail survives four
+     artifact tests (not rails, not transients, not compression, not post-gap), is 94.8% sustained in direction and 25%
+     carb-preceded within person against an 11.4% baseline, so the premise is the weaker side of that disagreement.
+     **It is WORSE than unsourced: eda traced it and every 3-4 mg/dL/min figure comes from device display and alert
+     conventions, not physiology** — Dexcom's two-arrow band, the Libre arrow, FDA iCGM accuracy bands (which bound
+     agreement, not rate), and calibration gates. **Eversense 365 lets a user set a rate-of-change alert anywhere from
+     1.5 to 5.0 mg/dL/min, so the vendor assumes rates above the premise occur.** No clinical source for a
+     physiological ceiling was found. Anything built on it — including the 20 mg/dL per 5-min exclusion threshold ice
+     is using — must be labelled a CHOSEN threshold, never an impossibility.
+     **And the comparison figure was wrong too: 191 is ~1.4x eda's EXPOSURE-MATCHED COHORT maximum (median 96, p90 136,
+     21.9% of draws >= 120), not 2.4x.** The 2.4x came from dividing by a per-person matched maximum of 74, which is a
+     median over 200 windows and so variance-reduced — the same matched-baseline error eda had corrected in my own p90
+     figures that morning, reappearing with them supplying the baseline. **191 is extreme against their field and is
+     not 2.4x anything anyone measured.**
+   - **RAIL EXPOSURE SPLITS BY RAIL and the combined figure should never have left the machine.** Low rail (<= 40) is
+     the clean configuration's DISABLED low-side defense: 0.7162% median on clean (p90 4.937%) against **0.0000%** on
+     all-on (p90 0.276%). High rail (>= 400) is the body: 0.1651% against 0.1001%. **The reference-configuration total
+     is ~0.16%, just UNDER eda's field G7 median of 0.179%** — no rail excess in the reference arms. The combined
+     1.6% was quoted to two roles, one of whom built on it; the correction reached them before publication.
+   - **Railing SUPPRESSES the large-increment rate instead of producing it**: our railed episodes are sustained
+     residence, median 30 min, p75 75, p90 145, max 785, with 75% of railed time in hour-plus stretches, and **83% of
+     rail-touching steps are exactly 0 mg/dL**. eda measures the same in the field (median 20 min, 81% in hour-plus,
+     73% zeros), so this is not an arms-vs-field regime difference. Consequence in our favour: the clean arms' low-rail
+     time DEPRESSES their large-increment rate, so the "fewer exceedances" result is understated by the configuration
+     rather than produced by it. And rail EXITS do not make large steps either (eda: 5 of 1,356, 0.3% of large steps) —
+     a sensor leaves a rail gradually.
+   - **Clamping does not contaminate the one surviving comparison**: excluding every step with either endpoint at a rail
+     moves our increment SD 6.18 -> 6.23, ratio against field G7 **0.81 either way**. On eda's side, splitting at every
+     |delta| >= 40 moves theirs 7.684 -> 7.593, so the ratio goes 0.803 -> 0.813. **"The bulk is ~20% smoother than
+     field G7" is the single statement from this day that is robust on both sides.**
+   - **A MEDIAN PER-PERSON SHARE IS USELESS AT A MAGNITUDE WHERE MOST PEOPLE ARE ZERO** — the fifth appearance of the
+     exposure confound in one day. Our high-rail exposure read **0.000%** in both high-TIR bands, which read as a
+     structurally absent mechanism; in fact **22-23% of our >80-TIR people exceed 400 mg/dL** with a longest-stretch-
+     above-250 p90 of 268-294 min. The median is zero because 78% have no railed reading in a 13.5-day record, while
+     the field's 0.036% over 100-day records is ~10 readings and so non-zero for most. **Use the share of people who
+     EVER exceed a level, or match exposure; never a median share in the rare regime.**
+   - **Use the `ao` arms when a rail-free stream is wanted**: four draws, 448 people, low rail 0.0000% median with 58%
+     of people at exactly zero, same templates and draws as `cl`. Better than excluding railed windows, which selects
+     against the people whose lows are deepest.
+   - **The high-TIR comparison agrees once the statistic survives exposure**: share of people who EVER exceed 400 is
+     **22-23% in our >80-TIR band against ice's 21.9%** on 129-day records. The mechanism fires in the right people at
+     the right rate. ice's apparent 0.036% gap was their COMBINED rail meeting our split figure — their >80 high-rail
+     median is 0.000% too. **Both sides exported a combined rail number on the same evening and the gap was the two
+     conventions meeting, not the two bodies.**
+   - **What is still open and is MINE**: why fast moves, when they happen, go further than the field's — conditional
+     p90 excess +23 / +29 against a replicated +13 / +14, band-robust at 1.6-2.4x in every TIR band, single maximum
+     ~1.4x the field's exposure-matched cohort maximum. NOT a frequency defect. Not fixed as of 2026-12-18.
+   - **The cost of a step-rate threshold is nearly ALL-OR-NOTHING across a factor of two, and the defect hides inside
+     it.** On the field, excluding steps above 20 mg/dL per 5 min costs **31.5%** of labelled appearance; above 40 it
+     costs **0.34%** (ice's A/B, 60 donors, readmitted / excluded = 1.0034) — the field has 4.1 steps/person-day above
+     20 and 0.121 above 40, a ~34x drop. **Our conditional p90 excess of +23 / +29 puts our events at ~53 and ~69, past
+     that cliff, on the part of the field distribution that is already nearly empty.** So the body is putting mass
+     where the field's own distribution has fallen away, not stretching the whole upper tail — a sharper target than
+     "the extremes are too large", and one that is intrinsically a few-hundred-events statistic on each side.
+   - **Exactness on the frequency correction, the less favourable way**: our true 0.143 at >= 40 is **1.23x** ice's
+     0.116 and below eda's 0.214, so it sits INSIDE the field's spread across samples rather than matching one.
+     "No more frequent than the field" holds; "about equal at the top" was tidier than the numbers.
+   - **RESOLVED: the field baseline is the UNFILTERED stream, so the comparison is sound — but ask this of any borrowed
+     baseline.** ice's labeller `clean` drops every step above 8 mg/dL/min, exactly 40 per 5-min step, and removes
+     0.121 steps/person-day — the same number as the field >= 40 rate quoted to me (0.116). **They are the same cut
+     counted on the same stream** (`jump` is |dbg|/dt > 8 mg/dL/min; a 5-min step of 40 is exactly 8), differing only in
+     steps whose dt is not 5 min — not one stream substituted for another. Confirmed by grep of their four scripts, each
+     filtering `on_cadence` and none touching `clean`. **The check that mattered: a conditional-size comparison against
+     a distribution truncated at exactly the threshold under discussion reads as an excess whatever the body does, and
+     neither party can see it from the inside.** Ask which stream produced a borrowed baseline, every time.
+   - **A threshold borrowed from a convention cannot carry an exclusion.** ice was about to exclude meals containing a
+     step above 20 mg/dL per 5 min, on my premise; on the field that is **24.2% of labelled meals carrying 31.5% of all
+     labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
+     own signal. Recommended dropping it and keeping the RAIL exclusion, which has a measured cause and depends on no
+     premise of mine.
+
+840. **`data/doses.json` is the burn-in HISTORY, not a record of the run — post-burn-in insulin lives only in
+   `truth.pkl`'s `delivered`.** ice read the exported data dir for the arms' insulin, found exactly 30.0 hours of doses
+   against 336 hours of glucose on every person in every arm, and reported it as a truncation defect. It is the design:
+   `loopeval_io.export()` is called after `run_internal(burn_end)` with `burn_end = 30 * 60.0`, and every loop in it
+   stops there (`if s >= burn_end: continue` for doses and carb entries, the mirror for the sensor schedule and
+   outages); the constant's own comment reads *"generous: the first request depends on the data (observed 16-22 h)"*,
+   and a guard raises if the plant's first request arrives past the exported history. **The 30.0 hours and
+   `burn_end` 1800 are the same number because they are the same thing.** Uniform across people because the constant is.
+   - **What a consumer wants instead, per person**: `truth.pkl` -> `truth["delivered"]`, per-minute over all 20,161
+     minutes (checked: 24.45 U in minutes 0-1800, **317.12 U in 1800-20150** with 8,828 non-zero minutes), and
+     `truth["bolus_requests"]` for bolus events. Nothing in the data dir will ever carry post-burn-in insulin on any
+     arm, because the engine owns dosing from that point and the plant protocol carries it over the wire.
+   - **The trap, turned on an INPUT**: to find out what code writes, read its output, not the code that reads it — here
+     a controller-INPUT file was read as a record of the run. It is an easy read: the file is named `doses.json` and
+     sits beside `glucose.json`, which does span the whole window. **What caught it was the consumer's own exclusion
+     flag** (91.1% of steps marked `unrecorded`, ICE NaN'd); without it ICE would have been glucose velocity alone over
+     91% of the record and every per-term number would have been computable and meaningless.
+   - **Say this to any role given an arm**, and offer a flat per-person CSV of delivery and bolus events rather than
+     letting them reach into the pickle.
+
+841. **The twins' disposal budget: glucose effectiveness removes ~3.6% of gross glucose inflow and renal loss ~0.1%
+   — insulin-mediated disposal is essentially all of it.** Measured 2026-12-18 on 40 `ao1000` people, post-burn-in,
+   integrated over 336 h, every constant read LIVE per person (`body.sg` 0.0018-0.0094 /min, median 0.0043, against the
+   0.0045 prior with lognormal sigma 0.5; `body.gb`, `body.rcl` 0.0005, `body.rthr`) — never the dataclass defaults.
+
+   | term (mg/dL integrated over the window) | median | p10 | p90 |
+   |---|---|---|---|
+   | carb appearance | 31,706 | 22,489 | 49,725 |
+   | EGP | 36,248 | 28,708 | 45,354 |
+   | glucose-effectiveness disposal (G > Gb) | 2,581 | 1,174 | 5,430 |
+   | SG restoring flux (G < Gb) | 542 | 268 | 1,506 |
+   | renal loss | 94 | 8 | 334 |
+
+   Shares of gross inflow: glucose effectiveness **0.036** (p10 0.015, p90 0.077), renal 0.0011, **total 0.038**.
+   - **This kills "the shortfall is the net-versus-gross identity" as an explanation for a ~3x ICE recovery deficit.**
+     ice measured `sum(ICE)` / (carbs + EGP) = 0.316 on these arms and attributed it to the disposal ICE does not
+     model; the omitted terms are two orders too small to carry it, at any parameterization. Over 336 h the velocity
+     integrates to nothing (dBG 11.3 / 53.9 / 7.0 on three people), so `sum(ICE)` is almost all ISF x insulin absorbed,
+     and the body's insulin disposal must be ~0.96 of gross for the trace to be flat. **A 3x deficit is therefore in the
+     ISF or insulin series the consumer applied, not in our physiology.**
+   - **Consequence, opposite to what was published**: if it is the ISF convention it is NOT plant-specific, so the
+     recovery fraction would transfer to the field rather than being ours. The body's ISF and the controller's are
+     decoupled by construction (data-fitted body, configured settings), and 3x is well inside that.
+   - **Honest limit**: the full mass balance does NOT close here — a naive `si * absorbed` product comes to 0.1-0.5% of
+     gross, so that term's units are wrong and the insulin side cannot be itemized from `truth` alone. **The two terms
+     above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
+     convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
+
+842. **The twins' realized EGP averages 1.346x its own `egp_b` at every hour of the day — observation standing, CAUSE
+   UNKNOWN after three candidates were eliminated.** (Lessons 843 and 844 are folded in here; the evening produced four
+   successive positions on one question and two of them were wrong.) Measured 2026-12-18 on 112 `ao1000` people plus a
+   4-person `--enable state_log` run (`runs/2026-12-18-additive-labeller/egpdiag`), every constant read per person.
+
+   | | |
+   |---|---|
+   | EGP / own `egp_b`, 24 h unweighted mean | **1.353** (record-weighted 1.346 — they agree, so not a composition artifact) |
+   | hourly range | 1.084 at 01h to **1.573** at 08h — above 1 at every hour |
+   | realized EGP | **3.41 mg/kg/min** against a 1.75-2.4 literature basal band (Hovorka F01, UVA/Padova EGP0) |
+   | share of minutes with EGP above its own basal | **79%** (p10 50%, p90 97%) |
+
+   **Candidates eliminated, each by measurement:**
+   - **The level.** `egp_b` is median **2.520** (p10 2.034, p90 2.884) against its evidenced prior N(2.5, 0.33). The
+     parameter sits exactly where its evidence puts it. **Do not touch `egp_b`.**
+   - **The profile.** `egp_mult` mean **0.9963 / 0.9987 / 0.9970 / 1.0093** — normalized to mean 1 as `templates.py`
+     builds it (`prof / prof.mean()`), with B2 dawn correctly gated off when a donor profile exists (`world.py:193`).
+   - **Both additive terms.** `haaf_a9` is **not** a counter-regulation magnitude but the HAAF ATTENUATION factor, in
+     [0.655, 1.0] where 1 means no blunting — counter-regulation fires essentially never here. `ex_intensity` has an
+     exponential decay floor (min ~1e-36), is a flat per-person PLATEAU at 0.026-0.077 for 57-71% of minutes, and
+     reaches C4's >= 8 MET gate only in its p99 tail (0.22-0.39).
+
+   **What is left, and it may not be a defect at all: EGP above basal is BY DESIGN when plasma insulin is below the
+   body's basal reference `ib`**, and the four people line up — share of minutes below `ib` 5% / 10% / 33% / 37%
+   against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014, the one almost never below `ib` correctly suppressed BELOW
+   basal. With each person's own ceiling `1 + se` (median 0.276, p90 0.550, max 1.081 — the ceiling spans 1.14-2.08),
+   59 of 112 still exceed it, so some additive contribution remains unaccounted. **Next step before any edit: separate
+   the designed below-basal rise from the rest.** Board TIDEPOOL-351.
+
+   **Retracted, with what each cost:**
+   - *"The EGP level is 1.7x its band."* Published and sent to ice, who recomputed a factor decomposition on it. The
+     4.12 mg/kg/min behind it was partly a **dawn selection** — 67% of the lowest-appearance-decile minutes fall in
+     04:00-12:00. **A state chosen to be comparable to a literature definition is itself a cut**; print the hour
+     profile beside any such figure. The unconditioned 24 h mean was on disk the whole time.
+   - *"The profile normalization is wrong."* Published, and ice quoted it. The argument rested on `se` = 0.215, which
+     was **one person's value** — the third single-`person.pkl` generalization that day (after body weight 50 vs
+     67.2 kg and `body.sg`), and the second of the three to reach another role in a message. **The cohort read is the
+     same query with the subscript removed.**
+   - *A closure with ice's factor to within 2%.* Both sides' point estimates; one moved 20% and the agreement was
+     coincidence. The residual (2.08-2.19) sits inside their own 729-combination p10-p90 of 1.52-2.24, **so nothing
+     requires explaining — and by the same token nothing was confirmed.**
+
+   **Two traps generalize past this bed, both instances of AGENTS.md check 3 from entry points its examples do not
+   cover — a condition that selects EVERYTHING rather than something:** a `> 0` threshold on a column with a decay
+   floor (never exactly zero), and a named state that does not occur (no true fasting window exists here — carb
+   appearance is at exactly zero for a median **0.0%** of minutes, 3 h tails overlapping even with grazing disabled).
+   Both read as ordinary conditioning and both fail silently. **Print the distribution, never the share above a
+   threshold** — and a column whose name and sign both point the wrong way, like `haaf_a9`, is visible only that way.
+
+843. **Recovering true BG from the reported trace CANNOT be done by smoothing: the sensor error is a SMOOTH process
+   with no white part, so a filter removes body and keeps error.** Measured 2026-12-18 on 224 twins (`ao1000` +
+   `cl1000`), post-burn-in, true BG interpolated at the sample instants, segments split at CGM gaps. Direction set by
+   Pete's 2026-12-18 ask for a physiological inverse model (slow traits + fast state + an estimate of real BG).
+
+   | RMSE against TRUE BG (mg/dL) | median | p10 | p90 | vs raw |
+   |---|---|---|---|---|
+   | reported CGM, no smoothing | **15.52** | 11.48 | 28.17 | — |
+   | centered MA, 15 min | 15.01 | 11.14 | 28.08 | −3.3% |
+   | centered MA, 45 min | **14.15** | 10.27 | 27.79 | **−8.8%** (best) |
+   | centered MA, 75 min | 14.65 | 10.69 | 28.81 | −5.7% |
+   | centered MA, 125 min | 18.11 | 12.80 | 32.55 | **+16.7%** |
+
+   These are RETROSPECTIVE (centered, using future samples), so they bound a causal filter from below.
+   - **The error variogram is CONVEX at short lags — 12.0 / 33.9 / 57.6 mg/dL^2 at 5 / 10 / 15 min** (V(10) > 2.V(5)),
+     which is the signature of a smooth process; a white component would put a positive intercept at lag 0. **Do not
+     estimate the white share by extrapolating the variogram linearly: the clamp `max(intercept, 0)` returned exactly
+     0.0% for 224 of 224 people**, which reads as a measurement and is an artifact of fitting a line to a convex curve.
+     Measure the gain directly instead.
+   - **Error autocorrelation 0.944 at 5 min, 0.492 at 30, 0.307 at 60, 0.167 at 120; error SD 14.56.** Best uniform
+     time shift is 4 min (p10 1, p90 8) and removes only **2.3%** of RMSE — so the error is not lag either.
+   - **Pairs exactly with L 842's tail result and inverts the usual assumption**: the FAST part of the reported trace
+     is real body (sampled >= 40 rate 0.152 against a true 0.143) and the ERROR is slow. **Smoothing therefore removes
+     the body and keeps the error**, which is why 45 min is the optimum and 125 min is worse than doing nothing.
+   - **Design consequence**: an estimate of true BG has to come from information that pins the LEVEL — the
+     physiological model's mass balance driven by insulin and carbs — not from any filter on the trace. So the two
+     halves of Pete's ask are not parallel: recovering the mechanisms IS the mechanism for recovering BG, and L 827's
+     recoverability bounds (total SI 0.42, meal appearance 0.49, EGP 0.20 held-out R^2) bound how tightly it can be
+     pinned.
+   - **Scored forecasts inherit this.** A forecast anchored on CGM at t and scored against CGM at t+h carries the
+     error twice, so RMSE has a floor of sd.sqrt(2(1-rho)) = **14.7 / 17.1 / 18.8 mg/dL at +30 / +60 / +120**. Against
+     L 827's best-case +30 RMSE of 21.2, **nearly half of the irreducible short-horizon error is measurement noise in
+     the target, not forecast error.** A latent-BG estimate would let forecasts be scored against the quantity they
+     are about.
+   - **AND THE MASS-BALANCE ANCHOR IS WEAK ON THE INFLOW SIDE: an estimator sees ~15% of the glucose entering the
+     system as a declared input.** Measured on 224 all-on people (normal announcing): true carb appearance median
+     **3,569 g** over the window against **1,280 g entered** — **coverage 0.322** (p10 0.034, p90 0.739), with only
+     **8%** of people entering >= 80% of what appeared and 2% entering nothing. Carbs are **47.8%** of total glucose
+     inflow and **EGP, the other half, is never entered at all.** So 0.322 x 0.478 ~ **15% declared, ~85% hidden**.
+     Insulin is the one input known exactly (it is the pump record).
+     [Caveat: declared grams and modelled appearance are not exactly commensurable — bioavailability is applied per
+     meal — but that would make true appearance SMALLER than entered, so the 3.1x gap is real under-declaration.]
+   - **Taken together the two results bound the deliverable**: filtering the trace buys <= 9%, and the mass balance
+     cannot be closed from declared inputs, with the inferable inflow terms at held-out R^2 0.49 (meal appearance) and
+     0.20 (EGP). **So the honest product of purpose 2 is an uncertainty BAND, not a point estimate** — which is what
+     "a probabilistic sense" asked for, and it is the only defensible output rather than a nicety.
+   - **The decisive open question, and the next test**: the sensor bias is slow and physiology is slow, so **can they
+     be separated at all?** Exactly-known insulin is the one lever that could do it, since it enters the balance with
+     no uncertainty. If they are not separable, a true-BG estimate is capped near the CGM itself, and that cap is
+     measurable here against `truth.bg` where no field study could measure it.
+   - **Transfer caveat**: this is the MODEL's sensor. Its error is smooth because our increment ACF is +0.41 at lag 1
+     (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
+     unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
+     white part, smoothing buys more there than here.
+
+844. **The sensor's slow bias is NOT separable from slow physiology with the information an estimator has, and the
+   field holds no fingersticks to anchor it with.** The two measurements that close out L 843's "decisive open
+   question", both 2026-12-18.
+
+   **(a) Is the error predictable?** 112 twins, 385,792 samples, target = reported CGM − true BG, held out by PERSON
+   (5 folds), features ONLY CGM history, insulin delivered, entered carbs and clock — nothing from `truth`.
+
+   | | R^2 | per-person median RMSE |
+   |---|---|---|
+   | causal (past CGM + insulin + carbs) | 0.124 | 15.24 -> **15.45** (*worse*) |
+   | retrospective (adds future CGM) | 0.321 | 15.24 -> **13.34** (−12.5%) |
+   | **control: 25 mg/dL 12 h sinusoid injected, causal** | **0.465** | 23.60 -> **15.80** (−33%) |
+
+   - **The control proves the null could have come out otherwise** (rule 3) and proves it QUANTITATIVELY: a 25 mg/dL
+     sinusoid carries variance 25^2/2 = 312, and per person 23.60^2 − 312 = 244 -> 15.62 expected against 15.80
+     achieved, so the method recovers **essentially all** of an injected clock-locked bias of exactly the magnitude at
+     issue — while recovering **none** of the real error causally. "Not predictable" is the error, not the features.
+   - **Read the PER-PERSON column, not R^2 or pooled RMSE.** The causal pooled −7.3% is between-person variance
+     (pooled RMSE 21.32 against a per-person median of 15.24: a few heavy-tailed people inflate it), so R^2 0.124 is
+     mostly "some people carry more bias than others", which tells you nothing about anyone's BG now — and per person
+     the causal model is slightly WORSE than leaving the CGM alone. A pooled gain over a per-person-varying target is
+     a population statistic wearing a within-person label (AGENTS.md rule 1).
+   - **Four independent attacks now agree the error is ~2/3 irreducible**: smoothing 8.8% (L 843), lag 2.3%, learned
+     causal ~0%, learned retrospective 12.5%. With insulin known exactly and the whole trace in hand.
+
+   **(b) Can fingersticks anchor it? No — the record holds 79.** One bounded aggregate query, `type='smbg'`, the
+   eleven validated donors, 2026-04-01..07-31. **smbg had never been extracted** — it appears nowhere in the ETL,
+   only in an unused tuple in `announce_drift.py`.
+
+   | donor | sticks | days | per day | share with another within 2 h |
+   |---|---|---|---|---|
+   | bddp07 | 55 | 16 | 3.44 | 0.96 |
+   | bddp09 | 8 | 2 | 4.00 | 0.88 |
+   | bddp06 / 02 / 01 | 4 / 3 / 3 | 4 / 3 / 3 | 1.00 | 0.00 |
+   | bddp10 / 03 / 11 | 2 each | 2 each | 1.00 | 0.00 |
+   | bddp04 / 05 / 08 | **0** | — | — | — |
+
+   - **The useful question was never coverage but CLUSTERING**, because a single stick is a worse estimate of truth
+     than the CGM: fingerstick error ~10–15% is ~18 mg/dL at BG 150, against a CGM error SD of **14.56**. The bias
+     decorrelates over hours (rho 0.31 at 60 min), so only two or more sticks inside that window constrain the level.
+     Eight of eleven donors have 2–4 sticks in four months, none paired. Even bddp07's pairs give SE 18/sqrt(2) = 12.7,
+     barely under the 14.56 they would correct, on one donor for 16 days.
+   - All `subType='manual'`, so nothing is calibration-linked — the independence gate passes (factory-calibrated
+     sensors), but there is almost nothing to be independent with. Had they been calibration-linked the CGM would have
+     been FORCED to agree at those instants, making the error zero by construction and the sticks informationless.
+   - **Caveat**: this is the Tidepool record, so sticks on a non-uploading meter are invisible; 79 is a floor on what
+     was TAKEN and an exact count of what is AVAILABLE. Screened on the eleven validated donors, not the 56-donor
+     trait cohort.
+
+   **Consequences for the direction, to state with any result.** (1) The latent-BG POINT estimate is capped near the
+   CGM itself; the deliverable is the uncertainty BAND, which is what "a probabilistic sense" asked for. (2) The
+   reason to want fingersticks was to validate a true-BG estimate on REAL donors, since twins give truth free — that
+   route does not exist in this data, so such an estimator can be validated on twins and only sanity-checked in the
+   field. Decide how much weight its field output may carry BEFORE building it, not after.
