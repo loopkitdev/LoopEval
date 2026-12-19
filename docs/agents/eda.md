@@ -397,8 +397,36 @@ glucose, not the story of how it was measured. Therefore:
     the structure-function intercept measures whatever roughness survives to the file.
     Our sigma_meas is a property of the reported stream, not of the sensor's physics.
     **Same person, different sensor, 60% difference in the SD of the five-minute step** —
-    comparable to the whole between-person spread the study reports for these
-    quantities. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
+    the same order as the between-person variation, which has to be said with the statistic
+    named: +2.64 is **1.69× the between-person SD (1.57), 1.10× the IQR width (2.40) and 0.69× the
+    p10–p90 width (3.85)**, n=159. "Comparable to the whole between-person spread" was the original
+    wording and it concealed a 2.4-fold range across three defensible choices. **The conclusion
+    survives all three, which is why it is a correction to the sentence and not to the finding**
+    — checked 2026-12-19 after ice withdrew a claim where an IQR ratio and a variance ratio
+    disagreed about the direction, on a quantity whose p10–p90 sat in their own table
+    ([[lesson 75]]). **A spread quoted inside a COMPARISON needs its statistic named; a spread
+    quoted to describe a distribution does not**, which is the line that decides whether a range
+    in this file needs revisiting. The sweep found this one instance.
+    **Two sharpenings from ice.** (Their own audit of the same shape looked at `daily_sd`, which they first
+    reported as production code carrying the bias and then **retracted on three counts after running the check**:
+    nothing calls it, the clean mask is applied symmetrically so the two sides' exposure was already matched at
+    168 against 167 rows/day, and a daily mean's sampling SE adds in quadrature — within-day ICE SD 73.26 against
+    a day-to-day SD of 17.76 inflates the SD by only 5.0% at n=167. So **my cut reached a documentation gap in a
+    dormant statistic, not a biased scorecard** — recorded because I published the stronger version of their
+    claim before they corrected it, which is the cross-role relay shape again. Their thinning sweep is the
+    positive control that makes that null readable rather than inert: the ratio moves monotonically 0.961 →
+    0.971 → 1.024 → 1.137 → **1.450** as the generated side is thinned to 12 rows/day, so the method detects the
+    bias when it is there, and **a thinning that silently did nothing would have printed the same zero as one
+    that correctly found nothing to do**.)
+    First, **the 2.4-fold range across three defensible statistics is itself the result worth keeping**, not a
+    footnote to a sentence that survived: this claim is robust at 1.69× / 1.10× / 0.69× **by luck, in the sense
+    that nobody had checked which one it meant**, and the next claim built on "comparable to the between-person
+    spread" may not be. Second, and it is the cheaper guard: **when a script prints two spread statistics side by
+    side, disagreement between them is a RESULT, not a formatting detail.** Their withdrawn IQR ratio of 0.77 sat
+    two columns from a p10–p90 of 0.90, computed by the same line, and they quoted the IQR because it was first —
+    so the failure was not that the contradicting number was unread, it was **choosing between two statistics
+    without noticing a choice was being made.** If the two disagree, the distribution's shape is doing work and
+    that is reportable before any ratio is quoted. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
     velocity, noise, momentum or tail weight is a mix of people and sensors, and our cohort
     is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
     **But "split it by family" is not available in the core cohort, and this sentence used to
