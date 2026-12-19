@@ -7084,6 +7084,48 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
 | per-person needs rule (offset d) | −0.054 | **69.61** (+1.09 [−0.61, +3.27]) | **68.07** (+2.30) | **63.06** (+1.40 [+0.14, +4.12]) | met | inside |
 | Loop Adaptive | g 0.697 | *72.24 (+3.72)* | *68.86 (+3.09)* | *65.14 (+3.48)* | **not met** | **EXTRAPOLATED** |
 
+- **MEAN GLUCOSE, BGRI AND THE OVERNIGHT BLOCK, beside every arm (Pete, 2026-12-19).** Computed from the
+  run's own 12,090 traces, not re-replayed, with each arm still placed by t<70 alone — **extras never
+  place**. `repextra.py` / `repfull.py`. Control: the clock-free whole-window TIR recomputed from the
+  traces reproduces the stats files' own `tir` (max \|Δ\| **0.016**, median **0.000**, 2 of 12,090 rows
+  over 0.01), so the trace reading, the keep mask and the alias/arm join are all sound. Weighted means,
+  current Loop's value beside each:
+
+  | | | mean glucose | LBGI | HBGI | night TIR | night t<70 |
+  |---|---|---|---|---|---|---|
+  | **central** | current Loop | 158.71 | 0.666 | 7.241 | 78.42 | 2.201 |
+  | | gr2 + standard RC | 157.04 (−1.67) | 0.659 (−0.007) | 6.934 (−0.307) | 80.27 (+1.84) | 2.089 (−0.112) |
+  | | gr2 + slow RC B | 157.88 (−0.83) | **0.616 (−0.050)** | 6.982 (−0.259) | 80.37 (+1.95) | 2.008 (−0.193) |
+  | | per-person needs rule | 157.46 (−1.25) | **0.594 (−0.072)** | **6.869 (−0.372)** | **80.78 (+2.35)** | **1.953 (−0.248)** |
+  | | *Loop Adaptive* | *157.82* | *0.505 (−0.161)* | *6.822* | *82.20 (+3.78)* | *1.675 (−0.527)* |
+  | **no entries** | current Loop | 176.56 | 0.430 | 10.118 | 75.80 | 1.688 |
+  | | gr2 + standard RC | 173.64 (−2.92) | 0.431 (+0.001) | 9.611 (−0.507) | 77.93 (+2.13) | 1.611 (−0.077) |
+  | | gr2 + slow RC B | 172.43 (−4.12) | 0.427 (−0.003) | **9.356 (−0.763)** | 78.73 (+2.93) | 1.583 (−0.105) |
+  | | per-person needs rule | **171.50 (−5.06)** | 0.427 (−0.003) | **9.186 (−0.932)** | **79.27 (+3.47)** | 1.586 (−0.102) |
+  | | *Loop Adaptive* | *171.67* | *0.409* | *9.240* | *79.91 (+4.11)* | *1.485* |
+
+  **Every arm moves all five in the right direction in both cases** — mean down, HBGI down, night TIR up,
+  night t<70 down, LBGI flat or down. **The needs rule is best or joint-best on four of the five** among
+  the arms placed inside the grid, and its night-block gain (+2.35 central, +3.47 no entries) is larger
+  than its whole-window TIR gain (+1.09, +1.40), so **what it buys is concentrated overnight**. LBGI
+  barely moves in the no-entry case for any arm (0.427–0.431 against 0.430) because there is very little
+  low-side risk left to remove there — consistent with E94, where below-70 accounts for −11.4 % of the
+  no-entry TIR loss.
+- **Wake-up-in-range: NOT A NUMBER on this bed, and that is the answer to the question.** `wake_in_range`
+  is **flat across the dial for 71 % of rep_v33's weight** and `wake_below70` for **98 %** (E90's flat
+  marker, now in `one_setting`). The cohort differences are real *as cohort differences* — wake in range
+  +1.48 to +2.76 central, +1.48 to +2.83 with no entries, every arm positive — but **no per-person claim
+  can be made from them on this bed**, because for most donors the column does not move at all when the
+  dial does. `wake_days` is flat for **100 %** of weight: it is a denominator, and listing it as a
+  reported metric was my error, caught by the marker that was built for exactly this.
+- **Clock caveat, both ways.** Every clock-dependent column above is read on `utcOffsetTimeline` first,
+  then the pump-schedule zone, and only **81 of 155** donors have a certainly clean local clock (C78's
+  census, `docs/data/rep_v33_local_clock.csv`). Re-run on the clean **77** that carry weight (weight
+  0.497): the night-block conclusions hold with smaller gains — needs rule night TIR +2.19 central against
+  +2.35, Loop Adaptive +3.72 against +3.78 — but **current Loop's own central median is 67.31 there
+  against 68.51 on the full bed, and Loop Adaptive's stress case goes NEGATIVE (−0.71 [−5.46, +5.90]
+  against +3.09)**. That is a different population, not a correction, and the direction of the change is
+  a reason to treat Loop Adaptive's stress row as unresolved on top of everything else.
 - **THE GAP TO 70 %.** Of the arms whose placement is inside the replayed grid, the best is the per-person
   needs rule at **69.61 central — 0.39 short**, **68.07 stress — 1.93 short**, and **63.06 with no entries
   — 6.94 short**. So the central half of GOALS is within half a point, the stress half within two, and the
