@@ -6545,6 +6545,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     diagnosis**. Recorded here because this entry is where I wrote that one survived, and because the
     shape is the one this file keeps returning to: **a run that completed on a fraction of its intended
     cohort reports a number of the right type and size, and the cohort size is not in the number.**
+    **CAUSE FOUND, same day (additive's):** the card's supporting observation was a **misaligned join** -
+    the share-below-`ib` column was sorted ascending while the EGP-ratio column stayed in person order,
+    so only person 1 lined up (and its implied `egp_b` reproduces to three decimals, 2.832 against
+    2.829, which is what made the row look confirmatory). **Paired correctly there is no relationship:**
+    the two highest shares give 0.904 and 0.780, the two lowest 0.717 and 0.853 - the inverse of the
+    "more time below `ib`, so the rise is by design" reading that had let the excess stop being treated
+    as a problem. Rule 6's target exactly, and it failed. **This artifact is nastier than the cohort-size
+    one because it does not look like an error, it looks like a result:** four ascending numbers against
+    four spanning the same range is a clean monotone relationship and the story writes itself. Guard:
+    **print the join key beside both columns, and never sort one side of a comparison for
+    presentation** - the same three lines as the exception tally and the cohort assertion, in a third
+    place.
 
     **Two failure classes worth the entry more than the result.** (1) *A mechanism proposed for a
     measured ratio, treated as the explanation because it is the only one to hand.* Three of mine in a
