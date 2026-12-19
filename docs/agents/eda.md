@@ -1636,11 +1636,33 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     +0.027, 50.9% with the first half larger), and a within-person spread of 0.470 against a between-person
     spread of 0.524. **Half the apparent personal variation in this column is period-to-period movement inside
     one person.**
-    - **The interleaved control is what makes it a property of the quantity rather than of the estimator**: taking
+    - **The interleaved control makes it a property of the quantity rather than of the fit's arithmetic**: taking
       every other sample within each run, so both arms share every local condition, the same fit returns
-      **0.998 (mine) and 0.993 (ice's)**. The estimator is near-deterministic; it is the record period that moves.
-      Without that arm the result reads as "the fit is noisy", which is a different and much less interesting
-      claim, and the fix would have been to smooth rather than to stop using it per person.
+      **0.998 (mine) and 0.993 (ice's)**. Without that arm the result reads as "the fit is noisy", and the
+      response would have been to smooth it rather than to stop using it per person.
+    - **And it is this statistic alone, not the split and not the record length — which is the half that makes
+      the finding usable.** Every other per-person roughness statistic, computed from the SAME two halves of the
+      SAME 159 records, is reliable, with time in range as the positive control that proves the test can return
+      a high number:
+
+      | statistic | split-half corr | median \|diff\| as % of level |
+      |---|---|---|
+      | **time in range (control)** | **0.903** | 5.4% |
+      | increment SD (`v_sd`) | 0.937 | 6.6% |
+      | increment lag-1 | 0.874 | 5.9% |
+      | `hurst_short` | 0.891 | 2.0% |
+      | momentum zero-crossing | 0.831 | 11.3% |
+      | excess kurtosis | 0.802 | 15.4% |
+      | **`sigma_meas`** | **0.283** | **36.3%** |
+
+      **So "the record period moves" — which is what I first told ice — is wrong**: if the period moved, `v_sd`
+      and the lag-1 from those same halves would move with it, and they do not. What moves is the intercept
+      extracted from the variogram. Note `v_sd`'s median half-to-half difference is **0.380**, essentially
+      identical to `sigma_meas`'s **0.381** in absolute terms — the difference is entirely that `sigma_meas` has
+      a median level of 1.24 where `v_sd` has ~5.8. **It is a small quantity carrying the same absolute
+      period-to-period movement as the large ones, which is what being near your estimator's resolution looks
+      like**, and that framing survives whether the movement is ill-conditioning amplifying real variogram
+      changes or something the other statistics do not see. Which of those it is remains untested.
     - **What this does and does not reach.** Cohort medians are unaffected — the noise is two-sided and averages
       out, which is why the whole-record median (1.24 here, 1.38 on ice's) sits where it always has. What it
       reaches is **any per-person use**: a correlation between `sigma_meas` and anything else is capped at about
