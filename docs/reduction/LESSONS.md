@@ -701,6 +701,21 @@ constant, so the "placed delta" is a raw difference wearing a matched-lows label
     control that separates them is a column where both arms really do sit at zero at adequate resolution and which
     must still print a placed `0.00`. Their first attempt at that fixture was itself flat at every dial point, so it
     was not the control they thought they had written — the usual sign that the control was worth writing.
+  - **Then the corrected guard was pointed at my own testers, and moved two verdicts.** The published night TIR
+    deltas **survive**: on the *reference* dial — the deployed needs sweep, which is the column the matched-lows
+    placement interpolates — `night_tir` passes for all nine testers, g006 included (span 0.713 against a 0.034 step).
+    Earlier I had satisfied myself night TIR "survived the guard" while pointing it at the **candidate's** own
+    three-point dial, where g006 reads span 0.000 and FLAT; that is not the column being interpolated. Right answer,
+    wrong grounds, until checked. It agrees with algo's independently measured 6.3 % flat share on their bed, so
+    night TIR is per-person readable on both. **And the one-step rule catches one more of my published columns:**
+    `wake_in_range` on the reference dial is flat for 6 of 9 testers, and **g033 is caught only by the one-step rule**
+    — span 2.381 against a step of exactly 2.381, which the old exact test passed. g033 is one of the four testers I
+    reported, so the amendment is not a fixture nicety.
+  - **The guard's own correctness was the thing nobody was guarding.** Algo found `night_tir` and `night_t70` taking
+    their step from the whole-window sample count (0.014) where a night share is over night samples (0.040, `night_n`
+    median 2488 against `n` 7386) — a denominator of the right type and roughly the right size for a *different
+    population*, inside the map built to prevent exactly that, and found by printing the resolution table and reading
+    it rather than by any test. Rule 1 inside the instrument built for rule 3.
 
 ## 43. "Both arms" in a stream's description means it contains two arms, and summing it doubles the total
 
