@@ -1455,3 +1455,24 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       until the controller is taken out, and nothing in a published band value says so. **It is the enabling
       half of a claim again** ([[lesson 33]]): I published a correct description and let it travel as a
       parameter by not saying which it was.
+    - **So the handoff clause, which is the part that is mine to keep**: when handing a number to another role,
+      **state what it is a statistic OF, unprompted** — not its magnitude, its object. project moves findings
+      between roles and endorsed "fit to eda's banded curve" without asking what was inside it, which is fair to
+      name; but the person who can answer in one grep is whoever wrote the function, and I watched the curve
+      leave describing its magnitudes and not its object. The general rule now lives in `verification.md`
+      (`1aac4f58`, project): *a descriptive statistic of a treated system is not a physiological parameter.*
+    - **Do not narrow that rule to glucose-conditioned curves, which was the obvious boundary and is the wrong
+      one.** In the modelling cohort the SD of the five-minute increment correlates with TIR at **−0.44**
+      (−0.553 within Dexcom G7) and excess kurtosis at **+0.305** — neither is conditioned on glucose level and
+      both move with how well the person is treated. The triage, so the check stays cheap:
+      **(a) never a body parameter** — anything conditioned on glucose level, any delivery statistic, anything
+      about settings; the controller is their subject, not a contaminant. **(b) treatment-shaped, check before
+      fitting** — increment SD, excess kurtosis, Hurst, volatility memory, the momentum zero-crossing; these
+      look like body properties and track TIR, and are the class a narrowing would have missed.
+      **(c) properties of the reported stream** — `sigma_meas`, the increment's lag-1, flat-step share, cadence,
+      the value lattice, rail behaviour; largely free of the controller and **still not body parameters**
+      ([[lesson 33]]), so "no controller inside" must not be read as "usable".
+    - **And the curve is not wrong — resist caveating it into uselessness** (project's correction). It is the
+      right answer to its own question and strictly the larger object; the error was in the borrowing. A curve
+      with the controller removed would be a worse description of the field and a better plant input, and both
+      are needed, from different code.
