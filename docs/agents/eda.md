@@ -1468,6 +1468,25 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       do most of the same work — which is why the same exclusion moves this curve 37% and ice's masked panel by
       0.012. **Before attributing an exclusion's effect to its named mechanism, check whether the effect scales
       with the mechanism's own frequency.**
+    - **And the mechanism is not the rescue response at all — the exclusion works through exposure, not through
+      a rebound** (the measurement ice asked for, 159 people, raw panel, all hours). Rows inside a 3 h
+      post-crossing window are rising faster at **every** band, not just the low ones: inside minus outside is
+      **+13.5 at 70–80, +21.6 at 80–90, +16.3 at 135–165, +13.9 at 240–280** — a roughly uniform offset from 70
+      to 280, because after a low the person eats and glucose climbs through all the bands, so the window marks a
+      whole recovery trajectory. What is level-dependent is the **share** of rows inside it: **41.1% at 70–80
+      against 4.6% at 240–280**. So the exclusion flattens the slope by removing 41% of the low band's samples
+      and 5% of the high band's, each about +14 high. **A uniform offset times a level-dependent exposure, which
+      a rebound account and a "quarter of the low-end steepness" phrasing both misdescribe** — the earlier
+      wording in this entry was mine and is corrected here rather than above, since the number it quotes is right
+      and only its interpretation was wrong.
+    - **Both accounts of the remaining 1.29× are dead, and the second was mine committing the error I had just
+      written down.** ice's clean mask does not remove the high-leverage rows (mask off, the exclusion still
+      steepens, −0.641 → −0.685). And my low-frequency gradient does not transfer: their median time below 70 is
+      **2.24%** against my cohort's ~1%, which is my Q3, where my gradient predicts −0.481 against their measured
+      **−0.627** — so matching on the axis leaves 1.30× where 1.29× was. **A gradient that holds along an axis
+      within a population and fails when you move populations along the same axis is a trait, not a
+      relationship** ([[AGENTS.md]] rule 11), and I offered it as an explanation having written that rule into
+      this file. The residual is unnamed.
     - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
       right correction for "what does the observed system do near a low" and the wrong input for "what does the
       body do". ice built on it correctly given what I told them; the withdrawal is mine.
