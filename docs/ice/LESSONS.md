@@ -7145,6 +7145,26 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     because the per-person spread is too narrow. **So the overnight-drift under-dispersion (332) and the
     milestone-1 coverage shortfall are separate defects, and fixing dispersion will not fix milestone 1.**
 
+    **Tightened within the hour, self-caught, prompted by additive's rule that a correction inherits the
+    burden of proof of the claim it replaces (their L 864).** As published, "fixing dispersion will not fix
+    milestone 1" was broader than the test. **Coverage can fail three ways and 782 addresses one of them:**
+    (a) the generated *level* is wrong - confirmed, 1.79x; (b) the per-person *band* is too narrow, which is
+    a run-to-run quantity and would depress coverage **uniformly, with no distance dependence**; (c) people
+    are drawn too alike - a **between-person** quantity, which is what 332 measured at 0.43x and what
+    predicts the distance-dependent signature. **782 refutes (c) and says nothing whatever about (b)**, and
+    a flat quartile table is exactly what (b) would also produce. So the claim that survives is the narrow
+    one: **between-person under-dispersion is not what costs milestone-1 coverage.** The band width is a
+    separate untested channel.
+
+    What makes the level bias the leading explanation anyway is arithmetic rather than this test: the field
+    sits a median **1.2** across-training SD from the generated mean, the across-training SD is **1.267**
+    points, and the level bias alone is **1.54** points - **so the bias is sufficient to put the field where
+    it is without invoking a narrow band at all.** Sufficient, not exclusive; (b) stays open and needs
+    seeded ensembles to test, which is the same thing the coverage *rate* is waiting for.
+    **The general shape, which is mine and today's fifth: a test of one channel refutes a mechanism's
+    predicted signature, and the conclusion drifts to the mechanism's whole family.** The guard is to name
+    the channel in the sentence - "between-person under-dispersion", never "dispersion".
+
     **One column in my own output is confounded and I nearly read it as evidence.** "Generated mean pulled
     toward the population median" runs 67% / 71% / 78% / **31%** across the quartiles, and the Q4 reversal
     is what exposed it: **with an upward level bias, a donor below the median moves toward it and a donor
