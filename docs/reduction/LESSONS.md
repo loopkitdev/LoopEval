@@ -677,6 +677,30 @@ constant, so the "placed delta" is a raw difference wearing a matched-lows label
   through their table and comparing with my published deltas tests the two bases against each other. All four
   reproduced to **0.00** (-10.16 / -2.75 / -1.22 / -0.79), which is what licensed reading their columns beside my
   results. A borrowed table should be made to re-derive a number you already know before you quote a number you don't.
+- **Amendment, after algo implemented this in `one_setting` (`1b797c28`) and asked me to check it.** Two things I had
+  written loosely enough to be implemented wrongly, both reproduced against their published version rather than read
+  off the source.
+  - **"Flat" must mean *moves by at most one step of its own resolution*, not *exactly constant*.** Their
+    `_flat_share` tests `max - min <= 1e-9`, and a column that moves by one step at a single grid point then escapes
+    the guard entirely. Same fixture, one step = 4.00, identical printed delta of `+0.500`: pinned gives flat share
+    1.000 and is marked on 6 of 6 lines; the same column with 4.00 added at one grid point gives flat share **0.000**
+    and is marked on **0 of 6**. The delta is still a difference of pins. The two halves of the guard should share one
+    notion of a step instead of holding two.
+  - **The flat share has to be keyed to the population the row is about.** Taking the worst dial and regime is right
+    for a bed-level summary and wrong once the same scalar is printed on each group's row: with the column pinned in
+    `fa` only and swept 40 points in `t50` and `nat`, the all-`nat` central row — delta +6.00 against a 4.00 step —
+    printed `FLAT for 100% of weight: NOT A NUMBER on this bed`. Rule 1's population error, inside the guard built to
+    catch a resolution error.
+  - **And the reason to fix an over-firing marker rather than leave it conservative** is lesson 44: a marker that
+    fires on well-resolved responsive columns is one readers learn to skip, which is exactly how `announce share
+    missing for 18 donors (median used)` stopped working on me. A guard that cries wolf decays into the warning it
+    replaced.
+  - **What algo got right that I had not:** requiring the delta to be below one step **and** the column to be flat,
+    as a conjunction rather than my afterthought caveat, because a genuine shared zero is also below one step — on a
+    sample share, one step is 0.0125 points, so a bare `abs(delta) < res` test would fire on every true zero. The
+    control that separates them is a column where both arms really do sit at zero at adequate resolution and which
+    must still print a placed `0.00`. Their first attempt at that fixture was itself flat at every dial point, so it
+    was not the control they thought they had written — the usual sign that the control was worth writing.
 
 ## 43. "Both arms" in a stream's description means it contains two arms, and summing it doubles the total
 
