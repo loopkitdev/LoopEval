@@ -886,3 +886,21 @@ construction and sit in the lower quartile"**. It sounds right and it is false.
   different people per arm; a single split defined at one arm's setting reintroduces rule 1's population error. The
   control that it could come out otherwise is that the reference arms are near-unclipped at their own settings
   (1.97-2.62 % of weight), so their subgroup figures should barely move.
+- **Amendment: I reported one training of two, and it was the flattering one.** The claim I sent was "clipped donors
+  move more **and are no worse off** (helped 64.4 % against 40.7 %)". That is training 0. On training 1 it is **51.1 %
+  against 41.5 %** with the clipped group's median delta at **+0.100** rather than +1.355, so the second half does not
+  replicate on my own bed, let alone across beds. What does replicate is the magnitude — median |delta| **5.249 /
+  5.605** clipped against **2.478 / 3.310** unclipped, and algo's independent 5.335 against 3.087 on night TIR — and
+  that is the half which refutes "delta ~ 0 by construction". Algo's own resolution, **high-variance and frequently
+  harmed** (44 % helped, 44.4 % in the bottom quartile on their bed), fits training 1 as well as it fits theirs;
+  "no worse off" fits only training 0. I had both trainings in hand and quoted the one that made the cleaner point.
+- **One axis of the cross-bed disagreement eliminated, and it was not the obvious one.** My 22.2 % was measured at
+  g 0.60, where the clip binds for `m <= 0.833`, against algo's 44.4 % at g 0.697, where it binds for `m <= 0.717` —
+  so my clipped group held 19 donors theirs would not count, a live candidate for the whole gap. Restricting to the
+  tighter set gives **19.2 %** on both trainings: *further* from 44.4 %, not closer. So the clipped-set definition is
+  out, and the remaining candidates are the column (night against whole-window TIR) and the population. Left
+  unresolved on purpose — the objection it bears on is secondary to a placement defect that is not in dispute.
+- **The habit worth keeping, from algo writing "by construction" over two different unchecked claims in one day:**
+  the phrase marks a *bridge* sentence between a sound measurement and a conclusion, which is where nobody looks
+  precisely because the numbers either side of it are real. When it appears, write down what the construction is and
+  check the claim follows from that rather than from its neighbours.
