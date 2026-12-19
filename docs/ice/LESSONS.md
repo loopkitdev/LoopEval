@@ -7179,3 +7179,58 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     establishes is the direction - no relationship with distance from average - and the level bias, both of
     which are robust to the band being crude. A coverage percentage travels without its footnote better
     than anything else here, so it waits for seeded ensembles.
+
+335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
+    the differences — the people are drawn too alike. And realization variance is a tight zero here, which
+    took fixing my own estimator to establish.** Two results from the same 781b run.
+
+    **(a) Flat from night one (`781b`, 49,806 person-nights, 246 donors, zero exceptions).** Nights pooled
+    into three bins, sampling-corrected estimator — the design the known-answer control forced, after it
+    found the one-way split at a fixed night index has zero within-person degrees of freedom:
+
+    | bin | field V_between | model | model/field |
+    |---|---|---|---|
+    | nights 0–3 | 40.89 | 16.10 | **0.39×** |
+    | nights 4–7 | 39.98 | 21.87 | **0.55×** |
+    | nights 8+ | 44.93 | 14.09 | **0.31×** |
+
+    Model across bins 16.1 → 21.9 → 14.1, a movement of **0.88×** against the **±1.3×** scatter floor the
+    control established on data with no imposed trend; the field control runs 40.9 → 40.0 → 44.9. **So the
+    registered branch is the second one: the generator draws people too alike from the start, the closed loop
+    is not progressively overwriting what distinguishes them, and the target is the profile vector.** It also
+    reproduces 780 at a different exposure — 4-night bins put both sides at roughly twice the level (field
+    40.89 against 18.90), but the **ratio** survives, 0.31–0.55 against 0.32–0.50. Two exposures agreeing on
+    the ratio while disagreeing by 2.2× on the level is the clearest statement available of which of the two
+    is the quantity to carry.
+
+    **This makes additive's rising twin dispersion a direction control rather than an analogue** (theirs grows
+    at +0.159/night; mine is flat and low from the first night), so the two under-dispersions are not one
+    failure — the question project asked to hear about soonest.
+
+    **(b) Realization variance is ~0 — and take 1 said 20% because I clipped.** `791b`: across-training
+    variance of a donor's window mean **4.004**, the sampling already inside those means **4.212**,
+    realization+training **−0.208, SE 0.154, 95% upper bound +0.094 — 0.9%** of the model's between-person
+    variance (10.59 per training against field 26.45). Removing the whole upper bound moves the ratio
+    0.400 → 0.397. It bounds realization **from above**, since trainings differ in weights as well as seed,
+    **so a small bound is conclusive where a large one would not have been.**
+
+    **Take 1 clipped each window's estimate at zero before averaging and reported 2.10.** For a variance
+    component whose true value is near zero, **a one-sided operation on noise is itself a signal** — the clip
+    manufactures exactly the quantity being measured. Same family as every sampling finding in 329–334.
+    **What caught it was not care: the script printed `raw`, `sampling` and the result on three adjacent
+    lines, so `4.00 − 4.21 = 2.10` was wrong on the face of the output.** I had printed the components
+    because 785/786 needed them, not as a guard. **The transferable part is the habit, not the vigilance:
+    print the components beside the derived number and the inconsistency becomes visible without anyone
+    looking for it** — cheaper than remembering not to clip, and it works when the conclusion is the one you
+    were going to write anyway, which is when nobody looks.
+
+    **Why this null does not contradict additive's third-of-variance realization result, structurally.**
+    Their `sample_person(templates, seed0 + i)` makes the seed decide *who exists*, so realization is
+    person-variance in disguise; my profile vector is learned from the donor's own data and the donor is a
+    real donor, so realization here is rollout stochasticity only, which averages down over a 12-night window
+    mean. **Realization belongs on the channel / exposure / filter / pool list as a fifth axis, with the
+    rider that whether it is present at all depends on whether the seed draws the person** — otherwise a
+    reader goes looking for the term in a conditioned model and correctly finds nothing. One consequence
+    worth keeping: because realization is ~0 here, the single-draw and averaged quantities coincide, so this
+    ratio is also what a frontier user running one rollout per donor experiences. That property is not
+    general; additive's cohort does not have it.
