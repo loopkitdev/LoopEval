@@ -7097,6 +7097,16 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   missing replays are `nat_adp_g060`, `nat_adp_g070` and `t50_adp_g060` — 145 donors each. Its **burden
   condition also fails** (no-entry gain minus central gain, median −0.24 [−3.84, +5.98]): non-announcers
   do not gain most, which is a GOALS requirement in its own right and is unaffected by the extrapolation.
+  **I tried to build those three settings myself and should not have.** Loop Adaptive's scale `g` is not
+  a flag — it is baked into two per-donor numbers on the command line, `tdd` and `basal_uh`, which look
+  exactly linear in `g` (g080's tdd ÷ 0.80 = g100's tdd for the donor I checked first). Generating g060
+  and g070 by scaling them **fails a known-answer test**: regenerating the existing g090 from g080 does
+  not reproduce the real line, and numerically the worst relative error is **0.125 — 12.5 %, not a
+  rounding difference**. For **11 of 155 donors** `g` is not a multiplier: some are *identical* at g080
+  and g090 (h03, tdd 16.365 at both — a floor binds) and others scale by a different factor (h12, 1.0 %
+  off). So a hand-built grid would have replayed the wrong arm for 7 % of the bed, and the only reason
+  that is not in this table is the test. **The three settings have been handed to `loopeval-adaptive`,
+  whose generator produced the real lines.**
 - **What binds, and it is not what the earlier entries say.** On this bed the binding group is **no
   entries** for three of the four arms (`std` 46 % of resamples, `sB` 78 %, `nrB` 46 %) — not the stop
   share. The broad bed's binding group is `stress full`. Per E95 the own placements differ by 0.021 here,

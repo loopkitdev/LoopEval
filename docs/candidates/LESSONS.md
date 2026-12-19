@@ -470,3 +470,26 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     *object* was wrong, which is its own lesson: **a number measured carefully, with a control, at the
     right matched point is still only as good as the question it answers**, and nothing about its internal
     quality reveals that the question was the wrong one.
+
+21. **A conclusion written into the script before the number exists will be printed beside a number that
+    refutes it, and read as its interpretation (2026-12-19).** Checking whether Loop Adaptive's scale `g`
+    is a plain multiplier, I wrote the summary line into the script along with the measurement: *"the
+    values agree to ~1e-16 (double rounding on a different multiply order); the mechanism is
+    understood."* The measurement printed directly above it said **worst relative difference 1.250e-01**.
+    Twelve percent, three orders of magnitude from "understood", and the two lines appeared together as
+    though the second explained the first.
+
+    AGENTS check 4 already says *print the signed statistic, never a conclusion written before the number
+    existed*. What this instance adds is **why it survives reading**: the conclusion is not wrong *about*
+    the number, it simply never looked at it, and a reader — including the author ten seconds later —
+    sees a figure with a plausible gloss beneath it and checks neither against the other. The habit that
+    catches it is to **print the number on one run and write the sentence on the next**, so there is no
+    text in the file that could have been written without the value.
+
+    The underlying fact was worth having: for **11 of 155 donors** `g` is not a multiplier at all — some
+    identical at g080 and g090 (a floor binds), others scaling by a different factor — so hand-built
+    settings would have replayed the wrong arm for 7 % of the bed. **Two checks fired and only one was
+    mine by design**: the known-answer test (regenerate an existing setting; require it to match) was
+    built for this, and it fired. The pre-written conclusion then talked over it, and the thing that
+    actually saved the table was looking at the printed statistic rather than the sentence under it.
+
