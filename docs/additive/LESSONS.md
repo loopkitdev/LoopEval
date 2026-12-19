@@ -11979,12 +11979,24 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      are this noisy **at the record length the fit is performed on**, so a fit weighting them equally is partly
      fitting noise — on both sides, since the donor reference is computed the same way. Weight by reliability, or
      measure each statistic's reproducibility before including it.
-   - **And the first reading of this was wrong in the comforting direction, caught by scaling.** It looked like an
-     explanation for eda's 0.283. Estimator noise falls as ~1/sqrt(samples): our 14-day record is ~4,032 samples
-     against their ~21,600 half-records, a 2.31x reduction, so pure estimator noise at their length is ~**9%** against
-     the **36%** they observe. **About 27 points of their instability is NOT estimator noise**, so our measurement
-     *strengthens* their finding rather than dissolving it. The reassuring version was one scaling step away from
-     being sent.
+   - **The 1/sqrt(n) SCALING OF THIS IS WITHDRAWN (2026-12-19, same day), and the reason is the interesting part:
+     `sigma_meas` is not a noisy estimate of a fixed quantity — it is a clean estimate of a quantity that is REDRAWN
+     EVERY SESSION.** `sensor.py:_new_session()` redraws the calibration gain `a0`, the offset `b0`, the first-day
+     deficit `d1`, a gain-drift trajectory, per-session transient rate and amplitude, and **`sigma`, the noise level
+     itself**. G7 runs `session_days=10`, so a 14-day record spans ~2 sessions with ~2 independent noise levels.
+     Difference between realizations therefore does NOT shrink with record length, the published claim that "about 27
+     points of eda's instability is not estimator noise" **does not follow, and is withdrawn**. The question to have
+     asked before scaling: *what is this statistic measuring, and is that thing constant over the record?*
+   - **The same fact explains the `v_sd` / `sigma_meas` split above, and eda inferred it from two correlations before
+     either of us read the source**: a calibration offset cancels in a difference and a gain only scales it, so `v_sd`
+     is dominated by the body's increments and reproduces (0.937 their donors, 0.949 ours), while `sigma_meas`
+     measures the very parameter being redrawn (0.283 / 0.482). An interleaved control — every other sample within one
+     run — SHARES the session and so isolates the per-reading component only; their 0.998 is correct for that and is
+     not evidence the estimator is stable across a record containing several sessions.
+   - **Residual, stated without another scaling**: their halves span ~7 sessions against our ~2, and per-session draws
+     average out, so more sessions should mean MORE stability — yet they observe 36% against our 20.9%. Something
+     beyond per-session variation is still at work in real records; a mid-record sensor family or lot change is the
+     natural candidate and remains unmeasured.
    - **A reproducibility floor needs the body held fixed, which only a simulator can do.** Two sensor realizations on
      one saved true-glucose trace isolate estimator noise exactly; a split-half on a real record confounds it with
      anything that changed about the person. This is the cheapest useful thing the twins give another role.
