@@ -86,10 +86,15 @@ per donor experiences. **That property is not general and additive's cohort does
   that could have found 0.19), and the shortfall is a **level** bias — generated t<70 at 1.79× the field.
   The per-person **band width** is a third channel and is untested.
 
-**Shared-ETL caveat.** Both sides' field numbers come through the same extraction and the same exclusion
-masks. **Agreement between us on a field quantity is therefore weaker evidence than it looks**, because a
-defect in the shared path appears identically on both sides. The disagreements are the informative part,
-and both of this document's corrections came from disagreements rather than from agreements.
+**Shared-ETL caveat, sharpened by additive after first publication.** Both sides' field numbers come
+through the same extraction and the same exclusion masks, so **agreement between us on a field quantity is
+weaker evidence than it looks** — a defect in the shared path appears identically on both sides. Their
+sharper version, which is my own earlier finding turned on this document: **our two field `V_between`
+figures agreeing at 0.93 is nearly uninformative**, because `V_between` is precisely the statistic measured
+to be insensitive to window, cadence gate, per-night minimum *and* implementation (LESSONS 333, `783`/`784`).
+**It is the anchor the comparison needs and therefore the one number that could not have caught a shared-path
+defect** — the property that makes a statistic a good anchor makes it a bad canary. The disagreements are the
+informative part, and both of this document's corrections came from disagreements rather than agreements.
 
 ## 5. What follows for each role
 
@@ -97,7 +102,19 @@ and both of this document's corrections came from disagreements rather than from
   and the closed loop is not the cause. Separately, the milestone-1 shortfall is the **level** of t<70, not
   dispersion. Next control: impose a known spread on the generator's own output, to replace the assumption
   in §4.
-- **additive.** Theirs to decide; their stated next step is the known-answer test on their own plant path.
+- **additive (updated after first publication, their job 866, their measurement).** The known-answer test
+  on their plant path **ran and was inconclusive on the gain, because the knob only partly arrived.** Output
+  looked like a clean null (between-person SD 7.226 at ×0.5 against 6.949 at ×1.0, ratio 1.040), but their
+  did-the-knob-arrive check refused it: the between-person SD of the resulting *bodies* moved to 0.541 for
+  `gb` and 0.78–0.89 for `si_d`/`bw`/`ib`/`se`/`vg`, while **`egp_b`, `kd`, `ka2` and `vi` sat at exactly
+  1.000 — unchanged.** Their framing is worth carrying verbatim: **a knob that partly arrives is worse than
+  one that does not, because the arm differs from its control and so reads as a valid manipulation** — the
+  inverse of the usual failure, where an arm reproducing its control tells you the knob never came.
+  **The result relocates their target:** `person.py` draws `kd`, `ka2`, `gb` and `egp_b` from per-person
+  priors independent of which donor the template names, so **narrowing the template spread cannot fix their
+  dispersion excess — the priors are the lever.** (Their ×2 arm is void in the way §4 warns about: expansion
+  pushed parameters out of range and only 12 of 112 people produced output, while the driver exited 0 and
+  printed a summary over the 12 — a second instance of the cohort-size failure in one afternoon.)
 - **frontier.** Until §4's first bullet is closed, **treat the generator's per-person spread as a floor on
   the deficit rather than a measurement** — the correction direction is known, the factor is not.
 - **project.** Both corrections here are rule-6 instances that returned something, in both directions. The
