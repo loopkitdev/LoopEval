@@ -677,3 +677,29 @@ constant, so the "placed delta" is a raw difference wearing a matched-lows label
   through their table and comparing with my published deltas tests the two bases against each other. All four
   reproduced to **0.00** (-10.16 / -2.75 / -1.22 / -0.79), which is what licensed reading their columns beside my
   results. A borrowed table should be made to re-derive a number you already know before you quote a number you don't.
+
+## 43. "Both arms" in a stream's description means it contains two arms, and summing it doubles the total
+
+Asked by algo to justify calling the tester losses "under-dosing" rather than "runs higher at the same low side" — a
+fair challenge, since the second is what the glucose columns show and the first is a claim about delivery. The trace's
+`delivery[]` is the right stream for it (AGENTS.md names it as what was *actually delivered*, against
+`predictions[].baselineDose` which is only a recommendation). But it carries **`source: "candidate"` and
+`source: "field"` side by side**, so a plain sum over the window adds the arm's delivery to the field's.
+
+- **Failing value: g033 at 107 U/day against a recorded TDD of 48.8** — 2.2x, which is what made me look. Candidate
+  alone is 51.7 U/day, field alone 56.2. **The one-line check is `df.groupby(["kind","source"]).amountU.sum()` before
+  any total**, and the tell is a per-day total that does not match the person's own TDD.
+- **The delta was right and the denominator was wrong**, which is the part worth remembering: the field component is
+  identical across arms, so it cancels in a difference. The absolute deltas (-3.89, -2.59, -2.00, -0.24 U/day) were
+  unchanged by the fix; only the percentages moved, from -3.5/-1.6/-1.8/-0.4 % to **-7.0/-3.3/-3.4/-0.7 %**. A check
+  on the difference alone would have passed. AGENTS.md's own wording — `delivery[]` "(both arms, basal + bolus,
+  auto/manual)" — reads as an assurance the stream is complete, and is also the warning that it holds two arms.
+- **What it settled.** At matched lows the candidate delivers **less** insulin than the reference on all four
+  placeable testers (-7.0 / -3.3 / -3.4 / -0.7 %) **and** runs higher (mean glucose +14.14 / +5.09 / +5.18 / +0.88).
+  So "it under-doses them" is now a measurement rather than a word for the glucose result, and the magnitude tracks
+  the TIR loss at the extremes (g033 worst on both, g006 smallest on both).
+- **And it sharpens the mechanism past what I had claimed.** Both arms sit at the *same* low side, so the reference's
+  extra insulin is not buying lows: it is placed where it does not cause them. That makes this a **placement**
+  difference as much as a level one, which is a different fix from "scale the dose up" — and it is consistent with
+  the field result algo raised against me (tight people gain no TIR from extra insulin), because that result concerns
+  moving up a dial, not two arms compared at one low side.
