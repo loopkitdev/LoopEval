@@ -77,12 +77,24 @@ is still not a result:
 3. **The dial is inert for part of the bed at that setting.** `g` is a multiplier only inside
    `clip(g · m_i, 0.5, 1.6)`; near the low end only the floor binds. On rep_v33, **≥ 7.63 % of weight is
    already clipped at g 0.697** (3 donors at both g080 and g100, 9 at g080 only), and the true share is
-   higher by an amount only `m_i` settles — adaptive measure ~16 % on their own bed. The recovered `m` for
-   that group runs **0.506–0.619**, meaning **the donors the dial stops moving are those in worse
-   pre-window control**. So the guard searched a region where a growing share of the bed cannot respond:
-   a setting can be found at 0.697 partly because the donors who would have objected had stopped moving.
-   **Not fixable — it is what the mechanism does.** Objections 2 and 3 are plausibly one finding: an arm
-   that goes inert first on the people in poorest control will gain most where control is already good.
+   higher by an amount only `m_i` settles — adaptive measure ~16 % on their own bed. So the guard searched a region where a
+   growing share of the bed cannot respond: a setting can be found at 0.697 partly because the donors who
+   would have objected had stopped moving. **Not fixable — it is what the mechanism does.** This is the
+   strongest of the three objections and the only one replays cannot touch.
+
+   **Two readings I added and withdrew the same day, on adaptive's challenge — recorded because both are
+   the kind that survive.** (a) The clipped group's recovered `m` of 0.506–0.619 does *not* show that the
+   dial goes inert on the people in worse control: floor-clipped *means* `g·m ≤ 0.5`, so they are the
+   lowest-`m` donors by construction and `m` is monotone in pre-window control by construction. The
+   measurement could not have come out otherwise (AGENTS check 4). (b) "An arm that goes inert first on the
+   people in poorest control will gain most where control is already good" joined objections 2 and 3 into
+   one finding, and **it is an axis confusion**: the clip is indexed by control level (`m`), the burden
+   condition by announcing regime (no-entry gain minus central gain). Nothing yet joins them; the test
+   that would is the burden gap regressed on `m`, which nobody has run. Adaptive's control settles the
+   related question: every dose-*adding* arm shows the same negative rho(`m`, TIR gain) at the same
+   magnitude (adp g100 −0.295, gr2 needs ×1.15 −0.304, slow RC ×1.15 −0.351) and the dose-*reducing* arm
+   flips sign (gr2 needs ×0.85 **+0.281**) — so it is headroom under a dose increase, not a property of
+   Loop Adaptive.
 
 Also: on the 77 clean-clock donors that carry weight, **Loop Adaptive's stress case goes negative**
 (−0.71 [−5.46, +5.90] against +3.09). Different population, not a correction, but it leaves that row

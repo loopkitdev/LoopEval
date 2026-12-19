@@ -7172,9 +7172,13 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   is a second, separate objection to the g 0.697 row. From the replayed grid, `tdd(g080)/tdd(g100)` is
   0.800 when neither end clips, `0.5/m` when only g080 clips (so `m` is recoverable), and 1.000 when both
   do. On rep_v33: **3 donors (1.97 % of weight) clip at both, 9 donors (5.66 %) at g080 only — a lower
-  bound of 7.63 % of weight already inert at g 0.697**. The recovered `m` for that group runs
-  **0.506–0.619**: low `m` means low pre-window TIR and high pre-window t<70, so **the donors the dial
-  stops moving are the ones in worse control** — the people the arm is meant to help. For the remaining
+  bound of 7.63 % of weight already inert at g 0.697**. *(The recovered `m` for that group
+  runs **0.506–0.619**. I read that as "the donors the dial stops moving are the ones in worse control"
+  and **withdrew it the same day on adaptive's challenge: it is definitional.** Floor-clipped *means*
+  `g·m ≤ 0.5`, so the clipped donors are the lowest-`m` ones by construction, and `m` is a monotone
+  function of pre-window control by construction — the measurement could not have come out otherwise, which
+  is AGENTS check 4's case. On their bed `m` also tracks pre-window TIR at rho +0.768 but t<70 at only
+  −0.172, so it is mostly a TIR variable and "low TIR and high t<70" overstates the low side's part.)* For the remaining
   92.37 % the grid cannot identify `m` at all (every `m` above 0.625 gives the same ratio 0.800), and those
   with `m` in (0.625, 0.717] also clip at 0.697 while being invisible here, so the true share is higher
   than 7.63 % by an amount only `m_i` can settle. Adaptive measures ~16 % on their own 163-donor bed.
