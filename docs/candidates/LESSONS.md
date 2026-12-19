@@ -581,3 +581,21 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     defect from an earlier heading format. **So the file had been telling me the rule for months and the
     check I wrote was deaf to it.**
 
+    **Second instance, an hour later, same day — this one in a published table.** E99 reported the TIR
+    reachable on each arm's dial as the t<70 bar is relaxed, in five columns: +0.00, +0.05, +0.10, +0.25,
+    +0.50. I read the **+0.05** column, saw a 13-fold spread across arms, and published "arms differ
+    tenfold in headroom efficiency" as the entry's title. **The +0.50 column of the same table reads
+    +5.43, +5.68, +5.32, +4.16 — the arms converge**, which is what a local-curvature effect looks like
+    and what a durable property does not. The step-size control confirmed it: the needs rule's slope is
+    82 at a narrow difference and 11 at a wide one, and all four arms land on 8–11.
+
+    **So the evidence against the headline was inside the figure the headline was drawn from**, printed
+    directly beneath it, in the same commit. Neither more data nor a cleverer test was needed — only
+    reading across the row. The habit this wants is cheap and specific: **when a claim is drawn from one
+    column of a table you are publishing, state what the other columns say about it before you write the
+    title.** If they disagree, the title is about the column and not about the thing.
+
+    And the generalization across both instances: **my failures today were not a shortage of controls —
+    the deciding number was already computed in both cases.** They were a shortage of *reading what I had
+    already produced* before writing the sentence it was supposed to support.
+
