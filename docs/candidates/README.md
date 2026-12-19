@@ -6922,6 +6922,17 @@ exactly the effect of not announcing. The three shares partition each hour exact
   at every one of the 24 hours (−0.14 at 06:00 to −1.75 at 16:00). Per hour the above-180 share of the
   deficit is between 109 % and 122 %, so this is not an average concealing a mixed picture: **there is
   no hour at which not announcing costs range on the low side.**
+- **The headline has a clock-free form, which is the one to quote.** A wrong local clock moves samples
+  *between* hours; it cannot move them in or out of the window. So the whole-window split is independent
+  of the clock entirely, while the sharp hours are not. Re-aggregating the per-hour counts back to the
+  window: TIR **66.469 → 57.392** (−9.077), above 180 **31.051 → 41.168** (+10.116), t<70 **2.480 →
+  1.441** (−1.039), t<54 **0.519 → 0.270**. Of the 9.08 points of TIR lost, above 180 accounts for
+  **111.4 %** and below 70 for **−11.4 %**, and the two **sum to exactly 100.0 %** — the partition
+  closing is the arithmetic check that the attribution is a decomposition rather than two separate
+  numbers.
+- **Pipeline control: the per-hour path reproduces E90's published whole-window TIR.** 66.47 own entries
+  and 57.39 no entries are E90's figures, recovered here from 24 per-hour shares re-weighted by their own
+  sample counts — a different computation over the same arrays, which could have disagreed and did not.
 - **The worst five hours are 22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5), 14:00 (−15.5) and 16:00
   (−14.7)** — two late-evening and three mid-afternoon. The night is the mildest part of the clock by a
   factor of four, and 05:00–07:00 is where the two arms almost meet (−0.76 to −1.14).
