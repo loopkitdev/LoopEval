@@ -766,3 +766,27 @@ Project was about to lead the user's GOALS row with it. Both halves fail, in two
 - **The general form.** A control arm costs nothing when the arms are already replayed, and it is the only thing that
   separates "my candidate does this" from "adding insulin does this". Ask it of every per-person gradient: does the
   reference arm, swept the same way on the same people, show the same slope?
+
+46. A smoke test on the arm you did not change cannot catch a defect in the change you made
+
+Looking for a grid algo needed below g080, I found `nat_adp_g070` already replayed on all 155 rep_v33 donors
+(`runs/2026-12-14-adpnat070`, job 790, `DONE [155, 0]`). Its header says each arm is "each donor's own E79 / E81 g 0.80
+command with tdd and basal scaled 0.70/0.80", and parsing `--candidate-loop-adaptive` out of the command lines confirms
+it: the ratio is **0.875000000** to nine places, the signature of the scaling and not of the generator.
+
+- **Why that is wrong for this arm specifically.** The per-person scale is `sc = min(max(g * m_i, .5), 1.6)`, so `g` is
+  a multiplier only inside the clip. A donor already on the floor at g080 has `tdd(g080) = tdd0 * 0.5`, and 0.875 x that
+  is `tdd0 * 0.4375` — **below the floor, an arm the generator can never emit.** At least 12 of 155 are affected (3
+  clipped at both g080 and g100, 9 at g080 only, by algo's recovery from the replayed ratios), plus any clipping at
+  g070 but not g080, which that recovery cannot see.
+- **The repair needs no new rule and no `m`:** a donor on the floor at g080 is still on the floor at g070, so their
+  correct g070 `tdd` **equals their g080 `tdd` exactly**. Twelve command lines, not 155 replays.
+- **The lesson is the smoke test.** Job 790 had a real control — re-run two g080 arms, require a bit-match against the
+  stored stats — and it passed, because g080 is the arm it did *not* change. A control on the unchanged side of an
+  edit tests the harness, not the edit. **The control had to be a donor where the change could go wrong**, i.e. a
+  clipped one; both smoke donors are unclipped, so it could not have failed. Same shape as rule 3: a check that could
+  not have returned anything else.
+- **And a general one for derived arms.** Scaling a command line is not the same operation as regenerating it whenever
+  the generator contains a clip, a floor, a rounding step or any other non-linearity. The cheap detector is that a
+  scaled grid shows the *same exact ratio for every donor*, where a generated one does not — one `groupby` over the
+  per-donor ratios tells the two apart, and the tell is a standard deviation of zero.
