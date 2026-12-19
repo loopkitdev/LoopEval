@@ -6699,6 +6699,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     nearly to nothing. **Three corrections to one claim in one afternoon - the circular route, the mislabelled
     provenance, and now the estimator - each moving it the same way.** The claim is struck rather than restated.
 
+    **And the ratio itself is window-dependent, which puts a SECOND confound in pass D that 772 does not
+    exclude.** The fitted coefficient is not one number: band dummies give **0.89** of `isf_pop` all hours against
+    **0.67** overnight (global fit 0.80 against 0.55). So the night and all-hours arms were different blends of
+    ICE and velocity, and part of what I called the window effect is the estimator changing what it measures
+    between arms - a different defect from the exposure one 772 ruled out. **The window effect has to be read off
+    a convention-free quantity**, and 771 has one: pure velocity, no fitted coefficient anywhere, post-crossing
+    windows excluded on both sides, gives **-0.639 all hours against -0.438 overnight, a ratio of 1.46x** - real,
+    and smaller than the **1.7x and 1.9x** I quoted from the fitted-coefficient curves and relayed to two roles.
+    The window effect stands; its size was inflated by the thing being measured changing with the window.
+
     **A corollary that reaches further than the claim.** `ICE - v = ia` identically, so it is a pharmacokinetic
     quantity with no glucose dependence of any kind: the flat band-wise action over 70-110 says how much insulin
     was absorbed in each band and **nothing** about glucose-dependent disposal. I handed additive that quantity
