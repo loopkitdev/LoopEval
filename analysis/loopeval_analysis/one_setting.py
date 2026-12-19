@@ -236,9 +236,18 @@ class Bed:
                 f"fiction. Pass the announce table for THIS bed."
             )
         an = an.fillna(an.median()).to_numpy()
-        # Below the threshold the filled donors are still placed at the median, so they land wherever
-        # the cut falls among equal values -- which is arbitrary. Record it per group so a row can say
-        # how much of each stress group it is, instead of the reader having to assume none of it.
+        # Below the threshold the filled donors are still placed at the median, so they land wherever the
+        # cut falls among equal values. **Not "arbitrary" -- that was the reassuring word, and it is
+        # wrong.** The sort is ascending and the bands run fa -> t50 -> nat by cumulative weight, so a
+        # tied block at the median DISPLACES the donors around it in a fixed direction, and the direction
+        # is set by where the missing donors' TRUE shares sat relative to the median -- which is exactly
+        # the thing that is missing. Measured both ways on a 60-donor synthetic bed (2026-12-19):
+        # dropping the lowest-announce block moved 17 other donors toward `fa` and 0 toward `nat`;
+        # dropping the highest-announce block moved 3 toward `nat` and 0 toward `fa`. So it is systematic
+        # with an unobservable sign and a magnitude equal to the block's weight -- which is why adaptive's
+        # bed FLIPPED a binding group rather than jittering around one. Review read the direction as
+        # always toward `nat`; it is not fixed. Recorded per group so a row can say how much of each
+        # stress group it is, instead of the reader having to assume none of it.
         self.announce_missing_w = miss_w
         self.announce_filled = na
         o = np.argsort(an, kind="stable")
@@ -255,6 +264,48 @@ class Bed:
         self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
         self.extra_flat = self._flat_share()
+        self.extra_resolution = self._resolution()
+
+    # Denominator column per extra metric: a percentage over days cannot resolve what a percentage over
+    # 5-minute samples can. `wake_*` are per-DAY shares, so their step is 100/wake_days (2.4 to 5.0
+    # points on 20 to 42 days); everything else is a share of kept samples, step 100/n.
+    _DENOM = {"wake_in_range": "wake_days", "wake_below70": "wake_days",
+              "wake_above180": "wake_days", "wake_days": "wake_days"}
+
+    def _resolution(self):
+        """Per extra column, the weighted-median size of ONE step of that column's own denominator.
+
+        Loopeval-adaptive's lesson 42, implemented here so there is one version rather than two: guard
+        each column against *its own* resolution, and treat `flat` as a category rather than a zero. The
+        failure both of us hit is the same -- a placed delta of `+0.00` read as "no effect" when the
+        measure had no resolution to show one. On rep_v33 `wake_below70` printed
+        `median 0.000 vs 0.000 (+0.000)` for every arm, which is not a null result, it is an absent one.
+
+        Returns NaN for a column whose denominator is not present, rather than guessing a denominator:
+        a wrong resolution floor is worse than none, because it licenses exactly the reading it should
+        block. Mean glucose and the risk indices are not percentages and get NaN by design -- a step
+        guard does not apply to them, which is why this is reported and not enforced.
+        """
+        out = {}
+        for m in self.extra:
+            if m in ("mean", "lbgi", "hbgi"):
+                out[m] = float("nan")
+                continue
+            dcol = self._DENOM.get(m, "n")
+            # Read the denominator from the stats frame, not from `self.T`: `self.T` only pivots
+            # METRICS + extra, so requiring the denominator there would silently return NaN for every
+            # column whose denominator the caller did not also list as an extra -- which is the normal
+            # case (`wake_days` is a denominator, not a metric; listing it as one was E97's own error).
+            st = self._ctor["stats"]
+            if dcol not in st.columns:
+                out[m] = float("nan")
+                continue
+            d = st.groupby("alias")[dcol].median().reindex(self.aliases).to_numpy(float)
+            d = np.where(d > 0, d, np.nan)
+            step = 100.0 / d
+            ok = np.isfinite(step)
+            out[m] = float(wmed(step[ok], self.w[ok])) if ok.any() else float("nan")
+        return out
 
     def _flat_share(self):
         """Per extra column, the weighted share of donors whose value does not move across the dial.
@@ -557,6 +608,7 @@ class Bed:
                "announce_missing_w": self.announce_missing_w,
                "announce_filled_by_group": self.announce_filled_by_group,
                "announce_sensitivity": sens,
+               "extra_resolution": self.extra_resolution,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                # `inside` is False for a NaN placement as well as an off-grid one; `placed`
                # separates them for any consumer reading the dict rather than the printed block.
@@ -663,6 +715,30 @@ def _ci(v):
     return tuple(np.nanpercentile(np.asarray(v, float), [2.5, 97.5]))
 
 
+def _res_note(delta, res, flat):
+    """A delta smaller than one step of its own denominator, on a column that does not move, is `flat`.
+
+    Adaptive's lesson 42 and mine are the same failure: a placed delta of `+0.00` read as "no effect"
+    when the measure had no resolution to show one. On rep_v33 `wake_below70` printed
+    `median 0.000 vs 0.000 (+0.000)` for every arm -- an absent result wearing a null's clothes.
+
+    **Resolution alone does not separate the two cases, which is adaptive's own caveat on their lesson:**
+    a column where both arms genuinely sit at zero has a delta below its step as well, and on a
+    high-resolution column (one step of a sample share is 0.0125 points) *every* true zero would trip a
+    bare `abs(delta) < res` test. So both conditions are required -- the delta is below one step **and**
+    the column does not move across the dial for a third or more of the bed's weight. A genuine shared
+    zero on a column that does respond is a real zero and is printed as one.
+
+    `res` is NaN for columns a step guard does not apply to (mean glucose, the risk indices), and those
+    are silent by design: a wrong resolution floor licenses exactly the reading it should block.
+    """
+    if res is None or not np.isfinite(res) or abs(delta) >= res:
+        return ""
+    if flat is None or flat < 1 / 3:
+        return ""
+    return f"   <-- BELOW RESOLUTION (one step of this column is {res:.2f}): flat, not zero"
+
+
 def _flat_note(share):
     """How a flat extra is marked where it is printed, rather than in a note someone has to find.
 
@@ -715,13 +791,17 @@ def format_rows(r):
         for m, e in c.get("extra", {}).items():
             s.append(f"      {m:16s} mean {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f}), "
                      f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})"
-                     + _flat_note(r.get("extra_flat", {}).get(m)))
+                     + _flat_note(r.get("extra_flat", {}).get(m))
+                     + _res_note(e["median"] - e["cur_median"], r.get("extra_resolution", {}).get(m),
+                                 r.get("extra_flat", {}).get(m)))
         for name, g in c.get("regimes", {}).items():
             s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
                      f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
             for m, e in g.get("extra", {}).items():
                 s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})"
-                         + _flat_note(r.get("extra_flat", {}).get(m)))
+                         + _flat_note(r.get("extra_flat", {}).get(m))
+                         + _res_note(e["mean"] - e["cur_mean"], r.get("extra_resolution", {}).get(m),
+                                     r.get("extra_flat", {}).get(m)))
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")

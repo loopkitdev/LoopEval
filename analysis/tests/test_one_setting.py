@@ -506,4 +506,90 @@ def test_announce_fill_deciding_the_binding_group_raises():
     except KeyError as e:
         assert "decides the binding group" in str(e), str(e)
     else:
-        pass  # the synthetic bed may not flip; the control above is what this test asserts on
+        # NOT `pass`. The construction demonstrably flips at this seed, so letting the positive case go
+        # silent converts a future regression into green: a seed change, a cut change or a refactor that
+        # stops it flipping would leave this test control-only and nobody would learn the raise had
+        # stopped firing. That is the same shape as the unfailable check this guard replaced, one level
+        # up -- the instrument built to catch it having a positive case allowed not to fire. (project)
+        raise AssertionError(
+            "the harmful construction stopped flipping the binding group, so the raise is untested -- "
+            "rebuild the construction rather than deleting this assertion"
+        )
+
+
+def test_a_delta_below_its_column_resolution_is_labelled_flat_not_zero():
+    """A placed delta of +0.00 on a column with no resolution is an absent result, not a null one.
+
+    Adaptive's lesson 42, implemented once rather than twice. `wake_*` columns are per-DAY shares, so
+    one step is 100/wake_days (2.4 to 5.0 points on 20 to 42 days) against 100/n for a sample share.
+    On rep_v33 `wake_below70` printed `median 0.000 vs 0.000 (+0.000)` for every arm.
+
+    Two controls. A column whose delta EXCEEDS its own step must print no note, or the marker fires on
+    everything and says nothing. And a column a step guard does not apply to -- mean glucose, which is
+    not a percentage -- must get NaN resolution and stay silent, because a wrong floor licenses exactly
+    the reading it should block.
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(23)
+    aliases = [f"a{i:03d}" for i in range(30)]
+    rows = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0),
+                        n=8000, wake_days=25,
+                        # one step of a 25-day share is 4.00 points. This moves by ~0.5: below it. It
+                        # is also PINNED per donor (no dial term), so it is flat as well as unresolved.
+                        wake_in_range=80.0 + (0.5 if arm == "cand" else 0.0),
+                        # and this moves by 6 points: above it
+                        wake_below70=5.0 - (6.0 if arm == "cand" else 0.0),
+                        mean=160.0 - (1.0 if arm == "cand" else 0.0)))
+    S = pd.DataFrame(rows)
+    W = pd.Series(1.0, index=aliases)
+    A = pd.Series(rng.random(len(aliases)), index=aliases)
+    bed = O.Bed(S, W, A, [O.KINDS["n"]("cand")],
+                extra=("wake_in_range", "wake_below70", "mean"))
+
+    assert abs(bed.extra_resolution["wake_in_range"] - 4.0) < 1e-9, bed.extra_resolution
+    assert np.isnan(bed.extra_resolution["mean"]), bed.extra_resolution
+
+    txt = O.format_rows(bed.rows("cand", "goals", n=5))
+    below = [l for l in txt.splitlines() if "wake_in_range" in l]
+    above = [l for l in txt.splitlines() if "wake_below70" in l]
+    mean_l = [l for l in txt.splitlines() if l.strip().startswith("mean ")]
+    assert below and all("BELOW RESOLUTION" in l for l in below), below
+    assert above and not any("BELOW RESOLUTION" in l for l in above), above
+    assert mean_l and not any("BELOW RESOLUTION" in l for l in mean_l), mean_l
+
+    # control 3 (adaptive's caveat, and the one that makes this more than a threshold): a column where
+    # both arms GENUINELY sit at zero, on a measure with adequate resolution, must print a placed 0.00
+    # and NOT `flat`. Resolution alone cannot tell the two apart -- a true shared zero is also below one
+    # step -- so the guard requires the column to be flat across the dial as well.
+    rows2 = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows2.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0), n=8000, wake_days=25,
+                        # moves with the dial for every donor, and both arms land on 0 at the placement
+                        # moves across the dial for every donor (0 below x=1.00, rising above it), so
+                        # the column is NOT flat -- and both arms read 0 at a placement near x=1.00.
+                        truezero=max(0.0, 8.0 * (x - 1.00))))
+    bed2 = O.Bed(pd.DataFrame(rows2), W, A, [O.KINDS["n"]("cand")], extra=("truezero",))
+    assert bed2.extra_flat["truezero"] == 0.0, bed2.extra_flat
+    tz = [l for l in O.format_rows(bed2.rows("cand", "goals", n=5)).splitlines() if "truezero" in l]
+    assert tz and not any("BELOW RESOLUTION" in l for l in tz), tz
