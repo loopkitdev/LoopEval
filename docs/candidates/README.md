@@ -7412,7 +7412,16 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
     contrasts review withdrew. Any claim about these mechanisms *relative to current Loop* passes through
     that link and inherits it; "C65 is null against `qZ240`" does not. **C61 is the entry whose headline
     crosses the boundary**, which is why E91 re-runs it with the gate dropped from both arms. E83 holds
-    both kinds in one file and `stopshare-lows` is mixed inside one arm label (56 of 168).
+    both kinds in one file and ~~`stopshare-lows` is mixed inside one arm label (56 of 168).~~ **A PARSE ARTIFACT (project,
+    2026-12-19), and it was this entry's one finding that only per-arm counting could have produced.** No
+    arm is internally mixed: `qZ240_isf080/100/125` are gated 56 of 56 each, `pure_isf*` and `qB240_isf*`
+    none. The 56/168 came from `split($2,a,"_"); arm=a[2]`, which is the **arm** in `nat_tR20_n090_calc`
+    (regime first) and the **setting** in `qZ240_isf100` (arm first) — **two label schemas, one awk**, so
+    the grouping grouped by `isf080/100/125` and each bucket came out a third gated. Project ran the same
+    split and got the same wrong answer before printing the whole label. The check is to **print the label
+    beside the count before splitting it**: a grouping that silently groups by the wrong field returns a
+    table of exactly the right shape. `e83` checked the same way is clean — every `qZ*` arm gated, every
+    `B*` arm ungated, across all three regimes and five settings.
   - **What this episode is, stated plainly.** The count "three entries confounded" was **inherited rather
     than re-derived three times in one day** — by me from my own arm table, by project from me, by review
     when they repeated it onward — *inside* the correction about exactly that failure. The original

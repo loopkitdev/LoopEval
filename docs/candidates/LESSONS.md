@@ -436,7 +436,11 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
       is identical across arms, so it cancels in a difference — **the delta is right and only the
       denominator is wrong, so a sanity check on the difference passes.**
     - "The gate is **shared between arms**, so rule 9 carries the deltas" — the sentence that let a known
-      defect be filed as harmless. It was false, and counting per arm showed so ([[LESSONS 17]]).
+      defect be filed as harmless. **It turned out to be TRUE** (LESSONS 17): the gate was the mechanism,
+      so it was shared where it mattered and the deltas did carry. It belongs here anyway, because it was
+      *believed on the wrong grounds* — nobody had checked how the arms were built — and **a true sentence
+      believed for no reason stops the looking exactly as a false one does.** That is the harder case: the
+      conclusion survived and the reasoning behind it never existed.
     - "**206 of 206** donors carry the field" (simulator's, twice) — true, and not evidence about whether
       the field answers the question.
 
@@ -460,3 +464,9 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     loses is a **stronger** no, and the 2,325-replay repair we had both agreed was worth it became
     unnecessary. **A trace statistic and a verdict statistic are different quantities; a large one of the
     first implies nothing about the sign of the second.**
+
+    **Withdrawn in part (LESSONS 17): +0.327 is the size of overnight integral RC, not of a confound**,
+    because the flags removed to measure it were the mechanism. The methodological half stands and the
+    *object* was wrong, which is its own lesson: **a number measured carefully, with a control, at the
+    right matched point is still only as good as the question it answers**, and nothing about its internal
+    quality reveals that the question was the wrong one.
