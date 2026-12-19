@@ -388,3 +388,62 @@ def test_announce_that_does_not_cover_the_bed_raises_instead_of_sorting_by_alias
     good = pd.Series(rng.random(len(aliases)), index=aliases)
     bed = O.Bed(S, W, good, dials)
     assert bed.N == 30, bed.N
+
+
+def test_partial_announce_miscoverage_is_reported_per_group():
+    """Below the raise threshold, miscovered donors still sit at the median and their group is arbitrary.
+
+    Review (via project) asked whether a 10 % gate catches PARTIAL miscoverage: 9 % missing concentrated
+    at one end of the announcing distribution passes the gate and still misgroups those donors, because
+    `fillna(median)` places every one of them at the median and the stress cut then falls among equal
+    values. It cannot be caught by a threshold, so it is reported instead -- by weight, per group.
+
+    Two controls, because a reporter that always fires and one that never fires both look like this one
+    in a single-case test: a FULLY covered bed must report nothing, and the threshold must still be by
+    WEIGHT (a few heavy donors missing matters more than many light ones, since the cut is on cumulative
+    weight).
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(7)
+    aliases = [f"a{i:03d}" for i in range(40)]
+    rows = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows.append(dict(alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                                     tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                                     t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0), n=8000))
+    S = pd.DataFrame(rows)
+    W = pd.Series(1.0, index=aliases)
+    dials = [O.KINDS["n"]("cand")]
+
+    # control 1: full coverage reports nothing
+    full = pd.Series(rng.random(len(aliases)), index=aliases)
+    bed = O.Bed(S, W, full, dials)
+    assert bed.announce_missing_w == 0.0
+    assert "ANNOUNCE MISCOVERAGE" not in O.format_rows(bed.rows("cand", "goals", n=5))
+
+    # partial: 3 of 40 donors (7.5 % of weight) missing -- under the gate, so it must build AND report
+    part = full.drop(aliases[:3])
+    bed2 = O.Bed(S, W, part, dials)
+    assert 0.0 < bed2.announce_missing_w <= 0.10, bed2.announce_missing_w
+    txt = O.format_rows(bed2.rows("cand", "goals", n=5))
+    assert "ANNOUNCE MISCOVERAGE" in txt, txt.splitlines()[:3]
+    assert sum(v > 0 for v in bed2.announce_filled_by_group.values()) >= 1, bed2.announce_filled_by_group
+
+    # control 2: the threshold is by WEIGHT -- 3 of 40 donors is 7.5 % by count but over 10 % by weight
+    # if those donors are heavy, and must then raise
+    Wh = W.copy()
+    Wh[aliases[:3]] = 20.0
+    try:
+        O.Bed(S, Wh, part, dials)
+    except KeyError as e:
+        assert "% of this bed's weight" in str(e), str(e)
+    else:
+        raise AssertionError("heavy miscovered donors did not raise -- the threshold is not by weight")

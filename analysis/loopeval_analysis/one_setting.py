@@ -210,21 +210,37 @@ class Bed:
         # nothing. Found 2026-12-19 by handing the broad bed (1,055 donors) rep_v33's announce file
         # (155 donors): coverage 0.0 %, and the output was a clean table naming `stress partial` as the
         # binding group on 72 % of resamples. Nothing in it was a result.
-        miss = float(an.isna().mean())
-        if miss > 0.10:
+        # Measured by WEIGHT, not by donor count: the partition is cut on cumulative weight, so a few
+        # heavy donors missing matters more than many light ones. (Review, via project: a count-based
+        # threshold also lets PARTIAL miscoverage through -- 9 % missing concentrated at one end of the
+        # announcing distribution passes a 10 % gate and still misgroups those donors, because
+        # `fillna(median)` places every one of them at the median and the cut then falls among them.)
+        na = an.isna().to_numpy()
+        miss_w = float(self.w[na].sum() / self.w.sum()) if na.any() else 0.0
+        if miss_w > 0.10:
             raise KeyError(
-                f"announce shares cover only {100*(1-miss):.1f} % of this bed's {N} donors "
-                f"({int(an.isna().sum())} missing). The stress partition would be built on alias sort "
-                f"order, not on announcing, and every group size and binding share would be fiction. "
-                f"Pass the announce table for THIS bed."
+                f"announce shares cover only {100*(1-miss_w):.1f} % of this bed's weight "
+                f"({int(na.sum())} of {N} donors missing). The stress partition would be built on alias "
+                f"sort order, not on announcing, and every group size and binding share would be "
+                f"fiction. Pass the announce table for THIS bed."
             )
         an = an.fillna(an.median()).to_numpy()
+        # Below the threshold the filled donors are still placed at the median, so they land wherever
+        # the cut falls among equal values -- which is arbitrary. Record it per group so a row can say
+        # how much of each stress group it is, instead of the reader having to assume none of it.
+        self.announce_missing_w = miss_w
+        self.announce_filled = na
         o = np.argsort(an, kind="stable")
         cw = np.cumsum(self.w[o]) / self.w.sum()
         reg = np.full(N, "nat", dtype=object)
         reg[o[cw <= cuts[0]]] = "fa"
         reg[o[(cw > cuts[0]) & (cw <= cuts[1])]] = "t50"
         self.regime = reg
+        self.announce_filled_by_group = {
+            REG_NAME[r]: (float(self.w[(reg == r) & na].sum() / max(self.w[reg == r].sum(), 1e-12))
+                          if (reg == r).any() else 0.0)
+            for r in REGS
+        }
         self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
         self.extra_flat = self._flat_share()
@@ -479,6 +495,11 @@ class Bed:
                # published +0.05 [-0.24, +0.38]) and its only tell was the placement multiplier. So the
                # printed block says it, rather than leaving it to whoever built the Bed to remember.
                "guard_arm": self.current,
+               # Announce miscoverage below the raise threshold: these donors sit at the median, so the
+               # stress cut falls among equal values and their group is arbitrary. Reported so a row can
+               # say so rather than leaving the reader to assume full coverage.
+               "announce_missing_w": self.announce_missing_w,
+               "announce_filled_by_group": self.announce_filled_by_group,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                # `inside` is False for a NaN placement as well as an off-grid one; `placed`
                # separates them for any consumer reading the dict rather than the printed block.
@@ -621,6 +642,10 @@ def format_rows(r):
     s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} "
          f"[guard bound to `{r.get('guard_arm', '?')}`] (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         *([f"  ANNOUNCE MISCOVERAGE: {100*r['announce_missing_w']:.1f} % of weight has no announce share "
+            f"and sits at the median, so its stress group is arbitrary -- per group, as a share of that "
+            f"group's weight: " + ", ".join(f"{g} {100*v:.1f} %" for g, v in r['announce_filled_by_group'].items() if v > 0)]
+           if r.get("announce_missing_w", 0) > 0 else []),
          "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
              f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
     for case, c in r["cases"].items():
