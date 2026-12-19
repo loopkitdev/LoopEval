@@ -856,3 +856,33 @@ re-deriving because that number now carries the objection in their entry. Two th
   else's number against the data they handed me and then asking the same question of mine. Rule 6's direction again:
   the file arrived as evidence *for* my inert-dial objection, and the thing it actually bought was finding the same
   defect at home.
+
+48. An inert dial freezes the dial, not the contrast with the reference
+
+Algo's E98 found Loop Adaptive has the largest median overnight gain of the four M1 arms (+2.14 night TIR) and the
+fewest people helped (70 % of weight, IQR [-0.97, +8.45]) against gr2 + standard RC's +1.62 and 90 %. They handed me
+the obvious line of attack against their own result: a concentrated gain on a bed where 18 % of weight is frozen at
+that very setting might be the clip showing in the spread, since **"the frozen donors contribute delta ~ 0 by
+construction and sit in the lower quartile"**. It sounds right and it is false.
+
+- **The two contrasts are different objects.** The clip means a donor has the *same arm at adjacent dial points*. It
+  says nothing about that arm against current Loop: a floor-clipped donor runs at `sc = 0.5`, a real and quite
+  different arm from the reference, so its delta is whatever that arm does. Nothing makes it small.
+- **Measured, on the generator bed where per-donor delta TIR and `m` sit together.** Clipped donors are the
+  **most**-moved, about twice the absolute change: median |delta| **5.249 against 2.478** at g 0.60 (45 of 163
+  clipped), 4.654 against 3.083 at g 0.80, 6.528 against 2.919 at g 1.00. And no enrichment in the bottom quartile —
+  **22.2 % at g 0.60 against a 25 % null** — with clipped donors *more* likely to be helped (64.4 % against 40.7 %).
+  The g 0.80 and g 1.00 rows rest on 10 and 5 donors and their percentages should not be read.
+- **Why, and it is lesson 45 wearing a different hat.** Floor-clipped donors are the lowest-`m` donors, which is the
+  worst pre-window control, which is the most headroom — and under a dose increase every arm gains more where there
+  is more room. So the frozen donors sit disproportionately in the **upper** tail of delta, not the lower.
+- **Which direction the correction runs matters more than whether it exists.** On my bed, dropping clipped donors
+  **lowers** the median (clipped +1.355 against unclipped -0.938 at g 0.60) and thins the upper tail. So the control
+  offered as a way to cut the finding would, if it carries, cut the arm's best number and leave the objection
+  standing. **A confound handed to you by the person whose result it would damage is still a confound to check and
+  not a defence to adopt** — the check here refuted the premise rather than the finding.
+- **The design note, for when it is run on the bed that has the column:** split by whether the clip binds **at each
+  arm's own placed setting**, because the placements differ (0.697 against ~1.00) and the clipped set is therefore
+  different people per arm; a single split defined at one arm's setting reintroduces rule 1's population error. The
+  control that it could come out otherwise is that the reference arms are near-unclipped at their own settings
+  (1.97-2.62 % of weight), so their subgroup figures should barely move.
