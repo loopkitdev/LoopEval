@@ -222,3 +222,29 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     into the input, and it came back — the input was a *flag*, and the flag was being ignored for a reason upstream of
     the thing under test. "Could the method have returned something else" has to be asked about the comparison, not
     only about the arms.
+
+13. **Read the version that ran, not the commit that introduced the thing (2026-12-19).** Chasing what
+    `--candidate-irc-gate-start-hour` did, I read `b9851c3c`, the commit that added it, and reported two
+    defects: that it overwrites `useIRC` (true, and still true in every pin used) and that its window is
+    on the host's clock (**false for five of the seven runs**). `f3231a65`, the pin C61 actually ran on,
+    resolves the window against the donor's own recorded offsets and falls back to `Calendar.current`
+    only when they are absent. `git show <pin-sha>:<file>` costs exactly what `git show <commit>` costs
+    and is the only one that is about your data.
+
+    What made the stale reading feel settled was a **comment that described an intent, not the code**:
+    "schedule time zone is NSTimeZone.default, set at simulate start" — nothing sets `NSTimeZone.default`
+    anywhere, at that commit or any other. The intent was later met a different way. A comment agreeing
+    with your hypothesis is the weakest evidence in the file and the most convincing to read.
+
+    **And the control is what caught it.** The host-clock test returned 0 of 6,631 differing samples
+    under two `TZ` values, which reads as "donor-anchored" and reads identically as "`TZ` never reached
+    the process". The control — the same two `TZ` values on `--candidate-needs-hourly` on a pre-
+    `40b4e999` pin, which does read the host zone — differed on 6,524 samples. Only then did the zero
+    mean anything. Two further traps on the way: the control must run on the **same pin** as the test (I
+    checked the two wrappers were byte-identical apart from the sha before accepting it), and **a clock
+    test on a donor whose zone matches the box's is not a test** (simulator's, from their own near-miss).
+
+    Also recorded: **in a closed loop you cannot localise an intervention by asking when the traces
+    diverge.** I tried to read the gate's window off the by-hour divergence; it was ~100 % at all 24
+    hours on both clocks, because once a dose differs the trajectory differs forever. A localized cause
+    has a global signature here.
