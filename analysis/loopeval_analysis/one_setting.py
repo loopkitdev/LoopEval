@@ -66,6 +66,7 @@ import numpy as np
 import pandas as pd
 
 REGS = ("fa", "t50", "nat")
+_REG_OF = {"stop": "fa", "partial": "t50", "full": "nat"}
 REG_NAME = {"fa": "stop", "t50": "partial", "nat": "full"}
 METRICS = ("tir", "t70", "t54")
 STRESS_CUTS = (0.29, 0.48)
@@ -263,14 +264,22 @@ class Bed:
         }
         self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
-        self.extra_flat = self._flat_share()
         self.extra_resolution = self._resolution()
+        self.extra_flat = self._flat_share()
+        self.extra_flat_by_regime = self._flat_share(by_regime=True)
 
     # Denominator column per extra metric: a percentage over days cannot resolve what a percentage over
     # 5-minute samples can. `wake_*` are per-DAY shares, so their step is 100/wake_days (2.4 to 5.0
     # points on 20 to 42 days); everything else is a share of kept samples, step 100/n.
+    # `night_*` are shares of NIGHT samples, not of the whole window, so their step is 100/night_n --
+    # found by printing the table and noticing night_tir's resolution read 0.014, the whole-window
+    # figure, when the night block is about a third of the window. Exactly the error this map exists to
+    # prevent, in the map itself: a denominator of the right type and roughly the right size, for a
+    # different population (AGENTS check 1).
     _DENOM = {"wake_in_range": "wake_days", "wake_below70": "wake_days",
-              "wake_above180": "wake_days", "wake_days": "wake_days"}
+              "wake_above180": "wake_days", "wake_days": "wake_days",
+              "night_tir": "night_n", "night_t70": "night_n", "night_t54": "night_n",
+              "night_above180": "night_n"}
 
     def _resolution(self):
         """Per extra column, the weighted-median size of ONE step of that column's own denominator.
@@ -307,7 +316,60 @@ class Bed:
             out[m] = float(wmed(step[ok], self.w[ok])) if ok.any() else float("nan")
         return out
 
-    def _flat_share(self):
+    def dial_inert(self, tag, metric="tir"):
+        """Per dial point, the weighted share of donors the dial does not move AT ALL at that point.
+
+        **The defect this exists to catch**: Loop Adaptive scales each donor by `clip(g·m_i, 0.5, 1.6)`,
+        so at a low `g` the floor binds and the dial stops existing for the donors it binds for. At the
+        placed g 0.697, **18.07 % of rep_v33's weight was frozen**; at g 0.60, 39.79 %; and at the top of
+        the search range, 33.43 % by the ceiling. The guard searched a region where a growing share of the
+        bed cannot respond, so a setting can be found there partly **because the donors who would have
+        objected stopped moving** (loopeval-adaptive's framing, which is the right one: it is a defect in
+        the placement, not a fact about who gets clipped). The existing "inside the replayed grid" check
+        is silent about this -- a point can be inside the grid and inert for a third of the bed.
+
+        This reports it **without knowing anything about any clip**, which is what makes it general: a
+        donor the dial does not move has a metric *identical* between adjacent dial points, and identical
+        in floating point is a strong signal -- two genuinely different insulin profiles do not produce
+        bit-equal TIR. So no mechanism needs to declare itself, and an arm that goes inert for a reason
+        nobody anticipated is caught by the same test.
+
+        **It is a LOWER BOUND on the inert share, and the known-answer test is what showed that** --
+        I had expected it to equal the clipped share and it does not. A donor reads frozen only if the
+        *neighbouring* dial point is clipped too, so one clipped at g080 but not at g090 has a different
+        `tdd` at the two points and is invisible here. Against the clip identified independently from the
+        generator inputs, on rep_v33 `nat`: expected 6.98 % at g080, **reported 4.58 %**; expected 4.88 %
+        at g120, reported 2.68 % -- about two thirds of it, and the edge of the clip is the part it
+        misses. (At g100 the two agree exactly at 2.62 %, because there the clipped donors are clipped at
+        their neighbours as well.) So a large number here is strong evidence of inertness and a small one
+        is not evidence against it. The strength is that it needs no mechanism to declare itself; the
+        price is the boundary. Where a mechanism's own parameters are known, compute the share from those
+        instead and use this as the cross-check.
+
+        Returns {label: weighted share frozen}, per regime, over donors with both points present.
+        Reported rather than enforced: the right refusal threshold is a question for Pete (it sets how
+        much of the bed must be able to object), and a threshold invented here would read as settled.
+        """
+        out = {}
+        d = self.dials[tag]
+        for r in REGS:
+            labs = list(d.points[r][1])
+            cs = [f"{r}_{tag}_{l}_calc" for l in labs]
+            if len(cs) < 2 or metric not in self.T:
+                continue
+            V = self.T[metric][cs].to_numpy(float)
+            for i, lab in enumerate(labs):
+                nb = [j for j in (i - 1, i + 1) if 0 <= j < len(labs)]
+                ok = ~np.isnan(V[:, i])
+                froz = np.zeros(self.N, bool)
+                for j in nb:
+                    both = ok & ~np.isnan(V[:, j])
+                    froz |= both & (np.abs(V[:, i] - V[:, j]) <= 1e-9)
+                if ok.any():
+                    out[f"{r}_{lab}"] = float(np.average(froz[ok], weights=self.w[ok]))
+        return out
+
+    def _flat_share(self, by_regime=False):
         """Per extra column, the weighted share of donors whose value does not move across the dial.
 
         A column flat in the dial cannot be read at a placement as that column's response: there is
@@ -322,9 +384,27 @@ class Bed:
         each arm is placed at its own one setting rather than interpolated to the other's t<70, so
         flatness makes an extra robust to placement rather than wrong. What it rules out is a per-person
         claim, and a `flat` column being quoted as a number.
+
+        **"Does not move" is ONE STEP of the column's own denominator, not exact equality** -- adaptive's
+        divergence 1 against lesson 42, reproduced here before it was changed. An exact test
+        (`max - min <= 1e-9`) is defeated by a single grid point moving a single step: two beds differing
+        only in `wake_in_range` at x = 1.05 printed the **identical** line `+0.500`, one marked
+        `NOT A NUMBER` on 6 of 6 lines and the other marked on 0 of 6, while the delta in both was
+        entirely a difference of pins. A column taking two values one step apart has no more interpolable
+        content than a pinned one. This also makes both halves of the guard use one notion of "one step"
+        rather than two.
+
+        With `by_regime`, returns {(dial, regime, column): share} instead of the bed-level maximum, so a
+        row can be stamped with the share earned on **its own** population -- adaptive's divergence 2. The
+        max is right for a bed-level summary and wrong once attached to a specific group's row: a column
+        pinned in `fa` only, and sweeping 40 points in `nat`, was labelled "not a number" on the all-`nat`
+        central row. A marker that fires on well-resolved responsive columns is one readers learn to skip,
+        which is how the old `announce share missing (median used)` line stopped working.
         """
-        out = {}
+        out, per = {}, {}
         for m in self.extra:
+            res = self.extra_resolution.get(m, float("nan"))
+            tol = float(res) if np.isfinite(res) else 1e-9
             share = []
             for d in self.dials.values():
                 for r in REGS:
@@ -336,11 +416,13 @@ class Bed:
                     if not ok.any():
                         continue
                     flat = np.zeros(self.N, bool)
-                    flat[ok] = (V[ok].max(axis=1) - V[ok].min(axis=1)) <= 1e-9
-                    share.append(float(np.average(flat[ok], weights=self.w[ok])))
+                    flat[ok] = (V[ok].max(axis=1) - V[ok].min(axis=1)) <= tol
+                    v = float(np.average(flat[ok], weights=self.w[ok]))
+                    share.append(v)
+                    per[(d.tag, r, m)] = v
             if share:
                 out[m] = max(share)        # the worst dial/regime, not the average (rule 8)
-        return out
+        return per if by_regime else out
 
     def col(self, arm, m):
         return self.T[m][arm + "_calc"].to_numpy()
@@ -656,6 +738,9 @@ class Bed:
         out["burden"] = dict(d_median=nm0 - cm0, d_median_ci=_ci(nm - cm), d_mean=nd0 - cd0, d_mean_ci=_ci(nd - cd),
                              met=bool(nm0 - cm0 > 0))
         out["extra_flat"] = self.extra_flat
+        out["extra_flat_by_regime"] = {f"{t}|{r}|{m}": v
+                                      for (t, r, m), v in self.extra_flat_by_regime.items()}
+        out["tag"] = tag
         return out
 
     def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES, metric="tir"):
@@ -739,6 +824,27 @@ def _res_note(delta, res, flat):
     return f"   <-- BELOW RESOLUTION (one step of this column is {res:.2f}): flat, not zero"
 
 
+def _flat_for(r, m, case=None, regime=None):
+    """The flat share earned on the row's OWN population, not the bed-level maximum.
+
+    Adaptive's divergence 2: `_flat_note` was stamping `max over all dials and regimes` on every row,
+    so a column pinned in `fa` only, and sweeping 40 grid points in `nat`, was labelled "NOT A NUMBER"
+    on the all-`nat` central row. The max is the right bed-level summary and the wrong thing to attach
+    to a group's row -- the marker is earned on one population and printed on another.
+
+    `central` is whole-bed in `nat` and `no entries` is whole-bed in `fa`, so each has exactly one right
+    value. `stress` genuinely spans all three regimes, so it keeps the max over them. Falls back to the
+    bed-level figure when the per-regime map is absent (an older `rows()` payload).
+    """
+    by = r.get("extra_flat_by_regime")
+    tag = r.get("tag")
+    if not by or not tag:
+        return r.get("extra_flat", {}).get(m)
+    regs = [regime] if regime else {"central": ["nat"], "no entries": ["fa"]}.get(case, list(REGS))
+    vals = [by[f"{tag}|{g}|{m}"] for g in regs if f"{tag}|{g}|{m}" in by]
+    return max(vals) if vals else r.get("extra_flat", {}).get(m)
+
+
 def _flat_note(share):
     """How a flat extra is marked where it is printed, rather than in a note someone has to find.
 
@@ -791,17 +897,17 @@ def format_rows(r):
         for m, e in c.get("extra", {}).items():
             s.append(f"      {m:16s} mean {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f}), "
                      f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})"
-                     + _flat_note(r.get("extra_flat", {}).get(m))
+                     + _flat_note(_flat_for(r, m, case=case))
                      + _res_note(e["median"] - e["cur_median"], r.get("extra_resolution", {}).get(m),
-                                 r.get("extra_flat", {}).get(m)))
+                                 _flat_for(r, m, case=case)))
         for name, g in c.get("regimes", {}).items():
             s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
                      f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
             for m, e in g.get("extra", {}).items():
                 s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})"
-                         + _flat_note(r.get("extra_flat", {}).get(m))
+                         + _flat_note(_flat_for(r, m, regime=_REG_OF.get(name, name)))
                          + _res_note(e["mean"] - e["cur_mean"], r.get("extra_resolution", {}).get(m),
-                                     r.get("extra_flat", {}).get(m)))
+                                     _flat_for(r, m, regime=_REG_OF.get(name, name))))
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")

@@ -593,3 +593,145 @@ def test_a_delta_below_its_column_resolution_is_labelled_flat_not_zero():
     assert bed2.extra_flat["truezero"] == 0.0, bed2.extra_flat
     tz = [l for l in O.format_rows(bed2.rows("cand", "goals", n=5)).splitlines() if "truezero" in l]
     assert tz and not any("BELOW RESOLUTION" in l for l in tz), tz
+
+
+def test_dial_inert_finds_a_pinned_donor_without_being_told_the_mechanism():
+    """A dial that stops moving some donors is detectable from identical outcomes alone.
+
+    Loop Adaptive scales by clip(g*m_i, 0.5, 1.6), so at a low g the floor binds and the dial stops
+    existing for the donors it binds for -- 18.07 % of rep_v33's weight at the placed g 0.697. The
+    guard searched there anyway, so a setting can be found partly because the donors who would have
+    objected stopped moving. `dial_inert` catches that from bit-equal outcomes between adjacent dial
+    points, with no mechanism declaring itself.
+
+    Two controls, and the second is the one that keeps it honest. A dial that moves every donor must
+    report ~0, or the detector fires on everything. And a donor pinned at only ONE of two adjacent
+    points is NOT detected -- that is the method's known lower-bound limit (against the real adp arms:
+    expected 6.98 % at g080, reported 4.58 %), so the test pins the limit rather than pretending the
+    figure is exact.
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(31)
+    aliases = [f"a{i:03d}" for i in range(40)]
+    # a0xx < a008 are "floored" at the two lowest dial points: identical TIR at n090 and n095
+    pinned_both = set(aliases[:8])
+    pinned_one = set(aliases[8:12])      # identical at n090 only -- invisible by construction
+    rows = []
+    for a in aliases:
+        base = 60 + 20 * rng.random()
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    xe = x
+                    if arm == "cand" and a in pinned_both:
+                        xe = max(x, 0.95)       # n090 and n095 collapse onto one value
+                    if arm == "cand" and a in pinned_one:
+                        xe = max(x, 0.925)      # only n090 is displaced; n095 stays its own
+                    rows.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (xe - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (xe - 1.0), t54=0.4 + (xe - 1.0), n=8000))
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=aliases),
+                pd.Series(rng.random(len(aliases)), index=aliases), [O.KINDS["n"]("cand"),
+                                                                     O.KINDS["n"]("pure")])
+
+    got = bed.dial_inert("cand")
+    assert abs(got["nat_n090"] - 8 / 40) < 1e-9, got        # the 8 pinned at both points
+    assert abs(got["nat_n095"] - 8 / 40) < 1e-9, got
+    # control 1: the far end of the dial moves everyone
+    assert got["nat_n110"] == 0.0, got
+    # control 2: the 4 pinned at only one point are NOT counted -- the documented lower bound
+    assert got["nat_n090"] < 12 / 40, got
+    # control 3: a dial that moves every donor reports nothing anywhere
+    clean = bed.dial_inert("pure")
+    assert max(clean.values()) == 0.0, clean
+
+
+def _wake_bed(wake):
+    """A bed whose only interesting column is `wake_in_range`, supplied as f(regime, x, arm)."""
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(7)
+    aliases = [f"a{i:03d}" for i in range(30)]
+    rows = []
+    for a in aliases:
+        base = 60 + 20 * rng.random()
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    rows.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0),
+                        n=8000, wake_days=25, wake_in_range=wake(reg, x, arm)))
+    return O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=aliases),
+                 pd.Series(rng.random(len(aliases)), index=aliases),
+                 [O.KINDS["n"]("cand")], extra=("wake_in_range",))
+
+
+def _wake_marks(bed):
+    """Which printed rows carry a flat / below-resolution marker, keyed by case and regime row."""
+    from loopeval_analysis import one_setting as O
+
+    out, cur = {}, None
+    for line in O.format_rows(bed.rows("cand", "goals", n=5)).splitlines():
+        t = line.strip()
+        for c in ("central", "stress", "no entries"):
+            if t.startswith(c):
+                cur = c
+        for g in ("stop", "partial", "full"):
+            if t.startswith(g + " "):
+                cur = g
+        if "wake_in_range" in t:
+            out[cur] = ("FLAT" in t) or ("BELOW RESOLUTION" in t)
+    return out
+
+
+def test_one_grid_point_moving_one_step_does_not_defeat_the_flat_guard():
+    """An exact pinning test is defeated by a single grid point moving a single step (adaptive, D1).
+
+    Two beds differing ONLY in `wake_in_range` at x = 1.05 print the identical line `+0.500`, and the
+    delta in both is entirely a difference of pins -- a column taking two values one step apart has no
+    more interpolable content than a pinned one. Under `max - min <= 1e-9` the first was marked on 6 of
+    6 printed lines and the second on 0 of 6. `flat` is now one step of the column's own denominator.
+    """
+    pinned = _wake_bed(lambda r, x, arm: 80.0 + (0.5 if arm == "cand" else 0.0))
+    jumped = _wake_bed(lambda r, x, arm: 80.0 + (0.5 if arm == "cand" else 0.0)
+                       + (4.0 if abs(x - 1.05) < 1e-9 else 0.0))   # exactly one 25-day step
+    assert pinned.extra_flat["wake_in_range"] == 1.0
+    assert jumped.extra_flat["wake_in_range"] == 1.0, "a one-step jump still defeats the guard"
+    assert _wake_marks(pinned) == _wake_marks(jumped), (_wake_marks(pinned), _wake_marks(jumped))
+    assert all(_wake_marks(jumped).values())
+
+
+def test_the_flat_marker_is_earned_on_the_rows_own_population():
+    """The bed-level max must not be stamped on a group whose column sweeps (adaptive, D2).
+
+    A column pinned in `fa` only, and sweeping 40 points across the dial in `t50` and `nat`, was
+    labelled "NOT A NUMBER" on the all-`nat` central row, where the delta is +6.00 against a 4.00 step.
+    A marker that fires on well-resolved responsive columns is one readers learn to skip.
+
+    Control: a column that sweeps in EVERY regime must be marked nowhere, or the fix has merely moved
+    the over-firing rather than removed it.
+    """
+    from loopeval_analysis import one_setting as O
+
+    bed = _wake_bed(lambda r, x, arm: (80.0 + (0.5 if arm == "cand" else 0.0)) if r == "fa"
+                    else (54.0 + 400 * (x - 1.0) + (6.0 if arm == "cand" else 0.0)))
+    per = bed.extra_flat_by_regime
+    assert per[("cand", "fa", "wake_in_range")] == 1.0
+    assert per[("cand", "nat", "wake_in_range")] == 0.0
+    m = _wake_marks(bed)
+    assert m["no entries"] is True and m["stop"] is True, m     # whole-bed `fa`, and the `fa` row
+    assert m["central"] is False and m["full"] is False, m      # whole-bed `nat`, where it sweeps
+    assert m["stress"] is True, m                               # genuinely spans all three
+
+    clean = _wake_bed(lambda r, x, arm: 54.0 + 400 * (x - 1.0) + (6.0 if arm == "cand" else 0.0))
+    assert not any(_wake_marks(clean).values()), _wake_marks(clean)
