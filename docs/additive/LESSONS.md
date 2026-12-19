@@ -12292,3 +12292,30 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Status of TIDEPOOL-351 after this**: no standing observation and no diagnosis. Four candidate causes were
      eliminated by measurement and the fifth — "designed below-basal rise" — was eliminated as an artifact. The
      1.346× itself needs re-measuring at cohort size before anything is built on it.
+
+864. **At cohort size realized EGP is 0.81x its own basal, not 1.35x — the EGP card's headline was inverted, and
+   there is no excess to explain.** Job 864: 112 people (asserted in the output), same seed0, days, templates and
+   pinned binary as the 4-person arm, so **n was the only difference**.
+
+   | quantity | cohort (n=112) | the card |
+   |---|---|---|
+   | EGP / own `egp_b`, mean | **0.813** (median 0.820, p10 0.718, p90 0.912) | 1.346 |
+   | people with ratio > 1 | **0 of 112** | — |
+   | minutes above own `egp_b` | **22.0%** | 79% |
+   | hour 01 / hour 08 ratio | **0.647 / 0.937** | 1.084 / 1.573 |
+   | minutes above own `1 + se` ceiling | 4.3% | (59 of 112 exceeded, per the card) |
+
+   - **EGP sits BELOW its own basal at every hour and in every person, which is what a closed-loop person should
+     show**, since insulin is above basal whenever the loop is correcting. The premise that started this card — EGP
+     too high, 1.7x its literature band — is inverted. **There is no EGP excess.**
+   - **The reciprocal is 1.246 mean / 1.220 median**, in the neighbourhood of the card's 1.346 but not equal, so a
+     plain inversion of this same arm does not account for it. Candidate, not a finding.
+   - **AND L 863's claim that "correctly paired there is no relationship" is WITHDRAWN: at 112 people the
+     share-below-`ib` correlation is +0.445 Pearson / +0.428 Spearman.** The designed mechanism is real and
+     operating — more time below `ib` does give higher EGP. **That null was n = 4 with no power, and I published it
+     while criticising the card for concluding from four people.** The reversed join remains a real defect, but its
+     conclusion was right for the wrong reason, and my correction of it was wrong for the right one.
+   - **The standing rule this earns: a correction inherits the burden of proof of the claim it replaces.** Four
+     people could not establish the card's relationship and could not refute it either; the asymmetry I assumed —
+     that disproving needs less than proving — is not there. **Withdraw a claim at the n that made it; replace it
+     only at an n that could carry the replacement.**
