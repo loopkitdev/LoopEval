@@ -1073,3 +1073,165 @@ Two further readings worth keeping:
 per replicate, because two overlapping intervals hide a difference this size (every arm above overlaps the
 default heavily, and every paired difference clears zero). And confirm the paired test can return nothing: here
 the intercept differences came back containing zero on the same resamples where the slope differences cleared it.
+
+## 31. A round-trip test that was asserting the wrong class, red for 130 days (2026-12-19)
+
+`swift test` on `origin/main` failed "Live capture fixture round-trip" with 73 issues on its 78 points
+(`Tests/EvalCoreTests/EvalCoreTests.swift`), reported by the algo role, who checked it in a clean detached
+worktree at `origin/main` before attributing it to their own change. It was not a recent regression: the
+fixture is a 2023-06-23 capture from **deployed Loop main**, algorithm class 1, and the test called
+`LoopAlgorithm.generatePrediction` on the package defaults, which became class 2 the moment `useLegacyRCDecay`
+arrived (submodule `c1acfc1`, in main as `6b06cf9c`, 2026-08-10). The test had been asserting that the package
+default reproduces a class-1 recording, which is the one thing `docs/loop-algo-classes.md` says it does not.
+
+The signature named the cause before any code was read. The difference ramped in linearly from index 5 to
+index 12 — eight 5-minute steps, +0.0126 mg/dL each — and then held flat at **0.11937 mg/dL** for every
+remaining point. A fixed increment over a fixed window, then nothing: a decay profile differing in its steps,
+not a behavioral divergence. Loop main decayed the retrospective correction step by step; LoopAlgorithm #33
+replaced that with a continuous `decayEffect`. Passing `useLegacyRCDecay: true` makes all 78 points match.
+
+**The size is the reason this went unnoticed in the replay itself.** 0.119 mg/dL is five times the test's
+0.025 tolerance and far below anything a therapy number would show, so the only instrument that could see it
+was the one that was red. A failing test nobody reads is worse than no test: it was red for 130 days while
+`--legacy-rc-decay` was being relied on per donor across the cohort.
+
+**One-line checks.** Read the *shape* of a numeric mismatch before reading code — a constant offset, a linear
+ramp to a plateau, and a diverging curve have different causes, and only the last one is a behavior change.
+And when a flag is what makes a test pass, add the control that the flag changes the answer: the round-trip now
+has `liveCaptureFixtureIsAClassOneCapture` beside it, which fails if the default ever stops differing, since
+otherwise a `useLegacyRCDecay` silently swallowed by a default argument leaves the round-trip passing while
+emulating nothing. The control pins the size too (0.119 ± 0.01), so a second divergence joining this one cannot
+hide inside a test that only asks whether the arms agree.
+
+**Also worth knowing when reading this suite's output:** `swift test` prints "Executed 0 tests, with 0 failures"
+from the XCTest half and the real result from swift-testing several lines later, so a tail of the wrong line
+reads as a clean pass on a red suite (algo's observation, confirmed here — the line is still printed above the
+59-test pass).
+
+## 32. A body named in the command, absent from the run, invisible in the output (2026-12-19)
+
+`--low-response` has carried "Only with --candidate-counterfactual" in its help since the option existed,
+and nothing enforced it. `triggerBody` is `lowResponseMode == "trigger" && icebody`, and `icebody` requires
+`--candidate-counterfactual`, so `--low-response trigger` without it was **accepted in silence**: no body line
+printed, `bodyLowResponse` reported `static`, `resolvedScaleCap` and `resolvedGE` collapsed to 0, and the run
+replayed the field's own glucose. A run whose command names a body and whose output says nothing about it.
+
+Found from the other end by the algo role, who built a control arm by stripping every `--candidate-*` option
+from a full command and lost `--candidate-counterfactual` with them — both arms then replayed the field's own
+glucose and were bitwise equal however the pins differed, reporting `0 differing samples, max |dBG| 0.000e+00`.
+**The `--candidate-*` prefix contains options that select the mode, not just the mechanism**, so any
+"strip the candidate flags to get a baseline" construction can turn a simulation into a field replay. Their
+mirror of this is the same defect: they lost the mode flag and kept the mechanism flags; this path keeps the
+mode flag and loses the body.
+
+Fixed on the `--no-apply-overrides` precedent of three days earlier — *a flag that runs and goes nowhere is
+worse than no flag*. `lowResponseMode` is now `String?`, so an explicit `--low-response trigger|curve` with no
+body to attach to refuses and names which of the three reasons applies; `static` stays accepted everywhere,
+being the no-body case, and omitting the flag is unchanged.
+
+**One-line checks.** For the stripping shape: `grep -c -- "--candidate-counterfactual" jobs/<file>.tsv` against
+the row count. For the inert-flag shape, the control that the mode actually bound: a closed-loop arm cannot be
+indifferent to 15 % more insulin, so needs ×1.00 against ×1.15 on the same donor and pin must differ — algo's
+rebuilt gate got `0 differing samples out of 6,631` and that zero is what exposed the first gate as worthless.
+
+**And the design rule, which is the transferable half.** For a pin comparison no baseline arm is needed at all:
+change only the pin and leave the command alone. A hand-built arm is a second thing that can be wrong, and
+where the unmodified command *is* the control, constructing one is strictly worse. Same rule the ΔTIR
+withdrawal taught from the statistics end (lesson 29): the constructed comparator carried the error.
+
+## 33. Trace JSON key order is not deterministic, so `cmp` is not an identity check (2026-12-19)
+
+Two runs of the same binary on the same donor and window, one passing `--low-response trigger` and one taking
+the byte-identical default, gave `cmp: differ: char 6, line 2`. Parsed, they have the same keys and **zero
+differing keys**: `intervalStart` leads one file and `provenanceWarnings` the other. The serializer does not
+order keys deterministically.
+
+So a `cmp` or `md5` gate over `--trace-out` files reports DIFFER on runs that agree, which sends you hunting a
+difference that does not exist — the expensive direction of this failure, since the cheap one (a gate that
+cannot fail) at least announces itself eventually. Compare parsed keys, or compare the scored CSV.
+`docs/agents/verification.md` does not currently tell anyone to byte-compare traces, so there is nothing to
+correct there; this is a note for whoever next reaches for the obvious comparison.
+
+## 34. A guard stricter than the engine it guards, and the 55 % of a bed it refused (2026-12-19)
+
+`40b4e999`'s refusal — per-local-hour multipliers need the donor's clock, never the host's — was right in
+principle and **stricter in practice than the rest of the file it lives in**. `lowResponseUtcOffset`, twenty
+lines below it in `SimulateCommand.swift`, resolves `utcOffsetTimeline` first, then `--local-timezone`, then
+`scheduleTimeZoneIdentifier`; `donorScheduleTimeZone` read only the identifier. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
+**765 of 1,860 replays failed, 85 of 155 rep_v33 donors, 55 % of the bed.** Census here confirms it exactly —
+72 identifier, 45 constant offset, 42 varying, 159 total.
+
+Every bddp donor carries the identifier and so do 206 of 206 ice_v33, which is why the pool that found this is
+the one that has neither. **A resolver checked against the pool it was written on is checked against the pool
+least able to fail it.** The 206-of-206 count was true and was not evidence about rep_v33.
+
+Fixed for the constant case, which is exact rather than a guess: `offsetMinutes` is a real UTC offset, not a
+zone, so a single recorded value needs no DST rules and `TimeZone(secondsFromGMT:)` is right. 72 → 117 of 159
+usable. The 42 whose offset moves still refuse, now naming the move, because there no single zone is correct
+and returning the first would misplace part of the record by one or two hours *while looking resolved* — the
+same silent-wrongness the refusal exists to prevent. Per-interval offsets are TIDEPOOL-358.
+
+**The check that could have failed, and nearly didn't.** The first donor tried (t42, recorded −300) ran, which
+proved nothing: it was April, workmac was −300 too, so the recorded offset and the host fallback were the same
+number. The decisive donor was t11 at **−240 against a host at −360**: its automatic resolution is bit-equal to
+an explicit `--local-timezone GMT-0400` (zero differing keys) and differs from `GMT-0500` in three
+(`counter`, `predictions`, `delivery`). **A clock test on a donor whose zone matches the host's is not a test.**
+
+**And the reading of `utcOffsetSource: "cbg"` that this corrects.** It names where the field was read, not that
+it was modelled: `_offset_timeline` takes the Tidepool `timezoneOffset` **recorded on the CGM rows** (set by the
+uploader) and keeps each UTC day's modal value, consecutive equal days merged. It is recorded data at day
+granularity, not an inference from glucose. The "about half the donors 1-2 h off" figure belongs to v34's
+*inferred zones*, a different field by a different method. The real caveat for an hour-of-day candidate is the
+day-granularity change-point: a move is attributed to a whole UTC day by its mode, so the transition itself can
+sit up to a day from where the hours actually changed.
+
+**Correction to this lesson as first published, the same day.** It cited the clock rule as "the engine's own
+rule (AGENTS.md, `f3231a65`)". **Neither citation holds.** AGENTS.md does not state the rule — it contains
+neither field name. And `f3231a65` is on `frontier/slowrc-tod`, **not an ancestor of main**, so a reader of
+main cannot `git show` it; the time-of-day gate and `todOffsetTimeline` it refers to have never landed here.
+Both came to me second-hand in a teammate's message and I repeated them in a code comment and in this lesson
+without checking either, while fixing a bug whose own cause was a resolver checked against the pool least able
+to fail it. **Rule 6: evidence FOR your own construction waits for someone else to re-derive it — and a
+citation handed to you is not a re-derivation, it is the same claim with another name on it.** The checks cost
+one command each: `grep -c` in AGENTS.md returns 0, and `git merge-base --is-ancestor f3231a65 origin/main`
+returns non-zero. The rule on this branch is `lowResponseUtcOffset`, in the same file, which is checkable by
+reading it.
+
+## 35. The pump's schedule zone is not the person's clock, and preferring it hid the travellers (2026-12-19)
+
+Two hours after publishing lesson 34's fix, algo found the same inversion in `overnight.py` and it sent me back
+to my own: `donorScheduleTimeZone` preferred `scheduleTimeZoneIdentifier` and fell back to the recorded
+`utcOffsetTimeline`. **That order is backwards for anything that asks what hour it was for the person.**
+
+- `utcOffsetTimeline` is **where the person was**, per UTC day, from the offset the uploader recorded.
+- `scheduleTimeZoneIdentifier` is **the zone the pump's schedules are anchored to** — where it was set up.
+
+A traveller leaves the second behind. Measured on the donors carrying both: **34 of 72 rep_v33 and 79 of 206
+ice_v35 disagree**, up to 840 minutes; bddp03 reads `Europe/London` against a recorded −480, schedule in
+London, uploading from the Pacific. Where the recorded offset is **constant the two agree in every donor of
+both pools**, so the entire disagreement is the movers. (algo's broad bed: 514 of 1,275 disagree.)
+
+**The defect was not the preference, it was what the preference bypassed.** The identifier short-circuited the
+varying-offset refusal added the same morning, so a donor who travelled ran **silently** on the hours of the
+country their pump was set up in, while a donor with *less* information — a timeline and no identifier — was
+refused. The stricter case was the one that knew less. 34 of 155 rep_v33 and **79 of 206 ice_v35** donors sat
+in that silent class, and ice_v35 is the pool I had called safe three commits earlier on the grounds that 206
+of 206 carry the identifier. They do. For 79 of them it is not where the person was. **"They all carry the
+field" is not "the field answers the question."**
+
+Fixed by splitting the two meanings: `donorLocalClock` (recorded offset first, identifier only when there is no
+timeline, nil when the offset moves) for the hourly flags, `donorScheduleTimeZone` kept for anchoring a
+schedule. The refusal now also tells a donor with an identifier that it exists, that it was used until today,
+and what hours it would have read.
+
+**It shrinks the usable bed and that is the honest direction:** the hourly flags ran on 117 rep_v33 and 206
+ice_v35 donors, now 83 and 127. The difference is runs that were reading hours in the wrong country.
+TIDEPOOL-358's per-interval offsets restore all of them properly rather than by preference.
+
+**One-line checks.** Two fields that both look like a clock are two quantities until something shows they
+agree: compare them per donor and report the disagreeing share, not one example. And the shape of the damage,
+which is algo's and is the part that nearly let them stop: re-scoring their night block both ways moved the
+weighted headline by **+0.08 night TIR** — nothing — while **0.98 % of samples changed, 12.8 % of donors had
+any change and 3.3 % had more than a tenth of their samples reclassified.** A weighted headline that does not
+move is evidence that the people it is wrong for are **few**, not that the measurement is right, and those few
+are exactly who a per-person cut is about.
