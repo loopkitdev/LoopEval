@@ -6910,6 +6910,54 @@ lows on people who are already running B?** Reported per person, never pooled.
 
 ---
 
+## E95 · The guard binds everywhere at once, so no TIR is available from where the dial is placed
+Asked because E94 found the no-entry case's low side *improves* (below-70 accounts for **−11.4 %** of its
+TIR loss), which suggested the no-entry case carries unspent low-side room that the one setting never
+spends. If the dial were held back by the disruption scenarios, a candidate that fixed disruption lows
+would release TIR for everyone — a different target from meal handling, and a cheaper one.
+**It is not. The hypothesis is wrong and the measurement kills it.** Broad bed, 1,028 weighted donors,
+announce coverage 97.4 %, `cost.py` / `binding.py` in `runs/2026-12-19-overnight`.
+- **Every guard group wants almost the same setting.** Each group's own placement, from `binding()`:
+
+  | group | `std` (gr2 + standard RC) | `st2` |
+  |---|---|---|
+  | stress full | **1.0143** (binds) | **0.9926** (binds) |
+  | central | 1.0172 | 0.9930 |
+  | stress stop | 1.0179 | 0.9933 |
+  | no entries | 1.0229 | 0.9938 |
+  | stress partial | 1.0246 | 0.9975 |
+
+  The whole spread is **0.010 on `std` and 0.005 on `st2`**. Releasing the guard to central + no-entry
+  only — removing the disruption scenarios entirely — moves the dial **+0.0029** and **+0.0004**.
+- **In TIR that is worth +0.07 and +0.01 points.** `std` central 67.905 → 67.977, no entries 59.185 →
+  59.259; `st2` central 66.508 → 66.520, no entries 57.506 → 57.518. At the relaxed setting `stress full`
+  is the group that violates (2.978 against current Loop's 2.962), so the relaxed point is a real guard
+  breach and not a free lunch. **Two arms, two different answers (+0.072 and +0.011), so the figure is
+  not the dial's own slope showing up twice.**
+- **Why: the low-side budget is saturated in every group simultaneously.** At the published placement
+  `std`'s central t<70 is 2.467 against current Loop's 2.480 and its no-entry t<70 is 1.420 against 1.441
+  — at the bar, in both cases, at once. The guard is not a constraint located in one group that another
+  group has slack behind; it is one budget that every group spends to the same depth.
+- **CONSEQUENCE, and it is the part that matters for every candidate.** No TIR is available from *where*
+  the dial is placed — not by solving disruption lows, not by spending no-entry safety. A candidate can
+  only gain by moving the TIR/t<70 trade-off itself, which is lift, which is what this role's method has
+  always said. **"Fix the binding group and the dial frees up" is now measured and false**, and it was
+  worth measuring because it is the natural reading of E94 and of every "the stop share binds" sentence
+  in this ledger.
+- **A BINDING SHARE IS NOT A CONSTRAINT RANKING — read every such sentence in this ledger again.** The
+  resample binding shares for `std` are `stress full` 72 %, `stress stop` 25 %, `stress partial` 3 %,
+  central 0 %, no entries 0 %, which reads as "the disruption groups set the setting and the central case
+  has nothing to do with it". But the groups' own placements differ by 0.003, so **72 % is the rate at
+  which one group wins a near-tie**, not evidence that it is the binding constraint in any useful sense.
+  A group binding 0 % of the time can sit 0.003 away from the winner. Statements of the form "the stop
+  share's lows set the placement" (C61, C64) are true about which group wins and say nothing about how
+  much the setting would move without it — which is the quantity anyone reading them wants.
+- **Method note.** The first run of this measurement was handed rep_v33's announce file against the broad
+  bed: coverage **0.0 %**, which partitions the bed by alias sort order and printed a clean table naming
+  a *different* group (`stress partial`, 72 %) with plausible group sizes. `one_setting` now raises above
+  10 % missing. The two runs agreeing on the *shape* of the output and disagreeing on every value is what
+  the check is for.
+
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
 Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
 `analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
