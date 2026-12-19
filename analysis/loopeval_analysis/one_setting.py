@@ -983,12 +983,22 @@ class Bed:
         med = wmed(va, self.w) - wmed(vb, self.w)
         avg = float(np.average(va, weights=self.w) - np.average(vb, weights=self.w))
         rng = np.random.default_rng(0)
-        gaps, mgaps, edge = [], [], 0
+        gaps, mgaps, edge, offgrid, unplaced = [], [], 0, 0, 0
         for _ in range(n):
             i = rng.integers(0, self.N, self.N)
             xai = self.place(a, bind, idx=i)
             if not np.isfinite(xai):
+                # The guard admits NO setting for `a` on this resample: the arm is rejected, not
+                # merely off-grid. Silently skipping it narrowed the interval to the resamples where
+                # the arm survived and reported nothing about the rest (review, 2026-12-19).
+                unplaced += 1
                 continue
+            # A's placement is `place`'s and is tested for grid membership at the POINT estimate only
+            # (`inA`). The resampled placements were never tested, the way `resamples_at_edge` tests
+            # `match_x`'s -- and for C56 a MAJORITY of them fell below `sBN`'s replayed floor while the
+            # point placement sat 0.0043 above it, so the entry could say nothing was extrapolated and
+            # be wrong about 166 of 300 resamples. Same two lines as `edge`.
+            offgrid += self.dials[a].placement(reg, xai) != "inside"
             ti = float(np.average(self.value(a, reg, on, xai)[i], weights=self.w[i]))
             xbi, sti = self.match_x(b, reg, ti, idx=i, on=on)
             edge += sti != "inside"
@@ -1004,7 +1014,8 @@ class Bed:
                     gap_hi=round(float(np.nanpercentile(gm, 97.5)), 3) if len(gm) else float("nan"),
                     gap_mean_lo=round(float(np.nanpercentile(g, 2.5)), 3) if len(g) else float("nan"),
                     gap_mean_hi=round(float(np.nanpercentile(g, 97.5)), 3) if len(g) else float("nan"),
-                    status=st, resamples_at_edge=int(edge),
+                    status=st, resamples_at_edge=int(edge), resamples_off_grid=int(offgrid),
+                    resamples_unplaced=int(unplaced), resamples_used=int(len(gaps)),
                     # WHETHER EACH SIDE IS READ INSIDE ITS OWN REPLAYED GRID. `match_x` bisects between
                     # the regime's end points, so xB is inside by construction; xA is `place`'s and can
                     # land outside, which is how E99 published an extrapolated Loop Adaptive figure. A
@@ -1022,7 +1033,15 @@ class Bed:
                     t70_med_A=round(float(wmed(self.value(a, reg, "t70", xa), self.w)), 4),
                     t70_med_B=round(float(wmed(self.value(b, reg, "t70", xb), self.w)), 4),
                     above_current=self._above_current(a, b, reg, xa, xb, on),
-                    flags=(self._low_side_flags(a, b, reg, xa, xb, avg, on)
+                    flags=([f"`{a}`'s placement fell OFF its replayed {reg} grid in {offgrid} of "
+                            f"{len(gaps)} resamples ({100*offgrid/max(len(gaps),1):.0f} %), while the "
+                            f"point placement is {self.dials[a].placement(reg, xa)} -- the interval is "
+                            f"read partly off the dial even though the headline is not"]
+                           if offgrid else [])
+                          + ([f"the guard admitted NO setting for `{a}` in {unplaced} of {n} resamples; "
+                              f"the interval is conditioned on the {len(gaps)} where it did, which "
+                              f"narrows it and says nothing about the rest"] if unplaced else [])
+                          + (self._low_side_flags(a, b, reg, xa, xb, avg, on)
                            + [f"`{t}`: the full-bed weighted-mean {on} that `match_x` bisects is not "
                               f"strictly rising in {reg} ({why}) -- the matched setting is ONE root of "
                               f"several and this gap is not well defined"

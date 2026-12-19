@@ -4102,13 +4102,61 @@ overlay, Current goal items 4 and 5).
   published.** Both arms rebuilt in one run with `--candidate-slow-rc-recompute-min 5` and the IRC
   clock gate dropped (E92), so the comparison is like-for-like in both respects that changed since
   job 733.
-  - **Placement-to-placement, the published reading collapses.** `sBN − B` in the stress mix is
-    **+0.15 [−0.05, +0.40]** mean TIR and **−0.17 [−0.97, +1.20]** median, against the published
-    +0.66 mean and +2.56 [+0.19, +4.09] median. Neither interval excludes zero.
+  - **AMENDED 2026-12-19 after review re-derived it: the result to lead on is the unmatched pair, and
+    the matched figure is the corroboration.** Review's recommendation, which I accept — I had published
+    it the other way round and told them in advance I thought that might be wrong. Unmatched, each arm at
+    its own one setting, **own entries, measured-announce bed (143 donors)**, all three columns:
+
+    | column | mean gap | reading |
+    |---|---|---|
+    | TIR | +0.060 [−0.290, +0.290] | not distinguishable from zero |
+    | **t<70** | **−0.120 [−0.220, −0.060]** | lower, interval excludes zero |
+    | **t<54** | **−0.020 [−0.040, −0.000]** | lower, interval excludes zero (review: −0.017 [−0.037, −0.004]) |
+
+    **Two low-side columns moving the right way at no cost in range**, read at two on-grid point
+    placements on the full sample, needing no per-resample placement search — so the claim does not rest
+    on the instrument that was wrong twice on 2026-12-19. Its logic is self-contained: both axes the
+    right way is something no dial setting can produce.
+  - **Label correction.** The row previously given here as "+0.15 [−0.05, +0.40] mean TIR in the stress
+    mix" is the **full bed** (155 donors). On the measured-announce bed the same stress-mix figure is
+    **+0.140 [−0.220, +0.360]**, and the own-entries figure is the +0.060 above. The three differ by
+    population and case, not by method; the entry did not say which bed, and I described it to review as
+    "own entries", which it is not. Against the published +0.66 mean and +2.56 [+0.19, +4.09] median,
+    every one of them fails to exclude zero.
   - **But `sBN` is placed at a LOWER low side than `B`**, by −0.12 [−0.18, −0.05] t<70 — the opposite
     sign to C61's. It is spending the mechanism on lows, not on range, so a same-placement reading
     understates it by construction. **TIR up and t<70 down at once is something no dial setting can
     do**, which is the first sign that this one is not a dial in disguise.
+  - **Review re-derived the matched figure without importing `one_setting`** (`runs/2026-12-19-review-c56/`,
+    their `own.py`): they parsed the stats JSONs and wrote the regime partition, guard, placement search,
+    matching and bootstrap from the documented rules. Placements `B` 0.9541 / `sBN` 0.9043 against my
+    0.955 / 0.904; own-entries matched TIR **+0.865 [+0.579, +1.205]** against my +0.873 [+0.527, +1.185];
+    half +0.514 against +0.521; none +0.437 against +0.454. *So the size is second-party and does not come
+    through my code path.* Their controls: the regime partition reproduces the bed's exactly (56/31/56,
+    weight .284/.196/.520) and every per-donor grid asserted finite.
+  - **But a majority of the resampled placements are off the replayed dial, and the entry could not have
+    said so.** `sBN`'s point placement sits **0.0043 above the bottom of its replayed dial**, so `inA`
+    reads "inside" — while the resampled placements wander below it: review counts **166 of 300**, and the
+    counter I added on their description counts **153 of 300 (51 %)** on my bed construction. Under a
+    clamping convention the same resamples are refusals, not extrapolations: `sBN` admissible at no
+    setting at all, rejected on `stress partial` (73), `no entries` (42) or both (33). `B` places in
+    300 of 300. **It does not change the answer** — clamped +0.845 [+0.579, +1.205] on 134 survivors
+    against extrapolated +0.873 on 300, same direction and size, at most 0.6 of one replayed segment —
+    **but the headline being on-grid never implied the interval was**, and `matched` now returns
+    `resamples_off_grid`, `resamples_unplaced` and `resamples_used` and flags a majority. This is item 1
+    and item 3 of my own list turning out to be one thing: `sBN` binds on the 31-donor `stress partial`
+    group and `B` does not, so A's read point is anchored on the most resample-fragile group in the bed.
+  - **The class-1/class-2 crossing (E101) does not reach this comparison, measured not read.** Review
+    confirmed neither arm carries any of the three class-1 emulation flags in either spelling — all 0 of
+    2,325 per arm — and the arms differ by exactly `--candidate-slow-rc-needs`. One line to add rather
+    than subtract: the guard's bar is `pure`, which **is** class 1. It is shared by both arms so it
+    cancels in the difference, but it sets both placements, so the operating point the whole comparison
+    is read at is fixed by a class-1 reference against class-2 arms.
+  - **C56 is not contaminated the way E100 was.** At the matched point `sBN`'s mean t<54 is above `B`'s
+    in all three regimes by just +0.002 / +0.003 / +0.008 — an order of magnitude under Loop Adaptive's
+    +0.054 to +0.072 — and `sBN` sits *below* current Loop's median t<54 with own entries (0.118 against
+    0.129) and half (0.091 against 0.106), above it only with no entries (0.071 against 0.053), where the
+    absolute-reference flag fires and nowhere else.
   - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`:
 
     | regime | matched t<70 (mean) | **TIR mean gap** | TIR median gap | night TIR mean gap | mean glucose mean gap |

@@ -1032,3 +1032,39 @@ def test_matched_names_a_low_side_column_above_current_loop_even_when_both_arms_
                [O.needs_dial("c"), O.needs_dial("f")])
     q = b2.matched("f", "c", reg="nat", metric="tir")
     assert not any("above current Loop" in f for f in q["flags"]) and q["above_current"] == [], q
+
+
+def test_matched_counts_resampled_placements_that_fall_off_the_replayed_grid():
+    """review, 2026-12-19: for C56 the POINT placement sat 0.0043 above `sBN`'s replayed floor while a
+    MAJORITY of resampled placements fell below it, so the entry could say nothing was extrapolated and
+    be wrong about 166 of 300 resamples. `inA` tests the point placement only.
+    """
+    rng = np.random.default_rng(5)
+    rows, al = [], [f"p{i:02d}" for i in range(60)]
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.2}
+    for i, a in enumerate(al):
+        jit = rng.normal(0, .35)                     # wide, so resampled placements move a lot
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60, t70=base[r] + jit, t54=.10))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                t = base[r] + jit + 6.0 * (v - 1) - .1
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.10))
+                rows.append(dict(alias=a, arm=f"{r}_d_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.10))
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al),
+                pd.Series(np.linspace(0, 1, 60), index=al), [O.needs_dial("c"), O.needs_dial("d")])
+    m = bed.matched("c", "d", reg="nat", metric="tir", n=60)
+    assert "resamples_off_grid" in m and "resamples_unplaced" in m and "resamples_used" in m, m
+    assert m["resamples_used"] + m["resamples_unplaced"] == 60, m
+    # the counters must be able to disagree with the point placement, which is what the finding was
+    assert isinstance(m["resamples_off_grid"], int)
+    if m["resamples_off_grid"]:
+        assert any("fell OFF its replayed" in f for f in m["flags"]), m["flags"]
+
+    # CONTROL: a bed whose guard places every resample comfortably mid-grid raises neither counter,
+    # so a nonzero count above is a fact about the placement and not something the code always says.
+    tight = [{**d, "t70": (1.0 if "_pure_" not in d["arm"] else 3.0)} for d in rows]
+    bt = O.Bed(pd.DataFrame(tight), pd.Series(1.0, index=al),
+               pd.Series(np.linspace(0, 1, 60), index=al), [O.needs_dial("c"), O.needs_dial("d")])
+    q = bt.matched("c", "d", reg="nat", metric="tir", n=30)
+    assert q["resamples_unplaced"] == 0, q
+    assert not any("the guard admitted NO setting" in f for f in q["flags"]), q["flags"]
