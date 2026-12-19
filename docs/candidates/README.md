@@ -7111,6 +7111,18 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   barely moves in the no-entry case for any arm (0.427–0.431 against 0.430) because there is very little
   low-side risk left to remove there — consistent with E94, where below-70 accounts for −11.4 % of the
   no-entry TIR loss.
+- **The announce guard built this morning fires on this entry's own needs-rule row, and the entry has to
+  say which half of the row it affects.** On rep_v33, **2 donors (0.95 % of weight) have no announce
+  share**, and the fill decides the binding group for `nrB`: with all 145 donors it is **`no entries` at
+  −0.0541**, and on measured-only donors it is **`stress partial` at −0.0564**. So the *attribution* —
+  which guard group holds this arm back — rests on two guessed values and should not be quoted. **The
+  headline does not: at the two settings the central weighted median is 69.60 vs 69.51, no entries 63.06
+  vs 63.01, central t<70 1.326 vs 1.325, night TIR 82.94 vs 82.87.** A dial difference of 0.0023 moves the
+  result by ≤ 0.09 TIR. The guard is right to fire — it is deliberately about the binding and not the
+  outcome, because a binding group is what a reader builds a next experiment on — but a reader told only
+  "the guard fired" would assume the number was in doubt, and it is not. **What is withdrawn is "the
+  binding group for the needs rule is `no entries`", which this entry states; what stands is every TIR
+  figure in its row.**
 - **Wake-up-in-range: NOT A NUMBER on this bed, and that is the answer to the question.** `wake_in_range`
   is **flat across the dial for 74.7 % of rep_v33's weight** and `wake_below70` for **99.5 %** (E90's flat
   marker, now in `one_setting`). *(Both figures revised up from 71 % and 98 % when "does not move" was
