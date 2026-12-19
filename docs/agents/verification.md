@@ -813,6 +813,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       paired with nothing, because it is not a count of events at all. Note the estimands: that per-replay mean
       is unweighted and pools three regimes and five needs settings with no placement, so it is not the cohort
       figure and must not be read against it.
+    - **"Small" is a comparative claim, so a magnitude needs a reference magnitude measured on the same arms**
+      (algo, 2026-12-19). Percentiles fix the frequency-versus-size error but leave the size unscaled: a median
+      of 0.054 mg/dL is small only against something. Running a **known-size intervention on the same donors**
+      supplies the yardstick — a needs-dial change of ×1.15 moves the median |ΔBG| about **ninety times** as
+      much (4.900 against 0.053) and passes 5 mg/dL on 49.1 % of all samples against the clamp's 0.1 %. This is
+      rule 3's positive control used for calibration rather than for detection: not "could the method have
+      returned something else" but "how large is something else". Two independent populations agreed on the
+      clamp (2,325 replays: 19.42 % differing, median 0.054; 8 donors: 20.09 %, median 0.053) — and the second
+      was launched before the first was reported, which is the one thing in this instance that satisfied rule 6
+      by construction rather than by apology.
     - **625 of 1,563 binding replays moved TIR by exactly zero** — the trace moved and no sample crossed a
       threshold. That is the sharpest available statement of why a trace delta and an outcome delta do not
       convert, and it is a measurement rather than an argument.
