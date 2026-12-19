@@ -7117,9 +7117,20 @@ target has nothing left to cut. So the lever is the evening decision.
     modal zone, which would overwrite a known value rather than approximate a noisy one. Every arm is
     averaged over the same donors per regime — `Bk` has no hourly flag and ran on all 155, so pooling
     each arm over whatever it had would have compared 155 donors against 70.
-  - **Not checked, and owed if this is ever revisited:** whether the 42 excluded donors are a biased
-    subset on the quantity measured. They are travellers and people who moved, who are not a random
-    slice of anything.
+  - **Clock robustness (checked after simulator's `f690799e`, which narrowed the eligible bed).** The
+    hourly resolver preferred `scheduleTimeZoneIdentifier`, so a donor who had moved ran on the hours of
+    the country their pump was set up in: of the pilot's 155, **81 are certainly right** (a constant
+    recorded offset, where the two fields agree in every donor of both pools, or an identifier matching
+    the recorded offset at every timeline start) and **74 are not**, 12 of them more than 3 h out, worst
+    780 min. A mover's *two* windows shift together, so the `eV90`-vs-`eN90` contrast survives a small
+    shift — but not the description "the evening". **Re-scored on the 81: the verdict is unchanged.**
+    Whole-window t<70 `eV90 − eN90` −0.0118 [−0.0418, +0.0139], still spanning zero; TIR −0.1145
+    [−0.2687, +0.0491] no entries (−0.1773 and −0.1897, clear of zero, with half and own entries);
+    overnight t<70 −0.0801 [−0.1289, −0.0281], so the relocation effect is slightly *stronger* on the
+    correctly-clocked donors. Nothing about the rejection rests on the mis-clocked 74.
+  - **Not checked, and owed if this is ever revisited:** whether the 42 donors excluded for a moving
+    offset are a biased subset on the quantity measured. They are travellers and people who moved, who
+    are not a random slice of anything.
 - **Status: rejected (2026-12-19). Joins C12 and C53** — the third per-hour insulin-needs candidate to
   fail, and the first to fail against a control that isolates the hours from the pull-back.
 
