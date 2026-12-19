@@ -1541,7 +1541,16 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       how to read a count is not a check on whether the count is right.
     - **So the standing practice: keep a donor whose membership is already established, and assert it comes back.**
       p03 has been the known dual-wearer since 2026-08-27 and an `assert "p03" in real` would have failed on the
-      first run. Cheap, and it is the only thing in this episode that could have fired.
+      first run. Cheap, and it is the only thing in this episode that could have fired. It is in the script now,
+      asserted **before** the table is written so a failing run leaves nothing to be picked up, and it prints a
+      warning rather than passing silently when the known donor is absent from the alias maps.
+    - **And making that new check fail on purpose immediately caught my own version of the same error.** Pointing
+      `KNOWN_DUAL` at a confirmed re-upload returned exit code 1, which I nearly recorded as the control passing —
+      but the expected message was missing, and the real cause was `ModuleNotFoundError: No module named 'style'`,
+      because I had written the test variant to `/tmp` so `Path(__file__).parent` no longer found the package.
+      **A crash and a fired check are the same exit code.** Re-run in place it prints the real message and the
+      offending row. Assert on the *message*, not the status, and the rule from [[lesson 25]] holds exactly as
+      written: make a new check fail on purpose once, and read what it says when it does.
     - **The corrected screen, 186 donors over 2026-04-01 → 10-07**: 45 candidates with ≥5 concurrent-stream days,
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
       export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
