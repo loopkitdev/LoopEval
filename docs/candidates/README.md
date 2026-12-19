@@ -7107,6 +7107,34 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   off). So a hand-built grid would have replayed the wrong arm for 7 % of the bed, and the only reason
   that is not in this table is the test. **The three settings have been handed to `loopeval-adaptive`,
   whose generator produced the real lines.**
+- **WHICH WEIGHTED MEDIAN — the convention is worth more than the remaining gap (project, same day).**
+  `one_setting.wmed` is a true order statistic: *the lowest value whose cumulative weight reaches half*,
+  no interpolation. A hand-rolled weighted median that interpolates the 50 % crossing gives, on this bed,
+  central **68.110** against the library's **68.513** and no entries **61.460** against **61.656** — a
+  **0.403** difference centrally, while the best clean arm is **0.39 short of 70**. **So which weighted
+  median is used decides whether the needs rule clears the central target, independently of anything the
+  algorithm does.** Every number in this entry and in E96 is the library's step definition, which is what
+  every published row uses; `docs/GOALS.md` states "weighted median TIR > 70 %" without naming the
+  convention, and project is fixing that in GOALS. The tell was that the **means agreed to the digit
+  while the medians differed by 0.40** — a disagreement that cannot be the data.
+- **Loop Adaptive's `g` is a multiplier only inside a CLIP, and at this placement part of the bed is
+  inert (adaptive, same day; lower bound measured here).** The generator computes
+  `sc = clip(g · m_i, 0.5, 1.6)` with `m_i = exp(0.2·z(pre TIR) − 0.2·z(pre t<70))` from the person's
+  pre-window CGM, and `tdd`/`basal_uh` are scaled by `sc`. **Near the low end only the floor binds**, so a
+  falling `g` progressively stops moving people — which both explains the known-answer failure above (a
+  donor clipped at two settings is bit-identical; one clipped at one end scales by a different factor) and
+  is a second, separate objection to the g 0.697 row. From the replayed grid, `tdd(g080)/tdd(g100)` is
+  0.800 when neither end clips, `0.5/m` when only g080 clips (so `m` is recoverable), and 1.000 when both
+  do. On rep_v33: **3 donors (1.97 % of weight) clip at both, 9 donors (5.66 %) at g080 only — a lower
+  bound of 7.63 % of weight already inert at g 0.697**. The recovered `m` for that group runs
+  **0.506–0.619**: low `m` means low pre-window TIR and high pre-window t<70, so **the donors the dial
+  stops moving are the ones in worse control** — the people the arm is meant to help. For the remaining
+  92.37 % the grid cannot identify `m` at all (every `m` above 0.625 gives the same ratio 0.800), and those
+  with `m` in (0.625, 0.717] also clip at 0.697 while being invisible here, so the true share is higher
+  than 7.63 % by an amount only `m_i` can settle. Adaptive measures ~16 % on their own 163-donor bed.
+  **"Extrapolated" and "inert for part of the bed" are different objections and the row needs both**: the
+  guard searched a region where a growing share of the bed cannot respond, so a setting can be found at
+  0.697 partly because the donors who would have objected had stopped moving.
 - **Announce miscoverage on these beds, now that it is measured (and it is small, but not zero where it
   matters).** By **weight** rather than donor count — which is the right unit, since the stress cut is on
   cumulative weight — rep_v33 is missing **0.95 %** and the broad bed **0.19 %**, far below the 3.9 % and
