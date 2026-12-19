@@ -12364,3 +12364,30 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      rather than assuming it** — paired donors came out 2.2x closer on eight body parameters than random pairs.
    - Note for anyone repeating this: `truth.bg` is a 1-minute grid, so a 5-minute cadence gate excludes all of it.
      The comparison owed is CGM-to-CGM anyway (L 860).
+
+866. **The dispersion-gain test on our own path is INCONCLUSIVE because the knob only partly arrived — and the
+   reason relocates the target: most body-parameter spread is drawn from PER-PERSON PRIORS, not inherited from the
+   donor template.** Job 866 built the input dial as the templates CSV itself (92 numeric columns, each person's
+   deviation from the column mean scaled; `jitter` is not forwarded by `cohort.py`), verified the CSV's spread at
+   x0.500 / x1.000 before any sim ran, and held donors fixed with `tmpl_cycle`.
+
+   - **Output looked like a clean null**: between-person SD of overnight velocity 7.226 at x0.5 against 6.949 at
+     x1.0, ratio **1.040**, implied exponent **−0.056** — no response at all to halving the template spread.
+   - **But the did-the-knob-arrive check refuses it.** Between-person SD of the resulting BODIES, x0.5 against x1.0:
+     `gb` **0.541** (arrived), `bw` 0.782, `si_d` 0.781, `ib` 0.848, `se` 0.871, `vg` 0.894 (partial), and
+     `egp_b` / `kd` / `ka2` / `vi` **1.000 — not reduced at all**. The input never halved, so a null output response
+     establishes nothing about the gain. **A knob that PARTLY arrives is worse than one that does not: the arm
+     differs from its control, so it reads as a valid manipulation.**
+   - **Where the dispersion actually comes from** (`person.py:295–303`): `kd` is `exp(N(−3.509, 0.619x0.5))`, `ka2`
+     `exp(N(log 0.018, 0.427x0.5))`, `gb` `clip(N(119, 7.1))`, `egp_b` `clip(N(2.5, 0.33), 1.5, 3.5)` — **drawn from
+     their own priors per person, independent of which donor the template names.** So **narrowing the template spread
+     cannot fix a between-person dispersion excess; the priors are the lever.** That redirects the target from "the
+     templates are too dispersed" to "the per-person priors are too wide", which is a different and much shorter list.
+   - **The x2 arm is void and failed loudly, which is the one thing that went right**: expansion pushed parameters out
+     of range (clipped cells 419 -> 1067) and **only 12 of 112 people produced a `truth.pkl`** — yet `cohort.py`
+     exited 0 and printed a summary table over the 12. That is ice's cohort-size failure exactly: **assert the people
+     you meant to simulate exist, because the runner's exit status will not tell you.** Job 864's `assert n >= 100`
+     is the pattern; here only a missing-file crash caught it.
+   - Standing: the trait distribution cannot be expanded 2x and still simulate, which bounds how much MORE dispersed
+     the sampler could be made, and is a weak argument that the current spread is not far below some structural
+     ceiling. Weak because the failures were not diagnosed.
