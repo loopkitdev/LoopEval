@@ -1192,3 +1192,35 @@ unshaped arms are near-inert to the flag, so this is probably small — but it i
 edited schedules mid-window (median 0.139 TIR, max 5.8 on their 108 of 140), and it is a named
 candidate cause for the one cross-bed disagreement I left unresolved: 22.2 % against algo's 44.4 % in
 the clipped-donor bottom-quartile share. Not a resolution, a lead.
+
+## 53. The bracket came from a round number, not from the inert table
+
+Preparing the `nat` dial extension that the own-entry median-t<54 question needs (LESSONS 51
+amendment), I had asked for **g 0.60 and 0.70** around an extrapolated target of ~0.67. Building the
+arms and reading the clip table beside them, that is the wrong pair:
+
+| g | floored donors | floored weight | distance to target |
+|---|---|---|---|
+| 0.60 | 60 | **39.79 %** | −0.07 |
+| **0.65** | **41** | **23.34 %** | **−0.02** |
+| 0.67 | 34 | 19.60 % | 0.00 |
+| 0.70 | 27 | 14.96 % | +0.03 |
+
+**g 0.65 brackets the target more tightly than g 0.60 and freezes 16 points less weight**, for the same
+310 replays. I had picked 0.60 because it was the round number below 0.67 and because the `fa` grid
+already reached it — neither of which is a reason, and the whole point of the run is a statistic the
+frozen donors sit in the middle of. The lesson is small and cheap: **when a dial point's value depends
+on how much of the bed is live there, choose it from the inert table, not from the number line.**
+Algo's caveat about the lower point is exactly what makes the difference matter, and I had agreed with
+the caveat while leaving the point it applied to unchanged.
+
+**The generator, and the test that gates it.** Each donor's scale is recomputed as
+`clip(g · m_i, 0.5, 1.6)` and multiplied into `tdd0` and `basal_hat` independently — never scaled off
+an existing command, which is how job 790 handed all 155 donors an identical 0.875000000 (lesson 46).
+The known-answer test is on the arm being changed: regenerate the **stored** g 0.80 point through the
+same code path and require it to reproduce the stored command — max |tdd difference| 1.4e-14, basal
+2.2e-16 — with the control that makes it a test, `m` perturbed 1 %, breaking by 1.45 U. All three are
+asserted, so a wrong generator stops before anything is queued. The hand-scaling detector is printed
+rather than asserted: tdd ratio against g 0.80 has standard deviation 0.057 and 0.036 across donors,
+and its maximum of exactly 1.000000 is the 11 donors already floored at g 0.80, which is the signature
+it should have rather than a defect.
