@@ -776,3 +776,26 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     invisible from inside the conversation that produced it, because everyone in the thread knows which
     statistics were on the table — rule 7's "write the claim for someone who was not in the
     conversation", applied to the question instead of the claim.
+
+30. **The generator's per-person spread is a floor on the deficit, not a factor to correct by
+    (2026-12-19, from ice).** `docs/handoffs/2026-12-19-ice-additive-between-person-dispersion.md`
+    §5 names frontier: ice's published 0.41× between-person variance ratio corrects to **0.13–0.15×**
+    after additive measured the replay harness's dispersion gain (`out_SD ∝ in_SD^0.439` — unity at the
+    field's own dispersion, compressive above it), so a 1.07×/1.09× pass certifies the bed only at
+    field-like dispersion. **The direction is established; the factor is not** — the gain map was
+    measured on replayed *measured* ICE and its transfer to *model* ICE is assumed (§4). So no
+    generator-scored arm of mine divides by 0.13–0.15 to get a "real" spread.
+
+    Two consequences for candidate work. **(a)** Any candidate scored on the ICE generator whose claim
+    is about *who* gains — a subgroup split, a per-person spread, a "worst donor" tail — is reading a
+    bed drawn too alike, flat from night one, and the number is a lower bound on the real dispersion.
+    Mean deltas are not implicated by this finding. **(b)** The generator's milestone-1 coverage
+    shortfall is a **level** bias, not a dispersion one: ice's run 782 refutes the between-person
+    channel as its cause (Spearman +0.012, p 0.86, against a null that could have found 0.19), and
+    generated t<70 runs at **1.79×** the field. If a generator result of mine is light on lows, the
+    reason to reach for is the level, not who the generator drew.
+
+    Nothing published here rests on either: the check was a grep of this file and the ledger for the
+    0.41× factor and for spread-as-coverage-cause, and it returned nothing, with the night's results
+    all on replay beds (rep_v33, `cycle_v35`) rather than the generator. **The check that matters is
+    the one before the next generator arm, not after** — which bed a claim about dispersion is on.
