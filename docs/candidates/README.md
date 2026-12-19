@@ -7336,6 +7336,21 @@ Each arm at **its own one setting**; current Loop is a fixed arm. Weighted share
    four that would survive fixing the clip, because it is about who gets the gain and not about where
    the dial can be put.
 
+   **PARTLY REDUCED THE SAME DAY, by the control against it.** A floor-clipped donor contributes Δ ≈ 0
+   **by construction** and lands in the lower quartile, and 18.07 % of weight is clipped at g 0.697, so
+   some of the narrowness had to be the clip rather than the mechanism. Restricted to unclipped donors,
+   Loop Adaptive's helped share rises **70 % → 76 %** and its lower quartile **−0.97 → +0.00**. **The
+   control that makes that readable is the gr2 arms under the same restriction: their dial has no clip,
+   and their shares do not move — 90 → 90, 84 → 83, 81 → 81, with medians slightly *down*.** So dropping
+   those donors is not selecting well-controlled people, which is the way this comparison could have been
+   worthless. **The finding survives and is smaller: Loop Adaptive still helps fewer people than every
+   gr2 arm (76 % against 81–90 %) and still has much the widest spread, but roughly a third of the gap
+   was the clip.** Its median gain *rises* on unclipped donors (+2.14 → +2.27), which is consistent —
+   the frozen donors were diluting it.
+
+   I flagged this line of attack to adaptive and then ran it myself rather than waiting, because it is
+   evidence against my own result (AGENTS check 6).
+
 3. **The overnight low side does not move, in either direction.** Night t<70's median Δ is ≈ 0.00 on
    every arm and case, and the share helped is **46–61 % — a coin flip**. So the overnight TIR is bought
    without an overnight low-side cost, and equally **no arm here is an overnight hypo-prevention
