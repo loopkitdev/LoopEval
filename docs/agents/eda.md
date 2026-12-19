@@ -397,8 +397,16 @@ glucose, not the story of how it was measured. Therefore:
     the structure-function intercept measures whatever roughness survives to the file.
     Our sigma_meas is a property of the reported stream, not of the sensor's physics.
     **Same person, different sensor, 60% difference in the SD of the five-minute step** —
-    comparable to the whole between-person spread the study reports for these
-    quantities. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
+    the same order as the between-person variation, which has to be said with the statistic
+    named: +2.64 is **1.69× the between-person SD (1.57), 1.10× the IQR width (2.40) and 0.69× the
+    p10–p90 width (3.85)**, n=159. "Comparable to the whole between-person spread" was the original
+    wording and it concealed a 2.4-fold range across three defensible choices. **The conclusion
+    survives all three, which is why it is a correction to the sentence and not to the finding**
+    — checked 2026-12-19 after ice withdrew a claim where an IQR ratio and a variance ratio
+    disagreed about the direction, on a quantity whose p10–p90 sat in their own table
+    ([[lesson 75]]). **A spread quoted inside a COMPARISON needs its statistic named; a spread
+    quoted to describe a distribution does not**, which is the line that decides whether a range
+    in this file needs revisiting. The sweep found this one instance. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
     velocity, noise, momentum or tail weight is a mix of people and sensors, and our cohort
     is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
     **But "split it by family" is not available in the core cohort, and this sentence used to
