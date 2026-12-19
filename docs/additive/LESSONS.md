@@ -11925,6 +11925,20 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      Solving the field's two lengths for the same split: **our between-person variance is 4.3–5.3x the field's while
      our within-person night-to-night variance is 0.96–1.18x of it** (range spans the normality assumption needed to
      turn the field's p10–p90 into an SD; the direction is robust to it).
+   - **SUPERSEDED by a direct measurement the same day, which corroborates the half the conclusion rests on and
+     corrects the other AGAINST us.** ice ran a one-way ANOVA on per-night means (11,478 person-nights, 244 donors):
+     field **V_between 17.8, V_within 122.6**. Against that, ours is **between 4.30x, within 1.32x**. So:
+     our solved `V_between` of 14.3–17.6 agrees with the direct 17.8 at the top of its range, **by a route that could
+     have disagreed** (solving `V_obs(n) = V_b + V_w/n` from two exposures against an ANOVA on nights) — but our
+     solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
+     **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
+     too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
+   - **And it is OUR component, not a thing simulated people do.** ice's own arms, same nights: the arm on its own
+     background matches the field on both (0.94x / 0.94x), the arm fed the field's real background nearly DOUBLES
+     between-person variance (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use,
+     concealed by an unremarkable total spread of 1.28x. They also withdrew "0.77 and 1.30 bracket the field": the
+     0.77 was an IQR on a skewed quantity, not a variance ratio. **An IQR ratio and a variance ratio are not the same
+     statistic — do not headline one as dispersion.**
    - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
      variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
      at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
@@ -12003,3 +12017,28 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Carried to the blind-trace set**: ship **two independent sensor realizations per person**, so the floor is
      measurable inside the set rather than quoted. Also noted: `v_sd`'s reliability is why the increment-variance and
      lag-1 caps (L 849) are unaffected by any of this — they are not computed from `sigma_meas`.
+
+855. **A statistic whose target is redrawn every sensor session cannot be fitted against a per-record donor reference
+   at all, however it is weighted.** eda's point, 2026-12-19, and it goes further than L 854's "weight by
+   reliability". The donor's `sigma_meas` is an average over THEIR sessions; the simulated person's is an average
+   over a different number; so matching the two levels matches two different averages and no weighting repairs it.
+   **If such a statistic stays in the fit, the quantity to match is the between-SESSION spread, not the level** —
+   which needs more than one record per person on BOTH sides, and our two-realization blind set supplies it on one
+   side only.
+
+   - **Session count, not record length, is the axis** for any reliability test of a per-session quantity. eda has
+     narrowed their own lesson to "near-deterministic *given a session*" and redirected ice's `fit_scale` test onto
+     the session axis.
+   - **The field check is not available**: whether `sigma_meas` jumps at session boundaries or drifts would settle
+     the real-sensor version, but the trailing `deviceId` is stable per person for months and is **not a session id**
+     (eda lesson 32), and twiist's `prime`/`reservoirChange` are infusion-site events on a different device. Specific
+     and checkable in principle; not checkable from what the ETL writes. Recorded as unavailable rather than pending.
+   - **A reliability result that doubled an effect instead of shrinking one.** On ice's labeller floor (168 donors,
+     Spearman partials, TIR in four bands, sensor as dummies): floor ~ `v_sd` | `sigma_meas` = −0.572 and
+     floor ~ `sigma_meas` | `v_sd` = −0.167 (p 0.031); disattenuating both sides with the measured reliabilities
+     (0.283 / 0.937, floor's own 0.862) gives **−0.636 and −0.338**. **The `sigma_meas` channel reads marginal at
+     face value and is not** — the opposite of how a reliability finding usually lands, and the concrete argument for
+     testing a regressor's reliability before reporting a small partial as a null.
+   - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
+     refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
+     like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.
