@@ -7304,11 +7304,24 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   could have returned something much larger, and did not.
   - **The gate is worth about +0.6 TIR for almost no t<70, so a gated arm is FLATTERED.** Integral RC
     doses harder, and on these donors that buys range nearly free.
-  - **That reverses the direction the confound was assumed to run, and it means the four verdicts are
-    stronger negatives, not weaker ones.** C59, C65 and C66 scored a *gated* candidate against an
-    *ungated* base, so the candidate carried roughly +0.6 TIR of tailwind **and still came out null or
-    negative**: the mechanism alone is worse than published. A re-run with a matched base can only make
-    them more negative. (C64's headline `dZ50 − qZ240` is gate-on both sides and genuinely shared, so it
+  - **That reverses the direction the confound was assumed to run** — review's inference ("integral RC
+    doses harder, so it runs against the candidate, so *it was negative anyway* is weakest here") has the
+    first clause right and the conclusion backwards on these donors.
+  - **It does NOT license calling the four verdicts stronger negatives, and they stay at "null, not
+    established" (review's two bounds, both accepted):**
+    1. **+0.614 was measured at ×1.00; the verdicts are read at MATCHED t<70.** The gate buys +0.614 TIR
+       *and* +0.034 t<70, so at matched placement some of that TIR is spent back re-equalising the low
+       side. It cannot flip sign at +0.034, but it can be most of the way to zero — the difference
+       between "flattered and still lost" and "roughly unconfounded".
+    2. **The gate is in the SAME controller pathway as the candidates it is being transferred to.**
+       `tR20`, `qZ`, `iN8z` are all RC-family, so turning integral RC on top of a candidate that is
+       itself an RC modification is not additive by construction, and +0.6 on `tR20` does not carry to
+       C59 or C66 the way it would if the gate touched an unrelated input. This is rule 9's
+       less-quoted edge: **the input differs between arms *and* interacts with the thing under test.**
+
+    "Still negative under a tailwind" is a claim about the tailwind's size; "null, not established" is
+    true under every reading of these 24 replays and costs nothing. The marking is the resting state and
+    should not drift upward. (C64's headline `dZ50 − qZ240` is gate-on both sides and genuinely shared, so it
     is untouched either way.)
   - **Limits, because this is 8 donors on one arm:** unweighted, nat regime only, one needs setting, and
     the arm is C65's. The sign is 7 of 8 positive and the eighth is −0.03, so the direction is not

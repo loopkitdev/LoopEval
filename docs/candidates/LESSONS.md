@@ -371,7 +371,11 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
       the field answers the question.
 
     Each describes how much data there is, in a form that answers a question adjacent to the one being
-    asked, and each made its author stop. **Rule 6 says the piece of an argument most worth re-deriving
+    asked, and each made its author stop. **The gate one is the worst of the three because it is cited
+    as rigor** (review's observation): "shared between arms, so it cancels" *names rule 9*, so a reader
+    who sees the rule invoked reads the check as having been done. That is what made the entry inherit
+    relief rather than merely state a fact — **the recurring failure here is not a missing check, it is a
+    sentence that reads as one.** **Rule 6 says the piece of an argument most worth re-deriving
     is the one that lets someone stop worrying; this is that piece's recurring grammatical shape.** When
     writing or reading one, ask what *unit* the breadth is counted in and what unit the claim needs:
     rows against arms, presence against effect, coverage against correctness.
