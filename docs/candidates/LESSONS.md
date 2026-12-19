@@ -742,6 +742,15 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     but the failure here is not forgetting to state the population, it is stating one and reading the
     other, which no amount of care about the sentence catches.
 
+    **And the correction itself named the population wrong by ten** (review, same day): I wrote "the full
+    bed (155 donors)" in all three places, where 155 is the rep_v33 *replayed* cohort and the scored bed
+    is **145 weighted** — the entry whose whole subject was which population a figure is on. Two counts
+    live in every one of these runs, replayed and scored, and the replayed one is the one that comes to
+    hand because it appears in the job size (155 × 5 × 3 × 2 = 4,650). `drop_summary()` exists for this
+    and prints the three reasons separately; **quoting its line beside every N makes the count unwritable
+    by hand**, which is the fix rather than resolving to be careful with a number that has two correct
+    values. Say "weighted donors" or "replayed donors" and never "donors".
+
     **And the explanation I reached for first was wrong in the reassuring direction.** Asked where the
     0.008 came from, I said `extra=` perturbed the placement in the fourth decimal: harmless, local,
     plausible. Review disproved it *by running it* — same bed built both ways gives identical placements
