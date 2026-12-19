@@ -599,3 +599,56 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     the deciding number was already computed in both cases.** They were a shortage of *reading what I had
     already produced* before writing the sentence it was supposed to support.
 
+25. **Two arms each placed at its own guard-satisfying setting are not at equal low side, and the
+    interval does not notice (2026-12-19).** E91 re-ran C61's `qZ240` and `B` under the exact slow RC.
+    `qZ240 − B` came back +0.29 [−0.02, +0.62] in the weighted mean TIR — a collapse from the published
+    +0.56 [+0.23, +0.91], which is the result the experiment was registered to get. The deciding number
+    was the one beside it: **`qZ240`'s placement carries +0.11 [+0.05, +0.18] more t<70 than `B`'s**, an
+    interval that does exclude zero. `one_setting` places each arm where *every* guard group holds at or
+    below current Loop's t<70; two arms can both satisfy that and still sit a tenth of a point apart on
+    the low side, because the binding group and the slack differ per arm. So the TIR delta is the
+    mechanism plus a dial move, and only the mechanism is the claim.
+
+    The fix is one line of the same scorer: **move the comparator's own dial until its weighted t<70
+    matches the candidate's placement, and read the outcome there.** On own entries `qZ240 − B` went
+    from +0.29 to **−0.309 [−0.510, −0.087]** in the weighted mean — behind its base, not ahead; on half
+    entries −0.203 [−0.380, −0.042]; on no entries −0.175 [−0.658, +0.034], with 55 of 300 resamples at
+    the bottom of `B`'s dial, which the row has to say rather than print the gap. Passing and failing
+    values, for the next time: **the matched gap is read against zero**, because the dial is removed by
+    construction; −0.3 TIR there is a mechanism that does not pay for itself, whatever its
+    placement-to-placement interval says, and C56 scored on the same day at **+0.87 [+0.53, +1.19]**,
+    which is what a mechanism looks like.
+
+    The dial's exchange rate (8–11 TIR per point of t<70, E99) is the yardstick for the *unmatched*
+    delta, not this one: divide the placement-to-placement TIR delta by the t<70 delta and compare.
+    C61 read 2.6 (+0.29 for +0.11) — less TIR per unit of lows than simply turning the dial — and
+    matched out at −0.31. C56 moved TIR up and t<70 down at once, which no dial setting can do, and
+    matched out at +0.87. **The two readings agreed in both cases**, which is the check that the
+    matched comparison is measuring the thing and not just producing a smaller number.
+
+    **And I got the fix itself wrong on the first pass, which is the part worth keeping.** The first
+    version matched on the weighted **median** t<70. The guard is written on the weighted **mean**
+    (`_passes` uses `np.average`), and on this bed the two arms differ by +0.11 in the mean and by
+    **0.001** in the median — so median-matching moved the comparator's dial by almost nothing and
+    returned the unmatched gap under a matched label (−0.067 / +0.144 / +0.409, numbers about nothing).
+    **Match on the statistic the decision was made with, not the statistic the result is reported in.**
+    One line: `np.average(..., weights=w)` where the guard uses it, `wmed` where GOALS does.
+
+    What caught it was not a review and not more data — it was the *control inside the known-answer
+    test*: the assertion that the synthetic bed reproduces the failure at all. A relabelled dial showed
+    **exactly 0.000** placement-to-placement on that bed, which meant either the bed or the method was
+    not about the claim. A test that only asserts the expected answer would have passed on a bed where
+    the expected answer is trivially true. **The assertion that the fixture is hard is the assertion
+    that does the work.**
+
+    **The tell was in the C61 entry the whole time.** It already recorded that at one *shared* setting
+    `qZ240` loses 0.76 TIR to `iN8z` at lower t<70, and that "the whole gain is the higher placement."
+    I wrote that sentence, and then read nine months of placement-to-placement deltas without once
+    re-running it at the placement. The matched-setting check was done, concluded against the arm, and
+    never promoted to the comparison that was actually being published. **A control that only exists at
+    a setting nobody reports is not a control on the number that is reported.**
+
+    This is `AGENTS.md` check 12 in a new costume — a measurement taken at a point the data itself chose.
+    Here the point is each arm's own placement, chosen by the guard from that arm's own t<70. It belongs
+    beside the matched-lows instance already recorded in `verification.md`.
+

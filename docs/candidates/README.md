@@ -172,7 +172,7 @@ hash have no surviving traces.
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
 | [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress) | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
-| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | scored (jobs 733, 734 + tester bed); review: holds with caveats | **Needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested;** no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
+| [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | **re-scored under the exact slow RC (job 821): survives at matched t<70, published figure does not** | **Under the exact slow RC: +0.87 [+0.53, +1.19] mean TIR at matched t<70 (own entries), median unmoved; the +0.66 / +2.56 below is superseded.** Previously: needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested; no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
 | [C58](#c58--overnight-model-terms-for-tight-control-mornings) | Overnight model terms for tight-control mornings: integral RC gated to 0–8 am, against a much larger overnight-only needs response | adaptive needs / RC by time of day | rerun scored (job 740, zone fixed), per-regime guard; cleared by review with caveats; **re-scored after E81: +0.23 [−0.05, +0.73], P 0.96** | Before E81: iN8z +0.69 [−0.06, +1.20] over B, P 0.96 (placement re-done per resample, full guard); the gate isn't shown to add over all-day IRC; deployed-IRC donors lose (−1.86, n 16) |
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged | **· E92 (2026-12-19, after three reversals): the gate is this family's MECHANISM, not a confound — no arm passes both it and `--candidate-integral-rc`, so `iN8z` *is* "integral RC 0–8 am" (C58). The headline over `iN8z` is clean. What remains is the narrower objection that also hits C64's bar: this entry's rows against *current Loop* set an arm that has overnight integral RC beside one that does not, which is a difference in declared mechanism and not a like-for-like guard comparison.**
@@ -186,7 +186,7 @@ hash have no surviving traces.
 | [E98](#e98--overnight-is-a-per-person-number-and-the-arm-that-helps-most-people-is-not-the-arm-with-the-biggest-gain) | *Experiment*: per-person overnight (00:00–08:00 local) change on the four M1 arms, after fixing the night columns' resolution denominator | — | done | **Night TIR is per-person readable (flat for 6.3 % of weight, not ~75 %). gr2 + standard RC helps 90 % of weight centrally / 94 % no-entry; Loop Adaptive has the biggest median (+2.14) and fewest helped (70 %). Night t<70 and LBGI do not move on any arm** |
 | [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
-| [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | — | registered, running | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
+| [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
 | [E93](#e93--what-the-hour-of-day-family-has-now-ruled-out-and-what-it-has-not) | *Synthesis*: C12 + C53 + C77 + C78 — what the hour-of-day idea has ruled out | — | no run | **Changing the insulin *amount* by hour is a dial wherever you place it** — C78's wrong-hours control is the only one in the family that isolates the hours from the amount, and it says the hours earn nothing (eV90 − eN90: t<70 −0.0130 [−0.0356, +0.0092], TIR −0.1322 [−0.2341, −0.0223], indistinguishable per unit insulin removed). The **premise survives**: the hour-of-day mean persists (halves +0.79, fortnight +0.66) and Loop Adaptive does not act on it (moves the level, leaves the shape, r 0.938). Never tried: hour-of-day changing the **target or the forecast** rather than the dose — needs an engine change, and is Pete's to rule on, not a fifth variant on this role's hunch. The variance half is closed on its premise |
 | [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
@@ -4095,6 +4095,42 @@ overlay, Current goal items 4 and 5).
   the run dial (×0.885 and ×0.803) and so unsupported. Own entries: sB20 +0.67, sBN20 +1.71. The higher gain alone also carries the no-entry low cost: in the stress
   mix the no-entry share's t<70 goes 1.56 → 1.76 under sB20 (1.85 under sBN20), and 4.6 % of it newly crosses 4 % under
   either. `weight_cal` agrees (sB20 +0.85, sBN20 +1.97).
+- **RE-RUN UNDER THE EXACT SLOW RC (job 821, 4,650 of 4,650 replays, 0 failed, scored 2026-12-19;
+  `runs/2026-12-19-c56x/`). The needs form survives, and the number that survives is not the one
+  published.** Both arms rebuilt in one run with `--candidate-slow-rc-recompute-min 5` and the IRC
+  clock gate dropped (E92), so the comparison is like-for-like in both respects that changed since
+  job 733.
+  - **Placement-to-placement, the published reading collapses.** `sBN − B` in the stress mix is
+    **+0.15 [−0.05, +0.40]** mean TIR and **−0.17 [−0.97, +1.20]** median, against the published
+    +0.66 mean and +2.56 [+0.19, +4.09] median. Neither interval excludes zero.
+  - **But `sBN` is placed at a LOWER low side than `B`**, by −0.12 [−0.18, −0.05] t<70 — the opposite
+    sign to C61's. It is spending the mechanism on lows, not on range, so a same-placement reading
+    understates it by construction. **TIR up and t<70 down at once is something no dial setting can
+    do**, which is the first sign that this one is not a dial in disguise.
+  - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`:
+
+    | regime | matched t<70 (mean) | **TIR mean gap** | TIR median gap | night TIR mean gap | mean glucose mean gap |
+    |---|---|---|---|---|---|
+    | own entries | 1.8496 | **+0.873 [+0.527, +1.185]** | +1.415 [−0.018, +2.628] | +0.768 [+0.462, +1.084] | **−1.521 [−2.100, −0.899]** |
+    | half entries | 1.5161 | **+0.521 [+0.357, +0.766]** | +0.040 [−0.542, +1.515] | +0.551 [+0.362, +0.790] | −0.965 [−1.421, −0.637] |
+    | no entries | 1.1776 | **+0.454 [+0.310, +0.658]** | −0.114 [−0.425, +1.328] | +0.531 [+0.376, +0.740] | −0.834 [−1.200, −0.562] |
+
+    A consistent mean gain in every regime with the dial removed, largest where people announce.
+    **The weighted median — GOALS' measure — still does not move**: every median interval contains
+    zero. That is the same shape C56 has always had, and it is why this does not move M2 either.
+  - **Pete's columns at matched low side:** HBGI −0.25 [−0.35, −0.15] (own entries), −0.15 and −0.12;
+    LBGI **+0.007 [+0.002, +0.011]**, a real but negligible rise, consistent with an arm that reaches
+    the same mean t<70 by a slightly different route. Wake-up is flat for 74–75 % of weight and is not
+    a number here (E97). Against current Loop the arm raises night TIR by +1.28 central / +2.48 no
+    entries in the median, which belongs to the base.
+  - **The registered limit still binds: both arms run gain 0.10, so the needs form's share and the
+    gain's share are not separated here** — that was true before and is true now. Job 734's split
+    (form ≈ +1.0, gain ≈ +0.8 at gain 0.20) predates `9b628587` and is not re-run.
+  - **Two things changed at once** (the exact recompute and the gate's removal), so the move away from
+    +0.66 is not attributable to the recompute alone without a third arm.
+  - **Status: the mechanism stands at +0.45 to +0.87 mean TIR at equal low side, the published +0.66 /
+    +2.56 does not, and the median is still motionless.** Of the three open candidates this is the one
+    that survived 2026-12-19 — C61's gain was its placement (E91), and C79's premise went with E99.
 
 ## C57 · Time-of-day slow RC in needs form (the overnight level)
 Fix arm for tight-control mornings (frontier overlay, Current goal item 5; loopeval, 2026-12-12). C56's tester bed showed
@@ -4655,7 +4691,12 @@ the stop share still sets the placement. Quiet slow RC on iN8z keeps iN8z's TIR 
   0.07–0.09, but then the partial share binds, so B gains little room. That the gain needs both mechanisms is measured. That the
   frozen updates are the ones iN8z's overnight RC would otherwise have amplified is a hypothesis, not tested here.
 - **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta, **except here**: C61's mechanism is itself a change to RC timing, the same place as the gate, so it interacts rather than cancelling — which is why E91 re-runs it with the gate dropped. Pin: `pin-f3231a65`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
-- **Status:** the stack clears zero over B in the mean; neither part does alone. qZ240 − B is the best of three arms against
+- **STATUS SUPERSEDED (E91, 2026-12-19): under the exact slow RC the mean no longer clears zero
+  (+0.29 [−0.02, +0.62]), and at matched weighted-mean t<70 `qZ240 − B` is −0.31 [−0.51, −0.09] on own
+  entries — behind its own base, not ahead. The gain
+  recorded below was the higher placement.** Everything after this line is the position as of
+  2026-12-13 and is kept because the placebo control and review's reproduction are read against it.
+- **Status (2026-12-13, superseded):** the stack clears zero over B in the mean; neither part does alone. qZ240 − B is the best of three arms against
   one base, after C56–C60 arms that didn't clear; its lower end survives a 3-arm Bonferroni. It does not move the weighted
   median, GOALS' measure, so it does not move M2. Review (2026-12-13, `runs/2026-12-13-review-c61/`) reproduced every number
   and found no leak: the rise test reads the candidate's CGM at or before the step. At the same setting qZ240 loses TIR to
@@ -8029,7 +8070,70 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   confound, now does something different and still useful: it makes both arms carry **no** integral RC at
   all, so E91 is the stack **without** the overnight component, which is a cleaner question than the one
   it was registered for. That is luck, not design.
-- **Status: registered, running (job 814).**
+- **RESULT (job 814, 4,650 of 4,650 replays, 0 failed, scored 2026-12-19).** **`qZ240 − B` does not survive the
+  exact slow RC.** Job 743's published +0.56 [+0.23, +0.91] in the weighted mean becomes **+0.29 [−0.02, +0.62]**
+  on the bed whose announce table is measured throughout, and **+0.42 [−0.05, +0.65]** on the full bed — neither
+  excludes zero. The weighted median, GOALS' measure, is +0.24 [−0.54, +1.59], as motionless as it was before.
+  Both arms still beat current Loop (central median TIR B +1.44, `qZ240` +2.27, each at its own placement); the
+  entry that fails is `qZ240` over `B`.
+- **THE CONTROL THAT SETTLES IT, and it is not the interval.** `compare` places each arm at its own one
+  setting, and `qZ240`'s placement carries **+0.11 [+0.05, +0.18] more t<70** than `B`'s — an interval that
+  does exclude zero. A TIR gain bought with low-side room is what the needs dial already sells, so the
+  question is whether `qZ240` leads `B` *at the same low side*. Moving `B`'s own dial until its weighted-mean
+  t<70 matches `qZ240`'s placement (`one_setting.Bed.matched`, added for this; the low side is matched on
+  the **weighted mean**, which is the statistic `_passes` compares):
+
+  | regime | matched t<70 (mean) | `qZ240` / `B` median TIR | median gap | **mean gap** |
+  |---|---|---|---|---|
+  | own entries | 1.9400 | 70.781 / 70.979 | −0.198 [−0.769, +0.671] | **−0.309 [−0.510, −0.087]** |
+  | half entries | 1.5121 | 66.977 / 67.204 | −0.227 [−0.660, +0.574] | **−0.203 [−0.380, −0.042]** |
+  | no entries | 1.1059 | 62.426 / 62.241 | +0.185 [−1.564, +0.400] | −0.175 [−0.658, +0.034] |
+
+  **At equal low side `qZ240` is behind `B`, not ahead**, by 0.17–0.31 TIR in the weighted mean, with
+  intervals excluding zero on own and half entries; the median gap includes zero everywhere, so the honest
+  summary is *no gain, possibly a small loss*. On no entries 55 of the 300 resamples put `B` at the bottom of
+  its dial, so that row is the weakest of the three. **The whole of C61's gain over its base was the higher
+  placement** — which the C61 entry already said at one shared setting (`qZ240` loses 0.76 TIR to `iN8z` at
+  ×0.95) and never re-ran at the placement. Both sides of this reading are TIR interpolated between replayed
+  dial points, identically for both arms. **The unmatched delta said the same thing and I did not read
+  it that way:** +0.29 TIR for +0.11 t<70 is 2.6 TIR per point of low-side room, against the **8–11**
+  that simply turning the dial buys (E99's step-size control). A mechanism charging more for lows than
+  the dial does was already a failing number before any matching.
+- **I got this control wrong the first time, and its own known-answer test is what caught it (LESSONS 25).**
+  The first version matched the weighted **median** t<70. These two arms differ by +0.11 in the weighted mean
+  and by **0.001** in the median, so median-matching moved `B`'s dial by almost nothing and handed back the
+  unmatched gap wearing a matched label (it printed −0.067 / +0.144 / +0.409, numbers that are about nothing).
+  The test that refused to pass is the one asserting the synthetic bed reproduces the failure at all — a
+  relabelled dial showed **exactly 0.000** placement-to-placement there, which said the bed, or the method,
+  was not measuring what the claim was about. Nothing was published in the interval.
+- **Pete's columns, at each arm's placement.** Mean glucose is the one metric that separates, and it separates
+  the wrong way round for the story: `qZ240 − B` = **−0.84 [−1.58, −0.11]** mg/dL (full bed −1.17 [−1.60, −0.17]),
+  bought with the +0.11 t<70. Overnight and wake-up do not separate at all: night TIR +0.04 [−0.22, +0.30],
+  wake-in-range −0.23 [−0.78, +0.15]. LBGI and HBGI at the placement differ by 0.001–0.02 between the arms.
+  **Against current Loop both arms do move the night** (central night TIR median `B` +1.06, `qZ240` +1.10; no
+  entries +2.57 and +1.91) — that is E98's result again, and it belongs to the base, not to the freeze.
+  `wake_in_range` is flat for 67–80 % of weight on this bed and is reported as not a number, per E97.
+  **At matched low side both of those reverse.** Night TIR: `qZ240 − B` = −0.445 [−0.634, −0.240] on own
+  entries, −0.357 [−0.546, −0.208] half, −0.342 [−0.772, −0.123] none (weighted mean). Mean glucose: **+0.602
+  [+0.210, +0.982]** on own entries, +0.478 half, +0.506 none — `qZ240` runs *higher*, not lower. So the
+  mean-glucose drop and the night were both the extra insulin, not the freeze.
+- **The announce-coverage guard fired on both arms**, as it did on E97's needs-rule row: 6 of 155 donors have no
+  measured announce share (2 carry weight, 0.9 %), and the fill moves the binding group from `no entries` to
+  `stress partial`. The attribution of which group binds is therefore withdrawn. **Consequence measured, not
+  assumed:** between the two placements, central TIR moves 0.72 (`B`) and 0.99 (`qZ240`), night TIR 0.51 and 0.72,
+  mean glucose 1.1 and 1.5, wake-in-range 0.00 and 0.30. Every figure above is from the measured-announce bed.
+- **Clean-clock bed (75 of the 145 weighted donors, C78's census).** `qZ240 − B` weighted median TIR **0.00**,
+  mean −0.07 [−0.30, +0.59]; night TIR −0.26 [−0.52, +0.28]; wake-in-range −0.18 [−0.41, +0.05]. The sign is if
+  anything against `qZ240` on the donors whose overnight window is certainly placed.
+- **What this does and does not license.** Two things changed at once (the exact recompute and the gate's
+  removal), so the collapse cannot be attributed to the recompute alone without a third arm. The registered
+  constraint above also stands: this is the stack with **no** integral RC, against `B`, under the exact recompute.
+  But the third arm is now not worth running. The matched-t<70 control does not care which of the two changes
+  caused the collapse — at equal low side the mechanism was worth ±0.1 TIR, and a third arm would only tell us
+  which change removed a gain that the control says was never the mechanism's.
+- **Status: C61's gain over its base is withdrawn (2026-12-19).** The candidate is not disproven as a mechanism;
+  it is measured as not paying for itself over its own base at equal t<70. Run dir `runs/2026-12-19-c61x`
+  (`score.py`, `extra.py`, `score.log`).
 
 ## E92 · The integral-RC clock gate overwrites `useIRC` rather than narrowing it — a latent hazard with no victim among the scored arms
 

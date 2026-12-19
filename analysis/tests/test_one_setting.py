@@ -735,3 +735,116 @@ def test_the_flat_marker_is_earned_on_the_rows_own_population():
 
     clean = _wake_bed(lambda r, x, arm: 54.0 + 400 * (x - 1.0) + (6.0 if arm == "cand" else 0.0))
     assert not any(_wake_marks(clean).values()), _wake_marks(clean)
+
+
+def _shift_bed(n=60, relabel=1.05, real_gain=0.0, t70_floor=None):
+    """Three arms on one bed: `c`, `d` = c with its dial RELABELLED IN THE BINDING REGIME ONLY, and
+    `e` = c plus a real TIR gain.
+
+    `d` is the case the matched comparison exists to catch, and it reproduces E91's shape rather than
+    a simpler one. The relabel is applied to `fa` alone -- the regime that binds under "goals" -- so
+    `d` is placed at a different setting from `c`, while in `nat` the two arms are LITERALLY THE SAME
+    CURVE. So in `nat`: placement-to-placement they differ (the dial moved), and at matched t<70 the
+    gap is exactly zero, because there is no mechanism to find. A bed where the relabel applies to
+    every regime cannot show this at all -- the guard then places both arms at the same t<70 and the
+    placement-to-placement delta is already 0.000, which is how the first version of this test failed.
+
+    `e` carries +`real_gain` TIR at every dial point with c's t<70 unchanged, which is a mechanism. It
+    is here so the test cannot pass by a method that returns zero for everything (AGENTS check 3).
+    """
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+
+    def curve(r, v, jit):
+        return (60 + 5 * (r == "nat") + 20 * (v - 1) + 1, base[r] + jit + slope[r] * (v - 1) - .1)
+
+    for i in range(n):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"),
+                             t70=base[r] + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                tir, t70 = curve(r, v, jit)
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=tir, t70=t70, t54=.3))
+                dtir, dt70 = curve(r, v * (relabel if r == "fa" else 1.0), jit)
+                rows.append(dict(alias=a, arm=f"{r}_d_{l}_calc", tir=dtir, t70=dt70, t54=.3))
+                rows.append(dict(alias=a, arm=f"{r}_e_{l}_calc", tir=tir + real_gain,
+                                 t70=t70 if t70_floor is None else max(t70, t70_floor), t54=.3))
+    al = [f"p{i:02d}" for i in range(n)]
+    return O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, n), index=al),
+                 [O.needs_dial("c"), O.needs_dial("d"), O.needs_dial("e")])
+
+
+def test_matched_t70_reads_zero_for_a_relabelled_dial_and_the_real_gain_for_a_mechanism():
+    """The E91 failure, as a known-answer test (LESSONS 25).
+
+    In `nat`, `d` IS `c` -- same curve, no mechanism -- but its dial was relabelled in the regime that
+    binds, so the guard places the two arms at different settings. `e` is `c` plus 3.0 TIR at every
+    point at c's own t<70 -- all mechanism. A comparison that places each arm on the guard and
+    differences it there cannot tell those two apart; a matched comparison must report ~0 for `d` and
+    ~+3.0 for `e`.
+    """
+    bed = _shift_bed(real_gain=3.0)
+
+    m = bed.matched("d", "c", reg="nat", metric="tir")
+    assert m["status"] == "inside", m
+    # The two arms are PLACED apart -- that is the whole premise. (The matched setting coincides with
+    # d's placement here precisely because nat is the same curve in both arms, which is the point: the
+    # match undoes the dial move exactly.)
+    assert abs(m["xA"] - bed.place("c", "goals")) > 1e-3, \
+        f"the relabel did not move the placement, so there is nothing to correct: {m}"
+    assert abs(m["gap"]) < 0.05 and abs(m["gap_mean"]) < 0.05, \
+        f"a dial relabelled in the binding regime must show no matched gap in nat, got {m}"
+
+    g = bed.matched("e", "c", reg="nat", metric="tir")
+    assert g["status"] == "inside", g
+    assert abs(g["gap"] - 3.0) < 0.25 and abs(g["gap_mean"] - 3.0) < 0.25, \
+        f"a +3.0 TIR mechanism must come back at +3.0, got {g}"
+
+    # CONTROL that the placement-to-placement comparison really is the thing being corrected: on this
+    # bed it must separate `d` from `c` even though there is nothing in nat to separate.
+    cd = bed.compare("d", "c", case="central", bind="goals", metric="tir")
+    assert abs(cd["d"]) > 0.2, (
+        "the relabelled dial shows no placement-to-placement gap either, so this bed does not "
+        f"reproduce the failure the matched comparison exists to catch: {cd}")
+
+    # An arm compared with itself is the identity: same setting, exactly zero, whatever the dial.
+    i = bed.matched("c", "c", reg="nat", metric="tir")
+    assert i["xA"] == i["xB"] and i["gap"] == 0.0 and i["gap_mean"] == 0.0, i
+
+
+def test_matched_t70_matches_the_guards_statistic_not_the_reported_one():
+    """The low side must be matched on weighted-MEAN t<70, which is what `_passes` compares.
+
+    Matching the weighted median instead reads a low side the placement never used. Here `d` and `c`
+    have the same t<70 median in `nat` by construction (same curve) while the placement differs, so a
+    median-matched control would move the dial by almost nothing and hand back the unmatched gap.
+    The check: the matched setting must be the one where the MEAN agrees.
+    """
+    bed = _shift_bed(real_gain=0.0)
+    m = bed.matched("d", "c", reg="nat", metric="tir")
+    import numpy as _np
+    xa = bed.place("d", "goals")          # unrounded: m["xA"] is rounded to 4 places for printing
+    ta = float(_np.average(bed.value("d", "nat", "t70", xa), weights=bed.w))
+    tb = float(_np.average(bed.value("c", "nat", "t70", m["xB"]), weights=bed.w))
+    assert abs(m["xA"] - bed.place("c", "goals")) > 1e-3, "the arms are not placed apart on this bed"
+    assert abs(ta - tb) < 1e-3, f"the matched setting does not equalize the weighted mean: {ta} vs {tb}"
+    assert abs(m["t70_mean"] - ta) < 1e-4, m   # t70_mean is rounded to 4 places
+
+
+def test_matched_t70_says_the_dial_is_exhausted_instead_of_printing_a_gap():
+    """When `b` cannot reach `a`'s low side, the row must say so rather than report the distance.
+
+    E91's no-entry row hit exactly this: `B`'s dial could not be turned down to `qZ240`'s t<70, and the
+    gap it printed was the distance to the end of the dial, not a matched comparison.
+    """
+    bed = _shift_bed(real_gain=0.0, t70_floor=2.6)
+    m = bed.matched("c", "e", reg="nat", metric="tir")
+    assert m["status"] in ("below", "above"), f"the floor should exhaust e's dial: {m}"
+    assert m["flags"] and "dial is exhausted" in m["flags"][0], m
+    # and the unfloored version of the same bed must NOT raise the flag, or the flag says nothing
+    ok = _shift_bed(real_gain=0.0).matched("c", "e", reg="nat", metric="tir")
+    assert ok["status"] == "inside" and not ok["flags"], ok

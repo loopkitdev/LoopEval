@@ -781,6 +781,109 @@ class Bed:
                     med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
                     hi=round(np.nanpercentile(ds, 97.5), 2), p=round(float(np.mean(ds > 0)), 2), out_of_dial=outs, flags=flags)
 
+    def match_x(self, tag, reg, target, idx=None, iters=50):
+        """The dial point where `tag`'s weighted t<70 in `reg` equals `target`, and whether it exists.
+
+        Returns (x, status). status is "inside" when the target lies within the replayed dial,
+        "below" when even the bottom of the dial is already above the target, "above" when even the
+        top is still under it. In both edge cases x is the dial end and the caller must NOT read a gap
+        there -- the arm cannot be put at that low side at all, which is a finding, not a number.
+        Bisection, not a grid, because t<70 is monotone in x where `monotone()` is silent; where it is
+        not, the status is still honest about the ends but the interior root is one of several.
+
+        **t<70 is matched on the WEIGHTED MEAN, because that is the statistic the guard is written on**
+        (`_passes` uses `np.average`). Matching the weighted median instead measures a low side the
+        placement never used: on rep_v33 the two arms of E91 differ by +0.11 in weighted-mean t<70 and
+        by only +0.001 in the median, so a median-matched control moves the dial almost not at all and
+        reports the unmatched gap as if it were matched. That is how the first version of this method
+        was wrong, and its own known-answer test is what refused to pass.
+        """
+        v = self.dials[tag].values(reg)
+        lo, hi = float(v[0]), float(v[-1])
+        w = self.w if idx is None else self.w[idx]
+
+        def f(x):
+            a = self.value(tag, reg, "t70", x)
+            return float(np.average(a[idx] if idx is not None else a, weights=w)) - target
+
+        if f(lo) > 0:
+            return lo, "below"
+        if f(hi) < 0:
+            return hi, "above"
+        for _ in range(iters):
+            mid = 0.5 * (lo + hi)
+            if f(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi), "inside"
+
+    def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES):
+        """Arm a at its own one setting against arm b moved to a's LOW SIDE, in regime reg.
+
+        `compare` places both arms on the guard and differences them there. Two arms can both satisfy
+        the guard -- every group at or below current Loop's t<70 -- and still sit a tenth of a point
+        apart on the low side, because the binding group and the slack differ per arm. The TIR
+        difference is then the mechanism plus a dial move, and only the mechanism is the claim.
+
+        E91 is the instance that earned this method. `qZ240 - B` read +0.29 [-0.02, +0.62] mean TIR
+        placement-to-placement while `qZ240`'s placement carried +0.11 [+0.05, +0.18] more t<70 -- an
+        interval that DOES exclude zero. Matched here, the gap was -0.067 on own entries: the whole of
+        it was the higher placement. See LESSONS 25.
+
+        **Read this gap against ZERO.** The dial's contribution is removed by construction -- both arms
+        are at the same weighted-mean t<70 -- so there is nothing left for the dial to explain. The
+        dial's exchange rate (8-11 TIR per point of t<70, E99's step-size control) is the yardstick for
+        the OTHER comparison: a placement-to-placement delta whose TIR-per-t<70 lands near 8-11 is what
+        turning the dial would have bought anyway, and one far above it is doing something else. C61
+        read 2.6 there (+0.29 TIR for +0.11 t<70) -- below the dial -- and came back -0.31 matched;
+        C56 moved both axes the right way at once, which no dial setting can do, and came back +0.87.
+
+        One row per REGIME, not per case: `nat` is both the central case and the stress mix's `full`
+        group -- the same replays, differently weighted -- so a per-case call would print one number
+        twice and read as two agreeing measurements.
+        """
+        if metric != "tir" and metric not in METRICS + self.extra:
+            raise KeyError(f"{metric} is not a scored column; extras on this bed: {self.extra}")
+        xa = self.place(a, bind)
+        # The low side is matched on the weighted MEAN t<70 -- the guard's own statistic. The outcome
+        # metric is then read as the weighted median (GOALS' measure) AND the mean, because which of
+        # the two moves is itself part of the answer.
+        tgt = float(np.average(self.value(a, reg, "t70", xa), weights=self.w))
+        xb, st = self.match_x(b, reg, tgt)
+        va, vb = self.value(a, reg, metric, xa), self.value(b, reg, metric, xb)
+        med = wmed(va, self.w) - wmed(vb, self.w)
+        avg = float(np.average(va, weights=self.w) - np.average(vb, weights=self.w))
+        rng = np.random.default_rng(0)
+        gaps, mgaps, edge = [], [], 0
+        for _ in range(n):
+            i = rng.integers(0, self.N, self.N)
+            xai = self.place(a, bind, idx=i)
+            if not np.isfinite(xai):
+                continue
+            ti = float(np.average(self.value(a, reg, "t70", xai)[i], weights=self.w[i]))
+            xbi, sti = self.match_x(b, reg, ti, idx=i)
+            edge += sti != "inside"
+            pa, pb = self.value(a, reg, metric, xai)[i], self.value(b, reg, metric, xbi)[i]
+            mgaps.append(wmed(pa, self.w[i]) - wmed(pb, self.w[i]))
+            gaps.append(float(np.average(pa, weights=self.w[i]) - np.average(pb, weights=self.w[i])))
+        g, gm = np.array(gaps, float), np.array(mgaps, float)
+        return dict(A=a, B=b, reg=reg, metric=metric, xA=round(xa, 4), xB=round(xb, 4),
+                    t70_mean=round(tgt, 4), vA=round(float(wmed(va, self.w)), 3),
+                    vB=round(float(wmed(vb, self.w)), 3),
+                    gap=round(float(med), 3), gap_mean=round(avg, 3),
+                    gap_lo=round(float(np.nanpercentile(gm, 2.5)), 3) if len(gm) else float("nan"),
+                    gap_hi=round(float(np.nanpercentile(gm, 97.5)), 3) if len(gm) else float("nan"),
+                    gap_mean_lo=round(float(np.nanpercentile(g, 2.5)), 3) if len(g) else float("nan"),
+                    gap_mean_hi=round(float(np.nanpercentile(g, 97.5)), 3) if len(g) else float("nan"),
+                    status=st, resamples_at_edge=int(edge),
+                    # An edge status is a FINDING, not a caveat: `b` cannot be put at `a`'s low side at
+                    # all, so `gap` is the distance to the end of b's dial and says nothing about the
+                    # mechanism. Named here so a consumer cannot read the number without it.
+                    flags=([] if st == "inside" else
+                           [f"`{b}` cannot reach weighted-mean t<70 {tgt:.4f} in {reg}: its dial is exhausted "
+                            f"({st}); `gap` is to the dial end and is NOT a matched comparison"]))
+
     def monotone(self, tag):
         """Regimes where the arm's weighted t<70 falls as the dial rises (placement assumes it rises)."""
         if tag is None:
