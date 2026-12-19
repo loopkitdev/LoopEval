@@ -7339,6 +7339,24 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   5 needs settings, read at the no-IRC arm's own t<70; positive on 6 of 8, negative on 2). It is not a
   confound and cannot be netted off any delta — **bddp05 goes +0.344 at ×1.00 to −1.515 at matched lows**,
   so it is not a level shift.
+- **Cross-pin identity, the last open exposure, and it is CLEAN (24 + 16 replays, 2026-12-19).** Project
+  surfaced that C65 compares `tR20` on `pin-c291690f` and C66 `oN7` on `pin-85c0c41f` against `qZ240` on
+  `pin-f3231a65` — cross-pin comparisons whose engine equivalence nobody had checked; donor-anchoring
+  settles the gate's clock resolution and nothing else. `qZ240`'s own command line replayed on all three
+  pins, 8 donors:
+
+  | pair | samples differing | max \|ΔBG\| |
+  |---|---|---|
+  | `f3231a65` vs `c291690f` | **0 of 59,223** | 0.000e+00 |
+  | `f3231a65` vs `85c0c41f` | **0 of 59,223** | 0.000e+00 |
+  | `c291690f` vs `85c0c41f` | **0 of 59,223** | 0.000e+00 |
+
+  **A positive control on each pin separately** (needs ×1.00 against ×1.15), at review's insistence, since
+  a pin whose binary wrote the same output for every input would pass a cross-pin identity test and a
+  control run on a *different* pin would not catch it: `f3231a65` **59,066 of 59,223 differing (99.7 %),
+  max 61.78**; `c291690f` and `85c0c41f` **51,383 of 51,526 (99.7 %), max 53.44** — the latter two on 7 of
+  the 8 donors, one control file not produced. **So C65's and C66's cross-pin comparisons are sound**, and
+  this closes the last way the day's defect could have been real.
 - **The live finding this uncovered is not the flag: it is that five candidates sit on a base one of
   whose two components is not established.** `qZ240 − iN8z` is **+0.33 [−0.06, +0.57]**, spanning zero —
   **quiet slow RC alone, on top of overnight integral RC, is not established** — and C62, C64, C65 and C66
