@@ -904,3 +904,65 @@ construction and sit in the lower quartile"**. It sounds right and it is false.
   the phrase marks a *bridge* sentence between a sound measurement and a conclusion, which is where nobody looks
   precisely because the numbers either side of it are real. When it appears, write down what the construction is and
   check the claim follows from that rather than from its neighbours.
+
+## 49. The measurement I asked for could only have hurt the candidate, and it did not
+
+Algo's E100 compares the four arms with each other at matched weighted-mean t<70 rather than against
+current Loop, and reports Loop Adaptive ahead by 4.2–6.0 TIR with no entries. I had three standing
+objections to reading that as a result, one of which was the clip: on the m1rep bed the per-person
+scale is `clip(g * m_i, 0.5, 1.6)`, and over the replayed no-entry dial (g 0.60–0.90) the floor binds
+for 7 to 60 of 155 donors, who are therefore handed the same insulin at every dial point. A lead
+measured with a sixth of the bed frozen is not a lead at the setting it is read at.
+
+**Measured. The lead does not come from the frozen donors.** Loop arm as A with Loop Adaptive moved up
+to its low side — the readable direction, since every row with `adp` as A is extrapolated — on the
+measured-announce bed:
+
+| restriction | n | weight | std − adp, no entries | std − sB (Loop-only control) |
+|---|---|---|---|---|
+| none | 143 | 0.983 | −3.452 [−4.621, −2.458] | −0.541 |
+| live at g 0.90 | 136 | 0.944 | −3.535 [−4.688, −2.556] | −0.541 |
+| live at the matched x (m ≥ 0.660) | 127 | 0.874 | −3.496 [−4.594, −2.453] | −0.548 |
+| live at g 0.70 | 118 | 0.835 | −3.484 [−4.792, −2.293] | −0.568 |
+| live across the whole dial (m ≥ 0.833) | 89 | 0.598 | −3.167 [−4.464, −2.031] | −0.531 |
+
+`sB − adp` −2.911 → −2.956 and `nrB − adp` −2.433 → −2.410 at the matched-x restriction. Dropping 54
+of 143 donors — 40 % of the weight, everyone for whom the floor binds anywhere the dial can reach —
+moves the lead by 0.28 against a confidence interval two points wide.
+
+**The controls this needed, and what each one rules out.** Every restriction here drops the lowest-`m`
+donors, who are the worst-controlled, highest-headroom people (lesson 45), so the restriction changes
+*who is measured* whatever it does to the dial.
+
+- *Loop-only pairs under the same restriction.* The clip does not exist for `std`, `sB` or `nrB`, so
+  movement there is population, not dial. `std − sB` holds at −0.541/−0.548/−0.568/−0.531 and
+  `nrB − std` at +1.013/+1.071 across the same beds. The population is not doing it.
+- *The mirror.* Drop the 17 **highest**-`m` donors instead of the 16 lowest: `std − adp` −3.697,
+  `sB − adp` −3.107, `nrB − adp` −2.630. Removing 17 donors from *either* tail moves the gap in the
+  same direction by about the same amount, which is the shape of an n effect, not a clip effect.
+- *Which rows are readable at all.* On the two strictest beds `std − adp` is read inside both dials
+  with 4/300 and 9/300 resamples at an end and no flags, while the Loop-only control reaches 16/300
+  and 31/300 — so the control, not the lead, is what degrades as the bed shrinks, and its flatness is
+  better evidence on the g 0.70 row than on the last one. A collapsed `!` marker in a summary table is
+  not a finding; print which cell it was on.
+
+**The one-line check that made the clipped/live split a measurement rather than a reconstruction.**
+`m` arrives in a handover file; the scale the binary was actually handed is in the run's own
+`jobs/commands.tsv`, inside `--candidate-loop-adaptive`. Compare them: 775 donor-dial rows, worst
+`|tdd(g)/tdd0 − clip(g*m, 0.5, 1.6)|` = 4.4e-16. The control that makes it a test — perturb `m` by
+1 % and re-ask — breaks 744 of the 775. That also re-derives the floor bite from the other direction
+(60/27/11/3 donors at g 0.60/0.70/0.80/1.00, agreeing with the weighted table in lesson 47).
+
+**And a method of mine that undercounted.** My first pass inferred clipping *without* the `m` file, by
+taking the modal `tdd(g)/g` over a donor's own grid as its unclipped value. That is right wherever
+live points are the majority — it reproduces 128/144/148/151/152/148 live at g 0.70 … 1.20 exactly —
+and wrong at g 0.60, where it reports 56 clipped against the exact 60, because once clipped points
+outnumber live ones the mode lands on the clip plateau. An estimator that silently degrades at one end
+of the very range the question is about is worse than no estimator, because its agreement everywhere
+else reads as validation.
+
+**What this does to the recommendation.** It removes one of the four objections, and it is the one I
+had put most weight on after the placement defect. Under AGENTS rule 6 this is evidence against my own
+position and is acted on fresh rather than held for someone else to re-derive. Burden unmet and the
+concentration of the overnight gain (70 % of weight helped against the plainest arm's 90 %) stand
+untouched; the no-entry lead is now measured on a bed that is live for everyone left in it.
