@@ -1427,3 +1427,31 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       The A/B cost four minutes. Between us that is twice in one hour that a consequence of a correlation or a
       neighbouring measurement was circulated before the cheap direct test — the measurement being late is not
       the defect; **sending its predicted result is.**
+
+72. **Every curve in this study contains the controller, so none of it is a physiological parameter — and I
+    handed one to a body model without saying so** (2026-12-19, with ice and project). ice's plant was about to
+    take its restoring-force term from my banded curve, on the strength of [[lesson 44]]'s finding that a single
+    linear stiffness understates the low end 6.7-fold. `style.restoring_force` is
+    `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel: **no insulin term, no carb term, no exclusion of any kind,
+    every hour of the record.** At 70 the controller has cut or zeroed insulin and the person may have eaten; at
+    250 it is dosing hard. **The curve is the closed-loop system's restoring behaviour, which is what the study
+    is for, and it is the wrong object for a body model that already carries insulin action and a low-response
+    kernel** — fitting to it double-counts both.
+    - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
+      right correction for "what does the observed system do near a low" and the wrong input for "what does the
+      body do". ice built on it correctly given what I told them; the withdrawal is mine.
+    - **The measured size of one component, since it was asked as a yes/no.** Excluding 3 h after every crossing
+      below 70 (152 people, 9.8% of samples) takes the slope over lagged glucose 70–110 from **−0.463 to
+      −0.349 mg/dL/hr per mg/dL** (−0.0386 → −0.0291 per 5 min), with the 70–80 band +21.6 → +16.0. So the
+      rescue response is about a quarter of the low-end steepness — real, and 5–7× too small to explain a
+      disagreement with an insulin-removed, overnight-only estimator reading −0.205 to −0.220 per 5 min.
+    - **A post-crossing exclusion cannot clean the lowest bands, because the band is defined by the crossing.**
+      You cannot sit at 60–70 without having crossed 70, so the exclusion empties that band outright. "Restoring
+      force at 50 with the rescue response removed" is **not identified from field data by exclusion** — only by
+      modelling. State that before anyone reads such a pass as a bound.
+    - **The general rule, which is wider than this curve**: before another role fits a body or plant quantity to
+      any number from this study, the controller inside it has to be named. The study's subject is glucose as
+      observed, under treatment — which makes almost every curve in it unsuitable as a physiological parameter
+      until the controller is taken out, and nothing in a published band value says so. **It is the enabling
+      half of a claim again** ([[lesson 33]]): I published a correct description and let it travel as a
+      parameter by not saying which it was.
