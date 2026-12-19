@@ -958,6 +958,29 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **And some of it is not identified from field data in any case:** you cannot be in the 60–70 band without
       having crossed 70, so excluding post-low windows *empties that band*. The low end cannot be made
       rescue-free by exclusion — a limit on the method, not on either estimate.
+    - **Do not narrow this to glucose-conditioned statistics** (eda, 2026-12-19, refusing project's proposed
+      narrowing with their own data). The controller's fingerprint is strongest where the conditioning variable
+      drives the controller, but it is not confined there: in the modelling cohort the **SD of the five-minute
+      increment correlates with TIR at −0.44** (−0.553 within one sensor generation) and excess kurtosis at
+      **+0.305** — neither conditioned on glucose level, both moving with how well the person is treated. A plant
+      calibrated to the cohort's increment SD inherits its donors' treatment **more quietly** than one calibrated
+      to a restoring force, because nothing in the statistic's name suggests a controller was involved. Narrowing
+      by quantity would also build an enabling clause: a list saying *these are safe*, then acted on without a
+      check. **Scope it by use — fitting a body or plant quantity — and leave the quantity side open.** It does
+      not touch descriptive use, comparison between field samples, or what the study itself does.
+    - **Triage, so most cases never need an owner's time** (eda's, and it is the cheap form of the rule):
+      *never a body parameter, no check needed* — anything conditioned on glucose level, any delivery statistic
+      (TDD, burst concentration, zero-bin share, basal share), anything about settings; the controller is the
+      subject of these, not a contaminant. *Treatment-shaped, check before fitting* — volatility and tail
+      statistics: increment SD, excess kurtosis, Hurst, volatility memory, momentum zero-crossing; **this is the
+      class that looks like physiology and is not.** *Properties of the reported stream* — `sigma_meas`, the
+      increment's lag-1, flat-step share, cadence, the value lattice, rail behaviour; the controller is largely
+      absent, and they are **still not body parameters**, so "no controller inside" must not be read as "usable".
+      **The exceptions are not worth enumerating: ask the owning role.**
+    - **And the handoff division that prevents it** (eda, who kept it on themselves): project moves a finding
+      between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
+      handing it over.** A magnitude handed over with its size and not its object is the same defect as a
+      magnitude handed over without its scope, one level down.
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:

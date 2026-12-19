@@ -6204,6 +6204,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     demonstrated - that needs the term implemented and the outcome re-scored - but it is the first mechanical account
     of that gap rather than a restatement of it.
 
+    **RETRACTED 2026-12-19: the whole of the paragraph below is the wrong input for a plant term.** eda's curve is
+    the closed-loop system's restoring behavior, not the body's - it contains the controller withdrawing insulin as
+    glucose falls and delivering hard when it is high, and the rescue response. A body term fitted to it double
+    counts the simulated Loop and the separately fitted low-response kernel the plant already carries (LESSONS 312).
+    The 6.7-fold low-end correction is a real property of a field trace **under treatment** and the right correction
+    for anyone asking what the observed system does near a low; it is not a plant input. The paragraph is kept
+    because the sequence - build on a handed-over curve, then find it answers a different question - is the lesson.
+    See LESSONS 328.
+
     **CORRECTED 2026-12-18, and the correction changes how the term has to be built.** This entry first cited eda's
     field force as "+7 mg/dL/h at a glucose of 50 to -2 above 300". **Those magnitudes are wrong** - they were a
     paraphrase that eda found, on going to fetch the curve, was not in their published page and not what their code
@@ -6225,9 +6234,17 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     separately rather than as one coefficient. (Not a despiking artifact: raw +37 against cleaned +40 at 50. Caveat
     on the low bins - 118 of 159 donors have 40+ samples below 60, so that column is the people who go there.)
 
-    **Three independent corroborations, each of which could have disagreed.** The field set point is **147 (IQR
-    94-217 and 95-221)** against eda's **152 (range 94-253)** on a different pool with a different ISF yardstick. The
-    two arms agree. And the shuffled-glucose control reads -0.001 and -0.008.
+    **Three independent corroborations, each of which could have disagreed - and two of them are WITHDRAWN
+    (2026-12-19, see LESSONS 328).** I cited the field set point, **147** against eda's **152**, and their stiffness
+    of **0.168 per mg/dL** against my **-0.165 and -0.181**, as corroboration from a different pool. eda's curve is
+    `E[bg(t+1) - bg(t) | bg(t-1)]` on the raw panel: **glucose velocity with nothing partialled out**, so it differs
+    from mine by the insulin action the controller delivers. Two different quantities landing on the same number is
+    not evidence for either, and eda's mechanical account says the agreement was *predictable* rather than merely
+    uninformative: a linear fit over a wide range is dominated by the mid-band where insulin action sits near its
+    average, so two curves differing by a profile that is small at 70 and large at 280 agree on the pooled slope and
+    disagree on the curvature. **What survives is the one corroboration that was internal:** the two arms agree, and
+    the shuffled-glucose control reads -0.001 and -0.008. The withdrawn pair was the most comfortable item on the
+    list, which is where AGENTS.md rule 6 says to look.
 
     **Both of eda's warnings were decisive rather than precautionary, and one reversed the field's sign.**
     - *Action reflection.* `ICE = velocity + ISF*absorbed`, so ICE offsets whatever insulin action does and an
