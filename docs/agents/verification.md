@@ -957,6 +957,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       it is not a match.
     - *Print how far the comparator's dial actually moved.* A matched comparison where the comparator did not
       move is an unmatched comparison, and the only way to see it from the output is to report the move.
+    **And the second failure, which the two checks above would not have caught** (frontier and review,
+    2026-12-19, E100's same-day amendment): **matching one statistic does not match the quantity it is a
+    statistic of.** `matched` equalizes the weighted **mean** t<70 and nothing else, so "at equal lows" is true
+    of one number and of nothing else on the low side. E100 read a 4.5-point no-entry TIR lead as low-side
+    neutral; at the matched point the leading arm's **median t<54 was 0.299 against the Loop arms' 0.095–0.122
+    and above current Loop's own 0.129** — it was buying range partly with severe lows, in the statistic
+    `AGENTS.md` calls disqualifying when it rises unusually, which the entry **did not report at all**. The
+    median t<70 was unmatched too, higher by 0.13–0.27. **So the first two checks are not sufficient: they
+    were both satisfied here.** The matched point was on the guard's own statistic and the comparator's dial
+    did move. **Read the other columns of the thing you claim to have equalized**, and say in the row which
+    statistic was matched and which were not — a comparison described as "at equal lows" with one matched
+    column and three unmatched ones is the reassuring description of a partial match.
     **The companion reading rule, from the same entry:** the unmatched delta already carried the answer —
     +0.29 TIR bought with +0.11 t<70 is **2.6 TIR per point of low-side room, against a dial that pays 8–11.**
     A placement-to-placement delta whose TIR-per-t<70 lands inside the dial's own exchange rate is what turning
