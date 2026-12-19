@@ -11961,3 +11961,33 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      against eda's +0.120, called the day's one cross-panel agreement, is dead — on pure velocity their panel moves
      0.012 under the post-crossing exclusion, not 37%, so the +0.14 was the partialling, not rescue. **When two
      routes agree closely, ask what each is computed FROM before counting it as a vote.**
+
+854. **Of the statistics the sensor is fitted to, only the increment SD reproduces itself: `sigma_meas`,
+   `acf_zero_min` and `sigma_disp` correlate at r = 0.48–0.57 across two realizations of the SAME person with the
+   SAME body.** Measured 2026-12-19 after eda reported `sigma_meas` split-halves correlating at 0.283 on donors
+   (lesson 75). Same true glucose, two independent sensor seeds, 14-day record, n = 60 — body held identical, so
+   only the sensor's realization moves.
+
+   | statistic | corr across two realizations | median \|diff\| as % of level |
+   |---|---|---|
+   | `sigma_meas` | **+0.482** | **20.9%** |
+   | `acf_zero_min` | +0.520 | 15.4% |
+   | `sigma_disp` | +0.573 | 5.6% |
+   | **`v_sd`** | **+0.949** | 9.5% |
+
+   - **Consequence for `sensor_eda.py`**: it scores the sensor against ten such statistics. Three of the four checked
+     are this noisy **at the record length the fit is performed on**, so a fit weighting them equally is partly
+     fitting noise — on both sides, since the donor reference is computed the same way. Weight by reliability, or
+     measure each statistic's reproducibility before including it.
+   - **And the first reading of this was wrong in the comforting direction, caught by scaling.** It looked like an
+     explanation for eda's 0.283. Estimator noise falls as ~1/sqrt(samples): our 14-day record is ~4,032 samples
+     against their ~21,600 half-records, a 2.31x reduction, so pure estimator noise at their length is ~**9%** against
+     the **36%** they observe. **About 27 points of their instability is NOT estimator noise**, so our measurement
+     *strengthens* their finding rather than dissolving it. The reassuring version was one scaling step away from
+     being sent.
+   - **A reproducibility floor needs the body held fixed, which only a simulator can do.** Two sensor realizations on
+     one saved true-glucose trace isolate estimator noise exactly; a split-half on a real record confounds it with
+     anything that changed about the person. This is the cheapest useful thing the twins give another role.
+   - **Carried to the blind-trace set**: ship **two independent sensor realizations per person**, so the floor is
+     measurable inside the set rather than quoted. Also noted: `v_sd`'s reliability is why the increment-variance and
+     lag-1 caps (L 849) are unaffected by any of this — they are not computed from `sigma_meas`.
