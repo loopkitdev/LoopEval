@@ -7126,9 +7126,13 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   against 68.51 on the full bed, and Loop Adaptive's stress case goes NEGATIVE (−0.71 [−5.46, +5.90]
   against +3.09)**. That is a different population, not a correction, and the direction of the change is
   a reason to treat Loop Adaptive's stress row as unresolved on top of everything else.
-- **THE GAP TO 70 %.** Of the arms whose placement is inside the replayed grid, the best is the per-person
-  needs rule at **69.61 central — 0.39 short**, **68.07 stress — 1.93 short**, and **63.06 with no entries
-  — 6.94 short**. So the central half of GOALS is within half a point, the stress half within two, and the
+- **THE GAP TO 70 %.** Of the arms whose placement is inside the replayed grid, the best central and stress arm is the
+  per-person needs rule at **69.61 — 0.39 short** and **68.07 — 1.93 short**; **the best NO-ENTRY arm is
+  gr2 + slow RC B at 63.77 (+2.11 [+0.76, +4.00]) — 6.23 short**, not the needs rule's 63.06.
+  *(Corrected: this entry first carried "62.9" for `sB`'s no-entry figure as an estimate and then called
+  the needs rule best on all three. Computed, `sB` is the better no-entry arm and the needs rule the
+  better central and stress one — **no arm is best everywhere**, which matters because the three cases are
+  separate GOALS conditions and not one target measured three ways.)* So the central half of GOALS is within half a point, the stress half within two, and the
   no-entry stretch is not close. Guard columns beside them: t<70 1.87 against current Loop's 2.13, t<54
   0.328 against 0.394 — it buys its TIR without spending the low side, which is why it places where it
   does.
