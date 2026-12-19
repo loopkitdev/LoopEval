@@ -312,8 +312,8 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("counter-reg-tau-min"), help: "Research: first-order lag (min) on the absolute counter-regulation rate; 0 = instantaneous. With --counter-reg-absolute.")
     var counterRegTauMin: Double = 0
 
-    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `trigger` (DEFAULT since 2026-12-11): the person treats once per near-low approach, when glucose projected 15 min ahead first passes their trigger level (read from the export's low_response_trigger.json, written by loopeval_analysis.low_response_trigger; the population trigger without it), and the insulin difference acts in proportion to (glucose / the field's mean)^2, capped at 1; plus glucose effectiveness 0.008, counter-regulation term off. `curve`: the measured low-response curve by CGM level and local day/night, glucose effectiveness 0.008, no insulin scaling (the default 2026-12-08..12-11, 'v3'). `static`: the frozen response (before 2026-12-08). All are zero at identity. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
-    var lowResponseMode: String = "trigger"
+    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `trigger` (DEFAULT since 2026-12-11): the person treats once per near-low approach, when glucose projected 15 min ahead first passes their trigger level (read from the export's low_response_trigger.json, written by loopeval_analysis.low_response_trigger; the population trigger without it), and the insulin difference acts in proportion to (glucose / the field's mean)^2, capped at 1; plus glucose effectiveness 0.008, counter-regulation term off. `curve`: the measured low-response curve by CGM level and local day/night, glucose effectiveness 0.008, no insulin scaling (the default 2026-12-08..12-11, 'v3'). `static`: the frozen response (before 2026-12-08). All are zero at identity. Only with --candidate-counterfactual: `trigger` and `curve` are REFUSED without it (and under --external-plant or --decision-time-replay), since there would be no body to attach them to; `static` is the no-body case and is accepted everywhere. Omitting the flag defaults to `trigger`. Evidence: simulator guide §8a.")
+    var lowResponseMode: String? = nil   // nil = not given; SimulateCommand defaults it to "trigger"
 
     @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
     var glucoseEffectiveness: Double? = nil
@@ -1002,7 +1002,7 @@ extension SimulateCommand {
     var counterRegAbsolute: Bool { get { body.counterRegAbsolute } set { body.counterRegAbsolute = newValue } }
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
     var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
-    var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
+    var lowResponseMode: String? { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
     var insulinGlucoseScalingCap: Double? { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
     var insulinGlucoseScalingPower: Double? { get { body.insulinGlucoseScalingPower } set { body.insulinGlucoseScalingPower = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }

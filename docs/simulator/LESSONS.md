@@ -1107,3 +1107,80 @@ hide inside a test that only asks whether the arms agree.
 from the XCTest half and the real result from swift-testing several lines later, so a tail of the wrong line
 reads as a clean pass on a red suite (algo's observation, confirmed here — the line is still printed above the
 59-test pass).
+
+## 32. A body named in the command, absent from the run, invisible in the output (2026-12-19)
+
+`--low-response` has carried "Only with --candidate-counterfactual" in its help since the option existed,
+and nothing enforced it. `triggerBody` is `lowResponseMode == "trigger" && icebody`, and `icebody` requires
+`--candidate-counterfactual`, so `--low-response trigger` without it was **accepted in silence**: no body line
+printed, `bodyLowResponse` reported `static`, `resolvedScaleCap` and `resolvedGE` collapsed to 0, and the run
+replayed the field's own glucose. A run whose command names a body and whose output says nothing about it.
+
+Found from the other end by the algo role, who built a control arm by stripping every `--candidate-*` option
+from a full command and lost `--candidate-counterfactual` with them — both arms then replayed the field's own
+glucose and were bitwise equal however the pins differed, reporting `0 differing samples, max |dBG| 0.000e+00`.
+**The `--candidate-*` prefix contains options that select the mode, not just the mechanism**, so any
+"strip the candidate flags to get a baseline" construction can turn a simulation into a field replay. Their
+mirror of this is the same defect: they lost the mode flag and kept the mechanism flags; this path keeps the
+mode flag and loses the body.
+
+Fixed on the `--no-apply-overrides` precedent of three days earlier — *a flag that runs and goes nowhere is
+worse than no flag*. `lowResponseMode` is now `String?`, so an explicit `--low-response trigger|curve` with no
+body to attach to refuses and names which of the three reasons applies; `static` stays accepted everywhere,
+being the no-body case, and omitting the flag is unchanged.
+
+**One-line checks.** For the stripping shape: `grep -c -- "--candidate-counterfactual" jobs/<file>.tsv` against
+the row count. For the inert-flag shape, the control that the mode actually bound: a closed-loop arm cannot be
+indifferent to 15 % more insulin, so needs ×1.00 against ×1.15 on the same donor and pin must differ — algo's
+rebuilt gate got `0 differing samples out of 6,631` and that zero is what exposed the first gate as worthless.
+
+**And the design rule, which is the transferable half.** For a pin comparison no baseline arm is needed at all:
+change only the pin and leave the command alone. A hand-built arm is a second thing that can be wrong, and
+where the unmodified command *is* the control, constructing one is strictly worse. Same rule the ΔTIR
+withdrawal taught from the statistics end (lesson 29): the constructed comparator carried the error.
+
+## 33. Trace JSON key order is not deterministic, so `cmp` is not an identity check (2026-12-19)
+
+Two runs of the same binary on the same donor and window, one passing `--low-response trigger` and one taking
+the byte-identical default, gave `cmp: differ: char 6, line 2`. Parsed, they have the same keys and **zero
+differing keys**: `intervalStart` leads one file and `provenanceWarnings` the other. The serializer does not
+order keys deterministically.
+
+So a `cmp` or `md5` gate over `--trace-out` files reports DIFFER on runs that agree, which sends you hunting a
+difference that does not exist — the expensive direction of this failure, since the cheap one (a gate that
+cannot fail) at least announces itself eventually. Compare parsed keys, or compare the scored CSV.
+`docs/agents/verification.md` does not currently tell anyone to byte-compare traces, so there is nothing to
+correct there; this is a note for whoever next reaches for the obvious comparison.
+
+## 34. A guard stricter than the engine it guards, and the 55 % of a bed it refused (2026-12-19)
+
+`40b4e999`'s refusal — per-local-hour multipliers need the donor's clock, never the host's — was right in
+principle and **stricter in practice than the engine's own rule**. The engine resolves
+`scheduleTimeZoneIdentifier` else `utcOffsetTimeline` (AGENTS.md, `f3231a65`); `donorScheduleTimeZone` read
+only the first field. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
+**765 of 1,860 replays failed, 85 of 155 rep_v33 donors, 55 % of the bed.** Census here confirms it exactly —
+72 identifier, 45 constant offset, 42 varying, 159 total.
+
+Every bddp donor carries the identifier and so do 206 of 206 ice_v33, which is why the pool that found this is
+the one that has neither. **A resolver checked against the pool it was written on is checked against the pool
+least able to fail it.** The 206-of-206 count was true and was not evidence about rep_v33.
+
+Fixed for the constant case, which is exact rather than a guess: `offsetMinutes` is a real UTC offset, not a
+zone, so a single recorded value needs no DST rules and `TimeZone(secondsFromGMT:)` is right. 72 → 117 of 159
+usable. The 42 whose offset moves still refuse, now naming the move, because there no single zone is correct
+and returning the first would misplace part of the record by one or two hours *while looking resolved* — the
+same silent-wrongness the refusal exists to prevent. Per-interval offsets are TIDEPOOL-358.
+
+**The check that could have failed, and nearly didn't.** The first donor tried (t42, recorded −300) ran, which
+proved nothing: it was April, workmac was −300 too, so the recorded offset and the host fallback were the same
+number. The decisive donor was t11 at **−240 against a host at −360**: its automatic resolution is bit-equal to
+an explicit `--local-timezone GMT-0400` (zero differing keys) and differs from `GMT-0500` in three
+(`counter`, `predictions`, `delivery`). **A clock test on a donor whose zone matches the host's is not a test.**
+
+**And the reading of `utcOffsetSource: "cbg"` that this corrects.** It names where the field was read, not that
+it was modelled: `_offset_timeline` takes the Tidepool `timezoneOffset` **recorded on the CGM rows** (set by the
+uploader) and keeps each UTC day's modal value, consecutive equal days merged. It is recorded data at day
+granularity, not an inference from glucose. The "about half the donors 1-2 h off" figure belongs to v34's
+*inferred zones*, a different field by a different method. The real caveat for an hour-of-day candidate is the
+day-granularity change-point: a move is attributed to a whole UTC day by its mode, so the transition itself can
+sit up to a day from where the hours actually changed.
