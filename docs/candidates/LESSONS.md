@@ -353,3 +353,36 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     sentence it produced — "shared between arms, so it cancels" — is exactly the kind rule 6 names: the
     fact that lets a known defect be filed as harmless is the piece most worth re-deriving, because it
     is where the looking stops.
+
+18. **The phrase that describes the data's breadth is the phrase that stops the looking (2026-12-19,
+    with loopeval-review and loopeval-adaptive).** Three failures in one day had the same sentence at
+    their centre, and in each case the sentence was true:
+
+    - "`delivery[]` carries **both arms**, basal + bolus, auto/manual" — reads as an assurance the
+      stream is complete, and is simultaneously the warning that it holds two populations. Summing it
+      reads **1.84×** the person's real delivery (measured: candidate 58.58 U/day against field 49.16).
+      The one-line check: **a per-day total that does not match the person's own TDD**, or
+      `groupby(["kind","source"]).amountU.sum()` before any total. The nasty part: the field component
+      is identical across arms, so it cancels in a difference — **the delta is right and only the
+      denominator is wrong, so a sanity check on the difference passes.**
+    - "The gate is **shared between arms**, so rule 9 carries the deltas" — the sentence that let a known
+      defect be filed as harmless. It was false, and counting per arm showed so ([[LESSONS 17]]).
+    - "**206 of 206** donors carry the field" (simulator's, twice) — true, and not evidence about whether
+      the field answers the question.
+
+    Each describes how much data there is, in a form that answers a question adjacent to the one being
+    asked, and each made its author stop. **Rule 6 says the piece of an argument most worth re-deriving
+    is the one that lets someone stop worrying; this is that piece's recurring grammatical shape.** When
+    writing or reading one, ask what *unit* the breadth is counted in and what unit the claim needs:
+    rows against arms, presence against effect, coverage against correctness.
+
+19. **Measure a confound in the units of the verdict before deciding what it costs (2026-12-19).** E92
+    measured the IRC gate at **47.9 mg/dL** of trace divergence and both review and I then reasoned about
+    which way it biased four verdicts — in TIR. Twenty-four replays settled what four days of argument
+    could not: the gate is **+0.614 TIR in the mean, +2.168 worst, 8 of 8 donors, at +0.034 t<70**, so it
+    **flatters** the gated arm. Review's inference ("integral RC doses harder, so it runs against the
+    candidate, so *negative anyway* is weakest here") had the first clause right and the conclusion
+    backwards: the harder dosing buys range nearly free on these donors. A flattered candidate that still
+    loses is a **stronger** no, and the 2,325-replay repair we had both agreed was worth it became
+    unnecessary. **A trace statistic and a verdict statistic are different quantities; a large one of the
+    first implies nothing about the sign of the second.**
