@@ -848,3 +848,40 @@ def test_matched_t70_says_the_dial_is_exhausted_instead_of_printing_a_gap():
     # and the unfloored version of the same bed must NOT raise the flag, or the flag says nothing
     ok = _shift_bed(real_gain=0.0).matched("c", "e", reg="nat", metric="tir")
     assert ok["status"] == "inside" and not ok["flags"], ok
+
+
+def test_matched_flags_a_non_monotone_regime_instead_of_bisecting_into_one_root_of_several():
+    """`match_x` bisects, which assumes t<70 rises with the dial. Where it does not, the end points
+    still bracket the target and the status still reads "inside" -- the one way this method can be
+    confidently wrong. It must say so.
+    """
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+    for i in range(60):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"),
+                             t70=base[r] + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                t = base[r] + jit + slope[r] * (v - 1) - .1
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.3))
+                # `k` runs t<70 BACKWARDS in `nat` only: lows fall as the dial rises.
+                tk = t if r != "nat" else base[r] + jit - slope[r] * (v - 1) - .1
+                rows.append(dict(alias=a, arm=f"{r}_k_{l}_calc", tir=60 + 20 * (v - 1), t70=tk, t54=.3))
+    al = [f"p{i:02d}" for i in range(60)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+                [O.needs_dial("c"), O.needs_dial("k")])
+    assert any(m.startswith("nat:") for m in bed.monotone("k")), \
+        "the fixture does not actually have a non-monotone nat, so this test shows nothing"
+
+    m = bed.matched("c", "k", reg="nat", metric="tir")
+    assert any("not monotone in nat" in f for f in m["flags"]), m
+    # CONTROL: the regime where `k` IS monotone must not raise the flag, or it says nothing
+    ok = bed.matched("c", "k", reg="fa", metric="tir")
+    assert not any("not monotone" in f for f in ok["flags"]), ok
+    # CONTROL: an arm that is monotone everywhere raises it in no regime
+    cc = bed.matched("c", "c", reg="nat", metric="tir")
+    assert not any("not monotone" in f for f in cc["flags"]), cc

@@ -810,7 +810,10 @@ class Bed:
             return lo, "below"
         if f(hi) < 0:
             return hi, "above"
-        for _ in range(iters):
+        tol = 1e-9 * (hi - lo)          # far below any setting that means anything; the remaining
+        for _ in range(iters):         # halvings only chase floating-point noise
+            if hi - lo <= tol:
+                break
             mid = 0.5 * (lo + hi)
             if f(mid) < 0:
                 lo = mid
@@ -886,7 +889,13 @@ class Bed:
                     # An edge status is a FINDING, not a caveat: `b` cannot be put at `a`'s low side at
                     # all, so `gap` is the distance to the end of b's dial and says nothing about the
                     # mechanism. Named here so a consumer cannot read the number without it.
-                    flags=([f"`{t}` is read at x{x:.4f} {stt} its replayed grid in {reg}: a matched gap "
+                    # A non-monotone t<70 in THIS regime makes the bisection's root one of several, and
+                    # the status still reads "inside" because the end points bracket the target. That is
+                    # the one way this method can be confidently wrong, so it is a flag, not a docstring.
+                    flags=([f"`{t}`: t<70 is not monotone in {reg} ({mn}) -- `match_x` bisects, so the "
+                            f"matched setting is ONE root of several and this gap is not well defined"
+                            for t in (a, b) for mn in self.monotone(t) if mn.startswith(reg + ":")]
+                           + [f"`{t}` is read at x{x:.4f} {stt} its replayed grid in {reg}: a matched gap "
                             f"with an extrapolated side is not a measurement"
                             for t, x, stt in ((a, xa, self.dials[a].placement(reg, xa)),
                                               (b, xb, self.dials[b].placement(reg, xb)))
