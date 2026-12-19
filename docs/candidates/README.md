@@ -7132,8 +7132,7 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   arms share, and C61's `B` comparator carried the same approximate slow RC, so the instinct is that the delta is safe.
   But the rule's own exception applies: **C61's mechanism is a change to *when* the slow RC term updates** (freeze
   240 min after a meal-like rise), and the approximation is a change to when it updates. The error is not shared — it
-  is in the same place as the thing being changed, and interacts with it. C56 (a needs rule, orthogonal to slow RC) is
-  the least exposed of the three; C61 is the most.
+  is in the same place as the thing being changed, and interacts with it. **Correction (2026-12-19, before either ran):** C56 is **exactly as exposed as C61**, not the least. Diffing `sBN` against `sB` shows the only difference between them is the single flag `--candidate-slow-rc-needs` — the mechanism feeds insulin needs *into* the slow RC term rather than sitting outside it, so the recompute change is in the same place as the mechanism and rule 9's defense does not apply to it either. Re-run queued as job 821. I had asserted the orthogonality from the candidate's *name*; one `diff` of the two commands settled it.
 - **Arms.** `B` and `qZ240` only, same donors / regimes / dial (rep_v33, ×0.90–1.10) as job 743, with
   `--candidate-slow-rc-recompute-min 5`. 4,650 replays at ~3.6× job 743's wall cost. `pin-7a2b641d`, which already
   carries `9b628587`; this run uses no per-local-hour flags (checked: 0), so the newer pin's clock guard does not
@@ -7142,9 +7141,11 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   approximation was not carrying it. If it collapses toward zero, C61's published interval was measuring the
   approximation's interaction with the freeze, and the entry needs withdrawing — which is the outcome that the one-signed
   feed lesson (C38/E51, `slow-rc-one-signed-feed`) would predict.
-- **What this does not re-run.** C56, C57, C58, C59 and C60 are also pre-`9b628587`. C56 is scored on a needs rule that
-  does not touch the slow RC update, so its delta rests on the shared-error defense this entry declines for C61; that is
-  a judgment, not a measurement, and it is stated here so it can be disagreed with.
+- **What this does not re-run.** C57, C58, C59 and C60 are also pre-`9b628587` and are not re-run here.
+  **C56 is** (job 821), once the `diff` above showed it is in the same position as C61. The judgment
+  that the remaining four rest on the shared-error defense is still a judgment, not a measurement, and
+  is stated here so it can be disagreed with — but note that the one of the five I checked properly
+  turned out the opposite way to how I had classified it from its name.
 - **Change of plan before it ran (2026-12-19), and it is no longer a replication.** Job 743's commands
   also carried `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8`, which E92 shows
   turns integral RC **on** in that window. The gate is absent from every current pin, so reproducing it
