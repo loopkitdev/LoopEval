@@ -406,7 +406,17 @@ glucose, not the story of how it was measured. Therefore:
     disagreed about the direction, on a quantity whose p10–p90 sat in their own table
     ([[lesson 75]]). **A spread quoted inside a COMPARISON needs its statistic named; a spread
     quoted to describe a distribution does not**, which is the line that decides whether a range
-    in this file needs revisiting. The sweep found this one instance. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
+    in this file needs revisiting. The sweep found this one instance.
+    **Two sharpenings from ice, whose own audit of the same shape reached a statistic in production.**
+    First, **the 2.4-fold range across three defensible statistics is itself the result worth keeping**, not a
+    footnote to a sentence that survived: this claim is robust at 1.69× / 1.10× / 0.69× **by luck, in the sense
+    that nobody had checked which one it meant**, and the next claim built on "comparable to the between-person
+    spread" may not be. Second, and it is the cheaper guard: **when a script prints two spread statistics side by
+    side, disagreement between them is a RESULT, not a formatting detail.** Their withdrawn IQR ratio of 0.77 sat
+    two columns from a p10–p90 of 0.90, computed by the same line, and they quoted the IQR because it was first —
+    so the failure was not that the contradicting number was unread, it was **choosing between two statistics
+    without noticing a choice was being made.** If the two disagree, the distribution's shape is doing work and
+    that is reportable before any ratio is quoted. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
     velocity, noise, momentum or tail weight is a mix of people and sensors, and our cohort
     is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
     **But "split it by family" is not available in the core cohort, and this sentence used to
