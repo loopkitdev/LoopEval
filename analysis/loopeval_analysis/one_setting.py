@@ -791,9 +791,13 @@ class Bed:
         Bisection, not a grid, because t<70 is monotone in x where `monotone()` is silent; where it is
         not, the status is still honest about the ends but the interior root is one of several.
 
-        **t<70 is matched on the WEIGHTED MEAN, because that is the statistic the guard is written on**
-        (`_passes` uses `np.average`). Matching the weighted median instead measures a low side the
-        placement never used: on rep_v33 the two arms of E91 differ by +0.11 in weighted-mean t<70 and
+        **t<70 is matched on the WEIGHTED MEAN, the statistic the guard is written in** (`_passes` uses
+        `np.average`). Not on the same POPULATION: `_passes` averages over each guard group's own
+        members, this averages over the whole bed on one regime's values -- the population the outcome
+        is then read on, which is the one that makes the comparison coherent. For `reg="nat"` under
+        `bind="goals"` the central group IS the whole bed and the two coincide exactly; for `fa` and
+        `t50` the binding group is a subset and they do not. Review raised the over-claim (2026-12-19).
+        Matching the weighted median instead measures a low side the placement never used: on rep_v33 the two arms of E91 differ by +0.11 in weighted-mean t<70 and
         by only +0.001 in the median, so a median-matched control moves the dial almost not at all and
         reports the unmatched gap as if it were matched. That is how the first version of this method
         was wrong, and its own known-answer test is what refused to pass.
@@ -820,6 +824,51 @@ class Bed:
             else:
                 hi = mid
         return 0.5 * (lo + hi), "inside"
+
+    def _rising(self, tag, reg):
+        """Why the curve `match_x` bisects is not strictly rising in `reg`, or "" if it is.
+
+        `monotone()` is NOT this check and cannot stand in for it, which review found (2026-12-19):
+        it averages each regime's OWN donors (`A[:, k]`, `w[k]`), while `match_x` bisects the
+        FULL-BED weighted mean of that regime's per-donor values. The two differ in level by up to
+        0.35 points on rep_v33, so the advisory can be silent on a non-monotonicity in the function
+        actually being solved. And a bisection does not need a falling segment to return the wrong
+        root -- a FLAT one is enough, which `monotone`'s `d < -1e-9` cannot see at all.
+        """
+        self.value(tag, reg, "t70", self.dials[tag].lo)          # fills the grid
+        A = self._grid[(tag, reg, "t70")][1]
+        d = np.diff(np.average(A, axis=1, weights=self.w))
+        if (d < 0).any():
+            return f"falls over {int((d < 0).sum())} of {len(d)} steps"
+        if (d == 0).any():
+            return f"is flat over {int((d == 0).sum())} of {len(d)} steps"
+        return ""
+
+    def _low_side_flags(self, a, b, reg, xa, xb, gap):
+        """The matched statistic is ONE statistic; the low side is not matched by matching it.
+
+        `matched` equalizes the weighted-MEAN t<70 and nothing else -- not t<54, not the median t<70.
+        E100 read Loop Adaptive's 4.2-6.0 TIR lead "at equal lows" where its median t<54 was two to
+        three times the Loop arms' (0.299 against 0.122) and above current Loop's own 0.129. Review
+        found that; `AGENTS.md` asks for t<54 beside every result and calls an unusually large rise
+        disqualifying, and the entry had not reported it at all.
+
+        No threshold is invented here -- what counts as too large is Pete's call, as with `dial_inert`.
+        The flag fires on the structural fact instead: **the arm that LEADS on the compared metric also
+        carries the higher median t<54**, which is a TIR gain accompanied by more severe lows however
+        large it is. The levels are in the returned dict either way, so a row cannot omit them.
+        """
+        if gap == 0:
+            return []
+        lead, trail = (a, b) if gap > 0 else (b, a)
+        xl, xt = (xa, xb) if gap > 0 else (xb, xa)
+        sl = float(wmed(self.value(lead, reg, "t54", xl), self.w))
+        st = float(wmed(self.value(trail, reg, "t54", xt), self.w))
+        if sl <= st:
+            return []
+        return [f"`{lead}` leads on the matched metric but carries the HIGHER median t<54 in {reg} "
+                f"({sl:.4f} against `{trail}`'s {st:.4f}): the mean t<70 is matched, the low side is "
+                f"not -- read t54_A/t54_B and t70_med_A/t70_med_B before the gap"]
 
     def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES):
         """Arm a at its own one setting against arm b moved to a's LOW SIDE, in regime reg.
@@ -892,9 +941,15 @@ class Bed:
                     # A non-monotone t<70 in THIS regime makes the bisection's root one of several, and
                     # the status still reads "inside" because the end points bracket the target. That is
                     # the one way this method can be confidently wrong, so it is a flag, not a docstring.
-                    flags=([f"`{t}`: t<70 is not monotone in {reg} ({mn}) -- `match_x` bisects, so the "
-                            f"matched setting is ONE root of several and this gap is not well defined"
-                            for t in (a, b) for mn in self.monotone(t) if mn.startswith(reg + ":")]
+                    t54_A=round(float(wmed(self.value(a, reg, "t54", xa), self.w)), 4),
+                    t54_B=round(float(wmed(self.value(b, reg, "t54", xb), self.w)), 4),
+                    t70_med_A=round(float(wmed(self.value(a, reg, "t70", xa), self.w)), 4),
+                    t70_med_B=round(float(wmed(self.value(b, reg, "t70", xb), self.w)), 4),
+                    flags=(self._low_side_flags(a, b, reg, xa, xb, avg)
+                           + [f"`{t}`: the full-bed weighted-mean t<70 that `match_x` bisects is not "
+                              f"strictly rising in {reg} ({why}) -- the matched setting is ONE root of "
+                              f"several and this gap is not well defined"
+                              for t, why in ((a, self._rising(a, reg)), (b, self._rising(b, reg))) if why]
                            + [f"`{t}` is read at x{x:.4f} {stt} its replayed grid in {reg}: a matched gap "
                             f"with an extrapolated side is not a measurement"
                             for t, x, stt in ((a, xa, self.dials[a].placement(reg, xa)),

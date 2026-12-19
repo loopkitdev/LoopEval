@@ -626,6 +626,35 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     matched out at +0.87. **The two readings agreed in both cases**, which is the check that the
     matched comparison is measuring the thing and not just producing a smaller number.
 
+26. **Matching one statistic does not match the thing that statistic is a statistic of
+    (2026-12-19, review, re-derived).** `Bed.matched` equalizes the weighted-MEAN t<70, and I wrote
+    E100's result as "at equal lows" — then reported the LBGI reversal as small and **did not report
+    t<54 at all**. At the matched point Loop Adaptive's median t<54 is 0.299 against `std`'s 0.122,
+    0.263 against `sB`'s 0.095, 0.217 against `nrB`'s 0.106, and current Loop's own is 0.129. Two to
+    three times the comparator and double current Loop, on the statistic `AGENTS.md` calls
+    disqualifying when it rises unusually — sitting underneath a headline that said the lows were
+    equal. The LBGI reversal I *did* report was the same signal, smaller and more indirect; I printed
+    the weaker form of the evidence against me and called it small.
+
+    **"Equal lows" is a claim about a distribution and a mean is one number from it.** Equalizing the
+    mean leaves the shape free, and two arms can reach the same mean t<70 with very different severe
+    lows — which here is not noise but the finding: Adaptive's t<54 rises faster along its dial than
+    the Loop arms' do, so matching it upward to their low side costs more below 54 than below 70.
+
+    The check that would have caught it is one line and was available before the claim: **read the
+    other low-side columns at the matched point.** `matched` already took `metric`, so t<54 and the
+    median t<70 were one call away. The structural fix is better than the habit: the method now
+    returns `t54_A`/`t54_B`/`t70_med_A`/`t70_med_B` on every call and flags the case where the arm
+    leading on the compared metric carries the higher median t<54, so a row cannot be written without
+    them. No threshold invented — what counts as too large is Pete's, as with `dial_inert`.
+
+    And the generalization over lessons 24–26, which is now three instances in two days: **the
+    evidence against each claim was already in my own output, in a weaker form, and I published the
+    weaker form as a caveat instead of following it.** Lesson 24 was a column of my own table; 25 was
+    a ratio of two numbers in my own interval; 26 was a risk index pointing the same way as the guard
+    statistic I had not printed. A caveat that points the same direction as a disconfirmation is a
+    disconfirmation that has not been measured yet.
+
     **And I got the fix itself wrong on the first pass, which is the part worth keeping.** The first
     version matched on the weighted **median** t<70. The guard is written on the weighted **mean**
     (`_passes` uses `np.average`), and on this bed the two arms differ by +0.11 in the mean and by

@@ -878,10 +878,63 @@ def test_matched_flags_a_non_monotone_regime_instead_of_bisecting_into_one_root_
         "the fixture does not actually have a non-monotone nat, so this test shows nothing"
 
     m = bed.matched("c", "k", reg="nat", metric="tir")
-    assert any("not monotone in nat" in f for f in m["flags"]), m
+    assert any("not strictly rising in nat" in f for f in m["flags"]), m
     # CONTROL: the regime where `k` IS monotone must not raise the flag, or it says nothing
     ok = bed.matched("c", "k", reg="fa", metric="tir")
-    assert not any("not monotone" in f for f in ok["flags"]), ok
-    # CONTROL: an arm that is monotone everywhere raises it in no regime
+    assert not any("not strictly rising" in f for f in ok["flags"]), ok
+    # CONTROL: an arm that rises everywhere raises it in no regime
     cc = bed.matched("c", "c", reg="nat", metric="tir")
-    assert not any("not monotone" in f for f in cc["flags"]), cc
+    assert not any("not strictly rising" in f for f in cc["flags"]), cc
+    # CONTROL: `monotone()` must NOT stand in for it -- it reads a different curve. `k` falls in nat
+    # on both, but the point is that the check used is the one over the bisected function.
+    assert bed._rising("c", "nat") == "" and bed._rising("k", "nat").startswith("falls"), \
+        (bed._rising("c", "nat"), bed._rising("k", "nat"))
+
+
+
+def test_matched_names_the_unmatched_low_side_when_the_leader_carries_more_severe_lows():
+    """Matching the weighted-mean t<70 matches ONE statistic, not the low side (E100, review's find).
+
+    `f` leads `c` on TIR at any setting AND carries more t<54 at every setting. The matched row must
+    say so and must carry the levels, because `AGENTS.md` asks for t<54 beside every result.
+    """
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+    for i in range(60):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"),
+                             t70=base[r] + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                t = base[r] + jit + slope[r] * (v - 1) - .1
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.20))
+                # `f`: more TIR at the same t<70, and three times the severe lows
+                rows.append(dict(alias=a, arm=f"{r}_f_{l}_calc", tir=63 + 20 * (v - 1), t70=t, t54=.60))
+    al = [f"p{i:02d}" for i in range(60)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+                [O.needs_dial("c"), O.needs_dial("f")])
+
+    m = bed.matched("f", "c", reg="nat", metric="tir")
+    assert m["gap_mean"] > 2.5, f"the fixture must give `f` a real TIR lead, got {m}"
+    assert any("HIGHER median t<54" in fl for fl in m["flags"]), m
+    assert m["t54_A"] > m["t54_B"] and abs(m["t54_A"] - 0.60) < 1e-6, m
+
+    # Read the other way round the flag must STILL fire -- it is about the leader, not about argument
+    # order, and an implementation keyed on `a` rather than on the sign of the gap would pass one and
+    # fail the other.
+    r = bed.matched("c", "f", reg="nat", metric="tir")
+    assert r["gap_mean"] < -2.5, r
+    assert any("HIGHER median t<54" in fl for fl in r["flags"]), r
+    assert any("`f` leads" in fl for fl in r["flags"]), r
+
+    # CONTROL: two arms with the SAME t<54 raise no flag, or the flag says nothing about lows
+    rows2 = [d for d in rows if "_f_" not in d["arm"]]
+    for d in [d for d in rows if "_f_" in d["arm"]]:
+        rows2.append({**d, "t54": .20})
+    b2 = O.Bed(pd.DataFrame(rows2), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+               [O.needs_dial("c"), O.needs_dial("f")])
+    q = b2.matched("f", "c", reg="nat", metric="tir")
+    assert q["gap_mean"] > 2.5 and not any("HIGHER median t<54" in fl for fl in q["flags"]), q
