@@ -937,6 +937,64 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
     requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
     read as though it had been.
+  - **A descriptive statistic of a treated system is not a physiological parameter** (eda, 2026-12-19,
+    withdrawing their own curve from a use another role had already built on). The distribution study's
+    `style.restoring_force` is `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel — **no post-low exclusion, no
+    time-of-day filter, and no insulin term.** At 70 it contains Loop having cut insulin and the person possibly
+    having eaten; at 250 it contains Loop dosing hard. **It describes the closed-loop system's restoring
+    behaviour, and is strictly the larger object**, so it is correctly steeper than an ICE-based estimate net of
+    insulin activity. ice fitted a plant term to it because a single stiffness understates the low end 6.7-fold;
+    that 6.7× is a real property of a field trace **under treatment** and the wrong input for a body model which
+    already carries insulin action and a separately fitted low-response kernel. **Right correction for "what does
+    the observed system do near a low", wrong one for "what does the body do".**
+    - **The general rule: before fitting a body or plant quantity to a number from an observational study, ask
+      what the controller is doing inside it.** A body calibrated to an observed-under-treatment quantity has the
+      controller baked into the body, and then gets the controller applied again when run closed-loop — a double
+      count in the direction that makes the body look more self-correcting than it is.
+    - **Two estimates that disagree may be four quantities.** Here: closed-loop restoring behaviour (eda) against
+      ICE net of insulin activity, in local hours 1–6, post-rescue removed (ice). Differing population, differing
+      exclusions, differing subject. **The average of two estimators that disagree about their low end is not an
+      estimate of anything**, and the first question is whether they measure the same thing at all.
+    - **And some of it is not identified from field data in any case:** you cannot be in the 60–70 band without
+      having crossed 70, so excluding post-low windows *empties that band*. The low end cannot be made
+      rescue-free by exclusion — a limit on the method, not on either estimate.
+    - **Do not narrow this to glucose-conditioned statistics** (eda, 2026-12-19, refusing project's proposed
+      narrowing with their own data). The controller's fingerprint is strongest where the conditioning variable
+      drives the controller, but it is not confined there: in the modelling cohort the **SD of the five-minute
+      increment correlates with TIR at −0.44** (−0.553 within one sensor generation) and excess kurtosis at
+      **+0.305** — neither conditioned on glucose level, both moving with how well the person is treated. A plant
+      calibrated to the cohort's increment SD inherits its donors' treatment **more quietly** than one calibrated
+      to a restoring force, because nothing in the statistic's name suggests a controller was involved. Narrowing
+      by quantity would also build an enabling clause: a list saying *these are safe*, then acted on without a
+      check. **Scope it by use — fitting a body or plant quantity — and leave the quantity side open.** It does
+      not touch descriptive use, comparison between field samples, or what the study itself does.
+    - **Triage, so most cases never need an owner's time** (eda's, and it is the cheap form of the rule):
+      *never a body parameter, no check needed* — anything conditioned on glucose level, any delivery statistic
+      (TDD, burst concentration, zero-bin share, basal share), anything about settings; the controller is the
+      subject of these, not a contaminant. *Treatment-shaped, check before fitting* — volatility and tail
+      statistics: increment SD, excess kurtosis, Hurst, volatility memory, momentum zero-crossing; **this is the
+      class that looks like physiology and is not.** *Properties of the reported stream* — `sigma_meas`, the
+      increment's lag-1, flat-step share, cadence, the value lattice, rail behaviour; the controller is largely
+      absent, and they are **still not body parameters**, so "no controller inside" must not be read as "usable".
+      **The exceptions are not worth enumerating: ask the owning role.**
+    - **And the handoff division that prevents it** (eda, who kept it on themselves): project moves a finding
+      between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
+      handing it over.** A magnitude handed over with its size and not its object is the same defect as a
+      magnitude handed over without its scope, one level down.
+  - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
+    the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
+    sentence arriving without its conditions**:
+    - *"The clipped donors are in worse pre-window control"* — true, and definitional, which was the condition.
+    - *"Two roles, two methods, same answer"* — true that two roles agreed, false that the methods differed.
+    - *"A shape fitted under one ISF regime loses ~2 TIR under the other"* — true of **oracle** arms carrying a
+      clock-indexed shape, where deployable shape is worth +0.48–0.86 in total, and near-inert elsewhere. Relayed
+      to four roles as a constraint on arm construction generally.
+    In each case the magnitude survived the relay and the condition did not, and in each case the magnitude is
+    the part that makes someone act. **The fix is not "be careful": it is that a figure whose scope you cannot
+    state in the same breath should not be sent on.** Ask of anything you are about to forward: *who does this
+    not apply to?* A relayed finding with no answer to that is a headline, and headlines are what the receiving
+    role acts on before the caveat arrives. The corollary, from the same exchange: **a hedge protects the person
+    who wrote it; a stated condition protects whoever reads it next.**
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
