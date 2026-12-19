@@ -945,6 +945,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     unassigned by that rule and so travels unchecked. **Ask of any figure you are about to pass on: whose result
     would be weaker if it were wrong?** If the answer is nobody's, it has had no adversary, and the count in a
     clause about counting is exactly such a figure.
+  - **Match on the statistic the guard is written in, and prove the match moved the comparator's dial**
+    (frontier, 2026-12-19, caught in their own instrument before it reached a verdict). `Bed.matched` exists to
+    strip a dial move out of an A-vs-B delta by moving the comparator to the candidate's low side. Its first
+    version matched the weighted **median** t<70 — but the two arms it was built for differ by **+0.11** on the
+    mean and **0.001** on the median, so median-matching moved `B`'s dial by almost nothing and **handed back
+    the unmatched gap wearing a matched label.** An instrument built to remove a confound, that did not remove
+    it, whose output was indistinguishable from the instrument working. Two checks, both cheap:
+    - *Match on the statistic the guard is expressed in* — here the weighted mean, because that is what the
+      guard tests. Matching on a different summary of the same quantity is not a weaker version of the match,
+      it is not a match.
+    - *Print how far the comparator's dial actually moved.* A matched comparison where the comparator did not
+      move is an unmatched comparison, and the only way to see it from the output is to report the move.
+    **The companion reading rule, from the same entry:** the unmatched delta already carried the answer —
+    +0.29 TIR bought with +0.11 t<70 is **2.6 TIR per point of low-side room, against a dial that pays 8–11.**
+    A placement-to-placement delta whose TIR-per-t<70 lands inside the dial's own exchange rate is what turning
+    the dial would have bought anyway. **Take the ratio before believing the difference** — it needs no new
+    compute and it was sitting beside the published figure the whole time.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
