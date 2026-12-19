@@ -11911,6 +11911,24 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      convention, and is worth chasing ahead of the level. **And it survives ice's objection for a stated reason: a
      controller tracking a target compresses net drift but NOT its spread across people**, so the one half of this
      comparison with power is the half that disagrees.
+   - **CORRECTED the same day and then SHARPENED — the 2.19x was a mismatched denominator, and decomposing it moves
+     the target.** Our twins are one 14-day record per person; the field figure was a per-donor mean over ~140
+     nights, and **across-person spread is between-person variance PLUS the sampling variance of each person's own
+     mean**, which scales as 1/nights. ice measured the inflation on the field alone (477 donors, nothing
+     generated): whole record p10–p90 **10.03**, pooled 14-day blocks **13.76**, first 14-day block per donor
+     **12.59** — the last being our design's denominator, with the MEDIAN barely moving (−4.56 against −4.81), the
+     control that exposure inflates spread and leaves level alone. **So the ratio is 1.74x, not 2.19x.**
+   - **Measuring the decomposition on our own 448 people (per-night means, subsampling nights) gives the real
+     finding, and it is not "dispersion":** `V_obs(n) = V_between + V_within/n` fits at **V_between 76.5, V_within
+     161.4** per night (check: predicted V_obs(12) = 90.0 against an observed 90.2). Our own window inflation from
+     14 to 120 nights is therefore only **1.06x**, against the field's ~1.26x — and that disagreement IS the result.
+     Solving the field's two lengths for the same split: **our between-person variance is 4.3–5.3x the field's while
+     our within-person night-to-night variance is 0.96–1.18x of it** (range spans the normality assumption needed to
+     turn the field's p10–p90 into an SD; the direction is robust to it).
+   - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
+     variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
+     at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
+     **A spread ratio is a sum of two variances — decompose it before reading it as a defect in either.**
    - **So "the triangle is not closable" is too broad.** The LEVEL edge is not closable from these two datasets (the
      identifiability argument is structural). The NET edge is closed and reads near-agreement; the DISPERSION edge is
      closed and reads 2x. **When a quantity cannot be compared because the conventions differ, look for the
