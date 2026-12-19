@@ -11721,8 +11721,7 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      L 846 answers "what is the glucose-DEPENDENT force", which was the question asked; it is not "what pushes
      glucose up at 50", where EGP dominates by 5x and is glucose-independent except through counter-regulation.
    - **Consequence for anyone fitting a low-end restoring term, ours or ice's: the form is probably wrong, not just
-     the magnitude.** Budget at 70: EGP ~120 − action ~54 = +66, plus SG 13.5, against eda's observed ~+40, the
-     residual being rescue and disposal — signs work. So a gain fitted at the low end absorbs an EGP-minus-action
+     the magnitude.** So a gain fitted at the low end absorbs an EGP-minus-action
      imbalance into a glucose-keyed term: a mystery term wearing a mechanism's name, wrong in exactly the regimes
      where the two differ (overnight against post-bolus). That is a stronger reason to leave such a term unfitted
      than the rescue-window argument, and it depends on nothing of eda's.
@@ -11739,3 +11738,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      EXTERNAL route (mechanistic decomposition, 0.0061 /min), one of OURS, and one PUBLISHED OUTLIER (ReplayBG
      0.022 /min, 4–8x above everything). **Do not quote our own plant fits as a literature range** — it manufactures
      agreement with our own numbers, which is the shape rule 6 names.
+
+848. **RETRACTED, same day: L 847's budget line "EGP ~120 − action ~54 = +66 … signs work" mixed two unit systems,
+   and with the factor applied the sign flips.** ice flagged it within the hour, before it could be checked against
+   one of their tables and found to work.
+
+   - **The defect.** Their band-wise insulin action is stated at the POPULATION ISF rule
+     (`ICE = v + ISF_pop·absorbed`, `ISF_pop = 688/TDD^0.74`), which captures only about a third of gross appearance
+     — their own `ISF_pop x absorbed / gross` is 0.322 against `sum(ICE)/gross` 0.316, and our independent read of
+     the same thing is 134.6 mg/dL per U against the rule's 42.6, a ratio of **3.16** beside their 3.11. Our EGP is
+     in true physical units. Subtracting one from the other is a category error one floor below the flux-against-gain
+     one that L 847 was written to prevent.
+   - **With the factor: action 54 -> ~168-170, so EGP 119.7 − 169 = −49, plus SG 13.5 = about −36 mg/dL/h.** Glucose
+     at the 70 band is on average FALLING from these terms, not rising at +66 — which is the physically sensible
+     reading, since people arrive at 70 by falling into it. The budget would need a factor of only **1.73** to land
+     on eda's observed +40, so the published agreement was an artifact of choosing 1.0.
+   - **"Signs work" was a false confirmation**, and it is worth naming as its own failure: a budget that closes is
+     the most persuasive evidence available and the easiest to manufacture, because a unit error of the right size
+     closes it. The check is to state the ISF convention of every insulin term in a budget before adding it up, and
+     to ask what factor WOULD close it — if that factor is near 1 but the conventions differ, the closure is the
+     error.
+   - **What survives untouched**: the gain-versus-flux table (EGP 119.7 against a glucose-dependent force of 14.7 at
+     G=70, 8.1x), which is computed entirely within our own units and cross-checks against L 841's integration; and
+     the functional-form conclusion, which rests on ice's action being FLAT across 70/90/110 — a shape, invariant to
+     the ISF convention, since the factor scales every band alike.
