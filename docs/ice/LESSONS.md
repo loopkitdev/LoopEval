@@ -7340,3 +7340,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **The check that would have caught it in one line:** `grep -c PLANT_BG_FILE $ICE_TREE/.../plant_v3.py`
     before building anything. **Confirm the flag you are about to rely on exists in the tree that will run,
     not in the tree you are reading.** A frozen tree is pinned precisely so it does not acquire new flags.
+
+    **The symmetric screen, additive's formulation, which is the actionable form of the asymmetry above.**
+    Each of us had only the half our own last failure taught us — they screened a matching arm, I screened a
+    differing one. One question covers both, asked of every arm: **could this output have differed, and did
+    the input that was supposed to differ actually reach the code that ran?** The second clause is the one
+    that fails silently, and it is answered by grepping the running tree, not by reading the driver.
+
+    **And the generalization of (a), theirs: a fallback that silences a question is more expensive than a
+    crash that asks it.** My `bgice_draw` → `bgice` fallback and their `local_offset` bare `except` (UTC for
+    206 of 206 donors, and a *better*-looking agreement for it) are the same object. **That is an argument
+    for making those two fallbacks loud, not for being more careful next time** — care is what both of us
+    were already applying.

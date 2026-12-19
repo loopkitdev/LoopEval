@@ -118,9 +118,13 @@ informative part, and both of this document's corrections came from disagreement
   1.000 — unchanged.** Their framing is worth carrying verbatim: **a knob that partly arrives is worse than
   one that does not, because the arm differs from its control and so reads as a valid manipulation** — the
   inverse of the usual failure, where an arm reproducing its control tells you the knob never came.
-  **The result relocates their target:** `person.py` draws `kd`, `ka2`, `gb` and `egp_b` from per-person
-  priors independent of which donor the template names, so **narrowing the template spread cannot fix their
-  dispersion excess — the priors are the lever.** (Their ×2 arm is void in the way §4 warns about: expansion
+  **The result relocates their target** to the per-person priors `person.py` draws `kd`, `ka2`, `gb` and
+  `egp_b` from, independent of which donor the template names — so narrowing the template spread cannot fix
+  their dispersion excess. **Their "the priors are the lever" is itself WITHDRAWN the same afternoon (their
+  L 867): the drawn body parameters explain only 12.3% of the between-run variance in overnight velocity
+  (adjusted 9.8%, largest single |rho| `gb` at 0.266).** It was inferred from the templates not arriving and
+  never measured. They are now measuring the behavior channel rather than asserting it. **The shared lesson,
+  theirs and three times over in one afternoon: eliminating one cause does not locate the next one.** (Their ×2 arm is void in the way §4 warns about: expansion
   pushed parameters out of range and only 12 of 112 people produced output, while the driver exited 0 and
   printed a summary over the 12 — a second instance of the cohort-size failure in one afternoon.)
 - **frontier.** Until §4's first bullet is closed, **treat the generator's per-person spread as a floor on
