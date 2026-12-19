@@ -4419,6 +4419,7 @@ the person's own earlier weeks is, like the needs rule and per-person Loop Adapt
   just below the dial and costs the stop share's lows on held-out weeks. It doesn't lower tight-control mornings either.
   The overnight needs level fixes testers' mornings at their own setting (C58's bed), but the cohort guard takes that
   back. C59 is closed.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-f3231a65`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 
 ## C60 · Early primer on the lead stack
@@ -4474,6 +4475,7 @@ on rep_v33 or under the per-regime guard.
 - **Verdict:** not established, on B or on iN8z. The primer's gain is smaller than the noise in where the guard places the
   dial, and on iN8z the 5 % newly-over-4 % cap is what binds its setting. It stays a candidate for a port only if it
   comes free; the evidence doesn't ask for it.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-b9851c3c`. **The window was the host's 0–8, not the donor's** — `pin-b9851c3c` has no `todOffsetTimeline` path, so `Calendar.current` resolved it on the box.
 
 ## E81 · Deployed integral RC leaked into every arm for the 19 field-IRC donors
 Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
@@ -4614,6 +4616,7 @@ the stop share still sets the placement. Quiet slow RC on iN8z keeps iN8z's TIR 
   At ×1.00, iN8z adds +0.17 to B's stop-share t<70 and qZ240 adds +0.03. On B alone, quiet lowers stop-share t<70 by
   0.07–0.09, but then the partial share binds, so B gains little room. That the gain needs both mechanisms is measured. That the
   frozen updates are the ones iN8z's overnight RC would otherwise have amplified is a hypothesis, not tested here.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta, **except here**: C61's mechanism is itself a change to RC timing, the same place as the gate, so it interacts rather than cancelling — which is why E91 re-runs it with the gate dropped. Pin: `pin-f3231a65`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 - **Status:** the stack clears zero over B in the mean; neither part does alone. qZ240 − B is the best of three arms against
   one base, after C56–C60 arms that didn't clear; its lower end survives a 3-arm Bonferroni. It does not move the weighted
   median, GOALS' measure, so it does not move M2. Review (2026-12-13, `runs/2026-12-13-review-c61/`) reproduced every number
@@ -4798,6 +4801,7 @@ cohort setting.
   moves in steps of about 1 mg/dL. The per-donor weighted mean is −1.2 [−4.0, +0.5], against current Loop's 114.6. What
   remains of item 5 is the cohort-setting effect: +1.6 at qZ240's placement, which the stop share's lows set.
 - **Item 5 closed (Pete, 2026-12-13):** no gap at equal subgroup lows. No further item 5 arms.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-c291690f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C65 · Descent target raise on qZ240
 Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13); C61's gain was in the mean only.
@@ -4889,6 +4893,7 @@ Aimed at the cohort weighted median, stress and no entries (loopeval, 2026-12-13
   - A same-clock-hour low-risk term built on that ×1.29 was considered and not built (loopeval, 2026-12-13). It is too weak
     to separate from a time-of-day dial, and C63 already showed what a learned clock-hour input does. The open question,
     whether these falls are the body's or replay's, is handed off in `docs/handoffs/2026-12-13-replay-review-stop-share-lows.md`.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-c291690f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## E82 · D1 presets only on rep_v33
 Pete's go (2026-12-13, via loopeval). E74 put class 2's cost on D1, mid-absorption ISF, and E76 put that cost in the 4 h around
@@ -5052,6 +5057,7 @@ at equal lows.
 - **Reading:** this is the overnight-level premise check carried into dosing. The 7-night level predicts the next night
   better (ker3), but in dosing it adds overnight insulin to the people who fall without entries. Under the guard that
   sets the setting, so the gain goes back. C66 is closed. Nothing in the unified-RC design remains open.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-85c0c41f`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C67 · Unified retrospective correction (one term for standard RC, IRC and slow RC), non-inferiority
 
@@ -5223,6 +5229,7 @@ qZc1 against qZk is the same within 0.5 mg/dL in every row: ends +9.3 / +11.6, c
   - These windows are a small share of time, so the cohort's TIR at equal lows does not move.
   - Its t<54 falls by about 0.02 points, 0.013–0.016 in the stop share.
   - On safety at preset ends, dose-time ISF is better than D1 on both stacks, and it costs no cohort TIR.
+- **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-4899779c`. The window was donor-anchored (this pin resolves it against the donor's recorded offsets).
 
 ## C68 · Staged carb credit: part of the meal bolus up front, the rest as the carbs appear (situation S4)
 Situation S4 in docs/situations.md: carbs entered with no rise yet and IOB high, RR 1.38 / 1.62 in the field.
@@ -7137,6 +7144,17 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
 - **What this does not re-run.** C56, C57, C58, C59 and C60 are also pre-`9b628587`. C56 is scored on a needs rule that
   does not touch the slow RC update, so its delta rests on the shared-error defense this entry declines for C61; that is
   a judgment, not a measurement, and it is stated here so it can be disagreed with.
+- **Change of plan before it ran (2026-12-19), and it is no longer a replication.** Job 743's commands
+  also carried `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8`, which E92 shows
+  turns integral RC **on** in that window. The gate is absent from every current pin, so reproducing it
+  would need a fresh build of a known-buggy option — and reproducing it is the wrong goal anyway. The
+  re-run **drops the gate**, which makes it a measurement of C61's mechanism on the base its own entry
+  describes (gr2 + slow RC B), not a faithful reproduction of a run with an unrequested mechanism in it.
+  Checked before launch, per row of 4,650: `--candidate-counterfactual` 4,650, `recompute-min 5` 4,650,
+  `--candidate-irc-gate` **0**, `quiet-min` 2,325.
+- **So two things changed at once, and the entry says so rather than attributing the result to one.**
+  If `qZ240 − B` collapses, it is the exact slow RC, the gate's removal, or both; separating them needs
+  a third arm and is only worth running if the collapse happens.
 - **Status: registered, running (job 814).**
 
 ## E92 · The integral-RC clock gate turns integral RC ON when it was never requested
