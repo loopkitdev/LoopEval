@@ -12033,12 +12033,22 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      the real-sensor version, but the trailing `deviceId` is stable per person for months and is **not a session id**
      (eda lesson 32), and twiist's `prime`/`reservoirChange` are infusion-site events on a different device. Specific
      and checkable in principle; not checkable from what the ETL writes. Recorded as unavailable rather than pending.
-   - **A reliability result that doubled an effect instead of shrinking one.** On ice's labeller floor (168 donors,
-     Spearman partials, TIR in four bands, sensor as dummies): floor ~ `v_sd` | `sigma_meas` = −0.572 and
-     floor ~ `sigma_meas` | `v_sd` = −0.167 (p 0.031); disattenuating both sides with the measured reliabilities
-     (0.283 / 0.937, floor's own 0.862) gives **−0.636 and −0.338**. **The `sigma_meas` channel reads marginal at
-     face value and is not** — the opposite of how a reliability finding usually lands, and the concrete argument for
-     testing a regressor's reliability before reporting a small partial as a null.
+   - **A disattenuation was published here and is WITHDRAWN within the hour (eda, caught by ice).** The reportable
+     partials on ice's labeller floor (168 donors, Spearman, TIR in four bands, sensor as dummies) are
+     floor ~ `v_sd` | `sigma_meas` = **−0.572** and floor ~ `sigma_meas` | `v_sd` = **−0.167** (p 0.031), with
+     **no corrected column**. The "−0.636 and −0.338" quoted here failed twice: the 0.862 divided by was the
+     Spearman agreement between two floor DEFINITIONS (a percentile sensitivity), not a test–retest reliability, and
+     those can move in opposite directions; and **classical disattenuation does not apply to this quantity at all**,
+     because it assumes a fixed per-person true value plus independent error, while a per-session redraw means
+     `sigma_meas` over a 7-session record estimates the MEAN OF THE DRAWS — a different estimand, so the formula has
+     no referent and there is no corrected number to quote.
+   - **I had the fact that kills the formula and praised the result anyway.** I established the per-session redraw
+     (L 854) and then called the disattenuation "the most interesting methodological thing of the day" without asking
+     whether a fixed true value existed for it to attenuate toward. **A correction formula has preconditions; check
+     them against what you yourself just established about the quantity.**
+   - **What survives is weaker and is a refusal, not a rescaling: a small partial on an unreliable regressor cannot
+     be read as a null.** It does not license "correcting for reliability can make an effect bigger" — true as
+     arithmetic, not demonstrated here. −0.167 stands as a lower bound of unknown tightness on both sides.
    - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
      refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
      like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.
