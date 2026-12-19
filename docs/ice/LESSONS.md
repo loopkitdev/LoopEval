@@ -6981,3 +6981,57 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     *experiment* rather than a statistic: **what, exactly, did the arm vary - read from the run, not from
     the name or from memory.** Here it cost nothing because the labels were right; the next time the labels
     are wrong, every conclusion downstream of them is, and there is no signal that anything is amiss.
+
+332. **The closed-loop generator's people are less than half as different from each other as real people -
+    and the open-loop arm read this as a clean pass.** `780` in `runs/2026-12-10-ice-behtrend/`. The
+    measurement 331(b) said was missing: the one-way variance split on the arm where the generator answers
+    its own controller. 51,838 person-nights, 246 donors, per-night mean glucose velocity over local hours
+    1-6, five independent trainings.
+
+    | side | V_between | V_within | vs field | median vel |
+    |---|---|---|---|---|
+    | **field** | 18.9 | 120.7 | - | -3.01 |
+    | **replay** (engine replay of the measured ICE - the harness arm) | 20.2 | 131.5 | **1.07x / 1.09x** | -3.76 |
+    | **closed-loop generator**, tr0-tr4 | 6.1-9.5 | 138.9-150.9 | **0.32-0.50x / 1.15-1.25x** | -1.26 to -1.60 |
+
+    **Two features make this readable rather than one number.** The five trainings give the noise floor
+    directly - 0.32 to 0.50 is the entire spread across independent trainings, so 43% of the field's
+    between-person variance is far outside it. And **the replay arm passes at 1.07x/1.09x**, which is
+    tier-3(a): the harness reproduces the field's variance structure on this statistic, so the gap is the
+    generator's and not the bed's. Without the replay arm the two are not separable.
+
+    **The open-loop arm concealed it completely.** 329(d)'s bgG - background supplied rather than redrawn
+    against its own glucose - read **0.94x / 0.94x**, a clean pass on both components, on the same donors and
+    the same statistic. The closed-loop arm reads 0.43x. **The defect lives entirely in the feedback loop**,
+    and had 329(d) stood I would have had a published pass on precisely the component that is worst. The
+    reason it did not stand is that additive was about to build on it and I went to check my own arm labels;
+    the labels were right and the scope was not (331).
+
+    **Opposite sign to additive's, same component.** Theirs is 4.30x between-person, mine 0.43x; within-person
+    is the mild side for both (1.15-1.25x against their 1.32x). Two independently built simulators, the same
+    component broken in opposite directions - which **rules out "simulated people are too alike", or too
+    varied, as a generic property of generators** and makes each a property of its own person draw.
+
+    **Mechanism: a hypothesis with a dated prediction, not a conclusion.** Drawing the background against its
+    own glucose may pull every person toward a common attractor, progressively overwriting whatever
+    distinguishes one person's background. That predicts between-person variance near the field's on the
+    *first* night and falling with night index - `781` tests it with the field as the control (the field has
+    no loop, so a fall there would mean night index is confounded). The median velocities are consistent
+    with convergence toward the middle (field -3.01 against -1.26 to -1.60) but that is weak evidence, not
+    the test. **The alternative it is registered against: the people are drawn too alike to begin with, in
+    which case night 1 is already low and flat, and the fix is in the profile vector rather than the loop.**
+
+    **It also names a mechanism for the milestone-1 shortfall that I had not connected.** Milestone 1 wants
+    the field t<70 inside the 10th-90th percentile of a person's generated runs for 80% of donors. **If
+    generated people are too alike, each person's runs cluster toward the population mean, so a person whose
+    field outcome sits away from the mean falls outside their own band by construction** - and the coverage
+    fails worst for the people furthest from average, which is where the low-announcing, lower-TIR strata
+    sit. That is a prediction of the under-dispersion and is checkable against the per-donor coverage
+    already computed.
+
+    **Accounting for the 1,775 swallowed `FileNotFoundError`s, because a 30% drop is exactly what rule 10
+    says to audit before reading the result.** `*_pre_before_*` matches 1,471 files per model dir: 1,116 real
+    `_model_` windows and **355 dangling `_replay_` symlinks**, and 355 x 5 trainings = 1,775 exactly. Every
+    error is one named category, every real window was read, 246 donors on both sides. **The exception tally
+    added this morning is what made that check one command instead of a re-run** - a bare `except: pass`
+    would have reported the same donor count with nothing to reconcile against.
