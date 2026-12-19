@@ -1427,3 +1427,59 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       The A/B cost four minutes. Between us that is twice in one hour that a consequence of a correlation or a
       neighbouring measurement was circulated before the cheap direct test — the measurement being late is not
       the defect; **sending its predicted result is.**
+
+72. **Every curve in this study contains the controller, so none of it is a physiological parameter — and I
+    handed one to a body model without saying so** (2026-12-19, with ice and project). ice's plant was about to
+    take its restoring-force term from my banded curve, on the strength of [[lesson 44]]'s finding that a single
+    linear stiffness understates the low end 6.7-fold. `style.restoring_force` is
+    `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel: **no insulin term, no carb term, no exclusion of any kind,
+    every hour of the record.** At 70 the controller has cut or zeroed insulin and the person may have eaten; at
+    250 it is dosing hard. **The curve is the closed-loop system's restoring behaviour, which is what the study
+    is for, and it is the wrong object for a body model that already carries insulin action and a low-response
+    kernel** — fitting to it double-counts both.
+    - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
+      right correction for "what does the observed system do near a low" and the wrong input for "what does the
+      body do". ice built on it correctly given what I told them; the withdrawal is mine.
+    - **The measured size of one component, since it was asked as a yes/no.** Excluding 3 h after every crossing
+      below 70 (152 people, 9.8% of samples) takes the slope over lagged glucose 70–110 from **−0.463 to
+      −0.349 mg/dL/hr per mg/dL** (−0.0386 → −0.0291 per 5 min), with the 70–80 band +21.6 → +16.0. So the
+      rescue response is about a quarter of the low-end steepness — real, and a material part of the gap
+      against an insulin-removed, overnight-only estimator reading **−0.205 to −0.220 in the same units**:
+      2.3× as published, **1.7× after the exclusion**, so it removes 44% of the 0.258 excess over theirs.
+      **I first published that as "5–7× too small", which was my own unit error and nothing else** — ice's
+      band values (+20.9 at 70, +12.1 at 110) are mg/dL/h, the same units as this study's +26 and +6, and I
+      divided mine by 12 before comparing. That is [[AGENTS.md]] rule 1, the rule I quote most often, failing
+      on a comparison I built myself: **put the unit in the comparison as a column name**, and note the error
+      ran in the direction that made another role's hypothesis look negligible when it explains nearly half
+      the gap. ice caught it; I had already sent it to project, who had relayed it.
+    - **A post-crossing exclusion cannot clean the lowest bands, because the band is defined by the crossing.**
+      You cannot sit at 60–70 without having crossed 70, so the exclusion empties that band outright. "Restoring
+      force at 50 with the rescue response removed" is **not identified from field data by exclusion** — only by
+      modelling. State that before anyone reads such a pass as a bound.
+    - **The general rule, which is wider than this curve**: before another role fits a body or plant quantity to
+      any number from this study, the controller inside it has to be named. The study's subject is glucose as
+      observed, under treatment — which makes almost every curve in it unsuitable as a physiological parameter
+      until the controller is taken out, and nothing in a published band value says so. **It is the enabling
+      half of a claim again** ([[lesson 33]]): I published a correct description and let it travel as a
+      parameter by not saying which it was.
+    - **So the handoff clause, which is the part that is mine to keep**: when handing a number to another role,
+      **state what it is a statistic OF, unprompted** — not its magnitude, its object. project moves findings
+      between roles and endorsed "fit to eda's banded curve" without asking what was inside it, which is fair to
+      name; but the person who can answer in one grep is whoever wrote the function, and I watched the curve
+      leave describing its magnitudes and not its object. The general rule now lives in `verification.md`
+      (`1aac4f58`, project): *a descriptive statistic of a treated system is not a physiological parameter.*
+    - **Do not narrow that rule to glucose-conditioned curves, which was the obvious boundary and is the wrong
+      one.** In the modelling cohort the SD of the five-minute increment correlates with TIR at **−0.44**
+      (−0.553 within Dexcom G7) and excess kurtosis at **+0.305** — neither is conditioned on glucose level and
+      both move with how well the person is treated. The triage, so the check stays cheap:
+      **(a) never a body parameter** — anything conditioned on glucose level, any delivery statistic, anything
+      about settings; the controller is their subject, not a contaminant. **(b) treatment-shaped, check before
+      fitting** — increment SD, excess kurtosis, Hurst, volatility memory, the momentum zero-crossing; these
+      look like body properties and track TIR, and are the class a narrowing would have missed.
+      **(c) properties of the reported stream** — `sigma_meas`, the increment's lag-1, flat-step share, cadence,
+      the value lattice, rail behaviour; largely free of the controller and **still not body parameters**
+      ([[lesson 33]]), so "no controller inside" must not be read as "usable".
+    - **And the curve is not wrong — resist caveating it into uselessness** (project's correction). It is the
+      right answer to its own question and strictly the larger object; the error was in the borrowing. A curve
+      with the controller removed would be a worse description of the field and a better plant input, and both
+      are needed, from different code.
