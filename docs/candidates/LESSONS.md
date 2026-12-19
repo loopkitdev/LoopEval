@@ -248,3 +248,35 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     diverge.** I tried to read the gate's window off the by-hour divergence; it was ~100 % at all 24
     hours on both clocks, because once a dose differs the trajectory differs forever. A localized cause
     has a global signature here.
+
+14. **`scheduleTimeZoneIdentifier` and `utcOffsetTimeline` are two different facts, not two estimates
+    of one (2026-12-19).** The schedule zone is where the pump's basal schedule is anchored; the offset
+    timeline is where the person actually was, per UTC day, from the offset the uploader recorded on the
+    CGM rows. A traveller leaves the first behind. `overnight.py` read the schedule zone first, so for
+    anyone who had moved the night block was reading the hours of the country their pump was set up in.
+
+    **The size, measured before the fix:** on 1,275 broad-bed donors carrying both fields the two
+    disagree on **514**, by up to **960 minutes**. The damage is concentrated, not broad — 0.98 % of
+    kept samples change night-block membership weighted, 12.8 % of donors have any change, but **3.3 %
+    of donors have more than 10 % of their samples reclassified.** The published E90 headline moves by
+    +0.084/+0.117 night TIR and its Loop Adaptive *difference* by +0.032, so E90 stands as published;
+    the per-person columns for that 3.3 % did not.
+
+    That split is the point. **A weighted headline that does not move is not evidence that a clock is
+    right** — it is evidence that the people it is wrong for are few. Asking "does the published number
+    change" and asking "is the measurement correct" are different questions, and only the second one is
+    about the 3.3 %.
+
+    **I was also the source of a bad citation that travelled.** I told simulator the engine's rule was
+    "`scheduleTimeZoneIdentifier` else `utcOffsetTimeline`, per AGENTS.md and `f3231a65`". `AGENTS.md`
+    contains neither field name, and `f3231a65` is not an ancestor of `main`. They repeated it in a
+    published comment and a lesson before catching it (`c37de395`). Rule 6's sharper form, theirs:
+    **a citation handed to you is not a re-derivation — it is the same claim with another name on it**,
+    and a reference is the thing most likely to be passed along unexamined, because checking it feels
+    like doubting the person rather than the fact. One `grep -c` and one `git merge-base
+    --is-ancestor` would have settled both, from either end.
+
+    **And a test-harness trap found while fixing it:** `test_overnight.py`'s runner discovers
+    `test_*` from `globals()` inside `if __name__ == "__main__"`, so tests appended *after* that block
+    are never run. It printed "8 tests passed" with 10 in the file. A test suite that silently skips
+    what you just added is worse than one that fails. The runner now sits at the end of the file.
