@@ -1444,6 +1444,30 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       and what makes the low end unusable as a body term is the rescue response ([[lesson 72]]'s measured
       −0.463 → −0.349) plus the window, not an insulin withdrawal that does not happen. The conclusion stands
       and my mechanism for it was wrong at exactly the end the plant cared about.
+    - **The ordering of the construction differences, once both sides were measured**: window 1.46× (all hours
+      against local 01–06, pure velocity both sides), population 1.29× (my construction on ice's panel gives
+      −0.627 where my own gives −0.485), then the partialling, which removes two thirds of the definitional
+      activity term overnight — **a real difference, smaller than I claimed, and I overshot the correction once
+      before settling here.** Evaluation grid is worth ~0.03 and explains nothing (10 mg/dL bins against 20 mg/dL
+      bins centred at 70/90/110: −0.485 against −0.453).
+    - **And nothing on either side measures the body's gain at ANY glucose level.** My curve carries insulin
+      action by construction; ice's retains a third of it after partialling. So the low end's magnitude and the
+      high end's are both closed-loop readings, and the 6.7× cannot set a plant term at either end. That is the
+      widest form of this entry and the one to quote.
+
+    **Two findings about this curve that came out of the same work and are about glucose rather than about the
+    mistake** (2026-12-19, 157 people, pure velocity, 10 mg/dL bins over 65–115):
+    - **The restoring force is shallower in people who go low more often**, monotone across quartiles of time
+      below 70: slope **−0.651** at a median 0.21% below 70, −0.668, −0.481, **−0.400** at 4.55%. So the published
+      cohort curve pools a strong gradient, and a panel's own low rate partly sets its slope — which is what
+      accounts for ice's steeper −0.627 without any unnamed panel difference.
+    - **A post-crossing exclusion's effect is carried by a handful of high-leverage rows, not by rescue volume.**
+      Cutting 1.6% of rows (Q1, fewest lows) flattens the slope +0.151; cutting 22% (Q4) flattens it +0.158, and
+      **corr(time below 70, flattening) = −0.003, p 0.97.** So "we excluded the rescue response" does not scale
+      with how much rescue there is, and a mask that drops compression, clamp and rail-adjacent rows may already
+      do most of the same work — which is why the same exclusion moves this curve 37% and ice's masked panel by
+      0.012. **Before attributing an exclusion's effect to its named mechanism, check whether the effect scales
+      with the mechanism's own frequency.**
     - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
       right correction for "what does the observed system do near a low" and the wrong input for "what does the
       body do". ice built on it correctly given what I told them; the withdrawal is mine.
