@@ -29,9 +29,18 @@ chose the stack as the base anyway.
 
 - Choosing a stack as a **base** on a stack-level gain is defensible, and I would make the choice
   again: the base is a starting configuration, not a claim.
-- But **none of C62–C66 may be cited as resting on an established quiet-slow-RC mechanism**, and none
-  of their verdicts transfers to quiet as a mechanism in either direction. They are verdicts about
-  what a further change does *on top of* `qZ240`, whose own second component is unestablished.
+- **No downstream verdict is void** (review, 2026-12-19, correcting a stronger claim in this note's
+  first version). Each of C62–C66 scores *against* `qZ240`, so an unestablished component in the base
+  cancels in every one of their contrasts. **Their verdicts stand.**
+- What is affected is what may be **said**, not what was measured: **none of C62–C66 may be cited as
+  resting on an established quiet-slow-RC mechanism**, and no verdict of theirs transfers to quiet as
+  a mechanism in either direction. They are verdicts about what a further change does *on top of*
+  `qZ240`, whose own second component is unestablished.
+- **The load-bearing number is `qZ240 − iN8z` = +0.33 [−0.06, +0.57]**, and no amount of work on top
+  of `qZ240` can move it, because every such arm carries the component in question on both sides. If
+  quiet is ever to be claimed rather than used as scaffolding, that interval is what has to move, and
+  that is a registration question rather than a re-run of anything existing. Project will raise it
+  beside E91's result, which re-measures the stack directly.
 - E91 (dropping the gate from both arms) re-measures the stack directly and supersedes this note's
   first half. It does not affect the second half: `qZ240 − iN8z` spanning zero is a within-gate
   result and E91 does not bear on it.
