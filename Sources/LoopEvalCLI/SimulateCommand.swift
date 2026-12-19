@@ -1186,9 +1186,14 @@ struct SimulateCommand: AsyncParsableCommand {
     /// (ETL v31+, the pump's schedule zone). One identifier for the window, so it misses a
     /// mid-window move -- for those, pass `--local-timezone` from the pool's `tz_daily.csv`, which
     /// carries each UTC day's modal zone. Nothing here falls back to the host.
-    /// Second choice, when there is no identifier: `utcOffsetTimeline`, which is what the engine's
-    /// own rule falls back to (AGENTS.md, f3231a65) and what `lowResponseUtcOffset` below already
-    /// reads -- so reading only the identifier here made this resolver STRICTER than the engine,
+    /// Second choice, when there is no identifier: `utcOffsetTimeline`, which is what
+    /// `lowResponseUtcOffset` below already reads -- that function, in this file, is the rule on
+    /// this branch, and it is the one to compare against. (Do not cite `f3231a65` for it, as this
+    /// comment did when first written on 2026-12-19: that commit is on `frontier/slowrc-tod` and is
+    /// not an ancestor of main, so the reader of main cannot `git show` it. Nor AGENTS.md, which
+    /// does not state the rule at all -- both citations came to me second-hand and I repeated them
+    /// without checking, which is the thing rule 6 is about.)
+    /// So reading only the identifier here made this resolver STRICTER than the rest of the file,
     /// and the hourly flags refused on donors the engine resolves fine. Measured by algo on
     /// 2026-12-19: 85 of 155 rep_v33 donors (prefixes g, p, t) carry a timeline and no identifier,
     /// 55 % of that bed, which failed 765 of 1,860 C78 replays. Every bddp donor has the identifier,
