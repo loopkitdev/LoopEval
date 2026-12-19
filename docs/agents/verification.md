@@ -826,6 +826,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **625 of 1,563 binding replays moved TIR by exactly zero** — the trace moved and no sample crossed a
       threshold. That is the sharpest available statement of why a trace delta and an outcome delta do not
       convert, and it is a measurement rather than an argument.
+    - **A directional lean read off replays is read off the wrong unit, and may survive anyway.** 576 down
+      against 362 up on 938 non-zero replays is far from a coin flip *only if replays are independent*, and
+      they are not: 2,325 replays are 155 donors × 3 regimes × 5 needs settings, so a donor appears up to
+      fifteen times and a sign test on replays overstates its evidence by roughly that factor. Clustered to
+      the donor the conclusion holds — **72 donors down, 42 up, 15 zero; donor-level mean −0.0095 TIR, cluster
+      bootstrap [−0.0171, −0.0039]** — so unplaced the clamp leans consistently negative at about one
+      hundredth of a TIR point, and positive at placement. **A claim can have the wrong denominator and the
+      right answer**; re-deriving it at the clustering unit is what tells you which, and it costs one pass.
   - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
     (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
     "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
