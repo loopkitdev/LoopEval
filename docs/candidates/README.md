@@ -7087,6 +7087,18 @@ target has nothing left to cut. So the lever is the evening decision.
     moving insulin rather than by needing less.
   - Mean glucose +1.87 and HBGI +0.318 for LBGI −0.018: the high side pays about eighteen times what
     the low side gains, on Kovatchev's scale.
+  - **Insulin removed (job 818, 8 donors, no entries, read from delivery): the windows are not matched
+    on insulin, and normalising by it closes the case.** `Bk` 35.028 U/day; `eV90` −0.585 (−1.67 %),
+    `eN90` −0.475 (−1.36 %) — `eV90` removes **1.23×** what `eN90` does. Per unit of insulin removed
+    the two windows are the same thing: t<70 bought per U/day is 0.101 (`eV90`) against 0.097
+    (`eN90`), TIR given up per U/day is 1.45 against 1.50. **The whole effect is accounted for by how
+    much insulin was removed, not when it was removed.**
+  - **The amendment's premise was wrong, and the measurement is why it was worth making.** It said the
+    evening carries more delivery "because meals are in it". With no entries it does not: `Bk` delivers
+    **9.743 U/day in local 18–23 against 10.163 U/day in 09–14**, a ratio of 0.96. There are no meal
+    boluses in a no-entry arm, so the evening is not the heavy window — the 1.23× asymmetry is the
+    feedback response to the unannounced meal, not the bolus for it. Right conclusion (report U/day),
+    wrong reason, and the number would have been quoted with the wrong explanation attached.
   - **The dial run was not spent.** Conjunct 1 (lift70 over B's own dial) needs 9,300 replays and was
     never started, because the deciding control is cheaper than the thing it decides. That is the
     argument for registering the control first.
