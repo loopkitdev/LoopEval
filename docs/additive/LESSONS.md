@@ -12347,6 +12347,15 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **The field has no analogous term** — a donor's record is their one realization and there is no re-run — so a
      single-seed twin V_between against a field V_between is apples-to-oranges by construction. **This is the
      channel/exposure/filter/pool list's fifth member: REALIZATION.**
+   - **RIDER, ice's, and it is needed or the axis misleads: whether a realization term exists AT ALL depends on
+     whether the seed draws the PERSON.** Ours does (`sample_person(templates, seed0 + i)`), so a different seed is a
+     different person and realization is person-variance in disguise. ice's generator has no person draw — the
+     profile vector is learned from that donor's own data and the donor is real — so realization there is rollout
+     stochasticity only, and they measure it at **−0.208 ± 0.154, upper bound +0.094, 0.9%** of their between-person
+     variance. **Their null is not evidence against our 33.8%; the two setups do not contain the same term.** It also
+     means the single-draw and averaged quantities coincide for them, so their ratio is what a one-rollout user sees,
+     where ours needs both figures. A reader of the five-axis list who goes looking for a realization term in a
+     conditioned model will correctly find nothing.
    - **Two guards earned.** The run dir records no donor identity at all (`meta.json` has none, `person.pkl.name` is
      the seed-derived directory name), so the pairing had to be reconstructed as `seed % 168` — L 857 again, and the
      fix is to write the alias into `meta.json`. And the first attempt keyed on the directory name, which **cannot
