@@ -1073,3 +1073,37 @@ Two further readings worth keeping:
 per replicate, because two overlapping intervals hide a difference this size (every arm above overlaps the
 default heavily, and every paired difference clears zero). And confirm the paired test can return nothing: here
 the intercept differences came back containing zero on the same resamples where the slope differences cleared it.
+
+## 31. A round-trip test that was asserting the wrong class, red for 130 days (2026-12-19)
+
+`swift test` on `origin/main` failed "Live capture fixture round-trip" with 73 issues on its 78 points
+(`Tests/EvalCoreTests/EvalCoreTests.swift`), reported by the algo role, who checked it in a clean detached
+worktree at `origin/main` before attributing it to their own change. It was not a recent regression: the
+fixture is a 2023-06-23 capture from **deployed Loop main**, algorithm class 1, and the test called
+`LoopAlgorithm.generatePrediction` on the package defaults, which became class 2 the moment `useLegacyRCDecay`
+arrived (submodule `c1acfc1`, in main as `6b06cf9c`, 2026-08-10). The test had been asserting that the package
+default reproduces a class-1 recording, which is the one thing `docs/loop-algo-classes.md` says it does not.
+
+The signature named the cause before any code was read. The difference ramped in linearly from index 5 to
+index 12 — eight 5-minute steps, +0.0126 mg/dL each — and then held flat at **0.11937 mg/dL** for every
+remaining point. A fixed increment over a fixed window, then nothing: a decay profile differing in its steps,
+not a behavioral divergence. Loop main decayed the retrospective correction step by step; LoopAlgorithm #33
+replaced that with a continuous `decayEffect`. Passing `useLegacyRCDecay: true` makes all 78 points match.
+
+**The size is the reason this went unnoticed in the replay itself.** 0.119 mg/dL is five times the test's
+0.025 tolerance and far below anything a therapy number would show, so the only instrument that could see it
+was the one that was red. A failing test nobody reads is worse than no test: it was red for 130 days while
+`--legacy-rc-decay` was being relied on per donor across the cohort.
+
+**One-line checks.** Read the *shape* of a numeric mismatch before reading code — a constant offset, a linear
+ramp to a plateau, and a diverging curve have different causes, and only the last one is a behavior change.
+And when a flag is what makes a test pass, add the control that the flag changes the answer: the round-trip now
+has `liveCaptureFixtureIsAClassOneCapture` beside it, which fails if the default ever stops differing, since
+otherwise a `useLegacyRCDecay` silently swallowed by a default argument leaves the round-trip passing while
+emulating nothing. The control pins the size too (0.119 ± 0.01), so a second divergence joining this one cannot
+hide inside a test that only asks whether the arms agree.
+
+**Also worth knowing when reading this suite's output:** `swift test` prints "Executed 0 tests, with 0 failures"
+from the XCTest half and the real result from swift-testing several lines later, so a tail of the wrong line
+reads as a clean pass on a red suite (algo's observation, confirmed here — the line is still printed above the
+59-test pass).
