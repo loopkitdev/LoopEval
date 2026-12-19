@@ -790,3 +790,30 @@ it: the ratio is **0.875000000** to nine places, the signature of the scaling an
   the generator contains a clip, a floor, a rounding step or any other non-linearity. The cheap detector is that a
   scaled grid shows the *same exact ratio for every donor*, where a generated one does not — one `groupby` over the
   per-donor ratios tells the two apart, and the tell is a standard deviation of zero.
+
+47. The clip has two ends, and my own tester grid did not apply either
+
+Algo published the floor-clipped share of rep_v33 weight under `clip(g * m_i, 0.5, 1.6)` and I re-derived it from their
+per-donor file: 39.79 % at g 0.60, **18.07 % at the placed g 0.697**, 6.98 % at g 0.80 — exact agreement, and worth
+re-deriving because that number now carries the objection in their entry. Two things the table did not show.
+
+- **The ceiling binds inside the dial range.** `m` reaches 1.6278 on that bed, so the upper bound starts biting at g
+  1.00 (0.65 % of weight) and grows: **2.68 % at g 1.10, 4.88 % at 1.20, 13.53 % at 1.40, 33.43 % at 1.60.** The
+  search range is 0.40-1.60, so the dial is inert at *both* ends and live only in a middle band, and the placement's
+  "inside the replayed grid" check speaks to neither. A reported inert share that counts only the floor understates
+  it at every setting above g 1.00: the g 1.00 figure is 2.62 %, not 1.97 %.
+- **And my own tester arms carry no clip at all.** `runs/2026-12-16-adaptive-b-testers/mk.py:110` is
+  `tdd = round(p["tdd"] * sc * p["m"], 4)`, bare, where `arms.py:42` is `min(max(g * m_i, .5), 1.6)`. Seven of the
+  nine testers stay inside the bounds anyway, so their arms are identical under either rule; at `ad_s110` **g006 sits
+  at sc*m 1.6051 (+0.32 % above what the clipped definition can emit) and g030 at 1.6009 (+0.06 %)**. Negligible, and
+  the tester verdict is unaffected — all scales lose, g033 worst. The defect that matters is not the magnitude: **two
+  of my own beds implement different scale rules**, one clipped and one not, and the open work item on the card
+  proposes choosing `g` on the broad bed and reading the residual on the testers. That comparison is not on one dial
+  until the rule is unified, which is now a precondition rather than something to find in the result.
+- **The one-line check** for any derived or per-person grid: recompute the intended scale from the rule and compare
+  with what the command lines carry — `max(abs(sc_from_rule - tdd_cmd / tdd0))`, which is 3.6e-16 when the rule as
+  read is the rule that ran, and non-zero the moment a clip, floor or rounding step is missing on one side.
+- **How it was found.** Not by reviewing my own generator, which I had read several times, but by checking someone
+  else's number against the data they handed me and then asking the same question of mine. Rule 6's direction again:
+  the file arrived as evidence *for* my inert-dial objection, and the thing it actually bought was finding the same
+  defect at home.
