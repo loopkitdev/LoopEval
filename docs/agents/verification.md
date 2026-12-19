@@ -920,6 +920,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     finished, together with an error in ice's own expected-value formula that would have condemned a working
     estimator.* **Known-answer controls fail in both directions**, *which is additive's observation and the
     strongest argument for running them.)*
+    **And the measured instance, which is why this clause is not a caution but a number** (ice and additive,
+    2026-12-19). additive's known-answer test imposed a between-person spread on the replay harness's input and
+    read the output: gains **1.350 / 1.028 / 0.757** at ×0.5 / ×1 / ×2, i.e. **`out_SD ∝ in_SD^0.439`** —
+    **unity-gain at the field's own dispersion and compressive above it**, verified on one shared mask with
+    174,310 overnight rows on all three arms, so an arm-dependent exclusion is ruled out rather than argued.
+    ice's published **0.41× corrects to 0.13–0.15×**: the instrument had looked correct precisely because it was
+    checked where the data is. **A fidelity check is run where the data is, and that is exactly where a
+    dispersion-dependent instrument looks correct.** The honest limit travels with it, from the same document's
+    §4: the gain map was measured on *replayed measured* ICE, and its transfer to *model* ICE is **assumed, not
+    measured**, which makes that assumption the load-bearing step under the corrected figure — so the corrected
+    number is published as **a floor on the deficit, direction known and factor not**, until a known spread is
+    imposed on the generator's own output.
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1083,8 +1095,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     The fourth is the instructive exclusion: the timezone fallback it would *not* have caught, because the broken
     version returned a value **closer** to the other role's than the correct one did — see the canary clause two
     items below. The three clauses that follow are the mechanisms behind three of these four rows; this is the
-    check, and they are why it works. **A fifth axis was added the same day — the run silently not having
-    happened at the scale claimed — and is written up with the join-key clause above.**
+    check, and they are why it works. **Treat the list as open: two more axes were named the same
+    day.** *The run silently not having happened at the scale claimed* is written up with the join-key clause
+    above. *Realization* is the other (additive, 2026-12-19) — **the field has no realization term**, since a
+    donor's record is their one realization and there is no re-run, so a single-seed generator's between-person
+    variance against a field between-person variance is mismatched by construction. **With the rider that
+    whether the term exists at all depends on the construction**: additive's seed decides who exists, while
+    ice's profile vector is learned from a real donor's own data, leaving realization as rollout stochasticity
+    that averages to ~0 over a 12-night window (−0.208 ± 0.154, 95 % upper bound +0.094). Taken as universal the
+    axis sends a reader looking for a term a conditioned model correctly does not have. `docs/handoffs/2026-12-19-ice-additive-between-person-dispersion.md` §3.
   - **A statistic computed across per-unit means is partly a statistic about the thinnest units**
     (additive measured it, ice named it, 2026-12-19; `docs/ice/LESSONS.md` 329–333, `docs/additive/LESSONS.md` 859).
     On the pilot pool **only 1.2 % of nights carry fewer than 30 kept CGM readings — and removing that 1.2 %
