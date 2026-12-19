@@ -43,7 +43,16 @@ as well as the fill, so the sensitivity isolates *"donors with a measured announ
 alone. It is the defensible comparison, not a clean ablation — which is sufficient for a guard whose job
 is to say "this result depends on the fill" rather than to quantify the fill.
 
-## Implementation
+## Implementation, and the order it must happen in
+
+**Part 2 lands before part 1. Do not loosen the threshold first.** Review flagged (2026-12-19) that
+`one_setting.py:220` still raises at `miss_w > 0.10` while this note says 25 %, and was right to flag
+the divergence — but the resolution is the ordering, not a quick edit. The 10 % gate is currently the
+*only* guard; loosening it to 25 % before the re-placement sensitivity exists would leave a wider hole
+than the one being fixed, and adaptive's generator bed at 10.8 % — a bed that was genuinely affected —
+is exactly the case a 25 % gate would wave through. **Until part 2 is in, 0.10 is the conservative state
+and stays.** The divergence between this note and the module is therefore intended and is recorded here
+rather than left for a reader to discover.
 
 Algo holds the file in practice; `analysis/` is common property, so either algo places it or tells
 project and project does. Nothing here changes a published number: it changes what a future run discloses.
