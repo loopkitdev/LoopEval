@@ -72,6 +72,18 @@ burden condition so it can't be met by helping announcers alone.
 
 - **Target, central case:** **weighted median TIR > 70%** with each person announcing as they do
   today (the replayed with-entries arm), the weighted share of people above 70% beside it.
+  - **Which weighted median, and why it is stated here** (2026-12-19). The target means
+    `loopeval_analysis.one_setting.wmed`: *the lowest value whose cumulative weight reaches half* — a
+    true order statistic, no interpolation. Every published row uses it, so the tables are mutually
+    consistent; what is not safe is any of them against an outside median. **This is named because the
+    choice is larger than the margin it decides:** on rep_v33 the step and interpolated medians differ
+    by **0.403** TIR centrally and 0.195 with no entries, while the best clean arm is **0.39** short of
+    the central target. The convention therefore decides whether an arm clears 70, independently of
+    anything the algorithm does.
+  - **The diagnostic, which fires on the symptom rather than on suspicion:** if two parties compare a
+    median and disagree, **check the means first.** Means agreeing to the digit while medians differ by
+    tenths cannot be the data, so it is the estimator. That is how this was found — project computed
+    61.460 where algo had 61.66, with both means at 68.271.
 - **Burden condition, both required:**
   - *Stress case:* the target still holds at a high-drift mix of 29% stop / 19% partial / 52%
     full, with the least-announcing people stopping first. Stop = fully automated; partial = each
