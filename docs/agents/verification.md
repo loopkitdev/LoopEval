@@ -937,6 +937,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
     requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
     read as though it had been.
+  - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
+    qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
+    the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
+    every schedule lever collapsing +5.67 % → +0.31 % at matched lows. Project relayed that as *two roles, two
+    methods, same answer*. **It is not two methods.** Both collapses are measured by moving a comparator along an
+    insulin dial, so a systematic flaw in dial-matching would produce both — and that same week the dial-matching
+    instrument was wrong twice, once by matching the wrong summary statistic and once by equalizing one column of
+    a quantity with four. The honest scope is **"reproduces across candidates and roles, by the same matching
+    method"**, which is still worth more than either result alone.
+    **The general form: when you count a replication, name what the two attempts share, not only what differs.**
+    Different data, different role and different candidate are independent of a *data* error and of a *reasoning*
+    error; they are not independent of an *instrument* error. The reassuring word is "independent", and it is
+    almost never independent of everything.
   - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
     per-entry count in the first version of this clause passed through three roles inside one day — algo from
     their own table, project from algo, review repeating it onward — each reading it as a finding someone else
