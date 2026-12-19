@@ -7107,6 +7107,14 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   off). So a hand-built grid would have replayed the wrong arm for 7 % of the bed, and the only reason
   that is not in this table is the test. **The three settings have been handed to `loopeval-adaptive`,
   whose generator produced the real lines.**
+- **Announce miscoverage on these beds, now that it is measured (and it is small, but not zero where it
+  matters).** By **weight** rather than donor count — which is the right unit, since the stress cut is on
+  cumulative weight — rep_v33 is missing **0.95 %** and the broad bed **0.19 %**, far below the 3.9 % and
+  2.6 % by count, because the miscovered donors are light. Per group, though, **rep_v33's `partial` group
+  has 4.80 % of its weight with no announce share**, sitting at the median and therefore placed
+  arbitrarily. That group carries 0.20 of the bed and is Loop Adaptive's binding group on 78 % of
+  resamples, so for *that* arm about 5 % of what sets the setting is arbitrary. It does not move the
+  needs-rule or gr2 rows, whose binding group is `no entries` at full coverage.
 - **What binds, and it is not what the earlier entries say.** On this bed the binding group is **no
   entries** for three of the four arms (`std` 46 % of resamples, `sB` 78 %, `nrB` 46 %) — not the stop
   share. The broad bed's binding group is `stress full`. Per E95 the own placements differ by 0.021 here,
