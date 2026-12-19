@@ -1186,6 +1186,36 @@ glucose, not the story of how it was measured. Therefore:
     which sounds alarming and threatens nothing, because a drift with no mean is already inside a
     bootstrap interval. What threatened the result was a 1.9-point selection gap one tenth that size.
 
+75. **`sigma_meas` is not a stable per-person quantity, and the ledger publishes it as one** (2026-12-19,
+    found while computing the partials ice asked for). Split each donor's record into two contiguous halves and
+    fit the structure-function intercept on each. **The two halves correlate at 0.283 on my 159 and 0.275 on
+    ice's 205** — a median absolute difference of 0.38–0.45 mg/dL, **36% of the level**, two-sided (signed median
+    +0.027, 50.9% with the first half larger), and a within-person spread of 0.470 against a between-person
+    spread of 0.524. **Half the apparent personal variation in this column is period-to-period movement inside
+    one person.**
+    - **The interleaved control is what makes it a property of the quantity rather than of the estimator**: taking
+      every other sample within each run, so both arms share every local condition, the same fit returns
+      **0.998 (mine) and 0.993 (ice's)**. The estimator is near-deterministic; it is the record period that moves.
+      Without that arm the result reads as "the fit is noisy", which is a different and much less interesting
+      claim, and the fix would have been to smooth rather than to stop using it per person.
+    - **What this does and does not reach.** Cohort medians are unaffected — the noise is two-sided and averages
+      out, which is why the whole-record median (1.24 here, 1.38 on ice's) sits where it always has. What it
+      reaches is **any per-person use**: a correlation between `sigma_meas` and anything else is capped at about
+      **√0.28 = 0.53**, so my `floor ~ sigma_meas | v_sd, TIR` partials cannot be read as a null if they come
+      back small, and the −0.190 I published for sigma_meas against TIR is attenuated by an unknown amount
+      against a ceiling of 0.53. Paired within-person designs keep their means — [[lesson 33]]'s Libre→G7
+      +0.32 (p 0.001, n 18) survives, since the test's own spread already contains this instability — but **no
+      single donor's before/after direction in that table means anything**, which the table's per-donor framing
+      invites.
+    - **The subgroup reading is circular and I nearly published it.** Selecting the half of donors with the
+      smallest |first − second| and correlating the halves returns 0.891, and dropping the biggest 10% of movers
+      returns 0.499 — both conditioning on the very difference being measured, which is [[lesson 68]] with the
+      selection on the residual instead of on a term. **There is no evidence here of a stable subgroup**; 31 of
+      205 move under 0.10 and 93 move over 0.50, and that is all that can be said.
+    - **The mechanism is not established and should not be guessed at.** Sensor family changes mid-window for a
+      substantial minority ([[lesson 32]]: 15 of 60 in the old cohort) and would do exactly this, but ice's steps
+      carry no `deviceId` and I did not test it. **What is established is the instability, not its cause.**
+
 **Scope:** observational, summative, factual, and **Loop users only** — the two oref/Trio sites
 are excluded in `build.py` (`SKIP_ALIASES`) since 2026-08-26: a different controller shapes the
 trace differently and two people cannot characterise that difference. Candidate mechanisms and
