@@ -781,7 +781,7 @@ class Bed:
                     med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
                     hi=round(np.nanpercentile(ds, 97.5), 2), p=round(float(np.mean(ds > 0)), 2), out_of_dial=outs, flags=flags)
 
-    def match_x(self, tag, reg, target, idx=None, iters=50):
+    def match_x(self, tag, reg, target, idx=None, iters=50, on="t70"):
         """The dial point where `tag`'s weighted t<70 in `reg` equals `target`, and whether it exists.
 
         Returns (x, status). status is "inside" when the target lies within the replayed dial,
@@ -806,9 +806,21 @@ class Bed:
         lo, hi = float(v[0]), float(v[-1])
         w = self.w if idx is None else self.w[idx]
 
+        def g(x):
+            a = self.value(tag, reg, on, x)
+            return float(np.average(a[idx] if idx is not None else a, weights=w))
+
+        # The direction is TAKEN FROM THE CURVE, not assumed from the column's name. My first version
+        # hardcoded "TIR falls as the dial rises"; on these beds it rises (more insulin, more range,
+        # up to a point), so the bisection ran backwards and reported every arm as exhausted. A sign
+        # convention per column is a guess about the data wearing the clothes of a definition.
+        glo, ghi = g(lo), g(hi)
+        if glo == ghi:
+            return lo, "flat"            # the column does not move with the dial: nothing to match
+        sign = 1.0 if ghi > glo else -1.0
+
         def f(x):
-            a = self.value(tag, reg, "t70", x)
-            return float(np.average(a[idx] if idx is not None else a, weights=w)) - target
+            return sign * (g(x) - target)
 
         if f(lo) > 0:
             return lo, "below"
@@ -825,7 +837,7 @@ class Bed:
                 hi = mid
         return 0.5 * (lo + hi), "inside"
 
-    def _rising(self, tag, reg):
+    def _rising(self, tag, reg, on="t70"):
         """Why the curve `match_x` bisects is not strictly rising in `reg`, or "" if it is.
 
         `monotone()` is NOT this check and cannot stand in for it, which review found (2026-12-19):
@@ -835,9 +847,13 @@ class Bed:
         actually being solved. And a bisection does not need a falling segment to return the wrong
         root -- a FLAT one is enough, which `monotone`'s `d < -1e-9` cannot see at all.
         """
-        self.value(tag, reg, "t70", self.dials[tag].lo)          # fills the grid
-        A = self._grid[(tag, reg, "t70")][1]
-        d = np.diff(np.average(A, axis=1, weights=self.w))
+        self.value(tag, reg, on, self.dials[tag].lo)             # fills the grid
+        A = self._grid[(tag, reg, on)][1]
+        # Monotone in the direction the column ACTUALLY moves on this bed, not in a direction assumed
+        # from its name -- the same correction as in `match_x`. A flag that fires on every arm because
+        # the sign was guessed wrong is a flag that says nothing.
+        m = np.average(A, axis=1, weights=self.w)
+        d = np.diff(m) * (1.0 if m[-1] >= m[0] else -1.0)
         if (d < 0).any():
             return f"falls over {int((d < 0).sum())} of {len(d)} steps"
         if (d == 0).any():
@@ -870,7 +886,7 @@ class Bed:
                 f"({sl:.4f} against `{trail}`'s {st:.4f}): the mean t<70 is matched, the low side is "
                 f"not -- read t54_A/t54_B and t70_med_A/t70_med_B before the gap"]
 
-    def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES):
+    def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES, on="t70"):
         """Arm a at its own one setting against arm b moved to a's LOW SIDE, in regime reg.
 
         `compare` places both arms on the guard and differences them there. Two arms can both satisfy
@@ -901,8 +917,11 @@ class Bed:
         # The low side is matched on the weighted MEAN t<70 -- the guard's own statistic. The outcome
         # metric is then read as the weighted median (GOALS' measure) AND the mean, because which of
         # the two moves is itself part of the answer.
-        tgt = float(np.average(self.value(a, reg, "t70", xa), weights=self.w))
-        xb, st = self.match_x(b, reg, tgt)
+        tgt = float(np.average(self.value(a, reg, on, xa), weights=self.w))
+        xb, st = self.match_x(b, reg, tgt, on=on)
+        if on == metric:
+            raise KeyError(f"matching on `{on}` and comparing `{metric}` asks what the difference is "
+                           f"in the quantity just equalized; the answer is zero by construction")
         va, vb = self.value(a, reg, metric, xa), self.value(b, reg, metric, xb)
         med = wmed(va, self.w) - wmed(vb, self.w)
         avg = float(np.average(va, weights=self.w) - np.average(vb, weights=self.w))
@@ -913,15 +932,15 @@ class Bed:
             xai = self.place(a, bind, idx=i)
             if not np.isfinite(xai):
                 continue
-            ti = float(np.average(self.value(a, reg, "t70", xai)[i], weights=self.w[i]))
-            xbi, sti = self.match_x(b, reg, ti, idx=i)
+            ti = float(np.average(self.value(a, reg, on, xai)[i], weights=self.w[i]))
+            xbi, sti = self.match_x(b, reg, ti, idx=i, on=on)
             edge += sti != "inside"
             pa, pb = self.value(a, reg, metric, xai)[i], self.value(b, reg, metric, xbi)[i]
             mgaps.append(wmed(pa, self.w[i]) - wmed(pb, self.w[i]))
             gaps.append(float(np.average(pa, weights=self.w[i]) - np.average(pb, weights=self.w[i])))
         g, gm = np.array(gaps, float), np.array(mgaps, float)
         return dict(A=a, B=b, reg=reg, metric=metric, xA=round(xa, 4), xB=round(xb, 4),
-                    t70_mean=round(tgt, 4), vA=round(float(wmed(va, self.w)), 3),
+                    on=on, on_mean=round(tgt, 4), t70_mean=round(tgt, 4) if on == "t70" else None, vA=round(float(wmed(va, self.w)), 3),
                     vB=round(float(wmed(vb, self.w)), 3),
                     gap=round(float(med), 3), gap_mean=round(avg, 3),
                     gap_lo=round(float(np.nanpercentile(gm, 2.5)), 3) if len(gm) else float("nan"),
@@ -946,17 +965,17 @@ class Bed:
                     t70_med_A=round(float(wmed(self.value(a, reg, "t70", xa), self.w)), 4),
                     t70_med_B=round(float(wmed(self.value(b, reg, "t70", xb), self.w)), 4),
                     flags=(self._low_side_flags(a, b, reg, xa, xb, avg)
-                           + [f"`{t}`: the full-bed weighted-mean t<70 that `match_x` bisects is not "
+                           + [f"`{t}`: the full-bed weighted-mean {on} that `match_x` bisects is not "
                               f"strictly rising in {reg} ({why}) -- the matched setting is ONE root of "
                               f"several and this gap is not well defined"
-                              for t, why in ((a, self._rising(a, reg)), (b, self._rising(b, reg))) if why]
+                              for t, why in ((a, self._rising(a, reg, on)), (b, self._rising(b, reg, on))) if why]
                            + [f"`{t}` is read at x{x:.4f} {stt} its replayed grid in {reg}: a matched gap "
                             f"with an extrapolated side is not a measurement"
                             for t, x, stt in ((a, xa, self.dials[a].placement(reg, xa)),
                                               (b, xb, self.dials[b].placement(reg, xb)))
                             if stt != "inside"]
                            + ([] if st == "inside" else
-                           [f"`{b}` cannot reach weighted-mean t<70 {tgt:.4f} in {reg}: its dial is exhausted "
+                           [f"`{b}` cannot reach weighted-mean {on} {tgt:.4f} in {reg}: its dial is exhausted "
                             f"({st}); `gap` is to the dial end and is NOT a matched comparison"])))
 
     def monotone(self, tag):

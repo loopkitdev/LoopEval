@@ -868,14 +868,17 @@ def test_matched_flags_a_non_monotone_regime_instead_of_bisecting_into_one_root_
             for v, l in zip(*O.needs_dial("c").points[r]):
                 t = base[r] + jit + slope[r] * (v - 1) - .1
                 rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.3))
-                # `k` runs t<70 BACKWARDS in `nat` only: lows fall as the dial rises.
-                tk = t if r != "nat" else base[r] + jit - slope[r] * (v - 1) - .1
+                # `k` is genuinely NON-monotone in `nat`: t<70 rises to the middle of the dial and
+                # falls again. A monotonically FALLING column is NOT a hazard any more -- `match_x`
+                # takes its direction from the curve -- so the fixture has to be a turning point,
+                # which is the case a bisection really cannot resolve to one root.
+                tk = t if r != "nat" else base[r] + jit + slope[r] * (0.1 - abs(v - 1.0)) - .1
                 rows.append(dict(alias=a, arm=f"{r}_k_{l}_calc", tir=60 + 20 * (v - 1), t70=tk, t54=.3))
     al = [f"p{i:02d}" for i in range(60)]
     bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
                 [O.needs_dial("c"), O.needs_dial("k")])
-    assert any(m.startswith("nat:") for m in bed.monotone("k")), \
-        "the fixture does not actually have a non-monotone nat, so this test shows nothing"
+    assert bed._rising("k", "nat").startswith("falls"), \
+        f"the fixture is not non-monotone in nat, so this test shows nothing: {bed._rising('k', 'nat')!r}"
 
     m = bed.matched("c", "k", reg="nat", metric="tir")
     assert any("not strictly rising in nat" in f for f in m["flags"]), m
@@ -887,8 +890,10 @@ def test_matched_flags_a_non_monotone_regime_instead_of_bisecting_into_one_root_
     assert not any("not strictly rising" in f for f in cc["flags"]), cc
     # CONTROL: `monotone()` must NOT stand in for it -- it reads a different curve. `k` falls in nat
     # on both, but the point is that the check used is the one over the bisected function.
-    assert bed._rising("c", "nat") == "" and bed._rising("k", "nat").startswith("falls"), \
-        (bed._rising("c", "nat"), bed._rising("k", "nat"))
+    assert bed._rising("c", "nat") == "", bed._rising("c", "nat")
+    # and a monotonically FALLING column is not flagged: direction comes from the curve, so `k` in a
+    # regime where it simply decreases would be matchable. Here that regime is fa/t50, unchanged.
+    assert bed._rising("k", "fa") == "", bed._rising("k", "fa")
 
 
 
@@ -938,3 +943,50 @@ def test_matched_names_the_unmatched_low_side_when_the_leader_carries_more_sever
                [O.needs_dial("c"), O.needs_dial("f")])
     q = b2.matched("f", "c", reg="nat", metric="tir")
     assert q["gap_mean"] > 2.5 and not any("HIGHER median t<54" in fl for fl in q["flags"]), q
+
+
+def test_matching_can_run_on_tir_and_refuses_to_compare_the_column_it_matched():
+    """The dual reading: for a LOW-SIDE candidate, matching t<70 removes its benefit by construction,
+    so the useful question is the other way round -- at matched TIR, does it cut lows?
+
+    `f` is `c` with 3 TIR more at every setting and the same t<70, so matched on TIR it must sit at a
+    LOWER setting and show less t<70. The sign of the matched function differs between the columns
+    (TIR falls as the dial rises, t<70 rises), which is the one thing a generalization like this gets
+    wrong silently -- so it is asserted, not assumed.
+    """
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+    for i in range(60):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"),
+                             t70=base[r] + jit, t54=.3))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                t = base[r] + jit + slope[r] * (v - 1) - .1
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.3))
+                rows.append(dict(alias=a, arm=f"{r}_f_{l}_calc", tir=61 + 20 * (v - 1), t70=t, t54=.3))
+    al = [f"p{i:02d}" for i in range(60)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+                [O.needs_dial("c"), O.needs_dial("f")])
+
+    m = bed.matched("c", "f", reg="nat", metric="t70", on="tir")
+    assert m["on"] == "tir" and m["t70_mean"] is None, m
+    assert m["status"] == "inside", m
+    # `f` reaches `c`'s TIR at a lower setting, so it gets there with fewer lows: the gap c - f is positive
+    assert m["xB"] < m["xA"] - 1e-3, f"matching on TIR should move `f` DOWN its dial: {m}"
+    assert m["gap_mean"] > 0.05, f"`f` should reach the same TIR with less t<70: {m}"
+    # the sign guard: a TIR match must not report every arm as non-rising
+    assert not any("not strictly rising" in fl for fl in m["flags"]), m
+    assert bed._rising("c", "nat", "tir") == "", bed._rising("c", "nat", "tir")
+
+    # CONTROL: comparing the column just matched is zero by construction, and is refused rather than
+    # returned -- a 0.000 there would read as "no difference".
+    try:
+        bed.matched("c", "f", reg="nat", metric="tir", on="tir")
+    except KeyError as e:
+        assert "zero by construction" in str(e), e
+    else:
+        raise AssertionError("matching and comparing the same column was allowed")

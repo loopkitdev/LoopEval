@@ -655,6 +655,20 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     statistic I had not printed. A caveat that points the same direction as a disconfirmation is a
     disconfirmation that has not been measured yet.
 
+    **And then I made the same error inside the correction, which is the part that earns the lesson.**
+    The amendment condemned the arm on t<54 by comparing it against current Loop's **0.129** — current
+    Loop's value **at `n100`**, not at the matched low side. The reference arm was unmatched, in the
+    paragraph whose whole subject was matching. Adaptive caught it; read at the matched point it is
+    0.118 / 0.082 / 0.059 and the gap is *larger*, so the direction survived by luck. Then the fuller
+    measurement went the other way: matched on the guard column the lead survives, and on the worst
+    case — which `AGENTS.md` check 8 asks for and I had not printed either — Adaptive is the **best**
+    arm on the bed in both regimes, so "the lead does not stand" had to be withdrawn within the day.
+
+    The compressed form: **when a comparison is corrected for not matching, check that the correction
+    matches too, and check it in the statistic the guard is written in rather than the one that is
+    easiest to read.** Three statistics of the same column — mean, median, maximum — gave three
+    different verdicts here, two of them against the arm and the decisive one for it.
+
     **And I got the fix itself wrong on the first pass, which is the part worth keeping.** The first
     version matched on the weighted **median** t<70. The guard is written on the weighted **mean**
     (`_passes` uses `np.average`), and on this bed the two arms differ by +0.11 in the mean and by

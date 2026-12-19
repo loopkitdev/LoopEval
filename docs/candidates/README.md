@@ -186,7 +186,7 @@ hash have no surviving traces.
 | [E98](#e98--overnight-is-a-per-person-number-and-the-arm-that-helps-most-people-is-not-the-arm-with-the-biggest-gain) | *Experiment*: per-person overnight (00:00–08:00 local) change on the four M1 arms, after fixing the night columns' resolution denominator | — | done | **Night TIR is per-person readable (flat for 6.3 % of weight, not ~75 %). gr2 + standard RC helps 90 % of weight centrally / 94 % no-entry; Loop Adaptive has the biggest median (+2.14) and fewest helped (70 %). Night t<70 and LBGI do not move on any arm** |
 | [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
-| [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero); **but Loop Adaptive's median t<54 at the matched point is 2-3x the Loop arms' and above current Loop's, so its lead is not low-side-neutral** | measured, amended same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
+| [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
 | [E93](#e93--what-the-hour-of-day-family-has-now-ruled-out-and-what-it-has-not) | *Synthesis*: C12 + C53 + C77 + C78 — what the hour-of-day idea has ruled out | — | no run | **Changing the insulin *amount* by hour is a dial wherever you place it** — C78's wrong-hours control is the only one in the family that isolates the hours from the amount, and it says the hours earn nothing (eV90 − eN90: t<70 −0.0130 [−0.0356, +0.0092], TIR −0.1322 [−0.2341, −0.0223], indistinguishable per unit insulin removed). The **premise survives**: the hour-of-day mean persists (halves +0.79, fortnight +0.66) and Loop Adaptive does not act on it (moves the level, leaves the shape, r 0.938). Never tried: hour-of-day changing the **target or the forecast** rather than the dose — needs an engine change, and is Pete's to rule on, not a fifth variant on this role's hunch. The variance half is closed on its premise |
@@ -8061,41 +8061,64 @@ every number is from the m1rep bed (`runs/2026-12-11-m1rep`) with E97's trace-co
   the comparator's dial end. **The rows above are the other direction** — `adp` moved *up* to the other arms'
   low side, which is inside its grid and away from the inert floor. That is what makes them readable where
   E99's Adaptive figure was not.
-- **AMENDED THE SAME DAY — "at equal lows" was true of one statistic, and the low side is not matched
-  (review, re-derived independently; `runs/2026-12-19-matched/t54.py`).** `matched` equalizes the
-  weighted-MEAN t<70 and nothing else. At the matched point in `nat`, **Loop Adaptive's median t<54 is two
-  to three times the Loop arms'** — 0.299 against `std`'s 0.122, 0.263 against `sB`'s 0.095, 0.217 against
-  `nrB`'s 0.106, gaps of −0.177 [−0.237, −0.090], −0.167 [−0.210, −0.071], −0.112 [−0.167, −0.064] — and
-  **above current Loop's own 0.129**. The median t<70, also unmatched, is higher for Adaptive by 0.13–0.27.
-  With no entries the same thing, smaller: 0.103 against 0.054–0.066, against current Loop's 0.053.
-  `AGENTS.md` asks for t<54 beside every result and calls an unusually large rise disqualifying; **this
-  entry reported the LBGI reversal as "small" and did not report t<54 at all**, and t<54 is the larger and
-  more direct statement of the same thing. Among the three Loop arms t<54 is flat (every gap spans zero), so
-  the defect is specific to the comparisons with Adaptive. **Read as a low-side-neutral result the Adaptive
-  lead does not stand; what stands is that at equal mean t<70 Adaptive buys range partly with severe lows.**
-  Mechanism: the readable rows move Adaptive's dial *up* to the Loop arms' low side, and its t<54 rises faster
-  along its dial than theirs — a differently shaped low side, which is a finding in its own right.
-  `Bed.matched` now carries `t54_A`/`t54_B`/`t70_med_A`/`t70_med_B` and flags the case where the arm leading
-  on the compared metric holds the higher median t<54, so no future row can omit this. No threshold is
-  invented: what counts as too large is Pete's call, as with `dial_inert`.
-- **Also amended: the ordering is established in the weighted MEAN only.** The three Loop arms' median TIR
-  gaps all span zero — `nrB − std` +1.549 [−0.133, +3.392], `nrB − sB` +0.960 [−0.188, +2.567], `sB − std`
-  +0.576 [−0.416, +1.604]. Only the Adaptive rows separate in both columns. The sentence above reads as
-  covering the median and does not; the median, GOALS' own measure, separates none of the three Loop arms.
-- **Two of Loop Adaptive's four objections now resolve in opposite directions.** The clip objection is
-  **struck**, by adaptive's own measurement against their own position (2026-12-19): restricting the no-entry
-  comparison to donors whose dial is live moves `std − adp` from −3.452 [−4.621, −2.458] to −3.496
-  [−4.594, −2.453] at the matched setting (127 donors, 0.874 of weight), and −3.167 across the whole `fa`
-  dial (89 donors, 0.598) — 0.28 against an interval two points wide. Their controls: the Loop-only pairs are
-  unmoved down the same five beds (`std − sB` −0.541 → −0.531), and dropping the 17 *highest*-m donors
-  instead of the 16 lowest gives −3.697, so it is an n effect either tail and not the clip. They also
-  verified my handover `m` against the commands the binary actually ran (775 rows, worst 4.4e-16, with the
-  control that perturbing `m` by 1 % breaks 744 of 775). **Unchanged: the placement defect** (its own setting
-  outside its replayed `nat` grid, now flagged by the scorer), **the unmet burden**, and **the concentration**
-  (70 % of weight helped overnight against the plainest arm's 90 %, E98) — and now the t<54 excess above.
-  Adaptive also notes its placement is pinned by the smallest guard group, 31 donors of 143; they checked and
-  that group is not inert (its curve runs 0.546–1.745, 0 of 31 at either end), so it is one more line under
-  the placement objection rather than a new one.
+- **THE LOW SIDE, settled after three corrections on the day this entry was written (review, adaptive,
+  and me; each number below re-derived by at least two parties).** `matched` equalizes **one** statistic —
+  the weighted-mean t<70 — and the first version of this entry said "at equal lows", reported the LBGI
+  reversal as "small" and **did not report t<54 at all**. `AGENTS.md` asks for t<54 beside every result and
+  calls an unusually large rise disqualifying. What it actually shows, at the point matched on mean t<70:
+
+  | regime | column | `std` | `sB` | `nrB` | **`adp`** | current Loop *at the same point* |
+  |---|---|---|---|---|---|---|
+  | own entries | median t<54 | 0.122 | 0.129 | 0.140 | **0.299** | 0.118 |
+  | own entries | share over 0.25 | 38.2 % | 37.6 % | 38.6 % | **63.0 %** | 35.8 % |
+  | own entries | **worst donor** | 3.70 | 3.99 | 3.81 | **2.41** | 3.82 |
+  | no entries | median t<54 | 0.056 | 0.054 | 0.066 | **0.103** | 0.053 |
+  | no entries | mean t<54 | 0.207 | 0.213 | 0.212 | **0.202** | 0.205 |
+  | no entries | p90 / **worst donor** | 0.64 / 3.70 | 0.70 / 3.80 | 0.61 / 3.65 | **0.46 / 1.94** | 0.60 / 3.85 |
+
+  **With own entries there is a real and broad severe-low penalty** — 63 % of weight over 0.25 against
+  36–39 %, which adaptive measured per donor as 70.1 % of weight worse and 19.2 % worse by more than 0.25.
+  **With no entries, which is where this entry's lead is claimed, there is none**: the mean is the best of
+  the five (gap to `std` −0.002 [−0.036, +0.021], adaptive), the p90 and the worst donor are the best by a
+  wide margin, and only the median is worse — severe-low time spread from a few people with a lot to many
+  with a little. `AGENTS.md` check 8 asks for the worst case, and on the worst case Adaptive is the best
+  arm on the bed in both regimes.
+- **Matched on the guard column itself, the lead survives.** Moving Adaptive to each Loop arm's own
+  weighted-mean t<54 (`matched(..., on="t54")`, built for this question): no entries **`std − adp`
+  −3.766 [−5.644, −1.908]**, `sB − adp` −3.619 [−5.511, −1.769], `nrB − adp` −3.066 [−4.835, −1.254], all
+  inside both dials with 2–6 of 300 resamples at an end. Own entries `std − adp` −4.421 [−5.866, −2.554]
+  and `sB − adp` −3.687 [−5.080, −2.401]; `nrB − adp` is **unusable** (179 of 300 at the edge, Adaptive's
+  dial exhausted). Review's independent read matched on the *median* t<54 gives a much smaller surviving
+  lead (+3.25 / +0.54 / +0.92, interpolated, no intervals) — **the two statistics disagree by a factor of
+  several, because the mean t<54 is set by the few donors with a lot of it and the median by the many.**
+  Which of the two the guard should be written in is not settled here and is Pete's to decide.
+- **A correction inside the correction, found by adaptive.** The first amendment quoted current Loop's
+  median t<54 as **0.129**, which is its value **at `n100`** — not at the matched low side. With own
+  entries `pure` reaches the matched mean t<70 below `n100`, so the reference arm itself was unmatched
+  while the whole point of the paragraph was matching. Read at the matched point it is **0.118 / 0.082 /
+  0.059** against `std` / `sB` / `nrB`, so the gap to Adaptive is **larger** than published, not smaller.
+  Confirmed here independently (`runs/2026-12-19-matched/guardmatch.py`). The direction survived and
+  understated itself — which is luck, not method: the same unmatched-reference error, committed inside the
+  paragraph correcting an unmatched-statistic error.
+- **"It cannot be tuned into low-side parity" is NOT established and is not claimed.** I put that to
+  adaptive as the interesting version; they measured the slope and it does not support it —
+  d(t<54)/d(t<70) against `std` is +0.080 [−0.001, +0.167] with own entries and +0.065 [−0.008, +0.147]
+  with none, both spanning zero, with 76–182 of 300 resamples returning no finite estimate because the
+  common t<70 window the dials share is only 1.71–2.12 wide. Their controls (the three Loop arms against
+  each other, +0.011 to +0.029, all spanning zero) show the method is not manufacturing slope, only that
+  it cannot resolve one of this size on this bed. **A fixed offset with own entries is what fits**, and an
+  offset is tunable at a cost in TIR. A wider Adaptive dial would settle it.
+- **So the entry's verdict, after all of that.** The ordering stands in the weighted mean. Adaptive's
+  no-entry lead stands, matched on mean t<70 *and* matched on the guard column, with the worst case in its
+  favour. Its own-entry lead comes with a broad severe-low penalty on exactly the people the arm was
+  already said not to win on. **"Read as a low-side-neutral result the lead does not stand", which this
+  entry said for part of 2026-12-19, is withdrawn: it was true of the median t<54 with own entries and
+  false of the mean, the p90 and the maximum, and false in the no-entry regime on every column but one.**
+- **The other three objections to Loop Adaptive stand**: the burden condition unmet, the placement outside
+  its replayed `nat` grid (now flagged by the scorer), and the gain concentrated (70 % of weight helped
+  overnight against the plainest arm's 90 %, E98). Adaptive adds that its placement is pinned by the
+  smallest guard group, 31 donors of 143, which they checked is not inert (that group's curve runs
+  0.546–1.745, 0 of 31 at either end) — a line under the placement objection rather than a new one.
 - **Pete's columns agree with the TIR ordering rather than trading against it**, at matched low side, own
   entries: night TIR `nrB − std` +1.811 [+1.287, +2.315], `nrB − sB` +0.942, `nrB − adp` −3.994 [−5.134,
   −2.740]; mean glucose `nrB − std` −2.955 [−3.899, −1.965], `nrB − adp` +6.227; HBGI `nrB − std` −0.535,
