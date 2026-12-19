@@ -11938,6 +11938,8 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
      **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
      too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
+     **[SUPERSEDED by L 860: the figure is ~3.3x. This 4.3x put the twins' TRUE glucose against the field's CGM; the
+     CGM-to-CGM ratio is 3.20–3.43x. The within-person line is withdrawn outright — see L 859, 861.]**
    - ice's own arms, same nights: the arm fed the field's real background nearly DOUBLES between-person variance
      (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use, concealed by an unremarkable
      total spread of 1.28x, and sharpened by that checkpoint running with glucose effectiveness OFF, so nothing in it
@@ -12154,6 +12156,8 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **The headline survives an independently measured denominator**: our twins' between-person variance is **4.34x**
      against our own field measurement and 4.30x against theirs. Two implementations, two people, agreeing on the one
      component the conclusion rests on. **This is the check that 4.3x is the body and not the measurement.**
+     **[SUPERSEDED by L 860: the agreement on the DENOMINATOR stands, but the numerator was `truth.bg` against a
+     field CGM trace. Matched CGM-to-CGM the excess is ~3.2–3.7x, not 4.34x.]**
    - **"Our within-person night-to-night variance is 1.32x the field's" is WITHDRAWN — against our own field number it
      is 0.77x, so even the SIGN flips.** That line had already been corrected once today (it was published as
      0.96–1.18x, then corrected to 1.32x against ice's direct ANOVA); the third reading says the quantity is not
