@@ -407,7 +407,17 @@ glucose, not the story of how it was measured. Therefore:
     ([[lesson 75]]). **A spread quoted inside a COMPARISON needs its statistic named; a spread
     quoted to describe a distribution does not**, which is the line that decides whether a range
     in this file needs revisiting. The sweep found this one instance.
-    **Two sharpenings from ice, whose own audit of the same shape reached a statistic in production.**
+    **Two sharpenings from ice.** (Their own audit of the same shape looked at `daily_sd`, which they first
+    reported as production code carrying the bias and then **retracted on three counts after running the check**:
+    nothing calls it, the clean mask is applied symmetrically so the two sides' exposure was already matched at
+    168 against 167 rows/day, and a daily mean's sampling SE adds in quadrature — within-day ICE SD 73.26 against
+    a day-to-day SD of 17.76 inflates the SD by only 5.0% at n=167. So **my cut reached a documentation gap in a
+    dormant statistic, not a biased scorecard** — recorded because I published the stronger version of their
+    claim before they corrected it, which is the cross-role relay shape again. Their thinning sweep is the
+    positive control that makes that null readable rather than inert: the ratio moves monotonically 0.961 →
+    0.971 → 1.024 → 1.137 → **1.450** as the generated side is thinned to 12 rows/day, so the method detects the
+    bias when it is there, and **a thinning that silently did nothing would have printed the same zero as one
+    that correctly found nothing to do**.)
     First, **the 2.4-fold range across three defensible statistics is itself the result worth keeping**, not a
     footnote to a sentence that survived: this claim is robust at 1.69× / 1.10× / 0.69× **by luck, in the sense
     that nobody had checked which one it meant**, and the next claim built on "comparable to the between-person
