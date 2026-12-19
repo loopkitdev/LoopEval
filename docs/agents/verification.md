@@ -840,6 +840,52 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       reflex pointed at something real **and the instrument could not have told anyone that** — which is rule 3
       applied to one's own check rather than to the data. "Right anyway" is never evidence that counting rows
       is usually harmless.
+  - **An exact value repeated across an entire population is a signature, not a measurement** (additive,
+    2026-12-19; instance in `docs/additive/LESSONS.md` L 843–844). A share estimated by extrapolating a fitted
+    curve and clamped to its valid range (`max(intercept, 0)`) returned **exactly 0.0 % for 224 of 224 people**.
+    The clamp was doing its job: the curve is convex near the origin, so a linear extrapolation's intercept was
+    negative for everyone, and the clamp turned a shape error into a plausible population-wide zero. **Print the
+    unclamped statistic and its spread before reading the clamped one** — a genuine zero varies across people, a
+    clamped one does not. Better, measure the quantity directly rather than inferring it through a fit.
+  - **Pooled predictive skill on a person-keyed target can be entirely between-person variance** (additive,
+    2026-12-19). A held-out model scored pooled R² 0.124 and −7.3 % RMSE — a real-looking gain — while its
+    **per-person median was slightly worse than doing nothing**. The tell was the two side by side: **pooled
+    RMSE 21.32 against a per-person median of 15.24.** When pooled error materially exceeds the typical
+    person's, the pooled figure is carrying spread *between* people and the model is scoring by learning who
+    has more of the quantity, not by predicting it for anyone — worthless for any use that acts on one person
+    at a time. **Always report the per-person median beside every pooled figure, not only when suspicious**:
+    the pooled number is the one that reaches a summary, and "suspicious" is exactly what it does not look
+    like. Both of these traps produce nulls and small gains, which is where a known-answer control is
+    load-bearing and where it is skipped: here the same pipeline recovered an injected 25 mg/dL clock-locked
+    bias (per person 23.60 → 15.80 against 15.62 expected) while recovering none of the real signal, which is
+    what separated "not predictable" from "my features are bad".
+  - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
+    all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
+    individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
+    careful with groupings" predicts none of them. **The check is rule 3 pointed at the defaults rather than
+    the data** (review): for each default in a path, feed it the degenerate input deliberately and confirm the
+    result is distinguishable from a valid one. An all-NaN announce table should not produce a table; in
+    `one_setting` it produced a credible one, partitioning the bed by alias sort order with plausible group
+    sizes. One line per default, and it is the only form of this that scales.
+    - **Median-filling does not fail to classify — it classifies everything it touches into the middle group**
+      (review, 2026-12-19), so the fill's effect is maximal exactly where groups are being compared, and it is
+      invisible at any coverage above a gate. Instance: 29 missing donors of 1,055 all take the median
+      announced share 0.5814, and the tercile cuts are 0.481 / 0.667, so all 29 land in group 2 of 3 **by
+      construction**. At 2.75 % missing and 0.19 % of weight it changed nothing, but a threshold gate cannot
+      see it at all. **Disclose rather than add a second threshold:** print the number of filled rows, their
+      summed cohort weight, and which group the fill value lands in, beside the result.
+  - **A grep for a module inside a frozen tree finds the freeze, not a use** (additive, 2026-12-19). Run
+    directories here carry a `git archive` of the whole analysis tree, so every module is present in every run
+    whether or not a line of it executes. Screening run dirs with `grep -rl <module>` therefore answers "does
+    this directory contain it" when the question is "does this run call it". Instance: this role relayed an
+    exposure list naming seven runs; separating own scripts from frozen checkouts left four, and two of the
+    three it named for one role were frozen-only. **A wrong exposure list is worse than none** — it sends roles
+    auditing clean output and leaves the real case looking like noise in a batch of false positives.
+  - **A meta-screen is where the error concentrates** (review, 2026-12-19). Checking a check feels like
+    verification while being just another instrument pointed at the same object, and it carries no more
+    guarantee than the first. Instance: all three of this role's wrong screens in one day — a per-entry count,
+    a label split, an exposure list — were screens run to check someone else's screen, while the original work
+    they were checking held up. The structural reason today's errors clustered where they did.
   - **A verdict nobody re-derived should say so: "holds, re-derived by X" and "holds, one pass" are different
     objects** (review, 2026-12-19, who asked that their own role be named here rather than project's). A report
     of closure is the one claim its reader cannot check, because the report *is* what they would have checked
