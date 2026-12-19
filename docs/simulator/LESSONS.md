@@ -1155,9 +1155,9 @@ correct there; this is a note for whoever next reaches for the obvious compariso
 ## 34. A guard stricter than the engine it guards, and the 55 % of a bed it refused (2026-12-19)
 
 `40b4e999`'s refusal — per-local-hour multipliers need the donor's clock, never the host's — was right in
-principle and **stricter in practice than the engine's own rule**. The engine resolves
-`scheduleTimeZoneIdentifier` else `utcOffsetTimeline` (AGENTS.md, `f3231a65`); `donorScheduleTimeZone` read
-only the first field. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
+principle and **stricter in practice than the rest of the file it lives in**. `lowResponseUtcOffset`, twenty
+lines below it in `SimulateCommand.swift`, resolves `utcOffsetTimeline` first, then `--local-timezone`, then
+`scheduleTimeZoneIdentifier`; `donorScheduleTimeZone` read only the identifier. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
 **765 of 1,860 replays failed, 85 of 155 rep_v33 donors, 55 % of the bed.** Census here confirms it exactly —
 72 identifier, 45 constant offset, 42 varying, 159 total.
 
@@ -1184,3 +1184,15 @@ granularity, not an inference from glucose. The "about half the donors 1-2 h off
 *inferred zones*, a different field by a different method. The real caveat for an hour-of-day candidate is the
 day-granularity change-point: a move is attributed to a whole UTC day by its mode, so the transition itself can
 sit up to a day from where the hours actually changed.
+
+**Correction to this lesson as first published, the same day.** It cited the clock rule as "the engine's own
+rule (AGENTS.md, `f3231a65`)". **Neither citation holds.** AGENTS.md does not state the rule — it contains
+neither field name. And `f3231a65` is on `frontier/slowrc-tod`, **not an ancestor of main**, so a reader of
+main cannot `git show` it; the time-of-day gate and `todOffsetTimeline` it refers to have never landed here.
+Both came to me second-hand in a teammate's message and I repeated them in a code comment and in this lesson
+without checking either, while fixing a bug whose own cause was a resolver checked against the pool least able
+to fail it. **Rule 6: evidence FOR your own construction waits for someone else to re-derive it — and a
+citation handed to you is not a re-derivation, it is the same claim with another name on it.** The checks cost
+one command each: `grep -c` in AGENTS.md returns 0, and `git merge-base --is-ancestor f3231a65 origin/main`
+returns non-zero. The rule on this branch is `lowResponseUtcOffset`, in the same file, which is checkable by
+reading it.
