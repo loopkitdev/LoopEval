@@ -12241,3 +12241,25 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
      right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
      **Carry both: the robust component for the claim, a sensitive one for the check.**
+
+862. **Swap the input before you audit the implementation.** Two numbers from two codebases (our field V_within 209.82
+   against ice's 143) sent us both hunting for the code difference — four runs each, filter by filter — when running
+   ONE codebase on BOTH inputs settled it in one: their pipeline on our pool returned 17.02 / 168.13 against our
+   16.83 / 169.12, so the pipelines were never different and the whole residual was the donor pool.
+
+   - **Why it occurred to neither of us**: a disagreement between two implementations *reads* as an implementation
+     problem, and the input is the thing you are least likely to suspect because each side chose theirs deliberately.
+     The cheap discriminator is almost always the input, because it is one argument and no reasoning.
+   - **The pool was then a finding, not a nuisance**, because the decomposition said which part differed: the sampling
+     term was IDENTICAL across pools (78.31 against 78.22, per-reading SD 67.06 against 66.82), which is what licenses
+     calling 89.81 against 64.84 a genuine difference in night-to-night variation. **A difference in a noisy statistic
+     means something only when you can show the noise term is matched** — show it, do not argue it.
+   - **Honest version of a check that paid for itself**, ice's own correction to our reading of it: they recomputed a
+     one-donor sampling share (SD ~82, 78%) as a pool figure (66.82, 55%) and it changed their between/within picture
+     from 0.11 to 0.23 — but they ran it because the NEXT experiment needed a per-pool sampling term, not out of
+     suspicion. **"I caught it by being careful" is a worse lesson than "the number I needed next happened to be the
+     correct version of the one I had already sent."** Prefer the second account where it is the true one: it says to
+     arrange for the correct version to be on the path, which is reproducible, where carefulness is not.
+   - **Four things have each silently moved a number of ours today** — channel (truth against CGM, L 860), exposure
+     (14 nights against ~140, L 852), filter (cadence gate, per-night minimum, L 861) and pool (here). Name all four
+     beside any cross-role ratio; three of them left the number looking entirely reportable.
