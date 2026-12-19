@@ -804,6 +804,36 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     a frequency from one population (samples differing at all) with a magnitude from another (the far tail),
     which is rule 1 inside a single clause. **Print percentiles, not a maximum, whenever a frequency is quoted
     beside a size**, and say whether the count is of action or of its propagation.
+    - **When a frequency and a magnitude cannot be put on the same population, look for the coarser unit where
+      they can** (review, 2026-12-19). Here it is the **replay**: propagation cannot make a non-differing replay
+      differ, so "1,563 of 2,325 replays differ" *is* an action count, and the magnitude measurable on that same
+      unit is the per-replay outcome delta. Stated on one population: **the clamp bound in 67.2 % of replays,
+      and conditional on binding moved that replay's TIR by a median of +0.000** (|Δ| median 0.013, p95 0.090,
+      max 0.565; 362 up, 576 down, **625 exactly zero**). The sample-level frequency is the one that can be
+      paired with nothing, because it is not a count of events at all. Note the estimands: that per-replay mean
+      is unweighted and pools three regimes and five needs settings with no placement, so it is not the cohort
+      figure and must not be read against it.
+    - **"Small" is a comparative claim, so a magnitude needs a reference magnitude measured on the same arms**
+      (algo, 2026-12-19). Percentiles fix the frequency-versus-size error but leave the size unscaled: a median
+      of 0.054 mg/dL is small only against something. Running a **known-size intervention on the same donors**
+      supplies the yardstick — a needs-dial change of ×1.15 moves the median |ΔBG| about **ninety times** as
+      much (4.900 against 0.053) and passes 5 mg/dL on 49.1 % of all samples against the clamp's 0.1 %. This is
+      rule 3's positive control used for calibration rather than for detection: not "could the method have
+      returned something else" but "how large is something else". Two independent populations agreed on the
+      clamp (2,325 replays: 19.42 % differing, median 0.054; 8 donors: 20.09 %, median 0.053) — and the second
+      was launched before the first was reported, which is the one thing in this instance that satisfied rule 6
+      by construction rather than by apology.
+    - **625 of 1,563 binding replays moved TIR by exactly zero** — the trace moved and no sample crossed a
+      threshold. That is the sharpest available statement of why a trace delta and an outcome delta do not
+      convert, and it is a measurement rather than an argument.
+    - **A directional lean read off replays is read off the wrong unit, and may survive anyway.** 576 down
+      against 362 up on 938 non-zero replays is far from a coin flip *only if replays are independent*, and
+      they are not: 2,325 replays are 155 donors × 3 regimes × 5 needs settings, so a donor appears up to
+      fifteen times and a sign test on replays overstates its evidence by roughly that factor. Clustered to
+      the donor the conclusion holds — **72 donors down, 42 up, 15 zero; donor-level mean −0.0095 TIR, cluster
+      bootstrap [−0.0171, −0.0039]** — so unplaced the clamp leans consistently negative at about one
+      hundredth of a TIR point, and positive at placement. **A claim can have the wrong denominator and the
+      right answer**; re-deriving it at the clustering unit is what tells you which, and it costs one pass.
   - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
     (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
     "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
