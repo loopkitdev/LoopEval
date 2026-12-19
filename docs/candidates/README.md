@@ -4157,7 +4157,22 @@ overlay, Current goal items 4 and 5).
     +0.054 to +0.072 — and `sBN` sits *below* current Loop's median t<54 with own entries (0.118 against
     0.129) and half (0.091 against 0.106), above it only with no entries (0.071 against 0.053), where the
     absolute-reference flag fires and nowhere else.
-  - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`:
+  - **PROVENANCE CORRECTED (review, 2026-12-19): the matched table below is the FULL bed (155 donors),
+    not the measured-announce bed the surrounding text calls primary.** I had attributed the +0.873 /
+    +0.865 difference to `extra=`; review disproved that by running it — same bed built both ways gives
+    identical placements to six decimals (`B` 0.954117, `sBN` 0.904345) and an identical +0.8650, which
+    is what the code says it must, since admission is on `tir` alone and `_passes` reads t<70 alone. The
+    actual cause is the bed: `score.py` prints the matched block for *both* beds and the published
+    figures came from the second. **Measured-announce (143): own entries +0.865 [+0.552, +1.199], half
+    +0.514 [+0.313, +0.736], none +0.437 [+0.299, +0.715]; matched t<70 1.8157 / 1.4953 / 1.1557; night
+    TIR +0.755 / +0.537 / +0.512; mean glucose −1.512 / −0.947 / −0.805.** Every difference from the
+    full-bed row below is inside both intervals and nothing turns on it. What turns on it is that **this
+    is the second figure in this entry, on the same day, published from the full bed while the text
+    named the measured bed** — and the first explanation I offered for the discrepancy was wrong in the
+    reassuring direction. The announce-coverage guard does not fire on this bed, so the full bed is
+    legitimately usable here; it was never labelled.
+  - **At matched weighted-mean t<70** (`Bed.matched`, the control LESSONS 25 describes), `sBN − B`,
+    **on the full bed (155 donors)**:
 
     | regime | matched t<70 (mean) | **TIR mean gap** | TIR median gap | night TIR mean gap | mean glucose mean gap |
     |---|---|---|---|---|---|

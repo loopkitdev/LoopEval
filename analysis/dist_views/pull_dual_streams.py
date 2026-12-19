@@ -58,6 +58,14 @@ T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
 MIN_ROWS_PER_DAY = 100
 MIN_OVERLAP_DAYS = 5
 
+# A known member of the population this screen looks for. The first version of
+# the query excluded unlabelled streams and reported p03 -- the donor the
+# dual-sensor problem was discovered on -- as a single stream, with a clean and
+# plausible count of three. A screen for a rare population is checked by a case
+# whose answer was known before the screen existed, not by its output looking
+# reasonable.
+KNOWN_DUAL = "p03"
+
 
 def _ids() -> dict[str, str]:
     """alias -> userId, from every map on disk. The id never reaches a file."""
@@ -151,10 +159,29 @@ def main() -> int:
                      "verdict": verdict})
     out = pd.DataFrame(rows).sort_values(["overlap_days", "alias"],
                                          ascending=[False, True])
+    real = out[out.verdict.eq("two sensors")]
+
+    # The only check that could have caught the deviceId filter: a donor whose
+    # membership was established before this script existed has to come back.
+    # p03 has been the known dual-wearer since 2026-08-27; the first version of
+    # this screen reported it as `devices = 1` over 189 days and looked fine.
+    # Assert BEFORE writing, so a failing run leaves no table to be picked up.
+    if KNOWN_DUAL in set(out.alias):
+        got = out.loc[out.alias.eq(KNOWN_DUAL), "verdict"].iloc[0]
+        if got != "two sensors":
+            print(f"\nFAILED: {KNOWN_DUAL} is a known dual-wearer and this screen "
+                  f"calls it '{got}'. The screen is not finding what it is for; "
+                  f"nothing written.", file=sys.stderr)
+            print(out[out.alias.eq(KNOWN_DUAL)].to_string(index=False),
+                  file=sys.stderr)
+            return 1
+    else:
+        print(f"\nWARNING: {KNOWN_DUAL} is not in the alias maps on disk, so the "
+              f"known-positive check did NOT run. This result is unverified.",
+              file=sys.stderr)
+
     path = S.OUT / a.out
     out.to_csv(path, index=False)
-
-    real = out[out.verdict.eq("two sensors")]
     print(f"\nwrote {path}: {len(out)} donors")
     print(f"  with >= {MIN_OVERLAP_DAYS} concurrent-stream days: "
           f"{int((out.overlap_days >= MIN_OVERLAP_DAYS).sum())}")
