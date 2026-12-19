@@ -11837,3 +11837,43 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      mechanistic 0.0061 /min, our own plant fits, ReplayBG's 0.022 /min outlier) and never included ice's field
      numbers, so it needs no edit. We did state the convergence in correspondence. **Publishing the narrower claim is
      why the record did not have to move** — the message was wrong and the file was not.
+
+851. **The p03 dual-sensor clip is not applied on the sensor-fit path, and `block_features` never resamples to a
+   5-minute grid — so sub-2-minute pairs reach every increment statistic the sensor is scored on.** Found 2026-12-19
+   from eda's warning that exact and near-exact re-uploads would read as a sensor with no noise. Two defects compose:
+
+   - **`block_features` does `bg.dropna().sort_index()` and nothing else** (`traits.py:219`) — no dedup, no resample.
+     A pair 30 s apart with the same value contributes a Δ = 0 increment to `v_sd`, `sigma_meas`, `acf_*`,
+     `hurst_short` and `sigma_disp`, every statistic `sensor_eda.py` fits the sensor against.
+   - **`WINDOW_OVERRIDE` lives only in `dist_views/style.py`; nothing in `patient_sim` reads it.** AGENTS.md records
+     p03 as clipped to 2026-04-01..06-02 "everywhere", and on this path it is not.
+
+   Screening the 56 four-stream exports (1,796,443 readings) for eda's signature:
+
+   | donor | readings | sub-2-min pairs | exact timestamp dups | share |
+   |---|---|---|---|---|
+   | **p03** | 44,117 | 9,648 | 0 | **21.9%** |
+   | p40 | 33,901 | 2,087 | 0 | 6.2% |
+   | p37 | 33,811 | 1,201 | 0 | 3.6% |
+   | p25 | 33,297 | 910 | 0 | 2.7% |
+   | p39, p18, p43, p02, p59 | ~30k each | 621 → 99 | 0 | 1.9% → 0.3% |
+   | p42, p08, p24 | ~31k each | 6, 3, 1 | 0 | <0.03% |
+
+   **12 of 56 donors carry them; exact timestamp duplicates are 0 everywhere**, so the ETL dedups identical stamps and
+   what survives is *distinct* stamps seconds apart — which no timestamp-based dedup catches and which a 5-minute
+   resample would.
+
+   - **Scope, stated because I did not confirm it**: this demonstrates the contamination is present in these exports
+     and that the path does not defend against it. Whether the `real_pilot_blocks.csv` actually in use was built from
+     this root or from the ice pilot's 168 is NOT established, so do not yet claim the fitted sensor is biased —
+     establish the root first.
+   - **Direction if it is in the pool**: Δ = 0 pairs bias the donor reference's increment SD *downward*, so a sensor
+     fitted to match it carries too little short-scale variance and the body must then be rougher, not smoother, to
+     match the total. That is the opposite direction from L 845's deficit, which is a reason to resolve it rather
+     than assume it compounds.
+   - **The one-line check**: `median |ΔBG|` across sub-2-minute pairs per donor — 0 is an exact re-upload, ~1 a
+     genuine 1-minute sensor, ~9–14 two sensors on one body (eda's lesson 21).
+   - **And a zero that was a parse failure, caught only because it was too clean**: the first run of this screen
+     reported "checked 0 donors, 0 with sub-2-minute spacing" because `float()` was applied to ISO-8601 timestamp
+     strings and every donor was skipped by the exception handler. It printed a clean null. Print the denominator the
+     method actually examined, next to the finding, every time (rule 3).
