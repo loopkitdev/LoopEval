@@ -6685,8 +6685,30 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | my field, linear overnight | 0.0028, 0.0030 | 0.165, 0.181 | mine |
 
     **Three sources that looked like agreement until you ask who made each one.** What survives is one external
-    route, one internal fit of a third-party plant, one published outlier - and my cleanest estimates sitting
-    nearest the external route.
+    route, one internal fit of a third-party plant, and one published outlier.
+
+    **STRUCK the same day, and this is the third correction to the same claim: my rows above are not body-side at
+    all, so my donors are not a vote in that table.** I had been calling the curve "ICE net of insulin activity".
+    `extract.py:277-278` defines `ia = isf_pop * absorbed/dt` and `ice = v + ia`, so partialling activity out of
+    ICE removes the term ICE itself added. Measured on 59 donors, the fitted coefficient is **35.3 mg/dL per U/h
+    against `isf_pop` 44.5 - a ratio of 0.80** (p10 0.62, p90 0.95; above 1 for 2% of donors). So the operation
+    strips about 80% of the definitional term and leaves `v + 0.20 * isf_pop * act`: a quantity four-fifths of the
+    way from ICE back toward **velocity**, which is eda's closed-loop object. It does not remove the physiological
+    insulin effect - the implied marginal effect of insulin on velocity is about **-9 mg/dL per U/h**, an order of
+    magnitude below any ISF, because insulin is delivered when glucose is rising and the confound attenuates it
+    nearly to nothing. **Three corrections to one claim in one afternoon - the circular route, the mislabelled
+    provenance, and now the estimator - each moving it the same way.** The claim is struck rather than restated.
+
+    **A corollary that reaches further than the claim.** `ICE - v = ia` identically, so it is a pharmacokinetic
+    quantity with no glucose dependence of any kind: the flat band-wise action over 70-110 says how much insulin
+    was absorbed in each band and **nothing** about glucose-dependent disposal. I handed additive that quantity
+    without its definition and they had begun recording it as evidence against their own glucose-dependent uptake
+    component; withdrawn before it landed. A column whose name does not carry its convention is the unit of this
+    failure - the same shape as the budget additive retracted the same hour, where choosing a factor of 1.0
+    between two ISF conventions differing by 3.16 made the budget close to within 1.73 and read as confirmation.
+    **A budget that closes is the most persuasive evidence available and the easiest to manufacture; the check is
+    to ask what factor would close it, and to distrust the closure if that factor is near 1 while the conventions
+    differ.**
 
     **A units floor that would close a cross-system budget for the wrong reason.** additive's EGP at the 70 band
     (+119.7) exceeds my *total raw ICE* there (+83.7), which looks like a contradiction and is not: ICE is defined
