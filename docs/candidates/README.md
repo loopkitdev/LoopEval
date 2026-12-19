@@ -7308,6 +7308,17 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
 - **So two things changed at once, and the entry says so rather than attributing the result to one.**
   If `qZ240 − B` collapses, it is the exact slow RC, the gate's removal, or both; separating them needs
   a third arm and is only worth running if the collapse happens.
+- **HOW THIS RESULT MAY BE READ — registered before the number exists (project's request, 2026-12-19).**
+  Both of E91's arms carry the overnight integral-RC component, because it is `iN8z`'s declared mechanism
+  and `qZ240` is built on it. **So E91 cannot move `qZ240 − iN8z` = +0.33 [−0.06, +0.57], and it bears on
+  the STACK under the exact slow RC, not on quiet slow RC alone.** If it comes back positive, the
+  temptation to read it as "quiet works" will be at its strongest, and this bullet exists to block exactly
+  that reading. Pass or fail, the sentence it licenses is about gr2 + slow RC B + overnight integral RC +
+  quiet, against gr2 + slow RC B, under the exact recompute — and nothing narrower.
+  The gate's removal from both arms, which was built into this run when I still thought the gate was a
+  confound, now does something different and still useful: it makes both arms carry **no** integral RC at
+  all, so E91 is the stack **without** the overnight component, which is a cleaner question than the one
+  it was registered for. That is luck, not design.
 - **Status: registered, running (job 814).**
 
 ## E92 · The integral-RC clock gate overwrites `useIRC` rather than narrowing it — a latent hazard with no victim among the scored arms
