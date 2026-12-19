@@ -792,6 +792,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     at different places. **A wrong grouping and a wrong token both return integers that look like arm counts**,
     so a finer count does not merely fail to settle a question, it manufactures plausible answers to it: rule 1
     applied to the instrument rather than to the data.
+  - **A count of samples that DIFFER is not a count of samples where the mechanism ACTED, and a frequency and
+    a magnitude quoted together must come from the same samples** (project, 2026-12-19). In a feedback loop one
+    binding event propagates: the trace diverges from then on, so "share of samples differing" measures
+    *propagation*, not *action*, and overstates how often the mechanism did anything by orders of magnitude.
+    Instance: comparing two arms differing only by an integral-RC clamp, 19.42 % of glucose samples differ with
+    a maximum of 24.31 mg/dL — reported by this role as "binds about one sample in five, locally up to 24
+    mg/dL". The distribution refutes the reading: among differing samples the **median is 0.054 mg/dL**, the
+    mean 0.264, p99 3.5, and only **0.103 % of all samples move more than 5 mg/dL**. So the clamp bound rarely,
+    propagated to a fifth of samples at trivial magnitude, and moved the outcome +0.01 TIR. The sentence paired
+    a frequency from one population (samples differing at all) with a magnitude from another (the far tail),
+    which is rule 1 inside a single clause. **Print percentiles, not a maximum, whenever a frequency is quoted
+    beside a size**, and say whether the count is of action or of its propagation.
+  - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
+    (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
+    "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
+    follows. The instance above is *not* evidence for a conversion bound — once its distribution is read, it
+    shows small trace movement producing a small outcome change, which bounds nothing. Measure both members of
+    the pair on the same arms, or make no claim about one from the other.
   - **Enumerate the runs that PASSED a defective flag, not the runs whose results are open** (forward guard, no
     realized instance — the one that prompted it was the prefix match above and did not survive). Every audit is
     aimed at the runs whose verdicts are in question; a superseded run has no live verdict pointing at it, so no
