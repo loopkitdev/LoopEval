@@ -7234,3 +7234,58 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     worth keeping: because realization is ~0 here, the single-draw and averaged quantities coincide, so this
     ratio is also what a frontier user running one rollout per donor experiences. That property is not
     general; additive's cohort does not have it.
+
+336. **The replay harness is unity-gain at the field's own dispersion and nowhere else, so the fidelity check
+    that made the bed look harmless certified it at one point of the very axis it was being used to measure.
+    additive raised this as a possibility; it is now measured, and it makes my own published deficit three
+    times worse.** The control is additive's design, which they proposed after I handed them, per rule 6, the
+    piece of my argument that let me stop worrying rather than my headline.
+
+    **What the replay arm actually established.** Replaying measured ICE puts the arm's trajectory near the
+    field's *by construction* — that is what the arm is — so its 1.07×/1.09× match (332) says the harness is
+    faithful **at field-like dispersion**. The generated arm sits at a different dispersion by hypothesis.
+    A distortion that is weaker at low dispersion would pass the replay arm and reappear as under-dispersion
+    in the generated arm, **and the arm cannot distinguish that from a genuinely under-dispersed generator.**
+    project's clause for the shared standard: *a control has to sit at the value of the quantity it is
+    controlling for.*
+
+    **The test (`788`/`789`/`790`/`792`).** Three ICE beds differing only in the between-person spread of
+    overnight velocity — each donor's deviation from the pool mean scaled by s, so within-night variation is
+    untouched — fed through the same replay harness. Input spread verified before any run: SD **3.302 →
+    1.651 (×0.500) and → 6.604 (×2.000)**, per-donor offsets summing to zero.
+
+    | imposed | SD in | SD out | gain |
+    |---|---|---|---|
+    | ×0.5 | 3.265 | 4.408 | **1.350** |
+    | ×1.0 | 5.045 | 5.184 | **1.028** |
+    | ×2.0 | 9.112 | 6.896 | **0.757** |
+
+    **Gain falls monotonically with input spread, 1.78× across the range, `out_SD ∝ in_SD^0.439` with
+    residuals of 1–2%** — and gain is **1.028 at the field's own dispersion**. Compression alone would not
+    have been a defect: the harness contains the controller, and a person who drifts more gets more insulin
+    in the field too. **Non-constant gain is the defect, and that is what the three pre-registered readings
+    were for** — one of which was "no problem", which is the one I wanted, which is why they were registered
+    before the number existed.
+
+    **Correcting 332.** Inverting the map, an arm measured at 0.411× the field's between-person variance on
+    the *output* side went in at **0.13–0.15×** (0.131 shared mask, 0.149 per-side). **So the generator's own
+    between-person variance is roughly an eighth of the field's, not the 0.41× published.** The correction
+    depends only on the exponent, not the intercept, so it survives the mask mismatch; the exponent itself
+    was the thing at risk, because the ×2 bed drives wilder glucose and an **arm-dependent** exclusion would
+    have manufactured a clean power law out of an artifact. `792` settles that: one mask from the unmodified
+    bed, applied by timestamp so it cannot depend on an arm's own glucose, gives **174,310 overnight rows on
+    all three arms, identical**, and the exponent moves 0.468 → 0.439.
+
+    **Two things softened on the shared mask, recorded because the first draft of this entry overstated
+    both.** Unity gain sits at input SD **5.470** against the field's own **5.045** — 8% above, not the
+    near-exact coincidence the per-side mask suggested (5.289 against 5.218). The robust claim is the
+    directly measured 1.028, not a fitted crossing; **a fitted intercept is exactly what a mask bias moves,
+    which is why that number was the one the control was needed for.** And the inversion assumes the map,
+    measured on *replayed measured* ICE, transfers to *model* ICE — **assumed, not measured**, and now the
+    load-bearing step. The next control is to impose a known spread on the generator's own output.
+
+    **The general shape, which is the fifth costume of the day's mechanism and the one that walked through a
+    written rule: a fidelity check is run where the data is, and that is precisely where a
+    dispersion-dependent instrument looks correct.** The check passes, the pass is quoted as an exclusion,
+    and the exclusion licenses attributing the whole gap to the model. What broke it was not re-deriving the
+    result — it was handing over the fact that made the known defect harmless.
