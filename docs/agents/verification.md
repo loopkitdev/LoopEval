@@ -1033,6 +1033,60 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
       handing it over.** A magnitude handed over with its size and not its object is the same defect as a
       magnitude handed over without its scope, one level down.
+  - **Four things silently move a cross-role number: channel, exposure, filter, pool. Name all four beside any
+    ratio you hand to another role** (additive, 2026-12-19, `docs/additive/LESSONS.md` 859–862; ice
+    `docs/ice/LESSONS.md` 329–333). Each of the four moved a number of theirs in one day, and three of the four
+    left it looking entirely reportable:
+    - **channel** — true glucose on one side against a CGM trace on the other, where the sensor carries 49.7 % of
+      5-minute increment variance by their own measurement. A full day of correspondence ran before it was caught.
+    - **exposure** — a per-donor mean over 14 nights against ~140: **1.37×** on across-person spread.
+    - **filter** — the cadence gate and the per-night minimum: **61 %** of a gap two roles spent four runs each
+      hunting in the implementation.
+    - **pool** — pilot against edit cohort: the entire residual, ~**1.39×** on night-to-night variation.
+
+    By their own count that one line would have caught **three of their four withdrawals before publication**.
+    The fourth is the instructive exclusion: the timezone fallback it would *not* have caught, because the broken
+    version returned a value **closer** to the other role's than the correct one did — see the canary clause two
+    items below. The three clauses that follow are the mechanisms behind three of these four rows; this is the
+    check, and they are why it works.
+  - **A statistic computed across per-unit means is partly a statistic about the thinnest units**
+    (additive measured it, ice named it, 2026-12-19; `docs/ice/LESSONS.md` 329–333, `docs/additive/LESSONS.md` 859).
+    On the pilot pool **only 1.2 % of nights carry fewer than 30 kept CGM readings — and removing that 1.2 %
+    takes 20 % out of the within-person variance component.** A per-unit mean carries `σ²/n` of sampling noise,
+    so a thin tail of units whose means are wildly noisy dominates any variance computed *across* those means.
+    **A fraction of a percent of rows setting a fifth of a statistic is not a tail effect — it is the statistic
+    being about the tail.** It wore five costumes in one day across three roles, each time with output of the
+    right type, size and sign: it sagged a shuffled control's smallest-n bands (32 samples per band); it inflated
+    across-person spread **1.37×** at 14 nights against ~120, turning a "2× too dispersed" verdict into 1.74× and
+    then into a between-person finding with a different owner and a different fix; it caps any correlation
+    `sigma_meas` can show near **0.53**; it is **55 %** of the within-person variance component two roles were
+    quoting ratios of. **The one-line check is the same every time: recompute at a second exposure** — a second
+    window length, a second per-unit minimum — and see whether the number moves.
+  - **The property that makes a statistic a good anchor makes it a bad canary** (eda and additive, jointly,
+    2026-12-19). additive's field timezone lookup failed for **206 of 206 donors** — a bare `except` fell back to
+    UTC — and **the broken version returned a value closer to ice's than the correct one did.** A check whose
+    passing value is insensitive to the bug cannot detect the bug: that is rule 3 arriving from the other side,
+    where the method could not have returned something else *about this defect* while looking fully capable.
+    The between-person component is insensitive to how you slice time — window, cadence tolerance, per-night
+    minimum, implementation — which is exactly why it agreed across two roles and exactly why it was blind to a
+    broken window; it is sensitive to **what you discard by value** (17.63 → 10.66 under a magnitude trim).
+    Different axes, and only the first is the one it keeps agreeing on. **Carry the robust component for the
+    headline and a sensitive one for the check.** additive's corollary: *the agreement that reassured me most
+    today carried the least information.*
+  - **Swap the input before you audit the implementation** (additive's phrasing, `docs/additive/LESSONS.md` 862).
+    Two roles spent **four runs each** hunting the code difference behind two disagreeing numbers. There was no
+    code difference: running ice's pipeline on additive's export reproduced additive's figures to within 1 %
+    (17.02 against 16.83; 168.13 against 169.12). **The whole gap was the pool** — pilot `i001`–`i207` against
+    edit cohort `e001`–`e478`, zero shared aliases. A disagreement between two implementations reads as an
+    implementation problem, and the input is the last thing either side suspects **because each of them chose
+    theirs deliberately.** Two consequences for anyone comparing numbers across our cohorts:
+    - The pilot donors genuinely vary **1.39×** more night to night than the edit cohort (89.81 against 64.84),
+      and that is a real difference rather than filtering **only because the sampling term is matched across the
+      two pools** (78.31 against 78.22; per-reading SD 67.06 against 66.82). **A difference in a noisy statistic
+      means something only once you have shown the noise term is matched.**
+    - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
+      between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
+      a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
