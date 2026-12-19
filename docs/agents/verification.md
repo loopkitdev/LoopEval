@@ -834,6 +834,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       bootstrap [−0.0171, −0.0039]** — so unplaced the clamp leans consistently negative at about one
       hundredth of a TIR point, and positive at placement. **A claim can have the wrong denominator and the
       right answer**; re-deriving it at the clustering unit is what tells you which, and it costs one pass.
+  - **A verdict nobody re-derived should say so: "holds, re-derived by X" and "holds, one pass" are different
+    objects** (review, 2026-12-19, who asked that their own role be named here rather than project's). A report
+    of closure is the one claim its reader cannot check, because the report *is* what they would have checked
+    against. This bites **review hardest**: its entire output is a statement of whether something holds, so its
+    verdicts are closure claims by construction, the user has no third party to re-derive them, and the roles
+    being checked have an obvious reason to accept a "holds". **project** has the same exposure one level up,
+    reporting status to the user. Instance: in a single day's exchange, seven of review's corrections came from
+    other roles pushing back rather than from its own re-reading, and the two that reached a published file
+    were caught by another role. The standard is to carry the evidentiary status in the verdict itself, every
+    time, not only when a figure moves — and for the reporting role to state what it has *not* checked beside
+    what it has.
   - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
     (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
     "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
