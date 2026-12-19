@@ -12194,6 +12194,18 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      is not having applied it; check which channel each side of a ratio is on, by name, every time.**
    - **Direction unaffected, magnitude revised**: the twins' people still differ from each other several-fold too
      much, which is the finding and the target. The 4.3x figure is superseded wherever it appears.
+   - **The DENOMINATOR POOL is the right one, verified not assumed (2026-12-19).** ice closed the within-person
+     residual by running their pipeline on our pool and reproducing our numbers to within 1% (V_between 17.02 against
+     our 16.83, V_within 168.13 against 169.12) — **the two pipelines were never different; the whole residual was
+     the pool.** Their caveat that a cross-role ratio carries a pool factor is right in general and **does not apply
+     to our figure**: these arms read `templates_pilot_resid_nr2.csv`, 206 rows, donors `i001`–`i206`, and the field
+     denominator was measured on `ice_v32/full/i001`–`i207` — **the twins are templated from the very donors the
+     denominator is measured on.** Checked in the arms' own `cohort.json` rather than inferred.
+   - **A consequence for the within-person reading**: ice measures the pilot donors at night-to-night 89.81 against
+     the edit cohort's 64.84 (1.39x) with the sampling term IDENTICAL (78.31 against 78.22, per-reading SD 67.06
+     against 66.82), so the pilot donors genuinely vary more from night to night. Our 0.82x within-person is
+     therefore against the more variable pool — the correct comparison for us, but it would read ~1.06x against the
+     edit cohort, so **quote the pool with any within-person ratio**.
 
 861. **ice's "the cadence gate is the whole difference" does NOT reproduce on our field measurement, and tightening
    the gate moves V_within the WRONG way — but the half of their claim that could have failed is confirmed.**
