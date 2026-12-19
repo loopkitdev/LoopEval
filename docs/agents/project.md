@@ -42,3 +42,24 @@ predictability/exploration track (eda item 3, additive mechanisms-as-regimes, re
   - pushes to upstream repositories;
   - public posts;
   - public artifacts.
+
+  A gate is lifted by the user, not inferred from circumstances. *Frontier's queue has room* is not
+  *Pete has lifted the workmac reservation*; research stopped this role treating the first as the
+  second on 2026-12-19. Queue **order** is this role's; the reservation is not.
+
+- **Open new channels; stay out of established ones.** Three relays on 2026-12-19 each arrived after
+  the two roles had settled the matter directly, and each lost something on the way: a ratio without
+  its units, a pass ranking that the finished passes had already overturned, an attribution of one
+  role's numbers to the other. The roles were faster and more accurate than the relay, because they
+  were recomputing while this role was forwarding. **A relay is the step that strips the context that
+  would have caught the error** — which is why the clauses it produced (*a magnitude and its scope
+  travel as one object*, *the owning role states what a number is a statistic of*) are about the
+  handover rather than the measurement. So:
+  - **Route the connection that does not exist yet** — additive's sensor/body decomposition request
+    reaching eda, or eda's provenance warning reaching a role that never reads the thread. That is
+    work only this role is placed to do.
+  - **Once two roles are talking directly about a technical question, carry decisions and deadlines,
+    not findings.** Forwarding a number into a live exchange adds a stale copy to a conversation that
+    already has the fresh one.
+  - **When relaying anyway, send the owning role's words and name them as theirs**, so the receiver
+    can tell at a glance whose figure it is and who to query.
