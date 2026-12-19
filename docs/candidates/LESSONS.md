@@ -493,3 +493,34 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     built for this, and it fired. The pre-written conclusion then talked over it, and the thing that
     actually saved the table was looking at the printed statistic rather than the sentence under it.
 
+22. **A threshold's own definition, measured and reported, reads exactly like a finding about the
+    population it selects (2026-12-19, caught by adaptive).** Loop Adaptive's dial clips at
+    `g·m_i ≥ 0.5`. I identified the clipped donors, recovered their `m` as **0.506–0.619**, and wrote:
+    *the donors the dial stops moving are the ones in worse control.* Floor-clipped **means** `m ≤ 0.5/g`,
+    and `m` is a monotone function of pre-window control **by construction**, so that range could not have
+    come out otherwise. I had reported a selection criterion as its own consequence.
+
+    It is AGENTS check 4 — *would this test also pass if the mechanism did nothing?* — but the shape it
+    takes here is worth naming separately, because nothing looked circular: there was a real measurement
+    on real donors, with a defensible method (the ratio trick that recovers `m`), returning a specific
+    numeric range. **The circularity was in the selection, not the arithmetic**, and the arithmetic is
+    where attention goes. The question that catches it is not "is this computed correctly" but **"what
+    range could this quantity have had, given how I chose these rows?"** — and if the answer is "only this
+    one", there is no measurement.
+
+    Two things followed from it that also had to be withdrawn, and the second is the more general error:
+
+    - *"An arm that goes inert first on the people in poorest control will gain most where control is
+      already good"* — joining the clip to the burden condition. **An axis confusion:** the clip is indexed
+      by **control level**, the burden condition by **announcing regime**. Two variables, no join, and the
+      sentence put them on one axis because both pointed where I already believed. **Before writing "one
+      finding with two measurements", name the index of each** — if they differ, the join is a hypothesis
+      and the test that would settle it has a name (here: the burden gap regressed on `m`, which nobody
+      had run).
+    - The whole direction was then settled against *both* of us by a control neither claim's author would
+      have been glad to run: every dose-**adding** arm shows the same rho(`m`, TIR gain) at the same
+      magnitude (−0.295, −0.304, −0.351) and the dose-**reducing** arm flips sign (**+0.281**). So the
+      gradient is headroom under a dose increase, not an algorithm property. **A gradient that appears on
+      every arm of a class is a property of the class, and the control is to run one arm pointing the other
+      way** — which is cheap, and which neither "is it significant" nor "does it replicate" would reach.
+
