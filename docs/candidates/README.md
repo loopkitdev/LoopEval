@@ -7112,12 +7112,23 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   low-side risk left to remove there — consistent with E94, where below-70 accounts for −11.4 % of the
   no-entry TIR loss.
 - **Wake-up-in-range: NOT A NUMBER on this bed, and that is the answer to the question.** `wake_in_range`
-  is **flat across the dial for 71 % of rep_v33's weight** and `wake_below70` for **98 %** (E90's flat
-  marker, now in `one_setting`). The cohort differences are real *as cohort differences* — wake in range
+  is **flat across the dial for 74.7 % of rep_v33's weight** and `wake_below70` for **99.5 %** (E90's flat
+  marker, now in `one_setting`). *(Both figures revised up from 71 % and 98 % when "does not move" was
+  changed from exact equality to one step of the column's own denominator, on adaptive's reading of the
+  guard — an exact test was defeated by a single grid point moving a single step. Same measurement,
+  the max over all four arms' dials and the worst regime, so it is comparable; per dial, worst regime:
+  `std` 61.6 %, `sB` 66.1 %, `adp` 72.1 %, `nrB` 74.7 %. The conclusion is unchanged and slightly
+  firmer.)* The cohort differences are real *as cohort differences* — wake in range
   +1.48 to +2.76 central, +1.48 to +2.83 with no entries, every arm positive — but **no per-person claim
   can be made from them on this bed**, because for most donors the column does not move at all when the
   dial does. `wake_days` is flat for **100 %** of weight: it is a denominator, and listing it as a
   reported metric was my error, caught by the marker that was built for exactly this.
+  **The night block, by contrast, is a number**: with its denominator corrected to night samples rather
+  than whole-window samples (one step 0.040, not 0.014 — a denominator of the right type and size for the
+  wrong population, inside the map built to prevent that), `night_tir` is flat for only **6.3 %** of
+  weight. `night_t70` is flat for **19.1 %**, which is enough to read the cohort difference and not enough
+  to carry a per-person claim for a fifth of the bed. So of the columns Pete asked for, mean glucose,
+  LBGI/HBGI and **night TIR** are per-person numbers on this bed; night t<70 is partly; wake-up is not.
 - **Clock caveat, both ways.** Every clock-dependent column above is read on `utcOffsetTimeline` first,
   then the pump-schedule zone, and only **81 of 155** donors have a certainly clean local clock (C78's
   census, `docs/data/rep_v33_local_clock.csv`). Re-run on the clean **77** that carry weight (weight
