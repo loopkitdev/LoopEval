@@ -7290,6 +7290,75 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   this bed of a mechanism whose benefit the placement rule turns into nothing**, and it is the same
   structure C66's own reading describes for overnight level.
 
+
+## E98 · Overnight is a per-person number, and the arm that helps most people is not the arm with the biggest gain
+
+**Asked by Pete (2026-12-19): how well do we do overnight — people expect to wake up in range.** E97
+answered it as a cohort difference only, because the wake-up columns are flat across the dial for about
+three quarters of rep_v33's weight. **That verdict was extended to the whole overnight block by
+association, and it was wrong there.** The night columns were taking their resolution from the
+whole-window sample count (one step 0.014) when a night share is over night samples (0.040; `night_n`
+median 2,488 against `n` median 7,386) — a denominator of the right type and roughly the right size for
+a different population, inside the map built to prevent that, which is AGENTS check 1. With it
+corrected, **`night_tir` is flat for only 6.3 % of weight** and `night_t70` for 19.1 %, so the
+per-person distribution of the overnight change is readable and E97's write-off applies to wake-up
+alone. (Adaptive reports `night_tir` passing the corrected guard for all nine of their testers on the
+reference dial, derived independently on another bed, which agrees.)
+
+Each arm at **its own one setting**; current Loop is a fixed arm. Weighted shares, 00:00–08:00 local.
+
+| arm | case | night TIR, median Δ | IQR | **share of weight helped** |
+|---|---|---|---|---|
+| gr2 + standard RC | central | +1.62 | [+0.64, +3.07] | **90 %** |
+| gr2 + standard RC | no entries | +1.78 | [+0.73, +3.43] | **94 %** |
+| gr2 + slow RC B | central | +1.50 | [+0.38, +3.23] | 84 % |
+| gr2 + slow RC B | no entries | +2.30 | [+0.90, +4.35] | **94 %** |
+| per-person needs rule | central | +1.75 | [+0.48, +3.75] | 81 % |
+| per-person needs rule | no entries | +2.62 | [+0.94, +5.26] | 92 % |
+| Loop Adaptive | central | **+2.14** | **[−0.97, +8.45]** | **70 %** |
+| Loop Adaptive | no entries | **+3.17** | [+0.61, +8.57] | 77 % |
+
+**Three things, in order of how much they should change what we do.**
+
+1. **The overnight gain is real per person and it is broad.** Every arm raises night TIR for a large
+   majority of the bed's weight, and **gr2 + standard RC — the plainest arm here — helps 90 % of weight
+   centrally and 94 % with no entries**, more than any other arm. This is the first result of mine that
+   is about *people* rather than about a cohort median, and it is only available because the resolution
+   bug was fixed.
+
+2. **The biggest median and the broadest benefit are different arms, and the cohort medians hid it.**
+   Loop Adaptive has the largest median overnight gain (+2.14 central) and **the fewest people helped
+   (70 %)**, with an IQR that crosses zero: **[−0.97, +8.45]**. Its gain is concentrated, not shared. The
+   three gr2 arms have medians a third smaller and interquartile ranges entirely positive centrally.
+   **This is a fourth objection to the Loop Adaptive row, arrived at independently of the other three**
+   (burden not met, extrapolated placement, 18.07 % of weight inert at the placement) and from a
+   different kind of evidence — a spread rather than a placement defect. It is also the only one of the
+   four that would survive fixing the clip, because it is about who gets the gain and not about where
+   the dial can be put.
+
+3. **The overnight low side does not move, in either direction.** Night t<70's median Δ is ≈ 0.00 on
+   every arm and case, and the share helped is **46–61 % — a coin flip**. So the overnight TIR is bought
+   without an overnight low-side cost, and equally **no arm here is an overnight hypo-prevention
+   candidate**, which is worth saying because "people expect to wake up in range" could as easily have
+   been a low-side question. For no-entry users on Loop Adaptive it is mildly the wrong way (+0.11
+   weighted median, 40 % helped), consistent with its other low-side behavior.
+
+**What this is not.** It is not a wake-up-in-range result: `wake_in_range` remains flat for 74.7 % of
+weight and no per-person claim can be made from it on this bed (E97). Night TIR over 00:00–08:00 is a
+different and better-resolved measure than the state at one instant, and the question "do people wake
+up in range" is answered here only in the sense that the whole night is better.
+
+**Controls.** Whole-window weighted-median TIR built by this same per-person path reproduces E97's
+published figures for all four arms **to the digit** (central 69.38 / 69.32 / 69.61 / 72.24, no entries
+62.87 / 63.77 / 63.06 / 65.14) — those came from a different code path, so a join or interpolation error
+would show. And `night_tir + night_t70 > 100` for **0 of 145** donors, which a share computed on the
+wrong denominator would break and nothing else here would catch. Scripts:
+`runs/2026-12-19-night/perperson.py`, `runs/2026-12-19-overnight/repextra.py`.
+
+**Caveat carried from E97:** the needs rule's *binding group* depends on two guessed announce shares, so
+it is placed here on all 145 with that stated; the setting moves by 0.0023 between the two choices,
+worth ≤ 0.09 TIR. Its row above is unaffected at that magnitude.
+
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
 Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
 `analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
