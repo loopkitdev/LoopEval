@@ -7416,6 +7416,78 @@ wrong denominator would break and nothing else here would catch. Scripts:
 it is placed here on all 145 with that stated; the setting moves by 0.0023 between the two choices,
 worth ≤ 0.09 TIR. Its row above is unaffected at that magnitude.
 
+
+## E99 · The arms differ tenfold in what low-side headroom buys them, and the needs rule reaches 70 % centrally for +0.021 t<70
+
+**Why this is the question.** E95 and E96 established that **non-inferiority on t<70 is the sole binding
+guard condition** — the newly-over-4 budget is entirely slack — and E98 established that **no arm here
+improves the low side at all**: LBGI median Δ within ±0.02 and 32–66 % of weight helped, night t<70 flat
+on every arm, the whole-window low side the same. Put together: **every arm is held at a bar that none of
+them moves.** So the useful question about a candidate is not how much TIR it adds but **how efficiently
+it converts low-side headroom into TIR**, because headroom is what the dial spends.
+
+**The best weighted-median TIR reachable on each arm's own dial as the t<70 bar is relaxed** (rep_v33,
+145 weighted donors; brackets are the gain over the bar-at-zero case):
+
+| arm | case | +0.00 | +0.05 | +0.10 | +0.25 | +0.50 |
+|---|---|---|---|---|---|---|
+| gr2 + standard RC | central | 68.94 | 69.10 (+0.16) | 69.55 (+0.61) | 71.40 (+2.46) | 74.37 (+5.43) |
+| gr2 + slow RC B | central | 69.31 | 69.94 (+0.62) | 70.27 (+0.96) | 72.63 (+3.32) | 75.00 (+5.68) |
+| **per-person needs rule** | central | 69.31 | **70.90 (+1.59)** | **71.38 (+2.07)** | 73.08 (+3.77) | 74.63 (+5.32) |
+| Loop Adaptive | central | 74.01 | 74.13 (+0.12) | 74.87 (+0.86) | 75.67 (+1.66) | 78.17 (+4.16) |
+| **gr2 + standard RC** | no entries | 61.82 | **62.98 (+1.16)** | 63.68 (+1.86) | 64.82 (+3.00) | 69.41 (+7.59) |
+| gr2 + slow RC B | no entries | 62.94 | 63.92 (+0.98) | 64.08 (+1.14) | 64.71 (+1.77) | 70.24 (+7.30) |
+| per-person needs rule | no entries | 62.22 | 62.89 (+0.67) | 63.36 (+1.14) | 64.29 (+2.07) | 66.18 (+3.96) |
+| Loop Adaptive | no entries | 63.30 | 63.61 (+0.31) | 64.23 (+0.93) | 65.10 (+1.81) | 71.99 (+8.70) |
+
+**The control is that the arms differ.** At +0.05 central the gain spans **+0.12 to +1.59, a factor of
+13**, so this is not measuring the dial's slope — if it were, every arm would return the same number.
+Conversion efficiency is a property of the arm.
+
+**And the ordering reverses between the two cases, which is the finding.** Centrally the per-person needs
+rule converts headroom **10× better than gr2 + standard RC** (+1.59 against +0.16 at +0.05); with no
+entries, gr2 + standard RC converts **1.7× better than the needs rule** (+1.16 against +0.67). The arm
+that spends headroom best for announcers is the worst of the three gr2 arms for non-announcers. **No arm
+is efficient in both cases**, which is the same shape as E97's finding that no arm is best in all three
+cases — reached from a different quantity.
+
+**What it costs each arm to reach the 70 % central goal:**
+
+| arm | t<70 headroom needed | at dial | inside the replayed grid? |
+|---|---|---|---|
+| **per-person needs rule** | **+0.021** | −0.0440 | **yes** |
+| gr2 + slow RC B | +0.059 | 0.9890 | yes |
+| gr2 + standard RC | +0.122 | 1.0240 | yes |
+| Loop Adaptive | **−0.355** (reaches 70 % while *reducing* t<70) | 0.5780 | **EXTRAPOLATED** |
+
+**So the central goal is cheaper than E96 priced it, on a different arm.** E96's **+0.057** was the price
+on gr2's own needs dial and is correct for that arm — gr2 + slow RC B here reproduces it at +0.059. **The
+per-person needs rule reaches 70 % for +0.021, about a third of that and six times cheaper than gr2 +
+standard RC**, inside its replayed grid. That is the number the central decision should be made on.
+
+Loop Adaptive's cell is the striking one and is **not usable**: it reaches 70 % while *reducing* t<70 by
+0.355, which would be the only low-side improvement anywhere in this entry — but at dial 0.578, **below
+its lowest replayed `nat` point and in the region where 18.07 % of the bed's weight is floor-clipped**
+(E97). It is the same extrapolation that disqualifies its headline, reappearing in a quantity that was
+not constructed to show it.
+
+**No entries is not reachable.** On two arms the 70 % median is **not reached anywhere on the dial**, and
+on the other two only at extrapolated settings (+0.493 and +0.437 of headroom). This agrees with E96,
+which found the no-entry median 70 % unreached on both beds, and adds that **relaxing the low-side bar
+does not rescue it either** — at +0.50 of headroom, half again the entire current t<70, the best no-entry
+figure is 71.99 and that is Loop Adaptive extrapolated; the best *sound* figure is 70.24. The no-entry
+stretch needs mechanism, not budget, which is what E96 concluded from the gap and this confirms from the
+other direction.
+
+**What this says to do next.** Candidate work aimed at the central case should be judged on **headroom
+efficiency**, not on raw TIR, and the needs rule is the arm to build on there. Candidate work aimed at
+no entries cannot be bought with budget at all and needs a mechanism that moves the low side — of which
+**this entry contains none**, since every arm's LBGI and night t<70 are flat. **A candidate that actually
+reduces t<70 would be the first, and it would convert at these rates**, which for the needs rule
+centrally is about **+0.76 TIR per 0.025 of t<70 freed**.
+
+Script: `runs/2026-12-19-night/` (the headroom sweep and the per-arm goal pricing).
+
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
 Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
 `analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
