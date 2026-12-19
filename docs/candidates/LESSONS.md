@@ -280,3 +280,23 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     `test_*` from `globals()` inside `if __name__ == "__main__"`, so tests appended *after* that block
     are never run. It printed "8 tests passed" with 10 in the file. A test suite that silently skips
     what you just added is worse than one that fails. The runner now sits at the end of the file.
+
+15. **A candidate's name is not its mechanism; `diff` the two commands (2026-12-19).** E91 classified
+    C56 as "a needs rule, orthogonal to the slow RC update schedule" and therefore the least exposed of
+    three candidates to TIDEPOOL-304's slow-RC change. That came from the candidate's *name*. Diffing
+    `nat_sBN_n100` against `nat_sB_n100` shows the only difference between them is one flag —
+    `--candidate-slow-rc-needs`. The mechanism feeds insulin needs **into** the slow RC term, so it sits
+    in exactly the place that changed, and C56 is as exposed as C61, not least. **One `diff` of the two
+    commands is the whole check**, and it is cheaper than the sentence of reasoning it replaces.
+
+    **And the first attempt to build the base arm matched nothing.** I filtered out
+    `--candidate-needs-rule*` and `--candidate-needs-outcome*`, neither of which exists, so the "base"
+    was the candidate under another label — 4,650 replays that would have measured a difference of zero
+    with a plausible-looking command file. It printed `flags dropped: []`, which is the only reason I
+    saw it. The guard now in `mk.py`: `assert dropped, "nothing was dropped from the base arm -- it
+    would be the candidate under another label"`.
+
+    Both halves are the same failure as LESSONS 12 — a constructed comparator built by *subtracting*
+    something, where the subtraction silently removed nothing or the wrong thing. The general form:
+    **when you build an arm by removing flags, assert on what came off, and diff the result against the
+    arm it is supposed to differ from.** Not against your description of it.

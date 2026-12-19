@@ -7117,9 +7117,20 @@ target has nothing left to cut. So the lever is the evening decision.
     modal zone, which would overwrite a known value rather than approximate a noisy one. Every arm is
     averaged over the same donors per regime — `Bk` has no hourly flag and ran on all 155, so pooling
     each arm over whatever it had would have compared 155 donors against 70.
-  - **Not checked, and owed if this is ever revisited:** whether the 42 excluded donors are a biased
-    subset on the quantity measured. They are travellers and people who moved, who are not a random
-    slice of anything.
+  - **Clock robustness (checked after simulator's `f690799e`, which narrowed the eligible bed).** The
+    hourly resolver preferred `scheduleTimeZoneIdentifier`, so a donor who had moved ran on the hours of
+    the country their pump was set up in: of the pilot's 155, **81 are certainly right** (a constant
+    recorded offset, where the two fields agree in every donor of both pools, or an identifier matching
+    the recorded offset at every timeline start) and **74 are not**, 12 of them more than 3 h out, worst
+    780 min. A mover's *two* windows shift together, so the `eV90`-vs-`eN90` contrast survives a small
+    shift — but not the description "the evening". **Re-scored on the 81: the verdict is unchanged.**
+    Whole-window t<70 `eV90 − eN90` −0.0118 [−0.0418, +0.0139], still spanning zero; TIR −0.1145
+    [−0.2687, +0.0491] no entries (−0.1773 and −0.1897, clear of zero, with half and own entries);
+    overnight t<70 −0.0801 [−0.1289, −0.0281], so the relocation effect is slightly *stronger* on the
+    correctly-clocked donors. Nothing about the rejection rests on the mis-clocked 74.
+  - **Not checked, and owed if this is ever revisited:** whether the 42 donors excluded for a moving
+    offset are a biased subset on the quantity measured. They are travellers and people who moved, who
+    are not a random slice of anything.
 - **Status: rejected (2026-12-19). Joins C12 and C53** — the third per-hour insulin-needs candidate to
   fail, and the first to fail against a control that isolates the hours from the pull-back.
 
@@ -7132,8 +7143,7 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   arms share, and C61's `B` comparator carried the same approximate slow RC, so the instinct is that the delta is safe.
   But the rule's own exception applies: **C61's mechanism is a change to *when* the slow RC term updates** (freeze
   240 min after a meal-like rise), and the approximation is a change to when it updates. The error is not shared — it
-  is in the same place as the thing being changed, and interacts with it. C56 (a needs rule, orthogonal to slow RC) is
-  the least exposed of the three; C61 is the most.
+  is in the same place as the thing being changed, and interacts with it. **Correction (2026-12-19, before either ran):** C56 is **exactly as exposed as C61**, not the least. Diffing `sBN` against `sB` shows the only difference between them is the single flag `--candidate-slow-rc-needs` — the mechanism feeds insulin needs *into* the slow RC term rather than sitting outside it, so the recompute change is in the same place as the mechanism and rule 9's defense does not apply to it either. Re-run queued as job 821. I had asserted the orthogonality from the candidate's *name*; one `diff` of the two commands settled it.
 - **Arms.** `B` and `qZ240` only, same donors / regimes / dial (rep_v33, ×0.90–1.10) as job 743, with
   `--candidate-slow-rc-recompute-min 5`. 4,650 replays at ~3.6× job 743's wall cost. `pin-7a2b641d`, which already
   carries `9b628587`; this run uses no per-local-hour flags (checked: 0), so the newer pin's clock guard does not
@@ -7142,9 +7152,11 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   approximation was not carrying it. If it collapses toward zero, C61's published interval was measuring the
   approximation's interaction with the freeze, and the entry needs withdrawing — which is the outcome that the one-signed
   feed lesson (C38/E51, `slow-rc-one-signed-feed`) would predict.
-- **What this does not re-run.** C56, C57, C58, C59 and C60 are also pre-`9b628587`. C56 is scored on a needs rule that
-  does not touch the slow RC update, so its delta rests on the shared-error defense this entry declines for C61; that is
-  a judgment, not a measurement, and it is stated here so it can be disagreed with.
+- **What this does not re-run.** C57, C58, C59 and C60 are also pre-`9b628587` and are not re-run here.
+  **C56 is** (job 821), once the `diff` above showed it is in the same position as C61. The judgment
+  that the remaining four rest on the shared-error defense is still a judgment, not a measurement, and
+  is stated here so it can be disagreed with — but note that the one of the five I checked properly
+  turned out the opposite way to how I had classified it from its name.
 - **Change of plan before it ran (2026-12-19), and it is no longer a replication.** Job 743's commands
   also carried `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8`, which E92 shows
   turns integral RC **on** in that window. The gate is absent from every current pin, so reproducing it
