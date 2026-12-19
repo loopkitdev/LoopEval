@@ -1420,6 +1420,11 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       rather than thinning them**. So a 0.34% result reads as "the threshold sits in a flat region" and it does
       not: **state the cost and the step-rate steepness together**, or the next reader moves the threshold in
       on the strength of the small number.
+    - **Why a hypothesis from another role is more dangerous than one of your own** (ice's framing, after two
+      instances in one day): *it arrives with their reasoning attached and none of their doubt*, so it reads as
+      more established than the same idea would from oneself. Both times the originator retracted before the
+      adopter acted; the fix is to ask what the originator has **not yet tested**, rather than to be more careful
+      with the evidence they sent.
     - What my own tail is remains unresolved and this does not resolve it ([[lesson 70]]): it removes the
       argument that those events *must* be artifact, which is not the same as showing they are real.
     - **And the companion failure, which is [[lesson 70]]'s in a second hand**: ice predicted that A/B's result
@@ -1444,6 +1449,68 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       and what makes the low end unusable as a body term is the rescue response ([[lesson 72]]'s measured
       −0.463 → −0.349) plus the window, not an insulin withdrawal that does not happen. The conclusion stands
       and my mechanism for it was wrong at exactly the end the plant cared about.
+    - **The ordering of the construction differences, once both sides were measured**: window 1.46× (all hours
+      against local 01–06, pure velocity both sides), population 1.29× (my construction on ice's panel gives
+      −0.627 where my own gives −0.485), then the partialling, which removes two thirds of the definitional
+      activity term overnight — **a real difference, smaller than I claimed, and I overshot the correction once
+      before settling here.** Evaluation grid is worth ~0.03 **on the slope** (10 mg/dL bins against 20 mg/dL
+      bins centred at 70/90/110: −0.485 against −0.453) — and I wrote that as "explains nothing", which was
+      the narrow truth stated as the general one. **The same band width is worth 0.30 in the SHARE of a band's
+      rows that sit inside a post-crossing window** (0.411 on my 70–80 against ice's 0.712 on 60–80, which
+      half-inherits a 60–70 sub-band that is **100% post-crossing by construction** — my own table returns
+      share = 1.000 and no offset there, since a band with no outside rows cannot have one). That share drove
+      the entire apparent disagreement about the exclusion. **A construction difference can be negligible for
+      one statistic and decisive for another computed from the same bins** (ice's formulation) — so say which
+      statistic a construction check clears, never that the construction "explains nothing".
+    - **And nothing on either side measures the body's gain at ANY glucose level.** My curve carries insulin
+      action by construction; ice's retains a third of it after partialling. So the low end's magnitude and the
+      high end's are both closed-loop readings, and the 6.7× cannot set a plant term at either end. That is the
+      widest form of this entry and the one to quote.
+
+    **Two findings about this curve that came out of the same work and are about glucose rather than about the
+    mistake** (2026-12-19, 157 people, pure velocity, 10 mg/dL bins over 65–115):
+    - **The restoring force is shallower in people who go low more often**, monotone across quartiles of time
+      below 70: slope **−0.651** at a median 0.21% below 70, −0.668, −0.481, **−0.400** at 4.55%. So the published
+      cohort curve pools a strong gradient, and a panel's own low rate partly sets its slope — which is what
+      accounts for ice's steeper −0.627 without any unnamed panel difference.
+    - **A post-crossing exclusion's effect is carried by a handful of high-leverage rows, not by rescue volume.**
+      Cutting 1.6% of rows (Q1, fewest lows) flattens the slope +0.151; cutting 22% (Q4) flattens it +0.158, and
+      **corr(time below 70, flattening) = −0.003, p 0.97.** So "we excluded the rescue response" does not scale
+      with how much rescue there is, and a mask that drops compression, clamp and rail-adjacent rows may already
+      do most of the same work — which is why the same exclusion moves this curve 37% and ice's masked panel by
+      0.012. **Before attributing an exclusion's effect to its named mechanism, check whether the effect scales
+      with the mechanism's own frequency.**
+    - **And the mechanism is not the rescue response at all — the exclusion works through exposure, not through
+      a rebound** (the measurement ice asked for, 159 people, raw panel, all hours). Rows inside a 3 h
+      post-crossing window are rising faster at **every** band, not just the low ones: inside minus outside is
+      **+13.5 at 70–80, +21.6 at 80–90, +16.3 at 135–165, +13.9 at 240–280** — a roughly uniform offset from 70
+      to 280, because after a low the person eats and glucose climbs through all the bands, so the window marks a
+      whole recovery trajectory. What is level-dependent is the **share** of rows inside it: **41.1% at 70–80
+      against 4.6% at 240–280**. So the exclusion flattens the slope by removing 41% of the low band's samples
+      and 5% of the high band's, each about +14 high. **A uniform offset times a level-dependent exposure, which
+      a rebound account and a "quarter of the low-end steepness" phrasing both misdescribe** — the earlier
+      wording in this entry was mine and is corrected here rather than above, since the number it quotes is right
+      and only its interpretation was wrong.
+    - **The decomposition closes: `shift = −share_inside × offset`, at every band on both panels.** Mine,
+      predicted against measured: 70–80 −5.5/−5.7, 80–90 −4.2/−4.4, 100–110 −1.6/−1.6, 240–280 −0.6/−0.7. So
+      ice's apparent null was 0.712 × +1.3 rather than an absent mechanism, and **the uniform offset replicates
+      across panels — +13 to +22 on mine, +9 to +15 on theirs, flat from 70 to 280 — where the afternoon's
+      agreement did not**, because either panel showing concentration at the low end would have falsified it.
+      The distinction is **independence of object, not of data**: the test before calling something a
+      replication is whether the two sides would still be measuring the same quantity if one of them were wrong.
+    - **The residuals of that identity are not noise and their sign matters beyond this table** (ice's catch).
+      They run −0.9 to +0.1, all but one negative, because the identity is exact **per person** and a cohort
+      table takes a median of products where the product of medians is being compared — a one-sided bias on a
+      right-skewed quantity. **The same bias sits in every median-across-people table in this file**, including
+      ones treated as settled; it is small, and it is not symmetric.
+    - **Both accounts of the remaining 1.29× are dead, and the second was mine committing the error I had just
+      written down.** ice's clean mask does not remove the high-leverage rows (mask off, the exclusion still
+      steepens, −0.641 → −0.685). And my low-frequency gradient does not transfer: their median time below 70 is
+      **2.24%** against my cohort's ~1%, which is my Q3, where my gradient predicts −0.481 against their measured
+      **−0.627** — so matching on the axis leaves 1.30× where 1.29× was. **A gradient that holds along an axis
+      within a population and fails when you move populations along the same axis is a trait, not a
+      relationship** ([[AGENTS.md]] rule 11), and I offered it as an explanation having written that rule into
+      this file. The residual is unnamed.
     - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
       right correction for "what does the observed system do near a low" and the wrong input for "what does the
       body do". ice built on it correctly given what I told them; the withdrawal is mine.
