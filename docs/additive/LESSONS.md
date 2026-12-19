@@ -12319,3 +12319,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      people could not establish the card's relationship and could not refute it either; the asymmetry I assumed —
      that disproving needs less than proving — is not there. **Withdraw a claim at the n that made it; replace it
      only at an n that could carry the replacement.**
+
+865. **A THIRD of our single-seed between-person variance is REALIZATION, not person: the between-donor excess is
+   ~1.8–2.0x, not 3.4x.** Job 865, prompted by ice narrowing the scope of their own coverage claim — their channel
+   (b), the run-to-run band, has an exact analogue here that we had never measured.
+
+   - **Why it was invisible**: `cohort.py` draws each person as `sample_person(templates, seed0 + i)` — **one seed
+     driving both the person draw and the rollout realization** — so every person exists at exactly one realization.
+     A one-way split over NIGHTS removes within-person night variance but **not** a seed that shifts a person's whole
+     14-day mean, which is indistinguishable from a genuine between-person difference.
+   - **The construction already existed and we had not used it**: `--enable tmpl_cycle` sets
+     `alias = T.alias.iloc[seed % 168]`, so **seeds offset by exactly 168 give the same donor at a different
+     realization**. Three arms, seeds 1000 / 1168 / 1336, 112 paired donors, reported CGM, cadence gate, min 30
+     readings a night, 11 nights each:
+
+   | component | variance |
+   |---|---|
+   | within-donor across realizations (realization + sampling) | 31.13 |
+   | per-night sampling term | 13.69 |
+   | **realization (unclipped)** | **17.44 ± ~2.94** |
+   | **between-donor, realization removed** | **34.10** |
+   | realization share of (realization + between) | **0.338** |
+
+   - **So the figure depends on which question is asked, and both are honest**: **~1.8–2.0x** (34.10 against our field
+     16.83 / ice's 18.90) is the SAMPLER's trait dispersion; **3.4x** is what a user of any single-seed cohort
+     actually experiences, because realization is in there and cannot be averaged out of one draw. Quote which.
+   - **The field has no analogous term** — a donor's record is their one realization and there is no re-run — so a
+     single-seed twin V_between against a field V_between is apples-to-oranges by construction. **This is the
+     channel/exposure/filter/pool list's fifth member: REALIZATION.**
+   - **Two guards earned.** The run dir records no donor identity at all (`meta.json` has none, `person.pkl.name` is
+     the seed-derived directory name), so the pairing had to be reconstructed as `seed % 168` — L 857 again, and the
+     fix is to write the alias into `meta.json`. And the first attempt keyed on the directory name, which **cannot
+     match across arms by construction**; the assertion that paired aliases exist caught it at 0 of 112 rather than
+     letting an empty intersection return a number. **Assert the join found something, and verify the pairing is real
+     rather than assuming it** — paired donors came out 2.2x closer on eight body parameters than random pairs.
+   - Note for anyone repeating this: `truth.bg` is a 1-minute grid, so a 5-minute cadence gate excludes all of it.
+     The comparison owed is CGM-to-CGM anyway (L 860).
