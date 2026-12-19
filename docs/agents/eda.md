@@ -1654,16 +1654,33 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       per-reading, because a calibration offset cancels in a difference and a gain only scales it. That is the
       reasoning worth repeating — **when two statistics from one fit disagree about reliability across two
       setups, the one that moves is measuring the parameter that is being redrawn.**
-    - **A residual nobody has placed**: more sessions should mean MORE stability, since per-session draws average
-      out, yet my ~7-session halves give 36% against additive's ~2-session 20.9%. A mid-record sensor family or
-      lot change is the natural candidate and is untested; the field check additive proposed — whether
+    - **A residual nobody has placed, and it shows the mechanism is incomplete rather than confirmed**: more
+      sessions should mean MORE stability, since `sigma_meas` over 7 sessions is a mean of 7 draws against 2,
+      yet my ~7-session halves give 36% against additive's ~2-session 20.9%. **The redraw explains why a
+      per-person value is noisy at all and predicts the wrong DIRECTION for the difference between the two
+      measurements**, so it cannot be the whole account — which is the distinction between a mechanism that is
+      established in simulation and one that explains the field observation that prompted it. A mid-record
+      sensor family or lot change is the natural candidate and is untested; the field check additive proposed — whether
       `sigma_meas` jumps at session boundaries rather than drifting — **is not available on our exports**, since
       the trailing `deviceId` identifier is stable for months and is not a session id ([[lesson 32]]).
     - **Measured consequence, on ice's labeller floor** (168 donors, Spearman partials, TIR as four bands, sensor
       as dummies): floor ~ `v_sd` | `sigma_meas` is **−0.572** and floor ~ `sigma_meas` | `v_sd` is **−0.167**
-      (p 0.031). Disattenuating by √(reliability) on both sides — regressor 0.283/0.937, ice's floor 0.862 —
-      gives **−0.636 and −0.338**. **So the small partial is not marginal, it is attenuated**, and reporting
-      −0.167 without the ceiling beside it would have understated the channel by about half.
+      (p 0.031). **I published disattenuated versions of these and both corrections are withdrawn** (ice, within
+      the hour), for two reasons that are each worth more than the numbers were:
+      - **A between-definitions correlation is not a reliability coefficient.** I divided by ice's 0.862, which
+        is the Spearman agreement between two defensible floor DEFINITIONS on the same data — a percentile
+        sensitivity. Disattenuation needs the test–retest reliability of ONE chosen definition. A definitional
+        disagreement can be large while a single definition is perfectly stable, or the reverse, so the
+        substitution is a **category error, not a conservative approximation**.
+      - **Under a per-session redraw, disattenuation is wrong in kind rather than in magnitude.** Classical
+        attenuation assumes a fixed true value per person plus independent error. If `sigma` is redrawn every
+        session then over a 7-session record **there is no single per-person true value to attenuate toward**:
+        `sigma_meas` estimates the MEAN OF THE DRAWS, a different estimand from "this person's sensor noise".
+        The formula does not apply to a quantity whose estimand is itself a sample average. I had attached a
+        caveat about this and still printed the column; the caveat was the wrong response to it.
+      **So the reportable figures are −0.572 and −0.167 with the mechanism stated and no corrected column.**
+      What survives of the original point is only that a small partial on an unreliable regressor cannot be read
+      as a null — which is a refusal to conclude, not a licence to rescale.
     - **And it is this statistic alone, not the split and not the record length — which is the half that makes
       the finding usable.** Every other per-person roughness statistic, computed from the SAME two halves of the
       SAME 159 records, is reliable, with time in range as the positive control that proves the test can return
