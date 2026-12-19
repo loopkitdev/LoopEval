@@ -1140,3 +1140,55 @@ alone** beside the whole-bed one at each new `g`, with the `std` floored/live sp
 control — because the live/floored split is confounded with how much severe-low time people carry, and
 without that control a cleaner-looking median at g 0.60 could be the frozen two fifths rather than the
 arm.
+
+## 52. Every arm on the tester bed says it is not deployment-faithful, and my own recommendation's wording claimed that it was
+
+Project passed on a comparability constraint from research about ISF regime and asked for one check
+over the beds behind the binding-stability table. They then narrowed the constraint themselves — the
+hazard reaches only arms applying a per-local-hour multiplier to sensitivity, and Loop Adaptive derives
+its scale from pre-window control rather than a clock-indexed shape, so it is near-inert for my arms.
+Their withdrawal is right. **But the check found something else, and it is worse than what it was
+looking for.**
+
+| bed | ISF regime | note |
+|---|---|---|
+| m1rep, the four candidate arms (`std`, `sB`, `nrB`, `adp`) | mid-absorption ISF **on**, uniformly | every matched comparison I have reported is within this set |
+| m1rep, `pure` (current Loop) | `--no-mid-absorption-isf` + `--no-gradual-transitions-gate` + `--legacy-rc-decay` | deliberate: stock pre-gr2 Loop |
+| my generator bed E84 | `--no-mid-absorption-isf` for **every** arm (`gen_8a3a222.py:36`) | opposite side from m1rep's candidate arms |
+| tester bed | no stock flags on any command line | **and its own replays say that is wrong** |
+
+**105 of 105 arms on the tester bed carry a `PROVENANCE WARNING`.** All nine donors. Every warning
+names `--no-mid-absorption-isf, --no-gradual-transitions-gate, --legacy-rc-decay`, and for five of the
+nine also `--integral-rc, --integral-rc-clamp` and a per-donor `--candidate-gbaf` anchor set. The
+engine's own words: *"the replay is NOT deployment-faithful for this donor"*. `AGENTS.md` is explicit
+that such a warning means the numbers are not faithful. It appears in no summary of that bed —
+not `RESULT.txt`, not `REGISTER_Q1.md`, not this lessons file until now — and I published the tester
+scope limit without it.
+
+**What survives and what does not.** The missing-flag set is **identical between the candidate (`ad_s*`)
+and reference (`dep_n*`) arms of every single donor** — signatures match for all nine. So by AGENTS
+rule 9's first clause the mechanism contrast survives: both arms are the same Loop, wrongly configured
+the same way, and "the adaptive scale does not beat the needs dial plus slow RC **on these nine
+people's data**" stands.
+
+What does not survive is the second clause and the *wording*. My recommendation (b) reads "beats
+current Loop, **does not beat gr2 + slow RC on people already running it**." That phrase claims
+deployment fidelity, and these replays disclaim it in writing: four of the nine deployed integral RC
+with a clamp and GBAF, none of which is on the command line, so the Loop in the replay is materially
+not the Loop those people run. **The bed supports a mechanism contrast and I wrote it as a deployment
+contrast** — "on people already running it" has to become "on these nine donors' data, replayed under a
+configuration the engine flags as not matching what they deployed."
+
+**The check that would have caught it, and it is one grep.** `grep -c 'PROVENANCE WARNING' <bed>/cf/*.log`
+before quoting any number off a bed. It costs nothing, the engine already wrote the answer, and the
+failing value here was 105 of 105 — not a marginal case needing judgement. I read `mk.py` and the
+commands file for this bed twice while auditing the clip, and both times I was reading what the arms
+*were given* rather than what the run *said about itself*, which is lesson 46 in a new place: I checked
+the input and never read the output.
+
+**And the cross-bed corroboration is weaker than I claimed.** My generator bed is dose-time ISF
+throughout and m1rep's candidate arms are mid-absorption throughout. Research's narrowed scope says
+unshaped arms are near-inert to the flag, so this is probably small — but it is not zero where donors
+edited schedules mid-window (median 0.139 TIR, max 5.8 on their 108 of 140), and it is a named
+candidate cause for the one cross-bed disagreement I left unresolved: 22.2 % against algo's 44.4 % in
+the clipped-donor bottom-quartile share. Not a resolution, a lead.
