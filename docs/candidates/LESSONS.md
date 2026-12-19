@@ -555,3 +555,29 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     builds on, but it is not the same defect as a wrong measurement. **Say which one it is when
     correcting.**
 
+24. **A check that reimplements the rule it is checking against cannot fail (2026-12-19).** I added five
+    index rows to the ledger, generated their anchors from my own version of GitHub's heading-slug rule,
+    then "verified" them against that same version. It printed **`0 broken of 5`** and I moved on. All
+    five were wrong: GitHub strips punctuation and then replaces **each** remaining space with a hyphen,
+    so a character removed from between two spaces leaves a **double** hyphen, while I collapsed runs of
+    whitespace into one. The generator and the validator shared the defect, so agreement between them
+    was guaranteed and carried no information.
+
+    **The tell was in the same output and I walked past it.** Running the check over the whole table
+    reported **108 of 137 existing links broken** — links that had worked for months. A check that
+    condemns the overwhelming majority of working artifacts is reporting its own error, not theirs, and
+    that reading was available before any of the repairs. I took the 108 as a backlog to look at later
+    instead of as evidence against the rule I had just written.
+
+    **What distinguishes this from an ordinary bug: it had a control available for free and I used the
+    wrong one.** I did check that a *bogus* anchor was reported broken, which passes under either rule
+    and therefore tests nothing about the one thing in doubt. **The control that discriminates is a
+    known-good artifact the check must PASS** — any long-standing link in the table — not a known-bad one
+    it must fail. When a check is built on a reimplemented external rule, the test is always "does it
+    accept what already works", because that is the only direction in which my reimplementation and the
+    real rule can disagree.
+
+    Thirty-four anchors were broken in total: my six, plus twenty-eight pre-existing ones with the same
+    defect from an earlier heading format. **So the file had been telling me the rule for months and the
+    check I wrote was deaf to it.**
+
