@@ -179,8 +179,9 @@ hash have no surviving traces.
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 | [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
-| [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **but with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock**, and that is the group that binds nearly every candidate's dial |
+| [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
+| [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **registered, not yet run** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. Test written before results: lift70 over B's own dial, **eV90 − eN90 clear of zero** (same pull-back, wrong hours), and the no-entry group's overnight t<70/t<54 down at the same setting. C12 and C53 used this machinery and failed |
 
 ---
 
@@ -6932,20 +6933,49 @@ arms with three groups of columns added to the same kept glucose.
   (weighted means throughout, so the three are comparable; the published 67.69 / 58.10 are weighted medians of the same
   arm.) Wake-up-in-range is already 86 % with own entries and 85 % with none. **So "wake up in range" is not the
   deficit — the day is**, and the whole no-entry burden is a daytime burden: −8.3 TIR overnight against −12.0 in the day.
-- **But the overnight LOWS are a real and binding problem, and only when entries stop.** The night is 34.2 % of the
-  clock. The share of low minutes falling in it:
+- **The overnight share of the lows is real, and the first reading of it was wrong.** The night is 34.2 % of the clock.
+  The share of low minutes falling in it:
 
   | Regime | night share of t<70 minutes | night share of t<54 minutes |
   |---|---|---|
   | own entries (current Loop) | 32.9 % | 36.7 % |
-  | **no entries (current Loop)** | **46.3 %** | **52.4 %** |
+  | no entries (current Loop) | 46.3 % | 52.4 % |
 
-  With no meal entries, **more than half of all severe-low minutes are overnight** on a third of the clock. gr2 std and
-  Loop Adaptive carry the same shape (44.8 / 50.9 % and 44.1 / 48.5 %). And the no-entries group is the group that binds
-  the dial for nearly every candidate in this ledger (E88: every rep arm binds no entries; broad Loop Adaptive binds it
-  in 40 % of resamples). **So the guard that holds every candidate's setting down is, in the regime that sets it, half
-  an overnight phenomenon** — which makes an overnight-specific low reduction the highest-leverage place to loosen it,
-  by the same route that paid in C61 (cut the binding group's lows, let the dial sit higher, everyone gains).
+  More than half of severe-low minutes are overnight when entries stop, and that is arithmetically right. It was first
+  written here as "non-announcers have an overnight low problem", **and that is false — they have fewer lows at every
+  hour of the clock.** The hour-by-hour profile (`lowclock.py`, the same donors replayed both ways) says the share is
+  **composition**: stopping entries removes the daytime meal-bolus lows and leaves the overnight ones standing as the
+  majority of a smaller total.
+
+  | Current Loop, minutes per day | t<54 night | t<54 day | t<54 total | t<70 night | t<70 day | t<70 total |
+  |---|---|---|---|---|---|---|
+  | own entries | 2.69 | 4.79 | 7.48 | 11.51 | 24.21 | 35.72 |
+  | no entries | 1.99 | 1.88 | **3.87** | 9.33 | 11.33 | **20.66** |
+
+  Stopping entries **halves** severe-low minutes, and the cut is almost all daytime (−61 %) against a night that barely
+  moves (−26 %). By clock hour, no-entry t<54 runs 0.14–0.26 % all day and climbs through the night to **0.48 % at
+  02:00**, while own-entry t<54 peaks in the *evening* (0.66 % at 16:00) — opposite shapes, and the no-entry arm is below
+  the own-entry arm at **every one of the 24 hours**.
+- **What does survive is a statement about where a candidate pays, not about where the person suffers.** The guard is the
+  no-entry group's weighted t<70, and nearly every candidate in this ledger is bound by it (E88). Within that group's
+  20.66 low minutes a day, 45 % sit in 33 % of the clock, overnight — so that is where a candidate's extra insulin will
+  cost it the guard, and an overnight-specific low reduction is still the cheapest way to let the dial sit higher, by
+  C61's route. The reason to do it is the dial, not the night.
+- **And the no-entry overnight low has a named shape: it is the end of an overcorrected descent.** Per severe-low
+  episode, the glucose four hours earlier and the fall over those four hours:
+
+  | Arm | episodes/donor | glucose 4 h before | drop over 4 h | night share of episodes |
+  |---|---|---|---|---|
+  | current Loop, own entries | 8.0 | 155 | 105 | 34.8 % |
+  | **current Loop, no entries** | 5.0 | **176** | **126** | **49.1 %** |
+  | Loop Adaptive, no entries | 5.0 | 171 | 122 | 43.0 % |
+
+  With no entries the severe low begins 176 mg/dL and four hours of falling earlier, and mean glucose runs monotonically
+  down overnight from 189 at midnight to 135 at 06:00 — a 54-point descent. So Loop spends the night correcting the
+  unannounced evening meal's residual high and overshoots the bottom of it. **This says the lever is in the evening, not
+  overnight**, and it says why C65 was null: by the time the descent is visible Loop is already holding a zero temp
+  basal, so there is nothing left to cut — the insulin was committed hours before. Acting on the descent is acting too
+  late; the registerable candidate is a cap on the evening correction whose insulin lands during sleep.
 - Evidence: `runs/2026-12-19-overnight/` (`night_mask.py`, `night304.py` → `night304.txt`, `night_broad.log`);
   columns and their known-answer tests in `analysis/loopeval_analysis/overnight.py` and
   `analysis/tests/test_overnight.py`, the scorer's extras in `analysis/tests/test_one_setting.py`.
@@ -6985,3 +7015,34 @@ AGENTS check 11 asks whether an association is a trait or a lever before anythin
   it gains**. Registering a fourth level arm would repeat that, so nothing is registered from this entry.
   **What it does leave open** is the one thing none of the three tried: using the hour profile to be *more cautious*
   rather than more aggressive in the hours a person's lows actually sit — which E90 locates, and which is C78.
+
+## C78 · Evening pull-back: less insulin in the hours whose insulin lands during sleep
+frontier (2026-12-19), registered before it ran, from E90's descent finding. With no meal entries the severe low is the
+end of an overcorrected descent — 176 mg/dL and a 126-point fall in the four hours before it, 49 % of episodes
+overnight, mean glucose running monotonically down from 189 at midnight to 135 at 06:00. The insulin doing that is
+committed in the evening, while Loop corrects the unannounced evening meal's residual high. **C65 is the evidence that
+acting on the descent is too late**: by the time it is visible Loop is already holding a zero temp basal, so a higher
+target has nothing left to cut. So the lever is the evening decision.
+- **Mechanism, no engine change.** `--candidate-needs-hourly` (24 per-local-hour insulin-needs multipliers: basal × h,
+  ISF ÷ h, CR ÷ h, interpreted in `--local-timezone`), set to 1.00 in every hour except a named evening window where it
+  is < 1. The clock is the engine's, which is the clock E90's measurement used.
+- **Arms on gr2 + slow RC B** (rep_v33 v40, the current B control), each over the needs dial ×0.90–1.10:
+  - `eV90`: h = 0.90 for local hours 18–23, 1.00 elsewhere.
+  - `eV85`: h = 0.85 for local hours 18–23, 1.00 elsewhere.
+  - `eN90` (**the control that decides it**): h = 0.90 in a window of the same length placed where its insulin does *not*
+    land in sleep — local hours 09–14 — against `eV90`. Same amount of pull-back, same number of hours, wrong hours.
+- **The registered test, written before results.** This mechanism is "less insulin in some hours", so the thing it is
+  most likely to be is **a dial in disguise** (C75's finding, and C38's before it). Three conjuncts, all required:
+  1. **Lift over B's own dial on t<70** (`frontier.lift70`) is positive at the interior dial points on rep_v33 — not
+     merely a placement gain. A pull-back that only lets the dial sit higher fails here, and that is the usual outcome.
+  2. **`eV90` − `eN90` is positive with its interval clear of zero.** If the evening window and a daytime window of the
+     same size score alike, the hours are not the mechanism and this is a dial.
+  3. The per-regime guard holds and the no-entry group's **overnight** t<70 and t<54 fall against B at the same setting
+     — the quantity the mechanism names, reported before the cohort headline.
+- **Reported beside every row, from now on** (E90's columns, `one_setting --extra`): the 00:00–08:00 block's TIR, t<70,
+  t<54 and mean; wake-up-in-range; LBGI and HBGI as two axes; and mean glucose.
+- **Known prior risk.** C12 (learned circadian needs schedule) and C53 (per-person needs per 6-h block) both used this
+  machinery and both failed — C12 WORSE on holdout on 5 of 7 beds, C53 −0.19 held out. Both *learned* per-person hourly
+  values aiming to match need; this is one fixed number in one named window with a measured mechanism behind it, which
+  is a different candidate but not a safe one. If conjunct 2 fails it joins them.
+- **Status: registered, not yet run.**
