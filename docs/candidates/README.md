@@ -191,6 +191,7 @@ hash have no surviving traces.
 | [E93](#e93--what-the-hour-of-day-family-has-now-ruled-out-and-what-it-has-not) | *Synthesis*: C12 + C53 + C77 + C78 — what the hour-of-day idea has ruled out | — | no run | **Changing the insulin *amount* by hour is a dial wherever you place it** — C78's wrong-hours control is the only one in the family that isolates the hours from the amount, and it says the hours earn nothing (eV90 − eN90: t<70 −0.0130 [−0.0356, +0.0092], TIR −0.1322 [−0.2341, −0.0223], indistinguishable per unit insulin removed). The **premise survives**: the hour-of-day mean persists (halves +0.79, fortnight +0.66) and Loop Adaptive does not act on it (moves the level, leaves the shape, r 0.938). Never tried: hour-of-day changing the **target or the forecast** rather than the dose — needs an engine change, and is Pete's to rule on, not a fifth variant on this role's hunch. The variance half is closed on its premise |
 | [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
 | [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **rejected** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. **A dial.** eV90 − eN90 on whole-window t<70 is −0.0130 [−0.0356, +0.0092] (spans zero) and on TIR −0.1322 [−0.2341, −0.0223] — the evening window is *worse*; the hours are not the mechanism. eV85 is ≈1.5× eV90 on every axis, one line with three points on it. The evening window only RELOCATES the low reduction into the night (night t<70 −0.0726 [−0.1106, −0.0352]) while whole-window t<70 does not move — conjunct 3 alone would have called it a win. HBGI +0.318 for LBGI −0.018. The 9,300-replay dial run was never spent, because the deciding control is cheaper than what it decides. Joins C12 and C53 |
+| [C79](c79-score-low-side-candidates-on-headroom-efficiency-not-on-t70-registered-before-results) | *Scoring change*: judge low-side candidates on TIR per unit of t<70 freed, on the candidate's own dial, central and no-entry reported separately | scoring | **registered, nothing run** | From E95/E96/E98/E99: every arm is pinned at a bar none of them moves, and the bar is the whole central gap. Registers the score, the mechanism-off control, the guard columns, and the prediction that the first low-side mechanism will show WORSE raw TIR and better efficiency — better raw TIR too would signal a dial |
 
 ---
 
@@ -7886,6 +7887,53 @@ target has nothing left to cut. So the lever is the evening decision.
     are not a random slice of anything.
 - **Status: rejected (2026-12-19). Joins C12 and C53** — the third per-hour insulin-needs candidate to
   fail, and the first to fail against a control that isolates the hours from the pull-back.
+
+
+## C79 · Score low-side candidates on headroom efficiency, not on t<70 — registered before results
+
+**Registered 2026-12-19, before any replay, on E99's result.** Not a mechanism: a **scoring change plus
+the arm it selects for**, which has to be written down first because it changes what counts as a win and
+would otherwise be chosen after seeing which candidate it favours.
+
+**The case for it, from three entries that each measured something else.** E95: every guard group's
+placement sits within 0.0103, so no TIR is available from where the dial is put. E96: **non-inferiority
+on t<70 is the sole binding condition** and is worth +1.535/+1.614 TIR; the newly-over-4 budget is
+entirely slack. E98: **no arm improves the low side at all** — LBGI median Δ within ±0.02, night t<70
+flat, 32–66 % of weight helped on each. E99: arms convert freed headroom into TIR at rates differing
+**13-fold**, and the needs rule reaches the 70 % central goal for **+0.021 t<70** against gr2 + standard
+RC's +0.122.
+
+Together: **every arm is pinned at a bar none of them moves, and the bar is the whole central gap.** So
+the quantity a low-side candidate should be judged on is **TIR per unit of t<70 freed**, measured on the
+candidate's own dial, and a candidate that reduces t<70 at all would be the first in this ledger to do so.
+
+**What is registered, so it cannot be chosen afterwards:**
+
+1. **The primary score is Δ TIR at the arm's own placement divided by Δ t<70 against current Loop**, at
+   the arm's own one setting, reported for central and no entries separately — **because E99 found the
+   ordering reverses between them** (needs rule 10× better centrally, gr2 + standard RC 1.7× better with
+   no entries). A single pooled efficiency number would average a reversal and read as a middling
+   constant. **Both cases are reported or neither is.**
+2. **A candidate counts only if it reduces t<70 with the dial held**, not by moving along it. The control
+   is the same mechanism with its low-side term off, swept on the same dial — the standing requirement
+   from `frontier.md`, which exists because a dial in disguise reproduces any efficiency figure.
+3. **The guard columns stay**: t<54 beside every result, and the newly-over-4 condition still checked
+   even though E96 found it slack — slack on today's arms is not slack on an arm built to move the low
+   side, which is precisely the kind that could push individuals over 4 % while improving the mean.
+4. **Prediction, recorded now:** the first low-side mechanism will show a *worse* raw TIR than gr2 +
+   slow RC B and a *better* headroom efficiency, because it spends on the axis the current arms do not.
+   **If it shows better raw TIR as well, that is the signal to suspect a dial**, not to celebrate.
+
+**The honest objection to this entry, stated here rather than left for review.** Re-scoring on a quantity
+chosen *after* seeing that the current arms are all flat on the low side is close to fitting the metric
+to the arms — and E99's 13× spread was measured on four arms, which is four points. **It is registered as
+a scoring change precisely so the next candidate is judged by a rule written before it existed**, and the
+spread should be re-measured as arms are added. If the spread collapses on a fifth and sixth arm, this
+entry's premise goes with it.
+
+**Not yet run, and deliberately not queued.** Jobs 814 and 821 hold the queue, and the candidates this
+would score do not exist yet — [defense replay](../../docs/agents/frontier.md) has the nearest thing. The
+next step is a mechanism, not a run.
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
 frontier (2026-12-19), registered before it ran. **C61 is the strongest of the three open candidates and it has never
