@@ -6625,3 +6625,100 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     was gone at the median. A restoring force fitted to close a mean gap can leave the tail untouched; the lows
     gap is a tail, so the re-score reports time below 70 at the median and at p80 and p90 of the per-person
     distribution, with the control pair swept over the same points.
+
+328. **The restoring-force disagreement with eda closes as construction, the low end turns out not to be a
+    glucose-keyed force at all, and the plant term's magnitude now comes from literature rather than from any
+    field curve (2026-12-19).** Registered in LESSONS 327; this is the result. Four passes of my banded estimator
+    plus eda's own construction reproduced on my panel (`runs/2026-12-10-ice-behtrend/770_geband4.py`,
+    `771_edarepro.py`, `772_exposure.py`).
+
+    **Reconciled.** eda's `style.restoring_force` is `E[bg(t+1) - bg(t) | bg(t-1)]` on the raw panel: glucose
+    **velocity**, nothing partialled out, every hour, post-hypoglycemia windows included, mean within person then
+    median across. Built that way on my panel, 471 donors against their 159:
+
+    | band | my velocity | eda published | diff |
+    |---|---|---|---|
+    | 70 | +29.0 | +26.0 | +3.0 |
+    | 90 | +11.9 | +12.0 | -0.1 |
+    | 110 | +3.9 | +6.0 | -2.1 |
+    | 165 | -8.2 | -3.0 | -5.2 |
+    | 240 | -20.5 | -14.0 | -6.5 |
+    | 280 | -24.6 | -18.0 | -6.6 |
+
+    Slope over 70-110 **-0.627** against their -0.500; shuffled control **-0.006**. So the 2.3-fold gap was three
+    construction differences, each measured: the **window** (local hours 1-6 against all hours) is the largest,
+    the **post-crossing exclusion** is worth +0.14 on my panel against eda's +0.120 on theirs - the one
+    cross-panel agreement of the day, two people, two datasets, one mechanism - and **partialling insulin
+    activity** accounts for the rest.
+
+    **The reversal, and it is the part I had published to two roles.** I argued eda's steep low end is the
+    controller withdrawing insulin as glucose falls. It is not. Band-wise insulin action on my panel is **flat
+    over 70-110** - +53.9, +52.4, +54.5 mg/dL/h, slope +0.016 - and climbs only above that: +82 at 165, +115 at
+    240, +144 at 350. **Action is elevated at the 70 band rather than cut, because people are at 70 largely
+    because action was high.** So the controller creates the high end of that curve, not the low end. My reason
+    for retracting the curve as a plant input was right where it did not matter and wrong where it did; the
+    retraction stands on rescue behavior and the window instead.
+
+    **What that implies, from additive's parameters, is that the low end is the wrong functional form and not
+    merely a hard-to-identify magnitude.** Their body at a glucose of 70: EGP **+119.7** mg/dL/h against a whole
+    glucose-dependent force of **+14.7** (SG 13.5, counter-regulation 1.3), so EGP is 8.1x the entire restoring
+    force there. With action flat below 110, glucose turns around at the low end because **a level term persists
+    while a decaying term falls away**, not because anything glucose-keyed switches on. A gain fitted at the low
+    end would absorb an EGP-minus-action imbalance into a glucose-keyed coefficient - a mystery term wearing a
+    mechanism's name - and would then be wrong in exactly the regimes where the two come apart, overnight against
+    post-bolus, which is the split the generator is scored on. **So no gain is fitted at the low end.** The
+    quantities with leverage there are the EGP level and the insulin-action decay rate, and neither needs a
+    banded velocity curve.
+
+    **The linear part's magnitude, with the provenance fixed after I got it wrong.** I reported my field estimates
+    as agreeing with "the literature" across two routes that could have disagreed. One of those routes is **our
+    own impulse fits of the UVA/Padova plant**, so a LoopEval measurement agreeing with a LoopEval fit is not
+    independent - AGENTS.md rule 6, committed while quoting rule 6 at myself twice the same afternoon. Corrected:
+
+    | route | /min | /h | whose |
+    |---|---|---|---|
+    | ReplayBG lumped prior | 0.022 | 1.32 | published, and a 4-8x outlier against everything else |
+    | Del Prato peripheral over VG + UVA kp2 | **0.0061** | 0.37 | external, the only one |
+    | my field, banded, prior-hour ICE partialled | 0.0050, 0.0056 | 0.300, 0.336 | mine |
+    | additive A1 | 0.0045 | 0.27 | their choice |
+    | UVA/Padova-plant impulse fits | 0.0013-0.0047 | 0.078-0.282 | **ours**, not literature |
+    | my field, linear overnight | 0.0028, 0.0030 | 0.165, 0.181 | mine |
+
+    **Three sources that looked like agreement until you ask who made each one.** What survives is one external
+    route, one internal fit of a third-party plant, one published outlier - and my cleanest estimates sitting
+    nearest the external route.
+
+    **A units floor that would close a cross-system budget for the wrong reason.** additive's EGP at the 70 band
+    (+119.7) exceeds my *total raw ICE* there (+83.7), which looks like a contradiction and is not: ICE is defined
+    at the population ISF rule and LESSONS 325 measured `ISF_pop x absorbed / gross` = **0.322**, so ICE carries
+    about a third of gross appearance by construction. Their flux is true, mine is stated at a different ISF, and
+    the two are the same units without being the same quantity. Any budget drawn across their body and my ICE
+    applies that factor explicitly or it balances by accident.
+
+    **The exposure artifact, pinned across three panels.** My shuffled control was not flat on the overnight
+    event-window panel - the two smallest-n bands sagged about 6 mg/dL/h, a median-of-noisy-means effect on a
+    right-skewed quantity. It is purely an **n** effect, and the three points are monotone in the same statistic:
+    32 samples per person at the 70 band gives +7.6 against a flat level of +13-15 (my 770 pass E); 95 gives
+    +15.3 against +15.0-15.4, flat (772, whole record); eda's 125-254 gives about 1%. **It bites only where I had
+    quoted it from, and reaches neither curve we were arguing about.** Thinning each person's all-hours band back
+    to 32 draws leaves the 70-110 slope at -0.680 against -0.678, so the window effect is not exposure.
+
+    **Two method notes worth more than the numbers.**
+    - **A confound present at both ends of a bracket is not bounded by the bracket.** My high-side gain is
+      bracketed at [-0.26, +0.08] /h by two estimates - prior-hour ICE left in and partialled out - against
+      additive's +0.27. Both ends share an upward appearance confound, since a high band is populated partly
+      *because* appearance was high. A bracket looks like a robustness check and is not one when the two ends
+      lean the same way. Discriminating pass registered and running (`773_mealconf.py`, high bands restricted to
+      steps outside labelled meal windows); until it lands, my contribution to additive's A1 question is recorded
+      as a bracket with a shared confound, **not** as evidence that their gain saturates.
+    - **A share integrated over a record is not a bound on a local force.** I argued from "glucose effectiveness
+      is 3.8% of gross disposal" that it could not produce a 26-40 mg/dL/h force at a glucose of 50. The share is
+      dominated by minutes at 120-200 where (Gb - G) is near zero and insulin disposal is large; locally SG gives
+      19.4 mg/dL/h at 50 while contributing 3.8% of the record. A share is a lever-arm on the quantity under it.
+
+    **And the one that cost the most: I treated a handed-over published quantity as a measurement of the body
+    without asking what it was a curve of.** Four messages and one wrong published direction (LESSONS 317's
+    6.7-fold correction, now retracted) followed from building on eda's curve before asking whether it contained
+    the controller. The question "what is this a curve of" is one message and belongs before the first
+    calculation, not after the first disagreement. The failure is not the units error or the withdrawn
+    corroboration - both are downstream of it.

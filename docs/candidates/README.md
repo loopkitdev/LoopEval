@@ -8637,7 +8637,39 @@ the direction that makes candidates look worse on the guard and better on the le
   on this evidence the rounding is about a tenth of a TIR point at equal lows.
 - **Not established:** that the +0.05 to +0.15 is the mid-absorption flag specifically. Three flags
   move together here and nothing in this comparison separates them.
+**Does the one-signed bar change a verdict, or only the price? Only the price.** project and I both
+stated that every non-inferiority pass was slightly too hard to get, and neither of us measured whether
+it mattered. `barshift.py` relaxes the bar by exactly the per-regime amounts above, re-places all four
+arms on rep_v33 and re-reads the headline. *CONTROL: a zero relaxation reproduces every published
+placement exactly.* The relaxation is an **upper bound on the correction, not the correction** — it was
+measured on a bed sharing no donor with this one and at the deployed dial rather than at each arm's
+placement, so read it as "if the correction were this big here, would anything change?"
+
+| arm | setting moves | **weighted MEDIAN TIR, central** | mean TIR, central | on the replayed `nat` grid? |
+|---|---|---|---|---|
+| `std` | +0.0080 | 69.362 → 69.586 (**+0.224**) | 69.445 → 69.637 | inside |
+| `sB` | +0.0073 | 69.288 → 69.419 (**+0.132**) | 69.153 → 69.339 | inside |
+| `nrB` | +0.0095 | 69.513 → **69.893** (+0.381) | 69.507 → 69.734 | inside |
+| `adp` | +0.0253 | 71.454 → 72.079 (+0.625) | 69.758 → 70.114 | **outside — not readable** |
+
+**No A-vs-B ordering flips sign**, and the largest change to any pairwise gap is 0.171 TIR. So the bias
+is a price and not a verdict: on the goal's own metric it is worth **+0.13 to +0.38** of weighted median
+TIR to the three Loop arms, and **correcting it does not reach 70 % for any of them** — the best, `nrB`,
+lands at 69.893. The gap to the central 70 % is therefore real and not a guard artifact, which is the
+one thing a reader of E99 and the M1 handoff might otherwise have hoped this entry would dissolve.
+
+**Loop Adaptive's row cannot be read, and I nearly reported it.** Its placement (g 0.6358) sits *below*
+its replayed `nat` grid, exactly as E100 found, so both the 71.454 and the 72.079 are read off an
+extrapolated dial and neither is a measurement. The near-miss is worth recording because the number had
+the right type, the right size and the most interesting value on the page: **Adaptive appears to clear
+the central 70 % goal outright.** That claim is not supported by this bed, and the only thing standing
+between it and publication was asking the placement-state question the scorer already answers. It is
+also the second time today that `adp`'s dial coverage, not its mechanism, was the binding fact.
+
+- **A further consequence, measured here:** the correction is not neutral across arms — the steeper an
+  arm's dial at its placement, the more the relaxation buys it, so it is worth nearly twice as much to
+  `nrB` as to `sB`. A bias that is uniform in the *bar* is not uniform in its *effect*.
 - **Status:** the switch is sized and small relative to the candidate gaps it sits beside (C56
-  +0.45 to +0.87, E100 +1.0 to +1.6), but it is not zero and it is not symmetric. Every future
-  vs-current-Loop level should be read with the deployed-dial row beside it. Evidence:
-  `runs/2026-12-19-classgap/gap.py`, `gap.log`.
+  +0.45 to +0.87, E100 +1.0 to +1.6), it is not zero and not symmetric, and it changes **no** ordering
+  on this bed. Every future vs-current-Loop level should be read with the deployed-dial row beside it.
+  Evidence: `runs/2026-12-19-classgap/gap.py`, `gap.log`, `barshift.py`.

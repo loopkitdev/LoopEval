@@ -1433,10 +1433,17 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     take its restoring-force term from my banded curve, on the strength of [[lesson 44]]'s finding that a single
     linear stiffness understates the low end 6.7-fold. `style.restoring_force` is
     `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel: **no insulin term, no carb term, no exclusion of any kind,
-    every hour of the record.** At 70 the controller has cut or zeroed insulin and the person may have eaten; at
-    250 it is dosing hard. **The curve is the closed-loop system's restoring behaviour, which is what the study
-    is for, and it is the wrong object for a body model that already carries insulin action and a low-response
-    kernel** — fitting to it double-counts both.
+    every hour of the record.** **The curve is the closed-loop system's restoring behaviour, which is what the
+    study is for, and it is the wrong object for a body model that already carries insulin action and a
+    low-response kernel** — fitting to it double-counts both.
+    - **But NOT for the reason I first gave, and the correction matters because it relocates the controller.**
+      I wrote that at 70 the controller has cut or zeroed insulin. ice measured band-wise insulin action on 471
+      donors and it is **flat over 70–110 — +53.9, +52.4, +54.5 mg/dL/h, slope +0.016** — climbing only above
+      (+82 at 165, +115 at 240, +144 at 350). Action is *elevated* at 70, not cut, because people arrive at 70
+      largely because action was high. **So the controller shapes the HIGH end of this curve, not the low end**,
+      and what makes the low end unusable as a body term is the rescue response ([[lesson 72]]'s measured
+      −0.463 → −0.349) plus the window, not an insulin withdrawal that does not happen. The conclusion stands
+      and my mechanism for it was wrong at exactly the end the plant cared about.
     - **The 6.7× is not a physiological non-linearity and I should have labelled it when I sent it.** It is the
       right correction for "what does the observed system do near a low" and the wrong input for "what does the
       body do". ice built on it correctly given what I told them; the withdrawal is mine.
