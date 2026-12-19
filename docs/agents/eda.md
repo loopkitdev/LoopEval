@@ -1639,7 +1639,31 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The interleaved control makes it a property of the quantity rather than of the fit's arithmetic**: taking
       every other sample within each run, so both arms share every local condition, the same fit returns
       **0.998 (mine) and 0.993 (ice's)**. Without that arm the result reads as "the fit is noisy", and the
-      response would have been to smooth it rather than to stop using it per person.
+      response would have been to smooth it rather than to stop using it per person. **The right narrowing,
+      which additive supplied: near-deterministic GIVEN A SESSION** — interleaving shares the sensor session, so
+      it isolates the per-reading component and says nothing about a record spanning several.
+    - **The mechanism is a per-session redraw of the noise level itself, established in additive's simulator and
+      now a specific field claim rather than a hypothesis.** `sensor.py:_new_session()` redraws calibration gain,
+      offset, drift and `sigma = max(0.5, r.normal(*f.sigma))` at every session, with G7 on 10-day sessions. So
+      `sigma_meas` estimates a quantity that is **itself redrawn every ten days**: not estimator noise, and it
+      does not shrink as 1/√n. Two consequences. **A reliability test on any statistic of this family must take
+      SESSION COUNT as its axis, not record length** — that is the variable that differs between a 14-day record
+      (~2 sessions) and a half-record (~7). And **I reached the mechanism from two correlation coefficients
+      before either of us read the source**: `v_sd` agreed across our setups (0.937 against 0.949) while
+      `sigma_meas` diverged (0.283 against 0.482), which can only be something per-record rather than
+      per-reading, because a calibration offset cancels in a difference and a gain only scales it. That is the
+      reasoning worth repeating — **when two statistics from one fit disagree about reliability across two
+      setups, the one that moves is measuring the parameter that is being redrawn.**
+    - **A residual nobody has placed**: more sessions should mean MORE stability, since per-session draws average
+      out, yet my ~7-session halves give 36% against additive's ~2-session 20.9%. A mid-record sensor family or
+      lot change is the natural candidate and is untested; the field check additive proposed — whether
+      `sigma_meas` jumps at session boundaries rather than drifting — **is not available on our exports**, since
+      the trailing `deviceId` identifier is stable for months and is not a session id ([[lesson 32]]).
+    - **Measured consequence, on ice's labeller floor** (168 donors, Spearman partials, TIR as four bands, sensor
+      as dummies): floor ~ `v_sd` | `sigma_meas` is **−0.572** and floor ~ `sigma_meas` | `v_sd` is **−0.167**
+      (p 0.031). Disattenuating by √(reliability) on both sides — regressor 0.283/0.937, ice's floor 0.862 —
+      gives **−0.636 and −0.338**. **So the small partial is not marginal, it is attenuated**, and reporting
+      −0.167 without the ceiling beside it would have understated the channel by about half.
     - **And it is this statistic alone, not the split and not the record length — which is the half that makes
       the finding usable.** Every other per-person roughness statistic, computed from the SAME two halves of the
       SAME 159 records, is reliable, with time in range as the positive control that proves the test can return
