@@ -6958,6 +6958,45 @@ announce coverage 97.4 %, `cost.py` / `binding.py` in `runs/2026-12-19-overnight
   10 % missing. The two runs agreeing on the *shape* of the output and disagreeing on every value is what
   the check is for.
 
+## E96 · The low-side bar is the whole gap to 70 % at today's announcing — and no entries cannot reach 70 % at any setting
+The follow-on from E95: if no TIR comes from *where* the dial is placed, the thing with a price is the
+bar itself. The guard has **two** conditions, applied to every group (`_passes`): **(A) non-inferiority**,
+weighted mean t<70 ≤ current Loop's, and **(B) newly-over-4**, at most 5 % of weight going over a
+per-person 4 % t<70 while current Loop's is at or under 4. Broad bed, 1,028 weighted donors, announce
+coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
+- **(A) binds; (B) is entirely slack, on both arms.** Placing under A alone reproduces the published
+  setting to four decimals (`std` 1.0143, `st2` 0.9925); placing under B alone moves it to 1.0765 and
+  1.0517. At the published setting the newly-over-4 share is **1.09 %** and **0.80 %** against its 5 %
+  bar — the condition never comes close to the one it is paired with.
+- **What condition A costs, measured as the arm placed under B alone:**
+
+  | | `std` central | `std` no entries | `st2` central | `st2` no entries |
+  |---|---|---|---|---|
+  | TIR under both (published) | 67.903 | 59.182 | 66.506 | 57.503 |
+  | TIR under (B) alone | **69.438** | **60.766** | **68.120** | **59.197** |
+  | gain | **+1.535** | **+1.584** | **+1.614** | **+1.693** |
+  | t<70 paid (current Loop's beside) | 2.750 (2.480) | 1.574 (1.441) | 2.772 (2.480) | 1.608 (1.441) |
+  | newly over 4 % | 3.83 % | 1.24 % | 4.19 % | 0.97 % |
+
+  So **about +1.6 TIR points for about +0.27 points of t<70 above current Loop's**, still inside the 5 %
+  newly-over-4 budget. Two arms give +1.535 and +1.614, so this is not the dial's slope appearing twice.
+- **THE GOAL, PRICED. At today's announcing, 70 % weighted TIR is reachable on the dial alone** — no
+  mechanism, gr2 with standard RC, needs ×1.1002 — **at a cost of t<70 2.861 against current Loop's
+  2.480 (+0.381), t<54 0.667, and 4.75 % newly over 4** (just inside the 5 % bar). The central half of
+  GOALS is therefore **a low-side-budget decision, not an algorithm problem**: it is purchasable, and the
+  only question is whether that price is acceptable.
+- **With no entries, 70 % is NOT reachable at any setting in the placement range.** The maximum is
+  **66.29** at the dial top (×1.30), where t<70 is 2.154 against current Loop's 1.441 and 7.73 % of weight
+  is newly over 4. **No amount of aggressiveness gets a non-announcing cohort to 70 %.** The stretch goal
+  is the one that genuinely requires lift, and this is the quantitative reason — not a judgement about
+  what is elegant.
+- **For Pete, and not decidable here.** This is the guard-design question in numbers: non-inferiority to
+  current Loop is costing the central case about 1.6 TIR points and is the sole binding constraint, while
+  the absolute per-person budget it is paired with is never approached. An earlier estimate of this in a
+  handoff said "~+2.4 TIR in the no-entry case"; the measured figure on the broad bed is **+1.58**, so that
+  estimate was high and the one above replaces it. **Nothing is being proposed and no arm is registered:**
+  loosening a low-side bar is the one change this role should never make on its own reading.
+
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
 Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
 `analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
