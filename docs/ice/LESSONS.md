@@ -7047,7 +7047,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     field outcome sits away from the mean falls outside their own band by construction** - and the coverage
     fails worst for the people furthest from average, which is where the low-announcing, lower-TIR strata
     sit. That is a prediction of the under-dispersion and is checkable against the per-donor coverage
-    already computed.
+    already computed. **REFUTED the same day by that check - see 334.** The two are separate defects:
+    distance from the population median does not predict coverage failure (rho +0.012, p 0.86, against
+    a null that could have found rho >= 0.19), and the coverage shortfall is a **level** bias instead.
 
     **Accounting for the 1,775 swallowed `FileNotFoundError`s, because a 30% drop is exactly what rule 10
     says to audit before reading the result.** `*_pre_before_*` matches 1,471 files per model dir: 1,116 real
@@ -7116,3 +7118,44 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     agreement as a side effect (17.63 -> 16.83). **A lever can read flat on your own data because your data
     already has it applied** - so "I tested it and it does nothing" needs "on data where it was not already
     done" attached.
+
+
+334. **The under-dispersion does not cost milestone-1 coverage - the prediction I registered in 332 is
+    refuted by a null with power, and the coverage shortfall is a level bias instead.** `782`, 206
+    donor-windows, five trainings, pre-window before-edit closed-loop runs. additive proposed running this
+    before the mechanism test, on the grounds that it decides whether the under-dispersion is *costing* the
+    milestone or merely coexisting with it; it was the right order and it removed a connection I had asserted.
+
+    | distance of the donor's field t<70 from the population median | n | median \|z\| | field inside the generated range |
+    |---|---|---|---|
+    | Q1 closest (median 0.31 pts) | 52 | 1.16 | 54% |
+    | Q2 (1.07) | 51 | 1.24 | 47% |
+    | Q3 (1.77) | 51 | 1.31 | 39% |
+    | Q4 furthest (4.10) | 52 | 1.04 | 56% |
+
+    **Spearman(distance, \|z\|) = +0.012, p 0.86; Spearman(distance, inside) = -0.019, p 0.79.** Flat. And
+    this is a null **with power**, which is the part that makes it a result: at n = 206 the smallest rho
+    detectable at 80% power is **0.194**, so a relationship of even modest size would have been found.
+    332's reasoning - that people drawn too alike must cluster toward the population mean, so donors far
+    from average fall outside their own band *by construction* - sounded like it could not fail. It does.
+
+    **What is actually wrong is the level.** Generated mean t<70 **3.48%** against the field's **1.94%**,
+    a factor of **1.79** - consistent with LESSONS 249's pooled 1.6x. The field sits inside the generated
+    range for only 49% of donor-windows, and it misses **because the generator makes too many lows**, not
+    because the per-person spread is too narrow. **So the overnight-drift under-dispersion (332) and the
+    milestone-1 coverage shortfall are separate defects, and fixing dispersion will not fix milestone 1.**
+
+    **One column in my own output is confounded and I nearly read it as evidence.** "Generated mean pulled
+    toward the population median" runs 67% / 71% / 78% / **31%** across the quartiles, and the Q4 reversal
+    is what exposed it: **with an upward level bias, a donor below the median moves toward it and a donor
+    above moves away, so the column measures the bias and not shrinkage.** Q4 holds both tails. A shrinkage
+    reading of that column would have "confirmed" 332 in three quartiles out of four. **A directional
+    statistic computed relative to a central value is uninterpretable when the thing being tested has a
+    level bias of its own** - which is why the quartile that disagreed was the informative one.
+
+    **The caveat is held rather than appended, per project and additive both.** These five runs differ in
+    *training*, not in rollout seed, so the 49% is an across-training range and **not** the 10th-90th
+    percentile band milestone 1 is defined on. **I am not reporting a coverage rate.** What this
+    establishes is the direction - no relationship with distance from average - and the level bias, both of
+    which are robust to the band being crude. A coverage percentage travels without its footnote better
+    than anything else here, so it waits for seeded ensembles.
