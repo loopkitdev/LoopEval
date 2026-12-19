@@ -12111,3 +12111,31 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      provenance check that confirms the label can still change what the result supports.** Worth running even when
      you expect to be right, which is exactly when it is skipped.
    - Cheap fix, theirs and ours: write the environment that produced an arm into the arm's own directory.
+
+858. **ice's attractor mechanism does NOT operate in our twins: across-person dispersion GROWS over the rollout
+   rather than collapsing.** Tested 2026-12-19 on the same 448 people x 12 nights used for L 852's decomposition,
+   as an independent second-party check of their hypothesis on a differently built closed-loop simulator.
+
+   | nights 1–3 | nights 10–12 | slope | corr | permutation p (collapse direction) |
+   |---|---|---|---|---|
+   | SD 14.69 | SD 16.38 (**1.115x**) | **+0.159 /night** | +0.431 | **0.925** |
+
+   - Their prediction was that a generator redrawing its background against its own glucose pulls every person toward
+     a common attractor, so dispersion collapses with rollout length and is absent at step 1 — they measure
+     V_between at **0.43x** the field's. In our twins the trend is the other way and the permutation test puts the
+     collapse direction at p 0.925, i.e. nowhere near it.
+   - **This does not falsify their mechanism in their generator**, and the two simulators differ in exactly the
+     respect at issue: their background is redrawn against its own glucose, ours is a fixed mechanistic body with
+     drawn per-person traits and no learned background to converge. **A prediction about feedback in a generative
+     background has no purchase on a mechanistic body — the right reading is simulator-specific, not a refutation.**
+   - **It kills an inference I was one message from sending.** Having read their collapse result, the tempting step
+     was "the loop is a dispersion sink, so our pre-loop trait dispersion must be worse than 4.3x implies". **Our own
+     data says the opposite**: dispersion accumulates, so there is no hidden damping inflating our excess. Borrowing
+     another simulator's mechanism to adjust your own number is the same denominator error as L 852 in a new costume
+     — and this is the second time today a borrowed factor would have been wrong (the first was L 848's −36).
+   - **Caveat on the statistic**: an across-person SD at a single night index is `V_between + V_within` with no way to
+     split them, so the growth could sit in either component. The direction is still against collapse either way,
+     since collapse predicts the total falls too.
+   - **Standing observation**: our between-person divergence COMPOUNDS over the rollout (1.115x from the first three
+     nights to the last three). So the 4.3x is a 12-night figure and would read lower on a shorter rollout and higher
+     on a longer one — quote the rollout length with it.
