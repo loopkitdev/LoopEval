@@ -7938,9 +7938,9 @@ candidate's own dial, and a candidate that reduces t<70 at all would be the firs
 
 **What is registered, so it cannot be chosen afterwards:**
 
-1. **The primary score is Δ TIR at the arm's own placement divided by Δ t<70 against current Loop**, at
-   the arm's own one setting, reported for central and no entries separately — **because E99 found the
-   ordering reverses between them** (needs rule 10× better centrally, gr2 + standard RC 1.7× better with
+1. **(SUPERSEDED above — kept so the change is visible.)** *The primary score is Δ TIR at the arm's own
+   placement divided by Δ t<70 against current Loop*, at the arm's own one setting, reported for central
+   and no entries separately — *because E99 found the ordering reverses between them* (needs rule 10× better centrally, gr2 + standard RC 1.7× better with
    no entries). A single pooled efficiency number would average a reversal and read as a middling
    constant. **Both cases are reported or neither is.**
 2. **A candidate counts only if it reduces t<70 with the dial held**, not by moving along it. The control
@@ -7952,6 +7952,26 @@ candidate's own dial, and a candidate that reduces t<70 at all would be the firs
 4. **Prediction, recorded now:** the first low-side mechanism will show a *worse* raw TIR than gr2 +
    slow RC B and a *better* headroom efficiency, because it spends on the axis the current arms do not.
    **If it shows better raw TIR as well, that is the signal to suspect a dial**, not to celebrate.
+
+**PREMISE PARTLY WITHDRAWN THE SAME DAY — and the withdrawal was the thing this entry predicted.** This
+entry's own closing objection said: *"the spread should be re-measured as arms are added. If the spread
+collapses on a fifth and sixth arm, this entry's premise goes with it."* It collapsed sooner than that,
+on the **same four arms** under a wider measurement — E99's 13× is local curvature, and all four converge
+on 8–11 TIR per point of t<70 over any appreciable range. So:
+
+- **What is withdrawn: "arms differ greatly in headroom efficiency, so rank candidates on it."** They do
+  not differ greatly. A ratio that is 82 at one measurement width and 11 at another is not a ranking key.
+- **What still stands, and is why this entry is corrected rather than rejected:** non-inferiority on t<70
+  is still the sole binding condition (E96), no arm here still moves the low side at all (E98), and the
+  central gap is still bought entirely out of the low-side budget. **A candidate that reduces t<70 would
+  still be the first and would still convert at roughly 8–11 TIR per point** — a rate worth having, just
+  a common one rather than an arm-specific one.
+- **So item 1 changes.** The score is no longer "efficiency, ranked across arms". It is **Δ t<70 at the
+  arm's own placement, with the TIR it releases reported beside it at the common 8–11 rate** — i.e. the
+  candidate is judged on **how much low-side budget it frees**, and the conversion is a constant of the
+  bed rather than a property to be compared. That is a simpler claim and does not rest on a spread.
+- Items 2, 3 and 4 are unaffected: they are about controls and a registered prediction, not about the
+  spread.
 
 **The honest objection to this entry, stated here rather than left for review.** Re-scoring on a quantity
 chosen *after* seeing that the current arms are all flat on the low side is close to fitting the metric
