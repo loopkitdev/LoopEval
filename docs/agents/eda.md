@@ -292,6 +292,13 @@ glucose, not the story of how it was measured. Therefore:
     purpose once before trusting it.** It now also tests titles against the figure
     heading, and flags a wide title only when it actually reaches a neighbouring panel —
     the gap between panels is there to be used.
+    **A resolution check can be unfailable in the same way** (2026-12-18): testing whether a
+    context pair's difference survives by SCALING that difference toward zero reports that it
+    separates at a quarter strength, because scaling shrinks the bootstrap spread in the same
+    proportion — the statistic is invariant and the check cannot return "no". Injecting a fixed
+    offset into one arm is the construction that can fail. I caught it because the answer was
+    implausibly good, which is not a method; the rule stays that a new check has to be made to
+    fail on purpose once.
 
 26. **The artifact publishes `web/`, not `figs/` — and nothing links them.** `make_artifact.py`
     inlines the downsampled copies under `runs/.../web`; if a figure is rebuilt and the
@@ -392,8 +399,23 @@ glucose, not the story of how it was measured. Therefore:
     **Same person, different sensor, 60% difference in the SD of the five-minute step** —
     comparable to the whole between-person spread the study reports for these
     quantities. Roughness ranks G7 > G6 > Libre-via-twiist. Any cohort statistic about
-    velocity, noise, momentum or tail weight is a mix of people and sensors until it is
-    split by family, and our cohort is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
+    velocity, noise, momentum or tail weight is a mix of people and sensors, and our cohort
+    is 38 Libre 3 / 13 G7 / 3 G6 / 8 unlabelled.
+    **But "split it by family" is not available in the core cohort, and this sentence used to
+    say it was** (corrected 2026-12-18, after I offered additive a family split as a cheap
+    substitute for a switcher pull and had to withdraw it). In the core stratum **Dexcom G7 is
+    Omnipod 16 of 16 and Libre 3 is twiist 37 of 38**, with TIR 70.0 against 76.7 and mean
+    glucose 155.1 against 146.9 — so a between-person family contrast moves sensor, pump,
+    dosing strategy and outcome together. It is a therapy comparison wearing a sensor label,
+    and no amount of care inside it recovers an instrument effect. The within-person switchers
+    are the only design here that separates the two, which is why they exist.
+    **The generalization is about the kind of sentence this was, not about sensors** (additive's,
+    2026-12-18): a stale *enabling clause* in a lessons file is more dangerous than a stale result.
+    A result gets re-derived when it matters; a clause saying a thing CAN be done gets acted on.
+    This one said the cohort could be split by family, was true in the 60-donor era, and sent me
+    to offer another role an instrument contrast that does not exist — so sweep the imperatives
+    and the "until you do X" clauses when the cohort changes, not only the magnitudes
+    ([[lesson 23]] applies to what a lesson tells you to do, not just to what it tells you).
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
@@ -1078,6 +1100,15 @@ glucose, not the story of how it was measured. Therefore:
     nothing. Only the quiet one is dangerous. (c) **Another role agreeing is not a second measurement** — the test is
     whether the second party produced a number or assented to one; I argued this against my own supporting evidence
     and it kept a reconciled-control-pool claim out of a credibility report until someone counts the pool again.
+    **The instance that shows why this is the clause worth keeping** (2026-12-18, with review): we each measured
+    resolution floors for the same eight context pairs, both carefully, and **both sets were wrong** — every
+    uncentred floor is biased by the pair's own observed difference, low where the injected offset shares its
+    sign and high where it opposes. Nothing in either measurement looked implausible. The three unfailable
+    checks caught earlier that same day were all caught because an answer was too clean; this one's answers
+    were plausible at every step, and it surfaced only because two people published numbers for the same pairs
+    and they did not match. **Had either of us read the other's table and agreed, every figure in that column
+    would still be wrong** — so the rule's value is not that assent is lazy, it is that **assent cannot detect
+    a defect both parties share**.
 
 60. **An ordinal is not a key, and a join on one can pass every check you think to run**
     (2026-12-17, handoff `2026-12-17-project-predboard-tir-slope.md`). The matched-placebo reference
@@ -1230,3 +1261,169 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     This was the fourth tool comparison in one day available to be read off a quantity that cannot
     compare tools — after the predicted-to-reference spread ratio, the replacement slopes, and
     [[lesson 61]]'s orderings-read-as-locations — and the first caught before publication.
+
+67. **Two runs differing only in a flag write output identical in every column except the one being
+    measured, so the artifacts cannot disclose the difference and a reader working from the files alone
+    cannot detect it** (2026-12-18, wording settled with review). Record the flags a run was invoked with,
+    in the run directory, as a line the outputs carry. **Pool sizes and row counts are the wrong axis**:
+    `summary.txt` recorded both and neither could have shown it. The instance is two `--selftest 3000`
+    directories agreeing on `(alias, day)`, `pre_tir`, `pre_dev` and `n_placebo` row for row, differing
+    only in `match_dist` and the result, pooled by a careful reader as 6,000 rows for a sample of 3,000.
+    **"Cannot", not "does not"** — the reader was not careless, the information was absent from the files,
+    and that is a stronger argument for the rule than any amount of care. This defect is aimed precisely at
+    **the most careful reader**, the one working from the artifacts as instructed rather than asking the
+    author.
+    - **Check the output before the flag line, because the flag's effect is usually recoverable from what
+      it wrote, and that is the better evidence** (review's half, and it is the half that settled this).
+      Whether a run matched on the deviation is answered by `corr(pre_dev, plc_pre_dev)` in its own
+      `placebo_events.csv` — +0.99 under deviation matching against +0.3 to +0.4 under level-only, across
+      nine directories — which closed a provenance question I had published as unsettleable without a
+      re-run. **A flag line records what was asked for; a column records what happened**, and only the
+      second survives a flag that was set and had no effect, or was ignored.
+    - **But the two halves are complementary and the order matters**: `plc_pre_dev` settled this only
+      because the matching writes its own effect into a column. A flag that leaves no trace in any written
+      column is exactly the case the flag line exists for, so recording it is not made redundant by being
+      the weaker evidence.
+    - The pooling half is review's own ([[docs/agents/review.md]] item 11): before pooling two run
+      directories, prove they are two samples and not one sample twice, by a column neither instrument
+      should have touched.
+
+68. **Binning a ratio on one of its own terms manufactures a gradient, and the second version of the
+    mistake hides behind a variable that looks innocent** (2026-12-18, found when additive asked what my
+    bands were cut on, hours after the table had been quoted to two roles and used to design a third's
+    measurement). The entry-to-reconstruction ratio banded on the reconstruction ran 2.084 down to 0.509;
+    banded on the entry it runs **0.347 up to 2.349**. It reverses end to end, because at a log-log
+    correlation of +0.208 conditioning on either term nearly mirrors the other. **What that licenses is
+    narrower than "it is an artifact"**: a real size-dependence plus strong attenuation can also reverse, so
+    the honest statement is that binning on either term can neither establish nor exclude size-dependence
+    (additive's correction to my first restatement — the withdrawal had its own overclaim in it).
+    - **Then the same artifact wearing a cut that is innocent of both measurements.** Hour of day is not a
+      term of the ratio, and the ratio is 0.617 overnight against 0.936 at midday, within person, p < 0.0001,
+      surviving the exclusion of rescues and lows-before. It vanishes holding the entry fixed (−0.011 to
+      −0.015, p 0.05 to 0.83), because the overnight median entry is 20 g against 37 g. **A cut can be
+      innocent of the measurement and still carry the quantity under test**, which is harder to see than
+      conditioning on the quantity directly, and I caught it only by not stopping at the within-person number.
+    - **And which side to condition on is decided by the mechanism, not by symmetry.** Conditioning on the
+      reconstruction gives a large night effect (−0.689 to −0.186); it tests nothing, because inside a fixed
+      reconstruction band the ratio is almost exactly the entry. **Hold the side the mechanism does not act
+      on.** I proposed running both as a bracket, which would have been the artifact a third time.
+    - The safe forms of the same column: a **per-person median** carries none of this, and a contrast on
+      something independent of both terms (an outcome, a case/control flag) is fine. It is the banding that
+      is unsafe, not the quantity — checked across every consumer of `estimate_ratio` rather than assumed.
+    - **A fourth version, in my own hand, inside an hour of writing this lesson.** Testing additive's claim
+      that large meals empty at a rate ceiling, I binned the appearance *rate* on the labelled size — but
+      `size_g` is the integral of the pulse and `dur_h` is its support, so that bins on height × width and
+      reports height. The non-circular axis is the entered grams, which is not derived from the appearance
+      series at all. **Writing the clause did not stop me committing the thing it describes; applying it to
+      my own next measurement did**, which is the only mechanism that worked on any of the five versions of
+      this artifact found on 2026-12-18 — four of them by whoever wrote them, none by a screen.
+    - **A fifth shape, additive's, which this lesson does not cover and a reader will meet**: a check whose
+      *null value is not zero*. A gate on the median **absolute** paired change in a minute-valued statistic
+      passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
+      effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
+      Report the **signed** median with a sign test beside it, never an absolute threshold.
+
+69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
+    effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
+    Testing whether vendor filtering depressed the field's daytime roughness, the G7-minus-Libre-3
+    difference in the day/night rms ratio came out +0.084, +0.080, +0.142, **+0.274** at k = 5, 10,
+    15, 30 min, and only the last cleared zero. I reported that row as filtering confirmed at 30
+    min. **It is backwards**: filtering attenuates high-frequency content, so an instrument effect
+    must be LARGEST at k = 5 and fade with k, and at 30 min the rms is dominated by real
+    excursions rather than sensor roughness. The significant row was the artifactual one and the
+    null rows were the informative ones.
+    - **Write down which cell the mechanism predicts before reading the table**, because the
+      clearing interval attracts the reading on its own — additive's framing, and the reason this
+      is worth a lesson rather than a footnote: the instinct is to treat the one significant
+      result as the finding, and a monotone trend across scales is exactly the shape that says a
+      mechanism acting at one end is not what produced it.
+    - **And state what a null row licenses**: on a base of 1.3 the k = 5 to 15 intervals reach
+      +24% to +30% at their upper ends, so they are consistent with zero AND with an effect
+      larger than the 19% they were meant to bound. "Not materially depressing" was never
+      available from them. A null that cannot exclude the effect under test is not a bound,
+      and reporting its point estimate as reassurance is [[lesson 65]] in a new costume.
+
+
+70. **A correlation with a plausible mechanism attached is still only a correlation, and I circulated the
+    mechanism as a finding** (2026-12-18, with ice and additive). Across 57 field Dexcom G7 donors the rate of
+    large glucose increments correlates with time spent at the CGM clamps at Spearman **+0.673**, and I told
+    ice that a sensor coming off a rail produces a large step by construction. They built on it — their own
+    +0.559 replication and a quantitative account of a cross-sample divergence — before I tested the mechanism
+    itself. **It fails from both directions**: of 1,987 steps at |Δ| ≥ 40, **0.7%** have an endpoint at a rail
+    (3.7% within 20 of one); and of 1,356 rail exits, **5 — 0.4% — produce a step that large**, so exits
+    account for 0.3% of them. A sensor leaves a rail gradually (401 → 395 → 380), so the exit step is
+    ordinary-sized; and 73% of rail-touching steps report exactly 0, because a pinned sensor reports no
+    increment at all. **Time at a rail produces zeros; only entry and exit produce steps, and they are small.**
+    The correlation is real, replicated, and entirely the glycemic-control confound ice measured as a monotone
+    gradient across four TIR bands (≥20 rate 11.30 → 4.23, rail exposure 1.039% → 0.036%).
+    - **The ceiling was never the constraint, which is the part a count would have hidden.** Had every rail
+      exit produced a large step it would have covered 68% of them — so the mechanism was *capable* of
+      explaining the association on volume grounds, and only the event-level test distinguishes "could
+      account for it" from "does". Checking that the numbers are the right size is not checking the mechanism.
+    - **What distinguished the one claim that survived the day was not whose data it was.** ice drew the right
+      self-criticism from having relayed other people's aggregates and computed the good result themselves —
+      but mine was computed on data I own and was wrong. The difference is that their carb-context test had a
+      **prediction an artifact could not make** (a large rise preferring the hour after a carb entry: 25.0%
+      against an own-baseline 11.4%, +0.144 median per-donor lift, 66 of 84 donors, p 6.5e-12). Ownership is
+      not the discriminator; a prediction the rival explanation cannot share is. Note they bound it correctly
+      as a **floor on the meal-driven fraction**, since absence of a carb entry is weak evidence of absence of
+      a meal.
+    - **And the negatives are what the population is now known by, which is worth more than the retraction.**
+      Not rails (0.7%, 0.4%), not transient spikes — **the next step reverses sign in 5.2%**, median
+      next/this ratio **+0.51**, so 94.8% are sustained — and none of compression, clamp, alternating or
+      post-gap fires on them at all (0.0000 on all four against baselines of 0.0006–0.0066). 60.3% are rises,
+      from a median glucose of 194. **The weight of the evidence is real excursions**, which inverts the
+      premise I had accepted from additive — that real glucose cannot move 40 mg/dL in five minutes, so a
+      field tail must be artifact. Their twins' tail is 94% body, measured; mine is of unknown composition,
+      and the honest sentence names the asymmetry rather than resolving it.
+    - **One magnitude to carry: 0.158% of increments hold 22.5% of the field's excess kurtosis** (3.208 →
+      2.487 when every run is split at each |Δ| ≥ 40; increment SD moves only 7.684 → 7.593, `sigma_meas`
+      +3.7%). So a kurtosis comparison between two streams is a comparison of a few hundred events per side,
+      not of a distributional shape — the same conditioning as a threshold statistic, carried implicitly.
+      Say what the events in each tail are, or do not quote the ratio.
+
+71. **There is no sourced physiological ceiling on how fast glucose moves, and the figure everyone reaches
+    for is a trend-arrow display boundary** (2026-12-18, searched when additive's premise became a threshold
+    in ice's labeller). The recalled rule is "3–4 mg/dL/min", i.e. 15–20 mg/dL per 5-minute step. What the
+    literature actually offers:
+    - **Trend arrows are the origin**: the Dexcom two-arrow rise corresponds to under 3 mg/dL/min and the
+      Libre down-arrow to over 2, both computed from the previous 15 minutes. Display categories.
+    - **The FDA iCGM criteria are accuracy bands, not limits** — no more than 1% of readings may indicate a
+      rise above +1 mg/dL/min when the reference is falling faster than −2, and the reverse ([21 CFR
+      862.1355](https://www.law.cornell.edu/cfr/text/21/862.1355)). They constrain the instrument, not the body.
+    - **Vendor alert ranges run above the supposed ceiling**: the Eversense 365 offers a rate-of-change alert
+      anywhere from **1.5 to 5.0 mg/dL/min**. Nobody ships an alert for a rate that cannot occur.
+    - No clinical source for a physiological maximum turned up at all. additive withdrew the premise as
+      unsourced once asked for one.
+
+    **The data settles it more cheaply than the literature does.** A step of 20 mg/dL per 5 min is 4 mg/dL/min —
+    exactly the two-arrow boundary — and ice measures **4.08 such steps per person-day at the median** (p10 1.13,
+    p90 8.38), with my own field Dexcom G7 at **8.081 steps ≥20 per person-day** (p10 3.942). An event occurring
+    four to eight times a day in essentially every donor of two independent samples is not an impossibility.
+    **So a bound anywhere near 15–20 mg/dL per 5 min cannot be asserted, and anything built on one is excluding
+    ordinary data.** Whether some higher figure is a real kinetic ceiling is open; this says only that the
+    familiar one is a convention.
+    - **The shape to recognise, which is [[lesson 33]]'s stale enabling clause in a new place**: a number with
+      no source travelled through three roles in an afternoon and arrived as a threshold in a component, because
+      it sounds like physiology and nobody is expected to cite a physical constant. **Ask for the source of a
+      bound the first time it is used as one** — the tell is that it is quoted without a citation by people who
+      would cite anything else.
+    - **But "excluding ordinary data" depends on where the cut is set, and the cost is superlinear in that,
+      which is the part a single number hides.** ice's labeller drops steps above **8** mg/dL/min (40 per
+      5-min step), not 4, and their A/B readmitting them over 60 donors moved total labelled appearance by a
+      ratio of **1.0034** and p90 meal size by 1.0004 — 58 of 60 donors moved, so the comparator was live.
+      It costs almost nothing because at 8 mg/dL/min there are only **0.121 steps per day**, a median 14 per
+      donor over 129 days. At 4 mg/dL/min it is **4.08 per day in their sample and 8.081 in mine**, a 30–60×
+      count increase for a factor of two in the threshold — and in my field G7 **92% of steps ≥40 have another
+      step ≥20 within ±15 minutes** (only 8% isolated; 77% occur above 140 mg/dL, 58% above 180, median
+      glucose 195), so removals near that level land clustered inside the same excursions and **fragment runs
+      rather than thinning them**. So a 0.34% result reads as "the threshold sits in a flat region" and it does
+      not: **state the cost and the step-rate steepness together**, or the next reader moves the threshold in
+      on the strength of the small number.
+    - What my own tail is remains unresolved and this does not resolve it ([[lesson 70]]): it removes the
+      argument that those events *must* be artifact, which is not the same as showing they are real.
+    - **And the companion failure, which is [[lesson 70]]'s in a second hand**: ice predicted that A/B's result
+      from a figure measured at the *other* threshold an hour earlier, and sent the prediction as a finding.
+      The A/B cost four minutes. Between us that is twice in one hour that a consequence of a correlation or a
+      neighbouring measurement was circulated before the cheap direct test — the measurement being late is not
+      the defect; **sending its predicted result is.**

@@ -156,3 +156,118 @@ somebody ate, and so cannot be checked against one.
 additive's forward simulator, where the grams fed are written down, separates readings 2 and 3: it
 measures the reconstruction's error against a truth with no composition in it, so whatever error
 remains is the method's. ice has agreed to raise it as a card across the three roles.
+
+## Addendum: phase merging is not what produces the size gradient
+
+The labeller folds a later absorption phase into its host meal, which recovers part of a large meal's tail
+and so is size-dependent in the opposite direction from the gradient above (ice, 2026-12-18). That makes it
+a candidate for producing or masking the 2.084 → 0.509 band gradient, and it is testable on the field data
+without the synthetic run, because **`phases` says whether merging operated at all**: 138,529 of the
+158,302 announced meals are single-phase, where there is nothing to merge.
+
+| band (g-eq) | all meals | single-phase only | merged only |
+|---|---|---|---|
+| 0 – 15 | 2.084 | 2.084 | — |
+| 15 – 30 | 1.336 | 1.341 | 1.011 |
+| 30 – 50 | 0.837 | 0.849 | 0.771 |
+| 50 – 80 | 0.629 | 0.641 | 0.595 |
+| 80+ | 0.509 | 0.534 | 0.459 |
+| log-log slope of entry on reconstruction | +0.278 | **+0.286** | +0.405 |
+
+**The gradient is intact where merging cannot operate** — 2.084 down to 0.534, slope **+0.286** on 138,529
+meals and 468 donors. **That retires merging as the gradient's cause**: a mechanism absent from a stratum
+cannot produce an effect present in it.
+
+**It does not show that merging fails to mask a steeper gradient, and an earlier version of this paragraph
+said it did** (ice, who read the claim rather than the table). Masking would mean the true gradient is
+steeper and merging flattens it, which could only appear as a **shallower** merged stratum; the merged slope
+is +0.405, steeper, on a sample with no meals in the smallest band at all and 530 in the next. Calling that
+slope non-comparable, as the column note below does, also makes it unable to show that masking is absent.
+**Masking is untestable on this cut**, because the only stratum that could exhibit it cannot be compared to
+anything.
+
+**And the side-by-side columns carry less than their placement suggests.** Single-phase meals are 87.5 % of
+the sample, and the agreement is tightest exactly where it is arithmetic: the 0–15 band is **100 %**
+single-phase, 15–30 is 99 %, and the two columns only have room to differ at the top, where single-phase
+falls to 73.5 % and 68.3 %. So "all against single-phase" is not a two-sample check that could have
+disagreed much ([[AGENTS.md]] rule 3), and the load-bearing number is the single-phase slope standing on its
+own, which is what the argument needs.
+
+**What this does not rule out is the rest of the exclusion.** Merging is only the *recovery* term. The
+floor subtraction and the tail that never re-crosses the floor are present in single-phase meals exactly as
+they are in merged ones, so they remain live candidates and still need the per-parcel appearance from
+TIDEPOOL-346 to size. What has gone is the possibility that a flat synthetic result would be two
+size-dependent effects cancelling: on the field data, the recovery term is not moving this gradient.
+
+## Correction: the band gradient is mostly regression to the mean, and must not be used as the target
+
+**The 2.084 → 0.509 band table above is largely an artifact of binning on the quantity in the ratio's
+denominator**, found 2026-12-18 while agreeing definitions with additive, who was about to design a
+decomposition to explain it. The ratio is entry ÷ reconstruction and the bands are cut on reconstruction, so
+within the lowest band the denominator is small partly because of its own measurement error, and the ratio is
+high by construction. The diagnostic is to bin on the other side:
+
+| band (g-eq) | ratio, binned on reconstruction | ratio, binned on entry |
+|---|---|---|
+| 0 – 15 | 2.084 | **0.347** |
+| 15 – 30 | 1.336 | 0.725 |
+| 30 – 50 | 0.837 | 1.100 |
+| 50 – 80 | 0.629 | 1.537 |
+| 80+ | 0.509 | **2.349** |
+
+**The gradient reverses end to end.** That is the signature of regression toward the mean in whichever
+variable the bands are cut on, and with a log-log correlation of only **+0.208** the two quantities are weakly
+enough related that conditioning on either produces a near-complete mirror of the other.
+
+**What that licenses is narrower than "there is no size-dependence"** (additive's correction to a stronger
+sentence I first published here). A real size-dependent bias *combined with* strong regression toward the mean
+can also reverse, because attenuation does not merely shrink a relationship. So the defensible statement is
+that **binning on either variable is uninformative about size-dependence in either direction — it can neither
+establish it nor exclude it.** A reader's next inference would be "no size-dependence in the field", and that
+is not established either.
+
+**What survives, and it is what the handoff's conclusion already rested on:** the log-log correlation
++0.208, the forward slope +0.278 against the inverse of the reverse slope +6.410 — a bracket that contains
+any true slope and is wide because both sides are noisy — and the reading that entry and reconstruction are
+not two measurements of one quantity. None of those involve binning. The announced-meal cut's conclusion is
+unchanged.
+
+**What does not survive is the band table as a description of how the labeller's error varies with meal
+size**, and therefore as a target for TIDEPOOL-346's decomposition. The addendum above is also affected:
+the single-phase stratum still retires phase merging as a cause, because that comparison holds the binning
+fixed on both sides, but what it retires merging as a cause *of* is a gradient that is mostly this artifact.
+**Any synthetic measurement of the labeller's size-dependence must bin on the known fed grams**, which is
+measured independently of the labeller and carries none of this — additive's axis, and it is the right one.
+Binning on labelled size while measuring error against truth conditions on the quantity under test. **Fed
+grams are the right axis and not the comparand** (ice's correction to a compressed sentence of mine): grams
+reach a labelled size only through `ISF_tdd / (500/TDD)`, so comparing a labelled size *to* fed grams puts
+back the conversion that this leg exists to avoid. Axis fed grams, comparand appearance, both sides in mg/dL.
+
+**A time-of-day effect that is also composition, checked because it would have been the field's proxy for
+non-meal ICE inside the labelled size.** Binned on hour — independent of both measurements, so not subject to
+the above — the ratio runs 0.665 overnight against 0.985 in the evening, and within person on donors with
+meals in both blocks it is **0.617 against 0.936** (paired difference −0.291, p < 0.0001), surviving the
+exclusion of rescues and of meals with a low beforehand (0.619 against 0.933). **It does not survive holding
+the entry fixed.** Inside entry bands of 10–20, 20–30, 30–45 and 45–70 g the night-against-day paired
+differences are −0.011, −0.014, −0.015 and −0.011, with p from 0.05 to 0.83 — nothing. The overnight median
+entry is 20 g against 37 g in the middle of the day, so the whole apparent hour effect is the entry
+distribution moving, which is the same artifact as the band table in a second costume. **There is no
+measurable time-of-day signal in this ratio**, and the field therefore offers no proxy for the non-meal ICE
+term; it has to come from additive's arms, where endogenous appearance is known minute by minute.
+
+**How tight that null is, and why only one of the two conditionings can test it.** Conditioning on the
+*reconstruction* instead gives a large night effect — paired differences −0.689, −0.447, −0.302 and −0.186
+across the same four bands, every interval clear of zero — and it would be a mistake to read the two as
+bracketing anything. Inside a fixed reconstruction band the ratio is almost exactly the entry, so that arm
+mostly reproduces the known overnight entry distribution (median 20 g against 37 g). Inside a fixed entry
+band it is almost exactly one over the reconstruction, which is the quantity the mechanism acts on. **So the
+conditioning has to be on the side the mechanism does not touch**: non-meal ICE inflates the labelled size,
+so hold the entry and ask whether the labelled size moved. Conditioning on the reconstruction conditions on
+the variable under test, which is the band artifact yet again, and an earlier draft of this paragraph
+proposed running both as a bracket.
+
+The null is therefore real but **looser than its p-values suggest**, for additive's reason: entry correlates
+with reconstruction at only +0.208, so true meal size varies widely inside an entry band and the test sees
+the term through a weak proxy. It bounds the field footprint of non-meal ICE to something that does not show
+through entry bands; it does not bound it tightly, and the per-band intervals ([−0.035, +0.005] at 10–20 g
+widening to [−0.116, +0.113] at 45–70 g) are the honest statement of how loose.

@@ -116,6 +116,19 @@ func evalCarbEntryCodable() throws {
 /// Loads live_capture_input.json → calls generatePrediction() → compares to
 /// live_capture_predicted_glucose.json.  Values must match within 0.025 mg/dL
 /// (same tolerance used internally in LoopAlgorithmTests).
+///
+/// The fixture was captured on 2023-06-23 from **deployed Loop main**, i.e. an
+/// algorithm class 1 recording (see `docs/loop-algo-classes.md`), so the call
+/// below asks for class-1 emulation explicitly: `useLegacyRCDecay: true`, the
+/// step-by-step retrospective-correction decay Loop main ran before
+/// LoopAlgorithm #33 replaced it with a continuous `decayEffect`.  Taking the
+/// package default (continuous decay) instead leaves a difference that ramps in
+/// over the RC decay window and then holds flat at 0.119 mg/dL — small, but
+/// five times the tolerance, and it was failing this test on 73 of its 78
+/// points from 6b06cf9c (2026-08-10, the commit that added the flag) until
+/// 2026-12-19.  `liveCaptureFixtureIsAClassOneCapture` below is the control
+/// that keeps this honest: if the flag ever stops reaching the decay, this test
+/// would go on passing with the flag doing nothing, and only the control fails.
 @Test("Live capture fixture round-trip")
 func liveCaptureRoundTrip() async throws {
     let decoder = JSONDecoder()
@@ -138,7 +151,8 @@ func liveCaptureRoundTrip() async throws {
         basal:         input.basal,
         sensitivity:   input.sensitivity,
         carbRatio:     input.carbRatio,
-        useIntegralRetrospectiveCorrection: input.useIntegralRetrospectiveCorrection
+        useIntegralRetrospectiveCorrection: input.useIntegralRetrospectiveCorrection,
+        useLegacyRCDecay: true
     )
 
     // 3. Load expected output
@@ -158,4 +172,55 @@ func liveCaptureRoundTrip() async throws {
         #expect(abs(calcMgdL - expMgdL) <= accuracy,
                 "Glucose mismatch at index \(idx): \(calcMgdL) vs \(expMgdL) (diff \(abs(calcMgdL - expMgdL)))")
     }
+}
+
+/// Control for `liveCaptureRoundTrip`: the same fixture run with the package
+/// default (post-#33 continuous RC decay) must **not** reproduce the capture.
+///
+/// Without this, a `useLegacyRCDecay` that silently stopped reaching the decay
+/// — a renamed parameter swallowed by a default argument, a wrapper that drops
+/// it — would leave the round-trip passing while emulating nothing, which is
+/// the failure the round-trip exists to catch.  Asserting the two agree says
+/// only that something ran; asserting the flag changes the answer, and by how
+/// much, says the flag is the thing being tested.
+@Test("Live capture fixture is a class-1 capture: the package default differs")
+func liveCaptureFixtureIsAClassOneCapture() async throws {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+
+    let inputURL = try fixtureURL("live_capture_input")
+    let input    = try decoder.decode(
+        LoopPredictionInput<FixtureCarbEntry, FixtureGlucoseSample, FixtureInsulinDose>.self,
+        from: Data(contentsOf: inputURL)
+    )
+    let expectedURL = try fixtureURL("live_capture_predicted_glucose")
+    let expected    = try decoder.decode([PredictedGlucoseValue].self, from: Data(contentsOf: expectedURL))
+
+    let predictionStart = input.glucoseHistory.last?.startDate ?? Date()
+    // Note the absent useLegacyRCDecay: this is the class-2 package default.
+    let prediction = LoopAlgorithm.generatePrediction(
+        start:         predictionStart,
+        glucoseHistory: input.glucoseHistory,
+        doses:         input.doses,
+        carbEntries:   input.carbEntries,
+        basal:         input.basal,
+        sensitivity:   input.sensitivity,
+        carbRatio:     input.carbRatio,
+        useIntegralRetrospectiveCorrection: input.useIntegralRetrospectiveCorrection
+    )
+
+    let accuracy = 1.0 / 40.0
+    let worst = zip(prediction.glucose, expected).map { calc, exp in
+        abs(calc.quantity.doubleValue(for: .milligramsPerDeciliter)
+            - exp.quantity.doubleValue(for: .milligramsPerDeciliter))
+    }.max() ?? 0
+
+    #expect(worst > accuracy,
+            "Continuous-decay prediction matches a Loop-main capture to \(worst) mg/dL. Either useLegacyRCDecay no longer changes anything, or the decay difference has gone away upstream — check which before relaxing this.")
+    // The size is the signature of this one difference, not a tolerance: it has
+    // been 0.119 mg/dL since the flag was added. A different size means a second
+    // divergence has joined it, and the round-trip above would then be matching
+    // the capture for more than one reason.
+    #expect(abs(worst - 0.119) < 0.01,
+            "Decay difference is \(worst) mg/dL, not the expected 0.119 — something else diverged too.")
 }

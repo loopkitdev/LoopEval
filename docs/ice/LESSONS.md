@@ -6273,3 +6273,287 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     plant and what the arm was registered for. The generated night also still carries about 6 mg/dL/h of meal tail
     whose field equivalent is unobservable, so this is "ICE on glucose overnight" and both sides share that
     structure.
+
+318. **`size_mgdl` for the labeller calibration, and the two defects that an identity assertion caught before any
+    consumer ran (2026-12-18).** TIDEPOOL-346 compares the labelled meal size against a known appearance, so
+    `meals.label` now emits `size_mgdl` - the same sum before the `geq = ISF_tdd / (500/TDD)` conversion - beside
+    `size_g` (`loopkitdev/LoopEval@56e24c2c`). Two things were wrong on the way, both invisible in the output and
+    neither reachable by reading the diff:
+
+    - **The phase merge folds `size_g` and nothing else.** `meals.py:172` adds a later absorption phase's size into
+      its host and drops the phase's row, so `size_g` is a sum across merged phases. Emitting `size_mgdl` unfolded
+      made it the host's run alone, and a conversion-free comparison would have measured **a different meal
+      definition than every existing result uses**, silently. The one-line check: assert `size_mgdl / geq == size_g`
+      - it read **31 to 119 instead of 0**, and after folding both it is exactly 0 on single-phase meals and 1e-14
+      on merged ones. It was in the control only because the agreed wording said "conversion-free on both sides",
+      and it is the line of the script I cared least about.
+    - **`onset`..`end` is NOT the support of the sum.** On a merge, `end` becomes the max of the two runs' ends, so
+      the window can span a below-floor gap contributing nothing. Now emitted as `run_starts` / `run_ends`, one
+      element until a fold. Measured on 8 donors / 6,827 meals: 3-10% of meals merged, **10-48% of those gapped**,
+      gap median 35-57 min and max 110, holding 0.6-7.8% of labelled appearance - and **their median size is about
+      twice the rest (43-71 g against 22-33 g)**, so substituting the window for the runs over-counts large meals
+      specifically. I had asserted the gap to eda in the wrong magnitude before measuring it.
+
+    **The floor is not a small positive offset** (`loopkitdev/LoopEval@c21dd07a`, `floor_mgdl` = the floor integrated
+    over the meal's own support, since the floor is a rolling quantile and varies inside one meal, so floor x support
+    and a per-donor value are both wrong). Median `floor_mgdl` 18.7-101.6 mg/dL against a median `size_mgdl` of
+    61-98: **0.19 to 1.10 times the labelled size, a 5.8x spread across eight donors**, and **negative on 0.8% to 29%
+    of meals per donor**, where the labelled size exceeds the integral of smoothed ICE rather than falling short.
+    Netting a uniformly positive floor pushes those the wrong way. A pooled residual is governed by whoever has the
+    deepest floor, so the residual is per person.
+
+    Control for all three: the old labeller and the new one on the same donors, **every one of the 20 shared columns
+    bitwise identical**, with a positive control nudging one `size_g` by 1e-6 to confirm the comparator can fail; the
+    run boundaries checked through a parquet round-trip rather than from the code (`len(run_starts) == phases` on
+    every row, support equals the window span on every single-phase meal and is strictly shorter exactly on the
+    gapped ones).
+
+319. **A gate on the ABSOLUTE median licenses exactly the bins that carry no treatment (2026-12-18).** I registered,
+    before additive's arms existed, that I would not form an error-per-minute ratio in a size bin whose
+    **median |delta time-to-50%|** was under 5 minutes - the guard against dividing by something small, which is
+    LESSONS 287's shape. The pilot (112 people, 8,691 paired meals, `meal_k` 1.5 / 2.0 / 3.0) shows the gate is
+    backwards: median |delta| runs **5-13 min in the 100-179 g bins where the signed median is 0.0 and the share of
+    pairs getting faster is 36-48%, at or below chance**. `|delta|` of a minute-valued paired difference is bounded
+    below by its own dispersion, so it is comfortably positive when the effect is exactly zero. **A gate that cannot
+    return "no effect" admits the untreated bins and excludes nothing.** Amended to the **signed median with the
+    share-faster beside it**, keeping the 5-minute number.
+
+    **The amendment was made after seeing the numbers, which is what pre-registration exists to prevent**, so what
+    makes it admissible is recorded with it: it is strictly tighter (every bin it excludes, the original admitted,
+    and it admits nothing new); its justification is a property of the statistic that was true before the pilot ran;
+    and it costs me the bins I had asked for four draws to populate. An amendment that fails any of those three is
+    not one. Both wordings belong in the write-up, not only the surviving rule.
+
+    **And the exclusion it produces is not a second check.** additive's scope limit - above ~100 g the three arms are
+    not three conditions, so a flat result there is no treatment rather than no effect - excludes the same bins, but
+    both are read off **the same flat signed median on the same pilot**. Presenting them as agreeing checks is rule 3
+    on our own work: one exclusion with two consequences, no power and no treatment.
+
+320. **A corollary launders its premise (2026-12-18).** additive measured that `meal_k` does not move meals above
+    100 g **in their stomach model**, and wrote one clause extending it to real stomachs: "large meals empty at a
+    ceiling-governed rate in the field too". I restated it in my own words and drew a further corollary - "so the
+    size error is what to chase at the large end" - which inherits the whole assumption while reading as a conclusion
+    about **the labeller**. Neither clause was measured. eda's field check (158,302 announced meals, appearance rate
+    binned on **entered grams**, an axis not derived from the appearance series) has the rate **rising about a third**
+    over that range, +5.9 g-eq/h within person from 20-40 against 80-120 g (366 donors, p 6e-53).
+
+    **That is not the opposite finding either, and the reason is the useful part: the known bias runs toward it.** The
+    duration there is still the labeller's floor-truncated support, so a slow flat large meal has its tail cut and its
+    rate inflated - exactly the large slow meals the comparison turns on. So eda's rises are an **upper bound on any
+    real rise**, not a measurement of one, on a weak axis (r +0.208). The state is **unknown in the field**, and
+    neither of the two available clauses may be written as settled. The signal I actually had was noticing that the
+    replacement claim was the one I would have found more interesting.
+
+    The mechanism was worth naming *because* it is ours - the energy ceiling is a parameter with its own knob - and
+    naming it is what made it feel established. It is testable on additive's own arms as an **interaction**, not a
+    main effect: (raised ceiling: 2.0 - 1.0) minus (normal: 2.0 - 1.0) in signed median delta-t50 over the 100 g+
+    bins, which needs all four cells of the 2x2 and is not computable from three. A positive result earns only "in
+    this model, the energy ceiling is what holds large meals flat" - a fact about the construction, which is what
+    matters here because the construction is what the arms hand the labeller.
+
+    **AMENDED the same day, and the amendment is to my own wording, not additive's.** They ran the 2x2
+    (`meal_k` 1.0/2.0 x ceiling default/raised to 100, 112 people, 8,691 paired meals, plan identity 112 of 112 and
+    knob arrival 112 of 112 in both contrasts). The registered difference of differences came out at
+    **-15 to -24 min across every bin above 100 g**: with the ceiling at its default the knob does nothing there,
+    with it removed the same knob moves t50 by about -16 min. So the ceiling is the governor **in that model**, as
+    registered.
+
+    **But the guard I asked for - that the never-ceiling-bound small bins show an unchanged knob response - failed,
+    and the failure is the better result.** The absorbed share of the knob rises monotonically: **14% at 0-19 g, 43%
+    at 20-39, 53% at 40-59, 68% at 60-79, 94% at 80-99**, total above 100. The ceiling binds from about **20 g** up
+    and 100 g is only where cancellation completes, so **"ceiling-bound above 100 g" was a threshold reading of a
+    gradient** - my phrasing, and wrong. The levels say it more cleanly than the contrast does: with the ceiling
+    raised, t50 is **flat across every size** (35 min at `meal_k` 1.0, 24 at 2.0) against the default arm's 31 min at
+    0-19 g rising to 141 at 100-119 and 235-284 at the top. **The entire size-dependence of emptying time in that
+    model is the energy ceiling**, and without it the knob is a uniform time-rescaling. A statement about levels,
+    falsifiable by one non-flat bin, which is why it should lead.
+
+    **Two consequences for this role.** The raised-ceiling arm is an **identification arm, not a calibration arm** -
+    a gut that empties 200 g as fast as 20 g is not a body, and `size_mgdl` measured against its appearance is
+    measured against a stomach nobody has. And the absorption-sensitivity measurement is **thinner than registered**:
+    the amended signed-median gate admits 0-19 through 60-79 g at `meal_k` 2.0 and excludes 80 g up, so the
+    sensitivity is measurable over **four bins**, over a span where the knob's own achieved effect is size-dependent
+    (-14 to -5.5 min) - enough to ask whether it is one number, not enough to extrapolate above 80 g.
+
+321. **Don't model a quantity you can compute (2026-12-18).** eda proposed regressing my labeller's local floor on
+    per-person increment SD and excess kurtosis across the field cohort, then evaluating it at additive's arms'
+    values (0.80x and 2.01x the field's) to predict whether `size_mgdl` is under- or over-stated there - because a
+    25th percentile of smoothed ICE responds to a narrower bulk and to heavier tails in opposite directions. They
+    declined to re-implement the floor themselves, correctly, since a second implementation is a second definition
+    (their Hurst exponent fitted over two lag ranges in two files, each value individually correct).
+
+    They then found three defects in their own design before I spent anything: a pooled slope carries sensor-family
+    structure that a G7-matched offset does not (field G7 increment SD 7.67 against Libre 5.21, a 47% gap); the
+    arms' **kurtosis sits 48% above the field G7 p90** (4.90 against a p10-p90 of 1.72-3.30), so the fit would be
+    evaluated where it has no data; and within G7 the two predictors are anticorrelated at **-0.805** (VIF 2.85),
+    so at n 50 their coefficients cannot be separated - which was the question.
+
+    **All three disappear because the floor does not need predicting. The calibration job computes ICE on additive's
+    arms and runs the labeller over it, so `floor_mgdl` comes out per meal, on one definition, from one
+    implementation.** The bias is then read by subtraction against the field donors' values. More than that, the
+    framing was wrong end-on: whether `size_mgdl` is under- or over-stated **is the measurement** (`size_mgdl`
+    against `app_runs`, with `floor_mgdl` as an accounted term beside it), not a correction to apply before it.
+
+    **What survives is a limit on generalization, not a correction.** Their stream is ~20% smoother in ordinary
+    increments and carries twice the excess tail, on a statistic the field never reaches - so the labeller error
+    measured on those arms is measured on a stream that is not the field's. Beside the result, stated; and their
+    floor/size range does not transfer either, since those bodies have no sensor noise and no dose-model error.
+    eda's own caveat rides along: the comparison is G7-against-G7, which is sensor-matched only as far as roughness
+    is sensor-dominated, and family is pump-confounded (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87).
+
+322. **The meal labeller has always excluded steps above 8 mg/dL/min, and the cost is 0.34% of
+    labelled appearance.** `extract.py:51` sets `JUMP = 8.0` mg/dL/min (40 mg/dL per 5-min step),
+    line 212 flags it, line 283 puts `jump` in `EXCLUDE` (every flag but `post_gap`), and
+    `stats.grid5:34` keeps `clean` rows only — so the step is **dropped from the grid the labeller
+    runs on**, not merely flagged, and this overlay said the opposite until now. The A/B, 60 cleaned
+    G7 donors re-labelled with `jump` readmitted (the flag is stored per row, so no re-extraction):
+    labelled meals ×1.0015, **total labelled appearance ×1.0034**, median meal size ×1.0008,
+    **p90 meal size ×1.0004**, 58 of 60 donors moved so the comparator was live. It removes 0.121
+    steps/day, 0.0449% of on-cadence steps, a median 14 steps per 129-day record. The removed steps
+    are ~2× enriched for a carb entry in the preceding 60 min (22.5% against an 11.4% own-baseline),
+    so the exclusion does delete real meal-driven rises — just very few of them. **Disclosed, not
+    changed:** the justification is a display convention (eda traced every "3–4 mg/dL/min" figure to
+    trend-arrow bands, iCGM accuracy criteria that bound agreement rather than rate, and a vendor
+    shipping a 5.0 mg/dL/min alert; no clinical source for a kinetic ceiling), so state it as a
+    chosen cap with this table beside it, never as removing the physiologically impossible.
+    The check that would have caught it: `grep -n "df\[df.clean\]" stats.py` beside
+    `grep -n "^EXCLUDE" extract.py` — one line each, and they answer what the labeller never sees.
+    **0.34% does not mean the threshold sits in a flat region — the cost is superlinear in how far
+    it comes in, and the natural reading of the A/B is wrong.** eda placed the removed events: on
+    field G7, 1,709 interior ≥40 steps sit at a median glucose of 195 with 77% above 140 and 58%
+    above 180, 45% already risen ≥30 over the preceding hour, and **92% have another ≥20 step within
+    ±15 min — only 8% are isolated**. So each removal punches a hole *inside* an above-floor run
+    rather than clipping its edge, which is the truncation mechanism 323 predicted; it does not bite
+    here only because there are 14 of them per record. Bring the threshold to 4 mg/dL/min and the
+    count rises 30–60× (0.121 → 4.08 steps/day here, 8.08 in eda's sample) while the clustering means
+    the removals **fragment runs rather than thinning them**, so the 31.5%-of-appearance figure at
+    that threshold understates the damage — it counts meals touched, not runs split. Placement and
+    count are both needed: count alone would not license the cut at a larger count, and placement
+    alone predicted a truncation that did not happen.
+
+323. **A threshold's cost is not interpolable from a threshold twice as close in, and I predicted
+    one from the other.** I measured that 24.2% of labelled field meals, carrying **31.5%** of
+    labelled appearance, contain a step above **20** mg/dL per 5 min, and reasoned from it that the
+    live cut at **40** would truncate the large meals — p90 meal size moved **0.04%**. The step-rate
+    distribution falls off so steeply across that factor of two that the choice is nearly
+    all-or-nothing, not a knob. Two numbers of mine, measured an hour apart, and the second's
+    consequence inferred from the first instead of run: **the A/B cost four minutes and I ran it
+    last**, after a provenance search, a carb-context test and three messages to two roles arguing
+    from the inferred version. Corollary to 321 from the other side — don't model a quantity you can
+    compute, and don't *argue* one either. Where a one-line A/B exists, it comes before the argument,
+    not after it.
+
+324. **An identity check between two versions of a consumer cannot see an exclusion both inherit.**
+    LESSONS 318's control — 20 columns bitwise identical old-against-new labeller, with a positive
+    control proving the comparator could fail — was sound for what it tested and silent on what the
+    grid had already removed before either version saw it. A same-input diff answers "did I change
+    behavior", never "what is the input missing". The complement is the A/B against a *restored*
+    input (322), which is a different experiment and the one that answers an exclusion.
+
+325. **TIDEPOOL-346 level 1: the meal labeller recovers a third of gross appearance, and the
+    shortfall is the ISF term ICE is *defined* at — about half of it unavoidable, the rest the bed.**
+    Run on additive's all-on arms with the dose record rebuilt from `truth.pkl` (326), 12–16 people,
+    277 labelled meals against 80 true events each. Rewritten 2026-12-18 from four amendments into
+    the current position; what was published and retracted along the way is listed at the end,
+    because three of the four retracted claims were mine and two reached other roles.
+
+    | quantity | median | p10 | p90 |
+    |---|---|---|---|
+    | closing identity, `max abs(app_runs + app_gap + app_outside − total)` | **0.000000 mg/dL** | | |
+    | `app_runs` share of true carb appearance | 0.766 | 0.719 | 0.809 |
+    | `app_outside` — inside no labelled window at all | 0.234 | 0.191 | 0.281 |
+    | **`size_mgdl` ÷ carb appearance in the support** | **0.343** | 0.237 | 0.426 |
+    | **whole-record `sum(ICE)` ÷ gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
+    | `isf_needed` ÷ `isf_pop` | **3.11** | 2.61 | 3.54 |
+    | `ISF_pop × absorbed` ÷ gross | 0.322 | 0.282 | 0.383 |
+
+    **What the labeller gets right:** the partition closes exactly, and **every true event is caught**
+    — 0 of 82 gids per person with no labelled meal over them, 1 of 44 labelled meals with no
+    appearance under it. The sizing shortfall is not a detection failure.
+
+    **Where the shortfall is.** `ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
+    so the ISF term accounts for all of it and nothing else is left to find. Over a long window
+    ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed` while gross inflow equals insulin-mediated disposal at
+    the **mass-balance coefficient** (mg/dL of inflow offset per unit delivered) — a different
+    quantity from the **clinical ISF** eda's rule fits (acute BG drop per unit), and systematically
+    larger, because the acute drop is measured over hours against ongoing EGP and appearance that
+    partly refill what the unit removed.
+
+    **So ICE as defined measures roughly half of gross appearance, everywhere, by construction** —
+    for any body obeying mass balance, real donors included. Over 729 assumption combinations
+    (60–80 kg, EGP 2.0–2.8 mg/kg/min, 120–200 g/day, TDD 35–55 U, VG 1.5–1.7 dL/kg, bioavailability
+    0.8–1.0) the definitional ratio is **1.85, p10 1.52, p90 2.24**, at or above 1.5 in 91%. With the
+    arms' own parameters (67.2 kg, VG 1.672 dL/kg, TDD 37.9, 206 g/day — weight and volume since
+    confirmed by additive across 112 people) it is **2.02–2.23**. Sharing the population rule is what
+    makes the field *inherit* this, not escape it: it bears on every absolute ICE quantity in this
+    role, not only on meal sizes. The ratio is not a lever — `isf_from_tdd` **is** the definition ICE
+    is stated at, and substituting a body's own sensitivity would make ICE a different quantity from
+    the one every field result uses.
+
+    **What is left for the bed is inside the uncertainty of that factor.** `3.11 / 1.42 = 2.19` and
+    additive's `2.95 / 1.42 = 2.08` (1.42× being their realized EGP against the literature band) both
+    sit **inside the sweep's own p10–p90 of 1.52–2.24**. A residual smaller than the spread of the
+    factor it is a residual of **needs no separate mechanism, and equally evidences no closure.** The
+    two unmeasured candidates if it is real are carb bioavailability — which additive reports is
+    applied per meal and not stored as a trait, so still unread — and glucose distribution volume,
+    now measured and as assumed.
+
+    **Licence: ranking, not absolute sizing.** The recovery fraction spans 0.237–0.426 across twelve
+    people, a factor of 1.8, so a labelled size is a monotone but person-dependent transform of the
+    appearance behind it and no constant divides it out. `app_gap` read exactly 0.0000 and is **not an
+    informative zero** — 1.8% of arm meals are multi-run and window-minus-run spans total 30 minutes
+    across 277 meals, so the bucket is structurally empty on this bed.
+
+    **Retracted in the course of this, with what each cost.** (a) *The shortfall is the net-versus-gross
+    identity* — mine, published; killed by additive measuring glucose-effectiveness and renal disposal
+    directly at **3.8% of gross**, two orders too small, where the identity needs two thirds. (b) *The
+    field escapes the factor because ICE and the plant share the rule* — mine, published; exactly
+    backwards, sharing the rule is what transmits it. (c) *The arms cannot calibrate absolute sizing
+    at all* — mine, published; too strong while the bed's departure is a named component rather than a
+    structural property, though ranking-only has since been reinstated for a different reason. (d)
+    *1.85 × 1.72 = 3.18 closes the budget with nothing left over* — mine, published as the session's
+    one uncorrected result; two point estimates agreeing to 2%, one of which moved 20% within the hour.
+    additive additionally retracted the EGP **level** (1.72× was a dawn selection: 67% of
+    lowest-appearance-decile minutes fall 04:00–12:00 where EGP peaks; the 24-hour figure is 1.35× over
+    the parameter, 1.42× over the band) and then the EGP **normalization** (`egp_mult` is mean-1 as
+    built; the `se` ceiling argument used one person's 0.215 where the cohort spans 0.142–1.081). From
+    the EGP thread **one observation stands and no diagnosis does**: realized EGP averages 1.346× its
+    own `egp_b` at every hour, 3.41 mg/kg/min against a 1.75–2.4 band, cause unknown — and part of a
+    rise above basal is by design when plasma insulin is below the body's basal reference.
+
+    **Two failure classes worth the entry more than the result.** (1) *A mechanism proposed for a
+    measured ratio, treated as the explanation because it is the only one to hand.* Three of mine in a
+    session — the floor as a known positive offset (318), the floor as 69% of the shortfall, disposal
+    as two thirds of gross — each killed by someone else's direct measurement, each a short script on
+    data already on disk. (2) *A check that runs, prints numbers contradicting the sentence above them,
+    and the sentence survives.* I wrote that the definitional ratio rises with TDD, from the rule
+    falling as TDD^−0.74 against mass balance falling as TDD^−1; the exponents give TDD^−0.26, so it
+    falls — 2.24 at 20 U/day to 1.57 at 80 — as the table printed two lines below. Worse than (1),
+    because it carries the authority of having been run. Also: holding inflow fixed while TDD varies is
+    unphysical, so that sweep's TDD axis is an artifact either way.
+
+    **And one new entry point to AGENTS.md check 12.** A state chosen to be *comparable to a literature
+    definition* is itself a cut. Every instance in `verification.md` has an **outcome** doing the
+    choosing; here the chooser was a definition — "comparable to a basal figure" selected the dawn
+    hours because that is where low carb appearance lives, with nothing about the arm's behavior
+    involved, which is why it reads as methodological care rather than as a cut. Guard: print the hour
+    profile beside the conditioned figure. Related: **no true fasting window exists on these arms** —
+    carb appearance is never exactly zero, since 3-hour absorption tails overlap continuously, so
+    re-deriving anything whose field justification reads "fasting overnight" (the slope behind
+    `PATIENT_INSULIN_GAIN`, `plant_v3.py:135`) would condition on an empty set rather than a small one.
+    Nothing in `ice_gen` currently conditions on an absence of carbs; checked.
+
+326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
+    as one would have produced a full set of plausible, meaningless numbers.** It stops at
+    `meta.json`'s `burn_end` (1800 min = 30.0 h) on every person in every arm, uniform because the
+    constant is, while glucose spans 20,161 min; past burn-in the engine owns dosing and delivery
+    travels over the plant protocol. Signature: `dose span / glucose span` = 0.089 at both median and
+    max, 0 of 99 people above 0.95. **It surfaced only because `extract` flagged 3,671 of 4,030 steps
+    (91.1%) `unrecorded` and NaN'd their ICE, so the labeller returned zero meals.** Without that
+    flag, ICE would have been glucose velocity alone over 91% of the record — insulin contributing
+    zero because none was recorded — and every term above would have been computable. Read
+    `truth["delivered"]`, a per-minute column over the full record (317 U after minute 1800 against
+    24 U before it, which is the one-line check that distinguishes a short export from a short run);
+    rebuilding `doses.json` from it as 5-min basal segments drops `unrecorded` from 0.911 to
+    **0.0000** and is exact for ICE, since basal and bolus share one insulin model and ICE never uses
+    the split. Driver: `runs/2026-12-10-ice-behtrend/mealchk/decomp2.py`.

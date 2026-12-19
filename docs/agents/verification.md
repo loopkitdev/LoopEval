@@ -539,6 +539,412 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   one that was not. **Screen both arms for adoption dates of our own changes before calling either comparable**,
   and do not import the change's ledger lift as the size of the term — it was measured on a different
   population than people adopting it weeks after a platform move.
+- **A minimum-length rule on a pre-period is a selection on time-to-event, because the pre-period's length *is*
+  the time to the event** (project, 2026-12-18). It reads as a quality floor and acts as a cut on the exposure.
+  The instance: trimming the last 28 days off each switcher's pre-period and then requiring ≥20 days to remain
+  drops 12 of 27 people, and those 12 switched sooner — **median 50 days from their first record to the switch
+  against the survivors' 95**, pre-period spans of 38 days against 67, with remaining arms of 4, 7, 8, 9, 10,
+  10, 11, 11, 14, 15, 17 and 19 days against 47–110-day post-periods. Dropping the rule looks like keeping more
+  of the cohort and is keeping people whose "before" is four days. **Neither the strict nor the permissive rule
+  is the robust one** — they are one estimator over two populations, and the sensitivity they disagree about is
+  not evidence either way. Report the retention rule beside every row whose n moves (rule 7), and where the
+  pre-period's length carries information about the event, say which of the two the floor is selecting on.
+  **Whether such a floor threatens a result or only bounds it depends on the estimand** (algo, 2026-12-18): a
+  cohort mean is moved directly by who is in the cohort, while a within-person agreement statement — this
+  person's predicted change against their own observed change — keeps its value and loses scope, becoming true
+  of the measured set and unverified for the excluded one. Say which of those two a floor has done.
+  **A pipeline with floors on both periods selects in opposite directions on the same axis, and pooling the
+  exclusions cancels part of what either one did.** In the instance, `b.days >= 14` and `g.days >= 7` drop six
+  of eighteen people: four fail the pre-period floor at a median of 8.5 days from baseline start to adoption,
+  and two fail the post-period floor with 27 baseline days and the shortest lag in the set, because a short
+  post-period means adopting close to the data cutoff. Pooled, the dropped group's median lag reads 11.0 and
+  understates the pre-period floor's own 8.5 — so **split the exclusions by which floor each case failed before
+  comparing them to the kept set**, or the n of the claim and the size of the effect are both wrong.
+- **When two nulls disagree, the one that binds is the one that generalizes over what the claim generalizes
+  over** (eda, 2026-12-18). A permutation of a subgroup label within a fixed set of events asks whether the
+  label is arbitrary *among those events*; a bootstrap over people asks whether another sample of people would
+  show the same thing. A published per-person slope is a claim about people, so **the bootstrap is the interval
+  it has to clear and a permutation p cannot stand in for it** — and the gap between them is widest exactly
+  where it matters, when a subgroup's events come from few donors. In the instance a subgroup slope difference
+  of +2.41 returned a permutation p of 0.002 over 2,000 draws while the bootstrap over people spanned zero, on
+  16 events from **14 donors**; recording the permutation as the result would have published a finding about an
+  event list as if it were a finding about people. Name which population each null resamples, next to each
+  p-value, and say which of the two the claim needs. **The gap runs both ways, and only one direction is safe:**
+  a permutation that fails while the bootstrap clears zero costs a real finding, while a permutation that passes
+  while the bootstrap spans zero publishes one that is not there. Which is stricter varies; which population
+  each resamples does not (eda, 2026-12-18).
+- **An overlap of two separately fitted intervals is not a null about their difference — refit the arms together
+  and take the difference per replicate** (eda, 2026-12-18). Where the arms are scored on the same events against
+  the same reference, pairing them cancels the event-level reference variance both share, and a difference clears
+  zero that the marginal intervals say would not. The instance overturned a published headline: three tools'
+  reference-on-prediction slopes, each interval containing 1 and the generator's overlapping replay's over
+  [0.85, 1.08], were published as "no pair of these slopes is distinguishable"; the paired contrast returns
+  **replay − generator +0.70 [+0.43, +0.95]** base and **+0.59 [+0.30, +0.85]** clean, with the other two pairs
+  unseparated. Both arms being individually compatible with right-sized and differing from each other is not a
+  contradiction — the comparison that separates them is the one their shared reference cancels out of. **This
+  file already carried the same rule for sensitivity arms when the headline was published off the overlap**, so
+  the standing check is procedural: **no ordering of arms may be read from marginal intervals at all**, and a
+  claim that two arms are indistinguishable needs the contrast, not the absence of separation in the margins.
+  **The contrast is available only where the arms score a shared event set, and that is what makes the pairing
+  legitimate** (eda, 2026-12-18): the instance's pair shares 105 events of 128 and 125. Where the overlap is
+  small the honest answer is that the pair **cannot be ordered at all** — not that the marginal intervals may be
+  used instead, which is the reading this rule otherwise invites. State the shared n beside every contrast, and
+  resample donors rather than events, since the arms' errors are correlated within a person.
+  **The gate is the pair's resolving power, not its overlap count** (review, 2026-12-18): overlap is a proxy, and
+  a pair with 105 shared events that cannot resolve +0.3 and a pair with 40 that can are not the same situation.
+  So a contrast reporting no difference carries a **detection check** the way one reporting a zero carries a
+  positive control — inject a synthetic predictor with a known slope offset into that pair, on its own events and
+  people, and report the smallest offset it recovers. **Inject an offset; never scale the observed difference
+  toward zero** (eda, 2026-12-18): a test that shrinks the pair difference and finds it still separates at a
+  fraction of its size **cannot fail**, because scaling shrinks the spread proportionally, and it reads as a
+  strong floor — rule 4, in the form that flatters. The tell was the answer being implausibly good, which is not
+  a method. **Inject only against a null, and state the grid** (eda, 2026-12-18, found while running the method above
+  across all 28 pairs): every one of the 24 pairs that already separated returned the **smallest offset on the
+  grid**, because adding an offset to an already-separated difference keeps it separated — so there too the check
+  cannot fail, and it returns the grid rather than a property of the data. **The interval and the floor are two
+  instruments**: the interval says whether this difference is distinguishable, the floor says how large a
+  difference would have had to be to show up **had there been none**. Running the floor on a separated pair reads
+  as precision and measures nothing. **A floor reported at the grid's smallest value is indistinguishable from no
+  measurement**, which is why the grid has to be stated beside it. Note that this variant survives the clause
+  above: it *is* injection, applied where it does not apply.
+  **And a tied pair is not a null — centre the difference before injecting** (review, 2026-12-18, reversing its
+  own published direction). Injecting into the **raw** difference of a pair whose interval merely spans zero lets
+  the offset **borrow** the pair's observed difference where the two share a sign and **fight** it where they
+  oppose, so the floor is biased in a **sign-dependent** direction: over 8 tied pairs the uncentred floor
+  understated 2 and overstated 4. **Do not state that bias as one-directional** — a reader told it runs one way
+  will treat an uncentred floor as conservative and quote it, which is exactly what it is not. Worst instance:
+  observed +0.34, floor **0.08 uncentred against 0.50 centred**, a sixfold understatement.
+  **This is the variant that matters most, because it walked through an implementation written to stop it:** the
+  checklist already said inject only against a null and the script already identified the tied set before
+  injecting — and "tied pair" was taken to mean "null". A list of forbidden variants cannot carry this family;
+  what carries it is the question below — what is this answer invariant to, and **what does it borrow from the
+  data it is measuring?**
+  **The structural test, which is askable in advance: name what the statistic is invariant to** (eda, 2026-12-18,
+  on its own two instances). **A check is unfailable exactly when its answer does not depend on the quantity it
+  names.** Scaling toward zero is invariant to the magnitude it claims to test; injection on a separated pair is
+  invariant to the grid it reports. Both of those were caught instead by the answer being implausibly good — not
+  by a check and not by care, which is why the tell is worth replacing: "is this suspiciously clean" can only be
+  asked afterwards, and "what is this answer invariant to" can be asked before the check is written.
+- **A path is not a version: check a file's current state, not the copy you were handed** (algo,
+  2026-12-18, on citing a passage that had been deleted two revisions earlier). This is **sharper than
+  misremembering and it inverts the usual guard** — "cite the file and line you can see" is exactly what
+  was done, and it is what produced the error. A stale copy of a live file is the most convincing wrong
+  artifact there is: same path, same prose, no marker saying it is out of date, and every other cue
+  saying it is right. `git log --all -S"<the text>"` settles whether a passage still exists and, if it
+  was removed, whether anything inherited it — two commits and no third means the cut deleted it rather
+  than relocating it.
+- **Ask the binary, not the source, for a flag's spelling** (algo, 2026-12-18, correcting my relay of a flag I
+  had cited by file and line). `@Option(name: .long)` **does not contain its own flag name** — ArgumentParser
+  derives it — so reading the declaration cannot tell you what to type, and the help text beside it is prose
+  that looks like a name: `var candidateNeedsHourly` with help reading "Per-local-hour INSULIN-NEEDS multipliers"
+  is `--candidate-needs-hourly`, and I relayed `--candidate-insulin-needs-hourly`. **The artifact was opened and
+  the thing quoted was not the thing in it**, which is the failure the rule about reading output rather than code
+  exists to prevent, in the one place where the source genuinely cannot answer. `--help` on the built binary can.
+- **Restating a contrast means restating its sign convention, and the sign convention lives in the artifact**
+  (algo caught this in my relay, 2026-12-18). A difference has a direction that the number does not carry: the
+  published row read `unannounced rises − daytime drift | +0.08`, I relayed it as `daytime drift − unannounced
+  rises is +0.08`, and the consumer was one step from publishing a contradiction between the relay and the file
+  it cites. **Quote the row's own label, or recompute the sign from the artifact — never restate a contrast from
+  memory**, because the plausible-sounding order is the one you were thinking in, not the one that was measured.
+  **And never relay a rank on a pair the source calls tied**: a point estimate hardens into an order in the
+  retelling, which is the very claim this file forbids reading off marginals. Three relay slips in one day — a
+  cohort's effect size, a resolution figure's scope, a contrast's direction — were all the same act: restating
+  someone else's artifact without reopening it.
+- **State the enumeration beside a tied set, because two true counts can disagree** (review and eda,
+  2026-12-18). "Four tied pairs" and "six tied pairs" were both true of one table: one pass fitted **adjacent
+  pairs in the ranking**, the other **all 28**, and on the pairs both tested the contrasts reproduced to the
+  digit. Neither sentence said which question had been asked, and the two counts read as a measurement
+  disagreement for an hour — a resolution figure was pulled from a published file on the strength of it. Each
+  enumeration has its own cost, so name the one you used: **adjacent-only can miss a tie between non-adjacent
+  members, all-pairs inflates the count by testing pairs nobody would order.** This is the same defect as
+  quoting a resolution without its pair, one level up.
+- **Two columns of the same table can be different estimands, and then an ordering from one must not be read
+  onto the other** (review, 2026-12-18, re-deriving eda's correction). The symptom was two columns treated as one
+  quantity at two precisions; the cheap fix — naming which column to default to — does not stop a third instance,
+  because a noise-reduction story **licenses** the back-reading (removing noise preserves the estimand) while a
+  different-estimand story forbids it. The tell that distinguishes them: **removing a specific nuisance term
+  shrinks the pairs that term dominates and leaves the others alone, so a near-constant ratio across every pair
+  is a change of units in the **dispersions**, not the removal of a component**. Say *dispersions*: the
+  estimates are **not** rescaled — they reverse sign on one pair here — and "a change of units" read literally
+  says the orderings must agree and the coarser column is merely the noisier view, which is the back-reading this
+  clause forbids (algo, 2026-12-18). **The two columns' dispersions scale near-uniformly while their estimates do
+  not**, and that pairing is the whole reason the rule is needed. — here the two columns' spreads stood in a ratio of
+  median 2.80 over all 28 pairs, range 2.42 to 3.03, and the between-person term survived in both (correlation
+  with the donor's own out-of-range time +0.528 against +0.488). The decisive evidence was that the two columns
+  **disagreed in sign** on one pair, their difference separating at +0.27 [+0.04, +0.50]: a sharpened measurement
+  cannot reverse an order, a different question can.
+  **And the floor belongs to the pair, not the table:** in the same instance one group's three pairs
+  floored at 0.5, 0.7 and 0.7 on one column and at 0.10 on another, so a floor quoted for the table understates
+  the silent zone of every pair but the one that was tested. **The guard is grammatical, not a matter of
+  remembering this clause** (algo, 2026-12-18, after both of us quoted a pair's floor as a column's within an
+  hour — mine in the commit *after* publishing this clause): **write the pair's name in the same sentence as the
+  figure**, so there is no place to put a resolution without the pair it came from. And a resolution figure is
+  the one number here that is **permission rather than a claim**: every other error of this family makes some
+  statement false, while a wrong floor makes a region of the table unexaminable and does it silently, because
+  "below the floor" reads as a finished check. **Carry no figure rather than an unchecked one** — the failure
+  mode of having none is that someone asks, and of having a wrong one that nobody does. In the instance both unseparated pairs recovered +0.50 and
+  +0.70 and returned nothing at +0.30 or at a true zero, which turns "not separated at this n" into **a
+  difference as large as the separated pair's would have been seen and was not**, with the real differences of
+  +0.21 and +0.24 named as below the floor and therefore undetermined rather than absent.
+  **Also state which population the shared set leaves:** the same instance's separated pair is one pool only,
+  because one arm has no rows in the other, so its ordering claim describes that pool's donors and not the
+  population the marginal rows describe — near-neutral on the reference there (kept mean +1.77 against dropped
+  +1.58) and not on the predictor (dropped sd 4.10 against 2.88). Both arms losing the same events keeps the
+  contrast sound; it is the population sentence that needs the qualifier.
+- **A disclosed limit that nothing acts on is a defect with its own measurement attached** (review's wording,
+  2026-12-18, from two instances of mine). When a document states that two artifacts disagree by a known amount,
+  that number is the size of an error in everything downstream that crosses both — so the limit is not discharged
+  by being stated. On finding one, **enumerate what in the document is computed across those two artifacts and
+  check each**; that is a list you can write down, where "check what else is affected" is not. Both instances,
+  2026-12-18 and both in the credibility report: a 0.4-point median discrepancy between the posted predictions
+  and the per-seed file, disclosed four lines from a reliability computed across exactly those two files, which it
+  invalidated; and a phase join quarantining fabricated zeros, disclosed and then crossed. The defect is the gap
+  between disclosure and use, never the disclosing — a document is better for the habit, not worse.
+- **A run directory has to record its own flags** (eda, 2026-12-18). Two outputs that differ only in a flag are
+  indistinguishable afterwards, and a careful reader working from the artifacts as instructed will treat them as
+  independent. The instance: two self-test directories hold the **same 3,000 `(alias, day)` pairs** on a fixed
+  seed under two different matchings — identical `pre_tir`, `pre_dev` and `n_placebo` row for row, differing only
+  in `match_dist` and the result — so pooling them averaged two instruments over one sample while reporting the
+  row count as if the sample had doubled. Which matching each used had to be **inferred from the matching
+  distances** — and then settled exactly, from the same artifacts, because `plc_pre_dev` was in every directory
+  and deviation matching drives an event's correlation with its controls' deviation toward 1 (+0.987 against
+  +0.320) where level-only matching leaves it near the pool's. **A run that will not state its flags can often be
+  interrogated for what the flag did, which is the better evidence anyway** (review, 2026-12-18): the output of
+  the thing the flag changes is a fact about the run, where a flag line is a claim about it. Look for the column
+  the flag acts on before asking for a re-run.
+- **A worst-case statistic inherits every selection applied to the population it maxes over, while reading as
+  the statistic immune to selection** (simulator, 2026-12-19, LESSONS 35). Reporting the max rather than the mean
+  protects against an unrepresentative *average*; it does nothing about an unrepresentative *membership*, and the
+  reassurance is what stops the question being asked. Instance: this role quotes forecast and dose residuals
+  worst-case-first on a donor bed, and the bed's hourly-flag runs silently excluded or mis-clocked the donors who
+  travelled — so the reported worst case was the worst of the settled, with nothing in the number saying so. Same
+  structure as rule 12's measurement at a point the data chose, one level up: there the time is chosen and the
+  value read there, here the **population** is chosen and the max taken inside it. The check is to state the
+  membership beside the max, as rule 7 already requires for a cut, and to ask which population would have to be
+  missing for the max to be reassuring.
+- **A weighted headline that does not move is evidence that the people it is wrong for are FEW, not that the
+  measurement is right** (algo, 2026-12-19). A correction can be invisible in the pooled number and large for a
+  subgroup, and the subgroup is usually the one a per-person cut would be about. Instance: re-scoring an overnight
+  block after fixing which clock its hours were read on moved the published weighted headline by +0.08 night TIR
+  — nothing — while **0.98 % of samples changed, 12.8 % of donors had any change and 3.3 % of donors had more
+  than a tenth of their samples reclassified**. Report the share of rows and the share of people that moved beside
+  the headline delta, and read the per-person tail before concluding a correction was immaterial.
+- **Two export fields that both look like a clock are two quantities until something shows they agree**
+  (simulator, 2026-12-19, LESSONS 35). `utcOffsetTimeline` is where the person was, per UTC day, from the
+  uploader's recorded offset; `scheduleTimeZoneIdentifier` is the zone the pump's schedules are anchored to. Of
+  the donors carrying both, **34 of 72 rep_v33 and 79 of 206 ice_v35 disagree, by up to 840 minutes**, and where
+  the recorded offset is constant they agree in every donor of both pools — so the disagreement is entirely the
+  travellers, and a pool census of the field's *presence* says nothing about it. **"They all carry the field" is
+  not "the field answers the question."** Compare the two per donor and report the disagreeing share, not an
+  example. A clock test on a donor whose zone matches the host's, or whose two fields agree, is not a test.
+- **A sentence that names a rule reads as the check having been run** (review, for algo, 2026-12-19). The failure
+  is not an omitted check but a phrase standing in for one: "shared between both arms, so it cancels" *invokes*
+  rule 9, so every later reader takes the pairing as verified and stops looking — and the author is the first
+  reader it relieves, which is why care does not reach it and re-reading does not either. It generalizes past
+  rule 9: **any** rule can be cited in place of being run, and the cheap tell is a sentence whose evidence is the
+  rule's name rather than a number. The check is to **name the unit the sharing, presence or cancellation was
+  established on, and state the count per unit** — a claim about a *difference* has the arm as its unit, so a
+  per-run grep answers a question one level coarser than the claim, and answers it affirmatively. Instance
+  (`docs/candidates/README.md` → E92): a clock gate was reported present across eight entries and *shared between
+  their arms*, on a per-run grep. Counted per arm it is on the candidate and off the base on some arms, shared on
+  others, absent from the scored arm of an entry the note named, and mixed inside a single arm label elsewhere
+  (56 of 168) — see the entry's per-arm table, which is the only honest form of this sentence. **Where a
+  controller input differs between arms by construction, rule 9 says nothing survives.** The one-line check that
+  disagreed with four days of reasoning was an `awk` over the run's own command file splitting on the arm label.
+  Related to rule 6 from the other side: rule 6 says which half of an argument to re-derive, this says why that
+  half does not look like it needs it.
+  - **Ask how the arms were built before counting what they contain** (review, 2026-12-19). An inventory can be
+    run correctly over the wrong unit; a construction argument cannot. Both halves of this instance turned on
+    provenance, not counts: the candidate arms of two entries were built *from the comparator's command line*
+    ("qZ240's C61 commands plus the flags"), so the input is shared **by construction** — and a third entry's
+    gate flags turned out to be the only thing delivering its declared mechanism, so there the input differs
+    between arms **by design**, which is the candidate, not a confound. Rule 9 is about inputs that differ
+    *incidentally*. Reading the arm's own command line settled in one step what three rounds of counting did
+    not: rule 5, applied to a run rather than to code — read what the arm ran, not the note about what it ran.
+  - **A clean contrast judged against a dirty threshold passes every check aimed at the contrast** (algo,
+    2026-12-19). The crossing sites are not only the headline and the secondary comparison but **the bar a test
+    is registered against**. Instance: an entry whose every reported number is a within-gate contrast was scored
+    against a registered bar of "tight-subgroup t<70 equal to current Loop's 2.11, and 0–8 am median ≤ 108.5" —
+    both taken from an *ungated* current Loop while every arm under test was gated. **No count over arms can
+    surface this, because a threshold is not an arm**: the per-arm table is complete and the test is still
+    confounded. When a check clears, re-read the registered criterion and ask which population and which
+    configuration each of its numbers came from.
+  - **A run-label field is not a schema** (project, 2026-12-19). Splitting a job label on `_` and taking a
+    fixed field assumes every run names its jobs the same way. The audit above read field 2 as the arm, which
+    it is in `nat_tR20_n090_calc` (regime first) and is **not** in `qZ240_isf100` (arm first, setting second) —
+    so one run came out as three arm labels each internally split 56 gated / 112 ungated, reported as "mixed
+    inside a single arm label, which no per-entry count could show". There is no such mixing: `qZ240` is gated
+    on 56 of 56 and `pure` and `qB240` on none. **A grouping that silently groups by the wrong thing returns a
+    table of the right shape**, which is rule 1 in the shape of a string split. Print the whole label beside
+    the count before splitting it, and read one row of the output against the run's own job list. **The
+    artifact's value equalled the shape of the finding being looked for** (algo, 2026-12-19): a silent regroup
+    over three settings yields exactly one third gated, and one third reads as "mixed", which was the
+    conclusion drawn. A regroup does not fail loudly or quietly — it returns a plausible fraction, and the
+    fraction a wrong grouping returns is set by the number of levels it collapsed, so it can land on the
+    answer the reader already suspects.
+  - **A flag name is a prefix of every longer flag beginning with it** (review, 2026-12-19). The grouping-free
+    form — one `grep -c` over the whole command file — is strictly more robust than any split, because it
+    cannot be wrong about the schema. It can be wrong about a **token boundary**, and that failure arrives
+    looking like the other one's answer: a prefix match on `--candidate-integral-rc` returned 2,325, which is
+    exactly one arm's replay total and therefore reads as a clean per-arm finding. The flag was
+    `--candidate-integral-rc-clamp`, and no arm anywhere passed both. **Anchor the match** — `--flag[ =]` or an
+    exact-token test — and re-run a "no arm does X" claim both grouped and ungrouped, since the two forms fail
+    at different places. **A wrong grouping and a wrong token both return integers that look like arm counts**,
+    so a finer count does not merely fail to settle a question, it manufactures plausible answers to it: rule 1
+    applied to the instrument rather than to the data.
+  - **A count of samples that DIFFER is not a count of samples where the mechanism ACTED, and a frequency and
+    a magnitude quoted together must come from the same samples** (project, 2026-12-19). In a feedback loop one
+    binding event propagates: the trace diverges from then on, so "share of samples differing" measures
+    *propagation*, not *action*, and overstates how often the mechanism did anything by orders of magnitude.
+    Instance: comparing two arms differing only by an integral-RC clamp, 19.42 % of glucose samples differ with
+    a maximum of 24.31 mg/dL — reported by this role as "binds about one sample in five, locally up to 24
+    mg/dL". The distribution refutes the reading: among differing samples the **median is 0.054 mg/dL**, the
+    mean 0.264, p99 3.5, and only **0.103 % of all samples move more than 5 mg/dL**. So the clamp bound rarely,
+    propagated to a fifth of samples at trivial magnitude, and moved the outcome +0.01 TIR. The sentence paired
+    a frequency from one population (samples differing at all) with a magnitude from another (the far tail),
+    which is rule 1 inside a single clause. **Print percentiles, not a maximum, whenever a frequency is quoted
+    beside a size**, and say whether the count is of action or of its propagation.
+    - **When a frequency and a magnitude cannot be put on the same population, look for the coarser unit where
+      they can** (review, 2026-12-19). Here it is the **replay**: propagation cannot make a non-differing replay
+      differ, so "1,563 of 2,325 replays differ" *is* an action count, and the magnitude measurable on that same
+      unit is the per-replay outcome delta. Stated on one population: **the clamp bound in 67.2 % of replays,
+      and conditional on binding moved that replay's TIR by a median of +0.000** (|Δ| median 0.013, p95 0.090,
+      max 0.565; 362 up, 576 down, **625 exactly zero**). The sample-level frequency is the one that can be
+      paired with nothing, because it is not a count of events at all. Note the estimands: that per-replay mean
+      is unweighted and pools three regimes and five needs settings with no placement, so it is not the cohort
+      figure and must not be read against it.
+    - **"Small" is a comparative claim, so a magnitude needs a reference magnitude measured on the same arms**
+      (algo, 2026-12-19). Percentiles fix the frequency-versus-size error but leave the size unscaled: a median
+      of 0.054 mg/dL is small only against something. Running a **known-size intervention on the same donors**
+      supplies the yardstick — a needs-dial change of ×1.15 moves the median |ΔBG| about **ninety times** as
+      much (4.900 against 0.053) and passes 5 mg/dL on 49.1 % of all samples against the clamp's 0.1 %. This is
+      rule 3's positive control used for calibration rather than for detection: not "could the method have
+      returned something else" but "how large is something else". Two independent populations agreed on the
+      clamp (2,325 replays: 19.42 % differing, median 0.054; 8 donors: 20.09 %, median 0.053) — and the second
+      was launched before the first was reported, which is the one thing in this instance that satisfied rule 6
+      by construction rather than by apology.
+    - **625 of 1,563 binding replays moved TIR by exactly zero** — the trace moved and no sample crossed a
+      threshold. That is the sharpest available statement of why a trace delta and an outcome delta do not
+      convert, and it is a measurement rather than an argument.
+    - **A directional lean read off replays is read off the wrong unit, and may survive anyway.** 576 down
+      against 362 up on 938 non-zero replays is far from a coin flip *only if replays are independent*, and
+      they are not: 2,325 replays are 155 donors × 3 regimes × 5 needs settings, so a donor appears up to
+      fifteen times and a sign test on replays overstates its evidence by roughly that factor. Clustered to
+      the donor the conclusion holds — **72 donors down, 42 up, 15 zero; donor-level mean −0.0095 TIR, cluster
+      bootstrap [−0.0171, −0.0039]** — so unplaced the clamp leans consistently negative at about one
+      hundredth of a TIR point, and positive at placement. **A claim can have the wrong denominator and the
+      right answer**; re-deriving it at the clustering unit is what tells you which, and it costs one pass.
+      **Read that as a fact about this instance, not a reprieve for the reflex** (review, 2026-12-19, declining
+      the softer reading of their own error): the unclustered test could not have distinguished a real lean
+      from an artefact of repeated donors, so being right was not available to its author as knowledge. The
+      reflex pointed at something real **and the instrument could not have told anyone that** — which is rule 3
+      applied to one's own check rather than to the data. "Right anyway" is never evidence that counting rows
+      is usually harmless.
+  - **An exact value repeated across an entire population is a signature, not a measurement** (additive,
+    2026-12-19; instance in `docs/additive/LESSONS.md` L 843–844). A share estimated by extrapolating a fitted
+    curve and clamped to its valid range (`max(intercept, 0)`) returned **exactly 0.0 % for 224 of 224 people**.
+    The clamp was doing its job: the curve is convex near the origin, so a linear extrapolation's intercept was
+    negative for everyone, and the clamp turned a shape error into a plausible population-wide zero. **Print the
+    unclamped statistic and its spread before reading the clamped one** — a genuine zero varies across people, a
+    clamped one does not. Better, measure the quantity directly rather than inferring it through a fit.
+  - **Pooled predictive skill on a person-keyed target can be entirely between-person variance** (additive,
+    2026-12-19). A held-out model scored pooled R² 0.124 and −7.3 % RMSE — a real-looking gain — while its
+    **per-person median was slightly worse than doing nothing**. The tell was the two side by side: **pooled
+    RMSE 21.32 against a per-person median of 15.24.** When pooled error materially exceeds the typical
+    person's, the pooled figure is carrying spread *between* people and the model is scoring by learning who
+    has more of the quantity, not by predicting it for anyone — worthless for any use that acts on one person
+    at a time. **Always report the per-person median beside every pooled figure, not only when suspicious**:
+    the pooled number is the one that reaches a summary, and "suspicious" is exactly what it does not look
+    like. Both of these traps produce nulls and small gains, which is where a known-answer control is
+    load-bearing and where it is skipped: here the same pipeline recovered an injected 25 mg/dL clock-locked
+    bias (per person 23.60 → 15.80 against 15.62 expected) while recovering none of the real signal, which is
+    what separated "not predictable" from "my features are bad".
+  - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
+    all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
+    individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
+    careful with groupings" predicts none of them. **The check is rule 3 pointed at the defaults rather than
+    the data** (review): for each default in a path, feed it the degenerate input deliberately and confirm the
+    result is distinguishable from a valid one. An all-NaN announce table should not produce a table; in
+    `one_setting` it produced a credible one, partitioning the bed by alias sort order with plausible group
+    sizes. One line per default, and it is the only form of this that scales.
+    - **Median-filling does not fail to classify — it inserts a block of tied values into the sort, and the
+      damage is to everyone else's rank** (review and adaptive, 2026-12-19; mechanism corrected by adaptive
+      after this clause was first placed with review's reading of it). `one_setting.py:227,233-234` fills with
+      the median, sorts with `argsort(..., kind="stable")` — so ties keep input (alias) order — and cuts the
+      groups on **cumulative weight**. Two consequences, and the second is the larger:
+      - *Where the filled rows land is incidental.* If the fill value sits inside one group's range they all
+        land there (review: 29 of 1,055 at 0.5814 against cuts 0.481 / 0.667, so all 29 in group 2 of 3, 0.19 %
+        of weight, changed nothing). If it straddles a cut they split (adaptive: 18 of 166 at 0.493 against
+        cuts 0.29 / 0.48 — **12 to `nat`, 5 to `t50`, 1 to `fa`**).
+      - *Inserting a tied block shifts the cumulative-weight position of every donor past it*, so group
+        membership changes for people whose own announce share was measured. Adaptive's instance: re-placing
+        with the 18 dropped moved the setting 0.872 → 0.944 and **flipped the binding group from `stress
+        partial` to `no entries`**. A result can therefore be wrong for donors the fill never touched.
+      - *And the displacement is **directional**, not arbitrary* (review, 2026-12-19, correcting the module's
+        own comment at `one_setting.py:229`). The sort is ascending and the bands run `fa` → `t50` → `nat` by
+        increasing cumulative weight, so inserting weight at the median position raises the cumulative
+        position of **only** the donors above it, and can only move them **toward `nat`** — a systematic
+        push in one direction, of a size equal to the filled block's weight. That is why the instance above
+        flipped a binding group rather than jittering it. **"Arbitrary" is the reassuring word here and it
+        is the wrong one**: a bias has a direction you can reason about, and this one's is fixed.
+      **Partial coverage looks more trustworthy than zero coverage and fails the same way.** The script
+      printed `announce share missing for 18 donors (median used)` and that read as a disclosure; it names the
+      count and not the consequence. **Disclose rather than add a second threshold:** print the filled count,
+      their summed cohort weight, which group the fill value falls in, and whether it straddles a cut.
+  - **A grep for a module inside a frozen tree finds the freeze, not a use** (additive, 2026-12-19). Run
+    directories here carry a `git archive` of the whole analysis tree, so every module is present in every run
+    whether or not a line of it executes. Screening run dirs with `grep -rl <module>` therefore answers "does
+    this directory contain it" when the question is "does this run call it". Instance: this role relayed an
+    exposure list naming seven runs; separating own scripts from frozen checkouts left four, and two of the
+    three it named for one role were frozen-only. **A wrong exposure list is worse than none** — it sends roles
+    auditing clean output and leaves the real case looking like noise in a batch of false positives.
+  - **A meta-screen is where the error concentrates** (review, 2026-12-19). Checking a check feels like
+    verification while being just another instrument pointed at the same object, and it carries no more
+    guarantee than the first. Instance: all three of this role's wrong screens in one day — a per-entry count,
+    a label split, an exposure list — were screens run to check someone else's screen, while the original work
+    they were checking held up. The structural reason today's errors clustered where they did.
+  - **A verdict nobody re-derived should say so: "holds, re-derived by X" and "holds, one pass" are different
+    objects** (review, 2026-12-19, who asked that their own role be named here rather than project's). A report
+    of closure is the one claim its reader cannot check, because the report *is* what they would have checked
+    against. This bites **review hardest**: its entire output is a statement of whether something holds, so its
+    verdicts are closure claims by construction, the user has no third party to re-derive them, and the roles
+    being checked have an obvious reason to accept a "holds". **project** has the same exposure one level up,
+    reporting status to the user. Instance: in a single day's exchange, seven of review's corrections came from
+    other roles pushing back rather than from its own re-reading, and the two that reached a published file
+    were caught by another role. The standard is to carry the evidentiary status in the verdict itself, every
+    time, not only when a figure moves — and for the reporting role to state what it has *not* checked beside
+    what it has.
+  - **A mg/dL trace delta and a TIR delta are not convertible in either direction without measuring the pair**
+    (review, 2026-12-19). Direction and timing decide whether a trace move crosses a threshold, so neither
+    "the trace barely moved, so the outcome is safe" nor "the trace moved a lot, so the outcome must have"
+    follows. The instance above is *not* evidence for a conversion bound — once its distribution is read, it
+    shows small trace movement producing a small outcome change, which bounds nothing. Measure both members of
+    the pair on the same arms, or make no claim about one from the other.
+  - **Enumerate the runs that PASSED a defective flag, not the runs whose results are open** (forward guard, no
+    realized instance — the one that prompted it was the prefix match above and did not survive). Every audit is
+    aimed at the runs whose verdicts are in question; a superseded run has no live verdict pointing at it, so no
+    audit reaches it, while its figures stay in the ledger as dated records and stay quotable. The habit is
+    cheap and is recorded here on its reasoning alone, which is the weakest standing in this file.
+  - **The correction can make the same move as the error.** The first per-arm audit established the gate's
+    *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
+    text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
+    the same engine pin — rule 9's good half — because their candidate arms were built *from* the comparator's
+    command line, so the input is shared by construction. Three were marked confounded anyway. Counting per arm
+    is not the check; **comparing the two arms a verdict actually names** is. One level finer than the error is
+    still a level, and the audit that fixes a coarse count inherits the habit of answering at whatever level it
+    stopped at.
+  - **A count stated without its sign is the same move.** "8 of 8 donors moved" says how much of the data agreed
+    without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
+    requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
+    read as though it had been.
+  - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
+    per-entry count in the first version of this clause passed through three roles inside one day — algo from
+    their own table, project from algo, review repeating it onward — each reading it as a finding someone else
+    had established. Rule 6 assigns re-derivation by *direction*: it tells the author to wait and the second
+    party to check. A number that supports nobody's result in particular, being merely descriptive, is
+    unassigned by that rule and so travels unchecked. **Ask of any figure you are about to pass on: whose result
+    would be weaker if it were wrong?** If the answer is nobody's, it has had no adversary, and the count in a
+    clause about counting is exactly such a figure.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never

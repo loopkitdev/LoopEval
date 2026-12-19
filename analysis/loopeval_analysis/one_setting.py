@@ -39,9 +39,19 @@ Mechanics
 - Stats come in long form, one row per (alias, arm) with `tir`, `t70`, `t54`. Arm names are `{regime}_{tag}_{label}_calc`, e.g.
   `fa_adp_g080_calc` or `nat_pure_n100_calc`.
 
+Columns beside TIR (`extra=`, `--extra`)
+- Any further column in the stats -- the overnight block and wake-up share from `loopeval_analysis.overnight`,
+  `mean`, `lbgi`, `hbgi` -- is reported at the placement, per case and per stress regime, as the weighted mean
+  and median with current Loop's beside it. **Extras never place.** The dial is set by t<70 and the
+  newly-over-4 % cap in every guard group, and a column that moved the setting would be a guard nobody
+  authored; `--compare-metric` differences an extra at the placement the low-side guard chose.
+- Report LBGI and HBGI as two axes, never summed into one BGRI scalar: a sum lets lows be traded for highs
+  (`scoring.bg_risk`).
+
 Usage
     python -m loopeval_analysis.one_setting --stats RUN/stats --weights rep_weights.csv --weight-col weight_cal_dev \\
-        --announce announce.csv --arm Bv:n --arm Bzs20:n --compare Bzs20:Bv
+        --announce announce.csv --arm Bv:n --arm Bzs20:n --compare Bzs20:Bv \\
+        --extra night_tir --extra wake_in_range --extra lbgi
 """
 from __future__ import annotations
 
@@ -56,6 +66,7 @@ import numpy as np
 import pandas as pd
 
 REGS = ("fa", "t50", "nat")
+_REG_OF = {"stop": "fa", "partial": "t50", "full": "nat"}
 REG_NAME = {"fa": "stop", "t50": "partial", "nat": "full"}
 METRICS = ("tir", "t70", "t54")
 STRESS_CUTS = (0.29, 0.48)
@@ -153,11 +164,26 @@ def wmed(v, w):
 class Bed:
     """A scored cohort: the people with every needed replay, their weights and their stress regimes."""
 
-    def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS):
+    def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS,
+                 extra=()):
+        # Kept so announce_sensitivity() can rebuild this bed on a subset of donors. Stored rather than
+        # re-read: the sub-bed must differ from this one in the donor list and in NOTHING else.
+        self._ctor = dict(stats=stats, weights=weights, announce=announce, dials=list(dials),
+                          current=current, current_label=current_label, cuts=cuts, extra=tuple(extra))
         self.dials = {d.tag: d for d in dials}
         self.current = current
-        T = {m: stats.pivot_table(index="alias", columns="arm", values=m, aggfunc="first").astype(float) for m in METRICS}
-        T = {m: T[m].reindex(index=T["tir"].index, columns=T["tir"].columns) for m in METRICS}
+        # `extra` metrics are REPORTED at the placement, never used to place: the guard is t<70 and the
+        # newly-over-4 % cap (GOALS), and an overnight or risk column that moved a setting would be a
+        # second guard nobody authored. A name that is not in the stats raises rather than being dropped,
+        # because a silently missing column prints a complete-looking block with one row absent.
+        missing_extra = [m for m in extra if m not in stats.columns]
+        if missing_extra:
+            raise KeyError(f"extra metrics not in the stats: {missing_extra}; present: "
+                           f"{sorted(set(stats.columns) - {'alias', 'arm'})}")
+        self.extra = tuple(extra)
+        cols = METRICS + self.extra
+        T = {m: stats.pivot_table(index="alias", columns="arm", values=m, aggfunc="first").astype(float) for m in cols}
+        T = {m: T[m].reindex(index=T["tir"].index, columns=T["tir"].columns) for m in cols}
         need = [f"{r}_{d.tag}_{l}_calc" for d in dials for r in REGS for l in d.points[r][1]] + \
                [f"{r}_{current}_{current_label}_calc" for r in REGS]
         missing = [c for c in need if c not in T["tir"]]
@@ -180,17 +206,223 @@ class Bed:
         self.aliases = sorted(a for a in scored if a in weights.index and weights[a] > 0)
         self.N = N = len(self.aliases)
         self.w = weights.reindex(self.aliases).to_numpy(float)
-        self.T = {m: T[m].loc[self.aliases] for m in METRICS}
+        self.T = {m: T[m].loc[self.aliases] for m in cols}
         an = announce.reindex(self.aliases)
+        # An announce table that does not cover this bed partitions it by ALIAS SORT ORDER, silently.
+        # `fillna(an.median())` leaves NaN when every value is NaN, and np.argsort of an all-NaN array
+        # returns the input order, so every stress group is built from whatever order the aliases came
+        # in -- and `rows()` then prints plausible group sizes and binding shares for groups that mean
+        # nothing. Found 2026-12-19 by handing the broad bed (1,055 donors) rep_v33's announce file
+        # (155 donors): coverage 0.0 %, and the output was a clean table naming `stress partial` as the
+        # binding group on 72 % of resamples. Nothing in it was a result.
+        # Measured by WEIGHT, not by donor count: the partition is cut on cumulative weight, so a few
+        # heavy donors missing matters more than many light ones. (Review, via project: a count-based
+        # threshold also lets PARTIAL miscoverage through -- 9 % missing concentrated at one end of the
+        # announcing distribution passes a 10 % gate and still misgroups those donors, because
+        # `fillna(median)` places every one of them at the median and the cut then falls among them.)
+        na = an.isna().to_numpy()
+        miss_w = float(self.w[na].sum() / self.w.sum()) if na.any() else 0.0
+        # 0.25, not 0.10: a threshold cannot be the primary instrument here, because the harmful cases
+        # sit either side of every value it could take -- 4.80 % of a binding group's weight did damage,
+        # 2.75 % did not, 10.8 % flipped a binding group. A line between them is fitted to two
+        # observations. Worse, **passing a tuned threshold reads as "covered"**. So the threshold's job is
+        # only the catastrophic case -- all-NaN or the wrong bed entirely, which produce fiction rather
+        # than distortion -- and `sensitivity()` below is the check that can actually fail. (Project's
+        # design, docs/handoffs/2026-12-19-project-announce-coverage-decision.md.)
+        if miss_w > 0.25:
+            raise KeyError(
+                f"announce shares cover only {100*(1-miss_w):.1f} % of this bed's weight "
+                f"({int(na.sum())} of {N} donors missing). The stress partition would be built on alias "
+                f"sort order, not on announcing, and every group size and binding share would be "
+                f"fiction. Pass the announce table for THIS bed."
+            )
         an = an.fillna(an.median()).to_numpy()
+        # Below the threshold the filled donors are still placed at the median, so they land wherever the
+        # cut falls among equal values. **Not "arbitrary" -- that was the reassuring word, and it is
+        # wrong.** The sort is ascending and the bands run fa -> t50 -> nat by cumulative weight, so a
+        # tied block at the median DISPLACES the donors around it in a fixed direction, and the direction
+        # is set by where the missing donors' TRUE shares sat relative to the median -- which is exactly
+        # the thing that is missing. Measured both ways on a 60-donor synthetic bed (2026-12-19):
+        # dropping the lowest-announce block moved 17 other donors toward `fa` and 0 toward `nat`;
+        # dropping the highest-announce block moved 3 toward `nat` and 0 toward `fa`. So it is systematic
+        # with an unobservable sign and a magnitude equal to the block's weight -- which is why adaptive's
+        # bed FLIPPED a binding group rather than jittering around one. Review read the direction as
+        # always toward `nat`; it is not fixed. Recorded per group so a row can say how much of each
+        # stress group it is, instead of the reader having to assume none of it.
+        self.announce_missing_w = miss_w
+        self.announce_filled = na
         o = np.argsort(an, kind="stable")
         cw = np.cumsum(self.w[o]) / self.w.sum()
         reg = np.full(N, "nat", dtype=object)
         reg[o[cw <= cuts[0]]] = "fa"
         reg[o[(cw > cuts[0]) & (cw <= cuts[1])]] = "t50"
         self.regime = reg
-        self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in METRICS} for r in REGS}
+        self.announce_filled_by_group = {
+            REG_NAME[r]: (float(self.w[(reg == r) & na].sum() / max(self.w[reg == r].sum(), 1e-12))
+                          if (reg == r).any() else 0.0)
+            for r in REGS
+        }
+        self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
+        self.extra_resolution = self._resolution()
+        self.extra_flat = self._flat_share()
+        self.extra_flat_by_regime = self._flat_share(by_regime=True)
+
+    # Denominator column per extra metric: a percentage over days cannot resolve what a percentage over
+    # 5-minute samples can. `wake_*` are per-DAY shares, so their step is 100/wake_days (2.4 to 5.0
+    # points on 20 to 42 days); everything else is a share of kept samples, step 100/n.
+    # `night_*` are shares of NIGHT samples, not of the whole window, so their step is 100/night_n --
+    # found by printing the table and noticing night_tir's resolution read 0.014, the whole-window
+    # figure, when the night block is about a third of the window. Exactly the error this map exists to
+    # prevent, in the map itself: a denominator of the right type and roughly the right size, for a
+    # different population (AGENTS check 1).
+    _DENOM = {"wake_in_range": "wake_days", "wake_below70": "wake_days",
+              "wake_above180": "wake_days", "wake_days": "wake_days",
+              "night_tir": "night_n", "night_t70": "night_n", "night_t54": "night_n",
+              "night_above180": "night_n"}
+
+    def _resolution(self):
+        """Per extra column, the weighted-median size of ONE step of that column's own denominator.
+
+        Loopeval-adaptive's lesson 42, implemented here so there is one version rather than two: guard
+        each column against *its own* resolution, and treat `flat` as a category rather than a zero. The
+        failure both of us hit is the same -- a placed delta of `+0.00` read as "no effect" when the
+        measure had no resolution to show one. On rep_v33 `wake_below70` printed
+        `median 0.000 vs 0.000 (+0.000)` for every arm, which is not a null result, it is an absent one.
+
+        Returns NaN for a column whose denominator is not present, rather than guessing a denominator:
+        a wrong resolution floor is worse than none, because it licenses exactly the reading it should
+        block. Mean glucose and the risk indices are not percentages and get NaN by design -- a step
+        guard does not apply to them, which is why this is reported and not enforced.
+        """
+        out = {}
+        for m in self.extra:
+            if m in ("mean", "lbgi", "hbgi"):
+                out[m] = float("nan")
+                continue
+            dcol = self._DENOM.get(m, "n")
+            # Read the denominator from the stats frame, not from `self.T`: `self.T` only pivots
+            # METRICS + extra, so requiring the denominator there would silently return NaN for every
+            # column whose denominator the caller did not also list as an extra -- which is the normal
+            # case (`wake_days` is a denominator, not a metric; listing it as one was E97's own error).
+            st = self._ctor["stats"]
+            if dcol not in st.columns:
+                out[m] = float("nan")
+                continue
+            d = st.groupby("alias")[dcol].median().reindex(self.aliases).to_numpy(float)
+            d = np.where(d > 0, d, np.nan)
+            step = 100.0 / d
+            ok = np.isfinite(step)
+            out[m] = float(wmed(step[ok], self.w[ok])) if ok.any() else float("nan")
+        return out
+
+    def dial_inert(self, tag, metric="tir"):
+        """Per dial point, the weighted share of donors the dial does not move AT ALL at that point.
+
+        **The defect this exists to catch**: Loop Adaptive scales each donor by `clip(g·m_i, 0.5, 1.6)`,
+        so at a low `g` the floor binds and the dial stops existing for the donors it binds for. At the
+        placed g 0.697, **18.07 % of rep_v33's weight was frozen**; at g 0.60, 39.79 %; and at the top of
+        the search range, 33.43 % by the ceiling. The guard searched a region where a growing share of the
+        bed cannot respond, so a setting can be found there partly **because the donors who would have
+        objected stopped moving** (loopeval-adaptive's framing, which is the right one: it is a defect in
+        the placement, not a fact about who gets clipped). The existing "inside the replayed grid" check
+        is silent about this -- a point can be inside the grid and inert for a third of the bed.
+
+        This reports it **without knowing anything about any clip**, which is what makes it general: a
+        donor the dial does not move has a metric *identical* between adjacent dial points, and identical
+        in floating point is a strong signal -- two genuinely different insulin profiles do not produce
+        bit-equal TIR. So no mechanism needs to declare itself, and an arm that goes inert for a reason
+        nobody anticipated is caught by the same test.
+
+        **It is a LOWER BOUND on the inert share, and the known-answer test is what showed that** --
+        I had expected it to equal the clipped share and it does not. A donor reads frozen only if the
+        *neighbouring* dial point is clipped too, so one clipped at g080 but not at g090 has a different
+        `tdd` at the two points and is invisible here. Against the clip identified independently from the
+        generator inputs, on rep_v33 `nat`: expected 6.98 % at g080, **reported 4.58 %**; expected 4.88 %
+        at g120, reported 2.68 % -- about two thirds of it, and the edge of the clip is the part it
+        misses. (At g100 the two agree exactly at 2.62 %, because there the clipped donors are clipped at
+        their neighbours as well.) So a large number here is strong evidence of inertness and a small one
+        is not evidence against it. The strength is that it needs no mechanism to declare itself; the
+        price is the boundary. Where a mechanism's own parameters are known, compute the share from those
+        instead and use this as the cross-check.
+
+        Returns {label: weighted share frozen}, per regime, over donors with both points present.
+        Reported rather than enforced: the right refusal threshold is a question for Pete (it sets how
+        much of the bed must be able to object), and a threshold invented here would read as settled.
+        """
+        out = {}
+        d = self.dials[tag]
+        for r in REGS:
+            labs = list(d.points[r][1])
+            cs = [f"{r}_{tag}_{l}_calc" for l in labs]
+            if len(cs) < 2 or metric not in self.T:
+                continue
+            V = self.T[metric][cs].to_numpy(float)
+            for i, lab in enumerate(labs):
+                nb = [j for j in (i - 1, i + 1) if 0 <= j < len(labs)]
+                ok = ~np.isnan(V[:, i])
+                froz = np.zeros(self.N, bool)
+                for j in nb:
+                    both = ok & ~np.isnan(V[:, j])
+                    froz |= both & (np.abs(V[:, i] - V[:, j]) <= 1e-9)
+                if ok.any():
+                    out[f"{r}_{lab}"] = float(np.average(froz[ok], weights=self.w[ok]))
+        return out
+
+    def _flat_share(self, by_regime=False):
+        """Per extra column, the weighted share of donors whose value does not move across the dial.
+
+        A column flat in the dial cannot be read at a placement as that column's response: there is
+        nothing between the grid points to interpolate, so the value reported is the pinned one and a
+        difference between two arms is a difference of pins. On the broad bed `wake_below70` is flat for
+        86 % of donor weight and `wake_in_range` for 39 %, against 0.0 % for TIR and 0.1 % for night TIR
+        -- a share of 27 wake days cannot resolve what a share of 8,000 samples can, and the two were
+        being reported side by side as equals (E90, after loopeval-adaptive found the same column pinned
+        across their own bed's dial).
+
+        This reports rather than refuses: the weighted ARM-TO-ARM difference can still be sound, because
+        each arm is placed at its own one setting rather than interpolated to the other's t<70, so
+        flatness makes an extra robust to placement rather than wrong. What it rules out is a per-person
+        claim, and a `flat` column being quoted as a number.
+
+        **"Does not move" is ONE STEP of the column's own denominator, not exact equality** -- adaptive's
+        divergence 1 against lesson 42, reproduced here before it was changed. An exact test
+        (`max - min <= 1e-9`) is defeated by a single grid point moving a single step: two beds differing
+        only in `wake_in_range` at x = 1.05 printed the **identical** line `+0.500`, one marked
+        `NOT A NUMBER` on 6 of 6 lines and the other marked on 0 of 6, while the delta in both was
+        entirely a difference of pins. A column taking two values one step apart has no more interpolable
+        content than a pinned one. This also makes both halves of the guard use one notion of "one step"
+        rather than two.
+
+        With `by_regime`, returns {(dial, regime, column): share} instead of the bed-level maximum, so a
+        row can be stamped with the share earned on **its own** population -- adaptive's divergence 2. The
+        max is right for a bed-level summary and wrong once attached to a specific group's row: a column
+        pinned in `fa` only, and sweeping 40 points in `nat`, was labelled "not a number" on the all-`nat`
+        central row. A marker that fires on well-resolved responsive columns is one readers learn to skip,
+        which is how the old `announce share missing (median used)` line stopped working.
+        """
+        out, per = {}, {}
+        for m in self.extra:
+            res = self.extra_resolution.get(m, float("nan"))
+            tol = float(res) if np.isfinite(res) else 1e-9
+            share = []
+            for d in self.dials.values():
+                for r in REGS:
+                    cs = [f"{r}_{d.tag}_{l}_calc" for l in d.points[r][1]]
+                    if len(cs) < 3:
+                        continue
+                    V = self.T[m][cs].to_numpy(float)
+                    ok = ~np.isnan(V).any(axis=1)
+                    if not ok.any():
+                        continue
+                    flat = np.zeros(self.N, bool)
+                    flat[ok] = (V[ok].max(axis=1) - V[ok].min(axis=1)) <= tol
+                    v = float(np.average(flat[ok], weights=self.w[ok]))
+                    share.append(v)
+                    per[(d.tag, r, m)] = v
+            if share:
+                out[m] = max(share)        # the worst dial/regime, not the average (rule 8)
+        return per if by_regime else out
 
     def col(self, arm, m):
         return self.T[m][arm + "_calc"].to_numpy()
@@ -309,6 +541,38 @@ class Bed:
             a, c = (mid, c) if ok(mid) else (a, mid)
         return a
 
+    def announce_sensitivity(self, tag, bind="goals"):
+        """Does the announce fill change the answer? Re-place with the uncovered donors dropped.
+
+        A threshold proxies for the question; this asks it. Donors with no announce share are placed at
+        the median, so the stress cut falls among equal values and their group is arbitrary -- but
+        whether that *matters* depends on whether moving them changes the setting or the binding group,
+        which only a second placement can say. Adaptive did this by hand on their generator bed and it
+        is what found a binding group flipping from `stress partial` to `no entries` (0.872 -> 0.944);
+        mechanising it costs one extra placement.
+
+        Returns ``None`` when coverage is complete. Otherwise the two settings, the two binding groups
+        and ``changed``, which is True when the binding group moved -- the case `rows()` raises on.
+
+        **What it isolates, stated because it is not the fill alone (adaptive's caveat):** dropping the
+        uncovered donors changes the *sample* as well as the fill, so this compares "the whole bed with
+        some announce shares guessed" against "only donors with a measured announce share". That is
+        sufficient for a guard whose job is to say *this result depends on the fill*, and it is not a
+        decomposition of the fill's own effect.
+        """
+        if not self.announce_filled.any():
+            return None
+        keep = [a for a, f in zip(self.aliases, self.announce_filled) if not f]
+        c = dict(self._ctor)
+        c["stats"] = c["stats"][c["stats"].alias.isin(keep)]
+        c["weights"] = c["weights"][c["weights"].index.isin(keep)]
+        sub = Bed(c.pop("stats"), c.pop("weights"), c.pop("announce"), c.pop("dials"), **c)
+        b0, x0 = self.binding(tag, bind)[0], self.place(tag, bind)
+        b1, x1 = sub.binding(tag, bind)[0], sub.place(tag, bind)
+        return {"x_all": x0, "x_measured_only": x1, "dx": x1 - x0,
+                "binding_all": b0, "binding_measured_only": b1, "changed": b0 != b1,
+                "missing_w": self.announce_missing_w, "n_dropped": int(self.announce_filled.sum())}
+
     def binding(self, tag, bind="goals"):
         """Each guard group's own placement; the lowest binds."""
         xs = {g[0]: self.place(tag, groups=[g]) for g in self.groups(bind)}
@@ -388,6 +652,19 @@ class Bed:
     def rows(self, tag, bind="goals", n=N_RESAMPLES):
         """Central, stress and no-entry rows and the burden condition for one arm at its one setting."""
         x = self.place(tag, bind)
+        # Does the announce fill change the answer? A threshold proxies for the question; this asks it.
+        # Raising when the BINDING GROUP moves, because that is the case where the fill decided which
+        # group sets the setting -- the failure adaptive found by hand on their generator bed.
+        sens = self.announce_sensitivity(tag, bind)
+        if sens and sens["changed"]:
+            raise KeyError(
+                f"the announce fill decides the binding group for `{tag}`: with all {self.N} donors it "
+                f"is `{sens['binding_all']}` at {sens['x_all']:.4f}; dropping the "
+                f"{sens['n_dropped']} donors with no announce share ({100*sens['missing_w']:.1f} % of "
+                f"weight) it is `{sens['binding_measured_only']}` at {sens['x_measured_only']:.4f}. "
+                f"The stress partition, not just the group sizes, depends on guessed values. Pass the "
+                f"announce table for THIS bed."
+            )
         bnd, xs = self.binding(tag, bind)
         rng = np.random.default_rng(0)
         draws = [rng.integers(0, self.N, self.N) for _ in range(n)]
@@ -400,6 +677,20 @@ class Bed:
             hits[min(gx, key=lambda k: gx[k] if np.isfinite(gx[k]) else -np.inf)] += 1
         sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
+               # WHICH ARM THE GUARD IS BOUND TO. Every placement here is made where weighted t<70 holds
+               # at or below *this arm's*, so it is the hinge of every number below -- and constructing a
+               # Bed with the wrong `current` re-binds it silently, with no error and no warning. That
+               # failure returned a confident sign flip (qB240 - B: -0.63 [-0.84, -0.42] against a
+               # published +0.05 [-0.24, +0.38]) and its only tell was the placement multiplier. So the
+               # printed block says it, rather than leaving it to whoever built the Bed to remember.
+               "guard_arm": self.current,
+               # Announce miscoverage below the raise threshold: these donors sit at the median, so the
+               # stress cut falls among equal values and their group is arbitrary. Reported so a row can
+               # say so rather than leaving the reader to assume full coverage.
+               "announce_missing_w": self.announce_missing_w,
+               "announce_filled_by_group": self.announce_filled_by_group,
+               "announce_sensitivity": sens,
+               "extra_resolution": self.extra_resolution,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                # `inside` is False for a NaN placement as well as an off-grid one; `placed`
                # separates them for any consumer reading the dict rather than the printed block.
@@ -408,8 +699,8 @@ class Bed:
                "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
         gain = {}
         for case in ("central", "stress", "no entries"):
-            v = {m: self.in_case(tag, case, m, x) for m in METRICS}
-            c = {m: self.in_case(None, case, m, 1.0) for m in METRICS}
+            v = {m: self.in_case(tag, case, m, x) for m in METRICS + self.extra}
+            c = {m: self.in_case(None, case, m, 1.0) for m in METRICS + self.extra}
             dmed = wmed(v["tir"], w) - wmed(c["tir"], w)
             dmean = np.average(v["tir"] - c["tir"], weights=w)
             bm, bd = [], []
@@ -424,6 +715,13 @@ class Bed:
                        t70=np.average(v["t70"], weights=w), cur_t70=np.average(c["t70"], weights=w),
                        t54=np.average(v["t54"], weights=w), cur_t54=np.average(c["t54"], weights=w),
                        newly4=100 * np.average(((v["t70"] > 4) & (c["t70"] <= 4)).astype(float), weights=w))
+            # Extras at the same placement, each as the weighted mean AND the weighted median, with
+            # current Loop's beside it. No interval: these are read for direction and size next to the
+            # TIR row that carries the comparison, and an interval here would invite ranking on them.
+            if self.extra:
+                row["extra"] = {m: dict(mean=np.average(v[m], weights=w), cur_mean=np.average(c[m], weights=w),
+                                        median=wmed(v[m], w), cur_median=wmed(c[m], w))
+                                for m in self.extra}
             if case == "stress":
                 row["regimes"] = {}
                 for r in REGS:
@@ -432,20 +730,32 @@ class Bed:
                         weight=w[k].sum() / w.sum(), median=wmed(v["tir"][k], w[k]), cur_median=wmed(c["tir"][k], w[k]),
                         t70=np.average(v["t70"][k], weights=w[k]), cur_t70=np.average(c["t70"][k], weights=w[k]),
                         t54=np.average(v["t54"][k], weights=w[k]), cur_t54=np.average(c["t54"][k], weights=w[k]),
-                        newly4=100 * np.average(((v["t70"][k] > 4) & (c["t70"][k] <= 4)).astype(float), weights=w[k]))
+                        newly4=100 * np.average(((v["t70"][k] > 4) & (c["t70"][k] <= 4)).astype(float), weights=w[k]),
+                        extra={m: dict(mean=np.average(v[m][k], weights=w[k]),
+                                       cur_mean=np.average(c[m][k], weights=w[k])) for m in self.extra})
             out["cases"][case] = row
         (nm, nd, nm0, nd0), (cm, cd, cm0, cd0) = gain["no entries"], gain["central"]
         out["burden"] = dict(d_median=nm0 - cm0, d_median_ci=_ci(nm - cm), d_mean=nd0 - cd0, d_mean_ci=_ci(nd - cd),
                              met=bool(nm0 - cm0 > 0))
+        out["extra_flat"] = self.extra_flat
+        out["extra_flat_by_regime"] = {f"{t}|{r}|{m}": v
+                                      for (t, r, m), v in self.extra_flat_by_regime.items()}
+        out["tag"] = tag
         return out
 
-    def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES):
-        """Arm a against arm b (None = current Loop), each at its own one setting: weighted median and mean TIR difference
-        in the given case, 2.5/97.5 % over n resamples with both placements redone. bind="stress" with case="stress" is
-        frontier's replace.py (C61–C73)."""
+    def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES, metric="tir"):
+        """Arm a against arm b (None = current Loop), each at its own one setting: weighted median and mean difference in
+        `metric` in the given case, 2.5/97.5 % over n resamples with both placements redone. bind="stress" with
+        case="stress" is frontier's replace.py (C61–C73).
+
+        `metric` is "tir" unless said otherwise. Both arms are still PLACED on the t<70 guard whatever metric is
+        compared, so comparing on an overnight or risk column asks what that column does at the setting the low-side
+        guard chose -- not what setting that column would prefer, which is a different and unasked question."""
+        if metric != "tir" and metric not in METRICS + self.extra:
+            raise KeyError(f"{metric} is not a scored column; extras on this bed: {self.extra}")
         full = np.arange(self.N)
         xa, xb = self.place(a, bind), self.place(b, bind)
-        ta, tb = self.in_case(a, case, "tir", xa), self.in_case(b, case, "tir", xb)
+        ta, tb = self.in_case(a, case, metric, xa), self.in_case(b, case, metric, xb)
         d0 = np.average(ta - tb, weights=self.w)
         m0 = wmed(ta, self.w) - wmed(tb, self.w)
         rng = np.random.default_rng(0)
@@ -454,7 +764,7 @@ class Bed:
             i = rng.integers(0, self.N, self.N)
             xai, xbi = self.place(a, bind, idx=i), self.place(b, bind, idx=i)
             outs += not ((a is None or self.dials[a].inside("nat", xai)) and (b is None or self.dials[b].inside("nat", xbi)))
-            va, vb = self.in_case(a, case, "tir", xai)[i], self.in_case(b, case, "tir", xbi)[i]
+            va, vb = self.in_case(a, case, metric, xai)[i], self.in_case(b, case, metric, xbi)[i]
             ds.append(np.average(va - vb, weights=self.w[i]))
             ms.append(wmed(va, self.w[i]) - wmed(vb, self.w[i]))
         ds = np.array(ds)
@@ -467,9 +777,112 @@ class Bed:
                                   (b, xb, b and self.dials[b].placement("nat", xb)))
                  if t is not None and st != "inside"]
         flags += self.monotone(a) + self.monotone(b)
-        return dict(A=a, B=b, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
+        return dict(A=a, B=b, metric=metric, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
                     med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
                     hi=round(np.nanpercentile(ds, 97.5), 2), p=round(float(np.mean(ds > 0)), 2), out_of_dial=outs, flags=flags)
+
+    def match_x(self, tag, reg, target, idx=None, iters=50):
+        """The dial point where `tag`'s weighted t<70 in `reg` equals `target`, and whether it exists.
+
+        Returns (x, status). status is "inside" when the target lies within the replayed dial,
+        "below" when even the bottom of the dial is already above the target, "above" when even the
+        top is still under it. In both edge cases x is the dial end and the caller must NOT read a gap
+        there -- the arm cannot be put at that low side at all, which is a finding, not a number.
+        Bisection, not a grid, because t<70 is monotone in x where `monotone()` is silent; where it is
+        not, the status is still honest about the ends but the interior root is one of several.
+
+        **t<70 is matched on the WEIGHTED MEAN, because that is the statistic the guard is written on**
+        (`_passes` uses `np.average`). Matching the weighted median instead measures a low side the
+        placement never used: on rep_v33 the two arms of E91 differ by +0.11 in weighted-mean t<70 and
+        by only +0.001 in the median, so a median-matched control moves the dial almost not at all and
+        reports the unmatched gap as if it were matched. That is how the first version of this method
+        was wrong, and its own known-answer test is what refused to pass.
+        """
+        v = self.dials[tag].values(reg)
+        lo, hi = float(v[0]), float(v[-1])
+        w = self.w if idx is None else self.w[idx]
+
+        def f(x):
+            a = self.value(tag, reg, "t70", x)
+            return float(np.average(a[idx] if idx is not None else a, weights=w)) - target
+
+        if f(lo) > 0:
+            return lo, "below"
+        if f(hi) < 0:
+            return hi, "above"
+        for _ in range(iters):
+            mid = 0.5 * (lo + hi)
+            if f(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi), "inside"
+
+    def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES):
+        """Arm a at its own one setting against arm b moved to a's LOW SIDE, in regime reg.
+
+        `compare` places both arms on the guard and differences them there. Two arms can both satisfy
+        the guard -- every group at or below current Loop's t<70 -- and still sit a tenth of a point
+        apart on the low side, because the binding group and the slack differ per arm. The TIR
+        difference is then the mechanism plus a dial move, and only the mechanism is the claim.
+
+        E91 is the instance that earned this method. `qZ240 - B` read +0.29 [-0.02, +0.62] mean TIR
+        placement-to-placement while `qZ240`'s placement carried +0.11 [+0.05, +0.18] more t<70 -- an
+        interval that DOES exclude zero. Matched here, the gap was -0.067 on own entries: the whole of
+        it was the higher placement. See LESSONS 25.
+
+        **Read this gap against ZERO.** The dial's contribution is removed by construction -- both arms
+        are at the same weighted-mean t<70 -- so there is nothing left for the dial to explain. The
+        dial's exchange rate (8-11 TIR per point of t<70, E99's step-size control) is the yardstick for
+        the OTHER comparison: a placement-to-placement delta whose TIR-per-t<70 lands near 8-11 is what
+        turning the dial would have bought anyway, and one far above it is doing something else. C61
+        read 2.6 there (+0.29 TIR for +0.11 t<70) -- below the dial -- and came back -0.31 matched;
+        C56 moved both axes the right way at once, which no dial setting can do, and came back +0.87.
+
+        One row per REGIME, not per case: `nat` is both the central case and the stress mix's `full`
+        group -- the same replays, differently weighted -- so a per-case call would print one number
+        twice and read as two agreeing measurements.
+        """
+        if metric != "tir" and metric not in METRICS + self.extra:
+            raise KeyError(f"{metric} is not a scored column; extras on this bed: {self.extra}")
+        xa = self.place(a, bind)
+        # The low side is matched on the weighted MEAN t<70 -- the guard's own statistic. The outcome
+        # metric is then read as the weighted median (GOALS' measure) AND the mean, because which of
+        # the two moves is itself part of the answer.
+        tgt = float(np.average(self.value(a, reg, "t70", xa), weights=self.w))
+        xb, st = self.match_x(b, reg, tgt)
+        va, vb = self.value(a, reg, metric, xa), self.value(b, reg, metric, xb)
+        med = wmed(va, self.w) - wmed(vb, self.w)
+        avg = float(np.average(va, weights=self.w) - np.average(vb, weights=self.w))
+        rng = np.random.default_rng(0)
+        gaps, mgaps, edge = [], [], 0
+        for _ in range(n):
+            i = rng.integers(0, self.N, self.N)
+            xai = self.place(a, bind, idx=i)
+            if not np.isfinite(xai):
+                continue
+            ti = float(np.average(self.value(a, reg, "t70", xai)[i], weights=self.w[i]))
+            xbi, sti = self.match_x(b, reg, ti, idx=i)
+            edge += sti != "inside"
+            pa, pb = self.value(a, reg, metric, xai)[i], self.value(b, reg, metric, xbi)[i]
+            mgaps.append(wmed(pa, self.w[i]) - wmed(pb, self.w[i]))
+            gaps.append(float(np.average(pa, weights=self.w[i]) - np.average(pb, weights=self.w[i])))
+        g, gm = np.array(gaps, float), np.array(mgaps, float)
+        return dict(A=a, B=b, reg=reg, metric=metric, xA=round(xa, 4), xB=round(xb, 4),
+                    t70_mean=round(tgt, 4), vA=round(float(wmed(va, self.w)), 3),
+                    vB=round(float(wmed(vb, self.w)), 3),
+                    gap=round(float(med), 3), gap_mean=round(avg, 3),
+                    gap_lo=round(float(np.nanpercentile(gm, 2.5)), 3) if len(gm) else float("nan"),
+                    gap_hi=round(float(np.nanpercentile(gm, 97.5)), 3) if len(gm) else float("nan"),
+                    gap_mean_lo=round(float(np.nanpercentile(g, 2.5)), 3) if len(g) else float("nan"),
+                    gap_mean_hi=round(float(np.nanpercentile(g, 97.5)), 3) if len(g) else float("nan"),
+                    status=st, resamples_at_edge=int(edge),
+                    # An edge status is a FINDING, not a caveat: `b` cannot be put at `a`'s low side at
+                    # all, so `gap` is the distance to the end of b's dial and says nothing about the
+                    # mechanism. Named here so a consumer cannot read the number without it.
+                    flags=([] if st == "inside" else
+                           [f"`{b}` cannot reach weighted-mean t<70 {tgt:.4f} in {reg}: its dial is exhausted "
+                            f"({st}); `gap` is to the dial end and is NOT a matched comparison"]))
 
     def monotone(self, tag):
         """Regimes where the arm's weighted t<70 falls as the dial rises (placement assumes it rises)."""
@@ -490,6 +903,67 @@ def _ci(v):
     return tuple(np.nanpercentile(np.asarray(v, float), [2.5, 97.5]))
 
 
+def _res_note(delta, res, flat):
+    """A delta smaller than one step of its own denominator, on a column that does not move, is `flat`.
+
+    Adaptive's lesson 42 and mine are the same failure: a placed delta of `+0.00` read as "no effect"
+    when the measure had no resolution to show one. On rep_v33 `wake_below70` printed
+    `median 0.000 vs 0.000 (+0.000)` for every arm -- an absent result wearing a null's clothes.
+
+    **Resolution alone does not separate the two cases, which is adaptive's own caveat on their lesson:**
+    a column where both arms genuinely sit at zero has a delta below its step as well, and on a
+    high-resolution column (one step of a sample share is 0.0125 points) *every* true zero would trip a
+    bare `abs(delta) < res` test. So both conditions are required -- the delta is below one step **and**
+    the column does not move across the dial for a third or more of the bed's weight. A genuine shared
+    zero on a column that does respond is a real zero and is printed as one.
+
+    `res` is NaN for columns a step guard does not apply to (mean glucose, the risk indices), and those
+    are silent by design: a wrong resolution floor licenses exactly the reading it should block.
+    """
+    if res is None or not np.isfinite(res) or abs(delta) >= res:
+        return ""
+    if flat is None or flat < 1 / 3:
+        return ""
+    return f"   <-- BELOW RESOLUTION (one step of this column is {res:.2f}): flat, not zero"
+
+
+def _flat_for(r, m, case=None, regime=None):
+    """The flat share earned on the row's OWN population, not the bed-level maximum.
+
+    Adaptive's divergence 2: `_flat_note` was stamping `max over all dials and regimes` on every row,
+    so a column pinned in `fa` only, and sweeping 40 grid points in `nat`, was labelled "NOT A NUMBER"
+    on the all-`nat` central row. The max is the right bed-level summary and the wrong thing to attach
+    to a group's row -- the marker is earned on one population and printed on another.
+
+    `central` is whole-bed in `nat` and `no entries` is whole-bed in `fa`, so each has exactly one right
+    value. `stress` genuinely spans all three regimes, so it keeps the max over them. Falls back to the
+    bed-level figure when the per-regime map is absent (an older `rows()` payload).
+    """
+    by = r.get("extra_flat_by_regime")
+    tag = r.get("tag")
+    if not by or not tag:
+        return r.get("extra_flat", {}).get(m)
+    regs = [regime] if regime else {"central": ["nat"], "no entries": ["fa"]}.get(case, list(REGS))
+    vals = [by[f"{tag}|{g}|{m}"] for g in regs if f"{tag}|{g}|{m}" in by]
+    return max(vals) if vals else r.get("extra_flat", {}).get(m)
+
+
+def _flat_note(share):
+    """How a flat extra is marked where it is printed, rather than in a note someone has to find.
+
+    `share` is the weighted fraction of donors whose value does not move across the dial, on the worst
+    dial and regime. A column flat for much of the bed still gives a sound weighted arm-to-arm
+    difference -- each arm is placed at its own one setting, not interpolated to the other's t<70 -- but
+    it supports no per-person claim, and above two thirds it should not be quoted as a number at all.
+    Thresholds are named here so the printed line says which case it is instead of implying none.
+    """
+    if share is None or share < 1 / 3:
+        return ""
+    if share >= 2 / 3:
+        return f"   <-- FLAT for {share:.0%} of weight: NOT A NUMBER on this bed"
+    return f"   <-- flat for {share:.0%} of weight: cohort difference only, no per-person claim"
+
+
 def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
@@ -507,17 +981,36 @@ def format_rows(r):
             "made at every setting and the arm lost it at all of them.",
             "  To size the rejection, print the arm's own weighted-mean t<70 per guard group beside current "
             "Loop's across the dial -- the margin, not the NaN, is the finding."])
-    s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
+    s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} "
+         f"[guard bound to `{r.get('guard_arm', '?')}`] (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
+         *([f"  announce fill does not change the binding group (`{r['announce_sensitivity']['binding_all']}`), "
+            f"and moves the setting by {r['announce_sensitivity']['dx']:+.4f}"]
+           if r.get("announce_sensitivity") else []),
+         *([f"  ANNOUNCE MISCOVERAGE: {100*r['announce_missing_w']:.1f} % of weight has no announce share "
+            f"and sits at the median, so its stress group is arbitrary -- per group, as a share of that "
+            f"group's weight: " + ", ".join(f"{g} {100*v:.1f} %" for g, v in r['announce_filled_by_group'].items() if v > 0)]
+           if r.get("announce_missing_w", 0) > 0 else []),
          "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
              f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
     for case, c in r["cases"].items():
         s.append(f"  {case:10s} median TIR {c['median']:.2f} vs current Loop {c['cur_median']:.2f}: {c['d_median']:+.2f} "
                  f"{f(c['d_median_ci'])}, mean {c['d_mean']:+.2f} {f(c['d_mean_ci'])}; t<70 {c['t70']:.2f}/{c['cur_t70']:.2f}, "
                  f"t<54 {c['t54']:.3f}/{c['cur_t54']:.3f}, newly >4 % {c['newly4']:.1f} %")
+        for m, e in c.get("extra", {}).items():
+            s.append(f"      {m:16s} mean {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f}), "
+                     f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})"
+                     + _flat_note(_flat_for(r, m, case=case))
+                     + _res_note(e["median"] - e["cur_median"], r.get("extra_resolution", {}).get(m),
+                                 _flat_for(r, m, case=case)))
         for name, g in c.get("regimes", {}).items():
             s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
                      f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
+            for m, e in g.get("extra", {}).items():
+                s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})"
+                         + _flat_note(_flat_for(r, m, regime=_REG_OF.get(name, name)))
+                         + _res_note(e["mean"] - e["cur_mean"], r.get("extra_resolution", {}).get(m),
+                                     _flat_for(r, m, regime=_REG_OF.get(name, name))))
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")
@@ -567,17 +1060,22 @@ def main(argv=None):
     ap.add_argument("--current", default="pure", help="current-Loop arm tag (at n100)")
     ap.add_argument("--bind", default="goals", choices=("goals", "stress"))
     ap.add_argument("--compare", action="append", default=[], help="A:B (B may be 'current'), stress case")
+    ap.add_argument("--extra", action="append", default=[],
+                    help="extra stats column to REPORT at the placement (night_tir, wake_in_range, mean, lbgi, hbgi, ...); "
+                         "repeatable. Never used to place.")
+    ap.add_argument("--compare-metric", default="tir", help="column the --compare lines are differenced on")
     a = ap.parse_args(argv)
     dials = [KINDS[k](t) for t, k in (s.split(":") for s in a.arm)]
     bed = Bed(read_stats(a.stats), pd.read_csv(a.weights).set_index("alias")[a.weight_col],
-              pd.read_csv(a.announce).set_index("alias").announced_share, dials, current=a.current)
+              pd.read_csv(a.announce).set_index("alias").announced_share, dials, current=a.current,
+              extra=tuple(a.extra))
     print(f"{bed.N} weighted donors; stress mix " + ", ".join(
         f"{REG_NAME[r]} {bed.w[bed.regime == r].sum() / bed.w.sum():.3f}" for r in REGS) + f"; guard groups: {a.bind}")
     for d in dials:
         print(format_rows(bed.rows(d.tag, a.bind)))
     for c in a.compare:
         A, B = c.split(":")
-        print(bed.compare(A, None if B == "current" else B, bind=a.bind))
+        print(bed.compare(A, None if B == "current" else B, bind=a.bind, metric=a.compare_metric))
 
 
 if __name__ == "__main__":
