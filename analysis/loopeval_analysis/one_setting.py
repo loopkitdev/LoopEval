@@ -39,9 +39,19 @@ Mechanics
 - Stats come in long form, one row per (alias, arm) with `tir`, `t70`, `t54`. Arm names are `{regime}_{tag}_{label}_calc`, e.g.
   `fa_adp_g080_calc` or `nat_pure_n100_calc`.
 
+Columns beside TIR (`extra=`, `--extra`)
+- Any further column in the stats -- the overnight block and wake-up share from `loopeval_analysis.overnight`,
+  `mean`, `lbgi`, `hbgi` -- is reported at the placement, per case and per stress regime, as the weighted mean
+  and median with current Loop's beside it. **Extras never place.** The dial is set by t<70 and the
+  newly-over-4 % cap in every guard group, and a column that moved the setting would be a guard nobody
+  authored; `--compare-metric` differences an extra at the placement the low-side guard chose.
+- Report LBGI and HBGI as two axes, never summed into one BGRI scalar: a sum lets lows be traded for highs
+  (`scoring.bg_risk`).
+
 Usage
     python -m loopeval_analysis.one_setting --stats RUN/stats --weights rep_weights.csv --weight-col weight_cal_dev \\
-        --announce announce.csv --arm Bv:n --arm Bzs20:n --compare Bzs20:Bv
+        --announce announce.csv --arm Bv:n --arm Bzs20:n --compare Bzs20:Bv \\
+        --extra night_tir --extra wake_in_range --extra lbgi
 """
 from __future__ import annotations
 
@@ -153,11 +163,22 @@ def wmed(v, w):
 class Bed:
     """A scored cohort: the people with every needed replay, their weights and their stress regimes."""
 
-    def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS):
+    def __init__(self, stats, weights, announce, dials, current="pure", current_label="n100", cuts=STRESS_CUTS,
+                 extra=()):
         self.dials = {d.tag: d for d in dials}
         self.current = current
-        T = {m: stats.pivot_table(index="alias", columns="arm", values=m, aggfunc="first").astype(float) for m in METRICS}
-        T = {m: T[m].reindex(index=T["tir"].index, columns=T["tir"].columns) for m in METRICS}
+        # `extra` metrics are REPORTED at the placement, never used to place: the guard is t<70 and the
+        # newly-over-4 % cap (GOALS), and an overnight or risk column that moved a setting would be a
+        # second guard nobody authored. A name that is not in the stats raises rather than being dropped,
+        # because a silently missing column prints a complete-looking block with one row absent.
+        missing_extra = [m for m in extra if m not in stats.columns]
+        if missing_extra:
+            raise KeyError(f"extra metrics not in the stats: {missing_extra}; present: "
+                           f"{sorted(set(stats.columns) - {'alias', 'arm'})}")
+        self.extra = tuple(extra)
+        cols = METRICS + self.extra
+        T = {m: stats.pivot_table(index="alias", columns="arm", values=m, aggfunc="first").astype(float) for m in cols}
+        T = {m: T[m].reindex(index=T["tir"].index, columns=T["tir"].columns) for m in cols}
         need = [f"{r}_{d.tag}_{l}_calc" for d in dials for r in REGS for l in d.points[r][1]] + \
                [f"{r}_{current}_{current_label}_calc" for r in REGS]
         missing = [c for c in need if c not in T["tir"]]
@@ -180,7 +201,7 @@ class Bed:
         self.aliases = sorted(a for a in scored if a in weights.index and weights[a] > 0)
         self.N = N = len(self.aliases)
         self.w = weights.reindex(self.aliases).to_numpy(float)
-        self.T = {m: T[m].loc[self.aliases] for m in METRICS}
+        self.T = {m: T[m].loc[self.aliases] for m in cols}
         an = announce.reindex(self.aliases)
         an = an.fillna(an.median()).to_numpy()
         o = np.argsort(an, kind="stable")
@@ -189,7 +210,7 @@ class Bed:
         reg[o[cw <= cuts[0]]] = "fa"
         reg[o[(cw > cuts[0]) & (cw <= cuts[1])]] = "t50"
         self.regime = reg
-        self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in METRICS} for r in REGS}
+        self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
 
     def col(self, arm, m):
@@ -408,8 +429,8 @@ class Bed:
                "checks": self.checks(tag, bind, x=x, xs=xs, bnd=bnd)}
         gain = {}
         for case in ("central", "stress", "no entries"):
-            v = {m: self.in_case(tag, case, m, x) for m in METRICS}
-            c = {m: self.in_case(None, case, m, 1.0) for m in METRICS}
+            v = {m: self.in_case(tag, case, m, x) for m in METRICS + self.extra}
+            c = {m: self.in_case(None, case, m, 1.0) for m in METRICS + self.extra}
             dmed = wmed(v["tir"], w) - wmed(c["tir"], w)
             dmean = np.average(v["tir"] - c["tir"], weights=w)
             bm, bd = [], []
@@ -424,6 +445,13 @@ class Bed:
                        t70=np.average(v["t70"], weights=w), cur_t70=np.average(c["t70"], weights=w),
                        t54=np.average(v["t54"], weights=w), cur_t54=np.average(c["t54"], weights=w),
                        newly4=100 * np.average(((v["t70"] > 4) & (c["t70"] <= 4)).astype(float), weights=w))
+            # Extras at the same placement, each as the weighted mean AND the weighted median, with
+            # current Loop's beside it. No interval: these are read for direction and size next to the
+            # TIR row that carries the comparison, and an interval here would invite ranking on them.
+            if self.extra:
+                row["extra"] = {m: dict(mean=np.average(v[m], weights=w), cur_mean=np.average(c[m], weights=w),
+                                        median=wmed(v[m], w), cur_median=wmed(c[m], w))
+                                for m in self.extra}
             if case == "stress":
                 row["regimes"] = {}
                 for r in REGS:
@@ -432,20 +460,28 @@ class Bed:
                         weight=w[k].sum() / w.sum(), median=wmed(v["tir"][k], w[k]), cur_median=wmed(c["tir"][k], w[k]),
                         t70=np.average(v["t70"][k], weights=w[k]), cur_t70=np.average(c["t70"][k], weights=w[k]),
                         t54=np.average(v["t54"][k], weights=w[k]), cur_t54=np.average(c["t54"][k], weights=w[k]),
-                        newly4=100 * np.average(((v["t70"][k] > 4) & (c["t70"][k] <= 4)).astype(float), weights=w[k]))
+                        newly4=100 * np.average(((v["t70"][k] > 4) & (c["t70"][k] <= 4)).astype(float), weights=w[k]),
+                        extra={m: dict(mean=np.average(v[m][k], weights=w[k]),
+                                       cur_mean=np.average(c[m][k], weights=w[k])) for m in self.extra})
             out["cases"][case] = row
         (nm, nd, nm0, nd0), (cm, cd, cm0, cd0) = gain["no entries"], gain["central"]
         out["burden"] = dict(d_median=nm0 - cm0, d_median_ci=_ci(nm - cm), d_mean=nd0 - cd0, d_mean_ci=_ci(nd - cd),
                              met=bool(nm0 - cm0 > 0))
         return out
 
-    def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES):
-        """Arm a against arm b (None = current Loop), each at its own one setting: weighted median and mean TIR difference
-        in the given case, 2.5/97.5 % over n resamples with both placements redone. bind="stress" with case="stress" is
-        frontier's replace.py (C61–C73)."""
+    def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES, metric="tir"):
+        """Arm a against arm b (None = current Loop), each at its own one setting: weighted median and mean difference in
+        `metric` in the given case, 2.5/97.5 % over n resamples with both placements redone. bind="stress" with
+        case="stress" is frontier's replace.py (C61–C73).
+
+        `metric` is "tir" unless said otherwise. Both arms are still PLACED on the t<70 guard whatever metric is
+        compared, so comparing on an overnight or risk column asks what that column does at the setting the low-side
+        guard chose -- not what setting that column would prefer, which is a different and unasked question."""
+        if metric != "tir" and metric not in METRICS + self.extra:
+            raise KeyError(f"{metric} is not a scored column; extras on this bed: {self.extra}")
         full = np.arange(self.N)
         xa, xb = self.place(a, bind), self.place(b, bind)
-        ta, tb = self.in_case(a, case, "tir", xa), self.in_case(b, case, "tir", xb)
+        ta, tb = self.in_case(a, case, metric, xa), self.in_case(b, case, metric, xb)
         d0 = np.average(ta - tb, weights=self.w)
         m0 = wmed(ta, self.w) - wmed(tb, self.w)
         rng = np.random.default_rng(0)
@@ -454,7 +490,7 @@ class Bed:
             i = rng.integers(0, self.N, self.N)
             xai, xbi = self.place(a, bind, idx=i), self.place(b, bind, idx=i)
             outs += not ((a is None or self.dials[a].inside("nat", xai)) and (b is None or self.dials[b].inside("nat", xbi)))
-            va, vb = self.in_case(a, case, "tir", xai)[i], self.in_case(b, case, "tir", xbi)[i]
+            va, vb = self.in_case(a, case, metric, xai)[i], self.in_case(b, case, metric, xbi)[i]
             ds.append(np.average(va - vb, weights=self.w[i]))
             ms.append(wmed(va, self.w[i]) - wmed(vb, self.w[i]))
         ds = np.array(ds)
@@ -467,7 +503,7 @@ class Bed:
                                   (b, xb, b and self.dials[b].placement("nat", xb)))
                  if t is not None and st != "inside"]
         flags += self.monotone(a) + self.monotone(b)
-        return dict(A=a, B=b, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
+        return dict(A=a, B=b, metric=metric, xA=round(xa, 3), xB=round(xb, 3), med=round(m0, 2), med_lo=round(np.nanpercentile(ms, 2.5), 2),
                     med_hi=round(np.nanpercentile(ms, 97.5), 2), d=round(d0, 2), lo=round(np.nanpercentile(ds, 2.5), 2),
                     hi=round(np.nanpercentile(ds, 97.5), 2), p=round(float(np.mean(ds > 0)), 2), out_of_dial=outs, flags=flags)
 
@@ -515,9 +551,14 @@ def format_rows(r):
         s.append(f"  {case:10s} median TIR {c['median']:.2f} vs current Loop {c['cur_median']:.2f}: {c['d_median']:+.2f} "
                  f"{f(c['d_median_ci'])}, mean {c['d_mean']:+.2f} {f(c['d_mean_ci'])}; t<70 {c['t70']:.2f}/{c['cur_t70']:.2f}, "
                  f"t<54 {c['t54']:.3f}/{c['cur_t54']:.3f}, newly >4 % {c['newly4']:.1f} %")
+        for m, e in c.get("extra", {}).items():
+            s.append(f"      {m:16s} mean {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f}), "
+                     f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})")
         for name, g in c.get("regimes", {}).items():
             s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
                      f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
+            for m, e in g.get("extra", {}).items():
+                s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})")
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")
@@ -567,17 +608,22 @@ def main(argv=None):
     ap.add_argument("--current", default="pure", help="current-Loop arm tag (at n100)")
     ap.add_argument("--bind", default="goals", choices=("goals", "stress"))
     ap.add_argument("--compare", action="append", default=[], help="A:B (B may be 'current'), stress case")
+    ap.add_argument("--extra", action="append", default=[],
+                    help="extra stats column to REPORT at the placement (night_tir, wake_in_range, mean, lbgi, hbgi, ...); "
+                         "repeatable. Never used to place.")
+    ap.add_argument("--compare-metric", default="tir", help="column the --compare lines are differenced on")
     a = ap.parse_args(argv)
     dials = [KINDS[k](t) for t, k in (s.split(":") for s in a.arm)]
     bed = Bed(read_stats(a.stats), pd.read_csv(a.weights).set_index("alias")[a.weight_col],
-              pd.read_csv(a.announce).set_index("alias").announced_share, dials, current=a.current)
+              pd.read_csv(a.announce).set_index("alias").announced_share, dials, current=a.current,
+              extra=tuple(a.extra))
     print(f"{bed.N} weighted donors; stress mix " + ", ".join(
         f"{REG_NAME[r]} {bed.w[bed.regime == r].sum() / bed.w.sum():.3f}" for r in REGS) + f"; guard groups: {a.bind}")
     for d in dials:
         print(format_rows(bed.rows(d.tag, a.bind)))
     for c in a.compare:
         A, B = c.split(":")
-        print(bed.compare(A, None if B == "current" else B, bind=a.bind))
+        print(bed.compare(A, None if B == "current" else B, bind=a.bind, metric=a.compare_metric))
 
 
 if __name__ == "__main__":

@@ -172,8 +172,82 @@ def test_bed_reports_the_donors_it_drops_and_why():
     assert al[-1] in txt and al[-2] in txt
 
 
+def _bed_extra(n=60, night_shift=0.0):
+    """_bed's rows with overnight/risk columns added: night_tir tracks TIR, wake_in_range is a day share."""
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+    def xtra(tir, shift):
+        return dict(night_tir=tir + shift, wake_in_range=min(100.0, tir + 10 + shift), lbgi=1.0, mean=150.0 - tir / 5)
+    for i in range(n):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            tir = 60 + 5 * (r == "nat")
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=tir, t70=base[r] + jit, t54=.3, **xtra(tir, 0.0)))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                tir = 60 + 5 * (r == "nat") + 20 * (v - 1) + 1
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=tir,
+                                 t70=base[r] + jit + slope[r] * (v - 1) - .1, t54=.3, **xtra(tir, night_shift)))
+    al = [f"p{i:02d}" for i in range(n)]
+    return pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, n), index=al)
+
+
+def test_extra_metrics_do_not_move_the_placement():
+    """The guard is t<70 and the newly-over-4 cap. An overnight or risk column is reported at that
+    setting and must not change it -- otherwise it is a second guard nobody authored."""
+    stats, w, an = _bed_extra(night_shift=-30.0)      # a candidate much WORSE overnight
+    plain = O.Bed(stats, w, an, [O.needs_dial("c")])
+    withx = O.Bed(stats, w, an, [O.needs_dial("c")], extra=("night_tir", "wake_in_range", "lbgi", "mean"))
+    assert abs(plain.place("c", "goals") - withx.place("c", "goals")) < 1e-12
+    assert plain.binding("c", "goals")[0] == withx.binding("c", "goals")[0]
+    r = withx.rows("c", "goals", n=5)
+    assert abs(r["x"] - plain.rows("c", "goals", n=5)["x"]) < 1e-12
+
+
+def test_extra_metrics_are_reported_and_signed():
+    stats, w, an = _bed_extra(night_shift=-30.0)
+    bed = O.Bed(stats, w, an, [O.needs_dial("c")], extra=("night_tir", "wake_in_range"))
+    r = bed.rows("c", "goals", n=5)
+    e = r["cases"]["central"]["extra"]["night_tir"]
+    assert e["mean"] < e["cur_mean"], "a candidate 30 points worse overnight must read worse overnight"
+    assert "night_tir" in O.format_rows(r)
+    # and the paired case: shifted the other way it reads better, so the sign is not baked in
+    stats2, w2, an2 = _bed_extra(night_shift=+10.0)
+    bed2 = O.Bed(stats2, w2, an2, [O.needs_dial("c")], extra=("night_tir",))
+    e2 = bed2.rows("c", "goals", n=5)["cases"]["central"]["extra"]["night_tir"]
+    assert e2["mean"] > e2["cur_mean"]
+
+
+def test_missing_extra_metric_raises_instead_of_dropping():
+    stats, w, an = _bed_extra()
+    try:
+        O.Bed(stats, w, an, [O.needs_dial("c")], extra=("night_tir", "not_a_column"))
+    except KeyError as e:
+        assert "not_a_column" in str(e)
+        return
+    raise AssertionError("a missing extra column was dropped silently")
+
+
+def test_compare_on_an_extra_metric():
+    stats, w, an = _bed_extra(night_shift=-30.0)
+    bed = O.Bed(stats, w, an, [O.needs_dial("c")], extra=("night_tir",))
+    tir = bed.compare("c", None, case="central", bind="goals", n=5)
+    night = bed.compare("c", None, case="central", bind="goals", n=5, metric="night_tir")
+    assert tir["xA"] == night["xA"], "the placement is the same; only the column differenced changes"
+    assert night["d"] < tir["d"] and night["metric"] == "night_tir"
+    try:
+        bed.compare("c", None, case="central", bind="goals", n=5, metric="hbgi")
+    except KeyError:
+        return
+    raise AssertionError("comparing on an unscored column was allowed")
+
+
 if __name__ == "__main__":
     for f in (test_goals_rule_binds_no_entries, test_stress_rule_ignores_whole_bed_cases, test_rows_at_one_setting_and_burden, test_non_monotone_guard_still_places, test_checks_extrapolation_and_dial_top, test_unplaceable_arm_says_rejected_not_extrapolated,
               test_placement_names_three_states_and_unplaced_siblings_are_none,
-              test_bed_reports_the_donors_it_drops_and_why):
+              test_bed_reports_the_donors_it_drops_and_why,
+              test_extra_metrics_do_not_move_the_placement, test_extra_metrics_are_reported_and_signed,
+              test_missing_extra_metric_raises_instead_of_dropping, test_compare_on_an_extra_metric):
         f(); print("ok", f.__name__)
