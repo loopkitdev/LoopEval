@@ -4154,6 +4154,36 @@ into the forecast. Both are on top of C56's sBN (gr2 + slow RC B in needs form, 
 - **Arms:**
   - `iN8`: sBN + integral RC from 0 to 8 am.
   - `iN8c`: as iN8 with the integral RC clamp (deployed IRC's bound on the wound-up term).
+    **The clamp ACTS, rarely, at trivial magnitude, and does not move the outcome (2026-12-19).** Review
+    raised a rule-3 worry against their own published sentence "the integral RC clamp (`iN8c`) gives the
+    same result": with integral RC running only 0–8, the clamp may have had no opportunity to bind, which
+    would make `iN8` ≈ `iN8c` a no-difference claim that could not have differed. Measured on the traces
+    rather than argued — project on all 2,325 paired replays, me on 8 donors independently:
+
+    | | project (2,325 replays) | frontier (8 donors) | control: `iN8` needs ×1.15 (8 donors) |
+    |---|---|---|---|
+    | replays with any difference | 1,563 of 2,325 | 6 of 8 | 8 of 8 |
+    | samples differing | 19.42 % | 20.09 % | 99.70 % |
+    | median \|ΔBG\| over those | 0.054 | 0.053 | **4.900** |
+    | p95 / p99 | 1.03 / 3.52 | 1.01 / 2.50 | 20.57 / 32.30 |
+    | share of ALL samples > 5 mg/dL | 0.103 % | 0.044 % | **49.14 %** |
+    | `t` misaligned / `excl` differing | 0 / 0 | 0 / 0 | 0 / 0 |
+
+    `t` and `excl` at exactly zero make it a test rather than an assertion: sample alignment and the scored
+    population could each have differed and didn't, leaving glucose as the only thing that moved. **The
+    needs-dial control is what gives the smallness its scale** — a real setting change on the same donors
+    moves the median about ninety times as much. So the clamp is not inert, and **review's original "gives
+    the same result" is accurate**: +0.01 TIR (68.27 against 68.28) and +0.002 t<54 at the same placement
+    ×0.936.
+    **Share-differing is propagation, not action.** In a feedback loop one binding event makes the trace
+    diverge from then on, so 19–20 % counts samples downstream of an action, not samples where the clamp
+    did anything — project's correction to their own first reading, which had put that frequency beside
+    the 24.31 mg/dL maximum as though the two described the same samples. **Print percentiles, not a
+    maximum, whenever a frequency sits beside a size**, and name the population each comes from.
+    **What this does NOT support, stated because the inference was tempting:** it is not a calibration of
+    trace movement against TIR movement, and it does not bound E92's "47.9 mg/dL is a trace delta while
+    the verdicts are in TIR". A small trace perturbation producing a small TIR change bounds nothing; the
+    pair has to be measured on the same arms, which for the gate has not been done.
   - `oN8g50`: sBN + an overnight-only needs level (block 0–8 am, 7-day lookback) at gain 0.50, multiplier floor 0.5.
   - `oN8g100`: as oN8g50 at gain 1.0. G's overnight level (0.65 mg/dL per 5 min) puts these near ×0.67 and ×0.5 (the floor),
     against C57's ×0.87.
