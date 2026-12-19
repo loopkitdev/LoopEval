@@ -937,6 +937,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
     requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
     read as though it had been.
+  - **A descriptive statistic of a treated system is not a physiological parameter** (eda, 2026-12-19,
+    withdrawing their own curve from a use another role had already built on). The distribution study's
+    `style.restoring_force` is `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel — **no post-low exclusion, no
+    time-of-day filter, and no insulin term.** At 70 it contains Loop having cut insulin and the person possibly
+    having eaten; at 250 it contains Loop dosing hard. **It describes the closed-loop system's restoring
+    behaviour, and is strictly the larger object**, so it is correctly steeper than an ICE-based estimate net of
+    insulin activity. ice fitted a plant term to it because a single stiffness understates the low end 6.7-fold;
+    that 6.7× is a real property of a field trace **under treatment** and the wrong input for a body model which
+    already carries insulin action and a separately fitted low-response kernel. **Right correction for "what does
+    the observed system do near a low", wrong one for "what does the body do".**
+    - **The general rule: before fitting a body or plant quantity to a number from an observational study, ask
+      what the controller is doing inside it.** A body calibrated to an observed-under-treatment quantity has the
+      controller baked into the body, and then gets the controller applied again when run closed-loop — a double
+      count in the direction that makes the body look more self-correcting than it is.
+    - **Two estimates that disagree may be four quantities.** Here: closed-loop restoring behaviour (eda) against
+      ICE net of insulin activity, in local hours 1–6, post-rescue removed (ice). Differing population, differing
+      exclusions, differing subject. **The average of two estimators that disagree about their low end is not an
+      estimate of anything**, and the first question is whether they measure the same thing at all.
+    - **And some of it is not identified from field data in any case:** you cannot be in the 60–70 band without
+      having crossed 70, so excluding post-low windows *empties that band*. The low end cannot be made
+      rescue-free by exclusion — a limit on the method, not on either estimate.
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
