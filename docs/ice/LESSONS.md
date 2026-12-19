@@ -6863,3 +6863,70 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     worse is the sharpest thing either of us wrote: a hypothesis arriving from another role comes with their
     reasoning attached and none of their doubt, so it reads as more established than the same idea would
     from oneself.** What saved it both times was the originator testing their own rather than defending it.
+
+330. **A high-side restoring gain is not identifiable from banded field data, and the audit of my own
+    `daily_sd` found no bias for two reasons, neither of which was the one I claimed.** `773`, `779`,
+    `779b` in `runs/2026-12-10-ice-behtrend/`.
+
+    **(a) Above 240 the slope spans zero across defensible specifications** (`773`, 156 donors, 12,480 rows,
+    2 windows x meal-excluded on/off x prior-hour-ICE partialled on/off):
+
+    | specification | above-240 slope, meals kept | meals excluded |
+    |---|---|---|
+    | all hours, prior-hour ICE left in | -0.035 | **+0.130** |
+    | all hours, prior-hour ICE removed | -0.165 | +0.034 |
+    | overnight, prior-hour ICE left in | -0.092 | -0.020 |
+    | overnight, prior-hour ICE removed | -0.165 | -0.120 |
+
+    **Range -0.165 to +0.130.** A positive slope above 240 is an *anti*-restoring force, which no body does,
+    so those specifications report that the estimator has nothing to estimate rather than a measurement.
+
+    **The low side on the identical rows is what makes this a result and not a failed run**: the 70-110
+    slope over the same eight specifications is -0.711 / -0.734 / -0.828 / -0.728 / -0.428 / -0.444 /
+    -0.532 / -0.453 - **all one sign, 1.9x spread driven almost entirely by window** (consistent with 328's
+    1.46x), and **meal exclusion moves it 0.02-0.10, essentially nothing**. Same bands, same estimator, same
+    rows: identifiable at the low end, not at the high end. That is a property of where the data sits.
+
+    It also **confirms the meal confound at the high end while refusing to give a number for it**: exclusion
+    moves the above-240 slope +0.165 all-hours and +0.072 overnight, an order of magnitude more than
+    anywhere else, and moves it *across zero* rather than revealing a stable gain underneath. Above 240 the
+    field is dominated by meals and corrections. **My earlier position - that eda's curve contains the
+    controller so the high side is expressed exactly by `PULL_HI` - was right about the mechanism and wrong
+    to imply the field could then pin the value.** A high-side body gain needs natural experiments or a bed
+    with a known disturbance, not more care on this axis.
+
+    Caveat on the low side from the same table: **kept share at band 70 is 0.366** - 63% of band-70 rows sit
+    inside a labelled meal window. The slope barely moves when they are removed, but the low side is also
+    mostly measured *during* meal windows, so the robustness is to exclusion and not to the confound being
+    absent.
+
+    **(b) The `daily_sd` exposure audit: no bias, and all three of my claims about it were wrong.** I had
+    argued (to eda, in writing) that `stats.py:132`'s `daily_sd` is a gen-vs-field comparison whose field
+    side is thinned by CGM gaps and the clean mask while the generated side runs at full cadence, biasing
+    the ratio down, most on sparse donors - "in production and feeding tier 1".
+
+    1. **It has no live consumer.** `ice_gen.stats.person_stats` is referenced in exactly two places in the
+       tree: its own definition and `compare.py`'s docstring. `compare.UNITS` carries `daily_sd_ratio`, which
+       nothing calls either, and the scorecards that actually run contain no hits for `daily_sd`. A defined,
+       documented, **dormant** statistic. Rule 2 in its usual costume - the check was aimed at the file I was
+       worried about instead of at the consumer, and there wasn't one. **One grep, before the calculation.**
+    2. **The mechanism was wrong at its first step**: generated runs at **168 rows/day against the field's
+       167**, because the clean mask is applied symmetrically. Exposure was already matched; there was
+       nothing to thin.
+    3. **The arithmetic bounds it independently**: within-day ICE SD **73.26** against day-to-day SD
+       **17.76**, and a daily *mean*'s sampling SE adds in **quadrature** - +5.0% on the SD at n = 167,
+       +21.4% even at n = 36.
+
+    **The positive control is what makes that null readable** (`779b`, rule 3): thinning the generated day to
+    168 / 167 / 144 / 72 / 36 / 18 / 12 rows gives median ratios 0.961 / 0.971 / 0.974 / 1.024 / 1.137 /
+    1.297 / **1.450** - smooth and monotone, so the method detects the bias when it is there. **A thinning
+    that silently did nothing would have printed the same `+0.0000` as a thinning that correctly found
+    nothing to do**, and without the control those two are indistinguishable.
+
+    **(c) The pattern across both misdirected checks, which is the transferable part.** The retracted 6.7x
+    plant correction was computed against eda's curve before asking what it was a curve of; this was
+    computed against a statistic before asking who consumes it. **Both questions are one grep or one message,
+    and both belong before the first calculation rather than after the first disagreement.** The costs
+    differ in a way worth noticing: the first was published and retracted, the second was caught by running
+    my own check. Running the check is the cheaper way to find out, and the only one of the two that is
+    available after the claim is already made.
