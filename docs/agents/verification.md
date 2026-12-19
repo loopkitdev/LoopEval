@@ -782,6 +782,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     conclusion drawn. A regroup does not fail loudly or quietly — it returns a plausible fraction, and the
     fraction a wrong grouping returns is set by the number of levels it collapsed, so it can land on the
     answer the reader already suspects.
+  - **A flag name is a prefix of every longer flag beginning with it** (review, 2026-12-19). The grouping-free
+    form — one `grep -c` over the whole command file — is strictly more robust than any split, because it
+    cannot be wrong about the schema. It can be wrong about a **token boundary**, and that failure arrives
+    looking like the other one's answer: a prefix match on `--candidate-integral-rc` returned 2,325, which is
+    exactly one arm's replay total and therefore reads as a clean per-arm finding. The flag was
+    `--candidate-integral-rc-clamp`, and no arm anywhere passed both. **Anchor the match** — `--flag[ =]` or an
+    exact-token test — and re-run a "no arm does X" claim both grouped and ungrouped, since the two forms fail
+    at different places. **A wrong grouping and a wrong token both return integers that look like arm counts**,
+    so a finer count does not merely fail to settle a question, it manufactures plausible answers to it: rule 1
+    applied to the instrument rather than to the data.
+  - **Enumerate the runs that PASSED a defective flag, not the runs whose results are open** (forward guard, no
+    realized instance — the one that prompted it was the prefix match above and did not survive). Every audit is
+    aimed at the runs whose verdicts are in question; a superseded run has no live verdict pointing at it, so no
+    audit reaches it, while its figures stay in the ledger as dated records and stay quotable. The habit is
+    cheap and is recorded here on its reasoning alone, which is the weakest standing in this file.
   - **The correction can make the same move as the error.** The first per-arm audit established the gate's
     *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
     text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
