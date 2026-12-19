@@ -184,7 +184,7 @@ hash have no surviving traces.
 | [E96](#e96--the-low-side-bar-is-the-whole-gap-to-70--at-todays-announcing--and-no-entries-cannot-reach-70--at-any-setting) | *Experiment*: which guard condition binds, and what the 70 % goal costs in t<70, on both beds | — | done | **Non-inferiority binds; newly-over-4 is entirely slack (1.09 %/0.80 % of a 5 % bar). Non-inferiority is worth +1.535/+1.614 TIR. Median 70 % central costs +0.081 (broad) / +0.057 (rep_v33) t<70; no entries unreached on either bed** |
 | [E97](#e97--m1-the-baseline-every-arm-on-the-representative-cohort-at-one-setting-and-the-gap-to-70) | *Experiment*: M1 — all four arms on rep_v33 at one setting, with mean glucose, BGRI and the overnight block | — | done | **Current Loop 68.51/65.78/61.66; best sound arm 69.61/68.07/63.77. Gap 0.39 central, 1.93 stress, 6.23 no entries. No arm is best in all three cases. Loop Adaptive clears 70 % centrally but fails burden, extrapolates, and is 18.07 % inert at its placement** |
 | [E98](#e98--overnight-is-a-per-person-number-and-the-arm-that-helps-most-people-is-not-the-arm-with-the-biggest-gain) | *Experiment*: per-person overnight (00:00–08:00 local) change on the four M1 arms, after fixing the night columns' resolution denominator | — | done | **Night TIR is per-person readable (flat for 6.3 % of weight, not ~75 %). gr2 + standard RC helps 90 % of weight centrally / 94 % no-entry; Loop Adaptive has the biggest median (+2.14) and fewest helped (70 %). Night t<70 and LBGI do not move on any arm** |
-| [E99](#e99--the-arms-differ-tenfold-in-what-low-side-headroom-buys-them-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
+| [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | — | registered, running | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -7423,7 +7423,7 @@ it is placed here on all 145 with that stated; the setting moves by 0.0023 betwe
 worth ≤ 0.09 TIR. Its row above is unaffected at that magnitude.
 
 
-## E99 · The arms differ tenfold in what low-side headroom buys them, and the needs rule reaches 70 % centrally for +0.021 t<70
+## E99 · What low-side headroom buys, and the needs rule reaches 70 % centrally for +0.021 t<70
 
 **Why this is the question.** E95 and E96 established that **non-inferiority on t<70 is the sole binding
 guard condition** — the newly-over-4 budget is entirely slack — and E98 established that **no arm here
@@ -7446,9 +7446,37 @@ it converts low-side headroom into TIR**, because headroom is what the dial spen
 | per-person needs rule | no entries | 62.22 | 62.89 (+0.67) | 63.36 (+1.14) | 64.29 (+2.07) | 66.18 (+3.96) |
 | Loop Adaptive | no entries | 63.30 | 63.61 (+0.31) | 64.23 (+0.93) | 65.10 (+1.81) | 71.99 (+8.70) |
 
-**The control is that the arms differ.** At +0.05 central the gain spans **+0.12 to +1.59, a factor of
-13**, so this is not measuring the dial's slope — if it were, every arm would return the same number.
-Conversion efficiency is a property of the arm.
+**At +0.05 central the gain spans +0.12 to +1.59, a factor of 13.** I first read that as showing
+conversion efficiency is a property of the arm. **That reading is substantially wrong and I withdrew it
+within the hour — the correction is below, and the tell was already in the table above.**
+
+**CORRECTION (same day, by the step-size control).** Computing dTIR/dt<70 as a local slope at each arm's
+placement and varying the width of the difference:
+
+| arm | h = 0.005 span | 0.010 | 0.020 | 0.050 | 0.100 |
+|---|---|---|---|---|---|
+| gr2 + standard RC | 13.46 | 11.52 | 8.43 | 8.33 | 8.43 |
+| gr2 + slow RC B | 5.05 | 6.56 | 7.88 | 8.75 | 10.56 |
+| per-person needs rule | **82.30** | **82.30** | 30.09 | 16.97 | **11.13** |
+| Loop Adaptive | 17.42 | 17.55 | 14.39 | 11.28 | 10.40 |
+
+**The needs rule's 82 collapses to 11 as the measurement widens, and all four arms converge on 8–11.**
+So the 13× spread is a **local-curvature effect near the placement, not a durable property of the arm**.
+The dial's units do cancel (a rescale multiplies both slopes by the same factor, so the ratio is
+unit-free — and my first attempt at that control was arithmetically wrong, dividing by the rescaled step
+twice, which is why it appeared to move by 17 %). Units were never the problem; measuring "efficiency"
+over a sliver and calling it a property over a range was.
+
+**And the table above says so already, in the +0.50 column: +5.43, +5.68, +5.32, +4.16 — nearly
+identical.** The convergence was in the evidence I published and I read the leftmost column and stopped.
+That is the second time today the refuting number sat in my own output (see LESSONS 24).
+
+**What survives, and it is narrower but still the useful part.** The **+0.05 and +0.10 columns are
+measured TIR under a constraint, not slopes**, so they stand as facts: at +0.05 of headroom the needs
+rule really does reach 70.90 where gr2 + standard RC reaches 69.10. What they describe is **where each
+arm's curve crosses, near current Loop's t<70** — which is exactly what matters for a goal 0.39 away, and
+is not a claim that one arm converts headroom better in general. **The per-arm goal pricing below is a
+global scan of each dial rather than a local slope, so it is unaffected by this correction.**
 
 **And the ordering reverses between the two cases, which is the finding.** Centrally the per-person needs
 rule converts headroom **10× better than gr2 + standard RC** (+1.59 against +0.16 at +0.05); with no
@@ -7485,12 +7513,13 @@ figure is 71.99 and that is Loop Adaptive extrapolated; the best *sound* figure 
 stretch needs mechanism, not budget, which is what E96 concluded from the gap and this confirms from the
 other direction.
 
-**What this says to do next.** Candidate work aimed at the central case should be judged on **headroom
-efficiency**, not on raw TIR, and the needs rule is the arm to build on there. Candidate work aimed at
-no entries cannot be bought with budget at all and needs a mechanism that moves the low side — of which
-**this entry contains none**, since every arm's LBGI and night t<70 are flat. **A candidate that actually
-reduces t<70 would be the first, and it would convert at these rates**, which for the needs rule
-centrally is about **+0.76 TIR per 0.025 of t<70 freed**.
+**What this says to do next.** Candidate work aimed at the central case should be judged on **where an
+arm's curve crosses near current Loop's t<70**, not on raw TIR, and the needs rule is the arm to build on
+there. Candidate work aimed at no entries cannot be bought with budget at all and needs a mechanism that
+moves the low side — of which **this entry contains none**, since every arm's LBGI and night t<70 are
+flat. **A candidate that actually reduces t<70 would be the first.** The rate at which it would convert
+is **not** the 82 implied by the local slope — corrected above, that is curvature — but roughly **8–11
+TIR points per point of t<70** over any appreciable range, which is where all four arms converge.
 
 Script: `runs/2026-12-19-night/` (the headroom sweep and the per-arm goal pricing).
 
