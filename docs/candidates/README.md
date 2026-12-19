@@ -6897,6 +6897,30 @@ replay leg; rung 4's only tuned values are two gains and the whole grid is repor
 `runs/2026-12-12-earned-dose/` (jobs 732, 739–743).
 
 ## E90 · Where in the day the headline arms' range sits: the overnight block, wake-up, and the risk indices
+
+- **Is `wake_in_range` placeable at all? Asked after loopeval-adaptive found it pinned on their bed
+  (2026-12-19), and the answer for this bed is yes for the weighted difference and NO per person.** Their
+  finding: on 3 of their 4 testers the column is flat across the whole needs dial — one donor reads 92.5
+  on all six dial arms over a t<70 span of 1.42–4.03 points, another 100.0 on all nine — so a
+  matched-lows delta there is a raw difference wearing a matched label, and it prints `+0.00`, which
+  reads as "no effect".
+  - **On the broad bed the column is flat across the dial for 45–59 % of donor weight** depending on
+    arm, median span 0.00 points, and its span is below the donor's own resolution (100 / wake_days,
+    median 3.70 points on a median 27 wake days) for 58–69 % of weight.
+  - **That does not reach the weighted arm-to-arm difference the way it reaches theirs**, and the reason
+    is the scorer, not the data: `one_setting` places each arm at its *own* one setting under the guard
+    rather than interpolating it to the other arm's t<70, so a column flat in the dial is *robust* to
+    where the dial landed instead of artifactual. Flatness threatens resolution, not matching.
+  - **The difference is broad, not a few donors flipping between pinned values.** Loop Adaptive against
+    current Loop: **+3.94 points, with 54.1 % of weight better, 12.8 % worse, 33.1 % unchanged**, and the
+    ten largest |delta| donors contribute **+0.58 of the +3.94 (15 %)**. The null arm reads +0.45 with
+    76.7 % of weight unchanged, and gr2 std sits between at +1.44 — an ordering that is itself evidence
+    the column tracks the arm rather than noise.
+  - **What the flatness does cost, and it is a real limit on this entry: no per-person claim.** For
+    **54.8 % of weight the Loop Adaptive difference is smaller than that donor's own resolution**, so
+    "this person wakes in range more often" is not sayable from this column for most of the bed. The
+    cohort number is a cohort number.
+
 frontier (2026-12-19), at Pete's ask: score TIR and t<70 as before, and report BGRI, mean glucose and the overnight
 period beside them, because "people expect to wake up in range". No new replays — these are the published broad-bed
 arms with three groups of columns added to the same kept glucose.
