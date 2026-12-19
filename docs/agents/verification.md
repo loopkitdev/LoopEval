@@ -745,17 +745,34 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   rule's name rather than a number. The check is to **name the unit the sharing, presence or cancellation was
   established on, and state the count per unit** — a claim about a *difference* has the arm as its unit, so a
   per-run grep answers a question one level coarser than the claim, and answers it affirmatively. Instance
-  (`docs/candidates/README.md` → E92): a clock gate reported present across eight entries and shared between
-  their arms was, counted per arm, on the candidate and off the base in four of them, absent from the scored arm
-  of a fifth that was never affected at all, and mixed inside a single arm label elsewhere (56 of 168) — a
-  controller input differing between arms by construction, the case rule 9 says nothing survives. The one-line
-  check that disagreed with four days of reasoning was an `awk` over the run's own command file splitting on the
-  arm label. Related to rule 6 from the other side: rule 6 says which half of an argument to re-derive, this says
-  why that half does not look like it needs it.
+  (`docs/candidates/README.md` → E92): a clock gate was reported present across eight entries and *shared between
+  their arms*, on a per-run grep. Counted per arm it is on the candidate and off the base on some arms, shared on
+  others, absent from the scored arm of an entry the note named, and mixed inside a single arm label elsewhere
+  (56 of 168) — see the entry's per-arm table, which is the only honest form of this sentence. **Where a
+  controller input differs between arms by construction, rule 9 says nothing survives.** The one-line check that
+  disagreed with four days of reasoning was an `awk` over the run's own command file splitting on the arm label.
+  Related to rule 6 from the other side: rule 6 says which half of an argument to re-derive, this says why that
+  half does not look like it needs it.
+  - **The correction can make the same move as the error.** The first per-arm audit established the gate's
+    *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
+    text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
+    the same engine pin — rule 9's good half — because their candidate arms were built *from* the comparator's
+    command line, so the input is shared by construction. Three were marked confounded anyway. Counting per arm
+    is not the check; **comparing the two arms a verdict actually names** is. One level finer than the error is
+    still a level, and the audit that fixes a coarse count inherits the habit of answering at whatever level it
+    stopped at.
   - **A count stated without its sign is the same move.** "8 of 8 donors moved" says how much of the data agreed
     without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
     requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
     read as though it had been.
+  - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
+    per-entry count in the first version of this clause passed through three roles inside one day — algo from
+    their own table, project from algo, review repeating it onward — each reading it as a finding someone else
+    had established. Rule 6 assigns re-derivation by *direction*: it tells the author to wait and the second
+    party to check. A number that supports nobody's result in particular, being merely descriptive, is
+    unassigned by that rule and so travels unchecked. **Ask of any figure you are about to pass on: whose result
+    would be weaker if it were wrong?** If the answer is nobody's, it has had no adversary, and the count in a
+    clause about counting is exactly such a figure.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
