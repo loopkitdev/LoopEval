@@ -12391,3 +12391,33 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - Standing: the trait distribution cannot be expanded 2x and still simulate, which bounds how much MORE dispersed
      the sampler could be made, and is a weak argument that the current spread is not far below some structural
      ceiling. Weak because the failures were not diagnosed.
+
+867. **L 866's relocation to the per-person priors is WITHDRAWN: the drawn body parameters explain 12.3% of the
+   between-run variance in overnight velocity (adjusted 9.8%), so they are not the lever either.** 336 person-runs
+   (112 donors x 3 realizations), reported CGM, linear fit of per-run mean overnight velocity on nine drawn body
+   parameters.
+
+   | parameter | Spearman | standardized coef (mg/dL/h per 1 SD) |
+   |---|---|---|
+   | `gb` | −0.266 | −1.823 |
+   | `se` | +0.179 | +1.686 |
+   | `si_d` | +0.227 | −0.062 |
+   | `egp_b` | +0.063 | +1.019 |
+   | `ib` | −0.077 | −0.886 |
+   | `vg`, `kd`, `bw`, `ka2` | ≤ 0.12 | ≤ 0.65 |
+
+   - **No single prior dominates and together they explain ~10%.** So "the priors are the lever" was inferred from
+     the templates not arriving, **without ever measuring whether the priors explain the variance. They do not.**
+   - **This is the third over-read of an elimination today**, and the pattern is now unmistakable: the gloss that our
+     excess was not a general property of simulators (withdrawn, L 852 — rested on an open-loop arm); "correctly
+     paired there is no relationship" (withdrawn, L 864 — was n = 4); and this. **Eliminating one cause does not
+     locate the next one. Name the candidate, then measure IT.**
+   - **Honest state of the dispersion question**: between-person dispersion of overnight velocity is **1.8–2.0x** the
+     field's; **neither the donor templates** (verified: the manipulation partly arrived and output did not move)
+     **nor the drawn body parameters** (10% of the variance) account for it. Remaining candidates — **behavior draws**
+     (meal timing and size, bolus and correction behavior, all per-person traits) and **the sensor** — are
+     UNMEASURED. Do not assert either until it is measured.
+   - **Stated limit on the 10%**: a linear fit understates nonlinear and interaction contributions, and overnight
+     velocity is a closed-loop outcome so a parameter's effect is mediated by the controller. **10% is a lower bound
+     on the body's contribution, not an exoneration** — which is exactly the distinction this entry exists to stop me
+     collapsing again.
