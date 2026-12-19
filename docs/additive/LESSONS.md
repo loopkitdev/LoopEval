@@ -11749,6 +11749,13 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      the same thing is 134.6 mg/dL per U against the rule's 42.6, a ratio of **3.16** beside their 3.11. Our EGP is
      in true physical units. Subtracting one from the other is a category error one floor below the flux-against-gain
      one that L 847 was written to prevent.
+   - **AMENDED 2026-12-19, same day: the REPLACEMENT figure carries the same defect one level down.** Field data
+     pins `isf_true · sum(absorbed)` and never `isf_true` — over a long window with dBG ~ 0, `sum(v) ~ 0` makes
+     `sum(ICE) = isf_pop · sum(absorbed)` exactly — so BOTH our 3.16 and ice's 3.11 come from SIMULATED arms where
+     truth is known, not from donors. Applying either to a field number imports a bed's ratio and presents it as a
+     field measurement. **The retraction below stands** (the category error is real and convention-independent);
+     **the −36 does not**, and must not be quoted as a field quantity. Three narrowings of one claim in a day, and
+     each time the defect was in the REPLACEMENT, not the retraction.
    - **With the factor: action 54 -> ~168-170, so EGP 119.7 − 169 = −49, plus SG 13.5 = about −36 mg/dL/h.** Glucose
      at the 70 band is on average FALLING from these terms, not rising at +66 — which is the physically sensible
      reading, since people arrive at 70 by falling into it. The budget would need a factor of only **1.73** to land
@@ -11837,3 +11844,201 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      mechanistic 0.0061 /min, our own plant fits, ReplayBG's 0.022 /min outlier) and never included ice's field
      numbers, so it needs no edit. We did state the convergence in correspondence. **Publishing the narrower claim is
      why the record did not have to move** — the message was wrong and the file was not.
+
+851. **The p03 dual-sensor clip is not applied on the sensor-fit path, and `block_features` never resamples to a
+   5-minute grid — so sub-2-minute pairs reach every increment statistic the sensor is scored on.** Found 2026-12-19
+   from eda's warning that exact and near-exact re-uploads would read as a sensor with no noise. Two defects compose:
+
+   - **`block_features` does `bg.dropna().sort_index()` and nothing else** (`traits.py:219`) — no dedup, no resample.
+     A pair 30 s apart with the same value contributes a Δ = 0 increment to `v_sd`, `sigma_meas`, `acf_*`,
+     `hurst_short` and `sigma_disp`, every statistic `sensor_eda.py` fits the sensor against.
+   - **`WINDOW_OVERRIDE` lives only in `dist_views/style.py`; nothing in `patient_sim` reads it.** AGENTS.md records
+     p03 as clipped to 2026-04-01..06-02 "everywhere", and on this path it is not.
+
+   Screening the 56 four-stream exports (1,796,443 readings) for eda's signature:
+
+   | donor | readings | sub-2-min pairs | exact timestamp dups | share |
+   |---|---|---|---|---|
+   | **p03** | 44,117 | 9,648 | 0 | **21.9%** |
+   | p40 | 33,901 | 2,087 | 0 | 6.2% |
+   | p37 | 33,811 | 1,201 | 0 | 3.6% |
+   | p25 | 33,297 | 910 | 0 | 2.7% |
+   | p39, p18, p43, p02, p59 | ~30k each | 621 → 99 | 0 | 1.9% → 0.3% |
+   | p42, p08, p24 | ~31k each | 6, 3, 1 | 0 | <0.03% |
+
+   **12 of 56 donors carry them; exact timestamp duplicates are 0 everywhere**, so the ETL dedups identical stamps and
+   what survives is *distinct* stamps seconds apart — which no timestamp-based dedup catches and which a 5-minute
+   resample would.
+
+   - **Scope, stated because I did not confirm it**: this demonstrates the contamination is present in these exports
+     and that the path does not defend against it. Whether the `real_pilot_blocks.csv` actually in use was built from
+     this root or from the ice pilot's 168 is NOT established, so do not yet claim the fitted sensor is biased —
+     establish the root first.
+   - **Direction if it is in the pool**: Δ = 0 pairs bias the donor reference's increment SD *downward*, so a sensor
+     fitted to match it carries too little short-scale variance and the body must then be rougher, not smoother, to
+     match the total. That is the opposite direction from L 845's deficit, which is a reason to resolve it rather
+     than assume it compounds.
+   - **The one-line check**: `median |ΔBG|` across sub-2-minute pairs per donor — 0 is an exact re-upload, ~1 a
+     genuine 1-minute sensor, ~9–14 two sensors on one body (eda's lesson 21).
+   - **And a zero that was a parse failure, caught only because it was too clean**: the first run of this screen
+     reported "checked 0 donors, 0 with sub-2-minute spacing" because `float()` was applied to ISO-8601 timestamp
+     strings and every donor was skipped by the exception handler. It printed a clean null. Print the denominator the
+     method actually examined, next to the finding, every time (rule 3).
+
+852. **One edge of the EGP triangle needs no ISF convention and is already closed: overnight net velocity agrees with
+   the field, while its SPREAD is 2x too wide.** Measured 2026-12-19 after ice showed the LEVEL edge is not
+   identifiable from field data at all (L 848 amendment).
+
+   | mean glucose velocity, local / own-clock hours 1–6, mg/dL/h | median | p10 | p90 |
+   |---|---|---|---|
+   | **our twins, TRUE glucose** (n 448) | **−6.03** | −19.34 | +2.58 |
+   | **ice's field donors** (n 471) | **−4.60** | −10.7 | −0.7 |
+
+   - **Control that it is computed right**: whole-record velocity is **+0.10 mg/dL/h**, i.e. the 14-day window closes
+     as it must.
+   - **Net: near-agreement, same sign, slightly steeper (−6.0 against −4.6).** So we are NOT failing in opposite
+     directions on the quantity that needs no borrowed factor.
+   - **WEAKENED the same day, by ice, and the correction is right: the net edge CONSTRAINS almost nothing, because
+     both systems have a controller that cancels level errors by construction.** This entry first claimed a 42 mg/dL/h
+     EGP error "would have to be offset by an insulin-action error of nearly the same size" — treating that as a
+     remote coincidence. **It is the expected shape**: Loop doses against a high EGP, so net drift returns toward
+     zero whatever the terms underneath are. Our own rule 4 answers it — *would this test also pass if the mechanism
+     did nothing?* Yes. So read the near-agreement as CONSISTENT WITH field-like terms, never as a bound on them.
+     The whole-record +0.10 control is likewise weaker than stated: it confirms the arithmetic closes, which is also
+     guaranteed, not that the comparison has power.
+   - **Dispersion is the real discrepancy and the better target: our p10 is −19.3 against the field's −10.7, about
+     2x the spread across people.** Same shape as the night-lows dispersion already on the limits list, needs no
+     convention, and is worth chasing ahead of the level. **And it survives ice's objection for a stated reason: a
+     controller tracking a target compresses net drift but NOT its spread across people**, so the one half of this
+     comparison with power is the half that disagrees.
+   - **CORRECTED the same day and then SHARPENED — the 2.19x was a mismatched denominator, and decomposing it moves
+     the target.** Our twins are one 14-day record per person; the field figure was a per-donor mean over ~140
+     nights, and **across-person spread is between-person variance PLUS the sampling variance of each person's own
+     mean**, which scales as 1/nights. ice measured the inflation on the field alone (477 donors, nothing
+     generated): whole record p10–p90 **10.03**, pooled 14-day blocks **13.76**, first 14-day block per donor
+     **12.59** — the last being our design's denominator, with the MEDIAN barely moving (−4.56 against −4.81), the
+     control that exposure inflates spread and leaves level alone. **So the ratio is 1.74x, not 2.19x.**
+   - **Measuring the decomposition on our own 448 people (per-night means, subsampling nights) gives the real
+     finding, and it is not "dispersion":** `V_obs(n) = V_between + V_within/n` fits at **V_between 76.5, V_within
+     161.4** per night (check: predicted V_obs(12) = 90.0 against an observed 90.2). Our own window inflation from
+     14 to 120 nights is therefore only **1.06x**, against the field's ~1.26x — and that disagreement IS the result.
+     Solving the field's two lengths for the same split: **our between-person variance is 4.3–5.3x the field's while
+     our within-person night-to-night variance is 0.96–1.18x of it** (range spans the normality assumption needed to
+     turn the field's p10–p90 into an SD; the direction is robust to it).
+   - **SUPERSEDED by a direct measurement the same day, which corroborates the half the conclusion rests on and
+     corrects the other AGAINST us.** ice ran a one-way ANOVA on per-night means (11,478 person-nights, 244 donors):
+     field **V_between 17.8, V_within 122.6**. Against that, ours is **between 4.30x, within 1.32x**. So:
+     our solved `V_between` of 14.3–17.6 agrees with the direct 17.8 at the top of its range, **by a route that could
+     have disagreed** (solving `V_obs(n) = V_b + V_w/n` from two exposures against an ANOVA on nights) — but our
+     solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
+     **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
+     too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
+   - **And it is OUR component, not a thing simulated people do.** ice's own arms, same nights: the arm on its own
+     background matches the field on both (0.94x / 0.94x), the arm fed the field's real background nearly DOUBLES
+     between-person variance (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use,
+     concealed by an unremarkable total spread of 1.28x. They also withdrew "0.77 and 1.30 bracket the field": the
+     0.77 was an IQR on a skewed quantity, not a variance ratio. **An IQR ratio and a variance ratio are not the same
+     statistic — do not headline one as dispersion.**
+   - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
+     variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
+     at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
+     **A spread ratio is a sum of two variances — decompose it before reading it as a defect in either.**
+   - **So "the triangle is not closable" is too broad.** The LEVEL edge is not closable from these two datasets (the
+     identifiability argument is structural). The NET edge is closed and reads near-agreement; the DISPERSION edge is
+     closed and reads 2x. **When a quantity cannot be compared because the conventions differ, look for the
+     convention-free functional of it** — here, the net the terms jointly produce — rather than concluding nothing is
+     comparable.
+   - **ice's framing of their own control, worth carrying**: a confound that moves with the axis under test is
+     invisible to a control on a different axis, and the danger is that the control READS as having cleared the
+     comparison. Their exposure control was correct and their two window arms were still measuring different
+     quantities. Put that beside the result, not only in a lessons file — a passed control is what the next person
+     sees.
+
+853. **The replacement carries the defect more often than the retraction does — three instances in one day, across
+   two roles.** Named by ice 2026-12-19 after the third: *a retraction feels finished once the wrong number is gone,
+   and the replacement gets written in the same breath, with less scrutiny than the thing it corrects, precisely
+   because correcting is itself evidence of care.*
+
+   | retraction | the replacement's defect |
+   |---|---|
+   | ice's 6.7x correction to their LESSONS 317 | worse than what it replaced |
+   | ice's convergence table | replaced a vague claim with a circular one |
+   | **our L 848 budget retraction** | replaced a category error with a **borrowed factor** (our bed's 3.16 on their field terms) |
+   | **our L 852 net-velocity edge** | replaced "not closable" with a bound the controller guarantees |
+
+   - **The check**: apply to the replacement every test the retraction failed, before publishing it in the same
+     entry. For a number: which convention, measured on whose population, and would it come out the same if the
+     mechanism did nothing.
+   - **Related shape, also three times today: two numbers agreeing because one was drifting toward the other's
+     object.** ice's field curve agreed with eda's because their partialling drags their quantity most of the way to
+     eda's, by a fraction that varies with the window (0.55–0.89 of the definitional term); and the pass B +0.14
+     against eda's +0.120, called the day's one cross-panel agreement, is dead — on pure velocity their panel moves
+     0.012 under the post-crossing exclusion, not 37%, so the +0.14 was the partialling, not rescue. **When two
+     routes agree closely, ask what each is computed FROM before counting it as a vote.**
+
+854. **Of the statistics the sensor is fitted to, only the increment SD reproduces itself: `sigma_meas`,
+   `acf_zero_min` and `sigma_disp` correlate at r = 0.48–0.57 across two realizations of the SAME person with the
+   SAME body.** Measured 2026-12-19 after eda reported `sigma_meas` split-halves correlating at 0.283 on donors
+   (lesson 75). Same true glucose, two independent sensor seeds, 14-day record, n = 60 — body held identical, so
+   only the sensor's realization moves.
+
+   | statistic | corr across two realizations | median \|diff\| as % of level |
+   |---|---|---|
+   | `sigma_meas` | **+0.482** | **20.9%** |
+   | `acf_zero_min` | +0.520 | 15.4% |
+   | `sigma_disp` | +0.573 | 5.6% |
+   | **`v_sd`** | **+0.949** | 9.5% |
+
+   - **Consequence for `sensor_eda.py`**: it scores the sensor against ten such statistics. Three of the four checked
+     are this noisy **at the record length the fit is performed on**, so a fit weighting them equally is partly
+     fitting noise — on both sides, since the donor reference is computed the same way. Weight by reliability, or
+     measure each statistic's reproducibility before including it.
+   - **The 1/sqrt(n) SCALING OF THIS IS WITHDRAWN (2026-12-19, same day), and the reason is the interesting part:
+     `sigma_meas` is not a noisy estimate of a fixed quantity — it is a clean estimate of a quantity that is REDRAWN
+     EVERY SESSION.** `sensor.py:_new_session()` redraws the calibration gain `a0`, the offset `b0`, the first-day
+     deficit `d1`, a gain-drift trajectory, per-session transient rate and amplitude, and **`sigma`, the noise level
+     itself**. G7 runs `session_days=10`, so a 14-day record spans ~2 sessions with ~2 independent noise levels.
+     Difference between realizations therefore does NOT shrink with record length, the published claim that "about 27
+     points of eda's instability is not estimator noise" **does not follow, and is withdrawn**. The question to have
+     asked before scaling: *what is this statistic measuring, and is that thing constant over the record?*
+   - **The same fact explains the `v_sd` / `sigma_meas` split above, and eda inferred it from two correlations before
+     either of us read the source**: a calibration offset cancels in a difference and a gain only scales it, so `v_sd`
+     is dominated by the body's increments and reproduces (0.937 their donors, 0.949 ours), while `sigma_meas`
+     measures the very parameter being redrawn (0.283 / 0.482). An interleaved control — every other sample within one
+     run — SHARES the session and so isolates the per-reading component only; their 0.998 is correct for that and is
+     not evidence the estimator is stable across a record containing several sessions.
+   - **Residual, stated without another scaling**: their halves span ~7 sessions against our ~2, and per-session draws
+     average out, so more sessions should mean MORE stability — yet they observe 36% against our 20.9%. Something
+     beyond per-session variation is still at work in real records; a mid-record sensor family or lot change is the
+     natural candidate and remains unmeasured.
+   - **A reproducibility floor needs the body held fixed, which only a simulator can do.** Two sensor realizations on
+     one saved true-glucose trace isolate estimator noise exactly; a split-half on a real record confounds it with
+     anything that changed about the person. This is the cheapest useful thing the twins give another role.
+   - **Carried to the blind-trace set**: ship **two independent sensor realizations per person**, so the floor is
+     measurable inside the set rather than quoted. Also noted: `v_sd`'s reliability is why the increment-variance and
+     lag-1 caps (L 849) are unaffected by any of this — they are not computed from `sigma_meas`.
+
+855. **A statistic whose target is redrawn every sensor session cannot be fitted against a per-record donor reference
+   at all, however it is weighted.** eda's point, 2026-12-19, and it goes further than L 854's "weight by
+   reliability". The donor's `sigma_meas` is an average over THEIR sessions; the simulated person's is an average
+   over a different number; so matching the two levels matches two different averages and no weighting repairs it.
+   **If such a statistic stays in the fit, the quantity to match is the between-SESSION spread, not the level** —
+   which needs more than one record per person on BOTH sides, and our two-realization blind set supplies it on one
+   side only.
+
+   - **Session count, not record length, is the axis** for any reliability test of a per-session quantity. eda has
+     narrowed their own lesson to "near-deterministic *given a session*" and redirected ice's `fit_scale` test onto
+     the session axis.
+   - **The field check is not available**: whether `sigma_meas` jumps at session boundaries or drifts would settle
+     the real-sensor version, but the trailing `deviceId` is stable per person for months and is **not a session id**
+     (eda lesson 32), and twiist's `prime`/`reservoirChange` are infusion-site events on a different device. Specific
+     and checkable in principle; not checkable from what the ETL writes. Recorded as unavailable rather than pending.
+   - **A reliability result that doubled an effect instead of shrinking one.** On ice's labeller floor (168 donors,
+     Spearman partials, TIR in four bands, sensor as dummies): floor ~ `v_sd` | `sigma_meas` = −0.572 and
+     floor ~ `sigma_meas` | `v_sd` = −0.167 (p 0.031); disattenuating both sides with the measured reliabilities
+     (0.283 / 0.937, floor's own 0.862) gives **−0.636 and −0.338**. **The `sigma_meas` channel reads marginal at
+     face value and is not** — the opposite of how a reliability finding usually lands, and the concrete argument for
+     testing a regressor's reliability before reporting a small partial as a null.
+   - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
+     refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
+     like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.

@@ -58,6 +58,14 @@ T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
 MIN_ROWS_PER_DAY = 100
 MIN_OVERLAP_DAYS = 5
 
+# A known member of the population this screen looks for. The first version of
+# the query excluded unlabelled streams and reported p03 -- the donor the
+# dual-sensor problem was discovered on -- as a single stream, with a clean and
+# plausible count of three. A screen for a rare population is checked by a case
+# whose answer was known before the screen existed, not by its output looking
+# reasonable.
+KNOWN_DUAL = "p03"
+
 
 def _ids() -> dict[str, str]:
     """alias -> userId, from every map on disk. The id never reaches a file."""
@@ -69,23 +77,37 @@ def _ids() -> dict[str, str]:
     return out
 
 
-def dual_verdict(alias: str, lo: str, hi: str) -> tuple[float, int]:
+def dual_verdict(alias: str, lo: str, hi: str) -> tuple[float, int, str]:
     """Lesson 21's test on the exported stream: (median |dBG| over sub-2-min
-    pairs, n pairs). 0 = exact re-upload, ~1 = a 1-minute sensor, 9+ = two
-    sensors. Returns (nan, 0) when the donor has no export or no close pairs."""
+    pairs, n pairs, why-it-failed).
+
+    0 = exact re-upload, ~1 = a 1-minute sensor, 9+ = two sensors.
+
+    The third value exists because a bare `except` here merges three different
+    outcomes into one NaN: no export on disk, an export too short to test, and
+    an export with no near-simultaneous pairs. Only the first is a coverage
+    gap; reporting all three as "unclear" says the test was ambiguous when
+    mostly it did not run. The caller tallies them by reason and prints the
+    tally -- a per-donor try/except is the right structure for a cohort sweep,
+    but a loop written to survive a few bad donors survives EVERY donor being
+    bad, so the swallow has to be visible (ice, 2026-12-19, after we both hit
+    this in one afternoon).
+    """
     try:
         g = D._load_glucose(S.datasets()[alias].glucose_path).sort_index()
-    except Exception:
-        return float("nan"), 0
+    except KeyError:
+        return float("nan"), 0, "no export"
+    except Exception as exc:                       # malformed, unreadable, ...
+        return float("nan"), 0, f"load failed: {type(exc).__name__}"
     w = g.loc[lo:hi]
     if len(w) < 100:
-        return float("nan"), 0
+        return float("nan"), 0, "under 100 readings in window"
     dt = w.index.to_series().diff().dt.total_seconds().to_numpy()[1:]
     dv = np.abs(np.diff(w.to_numpy(dtype=float)))
     m = (dt > 0) & (dt < 120)
     if m.sum() < 50:
-        return float("nan"), 0
-    return float(np.median(dv[m])), int(m.sum())
+        return float("nan"), 0, "under 50 sub-2-min pairs"
+    return float(np.median(dv[m])), int(m.sum()), ""
 
 
 def main() -> int:
@@ -134,31 +156,62 @@ def main() -> int:
     per_day = busy.groupby(["alias", "day"])["device"].nunique()
     overlap = per_day[per_day >= 2].groupby("alias").size().rename("overlap_days")
 
-    rows = []
+    rows: list[dict] = []
+    untested: dict[str, int] = {}
     for alias, g in df.groupby("alias"):
         od = int(overlap.get(alias, 0))
-        mdv, npairs = (dual_verdict(alias, a.start, a.end)
-                       if od >= MIN_OVERLAP_DAYS else (float("nan"), 0))
-        if od >= MIN_OVERLAP_DAYS:
+        mdv, npairs, why = (dual_verdict(alias, a.start, a.end)
+                            if od >= MIN_OVERLAP_DAYS
+                            else (float("nan"), 0, ""))
+        if od < MIN_OVERLAP_DAYS:
+            verdict = "single stream"
+        elif why:
+            verdict = "untested"                   # NOT ambiguous: it did not run
+            untested[why] = untested.get(why, 0) + 1
+        else:
             verdict = ("re-upload" if mdv < 0.25 else
                        "near-mirror" if mdv < 2.0 else
                        "two sensors" if mdv >= 5.0 else "unclear")
-        else:
-            verdict = "single stream"
         rows.append({"alias": alias, "devices": g["device"].nunique(),
                      "days": g["day"].nunique(), "overlap_days": od,
                      "median_abs_dbg": mdv, "n_pairs": npairs,
-                     "verdict": verdict})
+                     "verdict": verdict, "untested_because": why})
     out = pd.DataFrame(rows).sort_values(["overlap_days", "alias"],
                                          ascending=[False, True])
+    real = out[out.verdict.eq("two sensors")]
+
+    # The only check that could have caught the deviceId filter: a donor whose
+    # membership was established before this script existed has to come back.
+    # p03 has been the known dual-wearer since 2026-08-27; the first version of
+    # this screen reported it as `devices = 1` over 189 days and looked fine.
+    # Assert BEFORE writing, so a failing run leaves no table to be picked up.
+    if KNOWN_DUAL in set(out.alias):
+        got = out.loc[out.alias.eq(KNOWN_DUAL), "verdict"].iloc[0]
+        if got != "two sensors":
+            print(f"\nFAILED: {KNOWN_DUAL} is a known dual-wearer and this screen "
+                  f"calls it '{got}'. The screen is not finding what it is for; "
+                  f"nothing written.", file=sys.stderr)
+            print(out[out.alias.eq(KNOWN_DUAL)].to_string(index=False),
+                  file=sys.stderr)
+            return 1
+    else:
+        print(f"\nWARNING: {KNOWN_DUAL} is not in the alias maps on disk, so the "
+              f"known-positive check did NOT run. This result is unverified.",
+              file=sys.stderr)
+
     path = S.OUT / a.out
     out.to_csv(path, index=False)
-
-    real = out[out.verdict.eq("two sensors")]
     print(f"\nwrote {path}: {len(out)} donors")
     print(f"  with >= {MIN_OVERLAP_DAYS} concurrent-stream days: "
           f"{int((out.overlap_days >= MIN_OVERLAP_DAYS).sum())}")
     print(f"  of those, REAL dual-wearers by the |dBG| test: {len(real)}")
+    if untested:
+        n = sum(untested.values())
+        print(f"  NOT TESTED ({n}) -- the test did not run, it was not ambiguous:")
+        for why, k in sorted(untested.items(), key=lambda kv: -kv[1]):
+            print(f"      {k:>3}  {why}")
+        print(f"  so the dual-wearer count is a LOWER BOUND, over {n} candidates "
+              f"the |dBG| test could not reach.")
     print("\n  the first count is candidates; only the second is dual-wearers.")
     if len(out[out.overlap_days >= MIN_OVERLAP_DAYS]):
         print(out[out.overlap_days >= MIN_OVERLAP_DAYS]
