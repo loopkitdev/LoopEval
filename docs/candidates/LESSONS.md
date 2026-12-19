@@ -290,7 +290,11 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     commands is the whole check**, and it is cheaper than the sentence of reasoning it replaces.
 
     **And the first attempt to build the base arm matched nothing.** I filtered out
-    `--candidate-needs-rule*` and `--candidate-needs-outcome*`, neither of which exists, so the "base"
+    `--candidate-needs-rule*` and `--candidate-needs-outcome*`. **`--candidate-needs-rule` is a real
+    flag** — `simulate --help` lists it, beside a separate `--candidate-slow-rc-needs` — it simply is
+    not the one *this arm* carries, which makes the failure worse than filtering on a typo: a prefix
+    that exists, reads as exactly right for the mechanism, and matches nothing here.
+    (`--candidate-needs-outcome` genuinely does not exist.) So the "base"
     was the candidate under another label — 4,650 replays that would have measured a difference of zero
     with a plausible-looking command file. It printed `flags dropped: []`, which is the only reason I
     saw it. The guard now in `mk.py`: `assert dropped, "nothing was dropped from the base arm -- it
@@ -299,7 +303,9 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     Both halves are the same failure as LESSONS 12 — a constructed comparator built by *subtracting*
     something, where the subtraction silently removed nothing or the wrong thing. The general form:
     **when you build an arm by removing flags, assert on what came off, and diff the result against the
-    arm it is supposed to differ from.** Not against your description of it.
+    arm it is supposed to differ from.** Not against your description of it. And not against the flag list either: a flag
+    can exist, be exactly the right name for the mechanism, and still be absent from the command that
+    implements it. `simulate --help` is the flag list; the command file is the arm.
 
 16. **`utcOffsetTimeline` is a change log, so "the offset on day D" is the last entry at or before D
     (2026-12-19).** Checking whether nine donors' stored time zone matched their recorded offset took
