@@ -6990,6 +6990,24 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
   is newly over 4. **No amount of aggressiveness gets a non-announcing cohort to 70 %.** The stretch goal
   is the one that genuinely requires lift, and this is the quantitative reason — not a judgement about
   what is elegant.
+- **THE STRETCH GOAL SIZED AGAINST EVERY MECHANISM THIS LEDGER HAS MEASURED, and this is the number
+  that should govern planning.** No entries, broad bed, weighted TIR:
+
+  | | TIR | vs current Loop |
+  |---|---|---|
+  | current Loop | 57.39 | — |
+  | gr2 + standard RC at the guard | 59.18 | +1.79 |
+  | gr2 + standard RC at the dial top, **guard off** | 66.29 | +8.90 (t<70 2.154 vs 1.441) |
+  | **goal** | **70.00** | **+12.61** |
+
+  **The gap remaining at the guarded setting is +10.82 TIR points**, and **+3.71 even with the low-side
+  guard removed entirely and the dial at its top**. Against that, the best no-entry mechanisms this ledger
+  has measured are slow RC **+0.80** (E66), slow RC with the primer **+1.25** (E66), the CMA-ES curve
+  optimizer **+1.00** (E65), the early primer alone **+0.13** (C60), and the detector-triggered primer
+  **+0.01** (C47a). Closing the gap at the guard would take **8.7× the best of them**. **The stretch goal
+  is about an order of magnitude beyond anything measured here, and that is not a statement about the
+  current candidate queue — it holds with the low-side bar abolished.** Registering a fourth meal-timing
+  candidate does not change it; what would is either a different class of mechanism or a different goal.
 - **For Pete, and not decidable here.** This is the guard-design question in numbers: non-inferiority to
   current Loop is costing the central case about 1.6 TIR points and is the sole binding constraint, while
   the absolute per-person budget it is paired with is never approached. An earlier estimate of this in a
