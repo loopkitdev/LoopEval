@@ -12215,6 +12215,13 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      and V_within absorbs sigma^2/n, so it rises either way. **The residual within-person difference is therefore not
      the cadence gate** — candidates are their clean mask contributing after all, the donor pool and window, or
      `steps.v` differing from a raw consecutive difference.
+   - **PARTLY RESOLVED (2026-12-19, same day): the per-night MINIMUM READING COUNT is 61% of the gap.** We applied
+     none; ice's 780/783 require 30 a night. Varying only that, on our field measurement: min 0 -> V_within 209.82,
+     min 10 -> 183.18, min 20 -> 175.76, **min 30 -> 169.12**, min 40 -> 165.36, min 50 -> 160.49, against their
+     142.84–143.06. V_between moves only 17.63 -> 16.83, TOWARD their 15.2–16.2. **Only 1.2% of nights carry fewer
+     than 30 kept readings (median 60, p10 55), and removing that 1.2% takes 20% out of V_within** — the sigma^2/n
+     mechanism in its clearest form: a thin tail with enormously noisy nightly means dominates the component. The
+     residual 169 against 143 is still unexplained (pool, window, or `steps.v` against a raw consecutive difference).
    - **So do not apply their 1.47x correction to our 0.77x.** They explicitly declined to quote the result for us on
      borrowed-factor grounds; the run says the factor does not transfer at all. **The within-person component stays
      unresolved on our side, and the sign question with it.**
