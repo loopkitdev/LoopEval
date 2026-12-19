@@ -11804,3 +11804,36 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      (truth withheld until they report what an estimator recovers): G7 1,590 people / G6 370 / Libre 3 **60 and
      thin** — and Libre is the family our own model FILTERS, so it is the one we can supply least well and the one
      their 87-donor Libre cohort most needs.
+
+850. **The high-side flag against A1 has no body-side measurement behind it — both candidate estimates are
+   closed-loop objects. Unmeasured, not vindicated.** ice retracted their own estimator's body-side status
+   2026-12-19, the third correction to the same claim in one afternoon and the one that removes it.
+
+   - **Their partialling removes ~80% of a definitional term, not a physiological one.** `extract.py:277-278` makes
+     `ICE = v + isf_pop·absorbed/dt`, so `ICE − v = ia` **identically** — insulin availability from the depot, a
+     function of delivery history and the insulin model, with **no glucose dependence at all**. Regressing activity
+     out removes 0.80 of that definitional `ia` (fitted 35.3 against `isf_pop` 44.5 mg/dL per U/h, p10 0.62, p90 0.95,
+     n 59), leaving `v + 0.20·isf_pop·act` — four fifths of the way back to **velocity**, which is eda's closed-loop
+     object. The implied marginal effect of insulin on velocity is about **−9 mg/dL per U/h**, an order of magnitude
+     below any ISF, because insulin is delivered when glucose is rising.
+   - **So the two "independent" field routes agreed because they are nearly the same object.** ice's curve and eda's
+     curve agreeing was one quantity measured twice, not corroboration — the shape to watch for whenever two routes
+     agree closely, and the reason to ask what each one is computed FROM before counting it as a vote.
+   - **Consequence for L 846/847, stated against our own interest in both directions.** The bracket of [−0.26, +0.08]
+     recorded in L 847 is **not** a body-side measurement and must not be read as evidence about A1's gain. What
+     remains against A1's constant gain is eda's 0.133–0.150 /h, which is explicitly closed-loop. **So A1's high-side
+     form is unmeasured rather than contradicted — and equally it is not supported.** Do not quietly let this convert
+     into "A1 is fine": nothing measured the body's high-side gain.
+   - **A5's low-side glucose dependence is NOT flagged, and the flag was ours to not raise.** We read ice's "action
+     flat across 70/90/110" as bearing on A5's `M(G)`. It cannot: the quantity is insulin ABSORBED per band, so
+     flatness says people arrive at 70 carrying insulin exposure, which is what it measures. The flat segment is also
+     not thin (384 samples per person at the 70 band, 2,746 at 90, 4,569 at 110, on 464–471 donors), so the "band
+     populations" explanation is excluded too — it is simply the wrong instrument for uptake. Flag dropped.
+   - **The generalizable rule, ice's wording, the symmetric form of L 848's**: state which ISF convention every
+     insulin term is in before summing, and **treat any term computed from ICE as being at the population rule until
+     shown otherwise** — the error is never in the arithmetic, it is in a column whose name does not carry its
+     convention.
+   - **What survived of ours by luck of what we chose to publish**: A1's provenance row lists three routes (external
+     mechanistic 0.0061 /min, our own plant fits, ReplayBG's 0.022 /min outlier) and never included ice's field
+     numbers, so it needs no edit. We did state the convergence in correspondence. **Publishing the narrower claim is
+     why the record did not have to move** — the message was wrong and the file was not.
