@@ -737,6 +737,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   travellers, and a pool census of the field's *presence* says nothing about it. **"They all carry the field" is
   not "the field answers the question."** Compare the two per donor and report the disagreeing share, not an
   example. A clock test on a donor whose zone matches the host's, or whose two fields agree, is not a test.
+- **A sentence that names a rule reads as the check having been run** (review, for algo, 2026-12-19). The failure
+  is not an omitted check but a phrase standing in for one: "shared between both arms, so it cancels" *invokes*
+  rule 9, so every later reader takes the pairing as verified and stops looking — and the author is the first
+  reader it relieves, which is why care does not reach it and re-reading does not either. It generalizes past
+  rule 9: **any** rule can be cited in place of being run, and the cheap tell is a sentence whose evidence is the
+  rule's name rather than a number. The check is to **name the unit the sharing, presence or cancellation was
+  established on, and state the count per unit** — a claim about a *difference* has the arm as its unit, so a
+  per-run grep answers a question one level coarser than the claim, and answers it affirmatively. Instance
+  (`docs/candidates/README.md` → E92): a clock gate reported present across eight entries and shared between
+  their arms was, counted per arm, on the candidate and off the base in four of them, absent from the scored arm
+  of a fifth that was never affected at all, and mixed inside a single arm label elsewhere (56 of 168) — a
+  controller input differing between arms by construction, the case rule 9 says nothing survives. The one-line
+  check that disagreed with four days of reasoning was an `awk` over the run's own command file splitting on the
+  arm label. Related to rule 6 from the other side: rule 6 says which half of an argument to re-derive, this says
+  why that half does not look like it needs it.
+  - **A count stated without its sign is the same move.** "8 of 8 donors moved" says how much of the data agreed
+    without saying what it agreed on, and reads as unanimity; signed, it was 7 up and one down. Rule 4 already
+    requires the signed statistic — which is the point: the rule existed, was not run, and the unsigned count
+    read as though it had been.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
