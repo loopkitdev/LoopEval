@@ -7373,6 +7373,33 @@ Each arm at **its own one setting**; current Loop is a fixed arm. Weighted share
    been a low-side question. For no-entry users on Loop Adaptive it is mildly the wrong way (+0.11
    weighted median, 40 % helped), consistent with its other low-side behavior.
 
+**Mean glucose and BGRI, per person, at the same settings** — the rest of what Pete asked for beside TIR
+and TBR. All three are continuous rather than shares of samples, so the resolution guard returns NaN for
+them by design; they are pinned across the dial for only **3.9 %** of weight, so the per-person reading is
+available. Share of weight improved (down is better for all three):
+
+| arm | case | mean glucose median Δ | % improved | HBGI median Δ | % improved | LBGI median Δ | % improved |
+|---|---|---|---|---|---|---|---|
+| gr2 + standard RC | central | −1.75 | **78 %** | −0.25 | **84 %** | +0.005 | 45 % |
+| gr2 + standard RC | no entries | −2.56 | **88 %** | −0.41 | **91 %** | +0.008 | 36 % |
+| gr2 + slow RC B | central | −0.60 | 53 % | −0.14 | 58 % | −0.019 | 66 % |
+| gr2 + slow RC B | no entries | −2.88 | **89 %** | −0.49 | **94 %** | +0.007 | 39 % |
+| per-person needs rule | central | −0.91 | 54 % | −0.19 | 59 % | −0.013 | 62 % |
+| per-person needs rule | no entries | −3.49 | 85 % | −0.56 | **89 %** | +0.013 | 37 % |
+| Loop Adaptive | central | −0.72 | 51 % | −0.19 | 54 % | −0.008 | 52 % |
+| Loop Adaptive | no entries | **−7.82** | 72 % | **−1.19** | 73 % | +0.053 | 32 % |
+
+**The pattern is consistent with the overnight one and with the whole-window one: these arms buy highs,
+not lows.** HBGI improves for 54–94 % of weight and mean glucose for 51–89 %, while **LBGI barely moves on
+any arm — median Δ within ±0.02 and 32–66 % improved, a coin flip**, exactly as night t<70 behaves. Note
+again that the plainest arm is the broadest centrally (gr2 + standard RC, 78 % and 84 %) while the three
+mechanism arms are near coin-flips centrally and strong only with no entries — which is the behavior
+GOALS wants, non-announcers gaining most, but it means **the central case is carried by gr2 itself rather
+than by any mechanism on top of it.** Loop Adaptive again has the largest no-entry median (−7.82 mean
+glucose) with the widest spread ([−15.60, +2.52]) and fewer people improved (72 %) than the gr2 arms'
+85–89 %, which is the same concentrated-gain signature as its night TIR. *Control: current Loop's central
+weighted-mean glucose recomputed here is 158.71, reproducing E97's published figure exactly.*
+
 **What this is not.** It is not a wake-up-in-range result: `wake_in_range` remains flat for 74.7 % of
 weight and no per-person claim can be made from it on this bed (E97). Night TIR over 00:00–08:00 is a
 different and better-resolved measure than the state at one instant, and the question "do people wake
