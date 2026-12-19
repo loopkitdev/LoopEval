@@ -990,3 +990,45 @@ def test_matching_can_run_on_tir_and_refuses_to_compare_the_column_it_matched():
         assert "zero by construction" in str(e), e
     else:
         raise AssertionError("matching and comparing the same column was allowed")
+
+
+def test_matched_names_a_low_side_column_above_current_loop_even_when_both_arms_rise_together():
+    """Review's extension: the relative flag makes the other ARM the reference, so it is silent when
+    both arms rise together. Current Loop is the project's reference and `_passes`'s, and "above the
+    arm the guard is bound to" needs no threshold.
+    """
+    rng = np.random.default_rng(1)
+    rows = []
+    base = {"fa": 1.5, "t50": 1.8, "nat": 2.5}
+    slope = {"fa": 6.0, "t50": 4.0, "nat": 2.0}
+    for i in range(60):
+        a = f"p{i:02d}"
+        jit = rng.normal(0, .2)
+        for r in O.REGS:
+            rows.append(dict(alias=a, arm=f"{r}_pure_n100_calc", tir=60 + 5 * (r == "nat"),
+                             t70=base[r] + jit, t54=.10))
+            for v, l in zip(*O.needs_dial("c").points[r]):
+                t = base[r] + jit + slope[r] * (v - 1) - .1
+                # BOTH arms carry 4x current Loop's t<54, and EQUALLY, so the relative flag is silent
+                rows.append(dict(alias=a, arm=f"{r}_c_{l}_calc", tir=60 + 20 * (v - 1), t70=t, t54=.40))
+                rows.append(dict(alias=a, arm=f"{r}_f_{l}_calc", tir=61 + 20 * (v - 1), t70=t, t54=.40))
+    al = [f"p{i:02d}" for i in range(60)]
+    bed = O.Bed(pd.DataFrame(rows), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+                [O.needs_dial("c"), O.needs_dial("f")])
+    m = bed.matched("f", "c", reg="nat", metric="tir")
+    assert not any("HIGHER median t<54" in f for f in m["flags"]), \
+        f"the arms carry equal t<54, so the RELATIVE flag must be silent -- else this shows nothing: {m}"
+    assert any("sit above current Loop" in f for f in m["flags"]), m
+    tbl = m["above_current"]
+    assert {r["arm"] for r in tbl} == {"c", "f"}, tbl
+    assert all(r["column"] == "median t<54" or "t<54" in r["column"] for r in tbl), tbl
+    assert any(abs(r["ratio"] - 4.0) < 1e-6 for r in tbl), tbl   # 0.40 against current Loop's 0.10
+    # and ONE flag for the whole table, not one per entry -- a flag per exceedance fires everywhere
+    assert sum("above current Loop" in f for f in m["flags"]) == 1, m["flags"]
+
+    # CONTROL: arms at or below current Loop's t<54 raise nothing, or the flag says nothing
+    rows2 = [{**d, "t54": .05} if "_pure_" not in d["arm"] else d for d in rows]
+    b2 = O.Bed(pd.DataFrame(rows2), pd.Series(1.0, index=al), pd.Series(np.linspace(0, 1, 60), index=al),
+               [O.needs_dial("c"), O.needs_dial("f")])
+    q = b2.matched("f", "c", reg="nat", metric="tir")
+    assert not any("above current Loop" in f for f in q["flags"]) and q["above_current"] == [], q

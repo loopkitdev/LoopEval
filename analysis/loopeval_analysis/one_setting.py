@@ -860,7 +860,7 @@ class Bed:
             return f"is flat over {int((d == 0).sum())} of {len(d)} steps"
         return ""
 
-    def _low_side_flags(self, a, b, reg, xa, xb, gap):
+    def _low_side_flags(self, a, b, reg, xa, xb, gap, on="t70"):
         """The matched statistic is ONE statistic; the low side is not matched by matching it.
 
         `matched` equalizes the weighted-MEAN t<70 and nothing else -- not t<54, not the median t<70.
@@ -874,17 +874,74 @@ class Bed:
         carries the higher median t<54**, which is a TIR gain accompanied by more severe lows however
         large it is. The levels are in the returned dict either way, so a row cannot omit them.
         """
-        if gap == 0:
-            return []
+        above = self._above_current(a, b, reg, xa, xb, on)
+        if gap == 0:                                     # no leader to name, but "above current
+            return self._above_current_flag(above, reg)  # Loop" does not depend on one
         lead, trail = (a, b) if gap > 0 else (b, a)
         xl, xt = (xa, xb) if gap > 0 else (xb, xa)
         sl = float(wmed(self.value(lead, reg, "t54", xl), self.w))
         st = float(wmed(self.value(trail, reg, "t54", xt), self.w))
-        if sl <= st:
+        out = []
+        if sl > st:
+            out.append(f"`{lead}` leads on the matched metric but carries the HIGHER median t<54 in "
+                       f"{reg} ({sl:.4f} against `{trail}`'s {st:.4f}): one statistic is matched, the "
+                       f"low side is not -- read t54_A/t54_B and t70_med_A/t70_med_B before the gap")
+        return out + self._above_current_flag(above, reg)
+
+    def _above_current(self, a, b, reg, xa, xb, on):
+        """Any low-side column the match did not equalize that sits above CURRENT LOOP in this regime.
+
+        Review's extension (2026-12-19) to the relative flag above, and it closes that flag's blind
+        spot: keying on "the leader carries more t<54 than the trailer" makes the OTHER ARM the
+        reference, so it is silent when both arms rise together. The project's reference everywhere
+        else is current Loop -- it is what `_passes` compares against -- and "above the arm the guard
+        is bound to" is a structural fact needing no threshold, which fires by construction in exactly
+        the case the relative flag misses.
+
+        Both statistics of t<54 are checked, because mean and median can move apart and did: on
+        rep_v33's no-entry regime Loop Adaptive is above current Loop on the median and below it on
+        the mean, and the two readings license opposite verdicts. The median t<70 is checked too when
+        it is not the matched column, since that is the one that carried the signal in E100's rows
+        when t<54 happened to move together.
+
+        Current Loop is read where the guard reads it, at `current_label`, not at a matched point --
+        that is the comparison the guard itself makes. A matched-reference reading is a different and
+        also legitimate question; the levels are in the returned dict so it can be asked.
+        """
+        cols = [("median t<54", "t54", wmed), ("mean t<54", "t54", None)]
+        if on != "t70":
+            cols += [("median t<70", "t70", wmed), ("mean t<70", "t70", None)]
+        rows = []
+        for name, col, fn in cols:
+            ref = self.cur[reg][col]
+            c = float(fn(ref, self.w)) if fn else float(np.average(ref, weights=self.w))
+            for t, x in ((a, xa), (b, xb)):
+                v = self.value(t, reg, col, x)
+                val = float(fn(v, self.w)) if fn else float(np.average(v, weights=self.w))
+                # A tolerance, because a column the match itself pinned reads equal to the reference
+                # to the last bit and came back as an exceedance of 0.0000 against 0.0000.
+                if val > c * (1 + 1e-9) + 1e-12:
+                    rows.append(dict(arm=t, column=name, value=round(val, 4), current=round(c, 4),
+                                     ratio=round(val / c, 3) if c > 0 else None))
+        return rows
+
+    @staticmethod
+    def _above_current_flag(rows, reg):
+        """One line for the whole `above_current` table, naming its worst entry.
+
+        The first version of this emitted one flag per exceedance and produced EIGHT per row, which is
+        a flag that fires everywhere and therefore says nothing -- the same failure as guessing a sign
+        per column. Most of them are structural: the guard constrains the weighted-MEAN t<70 per guard
+        group, so an arm at its own guard-approved placement routinely sits a little above current Loop
+        on the median of either column. The table is returned in full as `above_current` so a reader can
+        see all of it; the flag exists so a reader cannot fail to look.
+        """
+        if not rows:
             return []
-        return [f"`{lead}` leads on the matched metric but carries the HIGHER median t<54 in {reg} "
-                f"({sl:.4f} against `{trail}`'s {st:.4f}): the mean t<70 is matched, the low side is "
-                f"not -- read t54_A/t54_B and t70_med_A/t70_med_B before the gap"]
+        worst = max(rows, key=lambda r: r["ratio"] if r["ratio"] is not None else 0.0)
+        return [f"{len(rows)} low-side column(s) this match did not equalize sit above current Loop in "
+                f"{reg}; worst: `{worst['arm']}` {worst['column']} {worst['value']:.4f} against "
+                f"{worst['current']:.4f} ({worst['ratio']}x) -- see `above_current` for all of them"]
 
     def matched(self, a, b, reg="nat", metric="tir", bind="goals", n=N_RESAMPLES, on="t70"):
         """Arm a at its own one setting against arm b moved to a's LOW SIDE, in regime reg.
@@ -964,7 +1021,8 @@ class Bed:
                     t54_B=round(float(wmed(self.value(b, reg, "t54", xb), self.w)), 4),
                     t70_med_A=round(float(wmed(self.value(a, reg, "t70", xa), self.w)), 4),
                     t70_med_B=round(float(wmed(self.value(b, reg, "t70", xb), self.w)), 4),
-                    flags=(self._low_side_flags(a, b, reg, xa, xb, avg)
+                    above_current=self._above_current(a, b, reg, xa, xb, on),
+                    flags=(self._low_side_flags(a, b, reg, xa, xb, avg, on)
                            + [f"`{t}`: the full-bed weighted-mean {on} that `match_x` bisects is not "
                               f"strictly rising in {reg} ({why}) -- the matched setting is ONE root of "
                               f"several and this gap is not well defined"

@@ -8089,9 +8089,33 @@ every number is from the m1rep bed (`runs/2026-12-11-m1rep`) with E97's trace-co
   inside both dials with 2–6 of 300 resamples at an end. Own entries `std − adp` −4.421 [−5.866, −2.554]
   and `sB − adp` −3.687 [−5.080, −2.401]; `nrB − adp` is **unusable** (179 of 300 at the edge, Adaptive's
   dial exhausted). Review's independent read matched on the *median* t<54 gives a much smaller surviving
-  lead (+3.25 / +0.54 / +0.92, interpolated, no intervals) — **the two statistics disagree by a factor of
-  several, because the mean t<54 is set by the few donors with a lot of it and the median by the many.**
-  Which of the two the guard should be written in is not settled here and is Pete's to decide.
+  lead (+3.25 / +0.54 / +0.92, interpolated, no intervals).
+- **The mean and the median are not two verdicts to choose between — the lead is monotone in WHICH PART
+  of the severe-low distribution is equalized, and at the median end the measurement does not exist.**
+  Adaptive settled this by parameterizing rather than arbitrating (2026-12-19): equalize t<54 at the mean
+  and at each decile, every arm moved along its own dial at every rung, with `std − sB` as the control
+  (their lesson 50 found those two indistinguishable on every t<54 column). No entries, mean TIR gap,
+  negative = Adaptive ahead:
+
+  | equalize t<54 at | target | `std − adp` | `sB − adp` | `nrB − adp` | `std − sB` (control) | Adaptive's dial |
+  |---|---|---|---|---|---|---|
+  | mean | 0.2071 | −3.766 [−5.502, −1.828] | −3.619 [−5.536, −1.767] | −3.066 [−4.845, −1.235] | −0.077 [−0.630, +0.617] | 1–3 of 200 at edge |
+  | p50 | 0.0557 | +0.208 [−3.160, +1.063] | +0.880 [−2.485, +2.014] | −0.262 [−2.033, +2.268] | −0.733 [−1.892, +0.850] | **94–118 of 200 at edge** |
+  | p60 | 0.0946 | −0.139 | +0.162 | +0.245 | +0.714 | 47–65 of 200 |
+  | p70 | 0.1511 | −1.339 | −0.772 | −1.798 | −0.556 | 14–28 of 200 |
+  | p80 | 0.3068 | −4.299 [−6.694, −1.000] | −3.671 [−6.193, −0.503] | −3.399 [−5.833, −0.699] | −0.634 | 26–34 of 200 |
+  | p90 | 0.6335 | −5.580 | −5.039 | −4.585 | +0.959 | A's dial above — unusable |
+
+  **Monotone across the ladder for all three pairs and flat for the control**, so the shape is the arms
+  protecting different parts of the distribution rather than an artefact. But the p50 and p60 rungs are
+  **not a measurement**: Adaptive sits at g 0.605 against a grid floor of 0.600 with half the resamples
+  out of dial, and with own entries at p50/p60 it is pinned at g 0.800 with 193–199 of 200 at the edge —
+  **over the whole replayed `nat` grid its median t<54 runs 0.184 to 0.368 against `std`'s 0.122 at
+  placement, so within the dial it never reaches the Loop arms' median t<54 with own entries at all.**
+  So "the lead vanishes at the median" is more honestly **"at the median the measurement is not
+  available"**, and my mean-matched figure and review's median-matched one were never in conflict.
+  Which part of the distribution the guard is written on decides the verdict, and that is Pete's call;
+  the ladder is here so the shape of the choice is visible rather than two points of it.
 - **A correction inside the correction, found by adaptive.** The first amendment quoted current Loop's
   median t<54 as **0.129**, which is its value **at `n100`** — not at the matched low side. With own
   entries `pure` reaches the matched mean t<70 below `n100`, so the reference arm itself was unmatched
