@@ -834,6 +834,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       bootstrap [−0.0171, −0.0039]** — so unplaced the clamp leans consistently negative at about one
       hundredth of a TIR point, and positive at placement. **A claim can have the wrong denominator and the
       right answer**; re-deriving it at the clustering unit is what tells you which, and it costs one pass.
+      **Read that as a fact about this instance, not a reprieve for the reflex** (review, 2026-12-19, declining
+      the softer reading of their own error): the unclustered test could not have distinguished a real lean
+      from an artefact of repeated donors, so being right was not available to its author as knowledge. The
+      reflex pointed at something real **and the instrument could not have told anyone that** — which is rule 3
+      applied to one's own check rather than to the data. "Right anyway" is never evidence that counting rows
+      is usually harmless.
   - **A verdict nobody re-derived should say so: "holds, re-derived by X" and "holds, one pass" are different
     objects** (review, 2026-12-19, who asked that their own role be named here rather than project's). A report
     of closure is the one claim its reader cannot check, because the report *is* what they would have checked
