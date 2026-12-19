@@ -777,6 +777,8 @@ struct SimulateCommand: AsyncParsableCommand {
             baselineConfig.algorithmInputExportDir = dir
             candidateConfig.algorithmInputExportDir = dir
         }
+        let lowResponseGiven = lowResponseMode != nil
+        let lowResponseMode = lowResponseMode ?? "trigger"
         guard ["trigger", "curve", "static"].contains(lowResponseMode) else {
             throw ValidationError("--low-response must be trigger, curve or static")
         }
@@ -784,6 +786,27 @@ struct SimulateCommand: AsyncParsableCommand {
         // effectiveness, counter-reg off; `curve` is the v3 body (measured curve + GE). Only for the ICE-replay
         // counterfactual body; an external plant or decision-time replay has no such body.
         let icebody = candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
+        // REFUSED when asked for explicitly and there is no body to attach it to, on the precedent
+        // `--no-apply-overrides` set above: a flag that runs and goes nowhere is worse than no flag.
+        // The help has said "Only with --candidate-counterfactual" since the option existed, and
+        // nothing enforced it -- so `--low-response trigger` without `--candidate-counterfactual`
+        // was accepted in silence, printed no body line, and replayed the field's own glucose.
+        // That is the shape the algo role hit on 2026-12-18 from the other end: an arm built by
+        // stripping every `--candidate-*` option lost `--candidate-counterfactual` with them and
+        // compared two field replays, which agree bitwise however the pins differ. Here the flag is
+        // the survivor rather than the casualty, and the symptom is the same -- a body that is named
+        // in the command, absent from the run, and invisible in the output.
+        if lowResponseGiven && lowResponseMode != "static" && !icebody {
+            let why = !candidateCounterfactual ? "there is no --candidate-counterfactual"
+                : (externalPlant != nil ? "--external-plant owns the glucose"
+                                        : "--decision-time-replay has no body")
+            throw ValidationError("""
+                --low-response \(lowResponseMode) asks for a counterfactual body and \(why), so the \
+                body would not run and the field's own glucose would be replayed instead -- with no \
+                line in the output to say so. Pass --candidate-counterfactual, or drop \
+                --low-response (`static` is accepted everywhere, being the no-body case).
+                """)
+        }
         let triggerBody = lowResponseMode == "trigger" && icebody
         let curveBody = (lowResponseMode == "curve" || lowResponseMode == "trigger") && icebody
         let resolvedScaleCap = insulinGlucoseScalingCap ?? (triggerBody ? 1.0 : 0)

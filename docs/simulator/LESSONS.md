@@ -1107,3 +1107,47 @@ hide inside a test that only asks whether the arms agree.
 from the XCTest half and the real result from swift-testing several lines later, so a tail of the wrong line
 reads as a clean pass on a red suite (algo's observation, confirmed here — the line is still printed above the
 59-test pass).
+
+## 32. A body named in the command, absent from the run, invisible in the output (2026-12-19)
+
+`--low-response` has carried "Only with --candidate-counterfactual" in its help since the option existed,
+and nothing enforced it. `triggerBody` is `lowResponseMode == "trigger" && icebody`, and `icebody` requires
+`--candidate-counterfactual`, so `--low-response trigger` without it was **accepted in silence**: no body line
+printed, `bodyLowResponse` reported `static`, `resolvedScaleCap` and `resolvedGE` collapsed to 0, and the run
+replayed the field's own glucose. A run whose command names a body and whose output says nothing about it.
+
+Found from the other end by the algo role, who built a control arm by stripping every `--candidate-*` option
+from a full command and lost `--candidate-counterfactual` with them — both arms then replayed the field's own
+glucose and were bitwise equal however the pins differed, reporting `0 differing samples, max |dBG| 0.000e+00`.
+**The `--candidate-*` prefix contains options that select the mode, not just the mechanism**, so any
+"strip the candidate flags to get a baseline" construction can turn a simulation into a field replay. Their
+mirror of this is the same defect: they lost the mode flag and kept the mechanism flags; this path keeps the
+mode flag and loses the body.
+
+Fixed on the `--no-apply-overrides` precedent of three days earlier — *a flag that runs and goes nowhere is
+worse than no flag*. `lowResponseMode` is now `String?`, so an explicit `--low-response trigger|curve` with no
+body to attach to refuses and names which of the three reasons applies; `static` stays accepted everywhere,
+being the no-body case, and omitting the flag is unchanged.
+
+**One-line checks.** For the stripping shape: `grep -c -- "--candidate-counterfactual" jobs/<file>.tsv` against
+the row count. For the inert-flag shape, the control that the mode actually bound: a closed-loop arm cannot be
+indifferent to 15 % more insulin, so needs ×1.00 against ×1.15 on the same donor and pin must differ — algo's
+rebuilt gate got `0 differing samples out of 6,631` and that zero is what exposed the first gate as worthless.
+
+**And the design rule, which is the transferable half.** For a pin comparison no baseline arm is needed at all:
+change only the pin and leave the command alone. A hand-built arm is a second thing that can be wrong, and
+where the unmodified command *is* the control, constructing one is strictly worse. Same rule the ΔTIR
+withdrawal taught from the statistics end (lesson 29): the constructed comparator carried the error.
+
+## 33. Trace JSON key order is not deterministic, so `cmp` is not an identity check (2026-12-19)
+
+Two runs of the same binary on the same donor and window, one passing `--low-response trigger` and one taking
+the byte-identical default, gave `cmp: differ: char 6, line 2`. Parsed, they have the same keys and **zero
+differing keys**: `intervalStart` leads one file and `provenanceWarnings` the other. The serializer does not
+order keys deterministically.
+
+So a `cmp` or `md5` gate over `--trace-out` files reports DIFFER on runs that agree, which sends you hunting a
+difference that does not exist — the expensive direction of this failure, since the cheap one (a gate that
+cannot fail) at least announces itself eventually. Compare parsed keys, or compare the scored CSV.
+`docs/agents/verification.md` does not currently tell anyone to byte-compare traces, so there is nothing to
+correct there; this is a note for whoever next reaches for the obvious comparison.
