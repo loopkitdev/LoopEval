@@ -12052,3 +12052,30 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
      refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
      like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.
+
+856. **The high-side restoring gain is NOT IDENTIFIABLE from banded observational field data, and that is now a
+   measured negative rather than an untried direction.** ice's 773 (156 donors, 12,480 rows, 2 windows x meal-excluded
+   on/off x prior-hour-ICE partialled on/off), above-240 slope across eight defensible specifications: **−0.165 to
+   +0.130 — the range spans zero.** A positive slope above 240 is an *anti*-restoring force, which no body does, so
+   those specifications report that the estimator has nothing to estimate there.
+
+   - **What makes it a result and not a failed run is the control on the same rows**: the 70–110 slope over the same
+     eight specifications is −0.428 to −0.828, **all one sign**, with the 1.9x spread driven almost entirely by window
+     (consistent with their 1.46x) and meal exclusion moving it only 0.02–0.10. Same rows, same bands, same estimator
+     — identifies the low side robustly and fails on the high side. **This is verification rule 3 supplied properly:
+     a null needs proof the method could have returned something else, and the low-side arm is that proof.**
+   - **It confirms our meal hypothesis about the high end while refusing to give a number.** Excluding meal windows
+     moves the above-240 slope by **+0.165** all-hours and +0.072 overnight, against ~0.02 at the low end — meals are
+     the high-side confound by an order of magnitude. But removing them moves the estimate **across zero** rather than
+     revealing a gain underneath. Above 240 the field is dominated by meals and corrections.
+   - **Consequence for A1**: the high-side flag (L 850, recorded as unmeasured-not-vindicated) is now **unmeasurable by
+     this route**, which is a stronger statement and closes the direction. ice withdrew the implication that the field
+     could pin the value — right about the mechanism (their curve contains the controller), wrong that the data could
+     then price it. **A high-side gain needs a bed where the disturbance is KNOWN**, not banded field data: the
+     natural-experiment arms, or our own plant where the truth is logged. Do not spend another pass on this axis.
+   - **And the caveat ice volunteered about their own low side matters more than the negative**: the kept share at band
+     70 is **0.366** all-hours, so 63% of their band-70 rows sit inside a labelled meal window. The low-side slope
+     barely moves on exclusion, which is reassuring, but **the robustness is to exclusion, not to the confound being
+     absent** — the low side is also measured mostly during meal windows. Evidence against their own result, offered
+     unprompted, which under verification rule 6 can be acted on fresh: read our low-end force comparison (L 846) as
+     against a field gain estimated largely inside meal windows.
