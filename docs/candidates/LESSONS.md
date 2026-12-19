@@ -344,6 +344,22 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
       per-entry count could ever show. **A controller input that differs between arms by construction is
       the case rule 9 says nothing survives** — the opposite of what the entry concluded.
 
+    **AND THE CORRECTION WAS ITSELF WRONG, which is the real lesson (same day, review).** Having counted
+    per arm, I inferred each entry's comparator from **which run its arms came from** and concluded the
+    gate was "mostly on the candidate and off the base". Reading what each entry's *published verdict
+    actually compares* — and pulling the gate's **hours**, not just its presence — all four headline
+    verdicts are **gate-on against gate-on at identical 0–8 hours**, so the original "shared between
+    arms" was right for them. I replaced a breadth claim with another breadth claim one level down, put
+    blanket markings on three entries that did not need them, and measured a tailwind (+0.614 at ×1.00,
+    +0.327 at matched lows) to size a confound that is not present on those contrasts.
+
+    **The count "three entries confounded" was inherited rather than re-derived three times in one day**
+    — by me from my own arm table, by project from me, by review passing it onward — *inside* the
+    correction about exactly that failure. **Fixing a unit error by changing the unit is not the same as
+    checking the claim**: the arm was the right unit for "is the flag present", and the comparator named
+    in the verdict was the right object for "does this comparison contain it on one side". Two different
+    questions, and the second is the one the markings turned on.
+
     The check is one line and it disagreed with four days of reasoning:
     `awk -F'\t' '{split($2,a,"_"); t[a[2]]++; if ($3 ~ /FLAG/) g[a[2]]++} END {for (k in t) print k, g[k]+0, t[k]}'`
 
