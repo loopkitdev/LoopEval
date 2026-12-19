@@ -424,6 +424,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
+  the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
+  which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
+  `midAbsorptionIsf` defaults to `true`, **so no command ever writes the positive form**; the token that moves a
+  command is the `--no-` form, and searching for the flag's name finds the exception rather than the rule. **Every
+  flag in `SimulateFlags.swift` declared `inversion: .prefixedNo` has this property**, so the failure is a class,
+  not a typo.
+  - **The check: search the whole corpus for the pattern, not only the subject, and refuse a zero the corpus also
+    returns.** Passing looks like *"0 for the beds, 3 files elsewhere"*; failing looks like *"0 for the beds, 0
+    everywhere"* — **one character apart in the output**, and only one of them is a measurement.
+  - Generally: a default decides which spelling appears in the artifacts at all, so **the written record of a
+    setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
+    departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
+    Sibling of rule 3, approached from the pattern rather than from the data.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
