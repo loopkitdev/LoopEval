@@ -68,7 +68,9 @@ struct SimulateCommand: AsyncParsableCommand {
         // distinct zones from America/Los_Angeles to Europe/Istanbul, so it resolves the pool that
         // predates `utcOffsetTimeline` (v35) with no re-export and no flag.
         let explicitTz = localTimezone.flatMap { TimeZone(identifier: $0) }
-        let exportTz = Self.donorScheduleTimeZone(dataDir: dataDir)
+        // The PERSON's clock, not the pump's schedule anchor: these differ for 34 of 72 rep_v33 and
+        // 79 of 206 ice_v35 donors that carry both. See donorLocalClock.
+        let exportTz = Self.donorLocalClock(dataDir: dataDir)
         // Explicit beats the export: a caller passing the per-day modal zone from a pool's
         // tz_daily.csv is being more specific than one identifier for the whole window.
         let donorTz = explicitTz ?? exportTz
@@ -384,15 +386,23 @@ struct SimulateCommand: AsyncParsableCommand {
             // recorded offset MOVES is not missing a clock -- the move is the record, travel or DST --
             // so telling them to pass one zone would be telling them to be wrong on purpose.
             if let offsets = Self.donorUtcOffsetSummary(dataDir: dataDir) {
+                let anchor = Self.donorTherapyJSON(dataDir: dataDir)?["scheduleTimeZoneIdentifier"] as? String
+                let anchorNote = anchor.map { """
+                    \n\nthis donor DOES carry scheduleTimeZoneIdentifier \($0), and until 2026-12-19 \
+                    that was used here and the run went ahead. It is the zone the pump's SCHEDULES \
+                    are anchored to -- where the pump was set up -- not where the person was, and \
+                    for a donor whose recorded offset moves those are different by construction. \
+                    Using it would have read this donor's hours in \($0) for the whole window.
+                    """ } ?? ""
                 throw ValidationError("""
                     per-local-hour multipliers need one clock for the window and this donor's \
                     recorded UTC offset moves: therapy.json utcOffsetTimeline carries \(offsets) \
-                    (minutes east of UTC) and no scheduleTimeZoneIdentifier. The move is the record, \
-                    not a gap in it, so no single --local-timezone is right -- one would misplace \
-                    part of the window by the difference while looking resolved. Until the hourly \
-                    path reads the offset per interval the way the low-response curve does \
-                    (TIDEPOOL-358), either exclude this donor and say so, or pass --local-timezone \
-                    for a sub-window where the offset is constant.
+                    (minutes east of UTC). The move is the record, not a gap in it, so no single \
+                    --local-timezone is right -- one would misplace part of the window by the \
+                    difference while looking resolved. Until the hourly path reads the offset per \
+                    interval the way the low-response curve does (TIDEPOOL-358), either exclude this \
+                    donor and say so, or pass --local-timezone for a sub-window where the offset is \
+                    constant.\(anchorNote)
                     """)
             }
             throw ValidationError("""
@@ -1182,39 +1192,63 @@ struct SimulateCommand: AsyncParsableCommand {
     /// The donor's UTC offset for the low-response curve's day/night: the export's therapy.json utcOffsetTimeline,
     /// else --local-timezone (sampled daily over the window, so DST is followed), else nil (UTC). Never the host zone.
 
-    /// The donor's own clock as the export records it: `therapy.json`'s `scheduleTimeZoneIdentifier`
-    /// (ETL v31+, the pump's schedule zone). One identifier for the window, so it misses a
-    /// mid-window move -- for those, pass `--local-timezone` from the pool's `tz_daily.csv`, which
-    /// carries each UTC day's modal zone. Nothing here falls back to the host.
-    /// Second choice, when there is no identifier: `utcOffsetTimeline`, which is what
-    /// `lowResponseUtcOffset` below already reads -- that function, in this file, is the rule on
-    /// this branch, and it is the one to compare against. (Do not cite `f3231a65` for it, as this
-    /// comment did when first written on 2026-12-19: that commit is on `frontier/slowrc-tod` and is
-    /// not an ancestor of main, so the reader of main cannot `git show` it. Nor AGENTS.md, which
-    /// does not state the rule at all -- both citations came to me second-hand and I repeated them
-    /// without checking, which is the thing rule 6 is about.)
-    /// So reading only the identifier here made this resolver STRICTER than the rest of the file,
-    /// and the hourly flags refused on donors the engine resolves fine. Measured by algo on
-    /// 2026-12-19: 85 of 155 rep_v33 donors (prefixes g, p, t) carry a timeline and no identifier,
-    /// 55 % of that bed, which failed 765 of 1,860 C78 replays. Every bddp donor has the identifier,
-    /// and 206 of 206 ice_v33 do, which is why this pool is the one that found it.
+    /// The pump's SCHEDULE anchor: `therapy.json`'s `scheduleTimeZoneIdentifier` (ETL v31+), the zone
+    /// the basal and ISF schedules' local midnight is measured from. Falls back to a constant
+    /// recorded `utcOffsetTimeline` when there is no identifier, so that donors with only a timeline
+    /// resolve at all (algo, 2026-12-19: 85 of 155 rep_v33 donors have a timeline and no identifier,
+    /// and the hourly flags refused all of them, failing 765 of 1,860 C78 replays). Nothing here
+    /// falls back to the host.
     ///
-    /// **Only when the recorded offset is constant.** `offsetMinutes` is a real UTC offset, not a
-    /// zone, so a single value needs no DST rules and `TimeZone(secondsFromGMT:)` is exact. Where it
-    /// moves -- 42 of those 85, g17 going -480, -420, -240 -- no one zone is right, and returning
-    /// the first would misplace part of the record by one or two hours while looking resolved. Those
-    /// refuse, with the move in the message, until the hourly path takes a per-interval offset the
-    /// way the low-response curve already does (TIDEPOOL-358).
+    /// **This is not the person's clock, and the difference is not small.** The schedule anchor says
+    /// where the pump was set up; `utcOffsetTimeline` says where the person actually was, per UTC
+    /// day, from the offset the uploader recorded. A traveller leaves the first behind. Measured
+    /// here on 2026-12-19, donors carrying both fields: **34 of 72 rep_v33 and 79 of 206 ice_v35
+    /// disagree**, bddp03 reading Europe/London against a recorded -480 (schedule in London,
+    /// uploading from the Pacific) and i126 differing by 840 minutes. Where the recorded offset is
+    /// constant the two agree in every donor of both pools, so the split is entirely the travellers.
+    /// Use `donorLocalClock` for anything that asks what hour it was for the PERSON; use this one
+    /// only to anchor a schedule. (algo found the same inversion in `overnight.py`, 05fa4176, which
+    /// is what sent me to look here.)
     static func donorScheduleTimeZone(dataDir: String?) -> TimeZone? {
-        guard let dir = dataDir,
-              let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
-              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
+        guard let j = donorTherapyJSON(dataDir: dataDir) else { return nil }
         if let id = j["scheduleTimeZoneIdentifier"] as? String, let tz = TimeZone(identifier: id) {
             return tz
         }
         let offsets = Set(donorUtcOffsetsMinutes(therapy: j))
         guard offsets.count == 1, let m = offsets.first else { return nil }
         return TimeZone(secondsFromGMT: Int(m) * 60)
+    }
+
+    /// Where the PERSON was, which is what a per-local-hour question asks. The recorded
+    /// `utcOffsetTimeline` first and the schedule anchor only as a fallback -- the opposite of
+    /// `donorScheduleTimeZone`'s order, deliberately, for the reason documented there.
+    ///
+    /// Nil in exactly two cases, and the caller must refuse rather than substitute something:
+    ///   - the recorded offset MOVES inside the window (travel, or a DST change the record carries
+    ///     directly). No single zone is right then, and the schedule anchor is not a tiebreak: it is
+    ///     a different quantity that happens to be a zone. **Returning the identifier here is the
+    ///     defect this function exists to remove** -- until 2026-12-19 the identifier short-circuited
+    ///     the varying-offset check, so a donor who travelled ran silently on the hours of the
+    ///     country their pump was set up in, while a donor without an identifier was refused. The
+    ///     stricter case was the one with less information. 34 of 155 rep_v33 and 79 of 206 ice_v35
+    ///     donors were in that silent class.
+    ///   - no clock at all: neither field present.
+    /// Per-interval offsets, which would resolve the movers properly rather than refusing them, are
+    /// TIDEPOOL-358; `lowResponseUtcOffset` below already consumes exactly that shape.
+    static func donorLocalClock(dataDir: String?) -> TimeZone? {
+        guard let j = donorTherapyJSON(dataDir: dataDir) else { return nil }
+        let offsets = donorUtcOffsetsMinutes(therapy: j)
+        if offsets.count > 1 { return nil }
+        if let m = offsets.first { return TimeZone(secondsFromGMT: m * 60) }
+        guard let id = j["scheduleTimeZoneIdentifier"] as? String else { return nil }
+        return TimeZone(identifier: id)
+    }
+
+    static func donorTherapyJSON(dataDir: String?) -> [String: Any]? {
+        guard let dir = dataDir,
+              let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
+        return j
     }
 
     /// Every distinct `offsetMinutes` in the export's `utcOffsetTimeline`, in order of appearance.

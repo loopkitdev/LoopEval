@@ -1196,3 +1196,42 @@ citation handed to you is not a re-derivation, it is the same claim with another
 one command each: `grep -c` in AGENTS.md returns 0, and `git merge-base --is-ancestor f3231a65 origin/main`
 returns non-zero. The rule on this branch is `lowResponseUtcOffset`, in the same file, which is checkable by
 reading it.
+
+## 35. The pump's schedule zone is not the person's clock, and preferring it hid the travellers (2026-12-19)
+
+Two hours after publishing lesson 34's fix, algo found the same inversion in `overnight.py` and it sent me back
+to my own: `donorScheduleTimeZone` preferred `scheduleTimeZoneIdentifier` and fell back to the recorded
+`utcOffsetTimeline`. **That order is backwards for anything that asks what hour it was for the person.**
+
+- `utcOffsetTimeline` is **where the person was**, per UTC day, from the offset the uploader recorded.
+- `scheduleTimeZoneIdentifier` is **the zone the pump's schedules are anchored to** — where it was set up.
+
+A traveller leaves the second behind. Measured on the donors carrying both: **34 of 72 rep_v33 and 79 of 206
+ice_v35 disagree**, up to 840 minutes; bddp03 reads `Europe/London` against a recorded −480, schedule in
+London, uploading from the Pacific. Where the recorded offset is **constant the two agree in every donor of
+both pools**, so the entire disagreement is the movers. (algo's broad bed: 514 of 1,275 disagree.)
+
+**The defect was not the preference, it was what the preference bypassed.** The identifier short-circuited the
+varying-offset refusal added the same morning, so a donor who travelled ran **silently** on the hours of the
+country their pump was set up in, while a donor with *less* information — a timeline and no identifier — was
+refused. The stricter case was the one that knew less. 34 of 155 rep_v33 and **79 of 206 ice_v35** donors sat
+in that silent class, and ice_v35 is the pool I had called safe three commits earlier on the grounds that 206
+of 206 carry the identifier. They do. For 79 of them it is not where the person was. **"They all carry the
+field" is not "the field answers the question."**
+
+Fixed by splitting the two meanings: `donorLocalClock` (recorded offset first, identifier only when there is no
+timeline, nil when the offset moves) for the hourly flags, `donorScheduleTimeZone` kept for anchoring a
+schedule. The refusal now also tells a donor with an identifier that it exists, that it was used until today,
+and what hours it would have read.
+
+**It shrinks the usable bed and that is the honest direction:** the hourly flags ran on 117 rep_v33 and 206
+ice_v35 donors, now 83 and 127. The difference is runs that were reading hours in the wrong country.
+TIDEPOOL-358's per-interval offsets restore all of them properly rather than by preference.
+
+**One-line checks.** Two fields that both look like a clock are two quantities until something shows they
+agree: compare them per donor and report the disagreeing share, not one example. And the shape of the damage,
+which is algo's and is the part that nearly let them stop: re-scoring their night block both ways moved the
+weighted headline by **+0.08 night TIR** — nothing — while **0.98 % of samples changed, 12.8 % of donors had
+any change and 3.3 % had more than a tenth of their samples reclassified.** A weighted headline that does not
+move is evidence that the people it is wrong for are **few**, not that the measurement is right, and those few
+are exactly who a per-person cut is about.
