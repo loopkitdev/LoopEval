@@ -6537,6 +6537,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the EGP thread **one observation stands and no diagnosis does**: realized EGP averages 1.346× its
     own `egp_b` at every hour, 3.41 mg/kg/min against a 1.75–2.4 band, cause unknown — and part of a
     rise above basal is by design when plasma insulin is below the body's basal reference.
+    **WITHDRAWN 2026-12-19 (additive's, relayed): the one observation does not stand either.** Their
+    cohort diagnostic had in fact finished on 4 people with an empty `twin.csv`, so there is no
+    cohort-size measurement behind the 1.346×; and re-measuring those four gives EGP/`egp_b` of 0.904 /
+    0.780 / 0.717 / 0.853 against the 0.903 / 1.504 / 1.376 / 2.014 on record — person 1 agreeing to
+    three decimals and persons 2–4 not. So the EGP thread now has **no standing observation and no
+    diagnosis**. Recorded here because this entry is where I wrote that one survived, and because the
+    shape is the one this file keeps returning to: **a run that completed on a fraction of its intended
+    cohort reports a number of the right type and size, and the cohort size is not in the number.**
 
     **Two failure classes worth the entry more than the result.** (1) *A mechanism proposed for a
     measured ratio, treated as the explanation because it is the only one to hand.* Three of mine in a
