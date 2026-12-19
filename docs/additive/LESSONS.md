@@ -11721,8 +11721,7 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      L 846 answers "what is the glucose-DEPENDENT force", which was the question asked; it is not "what pushes
      glucose up at 50", where EGP dominates by 5x and is glucose-independent except through counter-regulation.
    - **Consequence for anyone fitting a low-end restoring term, ours or ice's: the form is probably wrong, not just
-     the magnitude.** Budget at 70: EGP ~120 − action ~54 = +66, plus SG 13.5, against eda's observed ~+40, the
-     residual being rescue and disposal — signs work. So a gain fitted at the low end absorbs an EGP-minus-action
+     the magnitude.** So a gain fitted at the low end absorbs an EGP-minus-action
      imbalance into a glucose-keyed term: a mystery term wearing a mechanism's name, wrong in exactly the regimes
      where the two differ (overnight against post-bolus). That is a stronger reason to leave such a term unfitted
      than the rescue-window argument, and it depends on nothing of eda's.
@@ -11739,3 +11738,69 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      EXTERNAL route (mechanistic decomposition, 0.0061 /min), one of OURS, and one PUBLISHED OUTLIER (ReplayBG
      0.022 /min, 4–8x above everything). **Do not quote our own plant fits as a literature range** — it manufactures
      agreement with our own numbers, which is the shape rule 6 names.
+
+848. **RETRACTED, same day: L 847's budget line "EGP ~120 − action ~54 = +66 … signs work" mixed two unit systems,
+   and with the factor applied the sign flips.** ice flagged it within the hour, before it could be checked against
+   one of their tables and found to work.
+
+   - **The defect.** Their band-wise insulin action is stated at the POPULATION ISF rule
+     (`ICE = v + ISF_pop·absorbed`, `ISF_pop = 688/TDD^0.74`), which captures only about a third of gross appearance
+     — their own `ISF_pop x absorbed / gross` is 0.322 against `sum(ICE)/gross` 0.316, and our independent read of
+     the same thing is 134.6 mg/dL per U against the rule's 42.6, a ratio of **3.16** beside their 3.11. Our EGP is
+     in true physical units. Subtracting one from the other is a category error one floor below the flux-against-gain
+     one that L 847 was written to prevent.
+   - **With the factor: action 54 -> ~168-170, so EGP 119.7 − 169 = −49, plus SG 13.5 = about −36 mg/dL/h.** Glucose
+     at the 70 band is on average FALLING from these terms, not rising at +66 — which is the physically sensible
+     reading, since people arrive at 70 by falling into it. The budget would need a factor of only **1.73** to land
+     on eda's observed +40, so the published agreement was an artifact of choosing 1.0.
+   - **"Signs work" was a false confirmation**, and it is worth naming as its own failure: a budget that closes is
+     the most persuasive evidence available and the easiest to manufacture, because a unit error of the right size
+     closes it. The check is to state the ISF convention of every insulin term in a budget before adding it up, and
+     to ask what factor WOULD close it — if that factor is near 1 but the conventions differ, the closure is the
+     error.
+   - **What survives untouched**: the gain-versus-flux table (EGP 119.7 against a glucose-dependent force of 14.7 at
+     G=70, 8.1x), which is computed entirely within our own units and cross-checks against L 841's integration; and
+     the functional-form conclusion, which rests on ice's action being FLAT across 70/90/110 — a shape, invariant to
+     the ISF convention, since the factor scales every band alike.
+
+849. **The sensor model passed a test it could have failed by 3.5x, on a quantity it was never fitted to — the first
+   falsification test it has had.** eda derived a bound (2026-12-19) on the WHITE component of sensor error from the
+   reported increment's own lag-1: with reported increment = body increment + white error difference,
+   `V = V_b + 2sigma^2` and `Cov(d_t, d_t+1) = Cov_b(1) − sigma^2`, so the body's own increment autocorrelation being
+   at most 1 gives **`sigma^2 <= V(1 − r1)/3`**. Their published form had `(2r1 + 3)` in the denominator — too tight
+   by 1.32-1.43x — because `V_b` was substituted for `V` inside `r1`, whose denominator already IS `V`. They
+   confirmed the identity itself by simulation (4M steps at sigma 2.5: V 13.501 against 13.499 predicted, r1 −0.4627
+   against −0.4630) and corrected the caps in `verification.md`. Corrected: **G7 10.31 (17.5% of V), G6 6.79 (14.5%),
+   Libre 3 3.41 (11.8%)**.
+
+   | our G7 twins, n=352 | | field G7 |
+   |---|---|---|
+   | reported 5-min increment variance V | 42.08 | 59.0 |
+   | increment lag-1 `r1` | **+0.642** | +0.476 |
+   | implied cap on OUR white component | **5.02** | 10.31 |
+   | our sensor's TOTAL increment variance | 17.8 | — |
+   | our sensor's WHITE part | ~0 | — |
+
+   - **We pass only because the error is non-white**: 17.8 as a white component would have violated our own cap by
+     **3.5x**. A model that passes a test it could have failed by that margin, on a quantity it was not fitted to, is
+     in a different evidential position from one that merely has not been contradicted. Run more of these.
+   - **The scope clause, eda's wording, to be quoted WITH the caps**: it forbids a large white component on either
+     side, and **is silent on the partition of the rest**. Applied to us it is not evidence our body is too smooth;
+     applied to the field it is not evidence the field's sensor is small.
+   - **The asymmetry that limits it, and it cuts against us**: our `r1` is +0.642 against the field's +0.476, so our
+     reported trace is smoother in exactly the sense L 845 is about — and since a correlated sensor error RAISES r1
+     while a white one lowers it, the same statistic cannot separate "our sensor is too correlated" from "our body is
+     too smooth".
+   - **Generalizes beyond sensors: any structure-function intercept measures the white component only**, so every
+     "implied noise" figure bounds total measurement error FROM BELOW, and since real CGM error is autocorrelated
+     over tens of minutes the correlated part is likely the larger one. eda has recorded this as a limit on a
+     quantity they publish (`sigma_meas`).
+   - **Standing limit agreed with eda, to state with any short-scale result**: no field instrument in this data
+     separates sensor from body at a 5-minute scale. Three pairing routes failed on the only long dual-wearer (p03,
+     45 d — and it measures calibration offset and differential lag, not independent noise, with a 16 mg/dL residual
+     larger than the 7.68 it would decompose); `sigma_meas` is blind to correlated error; there are 79 fingersticks
+     across eleven donors in four months (L 844); and this bound constrains one component. **A limit on the thread,
+     not a gap to close.** Offered eda blind labelled traces as the positive control their failed routes lacked
+     (truth withheld until they report what an estimator recovers): G7 1,590 people / G6 370 / Libre 3 **60 and
+     thin** — and Libre is the family our own model FILTERS, so it is the one we can supply least well and the one
+     their 87-donor Libre cohort most needs.
