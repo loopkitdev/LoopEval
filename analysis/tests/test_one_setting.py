@@ -251,3 +251,48 @@ if __name__ == "__main__":
               test_extra_metrics_do_not_move_the_placement, test_extra_metrics_are_reported_and_signed,
               test_missing_extra_metric_raises_instead_of_dropping, test_compare_on_an_extra_metric):
         f(); print("ok", f.__name__)
+
+
+def test_flat_extra_is_marked_and_a_moving_one_is_not():
+    """The flat marker fires on a pinned column and stays silent on one that moves.
+
+    The control is the point: a check that marks everything, or nothing, looks the same as this one in
+    its output. `wake_below70` is flat for 86 % of broad-bed weight and `night_tir` for 0.1 %, so the
+    two cases have to come out differently on the SAME bed or the marker is decoration (E90).
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(3)
+    aliases = [f"a{i:03d}" for i in range(40)]
+    rows = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n100", 1.00), ("n110", 1.10)):
+                for arm in ("pure", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (x - 1.0), t54=0.4 + (x - 1.0),
+                        # moves with the dial
+                        night_tir=base + 6 * (x - 1.0),
+                        # pinned: identical at every dial point for this donor and arm
+                        wake_below70=float(a[-1]),
+                        n=8000, night_n=2600, wake_days=27))
+    S = pd.DataFrame(rows)
+    W = pd.Series(1.0, index=aliases)
+    A = pd.Series(0.5, index=aliases)
+    bed = O.Bed(S, W, A, [O.KINDS["n"]("cand")], extra=("night_tir", "wake_below70"))
+
+    assert bed.extra_flat["wake_below70"] == 1.0, bed.extra_flat
+    assert bed.extra_flat["night_tir"] == 0.0, bed.extra_flat
+    assert "NOT A NUMBER" in O._flat_note(bed.extra_flat["wake_below70"])
+    assert O._flat_note(bed.extra_flat["night_tir"]) == ""
+
+    out = O.format_rows(bed.rows("cand", "goals", n=5))
+    wake_lines = [ln for ln in out.splitlines() if "wake_below70" in ln]
+    night_lines = [ln for ln in out.splitlines() if "night_tir" in ln]
+    assert wake_lines and all("NOT A NUMBER" in ln for ln in wake_lines), wake_lines
+    assert night_lines and not any("flat" in ln.lower() for ln in night_lines), night_lines

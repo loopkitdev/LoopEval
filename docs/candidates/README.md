@@ -7146,6 +7146,17 @@ target has nothing left to cut. So the lever is the evening decision.
     moving insulin rather than by needing less.
   - Mean glucose +1.87 and HBGI +0.318 for LBGI −0.018: the high side pays about eighteen times what
     the low side gains, on Kovatchev's scale.
+  - **The delivery stream holds BOTH arms, and this figure survives it (checked 2026-12-19 after
+    loopeval-adaptive hit it).** `delivery[]` carries `source: "candidate"` and `source: "field"` side by
+    side, so summing the stream reads roughly twice the person's real delivery; they read one donor at
+    2.2× their recorded TDD. `compact.py` does filter (`dl[dl.source == "candidate"]`), and the filter is
+    **load-bearing, not decorative**: measured on a raw stream the same engine wrote, candidate 58.58
+    U/day against field 49.16, so unfiltered it would have read **1.84×**. Two details worth having: the
+    **manual** component is byte-identical between the two sources (325.65 U either way) because it is
+    the person's own, so the whole of this entry's delta is automatic insulin; and the field component is
+    identical across arms, so it cancels in a difference — **their absolute deltas were right and only
+    the percentages moved.** A check on the difference alone would have passed. The tell is a per-day
+    total that does not match the person's own TDD.
   - **Insulin removed (job 818, 8 donors, no entries, read from delivery): the windows are not matched
     on insulin, and normalising by it closes the case.** `Bk` 35.028 U/day; `eV90` −0.585 (−1.67 %),
     `eN90` −0.475 (−1.36 %) — `eV90` removes **1.23×** what `eN90` does. Per unit of insulin removed

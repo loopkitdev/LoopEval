@@ -212,6 +212,42 @@ class Bed:
         self.regime = reg
         self.cur = {r: {m: self.col(f"{r}_{current}_{current_label}", m) for m in cols} for r in REGS}
         self._grid = {}
+        self.extra_flat = self._flat_share()
+
+    def _flat_share(self):
+        """Per extra column, the weighted share of donors whose value does not move across the dial.
+
+        A column flat in the dial cannot be read at a placement as that column's response: there is
+        nothing between the grid points to interpolate, so the value reported is the pinned one and a
+        difference between two arms is a difference of pins. On the broad bed `wake_below70` is flat for
+        86 % of donor weight and `wake_in_range` for 39 %, against 0.0 % for TIR and 0.1 % for night TIR
+        -- a share of 27 wake days cannot resolve what a share of 8,000 samples can, and the two were
+        being reported side by side as equals (E90, after loopeval-adaptive found the same column pinned
+        across their own bed's dial).
+
+        This reports rather than refuses: the weighted ARM-TO-ARM difference can still be sound, because
+        each arm is placed at its own one setting rather than interpolated to the other's t<70, so
+        flatness makes an extra robust to placement rather than wrong. What it rules out is a per-person
+        claim, and a `flat` column being quoted as a number.
+        """
+        out = {}
+        for m in self.extra:
+            share = []
+            for d in self.dials.values():
+                for r in REGS:
+                    cs = [f"{r}_{d.tag}_{l}_calc" for l in d.points[r][1]]
+                    if len(cs) < 3:
+                        continue
+                    V = self.T[m][cs].to_numpy(float)
+                    ok = ~np.isnan(V).any(axis=1)
+                    if not ok.any():
+                        continue
+                    flat = np.zeros(self.N, bool)
+                    flat[ok] = (V[ok].max(axis=1) - V[ok].min(axis=1)) <= 1e-9
+                    share.append(float(np.average(flat[ok], weights=self.w[ok])))
+            if share:
+                out[m] = max(share)        # the worst dial/regime, not the average (rule 8)
+        return out
 
     def col(self, arm, m):
         return self.T[m][arm + "_calc"].to_numpy()
@@ -467,6 +503,7 @@ class Bed:
         (nm, nd, nm0, nd0), (cm, cd, cm0, cd0) = gain["no entries"], gain["central"]
         out["burden"] = dict(d_median=nm0 - cm0, d_median_ci=_ci(nm - cm), d_mean=nd0 - cd0, d_mean_ci=_ci(nd - cd),
                              met=bool(nm0 - cm0 > 0))
+        out["extra_flat"] = self.extra_flat
         return out
 
     def compare(self, a, b, case="stress", bind="stress", n=N_RESAMPLES, metric="tir"):
@@ -526,6 +563,22 @@ def _ci(v):
     return tuple(np.nanpercentile(np.asarray(v, float), [2.5, 97.5]))
 
 
+def _flat_note(share):
+    """How a flat extra is marked where it is printed, rather than in a note someone has to find.
+
+    `share` is the weighted fraction of donors whose value does not move across the dial, on the worst
+    dial and regime. A column flat for much of the bed still gives a sound weighted arm-to-arm
+    difference -- each arm is placed at its own one setting, not interpolated to the other's t<70 -- but
+    it supports no per-person claim, and above two thirds it should not be quoted as a number at all.
+    Thresholds are named here so the printed line says which case it is instead of implying none.
+    """
+    if share is None or share < 1 / 3:
+        return ""
+    if share >= 2 / 3:
+        return f"   <-- FLAT for {share:.0%} of weight: NOT A NUMBER on this bed"
+    return f"   <-- flat for {share:.0%} of weight: cohort difference only, no per-person claim"
+
+
 def format_rows(r):
     """Plain-text block for one arm's rows."""
     f = lambda c: f"[{c[0]:+.2f}, {c[1]:+.2f}]"
@@ -553,12 +606,14 @@ def format_rows(r):
                  f"t<54 {c['t54']:.3f}/{c['cur_t54']:.3f}, newly >4 % {c['newly4']:.1f} %")
         for m, e in c.get("extra", {}).items():
             s.append(f"      {m:16s} mean {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f}), "
-                     f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})")
+                     f"median {e['median']:8.3f} vs {e['cur_median']:8.3f} ({e['median'] - e['cur_median']:+.3f})"
+                     + _flat_note(r.get("extra_flat", {}).get(m)))
         for name, g in c.get("regimes", {}).items():
             s.append(f"      {name:8s} w {g['weight']:.2f}: TIR {g['median']:.2f}/{g['cur_median']:.2f}, t<70 {g['t70']:.2f}/"
                      f"{g['cur_t70']:.2f}, t<54 {g['t54']:.3f}/{g['cur_t54']:.3f}, newly >4 % {g['newly4']:.1f} %")
             for m, e in g.get("extra", {}).items():
-                s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})")
+                s.append(f"          {m:14s} {e['mean']:8.3f} vs {e['cur_mean']:8.3f} ({e['mean'] - e['cur_mean']:+.3f})"
+                         + _flat_note(r.get("extra_flat", {}).get(m)))
     b = r["burden"]
     s.append(f"  burden (no-entry gain - central gain): median {b['d_median']:+.2f} {f(b['d_median_ci'])}, "
              f"mean {b['d_mean']:+.2f} {f(b['d_mean_ci'])}: {'met' if b['met'] else 'not met'}")
