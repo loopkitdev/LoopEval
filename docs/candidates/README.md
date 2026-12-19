@@ -7172,7 +7172,41 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
   is a second, separate objection to the g 0.697 row. From the replayed grid, `tdd(g080)/tdd(g100)` is
   0.800 when neither end clips, `0.5/m` when only g080 clips (so `m` is recoverable), and 1.000 when both
   do. On rep_v33: **3 donors (1.97 % of weight) clip at both, 9 donors (5.66 %) at g080 only — a lower
-  bound of 7.63 % of weight already inert at g 0.697**. *(The recovered `m` for that group
+  bound of 7.63 % of weight already inert at g 0.697**. **EXACT FIGURE, from frontier's own generator
+  inputs: 18.07 %.** Adaptive could not compute `m_i` (their params cover 163 pilot `i0xx` donors and
+  **0 of rep_v33's**, a different cohort), but the generator that produced these arms is
+  `runs/2026-12-11-m1rep/mk.py`, which stores everything —
+  `mi = exp(0.2·(p_tir − 74.58)/13.78 − 0.2·(p_t70 − 1.944)/3.071)` from `prior.csv`, `tdd0` from
+  `params.csv`, `s_ = clip(g·mi, 0.5, 1.6)`. Control: recomputing `tdd(g080)` from those and comparing
+  with the replayed command lines gives a worst relative error of **3.6e-16** over all 155, so the
+  formula as read reproduces the arms actually replayed. `m` over rep_v33 runs **0.462–1.628**, median
+  0.912, and the floor-clipped weight is:
+
+  | g | donors clipped | **% of weight** |
+  |---|---|---|
+  | 1.20 | 0 | 0.00 |
+  | 1.00 | 3 | 1.97 |
+  | 0.80 (lowest replayed `nat` point) | 11 | 6.98 |
+  | 0.764 (the no-entry group's own placement) | 16 | 11.03 |
+  | **0.697 (the published placement)** | **29** | **18.07** |
+  | 0.60 (a setting this entry proposed replaying) | 60 | **39.79** |
+
+  **So the extrapolation cannot be repaired by replaying g060 and g070, and the three replays this entry
+  asked for would not rescue the row.** At g 0.697 nearly a fifth of the bed's weight cannot respond to
+  the dial, and at g060 two fifths cannot. **The guard did not find a setting at 0.697 so much as run out
+  of donors able to object.** `m_i`, `tdd0` and `basal_hat` per donor are in
+  `runs/2026-12-19-adpgrid/rep_v33_adaptive_m.csv`.
+  **AND JOB 790 — FRONTIER'S OWN — REPLAYED AN ARM THAT CANNOT EXIST.** `runs/2026-12-14-adpnat070`
+  built `nat_adp_g070` for all 155 donors by hand-scaling each g080 command by 0.70/0.80; the ratio is
+  **0.875 to nine places on all 155**, the signature of the scaling rather than of the generator (found by
+  adaptive). For the **12** donors already on the floor at g080, `tdd(g080)` is already `tdd0 · 0.5`, so
+  0.875 × it is **`tdd0 · 0.4375` — below a floor `clip(g·m, 0.5, 1.6)` can never reach**. Those donors
+  were replayed as a candidate that does not exist: h03, h12, p36, p43, p59, t03, t06, t09, t13, t17,
+  t37, t43. The repair needs no `m`: a donor on the floor at g080 is still on it at g070, so their
+  correct g070 values are their g080 values **unchanged** — re-run for those 12
+  (`runs/2026-12-19-adp070fix`). **790's own smoke test was a real control pointed at the wrong arm**: it
+  re-ran two g080 arms and required a bit-match against stored stats, so it could not have caught a defect
+  in the scaling it existed to introduce, and both smoke donors were unclipped. *(The recovered `m` for that group
   runs **0.506–0.619**. I read that as "the donors the dial stops moving are the ones in worse control"
   and **withdrew it the same day on adaptive's challenge: it is definitional.** Floor-clipped *means*
   `g·m ≤ 0.5`, so the clipped donors are the lowest-`m` ones by construction, and `m` is a monotone
