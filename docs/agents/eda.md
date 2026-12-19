@@ -1510,8 +1510,9 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       Assignment by minimising within-stream roughness would be circular ([[lesson 68]]) — it assigns by the
       quantity under test.
     - **The cohort scan, which a reading-count screen gets wrong.** Screening all 159 for >400 readings/day over
-      ≥5 days and applying [[lesson 21]]'s sub-2-minute median |ΔBG| test: **p03 (45 days, 14.0) and t19 (6 days,
-      9.0) are the only two genuine dual-wearers.** d17, d12, p40 and t20 read **0.0** — exact re-uploads;
+      ≥5 days and applying [[lesson 21]]'s sub-2-minute median |ΔBG| test: **p03 (14.0), t19 (9.0) and p25
+      (11.0) are the only genuine dual-wearers** — three of 186, confirmed against the `deviceId` screen
+      ([[lesson 74]]), and a lower bound because 20 candidates have no export the test can reach. d17, d12, p40 and t20 read **0.0** — exact re-uploads;
       h12 and h03 read 0.5; bddp03 reads 1.0 and is the 1-minute donor. **A high reading count finds mirrors,
       not second sensors**; the |ΔBG| test is what separates them, and it costs one line.
     - **And even a perfect split would not answer the question it was asked for.** p03's two sensors are
@@ -1521,3 +1522,33 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
+
+74. **A screen for a rare population needs a known positive run through it every time, and the two-step framing
+    I was proud of would not have caught the failure** (2026-12-19, `pull_dual_streams.py`). The screen looks for
+    donors uploading two concurrent CGM streams. Its first version filtered `deviceId IS NOT NULL` — correct in
+    `screen_cohort.py:149`, whose job is naming a sensor family, and **fatal here, because a HealthKit mirror
+    carries no `deviceId` at all** ([[lesson 32]], which I had quoted to another role hours earlier). It made
+    **p03 — the donor the dual-sensor problem was discovered on — read as `devices = 1` across 189 days**, t19 as
+    two streams that never overlap, and returned a clean, plausible count of three dual-wearers. **The filter
+    excluded precisely the population the screen exists to find**, which is [[AGENTS.md]] rule 3 in the form that
+    keeps recurring here: a filter that excluded the answer and a screen that found nothing are the same output.
+    The fix is one line, `COALESCE(deviceId, '<no deviceId>')`.
+    - **What actually caught it was that a known positive was missing from its own result** — not the design. I
+      had built the candidate/verdict two-step into the docstring, the `verdict` column and a printed line
+      ("the first count is candidates; only the second is dual-wearers"), because a count of streams reads as a
+      count of dual-wearers to the next person. **All of that was intact and would have shipped a wrong number
+      with the right caveat attached**, because it guards the step *after* the one that failed. A caveat about
+      how to read a count is not a check on whether the count is right.
+    - **So the standing practice: keep a donor whose membership is already established, and assert it comes back.**
+      p03 has been the known dual-wearer since 2026-08-27 and an `assert "p03" in real` would have failed on the
+      first run. Cheap, and it is the only thing in this episode that could have fired.
+    - **The corrected screen, 186 donors over 2026-04-01 → 10-07**: 45 candidates with ≥5 concurrent-stream days,
+      of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
+      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
+      no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+    - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
+      physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
+      t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
+      clamped CGM at all. Both would have counted as dual-wearers on the median alone. **Read the median with its
+      quartiles and its range**, and treat a value far outside the known physical spread as a data defect rather
+      than a stronger instance of the thing sought.
