@@ -867,13 +867,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     result is distinguishable from a valid one. An all-NaN announce table should not produce a table; in
     `one_setting` it produced a credible one, partitioning the bed by alias sort order with plausible group
     sizes. One line per default, and it is the only form of this that scales.
-    - **Median-filling does not fail to classify — it classifies everything it touches into the middle group**
-      (review, 2026-12-19), so the fill's effect is maximal exactly where groups are being compared, and it is
-      invisible at any coverage above a gate. Instance: 29 missing donors of 1,055 all take the median
-      announced share 0.5814, and the tercile cuts are 0.481 / 0.667, so all 29 land in group 2 of 3 **by
-      construction**. At 2.75 % missing and 0.19 % of weight it changed nothing, but a threshold gate cannot
-      see it at all. **Disclose rather than add a second threshold:** print the number of filled rows, their
-      summed cohort weight, and which group the fill value lands in, beside the result.
+    - **Median-filling does not fail to classify — it inserts a block of tied values into the sort, and the
+      damage is to everyone else's rank** (review and adaptive, 2026-12-19; mechanism corrected by adaptive
+      after this clause was first placed with review's reading of it). `one_setting.py:227,233-234` fills with
+      the median, sorts with `argsort(..., kind="stable")` — so ties keep input (alias) order — and cuts the
+      groups on **cumulative weight**. Two consequences, and the second is the larger:
+      - *Where the filled rows land is incidental.* If the fill value sits inside one group's range they all
+        land there (review: 29 of 1,055 at 0.5814 against cuts 0.481 / 0.667, so all 29 in group 2 of 3, 0.19 %
+        of weight, changed nothing). If it straddles a cut they split (adaptive: 18 of 166 at 0.493 against
+        cuts 0.29 / 0.48 — **12 to `nat`, 5 to `t50`, 1 to `fa`**).
+      - *Inserting a tied block shifts the cumulative-weight position of every donor past it*, so group
+        membership changes for people whose own announce share was measured. Adaptive's instance: re-placing
+        with the 18 dropped moved the setting 0.872 → 0.944 and **flipped the binding group from `stress
+        partial` to `no entries`**. A result can therefore be wrong for donors the fill never touched.
+      **Partial coverage looks more trustworthy than zero coverage and fails the same way.** The script
+      printed `announce share missing for 18 donors (median used)` and that read as a disclosure; it names the
+      count and not the consequence. **Disclose rather than add a second threshold:** print the filled count,
+      their summed cohort weight, which group the fill value falls in, and whether it straddles a cut.
   - **A grep for a module inside a frozen tree finds the freeze, not a use** (additive, 2026-12-19). Run
     directories here carry a `git archive` of the whole analysis tree, so every module is present in every run
     whether or not a line of it executes. Screening run dirs with `grep -rl <module>` therefore answers "does
