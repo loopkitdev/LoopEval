@@ -712,6 +712,31 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   interrogated for what the flag did, which is the better evidence anyway** (review, 2026-12-18): the output of
   the thing the flag changes is a fact about the run, where a flag line is a claim about it. Look for the column
   the flag acts on before asking for a re-run.
+- **A worst-case statistic inherits every selection applied to the population it maxes over, while reading as
+  the statistic immune to selection** (simulator, 2026-12-19, LESSONS 35). Reporting the max rather than the mean
+  protects against an unrepresentative *average*; it does nothing about an unrepresentative *membership*, and the
+  reassurance is what stops the question being asked. Instance: this role quotes forecast and dose residuals
+  worst-case-first on a donor bed, and the bed's hourly-flag runs silently excluded or mis-clocked the donors who
+  travelled — so the reported worst case was the worst of the settled, with nothing in the number saying so. Same
+  structure as rule 12's measurement at a point the data chose, one level up: there the time is chosen and the
+  value read there, here the **population** is chosen and the max taken inside it. The check is to state the
+  membership beside the max, as rule 7 already requires for a cut, and to ask which population would have to be
+  missing for the max to be reassuring.
+- **A weighted headline that does not move is evidence that the people it is wrong for are FEW, not that the
+  measurement is right** (algo, 2026-12-19). A correction can be invisible in the pooled number and large for a
+  subgroup, and the subgroup is usually the one a per-person cut would be about. Instance: re-scoring an overnight
+  block after fixing which clock its hours were read on moved the published weighted headline by +0.08 night TIR
+  — nothing — while **0.98 % of samples changed, 12.8 % of donors had any change and 3.3 % of donors had more
+  than a tenth of their samples reclassified**. Report the share of rows and the share of people that moved beside
+  the headline delta, and read the per-person tail before concluding a correction was immaterial.
+- **Two export fields that both look like a clock are two quantities until something shows they agree**
+  (simulator, 2026-12-19, LESSONS 35). `utcOffsetTimeline` is where the person was, per UTC day, from the
+  uploader's recorded offset; `scheduleTimeZoneIdentifier` is the zone the pump's schedules are anchored to. Of
+  the donors carrying both, **34 of 72 rep_v33 and 79 of 206 ice_v35 disagree, by up to 840 minutes**, and where
+  the recorded offset is constant they agree in every donor of both pools — so the disagreement is entirely the
+  travellers, and a pool census of the field's *presence* says nothing about it. **"They all carry the field" is
+  not "the field answers the question."** Compare the two per donor and report the disagreeing share, not an
+  example. A clock test on a donor whose zone matches the host's, or whose two fields agree, is not a test.
 - **Hands-on is the default** (real boluses and carb entries pass through; manual
   boluses are IOB-resized by default so the candidate doesn't double-cover).
 - Insulin actuation is **one-sided**: a controller can add or withhold insulin but never
