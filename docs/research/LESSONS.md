@@ -141,3 +141,32 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
      into an indefinite wait, and the usual signal of a crash — no output — is exactly what a buffered
      pipe looks like. Have the job itself write a terminal line (`echo EXIT=$?`), so the log
      distinguishes "not finished" from "finished badly".
+
+8. **A sentinel argument that means "no override" can mean "no override of the person's own setting",
+   not "the neutral setting" (2026-12-19, TIDEPOOL-353).** A reused replay helper took a multiplier
+   dict `m`, and `m=None` skipped writing a schedules JSON, so the replay ran the donor's *own*
+   schedules. In that study `own` and `flat` were two different arms: `own` was `m=None` and `flat`
+   was `m` = all-ones, which still goes through the profile writer and produces a genuinely flat
+   schedule. A cross-application script written against the same helper passed `None` and labelled
+   the rows `flat`, which would have measured every gain against the wrong baseline — and a vestigial
+   empty `flat/<alias>/` directory left over from an earlier study made the mistake look confirmed.
+   - **The check:** a flat baseline must differ from the own-schedule arm for anyone whose schedule
+     is not already flat. `flat_tir == own_tir` for most people is the failing value; here it was
+     caught before scoring because both arms existed in the source run and could be compared.
+   - More generally, when a helper's "do nothing" path is the *uninstrumented* path, it produces the
+     deployed behavior, not the neutral one. Name such arms after what runs, not after what is absent.
+
+9. **A control that should be an identity is a measurement, not an assumption (2026-12-19,
+   TIDEPOOL-353).** Shaping only the sensitivity schedule and setting the shape to 1 should make the
+   dose-time and mid-absorption ISF regimes bit-identical, because a constant ISF has nothing to
+   integrate. It was identical for only 51 of 140 people on one half and 32 on both. The cause was
+   not overrides — the baked/raw ratio was identically 1 for all 140, which ruled that out in one
+   query — but **schedule eras**: flattening a schedule that the donor edited mid-window flattens
+   each era separately, so the "flat" timeline still steps at the era boundary and the regimes
+   diverge. People whose flattened ISF has one distinct value had a median gap of 0.000 against
+   0.139 for those with four.
+   - **The check:** subtract the two regimes' control arms per person and count the exact zeros.
+     Reporting the median difference alone hides it: the median was 0.053 TIR while the max was 5.8.
+   - The finding survived re-running the whole contrast on the 32 people with an exact identity, so
+     the leak did not create it — but that subset is defined by *having never edited a schedule*,
+     which is a population statement, and the re-run is what licenses the claim, not the median.
