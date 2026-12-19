@@ -7274,6 +7274,31 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
   - **What produced the error:** I grepped each run for the flag and reported presence, which answers
     "does this run contain the gate" when the question is "does this *comparison* contain it on one
     side". One `awk` splitting by arm is the whole check, and it disagreed with four days of reasoning.
+- **How big is the gate in VERDICT units? +0.614 TIR in the mean, and it runs FOR the gated arm
+  (measured 2026-12-19, 24 replays).** E92's 47.9 mg/dL is a trace difference while the verdicts it
+  confounds are in TIR and t<70, so its size where it matters was unmeasured. C65's `tR20` arm as
+  replayed (gate 0/8) against the same arm with the two gate flags removed, 8 donors, nat, ×1.00:
+
+  | | mean | worst | donors moved |
+  |---|---|---|---|
+  | TIR, gate on − off | **+0.614** | +2.168 | 8 of 8 |
+  | t<70 | +0.034 | 0.158 | |
+  | t<54 | +0.044 | 0.326 | |
+
+  Control (needs ×1.15 against the gated arm): TIR +2.739 mean, 7.465 worst, 8 of 8 — so the comparison
+  could have returned something much larger, and did not.
+  - **The gate is worth about +0.6 TIR for almost no t<70, so a gated arm is FLATTERED.** Integral RC
+    doses harder, and on these donors that buys range nearly free.
+  - **That reverses the direction the confound was assumed to run, and it means the four verdicts are
+    stronger negatives, not weaker ones.** C59, C65 and C66 scored a *gated* candidate against an
+    *ungated* base, so the candidate carried roughly +0.6 TIR of tailwind **and still came out null or
+    negative**: the mechanism alone is worse than published. A re-run with a matched base can only make
+    them more negative. (C64's headline `dZ50 − qZ240` is gate-on both sides and genuinely shared, so it
+    is untouched either way.)
+  - **Limits, because this is 8 donors on one arm:** unweighted, nat regime only, one needs setting, and
+    the arm is C65's. The sign is 7 of 8 positive and the eighth is −0.03, so the direction is not
+    fragile, but the magnitude should not be quoted as a correction to any particular entry's delta.
+    +0.034 t<70 is small and not zero, so under the guard a gated arm also places slightly differently.
 - **C60's cross-pin comparison, checked the same day and sound.** C60 compares `sBP` on `pin-b9851c3c`
   against `sB` on `pin-f5bd59d5` — two engine builds, because the base was borrowed from E79's run —
   so its +0.13 could have been the primer plus an engine delta. Measured: the **same arm on both pins is
