@@ -703,3 +703,34 @@ fair challenge, since the second is what the glucose columns show and the first 
   difference as much as a level one, which is a different fix from "scale the dose up" — and it is consistent with
   the field result algo raised against me (tight people gain no TIR from extra insulin), because that result concerns
   moving up a dial, not two arms compared at one low side.
+
+44. A line that reports a fill is not a line that reports the fill's consequence
+
+Project relayed a silent failure in the shared `one_setting` scorer (found by algo): when the announce table does not
+cover the bed, `Bed.__init__` fills the gaps with the table's own median and then assigns stress regimes by cumulative
+weight over a **stable** argsort of that column (`one_setting.py:186-191`, cuts 0.29/0.48). The fill creates a block of
+tied values mid-sort, ties break by alias order, and inserting the block shifts every other donor's rank past it. The
+output is a clean table with plausible group sizes.
+
+- **Coverage, measured rather than read off the scripts:** additive E86/E87 **112 of 112 (100 %)**, because those beds
+  build the announce series from the same run's own `traits.json` and are the same population by construction; replay
+  E78 **1026 of 1028 (99.8 %)**; **generator E84 148 of 166 (89.2 %)** — 18 donors with no row in `announce.csv` at
+  all. The one-line check is the share of the bed's aliases present and non-NaN in the announce table, printed before
+  anything is read; algo's guard now raises above 10 % missing by weight, which E84 would trip.
+- **Why it survived a disclosure.** `score_e84.py` already printed `announce share missing for 18 donors (median
+  used)`, and I read that as having reported the problem. It reports the *fill*; it does not report that the fill
+  decides group membership. The 18 landed 12 in `nat`, 5 in `t50`, 1 in `fa` — **not one group**, which is the tell
+  that they were placed by sort order and not by a value.
+- **The consequence, and the check that finds it:** re-place with the filled rows dropped and compare the binding
+  group. Training 0 goes from one setting 0.872 binding `stress partial` to **0.944 binding `no entries`** — the
+  binding group flips. Training 1 keeps `partial` (0.824 to 0.866). So "partial binds on the generator" holds on one
+  of two trainings, not both. The limit of that check, stated because it matters: dropping the 18 changes the sample
+  as well as the fill, so it isolates *donors with a measured announce share* rather than the fill alone.
+- **Partial coverage is harder to see than none.** Zero coverage gives an all-NaN column and a grouping with no
+  relation to anything; 89 % gives a mostly-right grouping with an arbitrary seam, which is both more plausible and
+  more likely to be believed. The failure mode in AGENTS.md rule 3 — a method that could not have returned anything
+  else — has a sibling here: a method that returns *almost* the right answer, where the wrong part is exactly the
+  part the conclusion rests on.
+- **And it took the result I liked.** `stress partial` binding on the generator was the finding I trusted most,
+  because it agreed with the replay bed. Agreement across two beds is worth no more than the weaker bed's grouping,
+  and the agreement is what stopped me asking how that grouping was formed.
