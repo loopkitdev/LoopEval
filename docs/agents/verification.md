@@ -885,6 +885,41 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     load-bearing and where it is skipped: here the same pipeline recovered an injected 25 mg/dL clock-locked
     bias (per person 23.60 → 15.80 against 15.62 expected) while recovering none of the real signal, which is
     what separated "not predictable" from "my features are bad".
+  - **Assert that the cohort you meant to measure is the cohort you measured** (additive, 2026-12-19, via ice).
+    Their EGP diagnostic finished on **4 people and an empty output file** instead of the intended cohort, and
+    the figure it produced — 1.346× — was reportable in every respect: right units, plausible magnitude,
+    consistent across hours. **The cohort size is not in the number**, so nothing downstream of it can recover
+    the fact. This is a fifth axis beside channel, exposure, filter and pool: not a number measured on the wrong
+    population but **a run that silently did not happen at the scale its sentence claims.** The check is an
+    assertion on n and an exception tally in the run itself, not an inspection afterwards.
+  - **Print the join key beside both columns, and never sort one side of a comparison for presentation**
+    (additive, 2026-12-19, finding the cause of the figure above). One column had been sorted ascending while
+    the other stayed in person order. **One of four rows lined up — and that row's implied parameter reproduced
+    to three decimals, which is what made it look confirmatory.** Paired correctly the relationship **inverts**:
+    the two highest shares give the two *lower* ratios, and the inference it supported — that an excess was by
+    design rather than a defect — was precisely the fact letting that thread stop worrying, so rule 6's named
+    target failed exactly where rule 6 says to look. additive's framing of why this is worse than the cohort
+    case, quoted: **the artifact does not look like an error, it looks like a result.** Four ascending numbers
+    against four numbers spanning the same range is a clean monotone relationship and the story writes itself.
+    An exception tally or a cohort assertion catches a run that did not happen; **nothing catches a join that
+    produced a beautiful curve except printing the key.**
+  - **A fidelity check run on field-like inputs certifies the instrument at one point of the axis you are about
+    to measure** (ice, 2026-12-19, narrowing their own exclusion after additive re-derived it — the piece ice
+    had asked them for instead of the headline, under rule 6). ice had taken the replay harness passing at
+    **1.07×/1.09×** on between-person variance as excluding the bed, licensing a **0.43×** attribution to the
+    generator. It is narrower: replaying measured ICE puts the arm's trajectory near the field's *by
+    construction*, so the harness is certified **at field-like dispersion only**, and the generated arm sits far
+    down the same axis. A distortion that weakens at low dispersion would pass the replay arm and reappear as
+    under-dispersion in the generated one, **and the arm cannot tell those apart.** The honest claim is
+    *excluded for field-like inputs*, not *excluded*. **A control has to sit at the value of the quantity it is
+    controlling for** — here a known-answer test feeding the harness an input whose between-person spread is
+    set by hand. The general form: a passing identity or fidelity check bounds the instrument where the check
+    was run, and a claim measured somewhere else on that axis is uncontrolled however good the check was.
+    *(And the controls themselves cut both ways: ice's night-index split had zero within-person degrees of
+    freedom — one value per donor at a fixed index — and the known-answer control caught that before the run
+    finished, together with an error in ice's own expected-value formula that would have condemned a working
+    estimator.* **Known-answer controls fail in both directions**, *which is additive's observation and the
+    strongest argument for running them.)*
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1048,7 +1083,8 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     The fourth is the instructive exclusion: the timezone fallback it would *not* have caught, because the broken
     version returned a value **closer** to the other role's than the correct one did — see the canary clause two
     items below. The three clauses that follow are the mechanisms behind three of these four rows; this is the
-    check, and they are why it works.
+    check, and they are why it works. **A fifth axis was added the same day — the run silently not having
+    happened at the scale claimed — and is written up with the join-key clause above.**
   - **A statistic computed across per-unit means is partly a statistic about the thinnest units**
     (additive measured it, ice named it, 2026-12-19; `docs/ice/LESSONS.md` 329–333, `docs/additive/LESSONS.md` 859).
     On the pilot pool **only 1.2 % of nights carry fewer than 30 kept CGM readings — and removing that 1.2 %
