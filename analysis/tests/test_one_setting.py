@@ -269,7 +269,8 @@ def test_flat_extra_is_marked_and_a_moving_one_is_not():
     rows = []
     for a in aliases:
         for reg in O.REGS:
-            for lab, x in (("n090", 0.90), ("n100", 1.00), ("n110", 1.10)):
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
                 for arm in ("pure", "cand"):
                     base = 60 + 20 * rng.random()
                     rows.append(dict(
@@ -296,3 +297,47 @@ def test_flat_extra_is_marked_and_a_moving_one_is_not():
     night_lines = [ln for ln in out.splitlines() if "night_tir" in ln]
     assert wake_lines and all("NOT A NUMBER" in ln for ln in wake_lines), wake_lines
     assert night_lines and not any("flat" in ln.lower() for ln in night_lines), night_lines
+
+
+def test_printed_block_names_the_arm_the_guard_is_bound_to():
+    """A Bed built with the wrong `current` re-binds the guard silently and flips signs.
+
+    The failure this guards against produced `qB240 - B` = -0.63 [-0.84, -0.42] where the published
+    value was +0.05 [-0.24, +0.38]: a confident sign flip with no error, no warning and a tight
+    interval, whose only tell was the placement multiplier. Every placement is made where weighted t<70
+    holds at or below the guard arm's, so that arm is the hinge of every number in the block.
+
+    The control is what makes this a test: a formatter printing a FIXED string would pass an assertion
+    that the name appears, so the same stats under a different `current` must print the other name and
+    produce a different first line. A marker that cannot vary is not evidence.
+    """
+    import numpy as np
+    import pandas as pd
+    from loopeval_analysis import one_setting as O
+
+    rng = np.random.default_rng(11)
+    aliases = [f"a{i:03d}" for i in range(30)]
+    rows = []
+    for a in aliases:
+        for reg in O.REGS:
+            for lab, x in (("n090", 0.90), ("n095", 0.95), ("n100", 1.00),
+                           ("n105", 1.05), ("n110", 1.10)):
+                for arm in ("pure", "alt", "cand"):
+                    base = 60 + 20 * rng.random()
+                    rows.append(dict(
+                        alias=a, arm=f"{reg}_{arm}_{lab}_calc",
+                        tir=base + 8 * (x - 1.0) + (1.5 if arm == "cand" else 0),
+                        t70=2.0 + 4 * (x - 1.0) + (0.5 if arm == "alt" else 0),
+                        t54=0.4 + (x - 1.0), n=8000))
+    S = pd.DataFrame(rows)
+    W = pd.Series(1.0, index=aliases)
+    A = pd.Series(0.5, index=aliases)
+
+    firsts = set()
+    for cur in ("pure", "alt"):
+        bed = O.Bed(S, W, A, [O.KINDS["n"]("cand")], current=cur)
+        assert bed.rows("cand", "goals", n=5)["guard_arm"] == cur
+        line = O.format_rows(bed.rows("cand", "goals", n=5)).splitlines()[0]
+        assert f"guard bound to `{cur}`" in line, f"block does not name {cur}: {line}"
+        firsts.add(line)
+    assert len(firsts) == 2, "the first line did not change with `current` -- the marker is a fixed string"

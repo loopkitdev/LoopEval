@@ -457,6 +457,13 @@ class Bed:
             hits[min(gx, key=lambda k: gx[k] if np.isfinite(gx[k]) else -np.inf)] += 1
         sizes = {g[0]: (int(g[2].sum()), float(w[g[2]].sum() / w.sum())) for g in groups}
         out = {"tag": tag, "x": x, "bind": bind, "binding": bnd, "group_x": xs,
+               # WHICH ARM THE GUARD IS BOUND TO. Every placement here is made where weighted t<70 holds
+               # at or below *this arm's*, so it is the hinge of every number below -- and constructing a
+               # Bed with the wrong `current` re-binds it silently, with no error and no warning. That
+               # failure returned a confident sign flip (qB240 - B: -0.63 [-0.84, -0.42] against a
+               # published +0.05 [-0.24, +0.38]) and its only tell was the placement multiplier. So the
+               # printed block says it, rather than leaving it to whoever built the Bed to remember.
+               "guard_arm": self.current,
                "binding_freq": {k: v / len(draws) for k, v in hits.items()}, "group_size": sizes,
                # `inside` is False for a NaN placement as well as an off-grid one; `placed`
                # separates them for any consumer reading the dict rather than the printed block.
@@ -596,7 +603,8 @@ def format_rows(r):
             "made at every setting and the arm lost it at all of them.",
             "  To size the rejection, print the arm's own weighted-mean t<70 per guard group beside current "
             "Loop's across the dial -- the margin, not the NaN, is the finding."])
-    s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} (binds: {r['binding']}; "
+    s = [f"{r['tag']}: one setting {r['x']:.3f}{'' if r['inside'] else '*'} "
+         f"[guard bound to `{r.get('guard_arm', '?')}`] (binds: {r['binding']}; "
          + ", ".join(f"{k} {v:.3f}" for k, v in r["group_x"].items()) + ")",
          "  binding across resamples (group: share of resamples; donors, weight share): " + "; ".join(
              f"{k} {r['binding_freq'][k]:.0%} ({r['group_size'][k][0]}, {r['group_size'][k][1]:.2f})" for k in r["group_x"])]
