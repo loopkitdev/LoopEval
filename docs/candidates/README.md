@@ -6980,7 +6980,36 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
 
   So **about +1.6 TIR points for about +0.27 points of t<70 above current Loop's**, still inside the 5 %
   newly-over-4 budget. Two arms give +1.535 and +1.614, so this is not the dial's slope appearing twice.
-- **THE GOAL, PRICED. At today's announcing, 70 % weighted TIR is reachable on the dial alone** — no
+- **PRICED ON THE WRONG STATISTIC — corrected the same day (project's catch, re-derived by me).** GOALS:73
+  sets the target as **weighted MEDIAN** TIR > 70 %; `guardprice.py` priced it on the weighted **mean**.
+  TIR is left-skewed on both beds, so the two differ by more than rounding. Re-derived through
+  `one_setting`'s own `wmed` and `bed.value` — a different route from project's per-donor interpolation,
+  not a repetition of it — and **their figure reproduces to the digit**:
+
+  | | broad bed | rep_v33 (**the population GOALS names**) |
+  |---|---|---|
+  | current Loop, central: mean / **median** | 66.469 / **67.688** | 68.271 / **68.513** |
+  | median 70 % reached at | **×1.0353** | **×1.0232** |
+  | t<70 there (current Loop's beside) | 2.560 (2.480) — **+0.081** | 2.187 (2.129) — **+0.057** |
+  | t<54 / newly over 4 % | 0.562 / 1.89 % | 0.415 / 3.42 % |
+  | inside the replayed grid? | **yes** | **yes** |
+
+  **So the central goal costs +0.057 points of t<70 on the representative cohort, not +0.381**, and the
+  setting is ×1.023 — comfortably inside the replayed `n090…n110` grid rather than at its edge. The
+  external anchor: current Loop's broad-bed weighted median of **67.688** is GOALS M2's quoted "current
+  Loop 67.7", which neither of us chose and which fixes which statistic that table is in.
+  **The conclusion is unchanged and stronger: the central half of GOALS is a low-side-budget decision
+  rather than an algorithm problem, and the budget it needs is about a seventh of what this entry first
+  said.** The guard *condition* is defined on mean t<70, so nothing about which condition binds changes.
+- **The no-entry conclusion holds on the median too, a fortiori.** Median 70 % is not reached anywhere:
+  the last **replayed** point (×1.10) gives **62.203** on the broad bed and **64.969** on rep_v33, and the
+  ×1.30 figures of 67.769 and 69.707 are **extrapolated 0.20 past the grid**. The measured slope falls
+  monotonically with the dial (+1.516 / +1.453 / +1.263 / +1.194 TIR per 0.05 step), so the curve is
+  **concave and linear extrapolation overstates what is reachable** — the true ceiling is below those
+  numbers, which is the conservative direction for this claim and the dangerous one for any claim that
+  the stretch goal is nearly in reach. **rep_v33's extrapolated 69.707 must not be read as "0.3 short".**
+- *(Superseded, kept for the record — the mean-based version of the next bullet.)* **At today's
+  announcing, 70 % weighted MEAN TIR is reachable on the dial alone** — no
   mechanism, gr2 with standard RC, needs ×1.1002 — **at a cost of t<70 2.861 against current Loop's
   2.480 (+0.381), t<54 0.667, and 4.75 % newly over 4** (just inside the 5 % bar). The central half of
   GOALS is therefore **a low-side-budget decision, not an algorithm problem**: it is purchasable, and the
