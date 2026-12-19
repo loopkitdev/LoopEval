@@ -424,6 +424,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **A screen for a rare population needs a known member run through it every time** (eda, 2026-12-19, caught
+  only because the donor the problem was discovered on was missing from its own result). The dual-stream screen
+  filtered `deviceId IS NOT NULL` — correct in `screen_cohort.py`, where the column names a sensor family, and
+  **fatal here, because a HealthKit mirror carries no `deviceId`.** The filter therefore **excluded precisely the
+  population the screen exists to find**, and returned a clean, plausible count. **AGENTS rule 3 in the form that
+  keeps recurring: a filter that excluded the answer and a screen that found nothing produce the same output.**
+  - **The guard that worked was not the framing, it was the known positive.** The author already had the
+    two-step discipline in the docstring, a `verdict` column and a printed caveat — **and all of that would have
+    shipped a wrong number with the right caveat attached.** Presentation discipline protects the reader from
+    misreading a correct result; it does nothing about a wrong one.
+  - So: name a member of the target population *before* running the screen, and assert it comes back. Here the
+    donor was `p03`, the case the whole question came from, which read `devices = 1` over 189 days.
 - **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
   the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
   which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
@@ -998,10 +1010,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       variance — **the test could not have come out otherwise**, which is rule 3 again. So anyone using the study's
       implied sensor noise as a sensor-*magnitude* instrument is reading **a lower bound on one component**, not
       the sensor. The bound that does work runs off the reported increment's lag-1: since the body's own increment
-      autocorrelation cannot exceed 1, the **white** sensor variance is capped at **13 / 11 / 8 %** of reported
-      increment variance (G7 / G6 / Libre 3). That does **not** refute a 49.7 % sensor share — it says a sensor
-      carrying that much *must* be strongly autocorrelated, which additive's is. **A bound on one component is
-      not a bound on the quantity**, and saying which component it bounds is what makes it usable.
+      autocorrelation cannot exceed 1, **σ² ≤ V(1 − r₁)/3**, capping the **white** sensor variance at
+      **17.5 / 14.5 / 11.8 %** of reported increment variance (G7 / G6 / Libre 3; 10.31 / 6.79 / 3.41 mg/dL²).
+      *(First published as 13 / 11 / 8 % from `V(1 − r₁)/(2r₁ + 3)` — V_b substituted for V inside the r₁ term,
+      when `V = V_b + 2σ²` means r₁'s denominator **is** V. additive caught the algebra; eda verified the
+      corrected identity by simulation, 4M steps, V 13.501 against a predicted 13.499 and r₁ −0.4627 against
+      −0.4630. The caps were too tight by 1.32–1.43× and **the conclusion is unaffected**, since 10.31 < 17.8 —
+      and the worked impossibility ρ_b = 1.96 never used the formula, which is why it survived the error.)*
+      **The scope, which matters more than the caps and is quoted as additive asked: it forbids a large white
+      component on either side, and is silent on the partition of the rest.** Applied to the twins it is not
+      evidence their body is too smooth; applied to the field it is not evidence the field's sensor is small.
+      So it does **not** refute a 49.7 % sensor share — it says a sensor carrying that much *must* be strongly
+      autocorrelated, which additive's is. **A bound on one component is not a bound on the quantity**, and
+      saying which component it bounds is what makes it usable.
     - **SD and variance are different magnitudes of the same fact, and the choice decides whether it sounds
       negligible** (eda, 2026-12-19, their second units slip of the day). A G6→G7 step-SD difference of **+0.87**
       is **+10.39 mg/dL² — 21 % of the G7 reported increment variance.** Small stated one way, large the other,
