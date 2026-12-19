@@ -187,6 +187,7 @@ hash have no surviving traces.
 | [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
+| [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
 | [E93](#e93--what-the-hour-of-day-family-has-now-ruled-out-and-what-it-has-not) | *Synthesis*: C12 + C53 + C77 + C78 — what the hour-of-day idea has ruled out | — | no run | **Changing the insulin *amount* by hour is a dial wherever you place it** — C78's wrong-hours control is the only one in the family that isolates the hours from the amount, and it says the hours earn nothing (eV90 − eN90: t<70 −0.0130 [−0.0356, +0.0092], TIR −0.1322 [−0.2341, −0.0223], indistinguishable per unit insulin removed). The **premise survives**: the hour-of-day mean persists (halves +0.79, fortnight +0.66) and Loop Adaptive does not act on it (moves the level, leaves the shape, r 0.938). Never tried: hour-of-day changing the **target or the forecast** rather than the dose — needs an engine change, and is Pete's to rule on, not a fifth variant on this role's hunch. The variance half is closed on its premise |
@@ -8574,3 +8575,101 @@ same idea keeps being proposed and the reason it fails has only now been isolate
   against 24.9 % by chance), and no subgroup rescues it — weakest, at +0.135, exactly where it was
   most wanted. Nothing should be built on it.
 - **Status: synthesis; no run.**
+
+### E101 · The class-1 → class-2 switch is worth +0.05 to +0.15 TIR at equal lows, and it sits under every "vs current Loop" number
+
+**Registered before the result (2026-12-19):** project passed on a comparability constraint from
+research — a clock-indexed schedule shape fitted under one ISF regime is worth little under the other,
+so arms carrying hourly schedule shape are not comparable across beds that mix `--mid-absorption-isf`,
+while unshaped arms are near-inert to the flag. The check over my beds was expected to come back "all
+on one side", a clean answer worth recording. **Prediction: no ledger bed mixes the flag.** It was
+wrong, and the way it was wrong is more interesting than the constraint that prompted it.
+
+**What the grep found.** Every bed I read from mixes the two regimes, and the flag tracks the **arm**,
+not the donor: in `2026-12-11-m1rep` 2,325 of 12,090 commands and in `2026-12-11-trigger` 15,990 of
+83,148 carry `--no-mid-absorption-isf`, and within all 155 donors both regimes appear. The split is
+exactly current Loop against everything else — **`pure` is stock Loop with all three class-1 emulation
+flags (`--no-mid-absorption-isf`, `--no-gradual-transitions-gate`, `--legacy-rc-decay`); `sB`, `nrB`,
+`adp` and `std` have none of them.** (The first grep returned zero for every bed *and* zero for every
+run on the machine, which is what sent me looking: `--mid-absorption-isf` defaults to ON, so the flag
+that moves a command is the `--no-` form, and a pattern that cannot fire anywhere is not a measurement.)
+
+That construction is deliberate and right for the question being asked — current Loop as deployed *is*
+class 1, and a candidate would ship on next-dev, which is class 2. The consequence is narrower than a
+confound and worth stating anyway: **comparisons among candidate arms are clean, because all four are
+class 2. Levels quoted against current Loop are not, and neither is the guard**, since `_passes` tests
+each candidate's weighted mean t<70 for non-inferiority against `pure`.
+
+**Sizing it, with no new compute.** `st2` is stock Loop at class 2 — no candidate mechanism flags and
+no class-1 emulation flags — and the trigger run carries `pure` and `st2` on the same 1,028 weighted
+donors, in the same run, under the same pinned binary, in all three regimes. So `st2 − pure` is the
+switch with the mechanism held out. *CONTROL: asserted from the commands file that the two arms'
+command lines differ by exactly those three flags and nothing else; and each arm against itself reads
+exactly 0.000000.*
+
+| | TIR mean | TIR median | t<70 mean | t<54 mean |
+|---|---|---|---|---|
+| **at the same dial point (n100)**, stop | +0.356 | +0.263 | +0.019 | +0.009 |
+| partial | +0.319 | +0.070 | +0.028 | +0.012 |
+| full | +0.268 | +0.397 | +0.036 | +0.017 |
+| **at equal mean t<70**, stop | **+0.153 [+0.043, +0.275]** | +0.014 [−0.433, +0.360] | — | — |
+| partial | **+0.095 [+0.006, +0.196]** | −0.169 [−0.473, +0.295] | — | — |
+| full | +0.051 [−0.035, +0.164] | +0.073 [−0.250, +0.392] | — | — |
+
+Class 2 is slightly the more aggressive build: at the deployed dial it buys +0.27 to +0.36 TIR and pays
++0.019 to +0.036 t<70 and +0.009 to +0.017 t<54. **Most of that is the dial** — read the way a
+candidate is read, at equal mean t<70, the mechanism-free switch is worth **+0.05 to +0.15 TIR**, with
+the interval excluding zero in two of three regimes and every median spanning it.
+
+**What it means for what I published today.** The A-vs-B rows — E91's `qZ240 − B`, C56's `sBN − B`,
+E100's orderings among the four arms — are between class-2 arms and are untouched. A level quoted
+against current Loop carries up to +0.36 TIR of build difference at the deployed dial, so **E100's
+"+1.44 / +2.27 central median TIR vs current Loop" is mechanism plus about a quarter to four tenths of
+a point of next-dev.** And the guard is set against an arm whose t<70 is 0.019–0.036 *lower* than the
+same controller on the build candidates actually run, so the non-inferiority bar is very slightly
+stricter than "the same algorithm, new build" — small against a mean of ~2.0, but one-signed, and in
+the direction that makes candidates look worse on the guard and better on the level.
+
+- **Research's constraint itself does not bite here.** None of these arms applies a per-local-hour
+  multiplier to sensitivity: the needs rule is a per-person multiplier, slow RC and guard+runway are
+  state-dependent, Loop Adaptive carries no clock-indexed schedule. The narrowed version — it reaches
+  arms that shape sensitivity by clock hour and is a rounding concern otherwise — is the right one, and
+  on this evidence the rounding is about a tenth of a TIR point at equal lows.
+- **Not established:** that the +0.05 to +0.15 is the mid-absorption flag specifically. Three flags
+  move together here and nothing in this comparison separates them.
+**Does the one-signed bar change a verdict, or only the price? Only the price.** project and I both
+stated that every non-inferiority pass was slightly too hard to get, and neither of us measured whether
+it mattered. `barshift.py` relaxes the bar by exactly the per-regime amounts above, re-places all four
+arms on rep_v33 and re-reads the headline. *CONTROL: a zero relaxation reproduces every published
+placement exactly.* The relaxation is an **upper bound on the correction, not the correction** — it was
+measured on a bed sharing no donor with this one and at the deployed dial rather than at each arm's
+placement, so read it as "if the correction were this big here, would anything change?"
+
+| arm | setting moves | **weighted MEDIAN TIR, central** | mean TIR, central | on the replayed `nat` grid? |
+|---|---|---|---|---|
+| `std` | +0.0080 | 69.362 → 69.586 (**+0.224**) | 69.445 → 69.637 | inside |
+| `sB` | +0.0073 | 69.288 → 69.419 (**+0.132**) | 69.153 → 69.339 | inside |
+| `nrB` | +0.0095 | 69.513 → **69.893** (+0.381) | 69.507 → 69.734 | inside |
+| `adp` | +0.0253 | 71.454 → 72.079 (+0.625) | 69.758 → 70.114 | **outside — not readable** |
+
+**No A-vs-B ordering flips sign**, and the largest change to any pairwise gap is 0.171 TIR. So the bias
+is a price and not a verdict: on the goal's own metric it is worth **+0.13 to +0.38** of weighted median
+TIR to the three Loop arms, and **correcting it does not reach 70 % for any of them** — the best, `nrB`,
+lands at 69.893. The gap to the central 70 % is therefore real and not a guard artifact, which is the
+one thing a reader of E99 and the M1 handoff might otherwise have hoped this entry would dissolve.
+
+**Loop Adaptive's row cannot be read, and I nearly reported it.** Its placement (g 0.6358) sits *below*
+its replayed `nat` grid, exactly as E100 found, so both the 71.454 and the 72.079 are read off an
+extrapolated dial and neither is a measurement. The near-miss is worth recording because the number had
+the right type, the right size and the most interesting value on the page: **Adaptive appears to clear
+the central 70 % goal outright.** That claim is not supported by this bed, and the only thing standing
+between it and publication was asking the placement-state question the scorer already answers. It is
+also the second time today that `adp`'s dial coverage, not its mechanism, was the binding fact.
+
+- **A further consequence, measured here:** the correction is not neutral across arms — the steeper an
+  arm's dial at its placement, the more the relaxation buys it, so it is worth nearly twice as much to
+  `nrB` as to `sB`. A bias that is uniform in the *bar* is not uniform in its *effect*.
+- **Status:** the switch is sized and small relative to the candidate gaps it sits beside (C56
+  +0.45 to +0.87, E100 +1.0 to +1.6), it is not zero and not symmetric, and it changes **no** ordering
+  on this bed. Every future vs-current-Loop level should be read with the deployed-dial row beside it.
+  Evidence: `runs/2026-12-19-classgap/gap.py`, `gap.log`, `barshift.py`.
