@@ -7117,13 +7117,20 @@ target has nothing left to cut. So the lever is the evening decision.
     modal zone, which would overwrite a known value rather than approximate a noisy one. Every arm is
     averaged over the same donors per regime — `Bk` has no hourly flag and ran on all 155, so pooling
     each arm over whatever it had would have compared 155 donors against 70.
+  - **Clock order.** The table above was first computed with `overnight.py`'s pre-fix clock (schedule
+    zone before recorded offset) and re-derived after the fix; **every delta is unchanged** except
+    overnight t<70 `eV90 − eN90`, −0.0726 → −0.0736. The *levels* move more (`Bk` night TIR 78.110 →
+    78.403, wake-up 90.724 → 91.391), which is why the entry quotes deltas. Membership per donor:
+    `docs/data/rep_v33_local_clock.csv`.
   - **Clock robustness (checked after simulator's `f690799e`, which narrowed the eligible bed).** The
     hourly resolver preferred `scheduleTimeZoneIdentifier`, so a donor who had moved ran on the hours of
     the country their pump was set up in: of the pilot's 155, **81 are certainly right** (a constant
     recorded offset, where the two fields agree in every donor of both pools, or an identifier matching
     the recorded offset at every timeline start) and **74 are not**, 12 of them more than 3 h out, worst
     780 min. A mover's *two* windows shift together, so the `eV90`-vs-`eN90` contrast survives a small
-    shift — but not the description "the evening". **Re-scored on the 81: the verdict is unchanged.**
+    shift — but not the description "the evening". That is a statement about what the design protects
+    rather than a hope, which is what makes the next table confirmation and not reassurance.
+    **Re-scored on the 81: the verdict is unchanged.**
     Whole-window t<70 `eV90 − eN90` −0.0118 [−0.0418, +0.0139], still spanning zero; TIR −0.1145
     [−0.2687, +0.0491] no entries (−0.1773 and −0.1897, clear of zero, with half and own entries);
     overnight t<70 −0.0801 [−0.1289, −0.0281], so the relocation effect is slightly *stronger* on the
