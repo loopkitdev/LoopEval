@@ -1114,6 +1114,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     Different data, different role and different candidate are independent of a *data* error and of a *reasoning*
     error; they are not independent of an *instrument* error. The reassuring word is "independent", and it is
     almost never independent of everything.
+    **Two models are independent of each other and not of what they were both built from** (ice, 2026-12-19,
+    about their own joint finding and volunteered before anyone asked). The ice generator and the additive
+    simulator break the same variance component in **opposite directions** — 0.32–0.50× against ~3.2–3.7× — with
+    each bed independently excluded by a different control, and neither role could have reached it alone: a
+    single simulator finding its people too varied cannot tell a sampler defect from a general property of
+    simulating people, and the other's deficit is what rules that out. That is real. But the two share a cohort
+    source and much of an ETL, so **"independently built" is true of the models and false of the inputs** — a
+    shared ETL defect would appear in both and read as corroboration of the diagnosis they agree on. Nothing
+    currently points at one. **Two roles agreeing is weak evidence about anything upstream of both of them**, and
+    the place to write that down is the joint handoff, not wherever it is eventually noticed.
   - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
     per-entry count in the first version of this clause passed through three roles inside one day — algo from
     their own table, project from algo, review repeating it onward — each reading it as a finding someone else
