@@ -6930,3 +6930,54 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     differ in a way worth noticing: the first was published and retracted, the second was caught by running
     my own check. Running the check is the cheaper way to find out, and the only one of the two that is
     available after the claim is already made.
+
+331. **The arm's meaning lived in one shell script and nowhere in the run directory — and checking it found a
+    scope error in 329(d): neither arm is the closed-loop generator.** Triggered by going to verify my own
+    labels before additive built on the bgC result.
+
+    **(a) The labels were right and I could not have shown it from the artifacts.** The run dirs hold only
+    parquet files; the suffix is a tag the launcher invents; `change_run.py` reads `BGFROM` from the
+    environment and records nothing. The arms are defined only in the header of the `jobq/done` script that
+    launched them:
+
+    - **bgC** = the field's background substituted step by step, `PLANT_REAL_BG=1`, gain 1.0
+    - **bgG** = **the background the model drew *in bgC's states***, `PLANT_BG_FILE=<bgC run>` reading
+      `bgice_draw`, gain 1.0
+    - both replay the field's meals, carb entries and manual bolus units (`PLANT_REAL_MEALS=1`), and
+      **`PLANT_GE_SG=0`** - glucose effectiveness is off in these checkpoints
+
+    Had that script been cleaned up, the parquet files would still be there, still scoreable, and **nothing
+    would have said what the arms were**. **A run directory that does not record what distinguished the arm
+    is a result you can recompute but cannot interpret**, and the failure is silent in the worst way: I
+    reported from memory across four messages and happened to be right. *Happening to be right is not the
+    same as having known.* Fixed: `change_run.py` now writes `_provenance.json` beside the parquet files
+    (argv + every `PLANT_*`, `BGFROM`, `MEALFROM`, gain, pool and tree variable), inside a bare except so
+    provenance can never break a run. Smoke-tested on an empty edit list - it captured `PLANT_REAL_BG=1`,
+    which is precisely the variable I had just spent four tool calls failing to recover.
+
+    **(b) The scope error the check found, which matters more than the provenance gap.** 329(d) reported
+    "bgG matches the field on both variance components (0.94x / 0.94x)" as if bgG were the generator.
+    **It is not.** bgG is an *open-loop replay* of the background the model drew while in field-driven
+    states; the launching script says so in as many words - the 2x2 was built "with neither background
+    redrawn against its own glucose, so no arm has the generator answering the controller." The production
+    generator redraws its background against its own glucose, and **that feedback is exactly what neither
+    arm has.** So:
+    - the 0.94x/0.94x pass is a property of an open-loop replay, **not evidence that the generator
+      reproduces the field's overnight-drift variance structure**; the closed-loop arm is absent from the
+      comparison entirely;
+    - the simulator-vs-simulator contrast with additive (their 4.3x between-person against my 0.94x) is
+      **not apples-to-apples** - their twins are closed-loop and my matching arm is not. The 1.98x on bgC is
+      the closer comparison, since both have a body responding to a driven state, though bgC's driver is
+      real data.
+
+    **(c) `PLANT_GE_SG=0` sharpens the bgC reading rather than weakening it.** With glucose effectiveness
+    off there is nothing in that arm pulling a driven trajectory back toward anything, so a person-specific
+    mismatch between the real background and the simulated body's insulin response has **no damping term**.
+    That removes the alternative I had left open - that the plant's own restoring term was amplifying the
+    mismatch - because it is switched off. The pairing reading survives and is more specific.
+
+    **(d) The general form.** 330(c) said a check aimed at the wrong object costs a retraction, and that
+    asking what the object is takes one grep or one message. This is the same question asked of an
+    *experiment* rather than a statistic: **what, exactly, did the arm vary - read from the run, not from
+    the name or from memory.** Here it cost nothing because the labels were right; the next time the labels
+    are wrong, every conclusion downstream of them is, and there is no signal that anything is amiss.
