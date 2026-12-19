@@ -11701,6 +11701,11 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      it is confounded above 240 by ICE persistence. Do not use eda's high-side level to set anything until settled,
      and do not treat this as resolved in A1's favour: the sign of the discrepancy is the wrong way round.
 
+   - **RE-MARKED 2026-12-19 (L 856)**: the field low-side gain this was compared against is estimated largely INSIDE
+     labelled meal windows — ice's kept share at band 70 is 0.366, so 63% of those rows sit in a meal window. Their
+     slope barely moves on exclusion, but that is robustness to exclusion, not absence of the confound. Read the
+     "our constant gain and threshold are in the right place" conclusion with that attached.
+
 847. **L 846's force table is a GAIN table, and it omits the largest upward flux there is: at the low end glucose
    rises because EGP continues while insulin action decays, not because a glucose-keyed force switches on.** Found
    2026-12-19 when ice reported band-wise insulin action from their own panel as FLAT across the low bands
