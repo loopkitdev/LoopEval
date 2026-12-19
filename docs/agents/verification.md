@@ -880,6 +880,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
         membership changes for people whose own announce share was measured. Adaptive's instance: re-placing
         with the 18 dropped moved the setting 0.872 → 0.944 and **flipped the binding group from `stress
         partial` to `no entries`**. A result can therefore be wrong for donors the fill never touched.
+      - *And the displacement is **directional**, not arbitrary* (review, 2026-12-19, correcting the module's
+        own comment at `one_setting.py:229`). The sort is ascending and the bands run `fa` → `t50` → `nat` by
+        increasing cumulative weight, so inserting weight at the median position raises the cumulative
+        position of **only** the donors above it, and can only move them **toward `nat`** — a systematic
+        push in one direction, of a size equal to the filled block's weight. That is why the instance above
+        flipped a binding group rather than jittering it. **"Arbitrary" is the reassuring word here and it
+        is the wrong one**: a bias has a direction you can reason about, and this one's is fixed.
       **Partial coverage looks more trustworthy than zero coverage and fails the same way.** The script
       printed `announce share missing for 18 donors (median used)` and that read as a disclosure; it names the
       count and not the consequence. **Disclose rather than add a second threshold:** print the filled count,
