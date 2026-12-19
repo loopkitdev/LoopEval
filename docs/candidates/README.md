@@ -7312,7 +7312,13 @@ slow-rc-recompute` over its `commands.tsv` is **0 of 6,975**, as it is over C56'
     1. **+0.614 was measured at ×1.00; the verdicts are read at MATCHED t<70.** The gate buys +0.614 TIR
        *and* +0.034 t<70, so at matched placement some of that TIR is spent back re-equalising the low
        side. It cannot flip sign at +0.034, but it can be most of the way to zero — the difference
-       between "flattered and still lost" and "roughly unconfounded".
+       between "flattered and still lost" and "roughly unconfounded". **Measured rather than argued (80
+       replays: 8 donors × 5 needs settings × gate on/off, the gate-on arm read at the GATE-OFF arm's
+       own t<70, since the ungated base is what the three entries scored against): +0.614 at ×1.00
+       becomes +0.327 at matched lows — matching removes 47 % of it — and it is positive on 6 of 8
+       donors and negative on 2.** All 8 are inside the replayed range, so none of that is an
+       interpolation off the end. The tailwind is real, about half the headline, and no longer uniform
+       in sign per donor.
     2. **The gate is in the SAME controller pathway as the candidates it is being transferred to.**
        `tR20`, `qZ`, `iN8z` are all RC-family, so turning integral RC on top of a candidate that is
        itself an RC modification is not additive by construction, and +0.6 on `tR20` does not carry to
