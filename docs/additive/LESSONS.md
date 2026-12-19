@@ -12139,3 +12139,34 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Standing observation**: our between-person divergence COMPOUNDS over the rollout (1.115x from the first three
      nights to the last three). So the 4.3x is a 12-night figure and would read lower on a shorter rollout and higher
      on a longer one — quote the rollout length with it.
+
+859. **Measured the field's variance components with our OWN code on the donor exports, to test whether our 4.3x is a
+   pipeline artifact. The between-person component reproduces; the within-person component does NOT, by 1.74x — so
+   the within-person claim is withdrawn entirely and the headline is confirmed.** 206 donor exports, 24,546
+   person-nights, local hours 1–6 via `quiet.to_local`, against ice's 780 on their own path.
+
+   | component | ours | ice's | ratio |
+   |---|---|---|---|
+   | field V_between | **17.63** | 18.90 | **0.93** |
+   | field V_within | **209.82** | 120.70 | **1.74** |
+   | median per-person velocity | −5.17 | −3.01 | — |
+
+   - **The headline survives an independently measured denominator**: our twins' between-person variance is **4.34x**
+     against our own field measurement and 4.30x against theirs. Two implementations, two people, agreeing on the one
+     component the conclusion rests on. **This is the check that 4.3x is the body and not the measurement.**
+   - **"Our within-person night-to-night variance is 1.32x the field's" is WITHDRAWN — against our own field number it
+     is 0.77x, so even the SIGN flips.** That line had already been corrected once today (it was published as
+     0.96–1.18x, then corrected to 1.32x against ice's direct ANOVA); the third reading says the quantity is not
+     determined at all. No claim about the within-person component is supportable until the two implementations are
+     reconciled, and that includes the "within-person is the mild side for both of us" agreement I sent ice.
+   - **Likely locus of the disagreement** (not yet established): within-night velocity estimation — we take raw
+     consecutive 5-minute differences, which is noisy by construction, and a smoothed or differently gated estimator
+     would read far lower. The between-person component is insensitive to that, which is exactly why it agreed.
+   - **THE PROCESS LESSON IS THE BIGGER ONE: the first run of this had the offset lookup fail for 206 of 206 donors,
+     and it returned V_between 17.84 — an even CLOSER apparent agreement than the correct 17.63.** `local_offset`
+     returns a Series of minutes over time, not a scalar, so `float(...)` raised for every donor and the bare `except`
+     fell back to UTC hours 1–6. **The headline check would have passed identically on broken code**, because
+     V_between does not care which 5-hour window you take. Only printing the count of failed lookups caught it —
+     `donors with no offset: 206` beside a plausible table. **A check whose passing value is insensitive to the bug
+     cannot detect the bug; print the denominator of every lookup, every time** (AGENTS.md method, and the exact
+     silent-match failure it warns about).
