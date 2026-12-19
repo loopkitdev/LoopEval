@@ -1035,3 +1035,58 @@ statistic, print every other statistic the project guards on at that same point,
 one you matched for. Mean and median t<54, median t<70, and the worst donor were all available from
 the same four `value()` calls that produced the lead, and three of the four say something the lead
 does not.
+
+## 51. Mean against median was one monotone curve, and at the median end the dial runs out
+
+Algo matching the weighted **mean** t<54 gets the no-entry lead larger (`std − adp` −3.766); review
+matching the weighted **median** gets +3.25 / +0.54 / +0.92, nearly nothing against slow RC B. Both are
+correct arithmetic on the same replays. Lesson 50 says why: with no entries Adaptive moves the middle
+of the severe-low distribution up and the upper tail down, so the mean of t<54 (set by the few with a
+lot) and the median (set by the many with a little) move differently along the dial. "Mean or median"
+therefore asks which of two points on a curve to stand on — so read the curve.
+
+Equalize t<54 at the mean and at p50 … p90, each arm moved along **its own** dial at every rung.
+Control: `std − sB`, two arms lesson 50 found indistinguishable on every t<54 column — a ladder there
+would be the method.
+
+**No entries, TIR lead of Loop Adaptive (negative = Adaptive ahead), mean gap:**
+
+| equalize | t<54 target | std − adp | sB − adp | nrB − adp | **std − sB (control)** | adp dial / edge |
+|---|---|---|---|---|---|---|
+| mean | 0.207 | −3.766 [−5.502, −1.828] | −3.619 [−5.536, −1.767] | −3.066 [−4.845, −1.235] | −0.077 [−0.630, +0.617] | inside, 1–3/200 |
+| p50 | 0.056 | **+0.208** [−3.160, +1.063] | **+0.880** [−2.485, +2.014] | −0.262 [−2.033, +2.268] | −0.733 [−1.892, +0.850] | 0.605, **94–118/200** |
+| p60 | 0.095 | −0.139 [−2.368, +1.192] | +0.162 [−2.400, +1.669] | +0.245 [−3.101, +1.766] | +0.714 [−1.747, +0.974] | 47–65/200 |
+| p70 | 0.151 | −1.339 [−5.369, +0.047] | −0.772 [−4.865, +0.752] | −1.798 [−4.418, +0.770] | −0.556 [−1.701, +0.771] | 14–28/200 |
+| p80 | 0.307 | −4.299 [−6.694, −1.000] | −3.671 [−6.193, −0.503] | −3.399 [−5.833, −0.699] | −0.634 [−1.861, +0.586] | 26–34/200 |
+| p90 | 0.634 | −5.580 | −5.039 | −4.585 | +0.959 | A's dial **above**, 107–109/200 |
+
+**The ladder is monotone and the control is flat.** `std − sB` runs −0.077 / −0.733 / +0.714 / −0.556 /
+−0.634 / +0.959 — no trend, every interval spanning zero. So the curve is specific to the Adaptive
+pairs: the arms protect different parts of the severe-low distribution, and **which part the guard is
+written on decides the verdict.** That is the user's call and the ledger cannot settle it. Review's
+collapse at the median reproduces (p50 is zero against all three arms here); so does algo's larger lead
+at the mean. Neither was wrong about their own number.
+
+**But the median end is not a measurement on this bed, and that is the finding.** Equalizing the
+median t<54 requires taking Adaptive to the bottom of its replayed dial: xB 0.605 against a grid floor
+of 0.600 with no entries, and **94 to 118 of 200 resamples running out of dial entirely**. With own
+entries it is worse — Adaptive's median t<54 over its whole replayed grid is 0.184 to 0.368 against
+`std`'s 0.122 at placement, so the p50 and p60 rungs are pinned at g 0.800 with **193 to 199 of 200**
+resamples at the edge. Within the replayed dial **Loop Adaptive never reaches the Loop arms' median
+t<54 at all with own entries.** That is the same shape as algo's "cannot be tuned into parity", but as
+an exact statement about dial coverage rather than an inference from a slope the bed cannot resolve.
+
+So "the lead vanishes at the median" is better stated as **"at the median the measurement is not
+available"** — and the two readings are not a disagreement to arbitrate but one missing experiment.
+Extrapolating Adaptive's own nat curve (median t<54 0.184 → 0.368 over g 0.80 → 1.20, about 0.046 per
+0.1 of `g`) puts the `std` target near **g 0.67**, so extending the own-entry grid to g 0.60–0.80 would
+cover it; the no-entry grid already reaches 0.60 and needs a little below. That makes the wider-`g`
+sweep already on the card (open item 1) a precondition for the **low-side** verdict too, not only for
+the disjoint-population question — and it is the same experiment, so it costs nothing extra to ask for
+both from one run.
+
+**Check that generalizes:** when two parties disagree about a matched comparison and both arithmetics
+check out, do not arbitrate the statistic — **parameterize it**. A ladder between the two statistics
+either reveals a monotone trade (then the disagreement is a real choice for the user) or exposes that
+one end is unreadable (then it is a missing run). Arbitrating would have picked a winner between two
+correct numbers and buried the dial-coverage defect that is the actual blocker.
