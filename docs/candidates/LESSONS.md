@@ -360,6 +360,38 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     in the verdict was the right object for "does this comparison contain it on one side". Two different
     questions, and the second is the one the markings turned on.
 
+    **There turned out to be THREE places a comparison can cross the boundary, and an audit that checks
+    one or two of them passes.** (a) **The headline** — C61, `qZ240` gated against `sB` ungated, which is
+    where it really was and the only entry I did not mark. (b) **A secondary comparison** — C59's
+    current-Loop and M2-line rows, C62's whole diagnosis, inside entries whose headline is clean. (c)
+    **The threshold a test is written against** — C64's registered bar is "0–8 am median ≤ 108.5 at the
+    subgroup's t<70 = 2.11", both of them *current Loop's*, ungated, while every arm it scores is gated.
+    **A clean contrast judged against a dirty bar passes every check that looks at the contrast**, which
+    is why three roles cleared C64 in a row. Site (c) came out of someone else's downstream question, not
+    out of the audit, which had looked at comparators and stopped.
+
+    **Site (c) needs a bound, or it over-corrects (review, same day — and the loose form above would
+    re-void the contrasts they had just cleared).** C64's bar is a *pair*: 2.11 (the t<70 each arm is
+    placed at) and 108.5 (the median compared against). The **2.11 enters all three gated arms
+    identically**, so it is a shared placement device and cancels in a contrast among them. The precise
+    statement is: **a threshold from across the boundary contaminates comparisons *to* the threshold, not
+    comparisons *among* arms placed at it.** So `dZ50 − qZ240` stays clean and C64's registered pass/fail
+    test does not. That is rule 9 applied to the **reference** rather than to the input — a shared
+    reference cancels where it is shared and bites where it is the comparator — which is probably why it
+    had no name.
+
+    **And the sign of such a crossing is indeterminate, not firm.** I wrote that a flattered arm failing
+    an ungated bar was the firmer direction. It is not: reaching 2.11 under the gate needs **×1.015 /
+    ×1.009 / ×1.005**, all *above* 1.00, while the entry's own arms placed near **×0.95** — so the bar
+    pushes the gated arms to an operating point the rest of the entry never scored them at. That is not a
+    tailwind on a fixed scale, it is a different setting, and bddp05 (+0.344 at ×1.00 → −1.515 at matched
+    lows) is the proof that an effect which reverses with placement cannot be signed from one setting.
+
+    **And the markings landed on exactly the wrong entries:** all three went on *nulls*, none on the one
+    entry claiming a *gain*. A tailwind on a positive result **manufactures** a result; on a null it only
+    hides one. If a confound has a measured sign, the entries to mark first are the ones whose claim
+    points the same way.
+
     The check is one line and it disagreed with four days of reasoning:
     `awk -F'\t' '{split($2,a,"_"); t[a[2]]++; if ($3 ~ /FLAG/) g[a[2]]++} END {for (k in t) print k, g[k]+0, t[k]}'`
 

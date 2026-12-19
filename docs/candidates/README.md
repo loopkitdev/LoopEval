@@ -4778,8 +4778,17 @@ Item 5 on qZ240 (loopeval, 2026-12-13), after C63's premise failed.
     **this entry's headline `dZ50 − qZ240` is within-gate and clean, but its registered pass/fail BAR is not.**
     Both 108.5 and the matching target 2.11 are current Loop's, an ungated arm, while `dZ50`, `dZ25` and `qZ240`
     are gated 0–8. So the verdict "test not met" is decided against a bar from the other side of the boundary.
-    The gate flatters the gated side, so a gated arm failing an ungated bar is the firmer direction — but that
-    arithmetic is exactly what bddp05 forbids, so this is recorded as a crossing, not corrected.)*
+    **Bounded (review, same day): the bar is a PAIR, and only half of it crosses.** The t<70 target 2.11
+    enters all three gated arms identically, so it is a shared placement device and cancels among them —
+    `dZ50 − qZ240` and `dZ25 − qZ240` stay clean. What crosses is any comparison *to* 108.5 or *to*
+    current Loop's 2.11, which is this entry's registered pass/fail test. **A threshold from across the
+    boundary contaminates comparisons *to* the threshold, not comparisons *among* arms placed at it** —
+    rule 9 applied to the reference rather than to the input.
+    **And the sign is indeterminate, not firm**, correcting what I first wrote here: reaching 2.11 under
+    the gate needs ×1.015 / ×1.009 / ×1.005, all above 1.00, while this entry's own arms placed near
+    ×0.95, so the bar pushes them to an operating point the rest of the entry never scored. Not a tailwind
+    on a fixed scale — a different setting, which bddp05 shows cannot be signed from one point.
+    Review has withdrawn the three bar-mediated rows in their own C64 output on the same grounds.)*
     t<54 there ≤ qZ240's (≈ 0.41);
   - the same two readings for everyone else, against qZ240;
   - stop-share t<70 and placement first, and stop-share t<54 beside every result.
