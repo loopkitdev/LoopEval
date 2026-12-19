@@ -7041,6 +7041,45 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
   estimate was high and the one above replaces it. **Nothing is being proposed and no arm is registered:**
   loosening a low-side bar is the one change this role should never make on its own reading.
 
+## E97 · M1, the baseline: every arm on the representative cohort at one setting, and the gap to 70 %
+Goal item 1 (frontier overlay). rep_v33, **145 weighted donors** of 155 (10 absent from
+`rep_weights.csv`), full guard, placement re-done on every resample, current Loop = `pure` (stock, the
+person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs/2026-12-11-m1rep`.
+**Weighted median TIR, with each arm at its own one setting:**
+
+| arm | setting | central | stress | no entries | burden | placement |
+|---|---|---|---|---|---|---|
+| current Loop (stock) | — | 68.51 | 65.78 | 61.66 | — | — |
+| gr2 + standard RC | ×1.004 | 69.38 (+0.86 [+0.07, +3.41]) | 67.97 (+2.19) | 62.87 (+1.21 [+0.59, +3.13]) | met | inside |
+| gr2 + slow RC B (needs form) | ×0.955 | 69.32 (+0.80 [−0.40, +2.67]) | 67.84 (+2.06) | 62.9 | — | inside |
+| per-person needs rule (offset d) | −0.054 | **69.61** (+1.09 [−0.61, +3.27]) | **68.07** (+2.30) | **63.06** (+1.40 [+0.14, +4.12]) | met | inside |
+| Loop Adaptive | g 0.697 | *72.24 (+3.72)* | *68.86 (+3.09)* | *65.14 (+3.48)* | **not met** | **EXTRAPOLATED** |
+
+- **THE GAP TO 70 %.** Of the arms whose placement is inside the replayed grid, the best is the per-person
+  needs rule at **69.61 central — 0.39 short**, **68.07 stress — 1.93 short**, and **63.06 with no entries
+  — 6.94 short**. So the central half of GOALS is within half a point, the stress half within two, and the
+  no-entry stretch is not close. Guard columns beside them: t<70 1.87 against current Loop's 2.13, t<54
+  0.328 against 0.394 — it buys its TIR without spending the low side, which is why it places where it
+  does.
+- **Loop Adaptive's row is NOT a result and must not be quoted.** It clears 70 % centrally (72.24) and is
+  the largest gain on every case, but its one setting (g 0.697) sits **1.03 grid steps below the replayed
+  `nat` grid for the stress-full group, which carries 0.52 of the bed's weight**, and 0.03 steps below
+  `t50`'s. GOALS 0a8c77a7 requires the point to be measured, not interpolated, before publication. The
+  missing replays are `nat_adp_g060`, `nat_adp_g070` and `t50_adp_g060` — 145 donors each. Its **burden
+  condition also fails** (no-entry gain minus central gain, median −0.24 [−3.84, +5.98]): non-announcers
+  do not gain most, which is a GOALS requirement in its own right and is unaffected by the extrapolation.
+- **What binds, and it is not what the earlier entries say.** On this bed the binding group is **no
+  entries** for three of the four arms (`std` 46 % of resamples, `sB` 78 %, `nrB` 46 %) — not the stop
+  share. The broad bed's binding group is `stress full`. Per E95 the own placements differ by 0.021 here,
+  so the identity of the binding group is close to a coin toss either way and is not the useful quantity;
+  stated only because several entries name a binding group as though it were one.
+- **`std` against `sB`: the slow RC is not visible at the cohort headline.** 69.38 against 69.32 central,
+  67.97 against 67.84 stress, both inside the grid, their intervals overlapping almost entirely. What
+  `sB` does buy is low side — t<70 1.96 against 2.10, t<54 0.349 against 0.391 — which the one setting
+  then converts back into dial, placing it at ×0.955 against ×1.004. **That is the clearest instance on
+  this bed of a mechanism whose benefit the placement rule turns into nothing**, and it is the same
+  structure C66's own reading describes for overnight level.
+
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
 Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
 `analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
