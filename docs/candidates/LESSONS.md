@@ -328,3 +328,28 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     the local tz database. This machine has `America/Vancouver` on permanent −420, so a recorded −420
     reads as home in Vancouver and as travelling in Los Angeles — the same number, two verdicts,
     decided by a database rather than by the data.
+
+17. **Count a flag per ARM, not per run: "does this run contain it" is not "does this comparison
+    contain it on one side" (2026-12-19).** E92 audited `--candidate-irc-gate` by grepping each
+    candidate's run directory and reporting presence, then concluded the gate was *shared between arms*
+    so rule 9 carried the deltas. One `awk` splitting the same files by arm reverses both halves:
+
+    - **C60 is not affected at all** — its scored arm carries 0 of 2,325, and the gate lines all belong
+      to `iN8P`, an arm the zone bug had already excluded from scoring. A run holds several arms, so
+      presence in the run says nothing about presence in the comparison. C56 and C57 are clean too and
+      were never named, so the audit was wrong in both directions at once.
+    - **Where it is present it mostly is NOT shared.** C59, C64, C65 and C66 gate every arm they
+      replayed but are scored against a base from a different run that carries none. C61 and E83 hold
+      both kinds in one file. `stopshare-lows` is mixed *inside one arm label*, 56 of 168, which no
+      per-entry count could ever show. **A controller input that differs between arms by construction is
+      the case rule 9 says nothing survives** — the opposite of what the entry concluded.
+
+    The check is one line and it disagreed with four days of reasoning:
+    `awk -F'\t' '{split($2,a,"_"); t[a[2]]++; if ($3 ~ /FLAG/) g[a[2]]++} END {for (k in t) print k, g[k]+0, t[k]}'`
+
+    **The general form, and why care does not catch it:** a per-run grep returns a true answer to a
+    question one level coarser than the claim, and the claim is about a *difference*, whose unit is the
+    arm. The same shape as LESSONS 16's change log and [[E90]]'s per-entry column check. And the
+    sentence it produced — "shared between arms, so it cancels" — is exactly the kind rule 6 names: the
+    fact that lets a known defect be filed as harmless is the piece most worth re-deriving, because it
+    is where the looking stops.
