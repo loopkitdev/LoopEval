@@ -7336,9 +7336,24 @@ Each arm at **its own one setting**; current Loop is a fixed arm. Weighted share
    four that would survive fixing the clip, because it is about who gets the gain and not about where
    the dial can be put.
 
-   **PARTLY REDUCED THE SAME DAY, by the control against it.** A floor-clipped donor contributes Δ ≈ 0
-   **by construction** and lands in the lower quartile, and 18.07 % of weight is clipped at g 0.697, so
-   some of the narrowness had to be the clip rather than the mechanism. Restricted to unclipped donors,
+   **PARTLY REDUCED THE SAME DAY, by the control against it — and the REASON I gave for running the
+   control was false.** I wrote that a floor-clipped donor contributes Δ ≈ 0 **by construction** and lands
+   in the lower quartile. **That is wrong, and adaptive caught it: the clip freezes the *dial*, not the
+   contrast with current Loop.** A floor-clipped donor runs at `sc = 0.5` — a real arm, and a very
+   different one from current Loop — so its Δ is whatever that arm does. Nothing about clipping makes Δ
+   small. Measured on this bed, clipped donors are the **most**-moved: median |Δ| night TIR **5.335
+   against 3.087** unclipped, which is adaptive's finding on their own bed (5.249 against 2.478)
+   reproduced here on a different column and population.
+
+   **What is true is different and sharper: clipped donors move a lot and often the wrong way.** Median Δ
+   only **+1.360** against +2.266 unclipped, **share helped 44 % against 76 %**, and **44.4 % of them sit
+   in the bed's bottom quartile against a 25 % null**. So the group is high-variance and frequently
+   harmed, not inert. That explains the control result better than my rationale did: dropping a group
+   helped only 44 % of the time is what raises the share helped. *(Here the two beds disagree and I am
+   not resolving it: adaptive finds 22.2 % bottom-quartile enrichment — none — on their generator bed at
+   g 0.60, against 44.4 % here. Different column, population and setting; worth a look, not a conclusion.)*
+
+   18.07 % of weight is clipped at g 0.697, so some of the narrowness was the clip. Restricted to unclipped donors,
    Loop Adaptive's helped share rises **70 % → 76 %** and its lower quartile **−0.97 → +0.00**. **The
    control that makes that readable is the gr2 arms under the same restriction: their dial has no clip,
    and their shares do not move — 90 → 90, 84 → 83, 81 → 81, with medians slightly *down*.** So dropping
