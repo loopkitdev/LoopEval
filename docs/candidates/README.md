@@ -179,6 +179,8 @@ hash have no surviving traces.
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 | [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
+| [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **but with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock**, and that is the group that binds nearly every candidate's dial |
+| [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
 
 ---
 
@@ -6882,3 +6884,104 @@ differences between arms are reported, never absolute low counts. The 155 donors
 replay leg; rung 4's only tuned values are two gains and the whole grid is reported. Earlier legs on earned's staged body
 (+0.1, parity) and on the plant's gross replay (−15) both misjudged it — earned lessons 18–19,
 `runs/2026-12-12-earned-dose/` (jobs 732, 739–743).
+
+## E90 · Where in the day the headline arms' range sits: the overnight block, wake-up, and the risk indices
+frontier (2026-12-19), at Pete's ask: score TIR and t<70 as before, and report BGRI, mean glucose and the overnight
+period beside them, because "people expect to wake up in range". No new replays — these are the published broad-bed
+arms with three groups of columns added to the same kept glucose.
+- **Columns** (`loopeval_analysis.overnight`, committed): the **00:00–08:00 local** block's TIR, t<70, t<54 and mean;
+  **wake-up-in-range**, the share of the person's local days whose glucose at 07:00 ± 30 min (median of the window's
+  samples) sits in 70–180; and **LBGI / HBGI** beside the whole-window mean. LBGI and HBGI are reported as two axes and
+  never summed into one BGRI scalar — a sum lets lows be traded for highs.
+  - The clock is the **engine's** rule (schedule zone, else `utcOffsetTimeline`), so a candidate that gates on clock
+    hours is measured on the hours it gated on. All 1,055 broad donors have one; none was read in UTC.
+  - Wake-up is a share of **days**, so one night cannot dominate it, and a morning the mask removes leaves the
+    denominator rather than counting as either outcome. Median 27 wake-days per replay; 28 of 1,055 donors have fewer
+    than 20 on some arm.
+  - **Placement is untouched.** The dial is still set by t<70 and the newly-over-4 % cap in every guard group; these
+    columns are read at that setting. A column that moved a setting would be a guard nobody authored, and the scorer's
+    first test is that invariant.
+- **Control.** Recomputed from job 722's 82,290 kept bg arrays under the v37 mask, `tir`/`t70`/`t54`/`n` are **bitwise
+  equal to the published stats on all 82,290 replays**, so the new columns sit on exactly the scoring E88 published.
+  Job 797's rescored replays are layered the same way as E88's "new" stack.
+- **Rows, broad bed, 1,028 weighted donors (`weight_cal`), stress mix, each arm at its own one setting.** Weighted means,
+  with current Loop's beside them.
+
+  | Arm (setting) | TIR median | night TIR | night t<70 | wake in range | mean BG | LBGI | HBGI |
+  |---|---|---|---|---|---|---|---|
+  | current Loop | 65.95 | 74.21 | 2.28 | 86.06 | 165.6 | 0.671 | 8.411 |
+  | stock class 2 (×0.993) | 65.78 | 74.10 | 2.26 | 86.36 | 165.7 | 0.722 | 8.388 |
+  | gr2 std (×1.014) | 67.07 | 76.00 | 2.18 | 87.63 | 163.3 | 0.674 | 8.020 |
+  | needs-rule stack (d −0.028) | 67.37 | 76.84 | 2.06 | 88.25 | 162.7 | 0.627 | 7.772 |
+  | **Loop Adaptive (g 0.837)** | **70.67** | **80.18** | **1.88** | **90.07** | **159.4** | **0.580** | **7.144** |
+
+  The ordering is the same on every column as on TIR, and **stock class 2 — the null arm — reads null on every new
+  column too** (wake-up +0.30, night TIR −0.10, HBGI −0.02), which is what says the columns are arm-sensitive rather
+  than noise-shaped. Loop Adaptive moves **wake-up-in-range +4.0 points** (86.1 → 90.1; +6.8 in the stop group), night
+  TIR +6.0, mean BG −6.2 and HBGI −1.27 **with LBGI down as well** (−0.09): no arm here buys the high side with the low
+  side. One split to read honestly: Loop Adaptive's stress-case night t<70 is −0.41 in the **mean** and **+0.11 in the
+  median**, so its overnight low reduction is concentrated in the people who had the most to lose.
+- **The finding this was built to look for, and it is not where it was expected.** Under current Loop the overnight
+  block is already the **good** part of the day, by a wide margin, and the gap is daytime:
+
+  | Current Loop | whole window | 00:00–08:00 | 08:00–24:00 |
+  |---|---|---|---|
+  | TIR, own entries | 66.47 | **75.20** | 61.93 |
+  | TIR, no entries | 57.39 | **71.82** | 49.90 |
+
+  (weighted means throughout, so the three are comparable; the published 67.69 / 58.10 are weighted medians of the same
+  arm.) Wake-up-in-range is already 86 % with own entries and 85 % with none. **So "wake up in range" is not the
+  deficit — the day is**, and the whole no-entry burden is a daytime burden: −8.3 TIR overnight against −12.0 in the day.
+- **But the overnight LOWS are a real and binding problem, and only when entries stop.** The night is 34.2 % of the
+  clock. The share of low minutes falling in it:
+
+  | Regime | night share of t<70 minutes | night share of t<54 minutes |
+  |---|---|---|
+  | own entries (current Loop) | 32.9 % | 36.7 % |
+  | **no entries (current Loop)** | **46.3 %** | **52.4 %** |
+
+  With no meal entries, **more than half of all severe-low minutes are overnight** on a third of the clock. gr2 std and
+  Loop Adaptive carry the same shape (44.8 / 50.9 % and 44.1 / 48.5 %). And the no-entries group is the group that binds
+  the dial for nearly every candidate in this ledger (E88: every rep arm binds no entries; broad Loop Adaptive binds it
+  in 40 % of resamples). **So the guard that holds every candidate's setting down is, in the regime that sets it, half
+  an overnight phenomenon** — which makes an overnight-specific low reduction the highest-leverage place to loosen it,
+  by the same route that paid in C61 (cut the binding group's lows, let the dial sit higher, everyone gains).
+- Evidence: `runs/2026-12-19-overnight/` (`night_mask.py`, `night304.py` → `night304.txt`, `night_broad.log`);
+  columns and their known-answer tests in `analysis/loopeval_analysis/overnight.py` and
+  `analysis/tests/test_overnight.py`, the scorer's extras in `analysis/tests/test_one_setting.py`.
+
+## C77 · Hour-of-day glucose profile (mean and variance) as a Loop Adaptive input — premise check
+Pete, 2026-12-19: the adaptive algorithm "can benefit from looking at historical mean glucose and the variance of that
+glucose over hours of the day". Checked as an **input** before any arm was registered, because three ledger entries have
+already fed on the level half of this idea and failed — C12 (learned circadian needs schedule: WORSE on holdout on 5 of 7
+beds), C57 (time-of-day slow RC in needs form: no morning fix), C66 (overnight 7-day slow RC level: null) — and because
+AGENTS check 11 asks whether an association is a trait or a lever before anything is built on it.
+- **Measured on the field record**, 1,066 broad-pool donors' own CGM (`glucose.json`), their own clock (the engine's
+  rule), 24 clock-hour buckets, 0 donors skipped. Per donor: the per-hour mean and SD, their persistence, and where the
+  out-of-range time sits. `runs/2026-12-19-overnight/hourprofile.py` → `hourprofile.csv`, `hourprofile.log`.
+- **1. The hour-of-day MEAN is a real, persistent, per-person input.** Spearman between a person's 24-hour mean profile
+  in the first and second half of their record: median **+0.79**, positive for 98 % of them, above 0.5 for 87 %. At the
+  horizon a phone would actually use — fitted on one fortnight, used the next — median **+0.66**, positive for 97 %,
+  above 0.5 for 72 %. The typical per-hour change between fortnights is 12 mg/dL against a within-person across-hour
+  spread of 51 mg/dL, so the profile is about four times the size of its own drift.
+- **2. The VARIANCE half is largely the mean half under another name.** Spearman(hour mean, hour SD) across the 24
+  hours: median **+0.80**, above 0.5 for 88 % of donors. It also persists worse: fortnight-to-fortnight median
+  **+0.51**, above 0.5 for only 52 %.
+- **3. And it does not mark the lows.** Spearman(hour SD, hour t<70): median **+0.26**, positive for only 72 %. Low
+  minutes falling in a person's top-6 SD hours: median **27.4 %** against **24.9 %** by chance — a 2.5-point excess,
+  above chance for 64 % of people. (The mean's corresponding link, Spearman(hour mean, hour t>180) = +0.96, is near
+  enough tautological to carry no information either.)
+- **4. No subgroup rescues it.** Quartiles by current-Loop t<70, by current-Loop TIR, by announced share and by the
+  person's own glucose SD: Spearman(hour SD, hour t<70) stays between +0.14 and +0.38 in every cell, and the top-6-SD
+  low share stays 26–29 % against 25 % in all sixteen. It is **weakest where it would be most wanted** — for the quartile
+  with the largest own glucose SD it is +0.135, above 0.5 for 15 %. The mean's persistence, by contrast, holds in every
+  cell (fortnight rho +0.59 to +0.74), though it too is weakest for the people with the most lows (+0.587) — the very
+  subgroup a learned schedule would be aimed at.
+- **Verdict: the variance half is withdrawn at the premise check; the mean half is not new.** Variance by hour is
+  0.80-correlated with the level, persists worse than it, and finds the lows barely above chance in everyone, so
+  "variance by hour" would be a noisier copy of a level three candidates have already been built on. The level half
+  passes as an input but its three failures were never about input quality: C66's own reading is that a better overnight
+  level **adds overnight insulin where the stop share's lows then bind the dial lower, and re-placement takes back what
+  it gains**. Registering a fourth level arm would repeat that, so nothing is registered from this entry.
+  **What it does leave open** is the one thing none of the three tried: using the hour profile to be *more cautious*
+  rather than more aggressive in the hours a person's lows actually sit — which E90 locates, and which is C78.
