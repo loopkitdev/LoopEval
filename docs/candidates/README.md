@@ -179,6 +179,7 @@ hash have no surviving traces.
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
 | [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
+| [E94](#e94--the-no-entry-tir-deficit-is-entirely-hyperglycemia-hour-by-hour-and-the-low-side-improves) | *Experiment*: the broad bed's own-entries and no-entries arms re-read per local hour — where the no-entry TIR deficit sits and which side it is lost to (no new replays) | — | done | **The whole deficit is above 180 and the low side improves: 111 % above 180, −11 % below 70, and t<70 is lower without entries at every one of the 24 hours.** Worst hours 22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5); night is mildest by 4× (00–08 −3.3 against 12–17 −13.9 and 17–24 −13.6). **Non-announcers have low-side room** — the opposite setup from C78, which cut insulin in a window. The hours say when the model is wrong, not how much to dose then (E93) |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | — | registered, running | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-turns-integral-rc-on-when-it-was-never-requested) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does, asked because `pin-7a2b641d` rejects it (`b9851c3c` never reached main) | — | done | **The gate overwrites `useIRC` rather than narrowing it**, so setting the hours turns integral RC ON in them on an arm that never requested it: gate-set-IRC-off against gate-set-IRC-on is **0 of 6,631 samples differing**, while gate against no-gate differs by 47.9 mg/dL. Present in every pin used. **CORRECTED 2026-12-19 by a per-arm audit, and the correction reverses the reassuring half.** I had written that the gate was *shared between arms*, so rule 9 carried the deltas. Counting it per arm instead of per entry shows it is **on the candidate and off the base in most of them**, which is the case rule 9 says nothing survives, and that **C60 is not affected at all** — its scored arm `sBP` carries 0 of 2,325. Per-arm counts in the entry. A host-clock defect I also reported was **withdrawn on measurement** — I had read the introducing commit, not the version that ran; it applies to C58 and C60's pin only |
@@ -6895,6 +6896,47 @@ differences between arms are reported, never absolute low counts. The 155 donors
 replay leg; rung 4's only tuned values are two gains and the whole grid is reported. Earlier legs on earned's staged body
 (+0.1, parity) and on the plant's gross replay (−15) both misjudged it — earned lessons 18–19,
 `runs/2026-12-12-earned-dose/` (jobs 732, 739–743).
+
+## E94 · The no-entry TIR deficit is entirely hyperglycemia, hour by hour, and the low side improves
+
+Asked because E90's largest single number is the daytime deficit (current Loop with no entries: 71.8
+TIR in 00:00–08:00 against 49.9 in 08:00–24:00) and nothing said **where** in the day the TIR is lost or
+**which side** it is lost to. Those pick different mechanisms, and E93 has closed the hour-of-day *dose*
+route, so the answer has to inform a belief or target change instead. No new replays: the broad bed's
+kept glucose arrays, re-read per local hour (`runs/2026-12-19-overnight/dayclock.py`, 6,330 rows,
+1,055 weighted donors per arm, clock from the recorded offset per `05fa4176`).
+
+The arms are the **same people** replayed with their own entries and with none, so the difference is
+exactly the effect of not announcing. The three shares partition each hour exactly
+(`tir + t70 + a180 == 100`, asserted per donor-hour), so a deficit can be attributed rather than inferred.
+
+| block (local) | Δ TIR | Δ above 180 | Δ t<70 |
+|---|---|---|---|
+| 00–08 night | **−3.29** | +3.74 | −0.45 |
+| 08–12 morning | −7.10 | +7.86 | −0.75 |
+| 12–17 afternoon | **−13.94** | +15.48 | −1.53 |
+| 17–24 evening | **−13.57** | +15.12 | −1.55 |
+
+- **The whole deficit is above 180, and the low side IMPROVES.** Averaged over the clock the loss is
+  **111 % above 180 and −11 % below 70** — the share exceeds 100 % because not announcing *reduces* t<70
+  at every one of the 24 hours (−0.14 at 06:00 to −1.75 at 16:00). Per hour the above-180 share of the
+  deficit is between 109 % and 122 %, so this is not an average concealing a mixed picture: **there is
+  no hour at which not announcing costs range on the low side.**
+- **The worst five hours are 22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5), 14:00 (−15.5) and 16:00
+  (−14.7)** — two late-evening and three mid-afternoon. The night is the mildest part of the clock by a
+  factor of four, and 05:00–07:00 is where the two arms almost meet (−0.76 to −1.14).
+- **What this says for candidate design.** Non-announcers have **low-side room**: a mechanism that spends
+  insulin into these hours starts from a group whose t<70 is *lower* than the same people announcing, so
+  the guard's bite on the no-entry group is not an absolute excess of lows. This is the opposite setup
+  from C78, which cut insulin in a window and proved a dial — the room is on the other side.
+- **What it does not say.** It does not make the hours a lever: E93's control showed changing the insulin
+  *amount* by hour is a dial wherever it is placed, and nothing here contradicts that. The hours say
+  *when the model is wrong*, which is a statement about what the controller believes, not about how much
+  it should dose then. A candidate built on this has to change the forecast or the target.
+- **Limit.** The clock is per donor from the recorded offset; `docs/data/rep_v33_local_clock.csv` covers
+  rep_v33 only, and the broad bed's own per-donor clock trustworthiness is not enumerated here, so the
+  per-hour curve is a cohort curve and the sharp hours should not be read per person.
+
 
 ## E90 · Where in the day the headline arms' range sits: the overnight block, wake-up, and the risk indices
 
