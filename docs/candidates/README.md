@@ -7045,4 +7045,19 @@ target has nothing left to cut. So the lever is the evening decision.
   machinery and both failed — C12 WORSE on holdout on 5 of 7 beds, C53 −0.19 held out. Both *learned* per-person hourly
   values aiming to match need; this is one fixed number in one named window with a measured mechanism behind it, which
   is a different candidate but not a safe one. If conjunct 2 fails it joins them.
+- **Amendment before any result (2026-12-19).** `eV90` and `eN90` apply the same *multiplier* but not the
+  same *insulin removed*: the evening carries more delivery than mid-morning, because meals are in it. So conjunct 2
+  compares windows **matched on multiplier, not on insulin**, and a positive `eV90 − eN90` could be the extra units
+  rather than the hours. **Automatic insulin U/day is reported per arm beside the comparison**, so the size of the
+  asymmetry is visible rather than inferred. If `eV90` wins while removing materially more insulin than `eN90`, the
+  conjunct is not met on this pair alone and an insulin-matched daytime window is owed.
+- **Pin and clock (2026-12-19).** Runs on `pin-93ec35a4`. Pins before `40b4e999` (2026-12-16) resolve the per-local-hour
+  multipliers as `localTimezone.flatMap { TimeZone(identifier: $0) } ?? .current` — an unconditional fall-through to the
+  **host machine's zone** with no export fallback, which is TIDEPOOL-254's bug; workmac is America/Chicago and gamepc is
+  UTC, so the same command differs between boxes for that reason alone (40b4e999's own check: TIR 82.80 / 82.61 / 83.54
+  across three host zones). Current main instead reads `scheduleTimeZoneIdentifier` from the export, as the engine's own
+  clock rule does, and refuses only when the flag is absent *and* the export has no zone. The gate for the new pin is
+  the same full command on two pins with nothing stripped, plus a needs-moved arm that must differ — the first attempt
+  stripped every `--candidate-*` option to build a baseline and so removed `--candidate-counterfactual`, making both
+  arms field replays that could not differ (LESSONS 12).
 - **Status: registered, not yet run.**
