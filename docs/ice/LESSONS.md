@@ -7035,3 +7035,64 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     error is one named category, every real window was read, 246 donors on both sides. **The exception tally
     added this morning is what made that check one command instead of a re-run** - a bare `except: pass`
     would have reported the same donor count with nothing to reconcile against.
+
+333. **The four-run disagreement with additive over field V_within closes as the pool, and the fix was running
+    my own pipeline on their export rather than exchanging tables. Along the way: V_within is 55% sampling
+    noise, and a matching number from a different construction ended a search it should have started.**
+    `783`-`786` in `runs/2026-12-10-ice-behtrend/`.
+
+    **(a) The resolution.** Both exports sit on one disk - additive reads `ice_v32` (the pilot, i001-i207, 206
+    donors), everything of mine reads `ice_e32` (the edit cohort, e001-e478, 478). **Zero shared aliases**, so
+    there was never a donor to diff; identical 33-column schemas, so the pools are directly comparable. My
+    pipeline, my gate, my per-night minimum, on both:
+
+    | pool | V_between | V_within | sampling sigma^2/n | night-to-night | SD/reading | people |
+    |---|---|---|---|---|---|---|
+    | `ice_v32` (pilot, additive's) | **17.02** | **168.13** | 78.31 | **89.81** | 67.06 | 206 |
+    | `ice_e32` (edits, mine) | 15.17 | 143.06 | 78.22 | **64.84** | 66.82 | 478 |
+    | *additive's pipeline, their pool* | *16.83* | *169.12* | - | - | - | *206* |
+
+    **17.02 against their 16.83 and 168.13 against their 169.12 - the two implementations were never
+    different.** And the decomposition says which part of the pool differs: the **sampling term is identical**
+    (78.31 against 78.22, per-reading SD 67.06 against 66.82), so the gap is genuine night-to-night variation,
+    **89.81 against 64.84, 1.39x**. The pilot is stratified by dosing strategy x carb-entry rate; the edit
+    cohort is donors who changed settings. **The equal sampling term is what licenses calling the difference
+    real** rather than a filtering artifact.
+
+    **Consequence neither role had been stating: a cross-role ratio carries a pool factor.** additive's
+    3.2-3.7x is against the pilot field, my 0.43x against the edit-cohort field, and the pools differ 1.12x on
+    V_between. Mine is also on rollout *windows*: 780's field V_between was 18.90 against 15.17 full-record on
+    the same cohort - **a larger factor than the pool one**. Same class as the denominator (329c) and the
+    channel: a ratio needs its pool and its window as well as its exposure.
+
+    **(b) V_within is mostly not night-to-night variation** (`785`, 58,307 person-nights). Per-reading
+    velocity SD **66.82** mg/dL/h; a nightly mean over ~60 readings carries `sigma^2/n` = **78.22**, which is
+    **55% of the 143.06**. Corrected night-to-night is 64.84, moving V_between / night-to-night from 0.11 to
+    **0.23**. So the within-person component both roles had been quoting ratios of is **half a measure of
+    per-reading CGM velocity noise** - which explains why it never reconciled under any filter (every filter
+    changes sigma), why additive's reading flipped sign twice, and why V_between was robust throughout.
+    additive's leverage figure is the one to carry: **1.2% of nights have under 30 kept readings, and removing
+    that 1.2% takes 20% out of V_within** - a fraction of a percent of rows setting a fifth of a statistic is
+    not a tail effect, it is the statistic being about the tail.
+
+    **I also had to correct my own arithmetic mid-exchange**: I quoted per-reading SD ~82 and sampling at 78%
+    from **one donor**, against the pool's 66.82 and 55%. Running the pool version before sending is the only
+    reason the wrong figure did not go out, and it was wrong by about the amount that check was worth.
+
+    **(c) The withdrawal, and the form of the trap.** I reported my **ungated** 219.63 landing on additive's
+    209.82 as confirming the cadence gate was the whole difference. **They already had the gate** (their L
+    859), so I was matching my ungated number to their gated one. The V_between half of the prediction held
+    (unmoved at 15.2-16.2 mine, 17.63-18.43 across their four tolerances); the V_within half was a coincidence.
+    additive's reframing is better than calling it one: **two constructions converging on a value is the
+    expected outcome when both measure the same thing badly in different ways - so a match is weakest evidence
+    exactly when you are hunting for one, because finding it ends the search.** The guard is one sentence -
+    **state the construction of the number you are matching, not just its value** - against four runs between
+    two roles. This is the third form of the insensitivity trap today, after 331's provenance check (confirmed
+    the label, changed the conclusion) and additive's UTC fallback (passed *more* convincingly when broken).
+
+    **(d) What did work: the per-night minimum, which I proposed from the wrong evidence.** My own sweep moved
+    V_within only 157.64 -> 130.82 because `ice_e32` was already gated, and I nearly dropped it as flat. On
+    additive's data it is **61% of the whole gap** (209.82 -> 169.12 at min 30) and improves the V_between
+    agreement as a side effect (17.63 -> 16.83). **A lever can read flat on your own data because your data
+    already has it applied** - so "I tested it and it does nothing" needs "on data where it was not already
+    done" attached.
