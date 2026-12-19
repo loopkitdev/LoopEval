@@ -11465,98 +11465,161 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
      convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
 
-842. **The twins' EGP runs ~3.27 mg/kg/min, above the 2.0-2.5 literature band — found by converting the disposal
-   budget into physical units, not by reviewing the component.** Same 40 `ao1000` people as L 841, median body weight
-   ~50 kg, VG 1.655 dL/kg: EGP 2,843 mg/dL/day = **3.27 mg/kg/min** (Hovorka F01 and UVA/Padova EGP0 put basal T1D EGP
-   at ~2.0-2.5); carb appearance ~206 g/day, inside the donors' entered range; TDD 43 U/day = 0.86 U/kg/day. **Gross
-   inflow is only ~20% above a textbook turnover**, so the inflow is not wild — but EGP specifically is 1.3-1.6x its
-   band, and `egp_share` 0.62 is already recorded as below ITS band, so the EGP arm is mis-set in two places at once.
-   - **CORRECTED AND SHARPENED the same evening, with each person's OWN bw and vg (median 67.2 kg, not the 50 kg of
-     one person I first read) and measured in the state comparable to a literature BASAL figure** — the
-     lowest-appearance decile of the 2 h rolling carb appearance, at euglycemia (BG 70-180), median 1,785 minutes per
-     person: **EGP 4.12 mg/kg/min (p10 2.95, p90 5.69), with 96% of people above 2.5.** Whole-record 3.31 (`ao1000`) /
-     3.50 (`cl1000`), p90 4.69 / 4.84, 85% above 2.5. **EGP is HIGHER when carbs are absent than over the record**,
-     which is the right qualitative behaviour (post-meal suppression) at roughly **1.7-2.4x the band**.
-     Carb appearance is never exactly zero — median **0.0%** of minutes at zero appearance even with `graze` disabled,
-     because 3 h absorption tails overlap continuously, so a true fasting window does not exist on this bed and the
-     lowest-appearance decile is the closest comparable state.
-   - **Possible lead on the TDD bias, which L 605 recorded as reached by no body parameter**: EGP is on the
-     gross-inflow side of everything, so a level this far above band inflates the insulin requirement directly. The
-     closed-directions list covers `egp_share` and `egp_low_fade` but NOT the EGP LEVEL. Untested as of 2026-12-18.
-   - **Context: ice measured the labeller recovering 0.32 of gross on these arms, i.e. an implied sensitivity 3.11x
-     the population rule** (688/TDD^0.74). Reproduced independently from the mass balance: implied 134.6 mg/dL per U
-     (p10 71.6, p90 203.9) against the rule's 42.6, **ratio 2.95**.
-   - **Most of that ratio is DEFINITIONAL, not a plant defect.** A mass-balance "mg/dL of inflow offset per unit
-     delivered" and a clinical ISF "acute BG drop per unit of correction" are different quantities, the first
-     systematically larger, because the acute drop is measured against ongoing EGP and appearance that partly refill
-     what the unit removed. Textbook case (70 kg, EGP 2.4 mg/kg/min, 150 g carbs/day, TDD 45 U, VG 1.6 dL/kg):
-     mass-balance coefficient **~78 mg/dL per U** against the rule's 40.7 — **a ratio of ~1.9 with nothing wrong**.
-     Our 2.95 leaves ~**1.55x** to explain, which is the EGP excess. [Back-of-envelope, one assumed weight/volume/EGP —
-     check before building on the split.]
-   - **So a field body obeying mass balance would show the same definitional factor**; a generator whose plant uses the
-     population rule agrees with it by construction, which is the unusual side, not ours.
-   - **Do NOT bring the arms onto the population curve by moving sensitivity**: that is fitting a body parameter to a
-     population regression, and it would break the per-donor yardstick that is the body's only evidence for
-     sensitivity. Moving EGP back inside its band is legitimate on its own evidence but buys only the 1.55x.
-   - **TDD-versus-sensitivity is a FREE consequence here, not a target**: sensitivity is fitted per donor from the
-     donor's own glucose response, basal need from the delivered shape, EGP from the tracer arm, each on its own
-     evidence, and TDD is an OUTCOME of the closed loop. Nothing ties the pair to a population curve.
+842. **The twins' realized EGP averages 1.346x its own `egp_b` at every hour of the day — observation standing, CAUSE
+   UNKNOWN after three candidates were eliminated.** (Lessons 843 and 844 are folded in here; the evening produced four
+   successive positions on one question and two of them were wrong.) Measured 2026-12-18 on 112 `ao1000` people plus a
+   4-person `--enable state_log` run (`runs/2026-12-18-additive-labeller/egpdiag`), every constant read per person.
 
-843. **L 842's 4.12 was partly a DAWN SELECTION, and the real defect is not the EGP level but the profile multiplying
-   it: `egp_b` is exactly its evidenced prior and the realized EGP sits ~1.35x it at EVERY hour.** Conditioning on the
-   lowest-appearance decile to get a "basal-comparable" state selects the morning: **67% of those minutes fall in
-   04:00-12:00**, where the hourly ratio peaks. Corrected by computing EGP / own `egp_b` by clock hour, 112 people:
+   | | |
+   |---|---|
+   | EGP / own `egp_b`, 24 h unweighted mean | **1.353** (record-weighted 1.346 — they agree, so not a composition artifact) |
+   | hourly range | 1.084 at 01h to **1.573** at 08h — above 1 at every hour |
+   | realized EGP | **3.41 mg/kg/min** against a 1.75-2.4 literature basal band (Hovorka F01, UVA/Padova EGP0) |
+   | share of minutes with EGP above its own basal | **79%** (p10 50%, p90 97%) |
 
-   | hours | EGP / `egp_b` | share of lowest-appearance-decile minutes |
+   **Candidates eliminated, each by measurement:**
+   - **The level.** `egp_b` is median **2.520** (p10 2.034, p90 2.884) against its evidenced prior N(2.5, 0.33). The
+     parameter sits exactly where its evidence puts it. **Do not touch `egp_b`.**
+   - **The profile.** `egp_mult` mean **0.9963 / 0.9987 / 0.9970 / 1.0093** — normalized to mean 1 as `templates.py`
+     builds it (`prof / prof.mean()`), with B2 dawn correctly gated off when a donor profile exists (`world.py:193`).
+   - **Both additive terms.** `haaf_a9` is **not** a counter-regulation magnitude but the HAAF ATTENUATION factor, in
+     [0.655, 1.0] where 1 means no blunting — counter-regulation fires essentially never here. `ex_intensity` has an
+     exponential decay floor (min ~1e-36), is a flat per-person PLATEAU at 0.026-0.077 for 57-71% of minutes, and
+     reaches C4's >= 8 MET gate only in its p99 tail (0.22-0.39).
+
+   **What is left, and it may not be a defect at all: EGP above basal is BY DESIGN when plasma insulin is below the
+   body's basal reference `ib`**, and the four people line up — share of minutes below `ib` 5% / 10% / 33% / 37%
+   against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014, the one almost never below `ib` correctly suppressed BELOW
+   basal. With each person's own ceiling `1 + se` (median 0.276, p90 0.550, max 1.081 — the ceiling spans 1.14-2.08),
+   59 of 112 still exceed it, so some additive contribution remains unaccounted. **Next step before any edit: separate
+   the designed below-basal rise from the rest.** Board TIDEPOOL-351.
+
+   **Retracted, with what each cost:**
+   - *"The EGP level is 1.7x its band."* Published and sent to ice, who recomputed a factor decomposition on it. The
+     4.12 mg/kg/min behind it was partly a **dawn selection** — 67% of the lowest-appearance-decile minutes fall in
+     04:00-12:00. **A state chosen to be comparable to a literature definition is itself a cut**; print the hour
+     profile beside any such figure. The unconditioned 24 h mean was on disk the whole time.
+   - *"The profile normalization is wrong."* Published, and ice quoted it. The argument rested on `se` = 0.215, which
+     was **one person's value** — the third single-`person.pkl` generalization that day (after body weight 50 vs
+     67.2 kg and `body.sg`), and the second of the three to reach another role in a message. **The cohort read is the
+     same query with the subscript removed.**
+   - *A closure with ice's factor to within 2%.* Both sides' point estimates; one moved 20% and the agreement was
+     coincidence. The residual (2.08-2.19) sits inside their own 729-combination p10-p90 of 1.52-2.24, **so nothing
+     requires explaining — and by the same token nothing was confirmed.**
+
+   **Two traps generalize past this bed, both instances of AGENTS.md check 3 from entry points its examples do not
+   cover — a condition that selects EVERYTHING rather than something:** a `> 0` threshold on a column with a decay
+   floor (never exactly zero), and a named state that does not occur (no true fasting window exists here — carb
+   appearance is at exactly zero for a median **0.0%** of minutes, 3 h tails overlapping even with grazing disabled).
+   Both read as ordinary conditioning and both fail silently. **Print the distribution, never the share above a
+   threshold** — and a column whose name and sign both point the wrong way, like `haaf_a9`, is visible only that way.
+
+843. **Recovering true BG from the reported trace CANNOT be done by smoothing: the sensor error is a SMOOTH process
+   with no white part, so a filter removes body and keeps error.** Measured 2026-12-18 on 224 twins (`ao1000` +
+   `cl1000`), post-burn-in, true BG interpolated at the sample instants, segments split at CGM gaps. Direction set by
+   Pete's 2026-12-18 ask for a physiological inverse model (slow traits + fast state + an estimate of real BG).
+
+   | RMSE against TRUE BG (mg/dL) | median | p10 | p90 | vs raw |
+   |---|---|---|---|---|
+   | reported CGM, no smoothing | **15.52** | 11.48 | 28.17 | — |
+   | centered MA, 15 min | 15.01 | 11.14 | 28.08 | −3.3% |
+   | centered MA, 45 min | **14.15** | 10.27 | 27.79 | **−8.8%** (best) |
+   | centered MA, 75 min | 14.65 | 10.69 | 28.81 | −5.7% |
+   | centered MA, 125 min | 18.11 | 12.80 | 32.55 | **+16.7%** |
+
+   These are RETROSPECTIVE (centered, using future samples), so they bound a causal filter from below.
+   - **The error variogram is CONVEX at short lags — 12.0 / 33.9 / 57.6 mg/dL^2 at 5 / 10 / 15 min** (V(10) > 2.V(5)),
+     which is the signature of a smooth process; a white component would put a positive intercept at lag 0. **Do not
+     estimate the white share by extrapolating the variogram linearly: the clamp `max(intercept, 0)` returned exactly
+     0.0% for 224 of 224 people**, which reads as a measurement and is an artifact of fitting a line to a convex curve.
+     Measure the gain directly instead.
+   - **Error autocorrelation 0.944 at 5 min, 0.492 at 30, 0.307 at 60, 0.167 at 120; error SD 14.56.** Best uniform
+     time shift is 4 min (p10 1, p90 8) and removes only **2.3%** of RMSE — so the error is not lag either.
+   - **Pairs exactly with L 842's tail result and inverts the usual assumption**: the FAST part of the reported trace
+     is real body (sampled >= 40 rate 0.152 against a true 0.143) and the ERROR is slow. **Smoothing therefore removes
+     the body and keeps the error**, which is why 45 min is the optimum and 125 min is worse than doing nothing.
+   - **Design consequence**: an estimate of true BG has to come from information that pins the LEVEL — the
+     physiological model's mass balance driven by insulin and carbs — not from any filter on the trace. So the two
+     halves of Pete's ask are not parallel: recovering the mechanisms IS the mechanism for recovering BG, and L 827's
+     recoverability bounds (total SI 0.42, meal appearance 0.49, EGP 0.20 held-out R^2) bound how tightly it can be
+     pinned.
+   - **Scored forecasts inherit this.** A forecast anchored on CGM at t and scored against CGM at t+h carries the
+     error twice, so RMSE has a floor of sd.sqrt(2(1-rho)) = **14.7 / 17.1 / 18.8 mg/dL at +30 / +60 / +120**. Against
+     L 827's best-case +30 RMSE of 21.2, **nearly half of the irreducible short-horizon error is measurement noise in
+     the target, not forecast error.** A latent-BG estimate would let forecasts be scored against the quantity they
+     are about.
+   - **AND THE MASS-BALANCE ANCHOR IS WEAK ON THE INFLOW SIDE: an estimator sees ~15% of the glucose entering the
+     system as a declared input.** Measured on 224 all-on people (normal announcing): true carb appearance median
+     **3,569 g** over the window against **1,280 g entered** — **coverage 0.322** (p10 0.034, p90 0.739), with only
+     **8%** of people entering >= 80% of what appeared and 2% entering nothing. Carbs are **47.8%** of total glucose
+     inflow and **EGP, the other half, is never entered at all.** So 0.322 x 0.478 ~ **15% declared, ~85% hidden**.
+     Insulin is the one input known exactly (it is the pump record).
+     [Caveat: declared grams and modelled appearance are not exactly commensurable — bioavailability is applied per
+     meal — but that would make true appearance SMALLER than entered, so the 3.1x gap is real under-declaration.]
+   - **Taken together the two results bound the deliverable**: filtering the trace buys <= 9%, and the mass balance
+     cannot be closed from declared inputs, with the inferable inflow terms at held-out R^2 0.49 (meal appearance) and
+     0.20 (EGP). **So the honest product of purpose 2 is an uncertainty BAND, not a point estimate** — which is what
+     "a probabilistic sense" asked for, and it is the only defensible output rather than a nicety.
+   - **The decisive open question, and the next test**: the sensor bias is slow and physiology is slow, so **can they
+     be separated at all?** Exactly-known insulin is the one lever that could do it, since it enters the balance with
+     no uncertainty. If they are not separable, a true-BG estimate is capped near the CGM itself, and that cap is
+     measurable here against `truth.bg` where no field study could measure it.
+   - **Transfer caveat**: this is the MODEL's sensor. Its error is smooth because our increment ACF is +0.41 at lag 1
+     (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
+     unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
+     white part, smoothing buys more there than here.
+
+844. **The sensor's slow bias is NOT separable from slow physiology with the information an estimator has, and the
+   field holds no fingersticks to anchor it with.** The two measurements that close out L 843's "decisive open
+   question", both 2026-12-18.
+
+   **(a) Is the error predictable?** 112 twins, 385,792 samples, target = reported CGM − true BG, held out by PERSON
+   (5 folds), features ONLY CGM history, insulin delivered, entered carbs and clock — nothing from `truth`.
+
+   | | R^2 | per-person median RMSE |
    |---|---|---|
-   | 00-02 | 1.084 | 0.7% |
-   | 04-06 | 1.253 | 11.1% |
-   | 06-08 | 1.467 | 27.7% |
-   | 08-10 | **1.570** | 28.4% |
-   | 12-14 | 1.456 | 7.2% |
-   | 16-18 | 1.252 | 0.8% |
-   | 22-24 | 1.277 | 1.1% |
+   | causal (past CGM + insulin + carbs) | 0.124 | 15.24 -> **15.45** (*worse*) |
+   | retrospective (adds future CGM) | 0.321 | 15.24 -> **13.34** (−12.5%) |
+   | **control: 25 mg/dL 12 h sinusoid injected, causal** | **0.465** | 23.60 -> **15.80** (−33%) |
 
-   **24 h unweighted mean 1.353, record-weighted 1.346** — they agree, so the whole-record figure is not a composition
-   artifact, and the ratio never falls below **1.08** (01h) or above **1.573** (08h).
-   - **`egp_b` median 2.520, p10 2.034, p90 2.884 — exactly its evidenced prior N(2.5, 0.33). The PARAMETER is right.**
-     Realized EGP is 2.52 x 1.353 = **3.41 mg/kg/min**, which is 1.42x UVA/Padova's EGP0 2.4 and 1.7-1.9x Hovorka's
-     1.75-2.0. So the component is outside the band while its own constant is inside it.
-   - **The cause cannot be the suppression term.** `EGP = EGP_b.c(t).clip(1 - sE.X_E, 0, 1+sE)` with `se` median
-     **0.215**, so that factor can contribute at most **1.215x**. A mean of 1.353 and an 08h value of 1.573 exceed the
-     ceiling, so **`c(t)` must average above 1** — i.e. the basal-need / circadian profile multiplying EGP (B1b "the
-     donor's quiet-hour DELIVERED insulin shape (mean 1, full weight)", plus B2 dawn) is NOT mean-1 as applied.
-     **A normalization, not a parameter value** — which is why reviewing the component's constants would never find it.
-   - **EGP exceeds its own basal 79% of the time** (p10 50%, p90 97%). In a closed-loop person it should be suppressed
-     BELOW basal most of the time, since insulin is above basal whenever the loop is correcting.
-   - **Effect on L 842's closure with ice's factor**: their residual was 1.68x (16 people) / 1.59x (40 people) and I
-     reported an EGP excess of 1.72x. The honest figure is **1.35x over the parameter, 1.42x over the band**, so the
-     decomposition no longer closes to within 2% — 1.85 x 1.42 = 2.63 against a measured 2.95-3.11. **A gap of
-     1.12-1.18x remains unaccounted.** Do not quote the closure as exact.
-   - **The method lesson**: a state chosen to be "comparable to the literature definition" is itself a cut, and needs
-     the same scrutiny as any other. I conditioned on low carb appearance to approximate fasting and got the dawn window;
-     printing the hour profile beside it would have shown that in one query, and the unconditioned 24 h mean was
-     available the whole time.
+   - **The control proves the null could have come out otherwise** (rule 3) and proves it QUANTITATIVELY: a 25 mg/dL
+     sinusoid carries variance 25^2/2 = 312, and per person 23.60^2 − 312 = 244 -> 15.62 expected against 15.80
+     achieved, so the method recovers **essentially all** of an injected clock-locked bias of exactly the magnitude at
+     issue — while recovering **none** of the real error causally. "Not predictable" is the error, not the features.
+   - **Read the PER-PERSON column, not R^2 or pooled RMSE.** The causal pooled −7.3% is between-person variance
+     (pooled RMSE 21.32 against a per-person median of 15.24: a few heavy-tailed people inflate it), so R^2 0.124 is
+     mostly "some people carry more bias than others", which tells you nothing about anyone's BG now — and per person
+     the causal model is slightly WORSE than leaving the CGM alone. A pooled gain over a per-person-varying target is
+     a population statistic wearing a within-person label (AGENTS.md rule 1).
+   - **Four independent attacks now agree the error is ~2/3 irreducible**: smoothing 8.8% (L 843), lag 2.3%, learned
+     causal ~0%, learned retrospective 12.5%. With insulin known exactly and the whole trace in hand.
 
-844. **L 843's "profile normalization" diagnosis is WRONG, and so was L 842's "level too high": `egp_mult` is mean-1
-   and the EGP machinery may not be defective at all.** Measured with `--enable state_log` on 4 people (run dir
-   `runs/2026-12-18-additive-labeller/egpdiag`), reading `egp_mult` directly instead of inferring it from a ceiling:
-   - **`egp_mult` mean 0.9963 / 0.9987 / 0.9970 / 1.0093 — the profile IS normalized to mean 1**, as `templates.py`
-     builds it (`prof / prof.mean()`), and B2 dawn is correctly gated off when a donor profile exists
-     (`world.py:193`). The whole excess sits in the suppression factor, not the profile.
-   - **`se` is median 0.276 across 112 people (p10 0.142, p90 0.550, max 1.081), NOT the 0.215 I quoted.** That 0.215
-     was v01000's value, read from one `person.pkl`. **Third time in one day I generalized a single person's
-     parameter** (after body weight 50 vs 67.2 kg, and `body.sg`). The per-person ceiling `1 + se` therefore spans
-     1.14-2.08, and my "the term demonstrably cannot carry 1.35x" argument was built on the wrong constant.
-   - **With each person's own ceiling, 59 of 112 (59%) still exceed it** (ratio/cap median 1.043, p90 1.378, max
-     1.701), so an ADDITIVE term beyond the clipped suppression does contribute. A9 counter-regulation and C4's
-     exercise EGP surge (`ex_egp_surge` 28 mg/kg/min) are the candidates; **unverified** — in the state log
-     `ex_intensity > 0` and `haaf_a9 > 0.01` read 100% of minutes on all four people, which is more likely a wrong
-     threshold test than constant exercise, so those flags settle nothing.
-   - **EGP above basal is BY DESIGN when plasma insulin is below the body's basal reference `ib`**, and the four
-     people line up with that: share of minutes below `ib` 5% / 10% / 33% / 37% against EGP/`egp_b` of 0.903 / 1.504 /
-     1.376 / 2.014. The one person who is almost never below `ib` is correctly suppressed BELOW basal.
-   - **So what stands from L 842-844 is one observation and no diagnosis**: realized EGP averages 1.346x its own
-     `egp_b` over the record, at every hour (1.08-1.57), and 3.41 mg/kg/min against a 1.75-2.4 literature basal band.
-     Whether that is a defect depends on how much of it is the designed below-basal rise, which is not yet separated.
-     **Two published causes retracted; do not act on either.**
+   **(b) Can fingersticks anchor it? No — the record holds 79.** One bounded aggregate query, `type='smbg'`, the
+   eleven validated donors, 2026-04-01..07-31. **smbg had never been extracted** — it appears nowhere in the ETL,
+   only in an unused tuple in `announce_drift.py`.
+
+   | donor | sticks | days | per day | share with another within 2 h |
+   |---|---|---|---|---|
+   | bddp07 | 55 | 16 | 3.44 | 0.96 |
+   | bddp09 | 8 | 2 | 4.00 | 0.88 |
+   | bddp06 / 02 / 01 | 4 / 3 / 3 | 4 / 3 / 3 | 1.00 | 0.00 |
+   | bddp10 / 03 / 11 | 2 each | 2 each | 1.00 | 0.00 |
+   | bddp04 / 05 / 08 | **0** | — | — | — |
+
+   - **The useful question was never coverage but CLUSTERING**, because a single stick is a worse estimate of truth
+     than the CGM: fingerstick error ~10–15% is ~18 mg/dL at BG 150, against a CGM error SD of **14.56**. The bias
+     decorrelates over hours (rho 0.31 at 60 min), so only two or more sticks inside that window constrain the level.
+     Eight of eleven donors have 2–4 sticks in four months, none paired. Even bddp07's pairs give SE 18/sqrt(2) = 12.7,
+     barely under the 14.56 they would correct, on one donor for 16 days.
+   - All `subType='manual'`, so nothing is calibration-linked — the independence gate passes (factory-calibrated
+     sensors), but there is almost nothing to be independent with. Had they been calibration-linked the CGM would have
+     been FORCED to agree at those instants, making the error zero by construction and the sticks informationless.
+   - **Caveat**: this is the Tidepool record, so sticks on a non-uploading meter are invisible; 79 is a floor on what
+     was TAKEN and an exact count of what is AVAILABLE. Screened on the eleven validated donors, not the 56-donor
+     trait cohort.
+
+   **Consequences for the direction, to state with any result.** (1) The latent-BG POINT estimate is capped near the
+   CGM itself; the deliverable is the uncertainty BAND, which is what "a probabilistic sense" asked for. (2) The
+   reason to want fingersticks was to validate a true-BG estimate on REAL donors, since twins give truth free — that
+   route does not exist in this data, so such an estimator can be validated on twins and only sanity-checked in the
+   field. Decide how much weight its field output may carry BEFORE building it, not after.
