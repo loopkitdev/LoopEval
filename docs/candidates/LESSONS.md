@@ -197,3 +197,28 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     *measurement*, and you can ask what it would have taken to be non-empty. A command that fails produces an empty
     result **and no measurement at all**, while looking identical downstream. The first is evidence; the second is
     the absence of evidence wearing its clothes.
+
+12. **A "strip the flags to get the baseline" arm can strip the flag that makes it a simulation at all (2026-12-19).**
+    Building an identity gate for a new pin, I made the control arm by removing every `--candidate-*` option from a
+    full command, reasoning that what remained was current Loop. What remained was also missing
+    `--candidate-counterfactual`, so both arms **replayed the field's own glucose** and were bitwise equal no matter
+    what either pin computed. The gate reported `8 arm pairs, 0 differing samples, max |dBG| 0.000e+00` — the most
+    convincing-looking output of the night, and worth nothing.
+
+    The positive control is what exposed it, and only because it was aimed at the *comparison* rather than at the
+    arms: the same donor and pin at insulin needs ×1.00 against ×1.15 also returned **0 differing samples out of
+    6,631**. A closed-loop run cannot be indifferent to 15 % more insulin, so the zero could not be about the pins.
+
+    Two things to carry:
+
+    - **The one-line check:** `grep -c -- "--candidate-counterfactual" jobs/<file>.tsv` must equal the row count. A
+      prefix match over `--candidate-*` catches options that select the *mode*, not just the mechanism —
+      `--candidate-counterfactual` and the entry-regime flag both live under that prefix.
+    - **The better design, which needed no stripping:** for a pin comparison, change *only the pin* and leave the
+      command alone. I reached for a hand-built baseline when the comparison I actually wanted was the same command
+      twice. A constructed control arm is a second thing that can be wrong; the unmodified command is not.
+
+    This is `AGENTS.md` rule 3 with the sting that the rule's own phrasing hides: I did put an answer I could name
+    into the input, and it came back — the input was a *flag*, and the flag was being ignored for a reason upstream of
+    the thing under test. "Could the method have returned something else" has to be asked about the comparison, not
+    only about the arms.
