@@ -6754,3 +6754,112 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the controller. The question "what is this a curve of" is one message and belongs before the first
     calculation, not after the first disagreement. The failure is not the units error or the withdrawn
     corroboration - both are downstream of it.
+
+329. **The exclusion asymmetry with eda closes arithmetically as band width, the per-person sampling-noise
+    mechanism appeared in three different costumes in one day, and my generator's overnight drift
+    dispersion is right in one arm and twice the field's between-person variance in the other.**
+    Scripts `773`-`778` in `runs/2026-12-10-ice-behtrend/`. Four separable results.
+
+    **(a) The post-low exclusion asymmetry was a share, not a cohort difference** (`776`, raw panel, all
+    hours, 160 donors). Per band, velocity inside a 3 h post-crossing window against outside, with the share
+    of rows inside:
+
+    | band | inside | outside | in - out | share inside |
+    |---|---|---|---|---|
+    | 70 (60-80) | +31.7 | +30.9 | **+1.3** | **0.712** |
+    | 110 | +18.9 | +3.5 | +14.2 | 0.134 |
+    | 240 | -8.6 | -20.9 | +12.2 | 0.064 |
+    | 350 | -21.3 | -32.1 | +15.2 | 0.042 |
+
+    **A roughly uniform offset times a level-dependent exposure**, not a low-end rebound: `shift = -share x
+    offset` closes on both panels at every band (mine -0.9 predicted against -0.2 measured at band 70, -1.9
+    against -2.0 at 110; eda's -5.5 against -5.6 at 70-80, residuals -0.9 to +0.1 across their range). My
+    apparent null at the 70 band was `0.712 x +1.3`. The whole difference is that my 20 mg/dL band includes
+    60-70, which is ~100% post-crossing by construction - eda's own grid shows share = 1.000 there, so that
+    sub-band has no outside rows to compare against and is silently folded into my wider band. eda had
+    measured the grid choice as worth ~0.03 **on the slope** and written "explains nothing"; the same choice
+    is worth 0.30 **in share** at the lowest band. **A construction difference can be negligible for one
+    statistic and decisive for another computed from the same bins** - so "this choice doesn't matter" needs
+    the statistic named, and does not carry to the next one computed from the same grid.
+
+    The uniform offset itself (+9 to +15 mine, +13 to +22 eda's, flat from 70 to 280 on both) **replaces the
+    cross-panel corroboration withdrawn in 317**, and is a better one for a reason worth keeping: a rebound
+    account predicts concentration at the low end, so either panel could have falsified it. Pass B had two
+    datasets and one object drifting toward the other; this has two datasets and the same object. **Before
+    calling something a replication, ask not whose data it is but whether the two sides would still be
+    measuring the same quantity if one of them were wrong.**
+
+    **(b) Reach was not the explanation and my own hypothesis was refuted by my own check** (`774`, pure
+    velocity, 160 donors). Clean mask on/off x post-low exclusion on/off: slope 70-110 of -0.626 / -0.634
+    (clean) against -0.641 / -0.685 (raw). Mask-off does not make the exclusion bite. My exclusion cuts
+    15-17% of rows against eda's 9.8% and moves the curve *less*. eda had already weighted this hypothesis up
+    on my prediction before I tested it - see (e).
+
+    **(c) One mechanism, three costumes, one day.** A per-person summary statistic carries its own sampling
+    noise into everything computed from it, and it is invisible because the output has the right type, size
+    and sign:
+    - **bias form** - median of noisy per-person band means on a right-skewed quantity sagged my shuffled
+      control's smallest-n bands to +7.6 against +13 to +15 (`770` pass E, 32 samples/band);
+    - **variance form** - a per-donor mean over 14 nights instead of ~120 inflates across-person spread
+      **1.37x** (`777`, field only, 477 donors, p10-p90 10.03 -> 13.76, median unmoved at -4.56 -> -4.81).
+      This turned additive's "overnight drift 2x too dispersed" into 1.74x once the denominator matched their
+      design, and then on their own decomposition into a 4.3-5.3x excess in *between*-person variance with
+      within-person matching the field - which moved their target from the body's overnight dynamics to their
+      person sampler, a different component with a different fix;
+    - **correlation-ceiling form** - eda's `sigma_meas` at split-half 0.283 caps any correlation it can show
+      near sqrt(0.28) = 0.53, so a small partial there cannot be read as a null.
+
+    **The check is one line and always the same: recompute at a second exposure.** I supplied additive the
+    whole-record field figure without saying what it was a mean over, on the day I spent four messages
+    establishing that a handed-over number needs its construction attached - the units failure in its third
+    costume, after convention and provenance. **State the exposure of any per-person statistic you hand over,
+    and never read a spread ratio whose two sides were computed at different exposures.**
+
+    **(d) The variance split overturned my own headline, and localized a real defect the total had hidden**
+    (`778`, one-way components on 11,478 person-nights, 244 donors, field on the same nights):
+
+    | arm | V_between | V_within | vs field |
+    |---|---|---|---|
+    | field | 17.8 | 122.6 | - |
+    | bgG (model's own background) | 16.6 | 115.0 | **0.94x / 0.94x** |
+    | bgC (field's background substituted) | 35.1 | 143.1 | **1.98x / 1.17x** |
+
+    I had reported the two arms as *bracketing* the field at IQR 0.77 and 1.30 (`775`). Reconstructing the
+    per-window spread from the components, `V_b + V_w/n` at n = 10, predicts 1.28x for bgC (measured 1.30 IQR
+    / 1.33 p10-p90, agrees) and **0.97x for bgG, where I had measured an IQR of 0.77** - the p10-p90 of 0.90
+    was in the same table. **An IQR ratio and a variance ratio are not the same statistic on a skewed
+    quantity**, and the bracket was an artifact of reading the shape-sensitive one as the headline. What the
+    split shows instead: bgG matches the field on both components, and feeding the plant the *field's own*
+    background nearly doubles between-person variance while within-person barely moves - a person-specific
+    mismatch, the real background paired with a simulated person whose insulin and behavior did not produce
+    it. **That is a defect in the arm frontier would use, and the total spread of 1.28x concealed it.**
+    additive's solved field split (V_between 14.3-17.6 from two record lengths) cross-checks against the
+    direct 17.8 by a route that could have disagreed; their V_within of 137-169 against 122.6 does not, so
+    the split is corroborated on the component their conclusion rests on and not on the other.
+
+    **(e) The same silent-match failure three times in one afternoon, twice in scripts I wrote that
+    afternoon.** `775` crashed because `lg.t1` is timezone-aware, so `.to_numpy()` returns object dtype and
+    the timedelta division raises - and a per-donor `except Exception: pass` turned a type error into "no
+    rows", surfacing as an `AttributeError` on an empty frame. `773` then failed identically because the
+    labeller emits `onset`/`end`, **not `run_starts`/`run_ends` - the exact column error LESSONS 317 records
+    from the first geslope run, repeated by me days after writing the entry about it.** eda hit the same
+    shape the same day (159 swallowed `ModuleNotFoundError`s surfacing as a downstream `KeyError`). **The
+    loop was written to be robust to a few bad donors and was therefore robust to every donor being bad.**
+    The structure is right - a handful of malformed exports should not kill a 478-donor sweep - so the fix is
+    to make the swallow visible, three lines: tally exceptions by type, print the tally, assert the result is
+    non-empty before writing. It paid for itself within the hour: `777` then failed and printed
+    `DateParseError: 477` in one line, where the same class of bug an hour earlier had cost a separate
+    debugging run. **A bare per-item except in a cohort loop is a pattern to instrument, not a mistake to
+    avoid.** The tell was also already on screen in `775` and I did not read it - it printed its log count and
+    then nothing per-donor, so **the missing progress output was the error message**.
+
+    **(f) What the day cost and what it bought.** Four published claims withdrawn - the 6.7x plant
+    correction, two of 317's three corroborations, the 1.7-1.9x window effect (-> 1.46x), and the
+    bracket in (d). Only the last was catchable before publishing, from a number already in my own table.
+    Against that: the exclusion disagreement is closed, the high side is established as unmeasured on both
+    panels, additive's target moved off the wrong component, and one arm of my generator now has a
+    two-component pass on overnight drift. **The pattern across all four withdrawals is adopting a
+    hypothesis on a prediction** - mine or a teammate's - **and eda's framing of why the cross-role case is
+    worse is the sharpest thing either of us wrote: a hypothesis arriving from another role comes with their
+    reasoning attached and none of their doubt, so it reads as more established than the same idea would
+    from oneself.** What saved it both times was the originator testing their own rather than defending it.
