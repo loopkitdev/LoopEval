@@ -329,7 +329,29 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     reads as home in Vancouver and as travelling in Los Angeles — the same number, two verdicts,
     decided by a database rather than by the data.
 
-17. **Count a flag per ARM, not per run: "does this run contain it" is not "does this comparison
+17. **WITHDRAWN AT THE ROOT — read this first. A flag can BE the mechanism, and three levels of
+    counting it never ask that (2026-12-19).** Everything below is a real sequence of corrections about
+    the IRC clock gate, and the premise under all of them was false. Four roles each stopped one level
+    short, in order:
+
+    1. **Presence of the flag, per run** (mine) — answers "does this run contain it".
+    2. **Presence per arm** (the correction below) — answers "does this comparison contain it on one side".
+    3. **Its hours, and the comparator each verdict names** (review's, then mine) — answers "is it the
+       same input on both sides".
+    4. **How the arms were BUILT** (project's) — the only level that settles it. `iN8z`, `qZ240`, `tR20`,
+       `oN7` and `iO50` pass the gate and **no `--candidate-integral-rc` flag at all**; `iNA` passes the
+       IRC flag and no gate. **No arm passes both.** The gate flags *are* how C58's declared "integral RC
+       from 0 to 8 am" was delivered — the entry says so in its own words. So the input differed because
+       **it was the thing under test**, three entries were marked and unmarked, and a +0.327 measurement
+       was produced to net off a confound that would have subtracted the mechanism from itself.
+
+    **Rule 9 is about an input differing *incidentally*. Before applying it, ask whether the differing
+    input is the candidate's mechanism** — which is answered by reading how the arm was constructed, not
+    by counting the flag at any granularity. Rule 5 already says it: *to find out what code does, read its
+    output, not the code that reads it.* Counting finer is not the same as asking a different question,
+    and **each finer count felt like the correction that settles it.**
+
+18. **Count a flag per ARM, not per run: "does this run contain it" is not "does this comparison
     contain it on one side" (2026-12-19).** E92 audited `--candidate-irc-gate` by grepping each
     candidate's run directory and reporting presence, then concluded the gate was *shared between arms*
     so rule 9 carried the deltas. One `awk` splitting the same files by arm reverses both halves:
@@ -402,7 +424,7 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     fact that lets a known defect be filed as harmless is the piece most worth re-deriving, because it
     is where the looking stops.
 
-18. **The phrase that describes the data's breadth is the phrase that stops the looking (2026-12-19,
+19. **The phrase that describes the data's breadth is the phrase that stops the looking (2026-12-19,
     with loopeval-review and loopeval-adaptive).** Three failures in one day had the same sentence at
     their centre, and in each case the sentence was true:
 
@@ -428,7 +450,7 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     writing or reading one, ask what *unit* the breadth is counted in and what unit the claim needs:
     rows against arms, presence against effect, coverage against correctness.
 
-19. **Measure a confound in the units of the verdict before deciding what it costs (2026-12-19).** E92
+20. **Measure a confound in the units of the verdict before deciding what it costs (2026-12-19).** E92
     measured the IRC gate at **47.9 mg/dL** of trace divergence and both review and I then reasoned about
     which way it biased four verdicts — in TIR. Twenty-four replays settled what four days of argument
     could not: the gate is **+0.614 TIR in the mean, +2.168 worst, 8 of 8 donors, at +0.034 t<70**, so it
