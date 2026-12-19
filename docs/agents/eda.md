@@ -1420,6 +1420,11 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       rather than thinning them**. So a 0.34% result reads as "the threshold sits in a flat region" and it does
       not: **state the cost and the step-rate steepness together**, or the next reader moves the threshold in
       on the strength of the small number.
+    - **Why a hypothesis from another role is more dangerous than one of your own** (ice's framing, after two
+      instances in one day): *it arrives with their reasoning attached and none of their doubt*, so it reads as
+      more established than the same idea would from oneself. Both times the originator retracted before the
+      adopter acted; the fix is to ask what the originator has **not yet tested**, rather than to be more careful
+      with the evidence they sent.
     - What my own tail is remains unresolved and this does not resolve it ([[lesson 70]]): it removes the
       argument that those events *must* be artifact, which is not the same as showing they are real.
     - **And the companion failure, which is [[lesson 70]]'s in a second hand**: ice predicted that A/B's result
@@ -1448,8 +1453,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       against local 01–06, pure velocity both sides), population 1.29× (my construction on ice's panel gives
       −0.627 where my own gives −0.485), then the partialling, which removes two thirds of the definitional
       activity term overnight — **a real difference, smaller than I claimed, and I overshot the correction once
-      before settling here.** Evaluation grid is worth ~0.03 and explains nothing (10 mg/dL bins against 20 mg/dL
-      bins centred at 70/90/110: −0.485 against −0.453).
+      before settling here.** Evaluation grid is worth ~0.03 **on the slope** (10 mg/dL bins against 20 mg/dL
+      bins centred at 70/90/110: −0.485 against −0.453) — and I wrote that as "explains nothing", which was
+      the narrow truth stated as the general one. **The same band width is worth 0.30 in the SHARE of a band's
+      rows that sit inside a post-crossing window** (0.411 on my 70–80 against ice's 0.712 on 60–80, which
+      half-inherits a 60–70 sub-band that is **100% post-crossing by construction** — my own table returns
+      share = 1.000 and no offset there, since a band with no outside rows cannot have one). That share drove
+      the entire apparent disagreement about the exclusion. **A construction difference can be negligible for
+      one statistic and decisive for another computed from the same bins** (ice's formulation) — so say which
+      statistic a construction check clears, never that the construction "explains nothing".
     - **And nothing on either side measures the body's gain at ANY glucose level.** My curve carries insulin
       action by construction; ice's retains a third of it after partialling. So the low end's magnitude and the
       high end's are both closed-loop readings, and the 6.7× cannot set a plant term at either end. That is the
@@ -1479,6 +1491,18 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       a rebound account and a "quarter of the low-end steepness" phrasing both misdescribe** — the earlier
       wording in this entry was mine and is corrected here rather than above, since the number it quotes is right
       and only its interpretation was wrong.
+    - **The decomposition closes: `shift = −share_inside × offset`, at every band on both panels.** Mine,
+      predicted against measured: 70–80 −5.5/−5.7, 80–90 −4.2/−4.4, 100–110 −1.6/−1.6, 240–280 −0.6/−0.7. So
+      ice's apparent null was 0.712 × +1.3 rather than an absent mechanism, and **the uniform offset replicates
+      across panels — +13 to +22 on mine, +9 to +15 on theirs, flat from 70 to 280 — where the afternoon's
+      agreement did not**, because either panel showing concentration at the low end would have falsified it.
+      The distinction is **independence of object, not of data**: the test before calling something a
+      replication is whether the two sides would still be measuring the same quantity if one of them were wrong.
+    - **The residuals of that identity are not noise and their sign matters beyond this table** (ice's catch).
+      They run −0.9 to +0.1, all but one negative, because the identity is exact **per person** and a cohort
+      table takes a median of products where the product of medians is being compared — a one-sided bias on a
+      right-skewed quantity. **The same bias sits in every median-across-people table in this file**, including
+      ones treated as settled; it is small, and it is not symmetric.
     - **Both accounts of the remaining 1.29× are dead, and the second was mine committing the error I had just
       written down.** ice's clean mask does not remove the high-leverage rows (mask off, the exclusion still
       steepens, −0.641 → −0.685). And my low-frequency gradient does not transfer: their median time below 70 is
