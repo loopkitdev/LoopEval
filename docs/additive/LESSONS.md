@@ -11623,3 +11623,42 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    reason to want fingersticks was to validate a true-BG estimate on REAL donors, since twins give truth free — that
    route does not exist in this data, so such an estimator can be validated on twins and only sanity-checked in the
    field. Decide how much weight its field output may carry BEFORE building it, not after.
+
+845. **The "~20% too smooth" limit is measured on the REPORTED trace, and the sensor carries half of it: the BODY is
+   ~30% too smooth, not ~17%.** Found 2026-12-19 by answering a provenance question from project on eda's behalf (eda
+   had just withdrawn `style.restoring_force` as unsuitable for physiological use, because it is
+   `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel with no post-low exclusion, no time-of-day filter and no insulin
+   term — it describes the CLOSED-LOOP system's restoring behavior, not the body's).
+
+   Measured directly on 448 people — true BG sampled at the sensor's own instants, same increments, same segments:
+
+   | 5-min increment SD (mg/dL) | median | p10 | p90 |
+   |---|---|---|---|
+   | twins, reported (what scoring sees) | 6.415 | 4.883 | 8.299 |
+   | twins, **TRUE** (the body itself) | **4.468** | 2.718 | 7.336 |
+   | **sensor share of reported increment VARIANCE** | **49.7%** | 18.5% | 72.1% |
+
+   - Against the field G7 reported 7.684: twins reported / field = **0.835** (the published figure). If the field's
+     sensor contributes the same variance its BODY is 6.43, so twins true / field body = **0.695**.
+   - **The sensor is identical on both sides by construction, so comparing REPORTED traces hides half the quantity and
+     flatters the body.** For anything judged on "the shape of glucose", the comparison a body model owes is
+     **true against body**, not reported against reported.
+   - **Load-bearing assumption, named because it is the weak step**: "the field's sensor matches ours" is NOT
+     independent — it is what D3d's own fit assumed (`sensor_eda.py` fits the noise-level wander to the donors' 5-min
+     steps, an observed-under-treatment quantity). More real sensor contribution shrinks the gap, less grows it. So
+     this is a better-POSED limit, not a settled one, and it cannot be settled without field truth — which L 844 shows
+     does not exist (79 fingersticks across eleven donors in four months). Asked eda for an independent bound; the
+     obvious lever is a duplicate-sensor wearer (`p03` wears two from 2026-06-03).
+   - **Provenance audit, for the record.** No body or plant parameter is fitted to a distribution-study curve. The one
+     component where it would have bitten is the restoring-force family A1d/A1e, which came from ICE's learned bands,
+     not eda's curve, and is off and closed on measurement (L 638-642, 649) — the same trap, declined on evidence
+     rather than provenance, and eda's argument is a second independent reason the family was the wrong instrument.
+     The one real instance is **D3d, plant-side**, mitigated by being held inside independent sensor-accuracy evidence
+     (`sensor_fit.score`) and by re-sensing saved TRUE glucose so body-for-sensor cannot be traded within one arm —
+     though it can sequentially. Everything else taken from eda is not a physiological rate: reporting conventions
+     (D7), Libre stream smoothing (D4), site-change timing (F8), the profile-age caveat (G3), and the basal share of
+     TDD (G4) — which already corrects for the controller by centring below the scheduled share.
+   - **The general rule: a quantity observed under treatment, used as a body parameter, bakes the controller into the
+     body, which then gets the controller applied a second time when the body runs closed loop.** The double count
+     runs toward a more self-correcting body — i.e. toward exactly the too-stable twin this thread has chased from the
+     other side.
