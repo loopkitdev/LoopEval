@@ -776,7 +776,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     inside a single arm label, which no per-entry count could show". There is no such mixing: `qZ240` is gated
     on 56 of 56 and `pure` and `qB240` on none. **A grouping that silently groups by the wrong thing returns a
     table of the right shape**, which is rule 1 in the shape of a string split. Print the whole label beside
-    the count before splitting it, and read one row of the output against the run's own job list.
+    the count before splitting it, and read one row of the output against the run's own job list. **The
+    artifact's value equalled the shape of the finding being looked for** (algo, 2026-12-19): a silent regroup
+    over three settings yields exactly one third gated, and one third reads as "mixed", which was the
+    conclusion drawn. A regroup does not fail loudly or quietly — it returns a plausible fraction, and the
+    fraction a wrong grouping returns is set by the number of levels it collapsed, so it can land on the
+    answer the reader already suspects.
   - **The correction can make the same move as the error.** The first per-arm audit established the gate's
     *presence* per arm and stopped; it did not pull the gate's **hours**, or ask which arm each verdict's own
     text names as its comparator. Four entries turned out to be gate-on against gate-on at identical hours and
