@@ -300,3 +300,25 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     something, where the subtraction silently removed nothing or the wrong thing. The general form:
     **when you build an arm by removing flags, assert on what came off, and diff the result against the
     arm it is supposed to differ from.** Not against your description of it.
+
+16. **`utcOffsetTimeline` is a change log, so "the offset on day D" is the last entry at or before D
+    (2026-12-19).** Checking whether nine donors' stored time zone matched their recorded offset took
+    four attempts, and the first three each returned a clean-looking table:
+
+    - **Evaluating the zone at a timeline entry's `start`** compares a UTC-day boundary against a
+      local-day offset, so ordinary DST reads as travel. It called 7 of 9 donors movers.
+    - **Recorded offsets from the whole record against the zone's offsets over the scoring window** is
+      two populations (rule 1): a donor home all window but abroad months earlier reads as a mover.
+    - **Filtering the timeline to entries inside the window returned "0 of 9 agree"** — the filter drops
+      the entry that was *in force*, because an entry exists only where the offset changes. A method
+      that had excluded its own answer (rule 3). It printed `n_entries 0` beside it, which is the only
+      reason it was caught; without that column it is a finding.
+
+    The correct form is `starts.searchsorted(days, side="right") - 1`, and the check that would have
+    caught all three in one line is **print the number of entries each donor's answer rests on**: 0 is
+    not a small sample, it is no sample. The right answer was 6 of 9 agreeing on every covered day.
+
+    One dependence to state rather than bury: "the zone never produces this offset" is only as good as
+    the local tz database. This machine has `America/Vancouver` on permanent −420, so a recorded −420
+    reads as home in Vancouver and as travelling in Los Angeles — the same number, two verdicts,
+    decided by a database rather than by the data.
