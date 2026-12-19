@@ -12241,3 +12241,54 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
      right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
      **Carry both: the robust component for the claim, a sensitive one for the check.**
+
+862. **Swap the input before you audit the implementation.** Two numbers from two codebases (our field V_within 209.82
+   against ice's 143) sent us both hunting for the code difference — four runs each, filter by filter — when running
+   ONE codebase on BOTH inputs settled it in one: their pipeline on our pool returned 17.02 / 168.13 against our
+   16.83 / 169.12, so the pipelines were never different and the whole residual was the donor pool.
+
+   - **Why it occurred to neither of us**: a disagreement between two implementations *reads* as an implementation
+     problem, and the input is the thing you are least likely to suspect because each side chose theirs deliberately.
+     The cheap discriminator is almost always the input, because it is one argument and no reasoning.
+   - **The pool was then a finding, not a nuisance**, because the decomposition said which part differed: the sampling
+     term was IDENTICAL across pools (78.31 against 78.22, per-reading SD 67.06 against 66.82), which is what licenses
+     calling 89.81 against 64.84 a genuine difference in night-to-night variation. **A difference in a noisy statistic
+     means something only when you can show the noise term is matched** — show it, do not argue it.
+   - **Honest version of a check that paid for itself**, ice's own correction to our reading of it: they recomputed a
+     one-donor sampling share (SD ~82, 78%) as a pool figure (66.82, 55%) and it changed their between/within picture
+     from 0.11 to 0.23 — but they ran it because the NEXT experiment needed a per-pool sampling term, not out of
+     suspicion. **"I caught it by being careful" is a worse lesson than "the number I needed next happened to be the
+     correct version of the one I had already sent."** Prefer the second account where it is the true one: it says to
+     arrange for the correct version to be on the path, which is reproducible, where carefulness is not.
+   - **Four things have each silently moved a number of ours today** — channel (truth against CGM, L 860), exposure
+     (14 nights against ~140, L 852), filter (cadence gate, per-night minimum, L 861) and pool (here). Name all four
+     beside any cross-role ratio; three of them left the number looking entirely reportable.
+
+863. **The EGP card's one remaining supporting observation was a MISALIGNED JOIN, and with the columns paired
+   correctly the relationship it claimed inverts.** TIDEPOOL-351 recorded: "the four `state_log` people line up:
+   share of minutes below `ib` **5% / 10% / 33% / 37%** against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014 — the
+   one almost never below `ib` is correctly suppressed *below* basal." Re-measured on the same four `truth.pkl`:
+
+   | person | share below `ib` | card's share | EGP/`egp_b` | card's ratio |
+   |---|---|---|---|---|
+   | v01000 | **33.1%** | 5% | **0.904** | 0.903 |
+   | v01001 | **36.9%** | 10% | **0.780** | 1.504 |
+   | v01002 | **10.3%** | 33% | **0.717** | 1.376 |
+   | v01003 | **5.1%** | 37% | **0.853** | 2.014 |
+
+   - **The share column is the same four numbers in REVERSE order** — i.e. sorted ascending while the ratio column
+     stayed in person order. Only person 1 agrees on the ratio, and its implied `egp_b` reproduces exactly (2.832
+     against 2.829) while the other three imply 1.11–1.31 against actual 2.18–2.64.
+   - **Correctly paired there is no relationship**: the two highest shares give ratios 0.904 and 0.780, the two
+     lowest give 0.717 and 0.853. **More time below `ib` does not produce higher EGP here**, which is the opposite of
+     the "it may not be a defect at all, it is by design" reassurance the card rested on.
+   - **And every ratio is BELOW 1 on this arm** (0.72–0.90), so EGP sits below its own basal on average — against the
+     card's headline that EGP averages 1.346× basal and exceeds it 79% of the time. **The 1.346× came from a
+     different, 112-person measurement and is not reproduced here; the card conflated two arms.**
+   - **This is the silent-join failure AGENTS.md names, in its most seductive form: the artifact was a clean monotone
+     relationship.** A reversed column does not look like an error, it looks like a result — and this one supplied
+     the mechanism that let the card stop treating the EGP excess as a defect. **Print the join key beside both
+     columns, and never sort one side of a comparison for presentation.**
+   - **Status of TIDEPOOL-351 after this**: no standing observation and no diagnosis. Four candidate causes were
+     eliminated by measurement and the fifth — "designed below-basal rise" — was eliminated as an artifact. The
+     1.346× itself needs re-measuring at cohort size before anything is built on it.

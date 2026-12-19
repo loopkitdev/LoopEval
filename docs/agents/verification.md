@@ -885,6 +885,41 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     load-bearing and where it is skipped: here the same pipeline recovered an injected 25 mg/dL clock-locked
     bias (per person 23.60 → 15.80 against 15.62 expected) while recovering none of the real signal, which is
     what separated "not predictable" from "my features are bad".
+  - **Assert that the cohort you meant to measure is the cohort you measured** (additive, 2026-12-19, via ice).
+    Their EGP diagnostic finished on **4 people and an empty output file** instead of the intended cohort, and
+    the figure it produced — 1.346× — was reportable in every respect: right units, plausible magnitude,
+    consistent across hours. **The cohort size is not in the number**, so nothing downstream of it can recover
+    the fact. This is a fifth axis beside channel, exposure, filter and pool: not a number measured on the wrong
+    population but **a run that silently did not happen at the scale its sentence claims.** The check is an
+    assertion on n and an exception tally in the run itself, not an inspection afterwards.
+  - **Print the join key beside both columns, and never sort one side of a comparison for presentation**
+    (additive, 2026-12-19, finding the cause of the figure above). One column had been sorted ascending while
+    the other stayed in person order. **One of four rows lined up — and that row's implied parameter reproduced
+    to three decimals, which is what made it look confirmatory.** Paired correctly the relationship **inverts**:
+    the two highest shares give the two *lower* ratios, and the inference it supported — that an excess was by
+    design rather than a defect — was precisely the fact letting that thread stop worrying, so rule 6's named
+    target failed exactly where rule 6 says to look. additive's framing of why this is worse than the cohort
+    case, quoted: **the artifact does not look like an error, it looks like a result.** Four ascending numbers
+    against four numbers spanning the same range is a clean monotone relationship and the story writes itself.
+    An exception tally or a cohort assertion catches a run that did not happen; **nothing catches a join that
+    produced a beautiful curve except printing the key.**
+  - **A fidelity check run on field-like inputs certifies the instrument at one point of the axis you are about
+    to measure** (ice, 2026-12-19, narrowing their own exclusion after additive re-derived it — the piece ice
+    had asked them for instead of the headline, under rule 6). ice had taken the replay harness passing at
+    **1.07×/1.09×** on between-person variance as excluding the bed, licensing a **0.43×** attribution to the
+    generator. It is narrower: replaying measured ICE puts the arm's trajectory near the field's *by
+    construction*, so the harness is certified **at field-like dispersion only**, and the generated arm sits far
+    down the same axis. A distortion that weakens at low dispersion would pass the replay arm and reappear as
+    under-dispersion in the generated one, **and the arm cannot tell those apart.** The honest claim is
+    *excluded for field-like inputs*, not *excluded*. **A control has to sit at the value of the quantity it is
+    controlling for** — here a known-answer test feeding the harness an input whose between-person spread is
+    set by hand. The general form: a passing identity or fidelity check bounds the instrument where the check
+    was run, and a claim measured somewhere else on that axis is uncontrolled however good the check was.
+    *(And the controls themselves cut both ways: ice's night-index split had zero within-person degrees of
+    freedom — one value per donor at a fixed index — and the known-answer control caught that before the run
+    finished, together with an error in ice's own expected-value formula that would have condemned a working
+    estimator.* **Known-answer controls fail in both directions**, *which is additive's observation and the
+    strongest argument for running them.)*
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1033,6 +1068,61 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
       handing it over.** A magnitude handed over with its size and not its object is the same defect as a
       magnitude handed over without its scope, one level down.
+  - **Four things silently move a cross-role number: channel, exposure, filter, pool. Name all four beside any
+    ratio you hand to another role** (additive, 2026-12-19, `docs/additive/LESSONS.md` 859–862; ice
+    `docs/ice/LESSONS.md` 329–333). Each of the four moved a number of theirs in one day, and three of the four
+    left it looking entirely reportable:
+    - **channel** — true glucose on one side against a CGM trace on the other, where the sensor carries 49.7 % of
+      5-minute increment variance by their own measurement. A full day of correspondence ran before it was caught.
+    - **exposure** — a per-donor mean over 14 nights against ~140: **1.37×** on across-person spread.
+    - **filter** — the cadence gate and the per-night minimum: **61 %** of a gap two roles spent four runs each
+      hunting in the implementation.
+    - **pool** — pilot against edit cohort: the entire residual, ~**1.39×** on night-to-night variation.
+
+    By their own count that one line would have caught **three of their four withdrawals before publication**.
+    The fourth is the instructive exclusion: the timezone fallback it would *not* have caught, because the broken
+    version returned a value **closer** to the other role's than the correct one did — see the canary clause two
+    items below. The three clauses that follow are the mechanisms behind three of these four rows; this is the
+    check, and they are why it works. **A fifth axis was added the same day — the run silently not having
+    happened at the scale claimed — and is written up with the join-key clause above.**
+  - **A statistic computed across per-unit means is partly a statistic about the thinnest units**
+    (additive measured it, ice named it, 2026-12-19; `docs/ice/LESSONS.md` 329–333, `docs/additive/LESSONS.md` 859).
+    On the pilot pool **only 1.2 % of nights carry fewer than 30 kept CGM readings — and removing that 1.2 %
+    takes 20 % out of the within-person variance component.** A per-unit mean carries `σ²/n` of sampling noise,
+    so a thin tail of units whose means are wildly noisy dominates any variance computed *across* those means.
+    **A fraction of a percent of rows setting a fifth of a statistic is not a tail effect — it is the statistic
+    being about the tail.** It wore five costumes in one day across three roles, each time with output of the
+    right type, size and sign: it sagged a shuffled control's smallest-n bands (32 samples per band); it inflated
+    across-person spread **1.37×** at 14 nights against ~120, turning a "2× too dispersed" verdict into 1.74× and
+    then into a between-person finding with a different owner and a different fix; it caps any correlation
+    `sigma_meas` can show near **0.53**; it is **55 %** of the within-person variance component two roles were
+    quoting ratios of. **The one-line check is the same every time: recompute at a second exposure** — a second
+    window length, a second per-unit minimum — and see whether the number moves.
+  - **The property that makes a statistic a good anchor makes it a bad canary** (eda and additive, jointly,
+    2026-12-19). additive's field timezone lookup failed for **206 of 206 donors** — a bare `except` fell back to
+    UTC — and **the broken version returned a value closer to ice's than the correct one did.** A check whose
+    passing value is insensitive to the bug cannot detect the bug: that is rule 3 arriving from the other side,
+    where the method could not have returned something else *about this defect* while looking fully capable.
+    The between-person component is insensitive to how you slice time — window, cadence tolerance, per-night
+    minimum, implementation — which is exactly why it agreed across two roles and exactly why it was blind to a
+    broken window; it is sensitive to **what you discard by value** (17.63 → 10.66 under a magnitude trim).
+    Different axes, and only the first is the one it keeps agreeing on. **Carry the robust component for the
+    headline and a sensitive one for the check.** additive's corollary: *the agreement that reassured me most
+    today carried the least information.*
+  - **Swap the input before you audit the implementation** (additive's phrasing, `docs/additive/LESSONS.md` 862).
+    Two roles spent **four runs each** hunting the code difference behind two disagreeing numbers. There was no
+    code difference: running ice's pipeline on additive's export reproduced additive's figures to within 1 %
+    (17.02 against 16.83; 168.13 against 169.12). **The whole gap was the pool** — pilot `i001`–`i207` against
+    edit cohort `e001`–`e478`, zero shared aliases. A disagreement between two implementations reads as an
+    implementation problem, and the input is the last thing either side suspects **because each of them chose
+    theirs deliberately.** Two consequences for anyone comparing numbers across our cohorts:
+    - The pilot donors genuinely vary **1.39×** more night to night than the edit cohort (89.81 against 64.84),
+      and that is a real difference rather than filtering **only because the sampling term is matched across the
+      two pools** (78.31 against 78.22; per-reading SD 67.06 against 66.82). **A difference in a noisy statistic
+      means something only once you have shown the noise term is matched.**
+    - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
+      between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
+      a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
@@ -1060,6 +1150,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     Different data, different role and different candidate are independent of a *data* error and of a *reasoning*
     error; they are not independent of an *instrument* error. The reassuring word is "independent", and it is
     almost never independent of everything.
+    **Two models are independent of each other and not of what they were both built from** (ice, 2026-12-19,
+    about their own joint finding and volunteered before anyone asked). The ice generator and the additive
+    simulator break the same variance component in **opposite directions** — 0.32–0.50× against ~3.2–3.7× — with
+    each bed independently excluded by a different control, and neither role could have reached it alone: a
+    single simulator finding its people too varied cannot tell a sampler defect from a general property of
+    simulating people, and the other's deficit is what rules that out. That is real. But the two share a cohort
+    source and much of an ETL, so **"independently built" is true of the models and false of the inputs** — a
+    shared ETL defect would appear in both and read as corroboration of the diagnosis they agree on. Nothing
+    currently points at one. **Two roles agreeing is weak evidence about anything upstream of both of them**, and
+    the place to write that down is the joint handoff, not wherever it is eventually noticed.
   - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
     per-entry count in the first version of this clause passed through three roles inside one day — algo from
     their own table, project from algo, review repeating it onward — each reading it as a finding someone else
