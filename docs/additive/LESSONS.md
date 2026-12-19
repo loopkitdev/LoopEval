@@ -12170,3 +12170,51 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      `donors with no offset: 206` beside a plausible table. **A check whose passing value is insensitive to the bug
      cannot detect the bug; print the denominator of every lookup, every time** (AGENTS.md method, and the exact
      silent-match failure it warns about).
+
+860. **The between-person excess is ~3.3x, not 4.3x: the published figure compared the twins' TRUE glucose against the
+   field's CGM.** Corrected 2026-12-19 by rerunning the twins on their own reported CGM under the identical cadence
+   gate and trims used on the field.
+
+   | twins, reported CGM | V_between | V_within | vs field, same filter |
+   |---|---|---|---|
+   | cadence gate only | 60.52 | 172.85 | **between 3.43x**, within 0.82x |
+   | + \|v\| <= 120 | 39.48 | 102.13 | **between 3.70x**, within 0.87x |
+   | + \|v\| <= 80 | 21.54 | 64.25 | **between 3.21x**, within 0.81x |
+
+   - Against ice's 780 field figure (18.90) the CGM-to-CGM ratio is **3.20x**. So the honest range is **~3.2–3.7x**,
+     and it is stable across trims, which the 4.3x never was tested for. **The twins' 76.5 was `truth.bg`; the field
+     has no truth channel, so every field number is CGM and the only like-for-like comparison is CGM-to-CGM.**
+   - **This is L 845's rule biting the very analysis that cited it.** L 845 says the sensor carries 49.7% of 5-minute
+     increment variance and that true-against-body is the comparison owed — and then this measurement put true
+     glucose on one side and a sensor trace on the other for a whole day of correspondence. **Having written the rule
+     is not having applied it; check which channel each side of a ratio is on, by name, every time.**
+   - **Direction unaffected, magnitude revised**: the twins' people still differ from each other several-fold too
+     much, which is the finding and the target. The 4.3x figure is superseded wherever it appears.
+
+861. **ice's "the cadence gate is the whole difference" does NOT reproduce on our field measurement, and tightening
+   the gate moves V_within the WRONG way — but the half of their claim that could have failed is confirmed.**
+   Varying only the cadence gate, 206 donors, 24,342–24,555 person-nights:
+
+   | gate | V_between | V_within |
+   |---|---|---|
+   | none (dt <= 12 min) | 18.09 | 389.68 |
+   | 3.6–7.2 min (L 859) | 17.63 | 209.82 |
+   | 4.5–5.5 min | 18.04 | 256.30 |
+   | 4.8–5.2 min | 18.43 | 281.25 |
+
+   - **V_between does not move: 17.63–18.43 across four gates**, which is their central claim and it holds on our data
+     independently. It moved only under a `|v|` MAGNITUDE trim (17.63 -> 10.66), which is a different filter that
+     removes real fast physiology rather than irregular intervals — our proxy for their clean mask was the wrong
+     object, and its over-removal is evidence their targeted mask is doing something better.
+   - **But no cadence gate we can apply reaches their 143**: ours bottoms out near 210 and rises in BOTH directions
+     from there. Loosening adds irregular intervals (sigma^2 up); tightening cuts kept readings per night (n down),
+     and V_within absorbs sigma^2/n, so it rises either way. **The residual within-person difference is therefore not
+     the cadence gate** — candidates are their clean mask contributing after all, the donor pool and window, or
+     `steps.v` differing from a raw consecutive difference.
+   - **So do not apply their 1.47x correction to our 0.77x.** They explicitly declined to quote the result for us on
+     borrowed-factor grounds; the run says the factor does not transfer at all. **The within-person component stays
+     unresolved on our side, and the sign question with it.**
+   - **Their canary pair is right and this is the third perturbation it survives**: V_between is insensitive to the
+     window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
+     right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
+     **Carry both: the robust component for the claim, a sensitive one for the check.**
