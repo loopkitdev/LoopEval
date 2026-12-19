@@ -524,3 +524,34 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
       every arm of a class is a property of the class, and the control is to run one arm pointing the other
       way** — which is cheap, and which neither "is it significant" nor "does it replicate" would reach.
 
+23. **"By construction" is where I stopped checking, twice in one day (2026-12-19).** Lesson 22 is one
+    instance; the second came hours later, in the correction *to* that instance. Defending E98 against
+    my own objection I wrote that a floor-clipped donor "contributes Δ ≈ 0 **by construction** and lands
+    in the lower quartile". Adaptive pointed out that the clip freezes the **dial**, not the contrast
+    with current Loop: `sc = 0.5` is a real arm and a very different one from current Loop, so the
+    clipped donor's Δ is whatever that arm does. Measured, clipped donors are the **most**-moved — median
+    |Δ| night TIR 5.335 against 3.087 — the opposite of what I asserted as necessary.
+
+    **Both failures have the same shape and it is not carelessness about facts, it is a specific false
+    belief about which facts need checking.** "By construction" is a claim that a measurement *could not
+    have come out otherwise*, which is the strongest claim available and therefore the one most worth
+    testing — and it is the only kind of claim I reliably did not test, precisely because asserting
+    necessity feels like it removes the need for evidence. In both cases the sentence was the one I'd
+    have called too obvious to check, and in both the measurement was cheap and already in hand.
+
+    **The check: every time the phrase "by construction", "necessarily", "trivially" or "must" appears
+    in something about to be published, compute the thing and look at the number.** Not to confirm it —
+    to find out whether it could have come out otherwise. In lesson 22's case the answer was yes, it was
+    genuinely definitional, and I was wrong to present it as a finding. Here the answer was no, it was
+    not definitional at all, and I was wrong to present it as necessary. **Those are opposite errors
+    reached by the same route**, which is why the rule is about the phrase and not about either
+    direction.
+
+    And a corollary worth keeping separate: **the empirical result survived both times.** The control
+    that cut E98's objection from 70 % to 76 % was *measured*, so a false explanation of why it was worth
+    running did not invalidate it — and the true explanation (clipped donors move a lot and are helped
+    only 44 % of the time against 76 %) turned out to support it better than the false one. A wrong
+    rationale for a right measurement is a real defect, because the rationale is what the next person
+    builds on, but it is not the same defect as a wrong measurement. **Say which one it is when
+    correcting.**
+
