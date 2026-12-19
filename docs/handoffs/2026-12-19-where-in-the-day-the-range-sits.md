@@ -20,6 +20,15 @@ Broad bed, stress mix, each arm at its own one setting, weighted means, current 
 | needs-rule stack | 67.37 | 76.84 | 2.06 | 88.25 | 162.7 | 0.627 | 7.772 |
 | **Loop Adaptive** | **70.67** | **80.18** | **1.88** | **90.07** | **159.4** | **0.580** | **7.144** |
 
+**What the arms are, because the second row has already been misread once.** `gr2 std` is guard +
+runway with **standard** retrospective correction — it carries no `--candidate-slow-rc` flag. Checked
+against the arm definitions rather than the ledger prose: of this bed's arms, **`nrB` (the needs-rule
+stack) is the only one carrying slow RC**; `std`, `st2`, `adp` and `pure` carry none. So **this bed
+has no plain gr2 + slow RC arm**, and no row here is Loop Adaptive against the shipped gr2 + slow RC
+baseline. The nearest available comparison is the needs-rule stack, which is a *superset* of that
+baseline (gr2 + slow RC + the per-person needs rule), so Loop Adaptive beating it implies beating gr2
++ slow RC on this bed — an inference, stated as one.
+
 Wake-up-in-range is the share of a person's local days whose glucose at 07:00 ± 30 min sits in
 70–180 — **86.1 % under current Loop, 90.1 % under Loop Adaptive, and +6.8 points in the stop
 group.** HBGI falls 1.27 with LBGI falling too, so nothing here is the high side bought with the low
