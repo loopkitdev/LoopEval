@@ -1142,6 +1142,54 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
       between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
       a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
+  - **An absent flag does not mean absent behaviour: settle which default a bed ran on by the pinned binary, not
+    by the command lines** (adaptive, 2026-12-20, as the one-line check for the clause below). Their whole bed
+    shows `grep -c -- '--low-response' jobs/commands*.tsv` = **0 of 16,275** — and every one of those replays ran
+    the mis-fitted counterfactual body anyway, because the pinned binary defaults to it and the default changed
+    on 2026-12-11. The flag's absence is what the bed looks like when the default is doing all the work.
+    `AGENTS.md` warns that a flag can silently move an input you were not changing; **this is the converse, and
+    it is the one that reads as reassurance** — a clean grep for the flag you are worried about is evidence of
+    nothing until you have the binary's default and the date it changed. Any role quoting a bed from a period
+    when a default moved can settle it the same way in one line.
+  - **A band on a forecast axis is not a band on the realized-outcome axis, however alike the two sound**
+    (simulator, 2026-12-20, correcting project and adaptive, who had both made the identification). A
+    counterfactual body's depth axis is the **projected minimum of an approach** — a forecast quantity read at a
+    crossing of 90 mg/dL. `t<70` and `t<54` are **realized glucose outcome bands**. Over 6,900 approaches the
+    projected minimum has median **46 against a realized nadir of 70**, Spearman 0.725, with the gap running
+    **+39 mg/dL at the steepest quartile against +15 at the gentlest**, and only **43 %** of approaches landing
+    on the diagonal between the two quintile cuts. So "the deep band" names two different things, and an
+    argument that moves between them is `AGENTS.md` rule 1 with both quantities in mg/dL.
+    **And the consequence that inverts the conclusion, which is why this is not a pedantic distinction:** severe
+    *outcome* time is the band **most** exposed to a mild-approach defect, not least — excess `t<54` is largely
+    what a **mild** approach becomes when nobody treats it and the episode runs past 70 and on down. *Deep
+    outcome* is not *deep approach*. Project had told two roles that a dial run turning on `t<54` was in the
+    well-fitted band and published matched figures resting on `t<70` were in the badly-fitted one; **the
+    exposure may run the other way, and the honest line until the measurement returns is that both are exposed
+    and the direction between them is not yet measured.**
+  - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
+    selection or the number means something else** (simulator, 2026-12-20,
+    `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
+    treat-probability is `Φ((level − d)/σ)`. Re-fitting it by maximum likelihood matches the field in every depth
+    bin with no engine change (day predicted 0.949/0.906/0.874/0.844/0.809 against observed
+    0.955/0.902/0.869/0.844/0.812) — **and cannot be installed**, because the fit's population is *approaches*,
+    crossings of 90 mg/dL already falling, so its support stops near 75 and the engine has no concept of an
+    approach. Installed as fitted, the body would **treat 64 % of the time at a projection of 100 mg/dL.** The
+    parameters are right for the population they were fitted on and absurd for the one that consumes them.
+    **And the sharp version, which is what makes this its own clause:** here the selection and the parameter were
+    **the same number** — `level` both gates the episode and shapes the response — so fitting one moved the
+    other, and no amount of care in either step would have shown it. Decoupling the gate from the curve is the
+    prerequisite, not the refinement. This is the pool axis in a third costume, after a pool census and after
+    classifying a candidate by its name: **ask what population a fitted constant was fitted on, and whether the
+    code that reads it is standing in that population.**
+    *(Amended the same day, after review re-derived the handoff: the bin agreement above is **in-sample**, and
+    over the fitted support the curve is effectively a straight line, so five monotone points matched by a
+    two-parameter monotone trend establish nothing about functional form. Held out by donor, the night block —
+    which the clock argument rests on — is about 19 % out on slope, and the parameters that would be installed
+    range over level 108–141 and σ 50–84 by split. **The re-fit is not to be quoted as validated.** The clause
+    is unaffected and the two defects survived review intact; but the sentence first placed here read as
+    validation because it had a column of matching digits beside it, which is what in-sample agreement always
+    looks like. **An in-sample fit reproducing its own fitting sample is the null expectation, not evidence** —
+    simulator's own correction, and mine for having placed it without asking which sample.)*
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
