@@ -170,3 +170,21 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - The finding survived re-running the whole contrast on the 32 people with an exact identity, so
      the leak did not create it — but that subset is defined by *having never edited a schedule*,
      which is a population statement, and the re-run is what licenses the claim, not the median.
+
+10. **A TIR gain quoted against a comparator sitting at a different low-side operating point is
+    mostly that operating point (2026-12-19, TIDEPOOL-339).** The schedule-optimum study's
+    level-only arm — one multiplier on insulin needs, no shape — beat people's own settings by
+    **+5.67 TIR**. Moving the comparison arm up its own insulin dial until its time below 70 equalled
+    the candidate's left **+0.31**, with only 12% of people better off. Nearly the whole headline was
+    the arm buying range with lows, which the raw contrast does not price. The shape arms, by
+    contrast, kept most of their (much smaller) gain through the same matching, which is what makes
+    the collapse a statement about the level lever and not about the method.
+    - **The check:** before quoting a TIR delta, print the two arms' time below 70 side by side. If
+      they differ, the delta is a mixture of a therapy effect and a move along the insulin dial, and
+      it has to be re-scored at a matched low-side point before it means anything.
+    - Dial curves are not always monotone. Project them isotonically (pool adjacent violators) rather
+      than dropping the non-monotone people: that filter selects on the very axis the outcome is
+      measured on. Say which side of the dial extrapolated.
+    - It reproduces across candidates and across roles — but **by the same matching method** in every
+      case, so a flaw in dial-matching would produce all of the replications. Independent
+      confirmation would need a comparator built some other way.
