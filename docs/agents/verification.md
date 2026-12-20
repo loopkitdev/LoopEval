@@ -1142,6 +1142,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
       between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
       a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
+  - **An absent flag does not mean absent behaviour: settle which default a bed ran on by the pinned binary, not
+    by the command lines** (adaptive, 2026-12-20, as the one-line check for the clause below). Their whole bed
+    shows `grep -c -- '--low-response' jobs/commands*.tsv` = **0 of 16,275** — and every one of those replays ran
+    the mis-fitted counterfactual body anyway, because the pinned binary defaults to it and the default changed
+    on 2026-12-11. The flag's absence is what the bed looks like when the default is doing all the work.
+    `AGENTS.md` warns that a flag can silently move an input you were not changing; **this is the converse, and
+    it is the one that reads as reassurance** — a clean grep for the flag you are worried about is evidence of
+    nothing until you have the binary's default and the date it changed. Any role quoting a bed from a period
+    when a default moved can settle it the same way in one line.
   - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
     selection or the number means something else** (simulator, 2026-12-20,
     `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
