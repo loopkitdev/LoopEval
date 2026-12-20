@@ -20,9 +20,17 @@ without its window agrees with a differently-built one to the wrong digit.
 
 **What this module reports and what it does not.** It reports how far apart two arms' lows sit, per
 axis, against a null in which the arms are the same within each donor. A result inside the null is
-not evidence that the arms match -- it is an absence of a detectable difference, and `detection_floor`
-is how big a difference would have had to be. That distinction is the whole reason this module exists:
-the thing it replaced was a null with unmeasured resolution read as "no difference".
+not evidence that the arms match -- it is an absence of a detectable difference. That distinction is
+the whole reason this module exists: the thing it replaced was a null with unmeasured resolution read
+as "no difference".
+
+So a verdict of `holds` is only returned when this table **could have said otherwise**, on two
+counts -- `min_attainable_p` (the smallest p the table can produce) and `detects_probe` (whether an
+injected shift of `probe_share` comes back as `fails`). Both are per call, because power is a
+property of the sample in hand and a floor measured on another bed does not transfer. An earlier
+version reported a `detection_floor` that was really the null's upper tail in observed-statistic
+units; a floor is in true-shift units, and the two differed by about a third while reading near each
+other on the one bed where both were computed.
 """
 from __future__ import annotations
 
