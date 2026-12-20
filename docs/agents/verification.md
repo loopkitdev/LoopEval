@@ -1166,6 +1166,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     well-fitted band and published matched figures resting on `t<70` were in the badly-fitted one; **the
     exposure may run the other way, and the honest line until the measurement returns is that both are exposed
     and the direction between them is not yet measured.**
+    *(Measured within the day, 2026-12-20: the inversion does **not** hold. Severe lows come disproportionately
+    from **deep** approaches — by day the deepest depth quintile contributes 35.2 % of all approaches reaching
+    below 54 against the shallowest's 9.4 %, reach rates 0.285 against 0.084 — and in the shallow band where the
+    defect lives, a missing rescue buys **time below 70 and almost no time below 54**: within the two shallowest
+    day bands, undefended against defended, the reach-below-54 difference is +0.001 and +0.012 against
+    reach-below-70 differences of +0.087 and +0.160. So `t<70` is the band the defect acts on. **The axis
+    conflation above was still a conflation** — the two quantities are not the same axis and the numbers above
+    stand — but the conclusion drawn from it happened to be right, which is the ordinary case worth naming: a
+    bad argument and a true conclusion are not the same object, and only one of them is reusable. Both caveats
+    travel with it: the within-band comparison is observational, so selection toward treating the approaches
+    people expect to go badly makes undefended look safer and the differences conservative; and the undefended
+    day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
+    and the pattern across bands is the finding.)*
   - **A mechanism measured on one population and an outcome read on another do not make one sentence**
     (simulator and adaptive, 2026-12-20, each bounding their own work with the other's table). The
     counterfactual body's defect is measured on **approaches** — crossings of 90 mg/dL already falling — while
@@ -1177,7 +1190,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     excluded nor accounted for. **Write the mechanism and the outcome as two sentences until the bridge is
     measured; a single sentence joining them is doing unearned work**, and it reads as the stronger claim
     precisely because the two halves are each true. The same table bounds adaptive's split in the same way,
-    which is why both roles quoted it against themselves rather than at each other.
+    which is why both roles quoted it against themselves rather than at each other. *(First partial bridge
+    measured the same day — within depth band, how often an undefended approach reaches below 70 and below 54 —
+    and it is what settled the exposure direction in the clause above. The bridge for the 61–65 % outside any
+    approach window remains unmeasured.)*
   - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
     selection or the number means something else** (simulator, 2026-12-20,
     `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
