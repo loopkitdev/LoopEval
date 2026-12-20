@@ -151,9 +151,12 @@ def _sampled(donors, per_arm, bands=FIVE_BANDS, seed=7):
 
     `_direct` cycles `k % len(bands)`, giving every donor exactly the same count in every band -- no
     sampling noise at all, which is not what a real table looks like and makes the probe far easier to
-    detect. Measured: with cycled five-band arms a 10 % probe certifies at n=400; with sampled ones it
-    certifies in 0 of 6 seeds at n=400 and 12 of 12 at n=800. The sampled case is the one a donor
-    produces, so it is the one the control uses.
+    detect. The sampled case is the one a donor produces, so it is the one the control uses.
+
+    **For the n=400 behaviour read `test_probe_is_demanding_not_broken`, not a number here.** An
+    earlier version of this docstring quoted "0 of 6 seeds at n=400" -- six PERMUTATION seeds on ONE
+    table, which is precisely the one-table measurement the test below disowns, sitting in the helper
+    a reader meets first (review, 2026-12-20). The quantity that varies is the LAYOUT.
     """
     rng = np.random.default_rng(seed)
     rows = []
@@ -170,10 +173,16 @@ def test_probe_is_demanding_not_broken():
 
     **Measured over LAYOUTS, not one table.** The first version asserted detection at 40 donors x 10
     approaches from a single table and passed -- on a two-band layout, which is the optimistic case.
-    Spread over five sampled bands, certification at n=400 is near a coin flip ACROSS LAYOUTS (5 of
-    10 here; review got 4 of 6, and a single unlucky layout gave 0 of 6, which is how a one-table
-    assertion gets either answer it likes). At n=800 it is 10 of 10. So n=800 is the number to quote
-    and n=400 is the number that must not be quoted as a threshold.
+    Spread over five sampled bands, certification at n=400 is near a coin flip ACROSS LAYOUTS: 5 of
+    10 here, at n=800 10 of 10. So n=800 is the number to quote and n=400 is the number that must not
+    be quoted as a threshold.
+
+    **The readings that preceded this were all the same mistake**, which is worth more than the number:
+    review measured one table at six permutation seeds and got 4 of 6; I measured one table at six
+    seeds twice and got 6 of 6, then 0 of 6. None of us was resampling the LAYOUT, which is the
+    quantity that varies -- so review's 4 of 6 was a lucky draw near the answer rather than a
+    measurement of it (their own correction, 2026-12-20), and my two were extremes of the same error.
+    A one-table measurement returns whichever answer it likes, including the right one.
 
     Without this control a probe that always returned False would look like a conservative guard --
     and an earlier version did exactly that, injecting the shift into the FIRST k rows so it landed
@@ -188,8 +197,12 @@ def test_probe_is_demanding_not_broken():
     small = [premise_check(_sampled(40, 10, seed=ts), "ref", n_perm=400, seed=0) for ts in range(10)]
     rate = sum(bool(r[r.axis == "band"].detects_probe.iloc[0]) for r in small)
     assert 2 <= rate <= 8, (
-        f"n=400 certified on {rate}/10 layouts. The documented claim is that it is UNRELIABLE there; "
-        f"0 or 10 would mean the docstring's n=800 guidance is wrong in one direction or the other.")
+        f"n=400 certified on {rate}/10 layouts. DETERMINISTIC -- the layout seeds are fixed and the "
+        f"permutation seed is 0, so this band is a tolerance for future change, NOT protection "
+        f"against sampling, and it cannot fail intermittently. (Seeded from entropy it would fail "
+        f"about 2 % of runs at a true rate near 0.5, teaching the re-run habit that hides a real "
+        f"failure.) The documented claim is that n=400 is UNRELIABLE; 0 or 10 would mean the "
+        f"docstring's n=800 guidance is wrong in one direction or the other.")
 
 
 def test_power_comes_from_approaches_per_donor():

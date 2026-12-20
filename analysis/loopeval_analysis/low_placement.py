@@ -180,11 +180,15 @@ def premise_check(table: pd.DataFrame, reference: str, n_perm: int = 2000,
 
     **Expect `cannot tell` below roughly 800 approaches per arm on a five-band table.** On identical
     arms with a 10 % probe, n = 800 certifies on every layout tried (10 of 10), while **n = 400 is
-    near a coin flip across layouts** -- 5 of 10 here, 4 of 6 in review's run, and 0 of 6 on one
-    unlucky layout, which is how a single-table measurement returns whichever answer it likes. An
-    earlier version of this docstring said 400, from one two-band table: the optimistic case, and not
-    the one a real donor produces. A role reading 400 as the threshold would take a `cannot tell`
-    there as evidence of a difference rather than of its own window.
+    near a coin flip across layouts** (5 of 10). An earlier version of this docstring said 400, from
+    one two-band table: the optimistic case, and not the one a real donor produces. A role reading 400
+    as the threshold would take a `cannot tell` there as evidence of a difference rather than of its
+    own window.
+
+    **Vary the layout, not the permutation seed.** Three readings of the n = 400 behaviour preceded
+    this one -- 4 of 6, 6 of 6, 0 of 6 -- and all three were one table at six permutation seeds, which
+    measures the permutation and not the thing. The one that landed near the answer was a lucky draw,
+    not a confirmation of it (review's own correction, 2026-12-20).
 
     Returns, per arm and axis: `observed` (max |share difference|), `worst_cell` and `signed_diff`
     there, `null_p95` and `p_value` from the permutation, `n_arm`/`n_reference`, `min_attainable_p`,
