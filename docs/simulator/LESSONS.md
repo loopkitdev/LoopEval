@@ -1519,6 +1519,23 @@ conservative-looking guard would otherwise pass without: **a probe that never re
 indistinguishable from a guard that works**, so require it to flip — here it is undetectable at 20
 donors × 10 and detectable from 40 × 10 upward.
 
+**The general form, in review's words, because mine described the difficulty and theirs names the
+mechanism: the rule supplies the explanation before the measurement does, so the number arrives
+already interpreted — and an interpretation you brought with you costs nothing to adopt, which is why
+nothing resists it.** It pairs with the harmless-cause item at reversed sign: there the explanation
+makes a discrepancy go away, here it makes one mean something, and both are free. Review's instance
+is the honest one — their first probe run matched a caution they had themselves written, they had the
+message half drafted, and they ran twelve seeds before sending rather than after I agreed. Mine, four
+times in a day, is the other case.
+
+**And the sampling instance, which cost three wrong readings before anyone measured the right
+quantity.** Whether a 10 % probe is detectable at 400 approaches was read as 4 of 6, then 6 of 6, then
+0 of 6 — all three one table at six *permutation* seeds, which measures the permutation. The quantity
+that varies is the **layout**: resampled, it is 5 of 10 at n=400 and 10 of 10 at n=800. **A one-table
+measurement returns whichever answer it likes, including the right one** — the 0 of 6 was obviously
+wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
+resampling before reading a rate as a rate.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
