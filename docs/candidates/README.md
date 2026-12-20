@@ -8216,7 +8216,8 @@ one untried branch — the clock changing what the controller **aims for** rathe
      insulin (+0.080 U/day). `tC10 − tE10`: TIR −0.082 [−0.119, −0.050] at t<70 −0.007 [−0.020, +0.007].
      Lowering glucose by the same amount costs the same lows whichever five hours are chosen, and buys range
      only where there is time above 180 to remove. With no entries `Bk` runs 131.8 mg/dL at 03:00–08:00 with a
-     night TIR of 79.6 %, against 188.9 at 12:00–17:00. **The calm hours are the hours Loop has already
+     night TIR of 79.6 %, against 188.9 at 12:00–17:00; the calm window is 20.8 % of the clock and holds 6.0 % of
+     `Bk`'s time above 180 (11.1 % of its own minutes), the daytime window 29.3 % (48.3 %). **The calm hours are the hours Loop has already
      brought into range; there is mean glucose to take there and almost no TIR.** Against the dial, `tC10` is
      −0.180 TIR [−0.305, −0.068] below B's line with no entries; `tD10` sits on it (+0.032 [−0.062, +0.140])
      — and `tD10` is the arm the body treats most harshly.

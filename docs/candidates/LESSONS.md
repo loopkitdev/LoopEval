@@ -810,8 +810,9 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
 
     The check is one row from output that already existed: **the control arm's time above 180 by the same
     hours the premise is cut on.** `Bk` with no entries runs 131.8 mg/dL at 03:00–08:00 with a night TIR of
-    79.6 %, against 188.9 mg/dL at 12:00–17:00. Passing would have looked like the calm window holding a share
-    of the time above 180 comparable to its share of the clock; it holds a small fraction of it. Any candidate
+    79.6 %, against 188.9 mg/dL at 12:00–17:00. Measured after the fact: the 03:00–08:00 window is 20.8 % of the clock
+    and holds **6.0 % of the time above 180** (11.1 % of its own minutes are above 180), where 12:00–17:00 holds
+    29.3 % (48.3 %). Passing would have looked like a share near the clock's. Any candidate
     that acts in a window owes both columns for that window — what acting there risks, and what is there to gain.
 
     Second, smaller, from the same run: **a target entered as a schedule is not a target applied at that
