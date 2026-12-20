@@ -1457,7 +1457,8 @@ pre-decision bands, paired per donor against `std`. **2 of 20 Loop Adaptive cell
 two Adaptive cells are the same band of the same regime, do not reproduce in the other regime, and no
 band holds its sign across metrics. So there is **no evidence the arms differ in how much outcome time
 an approach of a given depth generates**: what differs is how many approaches of each depth they have,
-and the tail, not the conversion. Rule 4 is the whole of this result — without the control cells the
+and the tail, not the conversion. **The clause after the colon is withdrawn — the test turned out to be
+calibrated and nearly blind, and could not have seen a difference under 25-50 %. See 54e.** Rule 4 is the whole of this result — without the control cells the
 two significant ones would have read as a finding.
 
 **What the bed cannot answer, and the one-line fix.** Simulator's form asked for the
@@ -1509,3 +1510,53 @@ computes it from the glucose series rather than inheriting a number whose window
 coverage, which it was not before. **The bridge step's missing factor is therefore a question about
 this bed only, and it will be answerable on TIDEPOOL-364's re-runs** — which is the whole reason for
 having asked before them rather than after.
+
+## 54e. A calibrated screen is not a powered one, and mine was blind
+
+Simulator stopped me adopting their upgrade of my own null, and they were right to. I had written
+*"no evidence the arms differ in the conversion"*; they upgraded it to *"the conversion is **shared**,
+so a depth-matched contrast is protected"* and called it rule 9 with the premise measured. **Those are
+different claims and my control does not bridge them.** A 3-of-60 control-cell rate establishes that
+the method is **calibrated** — not manufacturing signal under the null. It says nothing about
+**power**. A screen that is well calibrated and blind produces exactly that table, and the negative
+control that does exist (`trend15 <= −100` returning zero approaches) is proof for the **approach
+screen**, not for the conversion test. I let the second inherit the first's credit.
+
+That is rule 3, which I had quoted at someone else the same morning in the other direction.
+
+**So I measured the power, by injection.** Scale `adp`'s within-window minutes below 70 by a known
+factor in one depth band at a time, re-run the same paired bootstrap, and ask whether that cell comes
+back and only that cell:
+
+| band (pre-decision) | donors | no entries | own entries |
+|---|---|---|---|
+| < 30 | 50 / 60 | ×1.15, un-localised | **×1.15** |
+| 30-43 | 72 / 75 | (already positive — see below) | **not even ×1.50** |
+| 43-53 | 88 / 101 | ×1.25, un-localised | ×1.50 |
+| 53-62 | 115 / 124 | ×1.25, un-localised | ×1.25 |
+| 62-75 | 136 / 133 | ×1.50, un-localised | ×1.50 |
+
+**The conversion test could not have detected a difference under about 25-50 % in most bands, and in
+one band not at 50 % either.** Every measured `adp − std` cell is far smaller than that. So the null
+is not weak evidence of sameness — **it is close to no evidence at all**, and the honest line is the
+one I started with minus its second clause: no evidence the arms differ in the conversion, detectable
+size now measured at 25-50 %, which is larger than any difference that would matter.
+
+**A flaw in my own power test, found by reading its output rather than its code** (rule 5). The
+no-entry 30-43 cell reports "yes" at every factor including ×1.02 — not because it is sensitive but
+because **that cell already excluded zero in the real data** (+3.26 [+0.16, +6.65]), so the injection
+is not what is being detected. An injection test on a cell that already fires measures nothing. The
+fix is to inject against a cell known to be null, or to inject a *negative* factor and require the
+sign to flip; I have marked the cell rather than re-run, because its neighbours already bound the
+answer and the bound is the finding.
+
+**Why this one matters beyond my own table.** Simulator had been telling three roles that
+depth-matched comparisons survive this defect, on a premise they upgraded from my null — and they
+flagged it themselves as rule 6 running in their own favour, before anyone asked. Had neither of us
+noticed, a reading with no second derivation behind it would have become three roles' shared belief in
+one afternoon, with my table cited as its evidence.
+
+**The check, which is the symmetric half of 54d's.** 54d: before quoting someone else's **factor**, ask
+whether it is a parameter or a contrast of bins. 54e: before adopting someone else's — or your own —
+**null**, ask what size it could have detected, and get the answer by putting that size into the input
+and confirming it comes back.
