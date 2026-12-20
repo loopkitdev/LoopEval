@@ -20,7 +20,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np
 import pandas as pd
 
-from loopeval_analysis.low_placement import approach_table, premise_check, HOLDS, FAILS
+from loopeval_analysis.low_placement import (approach_table, premise_check,
+                                              HOLDS, FAILS, UNKNOWN)
 
 DAYS, PER_DAY, STEP = 120, 288, 5.0
 
@@ -110,8 +111,71 @@ def test_detection_floor_is_inside_the_grid():
     assert max(held) < min(failed), f"not monotone in the shift: held={held} failed={failed}"
 
 
+def _direct(donors, per_arm, arm_band, ref_band, arm_block, ref_block):
+    """Arms built straight as approach tables, bypassing `synth`.
+
+    Review's method, and the reason it matters: no generator can plant a discontinuity or a filter
+    matching everything, so a verdict here is about `premise_check` and nothing else. Both of
+    `synth`'s early bugs were invisible in the verdict.
+    """
+    rows = []
+    for d in range(donors):
+        for arm, bands, blocks in (("arm", arm_band, arm_block), ("ref", ref_band, ref_block)):
+            for k in range(per_arm):
+                rows.append(dict(donor=f"p{d}", arm=arm, depth=0.0, hour=0,
+                                 band=bands[k % len(bands)], block=blocks[k % len(blocks)]))
+    return pd.DataFrame(rows)
+
+
+def test_dead_zone_cannot_say_holds():
+    """One approach per donor per arm, in opposite bands AND opposite blocks.
+
+    The most extreme disagreement a table can express -- and with one approach each the within-donor
+    permutation is a coin flip that swaps them, so the null contains the observed value by
+    construction and `fails` is UNREACHABLE at any alpha. The first published version returned
+    `holds` here on both axes at observed 1.000, p 1.000 (review, 2026-12-20). `min_attainable_p`
+    is the guard: rule 3 applied to the verdict rather than to the data.
+    """
+    t = _direct(1, 1, ["<30"], ["62-+"], ["night 00-05"], ["day 08-21"])
+    r = {x.axis: x for x in premise_check(t, "ref", n_perm=400, seed=0).itertuples()}
+    assert r["band"].state == UNKNOWN, r["band"]
+    assert r["block"].state == UNKNOWN, r["block"]
+    assert r["band"].min_attainable_p > 0.05
+
+
+def test_probe_is_demanding_not_broken():
+    """`detects_probe` must be able to return True, or every `holds` becomes `cannot tell`.
+
+    On identical arms a 10 % probe is undetectable at 20 donors x 10 approaches and detectable from
+    40 x 10 (n=400) upward. Without this control a probe that always returned False would look like
+    a conservative guard. The spread matters: injecting the shift into the FIRST k rows concentrates
+    it in a few donors, where the within-donor null reproduces it, and the probe then understates
+    power at any n.
+    """
+    small = _direct(20, 10, ["<30", "62-+"], ["<30", "62-+"], ["day 08-21"], ["day 08-21"])
+    big = _direct(40, 10, ["<30", "62-+"], ["<30", "62-+"], ["day 08-21"], ["day 08-21"])
+    rs = {x.axis: x for x in premise_check(small, "ref", n_perm=400, seed=0).itertuples()}
+    rb = {x.axis: x for x in premise_check(big, "ref", n_perm=400, seed=0).itertuples()}
+    assert rs["band"].detects_probe is False and rs["band"].state == UNKNOWN
+    assert rb["band"].detects_probe is True and rb["band"].state == HOLDS
+
+
+def test_power_comes_from_approaches_per_donor():
+    """Not from donor count, because the permutation is within donor.
+
+    2 donors x 8 approaches detects maximal separation; 4 x 4 -- more donors, fewer each, same total
+    -- is the case the first version missed at p 0.055. Both review's prior and mine were that donor
+    count would bind.
+    """
+    few_deep = _direct(2, 8, ["<30"] * 8, ["62-+"] * 8, ["day 08-21"], ["day 08-21"])
+    r = {x.axis: x for x in premise_check(few_deep, "ref", n_perm=400, seed=0).itertuples()}
+    assert r["band"].state == FAILS, r["band"]
+
+
 if __name__ == "__main__":
     for fn in (test_identical_arms_hold_on_both_axes, test_injected_depth_shift_fails_on_band_only,
-               test_injected_hour_shift_fails_on_block_only, test_detection_floor_is_inside_the_grid):
+               test_injected_hour_shift_fails_on_block_only, test_detection_floor_is_inside_the_grid,
+               test_dead_zone_cannot_say_holds, test_probe_is_demanding_not_broken,
+               test_power_comes_from_approaches_per_donor):
         fn()
         print(f"ok  {fn.__name__}")

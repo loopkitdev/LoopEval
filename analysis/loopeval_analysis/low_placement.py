@@ -129,7 +129,7 @@ def placement_shares(table: pd.DataFrame, axis: str = "band") -> pd.DataFrame:
 
 
 def premise_check(table: pd.DataFrame, reference: str, n_perm: int = 2000,
-                  seed: int = 0, alpha: float = 0.05) -> pd.DataFrame:
+                  seed: int = 0, alpha: float = 0.05, probe_share: float = 0.10) -> pd.DataFrame:
     """Does rule 9's premise hold for each arm against `reference`? One row PER ARM PER AXIS.
 
     Reported per axis, not collapsed to one number: adaptive's table is the argument -- hours matching
@@ -141,10 +141,34 @@ def premise_check(table: pd.DataFrame, reference: str, n_perm: int = 2000,
     a max over many cells to a per-cell resolution -- the max of K noisy cells sits well above 1/n
     even at large n, so a per-cell floor passes tables it should not (review, 2026-12-20).
 
+    **`holds` requires that this table could have said otherwise, on two counts** (review found both
+    against the first published version, 2026-12-20):
+
+    1. `min_attainable_p` -- the smallest p this table can produce, read off its own null's maximum.
+       With one approach per donor the within-donor permutation is a coin flip that just swaps the
+       arms, so the null contains the observed value by construction and **`fails` is unreachable at
+       any alpha**: two arms in opposite bands AND opposite blocks came back `holds` at observed
+       1.000, p 1.000. That is rule 3 applied to the verdict rather than to the data.
+    2. `detects_probe` -- whether a shift of `probe_share` injected into this very table comes back as
+       `fails`. Necessary because the guard above is not sufficient: at 4 donors x 4 approaches the
+       smallest attainable p is 0.003, so `fails` was reachable and a true +0.40 gap simply was not
+       caught. **Power is per call, and quoting a floor measured on another bed does not transfer.**
+
+    **Power comes from approaches PER DONOR, not from donor count or total n**, because the
+    permutation is within donor: 2 donors x 8 approaches detects maximal separation at p = 0.0000
+    while 4 x 4 misses a true +0.40. Both review's prior and mine were the other way round.
+
     Returns, per arm and axis: `observed` (max |share difference|), `worst_cell` and `signed_diff`
-    there, `null_p95` and `p_value` from the permutation, `n_arm`/`n_reference`, `detection_floor`,
-    and `state` -- one of `holds`, `fails`, `cannot tell`, **as a name, never a tri-state boolean**
-    (a None here is read as False by `if not state`, collapsing three findings into two).
+    there, `null_p95` and `p_value` from the permutation, `n_arm`/`n_reference`, `min_attainable_p`,
+    `probe_share`, `detects_probe`, and `state` -- one of `holds`, `fails`, `cannot tell`, **as a
+    name, never a tri-state boolean** (a None here is read as False by `if not state`, collapsing
+    three findings into two).
+
+    **`null_p95` is NOT a detection floor.** It is the null's upper tail in observed-statistic units;
+    a floor is in true-shift units, and at 40 donors x 29 approaches a true gap of +0.04 shows up as
+    observed 0.026, so the two differ by about a third while reading near each other on that bed --
+    the most dangerous way for two quantities to be wrong about each other. An earlier version of
+    this function called p95 the detection floor outright.
     """
     rows = []
     rng = np.random.default_rng(seed)
@@ -160,15 +184,63 @@ def premise_check(table: pd.DataFrame, reference: str, n_perm: int = 2000,
             n_r = int((table.arm == reference).sum())
             p = float((null >= obs["max_abs"]).mean())
             p95 = float(np.quantile(null, 1 - alpha)) if len(null) else np.nan
-            # The floor is read off the same null: a difference has to clear the null's upper tail
-            # to be visible at all, so that quantile IS the smallest detectable difference here.
-            floor = p95
+            # The smallest p this table CAN produce: even an observed value above every permuted one
+            # scores 1/n_perm, and if the null's maximum is at or above the largest separation the
+            # table can express, no observation clears alpha. Guard, not a floor.
+            min_p = float((null >= float(np.max(null))).mean()) if len(null) else np.nan
+            detects = _detects_probe(pair, arm, reference, axis, cells, probe_share,
+                                     rng, n_perm, alpha) if probe_share else None
             state = (UNKNOWN if min(n_a, n_r) == 0 or not np.isfinite(p95)
-                     else FAILS if p < alpha else HOLDS)
+                     else FAILS if p < alpha
+                     else UNKNOWN if (np.isfinite(min_p) and min_p > alpha) or detects is False
+                     else HOLDS)
             rows.append(dict(arm=arm, axis=axis, observed=obs["max_abs"], worst_cell=obs["cell"],
                              signed_diff=obs["signed"], null_p95=p95, p_value=p,
-                             n_arm=n_a, n_reference=n_r, detection_floor=floor, state=state))
+                             n_arm=n_a, n_reference=n_r, min_attainable_p=min_p,
+                             probe_share=probe_share, detects_probe=detects, state=state))
     return pd.DataFrame(rows)
+
+
+def _detects_probe(pair: pd.DataFrame, arm: str, reference: str, axis: str, cells,
+                   probe: float, rng, n_perm: int, alpha: float) -> bool:
+    """Would this table catch a shift of `probe` share, injected into it?
+
+    Moves that share of the arm's approaches into the cell it is least present in -- INJECTED, not a
+    scaling of what is there, because scaling shrinks the spread with it and cannot fail. The answer
+    is a property of this call's sample, which is why it is computed here rather than quoted from a
+    bed where it was once measured.
+    """
+    a = pair[pair.arm == arm]
+    if len(a) == 0 or len(cells) < 2:
+        return False
+    k = int(round(probe * len(a)))
+    if k < 1:
+        return False
+    counts = a[axis].value_counts().reindex(cells, fill_value=0)
+    target = counts.idxmin()
+    moved = pair.copy()
+    # SPREAD the shift across donors, round robin. Taking the first k rows concentrates it in the
+    # first donors, and a shift sitting in two donors of twenty is one the WITHIN-DONOR null can
+    # reproduce -- so the probe called a difference undetectable that the test catches easily once
+    # it is spread, understating power at good n. Found by the identical-arms control at 20x10
+    # returning `cannot tell`; after the fix the probe flips to detectable at 40x10 (n=400) and stays
+    # so, which is the control that says it is demanding rather than broken.
+    elig = a[a[axis] != target]
+    if len(elig) < k:
+        return False
+    pools = [list(ix) for _, ix in elig.groupby("donor", sort=False).groups.items()]
+    take = []
+    while len(take) < k and any(pools):
+        for pool in pools:
+            if pool and len(take) < k:
+                take.append(pool.pop())
+    if len(take) < k:
+        return False
+    moved.loc[take, axis] = target
+    obs = _max_share_diff(moved, arm, reference, axis, cells)
+    null = np.array([_max_share_diff(_permute_within_donor(moved, rng), arm, reference, axis, cells)
+                     for _ in range(n_perm)])
+    return bool(len(null) and float((null >= obs).mean()) < alpha)
 
 
 def _max_share_diff(pair: pd.DataFrame, arm: str, reference: str, axis: str,
