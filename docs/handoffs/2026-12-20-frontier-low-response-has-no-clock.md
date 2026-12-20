@@ -4,6 +4,22 @@
 **Evidence:** `runs/2026-12-20-shapeofday/` — `shape.py`, `analyze.py`, `analyze.log`, `hours.csv`,
 `crossings.csv`. Ledger C80 carries the same numbers with the candidate they were measured for.
 
+## Correction, same day (simulator's measurement of the body)
+
+**The title's reading is half right and the half that is wrong is which block is off.** Simulator measured
+the fitted body on the fit's own approaches (`runs/2026-12-20-trigger-clock/`, 86 constant-offset
+donors): it would treat 48.8 % at night and 51.7 % by day, against the field's 54.5 % and 89.2 %. The body
+has no clock, as below — **but its night nearly matches the field and its DAY is the block that is
+under-defended**, because the fit sets the level to the median over defended approaches only, which makes
+the per-approach rate about one half for everyone. So where this note says a night-lowering arm is
+"flattered" and night t<54 is "the column most understated", read instead: **the night rows are about
+right and a daytime-lowering arm is over-penalized.** The relative direction between a night arm and a day
+arm is unchanged; the absolute one is reversed. Their caveat: this is a fit measurement at the instant the
+field acted, not a whole-episode replay measurement. The request to read night rows under
+`--low-response curve` is withdrawn on their argument (different night windows, no once-per-approach
+treatment). The work is TIDEPOOL-364. The field table below stands, and their −0.333 on fast falls is a
+second derivation of its −0.368.
+
 ## What was measured
 
 Field record only, no replay: 1,066 broad-pool donors (1,030 with a `weight_cal` weight), their own CGM
