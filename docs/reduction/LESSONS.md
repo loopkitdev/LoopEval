@@ -1224,3 +1224,76 @@ asserted, so a wrong generator stops before anything is queued. The hand-scaling
 rather than asserted: tdd ratio against g 0.80 has standard deviation 0.057 and 0.036 across donors,
 and its maximum of exactly 1.000000 is the 11 donors already floored at g 0.80, which is the signature
 it should have rather than a defect.
+
+## 54. Every matched figure I published equalizes the statistic the body gets wrong unevenly
+
+Simulator's handoff `2026-12-20-simulator-trigger-body-depth-and-clock.md` (6786e5ba) measures the
+default counterfactual body, `--low-response trigger`, against 8,965 field approaches: **its response
+to depth is about five times too steep** (the defended share falls 0.694 across an approach's depth
+range against the field's 0.143 by day — it matches the field on deep approaches and treats mild ones
+at a fifth of the field's rate), and **it has no clock** where the field's night-minus-day defended
+share differs by 0.196 to 0.410 by depth quintile.
+
+**Which of my runs this is about — one grep, and the answer was all of them.** None of the commands
+name the flag, so the question is what the pinned binary defaults to:
+
+```
+grep -c -- '--low-response' <bed>/jobs/commands*.tsv     # m1rep: 0 of 16,275
+grep -c -- '--external-plant' ... ; grep -c -- '--decision-time-replay' ...   # 0 and 0
+git show <pinned-engine>:Sources/LoopEvalCLI/SimulateFlags.swift | grep lowResponseMode
+```
+
+`icebody = candidateCounterfactual && externalPlant == nil && !decisionTimeReplay` is true for all
+16,275 arms, f5bd59d5 already carries `lowResponseMode = "trigger"`, so no part of the bed predates
+the default and there is no version question to settle. The `--counter-reg-onset/gain/max` flags on
+every m1rep command line are **inert** under this body, which is the sort of thing a command line will
+not tell you: the flags are accepted and the comment in `SimulateCommand.swift` says counter-reg is
+off. The same grep is 0 of 310 on the unqueued dial-extension arms.
+
+**Why this is not an offset I can note and ignore.** Every figure in lessons 49-53 places each arm on
+its own dial by **equalizing weighted-mean time-below-70**, and then reads TIR and time-below-54 at
+that point. The defect is in the shape of the time-below-70 dial curve, not only its level, so it does
+not enter as a constant on the statistic I report — it moves the x-placement the statistic is read at.
+Rule 9's first clause ("differences survive an error both arms share") buys less here than it looks:
+the arms share the body, but the clause holds only while both arms are comparable in *where* their
+lows sit, and lesson 50 measured that they are not. At matched time-below-70 with no entries Loop
+Adaptive's severe-low distribution is flatter than the three Loop arms' — p25 off zero, p50 higher,
+p90 **lower** (0.456 against 0.593-0.671), worst donor 1.94 against 3.65-3.85 — which in the handoff's
+terms puts a disproportionate share of its extra low time in the band the body under-rescues.
+
+**The direction runs for my result, so it stays unquoted.** Under-rescued mild lows inflate Loop
+Adaptive's measured time-below-70, which pushes it further down its dial to reach the match, which
+would understate its TIR at the matched point. Rule 6: evidence for my own result waits for someone
+else to derive it. Recorded here, not carried into a summary, and told to simulator as a thing I would
+rather have from them.
+
+**What it changes about the dial extension, which project then parked behind TIDEPOOL-364.** Two
+reasons, and the second is the one that does not require accepting a mechanism:
+
+1. **Mild under-rescue leaks into the deep band.** An approach the field stops at 75 and this body
+   does not keeps falling, so part of the time below 54 at low `g` is a mild low the body failed to
+   act on rather than a severe low the arm caused — and Loop Adaptive at g 0.65 sits at the gentle end
+   of its own dial, where that rate is highest. So the run's own matching statistic, the median
+   time-below-54, is **not** in the clean band after all; it inherits the mis-fitted one. This also
+   corrects the obvious reading of the handoff: the extension is not safe merely because it matches on
+   a deep-end statistic.
+2. **The bracket is body-dependent.** g 0.65 / 0.70 straddle an extrapolated target of ~g 0.67, and
+   that target is the distance to the reference arm's median time-below-54 of **0.1221** — itself an
+   absolute low-side number from this body, which the fix will move. Run now and the bracket can
+   straddle the wrong point, needing a third dial point and buying nothing with the 312 replays. So
+   **re-derive the inert table and the extrapolation after TIDEPOOL-364 lands, before regenerating**;
+   `mk_nat_lowg.py` takes two numbers and re-asserts its known-answer test.
+
+**The generalisation worth keeping.** A shared-body defect is usually read as cancelling between arms,
+and the reflex is to check whether the arms share the body. That is the wrong check. The check is
+**whether the arms are comparable on the axis the defect lies along** — and when the comparison is
+made by matching, the defect does not have to touch the reported statistic at all to move the number,
+because it moves the point the statistic is read at. Name the matching statistic, then ask what the
+body gets wrong about *it*.
+
+**Still measurable at no compute cost.** The bed kept per-step counterfactual traces for all 12,090
+arms (`bg/*.npz`: `bg`, epoch-second `t`, `excl`), so each arm's low time by depth band and by hour
+falls out of the existing replays. Asked simulator two things first, because a split on the wrong axis
+composed with their slope is worse than no split: whether realized episode nadir is close enough to
+their **projected** running-minimum axis to read against 0.143/0.694, and whether their approach
+population carries the same disruption exclusions as mine.
