@@ -908,7 +908,11 @@ struct SimulateCommand: AsyncParsableCommand {
             // config.localTimezone (ClosedLoopSimulator, `cal.component(.hour, from: t) < 6`).
             // Inert while beta[4] is 0, which both default bodies are, so this refuses only for a
             // fitted model that actually uses it.
-            if m.beta.count > 4, m.beta[4] != 0, donorTz == nil {
+            // A donor whose recorded offset MOVES is not missing a clock: since TIDEPOOL-358 the
+            // night covariate is read per interval, so refusing here on `donorTz == nil` alone would
+            // again refuse the donors with MORE information than the ones it lets through -- the
+            // shape of the defect fixed in f690799e, in a second place.
+            if m.beta.count > 4, m.beta[4] != 0, donorTz == nil, recordedOffsets == nil {
                 throw ValidationError("""
                     this --low-response-model has a non-zero night coefficient (beta[4] \
                     \(m.beta[4])) and the run has no donor clock, so `night` would be read on the \

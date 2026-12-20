@@ -1885,12 +1885,13 @@ extension EvaluationEngine {
                     // file now states its own window in `nightStartHour`/`nightEndHour`, defaulting
                     // to the 0..<6 this line used to hardcode, so a fit carries the window it was
                     // fitted on instead of inheriting whichever path reads it.
-                    // The zone is the donor's, resolved once in SimulateCommand from
-                    // --local-timezone or therapy.json's scheduleTimeZoneIdentifier; the CLI refuses
-                    // a fitted model with a non-zero beta[4] when neither exists, because before
-                    // 2026-12-17 this silently read TimeZone.current, the host machine's zone.
-                    var cal = Calendar(identifier: .gregorian); cal.timeZone = candidateConfig.localTimezone
-                    let night = lr.isNight(at: t, calendar: cal)
+                    // The clock is the donor's, resolved once in SimulateCommand: --local-timezone, else
+                    // therapy.json's recorded utcOffsetTimeline PER INTERVAL, else its
+                    // scheduleTimeZoneIdentifier. The CLI refuses a fitted model with a non-zero beta[4]
+                    // when there is none, because before 2026-12-17 this silently read TimeZone.current,
+                    // the host machine's zone.
+                    let localHour = candidateConfig.localClock.hour(at: t)
+                    let night = lr.isNight(hour: localHour)
                     let fNow = counterGlucose[ci].quantity.doubleValue(for: mgdlUnit)
                     let fTrend = dtMin > 1 ? (fNow - counterGlucose[pi].quantity.doubleValue(for: mgdlUnit)) / dtMin : .nan
                     let isfS = (data.therapyTimeline.sensitivity.first(where: { $0.startDate <= t && $0.endDate > t })?.value

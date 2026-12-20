@@ -1325,3 +1325,29 @@ leaf, `/localClock: new key`, and nothing else, before being re-recorded.
 **Count the populations separately.** 76 rep_v33 donors move; **34** carry an identifier that disagrees
 with the move. Those answer different questions ("who needed this" against "who was being read wrongly")
 and the smaller number is not the bed.
+
+## 38. The same refusal shape, in a second place, found by fixing the first (2026-12-20)
+
+Right after TIDEPOOL-358 landed, the low-response body's own night covariate was still wrong for the
+same donors and for the same reason. `LowResponseState.isNight` derived the hour from
+`config.localTimezone` through a `Calendar`, so a mover read one zone; and the CLI's guard on a fitted
+hazard model with a non-zero `beta[4]` refused on `donorTz == nil`, which a mover satisfies. **The
+donors with the most information about where they were were the ones refused**, exactly the shape of
+f690799e, in a second place, two hundred lines away.
+
+Both fixed: `isNight(hour:)` takes the hour from `EvalConfig.localClock`, and the guard refuses only
+when there is no clock at all.
+
+**Why the golden suite could not have caught it, and said so by passing.** 26/26 identical — but every
+golden donor is a v32 export with no `utcOffsetTimeline`, so they all take the fixed-zone path, where
+the answer is identical by construction. *A suite that cannot reach a path reports health about the
+path it does reach.* The checks that could fail were run by hand on a mover (i004, −240 → +120 → −240)
+with a hand-built `beta[4] = 1.2` model: a window inside one offset stretch gives exactly the same
+trace as an explicit `--local-timezone` run of that offset, with only the provenance differing, and a
+window spanning the move differs from the schedule anchor's zone in `counter`, `delivery` and
+`predictions`. The mover is now accepted where it used to be refused.
+
+**The general form, now three for three today:** when a guard and the engine behind it disagree about
+what counts as "knowing", the guard is the thing to re-read after the engine learns something. Each
+time here, the guard was written to protect against a real defect, and each time it kept protecting
+against it after the defect was gone.
