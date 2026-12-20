@@ -1,7 +1,11 @@
 # What the shape of a person's day schedules is worth
 
-Status: findings, 2026-12-18. Open for review; the user does not accept the earlier conclusion this
-document corrects, and the design proposals in §6 are untested.
+Status: findings, 2026-12-18; §5 added 2026-12-20 and it changes how §2–§4 must be read. Open for
+review; the design proposals in §7 are untested.
+
+**Read §5 first.** Sections 2–4 are raw, unmatched numbers. At equal lows the hour-resolved effect is
+absent across the population and survives only inside the most-shaped quartile, where it is a
+redistribution between night and evening that nets to zero over the day.
 
 ## 1. Why this document exists
 
@@ -127,10 +131,88 @@ Reading the most-shaped quartile:
 Those two are the whole story of the +0.59 whole-day figure for this quartile: a large evening gain
 minus a moderate night loss.
 
-**The evening gain is not low-side free**, and that matters because of §5. It is, however, earned at
+**The evening gain is not low-side free**, and that matters because of §6. It is, however, earned at
 constant insulin, which the insulin-amount dial is not.
 
-## 5. What was tested and genuinely failed
+> **Superseded by §5.** At equal lows this quartile's evening gain is −0.669, not −1.794, and its
+> night loss is +1.043, not +0.666; the two cancel to −0.008 over the day. The numbers in this
+> section are the raw, unmatched ones.
+
+## 5. At matched lows, the effect is confined to the most-shaped quartile and nets to zero
+
+Everything in §2–§4 compares the deployed schedules against flat schedules at *whatever lows each arm
+happens to produce*. §4 prints the band-level Δt<70 so the trade is visible, but it does not equalize
+it. This section does: each person's flattened arm is re-run across its own insulin dial — ×0.80 to
+×1.20 in steps of 0.05, the same multiplier on basal, sensitivity and carb ratio, on top of the same
+flattened schedules — and moved along that dial until its **whole-day** time below 70 equals the
+deployed arm's. Dial curves that are not monotone in time below 70 are projected isotonically rather
+than dropped. All measured, 2026-12-20.
+
+Bands here are `night 00–03`, `morning 07–10`, `midday 11–13`, `evening 14–22`, `late 22–23` on the
+person's local clock, which is **not** the 17–22 and 00–04 of §4; the two are not interchangeable.
+
+**Population screen: 150 people sampled with a fixed seed from the 1042, 1,200 replays of 28 days,
+0 failures. 146 of 149 matched inside the dial** (one donor dropped outright: every arm of it is empty
+once the disruption mask is applied).
+
+| band | raw | matched | 95% CI |
+|---|---|---|---|
+| night 00–03 | +0.179 | +0.431 | −0.268 … +1.124 |
+| morning 07–10 | −0.023 | +0.213 | −0.234 … +0.677 |
+| midday 11–13 | −0.271 | +0.288 | −0.167 … +0.773 |
+| evening 14–22 | −0.537 | −0.030 | −0.536 … +0.421 |
+| late 22–23 | −0.073 | +0.391 | −0.202 … +0.988 |
+
+Whole day, flat minus deployed: raw −0.171, **matched +0.211** (CI −0.054 … +0.486, median +0.007,
+flat ahead for exactly 50% of people). The dose–response of §3 goes with it: Spearman of basal max/min
+against whole-day flattening cost moves from −0.112 (p = 0.18 at this n) to **−0.006 (p = 0.94)**.
+
+**Most-shaped quartile, run whole: all 291 people with basal max/min ≥ 2.0** (the population's 75th
+percentile over the 1042), 2,040 further replays, 0 failures, 281 matched inside the dial.
+
+| band | raw | matched | 95% CI | 99% CI | Δt<70 in band |
+|---|---|---|---|---|---|
+| night 00–03 | +0.683 | **+1.043** | +0.452 … +1.647 | +0.279 … +1.845 | +0.130 |
+| morning 07–10 | −0.323 | +0.052 | −0.426 … +0.534 | −0.569 … +0.678 | +0.107 |
+| midday 11–13 | −0.802 | −0.262 | −0.784 … +0.267 | −0.951 … +0.417 | +0.034 |
+| evening 14–22 | −1.314 | **−0.669** | −1.124 … −0.210 | −1.269 … −0.078 | −0.197 |
+| late 22–23 | −0.666 | +0.022 | −0.554 … +0.595 | −0.732 … +0.800 | −0.122 |
+
+Whole day, flat minus deployed: raw −0.502, **matched −0.008**. The evening gain and the night loss
+cancel almost exactly.
+
+Both intervals that exclude zero do so at 99% as well as 95%, which matters because five bands are
+tested. The three lower quartiles, from the 150-person screen (n = 112), show nothing in any band —
+night +0.255, morning +0.215, midday +0.199, evening +0.291, late +0.510, whole day +0.265, every
+interval spanning or sitting above zero. So the effect is a property of people whose own schedules
+carry a lot of shape, not of the population.
+
+**What this means.**
+
+- The headline of §2 — the evening shape earns range, the night shape costs it — is a **low-side
+  artifact at population level**. At equal lows there is no diurnal effect for three quarters of
+  people.
+- Inside the most-shaped quartile the structure is real and survives a conservative interval, but it
+  is a **redistribution, not a gain**: 0.67 TIR earned in the evening against 1.04 TIR lost overnight,
+  netting −0.008 over the day. The deployed overnight basal reduction is the losing half.
+- **The band split is not itself low-neutral.** Matching equalizes lows over the whole day, so lows
+  can still move between bands, and they do: the deployed shape's evening range gain comes with 0.197
+  points *more* evening time below 70 than its matched comparison, while flattening the night gains
+  range with 0.130 points more night lows. Any band figure here has to be read beside its own Δt<70
+  column; the whole-day net is the only low-neutral number in the table.
+- What is left to test is therefore narrower and more specific than §6 proposed: **drop the overnight
+  reduction for people who carry a lot of basal shape, keep their evening elevation**, and score it
+  whole-day at matched lows. Nothing in this section supports applying a population shape to everyone.
+
+**Method note worth carrying.** The first version of this sweep moved the flattened arm *upward only*,
+on the assumption that flattening gives up lows which matching must hand back. For 64 of 150 people
+the deployed arm has fewer lows than the flattened arm already at ×1.00, so only 83 fell inside a
+one-sided dial — and those 83 are exactly the people whose low-side difference has one sign. Scored
+that way the whole-day figure read +0.948 and every band landed between +0.858 and +1.267. Same data,
+same scorer. `LESSONS.md` lesson 13 records the check: print how many people fall below, inside and
+above the dial before scoring anything.
+
+## 6. What was tested and genuinely failed
 
 None of the above rescues the specific thing this role tested next, and that negative result stands.
 
@@ -166,7 +248,7 @@ The reconciliation with §2–§4 is the point of this document: **the populatio
 large and consistent, and the per-person fit of that pattern is not recoverable from a fortnight of
 one person's data.** Those are compatible, and only the second was tested by the optimizer.
 
-## 6. What the test could not see, and what might capture the pattern
+## 7. What the test could not see, and what might capture the pattern
 
 Four limits of the instrument, each of which would hide a real daily pattern. The first three are
 structural; all four are hypothesized as explanations, not measured.
@@ -204,7 +286,7 @@ hypothesized.
   (limit 3). This is the meal-anticipation and habit question, and connects to the paths already in
   `LITERATURE_REVIEW.md` §5.
 
-## 7. Relation to the literature
+## 8. Relation to the literature
 
 `LITERATURE_REVIEW.md` records Hinshaw 2013 as finding no population diurnal *insulin sensitivity*
 pattern, with individual patterns noisy, and this role read the schedule result as consistent with
@@ -215,7 +297,7 @@ patterns are noisy" is also directly corroborated by §5 — per-person fits do 
 population pattern in §2 is large. The two halves of Hinshaw's result map onto the two halves of
 this document.
 
-## 8. Checks run, and what is still owed
+## 9. Checks run, and what is still owed
 
 Run, all passing:
 
@@ -231,22 +313,32 @@ Run, all passing:
 
 Still owed:
 
-- **The hour-resolved result has not been matched for lows.** §4 gives the band-level Δt<70 and
-  insulin ratio so the trade is visible, but the evening gain has not been re-scored at equal lows
-  the way §5 was. This is the first thing to run, and it is the main reason §2–§4 should be read as
-  "there is structure here" rather than as a sized lever.
+- ~~The hour-resolved result has not been matched for lows.~~ **Done 2026-12-20, §5.** Two-sided
+  insulin dial, 150-person population screen plus the whole most-shaped quartile, 3,240 replays,
+  0 failures. The population effect does not survive; the quartile's does and nets to zero over the
+  day. The band split within the quartile is still not low-neutral — lows move between bands — so
+  band figures must be read beside their own Δt<70.
+- **Not yet run: the one candidate §5 leaves standing** — drop the overnight basal reduction for
+  people who carry a lot of basal shape while keeping their evening elevation, scored whole-day at
+  matched lows. That is a new candidate-schedule arm, not a re-score.
 - Everything above matches on the *replay's* time below 70, which is the quantity the external-plant
   run is being built to measure. The replay is known to overstate low-side change.
 - 9 of the 140-person cohort have more than 1% of CGM at or above 400; the robustness cut dropping
   them has not been run.
-- The 1012-person population has not been re-scored at matched lows; that is about 5,000 replays of
-  28 days.
+- The full 1042-person population has not been re-scored at matched lows: 150 of them have been
+  (§5), and 291 more as the most-shaped quartile, which is where any effect was. Finishing the
+  remaining ~600 is about 4,800 replays and would narrow the three lower quartiles' intervals, which
+  already sit at or above zero.
 
-## 9. Where the data is
+## 10. Where the data is
 
 Flat-schedule study (1012–1041 people, hour-resolved and quartile results): run directory
 `2026-12-13-flat-schedules`, scored by its own `score.py` into `persons.csv`; the hour-resolved and
 band tables here were computed from its per-person traces in that directory.
+
+Matched-lows dial sweep for §5: the same run directory, job lists `jobs/commands_dial.tsv`,
+`jobs/commands_dial_down.tsv` and `jobs/commands_dial_q4.tsv` (1,200 + 2,040 replays), arms stored as
+`traces/<alias>_all_m<mult>.pkl`, sampled aliases in `sample.json` and `sample_q4.json`.
 
 Schedule-optimum and matched-lows study (140 people): run directory
 `2026-12-16-schedule-optimum`, arms in `res2/`, fit-length arms in `res3/`, dial sweep in `dial/`.
