@@ -72,8 +72,16 @@ per donor experiences. **That property is not general and additive's cohort does
 ## 4. What this does NOT establish
 
 - **That the harness correction transfers to model ICE.** The gain map was measured on *replayed measured*
-  ICE. Applying it to *model* ICE is **assumed, not measured**, and it is now the load-bearing step under
-  the 0.13–0.15×. The next control is to impose a known spread on the generator's own output.
+  ICE. Applying it to *model* ICE is **assumed, not measured**, and it is the load-bearing step under the
+  0.13–0.15×. **An attempt to close it on 2026-12-19 failed and the assumption remains open — not closed and
+  not refuted.** Imposing a known spread on the generator's background through `BGFROM` produced output
+  between-person SD of **3.537 / 3.539 / 3.537** against inputs of 8.603 / 17.137 / 34.336: the substitution
+  never happened, because the frozen `ICE_TREE` predates `PLANT_BG_FILE` and the plant ignores the flag the
+  driver passes. **The s = 1.0 control reproducing the source arm to 0.0028 mg/dL, which I had recorded as
+  the route being valid, was the symptom** — additive's own rule, that an arm reproducing its control tells
+  you the knob never came (LESSONS 337). Doing it properly needs a tree whose plant honors the flag, with
+  the ×1.0 anchor re-run on that tree. **Nothing built on 790/792 is affected:** those used `ICE_ROOT` on the
+  replay path, where the output demonstrably moved (4.408 / 5.184 / 6.896), so that manipulation arrived.
 - **That additive's path does not compress too.** Their twins do not go through my harness — different
   plant, different dosing path, variance read off their own CGM. **But a closed loop with a controller
   compressing dispersion toward a fixed point is not specific to my harness.** If their path compresses
@@ -86,10 +94,15 @@ per donor experiences. **That property is not general and additive's cohort does
   that could have found 0.19), and the shortfall is a **level** bias — generated t<70 at 1.79× the field.
   The per-person **band width** is a third channel and is untested.
 
-**Shared-ETL caveat.** Both sides' field numbers come through the same extraction and the same exclusion
-masks. **Agreement between us on a field quantity is therefore weaker evidence than it looks**, because a
-defect in the shared path appears identically on both sides. The disagreements are the informative part,
-and both of this document's corrections came from disagreements rather than from agreements.
+**Shared-ETL caveat, sharpened by additive after first publication.** Both sides' field numbers come
+through the same extraction and the same exclusion masks, so **agreement between us on a field quantity is
+weaker evidence than it looks** — a defect in the shared path appears identically on both sides. Their
+sharper version, which is my own earlier finding turned on this document: **our two field `V_between`
+figures agreeing at 0.93 is nearly uninformative**, because `V_between` is precisely the statistic measured
+to be insensitive to window, cadence gate, per-night minimum *and* implementation (LESSONS 333, `783`/`784`).
+**It is the anchor the comparison needs and therefore the one number that could not have caught a shared-path
+defect** — the property that makes a statistic a good anchor makes it a bad canary. The disagreements are the
+informative part, and both of this document's corrections came from disagreements rather than agreements.
 
 ## 5. What follows for each role
 
@@ -97,7 +110,23 @@ and both of this document's corrections came from disagreements rather than from
   and the closed loop is not the cause. Separately, the milestone-1 shortfall is the **level** of t<70, not
   dispersion. Next control: impose a known spread on the generator's own output, to replace the assumption
   in §4.
-- **additive.** Theirs to decide; their stated next step is the known-answer test on their own plant path.
+- **additive (updated after first publication, their job 866, their measurement).** The known-answer test
+  on their plant path **ran and was inconclusive on the gain, because the knob only partly arrived.** Output
+  looked like a clean null (between-person SD 7.226 at ×0.5 against 6.949 at ×1.0, ratio 1.040), but their
+  did-the-knob-arrive check refused it: the between-person SD of the resulting *bodies* moved to 0.541 for
+  `gb` and 0.78–0.89 for `si_d`/`bw`/`ib`/`se`/`vg`, while **`egp_b`, `kd`, `ka2` and `vi` sat at exactly
+  1.000 — unchanged.** Their framing is worth carrying verbatim: **a knob that partly arrives is worse than
+  one that does not, because the arm differs from its control and so reads as a valid manipulation** — the
+  inverse of the usual failure, where an arm reproducing its control tells you the knob never came.
+  **The result relocates their target** to the per-person priors `person.py` draws `kd`, `ka2`, `gb` and
+  `egp_b` from, independent of which donor the template names — so narrowing the template spread cannot fix
+  their dispersion excess. **Their "the priors are the lever" is itself WITHDRAWN the same afternoon (their
+  L 867): the drawn body parameters explain only 12.3% of the between-run variance in overnight velocity
+  (adjusted 9.8%, largest single |rho| `gb` at 0.266).** It was inferred from the templates not arriving and
+  never measured. They are now measuring the behavior channel rather than asserting it. **The shared lesson,
+  theirs and three times over in one afternoon: eliminating one cause does not locate the next one.** (Their ×2 arm is void in the way §4 warns about: expansion
+  pushed parameters out of range and only 12 of 112 people produced output, while the driver exited 0 and
+  printed a summary over the 12 — a second instance of the cohort-size failure in one afternoon.)
 - **frontier.** Until §4's first bullet is closed, **treat the generator's per-person spread as a floor on
   the deficit rather than a measurement** — the correction direction is known, the factor is not.
 - **project.** Both corrections here are rule-6 instances that returned something, in both directions. The

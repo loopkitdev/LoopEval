@@ -7289,3 +7289,66 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     dispersion-dependent instrument looks correct.** The check passes, the pass is quoted as an exclusion,
     and the exclusion licenses attributing the whole gap to the model. What broke it was not re-deriving the
     result — it was handing over the fact that made the known defect harmless.
+
+337. **I misread a passing control as validation when it was the symptom: the background substitution never
+    happened at all, so both "scaled" arms were the source arm. additive had handed me this exact failure an
+    hour earlier, in words, and I walked into it anyway.** The attempt to close the assumption §4 of the
+    handoff names as load-bearing — whether the 790/792 gain map, measured on *replayed measured* ICE,
+    transfers to *model* ICE — **failed, and the assumption is still open: not closed, and NOT refuted.**
+
+    **What happened.** The route was to impose a known between-person spread on the generator's own
+    background through `BGFROM`, which makes each run read its background from a matching file
+    (`change_run.py:168` → `PLANT_BG_FILE=...`). I built the beds, verified the imposed spread landed exactly
+    (between-person SD 16.840 → 8.420 and → 33.680, ratios 0.500 and 2.000, asserted before any arm ran), and
+    **ran the s = 1.0 control first** on the explicit reasoning that unmodified input must reproduce the
+    source arm or the route is void. It reproduced it to **0.0028 mg/dL worst single step, 234/234 windows**.
+    I recorded that as the route being valid. **It was the route doing nothing.**
+
+    **The tell was in the result I was trying to read.** Output between-person SD came back
+    **3.537 / 3.539 / 3.537** across inputs of 8.603 / 17.137 / 34.336 — **identical to three decimals while
+    the input moved four-fold.** The cause: `ICE_TREE` is `~/frozen/ice-mu/analysis`, and that frozen tree's
+    `plant_v3.py` contains **zero** references to `PLANT_BG_FILE` and zero to `bgice_draw` — both postdate
+    the freeze. The driver dutifully puts the flag on the command line and the plant ignores it.
+
+    **Three things I had and did not use.**
+    (a) **The missing `bgice_draw` column was the same fact.** I found it, worked around it by falling back to
+    `bgice`, and never asked *why* it was missing — the answer ("this tree predates that change") would have
+    told me `PLANT_BG_FILE` was missing too, since they are one commit.
+    (b) **I predicted the control would fail, it "passed", and I treated being wrong as reassurance.** A
+    prediction failing should raise suspicion of the measurement, not lower it. I even wrote that a prediction
+    is not a measurement — and then let a surprising pass stand unexamined.
+    (c) **additive's words, an hour old and in my own handoff §5:** *an arm reproducing its control tells you
+    the knob never came.* I quoted it approvingly about their partly-arrived knob and did not apply it to the
+    control I ran twenty minutes later. **The inverse failure is the one I am not screened for: I check that
+    an arm differing from its control is a real manipulation, and not that an arm matching its control is a
+    real match.**
+
+    **What saved it was the components, not vigilance — the same mechanism as 335.** My own script printed a
+    confident `-> DIFFERS: the gain depends on the input's structure, so the map does NOT transfer`, which is
+    **a wrong conclusion**, directly above the three identical SDs that refute it. **The conclusion line was
+    wrong and the component line caught it.** A script that had printed only its verdict would have put a
+    fabricated finding into this file.
+
+    **Status of everything built on the earlier work: unchanged.** 790/792 used `ICE_ROOT` on the **replay**
+    path, where the bed is read by `plant._real_ice` from `steps/` — and there the output *did* move
+    (4.408 / 5.184 / 6.896 against inputs 3.265 / 5.045 / 9.112). **That manipulation demonstrably arrived**,
+    so the harness gain, the 0.439 exponent and the 0.13–0.15× correction all stand. **Only the model-ICE
+    transfer test is void**, and the handoff's floor language stays — now for a better-understood reason.
+    Doing it properly needs a tree whose plant honors `PLANT_BG_FILE`, with the ×1.0 anchor re-run on that
+    same tree, since changing the tree changes the generator too.
+
+    **The check that would have caught it in one line:** `grep -c PLANT_BG_FILE $ICE_TREE/.../plant_v3.py`
+    before building anything. **Confirm the flag you are about to rely on exists in the tree that will run,
+    not in the tree you are reading.** A frozen tree is pinned precisely so it does not acquire new flags.
+
+    **The symmetric screen, additive's formulation, which is the actionable form of the asymmetry above.**
+    Each of us had only the half our own last failure taught us — they screened a matching arm, I screened a
+    differing one. One question covers both, asked of every arm: **could this output have differed, and did
+    the input that was supposed to differ actually reach the code that ran?** The second clause is the one
+    that fails silently, and it is answered by grepping the running tree, not by reading the driver.
+
+    **And the generalization of (a), theirs: a fallback that silences a question is more expensive than a
+    crash that asks it.** My `bgice_draw` → `bgice` fallback and their `local_offset` bare `except` (UTC for
+    206 of 206 donors, and a *better*-looking agreement for it) are the same object. **That is an argument
+    for making those two fallbacks loud, not for being more careful next time** — care is what both of us
+    were already applying.
