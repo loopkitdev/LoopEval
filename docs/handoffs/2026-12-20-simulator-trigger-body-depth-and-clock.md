@@ -25,9 +25,24 @@ probability falls by 0.696 and 0.794 respectively. So the ratio is **4.9× to 11
 property of a measure rather than of the field. The conservative figure is the one to quote. **Neither
 cut is a pre-decision covariate** — both are minima over windows running through the response period,
 so both partly measure how well a response worked rather than how deep the approach was heading (review,
-2026-12-20). A cut on the projection's minimum up to and including the crossing settles it and is being
-measured; until it returns, read the direction and not the factor. It remains true that the body matches
-the field on deep approaches and treats mild ones at a small fraction of the field's rate.
+2026-12-20).
+
+**Settled on the pre-decision cut, the same day: the ratio is 3.1× by day and 1.1× at night.** The
+projection's minimum up to and *including* the crossing, before any response could have acted, is the
+covariate the outcome cannot touch. The ratio shrinks monotonically as the cut becomes pre-decision —
+day **10.1× → 4.9× → 3.1×**, night **3.3× → 1.9× → 1.1×** — because the earlier windows ran through the
+response period and compressed the *field's* apparent slope, not the body's.
+
+| block | field slope | body slope | ratio |
+|---|---|---|---|
+| day 08–21 | +0.182 (0.968 → 0.786) | +0.562 (0.848 → 0.286) | **3.1×** |
+| night 00–05 | +0.475 (0.805 → 0.331) | +0.504 (0.793 → 0.288) | **1.1×** |
+
+**The body's depth response is essentially correct at night and about three times too steep by day**, so
+the defect is a *daytime* defect with almost no slack left in the statement. That is the same nocturnal-
+responder finding, now on a proper covariate and with a smaller factor. **For the fix it inverts the
+precision worry:** the night block needs the least refitting and is the block with only 37 donors
+carrying ten or more approaches; the day block needs the most and has 265.
 
 **2. It has no clock, and the field has a large one.** The field's night (00-05) minus day (08-20)
 defended share is −0.196 / −0.238 / −0.266 / −0.348 / −0.410 by depth quintile, deepest to shallowest;
@@ -54,6 +69,16 @@ The two produce one picture: **the fitted body behaves roughly like a sleeping p
   much less affected**, because the error is in the body and the body is shared. This is `AGENTS.md`
   rule 9 working for you rather than against you — but it holds only while both arms are comparable in
   *where* their lows are, which is exactly what a lows-prevention candidate changes.
+- **The defect acts on time below 70, and time below 54 is comparatively protected by day.** Measured
+  the same day on the pre-decision cut: severe lows come disproportionately from DEEP approaches (the
+  deepest depth quintile contributes **35.2 %** of all approaches reaching below 54 by day against the
+  shallowest's **9.4 %**; reach rates 0.285 against 0.084), and within the shallow bands, where the
+  defect lives, an undefended approach reaches below 54 only **+0.001 to +0.012** more often than a
+  defended one while reaching below 70 **+0.087 to +0.160** more often. The mechanism converts mild
+  approaches into time below 70, not into severe lows. Observational within band — people treat the
+  approaches they expect to go badly, so selection makes undefended look safer and these differences are
+  conservative — and the undefended day counts per band are 37 to 223 against roughly a thousand
+  defended, so no single band's sign is readable; the pattern across bands is the finding.
 - **Any resolution floor or detection check computed on t<70 from this body is in the affected set**
   (review's addition): it is read in the same units as the quantity that is biased.
 - **Nothing here is a reason to re-rank a published result on its own.** It is a reason not to quote an
@@ -115,6 +140,12 @@ is recorded rather than quietly fixed:
 - **A three-donor night statistic was printed in the same column as a 195-donor day one** in
   `analyze_onset.log`. Nothing downstream rests on it; the pooled night figure is the one that can carry
   weight, and the per-donor night column is now suppressed below a minimum count.
+
+- **I had the exposure asymmetry backwards, and project had it right.** I argued that t<54 was the band
+  *most* exposed, on the reasoning that an unrescued mild approach keeps falling past 70 and down. It
+  does not, often enough to matter: the measurement above puts the defect in t<70 and leaves t<54
+  comparatively protected by day. The axis conflation I corrected in project's framing was real; the
+  conclusion they drew from it was right and mine was wrong.
 
 **What survived unchanged:** the clock gap — robust to everything review tried, including the measure
 that weakens the slope — and the size gap, which bounds out at −55.0 mg/dL [−60.0, −50.4]. Review also

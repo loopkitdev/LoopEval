@@ -1371,8 +1371,13 @@ The body is far steeper than the field at any cut, but the ratio is **4.9×** on
 the second the field's day profile is **not monotone**, so a slope is not well defined there at all.
 **Neither cut is a pre-decision covariate:** both are minima over windows that run through the response
 period, so both partly measure how well a response worked rather than how deep the approach was heading.
-Review found that after re-deriving on both (`runs/2026-12-20-review-trigger/`); the pre-decision cut —
-the projection's minimum up to and including the crossing — is what settles it. The field's *night* slope
+Review found that after re-deriving on both (`runs/2026-12-20-review-trigger/`), and **the pre-decision
+cut settled it the same day at 3.1× by day and 1.1× at night** (`analyze_pre.py`): the ratio shrinks
+monotonically as the cut becomes a genuine pre-decision covariate, day 10.1× → 4.9× → 3.1×, night 3.3× →
+1.9× → 1.1×, because the earlier windows ran through the response period and compressed the FIELD's
+apparent slope rather than the body's. On that cut the body is **essentially correct at night** (field
++0.475 against body +0.504) and **about three times too steep by day** (+0.182 against +0.562) — the same
+nocturnal-responder finding with almost no slack left in it, and the defect is a daytime defect. The field's *night* slope
 is +0.357, so **the fitted body behaves roughly like a sleeping person at every hour**: the clock defect
 and the shape defect producing one picture from two directions. That survives every cut. The factor does
 not belong in a sentence without the cut beside it.
