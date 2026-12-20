@@ -8234,7 +8234,7 @@ one untried branch — the clock changing what the controller **aims for** rathe
      0.874), for waking in range +0.30 [+0.09, +0.52]. `tS10` passes it on the night block (night t<70 −0.044
      [−0.084, −0.009]) and fails it at wake-up (below 70 +0.145 [+0.039, +0.305]).
   - **The premise that protects these contrasts was checked on this run and holds** (`premise.py`, simulator's
-    `low_placement.premise_check`, 500 within-donor permutations): `holds` in all 36 cells — six arms, depth
+    `low_placement.premise_check` at `b81d784a` or later, 300 within-donor permutations): `holds` in all 36 cells, **and in all 36 the table could have said otherwise** — smallest attainable p 0.0033 and an injected 0.10 share shift comes back `fails` in every one — — six arms, depth
     band and hour block, three regimes — on 2,935 to 3,737 approaches per arm; the largest share shift is
     0.0153 (`tC10`, day block, no entries) against a null 95th percentile of 0.021–0.028. The arms barely
     change how often or how deep glucose approaches low, so the body's shared defect cannot be making the
