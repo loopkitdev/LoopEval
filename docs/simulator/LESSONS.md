@@ -1351,3 +1351,72 @@ window spanning the move differs from the schedule anchor's zone in `counter`, `
 what counts as "knowing", the guard is the thing to re-read after the engine learns something. Each
 time here, the guard was written to protect against a real defect, and each time it kept protecting
 against it after the defect was gone.
+
+## 39. The trigger body is a nocturnal responder at every hour, and the fix is in the estimator (2026-12-20)
+
+TIDEPOOL-364, answering frontier's question of whether `--low-response trigger` should carry a
+night/day defense probability. 465 donors of ice_e35, 8,965 approaches, movers on their own recorded
+offsets (`runs/2026-12-20-trigger-clock/`). Four things, in the order they had to be established.
+
+**1. The clock gap is real and is not depth in disguise.** The field's night(00-05)-minus-day(08-20)
+defended share runs −0.196 / −0.238 / −0.266 / −0.348 / −0.410 from the deepest approach quintile to
+the shallowest, widening as the approach gets milder; the body's own first-passage probability moves
+±0.03 at every depth. Clock-rotation control on this population: **0 of 200 draws as extreme**, rotated
+mean −0.001 [−0.037, +0.030]. Per donor, 130 of 159 with ≥ 5 approaches in both blocks have a negative
+gap of their own. Independent of frontier's −0.368 (1,030 broad-pool donors, any-rate crossings).
+
+**2. The body's depth response is five times too steep, which is the larger error.** Against the
+field's day slope of +0.143 across the depth range, the body's is **+0.694**: 0.864 at the deepest
+quintile falling to 0.170 at the shallowest, where the field barely moves (0.955 → 0.812). The field's
+*night* slope is +0.357 — so **the fitted body behaves roughly like a sleeping person at every hour**,
+which is the clock defect and the shape defect producing the same picture from two directions.
+
+**3. The fitted level is biased low by the onset-detection lag, by about 7 mg/dL, and that is not the
+explanation.** `level` is the median running minimum of the projection *up to onset*, and onset is the
+first step with ICE ≥ typical + 60 **or a logged carb entry**. A carb entry is the decision; an ICE
+crossing is its consequence. Measured: the projection falls 4-6 mg/dL past a carb-entry onset against
+**54-72 mg/dL** past an ICE-detected one, and the level each subset would fit differs by **+9.0 mg/dL
+pooled, +7.6 mean / +7.0 median over 195 donors** on the day block. At night it is untestable rather
+than contradictory — 109 carb-entry rows across 465 donors, three donors with enough of both kinds,
+which is frontier's "nobody logs at night" arriving as missing data in the control. But shifting every
+level by +7 moves shallow-approach treatment from 0.133 to only 0.237 against a field share near 0.87.
+**A real bias that fixes a fifth of the problem, one step away from being published as the cause.**
+
+**4. The defense SIZE is clock-dependent too, by more than the rate** — 31.1 mg/dL at night against
+85.4 by day, medians 22.2 and 77.2. The per-hour *probability* frontier asked for, which I had written
+and then removed, would have carried none of this. Caveat that belongs beside it: `size` is excess over
+a typical ICE computed across all hours, so a lower night baseline under-measures night excess, and
+that error inflates this finding.
+
+### The estimator, not the engine
+
+The engine consumes exactly two numbers as P(treated by depth d) = Φ((level − d)/σ), which **is a
+probit**. The current estimator takes a median of `m` over defended approaches with σ a population
+constant: it conditions on success, takes a median where a curve is wanted, and has no hour. Fitting
+the same two numbers by maximum likelihood on ALL approaches, per block, reproduces the field in every
+bin — day observed 0.955/0.902/0.869/0.844/0.812 against predicted 0.949/0.906/0.874/0.844/0.809, mean
+rate matching to three decimals, depth slope +0.140 against +0.143 — with no engine change at all.
+
+**And it cannot be installed as it stands, which is the part worth keeping.** The fitted day parameters
+are level 124.2, σ 65.9, because the fit's population is *approaches*: crossings of 90 already falling
+at ≥ 1 mg/dL/min, so its depth support ends near 75 mg/dL. The engine has no concept of an approach —
+it treats whenever the projection falls, and its episode resets only above `level + resetAbove`. Drop
+those numbers in and the body treats **64 % of the time at a projection of 100 mg/dL** and never leaves
+the episode below 144. The parameters are conditional on a selection the consumer does not apply.
+
+**The general form:** *a parameter fitted on a selected population carries that selection, and the
+engine that reads it must apply the same selection or the number means something else.* Here the
+selection and the parameter were the same number (`level` gates the episode AND shapes the response),
+so fitting one moved the other. They have to be decoupled — the episode boundary from the approach
+definition, the response curve from the fit — before any of this lands.
+
+**The check that found 2 and 4, and that nothing else would have:** plot the model's own predicted
+quantity against the thing it predicts, on the fit's own rows, split by the variable the model does not
+have. One line, no replay. Careful reading of the engine shows nothing, because the engine is faithfully
+doing what the file tells it.
+
+**One withdrawal, same day.** I first binned depth on `m`, whose window *ends at the onset* — shorter
+exactly when the outcome is "defended" — so the bin borrowed the answer, and I had told frontier the
+body "carries depth faithfully" on the strength of it. Re-cut on the minimum over the same fixed window
+for every approach, the body's slope is 5× the field's rather than faithful. Rule 12's question (what
+does this statistic borrow from the data it is measuring?) catches it; reading the code does not.
