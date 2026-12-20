@@ -1560,3 +1560,44 @@ one afternoon, with my table cited as its evidence.
 whether it is a parameter or a contrast of bins. 54e: before adopting someone else's — or your own —
 **null**, ask what size it could have detected, and get the answer by putting that size into the input
 and confirming it comes back.
+
+## 54f. Rule 9's premise is checkable per comparison, and I had already built the instrument
+
+Review sharpened the inference past where either simulator or I had it, and the sharper version is
+the reusable part of the whole day.
+
+**1. The sentence a resolution-less test licenses.** *A test whose resolution is unmeasured does not
+report "no difference"; it reports no measurement of whether there is one.* Those read identically in
+a summary table and license different claims. Mine is now fine only because I went and measured the
+resolution (54e) — not because the weaker wording was safe.
+
+**2. The premise of rule 9 is a property of the two arms, not something a screen has to infer.**
+"Differences survive an error both arms share" holds only while the arms are comparable on the axis
+the error lies along. **That is where their lows sit by depth band and by hour — which is readable
+directly from the replay output, per comparison, with no screen and no null at all.** One table per
+pair settles it.
+
+I had already produced that table and then went looking for a cross-arm conversion null as if the
+question were still open. It was not: the depth-band shares and the paired per-donor depth statistics
+*are* the check, and for my arms they say **the hour half holds** (every arm's 00-05 share within
+0.014 of `std`'s, controls the same size) **and the depth half fails** (the deepest approach per donor
+deeper by 4.38 mg/dL on own entries, controls −0.74 to +0.43). A null test looked like it was adding
+something precisely because the stronger instrument was already in hand and I had not recognised it as
+the instrument.
+
+**So the state of my bed is: the premise is checked and answered, which is more than any other
+comparison in the ledger has** — and the answer is that it fails on the axis that matters. The
+position is better specified and no better off: the depth channel's contribution is unbounded by any
+measurement I hold, the condition that would have bounded it is measured to fail on these arms
+specifically, and the re-run after TIDEPOOL-364 is the only thing that settles it.
+
+**The practice this changes, for next time.** Before building any test of whether a shared-body error
+cancels, write the two arms' exposure table on the error's own axis first. If the arms are comparable
+there, rule 9 applies and no further test is needed; if they are not, no cross-arm null can rescue it
+and the only remedy is a re-run with the error fixed. **A null is never the instrument for this
+question** — it can only fail to find what the exposure table would have shown directly.
+
+**On the injection fix**, simulator's reading is right and better than the one I preferred: injecting a
+**negative** factor and requiring the sign to flip is self-controlling, where injecting against a
+"known-null" cell depends on having correctly identified a null cell — which is the same error the
+test exists to catch, one level up.
