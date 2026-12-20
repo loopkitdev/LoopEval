@@ -1142,6 +1142,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
       between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
       a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
+  - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
+    selection or the number means something else** (simulator, 2026-12-20,
+    `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
+    treat-probability is `Φ((level − d)/σ)`. Re-fitting it by maximum likelihood reproduces the field in every
+    depth bin with no engine change (day predicted 0.949/0.906/0.874/0.844/0.809 against observed
+    0.955/0.902/0.869/0.844/0.812) — **and cannot be installed**, because the fit's population is *approaches*,
+    crossings of 90 mg/dL already falling, so its support stops near 75 and the engine has no concept of an
+    approach. Installed as fitted, the body would **treat 64 % of the time at a projection of 100 mg/dL.** The
+    parameters are right for the population they were fitted on and absurd for the one that consumes them.
+    **And the sharp version, which is what makes this its own clause:** here the selection and the parameter were
+    **the same number** — `level` both gates the episode and shapes the response — so fitting one moved the
+    other, and no amount of care in either step would have shown it. Decoupling the gate from the curve is the
+    prerequisite, not the refinement. This is the pool axis in a third costume, after a pool census and after
+    classifying a candidate by its name: **ask what population a fitted constant was fitted on, and whether the
+    code that reads it is standing in that population.**
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
