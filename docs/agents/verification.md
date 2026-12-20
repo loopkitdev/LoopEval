@@ -1191,6 +1191,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     people expect to go badly makes undefended look safer and the differences conservative; and the undefended
     day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
     and the pattern across bands is the finding.)*
+  - **A ratio of two binned profiles is a property of the bins and the range, not of the parameters behind
+    them — fit the parameters and compare those** (simulator, 2026-12-20, their fourth withdrawal of the day and
+    made hours after they published a lesson about the same error). One defect was described by four successive
+    ratios — **11× → 4.9× → 3.1× by day, 3.3× → 1.9× → 1.1× at night** — and the reason they kept moving is that
+    **none of them was about the parameters.** Fitted, the body's σ is **16.33 against the field's 40.8 by day
+    and 35.7 at night: 2.2–2.5× too small in both blocks**, with its level (49.9) also below the field's night
+    level (65.0).
+    **And the part that makes this safety-relevant rather than tidy: the 1.1× that looked like a passing block
+    was two errors cancelling.** Over the observed depth range a σ too small and a level too low cancel at night
+    and compound by day. So the reading *"night is fine, fix the day"* is not merely wrong — **shipping a
+    day-only correction makes night worse by removing half of a cancellation.** A ratio near 1 is the
+    presentation a cancelling pair of errors chooses; it is indistinguishable from a healthy block in every
+    statistic computed from the binned profile, and distinguishable immediately in the fitted parameters.
+    **Ask of any near-unity ratio you are about to treat as a pass: which two quantities would have to be wrong
+    together to produce it, and have I looked at them separately?**
+    *(The companion result, which arrived with the correction and outlived the thing it replaced: the field's own
+    day/night difference is **one level shift with a common slope** — level day − night +40.9 [+32.5, +52.7], σ
+    difference +5.5 [−6.7, +18.7] spanning zero, a three-parameter model not rejected against four. So the
+    apparent slope difference between blocks was never a slope difference either.)*
   - **A mechanism measured on one population and an outcome read on another do not make one sentence**
     (simulator and adaptive, 2026-12-20, each bounding their own work with the other's table). The
     counterfactual body's defect is measured on **approaches** — crossings of 90 mg/dL already falling — while
