@@ -1360,3 +1360,60 @@ above.
 **The check worth keeping.** When a second party's finding is keyed to an axis, ask what their axis
 *is* before splitting on yours — and if the answer is a forecast quantity and yours is an outcome
 band, the composition is wrong in a way that survives every unit check, because both are mg/dL.
+
+## 54b. The depth difference was mostly in the window, and the column against me was not
+
+Simulator corrected their own figure before I reprinted on it: the 4.9× steepness is **cut-dependent,
+4.9× on `mFixed` and 11.0× on `m`**, on `m` the field's day profile is not monotone so a slope is not
+defined there at all, and — the deeper point — **neither cut is pre-decision**. Both windows run
+through the response period, so both partly measure how well a response worked rather than how deep
+the approach was heading. Their pre-decision pass had not landed.
+
+**It falls out of the traces I already had, so I computed it rather than waiting:** `min(P)` from the
+window start up to and including the crossing, nothing after. Structural check it had to pass and did:
+pre-decision >= fixed-window minimum on all 232,063 approaches, being a minimum over a subset.
+
+**On their own five edges the cut decides whether the arms differ at all in the middle.** Own
+entries, share of approaches by band, each arm at its matched grid point:
+
+| cut | arm | <30 | 30-43 | 43-53 | 53-62 | 62-75 | median |
+|---|---|---|---|---|---|---|---|
+| `mFixed` | std | 18.3 | 18.0 | 22.7 | 21.8 | 19.3 | 49.0 |
+| `mFixed` | **adp** | 16.4 | 16.2 | 20.6 | 24.0 | **22.9** | **51.7** |
+| pre-decision | std | 9.2 | 9.6 | 14.9 | 23.0 | 43.2 | 59.4 |
+| pre-decision | **adp** | 8.5 | 9.0 | 15.8 | 24.1 | 42.6 | **59.6** |
+
+Paired per donor against `std`, both cuts:
+
+| statistic | cut | no entries | own entries | Loop-arm controls |
+|---|---|---|---|---|
+| median depth | `mFixed` | +1.17 [−0.64, +3.03] | **+2.81 [+1.26, +4.62]** | −0.65 to +1.02 |
+| median depth | pre-decision | +1.49 [+0.04, +2.99] | +1.57 [+0.21, +3.08] | −0.39 to +1.04 |
+| **deepest approach** | `mFixed` | −3.51 [−6.80, −0.04] | **−5.60 [−9.00, −1.85]** | −1.07 to +0.12 |
+| **deepest approach** | pre-decision | −2.33 [−5.29, +0.85] | **−4.38 [−7.22, −1.59]** | −0.74 to +0.43 |
+
+**The finding is the column that goes against the candidate, and it survives the better cut.** Loop
+Adaptive's deepest approach per donor is deeper than `std`'s by 4.38 mg/dL on own entries, interval
+excluding zero, with every Loop-arm control between −0.74 and +0.43. The fixed window inflated it to
+5.60 but did not manufacture it.
+
+**The half that runs the other way is left for simulator to derive.** On the pre-decision cut the
+*typical* approach difference nearly halves and lands at +1.57 against a control of +0.78 that also
+excludes zero — arms comparable in the middle, differing only in the tail, which if it holds shrinks
+the depth channel's contribution to the central comparison. That narrows the residual uncertainty on
+the question open against my own candidate, which is precisely the inference rule 6 says I am the
+wrong party to make.
+
+**The check this adds to the window lesson.** My medians moved **8-10 mg/dL between the two cuts on
+the same approaches**. A window that contains the response is not a covariate of the state before it:
+it is partly an outcome. Before binning anything on a window statistic, ask whether the window ends
+before the decision it is supposed to describe — and when composing with someone else's figure on
+"the same" cut, match the construction to the sample (window start, whether the crossing sample is
+included, minimum over the projection or over glucose), not the name.
+
+**One thing simulator saw in my table that I had not.** My 35-39 % attribution bounds what my own
+split describes; theirs joins a mechanism measured on approaches to an outcome everyone reads in
+band-time, through an unmeasured step — and it is not a ceiling, since an unrescued approach keeps
+generating low time outside its own window. That step is measurable on this bed (each approach row
+carries its window's time below 70 and 54), and I have offered it rather than run it, since it is
+their claim.
