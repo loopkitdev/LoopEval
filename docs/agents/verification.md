@@ -1202,12 +1202,42 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     people expect to go badly makes undefended look safer and the differences conservative; and the undefended
     day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
     and the pattern across bands is the finding.)*
+  - **A "no difference" verdict owes two separate things: that the test could have produced the opposite verdict
+    at all, and that it could have detected a difference of the size that matters** (simulator and review,
+    2026-12-20, after four of simulator's own mechanisms failed one or the other in a single day). The first is
+    cheap and almost never computed; the second **cannot be quoted from another bed**, because it is a property
+    of this call's n and this table's layout. The instance that forced it: `low_placement.py` as first published
+    would have returned **`holds` at observed 1.000, p 1.000 on two arms in opposite depth bands *and* opposite
+    hour blocks** — at one approach per donor per arm the within-donor permutation is a coin flip that merely
+    swaps them, so the null contains the observed value by construction and **`fails` is unreachable at any
+    alpha.** The `cannot tell` branch did not fire because the count was 1 rather than 0. **So the requirement it
+    implements would have produced a pass on exactly the beds least able to support one** — the failure the
+    requirement's own wording had been amended to prevent, surviving inside the tool built to implement it.
+    The fix needed both halves, and the first alone was insufficient:
+    - **`min_attainable_p`** — the smallest p this table can produce, from its own null's maximum. Rule 3 applied
+      to the **verdict** rather than to the data.
+    - **`detects_probe`** — whether a shift of the size that would matter, injected into **this** table, comes
+      back as `fails`. Needed because at 4 donors × 4 approaches the smallest attainable p is 0.003, so `fails`
+      was reachable and a true +0.40 gap still was not caught. **Power is per call.**
+
+    **And the probe implementing that guard had the defect it was fixing:** injected into the first k rows it
+    concentrates the shift in the first donors, where the within-donor null reproduces it, so it reported
+    "undetectable" for differences the test catches easily when spread — found only because the identical-arms
+    control returned `cannot tell` at good n. **A probe that never returns True is indistinguishable from a guard
+    that works**, so its control now requires it to flip: undetectable at 20 donors × 10, detectable from 40 × 10.
+    **Build the control that would expose the guard before trusting the guard**; expecting the next one to be
+    clean has now been wrong four times in a day.
   - **Bracket a detection floor inside the grid you tested, and state it with its n — a floor sitting at the
     smallest step you tried is indistinguishable from no measurement** (simulator, 2026-12-20, specifying the
     tool that gates the rule-9 table). `low_placement.py` **holds at a +0.03 shift of the deep fraction and fails
     at +0.04**, at 40 donors and ~1,150 approaches per arm: the floor is between two steps both of which were
     run, so it is a measurement rather than an upper bound on the experimenter's patience. **A floor reported at
-    the smallest shift tested means only that the search stopped there.** The corollary, which changes how a
+    the smallest shift tested means only that the search stopped there.** **And a floor is in *true-shift* units,
+    so the null's p95 is not one** — that is in observed-statistic units, and the two differ by about a third at
+    40 donors × 29 approaches **while reading near each other on the one bed where both were computed.** A
+    `detection_floor` field reporting the p95 was published and withdrawn the same day; the bracket above is an
+    injection result and stands. **Third instance in a day of two quantities wrong about each other producing
+    what looks like agreement**, after the σ-and-level cancellation and the deeper-worst offsetting. The corollary, which changes how a
     gating check is used rather than how it is built: on a short bed the honest verdict is **`cannot tell`**, not
     `holds` — a one-month single-donor pair gives about 17 approaches across fifteen cells, where three of them
     moving reads as a share difference of 0.18. **A load-bearing conclusion whose own bed cannot resolve its
