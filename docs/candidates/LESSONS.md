@@ -799,3 +799,23 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     0.41× factor and for spread-as-coverage-cause, and it returned nothing, with the night's results
     all on replay beds (rep_v33, `cycle_v35`) rather than the generator. **The check that matters is
     the one before the next generator arm, not after** — which bed a claim about dispersion is on.
+
+31. **A premise about risk is not a premise about gain (2026-12-20, C80).** Before any arm ran I measured, by
+    clock hour, how far glucose falls from near target — carefully, with a rotation control — and found the
+    pre-dawn hours the safest in which to aim lower. The arm that aimed lower there was the worst of three:
+    the same lows and the same mean glucose as a daytime window for −0.166 TIR. **The hours with the least
+    downside are the hours the controller has already brought into range**, so there was mean glucose to take
+    and almost no range. The measurement answered "where is lowering cheapest" and the candidate needed "where
+    does lowering buy anything", and I never put the second beside the first.
+
+    The check is one row from output that already existed: **the control arm's time above 180 by the same
+    hours the premise is cut on.** `Bk` with no entries runs 131.8 mg/dL at 03:00–08:00 with a night TIR of
+    79.6 %, against 188.9 mg/dL at 12:00–17:00. Passing would have looked like the calm window holding a share
+    of the time above 180 comparable to its share of the clock; it holds a small fraction of it. Any candidate
+    that acts in a window owes both columns for that window — what acting there risks, and what is there to gain.
+
+    Second, smaller, from the same run: **a target entered as a schedule is not a target applied at that
+    hour.** Under class 2 the range is read at each forecast point and the forecast's far end drives the
+    correction, so −10 mg/dL at 00:00–05:00 moved glucose at 19:00–01:00 and not at 02:00–05:00. The check
+    that caught it was the identity run's by-hour glucose difference, not its totals — the totals looked like
+    a working flag.
