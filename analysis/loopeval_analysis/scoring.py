@@ -173,10 +173,13 @@ def clean_mask(st, cut):
 STRING_KEYS = ("low_response", "low_response_caveat")
 
 KNOWN_BODY_CAVEATS = {
-    "trigger": ("under-rescues MILD approaching lows (measured 2026-12-20: it treats them at a small "
-                "fraction of the field's rate, and carries no day/night difference where the field's "
-                "is 0.20-0.41). Absolute low-side numbers from this body are NOT the field's; "
-                "contrasts between arms matched in depth band and hours are much less affected. See "
+    "trigger": ("its response to an approaching low is too STEEP in depth in both blocks (fitted sigma "
+                "16.33 against the field's 40.8 by day and 35.7 at night) and carries no clock where "
+                "the field's night-minus-day defense rate differs by 0.20-0.41. Measured 2026-12-20. "
+                "WHICH NUMBERS TO DOUBT: the defect acts on time below 70; time below 54 is "
+                "comparatively protected by day, since severe lows come disproportionately from DEEP "
+                "approaches. Absolute low-side numbers from this body are NOT the field's; contrasts "
+                "between arms matched in depth band and hours are much less affected. See "
                 "docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md and "
                 "docs/simulator/LESSONS.md 39. Fix: TIDEPOOL-364."),
 }

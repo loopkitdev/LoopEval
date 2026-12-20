@@ -1375,9 +1375,20 @@ Review found that after re-deriving on both (`runs/2026-12-20-review-trigger/`),
 cut settled it the same day at 3.1× by day and 1.1× at night** (`analyze_pre.py`): the ratio shrinks
 monotonically as the cut becomes a genuine pre-decision covariate, day 10.1× → 4.9× → 3.1×, night 3.3× →
 1.9× → 1.1×, because the earlier windows ran through the response period and compressed the FIELD's
-apparent slope rather than the body's. On that cut the body is **essentially correct at night** (field
-+0.475 against body +0.504) and **about three times too steep by day** (+0.182 against +0.562) — the same
-nocturnal-responder finding with almost no slack left in it, and the defect is a daytime defect. The field's *night* slope
+apparent slope rather than the body's. On that cut the binned day ratio is 3.1× and the binned
+night ratio 1.1× (field +0.182/+0.475 against body +0.562/+0.504).
+
+**I then read the 1.1× as "the body is essentially correct at night", and it is not — the ratio is two
+errors cancelling.** Review fitted the parameters the binned slope does not show: the body's σ is 16.33
+against a fitted field σ of 40.8 by day and 35.7 at night, **2.2× to 2.5× too small in BOTH blocks**,
+with its level (median 49.9) below the field's night level of 65.0. Over the observed depth range those
+cancel at night and compound by day. **That is a binned summary statistic read as a statement about the
+parameters — the same shape as the slope artifact withdrawn hours earlier, committed again right after
+publishing a lesson about it.** The rule that catches both: *a ratio of two binned profiles is a
+property of the bins and the range, and says nothing about the parameters that produced them; fit the
+parameters and compare those.* And the field's own day/night difference turns out to be **one level
+shift with a common σ** (level day − night +40.9 [+32.5, +52.7]; σ difference +5.5 [−6.7, +18.7], spans
+zero), so the apparent slope difference between blocks was never a slope difference either. The field's *night* slope
 is +0.357, so **the fitted body behaves roughly like a sleeping person at every hour**: the clock defect
 and the shape defect producing one picture from two directions. That survives every cut. The factor does
 not belong in a sentence without the cut beside it.

@@ -1674,6 +1674,11 @@ struct SimulateCommand: AsyncParsableCommand {
             let exportDataVersion: Int?          // --data-dir export's manifest version (nil = unstamped)
             let provenanceWarnings: [String]     // stale export / missing donor flags; empty = clean
             let bodyISF: BodyISFInfo?            // counterfactual body's ISF (nil: no counterfactual / external plant)
+            /// What the simulated person DID about an approaching low: one row per treatment the
+            /// body started, with its total effect in mg/dL. Empty when no counterfactual body ran.
+            /// Before this (2026-12-20) the events reached only stderr behind LOW_RESPONSE_DUMP, so
+            /// every bed had to know to keep them and adaptive's 12,090 arms did not.
+            let bodyTreatments: [ClosedLoopSimResult.BodyTreatment]
             let bodyResponse: BodyResponseInfo?  // low response / GE / counter-reg that ran (nil: no ICE-replay body)
             let localClock: LocalClockInfo?      // the clock every per-local-hour feature read
         }
@@ -1849,6 +1854,7 @@ struct SimulateCommand: AsyncParsableCommand {
             exportDataVersion: exportDataVersion,
             provenanceWarnings: provenanceWarnings,
             bodyISF: simResult.bodyISF,
+            bodyTreatments: simResult.bodyTreatments,
             bodyResponse: bodyResponse,
             localClock: localClock
         )

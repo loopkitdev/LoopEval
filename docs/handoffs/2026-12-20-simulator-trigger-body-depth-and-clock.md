@@ -38,11 +38,30 @@ response period and compressed the *field's* apparent slope, not the body's.
 | day 08–21 | +0.182 (0.968 → 0.786) | +0.562 (0.848 → 0.286) | **3.1×** |
 | night 00–05 | +0.475 (0.805 → 0.331) | +0.504 (0.793 → 0.288) | **1.1×** |
 
-**The body's depth response is essentially correct at night and about three times too steep by day**, so
-the defect is a *daytime* defect with almost no slack left in the statement. That is the same nocturnal-
-responder finding, now on a proper covariate and with a smaller factor. **For the fix it inverts the
-precision worry:** the night block needs the least refitting and is the block with only 37 donors
-carrying ten or more approaches; the day block needs the most and has 265.
+**Both blocks are broken in the same parameter, and the 1.1× night ratio is two errors cancelling.**
+Review re-derived the ratios (day 3.0×, night 1.1×, same monotone shrink) and then fitted the
+parameters, which the binned slope does not show: the body's **σ is 16.33 against a fitted field σ of
+40.8 by day and 35.7 at night — 2.2× to 2.5× too small in BOTH blocks** — and its level (median 49.9)
+sits below the field's night level of 65.0. Over the observed depth range those two errors cancel at
+night and compound by day, which is the whole of the 1.1×.
+
+**So the night block is not a block that works, and "essentially correct at night" was wrong.** It was a
+binned summary statistic read as a statement about the body — the same shape as the slope artifact
+withdrawn earlier the same day, made again immediately after publishing a lesson about it. What *is*
+true and survives: the body behaves alike at all hours where the field does not, and the binned
+discrepancy is worse by day.
+
+**The field's own day/night difference is ONE LEVEL SHIFT with a common slope parameter.** Fitted per
+block on the pre-decision cut, donor-clustered bootstrap over 464 donors: `level` is separable (day −
+night **+40.9 [+32.5, +52.7]**), σ is **not** (day − night +5.5 [−6.7, +18.7], spans zero). A three-
+parameter model — common σ 38.6, levels 103.0 and 65.4 — is not rejected against two free σ (LR 1.4 on
+1 df, p = 0.24) and matches the per-block fits held out by donor. A lower night level puts the curve
+nearer its steep middle over the same depth range, and that is the entire binned slope difference.
+
+**Which reverses the risk at the fix.** It is not that a refit might "fix" a block that was not broken:
+both are broken, in σ, by a similar factor. It is that **reading the night ratio as licence to leave
+night alone, and shipping a day-only correction, would make night worse by removing half of a
+cancellation.**
 
 **2. It has no clock, and the field has a large one.** The field's night (00-05) minus day (08-20)
 defended share is −0.196 / −0.238 / −0.266 / −0.348 / −0.410 by depth quintile, deepest to shallowest;

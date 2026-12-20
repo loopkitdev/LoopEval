@@ -107,6 +107,53 @@ public struct ClosedLoopSimResult: Codable, Sendable {
     public var counterfactualDoses: [EvalInsulinDose] = []
     /// The counterfactual body's ISF (nil without a counterfactual).
     public var bodyISF: BodyISFInfo? = nil
+    /// WHAT THE SIMULATED PERSON DID about an approaching low: one row per treatment the body
+    /// started, with the mass in mg/dL it ultimately adds. Empty without a counterfactual body.
+    ///
+    /// Recorded because a bed cannot otherwise answer what the body treated. Before this the events
+    /// existed only behind `LOW_RESPONSE_DUMP` on stderr, so a harness had to know to keep them:
+    /// adaptive's bed kept glucose and lost the defense on all 12,090 arms, which made "how much
+    /// outcome time does an approach of depth d generate" unanswerable there without a re-run
+    /// (2026-12-20). The depth at the trigger is deliberately NOT here -- it is a projection whose
+    /// construction has to match the consumer's sample for sample, so a consumer computes it from
+    /// the glucose series rather than inheriting a number whose window it cannot see.
+    public var bodyTreatments: [BodyTreatment] = []
+
+    public struct BodyTreatment: Codable, Sendable {
+        public let t: Date
+        /// ISO8601, because every other time in the trace is a string and this struct is encoded by
+        /// a writer that pre-formats its dates -- a bare `Date` here came out as a raw epoch double
+        /// beside ISO strings everywhere else, which a consumer reads as seconds since 2001.
+        public var tISO: String { ClosedLoopSimResult.isoFormatter().string(from: t) }
+        /// mg/dL the treatment adds in total, NOT grams: the body's own units, already through the
+        /// carb-sensitivity factor where one applied.
+        public let mgdl: Double
+
+        enum CodingKeys: String, CodingKey { case t, mgdl }
+        public init(t: Date, mgdl: Double) { self.t = t; self.mgdl = mgdl }
+        public init(from d: Decoder) throws {
+            let c = try d.container(keyedBy: CodingKeys.self)
+            let s = try c.decode(String.self, forKey: .t)
+            guard let parsed = ClosedLoopSimResult.isoFormatter().date(from: s) else {
+                throw DecodingError.dataCorruptedError(forKey: .t, in: c, debugDescription: "not ISO8601: \(s)")
+            }
+            t = parsed
+            mgdl = try c.decode(Double.self, forKey: .mgdl)
+        }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(tISO, forKey: .t)
+            try c.encode(mgdl, forKey: .mgdl)
+        }
+    }
+
+    /// A fresh formatter per call: ISO8601DateFormatter is not Sendable, and this is used once per
+    /// treatment -- tens of rows a run, not per step.
+    static func isoFormatter() -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }
 }
 
 extension EvaluationEngine {
@@ -2080,7 +2127,8 @@ extension EvaluationEngine {
             intervalStart: evalStart,
             intervalEnd: interval.end,
             counterfactualDoses: counterfactualDoses,
-            bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil
+            bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil,
+            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.grams) }
         )
     }
 
