@@ -1365,11 +1365,17 @@ the shallowest, widening as the approach gets milder; the body's own first-passa
 mean −0.001 [−0.037, +0.030]. Per donor, 130 of 159 with ≥ 5 approaches in both blocks have a negative
 gap of their own. Independent of frontier's −0.368 (1,030 broad-pool donors, any-rate crossings).
 
-**2. The body's depth response is five times too steep, which is the larger error.** Against the
-field's day slope of +0.143 across the depth range, the body's is **+0.694**: 0.864 at the deepest
-quintile falling to 0.170 at the shallowest, where the field barely moves (0.955 → 0.812). The field's
-*night* slope is +0.357 — so **the fitted body behaves roughly like a sleeping person at every hour**,
-which is the clock defect and the shape defect producing the same picture from two directions.
+**2. The body's depth response is five to eleven times too steep, and the factor depends on the cut.**
+The body is far steeper than the field at any cut, but the ratio is **4.9×** on the fixed-window minimum
+(field +0.143, body +0.696) and **11.0×** on the to-onset minimum (field +0.072, body +0.794) — and under
+the second the field's day profile is **not monotone**, so a slope is not well defined there at all.
+**Neither cut is a pre-decision covariate:** both are minima over windows that run through the response
+period, so both partly measure how well a response worked rather than how deep the approach was heading.
+Review found that after re-deriving on both (`runs/2026-12-20-review-trigger/`); the pre-decision cut —
+the projection's minimum up to and including the crossing — is what settles it. The field's *night* slope
+is +0.357, so **the fitted body behaves roughly like a sleeping person at every hour**: the clock defect
+and the shape defect producing one picture from two directions. That survives every cut. The factor does
+not belong in a sentence without the cut beside it.
 
 **3. The fitted level is biased low by the onset-detection lag, by about 7 mg/dL, and that is not the
 explanation.** `level` is the median running minimum of the projection *up to onset*, and onset is the
@@ -1382,8 +1388,9 @@ which is frontier's "nobody logs at night" arriving as missing data in the contr
 level by +7 moves shallow-approach treatment from 0.133 to only 0.237 against a field share near 0.87.
 **A real bias that fixes a fifth of the problem, one step away from being published as the cause.**
 
-**4. The defense SIZE is clock-dependent too, by more than the rate** — 31.1 mg/dL at night against
-85.4 by day, medians 22.2 and 77.2. The per-hour *probability* frontier asked for, which I had written
+**4. The defense SIZE is clock-dependent too, by more than the rate** — median **22.2 mg/dL at night
+against 77.2 by day**, difference **−55.0 [−60.0, −50.4]** on a donor-clustered bootstrap over 465 donors
+(medians per the project's convention; means 31.1 and 85.4). The per-hour *probability* frontier asked for, which I had written
 and then removed, would have carried none of this. Caveat that belongs beside it: `size` is excess over
 a typical ICE computed across all hours, so a lower night baseline under-measures night excess, and
 that error inflates this finding.
@@ -1393,9 +1400,19 @@ that error inflates this finding.
 The engine consumes exactly two numbers as P(treated by depth d) = Φ((level − d)/σ), which **is a
 probit**. The current estimator takes a median of `m` over defended approaches with σ a population
 constant: it conditions on success, takes a median where a curve is wanted, and has no hour. Fitting
-the same two numbers by maximum likelihood on ALL approaches, per block, reproduces the field in every
+the same two numbers by maximum likelihood on ALL approaches, per block, matches the field in every
 bin — day observed 0.955/0.902/0.869/0.844/0.812 against predicted 0.949/0.906/0.874/0.844/0.809, mean
 rate matching to three decimals, depth slope +0.140 against +0.143 — with no engine change at all.
+
+**And that match is the null expectation, not evidence, which I published as if it were evidence.** It is
+in-sample — fitted on the rows it is read back on — and over the fitted support the probit is effectively
+a straight line: the day argument spans +0.75..+4.03, Φ runs 0.774..1.000, maximum curvature 0.001. Five
+monotone points matched by a two-parameter monotone trend; any near-linear family would do it. Held out by
+donor over 40 half-splits (review, same day): **day** holds, worst per-bin error median 0.030, slope error
++0.000; **night does not** — worst per-bin median 0.080, slope error +0.068 against an observed night
+slope of 0.357, about 19 % out — and night is the block the whole clock argument rests on. The two numbers
+that would actually be installed range by split over day level 108.0..140.5 and σ 49.7..83.6. **What the
+fit establishes is that the current estimator is wrong, not that this replacement is right.**
 
 **And it cannot be installed as it stands, which is the part worth keeping.** The fitted day parameters
 are level 124.2, σ 65.9, because the fit's population is *approaches*: crossings of 90 already falling
@@ -1415,8 +1432,17 @@ quantity against the thing it predicts, on the fit's own rows, split by the vari
 have. One line, no replay. Careful reading of the engine shows nothing, because the engine is faithfully
 doing what the file tells it.
 
-**One withdrawal, same day.** I first binned depth on `m`, whose window *ends at the onset* — shorter
+**Two withdrawals, same day, and the second is the instructive one.** I first binned depth on `m`, whose window *ends at the onset* — shorter
 exactly when the outcome is "defended" — so the bin borrowed the answer, and I had told frontier the
 body "carries depth faithfully" on the strength of it. Re-cut on the minimum over the same fixed window
-for every approach, the body's slope is 5× the field's rather than faithful. Rule 12's question (what
+for every approach, the body's slope is several times the field's rather than faithful (4.9× there,
+11.0× on the cut I withdrew -- see finding 2 for why neither number is the field's own). Rule 12's question (what
 does this statistic borrow from the data it is measuring?) catches it; reading the code does not.
+
+The second withdrawal is the in-sample probit above. I flagged it to review as **the piece most worth
+re-deriving** and published it anyway — in a handoff, and through project into `verification.md` as a
+load-bearing pairing — in the same breath as flagging it. A column of matching digits is what in-sample
+agreement always looks like, and neither of us asked which sample until review did. **Naming the piece
+that lets you stop worrying is not the same as waiting for someone to re-derive it.** Rule 6 says the
+evidence *for* your own result waits for a second party; I identified mine correctly, said so out loud,
+and then did not wait.
