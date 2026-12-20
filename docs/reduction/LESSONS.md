@@ -1417,3 +1417,55 @@ band-time, through an unmeasured step — and it is not a ceiling, since an unre
 generating low time outside its own window. That step is measurable on this bed (each approach row
 carries its window's time below 70 and 54), and I have offered it rather than run it, since it is
 their claim.
+
+## 54c. The defect acts on the statistic I match on, not the ones I read — and the bridge step is null
+
+Simulator's pre-decision pass landed with the same construction as mine (window start −30 min,
+crossing sample included, minimum over `P`), so the two are comparable, and it **reversed what they
+had told me earlier the same day**.
+
+**1. The steepness is much smaller on the proper covariate, and it is a daytime defect.** Field, 465
+donors: the ratio shrinks monotonically as the cut becomes pre-decision — day **10.1× → 4.9× → 3.1×**,
+night **3.3× → 1.9× → 1.1×**. The earlier windows were compressing the *field's* apparent slope, not
+the body's (field day slope +0.078 → +0.140 → +0.182), which is what my own 8-10 mg/dL shift between
+cuts on the same approaches was pointing at. On the proper covariate the body is essentially right at
+night (1.1×) and about three times too steep by day.
+
+**2. And time below 54 is comparatively protected, not most exposed.** Within pre-decision depth band,
+a missing rescue adds **+0.001 and +0.012** to the chance of reaching below 54 in the two shallowest
+day bands, against **+0.087 and +0.160** to the chance of reaching below 70; severe lows come
+disproportionately from deep approaches (deepest quintile 35.2 % of all sub-54 approaches by day,
+shallowest 9.4 %). So lesson 54a's correction over-corrected: the mild approach does **not** usually
+keep falling past 70 and on down. Three readings of this band question in one day, two of them wrong,
+and the one that settled it is the only one that measured the transition rather than reasoned about it.
+
+**What that means for my work, and it is worse than a bias on my numbers.** The defect acts on
+**time below 70 — the statistic every matched figure in lessons 49-53 equalizes on** — and barely on
+TIR and time below 54, the statistics read at the matched point. So the error enters almost entirely
+through the **x-placement**. A bias on a reported number can be bounded and reported beside it; a
+moved placement cannot be, short of the re-run. The conclusion I had already reached for the wrong
+reason is right for this one: the thing TIDEPOOL-364 moves is the matched x of every arm, so the
+re-read is the whole matching, once, after the fix.
+
+**3. The bridge step, which I ran: null, and the multiplicity arithmetic is the finding.** Minutes
+below 70 and below 54 *inside* the approach window, per approach, donor-weighted, on simulator's five
+pre-decision bands, paired per donor against `std`. **2 of 20 Loop Adaptive cells exclude zero; 3 of
+60 control cells do, which is 5.0 % — the rate the method produces when nothing is happening.** The
+two Adaptive cells are the same band of the same regime, do not reproduce in the other regime, and no
+band holds its sign across metrics. So there is **no evidence the arms differ in how much outcome time
+an approach of a given depth generates**: what differs is how many approaches of each depth they have,
+and the tail, not the conversion. Rule 4 is the whole of this result — without the control cells the
+two significant ones would have read as a finding.
+
+**What the bed cannot answer, and the one-line fix.** Simulator's form asked for the
+defended/undefended split as a factor. `runrep.py` writes `bg/<arm>.npz` with only `bg`, `t`, `excl`
+and then deletes the pickle and the trace JSON to keep box disk low — the defense lives in the
+pickle's `carbs` column (`plantCarbsG`) and is gone for all 12,090 arms. A proxy from glucose rises
+would be confounded with glucose effectiveness, on at 0.008 under this body, so none was built.
+**One more array in `_keep` makes it available on the next bed**, and the ask is worth making before
+TIDEPOOL-364's re-runs rather than after, or those re-runs get done twice.
+
+**The check.** When a shared-error argument is in play, ask **which statistic the error lands on
+relative to which statistic the comparison is placed by**. "Both arms share the body" is not the
+question; "does the error land on the matching variable or the outcome variable" is, and the first of
+those is unbounded where the second is reportable.
