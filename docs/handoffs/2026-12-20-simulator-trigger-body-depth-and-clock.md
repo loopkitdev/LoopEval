@@ -85,9 +85,37 @@ The two produce one picture: **the fitted body behaves roughly like a sleeping p
   flattered relative to daytime-lowering ones, because the body rescues a 03:00 approach at the
   daytime rate.
 - **Contrasts between arms that both sit in the same place on the clock and the same depth band are
-  much less affected**, because the error is in the body and the body is shared. This is `AGENTS.md`
-  rule 9 working for you rather than against you — but it holds only while both arms are comparable in
-  *where* their lows are, which is exactly what a lows-prevention candidate changes.
+  much less affected**, because the error is in the body and the body is shared — `AGENTS.md` rule 9
+  working for you rather than against you. **But the condition is measured to FAIL on at least one real
+  bed, and no measurement bounds by how much.** The protection holds only while both arms are
+  comparable in *where* their lows are, and adaptive measured their arms paired per donor: more
+  approaches (+4.92 [+3.09, +6.68] on own entries), a shallower typical approach (+2.81 [+1.26, +4.62]
+  on the fixed cut, +1.57 [+0.21, +3.08] pre-decision) and a **deeper worst** approach (−4.38 [−7.22,
+  −1.59]), against Loop-arm controls of −1.07 to +0.43. The hour half does hold there (every arm's
+  00–05 share within 0.014 of the reference's).
+
+  **I also leaned on the wrong instrument for the premise, and the right one was already available.**
+  Their screen for whether the arms differ in the *conversion* from depth to band-time returned 2 of 20
+  cells against a 3-of-60 control rate, and I read that as "the conversion is shared, so depth-matched
+  contrasts are protected". **Withdrawn twice over.** First on power: the control shows the method is
+  calibrated under the null, not that it could detect anything, and injecting a known difference one
+  band at a time puts the detectable size at **25–50 %** — in one band not even +50 % came back —
+  against measured arm differences far below that. **A test whose resolution is unmeasured does not
+  report "no difference"; it reports no measurement of whether there is one** (review), and the two read
+  identically while licensing different sentences.
+
+  Second, and more usefully: **rule 9's premise is a property of the two arms being compared — their
+  lows' depth-band and clock-hour distributions — so it is checkable directly, per comparison, on the
+  replay output, with no screen at all.** One table of each arm's lows by depth band and hour block
+  settles it for that pair, and it can fail. Reaching for a cross-arm conversion null substituted a
+  weaker instrument for a stronger one already in hand, which is why a null there looked like it added
+  something.
+
+  **So the standing sentence is: depth-matched contrasts are protected where the arms' lows actually sit
+  in the same depth bands and hours — one table per comparison, produced for exactly one bed so far, and
+  on that bed the depth half FAILS while the hour half holds.** For every other comparison in the ledger
+  it has not been checked. Treat the protection as reasoning with a named, checkable, sometimes-false
+  condition, never as a measurement.
 - **The defect acts on time below 70, and time below 54 is comparatively protected by day.** Measured
   the same day on the pre-decision cut: severe lows come disproportionately from DEEP approaches (the
   deepest depth quintile contributes **35.2 %** of all approaches reaching below 54 by day against the

@@ -178,8 +178,12 @@ KNOWN_BODY_CAVEATS = {
                 "the field's night-minus-day defense rate differs by 0.20-0.41. Measured 2026-12-20. "
                 "WHICH NUMBERS TO DOUBT: the defect acts on time below 70; time below 54 is "
                 "comparatively protected by day, since severe lows come disproportionately from DEEP "
-                "approaches. Absolute low-side numbers from this body are NOT the field's; contrasts "
-                "between arms matched in depth band and hours are much less affected. See "
+                "approaches. Absolute low-side numbers from this body are NOT the field's. A contrast "
+                "between arms is less affected ONLY where the arms put their lows in the same depth "
+                "bands and hours -- which a lows-prevention candidate changes by construction, and "
+                "which is MEASURED TO FAIL on at least one real bed. It is checkable per comparison "
+                "from one table of each arm's lows by depth band and hour block; treat it as reasoning "
+                "with a checkable condition, never as a measurement. See "
                 "docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md and "
                 "docs/simulator/LESSONS.md 39. Fix: TIDEPOOL-364."),
 }
