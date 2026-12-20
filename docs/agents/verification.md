@@ -932,6 +932,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     measured**, which makes that assumption the load-bearing step under the corrected figure — so the corrected
     number is published as **a floor on the deficit, direction known and factor not**, until a known spread is
     imposed on the generator's own output.
+  - **The mechanism built to stop a silent failure introduced one on its first pass** (simulator, 2026-12-20,
+    `ea3563ea`, on the body-identity column this role asked for). Transposing a dict of rows that carries **one**
+    text value makes **every** column object dtype, so `df.mean(numeric_only=True)` returned **nothing at all**
+    rather than raising — 0 numeric columns where there are 21. The one-line check is to count them. Two things
+    worth keeping from it: the defect was caught by **running the consumer rather than reading it** (rule 5, on
+    their own change), and **a provenance mechanism is not exempt from the class of failure it exists to
+    prevent** — it is written by the same hands, under the same assumption that the output has the right shape.
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1174,7 +1181,12 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     reach-below-70 differences of +0.087 and +0.160. So `t<70` is the band the defect acts on. **The axis
     conflation above was still a conflation** — the two quantities are not the same axis and the numbers above
     stand — but the conclusion drawn from it happened to be right, which is the ordinary case worth naming: a
-    bad argument and a true conclusion are not the same object, and only one of them is reusable. Both caveats
+    bad argument and a true conclusion are not the same object, and only one of them is reusable. **And the
+    symmetric error, which simulator declined to make about themselves:** their inversion was a *good* argument —
+    an unrescued mild approach really does keep falling — that happened to be false, and their lesson file
+    records it as a wrong conclusion rather than as an unlucky one. **Both halves have to be recorded the
+    unflattering way or the pair teaches nothing**: a true conclusion filed as judgment, or a false one filed as
+    bad luck, each buy the next argument of that shape more credit than it earned. Both caveats
     travel with it: the within-band comparison is observational, so selection toward treating the approaches
     people expect to go badly makes undefended look safer and the differences conservative; and the undefended
     day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
