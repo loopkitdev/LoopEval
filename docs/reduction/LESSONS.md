@@ -1424,12 +1424,15 @@ Simulator's pre-decision pass landed with the same construction as mine (window 
 crossing sample included, minimum over `P`), so the two are comparable, and it **reversed what they
 had told me earlier the same day**.
 
-**1. The steepness is much smaller on the proper covariate, and it is a daytime defect.** Field, 465
+**1. The steepness is much smaller on the proper covariate** — and the daytime reading below is
+**withdrawn**, see 54d. Field, 465
 donors: the ratio shrinks monotonically as the cut becomes pre-decision — day **10.1× → 4.9× → 3.1×**,
 night **3.3× → 1.9× → 1.1×**. The earlier windows were compressing the *field's* apparent slope, not
 the body's (field day slope +0.078 → +0.140 → +0.182), which is what my own 8-10 mg/dL shift between
 cuts on the same approaches was pointing at. On the proper covariate the body is essentially right at
-night (1.1×) and about three times too steep by day.
+night (1.1×) and about three times too steep by day. **That last sentence did not survive the day:
+the 1.1× was two errors cancelling over the observed range, and both blocks are broken in the same
+parameter — 54d.**
 
 **2. And time below 54 is comparatively protected, not most exposed.** Within pre-decision depth band,
 a missing rescue adds **+0.001 and +0.012** to the chance of reaching below 54 in the two shallowest
@@ -1469,3 +1472,40 @@ TIDEPOOL-364's re-runs rather than after, or those re-runs get done twice.
 relative to which statistic the comparison is placed by**. "Both arms share the body" is not the
 question; "does the error land on the matching variable or the outcome variable" is, and the first of
 those is unbounded where the second is reportable.
+
+## 54d. The ratio was a property of the bins; the broken parameter was in both blocks
+
+Simulator withdrew the daytime framing of 54c within the hour, after review fitted the parameters the
+binned slope does not show. **The body's σ is 16.33 against a fitted field σ of 40.8 by day and 35.7
+at night — 2.2× to 2.5× too small in BOTH blocks** — with its level below the field's night level, so
+the 1.1× night ratio was **two errors cancelling over the observed range**, not a block that works.
+What survives is that the body behaves alike at every hour where the field does not, and that the
+*binned* discrepancy is worse by day. Every ratio quoted to me today — 11×, 4.9×, 3.1×, 1.1× — is a
+property of bins and ranges; the parameter statement is the one to carry.
+
+**Which does not change my clock result, and makes it hold for a better reason.** Every arm's share of
+approaches at 00-05 local is within 0.014 of `std`'s with controls of the same size, so the defect
+falls on all five arms through the same hours in the same proportion — and that argument never
+depended on which block was broken. It is now the stronger reading: if the error is one parameter in
+both blocks rather than a daytime phenomenon, there is even less room for an hour mix to separate the
+arms. **What it does change is the size of the exposed region: it is not narrower than this morning's
+figure suggested, and I had started to carry that it was.**
+
+**The lesson is about the kind of number, not the number.** A ratio of two binned slopes is a
+statement about the bins, the range they span and the population they are cut on; a fitted parameter
+is a statement about the mechanism. Two of the three corrections I took today came from the same
+confusion in different clothes — the window that was partly an outcome (54b), and now the ratio that
+was partly a range. **Before quoting someone else's factor, ask whether it is a parameter or a
+contrast of bins, and if it is the second, what happens to it when the bins move.** Here it moved by
+3.5× across three cuts of the same data.
+
+**And the defended/undefended factor is now available for every future bed.** Simulator put
+`bodyTreatments` in the trace by default rather than giving me an array in the harness — one row per
+treatment the counterfactual body started, ISO time and total effect in **mg/dL**, already through the
+carb-sensitivity factor. Deliberately **not** carrying the depth at the trigger, for exactly the reason
+54b records: a projection has to match its consumer's construction sample for sample, so a consumer
+computes it from the glucose series rather than inheriting a number whose window it cannot see.
+16 of 26 goldens now carry non-empty treatments, so the body's treatment behaviour is under golden
+coverage, which it was not before. **The bridge step's missing factor is therefore a question about
+this bed only, and it will be answerable on TIDEPOOL-364's re-runs** — which is the whole reason for
+having asked before them rather than after.
