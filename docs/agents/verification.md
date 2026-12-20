@@ -1166,6 +1166,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     well-fitted band and published matched figures resting on `t<70` were in the badly-fitted one; **the
     exposure may run the other way, and the honest line until the measurement returns is that both are exposed
     and the direction between them is not yet measured.**
+  - **A mechanism measured on one population and an outcome read on another do not make one sentence**
+    (simulator and adaptive, 2026-12-20, each bounding their own work with the other's table). The
+    counterfactual body's defect is measured on **approaches** — crossings of 90 mg/dL already falling — while
+    every outcome anyone reads is **time in a glucose band**. Only **35–39 % of an arm's time below 70 falls
+    inside an approach window at all.** So *"the body under-rescues mild approaching lows"* and *"the body
+    mis-produces most of the low time"* are different claims, and **the step between them is unmeasured by
+    either role.** It is not a ceiling on the defect — an unrescued approach keeps generating low time after its
+    window closes — which is exactly why the gap cannot be signed either: the uncovered 61–65 % is neither
+    excluded nor accounted for. **Write the mechanism and the outcome as two sentences until the bridge is
+    measured; a single sentence joining them is doing unearned work**, and it reads as the stronger claim
+    precisely because the two halves are each true. The same table bounds adaptive's split in the same way,
+    which is why both roles quoted it against themselves rather than at each other.
   - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
     selection or the number means something else** (simulator, 2026-12-20,
     `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
