@@ -162,9 +162,29 @@ def premise_check(table: pd.DataFrame, reference: str, n_perm: int = 2000,
        smallest attainable p is 0.003, so `fails` was reachable and a true +0.40 gap simply was not
        caught. **Power is per call, and quoting a floor measured on another bed does not transfer.**
 
+       **`probe_share` is a share of the ARM'S APPROACHES, not a fixed shift in the statistic.** The
+       probe moves that share into the cell the arm occupies least, so how far it moves
+       `max_abs_share_diff` depends on where the REFERENCE sits in that cell: measured on identical
+       arms at 40 donors x 10 approaches, a reference heavy or light in the deep band certifies while
+       a flat one does not, at the same n and the same share (review, 2026-12-20). It certifies a
+       SUFFICIENT sensitivity, never a calibrated resolution.
+
+       **And `holds` and `fails` are calibrated on different scales.** `holds` demands detecting
+       `probe_share`; `fails` fires on whatever clears alpha, which at n = 800 includes true gaps near
+       0.02. Both are correct and the actual resolution is FINER than the certified one -- so a
+       `fails` from a difference smaller than the probe is not a contradiction.
+
     **Power comes from approaches PER DONOR, not from donor count or total n**, because the
     permutation is within donor: 2 donors x 8 approaches detects maximal separation at p = 0.0000
     while 4 x 4 misses a true +0.40. Both review's prior and mine were the other way round.
+
+    **Expect `cannot tell` below roughly 800 approaches per arm on a five-band table.** On identical
+    arms with a 10 % probe, n = 800 certifies on every layout tried (10 of 10), while **n = 400 is
+    near a coin flip across layouts** -- 5 of 10 here, 4 of 6 in review's run, and 0 of 6 on one
+    unlucky layout, which is how a single-table measurement returns whichever answer it likes. An
+    earlier version of this docstring said 400, from one two-band table: the optimistic case, and not
+    the one a real donor produces. A role reading 400 as the threshold would take a `cannot tell`
+    there as evidence of a difference rather than of its own window.
 
     Returns, per arm and axis: `observed` (max |share difference|), `worst_cell` and `signed_diff`
     there, `null_p95` and `p_value` from the permutation, `n_arm`/`n_reference`, `min_attainable_p`,

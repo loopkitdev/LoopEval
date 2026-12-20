@@ -143,21 +143,53 @@ def test_dead_zone_cannot_say_holds():
     assert r["band"].min_attainable_p > 0.05
 
 
+FIVE_BANDS = ["<30", "30-43", "43-53", "53-62", "62-+"]
+
+
+def _sampled(donors, per_arm, bands=FIVE_BANDS, seed=7):
+    """Identical arms whose bands are SAMPLED, not cycled.
+
+    `_direct` cycles `k % len(bands)`, giving every donor exactly the same count in every band -- no
+    sampling noise at all, which is not what a real table looks like and makes the probe far easier to
+    detect. Measured: with cycled five-band arms a 10 % probe certifies at n=400; with sampled ones it
+    certifies in 0 of 6 seeds at n=400 and 12 of 12 at n=800. The sampled case is the one a donor
+    produces, so it is the one the control uses.
+    """
+    rng = np.random.default_rng(seed)
+    rows = []
+    for d in range(donors):
+        for arm in ("arm", "ref"):
+            for _ in range(per_arm):
+                rows.append(dict(donor=f"p{d}", arm=arm, depth=0.0, hour=0,
+                                 band=str(rng.choice(bands)), block="day 08-21"))
+    return pd.DataFrame(rows)
+
+
 def test_probe_is_demanding_not_broken():
     """`detects_probe` must be able to return True, or every `holds` becomes `cannot tell`.
 
-    On identical arms a 10 % probe is undetectable at 20 donors x 10 approaches and detectable from
-    40 x 10 (n=400) upward. Without this control a probe that always returned False would look like
-    a conservative guard. The spread matters: injecting the shift into the FIRST k rows concentrates
-    it in a few donors, where the within-donor null reproduces it, and the probe then understates
-    power at any n.
+    **Measured over LAYOUTS, not one table.** The first version asserted detection at 40 donors x 10
+    approaches from a single table and passed -- on a two-band layout, which is the optimistic case.
+    Spread over five sampled bands, certification at n=400 is near a coin flip ACROSS LAYOUTS (5 of
+    10 here; review got 4 of 6, and a single unlucky layout gave 0 of 6, which is how a one-table
+    assertion gets either answer it likes). At n=800 it is 10 of 10. So n=800 is the number to quote
+    and n=400 is the number that must not be quoted as a threshold.
+
+    Without this control a probe that always returned False would look like a conservative guard --
+    and an earlier version did exactly that, injecting the shift into the FIRST k rows so it landed
+    in a few donors where the within-donor null reproduces it. **It failed in the direction that looks
+    like caution, which is the direction nobody audits.**
     """
-    small = _direct(20, 10, ["<30", "62-+"], ["<30", "62-+"], ["day 08-21"], ["day 08-21"])
-    big = _direct(40, 10, ["<30", "62-+"], ["<30", "62-+"], ["day 08-21"], ["day 08-21"])
-    rs = {x.axis: x for x in premise_check(small, "ref", n_perm=400, seed=0).itertuples()}
-    rb = {x.axis: x for x in premise_check(big, "ref", n_perm=400, seed=0).itertuples()}
-    assert rs["band"].detects_probe is False and rs["band"].state == UNKNOWN
-    assert rb["band"].detects_probe is True and rb["band"].state == HOLDS
+    big = [premise_check(_sampled(40, 20, seed=ts), "ref", n_perm=400, seed=0) for ts in range(4)]
+    assert all(r[r.axis == "band"].detects_probe.iloc[0] for r in big), \
+        "n=800 must certify on every layout, else `holds` is effectively unreachable"
+    assert all(r[r.axis == "band"].state.iloc[0] == HOLDS for r in big)
+
+    small = [premise_check(_sampled(40, 10, seed=ts), "ref", n_perm=400, seed=0) for ts in range(10)]
+    rate = sum(bool(r[r.axis == "band"].detects_probe.iloc[0]) for r in small)
+    assert 2 <= rate <= 8, (
+        f"n=400 certified on {rate}/10 layouts. The documented claim is that it is UNRELIABLE there; "
+        f"0 or 10 would mean the docstring's n=800 guidance is wrong in one direction or the other.")
 
 
 def test_power_comes_from_approaches_per_donor():
