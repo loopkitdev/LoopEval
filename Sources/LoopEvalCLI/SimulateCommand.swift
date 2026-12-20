@@ -381,7 +381,7 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.sensitivityMultiplier *= 1.0 / needs
             candidateConfig.carbRatioMultiplier   *= 1.0 / needs
         }
-        if (candidateNeedsHourly != nil || candidateIsfHourly != nil), donorTz == nil {
+        if (candidateNeedsHourly != nil || candidateIsfHourly != nil || candidateTargetHourly != nil), donorTz == nil {
             // Two different failures, and they want different answers from the reader. A donor whose
             // recorded offset MOVES is not missing a clock -- the move is the record, travel or DST --
             // so telling them to pass one zone would be telling them to be wrong on purpose.
@@ -429,6 +429,23 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.needsHourlyMultipliers = h
             let isfH = candidateConfig.sensitivityHourlyMultipliers ?? Array(repeating: 1.0, count: 24)
             candidateConfig.sensitivityHourlyMultipliers = zip(isfH, h).map { $0 / $1 }
+        }
+        if let spec = candidateTargetHourly {
+            let csv = spec.hasPrefix("@")
+                ? ((try? String(contentsOfFile: String(spec.dropFirst()), encoding: .utf8)) ?? "")
+                : spec
+            let parts = csv.split(whereSeparator: { $0 == "," || $0 == "\n" })
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { Double($0) }
+            guard parts.count == 24, parts.allSatisfy({ $0 != nil && $0!.isFinite }) else {
+                throw ValidationError("--candidate-target-hourly requires exactly 24 comma-separated numbers (mg/dL offsets)")
+            }
+            let h = parts.map { $0! }
+            // All zeros stays nil, so the documented identity is structural rather than numerical.
+            if h.contains(where: { $0 != 0 }) {
+                candidateConfig.targetHourlyOffsets = h
+                candidateConfig.targetHourlyFloor = candidateTargetHourlyFloor
+                candidateConfig.targetHourlyAsSchedule = candidateTargetHourlyAsSchedule
+            }
         }
         let parsedPatientInsulinModel = try patientInsulinModel.map { try parseInsulinType($0) }
         let parsedControllerInsulinModel = try controllerInsulinModel.map { try parseInsulinType($0) }

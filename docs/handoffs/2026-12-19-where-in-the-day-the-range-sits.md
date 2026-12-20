@@ -20,6 +20,15 @@ Broad bed, stress mix, each arm at its own one setting, weighted means, current 
 | needs-rule stack | 67.37 | 76.84 | 2.06 | 88.25 | 162.7 | 0.627 | 7.772 |
 | **Loop Adaptive** | **70.67** | **80.18** | **1.88** | **90.07** | **159.4** | **0.580** | **7.144** |
 
+**What the arms are, because the second row has already been misread once.** `gr2 std` is guard +
+runway with **standard** retrospective correction — it carries no `--candidate-slow-rc` flag. Checked
+against the arm definitions rather than the ledger prose: of this bed's arms, **`nrB` (the needs-rule
+stack) is the only one carrying slow RC**; `std`, `st2`, `adp` and `pure` carry none. So **this bed
+has no plain gr2 + slow RC arm**, and no row here is Loop Adaptive against the shipped gr2 + slow RC
+baseline. The nearest available comparison is the needs-rule stack, which is a *superset* of that
+baseline (gr2 + slow RC + the per-person needs rule), so Loop Adaptive beating it implies beating gr2
++ slow RC on this bed — an inference, stated as one.
+
 Wake-up-in-range is the share of a person's local days whose glucose at 07:00 ± 30 min sits in
 70–180 — **86.1 % under current Loop, 90.1 % under Loop Adaptive, and +6.8 points in the stop
 group.** HBGI falls 1.27 with LBGI falling too, so nothing here is the high side bought with the low
@@ -43,6 +52,37 @@ Current Loop, weighted means so the three are comparable:
 |---|---|---|---|
 | TIR, own entries | 66.47 | **75.20** | 61.93 |
 | TIR, no entries | 57.39 | **71.82** | 49.90 |
+
+### 2a. Added 2026-12-19: the whole no-entry deficit is above 180, and the low side IMPROVES (E94)
+
+**For eda, additive and research in particular — this is the headroom curve by hour.** The same people
+replayed with their own entries and with none, read per local hour, so the difference is exactly the
+effect of not announcing (`runs/2026-12-19-overnight/dayclock.py`; 1,055 weighted donors per arm; the
+three shares asserted to partition each hour exactly).
+
+| block (local) | Δ TIR | Δ above 180 | Δ t<70 |
+|---|---|---|---|
+| 00–08 night | **−3.29** | +3.74 | −0.45 |
+| 08–12 morning | −7.10 | +7.86 | −0.75 |
+| 12–17 afternoon | **−13.94** | +15.48 | −1.53 |
+| 17–24 evening | **−13.57** | +15.12 | −1.55 |
+
+**Quote the clock-free form, because a wrong local clock moves samples between hours but not in or out
+of the window.** Whole window: of the **9.08 TIR points** lost by not announcing, **above 180 accounts
+for 111.4 % and below 70 for −11.4 %**, and the two **sum to exactly 100.0 %**. t<54 also improves,
+0.519 → 0.270. Per hour the above-180 share runs **109–122 %**, so it is not an average concealing a
+mixed picture: **there is no hour at which not announcing costs range on the low side.**
+
+Worst five hours **22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5), 14:00 (−15.5), 16:00 (−14.7)** — two
+late-evening, three mid-afternoon. The sharp hours *are* clock-dependent and should not be read per
+person; the block table and the clock-free split are not.
+
+**What it means for a candidate, and what it does not.** Non-announcers have **low-side room**: a
+mechanism that spends insulin into these hours starts from a group whose t<70 and t<54 are *lower* than
+the same people announcing. That is the opposite setup from C78, which cut insulin in a window and
+proved a dial. But the hours are still not a lever — E93's wrong-hours control showed that changing the
+insulin *amount* by hour is a dial wherever it is placed. **The hours say when the model is wrong, not
+how much to dose then**, so anything built on this has to change the forecast or the target.
 
 Overnight TIR beats daytime by 13.3 points with entries and **21.9 without them**. The whole
 no-entry burden is a daytime burden: −8.3 TIR overnight against −12.0 in the day. If you are looking
