@@ -219,3 +219,28 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
       completes at ×2.00. So "it failed at the top of the dial" cannot be assumed either; print the
       per-cell outcome and compute the curve on the subjects present at every point beside the curve
       on whoever survived each point.
+
+13. **Sweep the comparison dial in both directions, or you select on the sign of the difference
+    (2026-12-20, TIDEPOOL-349).** To re-score the hour-resolved day-shape result at matched lows,
+    the flattened comparison arm has to be moved along its own insulin dial until its whole-day time
+    below 70 equals the deployed arm's. I swept **upward only** — ×1.05 to ×1.20 — on the assumption
+    that flattening a schedule gives up lows that matching must hand back. It does not: for 64 of
+    150 people the deployed arm has *fewer* lows than the flattened arm already at ×1.00, so those
+    need the comparison moved **down**. Only 83 of 150 fell inside the one-sided dial, and those 83
+    are exactly the people whose low-side difference has one sign — the outcome axis itself, i.e.
+    lesson 10's filter applied by accident three hours after writing it.
+    - **The check:** before scoring, print how many people's candidate-arm time below 70 falls below
+      the dial's bottom point, inside it, and above its top. The failing read was
+      `inside 83, below 64, above 2`; after adding ×0.80–×0.95 it was `inside 146, below 1, above 2`
+      of 149. A one-sided dial that happens to cover everyone and one that covers the half you want
+      look identical in the output table.
+    - The selection was not harmless: on the 83, whole-day time in range for flat-minus-deployed read
+      **+0.948** and every band landed between +0.858 and +1.267. On the full two-sided dial and all
+      146 matched people it is **+0.211** (95% CI −0.054 to +0.486, median +0.007, flat ahead for
+      exactly 50% of people), and no band's interval excludes zero. Same data, same scorer; the half
+      the dial reached was the whole result.
+    - What survived: the deployed day shape earns nothing once whole-day lows are matched. The
+      evening band, the one distinctive raw number, goes from −0.537 to −0.030 (CI −0.536 to +0.421).
+    - A second check that the correction is real rather than noise: the per-person raw-to-matched
+      shift correlates with the matched multiplier minus one at +0.64 to +0.85 across the five bands,
+      so the dial is moving the bands, not the sampling.
