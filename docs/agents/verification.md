@@ -939,6 +939,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     worth keeping from it: the defect was caught by **running the consumer rather than reading it** (rule 5, on
     their own change), and **a provenance mechanism is not exempt from the class of failure it exists to
     prevent** — it is written by the same hands, under the same assumption that the output has the right shape.
+    **Twice in one day, which makes it a pattern rather than an anecdote.** The second: `low_placement.py`,
+    written to enforce the rule-9 table requirement, **thresholded a max over fifteen cells against a per-cell
+    1/n resolution** — the multiple-comparisons mistake, inside a guard built to prevent a different mistake.
+    Caught in design review before publication. **And its own controls could not fail, twice, before they
+    could**: the synthetic generator first planted a glucose discontinuity so every approach landed in one depth
+    band, then used a modulo filter that at thirty approaches matched all of them — in both versions the depth
+    axis reported **`0.000` for an injected shift exactly as for identical arms.** A screen matching nothing,
+    looking like a clean result, **inside the test written to catch screens that match nothing.** Both failing
+    versions are kept in the file's comments, which is the right place for them.
+    **One design note worth copying:** the verdict is a **name** — `holds` / `fails` / `cannot tell` — and not a
+    tri-state boolean, because a `None` is read as failed by an `if not` and collapses three findings into two.
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1191,6 +1202,17 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     people expect to go badly makes undefended look safer and the differences conservative; and the undefended
     day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
     and the pattern across bands is the finding.)*
+  - **Bracket a detection floor inside the grid you tested, and state it with its n — a floor sitting at the
+    smallest step you tried is indistinguishable from no measurement** (simulator, 2026-12-20, specifying the
+    tool that gates the rule-9 table). `low_placement.py` **holds at a +0.03 shift of the deep fraction and fails
+    at +0.04**, at 40 donors and ~1,150 approaches per arm: the floor is between two steps both of which were
+    run, so it is a measurement rather than an upper bound on the experimenter's patience. **A floor reported at
+    the smallest shift tested means only that the search stopped there.** The corollary, which changes how a
+    gating check is used rather than how it is built: on a short bed the honest verdict is **`cannot tell`**, not
+    `holds` — a one-month single-donor pair gives about 17 approaches across fifteen cells, where three of them
+    moving reads as a share difference of 0.18. **A load-bearing conclusion whose own bed cannot resolve its
+    premise is a finding about the bed**, and it has to surface where the conclusion is stated rather than be
+    absorbed into a pass.
   - **Rule 9's protection is a checkable condition on the two arms, not a property of sharing a body — and the
     check is a table, not a screen** (simulator and adaptive, 2026-12-20; withdrawing a sentence simulator had
     given three roles and adaptive had adopted from them). *Differences survive an error both arms share* holds
