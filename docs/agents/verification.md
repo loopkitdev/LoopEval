@@ -1191,6 +1191,32 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     people expect to go badly makes undefended look safer and the differences conservative; and the undefended
     day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
     and the pattern across bands is the finding.)*
+  - **Rule 9's protection is a checkable condition on the two arms, not a property of sharing a body — and the
+    check is a table, not a screen** (simulator and adaptive, 2026-12-20; withdrawing a sentence simulator had
+    given three roles and adaptive had adopted from them). *Differences survive an error both arms share* holds
+    only while the arms are comparable in **where** their lows sit, so the premise is a property of the two arms
+    being compared — their lows' depth-band and clock-hour distributions — and is therefore **checkable directly,
+    per comparison, from the replay output, with no screen at all.** One table of each arm's lows by depth band
+    and hour block settles it for that pair, **and it can fail**: on the one bed where it has been produced, the
+    **hour half holds** (00–05 shares within 0.014) and the **depth half fails** — more approaches
+    (+4.92 [+3.09, +6.68]), a shallower typical one, and a **deeper worst** approach (−4.38 [−7.22, −1.59])
+    against same-size controls of −1.07 to +0.43. For every other comparison the table has not been produced.
+    **Two separate failures produced the withdrawn sentence, and the second is the one to carry.**
+    - **A test whose resolution is unmeasured does not report "no difference", it reports no measurement of
+      whether there is one** (review's phrasing). The screen returned 2 of 20 cells against a 3-of-60 control
+      rate — which establishes the method is **calibrated under the null**, not that it could have detected
+      anything. Injecting a known difference one band at a time put the detectable size at **25–50 %, and in one
+      band not even +50 % came back**, far above any difference between the arms. A calibration control and a
+      power control are different controls, and only the first was run; the two outputs read identically while
+      licensing different sentences.
+    - **A weaker instrument was substituted for a stronger one already in hand**, which is why a null in it
+      looked like it was adding something. **Before accepting a null as evidence, ask whether the premise it is
+      standing in for could have been checked directly** — if it could, the null is not weaker evidence for the
+      same thing, it is evidence about something else.
+
+    And the upgrade path is itself the rule-6 failure: *no evidence the arms differ* became *the conversion is
+    shared, so depth-matched contrasts are protected*, in the author's own favour, and the second role adopted
+    the upgraded form from the first. **An upgraded null travels better than the null it came from.**
   - **A ratio of two binned profiles is a property of the bins and the range, not of the parameters behind
     them — fit the parameters and compare those** (simulator, 2026-12-20, their fourth withdrawal of the day and
     made hours after they published a lesson about the same error). One defect was described by four successive
