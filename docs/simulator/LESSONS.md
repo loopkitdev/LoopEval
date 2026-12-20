@@ -1489,9 +1489,44 @@ versions the depth axis reported `observed 0.000` for an injected shift **exactl
 arms** — a screen matching nothing, wearing the appearance of a clean negative, inside the test written
 to catch screens that match nothing.
 
+**A third instance, found by review against the published module: `holds` could not have said
+otherwise.** With one approach per donor per arm the within-donor permutation is a coin flip that
+swaps them, so the null contains the observed value by construction and **`fails` is unreachable at
+any alpha** — two arms in opposite depth bands *and* opposite hour blocks, the most extreme
+disagreement the table can express, came back `holds` at observed 1.000, p 1.000. The `cannot tell`
+branch did not fire because the count was 1, not 0. And the guard for it was necessary but not
+sufficient: at 4 donors × 4 approaches the smallest attainable p is 0.003, so `fails` was reachable
+and a true +0.40 gap was simply not caught. **A verdict needs two separate things before it may say
+"no difference": that the test could have produced the opposite verdict at all, and that it could
+have detected a difference of the size that matters** — the first from the null's own maximum, the
+second from a shift injected into the very table being judged, per call, because power is a property
+of the sample in hand.
+
+**And `detection_floor` was the null's p95, which is not a floor.** p95 is in observed-statistic
+units; a floor is in true-shift units. At 40 donors × 29 approaches a true gap of +0.04 appears as an
+observed 0.026, so the two differ by about a third — **while reading near each other on the one bed
+where both were computed**, which is the third time in one day that two quantities wrong about each
+other produced something that looked like agreement (after the σ-and-level cancellation and the
+deeper-worst offsetting). Review's form of it: *two errors whose composition reads as health in any
+statistic that sees only their sum, so the agreeing statistic is the one to distrust.*
+
+**Then my fix for review's guard had the same defect as the thing it fixed.** The injected probe went
+into the first k rows, which concentrates the shift in the first donors — and a shift sitting in two
+donors of twenty is one the within-donor null reproduces, so the probe reported "undetectable" for
+differences the test catches easily once spread. Found only because the identical-arms control came
+back `cannot tell` at good n. The control that separates demanding from broken, and that a
+conservative-looking guard would otherwise pass without: **a probe that never returns True is
+indistinguishable from a guard that works**, so require it to flip — here it is undetectable at 20
+donors × 10 and detectable from 40 × 10 upward.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
-The three checks that caught these are cheap and none of them is about guards: run the consumer rather
-than read it; ask whether the statistic you threshold is the statistic your null describes; and put a
-known answer into a control and require it back before trusting the control's negative.
+The checks that caught these are cheap and none is about guards: run the consumer rather than read it;
+ask whether the statistic you threshold is the statistic your null describes; put a known answer into
+a control and require it back before trusting the control's negative; and **ask of any "no difference"
+whether this particular run could have returned the other answer, and could have seen a difference of
+the size that would matter.** Four separate mechanisms in one day — the dtype collapse, the
+max-against-1/n threshold, the unreachable `fails`, and the concentrated probe — each written by the
+same hands, within hours, to police the class it then joined. Expect the next guard to do it too and
+build the control that would show it, first.
