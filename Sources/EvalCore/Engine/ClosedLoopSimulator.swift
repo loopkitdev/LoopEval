@@ -2822,6 +2822,59 @@ extension EvaluationEngine {
             effectiveTarget = [AbsoluteScheduleValue(
                 startDate: s, endDate: e,
                 value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi))]
+        } else if let offs = config.targetHourlyOffsets, offs.count == 24 {
+            // Hourly target offsets (candidate): split each target entry at local-hour boundaries and shift each
+            // piece by its own hour's offset, coalescing equal neighbours -- the schedule a person would have entered.
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = config.localTimezone
+            let floorV = config.targetHourlyFloor
+            func shifted(_ v: Double, _ o: Double) -> Double { o < 0 ? min(v, max(v + o, floorV)) : v + o }
+            var out: [AbsoluteScheduleValue<ClosedRange<LoopQuantity>>] = []
+            if !config.targetHourlyAsSchedule {
+                // By decision time: one offset, the deciding hour's, for the whole range this dose is computed against.
+                let o = offs[cal.component(.hour, from: t)]
+                out = o == 0 ? input.target : input.target.map { e in
+                    let lo = shifted(e.value.lowerBound.doubleValue(for: unit), o)
+                    let hi = max(shifted(e.value.upperBound.doubleValue(for: unit), o), lo)
+                    return AbsoluteScheduleValue(startDate: e.startDate, endDate: e.endDate,
+                        value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi)) }
+            } else {
+            // An open-ended entry is only split across the stretch a forecast can reach.
+            let splitLo = t.addingTimeInterval(-3600), splitHi = t.addingTimeInterval(13 * 3600)
+            for entry in input.target {
+                let lo0 = entry.value.lowerBound.doubleValue(for: unit), hi0 = entry.value.upperBound.doubleValue(for: unit)
+                func piece(_ a: Date, _ b: Date, _ o: Double) {
+                    let lo = shifted(lo0, o), hi = max(shifted(hi0, o), lo)
+                    if let last = out.last, last.endDate == a,
+                       abs(last.value.lowerBound.doubleValue(for: unit) - lo) < 1e-9,
+                       abs(last.value.upperBound.doubleValue(for: unit) - hi) < 1e-9 {
+                        out[out.count - 1] = AbsoluteScheduleValue(startDate: last.startDate, endDate: b, value: last.value)
+                    } else {
+                        out.append(AbsoluteScheduleValue(startDate: a, endDate: b,
+                            value: LoopQuantity(unit: unit, doubleValue: lo)...LoopQuantity(unit: unit, doubleValue: hi)))
+                    }
+                }
+                var c = entry.startDate
+                if c < splitLo {                                   // far past: one piece at the hour it starts being relevant
+                    let b = min(splitLo, entry.endDate)
+                    piece(c, b, offs[cal.component(.hour, from: b.addingTimeInterval(-1))])
+                    c = b
+                }
+                while c < entry.endDate {
+                    if c >= splitHi {                              // far future: one piece, the last reachable hour's offset
+                        piece(c, entry.endDate, offs[cal.component(.hour, from: c)])
+                        break
+                    }
+                    let comps = cal.dateComponents([.year, .month, .day, .hour], from: c)
+                    guard let top = cal.date(from: comps) else { piece(c, entry.endDate, 0); break }
+                    let next = cal.date(byAdding: .hour, value: 1, to: top) ?? entry.endDate
+                    let b = min(next, entry.endDate)
+                    piece(c, b, offs[cal.component(.hour, from: c)])
+                    c = b
+                }
+            }
+            }
+            effectiveTarget = out
         } else {
             effectiveTarget = input.target
         }

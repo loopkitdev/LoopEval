@@ -194,6 +194,7 @@ hash have no surviving traces.
 | [C77](#c77--hour-of-day-glucose-profile-mean-and-variance-as-a-loop-adaptive-input--premise-check) | Hour-of-day glucose profile (per-person mean and variance by clock hour) as a Loop Adaptive input | learned | **premise check only; variance half withdrawn, nothing registered** | **The mean persists** (first/second half Spearman +0.79; fortnight-to-fortnight +0.66, 97 % positive, drift 12 mg/dL against a 51 mg/dL across-hour spread) **but is the same input C12 / C57 / C66 already failed on**, and they failed on re-placement, not input quality. **The variance is +0.80 correlated with the mean, persists worse (+0.51) and does not mark the lows** — 27.4 % of low minutes in the top-6 SD hours against 24.9 % by chance, and +0.14 to +0.38 in every quartile of four cuts, weakest for the people with the largest own glucose SD |
 | [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **rejected** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. **A dial.** eV90 − eN90 on whole-window t<70 is −0.0130 [−0.0356, +0.0092] (spans zero) and on TIR −0.1322 [−0.2341, −0.0223] — the evening window is *worse*; the hours are not the mechanism. eV85 is ≈1.5× eV90 on every axis, one line with three points on it. The evening window only RELOCATES the low reduction into the night (night t<70 −0.0726 [−0.1106, −0.0352]) while whole-window t<70 does not move — conjunct 3 alone would have called it a win. HBGI +0.318 for LBGI −0.018. The 9,300-replay dial run was never spent, because the deciding control is cheaper than what it decides. Joins C12 and C53 |
 | [C79](#c79--score-low-side-candidates-on-headroom-efficiency-not-on-t70--registered-before-results) | *Scoring change*: judge low-side candidates on TIR per unit of t<70 freed, on the candidate's own dial, central and no-entry reported separately | scoring | **registered, nothing run** | From E95/E96/E98/E99: every arm is pinned at a bar none of them moves, and the bar is the whole central gap. Registers the score, the mechanism-off control, the guard columns, and the prediction that the first low-side mechanism will show WORSE raw TIR and better efficiency — better raw TIR too would signal a dial |
+| [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **registered; pilot pending** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body has no clock in its low response, so night-lowering arms are flattered |
 
 ---
 
@@ -8095,6 +8096,96 @@ entry's premise goes with it.
 **Not yet run, and deliberately not queued.** Jobs 814 and 821 hold the queue, and the candidates this
 would score do not exist yet — [defense replay](../../docs/agents/frontier.md) has the nearest thing. The
 next step is a mechanism, not a run.
+
+## C80 · Shape-of-day target: aim lower in the hours that fall least, higher in the hours that fall undefended
+
+Pete, 2026-12-20: pay attention to the shape of the day, for glucose and for variability. Night is calmer, so
+glucose can be pushed lower there at less risk; but a sleeping person cannot respond to a low, and awake people
+already treat near-lows proactively, so the daytime record holds descents that would have become lows and did not.
+Wanted: somewhere between spending the night's calm and keeping the night safer than the day. This is also E93's
+one untried branch — the clock changing what the controller **aims for** rather than how much it doses.
+
+- **Premise, measured on the field record before any arm** (`runs/2026-12-20-shapeofday/`, `shape.py`,
+  `analyze.py`; 1,066 broad-pool donors, 1,030 with a weight (`weight_cal`), their own CGM on the engine's clock;
+  no replay). Differences are per donor, night (local 00–05) minus day (08–21), weighted mean with a 95 % donor
+  bootstrap. *CONTROL: each donor's clock rotated by a random whole number of hours — every gap below collapses
+  (defended share +2.4, calm SD +0.5, t<54 −0.01), so the gaps belong to the clock and not to the method.*
+  1. **Night is calm, and the calm is on the rising side.** From a start at 80–140 mg/dL, the SD of the glucose
+     change over the next 60 min is 24.7 at night against 43.0 by day (−18.3 [−19.0, −17.6]). The falling tail —
+     the side a lower target is exposed to — is only slightly tighter: 10th percentile −24.6 against −26.8
+     (+2.3 [+1.8, +2.9]), 5th percentile −32.3 against −37.3 (+5.1 [+4.4, +5.8]). **The room the night's calm
+     buys on the low side is about 5 mg/dL of target, not 15–20.** This is not C77's closed "hour SD", which was
+     the SD of the level and 0.80-correlated with the hour mean; across a donor's 24 hours this one correlates
+     +0.51 with the mean.
+  2. **The calm hours are 03–08, not 00–05.** 5th percentile by local hour: −36.9 at 00, −35.2 at 01, then
+     −31.0 at 03 down to **−28.7 at 06–07**; afternoon −40 to −42. Hours 00–01 fall as hard as the daytime
+     average, and they hold the most time below 54 of the 24 (0.71–0.74 % against 0.34–0.40 % at 07–10).
+  3. **The field's night is not the safer half.** t<70 2.61 % night against 2.54 % day (+0.07 [−0.06, +0.20]);
+     t<54 **0.64 % against 0.50 % (+0.14 [+0.10, +0.19])**. The low-side shape within the night runs from the
+     worst hours of the day (00–02) to the best (05–09).
+  4. **Daytime descents are defended twice as often.** Of 191,914 down-crossings of 90 mg/dL (any rate, 2 h
+     apart; 61,896 night, 130,018 day): a defense onset (ICE ≥ the person's typical + 60 mg/dL/h, or a carb
+     entry, −30 to +60 min) follows **40.8 % at night against 77.6 % by day (−36.8 [−38.1, −35.4])**; the onset
+     is a logged carb entry 3.3 % against 23.3 %. By hour the defended share runs 31 % (04:00) to 84 % (20:00).
+     Yet the crossing reaches < 70 no more often at night (34.6 % against 37.9 %) and < 54 equally (10.3 %
+     against 10.0 %). **An undefended daytime descent is therefore the more dangerous one, and the day's
+     recorded lows understate it**; among fast falls (≥ 1 mg/dL/min) the night's reach < 54 more often
+     (17.5 % against 15.0 %, +2.5 [+1.7, +3.4]).
+- **What that implies for the replay body, stated before any arm is read.** The default low response
+  (`--low-response trigger`) gives each person ONE trigger level fitted over all hours, with no clock. The
+  simulated person therefore defends a night approach as readily as a daytime one, where the field shows half
+  the rate. **Any arm that lowers night glucose is flattered by this body, relative to an arm that lowers
+  daytime glucose.** Comparisons between two windows inside the night are least exposed. Handed to simulator.
+- **Mechanism (engine, new).** `--candidate-target-hourly`: 24 per-local-hour offsets in mg/dL. The correction
+  range a dose is computed against is shifted by the offset of the local hour the dose is **decided** in. A
+  negative offset never takes a bound below 87 mg/dL (Loop's guardrail; `--candidate-target-hourly-floor`). All
+  zeros is no flag — *identity check, one donor, 6,631 steps: glucose and automatic insulin both differ by exactly
+  0.0 from the no-flag run.* On rep_v33 the lowest scheduled bound is 100 at the median (10th–90th percentile
+  88–109), so −5 is cut short by the floor for 20 % of donors and −10 for 29 %; the realized offset is reported.
+- **Why by decision time and not as a schedule — found by the identity check, before any arm ran.** The first
+  build shifted each future piece of the target schedule by its own hour's offset, the schedule a person would
+  enter (kept as `--candidate-target-hourly-as-schedule`). One donor, −10 in local hours 00–05: glucose fell at
+  **19:00–01:00** (−1.4 to −5.1 mg/dL by hour) and was unchanged at 02:00–05:00 (+0.8 to +1.1); the added insulin
+  sat at 17:00–22:00. The clock was checked and is right (engine and scorer both UTC−4). The cause is the dose
+  math: class 2 compares each forecast point with the range in effect *at that point*
+  (`LoopAlgorithm/Insulin/DoseMath.swift`; deployed Loop sampled the range once, at now), and the correction
+  is driven by the far end of the six-hour forecast, so the evening's doses chase the night's target and inside
+  the window the forecast's end has already left it. **Under next-dev a target entered for a clock hour acts
+  on glucose four to six hours before that hour.** For this candidate the schedule form would put the insulin
+  in the early night — the hours measurement 3 says are the worst — so the arms use the decision-time form, and
+  their windows are decision hours, one hour ahead of the glucose hours they are aimed at. *Checked on the
+  same donor: −10 at decision hours 02–06 lowers glucose at 03:00–09:00 (−1.3 to −4.0 by hour, largest at 06:00)
+  and nowhere else (|Δ| ≤ 0.3); the schedule form on the new build reproduces the first build exactly.*
+- **Arms on gr2 + slow RC B** (rep_v33 v40, exact slow RC, `--candidate-slow-rc-recompute-min 5`), pilot at the
+  needs dial's ×1.00, own / half / no entries. Windows are the local hours the dose is decided in:
+  - `Bk`: B rebuilt on this pin — the control.
+  - `tC5`, `tC10`: −5, −10 at decision hours 02–06 (acting on the measured calm window 03–08).
+  - `tE10`: −10 at decision hours 21–01 — night, but the hours that fall like daytime. Same size, same length.
+  - `tD10`: −10 at decision hours 11–15 — daytime, the steepest falls and the most defended.
+  - `tS10`: **the shape** — +10 at 21–01 and −10 at 02–06.
+  - `tM10`: its mirror — −10 at 21–01 and +10 at 02–06. Same offsets, same hours, opposite assignment.
+- **The registered test, written before results.** A lower target is "more insulin in some hours", so the thing
+  it is most likely to be is a dial in disguise (C78, C75, C38). All required:
+  1. **It acts on what it names.** `tC10` lowers mean glucose in local 03–08 and at wake-up against `Bk`.
+  2. **The hours are the mechanism.** TIR gained per point of t<70 added is better for `tC10` than for `tE10`
+     and `tD10`, with `tC10`'s lift over B's own dial on t<70 (`frontier.lift70`, B's dial from job 821, valid
+     only if `Bk` reproduces job 821's B at ×1.00) positive and its interval clear of zero. If the three
+     windows sit on one line, it is a dial. Automatic insulin U/day is reported per arm (C78's lesson: windows
+     matched on offset are not matched on insulin).
+  3. **The shape beats its mirror on both axes:** `tS10 − tM10` has t<70 lower and TIR not lower. The two arms
+     differ only in which hours get which sign, so a difference is the assignment and nothing else.
+  4. **The night does not pay for it.** At ×1.00, for each arm: 00:00–08:00 t<70 and t<54, and wake-up below
+     70, against `Bk`. An arm whose whole-window t<70 holds while its night t<54 rises has moved lows into
+     sleep — C78's relocation with the sign reversed — and fails here whatever its headline.
+  **Predictions:** conjunct 1 holds trivially; conjunct 2 holds against `tD10` (though the body's clockless
+  defense inflates that margin) and narrowly against `tE10`; conjunct 3 holds; conjunct 4 is where `tC10` is
+  most likely to fail, and `tS10` is the arm built to pass it.
+- **Beside every row:** the 00:00–08:00 block's TIR, t<70, t<54 and mean; wake-up in range / below 70; LBGI and
+  HBGI; mean glucose.
+- **Coverage, known in advance.** Per-local-hour flags need one clock per donor: 114 of 155 rep_v33 donors have
+  one (C78's map, 45 of them a fixed offset from `utcOffsetTimeline`); the 41 whose offset moves are left out
+  and named, not flattened.
+- **Status: registered; engine identity check and pilot pending.**
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each

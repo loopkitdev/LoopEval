@@ -225,6 +225,15 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Option(name: .long, help: "Per-local-hour INSULIN-NEEDS multipliers for the candidate (24 csv, or @file): basal × h, ISF ÷ h, CR ÷ h per hour — the hourly form of --candidate-insulin-needs (a learned circadian needs schedule). Hours are interpreted in --local-timezone. Composes with --candidate-insulin-needs and --candidate-isf-hourly.")
     var candidateNeedsHourly: String?
 
+    @Option(name: .long, help: "Per-local-hour correction-range OFFSETS for the candidate, mg/dL (24 csv, or @file): the correction range is shifted by the offset of the local hour the dose is DECIDED in (see --candidate-target-hourly-as-schedule for the other reading). Negative = aim lower. A negative offset never takes a bound below --candidate-target-hourly-floor. Hours are interpreted in --local-timezone. All zeros is identical to omitting the flag. Changes what the controller aims for, not how much it doses per mg/dL (contrast --candidate-needs-hourly).")
+    var candidateTargetHourly: String?
+
+    @Option(name: .long, help: "Lowest correction-range bound a negative --candidate-target-hourly offset may produce (a bound already below it is left alone). Default 87, Loop's lower guardrail.")
+    var candidateTargetHourlyFloor: Double = 87
+
+    @Flag(name: .long, help: "Read --candidate-target-hourly as a SCHEDULE (each future hour carries its own offset) instead of by DECISION TIME (the default: the range is shifted by the offset of the hour the dose is decided in). Under the per-point target read a schedule acts on doses up to a forecast length before the hour named.")
+    var candidateTargetHourlyAsSchedule: Bool = false
+
     @Option(name: .long, help: "A therapy.json whose basal/ISF/CR/target schedules (and their raw, un-override forms) the CANDIDATE controller runs instead of the field's: a settings edit replayed in a window that ran the other settings. The candidate's pump runs this basal wherever it falls back to scheduled basal. Limits, overrides and insulin model stay the field's; the patient is unchanged. Composes with the candidate multipliers.")
     var candidateSchedulesJson: String?
 
@@ -970,6 +979,9 @@ extension SimulateCommand {
     var candidateClipInProgressTempBasal: Bool { get { candidate.candidateClipInProgressTempBasal } set { candidate.candidateClipInProgressTempBasal = newValue } }
     var candidateIsfHourly: String? { get { candidate.candidateIsfHourly } set { candidate.candidateIsfHourly = newValue } }
     var candidateNeedsHourly: String? { get { candidate.candidateNeedsHourly } set { candidate.candidateNeedsHourly = newValue } }
+    var candidateTargetHourly: String? { get { candidate.candidateTargetHourly } set { candidate.candidateTargetHourly = newValue } }
+    var candidateTargetHourlyFloor: Double { get { candidate.candidateTargetHourlyFloor } set { candidate.candidateTargetHourlyFloor = newValue } }
+    var candidateTargetHourlyAsSchedule: Bool { get { candidate.candidateTargetHourlyAsSchedule } set { candidate.candidateTargetHourlyAsSchedule = newValue } }
     var candidateSchedulesJson: String? { get { candidate.candidateSchedulesJson } set { candidate.candidateSchedulesJson = newValue } }
     var candidateTargetMid: Double? { get { candidate.candidateTargetMid } set { candidate.candidateTargetMid = newValue } }
     var candidateTargetWidth: Double? { get { candidate.candidateTargetWidth } set { candidate.candidateTargetWidth = newValue } }

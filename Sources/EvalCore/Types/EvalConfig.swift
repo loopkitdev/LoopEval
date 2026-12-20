@@ -653,6 +653,20 @@ public struct EvalConfig: Codable, Sendable {
     /// 1 / 0 = off. Set post-construction.
     public var descentIsfScale: Double = 1
     public var descentTargetRaise: Double = 0
+    /// Per-local-hour correction-range OFFSETS in mg/dL, h[0...23] (candidate): each piece of the target schedule is
+    /// shifted by the offset of the local hour it falls in, so the forecast horizon sees the schedule a person would
+    /// have entered (a lower overnight target), not one number applied to every future hour. Hours are read in
+    /// `localTimezone`. A negative offset never takes a bound below `targetHourlyFloor` (a bound already below it is
+    /// left where it is). nil = off, and byte-identical to no flag. See `targetHourlyAsSchedule` for the two readings.
+    public var targetHourlyOffsets: [Double]? = nil
+    /// How the hourly offsets are read. false (default): BY DECISION TIME -- the whole range the dose is computed
+    /// against is shifted by the offset of the local hour the decision is made in, so "lower at 03" changes the
+    /// doses given at 03. true: AS A SCHEDULE -- each future piece carries its own hour's offset, which under the
+    /// per-point target read (class 2) acts on doses up to a forecast length BEFORE the hour named, because the
+    /// correction is driven by the far end of the forecast (measured: a 00-05 window moved glucose at 19-01).
+    public var targetHourlyAsSchedule: Bool = false
+    /// Lowest correction-range bound a negative hourly offset may produce. 87 mg/dL is Loop's own lower guardrail.
+    public var targetHourlyFloor: Double = 87
     /// Thinned announcing (frontier 2026-12-05, the announcement-mix curve): the CANDIDATE keeps each logged meal with
     /// probability carbKeepFraction (deterministic per meal: FNV-1a of its revision key or meal time, with carbKeepSeed),
     /// and the person's manual boluses within [meal - carbThinBolusBeforeMin, meal + carbThinBolusAfterMin] of a dropped
