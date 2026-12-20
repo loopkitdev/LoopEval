@@ -1235,3 +1235,43 @@ weighted headline by **+0.08 night TIR** — nothing — while **0.98 % of sampl
 any change and 3.3 % had more than a tenth of their samples reclassified.** A weighted headline that does not
 move is evidence that the people it is wrong for are **few**, not that the measurement is right, and those few
 are exactly who a per-person cut is about.
+
+## 36. A median fit pins the body's response rate at one half, whatever the person's rate is (2026-12-20)
+
+Frontier measured the field's defense of a fall through 90 mg/dL and found it happens after 40.8 % of night
+crossings against 77.6 % by day, and asked whether `--low-response trigger` should carry a night/day defense
+probability (`docs/handoffs/2026-12-20-frontier-low-response-has-no-clock.md`). Before answering I measured what
+the fitted body would do on the same approaches: for each of 86 constant-offset donors with at least 20 fitted
+approaches, the trigger's own treated-so-far Phi((level - m) / sigma) at the point the field acted, labelled
+night/day on the donor's **recorded** UTC offset (`runs/2026-12-20-trigger-clock/`).
+
+| share of approaches with a defense | night 00-05 | day 08-21 | night - day |
+|---|---|---|---|
+| the field defended (the fit's own onset flag) | 0.545 | 0.892 | **-0.333** |
+| the fitted body would have treated | 0.488 | 0.517 | **-0.028** |
+
+The clock is absent, as frontier said: -0.028 against -0.333, on a different crossing population (the fit keeps
+only falls of >= 1 mg/dL/min, frontier took any rate), so the two are independent derivations and not one number
+quoted twice. **But the body's night rate is the one that nearly matches, and the day rate is half the field's.**
+A night/day probability that scaled the night block down — the obvious reading of "the body defends a night low
+like a daytime one" — would have moved the only block that was right.
+
+The cause is in the fit, not the engine, and it is one line: `low_response_trigger.fit()` sets `level` to the
+**median** running-minimum of the projection over **defended approaches only** (`E[E.trig == 1]`), and drops the
+undefended rows — which the same function counts and writes into every donor's file as `approaches` against
+`onsets`. Take a median and Phi is 0.5 per approach *by construction*, for a person who defends 95 % of their
+approaches and for one who defends 60 %. Measured: mean Phi is 0.526 on defended approaches and 0.413 on
+undefended, so depth separates the two classes by 0.11 against an actual 1.0-vs-0, and the per-donor defended
+share that would have set the rate — median 0.80 over 206 donors — is discarded at exactly the step that needed
+it. A rate parameter fitted as the median of a conditioned-on-success sample is not a rate at all.
+
+**The one-line check:** the quantity the model predicts, evaluated on the fit's own rows, beside the thing it is
+meant to predict — `norm.cdf((level - E.m) / sigma).mean()` against `E.trig.mean()`, per donor. 0.52 against 0.79
+is visible immediately; no replay is needed, and no amount of reading the engine shows it, because the engine is
+doing exactly what the file tells it. **Ask what a fitted parameter would be if the person's rate were different**
+— if the answer is "the same", it is not carrying the rate.
+
+Not established, and I said so to frontier rather than reporting the day gap as a bias: Phi here is read at the
+instant the field acted, and on a counterfactual that keeps falling the engine goes on treating, so the eventual
+delivered mass is larger than this number. Whether the body under-delivers by day over a whole episode is a
+replay measurement; this is a fit measurement.
