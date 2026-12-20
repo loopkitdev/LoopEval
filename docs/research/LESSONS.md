@@ -188,3 +188,34 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
     - It reproduces across candidates and across roles — but **by the same matching method** in every
       case, so a flaw in dial-matching would produce all of the replications. Independent
       confirmation would need a comparator built some other way.
+
+11. **A simulated body configured by environment variables has a default body, and it is not the one
+    the world was built with (2026-12-20, TIDEPOOL-2).** The sim-of-the-sim plant reads its
+    counter-regulation threshold, counter-regulation gain, rescue-eating probability and rescue size
+    from `SOS_*` environment variables at import. `SOS_RESC_P` defaults to **0.0** — no rescue eating
+    at all — and `SOS_CR_GTH` to 70 rather than the 54 this world is named after. Re-running cells
+    from a shell without the launch script's exports produced twenty arms that completed normally,
+    wrote full-length CGM, railed at 39 mg/dL, and were a different patient.
+    - **The check:** count the plant's rescue events per cell and read them beside a stored cell for
+      the same subject at the same dial point. The failing value was **0 rescues** in cells where
+      glucose was lowest, against **29 and 43** in the stored cells on those same subjects; the CGM
+      length, the exit status and the metric tables all looked fine. A zero that sits next to a
+      non-zero is the whole signal.
+    - After restoring the exports, the stored dial points reproduced to the printed digits
+      (−0.54, +0.27, +1.73, +4.21, +6.24), which is what established the environment was right —
+      not the absence of an error message.
+    - A run script that exports configuration is a configuration file with no reader. The driver now
+      refuses to start unless all four variables match, and the guard was tested by running it
+      without them before it was trusted.
+
+12. **A failure that reproduces under one configuration and vanishes under another is evidence about
+    the configuration, not a transient (2026-12-20, TIDEPOOL-2).** The same plant subject crashed
+    simglucose's ODE solver at three dial points under the world's real settings and sailed through
+    them under the defaults. Read the other way round — "it worked on the retry, so October's crash
+    was noise" — it licensed a conclusion that the solver breaks on the subjects the plant drives
+    lowest, which there was no evidence for. The crash is real and it is caused by rescue carbs
+    landing during a deep low, which is exactly the behavior the defaults had switched off.
+    - It is also **not monotone in the dial**: the same subject fails at ×1.25, ×1.50 and ×1.75 and
+      completes at ×2.00. So "it failed at the top of the dial" cannot be assumed either; print the
+      per-cell outcome and compute the curve on the subjects present at every point beside the curve
+      on whoever survived each point.
