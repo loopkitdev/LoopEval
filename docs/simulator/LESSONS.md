@@ -1462,3 +1462,36 @@ agreement always looks like, and neither of us asked which sample until review d
 that lets you stop worrying is not the same as waiting for someone to re-derive it.** Rule 6 says the
 evidence *for* your own result waits for a second party; I identified mine correctly, said so out loud,
 and then did not wait.
+
+## 40. A guard I wrote against one silent failure contained the other one, twice in a day
+
+Two mechanisms built on 2026-12-20 to stop a defect being read silently, each failing in the class it
+exists to police, on its first pass:
+
+**The provenance column.** `score_counterfactual` now returns `low_response` so the body's identity
+travels in the row rather than in a doc — the precedent being a `PROVENANCE WARNING` that printed on
+105 of 105 arms and in no summary, warning nobody. Transposing a dict of rows that carries **one** text
+value makes **every** column object dtype, so `df.mean(numeric_only=True)` returned **nothing at all**
+rather than raising: 0 numeric columns where there are 21. Caught by running the consumer, not by
+reading it.
+
+**The rule-9 premise check.** `low_placement.premise_check` guards against declaring the premise held
+on a null with no power. Its first version thresholded a **max over fifteen cells** against a per-cell
+**1/n** resolution — and the max of K noisy cells sits well above 1/n even at large n, so the guard
+passed tables it should not. The multiple-comparisons error, inside a guard against a different one.
+Caught in review's design review, before publishing.
+
+**And its controls could not fail, twice, before they could.** The synthetic generator first planted a
+glucose discontinuity, which made the trend at the crossing the jump's whatever fall rate was asked
+for, so every projected minimum landed in one depth band. Then `k % 100 < int(deep_frac * 100)` with
+thirty approaches per donor matched **every** one of them, so the depth fraction had no effect. In both
+versions the depth axis reported `observed 0.000` for an injected shift **exactly as for identical
+arms** — a screen matching nothing, wearing the appearance of a clean negative, inside the test written
+to catch screens that match nothing.
+
+**The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
+written by the same hands, on the same day, under the same assumption that output of the right shape is
+output of the right content** — so it inherits the whole failure class rather than standing outside it.
+The three checks that caught these are cheap and none of them is about guards: run the consumer rather
+than read it; ask whether the statistic you threshold is the statistic your null describes; and put a
+known answer into a control and require it back before trusting the control's negative.
