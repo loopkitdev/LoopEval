@@ -12450,3 +12450,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      columns** (`entered_g_raw`, `entries_raw`, `carb_g_day`, `carb_entries_per_day` are one quantity four ways).
      **A high R² with uninterpretable coefficients and k/n = 0.37 is a fit to the sample, and the honest reply is to
      cut to one representative per family and cross-validate, chosen BEFORE seeing any fit.**
+
+869. **`bg_cv`'s excess over the donors is NOT the realization artifact of L 865 — but two thirds of a person's own
+   `bg_cv` is run noise.** Checked because it was the one thing that could have unblocked TIDEPOOL-86, whose only
+   remaining blocker is that `bg_cv` has negative headroom (nr5 at 36.13 against the donors' 34.65).
+
+   | quantity | value |
+   |---|---|
+   | median `bg_cv` by realization (same 112 donors, seeds 1000 / 1168 / 1336) | 36.73 / 36.40 / 36.59 |
+   | movement of the MEDIAN across realizations | **0.33 points** |
+   | the excess being explained | **~1.94 points** |
+   | within-donor across-realization variance | 37.30 |
+   | between-donor variance, realization removed | 17.95 |
+   | **realization share of the across-person SPREAD of `bg_cv`** | **0.675** |
+
+   - **The bar is set on the median, and the median is robust**, so the blocker is real and the direction stays
+     closed. **A variance artifact does not automatically contaminate a level**: L 865 inflated a between-person
+     variance by a third and moves this median by a sixth of the gap. Which statistic the artifact reaches has to be
+     checked, not inferred — the opposite error to today's three over-reads, and the same discipline.
+   - **The side finding is the more useful one: 67.5% of the across-person spread of `bg_cv` is realization**, so an
+     individual twin's `bg_cv` is mostly run noise. Anything fitted or ranked **per person** on `bg_cv` — a
+     per-person calibration, a correlation against a body parameter, a "which twins are too variable" screen — is
+     working on a quantity that is two-thirds noise at one seed. Cohort-level comparisons of the median are
+     unaffected.
