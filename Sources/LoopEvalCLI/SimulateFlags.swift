@@ -38,7 +38,9 @@ struct SimulateDataFlags: ParsableArguments {
     @Option(name: .long, help: "Candidate label")
     var candidateLabel: String = "Candidate"
 
-    @Option(name: .long, help: "Local timezone identifier")
+    @Option(name: .long, help: """
+        Local timezone identifier, for every per-local-hour question: the --candidate-*-hourly         multipliers and the low-response body's night window. OVERRIDES the export: without it the         donor's own recorded offset per interval (therapy.json utcOffsetTimeline, ETL v35) is used,         which is the only form that is right for a donor who moved inside the window, and failing         that the schedule anchor (scheduleTimeZoneIdentifier, v31) -- never the host machine's zone,         which gave t<54 4.36 / 2.69 / 4.74 on one donor on three hosts. Pass UTC to say UTC         deliberately.
+        """)
     var localTimezone: String?
 
     @Option(name: .long, help: "Output trace JSON path")

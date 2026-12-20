@@ -511,7 +511,7 @@ extension EvaluationEngine {
             data.therapyTimeline.sensitivity,
             globalMultiplier: candidateConfig.sensitivityMultiplier,
             hourlyMultipliers: candidateConfig.sensitivityHourlyMultipliers,
-            timezone: candidateConfig.localTimezone
+            clock: candidateConfig.localClock
         )
 
         // PHYSIOLOGY sensitivity — the ISF of the SIMULATED BODY, used to strip the
@@ -2825,14 +2825,13 @@ extension EvaluationEngine {
         } else if let offs = config.targetHourlyOffsets, offs.count == 24 {
             // Hourly target offsets (candidate): split each target entry at local-hour boundaries and shift each
             // piece by its own hour's offset, coalescing equal neighbours -- the schedule a person would have entered.
-            var cal = Calendar(identifier: .gregorian)
-            cal.timeZone = config.localTimezone
+            let clock = config.localClock
             let floorV = config.targetHourlyFloor
             func shifted(_ v: Double, _ o: Double) -> Double { o < 0 ? min(v, max(v + o, floorV)) : v + o }
             var out: [AbsoluteScheduleValue<ClosedRange<LoopQuantity>>] = []
             if !config.targetHourlyAsSchedule {
                 // By decision time: one offset, the deciding hour's, for the whole range this dose is computed against.
-                let o = offs[cal.component(.hour, from: t)]
+                let o = offs[clock.hour(at: t)]
                 out = o == 0 ? input.target : input.target.map { e in
                     let lo = shifted(e.value.lowerBound.doubleValue(for: unit), o)
                     let hi = max(shifted(e.value.upperBound.doubleValue(for: unit), o), lo)
@@ -2857,19 +2856,16 @@ extension EvaluationEngine {
                 var c = entry.startDate
                 if c < splitLo {                                   // far past: one piece at the hour it starts being relevant
                     let b = min(splitLo, entry.endDate)
-                    piece(c, b, offs[cal.component(.hour, from: b.addingTimeInterval(-1))])
+                    piece(c, b, offs[clock.hour(at: b.addingTimeInterval(-1))])
                     c = b
                 }
                 while c < entry.endDate {
                     if c >= splitHi {                              // far future: one piece, the last reachable hour's offset
-                        piece(c, entry.endDate, offs[cal.component(.hour, from: c)])
+                        piece(c, entry.endDate, offs[clock.hour(at: c)])
                         break
                     }
-                    let comps = cal.dateComponents([.year, .month, .day, .hour], from: c)
-                    guard let top = cal.date(from: comps) else { piece(c, entry.endDate, 0); break }
-                    let next = cal.date(byAdding: .hour, value: 1, to: top) ?? entry.endDate
-                    let b = min(next, entry.endDate)
-                    piece(c, b, offs[cal.component(.hour, from: c)])
+                    let b = min(clock.nextHourBoundary(after: c), entry.endDate)
+                    piece(c, b, offs[clock.hour(at: c)])
                     c = b
                 }
             }

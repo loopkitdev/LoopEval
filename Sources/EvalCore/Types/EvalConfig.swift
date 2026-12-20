@@ -280,7 +280,19 @@ public struct EvalConfig: Codable, Sendable {
 
     /// Local timezone for interpreting hour-of-day for
     /// `sensitivityHourlyMultipliers`. Default: `TimeZone.current`.
+    /// Used only where `utcOffsetTimeline` is nil; see `localClock`.
     public var localTimezone: TimeZone
+
+    /// The person's RECORDED UTC offset by interval: rows of `[epoch seconds of the interval's start,
+    /// offset MINUTES east of UTC]`, as `therapy.json`'s `utcOffsetTimeline` (ETL v35) carries it and
+    /// as the low-response curve already consumes it. When present this, and not `localTimezone`,
+    /// decides what local hour it was for the person at each instant -- the only form that answers for
+    /// a donor who moved inside the window. nil = one fixed zone (TIDEPOOL-358).
+    public var utcOffsetTimeline: [[Double]]?
+
+    /// What local hour it was for the person, built from `utcOffsetTimeline` when there is one and
+    /// `localTimezone` otherwise. Build it ONCE outside a loop: the initializer sorts the timeline.
+    public var localClock: LocalClock { LocalClock(zone: localTimezone, timeline: utcOffsetTimeline) }
 
     /// Multiplier applied to carb ratios from Nightscout (default: 1.0).
     public var carbRatioMultiplier: Double
@@ -957,6 +969,7 @@ public struct EvalConfig: Codable, Sendable {
         sensitivityHourlyMultipliers: [Double]? = nil,
         needsHourlyMultipliers: [Double]? = nil,
         localTimezone: TimeZone = .current,
+        utcOffsetTimeline: [[Double]]? = nil,
         carbRatioMultiplier: Double = 1.0,
         basalRateMultiplier: Double = 1.0,
         targetLow: Double = 100.0,
@@ -1132,6 +1145,7 @@ public struct EvalConfig: Codable, Sendable {
         }
         self.needsHourlyMultipliers         = needsHourlyMultipliers
         self.localTimezone                  = localTimezone
+        self.utcOffsetTimeline              = utcOffsetTimeline
         self.carbRatioMultiplier            = carbRatioMultiplier
         self.basalRateMultiplier            = basalRateMultiplier
         self.targetLow                      = targetLow
@@ -1155,7 +1169,7 @@ public struct EvalConfig: Codable, Sendable {
         case sensitivityMultiplier, carbRatioMultiplier, basalRateMultiplier
         case targetLow, targetHigh, dangerLow, dangerHigh
         case positiveVelocityCap, useAsymmetricMomentum, momentumAlphaSlow, momentumAlphaFast
-        case sensitivityHourlyMultipliers, needsHourlyMultipliers, localTimezoneIdentifier
+        case sensitivityHourlyMultipliers, needsHourlyMultipliers, localTimezoneIdentifier, utcOffsetTimeline
         case evalWarmupHours
         case glucoseBasedApplicationFactor, gbafLowAnchor, gbafHighAnchor, gbafFactorLow, gbafFactorHigh, gbafForecastKeyed, gbafForecastMinGuard, softLowGate, lowGateThresholdMgdl, iobAdjustManualBoluses, manualBolusFromRecommendation, manualBolusRecScale, uamProjectionMinutes, earlyRiseMinutes, earlyRiseGain, earlyRiseBgLow, earlyRiseBgHigh, earlyRiseSlopeThreshold, dynIsfMultHigh, dynIsfLowAnchor, dynIsfHighAnchor, uncertaintyCapEnabled, uncertaintyK, uncertaintyFmax, uncertaintyLow, glucoseLevelIsfGain, glucoseLevelIsfWindowMin, glucoseLevelIsfMin, glucoseLevelIsfMax, uncertaintyDecoupleSensitivityAdjust
         case applicationFactor
@@ -1243,6 +1257,7 @@ public struct EvalConfig: Codable, Sendable {
         } else {
             self.localTimezone = .current
         }
+        self.utcOffsetTimeline    = try c.decodeIfPresent([[Double]].self, forKey: .utcOffsetTimeline)
         self.evalWarmupHours      = try c.decode(Double.self,       forKey: .evalWarmupHours)
         self.glucoseBasedApplicationFactor = try c.decodeIfPresent(Bool.self, forKey: .glucoseBasedApplicationFactor) ?? false
         self.gbafLowAnchor        = try c.decodeIfPresent(Double.self, forKey: .gbafLowAnchor)  ?? 140.0
@@ -1420,6 +1435,7 @@ public struct EvalConfig: Codable, Sendable {
         try c.encodeIfPresent(sensitivityHourlyMultipliers, forKey: .sensitivityHourlyMultipliers)
         try c.encodeIfPresent(needsHourlyMultipliers, forKey: .needsHourlyMultipliers)
         try c.encode(localTimezone.identifier, forKey: .localTimezoneIdentifier)
+        try c.encodeIfPresent(utcOffsetTimeline, forKey: .utcOffsetTimeline)
         try c.encode(evalWarmupHours, forKey: .evalWarmupHours)
         try c.encode(glucoseBasedApplicationFactor, forKey: .glucoseBasedApplicationFactor)
         try c.encode(gbafLowAnchor, forKey: .gbafLowAnchor)

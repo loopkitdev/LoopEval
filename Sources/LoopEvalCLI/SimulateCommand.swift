@@ -74,7 +74,35 @@ struct SimulateCommand: AsyncParsableCommand {
         // Explicit beats the export: a caller passing the per-day modal zone from a pool's
         // tz_daily.csv is being more specific than one identifier for the whole window.
         let donorTz = explicitTz ?? exportTz
-        let resolvedTz: TimeZone = donorTz ?? .current
+        // The person's recorded offset PER INTERVAL, which is the only form that answers for a donor
+        // who moved inside the window (TIDEPOOL-358). An explicit --local-timezone suppresses it: a
+        // caller naming a zone is naming the clock for the whole run, and silently overriding that
+        // with the export would make the flag a no-op on exactly the donors it was passed for.
+        let recordedOffsets = explicitTz == nil ? Self.donorRecordedOffsetRows(dataDir: dataDir) : nil
+        // Last resort for the things that still read ONE zone (oref's profile lookups, the
+        // low-response night window): the first recorded offset, so a mover gets its own first
+        // interval rather than the HOST's zone. The per-local-hour paths do not read this.
+        let firstRecordedTz = recordedOffsets?.first.map { TimeZone(secondsFromGMT: Int($0[1]) * 60) } ?? nil
+        let resolvedTz: TimeZone = donorTz ?? firstRecordedTz ?? .current
+        let clockInfo: LocalClockInfo = {
+            if let id = localTimezone, explicitTz != nil {
+                return LocalClockInfo(source: "--local-timezone \(id)",
+                                      offsetsMinutes: [resolvedTz.secondsFromGMT(for: interval.start) / 60],
+                                      perInterval: false)
+            }
+            if let rows = recordedOffsets {
+                var seen: [Int] = []
+                for r in rows where !seen.contains(Int(r[1])) { seen.append(Int(r[1])) }
+                return LocalClockInfo(source: "therapy.json utcOffsetTimeline",
+                                      offsetsMinutes: seen, perInterval: seen.count > 1)
+            }
+            if let tz = exportTz {
+                return LocalClockInfo(source: "therapy.json scheduleTimeZoneIdentifier \(tz.identifier)",
+                                      offsetsMinutes: [tz.secondsFromGMT(for: interval.start) / 60], perInterval: false)
+            }
+            return LocalClockInfo(source: "HOST machine zone \(resolvedTz.identifier) -- no donor clock in the export and no --local-timezone",
+                                  offsetsMinutes: [resolvedTz.secondsFromGMT(for: interval.start) / 60], perInterval: false)
+        }()
 
         // A Tidepool export ships its edited carbs' as-seen versions (carb_revisions.json,
         // ETL v25); replay them unless an overlay was given explicitly.
@@ -125,6 +153,7 @@ struct SimulateCommand: AsyncParsableCommand {
             overrideTargetsPath: overrideTargetsJson,
             sensitivityMultiplier: sensitivityMultiplier,
             localTimezone: resolvedTz,
+            utcOffsetTimeline: recordedOffsets,
             momentumGradualTransitionsThreshold: noGradualTransitionsGate ? nil : 40,
             useLegacyRCDecay: legacyRcDecay,
             useAsymmetricMomentum: asymmetricMomentum
@@ -271,6 +300,7 @@ struct SimulateCommand: AsyncParsableCommand {
             sensitivityMultiplier: candidateSensitivityMultiplier ?? sensitivityMultiplier,
             sensitivityHourlyMultipliers: hourlyISF,
             localTimezone: resolvedTz,
+            utcOffsetTimeline: recordedOffsets,
             positiveVelocityCap: candidateMomentumCap,
             momentumGradualTransitionsThreshold: (noGradualTransitionsGate && !candidateClass2) ? nil : 40,
             useLegacyRCDecay: legacyRcDecay && !candidateClass2,
@@ -381,39 +411,21 @@ struct SimulateCommand: AsyncParsableCommand {
             candidateConfig.sensitivityMultiplier *= 1.0 / needs
             candidateConfig.carbRatioMultiplier   *= 1.0 / needs
         }
-        if (candidateNeedsHourly != nil || candidateIsfHourly != nil || candidateTargetHourly != nil), donorTz == nil {
-            // Two different failures, and they want different answers from the reader. A donor whose
-            // recorded offset MOVES is not missing a clock -- the move is the record, travel or DST --
-            // so telling them to pass one zone would be telling them to be wrong on purpose.
-            if let offsets = Self.donorUtcOffsetSummary(dataDir: dataDir) {
-                let anchor = Self.donorTherapyJSON(dataDir: dataDir)?["scheduleTimeZoneIdentifier"] as? String
-                let anchorNote = anchor.map { """
-                    \n\nthis donor DOES carry scheduleTimeZoneIdentifier \($0), and until 2026-12-19 \
-                    that was used here and the run went ahead. It is the zone the pump's SCHEDULES \
-                    are anchored to -- where the pump was set up -- not where the person was, and \
-                    for a donor whose recorded offset moves those are different by construction. \
-                    Using it would have read this donor's hours in \($0) for the whole window.
-                    """ } ?? ""
-                throw ValidationError("""
-                    per-local-hour multipliers need one clock for the window and this donor's \
-                    recorded UTC offset moves: therapy.json utcOffsetTimeline carries \(offsets) \
-                    (minutes east of UTC). The move is the record, not a gap in it, so no single \
-                    --local-timezone is right -- one would misplace part of the window by the \
-                    difference while looking resolved. Until the hourly path reads the offset per \
-                    interval the way the low-response curve does (TIDEPOOL-358), either exclude this \
-                    donor and say so, or pass --local-timezone for a sub-window where the offset is \
-                    constant.\(anchorNote)
-                    """)
-            }
+        if (candidateNeedsHourly != nil || candidateIsfHourly != nil || candidateTargetHourly != nil),
+           donorTz == nil, recordedOffsets == nil {
+            // One failure is left. The other -- a donor whose recorded offset MOVES inside the window --
+            // was refused here until 2026-12-20 and is now answered per interval (TIDEPOOL-358): the move
+            // is the record, so telling the caller to pass one zone was telling them to be wrong on
+            // purpose. That refusal's removal is what the change is: every donor of rep_v33 (83 -> 159)
+            // and ice_v35 (127 -> 206) now resolves.
             throw ValidationError("""
                 per-local-hour multipliers need the donor's clock, and this run has none: \
-                therapy.json carries neither scheduleTimeZoneIdentifier (ETL v31+) nor a \
-                utcOffsetTimeline (v35) and no --local-timezone was given, so the hours would be \
-                read on the HOST machine's zone. That is not a conservative default and it is not \
-                even a fixed one: the same command on three host zones gave t<54 4.36 / 2.69 / 4.74 \
-                on one donor. Pass --local-timezone <zone> (a pool's tz_daily.csv gives each \
-                donor's own), or --local-timezone UTC to say deliberately that you mean UTC, or \
-                re-export at v31+.
+                therapy.json carries neither a utcOffsetTimeline (ETL v35, the person's recorded offset \
+                per interval) nor scheduleTimeZoneIdentifier (v31, the pump's schedule anchor), and no \
+                --local-timezone was given, so the hours would be read on the HOST machine's zone. That \
+                is not a conservative default and it is not even a fixed one: the same command on three \
+                host zones gave t<54 4.36 / 2.69 / 4.74 on one donor. Pass --local-timezone <zone>, or \
+                --local-timezone UTC to say deliberately that you mean UTC, or re-export at v35.
                 """)
         }
         if let spec = candidateNeedsHourly {
@@ -1151,7 +1163,8 @@ struct SimulateCommand: AsyncParsableCommand {
             bodyResponse: candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
                 ? BodyResponseInfo(lowResponse: bodyLowResponse, glucoseEffectiveness: resolvedGE, counterRegOnset: effectiveCounterRegOnset,
                                    insulinGlucoseScaleCap: resolvedScaleCap, insulinGlucoseScalePower: resolvedScalePower)
-                : nil
+                : nil,
+            localClock: clockInfo
         )
         printStderr("Closed-loop trace → \(traceOut)\n")
     }
@@ -1194,6 +1207,17 @@ struct SimulateCommand: AsyncParsableCommand {
             throw ValidationError("\(flag): not a JSON object (pass inline JSON or @path/to/file.json)")
         }
         return text
+    }
+
+    /// Which clock the run read for every per-local-hour question, and what it said. Recorded because
+    /// this is the input that was silently the HOST machine's until 2026-12-17, with nothing in the
+    /// output to show it: one donor's t<54 read 4.36 / 2.69 / 4.74 on three hosts, and no trace said
+    /// why. `source` names the field or flag; `offsetsMinutes` lists the distinct offsets east of UTC
+    /// the run actually used, so a one-zone run and a per-interval run are told apart by reading it.
+    struct LocalClockInfo: Codable {
+        let source: String
+        let offsetsMinutes: [Int]
+        let perInterval: Bool
     }
 
     /// What the counterfactual body's response to glucose was: "trigger:person" / "trigger:population" (default),
@@ -1281,29 +1305,34 @@ struct SimulateCommand: AsyncParsableCommand {
         return seen
     }
 
-    /// The offsets as the refusal should name them, e.g. "-360, -240". Nil when there is no timeline.
-    static func donorUtcOffsetSummary(dataDir: String?) -> String? {
-        guard let dir = dataDir,
-              let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
-              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return nil }
-        let o = donorUtcOffsetsMinutes(therapy: j)
-        return o.isEmpty ? nil : o.map(String.init).joined(separator: ", ")
+    /// The person's recorded UTC offset per interval, as `[[epoch seconds of the interval's start,
+    /// offset MINUTES east of UTC]]`, from the export's `therapy.json` `utcOffsetTimeline` (ETL v35).
+    /// Nil when the export has no timeline. This is `LocalClock`'s and `LowResponseModel.Curve`'s
+    /// shape; both consume it directly, so there is one parser and one definition of the clock.
+    ///
+    /// Nothing here falls back: a caller wanting a fallback picks it, visibly. The two that exist
+    /// mean different things -- `donorLocalClock` for what hour it was for the PERSON,
+    /// `donorScheduleTimeZone` only to anchor a schedule.
+    static func donorRecordedOffsetRows(dataDir: String?) -> [[Double]]? {
+        guard let j = donorTherapyJSON(dataDir: dataDir),
+              let tl = j["utcOffsetTimeline"] as? [[String: Any]], !tl.isEmpty else { return nil }
+        let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let rows: [[Double]] = tl.compactMap { e in
+            guard let s = e["start"] as? String, let t = iso.date(from: s) ?? plain.date(from: s),
+                  let o = (e["offsetMinutes"] as? NSNumber)?.doubleValue else { return nil }
+            return [t.timeIntervalSince1970, o]
+        }.sorted { $0[0] < $1[0] }
+        return rows.isEmpty ? nil : rows
     }
 
     static func lowResponseUtcOffset(dataDir: String?, localTimezone: String?, interval: DateInterval) -> (Double, [[Double]]?, String?) {
-        if let dir = dataDir,
-           let d = try? Data(contentsOf: URL(fileURLWithPath: dir).appendingPathComponent("therapy.json")),
-           let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-           let tl = j["utcOffsetTimeline"] as? [[String: Any]], !tl.isEmpty {
-            let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            let plain = ISO8601DateFormatter()
-            let rows: [[Double]] = tl.compactMap { e in
-                guard let s = e["start"] as? String, let t = iso.date(from: s) ?? plain.date(from: s),
-                      let o = (e["offsetMinutes"] as? NSNumber)?.doubleValue else { return nil }
-                return [t.timeIntervalSince1970, o]
-            }.sorted { $0[0] < $1[0] }
-            if let first = rows.first { return (first[1], rows, "therapy.json utcOffsetTimeline") }
-        }
+        // --local-timezone first, as the per-local-hour multipliers read it (TIDEPOOL-358). Until
+        // 2026-12-20 this path took the export's recorded offset even when the flag was passed, so
+        // one run could hold two clocks for the same question: the multipliers on the named zone and
+        // the body's night on the recorded one. The flag is an override or it is nothing. It changes
+        // a run only where it was passed AND the export carries a timeline; without the flag every
+        // run is unchanged.
         if let id = localTimezone, let tz = TimeZone(identifier: id) {
             var rows: [[Double]] = []
             var t = interval.start.addingTimeInterval(-86400)
@@ -1313,6 +1342,9 @@ struct SimulateCommand: AsyncParsableCommand {
                 t = t.addingTimeInterval(3600)
             }
             return (rows.first?[1] ?? 0, rows, "--local-timezone \(id)")
+        }
+        if let rows = donorRecordedOffsetRows(dataDir: dataDir), let first = rows.first {
+            return (first[1], rows, "therapy.json utcOffsetTimeline")
         }
         // The export's own zone (v31+), expanded to an offset timeline so DST inside the window is
         // honored rather than frozen at the first day's offset.
@@ -1547,7 +1579,8 @@ struct SimulateCommand: AsyncParsableCommand {
         exportDataVersion: Int? = nil,
         provenanceWarnings: [String] = [],
         cfIdentity: Bool = false,
-        bodyResponse: BodyResponseInfo? = nil
+        bodyResponse: BodyResponseInfo? = nil,
+        localClock: LocalClockInfo? = nil
     ) throws {
         let mgdlUnit = LoopUnit.milligramsPerDeciliter
         let formatter = ISO8601DateFormatter()
@@ -1638,6 +1671,7 @@ struct SimulateCommand: AsyncParsableCommand {
             let provenanceWarnings: [String]     // stale export / missing donor flags; empty = clean
             let bodyISF: BodyISFInfo?            // counterfactual body's ISF (nil: no counterfactual / external plant)
             let bodyResponse: BodyResponseInfo?  // low response / GE / counter-reg that ran (nil: no ICE-replay body)
+            let localClock: LocalClockInfo?      // the clock every per-local-hour feature read
         }
 
         let preds = simResult.steps.map {
@@ -1811,7 +1845,8 @@ struct SimulateCommand: AsyncParsableCommand {
             exportDataVersion: exportDataVersion,
             provenanceWarnings: provenanceWarnings,
             bodyISF: simResult.bodyISF,
-            bodyResponse: bodyResponse
+            bodyResponse: bodyResponse,
+            localClock: localClock
         )
 
         let encoder = JSONEncoder()

@@ -1275,3 +1275,53 @@ Not established, and I said so to frontier rather than reporting the day gap as 
 instant the field acted, and on a counterfactual that keeps falling the engine goes on treating, so the eventual
 delivered mass is larger than this number. Whether the body under-delivers by day over a whole episode is a
 replay measurement; this is a fit measurement.
+
+## 37. The hourly multipliers read the person's offset per interval; the refusal they replace is gone (2026-12-20)
+
+TIDEPOOL-358. `f690799e` (yesterday) stopped the per-local-hour multipliers reading the pump's schedule
+anchor and refused the donors whose recorded offset moves, because no one zone is right for them. That
+was honest and it shrank the bed: rep_v33 117 -> 83 donors, ice_v35 206 -> 127. The move is the record,
+not a gap in it, so the fix was never a better zone — it was stopping the question from needing one.
+
+`LocalClock` (`Sources/EvalCore/Util/LocalClock.swift`) answers the only two things a per-local-hour
+feature asks — the local hour at an instant, and the next instant it changes — from either a fixed
+`TimeZone` or the person's recorded offset per interval (`therapy.json`'s `utcOffsetTimeline`, ETL v35,
+the shape the low-response curve already consumed). The three splitters that walked hours with a
+`Calendar` (`applySensitivityScaling`, `applyDoubleScaling`, the hourly target shift) now walk it with
+this. **Every donor of both pools resolves: rep_v33 83 -> 159, ice_v35 127 -> 206.**
+
+What it cost to believe that: five checks, each able to have failed.
+
+1. **A golden case for the hourly path, recorded from the PRE-change build** — there was none, so the
+   splitters I rewrote had no reference trace at all. `hourly` (i008, a non-flat needs profile and
+   non-zero hourly target offsets, zone pinned in the case) came back identical field for field, which
+   is the evidence `LocalClock` *reproduces* the `Calendar` walk rather than merely builds.
+2. **The control that the case can fail:** the same profile rotated by one hour moves `counter`,
+   `delivery` and `predictions`. A case over a flat profile would have passed whatever the hour
+   derivation returned.
+3. **A mover, window inside one offset stretch:** the per-interval clock equals an explicit
+   `--local-timezone` run of that offset in every outcome key (i004, `-240` stretch), and differs from
+   the other stretch's zone in `counter`, `delivery` and `predictions`.
+4. **A mover, window spanning the move:** differs from BOTH fixed zones. Neither one zone reproduces
+   it, which is what "resolved per interval" has to mean.
+5. **The remaining refusal is still reachable** — a donor with both clock fields stripped is still
+   refused, run and read, not assumed.
+
+Two things fell out of doing it.
+
+**One quantity may not have two precedences.** The hourly path took `--local-timezone` over the export;
+`lowResponseUtcOffset` took the export over the flag. Both orders were defensible alone, and together
+they meant one run could hold two clocks for the same question — the multipliers on the named zone, the
+body's night window on the recorded one — with nothing saying so. The flag is an override in both now.
+Yesterday's trap was two fields read as one quantity; this is one quantity with two orders of
+precedence, and it is just as invisible.
+
+**A run now records which clock it read** (`localClock` in the trace: source, the distinct offsets used,
+whether per-interval). The host-zone defect of 2026-12-17 produced t<54 of 4.36 / 2.69 / 4.74 on three
+machines with *nothing in the output to show why* — the one input that moved was the only one not
+written down. This is the only deliberate trace change: all 26 golden cases differed by exactly one
+leaf, `/localClock: new key`, and nothing else, before being re-recorded.
+
+**Count the populations separately.** 76 rep_v33 donors move; **34** carry an identifier that disagrees
+with the move. Those answer different questions ("who needed this" against "who was being read wrongly")
+and the smaller number is not the bed.
