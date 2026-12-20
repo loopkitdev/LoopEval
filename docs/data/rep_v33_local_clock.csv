@@ -1,0 +1,156 @@
+alias,clean,reason
+bddp01,True,constant recorded offset
+bddp02,False,recorded offset moves
+bddp03,False,recorded offset moves
+bddp04,False,recorded offset moves
+bddp05,True,constant recorded offset
+bddp06,False,recorded offset moves
+bddp07,False,recorded offset moves
+bddp08,False,recorded offset moves
+bddp09,True,constant recorded offset
+bddp10,True,constant recorded offset
+bddp11,True,constant recorded offset
+d01,True,constant recorded offset
+d02,False,recorded offset moves
+d03,False,recorded offset moves
+d04,False,recorded offset moves
+d05,False,recorded offset moves
+d06,False,recorded offset moves
+d07,False,recorded offset moves
+d08,True,constant recorded offset
+d09,False,recorded offset moves
+d10,True,constant recorded offset
+d11,True,constant recorded offset
+d12,False,recorded offset moves
+d13,True,constant recorded offset
+d14,False,recorded offset moves
+d15,False,recorded offset moves
+d16,True,constant recorded offset
+d17,False,recorded offset moves
+d18,True,constant recorded offset
+g01,False,"offset moves, no identifier"
+g02,True,constant recorded offset
+g03,False,"offset moves, no identifier"
+g04,True,constant recorded offset
+g05,True,constant recorded offset
+g06,False,"offset moves, no identifier"
+g08,False,"offset moves, no identifier"
+g11,True,constant recorded offset
+g13,False,recorded offset moves
+g14,True,constant recorded offset
+g15,True,constant recorded offset
+g16,False,"offset moves, no identifier"
+g17,False,"offset moves, no identifier"
+g18,False,"offset moves, no identifier"
+g19,True,constant recorded offset
+h03,True,constant recorded offset
+h04,False,recorded offset moves
+h05,True,constant recorded offset
+h06,True,constant recorded offset
+h07,True,constant recorded offset
+h08,False,recorded offset moves
+h10,True,constant recorded offset
+h11,False,recorded offset moves
+h12,True,constant recorded offset
+h13,False,recorded offset moves
+h15,False,recorded offset moves
+h19,True,constant recorded offset
+h20,True,constant recorded offset
+h21,True,constant recorded offset
+h22,True,constant recorded offset
+h23,False,recorded offset moves
+h24,True,constant recorded offset
+p01,False,"offset moves, no identifier"
+p02,True,constant recorded offset
+p03,False,"offset moves, no identifier"
+p04,False,"offset moves, no identifier"
+p05,False,recorded offset moves
+p06,False,"offset moves, no identifier"
+p07,False,recorded offset moves
+p09,False,"offset moves, no identifier"
+p11,True,constant recorded offset
+p12,False,"offset moves, no identifier"
+p13,False,"offset moves, no identifier"
+p14,False,"offset moves, no identifier"
+p15,True,constant recorded offset
+p17,False,"offset moves, no identifier"
+p18,True,constant recorded offset
+p20,True,constant recorded offset
+p21,False,"offset moves, no identifier"
+p22,True,constant recorded offset
+p23,True,constant recorded offset
+p24,False,recorded offset moves
+p25,True,constant recorded offset
+p26,False,recorded offset moves
+p28,False,"offset moves, no identifier"
+p29,True,constant recorded offset
+p30,False,"offset moves, no identifier"
+p31,True,constant recorded offset
+p32,True,constant recorded offset
+p33,False,"offset moves, no identifier"
+p34,True,constant recorded offset
+p35,False,"offset moves, no identifier"
+p36,False,"offset moves, no identifier"
+p38,False,"offset moves, no identifier"
+p39,False,"offset moves, no identifier"
+p40,False,recorded offset moves
+p41,True,constant recorded offset
+p42,True,constant recorded offset
+p43,False,"offset moves, no identifier"
+p44,False,"offset moves, no identifier"
+p46,False,"offset moves, no identifier"
+p47,True,constant recorded offset
+p48,True,constant recorded offset
+p49,True,constant recorded offset
+p50,True,constant recorded offset
+p51,False,"offset moves, no identifier"
+p52,False,"offset moves, no identifier"
+p53,False,"offset moves, no identifier"
+p54,True,constant recorded offset
+p56,True,constant recorded offset
+p57,False,"offset moves, no identifier"
+p58,True,constant recorded offset
+p59,False,recorded offset moves
+p60,True,constant recorded offset
+t01,False,"offset moves, no identifier"
+t02,True,constant recorded offset
+t03,True,constant recorded offset
+t06,True,constant recorded offset
+t07,True,constant recorded offset
+t08,True,constant recorded offset
+t09,True,constant recorded offset
+t11,True,constant recorded offset
+t13,True,constant recorded offset
+t14,False,recorded offset moves
+t15,True,constant recorded offset
+t17,True,constant recorded offset
+t19,False,"offset moves, no identifier"
+t20,True,constant recorded offset
+t21,True,constant recorded offset
+t22,False,"offset moves, no identifier"
+t23,True,constant recorded offset
+t24,True,constant recorded offset
+t25,False,"offset moves, no identifier"
+t26,True,constant recorded offset
+t27,True,constant recorded offset
+t29,True,constant recorded offset
+t30,True,constant recorded offset
+t32,True,constant recorded offset
+t34,False,"offset moves, no identifier"
+t35,True,constant recorded offset
+t36,True,constant recorded offset
+t37,False,recorded offset moves
+t38,False,recorded offset moves
+t39,True,constant recorded offset
+t40,True,constant recorded offset
+t41,True,constant recorded offset
+t42,True,constant recorded offset
+t43,True,constant recorded offset
+t44,True,constant recorded offset
+t45,False,"offset moves, no identifier"
+t46,False,"offset moves, no identifier"
+t47,False,"offset moves, no identifier"
+t48,False,"offset moves, no identifier"
+t50,True,constant recorded offset
+t51,False,"offset moves, no identifier"
+t52,True,constant recorded offset

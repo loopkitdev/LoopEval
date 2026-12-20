@@ -482,7 +482,7 @@ separate recomputations:
    switch while the forward study's Loop arm is *before* its switch, so the contamination has no
    mirror there.
 2. **The fourth case was the first case.** The single Trio→Loop person inside the forward cohort is
-   `5e5305ffca`, letter N of the reverse cohort — the same human on two windows under two screens,
+   letter N of the reverse cohort — the same human on two windows under two screens,
    and the most extreme value in both. Established by joining the two day tables: 49 overlapping
    days, app label agreeing on all 49. Two donors cannot agree on 49 days of app history.
 3. **The forward "case" was a cohort of 27.** Of those, 19 favor the destination and 8 do not

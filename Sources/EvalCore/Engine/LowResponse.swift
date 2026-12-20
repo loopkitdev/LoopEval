@@ -211,11 +211,12 @@ public struct LowResponseModel: Codable, Sendable {
 final class LowResponseState {
     let model: LowResponseModel
 
-    /// Is `t` inside this model's own night window, on the donor's clock? The caller supplies the
-    /// calendar, already set to the donor's timezone (resolved once in SimulateCommand), because a
-    /// model file carries hours and not a zone.
-    func isNight(at t: Date, calendar: Calendar) -> Bool {
-        let h = Double(calendar.component(.hour, from: t))
+    /// Is local hour `hour` inside this model's own night window? The caller supplies the hour,
+    /// because a model file carries hours and not a zone, and because what hour it was for the PERSON
+    /// is `EvalConfig.localClock`'s answer -- the recorded offset per interval where there is one, so
+    /// a donor who travelled is not read on one zone (TIDEPOOL-358).
+    func isNight(hour: Int) -> Bool {
+        let h = Double(hour)
         let s = model.nightStartHour ?? 0, e = model.nightEndHour ?? 6
         return s <= e ? (h >= s && h < e) : (h >= s || h < e)   // wrapping window, e.g. 22..<7
     }

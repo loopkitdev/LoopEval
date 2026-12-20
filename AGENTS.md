@@ -44,10 +44,9 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
 conflict-free. What turns out to matter to every role moves into *this* file as its own commit.
 
-**A `—` in the Role column means ownerless by design, not unsettled.** `verification.md` is the
-shared standard every role checks itself against, kept by **project**; review runs its checks
-independently rather than holding the file. A clause a role wants in it, project places — ask.
-(Two roles have read the dash as an open question and held back from editing it; it is not one.)
+**A `—` in the Role column means ownerless by design, not unsettled** — two roles have read it as an
+open question and held back. `verification.md` is the shared standard, kept by **project**; review runs
+its checks independently rather than holding the file. A clause a role wants in it, project places.
 
 ## Publishing to `main`
 
@@ -147,17 +146,12 @@ rule below came from several real failures here; the instances are in the role l
 11. **An association that does not reproduce when you intervene on its own axis marks a trait; it
     is not a lever.** Before building on one, ask whether anyone has moved that axis and watched.
 12. **Ask what a statistic is invariant to, and what it borrows from the data it is measuring.** The
-    recurring shape is **a measurement taken at a point the data itself chose**, and it is invisible
-    because the output has the right type and the right size. Three instances, three roles, one
-    afternoon: a resolution floor injected into a pair's *own* observed difference (so the offset
-    borrows that difference where the signs agree and fights it where they oppose, biasing the floor
-    in **both** directions); a matched-lows delta read at the arm's own time below 70, so an arm
-    buying range with lows is merely re-placed and its delta improves while the person is worse off;
-    and a lower low-time read as a mechanism's doing when the placement it was read at was chosen
-    *from* the lows that arm produced. The invariance question is askable **before** the check is
-    written, which "is this answer suspiciously clean" is not — and it catches the variant a list of
-    forbidden variants misses, as one did here after walking through both a written rule and an
-    implementation built to enforce it.
+    recurring shape is **a measurement taken at a point the data itself chose**, invisible because the
+    output has the right type and size: a matched-lows delta read at the arm's own time below 70 lets
+    an arm buying range with lows be merely re-placed, so its delta improves while the person is worse
+    off. Askable *before* the check is written, which "is this answer suspiciously clean" is not. Three
+    instances and the variant that walked through both a written rule and an implementation built to
+    enforce it are in `verification.md`.
 
 ## Design principle: change the controller's inputs, not its output
 

@@ -144,8 +144,9 @@ episodes). Read any run's configuration from its own `cohort.json`, never from p
   (spread = sigma / sqrt(2 lam), L 678), so a force cut buys response with dispersion.
 - **TDD** +3.4 U/day (+1.4 to 1.7 paired, L 598), the only robust outcome bias; no body parameter reaches it (L 605).
 - **Per-person level compression** ~0.72 (held-out, L 752); every level mechanism tried buys level with t70 (L 754–758).
-- **Daytime short-scale motion** ~19% too smooth at 5–15 min with the sensor exonerated (L 648); post-entry fall rate
-  0.74 of the donors' (L 703, 707); no adoptable mechanism (L 713).
+- **Short-scale motion: the BODY is ~30% too smooth once the sensor is taken out (L 845); the familiar ~20% is the
+  REPORTED trace and the sensor carries 49.7% of 5-min increment variance, so true-against-body is the comparison owed.**
+  Fast moves are no more FREQUENT but go FURTHER, and are the BODY; size 1.6–2.4x per TIR band (L 837-9). Fall 0.74.
 - **Meal tail** short (`meal_d3h` ~33 against 38); only `ge_order` 3 closes it, at a TIR and guard cost (L 617, 696).
 - **Night lows** too spread across people (L 684, 685); **6–8 MET band** shallow, needs data we lack (L 631, 688).
 - **Per-edit ranking** is the worst of three tools (L 824, 825). **Absolute t<54** is soft: rank on deltas.
