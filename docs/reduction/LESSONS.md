@@ -1297,3 +1297,66 @@ falls out of the existing replays. Asked simulator two things first, because a s
 composed with their slope is worse than no split: whether realized episode nadir is close enough to
 their **projected** running-minimum axis to read against 0.143/0.694, and whether their approach
 population carries the same disruption exclusions as mine.
+
+## 54a. Amendment: a projected approach depth is not an outcome band, and the worst case went the other way
+
+Two corrections to lesson 54, both from outside and both acted on before anything else was written.
+
+**1. Simulator's depth axis is not the band my statistics are in, and realized nadir cannot stand in
+for it.** Their axis is the **projected** running minimum at a crossing of 90 — a forecast quantity.
+Measured on 6,900 approaches, median projected minimum **46.0** against median realized nadir
+**70.0**, Spearman 0.725, the gap running **+39 mg/dL** in the steepest fall-rate quartile against
+**+15** in the gentlest, and only **43 %** of approaches on the diagonal between the two quintile cuts
+(4.5 % of projections are below zero, which no nadir can be). So a split binned on realized nadir read
+against their 0.143 / 0.694 slopes would be rule 1's failure exactly: two numbers of the right type
+about different things. The projection is a pure function of the glucose series, so this needs no
+engine field — but it does need their definition, not a resemblance to it.
+
+**2. Which inverts the convenient half of lesson 54.** I had reasoned that time below 54 is a deep-end
+statistic and therefore in the band the body gets about right. **Deep outcome is not deep approach.**
+Excess severe-low *time* is largely what a **mild** approach becomes when nothing treats it and the
+episode runs past 70 and on down, so time below 54 may be the band **most** exposed to the mild-band
+defect, not least. Project had amplified my framing to two roles and withdrew it; the standing line is
+that both the parked arms and the published matched figures are exposed and the direction between
+them is unmeasured. Reason 2 — the bracket is extrapolated toward a number this body produces — never
+depended on it, which is why it was the right reason to lead with. Also noted from their review: the
+steepness is **cut-dependent, 4.9× to 11.0×**, and their re-fit is in-sample and not to be quoted as
+validated. The two defects themselves survived review.
+
+**What I then measured, on their axis and by their definition** (`approach_depth.py`,
+`approach_table.py`, `approach_paired.py` in `runs/2026-12-19-adaptive-natlowg/`; 232,063 approaches
+over all 12,090 retained m1rep traces, no replay). Per donor, at each arm's own matched dial point,
+against `std`, with the three Loop arms as the control that would fail if the method separated arms
+that do not differ:
+
+| per-donor statistic | `adp − std`, no entries | `adp − std`, own entries | Loop-arm controls |
+|---|---|---|---|
+| approach count | **+3.79 [+2.17, +5.41]** | **+4.92 [+3.09, +6.68]** | −0.22 to +0.80 |
+| median projected depth | +1.17 [−0.54, +2.93] | **+2.81 [+1.23, +4.52]** | −0.65 to +1.02 |
+| **deepest approach** | **−3.51 [−6.93, +0.01]** | **−5.60 [−8.94, −1.95]** | −1.07 to +0.12 |
+| share of approaches 00-05 local | +0.001 [−0.022, +0.024] | −0.007 [−0.027, +0.016] | −0.014 to +0.012 |
+
+**The premise is established in part and refuted in part, and rule 8 says to lead with the part that
+refutes it.** Loop Adaptive does have materially more approaches, and on own entries a shallower
+typical one — but **its deepest approach per donor is deeper than `std`'s, by 3.5 and 5.6 mg/dL**, and
+on own entries that interval excludes zero. So "its extra low time is disproportionately shallow"
+cannot be said as a property of the arm; the typical approach moved one way and the worst approach
+moved the other. The direction I guessed in lesson 54 therefore does not follow even with the premise
+measured, and I am glad I left it unquoted rather than merely unproven.
+
+**The clock channel contributes nothing to this contrast, and that one is clean.** Every arm's
+night share sits within ±0.014 of `std`'s with controls of the same size, so whatever the body's
+missing clock does, it does it to all five arms in the same proportion — which is rule 9's first
+clause actually holding, for once, on an axis where it can be checked rather than assumed.
+
+**Two limits the table has to carry on its face.** Only **35–39 %** of each arm's time below 70 falls
+inside an approach window of this definition, so the split describes a minority of the low time — but
+the share is within 4 points across all five arms, so no arm is differentially truncated. And the
+traces exist only at grid dial points, so each arm is read at the grid point nearest its matched x
+(worst substitution 0.043 in `g`); the table prints both bracketing points, and the depth split moves
+by under a point across a full 0.10 step of `g`, which bounds that error well below the differences
+above.
+
+**The check worth keeping.** When a second party's finding is keyed to an axis, ask what their axis
+*is* before splitting on yours — and if the answer is a forecast quantity and yours is an outcome
+band, the composition is wrong in a way that survives every unit check, because both are mg/dL.
