@@ -7632,3 +7632,34 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     path has ever had that it works. The recommendation attached to it was worth nothing, and the counting bug
     behind it is the same family as 339 and 340 -- **I checked that their instrument was sound three times
     today and did not check my own count once.**
+
+342. **The offset-change quantization simulator published as unexplained has a one-line cause: every change
+    lands at UTC midnight. 265 of 271, 98%, within an hour of 00:00 UTC, and 265 of those at exactly hour 00.**
+    (2026-12-21, `quiet.local_offset`, 206 pilot donors.)
+
+    They had ruled out "the source stamps a zone per calendar day" because **zero** changes fall within an hour
+    of local midnight, with clusters at 01-03h and 17-21h local instead. The day being stamped is the **UTC**
+    day, not the local one, so local midnight is exactly where a change can never be:
+
+    | change time, UTC hour | 00 | 01 | 03 | 04 | 14 | 16 | 21 |
+    |---|---|---|---|---|---|---|---|
+    | changes | **265** | 1 | 1 | 1 | 1 | 1 | 1 |
+
+    **Everything they saw follows.** Durations are whole-day multiples because both boundaries are UTC
+    midnights. And once changes are pinned to 00:00 UTC, **the local hour of a change is an identity, not an
+    observation: it equals the offset.** The 17-21h cluster is the American donors (-420..-240 puts UTC
+    midnight at 17:00-20:00 local) and the 01-03h cluster is the European ones (+60..+180 puts it at
+    01:00-03:00). **So their reading of 01-03h as "consistent with DST at 02:00, so those are real" does not
+    hold** -- it is the +120 donors, carrying no information about DST either way. Their own caveat, that the
+    local hour is computed with the new offset, is the whole of the effect rather than a limitation on it.
+
+    **What it means for a caller, which is their conclusion reached by a different route:** the recovered
+    **zone** is sound -- nothing here touches that -- but a transition's **time** is quantized to the UTC day
+    and carries no sub-day information. A one- or two-day excursion's boundaries are not resolved to the hour,
+    and the smallest resolvable excursion is one UTC day. For hour-of-day aggregates over months, immaterial;
+    for anything keyed to a transition, disqualifying.
+
+    **The method note.** "Zero at local midnight rules out per-day stamping" is sound only if the day in
+    question is the local day. **Name whose calendar a periodicity is periodic in before ruling it out** --
+    the same quantity read on two clocks gives opposite verdicts here, and the one that was tested was not the
+    one the pipeline uses. The check that settled it was one histogram of the same changes in UTC.
