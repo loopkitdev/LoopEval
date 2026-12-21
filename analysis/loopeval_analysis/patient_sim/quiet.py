@@ -201,7 +201,26 @@ def jump_signature(cgm: pd.Series, events: np.ndarray) -> dict:
 
 def local_offset(alias: str, ice_root: Path = Path.home() / ".loop-eval/ice_v32") -> pd.Series:
     """The donor's UTC→local offset (minutes) over time, from the ICE steps table's local `hour` (the export
-    itself is UTC and carries no zone). Indexed by naive UTC time; changes at DST and travel."""
+    itself is UTC and carries no zone). Indexed by naive UTC time; changes at DST and travel.
+
+    **Screened across all 206 pilot donors, 2026-12-21** (ice, plus the segment check here): 0 errors,
+    0 empty, every value a multiple of 15. Mode offsets land on real zones (-420..-240, +60..+180,
+    +480, +660, and one -150 = Newfoundland, a legitimate half-hour zone). 128 donors on one offset,
+    56 on two (DST), 22 on three or more; 46 look like travelers. **This is a plausibility screen, not
+    a validation** — no donor here has an independently known zone, so it says the offsets are
+    well-formed and land on real zones, not that they are right.
+
+    **Do NOT add a minimum-dwell filter to collapse short segments.** 33 of 477 segments last under
+    two days and were read as artifacts of this function's own 25-row centered median. They are not:
+    at the pool's ~12 steps rows per hour that window spans **2.08 hours**, while the shortest such
+    segment is **19.25 h and the median 47.8 h** — nine to twenty-three times the smoother's footprint,
+    which therefore cannot manufacture them. They also sit in marginally *denser* input than the long
+    segments (12.02 against 11.77 rows/h), the opposite of a recovery artifact. A one- or two-day
+    offset excursion is ordinary travel (a day trip across one boundary is exactly a 60-minute
+    excursion, and 16 of 31 are 60 minutes). What cannot be told apart from here is travel versus a
+    device whose own clock was wrong for a day — but a dwell filter does not separate those either, it
+    deletes both.
+    """
     s = pd.read_parquet(ice_root / "steps" / f"{alias}.parquet", columns=["t1", "hour"]).sort_values("t1")
     t = s.t1.dt.tz_convert("UTC").dt.tz_localize(None)
     utc_min = t.dt.hour * 60 + t.dt.minute + t.dt.second / 60.0
