@@ -12421,3 +12421,81 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      velocity is a closed-loop outcome so a parameter's effect is mediated by the controller. **10% is a lower bound
      on the body's contribution, not an exoneration** — which is exactly the distinction this entry exists to stop me
      collapsing again.
+
+868. **Behavior beats the body by ~4x and both together still leave 79% of the explainable between-person
+   dispersion unaccounted for.** 321 person-runs, reported CGM, 5-fold cross-validated linear fit of per-run mean
+   overnight velocity. **Also: L 865's realization measurement sets a CEILING on any person-trait regression, which
+   is how these numbers have to be read.**
+
+   | predictors | in-sample R² | **5-fold CV R²** | share of the explainable part |
+   |---|---|---|---|
+   | 9 body parameters | 0.130 | **0.035** | 5.3% |
+   | 10 behavior traits | 0.200 | **0.134** | 20.3% |
+   | both | 0.239 | **0.140** | 21.2% |
+
+   - **The ceiling**: realization is 17.44 of the 51.54 person-level variance (L 865), and **no person trait can
+     explain a realization term by construction**, so the maximum achievable is 34.10/51.54 = **0.662**, not 1.0.
+     Every R² above is against that, not against unity. **A regression ceiling set by a variance component is worth
+     computing before reading the R², not after.**
+   - **So behavior is the larger channel and is still small**: it reaches a fifth of what is reachable, the body a
+     twentieth. **79% of the explainable between-donor dispersion is explained by neither.** Remaining: the sensor
+     (unmeasured), and nonlinear or interaction structure a linear fit cannot see.
+   - **This refines L 867 downward in the same direction**: the body's 12.3% was in-sample; **cross-validated it is
+     3.5%**, and a shuffled-velocity null returns in-sample 0.033 (p95 0.061) at this k/n — so **the body's
+     in-sample figure is barely outside what noise produces**, and quoting it without the CV figure overstated it.
+   - **Two guards fired and both were mine.** The first attempt found **0 of 19 behavior traits** on the person
+     object and asserted rather than fitting on an empty frame — behavior lives in `traits['template_rates']`, not as
+     an attribute. The second: fitting all **67** available traits gave R² 0.601 on n=180, with coefficients of
+     ±30 mg/dL/h per SD beside Spearman correlations of 0.26 — **large opposing coefficients on near-duplicate
+     columns** (`entered_g_raw`, `entries_raw`, `carb_g_day`, `carb_entries_per_day` are one quantity four ways).
+     **A high R² with uninterpretable coefficients and k/n = 0.37 is a fit to the sample, and the honest reply is to
+     cut to one representative per family and cross-validate, chosen BEFORE seeing any fit.**
+
+869. **`bg_cv`'s excess over the donors is NOT the realization artifact of L 865 — but two thirds of a person's own
+   `bg_cv` is run noise.** Checked because it was the one thing that could have unblocked TIDEPOOL-86, whose only
+   remaining blocker is that `bg_cv` has negative headroom (nr5 at 36.13 against the donors' 34.65).
+
+   | quantity | value |
+   |---|---|
+   | median `bg_cv` by realization (same 112 donors, seeds 1000 / 1168 / 1336) | 36.73 / 36.40 / 36.59 |
+   | movement of the MEDIAN across realizations | **0.33 points** |
+   | the excess being explained | **~1.94 points** |
+   | within-donor across-realization variance | 37.30 |
+   | between-donor variance, realization removed | 17.95 |
+   | **realization share of the across-person SPREAD of `bg_cv`** | **0.675** |
+
+   - **The bar is set on the median, and the median is robust**, so the blocker is real and the direction stays
+     closed. **A variance artifact does not automatically contaminate a level**: L 865 inflated a between-person
+     variance by a third and moves this median by a sixth of the gap. Which statistic the artifact reaches has to be
+     checked, not inferred — the opposite error to today's three over-reads, and the same discipline.
+   - **The side finding is the more useful one: 67.5% of the across-person spread of `bg_cv` is realization**, so an
+     individual twin's `bg_cv` is mostly run noise. Anything fitted or ranked **per person** on `bg_cv` — a
+     per-person calibration, a correlation against a body parameter, a "which twins are too variable" screen — is
+     working on a quantity that is two-thirds noise at one seed. Cohort-level comparisons of the median are
+     unaffected.
+
+870. **The EGP question closes: 0.813x is what the suppression mechanism predicts, and the chain was checked rather
+   than told as a story.** L 864 established the headline was inverted (0.813x, not 1.346x, 0 of 112 above 1). What
+   was left open was whether **0.813x itself** is right — nobody had asked whether a closed-loop person's EGP should
+   sit ~19% below their own basal. Measured on the same 112 people with `state_log`:
+
+   | quantity | value |
+   |---|---|
+   | mean plasma insulin / own `ib` | median **2.233** |
+   | EGP ratio vs mean plasma insulin / `ib` | **−0.485** Pearson / **−0.539** Spearman |
+   | EGP ratio vs share of minutes below `ib` | +0.445 / +0.428 |
+   | EGP ratio vs TDD (U/day) | +0.304 / +0.275 |
+
+   - **The chain closes end to end**: a basal fraction near 45% gives ~2.2x basal insulin exposure, which suppresses
+     EGP to ~0.81x basal. The suppression tracks the exposure with the **right sign and a real slope**, which a
+     coincidence would not do. No defect, no code change.
+   - **The TDD correlation is POSITIVE (+0.304) and that is not a contradiction** — it is the trap this check could
+     have fallen into. Higher-TDD people also have higher `ib`, so **TDD measures absolute insulin, not insulin
+     relative to the body's own reference**; only `plasma_insulin / ib` measures the quantity the mechanism acts on,
+     and that one is negative as predicted. **A correlation with the wrong normalization can have the wrong sign and
+     still look like a test of the mechanism.**
+   - **What remains genuinely unmeasured, and it is not this card's**: our `egp_b` has never been compared against
+     the field. Our realization-vs-our-parameter edge is measured and ice's realization-vs-field edge is measured,
+     but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
+     we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
+     field is a separate question with a separate owner.

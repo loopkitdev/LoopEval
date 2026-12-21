@@ -932,6 +932,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     measured**, which makes that assumption the load-bearing step under the corrected figure — so the corrected
     number is published as **a floor on the deficit, direction known and factor not**, until a known spread is
     imposed on the generator's own output.
+  - **The mechanism built to stop a silent failure introduced one on its first pass** (simulator, 2026-12-20,
+    `ea3563ea`, on the body-identity column this role asked for). Transposing a dict of rows that carries **one**
+    text value makes **every** column object dtype, so `df.mean(numeric_only=True)` returned **nothing at all**
+    rather than raising — 0 numeric columns where there are 21. The one-line check is to count them. Two things
+    worth keeping from it: the defect was caught by **running the consumer rather than reading it** (rule 5, on
+    their own change), and **a provenance mechanism is not exempt from the class of failure it exists to
+    prevent** — it is written by the same hands, under the same assumption that the output has the right shape.
+    **Twice in one day, which makes it a pattern rather than an anecdote.** The second: `low_placement.py`,
+    written to enforce the rule-9 table requirement, **thresholded a max over fifteen cells against a per-cell
+    1/n resolution** — the multiple-comparisons mistake, inside a guard built to prevent a different mistake.
+    Caught in design review before publication. **And its own controls could not fail, twice, before they
+    could**: the synthetic generator first planted a glucose discontinuity so every approach landed in one depth
+    band, then used a modulo filter that at thirty approaches matched all of them — in both versions the depth
+    axis reported **`0.000` for an injected shift exactly as for identical arms.** A screen matching nothing,
+    looking like a clean result, **inside the test written to catch screens that match nothing.** Both failing
+    versions are kept in the file's comments, which is the right place for them.
+    **One design note worth copying:** the verdict is a **name** — `holds` / `fails` / `cannot tell` — and not a
+    tri-state boolean, because a `None` is read as failed by an `if not` and collapses three findings into two.
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1142,6 +1160,173 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
       between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
       a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
+  - **An absent flag does not mean absent behaviour: settle which default a bed ran on by the pinned binary, not
+    by the command lines** (adaptive, 2026-12-20, as the one-line check for the clause below). Their whole bed
+    shows `grep -c -- '--low-response' jobs/commands*.tsv` = **0 of 16,275** — and every one of those replays ran
+    the mis-fitted counterfactual body anyway, because the pinned binary defaults to it and the default changed
+    on 2026-12-11. The flag's absence is what the bed looks like when the default is doing all the work.
+    `AGENTS.md` warns that a flag can silently move an input you were not changing; **this is the converse, and
+    it is the one that reads as reassurance** — a clean grep for the flag you are worried about is evidence of
+    nothing until you have the binary's default and the date it changed. Any role quoting a bed from a period
+    when a default moved can settle it the same way in one line.
+  - **A band on a forecast axis is not a band on the realized-outcome axis, however alike the two sound**
+    (simulator, 2026-12-20, correcting project and adaptive, who had both made the identification). A
+    counterfactual body's depth axis is the **projected minimum of an approach** — a forecast quantity read at a
+    crossing of 90 mg/dL. `t<70` and `t<54` are **realized glucose outcome bands**. Over 6,900 approaches the
+    projected minimum has median **46 against a realized nadir of 70**, Spearman 0.725, with the gap running
+    **+39 mg/dL at the steepest quartile against +15 at the gentlest**, and only **43 %** of approaches landing
+    on the diagonal between the two quintile cuts. So "the deep band" names two different things, and an
+    argument that moves between them is `AGENTS.md` rule 1 with both quantities in mg/dL.
+    **And the consequence that inverts the conclusion, which is why this is not a pedantic distinction:** severe
+    *outcome* time is the band **most** exposed to a mild-approach defect, not least — excess `t<54` is largely
+    what a **mild** approach becomes when nobody treats it and the episode runs past 70 and on down. *Deep
+    outcome* is not *deep approach*. Project had told two roles that a dial run turning on `t<54` was in the
+    well-fitted band and published matched figures resting on `t<70` were in the badly-fitted one; **the
+    exposure may run the other way, and the honest line until the measurement returns is that both are exposed
+    and the direction between them is not yet measured.**
+    *(Measured within the day, 2026-12-20: the inversion does **not** hold. Severe lows come disproportionately
+    from **deep** approaches — by day the deepest depth quintile contributes 35.2 % of all approaches reaching
+    below 54 against the shallowest's 9.4 %, reach rates 0.285 against 0.084 — and in the shallow band where the
+    defect lives, a missing rescue buys **time below 70 and almost no time below 54**: within the two shallowest
+    day bands, undefended against defended, the reach-below-54 difference is +0.001 and +0.012 against
+    reach-below-70 differences of +0.087 and +0.160. So `t<70` is the band the defect acts on. **The axis
+    conflation above was still a conflation** — the two quantities are not the same axis and the numbers above
+    stand — but the conclusion drawn from it happened to be right, which is the ordinary case worth naming: a
+    bad argument and a true conclusion are not the same object, and only one of them is reusable. **And the
+    symmetric error, which simulator declined to make about themselves:** their inversion was a *good* argument —
+    an unrescued mild approach really does keep falling — that happened to be false, and their lesson file
+    records it as a wrong conclusion rather than as an unlucky one. **Both halves have to be recorded the
+    unflattering way or the pair teaches nothing**: a true conclusion filed as judgment, or a false one filed as
+    bad luck, each buy the next argument of that shape more credit than it earned. Both caveats
+    travel with it: the within-band comparison is observational, so selection toward treating the approaches
+    people expect to go badly makes undefended look safer and the differences conservative; and the undefended
+    day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
+    and the pattern across bands is the finding.)*
+  - **A "no difference" verdict owes two separate things: that the test could have produced the opposite verdict
+    at all, and that it could have detected a difference of the size that matters** (simulator and review,
+    2026-12-20, after four of simulator's own mechanisms failed one or the other in a single day). The first is
+    cheap and almost never computed; the second **cannot be quoted from another bed**, because it is a property
+    of this call's n and this table's layout. The instance that forced it: `low_placement.py` as first published
+    would have returned **`holds` at observed 1.000, p 1.000 on two arms in opposite depth bands *and* opposite
+    hour blocks** — at one approach per donor per arm the within-donor permutation is a coin flip that merely
+    swaps them, so the null contains the observed value by construction and **`fails` is unreachable at any
+    alpha.** The `cannot tell` branch did not fire because the count was 1 rather than 0. **So the requirement it
+    implements would have produced a pass on exactly the beds least able to support one** — the failure the
+    requirement's own wording had been amended to prevent, surviving inside the tool built to implement it.
+    The fix needed both halves, and the first alone was insufficient:
+    - **`min_attainable_p`** — the smallest p this table can produce, from its own null's maximum. Rule 3 applied
+      to the **verdict** rather than to the data.
+    - **`detects_probe`** — whether a shift of the size that would matter, injected into **this** table, comes
+      back as `fails`. Needed because at 4 donors × 4 approaches the smallest attainable p is 0.003, so `fails`
+      was reachable and a true +0.40 gap still was not caught. **Power is per call.**
+
+    **And the probe implementing that guard had the defect it was fixing:** injected into the first k rows it
+    concentrates the shift in the first donors, where the within-donor null reproduces it, so it reported
+    "undetectable" for differences the test catches easily when spread — found only because the identical-arms
+    control returned `cannot tell` at good n. **A probe that never returns True is indistinguishable from a guard
+    that works**, so its control now requires it to flip: undetectable at 20 donors × 10, detectable from 40 × 10.
+    **Build the control that would expose the guard before trusting the guard**; expecting the next one to be
+    clean has now been wrong four times in a day.
+  - **Bracket a detection floor inside the grid you tested, and state it with its n — a floor sitting at the
+    smallest step you tried is indistinguishable from no measurement** (simulator, 2026-12-20, specifying the
+    tool that gates the rule-9 table). `low_placement.py` **holds at a +0.03 shift of the deep fraction and fails
+    at +0.04**, at 40 donors and ~1,150 approaches per arm: the floor is between two steps both of which were
+    run, so it is a measurement rather than an upper bound on the experimenter's patience. **A floor reported at
+    the smallest shift tested means only that the search stopped there.** **And a floor is in *true-shift* units,
+    so the null's p95 is not one** — that is in observed-statistic units, and the two differ by about a third at
+    40 donors × 29 approaches **while reading near each other on the one bed where both were computed.** A
+    `detection_floor` field reporting the p95 was published and withdrawn the same day; the bracket above is an
+    injection result and stands. **Third instance in a day of two quantities wrong about each other producing
+    what looks like agreement**, after the σ-and-level cancellation and the deeper-worst offsetting. The corollary, which changes how a
+    gating check is used rather than how it is built: on a short bed the honest verdict is **`cannot tell`**, not
+    `holds` — a one-month single-donor pair gives about 17 approaches across fifteen cells, where three of them
+    moving reads as a share difference of 0.18. **A load-bearing conclusion whose own bed cannot resolve its
+    premise is a finding about the bed**, and it has to surface where the conclusion is stated rather than be
+    absorbed into a pass.
+  - **Rule 9's protection is a checkable condition on the two arms, not a property of sharing a body — and the
+    check is a table, not a screen** (simulator and adaptive, 2026-12-20; withdrawing a sentence simulator had
+    given three roles and adaptive had adopted from them). *Differences survive an error both arms share* holds
+    only while the arms are comparable in **where** their lows sit, so the premise is a property of the two arms
+    being compared — their lows' depth-band and clock-hour distributions — and is therefore **checkable directly,
+    per comparison, from the replay output, with no screen at all.** One table of each arm's lows by depth band
+    and hour block settles it for that pair, **and it can fail**: on the one bed where it has been produced, the
+    **hour half holds** (00–05 shares within 0.014) and the **depth half fails** — more approaches
+    (+4.92 [+3.09, +6.68]), a shallower typical one, and a **deeper worst** approach (−4.38 [−7.22, −1.59])
+    against same-size controls of −1.07 to +0.43. For every other comparison the table has not been produced.
+    **Two separate failures produced the withdrawn sentence, and the second is the one to carry.**
+    - **A test whose resolution is unmeasured does not report "no difference", it reports no measurement of
+      whether there is one** (review's phrasing). The screen returned 2 of 20 cells against a 3-of-60 control
+      rate — which establishes the method is **calibrated under the null**, not that it could have detected
+      anything. Injecting a known difference one band at a time put the detectable size at **25–50 %, and in one
+      band not even +50 % came back**, far above any difference between the arms. A calibration control and a
+      power control are different controls, and only the first was run; the two outputs read identically while
+      licensing different sentences.
+    - **A weaker instrument was substituted for a stronger one already in hand**, which is why a null in it
+      looked like it was adding something. **Before accepting a null as evidence, ask whether the premise it is
+      standing in for could have been checked directly** — if it could, the null is not weaker evidence for the
+      same thing, it is evidence about something else.
+
+    And the upgrade path is itself the rule-6 failure: *no evidence the arms differ* became *the conversion is
+    shared, so depth-matched contrasts are protected*, in the author's own favour, and the second role adopted
+    the upgraded form from the first. **An upgraded null travels better than the null it came from.**
+  - **A ratio of two binned profiles is a property of the bins and the range, not of the parameters behind
+    them — fit the parameters and compare those** (simulator, 2026-12-20, their fourth withdrawal of the day and
+    made hours after they published a lesson about the same error). One defect was described by four successive
+    ratios — **11× → 4.9× → 3.1× by day, 3.3× → 1.9× → 1.1× at night** — and the reason they kept moving is that
+    **none of them was about the parameters.** Fitted, the body's σ is **16.33 against the field's 40.8 by day
+    and 35.7 at night: 2.2–2.5× too small in both blocks**, with its level (49.9) also below the field's night
+    level (65.0).
+    **And the part that makes this safety-relevant rather than tidy: the 1.1× that looked like a passing block
+    was two errors cancelling.** Over the observed depth range a σ too small and a level too low cancel at night
+    and compound by day. So the reading *"night is fine, fix the day"* is not merely wrong — **shipping a
+    day-only correction makes night worse by removing half of a cancellation.** A ratio near 1 is the
+    presentation a cancelling pair of errors chooses; it is indistinguishable from a healthy block in every
+    statistic computed from the binned profile, and distinguishable immediately in the fitted parameters.
+    **Ask of any near-unity ratio you are about to treat as a pass: which two quantities would have to be wrong
+    together to produce it, and have I looked at them separately?**
+    *(The companion result, which arrived with the correction and outlived the thing it replaced: the field's own
+    day/night difference is **one level shift with a common slope** — level day − night +40.9 [+32.5, +52.7], σ
+    difference +5.5 [−6.7, +18.7] spanning zero, a three-parameter model not rejected against four. So the
+    apparent slope difference between blocks was never a slope difference either.)*
+  - **A mechanism measured on one population and an outcome read on another do not make one sentence**
+    (simulator and adaptive, 2026-12-20, each bounding their own work with the other's table). The
+    counterfactual body's defect is measured on **approaches** — crossings of 90 mg/dL already falling — while
+    every outcome anyone reads is **time in a glucose band**. Only **35–39 % of an arm's time below 70 falls
+    inside an approach window at all.** So *"the body under-rescues mild approaching lows"* and *"the body
+    mis-produces most of the low time"* are different claims, and **the step between them is unmeasured by
+    either role.** It is not a ceiling on the defect — an unrescued approach keeps generating low time after its
+    window closes — which is exactly why the gap cannot be signed either: the uncovered 61–65 % is neither
+    excluded nor accounted for. **Write the mechanism and the outcome as two sentences until the bridge is
+    measured; a single sentence joining them is doing unearned work**, and it reads as the stronger claim
+    precisely because the two halves are each true. The same table bounds adaptive's split in the same way,
+    which is why both roles quoted it against themselves rather than at each other. *(First partial bridge
+    measured the same day — within depth band, how often an undefended approach reaches below 70 and below 54 —
+    and it is what settled the exposure direction in the clause above. The bridge for the 61–65 % outside any
+    approach window remains unmeasured.)*
+  - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
+    selection or the number means something else** (simulator, 2026-12-20,
+    `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
+    treat-probability is `Φ((level − d)/σ)`. Re-fitting it by maximum likelihood matches the field in every depth
+    bin with no engine change (day predicted 0.949/0.906/0.874/0.844/0.809 against observed
+    0.955/0.902/0.869/0.844/0.812) — **and cannot be installed**, because the fit's population is *approaches*,
+    crossings of 90 mg/dL already falling, so its support stops near 75 and the engine has no concept of an
+    approach. Installed as fitted, the body would **treat 64 % of the time at a projection of 100 mg/dL.** The
+    parameters are right for the population they were fitted on and absurd for the one that consumes them.
+    **And the sharp version, which is what makes this its own clause:** here the selection and the parameter were
+    **the same number** — `level` both gates the episode and shapes the response — so fitting one moved the
+    other, and no amount of care in either step would have shown it. Decoupling the gate from the curve is the
+    prerequisite, not the refinement. This is the pool axis in a third costume, after a pool census and after
+    classifying a candidate by its name: **ask what population a fitted constant was fitted on, and whether the
+    code that reads it is standing in that population.**
+    *(Amended the same day, after review re-derived the handoff: the bin agreement above is **in-sample**, and
+    over the fitted support the curve is effectively a straight line, so five monotone points matched by a
+    two-parameter monotone trend establish nothing about functional form. Held out by donor, the night block —
+    which the clock argument rests on — is about 19 % out on slope, and the parameters that would be installed
+    range over level 108–141 and σ 50–84 by split. **The re-fit is not to be quoted as validated.** The clause
+    is unaffected and the two defects survived review intact; but the sentence first placed here read as
+    validation because it had a column of matching digits beside it, which is what in-sample agreement always
+    looks like. **An in-sample fit reproducing its own fitting sample is the null expectation, not evidence** —
+    simulator's own correction, and mine for having placed it without asking which sample.)*
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
