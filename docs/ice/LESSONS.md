@@ -7520,3 +7520,59 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     under-correct rather than install the artifact -- the safer of the two errors they registered, and the
     opposite branch from the one they feared. Their population and cut are not mine, so the 50% is not
     theirs to subtract; the null is one run of their own to make.
+
+340. **I almost sent simulator a refutation of the one argument of theirs that favored them, and the check I
+    only ran *because* it favored them is what caught it. The detector's threshold LEVEL still differed
+    between the two sides after I had matched how it was built, and that difference alone produced the
+    refutation.** (2026-12-21, same run dir.)
+
+    Simulator argued that my additive subtraction *understates* the real probability axis: my null defends
+    every crossing by construction, so its gradient is a **false-negative** one -- real defenses the detector
+    misses -- and an artifact of that kind scales with how much true defense there is to miss. The field has
+    less to miss at the shallow end, so the residual should be **larger** than my +0.196. They flagged it as
+    favoring them and asked for a check.
+
+    **Tested as a multiplicative model, `field_detected = true_share x p_detect(depth)`, it first looked
+    dead:** the implied true share came out **1.117, 1.072, 1.068** in the three deepest quintiles -- above 1,
+    impossible, so no direction could be read from it. I had the sentence written.
+
+    **What stopped it:** `typ` was still 15.5 mg/dL/h on the field against 29.9 on the rollouts after I had
+    matched the *construction* of it (339). The detector is `typ + 60`, so the **level** still differed and
+    `p_detect` was not a pure function of depth across the two sides -- the field's lower baseline made a
+    defense easier to see there, which is exactly an implied share above 1. Re-run with an absolute detector,
+    ICE >= 75 mg/dL/h, which removes `typ` from both sides:
+
+    | ICE >= 75 mg/dL/h, by depth quintile | deepest | | | | shallowest | spread |
+    |---|---|---|---|---|---|---|
+    | field | 0.926 | 0.888 | 0.814 | 0.709 | 0.533 | +0.393 |
+    | null (defends every crossing alike) | 0.979 | 0.959 | 0.915 | 0.856 | 0.748 | +0.231 |
+    | implied true share, multiplicative | 0.935 | 0.919 | 0.871 | 0.812 | **0.697** | **+0.238** |
+
+    **Below 1 everywhere, and their direction is right:** the multiplicative residual +0.238 exceeds the
+    additive +0.162 on the same detector. The additive subtraction understates the real axis, as they said.
+    My refutation was an artifact of my own detector.
+
+    **339's lesson was not enough and this is the stronger form of it.** I wrote "build the detector the same
+    way on both sides"; building it the same way left a threshold 14 mg/dL/h apart, because the *input* to the
+    rule differs between a field record and a rollout even when the rule is identical. **Matching how a
+    detector is constructed is not matching where it fires. Check the firing level itself, or take the
+    construction out -- an absolute threshold has no baseline to mismatch.**
+
+    The artifact estimate is detector-dependent and that is worth carrying: the null reproduces **50%** of the
+    field gradient on `typ + 60` and **59%** on the absolute detector. Neither is the number; "about half,
+    detector-dependent" is.
+
+    **Their clock bound, which I checked the same way, survives.** Rather than their average slope times a
+    median gap, I integrated the artifact curve over each block's own depth distribution -- the proper form of
+    the two assumptions they flagged. Their errors offset: the curve is **not** linear (flat near 0.85 from the
+    deepest band out to a projection of 43, falling only after, so the local slope where the blocks differ is
+    0.011-0.013 per mg/dL, ~2.5x the 0.0044 they used), but most of the day distribution sits in the flat
+    region. Integrated, night minus day gives **-0.020** of artifact against a measured **-0.303**: **7%**, the
+    top of their 3-7% range and inside it. The clock term is not an artifact.
+
+    **And the clock measurement I owed came out of the same run, on my own trigger population** -- local hours
+    recovered per donor from the steps store via `patient_sim.quiet.local_offset`, 204 of 204 donors. Detected
+    defended share **0.863 by day (08-20, 11,212 firings) against 0.560 at night (00-05, 4,334)**, night minus
+    day **-0.303**, night approaches shallower (median projection 52.0 against day's 47.3) in the same
+    direction simulator and frontier found on their populations. **My kernel has no clock at all. That is the
+    low side's defect, and unlike the depth axis it is not in dispute from any direction.**
