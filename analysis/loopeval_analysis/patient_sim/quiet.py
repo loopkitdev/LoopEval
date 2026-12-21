@@ -220,6 +220,20 @@ def local_offset(alias: str, ice_root: Path = Path.home() / ".loop-eval/ice_v32"
     excursion, and 16 of 31 are 60 minutes). What cannot be told apart from here is travel versus a
     device whose own clock was wrong for a day — but a dwell filter does not separate those either, it
     deletes both.
+
+    **OPEN, and stated as open: the TIMING of a change is structured in a way nobody has explained.**
+    **29 of the 33 short segments sit within 10 minutes of exactly 24 or 48 h** (15 of them at 47.92 h
+    to the digit, 14 at 23.92), and **299 of 444 long segments — 67 % — fall within 10 minutes of a
+    whole-day multiple.** Real travel durations should spread; these do not. It is not day-boundary
+    stamping either: changes cluster at 01-03h local (26 of 69 sampled, consistent with DST at 02:00)
+    and at 17-21h (39 of 69), with **zero within an hour of local midnight**. So something governs when
+    a change may happen, and the values themselves land on real zones, but what that something is has
+    not been identified. (Caveat on the hour figures: the local hour of a change is computed with the
+    NEW offset, so for travel it reads as arrival-zone time.)
+
+    **What follows for a caller.** Use these offsets for WHICH zone a donor is in — that is screened
+    and well-formed. Do not build anything on the exact moment a change happens, and do not treat the
+    boundaries of a one- or two-day excursion as resolved to the hour.
     """
     s = pd.read_parquet(ice_root / "steps" / f"{alias}.parquet", columns=["t1", "hour"]).sort_values("t1")
     t = s.t1.dt.tz_convert("UTC").dt.tz_localize(None)
