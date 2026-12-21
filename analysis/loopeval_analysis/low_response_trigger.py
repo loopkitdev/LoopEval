@@ -14,6 +14,19 @@ step from -30 to +60 min with ICE >= the person's typical ICE + 60 mg/dL/h, or a
 defending by -15 min are left out. Level: median running minimum of the projection up to onset, shrunk toward the
 population with 10 pseudo-onsets. Size: mean integrated ICE excess over the hour after onset (mg/dL), shrunk the same
 way, clipped to 10..200. The population values and the treatment kernel were fitted on 85 donors (2026-06-01..10-01).
+
+**TWO of the three written numbers are per person; `sigma` is NOT.** The file carries `level`, `sigma` and
+`sizeMgdl`, and the engine reads them as a probit, P(treated by depth d) = Phi((level - d) / sigma) -- but this module
+writes POP_SIGMA unchanged into every file, so `sigma` is 16.3308 for everyone (verified 2026-12-21: one distinct
+value across 400 of the 5,512 written files, while level ranges 23.7..62.0 and sizeMgdl 11..133). Nothing above said
+so, and a `sigma` key sitting beside two fitted ones reads as fitted (ice, 2026-12-21). **It governs how sharply the
+chance of responding grows as the low deepens, so a population constant there is the model saying every person's
+response sharpens at the same rate**, which is not something this module measured.
+
+That constant is the subject of TIDEPOOL-364: fitted on the field it is 40.8 by day and 35.7 at night against this
+16.3308, i.e. 2.2-2.5x too small in both blocks, and the field's `level` carries a day/night difference of about
+41 mg/dL that this module has no term for at all. Do not read a per-person `sigma` out of these files until that
+refit lands.
 """
 from __future__ import annotations
 
@@ -156,6 +169,7 @@ def fit(E: pd.DataFrame) -> dict:
     n = len(on)
     level = (n * on.m.median() + PSEUDO * POP_LEVEL) / (n + PSEUDO) if n else POP_LEVEL
     size = (n * on["size"].mean() + PSEUDO * POP_SIZE) / (n + PSEUDO) if n else POP_SIZE
+    # sigma is POP_SIGMA for EVERY person -- not fitted here. See the module docstring and TIDEPOOL-364.
     return dict(level=float(level), sigma=POP_SIGMA, sizeMgdl=float(np.clip(size, 10, 200)),
                 horizonMin=HORIZON_MIN, resetAbove=RESET_ABOVE, approaches=int(len(E)), onsets=int(n))
 
