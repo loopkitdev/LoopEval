@@ -7731,3 +7731,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **So the term goes on the firing probability, not the kernel scale**, and the bar gains the two
     conditional statistics above beside the means. Night p10 and p25 of -40.7 and -25.5 mg/dL -- glucose still
     falling an hour later -- are the shape to reproduce, and a size multiplier cannot produce them at all.
+
+    **Reproducibility condition on the same registration, added because simulator asked the right question
+    about it (2026-12-21): firing probability 1.0 stays a MODE, not a dial position.** The 50-59% artifact
+    figure in 339-340, and the -0.236 / -46.3 floor above, are all measured against "a plant that defends
+    **every** crossing alike" -- the current `lk` branch, a stored array by elapsed index with no probability
+    model. A firing-probability clock term retires that construction from the code, so **the published numbers
+    become unreproducible from `main` unless fire-always remains reachable.** Therefore: the term **defaults
+    inert**, absent or unset meaning fire on every crossing exactly as now, the way every other `PLANT_*` knob
+    in this plant defaults (339's lesson about the frozen trees was that only `ice-mu-bgf` set any of them).
+    A rollout from a tree that does not set it must reproduce today's trace **byte for byte**, and that is the
+    first check of the change, before the known-answer dial test. Two of simulator's documents cite the
+    50-59%; a number whose null no longer exists in the code is a number nobody can check.
