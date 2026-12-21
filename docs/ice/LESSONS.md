@@ -7352,3 +7352,100 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     206 of 206 donors, and a *better*-looking agreement for it) are the same object. **That is an argument
     for making those two fallbacks loud, not for being more careful next time** — care is what both of us
     were already applying.
+
+338. **The field's low defense does look like it reads how deep the approach is heading -- until the same
+    measurement is run at a glucose level where low defense is rare, where it looks the same or stronger. The
+    depth slope is mean reversion in the response measure, not a depth axis in the person, and my registered
+    bar could not tell the two apart.** (2026-12-21, `runs/2026-12-21-ice-lowdepth/`, pilot v32, 204-206 donors.)
+
+    **Why I measured it.** The generative plant's low kernel fires on a downward crossing of 70 mg/dL with a
+    120-minute refractory and then applies a stored array by elapsed index: given the trigger, the response is
+    deterministic and does not read the approach at all. That is the sigma -> infinity limit of an axis the
+    replay body does carry -- and carries as a single population number: `sigma` is **16.3308 in all 205**
+    pilot `low_response_trigger.json` files, with only `level` (23.7..60.1) and `sizeMgdl` fitted per person.
+    Before adding a depth axis to the kernel, measure whether the field has one.
+
+    **The measurement.** One row per firing on ICE's own trigger population (crossing of 70, 120-min
+    refractory -- *not* `low_response_trigger.py`'s crossing of 90 while falling >= 1 mg/dL/min, a different
+    set of events). Response = integrated ICE excess over the hour after the crossing, mg/dL, the same unit as
+    that module's `size`. Covariate = the 15-min projection **at the crossing**, known at trigger time. The
+    realized nadir is recorded but is not the covariate: a stronger response makes a shallower nadir, so a
+    nadir regression measures the response's own effect and reads as depth dependence whether or not the
+    person has any. Slope fitted within person (person means removed from both sides).
+
+    19,252 firings on 204 donors: slope **-0.308 +- 0.026**, t **-11.93**, worth -12.6 mg/dL across the
+    10th-90th percentile of projected depth = **27% of the mean response (47.2 mg/dL)**. Right sign, deeper
+    approach -> bigger defense. **That met the bar I registered before the run** (|t| >= 3 AND span effect
+    >= 25% of the mean), and it is wrong.
+
+    **What the response measure is not invariant to.** Glucose falling fast must stop falling -- the CGM has a
+    floor and glucose effectiveness alone turns a steep approach around -- so integrated ICE excess after a
+    steep approach is mechanically larger with no depth-dependent behavior anywhere in the person. Asked
+    *before* writing the check, per verification.md 12: what does this statistic borrow from the data it is
+    measuring?
+
+    **The screen that settles it: the identical rule at a level where low defense is rare.** Same code, same
+    donors, crossing level the only thing changed (passed into the worker as an argument, not a module global
+    -- macOS spawns workers, which re-import the file and would have silently used 70; LESSONS 337 again).
+
+    | crossing | firings | median response | slope on projected depth | t |
+    |---|---|---|---|---|
+    | **70** (my trigger) | 19,252 | **+34.9 mg/dL** | **-0.308** | -11.9 |
+    | 110 (placebo) | 69,082 | -2.3 | **-0.514** | -42.8 |
+    | 150 (placebo) | 69,928 | +1.4 | -0.076 | -6.8 |
+
+    At 110 the depth slope is **1.7x steeper than at my own trigger**, on people who at that level produce no
+    median response excess at all. A quantity that is larger where the mechanism is absent is not measuring
+    the mechanism. The carb split pointed the same way and I under-weighted it: -0.349 with a carb entered in
+    the hour (3,452 firings) against -0.287 without (15,785) -- if entered rescues drove the slope the no-carb
+    arm should have been much flatter.
+
+    **What survives.** The *level* of the defense is specific to the low threshold and strongly so -- median
+    response +34.9 mg/dL at 70 against -2.3 at 110 -- so the trigger my kernel has is real and sized about
+    right. What is not demonstrated is the **axis**: there is no evidence here that the person's response
+    varies with depth, only that falling glucose reverts. The kernel's flatness in depth is not shown to be
+    the defect, and adding a depth term on this evidence would be fitting a mechanism to arithmetic.
+
+    **The bar's defect, which is the transferable part.** |t| >= 3 and a span effect worth >= 25% of the mean
+    is a bar on *size and significance only*. It has no **specificity clause**, so a confound that scales with
+    the covariate passes it by construction, and 19k firings make any such confound significant. **A bar on an
+    association needs a population where the mechanism is absent and the confound is not, with the passing and
+    failing values named before the run.** Here that clause costs one extra run of the same script with one
+    number changed. The known-answer injection I *did* run (add 0.5 mg/dL of response per mg/dL of depth; the
+    slope must move by -0.500, and it moved -0.081 -> -0.581) proves only that the estimator works -- it says
+    nothing about what the estimator is pointed at, which is exactly verification.md 2.
+
+    **What would actually measure the axis: my own generator as the null.** The plant is flat in depth by
+    construction, so the slope this same script returns on its rollouts *is* the mechanical floor for this
+    response measure. The field's -0.308 is evidence of a depth axis only insofar as it exceeds that floor.
+    That run is the next step and needs no new code -- the same script, pointed at rollout traces.
+
+    **The null ran, and it closes the question.** `depth_null.py` on 1,304-trace arm `adPy` of
+    `runs/2026-12-01-adaptive-gr/` (4,721 firings, 162 donors, a plant with no depth axis anywhere in it):
+
+    | | slope on projected depth | t | across p10-p90 |
+    |---|---|---|---|
+    | field (pilot v32) | -0.308 +- 0.026 | -11.9 | 27% of mean response |
+    | **generator, flat in depth by construction** | **-0.265 +- 0.032** | -8.4 | 24% of mean response |
+    | difference | **-0.043 +- 0.041** | **-1.06** | -- |
+
+    **A plant that cannot read depth reproduces 86% of the field's depth slope, and the remainder is not
+    distinguishable from zero.** The 95% interval on the field's excess over that floor is -0.123..+0.037,
+    so even at its most generous end a real depth axis is worth **at most 5.0 mg/dL across the 10th-90th
+    percentile = 11% of the mean response** -- under half the 25% I had set as worth building. The axis
+    simulator read as mis-scaled in my kernel (their sigma 16.33 against a kernel flat in depth) is not shown
+    to exist in the field at all on my trigger population. **The flatness is not the defect; I am not adding
+    a depth term, and the low-side work goes back to the level and the timing.**
+
+    Two things make this null trustworthy that were not true of the carb split or the placebo: the response
+    measure's per-person constant cancels exactly in the within-person fit, so the two sides are comparable
+    even though the field side subtracts a carb-window-excluded typical ICE and the rollout side does not;
+    and the null is a *mechanism-free* population rather than a weaker-mechanism one, so it needs no argument
+    about how much defense happens at 110 mg/dL.
+
+    **The generalization, and the cheapest thing on this page.** I had a mechanism-free null sitting in the
+    run directory the whole time: **the generator is the null model for any statistic measured on the field,
+    whenever the mechanism in question is one the generator lacks.** Reaching for a placebo population first
+    cost two 70k-firing runs and still left an argument; the null settled it in one run of 163 traces. Ask
+    for the generator null *before* the placebo, and before registering a bar -- a bar stated as an absolute
+    size (">= 25% of the mean") should have been stated as an excess over that floor from the start.
