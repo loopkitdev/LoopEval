@@ -12473,3 +12473,29 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      per-person calibration, a correlation against a body parameter, a "which twins are too variable" screen — is
      working on a quantity that is two-thirds noise at one seed. Cohort-level comparisons of the median are
      unaffected.
+
+870. **The EGP question closes: 0.813x is what the suppression mechanism predicts, and the chain was checked rather
+   than told as a story.** L 864 established the headline was inverted (0.813x, not 1.346x, 0 of 112 above 1). What
+   was left open was whether **0.813x itself** is right — nobody had asked whether a closed-loop person's EGP should
+   sit ~19% below their own basal. Measured on the same 112 people with `state_log`:
+
+   | quantity | value |
+   |---|---|
+   | mean plasma insulin / own `ib` | median **2.233** |
+   | EGP ratio vs mean plasma insulin / `ib` | **−0.485** Pearson / **−0.539** Spearman |
+   | EGP ratio vs share of minutes below `ib` | +0.445 / +0.428 |
+   | EGP ratio vs TDD (U/day) | +0.304 / +0.275 |
+
+   - **The chain closes end to end**: a basal fraction near 45% gives ~2.2x basal insulin exposure, which suppresses
+     EGP to ~0.81x basal. The suppression tracks the exposure with the **right sign and a real slope**, which a
+     coincidence would not do. No defect, no code change.
+   - **The TDD correlation is POSITIVE (+0.304) and that is not a contradiction** — it is the trap this check could
+     have fallen into. Higher-TDD people also have higher `ib`, so **TDD measures absolute insulin, not insulin
+     relative to the body's own reference**; only `plasma_insulin / ib` measures the quantity the mechanism acts on,
+     and that one is negative as predicted. **A correlation with the wrong normalization can have the wrong sign and
+     still look like a test of the mechanism.**
+   - **What remains genuinely unmeasured, and it is not this card's**: our `egp_b` has never been compared against
+     the field. Our realization-vs-our-parameter edge is measured and ice's realization-vs-field edge is measured,
+     but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
+     we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
+     field is a separate question with a separate owner.
