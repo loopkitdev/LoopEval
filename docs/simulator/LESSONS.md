@@ -1580,6 +1580,27 @@ at 02:00, so those are real", which **carries no information about DST in either
 was even attached about computing the local hour with the new offset; that caveat was not a limitation
 on the effect, it *was* the effect, entirely.
 
+**A field named for an event, holding a fraction of one.** `bodyTreatments` was added to the trace
+on 2026-12-20, verified against the golden suite, confirmed to take both values on real runs, and its
+meaning described to two roles as "every treatment the body started, so a refit can be checked against
+what the body actually did". **The default body has no treatments to record.** `--low-response trigger`
+is a mass-EXPECTATION model: each step delivers `(increment in the first-passage probability) x
+sizeMgdl`, so one approach produces a *run* of fractional entries and no entry ever reaches `sizeMgdl`
+— 367 entries on one donor over two months, median 0.0 mg/dL, max 39.4 against a size of 78.8. The
+claim is true of the mass and false of the count, and nothing in the verification caught it because
+every check asked whether the field was *populated*, never what one entry *was*.
+
+Found only by trying to build a null body and getting output that made no sense. **The check that
+would have caught it on the day: take one entry and say what it is, in units, out loud** — the
+published description ("the treatment adds in total") and the construction (`dm * tg.sizeMgdl`, a
+probability increment times a size) contradict each other in one line of arithmetic.
+
+It also sank the obvious null. A depth-blind body cannot be built by flattening Φ, because a flat Φ
+has zero increments and therefore delivers *nothing* rather than defending uniformly; and it cannot be
+built by raising `level`, because `level` is also the episode gate, so a high one reports a permanent
+episode (249 of 440 consecutive entries ≤ 5.5 min apart, median gap 5.1). **The uniform-defense null
+cannot be expressed in this body at all** — which is a fact about the body worth more than the null.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
