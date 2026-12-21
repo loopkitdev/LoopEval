@@ -1536,15 +1536,23 @@ measurement returns whichever answer it likes, including the right one** — the
 wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
 resampling before reading a rate as a rate.
 
-**A detector built differently on the two sides of a comparison is not conservative in a direction you
-can reason out.** Ice's null for the depth-detection artifact at first built the baseline ICE without
-the carb-window exclusion the field side uses — `typ` 38.1 against 15.5 mg/dL/h — and they reasoned,
-correctly-sounding, that a higher baseline makes a defense *harder* to see on the null side and so
-**understates** the artifact, making the comparison conservative. Rebuilding the baseline the same way
-on both sides moved the artifact from **77 % of the field gradient to 50 %**. The conservative-direction
-argument was wrong, and had it stood it would have arrived at this role as reassurance that the whole
-gradient was behavior — the most expensive form an error can take, since nothing about it invites a
-re-check. **Match the instrument on both sides first; do not reason about which way a mismatch leans.**
+**Matching how a detector is CONSTRUCTED is not matching where it FIRES** — ice's correction of the
+weaker form of this lesson, which was published here first and was not enough. Their null for the
+depth-detection artifact at first built the baseline ICE without the carb-window exclusion the field
+side uses (`typ` 38.1 against 15.5 mg/dL/h), and they reasoned — plausibly — that a higher baseline
+makes a defense *harder* to see on the null side and so **understates** the artifact, making the
+comparison conservative. Matching the construction moved the artifact from **77 % of the field gradient
+to 50 %**, so the conservative-direction argument was simply wrong. **But matching the construction
+still left the firing threshold 14 mg/dL/h apart**, because an identical rule takes a different input
+from a field record than from a rollout; the residual mismatch showed up as a multiplicative
+decomposition implying a true defense share **above 1**, which is impossible. Either check the firing
+level itself or take the construction out of the rule: an absolute threshold has no baseline to
+mismatch. **Do not reason about which way a mismatch leans — and do not assume a matched recipe gives
+a matched instrument.**
+
+Had the conservative-direction argument stood, it would have arrived at this role as reassurance that
+the whole gradient was behavior: **the most expensive form an error can take, since nothing about it
+invites a re-check.**
 
 **And its companion: a bar on an association has to be registered as an excess over a mechanism-free
 floor, not as an absolute size.** Ice registered |t| ≥ 3 and an effect worth ≥ 25 % of the mean before
