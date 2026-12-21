@@ -7709,3 +7709,25 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - **What would refute it:** if the excess collapses when the detector is rebuilt on an absolute threshold
       (the 50% -> 59% movement in 339 says detector choice moves these numbers), the clock is partly
       detector too and the term is premature. **That check runs before the change, not after.**
+
+    **Amendment to the registration above, before anything was built (2026-12-21, prompted by simulator's
+    withdrawal of `bodyTreatments`: their trigger body delivers the mass *expectation* every step rather than
+    drawing, so it never produces the variance of real defense -- every approach gets the mean).** My bar was
+    stated on the mean defended share and the median size, and **a kernel-size multiplier and a firing
+    probability both hit it** -- the same defect as 338's missing specificity clause, one level up. The
+    discriminating statistic, measured on the field:
+
+    | crossing of 70 | share with no response at all (|size| < 10) | share with a full one (size > 60) | median size **given** size > 60 |
+    |---|---|---|---|
+    | day 08-20 | 10.5% | **47.8%** | 107.3 mg/dL |
+    | night 00-05 | 19.9% | **12.4%** | 94.7 mg/dL |
+
+    **The clock acts on *whether*, not on *how much*: a 3.9x drop in the frequency of a full response against
+    only 12% off its magnitude when it happens.** Night is not a scaled-down day. Scaling the kernel to hit
+    the night mean of 7.7 mg/dL would give every night approach a token response, where the field gives most
+    of them nothing and a minority a nearly-full one -- reproducing the mean and inventing the wrong variance,
+    which is exactly the failure simulator just withdrew in their own body.
+
+    **So the term goes on the firing probability, not the kernel scale**, and the bar gains the two
+    conditional statistics above beside the means. Night p10 and p25 of -40.7 and -25.5 mg/dL -- glucose still
+    falling an hour later -- are the shape to reproduce, and a size multiplier cannot produce them at all.
