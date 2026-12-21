@@ -8240,6 +8240,13 @@ one untried branch — the clock changing what the controller **aims for** rathe
     change how often or how deep glucose approaches low, so the body's shared defect cannot be making the
     differences above. Not checked: whether a body with the field's daytime defense would lift `tD10` above
     the dial; that waits for TIDEPOOL-364.
+  - **The time-below-54 rows are the least reliable in this entry, at night most of all** (simulator,
+    2026-12-21, `4ebe9528`; field numbers from ice). The simulated person gives every approach to low the
+    *average* response and never leaves one unanswered, where the field leaves 19.9 % of night approaches
+    (10.5 % by day) with essentially nothing. So the deep tail is under-produced, and an arm that adds night
+    lows — `tC10`, `tE10` — has its added time below 54 understated by an amount not measured here. The
+    direction of each contrast stands on the shared body; its size below 54 does not. This limit is not
+    removed by TIDEPOOL-364.
   - **What the field premise got right and what it could not see.** Night is calmer on the falling side and
     the replay agrees in kind — but the measurement asked how *safely* glucose could be lowered by hour and
     never asked how much *range* there was to gain by hour. LESSONS 31.
