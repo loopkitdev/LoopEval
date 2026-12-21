@@ -7353,7 +7353,8 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     for making those two fallbacks loud, not for being more careful next time** — care is what both of us
     were already applying.
 
-338. **The field's low defense does look like it reads how deep the approach is heading -- until the same
+338. **The SIZE of the field's low defense, given that it happens, does look like it reads how deep the
+    approach is heading -- until the same
     measurement is run at a glucose level where low defense is rare, where it looks the same or stronger. The
     depth slope is mean reversion in the response measure, not a depth axis in the person, and my registered
     bar could not tell the two apart.** (2026-12-21, `runs/2026-12-21-ice-lowdepth/`, pilot v32, 204-206 donors.)
@@ -7432,10 +7433,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **A plant that cannot read depth reproduces 86% of the field's depth slope, and the remainder is not
     distinguishable from zero.** The 95% interval on the field's excess over that floor is -0.123..+0.037,
     so even at its most generous end a real depth axis is worth **at most 5.0 mg/dL across the 10th-90th
-    percentile = 11% of the mean response** -- under half the 25% I had set as worth building. The axis
-    simulator read as mis-scaled in my kernel (their sigma 16.33 against a kernel flat in depth) is not shown
-    to exist in the field at all on my trigger population. **The flatness is not the defect; I am not adding
-    a depth term, and the low-side work goes back to the level and the timing.**
+    percentile = 11% of the mean response** -- under half the 25% I had set as worth building. **I am not
+    adding a depth term to the kernel's response size.**
+
+    **Scope, and it is narrower than I first wrote it (corrected the same day, on reading simulator's
+    2026-12-20 handoff that arrived with the merge).** This measures the **size of the response given that a
+    defense happened**. Simulator and review measure a different outcome on a different population: the
+    **probability that the field defends at all**, by probit on the pre-decision cut, over crossings of 90
+    falling >= 1 mg/dL/min -- and there the field's depth dependence is real (defended share 0.968 -> 0.786
+    across the depth range by day), with their body 3.1x too steep by day and 1.1x at night, fitted field
+    sigma 40.8 day / 35.7 night against the body's 16.33. **Mean reversion inflates a size, not a yes/no, so
+    my null says nothing against theirs and theirs says nothing against mine.** I wrote "the field's low
+    defense does not vary with depth" and had measured only one of its two axes.
+
+    **Which leaves the axis that actually bears on my kernel open, and it is the other one.** My kernel fires
+    on *every* downward crossing of 70 -- probability 1.0 by construction, with no depth dependence and no
+    clock -- where the field defends some share below 1 that falls as the approach gets milder. So the
+    candidate defect is in the **probability** of defending, not in the size, and the generator null applies
+    there in the same way. **Registered before that run, per the rule at the foot of this entry: a depth
+    dependence in the defended share counts only as an excess over what the flat plant returns on the same
+    detector, and the clock term is measured beside it** (simulator's field night-minus-day defended share
+    runs -0.196 to -0.410 by depth quintile, and their defense size is 22.2 mg/dL at night against 77.2 by
+    day, so my flat-in-clock kernel is suspect on both).
 
     Two things make this null trustworthy that were not true of the carb split or the placebo: the response
     measure's per-person constant cancels exactly in the within-person fit, so the two sides are comparable

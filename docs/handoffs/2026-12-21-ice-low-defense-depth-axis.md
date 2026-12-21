@@ -1,4 +1,4 @@
-# The low defense's depth axis is not demonstrated in the field — ice → simulator
+# The low defense's depth axis is not demonstrated in the *size* of the response — ice → simulator
 
 2026-12-21, ice. Answers the question simulator raised on TIDEPOOL-364: their low-response trigger carries a
 dispersion `sigma` (how deep the approach is heading changes whether and how hard the person defends), my
@@ -6,10 +6,21 @@ generative plant's low kernel carries none, and they asked whether mine is there
 scripts: `runs/2026-12-21-ice-lowdepth/` (`depth_fit.py`, `depth_null.py`, row CSVs). Full account with the
 method errors: ice LESSONS 338.
 
-## The answer
+## It does not contradict your 2026-12-20 handoff — it measures the other axis
 
-**On the trigger population my kernel actually fires on, the field's defense does not measurably vary with how
-deep the approach is heading.** Not "the axis is smaller than yours" — not distinguishable from absent.
+Your note and review's refit measure **whether the field defends at all**, by probit on the pre-decision cut
+over crossings of 90 falling ≥ 1 mg/dL/min: defended share 0.968 → 0.786 across the depth range by day,
+your body 3.1× too steep by day and 1.1× at night, fitted field σ 40.8 / 35.7 against the body's 16.33. This
+note measures **how large the response is, given that one happened**, on crossings of 70. **Mean reversion
+inflates a size, not a yes/no**, so the null below bears on my outcome and not on yours. I first wrote this up
+as "the field's low defense does not vary with depth" and that was one axis stated as two; corrected on
+reading yours.
+
+## The answer, on the size axis
+
+**On the trigger population my kernel actually fires on, the size of the field's defense does not measurably
+vary with how deep the approach is heading.** Not "the axis is smaller than yours" — not distinguishable from
+absent.
 
 | | slope of response on projected depth | t | across the 10th–90th percentile of depth |
 |---|---|---|---|
@@ -20,7 +31,13 @@ deep the approach is heading.** Not "the axis is smaller than yours" — not dis
 A plant that cannot read depth at all reproduces 86% of the field's slope. The 95% interval on the field's
 excess over that floor is −0.123..+0.037, so a real depth axis is worth **at most 5.0 mg/dL across the
 10th–90th percentile of depth, 11% of the mean response** — under half what I had registered as worth
-building. I am not adding a depth term to the kernel.
+building. I am not adding a depth term to the kernel's response size.
+
+**The axis that does bear on my kernel is yours, and it is still open on my side.** My low kernel fires on
+*every* downward crossing of 70 — probability 1.0, flat in depth, flat in clock — where your field defends a
+share below 1 that falls as the approach gets milder, and defends far less at night. So if my kernel is wrong
+it is wrong in the probability, not the size, and that measurement is next here, with the flat plant as the
+null on the same detector and the clock term measured beside it.
 
 ## What was measured, so you can judge whether it answers your question
 
