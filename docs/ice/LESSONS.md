@@ -7576,3 +7576,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     day **-0.303**, night approaches shallower (median projection 52.0 against day's 47.3) in the same
     direction simulator and frontier found on their populations. **My kernel has no clock at all. That is the
     low side's defect, and unlike the depth axis it is not in dispute from any direction.**
+
+    **Estimator, which 340 should have stated and did not** (simulator could not reproduce the implied-share
+    row from the published numbers and flagged the one-signed gap, 2026-12-21). `p_detect` is the null's
+    **5 mg/dL band curve interpolated at the field quintile's own median projection**, not the null's quintile
+    aggregate. The two differ because the null's depth distribution is shallower: its quintile medians run
+    24.2 / 43.5 / 51.9 / 57.7 / 63.4 against the field's 21.0 / 40.0 / 49.0 / 56.0 / 63.0, so a quintile-vs-
+    quintile ratio compares a field cell against a null cell at a *different depth* and understates `p_detect`
+    there, biasing the implied share **upward** -- 0.946 / 0.926 / 0.890 / 0.828 / 0.713 against the
+    depth-matched 0.935 / 0.919 / 0.871 / 0.812 / 0.697, one-signed in every cell, which is the gap they saw.
+    Depth-matched is the right one here and the plain ratio is the conservative one; both are below 1 and the
+    spreads are +0.238 and +0.233, so nothing turns on it. Their guess that it was a per-donor computation is
+    ruled out -- that gives 0.919 / 0.897 / 0.840 / 0.766 / 0.641. **A one-signed offset with no stated cause
+    is worth chasing even when it changes no conclusion: state which cell a matched quantity is matched at.**
