@@ -7663,3 +7663,49 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     question is the local day. **Name whose calendar a periodicity is periodic in before ruling it out** --
     the same quantity read on two clocks gives opposite verdicts here, and the one that was tested was not the
     one the pipeline uses. The check that settled it was one histogram of the same changes in UTC.
+
+343. **The clock is real and nearly all of it survives the mechanism-free floor -- 78% of the defended-share
+    difference and 75% of the size difference. At night, on my own trigger population, the field's net low
+    defense is about zero while my kernel applies its full stored array.** (2026-12-21, same run dir;
+    registered at the foot of 338.)
+
+    Same floor method as 339-340: the plant has **no clock term at all**, so its own night-minus-day is the
+    artifact -- night approaches are shallower, and a shallower approach both rebounds less and clears the
+    onset threshold less often. Local hours from `patient_sim.quiet.local_offset`, whose transition times are
+    quantized to the UTC day (342) but whose zones are sound, which is all an hour-of-day aggregate over
+    months needs.
+
+    | crossing of 70, local blocks | day 08-20 | night 00-05 | night - day |
+    |---|---|---|---|
+    | field, defended share | 0.863 (n 11,212) | 0.560 (n 4,334) | **-0.303** |
+    | flat-clock plant, defended share | 0.767 (n 2,366) | 0.700 (n 1,113) | -0.067 |
+    | **excess over the floor** | | | **-0.236** |
+    | field, median response size | +56.4 mg/dL | **-5.6 mg/dL** | **-62.0** |
+    | flat-clock plant, median size | +45.2 | +29.5 | -15.7 |
+    | **excess over the floor** | | | **-46.3 mg/dL** |
+
+    **The night size figure is the one that matters: a median of -5.6 mg/dL is no net defense at all.** Day
+    and night are not a scaling of one response, they are a response and its absence. Compare the depth axis,
+    where the same method left at most 11% of the mean response: **this is the opposite verdict from the same
+    instrument**, which is what makes it worth acting on rather than the raw -0.303 being large.
+
+    It also agrees in direction with two other roles on two other populations and two instruments -- simulator
+    (night minus day defended share -0.196 to -0.410 by depth quintile; size 22.2 mg/dL at night against 77.2
+    by day) and frontier (-0.368 on 1,030 broad-pool donors) -- and in four rounds of adversarial checking
+    nothing has contested it from any direction, while the depth axis needed two rounds and shrank by half.
+
+    **REGISTERED BEFORE THE CHANGE, per this file's own rule and in the form 338 should have used.** The
+    kernel gets a clock term; the bar is an **excess over the flat-clock floor**, not a raw difference:
+
+    - **Target:** the generated night-minus-day defended share and median response size, measured by this same
+      detector on rollouts, land within the field's donor-clustered interval for both -- currently -0.236 and
+      -46.3 mg/dL of excess against a generated 0.
+    - **Guard:** pooled t<70 and t<54 must not move beyond training noise, measured across at least two
+      trainings, since suppressing a night response adds night lows by construction and could buy the clock
+      term at the cost of milestone 1.
+    - **Known-answer first:** set the night multiplier to 1.0 and confirm the measurement returns the current
+      -0.067, and to 0.0 and confirm it returns roughly the field's -0.303. A clock dial that does not move
+      the clock statistic is the 337 failure again.
+    - **What would refute it:** if the excess collapses when the detector is rebuilt on an absolute threshold
+      (the 50% -> 59% movement in 339 says detector choice moves these numbers), the clock is partly
+      detector too and the term is premature. **That check runs before the change, not after.**
