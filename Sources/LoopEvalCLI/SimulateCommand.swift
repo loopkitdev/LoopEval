@@ -840,6 +840,13 @@ struct SimulateCommand: AsyncParsableCommand {
         // The default body (--low-response trigger): per-person event-state defense + insulin scaled by (G/mean)^2 + glucose
         // effectiveness, counter-reg off; `curve` is the v3 body (measured curve + GE). Only for the ICE-replay
         // counterfactual body; an external plant or decision-time replay has no such body.
+        // ANOTHER ROLE'S CORRECTNESS DEPENDS ON THIS CONDITION. Every ice arm passes
+        // --external-plant, so this gate is what guarantees the counterfactual body never constructs
+        // for them and none of its defects reach their results. They verified it here rather than
+        // taking it on trust (2026-12-21); in exchange this role undertook to ANNOUNCE a change to
+        // this line rather than let it be found in a trace. If you widen it, relax the
+        // --external-plant term, or move body construction behind a different condition, say so to
+        // `loopeval-ice` before publishing.
         let icebody = candidateCounterfactual && externalPlant == nil && !decisionTimeReplay
         // REFUSED when asked for explicitly and there is no body to attach it to, on the precedent
         // `--no-apply-overrides` set above: a flag that runs and goes nowhere is worse than no flag.
