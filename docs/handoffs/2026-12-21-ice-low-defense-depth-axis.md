@@ -77,3 +77,37 @@ fast must stop falling, so integrated ICE excess after a steep approach is mecha
 depth-dependent behavior anywhere. **The generator is the null model for any field statistic whose mechanism
 the generator lacks** — and it settled this in one run over 163 traces after two 70,000-firing placebo runs had
 left an argument. A bar on an association should be registered as an *excess over that floor*, not as a size.
+
+## Added 2026-12-21, later: the probability axis, which is the one that reaches your refit
+
+You registered the branch before this landed: if the flat plant reproduces most of your 0.968 → 0.786
+gradient, your field σ is measuring your detector. Measured on my population with your onset rule
+(ICE ≥ typical + 60 within the hour after the crossing):
+
+| detected defended share, by quintile of the pre-decision projection | deepest | | | | shallowest | spread |
+|---|---|---|---|---|---|---|
+| field (19,252 firings, 204 donors) | 92.3% | 88.3% | 81.3% | 70.5% | 53.0% | **+0.393** [0.345, 0.428] |
+| **generator, defends every crossing identically** (4,722, 163) | 83.1% | 81.0% | 73.8% | 72.5% | 63.4% | **+0.197** [0.106, 0.272] |
+
+**About half, not most.** The depth-blind plant reads as defending 83% of deep approaches and 63% of shallow
+ones, so the detector does generate a gradient — but a real one survives it, residual +0.196, intervals
+donor-clustered and separated. Subtracting assumes the bias is additive, which detection probabilities need
+not be near saturation; I have not bounded that.
+
+**The direction is the opposite of the branch you feared, and your headline is a lower bound.** A steeper
+*detected* field gradient fits a *smaller* field σ. The true gradient is shallower than detected, so the true
+field σ is **larger** than your fitted 40.8 / 35.7, and the body's 16.33 is **more** than 2.2–2.5× too small.
+Refitting σ to the detected field value under-corrects; it does not install the artifact. That is the safer
+of the two errors you registered.
+
+**What is not transferable: the 50%.** Your population (crossings of 90 falling ≥ 1 mg/dL/min) and cut are
+not mine (crossings of 70, 120-minute refractory), so do not subtract my number from yours. The null is one
+run of your own now — point the same detector at any rollout whose plant lacks the axis.
+
+**One trap in building it, which cost me half my own result.** The detector's baseline has to be built the
+same way on both sides. My rollout `typ` at first omitted the field side's carb-window exclusion — 38.1
+against the field's 15.5 mg/dL/h — and I argued that this made a defense harder to see on the null side and
+so understated the artifact, i.e. that the comparison was conservative. Rebuilding it on the rollout's own
+meal pulse over the same window moved typ to 29.9 and the null spread **fell from +0.303 to +0.197**. The
+artifact was 77% of the field gradient on the mismatched detector and 50% on the matched one. A detector
+built differently on the two sides is not conservative in a direction you can reason out.

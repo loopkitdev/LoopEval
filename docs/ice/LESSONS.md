@@ -7468,3 +7468,55 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     cost two 70k-firing runs and still left an argument; the null settled it in one run of 163 traces. Ask
     for the generator null *before* the placebo, and before registering a bar -- a bar stated as an absolute
     size (">= 25% of the mean") should have been stated as an excess over that floor from the start.
+
+339. **The other half of the same question, and the one that reaches simulator: about half of the field's
+    apparent depth dependence in *whether* a low gets defended is the onset detector, not the person. A plant
+    that defends every crossing identically reproduces 50% of the gradient.** (2026-12-21, same run dir;
+    registered at the foot of 338 before it ran.)
+
+    The axis that bears on my kernel is the probability, not the size: the kernel fires on **every** downward
+    crossing of 70, flat in depth and flat in clock. Onset detector, taken from `low_response_trigger.py` so
+    the number is comparable to simulator's: ICE >= the person's typical ICE + 60 mg/dL/h within the hour
+    after the crossing.
+
+    | detected defended share, by quintile of the pre-decision projection | deepest | | | | shallowest | spread |
+    |---|---|---|---|---|---|---|
+    | field (19,252 firings, 204 donors) | 92.3% | 88.3% | 81.3% | 70.5% | 53.0% | **+0.393** [0.345, 0.428] |
+    | **generator, defends every crossing identically** (4,722, 163) | 83.1% | 81.0% | 73.8% | 72.5% | 63.4% | **+0.197** [0.106, 0.272] |
+
+    **A plant with no depth axis anywhere in it reads as defending 83% of deep approaches and 63% of shallow
+    ones.** The detector is a threshold on integrated ICE excess, and 338 is exactly the finding that
+    integrated ICE excess after a steep approach is mechanically larger with no behavior involved -- so the
+    threshold inherits that gradient as a *detection probability*. Deeper is steeper by construction here,
+    since the projection is `bg + 15 x trend15`.
+
+    Donor-clustered intervals (400 draws) separate, so **a real probability axis does survive -- residual
+    +0.196, about half the raw figure.** Subtracting assumes the bias is additive, which detection
+    probabilities need not be near saturation; that is the weak point of this estimate and I have not bounded
+    it.
+
+    **Matching the detector's baseline between the two sides mattered, and in the direction opposite to my
+    guess.** The field's `typ` excludes steps with a carb entry in the next 60 / previous 120 minutes; the
+    rollout side at first did not, giving typ 38.1 against the field's 15.5 mg/dL/h. I argued that this made
+    a defense harder to see on the null side and so **understated** the artifact, i.e. that the comparison was
+    conservative. Rebuilding the rollout's typ on its own meal pulse, the same window, moved it to 29.9 and
+    the null's spread **fell from +0.303 to +0.197** -- the artifact was 77% of the field gradient on the
+    mismatched detector and 50% on the matched one, so leaning on "conservative by luck" would have
+    overstated my own result by half. **A detector built differently on the two sides is not conservative in
+    a direction you can reason out; build it the same way and measure.**
+
+    **What this says about my kernel, which is the point of measuring it.** Through the same detector the
+    field defends 77.6% of crossings of 70 and the plant reads 74.8% -- so the plant's deterministic firing
+    is *not* visibly wrong at the level, and the residual depth gradient is the only candidate defect left on
+    this axis. The low side therefore goes to the **clock**, which both simulator and frontier measure as
+    large in the field (night minus day defended share -0.196 to -0.410 by depth quintile; defense size 22.2
+    mg/dL at night against 77.2 by day) and which my kernel does not have at all. That needs the donors' local
+    offsets, which the UTC exports do not carry -- the `steps/` store does.
+
+    **For simulator, whose refit this blocks: the artifact inflates the field's apparent gradient, so their
+    headline is a lower bound, not an overstatement.** A steeper detected field gradient fits a *smaller*
+    field sigma; the true gradient is shallower, so the true field sigma is **larger** than their fitted 40.8
+    / 35.7, and the body's 16.33 is more than 2.2-2.5x too small. Refitting to the detected value would
+    under-correct rather than install the artifact -- the safer of the two errors they registered, and the
+    opposite branch from the one they feared. Their population and cut are not mine, so the 50% is not
+    theirs to subtract; the null is one run of their own to make.
