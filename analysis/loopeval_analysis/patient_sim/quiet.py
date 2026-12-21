@@ -221,19 +221,30 @@ def local_offset(alias: str, ice_root: Path = Path.home() / ".loop-eval/ice_v32"
     device whose own clock was wrong for a day — but a dwell filter does not separate those either, it
     deletes both.
 
-    **OPEN, and stated as open: the TIMING of a change is structured in a way nobody has explained.**
-    **29 of the 33 short segments sit within 10 minutes of exactly 24 or 48 h** (15 of them at 47.92 h
-    to the digit, 14 at 23.92), and **299 of 444 long segments — 67 % — fall within 10 minutes of a
-    whole-day multiple.** Real travel durations should spread; these do not. It is not day-boundary
-    stamping either: changes cluster at 01-03h local (26 of 69 sampled, consistent with DST at 02:00)
-    and at 17-21h (39 of 69), with **zero within an hour of local midnight**. So something governs when
-    a change may happen, and the values themselves land on real zones, but what that something is has
-    not been identified. (Caveat on the hour figures: the local hour of a change is computed with the
-    NEW offset, so for travel it reads as arrival-zone time.)
+    **The TIMING of a change is quantized to the UTC day. 265 of 271 changes across all 206 donors
+    land within 10 minutes of 00:00 UTC (98 %)**, so durations are whole-day multiples: 47.92 h is two
+    UTC days minus one 5-minute step, 23.92 h is one. That accounts for 29 of the 33 short segments
+    sitting within 10 minutes of exactly 24 or 48 h, and for 299 of 444 long segments — 67 % — doing
+    the same.
 
-    **What follows for a caller.** Use these offsets for WHICH zone a donor is in — that is screened
-    and well-formed. Do not build anything on the exact moment a change happens, and do not treat the
-    boundaries of a one- or two-day excursion as resolved to the hour.
+    **Once changes are pinned to 00:00 UTC the LOCAL hour of a change is an identity, not an
+    observation: it equals the offset.** The clusters at 17-21h are the American donors (-420..-240)
+    and those at 01-03h the European ones (+60..+180) — the same event on two clocks. An earlier
+    version of this docstring read the 01-03h group as "consistent with DST at 02:00, so those are
+    real"; **that is wrong and carries no information about DST either way** (ice, 2026-12-21).
+
+    **And the zero at local midnight was the signature of the mechanism, read here as evidence against
+    it.** Per-calendar-day stamping was ruled out on the grounds that no change falls near local
+    midnight — but the stamped day is the UTC day, so local midnight is exactly where a change can
+    never be, away from offset 0. **Name whose calendar a periodicity is periodic in before ruling it
+    out**: the same changes on two clocks give opposite verdicts, and the clock tested was not the one
+    the pipeline uses.
+
+    **What follows for a caller.** The recovered ZONE is sound and nothing here dents it. A
+    transition's TIME is quantized to the UTC day and carries no sub-day information, so do not build
+    anything keyed to the moment of a change; a one- or two-day excursion's boundaries are not resolved
+    to the hour, and **the smallest resolvable excursion is one UTC day.** For hour-of-day aggregates
+    over months this is immaterial; for anything keyed to a transition it is disqualifying.
     """
     s = pd.read_parquet(ice_root / "steps" / f"{alias}.parquet", columns=["t1", "hour"]).sort_values("t1")
     t = s.t1.dt.tz_convert("UTC").dt.tz_localize(None)

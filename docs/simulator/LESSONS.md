@@ -1564,6 +1564,22 @@ property of the bins. **A placebo can be worse than no control:** theirs at a th
 *steeper* (−0.514) than the real trigger, on people producing no median response at all, so it read as
 a passed control while pointing the wrong way.
 
+**Name whose calendar a periodicity is periodic in before ruling it out — the zero you use as
+evidence against a mechanism can be its signature.** The donor offset series changes at whole-day
+intervals, and per-calendar-day stamping was ruled out here on the grounds that **no change falls near
+local midnight**. The stamped day is the **UTC** day: 265 of 271 changes land within 10 minutes of
+00:00 UTC, and away from offset 0 local midnight is exactly where such a change can never be. So the
+zero was the mechanism's fingerprint, read as its refutation, and the clock the test was run on was
+not the clock the pipeline uses.
+
+Two further errors followed from the same inversion, both published before ice corrected them: the
+local hour of a change was treated as an observation when, once changes are pinned to 00:00 UTC, **it
+is an identity equal to the offset** — the 17-21h cluster is the American donors and the 01-03h cluster
+the European ones, the same event on two clocks. And the 01-03h group was read as "consistent with DST
+at 02:00, so those are real", which **carries no information about DST in either direction**. A caveat
+was even attached about computing the local hour with the new offset; that caveat was not a limitation
+on the effect, it *was* the effect, entirely.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
