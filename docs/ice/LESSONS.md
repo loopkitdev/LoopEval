@@ -7589,3 +7589,46 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     spreads are +0.238 and +0.233, so nothing turns on it. Their guess that it was a per-donor computation is
     ruled out -- that gives 0.919 / 0.897 / 0.840 / 0.766 / 0.641. **A one-signed offset with no stated cause
     is worth chasing even when it changes no conclusion: state which cell a matched quantity is matched at.**
+
+341. **I recommended a filter that would delete signal, on a mechanism that arithmetic rules out, off a count
+    that a `continue` had corrupted. Withdrawn whole.** (2026-12-21, the `quiet.local_offset` screen.)
+
+    I screened simulator's UTC-to-local recovery over all 206 pilot donors -- 0 errors, 0 offsets off the
+    15-minute grid, mode offsets all on real zones including a -150 that is Newfoundland summer time rather
+    than a bug -- then flagged that 5% of offset segments last under two days, 47% of those entered by exactly
+    60 minutes, attributed them to the 25-row centered median wobbling near a boundary, and proposed a
+    minimum-dwell filter. **Three things wrong with that, two of them theirs to point out:**
+
+    1. **The smoother cannot produce them.** At ~11.7 steps rows per hour a 25-row centered median spans
+       **2.13 h**. The shortest short segment is **19.25 h** and the median of the set is **47.8 h** -- 9 to
+       23 times the footprint, and **0 of 33 fall inside it**. A two-hour window cannot manufacture a day-long
+       plateau at another offset; the `hour` column has to genuinely report a different local hour for most of
+       a day. Their density check runs the same way: short segments sit in marginally *denser* input than long
+       ones, which is the wrong direction for a smoother tracking a noisy column.
+    2. **"Nobody changes zone for a day and changes back" is false, and the signature I called suspicious is
+       the signature of the commonest real travel.** A day trip across one boundary *is* exactly a 60-minute
+       excursion. The exactly-60 dominance cannot separate artifact from travel in either direction.
+    3. **My counts were wrong: 349 segments and 19 short, against the true 477 and 33.** A `continue` for
+       donors with no offset change skipped the 128 single-offset donors before counting their one segment --
+       **477 - 349 = 128 exactly**. Re-run with runs-of-identical-value segmentation I reproduce simulator's
+       477, 33, 19.25 h and 47.8 h to the digit.
+
+    **And the short count was never a clean quantity anyway**: 15 segments are under 36 h but 33 under 48 h,
+    so 18 sit in between with the set's median at 47.8 h. **A "two days" cutoff lands in the middle of a
+    pile-up at exactly two days**, where a 5-minute definitional choice -- start-to-next-start, as I measured,
+    against first-row-to-last-row, as they did -- moves segments across it. Most of 19-vs-33 is that, not the
+    skip.
+
+    **What the filter would actually have cost:** one donor enters an offset 300 minutes away for two days,
+    which is a transatlantic trip and is precisely what a dwell filter erases. **A filter aimed at a mechanism
+    you have not shown exists removes the cases you cannot afford to lose first.**
+
+    What genuinely cannot be separated is travel from a device whose own clock was wrong for a day -- both are
+    a real day-long offset change in the data -- and a dwell filter deletes both, so it buys nothing against
+    the case it might be right about. The discriminator for that one is whether the excursion is
+    self-consistent as a trip, out and back by matching magnitudes, not how long it lasts.
+
+    **The screen itself was the part worth doing** and I would run it again: it is the first evidence that
+    path has ever had that it works. The recommendation attached to it was worth nothing, and the counting bug
+    behind it is the same family as 339 and 340 -- **I checked that their instrument was sound three times
+    today and did not check my own count once.**
