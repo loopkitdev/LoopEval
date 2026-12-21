@@ -1536,6 +1536,26 @@ measurement returns whichever answer it likes, including the right one** — the
 wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
 resampling before reading a rate as a rate.
 
+**A detector built differently on the two sides of a comparison is not conservative in a direction you
+can reason out.** Ice's null for the depth-detection artifact at first built the baseline ICE without
+the carb-window exclusion the field side uses — `typ` 38.1 against 15.5 mg/dL/h — and they reasoned,
+correctly-sounding, that a higher baseline makes a defense *harder* to see on the null side and so
+**understates** the artifact, making the comparison conservative. Rebuilding the baseline the same way
+on both sides moved the artifact from **77 % of the field gradient to 50 %**. The conservative-direction
+argument was wrong, and had it stood it would have arrived at this role as reassurance that the whole
+gradient was behavior — the most expensive form an error can take, since nothing about it invites a
+re-check. **Match the instrument on both sides first; do not reason about which way a mismatch leans.**
+
+**And its companion: a bar on an association has to be registered as an excess over a mechanism-free
+floor, not as an absolute size.** Ice registered |t| ≥ 3 and an effect worth ≥ 25 % of the mean before
+running; the field cleared it at 27 % and was still wrong, because an absolute-size bar has no
+specificity clause — any confound that scales with the covariate passes it, and 19,000 firings make it
+significant. A depth-blind plant reproduced 86 % of the field's response-size slope. The same applies
+to every steepness ratio in this file's lesson 39: each cleared "big enough to matter" while being a
+property of the bins. **A placebo can be worse than no control:** theirs at a threshold of 110 came back
+*steeper* (−0.514) than the real trigger, on people producing no median response at all, so it read as
+a passed control while pointing the wrong way.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
