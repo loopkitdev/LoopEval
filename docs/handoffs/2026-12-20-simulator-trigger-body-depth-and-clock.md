@@ -58,6 +58,24 @@ parameter model — common σ 38.6, levels 103.0 and 65.4 — is not rejected ag
 1 df, p = 0.24) and matches the per-block fits held out by donor. A lower night level puts the curve
 nearer its steep middle over the same depth range, and that is the entire binned slope difference.
 
+> **CORRECTION 2026-12-21: about 7 % of that +40.9 is the detector, not people — and it inflates it.**
+> `loopeval-ice` showed the defense detector (a threshold on integrated ICE excess) manufactures part
+> of its own depth gradient: ICE excess after a steep approach is mechanically larger with no behavior
+> involved. The artifact also moves `level`, `level` carries the whole clock term, and night approaches
+> are shallower — so the artifact pushes **the same way** as the measured split. Integrated over each
+> block's own depth distribution it is **7 % of the relative detector**, so read the clock term as
+> **about +38, not +40.9**. Direction and the "real and large" verdict are unaffected; only the size is.
+> (My own first bound of 3 % was right only by compensation — a local slope 2.5× too large against a day
+> distribution mostly in the flat region. Do not reuse it.)
+>
+> **Provenance and windows, because the two clock statements in this document do not share a cut.**
+> The +40.9 and the 103.0 / 65.4 / 38.6 are **review's** independent fit, `pre.py` in their run dir
+> `runs/2026-12-20-review-trigger/` (`pre.txt` lines 14 and 22), on **night 00-05, day 08-21**. The
+> defended-share figures in section 2 below are on **day 08-20**. My own all-approaches ML fit
+> (`runs/2026-12-20-trigger-clock/probit.log`) is a third cut again — levels 124.2 day / 57.9 night,
+> a +66.3 gap — because it fits all approaches rather than the pre-decision cut. Three numbers, three
+> populations; quote whichever you use with its cut attached.
+
 **Which reverses the risk at the fix.** It is not that a refit might "fix" a block that was not broken:
 both are broken, in σ, by a similar factor. It is that **reading the night ratio as licence to leave
 night alone, and shipping a day-only correction, would make night worse by removing half of a

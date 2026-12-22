@@ -1612,3 +1612,26 @@ the size that would matter.** Four separate mechanisms in one day — the dtype 
 max-against-1/n threshold, the unreachable `fails`, and the concentrated probe — each written by the
 same hands, within hours, to police the class it then joined. Expect the next guard to do it too and
 build the control that would show it, first.
+
+**41. A published number needs its cut attached, or three honest fits of the same thing read as one
+contradicted number.** The trigger body's day/night `level` gap was published as +40.9 in
+`docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`. Tracing it on 2026-12-22 to
+re-price it against ice's detector artifact, it was not where I expected: my own all-approaches ML fit
+(`runs/2026-12-20-trigger-clock/probit.log`) says day 124.2 / night 57.9, a **+66.3** gap. The +40.9 is
+review's fit on the pre-decision cut (`runs/2026-12-20-review-trigger/pre.txt:14`), and the defended-share
+figures in the same handoff use a third window again. Nothing was wrong: 08-21 against 08-20 against
+all-approaches are three populations, and each number is right on its own. But the document stated two of
+them a few lines apart with the cut named only once, so reproducing either from the other's window gives a
+mismatch that reads as an error in the finding. **The check: before quoting a number you did not compute
+this session, grep for it in the run dirs and confirm the script that emitted it used the cut you are
+about to describe.** Here that cost four greps and corrected both the provenance and a 7 % inflation.
+
+A second thing fell out of the same trace. The cross-check this card had been carrying for two days --
+the `runs/2026-12-05-defense-v2/pushfit` push fit, binned by local hour, as an *independent* second
+derivation -- is not independent. Its dependent variable is `push = forward-30min(v +
+insulin_activity x ISF) - baseline`, which is ICE: the same quantity the defense detector thresholds, so
+it inherits the same mechanical depth inflation. Two ICE instruments agreeing would have been two reads of
+one artifact, published as a confirmation. **Before calling a second instrument independent, name its
+dependent variable and check it is not the first one's.** What is actually independent here is logged
+rescue carbs at the approach (`carbs_g`, populated on 4,868 of 125,844 clean sub-80 steps over 60 donors):
+recorded behavior, not inferred from glucose, with night under-logging as its own unrelated bias.
