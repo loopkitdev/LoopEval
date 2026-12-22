@@ -7249,6 +7249,19 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     rather than done, and until it is run the flatness is a statement about the pool and not about the
     strata.
 
+    **And the re-run must not degrade the power clause that makes this entry readable** (eda, same day,
+    before it lands). The rho 0.194 floor above is computed at n = 206; splitting the pool raises it as
+    roughly 2.8/sqrt(n-3) per cell -- **0.28 at two cells of ~103, 0.40 at four of ~52, 0.58 at eight of
+    ~26**. So four flat within-stratum Spearmans would each *exclude less* than the one pooled Spearman
+    does, and reporting them as "flat in every stratum" would be a weaker claim wearing a stronger one's
+    clothes. **State the floor per cell, not once for the table.** Better still, the contrast is the
+    better-powered question: fit a stratum x predictor interaction, which has the whole n behind it,
+    rather than fitting k times and comparing the centres. **Stratify to find out whether the gradients
+    differ; fit the interaction to say that they do.** The three outcomes are distinct sentences and
+    only one of them is "flat": flat in the pool, flat in every stratum, or -- if the interaction
+    interval contains zero with each cell underpowered -- **the data cannot resolve a stratum
+    difference**, which is the honest form and is neither of the other two.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.

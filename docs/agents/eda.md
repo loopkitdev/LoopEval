@@ -1024,6 +1024,39 @@ glucose, not the story of how it was measured. Therefore:
       reduce diet dependence (already ~0) and costs ~30% more days for the same precision.
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
+    - **The yardstick IS reliable per person — 0.927 — and this entry had the split halves on disk for two
+      months while quoting only their median difference** (computed 2026-12-22 from the existing
+      `ice/isf_data_needs.csv`; no re-run). `isf_data_needs.py` already builds two NON-overlapping stretches
+      per person and reports median and p90 |gap| and nothing else, so the "13–15% from 3 weeks on" above
+      was an absolute difference with no correlation beside it — **exactly the pairing [[lesson 75]] exists
+      to warn about**, where `v_sd`'s median |diff| of 0.380 and `sigma_meas`'s 0.381 are identical and only
+      the correlation separates a stable trait from an unusable one. The correlation, on log:
+
+      | N days per stretch | people | pearson | spearman | median \|diff\| | own-slope weight |
+      |---|---|---|---|---|---|
+      | 14 | 156 | 0.885 | 0.860 | 10.7% | 0.51 |
+      | 30 | 158 | 0.914 | 0.911 | 14.9% | 0.74 |
+      | **57** | **125** | **0.927** | **0.921** | **15.1%** | **0.83** |
+
+      At N = 57 the between-person SD of log is **0.515** against a within-person **0.142**, the signed median
+      log difference is −0.035 with 47.2% of second halves larger (two-sided, not drift), and Spearman–Brown
+      puts the whole-record value at **0.962**. So it sits with time in range (0.903) and `v_sd` (0.937),
+      nowhere near `sigma_meas` (0.283): **per-person use is sound, which is the opposite of the finding in
+      [[lesson 75]] and had to be measured rather than assumed from the fact that both are fitted quantities.**
+      - **Do not read the N = 3 and N = 7 rows as reliability**: their own-slope weight is **0.00**, so both
+        stretches return the same per-person prior and the 0.93–0.94 there is the prior's repeatability, not
+        the measured slope's. The informative row is the one where the person's own slope carries 83%.
+      - **The number additive asked for, since their twins take `isf_true` from this file at full weight.**
+        With a whole-record error SD of 0.100 in log against their measured log-ratio SD of 0.386, estimation
+        error is **6.8% of the ratio's variance**, and the ratio carries 41.3% of their bodies' log-ISF
+        variance — so **manufactured between-person dispersion is about 2.8% of the variance, −1.4% on the
+        SD.** Small, and robust to which way the half-to-half movement is read: as estimation error it gives
+        that figure, and as real month-to-month change (this entry's own reading) the whole-record mean
+        averages it, making the manufactured share smaller still rather than larger.
+      - **What is still not measured**: an INTERLEAVED arm. These stretches are contiguous by construction,
+        so they cannot separate "the fit is noisy" from "the quantity moves between periods" the way
+        [[lesson 75]]'s alternate-sample control did — it just happens not to matter here, because the
+        contiguous number is already high. A low one would have needed the second arm before any reading.
     - **What people SET and what the yardstick measures agree at the cohort median and disagree by about
       a quarter per person** (measured 2026-12-22 from `ice/isf_estimate.csv`, 158 donors, asked by ice
       because they were using [[lesson 49]]'s scheduled-ISF fit where a measured response belongs).
