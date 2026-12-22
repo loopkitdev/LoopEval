@@ -12499,3 +12499,82 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
      we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
      field is a separate question with a separate owner.
+
+871. **A template column and a body variable share the name `basal_true`, and only one of them does anything — plus:
+   check your own pool contains both arms of a contrast before accepting a cross-role bias.** eda reported
+   (their lesson 54, main `3b8805b0`) that the ISF yardstick they supply, divided by the person's own scheduled
+   ISF, has a centred median (1.000, p = 0.75) that cancels two structures: TIR (Spearman +0.315, +0.279 holding
+   TDD) and dosing strategy (0.877 Omnipod-Dexcom-bolus against 1.202 twiist-Libre 3-temp). Their worry was that
+   `basal_true` = their `fb_uhr` is a **delivered** fasting rate, which for a temp-basal user is every correction
+   Loop made, so the strategy split might be the yardstick reading a controller. They asked, before testing,
+   whether anything of mine scored **per stratum** rests on it.
+
+   - **`basal_true` the template column is inert.** `person.py:261` reads it once into `fasting_rate`, which goes
+     into `truth` and is read by nothing (`grep -rn fasting_rate analysis/ --include=*.py` returns only the write
+     and the dict). **The body's `basal_true` is a LOCAL REBINDING at `person.py:431`** — `tdd * share / 24.0` —
+     and that local is what `calibrate()` and the night bisection use. So the name appears throughout the body
+     code while the column by that name reaches none of it; `share` comes from the default, `basal_fit`, or
+     `basal_own` built on `row.basal` (**scheduled**) x `night_ratio`. **Grepping the name finds the body code and
+     reads as proof the column drives it.** The check that settles it is grepping the consumers of what the value
+     is stored INTO, not the name it is stored under.
+   - **`isf_true` is the opposite: it is the body's ISF at full weight.** `clip(isf_true/isf, 0.5, 2.0) ** ISF_W`
+     with `ISF_W` 1.0 (Pete 2026-10-19, L 259), and no per-person multiplier absorbs it at nr5 (`twin`, `lvl_own`
+     both off). The clip bites 14 of 168. So the body-vs-controller sensitivity mismatch **is** eda's ratio.
+   - **How much of the twins' between-person sensitivity spread the yardstick carries: 41%.** Decomposing the
+     between-person spread of log body ISF over the 168 templates (post-clip, `ISF_W` 1) gives SD 0.600 for the
+     body against 0.512 for the scheduled ISF and **0.386 for the ratio** (corr −0.128, so 2·cov is −14.0%):
+     the ratio is **41.3% of var(log body ISF)** and **widens the spread 1.173x over scheduled-only**. 57.1% of
+     people sit more than a quarter from their own setting (eda's cohort: 49%). **Whatever share of that 0.386 is
+     estimation error rather than real difference is between-person dispersion the bodies have BY CONSTRUCTION** —
+     a named candidate for part of the ~2x velocity-dispersion excess whose explainable part was 79% unexplained
+     after the body and behavior channels (L 865, L 868). **Not acted on**: Pete closed that line on 2026-12-20.
+     Recorded as the input that would make reopening worth proposing — per-person yardstick reliability, measured
+     the way eda has measured `sigma_meas`, converts a 41.3% variance share into a known quantity of manufactured
+     dispersion. Note also that the clip at `person.py:246` compresses the body-vs-controller MISMATCH, not the
+     sensitivity: a shrinkage factor from a reliability estimate would be strictly better and goes in at the same
+     line.
+   - **CLOSED 2026-12-22: the manufactured share is 2.8% of variance, so this is NOT a candidate.** eda measured
+     the yardstick's per-person reliability (their main `c2f63af4`), which had been computable from a CSV on disk:
+     at N = 57 days per stretch, 125 people, **Pearson(log) 0.927**, between-person SD of log 0.515 against
+     within-person 0.142, **Spearman-Brown 0.962** for the whole record — so the yardstick sits with TIR (0.903)
+     and `v_sd` (0.937), nowhere near `sigma_meas` (0.283). Whole-record error SD 0.100 in log against the ratio's
+     measured 0.386 is **6.8% of the ratio's variance**, times its 41.3% share = **2.8% of var(log body ISF),
+     −1.4% on the SD**. Every figure reproduces from the two reported SDs (0.929 / 0.963 / 0.1004 / 6.77% / 2.79%
+     / −1.41%). **Robust to the reading eda could not settle**: if the half-to-half movement is real month-to-month
+     change rather than estimation error, the whole-record mean averages it and the manufactured share is smaller
+     still. **So the input named above as what would justify proposing a reopen does not support one, and none was
+     proposed.** The limit on the composition is mine: 41.3% is a share of var(log body ISF) and the 2x excess is
+     in velocity dispersion, a transfer nobody has measured — it closes the question a fortiori rather than
+     exactly, because **a candidate has to be able to be big, and 2.8% of a quantity that is 72.7% real scheduled
+     settings cannot be.**
+   - **The clip at `person.py:246` truncates REAL mismatch, which inverts the earlier note.** At reliability 0.962
+     the shrinkage factor would be x0.962 on log — essentially nothing — so there is no better design available
+     here, and **the 14 of 168 the clip bites are 14 real mismatches, not 14 estimation failures.** The clip
+     therefore costs a little real between-person dispersion; harmless in the direction the twins err, but it is a
+     known small truncation of signal rather than a safety margin.
+   - **Two fitted quantities off the same donor panels by the same method landed at reliability 0.927 and 0.283**
+     (the yardstick and `sigma_meas`). Nothing about how either is constructed says which is usable per person, so
+     **measure the reliability of such a column before anything reads it per person** — twice this month that was
+     the only way to know.
+   - **eda re-derived the TDD finding on their own data** (their main `01d9fa53`): −0.292 raw, **−0.238 holding
+     TIR (p = 0.049, n = 69)** restricted to their Omnipod half, against my −0.288 — a second party producing a
+     number rather than assenting (L 6). Their pooled −0.066 is weaker than **both** subgroups because the
+     between-pump contrast runs the other way (Omnipod TDD 41.3 / ratio 0.877; twiist 46.9 / 1.202), so they
+     withdrew "the TDD gradient is the TIR gradient in disguise". **Simpson's paradox on a PARTIAL**, which is the
+     variant worth carrying: a partial controls for the variable it names and nothing else, so it is exactly as
+     exposed to a between-group reversal as a raw correlation while arriving as the careful version.
+   - **Neither structure transfers to the 168 pilot templates.** Strategy 1.013 (n=112) against 1.086 (n=56) —
+     **1.07x, MWU p = 0.14**, not 1.37x. TIR **+0.103 (p = 0.19)**, and **+0.017 holding TDD (p = 0.83)**. What IS
+     present is the axis they partialled out: **TDD, −0.288 (p = 0.00015)**.
+   - **The reason the strategy split cannot transfer is composition, and it is checkable in one line:** my pool has
+     **0 twiist rows and 6 Libre 3 of 168, every person Omnipod**. Their contrast is largely between cells my pool
+     does not both contain, so my 1.07 is **not evidence against their 1.37** — it means the finding does not reach
+     this consumer. Before reordering work for a bias reported on another role's cohort, count the rows your own
+     pool has in each arm of it.
+   - **Near-miss worth the line it takes.** The *bolus column alone* of my TIR x strategy table reads 0.818 /
+     0.983 / 1.210 / 1.115 against their published 0.821 / 0.973 / 1.156 / 1.129, and I had "your TIR structure
+     reproduces exactly" written before running the pooled version, which is **0.881 / 1.08 / 1.25 / 0.94** —
+     non-monotone, top quartile turning back down, partial correlation null. **One column of a 4x2 table matched a
+     published four-number sequence by composition.** A sequence agreeing with someone else's is confirmation of
+     their result, which L 6 says waits; agreement that good on a cut nobody specified is the cheapest thing to
+     re-run pooled.

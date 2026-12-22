@@ -1024,6 +1024,39 @@ glucose, not the story of how it was measured. Therefore:
       reduce diet dependence (already ~0) and costs ~30% more days for the same precision.
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
+    - **The yardstick IS reliable per person — 0.927 — and this entry had the split halves on disk for two
+      months while quoting only their median difference** (computed 2026-12-22 from the existing
+      `ice/isf_data_needs.csv`; no re-run). `isf_data_needs.py` already builds two NON-overlapping stretches
+      per person and reports median and p90 |gap| and nothing else, so the "13–15% from 3 weeks on" above
+      was an absolute difference with no correlation beside it — **exactly the pairing [[lesson 75]] exists
+      to warn about**, where `v_sd`'s median |diff| of 0.380 and `sigma_meas`'s 0.381 are identical and only
+      the correlation separates a stable trait from an unusable one. The correlation, on log:
+
+      | N days per stretch | people | pearson | spearman | median \|diff\| | own-slope weight |
+      |---|---|---|---|---|---|
+      | 14 | 156 | 0.885 | 0.860 | 10.7% | 0.51 |
+      | 30 | 158 | 0.914 | 0.911 | 14.9% | 0.74 |
+      | **57** | **125** | **0.927** | **0.921** | **15.1%** | **0.83** |
+
+      At N = 57 the between-person SD of log is **0.515** against a within-person **0.142**, the signed median
+      log difference is −0.035 with 47.2% of second halves larger (two-sided, not drift), and Spearman–Brown
+      puts the whole-record value at **0.962**. So it sits with time in range (0.903) and `v_sd` (0.937),
+      nowhere near `sigma_meas` (0.283): **per-person use is sound, which is the opposite of the finding in
+      [[lesson 75]] and had to be measured rather than assumed from the fact that both are fitted quantities.**
+      - **Do not read the N = 3 and N = 7 rows as reliability**: their own-slope weight is **0.00**, so both
+        stretches return the same per-person prior and the 0.93–0.94 there is the prior's repeatability, not
+        the measured slope's. The informative row is the one where the person's own slope carries 83%.
+      - **The number additive asked for, since their twins take `isf_true` from this file at full weight.**
+        With a whole-record error SD of 0.100 in log against their measured log-ratio SD of 0.386, estimation
+        error is **6.8% of the ratio's variance**, and the ratio carries 41.3% of their bodies' log-ISF
+        variance — so **manufactured between-person dispersion is about 2.8% of the variance, −1.4% on the
+        SD.** Small, and robust to which way the half-to-half movement is read: as estimation error it gives
+        that figure, and as real month-to-month change (this entry's own reading) the whole-record mean
+        averages it, making the manufactured share smaller still rather than larger.
+      - **What is still not measured**: an INTERLEAVED arm. These stretches are contiguous by construction,
+        so they cannot separate "the fit is noisy" from "the quantity moves between periods" the way
+        [[lesson 75]]'s alternate-sample control did — it just happens not to matter here, because the
+        contiguous number is already high. A low one would have needed the second arm before any reading.
     - **What people SET and what the yardstick measures agree at the cohort median and disagree by about
       a quarter per person** (measured 2026-12-22 from `ice/isf_estimate.csv`, 158 donors, asked by ice
       because they were using [[lesson 49]]'s scheduled-ISF fit where a measured response belongs).
@@ -1062,15 +1095,52 @@ glucose, not the story of how it was measured. Therefore:
       - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
         another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
         0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
-        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; it is a TIR and strategy reading
-        of a TDD-shaped window. [[lesson 47]]'s shape — the apparent age gradient that was the pump —
-        on a quantity of my own.
+        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; the window is TDD-shaped and the
+        value in it is not a TDD value. **That withdrawal of the bed-local figure stands. The accompanying
+        claim that "the TDD gradient is the TIR gradient in disguise" does NOT, and it was wrong for an
+        instructive reason** — see the next bullet.
+      - **A partial correlation pooled across a stratum that differs on BOTH of its variables can cancel a
+        real within-stratum effect, and the conclusion it hands you is "the gradient is the other one in
+        disguise."** additive put their own TDD figure on the record — **−0.288 (p = 0.00015)** on 168
+        templates, a pool that is **every person Omnipod** — against my pooled −0.066. Restricted to my
+        cohort's Omnipod half, the same composition as theirs, mine gives **−0.292 raw and −0.238 holding
+        TIR (p = 0.049)**: *their finding reproduces and my withdrawal of it was the error.* Inside twiist it
+        is −0.097 (p = 0.38). The pooled partial is weaker than **both** subgroups because the between-pump
+        contrast runs the other way — Omnipod sits at TDD 41.3 with ratio 0.877 and twiist at 46.9 with 1.202,
+        so a positive between-group association cancels the negative within-group one. Textbook Simpson, on a
+        **partial** rather than on a raw correlation, which is where I did not expect it. **So inside a pump
+        both axes are live and comparable** (TIR | TDD = +0.292, TDD | TIR = −0.238, n = 69), and the honest
+        statement is that pooling across pumps destroys the TDD term rather than revealing it to be spurious.
+        **Before saying one gradient is another in disguise, run the partial inside each stratum**; a pooled
+        partial is not the within-stratum one and cannot stand in for it.
       - **An open construction worry in something I own and another role consumes.** The yardstick's basal
         rule is built from the measured fasting insulin RATE, and for a temp-basal user delivered basal is
         every correction Loop made ([[lesson 9]]); median `basal_frac` is 0.73 for temp against 0.25 for
         bolus. So I cannot exclude that the 0.877-against-1.202 split is **how the yardstick reads a
         strategy** rather than a fact about people's settings. Untested, and it belongs tested before
-        `isf_estimate.csv` is used per stratum.
+        `isf_estimate.csv` is used per stratum. **Consumers checked rather than assumed** (ice named them,
+        I confirmed the paths): `loopeval_analysis/patient_sim/templates.py:39,48` takes `isf_true = isf_est`
+        and **`basal_true = fb_uhr`** — the very fasting-rate column the worry is about — into additive's body
+        templates, `resid_tools/pool/build_template.py:292` calls `add_isf_yardstick`, and two views of my own
+        (`dist_views/openloop.py:65`, `state_space.py:71`) read `isf_est`. `ice_gen` does **not** read it;
+        ICE is defined at the lesson 49 scheduled fit. The role whose results it could gate is additive, not ice.
+      - **The control that DOES work, and the rule behind it** (ice's, after their uniform one failed):
+        **an injected perturbation tests an estimator only where the estimator is not equivariant to it.**
+        Inject a tilt rather than a factor — multiply each stored setting by `exp(g·z(axis))` on an axis with
+        no real relationship to the ratio (a permutation of z(TIR)), and ask whether the pooled median stays
+        put while the per-band statistic recovers the tilt. At g = 0.3 it does: **pooled median 1.054 with
+        Wilcoxon p = 0.52** while the Spearman against the injected axis goes **+0.116 (p 0.15) → +0.662
+        (p 2.8e-21)** and its quartile medians run 0.597 → 1.460. The recovered slope is +0.341 against the
+        injected 0.300. **So the pooled median's blindness to opposing structure is now demonstrated rather
+        than inferred** — this is what turns the centred median from readable to proven, and it is the
+        positive control AGENTS.md rule 3 asks for on a null.
+      - **But run as first specified the control breaks silently, which is this thread's own shape a third
+        time.** The linear form `1 + g·z` goes non-positive where z does: min z(TIR) is −3.42, so `1 + 0.3 z`
+        is ≤ 0 for one person of 158, their injected setting is negative, `log` of it is NaN — and **the
+        Wilcoxon printed `nan` while the quartile medians printed plausible numbers beside it**. Use
+        `exp(g·z)`, which cannot change sign and is the natural form for a statistic defined on a log ratio.
+        One honest residue: injecting on the permuted axis dilutes the real TIR correlation from +0.315 to
+        +0.245, which is expected attenuation from the added noise, not a failure of the control.
     - **And do not read [[lesson 53]]'s 0.50× as "schedules overstate sensitivity by two-fold".** The
       regression-identified ISF is 0.50× the schedule *and is a lower bound*, biased toward zero by an
       unbounded amount, so it excludes only a body less than half as sensitive as the setting and permits
@@ -1836,3 +1906,30 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The mechanism is not established and should not be guessed at.** Sensor family changes mid-window for a
       substantial minority ([[lesson 32]]: 15 of 60 in the old cohort) and would do exactly this, but ice's steps
       carry no `deviceId` and I did not test it. **What is established is the instability, not its cause.**
+
+76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
+    one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
+    check then run on my own situations bed). This is [[AGENTS.md]] rule 12 in its most common concrete
+    form — a measurement taken at a point the data itself chose, where **the crossing IS the chosen point**.
+    - **ice's instance, which is what makes the size real.** Their depth covariate's level part, measured at a
+      crossing of 70, spans **p10 0.99 to p90 8.99 mg/dL** — so "does the field defend a lower low harder" is
+      being asked across eight milligrams. Over that window the field slope is +0.00786 per mg/dL (+0.063
+      across the span) and a **mechanism-free flat-clock null reproduces +0.044 of it**, leaving +0.019. A
+      reader given only "+0.063" holds a number that is **70% floor**.
+    - **The check, and it costs one line: print each covariate's observable span INSIDE the event definition
+      before quoting any slope on it.** A slope per unit is always quotable; a slope times a span is a claim,
+      and the span is set by the event rather than by the population. The tell is a covariate whose name
+      describes the event ("depth" at a depth threshold, "level" at a level crossing) — those are the ones
+      the definition has already flattened.
+    - **Run on my own low-precursor bed, and it does not bite — verified rather than read off the design.**
+      `situations.py` samples decisions **above** the threshold every 15 min with the label being an onset in
+      the next 150 min, so glucose-now keeps its full range and variant `g` can stratify on it. Of the onset
+      covariates actually used, all carry span: over 39,160 episodes in 300 donors, nadir p10–p90 **23.8**
+      mg/dL, net IOB at onset **4.98** U, Loop's 4 h forecast minimum **98.5** mg/dL. The one quantity with
+      no range by construction — **the level at the crossing itself, 70 minus one step** — is not used
+      anywhere, which is the reason the sampling rule is written the way it is.
+    - **So two detectors with different event definitions cannot referee each other's findings** (ice's
+      conclusion, and the part worth carrying): a crossing of 90 with a running minimum spans the level axis
+      and compresses speed; a crossing of 70 with an instantaneous projection does the reverse. **The pair of
+      definitions is the instrument, not a competition between them** — and for about a day two roles each
+      believed they were measuring one quantity under one name, same unit, same refractory window.

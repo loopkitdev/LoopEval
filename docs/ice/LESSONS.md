@@ -7239,6 +7239,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     which are robust to the band being crude. A coverage percentage travels without its footnote better
     than anything else here, so it waits for seeded ensembles.
 
+    **KNOWN LIMIT, recorded 2026-12-22 (eda's lesson, their cohort): this null is pooled and has not been
+    run within strata.** They found a TDD gradient of theirs reversing under stratification -- pooled
+    partial -0.066 against -0.238 inside Omnipod and -0.097 inside twiist, the between-pump contrast
+    cancelling the within-pump one. A flat *pooled* correlation can likewise sit on opposing
+    within-stratum gradients, and the strata that matter here are the ones milestone 2 reports on anyway
+    (dosing strategy, announcing group). The check is to re-run both Spearmans inside each stratum, not
+    to partial the stratum out. Job 782's per-donor table lives on the compute host, so this is owed
+    rather than done, and until it is run the flatness is a statement about the pool and not about the
+    strata.
+
+    **And the re-run must not degrade the power clause that makes this entry readable** (eda, same day,
+    before it lands). The rho 0.194 floor above is computed at n = 206; splitting the pool raises it as
+    roughly 2.8/sqrt(n-3) per cell -- **0.28 at two cells of ~103, 0.40 at four of ~52, 0.58 at eight of
+    ~26**. So four flat within-stratum Spearmans would each *exclude less* than the one pooled Spearman
+    does, and reporting them as "flat in every stratum" would be a weaker claim wearing a stronger one's
+    clothes. **State the floor per cell, not once for the table.** Better still, the contrast is the
+    better-powered question: fit a stratum x predictor interaction, which has the whole n behind it,
+    rather than fitting k times and comparing the centres. **Stratify to find out whether the gradients
+    differ; fit the interaction to say that they do.** The three outcomes are distinct sentences and
+    only one of them is "flat": flat in the pool, flat in every stratum, or -- if the interaction
+    interval contains zero with each cell underpowered -- **the data cannot resolve a stratum
+    difference**, which is the honest form and is neither of the other two.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.
@@ -7884,3 +7907,82 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     decimals, and night approaches fall more slowly. The premise survives only when "shallower" is read
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
+
+345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
+    requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
+    bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
+    is 76% fall rate, the obvious reading of the clock result was that night and day differ in how fast
+    people fall, and the defended share inherits that; and review had found that an absolute ICE bar
+    lets non-defenses in -- 24.0% of night firings net negative over the hour against 4.7% by day --
+    which inflates apparent night defense. The first would shrink the clock, the second would grow it.
+    Driver `clock_cond.py` beside the lowdepth rows; field `rows_v32b.csv` / `rows_abs75.csv`, flat-clock
+    null `null_rows_hour.csv` / `null_abs75.csv`, blocks night 00-05 and day 08-20, `defended_ice`
+    (`typ + 60`), 19,252 field approaches on 204 donors. Published figures reproduced first: field night
+    0.560 / day 0.863, null 0.700 / 0.767, excess **-0.236**.
+
+    **Within bands of the fall rate at the crossing** (field counts as weights, cells under 50 dropped):
+
+    | fall rate, mg/dL/min | field night/day | field n-d | null night/day | null n-d | excess | field n |
+    |---|---|---|---|---|---|---|
+    | steeper than -2.0 | 0.824 / 0.959 | -0.135 | 0.850 / 0.816 | +0.035 | -0.170 | 3,375 |
+    | -2.0 to -1.6 | 0.787 / 0.924 | -0.138 | 0.795 / 0.858 | -0.062 | -0.075 | 1,712 |
+    | -1.6 to -1.3 | 0.703 / 0.920 | -0.217 | 0.794 / 0.789 | +0.005 | -0.222 | 1,905 |
+    | -1.3 to -1.1 | 0.607 / 0.872 | -0.265 | 0.689 / 0.797 | -0.109 | -0.157 | 1,363 |
+    | -1.1 to -0.9 | 0.552 / 0.853 | -0.301 | 0.633 / 0.773 | -0.140 | -0.161 | 1,604 |
+    | -0.9 to -0.6 | 0.475 / 0.800 | -0.325 | 0.667 / 0.751 | -0.084 | -0.241 | 2,303 |
+    | slower than -0.6 | 0.331 / 0.704 | -0.374 | 0.590 / 0.679 | -0.088 | -0.285 | 3,284 |
+
+    **Weighted mean excess -0.199 against the unconditioned -0.236: 84% survives**, so the clock is not
+    the day-night difference in approach speed wearing the covariate's name. The within-band pattern is
+    a finding in itself and was not predicted: the field's night deficit **grows monotonically as the
+    approach slows**, -0.135 on the steepest approaches to -0.374 on the slowest, while the null's stays
+    flat between +0.035 and -0.140. A steep fall gets answered at night nearly as often as by day; a
+    slow drift does not get answered at all. That is consistent with attention rather than capacity, and
+    it is the opposite of what a sleeping-body story predicts.
+
+    **The other end of the bracket.** On the absolute bar (ICE >= 75), adding a net-positive integral
+    over the response hour:
+
+    | detector | field night/day | null night/day | excess |
+    |---|---|---|---|
+    | `typ + 60` | 0.560 / 0.863 | 0.700 / 0.767 | **-0.236** |
+    | absolute, ICE >= 75 | 0.568 / 0.865 | 0.838 / 0.907 | -0.229 |
+    | absolute **and** net integral > 0 | 0.392 / 0.794 | 0.652 / 0.728 | **-0.326** |
+
+    The night share falls from 0.568 to 0.392 when firings that clear the bar and fall back are removed,
+    the day share only from 0.865 to 0.794, and the excess grows by half. Kept fractions per depth band
+    make the asymmetry plain -- night 0.333 / 0.449 / 0.488 / 0.532 / 0.538 / 0.423 against day 0.705 /
+    0.813 / 0.857 / 0.875 / 0.858 / 0.829 -- which reproduces review's 24.0%-against-4.7% from the other
+    side. **So every published clock figure of mine sits at the conservative end**, and the bracket is
+    -0.229 to -0.326 rather than a point.
+
+    **The general shape, which is simulator's and worth more than the numbers:** an absolute bar fixes
+    the firing level and lets non-defenses in where the block is shallow; a relative bar fixes the
+    exclusion of non-defenses and lets the firing level drift between blocks. Those are one trade seen
+    from two sides and no single threshold escapes it -- which is why the uniform-defense null is not a
+    refinement but the only thing that prices the gap between them.
+
+    **ADDENDUM: the level axis is not merely untested on this detector -- it is close to unmeasurable
+    on it.** eda's framing of 344 was that a covariate being mostly the wrong thing does not make a
+    result built on it wrong, only unproven until re-derived on the right one. For the fall-rate part
+    that re-derivation is the table above. For the level part it cannot be done here, and the reason is
+    the event definition rather than the sample. At a crossing of 70 the level part spans p10 0.99 to
+    p90 8.99 mg/dL (sd 3.90), so the question "does the field defend a lower low harder" is being asked
+    across an 8 mg/dL window. Within fall-rate bands (`level_axis.py`):
+
+    | | slope of defended share per mg/dL of level | across the 8 mg/dL span |
+    |---|---|---|
+    | field | +0.00786 | **+0.063** |
+    | flat-clock null | +0.00553 | **+0.044** |
+    | excess over the floor | | **+0.019** |
+
+    **The mechanism-free null reproduces 70% of the field's level gradient**, and what is left is two
+    percentage points of defended share across the entire observable range. So this detector says
+    almost nothing about the level axis in either direction -- and crucially, a reader who saw only
+    "the field defends lower lows harder, +0.063" would have a result that is 70% floor.
+
+    **Which makes simulator's detector and mine complements rather than competitors**, and it is worth
+    saying plainly because for a day we both believed we were measuring one quantity: a crossing of 90
+    with a running minimum of the projection spans the level axis and compresses the speed axis; a
+    crossing of 70 with the instantaneous projection spans the speed axis and compresses the level one.
+    Neither can referee the other's finding, and the pair of event definitions is the instrument.
