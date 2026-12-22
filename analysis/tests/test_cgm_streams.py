@@ -76,6 +76,33 @@ def test_control_concurrent_sensors_still_conflict():
     assert any(d["kind"] == "two_sensors" for d in report)
 
 
+def test_a_gap_filled_by_another_source_returns_to_the_SAME_index():
+    """A label-less app stream covering a gap is not concurrent, so conflict resolution never sees it.
+
+    It should come back as three runs over two sensors, and crucially the third run must reuse
+    `Dexcom#1` rather than becoming `Dexcom#2`: the index names a PHYSICAL SENSOR, not a period. So
+    for any consumer, distinct names is a sensor count and row count is a period count, and the two
+    are different numbers. This is also the edge case most likely to inflate run counts on real data,
+    so it is pinned at three.
+    """
+    a = _mk(0, 200, "Dexcom_G7_AAA") + _mk(400 * 300_000, 200, "Dexcom_G7_AAA")
+    hk = [(t, v, None, "com.apple.HealthKit") for t, v, _, _ in _mk(200 * 300_000, 200, "x")]
+    _, report, summary = cs.select(a + hk, [])
+    runs = _runs(report)
+    assert [d["sensors"] for d in runs] == [
+        "Dexcom#1", "com.apple.HealthKit#1 (unlabeled)", "Dexcom#1"]
+    assert summary["sensors"] == 2, "two sensors, three periods -- not the same number"
+
+
+def test_control_rapid_alternation_does_not_inflate_runs():
+    """Two labels interleaving sub-cadence must go through conflict resolution, not become runs."""
+    x = [(i * 150_000, 120 + (i % 5), "Dexcom_G7_AAA" if i % 2 == 0 else "Dexcom_G7_BBB", "Dexcom")
+         for i in range(400)]
+    _, report, summary = cs.select(x, [])
+    assert summary["conflict_hours"] > 0, "alternating concurrent labels are a conflict"
+    assert len(_runs(report)) <= 3, "and must not emit a run per alternation"
+
+
 def test_control_empty_input_is_not_a_run():
     """The early-return path must carry the same summary keys as the normal one."""
     kept, report, summary = cs.select([], [])
