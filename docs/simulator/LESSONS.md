@@ -1749,11 +1749,42 @@ is the cause after all.
 
 **The more important half of their answer is that their axis is not depth at all.** Over 19,252
 approaches the trend part carries **0.763** of depth's variance against the level part's **0.046**
-(covariance 0.191), and corr(depth, trend part) = **0.983**. So **my axis is largely level and theirs is
-largely fall rate**, sharing a name, a unit and a refractory. Every "deeper" in their findings means
+(covariance 0.191), and corr(depth, trend part) = **0.983**. Every "deeper" in their findings means
 "faster-approaching". Their guard, which is the cheap form of this whole exchange and available before any
 run: **write the covariate's algebra out and put the parts' standard deviations beside it before naming
 it.**
+
+**I then said "so my axis is largely level and theirs is largely fall rate" -- and that was an assertion,
+not a measurement. Applying their guard to my own covariate on 2026-12-22 shows mine is MORE
+trend-dominated than theirs.** 466 donors, 14,161 approaches, `runs/2026-12-22-my-axis/`:
+
+| my `depth = 70 - mPre = (70 - bg_j) + (-15 x tr_j)` at the argmin | mean | sd | var share |
+|---|---|---|---|
+| depth | 16.58 | 18.29 | 1.000 |
+| level part `70 - bg_j` | -15.64 | 7.48 | **0.167** |
+| trend part `-15 x tr_j` | 32.23 | 17.50 | **0.916** |
+
+corr(depth, trend part) **+0.914** against corr(depth, level part) +0.308. My crossing of 90 pins bg into
+a narrow band and then the running minimum of the projection is reached wherever the fall was steepest, so
+the level part is a nearly constant **negative** offset. Mine spans level about twice as wide as theirs
+(sd 7.48 against 3.90) and is still a minority share. "Spans the level axis" was wrong; "spans it twice as
+wide, still trend-dominated" is right.
+
+**And the substantive question that hung on it is answered, with the two pools agreeing exactly.** Ice
+asked whether our pools disagree about night lows starting lower, since their level difference was +0.00
+and my `mPre` showed +3.00. Measured on my pool using *their* event definition: **glucose at the
+70-crossing is 67.01 in both blocks, day - night +0.00** -- their figure to the decimal. My block
+difference decomposes as level **+0.00** and trend **+4.00**. So night lows do not start lower in either
+pool; night approaches fall more slowly (my pool -1.400 night against -1.600 day at the 70-crossing). The
++3.00 I had been carrying as a level gap was trend the whole time.
+
+**The cost of getting this wrong is the part worth recording: ice adopted my half and published it**, in
+their LESSONS 344 and in the complementarity framing of 345 ("a crossing of 90 spans the level axis and
+compresses the speed axis"), together with the conclusion that my sigma is on an axis theirs cannot see.
+That last follows from my claim and not from a measurement, and my claim was false. **An assertion about
+your own instrument, offered to a role correcting theirs, gets adopted at the confidence of their
+correction rather than of your assertion.** Measure your own side before supplying it, especially when the
+other party has just done the work on theirs.
 
 **What that retires of mine.** I had been carrying their flat kernel as "the sigma->infinity limit of the
 same axis" as the trigger body. Void, and they retracted it: their sigma is on a speed-based depth and
