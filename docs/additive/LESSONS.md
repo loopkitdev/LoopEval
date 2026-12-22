@@ -12520,6 +12520,26 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **`isf_true` is the opposite: it is the body's ISF at full weight.** `clip(isf_true/isf, 0.5, 2.0) ** ISF_W`
      with `ISF_W` 1.0 (Pete 2026-10-19, L 259), and no per-person multiplier absorbs it at nr5 (`twin`, `lvl_own`
      both off). The clip bites 14 of 168. So the body-vs-controller sensitivity mismatch **is** eda's ratio.
+   - **How much of the twins' between-person sensitivity spread the yardstick carries: 41%.** Decomposing the
+     between-person spread of log body ISF over the 168 templates (post-clip, `ISF_W` 1) gives SD 0.600 for the
+     body against 0.512 for the scheduled ISF and **0.386 for the ratio** (corr −0.128, so 2·cov is −14.0%):
+     the ratio is **41.3% of var(log body ISF)** and **widens the spread 1.173x over scheduled-only**. 57.1% of
+     people sit more than a quarter from their own setting (eda's cohort: 49%). **Whatever share of that 0.386 is
+     estimation error rather than real difference is between-person dispersion the bodies have BY CONSTRUCTION** —
+     a named candidate for part of the ~2x velocity-dispersion excess whose explainable part was 79% unexplained
+     after the body and behavior channels (L 865, L 868). **Not acted on**: Pete closed that line on 2026-12-20.
+     Recorded as the input that would make reopening worth proposing — per-person yardstick reliability, measured
+     the way eda has measured `sigma_meas`, converts a 41.3% variance share into a known quantity of manufactured
+     dispersion. Note also that the clip at `person.py:246` compresses the body-vs-controller MISMATCH, not the
+     sensitivity: a shrinkage factor from a reliability estimate would be strictly better and goes in at the same
+     line.
+   - **eda re-derived the TDD finding on their own data** (their main `01d9fa53`): −0.292 raw, **−0.238 holding
+     TIR (p = 0.049, n = 69)** restricted to their Omnipod half, against my −0.288 — a second party producing a
+     number rather than assenting (L 6). Their pooled −0.066 is weaker than **both** subgroups because the
+     between-pump contrast runs the other way (Omnipod TDD 41.3 / ratio 0.877; twiist 46.9 / 1.202), so they
+     withdrew "the TDD gradient is the TIR gradient in disguise". **Simpson's paradox on a PARTIAL**, which is the
+     variant worth carrying: a partial controls for the variable it names and nothing else, so it is exactly as
+     exposed to a between-group reversal as a raw correlation while arriving as the careful version.
    - **Neither structure transfers to the 168 pilot templates.** Strategy 1.013 (n=112) against 1.086 (n=56) —
      **1.07x, MWU p = 0.14**, not 1.37x. TIR **+0.103 (p = 0.19)**, and **+0.017 holding TDD (p = 0.83)**. What IS
      present is the axis they partialled out: **TDD, −0.288 (p = 0.00015)**.
