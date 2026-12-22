@@ -2002,6 +2002,12 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       another role's file from their report of it, which is the [[lesson 32]] `h08` overclaim again — a
       claim about someone else's work, made inside a sentence whose first half was conceding my own bug,
       so it read as the careful half. I can verify my file and not theirs.
+      **Re-run on my own file with the guard applied, since the first sweep was partial too**: 206 of 764
+      spans, **27%**, had never been judged — the same proportion as theirs. Of the 11 straddling spans the
+      fixed sweep newly flags, **none is a real defect**; every one reads as a live claim that nothing
+      later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
+      difference from replay's case is the result, not the method — they had one in their unseen 28% and I
+      had none in mine, which is only knowable by running it.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
