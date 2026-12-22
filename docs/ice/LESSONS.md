@@ -7884,3 +7884,57 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     decimals, and night approaches fall more slowly. The premise survives only when "shallower" is read
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
+
+345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
+    requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
+    bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
+    is 76% fall rate, the obvious reading of the clock result was that night and day differ in how fast
+    people fall, and the defended share inherits that; and review had found that an absolute ICE bar
+    lets non-defenses in -- 24.0% of night firings net negative over the hour against 4.7% by day --
+    which inflates apparent night defense. The first would shrink the clock, the second would grow it.
+    Driver `clock_cond.py` beside the lowdepth rows; field `rows_v32b.csv` / `rows_abs75.csv`, flat-clock
+    null `null_rows_hour.csv` / `null_abs75.csv`, blocks night 00-05 and day 08-20, `defended_ice`
+    (`typ + 60`), 19,252 field approaches on 204 donors. Published figures reproduced first: field night
+    0.560 / day 0.863, null 0.700 / 0.767, excess **-0.236**.
+
+    **Within bands of the fall rate at the crossing** (field counts as weights, cells under 50 dropped):
+
+    | fall rate, mg/dL/min | field night/day | field n-d | null night/day | null n-d | excess | field n |
+    |---|---|---|---|---|---|---|
+    | steeper than -2.0 | 0.824 / 0.959 | -0.135 | 0.850 / 0.816 | +0.035 | -0.170 | 3,375 |
+    | -2.0 to -1.6 | 0.787 / 0.924 | -0.138 | 0.795 / 0.858 | -0.062 | -0.075 | 1,712 |
+    | -1.6 to -1.3 | 0.703 / 0.920 | -0.217 | 0.794 / 0.789 | +0.005 | -0.222 | 1,905 |
+    | -1.3 to -1.1 | 0.607 / 0.872 | -0.265 | 0.689 / 0.797 | -0.109 | -0.157 | 1,363 |
+    | -1.1 to -0.9 | 0.552 / 0.853 | -0.301 | 0.633 / 0.773 | -0.140 | -0.161 | 1,604 |
+    | -0.9 to -0.6 | 0.475 / 0.800 | -0.325 | 0.667 / 0.751 | -0.084 | -0.241 | 2,303 |
+    | slower than -0.6 | 0.331 / 0.704 | -0.374 | 0.590 / 0.679 | -0.088 | -0.285 | 3,284 |
+
+    **Weighted mean excess -0.199 against the unconditioned -0.236: 84% survives**, so the clock is not
+    the day-night difference in approach speed wearing the covariate's name. The within-band pattern is
+    a finding in itself and was not predicted: the field's night deficit **grows monotonically as the
+    approach slows**, -0.135 on the steepest approaches to -0.374 on the slowest, while the null's stays
+    flat between +0.035 and -0.140. A steep fall gets answered at night nearly as often as by day; a
+    slow drift does not get answered at all. That is consistent with attention rather than capacity, and
+    it is the opposite of what a sleeping-body story predicts.
+
+    **The other end of the bracket.** On the absolute bar (ICE >= 75), adding a net-positive integral
+    over the response hour:
+
+    | detector | field night/day | null night/day | excess |
+    |---|---|---|---|
+    | `typ + 60` | 0.560 / 0.863 | 0.700 / 0.767 | **-0.236** |
+    | absolute, ICE >= 75 | 0.568 / 0.865 | 0.838 / 0.907 | -0.229 |
+    | absolute **and** net integral > 0 | 0.392 / 0.794 | 0.652 / 0.728 | **-0.326** |
+
+    The night share falls from 0.568 to 0.392 when firings that clear the bar and fall back are removed,
+    the day share only from 0.865 to 0.794, and the excess grows by half. Kept fractions per depth band
+    make the asymmetry plain -- night 0.333 / 0.449 / 0.488 / 0.532 / 0.538 / 0.423 against day 0.705 /
+    0.813 / 0.857 / 0.875 / 0.858 / 0.829 -- which reproduces review's 24.0%-against-4.7% from the other
+    side. **So every published clock figure of mine sits at the conservative end**, and the bracket is
+    -0.229 to -0.326 rather than a point.
+
+    **The general shape, which is simulator's and worth more than the numbers:** an absolute bar fixes
+    the firing level and lets non-defenses in where the block is shallow; a relative bar fixes the
+    exclusion of non-defenses and lets the firing level drift between blocks. Those are one trade seen
+    from two sides and no single threshold escapes it -- which is why the uniform-defense null is not a
+    refinement but the only thing that prices the gap between them.
