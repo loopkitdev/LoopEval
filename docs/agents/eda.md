@@ -375,9 +375,21 @@ glucose, not the story of how it was measured. Therefore:
     HealthKit mirror) rather than switches; a real switch shows as one stream ending
     where another begins (p20 Libre 3 → twiist on 04-27, p55 twiist → Dexcom G7 on
     05-11). Prefer the per-reading `deviceId` to `cgmSettings`: it timestamps the
-    change. **Caveat:** the trailing identifier is stable per person for months (median
-    one distinct value over the four-month window), so it is NOT a sensor-session id —
-    it cannot date sensor swaps or support a wear-age analysis.
+    change. **Caveat, and it is a MEDIAN stated as a general fact — corrected 2026-12-22:** the
+    trailing identifier is stable per person for months **for the median donor** (one distinct value
+    over the four-month window), but **82 of 186 carry more than one and 15 carry ten or more**. For a
+    minority it behaves exactly like a sensor id: three donors have five or more labels with **no
+    concurrent overlap**, and their days-per-label matches their family's session length — `h08` 20
+    labels over 189 days = **9.4 d** and `p27` 20 over 180 = **9.0 d** against Dexcom G7's 10, `h13`
+    13 over 173 = **13.3 d** against Libre's 14. So **"cannot date sensor swaps" is false for those
+    donors and true for most**, and days-per-label against the known session length is the one-line
+    check that says which. Every other high-count donor's labels are *concurrent* — HealthKit mirrors,
+    not successive sensors — so the overlap column separates the two; the check still owed before using
+    the three is that all of one donor's labels share a family prefix, which needs a small targeted
+    query. **I wrote the original clause from the median, then asked the simulator role for a column to
+    date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
+    from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed:
+    **a clause saying a thing CANNOT be done is acted on exactly as readily as one saying it can.**
 
 33. **The sensor changes the numbers, and switchers prove it.** Comparing sensors
     across people confounds the instrument with whoever chose it; donors who switched
