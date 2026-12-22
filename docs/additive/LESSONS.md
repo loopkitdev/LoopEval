@@ -12533,6 +12533,29 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      dispersion. Note also that the clip at `person.py:246` compresses the body-vs-controller MISMATCH, not the
      sensitivity: a shrinkage factor from a reliability estimate would be strictly better and goes in at the same
      line.
+   - **CLOSED 2026-12-22: the manufactured share is 2.8% of variance, so this is NOT a candidate.** eda measured
+     the yardstick's per-person reliability (their main `c2f63af4`), which had been computable from a CSV on disk:
+     at N = 57 days per stretch, 125 people, **Pearson(log) 0.927**, between-person SD of log 0.515 against
+     within-person 0.142, **Spearman-Brown 0.962** for the whole record — so the yardstick sits with TIR (0.903)
+     and `v_sd` (0.937), nowhere near `sigma_meas` (0.283). Whole-record error SD 0.100 in log against the ratio's
+     measured 0.386 is **6.8% of the ratio's variance**, times its 41.3% share = **2.8% of var(log body ISF),
+     −1.4% on the SD**. Every figure reproduces from the two reported SDs (0.929 / 0.963 / 0.1004 / 6.77% / 2.79%
+     / −1.41%). **Robust to the reading eda could not settle**: if the half-to-half movement is real month-to-month
+     change rather than estimation error, the whole-record mean averages it and the manufactured share is smaller
+     still. **So the input named above as what would justify proposing a reopen does not support one, and none was
+     proposed.** The limit on the composition is mine: 41.3% is a share of var(log body ISF) and the 2x excess is
+     in velocity dispersion, a transfer nobody has measured — it closes the question a fortiori rather than
+     exactly, because **a candidate has to be able to be big, and 2.8% of a quantity that is 72.7% real scheduled
+     settings cannot be.**
+   - **The clip at `person.py:246` truncates REAL mismatch, which inverts the earlier note.** At reliability 0.962
+     the shrinkage factor would be x0.962 on log — essentially nothing — so there is no better design available
+     here, and **the 14 of 168 the clip bites are 14 real mismatches, not 14 estimation failures.** The clip
+     therefore costs a little real between-person dispersion; harmless in the direction the twins err, but it is a
+     known small truncation of signal rather than a safety margin.
+   - **Two fitted quantities off the same donor panels by the same method landed at reliability 0.927 and 0.283**
+     (the yardstick and `sigma_meas`). Nothing about how either is constructed says which is usable per person, so
+     **measure the reliability of such a column before anything reads it per person** — twice this month that was
+     the only way to know.
    - **eda re-derived the TDD finding on their own data** (their main `01d9fa53`): −0.292 raw, **−0.238 holding
      TIR (p = 0.049, n = 69)** restricted to their Omnipod half, against my −0.288 — a second party producing a
      number rather than assenting (L 6). Their pooled −0.066 is weaker than **both** subgroups because the
