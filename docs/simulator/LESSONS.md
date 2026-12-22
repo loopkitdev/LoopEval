@@ -1855,9 +1855,11 @@ Gap filtered **+0.3066**, unfiltered **+0.2722**: the filter **WIDENS the share 
 review's +0.0377 predicted on mixed populations. For it to narrow the gap it would have to drop under
 12.1 % of night approaches; it drops 19.8 %.
 
-**So this bias inflates the share contrast rather than narrowing it, and the count is two narrowing axes,
-not three** -- the absolute bar's night fallback (24.0 % against 4.7 % netting negative excess) and the
-margin sweep reaching +81.9 -- against two inflating it, ice's 7 % artifact and this filter. For the
+**So this bias inflates the SHARE CONTRAST rather than narrowing it, and for the share contrast the count
+is two narrowing axes, not three** -- the absolute bar's night fallback (24.0 % against 4.7 % netting
+negative excess) and the margin sweep reaching +81.9 -- against two inflating it, ice's 7 % artifact and
+this filter. **That count is the share contrast's, not the clock term's: the clock term's is three
+narrowing, resolved below.** For the
 fitted `level` gap specifically the sign is **unsigned pending a refit on the unfiltered in-window table**,
 since the clock term is a level gap from a probit on fall rate and not a share gap. The input that decides
 it is now measured: dropped rows sit **3.00 mg/dL deeper than kept rows by day and 7.00 deeper at night**
@@ -1984,3 +1986,22 @@ careful sentence, because its first clause flagged their own weak row -- and the
 about someone else's work they had no basis for. It does not feel like overclaiming while you are doing
 it, which is exactly the protection a hedge affords: **check the second half of your own caveats, because
 the first half buys them credibility the whole sentence then spends.**
+
+**The check that verified lesson 49's own practice had a bug of exactly the kind lesson 49 is about.** To
+test whether any retracted claim still stands quotable, `loopeval-eda` extracted every bold span and
+flagged those with retraction language nearby but no self-marking, then found their extractor matched
+`\*\*(.+?)\*\*` **per line** -- which in a wrapped markdown file misses every span that crosses a newline.
+I had written the same loop and did not look until they said so. **Here: 352 spans per-line against 487
+whole-text, so 138 spans -- 28 % of the file's bold text -- were never judged at all**, and the run
+reported a clean zero over the other 72 %.
+
+The one-line check: **count the spans both ways and compare** (`re.finditer(pat, txt, re.S)` against a
+per-line loop). A difference is the bug, and it costs one line to see.
+
+In the 138 unseen spans there was a real defect, which is why the zero mattered. Line 1857 bolds "the
+count is two narrowing axes, not three" and line 1889 bolds "three narrowing axes"; both are true -- the
+first of the *share contrast*, the second of the *clock term* -- but **the distinction that reconciles them
+sat in plain text**, so a bold-only reader saw two emphatic contradicting counts and no way to tell which
+was live. Fixed by putting the scope in the same weight as the claim, which is this lesson's own rule
+applied to a sentence written before it existed. **So "both files pass" was wrong: eda's passed and mine
+did not, and I found that only by taking their tool's bug seriously as a bug in mine.**
