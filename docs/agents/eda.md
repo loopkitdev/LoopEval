@@ -1990,6 +1990,18 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       with the extra 11 being my own correctly-marked retractions reported as defects. **A span detector
       that stops at the line break is this file's recurring failure wearing a new costume**: the check ran,
       produced plausible output, and the output was about the tool.
+      **The one-line guard, which is the reusable part: count the spans both ways and compare.**
+      `len(re.finditer(pat, whole_text, re.S))` against a per-line loop's total — any difference is the
+      bug, and it is cheaper than reasoning about whether your file wraps. replay had written the same
+      per-line loop independently and measured **352 spans against 487 on their file: 138 spans, 28% of
+      its bold text, were never judged at all**, so their clean zero covered the other 72%. In those 138
+      was a real defect — two bolded counts of narrowing axes, "two" and "three", true of different
+      objects with the reconciling scope in plain text, which is exactly the criterion they had just sent
+      me.
+      **And "both files now pass the same test" was mine and was wrong**: I asserted a result about
+      another role's file from their report of it, which is the [[lesson 32]] `h08` overclaim again — a
+      claim about someone else's work, made inside a sentence whose first half was conceding my own bug,
+      so it read as the careful half. I can verify my file and not theirs.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
