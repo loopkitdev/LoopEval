@@ -2006,6 +2006,73 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         None of [[lesson 75]]'s table carries its window, which is a defect in that table — those are all
         whole-record halves, roughly 57 days, and should be read as the long end of a curve rather than as
         the statistic's reliability.
+      - **`A` and `C` separate "unreliable" from "unreliable at this window", and nothing in a single
+        reliability figure or an ICC says which** (additive's distinction; measured over every statistic
+        computable from raw runs, **116 donors contributing at every window length** — the first pass had 159
+        at 7/13/26 days and 116 at 57, which is [[lesson 27]]'s same-quantity-different-sample and moved TIR's
+        between-person variance 247 → 203 by itself).
+
+        | statistic | r@7d | r@13d | r@26d | r@57d | C share @13d | ceiling |
+        |---|---|---|---|---|---|---|
+        | `v_sd` | 0.842 | 0.887 | 0.919 | 0.934 | 43.0% | 0.949 |
+        | `bg_cv` | 0.675 | 0.764 | 0.852 | 0.904 | 24.4% | 0.935 |
+        | TIR | 0.769 | 0.821 | 0.863 | 0.890 | 46.9% | 0.909 |
+        | `hurst_long` | 0.545 | 0.677 | 0.803 | 0.870 | **8.5%** | 0.961 |
+        | `sd_over_mad` | 0.614 | 0.707 | 0.796 | 0.856 | 29.6% | 0.895 |
+        | `hurst_short` | 0.670 | 0.754 | 0.819 | 0.853 | 37.6% | 0.891 |
+        | `acf_min` | 0.546 | 0.660 | 0.748 | 0.798 | 42.2% | **0.826** |
+        | `v_kurtosis` | 0.519 | 0.632 | 0.747 | 0.791 | 31.4% | 0.850 |
+        | **`sigma_meas`** | 0.245 | 0.229 | 0.289 | 0.344 | **86.3%** | **0.303** |
+
+        Between-person variance is flat across window lengths for every row (largest move TIR −4.9%,
+        `sigma_meas` +31% and the noisiest), which is the control the decomposition needs. **A longer record
+        fixes `hurst_long` and does almost nothing for `sigma_meas`**, and the two look equally unreliable at
+        13 days (0.677 against 0.229 — not equal, but neither is usable, and only `C` says which can be
+        rescued). `acf_min` is the lowest ceiling among the survivors.
+      - **The flat row falsifies the per-session-redraw account of `sigma_meas`, which [[lesson 75]] adopted
+        from additive's `sensor.py` and called merely incomplete.** If the instability were a redraw averaged
+        over roughly N/10 independent sessions, within-person variance would fall as 1/N. Measured, it goes
+        **0.2279 → 0.2219 → 0.1887 → 0.1846** for N = 7 → 57 — a factor of **1.23** where 1/N predicts
+        **8.1** (0.0280). Every statistic falls short of 1/N, so a floor is universal; `sigma_meas` is the row
+        where essentially nothing averages away. **So whatever moves it is persistent across months within one
+        person's record rather than an average over session draws**, and the mechanism is excluded by a direct
+        test rather than left incomplete.
+      - **A flat block-mean variance is the signature of a process with no characteristic timescale**, which
+        is the natural candidate and is **not** established here: for 1/f-like noise the variance of a block
+        mean is roughly independent of block length, which is what the row shows. It makes a checkable
+        prediction — the correlation between two blocks' `sigma_meas` should decay slowly with their
+        separation rather than being zero at every separation — and that is untested. Recorded as a candidate,
+        with the measurement it needs named. **additive adds the alternative a positive result would not
+        exclude**: a slowly-changing wear or placement habit gives the same flat block-mean variance and the
+        same slow decay, so confirming the shape would not single out 1/f behaviour in the sensor over 1/f-like
+        behaviour in the person.
+      - **Whether a per-person `sigma_meas` trait exists AT ALL beyond sensor family is not established, and
+        the untested separation-decay question is exactly what decides it** (2026-12-22, after additive read
+        their own `sensor.py:260` and found `sigma = max(0.5, r.normal(*f.sigma))` draws from the **family**,
+        with no per-person level — confirmed by reading it, as is every other session parameter there). They
+        then put "donors nonzero, twins zero" in a mismatch table, taking the 0.303 ceiling as implying a
+        person trait. **The ceiling is computed against BETWEEN-DONOR variance, which contains the
+        instrument** — and their generator has family structure, so that row needed measuring before it could
+        be called a mismatch. One-way decomposition of the person means by sensor family, 112 labelled donors
+        in 3 families, two 57-day blocks each:
+
+        | statistic | between-family | person-within-family, if block deviations are **independent** | …if **fully persistent** |
+        |---|---|---|---|
+        | `bg_cv` | 9% | 89% | 84% |
+        | `acf_min` | 23% | 74% | 63% |
+        | `v_sd` | **94%** | 33% | 30% |
+        | **`sigma_meas`** | 17% | **40%** | **0%** |
+
+        A person's value is a MEAN over their blocks, so it carries `w57/n_blocks` of the within-person
+        variance if consecutive blocks are independent and the full `w57` if nothing averages — the two ends
+        of the bracket. **`sigma_meas` is the only statistic the bracket decides**: 40% of the observed spread
+        or none of it. The other three are robust to the choice, which is the positive control that the
+        subtraction can return a large within-family component rather than clamping everything to zero.
+        So **the evidence for a per-person sensor-noise level runs from "none" to "most of the non-family
+        spread", and the separation-decay test collapses it** — which makes that test load-bearing for
+        additive's decision about adding such a component, not the curiosity I filed it as one message earlier.
+        (`v_sd` being 94% family is [[lesson 33]] restated as a variance share: the SD of the five-minute step
+        is mostly the instrument, and `bg_cv` at 9% mostly is not.)
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
