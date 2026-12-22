@@ -12630,6 +12630,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      ~1.94 excess (L 869). The median half is sound; only the spread half compares noise to noise. **Two halves of
      one statistic, one affected.** No rule change proposed: once the window is matched there is no reliability
      correction to make, and applying one to the donor side would have been the `sigma_meas` error.
+   - **The 4.66x is three separate defects, and eda's window curve is what separates them** (their main
+     `a72768d9`; non-overlapping N-day blocks, 159 donors, `within(N) = A/N + C` with A = 100.2 and a
+     **non-averaging floor C = 2.25**, so reliability ceilings at **0.943** and Spearman-Brown overpredicts at
+     every N because it assumes C = 0). Their 13-day figure is **0.776** against my 0.800 on a different 206-donor
+     pool, and their 57-day 0.911 against the 0.909 their contiguous split-half gave — two cohorts agreeing at the
+     short end, two methods at the long end. Against those donor values at a MATCHED window:
+
+     | component | donors @13d | twins @14d | |
+     |---|---|---|---|
+     | sampling (`A/N`) | 7.71 | **37.30** | **x4.84** |
+     | slow drift (`C`) | 2.25 | **0** | **missing entirely** |
+     | trait spread | 37.0 | 17.95 | **x0.49** |
+
+     **The drift row was invisible from our side**: realizations are independent seeds at a fixed trait draw, so
+     nothing in the generator produces month-to-month movement in a person's variability. So it is not "the twins
+     are 4.66x too noisy" but **the twins over-produce the averaging-away part ~4.8x, produce NONE of the
+     non-averaging part, and under-produce the trait by half** — the first cancelling the third at 1.176.
+   - **The falsifiable prediction, recorded rather than run**: if the twins' 37.30 is pure sampling it must scale
+     as 1/N, so **28-day twins give within-person 18.65 / reliability 0.490 and 57-day 9.16 / 0.662**. An arm that
+     does not fall that way means the twins have a persistent component of their own and the 4.84x is not a
+     sampling defect. One arm settles which row to chase; it is the thread Pete closed on 2026-12-20, so it stays
+     written. **0.776-0.800 is not a short-window penalty a longer block buys off** — 13 -> 57 days buys 0.776 ->
+     0.911 and then flattens; there is no window at which `bg_cv` is a clean per-person trait.
+   - **State the window with a reliability figure, exactly as with a tail statistic.** I quoted eda's 0.909 into
+     these lessons and into a board comment Pete reads when the figure that belonged there was 0.776-0.800: a
+     57-day number read as "the statistic's reliability" while the scorer blocks at 13 days. **The giveaway was
+     already in hand** — Spearman-Brown predicts 0.946 from the short end and the measurement gives 0.911, and
+     that disagreement is what says a non-averaging floor exists. Two numbers present, never differenced.
+   - **An aggregate that is right for the wrong reason survives every check aimed at the aggregate** (eda's
+     wording). That is the missing justification for printing components beside a derived number: not diligence,
+     but that no amount of checking the aggregate can surface a cancellation inside it.
    - **Precision and reliability come apart, and the scorer has the sign backwards.** eda's `sd_over_mad` has the
      tightest half-to-half difference of any statistic (1.1% of level) and a correlation of only 0.818, because
      its between-person SD is 0.0424 against a within-person 0.0191 — everyone genuinely sits within a tenth of
