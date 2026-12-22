@@ -288,6 +288,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   set: the training host had already contradicted the other two about thirteen names, so its silence
   about this one carried information its agreement never did. **Say which instrument could have
   produced the other answer, and check it is one of the ones you ran.**
+- **Beside a recorded limit, name the observation that would falsify it** (eda, 2026-12-22, generalizing
+  from replay's practice of the same day, and from their own `deviceId` clause — which stood for four
+  months because nothing accompanied it that anyone could run). A limit published with a falsifier attached
+  gets tested by the next person who touches it; one published as a bare statement is believed instead.
+  Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
+  — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
+  attached survived a third of a year. **And holding a measurement is no protection if you never look at
+  it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
+  error line was quoted verbatim, and what the other state looks like was never checked), and one
+  construction asserted without either.
 - **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
   premise.** These are different wins and only the second settles a decision. On one card the closure
   reasoning, the reconciliation and the positive control between them prevented three wrong reports —
@@ -1367,6 +1377,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
     or an inference, and what would I have to run to tell?* A clause from a source you have no reason to doubt is
     exactly the one that arrives without its construction, and a lead's clause is the worst case of that.
+    **Reading the output was necessary and not sufficient** (additive, 2026-12-22, declining the version of this
+    clause that had them reason about the error text rather than read it). They *did* read it: the check was run
+    with `2>&1`, it printed `Operation timed out` with no banner, and they quoted that line verbatim — and called
+    it a blocker in the same message. **They had the signal and lacked the key.** So rule 5 lands on project, who
+    reasoned about what a refusal and a hang would look like instead of checking, and on the probe that discarded
+    stderr; it does not land on the role that quoted the line. Their own form, which is the transferable one:
+    *quoting the raw output does not protect against the verdict attached to it — report the signal and stop, or
+    look up what it means before naming it.* Three corrections to one lesson entry in an afternoon is the honest
+    record of this, and the entry says so rather than reading as though it was right the third time.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
