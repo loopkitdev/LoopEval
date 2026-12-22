@@ -12769,6 +12769,36 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **both streams are ~5-minute** — a 1-minute Libre 3 stream would have put the combined count near 1,700/day.
      What this does NOT fix is n = 1, nor the contamination direction (mixing shrinks the within-pair difference,
      so it **flatters a positive** and must be bounded before one is read).
+   - **The simultaneous and sequential designs are not redundant: their contrast measures the C term directly.**
+     Simultaneous (`p03`) holds person and time fixed, so the between-stream difference is **sensor-instance
+     variation alone**; sequential (eda's `h08` 9.4 d, `p27` 9.0 d, `h13` 13.3 d, where the label IS a sensor id)
+     adds **whatever the person drifted over one session length**. So `var(sequential) − var(simultaneous) ≈
+     2 × person-drift variance` over 10–14 days — **the non-averaging component in its own units**, rather than
+     inferred from a flat block-mean curve, and it is exactly what a family redraw erases. Difference the two
+     axes; never pool them as "four donors". At n = 1 and n = 3 this is structure, not a measurement.
+     **Condition still owed (eda's):** the sequential arm needs all of a donor's labels to share a family prefix,
+     or the between-session difference contains a family change too.
    - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
      per person for months and is not a session id, so a same-family swap is not datable from our exports. A
      family change is datable but reintroduces the therapy confound and is not same-family by definition.
+
+874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
+   confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
+   on a number that arrived with its population, window or construction attached — my withdrawn +0.514 (two
+   reliabilities at different window lengths), their 0.909 (a 57-day figure where 13-day belonged), their
+   `sd_over_mad` 0.440 (a definition read from a name), my `sigma_meas` account (an account of my generator
+   offered as an account of the field). **The two claims that got through unchallenged were the ones stated as
+   bare clauses**: their "`deviceId` cannot date sensor swaps" (true of the median donor, false for the three
+   whose label changes match their family's session length) and my "no therapy confound" on `p03` (inherited,
+   and the pair is not established as same-family).
+
+   - **A bare clause cannot be checked by the recipient — there is nothing in it to re-derive.** So it survives on
+     the sender's authority, which is exactly the thing neither party can audit.
+   - **The instinct runs backwards.** What gets compressed to a clause is what the sender is most confident
+     about, and confidence is not accuracy — it is usually a relayed figure, a median read as a general fact, or a
+     limit learned once and carried. **The parts worth attaching a construction to are the parts you are not
+     arguing for**, because those are the parts no one will question.
+   - **Relay is where claims gain strength**: what travels is the conclusion, what stays behind is the author's
+     own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
+     each caught only by the receiving party re-deriving rather than restating. The sender's half of that
+     discipline costs something (a longer message whose weak points are findable), which is the argument for it.
