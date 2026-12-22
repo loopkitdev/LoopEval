@@ -395,8 +395,19 @@ glucose, not the story of how it was measured. Therefore:
     Libre (Abbott) at **9.0** days-per-label against Libre's 14-day session, where `h13` fits at 13.3 and
     `h08` fits G7's 10 at 9.4. So either `p27`'s dominant family label is wrong, or its labels are not all
     one family, or days-per-label is a poor estimator when runs are uneven — and days-per-label was the
-    very check I offered as the discriminator. **`h08` is the sound member and the one the conclusion
-    rests on**; `p27` needs its own answer before it is counted. **I wrote the original clause from the median, then asked the simulator role for a column to
+    very check I offered as the discriminator. **`h08` is the sound member**; `p27` needs its own
+    answer before it is counted.
+    **That sentence used to end "and the one the conclusion rests on", which was an overclaim about
+    another role's work, and the way it survived is the lesson.** v43 does not rest on `h08`: it
+    degrades gracefully, reporting `Abbott#1 → Dexcom#1` dated if all three donors turn out to be
+    family changes, and closes the single-sensor gap regardless — `h08` only decided whether serving
+    within-family swaps was worth the work. I wrote the clause *believing it was the careful half*,
+    because it was flagging my own weak row. **The first half of a caveat buys credibility that the
+    second half then spends**, which is replay's formulation and the reason this direction goes
+    unremarked — overstating what your evidence supports does not feel like overclaiming while you are
+    doing it, if the sentence opens by conceding something. **So check the second half of your own
+    caveats.** It was the only correction of the day running that way; the other nine ran toward
+    understatement. **I wrote the original clause from the median, then asked the simulator role for a column to
     date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
     from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed,
     and their own sharpening of it is the version to keep: **a published "cannot" is acted on MORE
