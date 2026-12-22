@@ -1906,6 +1906,73 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The mechanism is not established and should not be guessed at.** Sensor family changes mid-window for a
       substantial minority ([[lesson 32]]: 15 of 60 in the old cohort) and would do exactly this, but ice's steps
       carry no `deviceId` and I did not test it. **What is established is the instability, not its cause.**
+    - **The sweep this lesson implies, run 2026-12-22 on every remaining per-person column — `sigma_meas` is
+      still the only one.** additive's generalization is what prompted it and it is the reusable half: the ISF
+      yardstick and `sigma_meas` are both fitted off the same panels by the same kind of procedure and came back
+      **0.927** and **0.283**, so **nothing in a statistic's construction says whether it is usable per person
+      and the only way to know is to measure it** — before someone reads it per person, not after. Same
+      contiguous halves, same 159 donors, time in range repeated as the positive control:
+
+      | statistic | split-half corr | spearman | median \|diff\| as % of level |
+      |---|---|---|---|
+      | `bg_cv` | 0.909 | 0.896 | 5.4% |
+      | **time in range (control)** | **0.903** | 0.895 | 5.4% |
+      | `hurst_short` | 0.891 | 0.836 | 2.0% |
+      | `hurst_long` | 0.869 | 0.852 | 10.5% |
+      | flat-step share | 0.867 | 0.859 | 7.8% |
+      | `sd_over_mad` | 0.818 | 0.831 | 1.1% |
+      | `acf_min` | 0.809 | 0.820 | 17.6% |
+      | `v_skew` | 0.687 | 0.643 | 33.7% |
+      | `bg_skew` | 0.586 | 0.643 | 19.1% |
+      | **`sigma_meas`** | **0.283** | 0.253 | 36.3% |
+
+      `v_skew` and `bg_skew` are the softest of the survivors and should not carry a fine per-person ranking,
+      but neither is in `sigma_meas`'s territory. **Still unmeasured, and named rather than left implicit**:
+      `boxcox_lambda`, `vol_cluster_60m`, `between_day_frac`, `circadian_amp`, `sigma_med`, `sigma_disp` —
+      panel- or fit-based, not computable from raw runs. **`vol_cluster_60m` is the one to do next**, since
+      [[lesson 43]] already records its ICC at 0.27 and calls volatility memory the least personal feature in
+      the trait space, which is `sigma_meas`'s neighbourhood reached by a different route.
+    - **And the sweep's first table had a false alarm in it, in my own hand, caught only by comparing against
+      the ledger.** I reported `sd_over_mad` at **0.440** before noticing my recomputed cohort median was
+      **1.958** against the published column's **1.393** — a ratio of 1.405. The cause: `traits.py:247` is
+      `b = mean(|d − median(d)|)`, the **mean** absolute deviation, and I had reimplemented the column from
+      its NAME as a median absolute deviation. The study's own reference constants confirm the code rather
+      than the name (Gaussian 1.2533 and Laplace 1.4142 are the mean-AD ratios, both quoted in `claims.py`).
+      On the published definition it reproduces to 1.390 against 1.393 and is **0.818**. **So a statistic
+      recomputed outside the module that owns it gets its cohort median checked against the published column
+      before any statement is made about it** — one line, and without it I would have published a reliability
+      alarm about a column that does not have the problem. [[lesson 24]] and [[lesson 30]] again, this time
+      caught by the ledger rather than by a reader.
+    - **Note which way the two definitions' reliabilities run, because it inverts the intuition**: the
+      published form has a median \|diff\| of **1.1%** of level and mine **7.0%**, and both are consistent
+      with their correlations only through the between-person spread — published between-person SD **0.0424**
+      against within-person 0.0191, mine 0.227 against 0.200. **Reliability is a ratio, so a statistic can be
+      measured precisely and still rank people badly**, which is the trap `sd_over_mad` looks like it should
+      fall into (everybody sits within 0.1 of the Laplace value) and does not.
+    - **When a reliability correction applies, and the one row where it is wrong in kind** (2026-12-22, after
+      additive found their distribution scorer charges an unreliable statistic's width as a modeling failure).
+      Correcting an observed between-person spread to a trait spread — `trait = observed × √reliability` — is
+      sound wherever the within-person movement is measurement error *and the consumer does not reproduce it*.
+      Donor trait widths on that basis, for the `p90 − p10` their scorer uses: `bg_cv` 16.371 → **15.608**,
+      TIR 38.447 → 36.535, `hurst_short` 0.133 → 0.125, `hurst_long` 0.298 → 0.278, `acf_min` 0.131 → 0.118,
+      `v_skew` 0.345 → 0.286, `bg_skew` 0.742 → 0.568, `sigma_meas` 1.305 → **0.694**. (The √r factor is exact
+      for an SD under independent additive error; on a p10–p90 width it additionally assumes near-normality,
+      so quote the SD for the skewed rows.)
+      - **But on `sigma_meas` the correction would create the mismatch rather than remove it.** Its
+        within-person movement is a **per-session redraw that additive's own `sensor.py:_new_session()`
+        reproduces**, so a four-month donor record and a four-month simulated one both estimate a mean over
+        roughly a dozen draws and both carry the same sampling term. Correcting only the donor side would
+        charge a generator that is reproducing the mechanism correctly. **So the test is not "is this
+        statistic reliable" but "is the within-person movement something the thing being scored also
+        generates"** — and that is the same distinction that made the [[lesson 75]] disattenuation wrong in
+        kind rather than merely wrong in size: a quantity whose estimand is itself a sample average has no
+        fixed per-person value to correct toward.
+      - **And the two reliabilities being compared are measured on different axes**, which is worth stating
+        before the correction is used as a ratio: mine is **between-period** (two halves of one record) and
+        additive's twin figure is **between-realization** (seeds at a fixed trait draw). Both are "not
+        trait", so the ratio of observed-to-trait widths survives — but a person has only one realization,
+        so there is no donor-side analogue of the seed axis and the equivalence has to be argued rather
+        than assumed.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
