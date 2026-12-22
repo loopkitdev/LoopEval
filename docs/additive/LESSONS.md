@@ -12755,6 +12755,20 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      query — which is the simulator role's, not ours**; `style.WINDOW_OVERRIDE`'s clip is a workaround downstream
      of that discard, and eda's lesson 21 already names the remedy as splitting by `deviceId` and keeping one
      stream rather than trimming two months off the record.
+   - **Identify a label on a signature the quantity under test does not enter.** eda rejected assigning `p03`'s
+     two interleaved streams by roughness because roughness IS the quantity under test — correct, and it does not
+     generalize to the family label. After decimating the parity runs (eda measured these on the unclipped record,
+     their main `f978ab17`: 583 parity breaks at a 300 s threshold but **37 runs of ≥6 h covering 992 h, 13 of
+     ≥24 h, longest 154 h** — ample for a per-stream structure function, so the idea is available rather than
+     blocked), each stream has a fingerprint in quantities `sigma` does not enter: **cadence, lag-1 smoothing**
+     (`sensor.py` `tau_med` 3.5 G7 against 1.8 Libre 3 and 8.4 Medtronic, `smooth` 0.35 on Libre 3 only),
+     **session length** via the warm-up and gain-drift restart (14 d Libre, 10–10.5 Dexcom), and **gain level**.
+     So the order is **decimate -> fingerprint on non-`sigma` signatures -> read the `sigma` ratio**, and the
+     family composition is an OUTPUT of the pass rather than a precondition for it. One constraint is already free
+     in eda's own count: 27,033 samples over 51 dual days is 530/day, ~265 per stream at one per 5.4 min, so
+     **both streams are ~5-minute** — a 1-minute Libre 3 stream would have put the combined count near 1,700/day.
+     What this does NOT fix is n = 1, nor the contamination direction (mixing shrinks the within-pair difference,
+     so it **flatters a positive** and must be bounded before one is read).
    - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
      per person for months and is not a session id, so a same-family swap is not datable from our exports. A
      family change is datable but reintroduces the therapy confound and is not same-family by definition.
