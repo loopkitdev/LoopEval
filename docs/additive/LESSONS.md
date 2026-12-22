@@ -12734,13 +12734,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      is a cohort-level shape statistic, which is all anything of mine uses it as.
    - **The measurement that would settle the bracket is being deleted as contamination.** The trait cohort's
      `p03` wears two CGMs at once from 2026-06-03 (two interleaved sensors a median 14 mg/dL apart) and its record
-     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. **Same person,
-     same placement era, two physical sensors, no therapy confound and no session boundary to date** — that
-     stretch is the instrument this question needs. The screen was right for the distribution study; the point is
+     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. Same person,
+     same placement era, two physical sensors, no session boundary to date — that stretch is the shape of the
+     instrument this question needs. **AMENDED same day: it is NOT established as a same-family pair, so it does
+     not yet isolate sensor-instance variation.** `p03` is confirmed one of eda's five (with `t19` 9.0 and `p25`
+     11.0 the genuine three; `t53` 98 and `t37` 62 are physically impossible pairs), but `dual_streams.csv`
+     carries **no family column** and one of `p03`'s two streams is the HealthKit path with **no `deviceId` at
+     all** — so the Libre 3 / Abbott label belongs to the identifiable stream and the other's family is unknown.
+     A cross-family pair would carry the instrument confound this test exists to avoid. **My "no therapy
+     confound" inherited eda's lesson 73 wording, which they have since amended as stated more firmly than its
+     evidence** (it rests on an increment-SD gap of 10.8 against 6.7, not on a label). The screen was right for the distribution study; the point is
      that **what one study excludes as contamination can be another's only clean measurement**, so record the
      exclusion in a form that can be found rather than extended. eda's lesson 73 has five Abbott dual-wearers of
      the same shape (n = 5, underpowered: read as a variance ratio rather than a correlation — no person component
      gives `var(within-pair diff) = 2·var(sensor)` and a 40% share drops it to 0.6 of that, F(5,∞) ~ p 0.2).
+     **And it is not a free computation**: the ratio needs PER-STREAM `sigma_meas`, and what the ETL identifies is
+     the donor, not the streams — clock drift defeats phase separation, the pair ordering reverses monotonically
+     with separation (7% positive at 0–30 s, 50% at 130–180, 71% at 240–300), and assigning by roughness assigns
+     on the quantity under test. **Everything here is gated on one ETL change — keeping `deviceId` in the cbg
+     query — which is the simulator role's, not ours**; `style.WINDOW_OVERRIDE`'s clip is a workaround downstream
+     of that discard, and eda's lesson 21 already names the remedy as splitting by `deviceId` and keeping one
+     stream rather than trimming two months off the record.
    - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
      per person for months and is not a session id, so a same-family swap is not datable from our exports. A
      family change is datable but reintroduces the therapy confound and is not same-family by definition.
