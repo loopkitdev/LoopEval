@@ -456,6 +456,17 @@ glucose, not the story of how it was measured. Therefore:
     to offer another role an instrument contrast that does not exist — so sweep the imperatives
     and the "until you do X" clauses when the cohort changes, not only the magnitudes
     ([[lesson 23]] applies to what a lesson tells you to do, not just to what it tells you).
+    **And the sender-side rule, which is the half this entry was missing** (additive's, 2026-12-22, after
+    a day in which every correction either of us landed hit a number that arrived with its population,
+    window or construction attached, while the two claims that got through unchallenged were bare
+    clauses — my "`deviceId` cannot date sensor swaps" and their "no therapy confound" on `p03`).
+    **A bare clause cannot be re-derived, so it survives on the sender's authority, which is the one
+    thing the receiver cannot audit.** What makes it worth a rule is that **the instinct runs backwards**:
+    what gets compressed to a clause is whatever the sender is most confident about, and confidence is
+    not accuracy — in both those cases it was a limit learned once and carried, or a figure relayed from
+    someone else. So **attach the construction to the parts you are NOT arguing for**, because nobody
+    will question those. That is the opposite of how a message naturally gets written, and it is why
+    both of the day's surviving errors were in sentences neither of us was defending.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
