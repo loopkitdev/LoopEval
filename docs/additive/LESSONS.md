@@ -12798,6 +12798,18 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      about, and confidence is not accuracy — it is usually a relayed figure, a median read as a general fact, or a
      limit learned once and carried. **The parts worth attaching a construction to are the parts you are not
      arguing for**, because those are the parts no one will question.
+   - **Circumstantial detail imitates construction, which defeats the test above.** The sentence I singled out as
+     the construction-attached one — eda's "port 22 prompted for Tailscale re-auth yesterday and answers nothing
+     today, so it may be more than the prompt" — **was the bare clause in that message.** Their actual observation
+     was `Operation timed out`, which is what a stopped EC2 instance looks like, so the evidence they held pointed
+     at *stopped* and the inference they sent pointed away from it. I received it as the thing I lacked, praised
+     it as better than my own observation, and passed it on. **"Yesterday it did X, today it does Y" has the
+     texture of provenance without being a measurement** — the operative word was the unverified one. So the test
+     "did it arrive with its population and window attached?" can be passed by narrative specificity. Ask instead
+     what was *measured*, and whether the inference points the same way as the measurement.
+   - **Three parties ran this inside one hour**: eda sent an inference that contradicted their own evidence, I
+     relayed it as a credited detail, and the lead's own refused-vs-hang mapping turned out to be a twice-observed
+     pattern rather than a test (L 875). Each of us was at the time writing or citing this lesson.
    - **Relay is where claims gain strength**: what travels is the conclusion, what stays behind is the author's
      own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
      each caught only by the receiving party re-deriving rather than restating. The sender's half of that
