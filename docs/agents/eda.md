@@ -2072,7 +2072,37 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         spread", and the separation-decay test collapses it** — which makes that test load-bearing for
         additive's decision about adding such a component, not the curiosity I filed it as one message earlier.
         (`v_sd` being 94% family is [[lesson 33]] restated as a variance share: the SD of the five-minute step
-        is mostly the instrument, and `bg_cv` at 9% mostly is not.)
+        is mostly the instrument, and `bg_cv` at 9% mostly is not. additive confirms the grouping that follows
+        from it is already in place — `score.py:152` compares their INSTRUMENT set within sensor family and
+        pools everything else — so the 94% says the grouping is load-bearing rather than revealing a defect.)
+      - **The decomposition is on 57-day blocks and their consumer runs on 14, which matters here and is the
+        window error of [[lesson 75]]'s own curve inverted** (additive's catch). `sensor.py` session lengths are
+        Libre 3 and Libre 2 14 days, G6 10, G7 10.5, Medtronic 7, with `sensor.py:233` starting each run at a
+        uniform offset into a session — so a 12-day twin run crosses **0.86 to 1.7 session boundaries** and its
+        `sigma_meas` is a mean over **1 to 2.7 draws**, not one fixed value and not a dozen. A donor's 13-day
+        block spans about one session too, while my 57-day blocks average 4–6. **So at 13-against-14 days the
+        session-sampling term sits on both sides in about the same amount, and my family decomposition does not
+        bear directly on their runs.** What survives as a genuine mismatch is narrower than either of their
+        versions and than mine: **whatever persistent component the donors carry beyond one session draw — the
+        0%-to-40% bracket — is what a family redraw erases at every boundary, at any window.** And for a
+        14-day consumer "persistent over months" and "a fixed per-person trait" are the same object with the
+        same consequence; the distinction decides only how such a component would be phrased.
+      - **The measurement that answers the COMPONENT question rather than the mechanism question is whether a
+        donor's `sigma_meas` deviation survives a sensor change within one family** (additive's, and it is
+        better than the decay test for their purpose, because a placement or physiology habit crosses that
+        boundary and a sensor's own wander does not). Availability, worked out rather than guessed:
+        **`screen.csv` carries one dominant family per donor, not a timeline**, so identifying changes needs a
+        fresh per-reading `deviceId` pull, and [[lesson 32]] rules out the cheap version — the trailing
+        identifier is stable for months and is not a session id, so a same-family sensor swap is **not
+        datable from our exports at all**. What is datable is a family change, and the switchers then carry
+        [[lesson 33]]'s confound (leaving twiist leaves the twiist AID). **Power, from the bracket itself**:
+        the correlation across a change equals the person share, so it is 0.00 at one end and ~0.40 at the
+        other, and at the old cohort's 18 and 16 switchers SE(r) is 0.26–0.28 — **enough to tell the two ends
+        of the bracket apart at a pooled n ≈ 34 (2.2 SE) and not enough to locate anything between them**.
+        The one place the exact design already exists is the **simultaneous dual-wearers**: [[lesson 73]]'s
+        five passing donors are all Libre 3 / Libre (Abbott), so they are same-family, same person, same
+        placement era, two physical sensors — and n = 5 is too few for a correlation, which is why that
+        lesson's "one family pair, no second" is a limit on this question too.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
