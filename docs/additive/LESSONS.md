@@ -12612,6 +12612,25 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      a dominant persistent term, so **matching widths there would agree for unrelated reasons** — the `bg_cv`
      cancellation one tier up, again. A per-person `sigma` level would be a new component needing its own
      evidence, not a scoring argument.
+   - **CORRECTED AGAIN: the twins are not at zero, they are at "one session draw" — and so is a donor at the
+     window the scorer uses.** `sensor.py` sessions are **Libre 3 / Libre 2 14 days, G6 10, G7 10.5, Medtronic 7**,
+     and `sensor.py:233` starts each run at a uniform random offset into one, so a 12-day scored window crosses
+     ~0.86 boundaries on Libre 3, 1.14 on G7, 1.7 on Medtronic: a twin's `sigma_meas` is a mean over **1–2.7
+     draws**. The right cell is **per-RUN level with nothing surviving across realizations**, not "no level". And
+     a donor's **13-day** block also spans about one session, so the session-sampling term is on both sides in
+     about the same amount at 13-against-14 days — it is only unmatched against eda's **57-day** blocks, which
+     average over 4–6 sessions. **The same window error as the withdrawn +0.514, inverted**: there I compared a
+     long-window donor figure to a short-window twin one; here I accepted a 57-day family decomposition as bearing
+     on 14-day runs. What remains is narrower and real: **whatever persistent component the donors carry beyond
+     one session draw — eda bracketed it at 0% to 40% of the non-family spread — the twins cannot have at any
+     window, because the family redraw erases it at every boundary.** For a 14-day consumer "persistent over
+     months" and "a fixed per-person trait" are the same object with the same consequence.
+   - **`v_sd` is 94% between-sensor-family and `bg_cv` 9%** (eda, 112 labelled donors, 3 families). This confirms
+     an existing design choice rather than finding a defect: `score.py:152` and `gaps()` line 89 group INSTRUMENT
+     statistics **within sensor family** and pool everything else, so `v_sd` is already scored within family and
+     `bg_cv` is correctly outside the set. **`acf_min` is the row to watch** — in the set, 23% between-family, and
+     a 0.826 ceiling, so a quarter instrument on top of the lowest ceiling of any survivor leaves little for a
+     person-level comparison to read.
    - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
      modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
      between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
@@ -12689,3 +12708,97 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      by a cohort-median cross-check (1.958 recomputed against 1.393 published, ratio 1.405); on the published
      definition it reproduces to 1.390 and reads 0.818. **Recompute a statistic outside the module that owns it
      and the cohort median gets checked against the published column before any claim is made about it.**
+
+873. **`sensor_eda.py` must not be asked to fit the donors' `sigma_meas` SPREAD until eda's person-share bracket
+   resolves — the fit would manufacture within-person noise to cover a between-person width the model cannot
+   hold.** The prospective form of L 872's `bg_cv` failure, found by checking which of my consumers read a
+   statistic per person (answer: none — `score.py` and `sensor_eda.py` both compare distributions over the
+   donors' 13-day blocks, L 330, so eda's "stop reading `acf_min` per person" was already satisfied and needed
+   no change).
+
+   - **The mechanism.** `sensor_eda.py` scores sensor variants by how closely their statistics' DISTRIBUTIONS
+     match the donors' (median KS p over draws of one block per donor). `sensor.py:260` draws `sigma` — and
+     `tau`, `a0`, `slope`, `curve`, `b0`, `d1`, `trans_rate` — from the sensor FAMILY, so nothing in the noise
+     path survives a session boundary. If the donors' `sigma_meas` spread carries a persistent per-person
+     component (eda brackets it at **0% to 40%** of the non-family spread, their main `86a2281b`), the only way a
+     family-draw model can widen that distribution is **by inflating the session-level draw** — buying a
+     between-person width with within-person noise, exactly as the twins do on `bg_cv`, except that here **the fit
+     would create it and the objective would read as improving.**
+   - **Decision: `sigma_meas` LEVEL stays in the objective, SPREAD comes out, conditional on the bracket.** Near
+     0% it goes back in and the family-only draw is vindicated; near 40% a per-person `sigma` level is a component
+     `03-sensor` owes, and the fit must not be asked to substitute for it. This is the first concrete criterion
+     for the open "which statistics survive the estimand problem" question on that task.
+   - **`acf_min` is disqualified for any per-person read and that costs nothing**: 23% between-family on a 0.826
+     ceiling is reliability 0.660 at 13 days with a quarter of the between-person spread being instrument. It is
+     in `validate.py:32`'s INSTRUMENT set, so the family part is handled by the per-family grouping; what is left
+     is a cohort-level shape statistic, which is all anything of mine uses it as.
+   - **The measurement that would settle the bracket is being deleted as contamination.** The trait cohort's
+     `p03` wears two CGMs at once from 2026-06-03 (two interleaved sensors a median 14 mg/dL apart) and its record
+     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. Same person,
+     same placement era, two physical sensors, no session boundary to date — that stretch is the shape of the
+     instrument this question needs. **AMENDED same day: it is NOT established as a same-family pair, so it does
+     not yet isolate sensor-instance variation.** `p03` is confirmed one of eda's five (with `t19` 9.0 and `p25`
+     11.0 the genuine three; `t53` 98 and `t37` 62 are physically impossible pairs), but `dual_streams.csv`
+     carries **no family column** and one of `p03`'s two streams is the HealthKit path with **no `deviceId` at
+     all** — so the Libre 3 / Abbott label belongs to the identifiable stream and the other's family is unknown.
+     A cross-family pair would carry the instrument confound this test exists to avoid. **My "no therapy
+     confound" inherited eda's lesson 73 wording, which they have since amended as stated more firmly than its
+     evidence** (it rests on an increment-SD gap of 10.8 against 6.7, not on a label). The screen was right for the distribution study; the point is
+     that **what one study excludes as contamination can be another's only clean measurement**, so record the
+     exclusion in a form that can be found rather than extended. eda's lesson 73 has five Abbott dual-wearers of
+     the same shape (n = 5, underpowered: read as a variance ratio rather than a correlation — no person component
+     gives `var(within-pair diff) = 2·var(sensor)` and a 40% share drops it to 0.6 of that, F(5,∞) ~ p 0.2).
+     **And it is not a free computation**: the ratio needs PER-STREAM `sigma_meas`, and what the ETL identifies is
+     the donor, not the streams — clock drift defeats phase separation, the pair ordering reverses monotonically
+     with separation (7% positive at 0–30 s, 50% at 130–180, 71% at 240–300), and assigning by roughness assigns
+     on the quantity under test. **Everything here is gated on one ETL change — keeping `deviceId` in the cbg
+     query — which is the simulator role's, not ours**; `style.WINDOW_OVERRIDE`'s clip is a workaround downstream
+     of that discard, and eda's lesson 21 already names the remedy as splitting by `deviceId` and keeping one
+     stream rather than trimming two months off the record.
+   - **Identify a label on a signature the quantity under test does not enter.** eda rejected assigning `p03`'s
+     two interleaved streams by roughness because roughness IS the quantity under test — correct, and it does not
+     generalize to the family label. After decimating the parity runs (eda measured these on the unclipped record,
+     their main `f978ab17`: 583 parity breaks at a 300 s threshold but **37 runs of ≥6 h covering 992 h, 13 of
+     ≥24 h, longest 154 h** — ample for a per-stream structure function, so the idea is available rather than
+     blocked), each stream has a fingerprint in quantities `sigma` does not enter: **cadence, lag-1 smoothing**
+     (`sensor.py` `tau_med` 3.5 G7 against 1.8 Libre 3 and 8.4 Medtronic, `smooth` 0.35 on Libre 3 only),
+     **session length** via the warm-up and gain-drift restart (14 d Libre, 10–10.5 Dexcom), and **gain level**.
+     So the order is **decimate -> fingerprint on non-`sigma` signatures -> read the `sigma` ratio**, and the
+     family composition is an OUTPUT of the pass rather than a precondition for it. One constraint is already free
+     in eda's own count: 27,033 samples over 51 dual days is 530/day, ~265 per stream at one per 5.4 min, so
+     **both streams are ~5-minute** — a 1-minute Libre 3 stream would have put the combined count near 1,700/day.
+     What this does NOT fix is n = 1, nor the contamination direction (mixing shrinks the within-pair difference,
+     so it **flatters a positive** and must be bounded before one is read).
+   - **The simultaneous and sequential designs are not redundant: their contrast measures the C term directly.**
+     Simultaneous (`p03`) holds person and time fixed, so the between-stream difference is **sensor-instance
+     variation alone**; sequential (eda's `h08` 9.4 d, `p27` 9.0 d, `h13` 13.3 d, where the label IS a sensor id)
+     adds **whatever the person drifted over one session length**. So `var(sequential) − var(simultaneous) ≈
+     2 × person-drift variance` over 10–14 days — **the non-averaging component in its own units**, rather than
+     inferred from a flat block-mean curve, and it is exactly what a family redraw erases. Difference the two
+     axes; never pool them as "four donors". At n = 1 and n = 3 this is structure, not a measurement.
+     **Condition still owed (eda's):** the sequential arm needs all of a donor's labels to share a family prefix,
+     or the between-session difference contains a family change too.
+   - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
+     per person for months and is not a session id, so a same-family swap is not datable from our exports. A
+     family change is datable but reintroduces the therapy confound and is not same-family by definition.
+
+874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
+   confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
+   on a number that arrived with its population, window or construction attached — my withdrawn +0.514 (two
+   reliabilities at different window lengths), their 0.909 (a 57-day figure where 13-day belonged), their
+   `sd_over_mad` 0.440 (a definition read from a name), my `sigma_meas` account (an account of my generator
+   offered as an account of the field). **The two claims that got through unchallenged were the ones stated as
+   bare clauses**: their "`deviceId` cannot date sensor swaps" (true of the median donor, false for the three
+   whose label changes match their family's session length) and my "no therapy confound" on `p03` (inherited,
+   and the pair is not established as same-family).
+
+   - **A bare clause cannot be checked by the recipient — there is nothing in it to re-derive.** So it survives on
+     the sender's authority, which is exactly the thing neither party can audit.
+   - **The instinct runs backwards.** What gets compressed to a clause is what the sender is most confident
+     about, and confidence is not accuracy — it is usually a relayed figure, a median read as a general fact, or a
+     limit learned once and carried. **The parts worth attaching a construction to are the parts you are not
+     arguing for**, because those are the parts no one will question.
+   - **Relay is where claims gain strength**: what travels is the conclusion, what stays behind is the author's
+     own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
+     each caught only by the receiving party re-deriving rather than restating. The sender's half of that
+     discipline costs something (a longer message whose weak points are findable), which is the argument for it.

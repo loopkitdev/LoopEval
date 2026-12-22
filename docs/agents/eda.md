@@ -375,9 +375,21 @@ glucose, not the story of how it was measured. Therefore:
     HealthKit mirror) rather than switches; a real switch shows as one stream ending
     where another begins (p20 Libre 3 → twiist on 04-27, p55 twiist → Dexcom G7 on
     05-11). Prefer the per-reading `deviceId` to `cgmSettings`: it timestamps the
-    change. **Caveat:** the trailing identifier is stable per person for months (median
-    one distinct value over the four-month window), so it is NOT a sensor-session id —
-    it cannot date sensor swaps or support a wear-age analysis.
+    change. **Caveat, and it is a MEDIAN stated as a general fact — corrected 2026-12-22:** the
+    trailing identifier is stable per person for months **for the median donor** (one distinct value
+    over the four-month window), but **82 of 186 carry more than one and 15 carry ten or more**. For a
+    minority it behaves exactly like a sensor id: three donors have five or more labels with **no
+    concurrent overlap**, and their days-per-label matches their family's session length — `h08` 20
+    labels over 189 days = **9.4 d** and `p27` 20 over 180 = **9.0 d** against Dexcom G7's 10, `h13`
+    13 over 173 = **13.3 d** against Libre's 14. So **"cannot date sensor swaps" is false for those
+    donors and true for most**, and days-per-label against the known session length is the one-line
+    check that says which. Every other high-count donor's labels are *concurrent* — HealthKit mirrors,
+    not successive sensors — so the overlap column separates the two; the check still owed before using
+    the three is that all of one donor's labels share a family prefix, which needs a small targeted
+    query. **I wrote the original clause from the median, then asked the simulator role for a column to
+    date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
+    from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed:
+    **a clause saying a thing CANNOT be done is acted on exactly as readily as one saying it can.**
 
 33. **The sensor changes the numbers, and switchers prove it.** Comparing sensors
     across people confounds the instrument with whoever chose it; donors who switched
@@ -1774,6 +1786,44 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
+    - **"p03's two sensors are different families" above is stated more firmly than the evidence supports** —
+      one of its streams has no `deviceId`, so the claim rests on the increment-SD gap (10.8 against 6.7, the
+      smoothed one being twiist/Libre 3) rather than on a label. See the amendment in [[lesson 74]].
+    - **And additive's variance-ratio statistic for these donors is not free on local data**, which belongs
+      beside the n = 5. Their form is right and better than a correlation: with two simultaneous sensors,
+      `var(within-pair difference in sigma_meas) = 2 × var(sensor component)` under no person component,
+      falling to 0.6 of that at a 40% person share, so a ratio against a known reference on 5 df beats
+      estimating `r` at SE ≈ 0.5 — while still reaching only about p 0.2. But it needs **per-stream**
+      `sigma_meas`, which needs the pairing, which this lesson's own three failures say is not recoverable
+      from what the ETL writes: phase drifts, parity reverses with separation, and assignment by roughness is
+      circular. **So it is gated on the same per-reading `deviceId` pull as the switcher design rather than
+      being free on data already identified** — what is identified here is the donor, not the streams.
+    - **That is wrong, and I reached it by measuring the wrong thing twice** (2026-12-22, after additive
+      pointed out that a variance ratio consumes the two noise levels UNLABELED, so even/odd decimation of a
+      strictly alternating interleave would supply them — no assignment needed, which is what takes it out of
+      this lesson's circularity objection). Three passes on `p03`'s unclipped record, 27,033 samples over 51
+      dual days at **530/day** against the 576 two 5-minute sensors would give:
+      1. **Contiguity at small separation — the wrong question.** Only 2.7% of consecutive gaps are under
+         30 s and the longest stretch with every gap under 60 s is **3 samples**. I read that as fatal. It is
+         irrelevant: decimation needs the alternation to be clean, not the separation to be small.
+      2. **Alternation cleanliness per day — a better question, still not the binding one.** Under clean
+         alternation at offset d with cadence c, consecutive gaps alternate d, c−d, so the even- and
+         odd-indexed gap series should be tight and distinct. They separate by at least twice their own IQR on
+         **19 of 51 days**; the median day's ratio is 0.99, and the record's last weeks sit near the
+         degenerate offset of ~150 s where the two modes coincide and parity is **unverifiable from gaps**.
+         Pessimistic, and it measures whether parity can be CHECKED, not whether it holds.
+      3. **Parity, which is the binding constraint, and it is survivable.** A dropped reading flips the even/odd
+         assignment for everything after it, so the usable unit is a run between parity breaks — a gap too long
+         to be the pair's other member. At a 300 s threshold: 583 breaks, but **37 runs of 6 h or more covering
+         992 h (41.3 days), 13 runs of 24 h or more covering 28.8 days, and a longest run of 154 h (6.4 days)**.
+         Pooled across runs that is ample for a per-stream structure function, which needs runs of ≥12 samples.
+      **So the decimation is viable on `p03` and I had told additive it was blocked.** What remains is that
+      parity can break WITHOUT a long gap — a duplicate or an out-of-order upload — and the 19 verifiable days
+      are the only check on that; plus their own bias note, which is the one to keep: **mixing pulls the two
+      estimates toward their common mean, shrinking the within-pair difference, i.e. toward REJECTING the
+      no-person-component null**, so contamination flatters a positive result and has to be bounded before one
+      is read. The built-in control is to compare the decimated streams on the 19 gap-verifiable days against
+      the rest.
 
 74. **A screen for a rare population needs a known positive run through it every time, and the two-step framing
     I was proud of would not have caught the failure** (2026-12-19, `pull_dual_streams.py`). The screen looks for
@@ -1807,6 +1857,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
       export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
       no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+    - **That family reading does not survive being asked which STREAM it describes** (2026-12-22, when
+      additive asked whether `p03` is one of the five, because a same-family simultaneous pair is the one
+      design that answers whether a per-person sensor-noise level exists). `dual_streams.csv` has no family
+      column and `pull_dual_streams.py` records none: the screen reports a family per DONOR, and for `p03`
+      **one of the two streams is the HealthKit path with no `deviceId` at all** ([[lesson 21]]), which the
+      fixed query reads as `'<no deviceId>'`. So the Libre 3 / Libre (Abbott) label belongs to the
+      identifiable stream and **the other stream's family is unknown**. `p03` is therefore established as
+      neither a same-family nor a cross-family pair — which is what decides whether it carries an instrument
+      confound — and the script has to print the family of EACH stream before the question can be answered.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
@@ -2072,7 +2131,37 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         spread", and the separation-decay test collapses it** — which makes that test load-bearing for
         additive's decision about adding such a component, not the curiosity I filed it as one message earlier.
         (`v_sd` being 94% family is [[lesson 33]] restated as a variance share: the SD of the five-minute step
-        is mostly the instrument, and `bg_cv` at 9% mostly is not.)
+        is mostly the instrument, and `bg_cv` at 9% mostly is not. additive confirms the grouping that follows
+        from it is already in place — `score.py:152` compares their INSTRUMENT set within sensor family and
+        pools everything else — so the 94% says the grouping is load-bearing rather than revealing a defect.)
+      - **The decomposition is on 57-day blocks and their consumer runs on 14, which matters here and is the
+        window error of [[lesson 75]]'s own curve inverted** (additive's catch). `sensor.py` session lengths are
+        Libre 3 and Libre 2 14 days, G6 10, G7 10.5, Medtronic 7, with `sensor.py:233` starting each run at a
+        uniform offset into a session — so a 12-day twin run crosses **0.86 to 1.7 session boundaries** and its
+        `sigma_meas` is a mean over **1 to 2.7 draws**, not one fixed value and not a dozen. A donor's 13-day
+        block spans about one session too, while my 57-day blocks average 4–6. **So at 13-against-14 days the
+        session-sampling term sits on both sides in about the same amount, and my family decomposition does not
+        bear directly on their runs.** What survives as a genuine mismatch is narrower than either of their
+        versions and than mine: **whatever persistent component the donors carry beyond one session draw — the
+        0%-to-40% bracket — is what a family redraw erases at every boundary, at any window.** And for a
+        14-day consumer "persistent over months" and "a fixed per-person trait" are the same object with the
+        same consequence; the distinction decides only how such a component would be phrased.
+      - **The measurement that answers the COMPONENT question rather than the mechanism question is whether a
+        donor's `sigma_meas` deviation survives a sensor change within one family** (additive's, and it is
+        better than the decay test for their purpose, because a placement or physiology habit crosses that
+        boundary and a sensor's own wander does not). Availability, worked out rather than guessed:
+        **`screen.csv` carries one dominant family per donor, not a timeline**, so identifying changes needs a
+        fresh per-reading `deviceId` pull, and [[lesson 32]] rules out the cheap version — the trailing
+        identifier is stable for months and is not a session id, so a same-family sensor swap is **not
+        datable from our exports at all**. What is datable is a family change, and the switchers then carry
+        [[lesson 33]]'s confound (leaving twiist leaves the twiist AID). **Power, from the bracket itself**:
+        the correlation across a change equals the person share, so it is 0.00 at one end and ~0.40 at the
+        other, and at the old cohort's 18 and 16 switchers SE(r) is 0.26–0.28 — **enough to tell the two ends
+        of the bracket apart at a pooled n ≈ 34 (2.2 SE) and not enough to locate anything between them**.
+        The one place the exact design already exists is the **simultaneous dual-wearers**: [[lesson 73]]'s
+        five passing donors are all Libre 3 / Libre (Abbott), so they are same-family, same person, same
+        placement era, two physical sensors — and n = 5 is too few for a correlation, which is why that
+        lesson's "one family pair, no second" is a limit on this question too.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
