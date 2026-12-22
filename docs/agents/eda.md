@@ -497,6 +497,17 @@ glucose, not the story of how it was measured. Therefore:
     someone else. So **attach the construction to the parts you are NOT arguing for**, because nobody
     will question those. That is the opposite of how a message naturally gets written, and it is why
     both of the day's surviving errors were in sentences neither of us was defending.
+    **And the rule as first written can be passed by narrative specificity, which is how it failed
+    within the hour** (additive's repair, after my own violation of it). I sent them "yesterday it
+    prompted for re-auth, today it answers nothing, so it may be more than the prompt" — two
+    timepoints and a specific change, so it has the texture of provenance, but the operative word
+    ("prompted") was not a measurement. What I had measured was `Operation timed out`, which is what a
+    stopped machine looks like, **so my evidence pointed at the benign cause and the inference I sent
+    pointed away from it.** They relayed it onward as the construction-attached detail. So "did it
+    arrive with its population and window" is not sufficient; the repaired test is **ask what was
+    measured, and whether the inference points the same way as the measurement** — checkable from the
+    sentence alone. Three of us ran this failure inside one hour, each while writing or citing the
+    rule about it.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
