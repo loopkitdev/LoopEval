@@ -2042,7 +2042,37 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         mean is roughly independent of block length, which is what the row shows. It makes a checkable
         prediction — the correlation between two blocks' `sigma_meas` should decay slowly with their
         separation rather than being zero at every separation — and that is untested. Recorded as a candidate,
-        with the measurement it needs named.
+        with the measurement it needs named. **additive adds the alternative a positive result would not
+        exclude**: a slowly-changing wear or placement habit gives the same flat block-mean variance and the
+        same slow decay, so confirming the shape would not single out 1/f behaviour in the sensor over 1/f-like
+        behaviour in the person.
+      - **Whether a per-person `sigma_meas` trait exists AT ALL beyond sensor family is not established, and
+        the untested separation-decay question is exactly what decides it** (2026-12-22, after additive read
+        their own `sensor.py:260` and found `sigma = max(0.5, r.normal(*f.sigma))` draws from the **family**,
+        with no per-person level — confirmed by reading it, as is every other session parameter there). They
+        then put "donors nonzero, twins zero" in a mismatch table, taking the 0.303 ceiling as implying a
+        person trait. **The ceiling is computed against BETWEEN-DONOR variance, which contains the
+        instrument** — and their generator has family structure, so that row needed measuring before it could
+        be called a mismatch. One-way decomposition of the person means by sensor family, 112 labelled donors
+        in 3 families, two 57-day blocks each:
+
+        | statistic | between-family | person-within-family, if block deviations are **independent** | …if **fully persistent** |
+        |---|---|---|---|
+        | `bg_cv` | 9% | 89% | 84% |
+        | `acf_min` | 23% | 74% | 63% |
+        | `v_sd` | **94%** | 33% | 30% |
+        | **`sigma_meas`** | 17% | **40%** | **0%** |
+
+        A person's value is a MEAN over their blocks, so it carries `w57/n_blocks` of the within-person
+        variance if consecutive blocks are independent and the full `w57` if nothing averages — the two ends
+        of the bracket. **`sigma_meas` is the only statistic the bracket decides**: 40% of the observed spread
+        or none of it. The other three are robust to the choice, which is the positive control that the
+        subtraction can return a large within-family component rather than clamping everything to zero.
+        So **the evidence for a per-person sensor-noise level runs from "none" to "most of the non-family
+        spread", and the separation-decay test collapses it** — which makes that test load-bearing for
+        additive's decision about adding such a component, not the curiosity I filed it as one message earlier.
+        (`v_sd` being 94% family is [[lesson 33]] restated as a variance share: the SD of the five-minute step
+        is mostly the instrument, and `bg_cv` at 9% mostly is not.)
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
