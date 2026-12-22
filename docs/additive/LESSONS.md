@@ -12823,15 +12823,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
 
    - **A timeout is now the EXPECTED state between jobs rather than a fault — check with the lead before calling
      one.** That part stands.
-   - **AMENDED: "refused = stopped instance, hang = Tailscale re-auth" is a first guess, not a test** (the lead's
-     own correction to what they told me). It is a pattern seen twice and unverified, and **a stopped instance can
-     have its packets dropped rather than refused, which presents as a hang.** Useful for choosing what to try
-     first; not something to conclude from. **Worth recording as an instance of L 874 rather than only as a fact:
-     I published that mapping as a diagnostic distinction in the entry immediately after writing L 874 about bare
-     clauses surviving unchallenged — I received one, relayed it, and hardened it into a lesson inside an hour.**
-     The sender named it too ("I handed you a bare clause while correcting you for acting on one"). The discipline
-     is harder to apply than to state, and the failure mode is not forgetting the rule but not noticing that an
-     incoming clause is one.
+   - **WITHDRAWN TWICE, and the second time it was INVERTED, not merely unsupported.** I published the lead's
+     "refused = stopped instance, hang = Tailscale re-auth" as a diagnostic distinction; they then corrected it to
+     a first guess; they then corrected it again, because it **names the wrong state**. The truth, from their
+     transcript and eda's (`verification.md` amended on main `fcc26ae8`):
+
+     | state | what it prints | duration |
+     |---|---|---|
+     | **stopped instance** (packets dropped) | `Operation timed out`, nothing else | times out |
+     | **auth check needed** | `requires an additional check` + a login URL, **then also times out** | times out |
+     | `Connection refused` | something ANSWERED and said no — host **UP**, sshd down or blocked | immediate |
+
+     **Both states time out; duration separates nothing; the discriminator is one line on stderr.** And the
+     mapping assigned the only observation anyone had — eda's `Operation timed out` — to the wrong bucket, so a
+     role following it would diagnose a stopped box as needing Pete and a box needing Pete as stopped.
+   - **I had the discriminating line and still called it an incident.** My check was
+     `ssh -o ConnectTimeout=10 -o BatchMode=yes simbox-mux '...' 2>&1`, it printed `connect to host … port 22:
+     Operation timed out` with no auth banner, and I quoted that verbatim to the lead — then labelled it a
+     blocker in the same message. **Quoting the raw output does not protect against the verdict attached to it.**
+     What I lacked was the key, not the signal; the lead's "everyone reasoned about the error text instead of
+     reading it" is true of the chain but not of my step, and the correction my step needs is different: report
+     the signal and stop, or look up what it means before naming it.
+   - **The tool had the same defect and that is the transferable half** (the lead's, and it is rule 5 on an
+     operational signal): `simbox-power.sh` probed with `ssh … true >/dev/null 2>&1` — **discarding the only
+     signal that distinguishes the two states, while its own output explained at length that they could not be
+     distinguished.** A probe built to report a reason, throwing the reason away. It now reads stderr and names
+     the cause. *To find out what something writes, read its output, not your model of its output* — one `ssh`
+     with stderr kept would have settled this at any point in the chain.
+   - **Two different error classes, worth keeping apart** (the lead's framing, and I accept their ranking): mine
+     was **treating the absence of a measurement as a verdict**; theirs was **supplying a construction that
+     contradicted the receiver's own evidence** — the more dangerous, because it arrives looking like the thing
+     that resolves the ambiguity, and it came from the lead. This is L 874's bare clause with authority attached:
+     I received one, relayed it, and hardened it into a lesson inside the hour of publishing L 874 about exactly
+     that. **The failure mode is not forgetting the rule but not noticing that an incoming clause is one.**
    - **Don't probe the host — call `start`** (the lead's answer, cheaper than the permission I proposed).
      `simbox-power.sh start` already polls SSH every 15 s for up to 10 minutes and returns only when the box
      answers, so a role that CALLS start never sees a mid-boot "NOT REACHABLE"; it is idempotent and no-ops in a
