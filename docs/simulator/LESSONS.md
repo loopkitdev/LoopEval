@@ -1612,3 +1612,53 @@ the size that would matter.** Four separate mechanisms in one day — the dtype 
 max-against-1/n threshold, the unreachable `fails`, and the concentrated probe — each written by the
 same hands, within hours, to police the class it then joined. Expect the next guard to do it too and
 build the control that would show it, first.
+
+**41. A published number needs its cut attached, or three honest fits of the same thing read as one
+contradicted number.** The trigger body's day/night `level` gap was published as +40.9 in
+`docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`. Tracing it on 2026-12-22 to
+re-price it against ice's detector artifact, it was not where I expected: my own all-approaches ML fit
+(`runs/2026-12-20-trigger-clock/probit.log`) says day 124.2 / night 57.9, a **+66.3** gap. The +40.9 is
+review's fit on the pre-decision cut (`runs/2026-12-20-review-trigger/pre.txt:14`), and the defended-share
+figures in the same handoff use a third window again. Nothing was wrong: 08-21 against 08-20 against
+all-approaches are three populations, and each number is right on its own. But the document stated two of
+them a few lines apart with the cut named only once, so reproducing either from the other's window gives a
+mismatch that reads as an error in the finding. **The check: before quoting a number you did not compute
+this session, grep for it in the run dirs and confirm the script that emitted it used the cut you are
+about to describe.** Here that cost four greps and corrected both the provenance and a 7 % inflation.
+
+A second thing fell out of the same trace. The cross-check this card had been carrying for two days --
+the `runs/2026-12-05-defense-v2/pushfit` push fit, binned by local hour, as an *independent* second
+derivation -- is not independent. Its dependent variable is `push = forward-30min(v +
+insulin_activity x ISF) - baseline`, which is ICE: the same quantity the defense detector thresholds, so
+it inherits the same mechanical depth inflation. Two ICE instruments agreeing would have been two reads of
+one artifact, published as a confirmation. **Before calling a second instrument independent, name its
+dependent variable and check it is not the first one's.** What is actually independent here is logged
+rescue carbs at the approach (`carbs_g`, populated on 4,868 of 125,844 clean sub-80 steps over 60 donors):
+recorded behavior, not inferred from glucose, with night under-logging as its own unrelated bias.
+
+**42. Check a proposed second instrument for POWER against its own required denominator before you put
+it on a card as the plan.** On 2026-12-22 I replaced the push-fit cross-check (dead: it reads ICE, the
+same quantity the detector thresholds) with logged rescue carbs, checked that `carbs_g` was populated --
+4,868 entries on 125,844 clean sub-80 steps -- and wrote it onto TIDEPOOL-341 as the remaining work. That
+check established the column could return something, which is the right check for an empty-result trap and
+the wrong one here. `loopeval-ice` named the real problem within the hour: night under-logging pushes the
+same way as the hypothesis, so the raw rate confirms nothing and does not bound the term either.
+
+Priced on a logging-propensity denominator (manual bolus at BG>=180: hand-entered, not a defense, and
+night highs do still get corrected), the instrument has **nothing left** -- defense 3.31x against
+propensity 3.56x on the same 19 donors, **residual 0.93x [0.10, 5.33], p 0.258**. The whole logged-rescue
+clock gap is how much less people hand-enter anything overnight. Evidence in
+`runs/2026-12-22-carb-instrument/`.
+
+Ice's own proposed denominator -- entered carbs per clock hour -- fails worse, and in the instructive
+direction: at **17.39x** it conflates logging less with **eating less**, nobody eats at 3am, and dividing
+by it would correct the gap to 0.19x and invert the finding. **A propensity denominator has to be a
+hand-entered action that genuinely still occurs at the hour you are pricing.**
+
+Two guards for reading that 0.93x. It is **not** evidence against the clock term -- the probit measures
+on ICE-detected defense and never touches logging, so a logging bias cannot explain it; it says only that
+this instrument cannot check it. And it is not a fair point estimate either, because a night high can be
+left until morning while a night low gets eaten, so the denominator overstates the suppression that
+applies to an urgent rescue and biases the residual down. **The general form: when both the numerator and
+the denominator of a correction are suppressed by the same cause, check whether that cause acts on them
+equally before dividing.** Here it does not, and the card had claimed agreement would be informative.
