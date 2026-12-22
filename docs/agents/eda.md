@@ -522,9 +522,20 @@ glucose, not the story of how it was measured. Therefore:
     **And underneath all three instances: nobody read the error text.** The lead published a timing
     construction separating a refused connection from an auth check, and had to withdraw it — both
     states time out, the auth case prints a banner line on stderr *and then times out too*, so the
-    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... 2>&1 >/dev/null`
+    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... >/dev/null 2>&1`
     and **discarded the only signal that distinguishes the two states**, which is a tool built to say
-    why a box is unreachable throwing away the reason. **[[AGENTS.md]] rule 5 applies to an operational
+    why a box is unreachable throwing away the reason. **I first wrote that as `2>&1 >/dev/null`, which
+    inverts the example** (caught by the lead): redirections apply left to right, so `>/dev/null 2>&1`
+    sends stdout to the void and then points stderr at the same void — both lost, the bug — while
+    `2>&1 >/dev/null` copies stderr onto the *current* stdout, the terminal, and only then discards
+    stdout, so **the reason survives**. Verified rather than reasoned: the first captures `''`, the
+    second `'ERR'`. The pair is a better instance of this lesson than either form alone — two orderings
+    that read as equivalent, one of which silently destroys the signal, and nothing in the output to
+    say which you wrote. **And the check I ran to confirm it returned a false counterexample**: under
+    zsh, `cmd >/dev/null 2>&1 | cat` prints both streams, because MULTIOS tees stdout to the pipe AND
+    the file; `setopt NO_MULTIOS`, or the same line under bash, prints nothing. **The interactive shell
+    here is zsh and the scripts are bash**, so a redirection check run at the prompt can disagree with
+    the script it is checking. **[[AGENTS.md]] rule 5 applies to an operational
     signal exactly as to a file**: to learn what something writes, read its output, not your model of
     its output. I held the text (`Operation timed out`) and still reasoned about what it implied
     instead of testing whether the other state looks different — so being the one with the measurement
@@ -1177,7 +1188,8 @@ glucose, not the story of how it was measured. Therefore:
         twiist–Libre 3–temp **1.202**, surviving in all four TIR quartiles (0.718/0.898, 0.758/1.174,
         0.936/1.252, 1.020/1.231). Not attributable to strategy — [[lesson 33]] and [[lesson 49]] put these
         three axes on top of each other in this cohort.
-      - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
+      - **~~And the TDD gradient is the TIR one in disguise~~ — WITHDRAWN two bullets down; only the
+        bed-local figure's withdrawal stands.** It withdrew something I had already sent to
         another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
         0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
         "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; the window is TDD-shaped and the
@@ -1859,10 +1871,12 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
-    - **"p03's two sensors are different families" above is stated more firmly than the evidence supports** —
+    - **"p03's two sensors are different families" above is SUPERSEDED — stated more firmly than the
+      evidence supports** —
       one of its streams has no `deviceId`, so the claim rests on the increment-SD gap (10.8 against 6.7, the
       smoothed one being twiist/Libre 3) rather than on a label. See the amendment in [[lesson 74]].
-    - **And additive's variance-ratio statistic for these donors is not free on local data**, which belongs
+    - **~~additive's variance-ratio statistic for these donors is not free on local data~~ — WITHDRAWN in the
+      next bullet; kept for the two measuring errors behind it.** It belongs
       beside the n = 5. Their form is right and better than a correlation: with two simultaneous sensors,
       `var(within-pair difference in sigma_meas) = 2 × var(sensor component)` under no person component,
       falling to 0.6 of that at a 40% person share, so a ratio against a known reference on 5 df beats
