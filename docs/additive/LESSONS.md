@@ -12809,10 +12809,23 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    cores, queue 0 pending / 0 running, last job finished Dec 20 12:19, disk 66%) and reported it idle, and he
    stopped the instance on that advice. It is EC2, so **stopped presents exactly as a network timeout.**
 
-   - **The operational distinction, which neither client could see:** a **timeout** is a stopped instance and is
-     now the EXPECTED state between jobs; a **hang** is a Tailscale re-auth that only Pete can clear. Identical
-     from a client, completely different fixes, and only one of them needs him. Check with the lead before calling
-     a timeout a fault.
+   - **A timeout is now the EXPECTED state between jobs rather than a fault — check with the lead before calling
+     one.** That part stands.
+   - **AMENDED: "refused = stopped instance, hang = Tailscale re-auth" is a first guess, not a test** (the lead's
+     own correction to what they told me). It is a pattern seen twice and unverified, and **a stopped instance can
+     have its packets dropped rather than refused, which presents as a hang.** Useful for choosing what to try
+     first; not something to conclude from. **Worth recording as an instance of L 874 rather than only as a fact:
+     I published that mapping as a diagnostic distinction in the entry immediately after writing L 874 about bare
+     clauses surviving unchallenged — I received one, relayed it, and hardened it into a lesson inside an hour.**
+     The sender named it too ("I handed you a bare clause while correcting you for acting on one"). The discipline
+     is harder to apply than to state, and the failure mode is not forgetting the rule but not noticing that an
+     incoming clause is one.
+   - **Don't probe the host — call `start`** (the lead's answer, cheaper than the permission I proposed).
+     `simbox-power.sh start` already polls SSH every 15 s for up to 10 minutes and returns only when the box
+     answers, so a role that CALLS start never sees a mid-boot "NOT REACHABLE"; it is idempotent and no-ops in a
+     second if the box is up. The boot-window ambiguity is only exposed to a role that probes, and a convention
+     closes it for free. The AWS read permission is better spent on honest `stop` verification, which the script
+     genuinely cannot do today.
    - **The error is the one this file has been accumulating all day: I treated the absence of a measurement as a
      verdict.** `ssh` not answering is consistent with stopped, booting, and up-but-unreachable; the output had
      the right shape for "down" so three states collapsed into one. Same family as the `sigma_meas` account (an
