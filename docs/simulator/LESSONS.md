@@ -1650,6 +1650,18 @@ propensity 3.56x on the same 19 donors, **residual 0.93x [0.10, 5.33], p 0.258**
 clock gap is how much less people hand-enter anything overnight. Evidence in
 `runs/2026-12-22-carb-instrument/`.
 
+**Do not quote that 0.93x as a point estimate** (`loopeval-ice`'s sharpening, and it is the better
+framing): at n=19 with a CI spanning [0.10, 5.33] the instrument cannot detect the effect in either
+direction, so the honest one-line summary is **"biased, and unable to detect the effect either way"**,
+never "residual about 1". The two read identically to the person who ran it and very differently to
+whoever finds the number in six months -- which is the whole audience a lessons file is written for.
+
+Ice's own generalization of why their denominator failed is the one to carry forward, because it is
+checkable before any data is pulled: **a propensity control has to be an action whose OPPORTUNITY is
+flat across the axis you are conditioning on.** Entered carbs at BG>=100 prices opportunity, not
+propensity -- nobody eats at 3am -- so it measures the clock axis itself, and dividing by it subtracts
+the effect. Manual corrections at a high clear that bar; ordinary meals never could.
+
 Ice's own proposed denominator -- entered carbs per clock hour -- fails worse, and in the instructive
 direction: at **17.39x** it conflates logging less with **eating less**, nobody eats at 3am, and dividing
 by it would correct the gap to 0.19x and invert the finding. **A propensity denominator has to be a
