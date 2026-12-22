@@ -1949,6 +1949,30 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       against within-person 0.0191, mine 0.227 against 0.200. **Reliability is a ratio, so a statistic can be
       measured precisely and still rank people badly**, which is the trap `sd_over_mad` looks like it should
       fall into (everybody sits within 0.1 of the Laplace value) and does not.
+    - **When a reliability correction applies, and the one row where it is wrong in kind** (2026-12-22, after
+      additive found their distribution scorer charges an unreliable statistic's width as a modeling failure).
+      Correcting an observed between-person spread to a trait spread — `trait = observed × √reliability` — is
+      sound wherever the within-person movement is measurement error *and the consumer does not reproduce it*.
+      Donor trait widths on that basis, for the `p90 − p10` their scorer uses: `bg_cv` 16.371 → **15.608**,
+      TIR 38.447 → 36.535, `hurst_short` 0.133 → 0.125, `hurst_long` 0.298 → 0.278, `acf_min` 0.131 → 0.118,
+      `v_skew` 0.345 → 0.286, `bg_skew` 0.742 → 0.568, `sigma_meas` 1.305 → **0.694**. (The √r factor is exact
+      for an SD under independent additive error; on a p10–p90 width it additionally assumes near-normality,
+      so quote the SD for the skewed rows.)
+      - **But on `sigma_meas` the correction would create the mismatch rather than remove it.** Its
+        within-person movement is a **per-session redraw that additive's own `sensor.py:_new_session()`
+        reproduces**, so a four-month donor record and a four-month simulated one both estimate a mean over
+        roughly a dozen draws and both carry the same sampling term. Correcting only the donor side would
+        charge a generator that is reproducing the mechanism correctly. **So the test is not "is this
+        statistic reliable" but "is the within-person movement something the thing being scored also
+        generates"** — and that is the same distinction that made the [[lesson 75]] disattenuation wrong in
+        kind rather than merely wrong in size: a quantity whose estimand is itself a sample average has no
+        fixed per-person value to correct toward.
+      - **And the two reliabilities being compared are measured on different axes**, which is worth stating
+        before the correction is used as a ratio: mine is **between-period** (two halves of one record) and
+        additive's twin figure is **between-realization** (seeds at a fixed trait draw). Both are "not
+        trait", so the ratio of observed-to-trait widths survives — but a person has only one realization,
+        so there is no donor-side analogue of the seed axis and the equivalence has to be argued rather
+        than assumed.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
