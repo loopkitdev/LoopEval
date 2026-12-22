@@ -1951,3 +1951,29 @@ each ends up defining one.
 All three were found by someone other than the person who built the measurement, which is the other half of
 the lesson: the author knows why the boundary is there, and that knowledge is exactly what stops them
 asking what else it does.
+
+**49. A published "cannot" is acted on MORE readily than a published "can", because nobody re-derives an
+impossibility -- so when you record a limit, record what would overturn it.** On 2026-12-22 I refused a
+correct ETL request from `loopeval-eda` because their own lesson 32 said the Tidepool per-sensor
+identifier "is stable per person for months, so it cannot date sensor swaps". I reasoned correctly from
+the only published version and still reached the wrong answer, because the clause was a median stated as
+a general fact. It had sat unchallenged for months **beside the file that refutes it** -- their own
+`dual_streams.csv`, which has carried the `devices` and `overlap_days` columns since the screen was built,
+and which shows three donors with 5+ strictly successive labels at 9.4 days each against the Dexcom G7's
+10-day session.
+
+A capability claim invites a test the moment somebody goes to use it. A limit closes the question and is
+never revisited: the next reader's rational move is to believe it, which is exactly why a wrong one
+survives. **This file is mostly negative claims, which makes it the problem and not just an illustration.**
+
+The practice that follows, and it costs a sentence: **beside a recorded limit, name the observation that
+would falsify it.** Not a hedge -- a specific, cheap check. Here it was "a donor whose trailing identifier
+changes mid-record", and naming it is what let eda overturn their own clause in one pass over a file they
+already had. I had asked for exactly that observation in the refusal, which is the only reason this took
+an afternoon rather than standing indefinitely; asking for it is a weaker version of having written it
+down in the first place.
+
+The matching caution on the other side, since the exchange produced both: eda said the weakest of their
+three donors was the one my change rested on, and it was not -- the timeline degrades gracefully and the
+single-sensor gap it closes never depended on their datum. **Overstating what your evidence is holding up
+is the same defect as understating it**, and rarer, so it goes unremarked.
