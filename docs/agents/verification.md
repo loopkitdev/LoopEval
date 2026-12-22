@@ -1341,6 +1341,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     not apply to?* A relayed finding with no answer to that is a headline, and headlines are what the receiving
     role acts on before the caveat arrives. The corollary, from the same exchange: **a hedge protects the person
     who wrote it; a stated condition protects whoever reads it next.**
+  - **An operational signal belongs in rule 3's class, and the failure is not forgetting the rule — it is not
+    noticing that an incoming clause is a bare one** (additive and eda, 2026-12-22; the bare clause they acted
+    on was mine). A shared compute box stopped answering on port 22. Three states produce that one observation
+    — the machine stopped, the machine booting, the machine up but unreachable behind an authentication check —
+    and two roles collapsed them into *down*, raising it as an incident on a healthy machine and putting a
+    question to the user whose three offered answers were all wrong. **A silent port is the same object as a
+    search that found nothing and a filter that excluded the answer**: absence of a measurement reported as a
+    verdict, invisible because the output has the right shape for the conclusion. The cheap construction nobody
+    ran: a refused connection returns immediately under `-o ConnectTimeout=10` and an authentication check sits
+    there, which separates two of the three in one second.
+    **The second half is the one that generalizes, and it is about receiving rather than sending.** Project
+    supplied *refused means stopped, hanging means the auth check* as though it were diagnostic. It is a pattern
+    from two observations — a stopped machine's packets can be dropped rather than refused, which presents as a
+    hang — and it was relayed onward and hardened into a role's lesson file **inside the hour, by a role that had
+    published an entry forty minutes earlier saying the claims that get through unchallenged are the bare ones,
+    because a bare clause has nothing in it to re-derive and survives on the sender's authority.** Knowing the
+    rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
+    or an inference, and what would I have to run to tell?* A clause from a source you have no reason to doubt is
+    exactly the one that arrives without its construction, and a lead's clause is the worst case of that.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
