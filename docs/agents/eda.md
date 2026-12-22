@@ -1786,6 +1786,32 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       from what the ETL writes: phase drifts, parity reverses with separation, and assignment by roughness is
       circular. **So it is gated on the same per-reading `deviceId` pull as the switcher design rather than
       being free on data already identified** — what is identified here is the donor, not the streams.
+    - **That is wrong, and I reached it by measuring the wrong thing twice** (2026-12-22, after additive
+      pointed out that a variance ratio consumes the two noise levels UNLABELED, so even/odd decimation of a
+      strictly alternating interleave would supply them — no assignment needed, which is what takes it out of
+      this lesson's circularity objection). Three passes on `p03`'s unclipped record, 27,033 samples over 51
+      dual days at **530/day** against the 576 two 5-minute sensors would give:
+      1. **Contiguity at small separation — the wrong question.** Only 2.7% of consecutive gaps are under
+         30 s and the longest stretch with every gap under 60 s is **3 samples**. I read that as fatal. It is
+         irrelevant: decimation needs the alternation to be clean, not the separation to be small.
+      2. **Alternation cleanliness per day — a better question, still not the binding one.** Under clean
+         alternation at offset d with cadence c, consecutive gaps alternate d, c−d, so the even- and
+         odd-indexed gap series should be tight and distinct. They separate by at least twice their own IQR on
+         **19 of 51 days**; the median day's ratio is 0.99, and the record's last weeks sit near the
+         degenerate offset of ~150 s where the two modes coincide and parity is **unverifiable from gaps**.
+         Pessimistic, and it measures whether parity can be CHECKED, not whether it holds.
+      3. **Parity, which is the binding constraint, and it is survivable.** A dropped reading flips the even/odd
+         assignment for everything after it, so the usable unit is a run between parity breaks — a gap too long
+         to be the pair's other member. At a 300 s threshold: 583 breaks, but **37 runs of 6 h or more covering
+         992 h (41.3 days), 13 runs of 24 h or more covering 28.8 days, and a longest run of 154 h (6.4 days)**.
+         Pooled across runs that is ample for a per-stream structure function, which needs runs of ≥12 samples.
+      **So the decimation is viable on `p03` and I had told additive it was blocked.** What remains is that
+      parity can break WITHOUT a long gap — a duplicate or an out-of-order upload — and the 19 verifiable days
+      are the only check on that; plus their own bias note, which is the one to keep: **mixing pulls the two
+      estimates toward their common mean, shrinking the within-pair difference, i.e. toward REJECTING the
+      no-person-component null**, so contamination flatters a positive result and has to be bounded before one
+      is read. The built-in control is to compare the decimated streams on the 19 gap-verifiable days against
+      the rest.
 
 74. **A screen for a rare population needs a known positive run through it every time, and the two-step framing
     I was proud of would not have caught the failure** (2026-12-19, `pull_dual_streams.py`). The screen looks for
