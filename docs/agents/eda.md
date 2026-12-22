@@ -1973,6 +1973,39 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         trait", so the ratio of observed-to-trait widths survives — but a person has only one realization,
         so there is no donor-side analogue of the seed axis and the equivalence has to be argued rather
         than assumed.
+    - **Reliability is a function of WINDOW LENGTH with a ceiling, and quoting one number without its window
+      is the same defect as quoting a tail statistic without its window** ([[lesson 7]]). additive reported
+      `bg_cv` reliability **0.800** for one 13-day block, the quantity their scorer is built on, against my
+      **0.909** on ~57-day halves; Spearman–Brown predicts 0.946 at 57 days from 0.800 at 13, so the two did
+      not obviously reconcile. Measured directly on my 159 rather than inferred from the two points, by the
+      same one-way decomposition across non-overlapping N-day blocks:
+
+      | N days | within var | between var | reliability of one block | Spearman–Brown from N = 7 |
+      |---|---|---|---|---|
+      | 7 | 16.17 | 36.31 | 0.692 | 0.692 |
+      | 13 | 10.69 | 36.95 | **0.776** | 0.807 |
+      | 26 | 6.50 | 37.41 | 0.852 | 0.893 |
+      | 45 | 4.11 | 36.66 | 0.899 | 0.935 |
+      | 57 | 3.66 | 37.50 | **0.911** | 0.948 |
+
+      **So both figures are points on one curve**: my 13-day 0.776 against additive's 0.800 on a different
+      206-donor pool, and my 57-day 0.911 against the 0.909 the contiguous split-half gave — two methods
+      agreeing at the long end, two cohorts agreeing at the short end.
+      - **The between-person variance is flat across window lengths (36.31 to 37.50), which is the positive
+        control the decomposition needs**: a trait spread must not depend on how long a window you measure it
+        over, and if it had moved, the whole table would have been measuring the blocking rather than the
+        statistic.
+      - **Reliability does not approach 1, and that is the finding.** Fitting `within(N) = A/N + C` gives
+        A = 100.2 and a **non-averaging floor C = 2.25** variance units, so the ceiling is
+        **0.943** — reaching 0.923 only at 120 days and 0.936 at a year. Spearman–Brown overpredicts at every
+        N precisely because it assumes C = 0. **Part of the within-person movement is real slow drift that a
+        longer window does not average away**, which is the same conclusion [[lesson 54]] reached for the ISF
+        yardstick from two disjoint stretches ("month-to-month variation, not noise") and here has a number.
+      - **Practical form: state the window with every reliability.** "`bg_cv` is reliable at 0.909" is true of
+        a four-month record and false of a two-week one, and a consumer scoring 13-day windows needs 0.776.
+        None of [[lesson 75]]'s table carries its window, which is a defect in that table — those are all
+        whole-record halves, roughly 57 days, and should be read as the long end of a curve rather than as
+        the statistic's reliability.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
