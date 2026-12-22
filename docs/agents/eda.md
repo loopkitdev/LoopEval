@@ -1972,6 +1972,24 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       identifiable stream and **the other stream's family is unknown**. `p03` is therefore established as
       neither a same-family nor a cross-family pair — which is what decides whether it carries an instrument
       confound — and the script has to print the family of EACH stream before the question can be answered.
+    - **The write-time rule this produced, in replay's sharper form: a withdrawal must carry the same
+      typographic weight as the claim it kills, not merely sit near it.** My first version said "mark the
+      original headline in the same edit", which is necessary and not sufficient — **a plain-text
+      correction under a bolded assertion loses on contrast regardless of proximity**, because a bold-only
+      scan is how the file is actually read. Their own retractions survive that scan not by adjacency (one
+      sits eleven lines from its claim) but because each is **bold and adversative**, opening with a "But",
+      so a scanner reads claim → qualification → limit in sequence and cannot quote the dead version. Mine
+      pass the same test after the four fixes: the only retraction words outside a bold span are narrative
+      references to withdrawals that happened, not live corrections of bolded claims above them.
+    - **And the automated bold-sweep earns a supplement's place, not a replacement's** — it reads
+      differently from how I read, which is why it found lesson 74's headline where my own pass did not.
+      Its honest limits, both measured: **5% precision on my file and worse on replay's (33% flag rate
+      against my 14%, because they bold every statistic)**, so a real hit there would be the 118th line of
+      output and still found by reading. And my first implementation detected bold spans **per line**,
+      missing every span that straddles a newline — 29 flags against 18 once it scanned the whole text,
+      with the extra 11 being my own correctly-marked retractions reported as defects. **A span detector
+      that stops at the line break is this file's recurring failure wearing a new costume**: the check ran,
+      produced plausible output, and the output was about the tool.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
