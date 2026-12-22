@@ -1674,3 +1674,36 @@ left until morning while a night low gets eaten, so the denominator overstates t
 applies to an urgent rescue and biases the residual down. **The general form: when both the numerator and
 the denominator of a correction are suppressed by the same cause, check whether that cause acts on them
 equally before dividing.** Here it does not, and the card had claimed agreement would be informative.
+
+**43. The instrument I spent a morning building was already a column in my own script's output.**
+`approach_table.py:83` writes `kind` for every approach -- 2 = a logged carb entry at onset, 1 = the ICE
+threshold only, 0 = undefended -- so the behavior-recorded arm the clock term needed was labeled in
+`approaches_v2.csv` (1,870 / 4,985 / 2,110) the whole time. On 2026-12-22 I went and built a carb
+instrument from `carbs_g` in a different export instead, and `loopeval-review` answered the question off
+my own table in an afternoon. Lesson 5 says to read what code *writes* rather than the code that reads
+it; I applied it to my inputs (checking `carbs_g` was populated) and not to my own outputs. **Before
+building an instrument, `head -1` the artifact your own pipeline already produced.**
+
+Review's measurement on that column also kills the carb arm outright, which my propensity check only
+showed had no power: fitted alone it **identifies no `level` at all** -- the MLE runs to level -1.29e9,
+sigma 2.50e9 along the flat ridge level/sigma = const, the signature of depth-independent firing -- and
+by day the carb rate **rises** as approaches get shallower (0.267 -> 0.371 across `mPre` quintiles 31 ->
+71). That is the wrong sign for a defense and is meal entries at shallow dips. Verified on
+`approaches_v2.csv` 2026-12-22.
+
+**44. Two tables whose columns mean the same words can be different quantities on different events, and
+the sizes will look close enough to join.** `loopeval-ice` offered their block-wise depth distribution so
+I would not rebuild that side, and asked me to check it against mine first. Their median depth below 70
+is 17.99 night / 22.99 day; mine is **8.00 / 11.00**, and the share under 15 mg/dL is 0.705/0.614 against
+their 0.36/0.25. Both columns are called the projected depth below 70 and both are in mg/dL.
+
+The cause is not the export version or the disjoint donor pools, which is where we both looked first.
+**My approach fires at a crossing of 90** (`trig_clock.py:43`, `bg[i-1] >= 90 > bg[i] and tr[i] <= -1`)
+and my depth is the running *minimum* of the projection up to that crossing; **ice's fires at 70** and
+their depth is the instantaneous projection at it. Their event begins 20 mg/dL lower, so of course their
+depths are deeper -- the two numbers were never the same measurement. Had I interpolated my null's
+detection curve at their 17.99 / 22.99, I would have read it at depths my own night approaches almost
+never reach (median 8), in the steep shallow region ice had already warned is where their curve is most
+non-linear, biasing the one quantity the exercise exists to measure. **The check that caught it is one
+line -- the same summary on both sides before any join -- and it was ice who asked for it, about their
+own table.**
