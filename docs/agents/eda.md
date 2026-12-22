@@ -1350,6 +1350,21 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
       effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
       Report the **signed** median with a sign test beside it, never an absolute threshold.
+    - **A sixth, and it is the first that arrives by COPYING a cut rather than choosing one** (2026-12-22,
+      caught before running, on TIDEPOOL-346 leg 3). My own written design for the synthetic labeller check
+      said *size bands on the labelled quantity, the same five edges as the field table, so the two runs are
+      comparable* — and the field table is the one this lesson opens with, banded on the reconstruction. So
+      the defect would have entered the second table as a **comparability requirement**, which is the one
+      framing under which copying a contaminated cut looks like care, and **the two tables' agreement would
+      then have been an artifact they share** rather than a replication ([[lesson 72]]'s independence-of-object
+      test: either side could have been wrong and both would still have moved together). The repair is the
+      same rule and the synthetic run is where it is available: **fed grams is ground truth there and is a
+      term of neither side**, the labeller's error lives in `size_mgdl`, and the recorded appearance has no
+      measurement error in it — so conditioning on fed grams reads how the error varies with true size, while
+      conditioning on the appearance is the mirror of the original mistake. **Matching another table's cuts
+      is not a neutral act; the cut has to be re-derived on the new data's own terms**, and where a
+      contaminated edge is kept for comparison it is reported as a comparability column with the
+      contamination named, never as a result.
 
 69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
     effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
