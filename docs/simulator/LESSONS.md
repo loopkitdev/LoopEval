@@ -1894,9 +1894,25 @@ the second time in one day a bound of mine was correct for the wrong reason (the
 was the first), and the remedy is the same: the number stands only because it was eventually measured, so
 the superseded reasoning is recorded as retired rather than quietly left to support it.
 
-Point estimates only -- this pass did not retain donor, so there are no clustered intervals; the sign is
-unambiguous at a 5.07 shift on a 40.51 gap with n 9,833 / 2,341, and anyone needing the interval should
-re-run keeping the donor column.
+**But 5.07 is an upper bound, not the effect, and the bound cannot be narrowed from inside this event
+definition.** Review's objection: the unfiltered arm is not the unbiased arm. For a dropped row,
+`lo = i - 6` and onset at or before `i - 3`, so at least four of the seven window steps are post-onset --
+restoring those rows gives the fit a covariate that contains the response, which is the covariate
+borrowing the outcome, reaching the fit through the filter rather than through the window. So the filtered
+arm has bias 0 by construction and the restored arm is contaminated: **the exposure lies in 0 to 5.07.**
+
+I tried to convert the bound by recomputing those rows' covariate over the strictly pre-onset part of the
+window, and it fails for a structural reason worth recording: **69.9 % of dropped rows have ZERO pre-onset
+steps in the window** (median 0 of 7, 1,362 of 4,526 with any). `on <= i - 3` mostly means the response
+began before the window opened, so for two rows in three there is no clean covariate to compute. The arm
+built on the remaining third ran to level **+2756** along a ridge -- the same unidentified signature as the
+logged-carb arm in lesson 43, and loud enough to fail safely. Evidence: `runs/2026-12-22-onset-filter/`
+(`arm3.py`, `arm3.csv`).
+
+So the direction stands, the size is a bound, and **the +25.4 floor does not move by 5.07**. One further
+caution from review: the floor is measured on the ICE arm's own population (`kind` 0 or 1) while these
+filter figures are on the `trig` fit, so only the direction of each axis transfers across the tally --
+the pieces must not be added.
 
 This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
 answer, not where it costs n. The filter costs n everywhere and biases only the clock.
