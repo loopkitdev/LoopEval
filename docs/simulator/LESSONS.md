@@ -1870,6 +1870,34 @@ sounds mechanical and is not -- it ignores that the removed rows are all of one 
 each block's room to move, `1-s`. Run the two-line share arithmetic before asserting which way a filter
 pushes.
 
+**SETTLED by the refit, and the share gap and the level gap move in OPPOSITE directions.** Review tried to
+register a prediction for the refit and could not: two equally mechanical envelopes disagreed -- in
+probability space night's likelihood pull is 1.66x day's, so night's level rises more and the gap narrows;
+in level units the same residual divided by each block's local density gives day +9.9 against night +7.2,
+so the gap widens. The flip is that night's curve is steeper at its operating point. Run on 12,174
+in-window approaches, ML per block, reproducing review's filtered parameters to the decimal:
+
+| arm | day level | night level | day - night |
+|---|---|---|---|
+| filtered (what the probit saw) | 105.46 | 64.96 | **+40.51** |
+| unfiltered (dropped restored) | 117.47 | 71.88 | **+45.58** |
+
+**The filter NARROWS the fitted level gap by 5.07 while WIDENING the share gap by 0.0345.** Both are true
+of the same filter; they are different quantities, and review's level-units envelope was the right one
+(day +12.01 against night +6.92 measured, against their predicted +9.9 and +7.2 -- same sign, same
+ordering, larger magnitudes).
+
+So for the clock term, which *is* a level gap, this is a **narrowing** bias after all: three narrowing
+axes against ice's one inflating, and **+25.4 is conservative on three and generous on one**. Which is
+where I started -- by an argument that was wrong, reaching a conclusion that happens to be right. That is
+the second time in one day a bound of mine was correct for the wrong reason (the 7 % clock-artifact bound
+was the first), and the remedy is the same: the number stands only because it was eventually measured, so
+the superseded reasoning is recorded as retired rather than quietly left to support it.
+
+Point estimates only -- this pass did not retain donor, so there are no clustered intervals; the sign is
+unambiguous at a 5.07 shift on a 40.51 gap with n 9,833 / 2,341, and anyone needing the interval should
+re-run keeping the donor column.
+
 This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
 answer, not where it costs n. The filter costs n everywhere and biases only the clock.
 
