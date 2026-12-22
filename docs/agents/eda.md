@@ -1070,7 +1070,29 @@ glucose, not the story of how it was measured. Therefore:
         every correction Loop made ([[lesson 9]]); median `basal_frac` is 0.73 for temp against 0.25 for
         bolus. So I cannot exclude that the 0.877-against-1.202 split is **how the yardstick reads a
         strategy** rather than a fact about people's settings. Untested, and it belongs tested before
-        `isf_estimate.csv` is used per stratum.
+        `isf_estimate.csv` is used per stratum. **Consumers checked rather than assumed** (ice named them,
+        I confirmed the paths): `loopeval_analysis/patient_sim/templates.py:39,48` takes `isf_true = isf_est`
+        and **`basal_true = fb_uhr`** — the very fasting-rate column the worry is about — into additive's body
+        templates, `resid_tools/pool/build_template.py:292` calls `add_isf_yardstick`, and two views of my own
+        (`dist_views/openloop.py:65`, `state_space.py:71`) read `isf_est`. `ice_gen` does **not** read it;
+        ICE is defined at the lesson 49 scheduled fit. The role whose results it could gate is additive, not ice.
+      - **The control that DOES work, and the rule behind it** (ice's, after their uniform one failed):
+        **an injected perturbation tests an estimator only where the estimator is not equivariant to it.**
+        Inject a tilt rather than a factor — multiply each stored setting by `exp(g·z(axis))` on an axis with
+        no real relationship to the ratio (a permutation of z(TIR)), and ask whether the pooled median stays
+        put while the per-band statistic recovers the tilt. At g = 0.3 it does: **pooled median 1.054 with
+        Wilcoxon p = 0.52** while the Spearman against the injected axis goes **+0.116 (p 0.15) → +0.662
+        (p 2.8e-21)** and its quartile medians run 0.597 → 1.460. The recovered slope is +0.341 against the
+        injected 0.300. **So the pooled median's blindness to opposing structure is now demonstrated rather
+        than inferred** — this is what turns the centred median from readable to proven, and it is the
+        positive control AGENTS.md rule 3 asks for on a null.
+      - **But run as first specified the control breaks silently, which is this thread's own shape a third
+        time.** The linear form `1 + g·z` goes non-positive where z does: min z(TIR) is −3.42, so `1 + 0.3 z`
+        is ≤ 0 for one person of 158, their injected setting is negative, `log` of it is NaN — and **the
+        Wilcoxon printed `nan` while the quartile medians printed plausible numbers beside it**. Use
+        `exp(g·z)`, which cannot change sign and is the natural form for a statistic defined on a log ratio.
+        One honest residue: injecting on the permuted axis dilutes the real TIR correlation from +0.315 to
+        +0.245, which is expected attenuation from the added noise, not a failure of the control.
     - **And do not read [[lesson 53]]'s 0.50× as "schedules overstate sensitivity by two-fold".** The
       regression-identified ISF is 0.50× the schedule *and is a lower bound*, biased toward zero by an
       unbounded amount, so it excludes only a body less than half as sensitive as the setting and permits
