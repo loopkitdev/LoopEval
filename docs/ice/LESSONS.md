@@ -7262,6 +7262,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     interval contains zero with each cell underpowered -- **the data cannot resolve a stratum
     difference**, which is the honest form and is neither of the other two.
 
+    **Which cell count to spend the read-out on, decided before the data arrives (eda).** A floor of rho
+    0.58 is larger than almost any real association measured in this project -- the strongest per-person
+    one either of us has is 0.315 -- so the **eight-cell cross is not an underpowered test of the
+    hypothesis, it is no test of it**, and that row's honest sentence is "cannot resolve", never "flat".
+    Four cells at 0.40 is marginal in the same way. **Only the two-cell split at 0.28 can carry a
+    within-stratum claim**, and it is also where "the gradients differ" is a single contrast with the
+    whole n behind it. So the order is: fit the interaction on the two-cell split first, and print the
+    four- and eight-cell tables as description with their floors beside them, never as nulls.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.
