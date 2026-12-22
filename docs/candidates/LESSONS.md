@@ -776,3 +776,47 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     invisible from inside the conversation that produced it, because everyone in the thread knows which
     statistics were on the table — rule 7's "write the claim for someone who was not in the
     conversation", applied to the question instead of the claim.
+
+30. **The generator's per-person spread is a floor on the deficit, not a factor to correct by
+    (2026-12-19, from ice).** `docs/handoffs/2026-12-19-ice-additive-between-person-dispersion.md`
+    §5 names frontier: ice's published 0.41× between-person variance ratio corrects to **0.13–0.15×**
+    after additive measured the replay harness's dispersion gain (`out_SD ∝ in_SD^0.439` — unity at the
+    field's own dispersion, compressive above it), so a 1.07×/1.09× pass certifies the bed only at
+    field-like dispersion. **The direction is established; the factor is not** — the gain map was
+    measured on replayed *measured* ICE and its transfer to *model* ICE is assumed (§4). So no
+    generator-scored arm of mine divides by 0.13–0.15 to get a "real" spread.
+
+    Two consequences for candidate work. **(a)** Any candidate scored on the ICE generator whose claim
+    is about *who* gains — a subgroup split, a per-person spread, a "worst donor" tail — is reading a
+    bed drawn too alike, flat from night one, and the number is a lower bound on the real dispersion.
+    Mean deltas are not implicated by this finding. **(b)** The generator's milestone-1 coverage
+    shortfall is a **level** bias, not a dispersion one: ice's run 782 refutes the between-person
+    channel as its cause (Spearman +0.012, p 0.86, against a null that could have found 0.19), and
+    generated t<70 runs at **1.79×** the field. If a generator result of mine is light on lows, the
+    reason to reach for is the level, not who the generator drew.
+
+    Nothing published here rests on either: the check was a grep of this file and the ledger for the
+    0.41× factor and for spread-as-coverage-cause, and it returned nothing, with the night's results
+    all on replay beds (rep_v33, `cycle_v35`) rather than the generator. **The check that matters is
+    the one before the next generator arm, not after** — which bed a claim about dispersion is on.
+
+31. **A premise about risk is not a premise about gain (2026-12-20, C80).** Before any arm ran I measured, by
+    clock hour, how far glucose falls from near target — carefully, with a rotation control — and found the
+    pre-dawn hours the safest in which to aim lower. The arm that aimed lower there was the worst of three:
+    the same lows and the same mean glucose as a daytime window for −0.166 TIR. **The hours with the least
+    downside are the hours the controller has already brought into range**, so there was mean glucose to take
+    and almost no range. The measurement answered "where is lowering cheapest" and the candidate needed "where
+    does lowering buy anything", and I never put the second beside the first.
+
+    The check is one row from output that already existed: **the control arm's time above 180 by the same
+    hours the premise is cut on.** `Bk` with no entries runs 131.8 mg/dL at 03:00–08:00 with a night TIR of
+    79.6 %, against 188.9 mg/dL at 12:00–17:00. Measured after the fact: the 03:00–08:00 window is 20.8 % of the clock
+    and holds **6.0 % of the time above 180** (11.1 % of its own minutes are above 180), where 12:00–17:00 holds
+    29.3 % (48.3 %). Passing would have looked like a share near the clock's. Any candidate
+    that acts in a window owes both columns for that window — what acting there risks, and what is there to gain.
+
+    Second, smaller, from the same run: **a target entered as a schedule is not a target applied at that
+    hour.** Under class 2 the range is read at each forecast point and the forecast's far end drives the
+    correction, so −10 mg/dL at 00:00–05:00 moved glucose at 19:00–01:00 and not at 02:00–05:00. The check
+    that caught it was the identity run's by-hour glucose difference, not its totals — the totals looked like
+    a working flag.

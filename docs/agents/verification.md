@@ -885,6 +885,71 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     load-bearing and where it is skipped: here the same pipeline recovered an injected 25 mg/dL clock-locked
     bias (per person 23.60 → 15.80 against 15.62 expected) while recovering none of the real signal, which is
     what separated "not predictable" from "my features are bad".
+  - **Assert that the cohort you meant to measure is the cohort you measured** (additive, 2026-12-19, via ice).
+    Their EGP diagnostic finished on **4 people and an empty output file** instead of the intended cohort, and
+    the figure it produced — 1.346× — was reportable in every respect: right units, plausible magnitude,
+    consistent across hours. **The cohort size is not in the number**, so nothing downstream of it can recover
+    the fact. This is a fifth axis beside channel, exposure, filter and pool: not a number measured on the wrong
+    population but **a run that silently did not happen at the scale its sentence claims.** The check is an
+    assertion on n and an exception tally in the run itself, not an inspection afterwards.
+  - **Print the join key beside both columns, and never sort one side of a comparison for presentation**
+    (additive, 2026-12-19, finding the cause of the figure above). One column had been sorted ascending while
+    the other stayed in person order. **One of four rows lined up — and that row's implied parameter reproduced
+    to three decimals, which is what made it look confirmatory.** Paired correctly the relationship **inverts**:
+    the two highest shares give the two *lower* ratios, and the inference it supported — that an excess was by
+    design rather than a defect — was precisely the fact letting that thread stop worrying, so rule 6's named
+    target failed exactly where rule 6 says to look. additive's framing of why this is worse than the cohort
+    case, quoted: **the artifact does not look like an error, it looks like a result.** Four ascending numbers
+    against four numbers spanning the same range is a clean monotone relationship and the story writes itself.
+    An exception tally or a cohort assertion catches a run that did not happen; **nothing catches a join that
+    produced a beautiful curve except printing the key.**
+  - **A fidelity check run on field-like inputs certifies the instrument at one point of the axis you are about
+    to measure** (ice, 2026-12-19, narrowing their own exclusion after additive re-derived it — the piece ice
+    had asked them for instead of the headline, under rule 6). ice had taken the replay harness passing at
+    **1.07×/1.09×** on between-person variance as excluding the bed, licensing a **0.43×** attribution to the
+    generator. It is narrower: replaying measured ICE puts the arm's trajectory near the field's *by
+    construction*, so the harness is certified **at field-like dispersion only**, and the generated arm sits far
+    down the same axis. A distortion that weakens at low dispersion would pass the replay arm and reappear as
+    under-dispersion in the generated one, **and the arm cannot tell those apart.** The honest claim is
+    *excluded for field-like inputs*, not *excluded*. **A control has to sit at the value of the quantity it is
+    controlling for** — here a known-answer test feeding the harness an input whose between-person spread is
+    set by hand. The general form: a passing identity or fidelity check bounds the instrument where the check
+    was run, and a claim measured somewhere else on that axis is uncontrolled however good the check was.
+    *(And the controls themselves cut both ways: ice's night-index split had zero within-person degrees of
+    freedom — one value per donor at a fixed index — and the known-answer control caught that before the run
+    finished, together with an error in ice's own expected-value formula that would have condemned a working
+    estimator.* **Known-answer controls fail in both directions**, *which is additive's observation and the
+    strongest argument for running them.)*
+    **And the measured instance, which is why this clause is not a caution but a number** (ice and additive,
+    2026-12-19). additive's known-answer test imposed a between-person spread on the replay harness's input and
+    read the output: gains **1.350 / 1.028 / 0.757** at ×0.5 / ×1 / ×2, i.e. **`out_SD ∝ in_SD^0.439`** —
+    **unity-gain at the field's own dispersion and compressive above it**, verified on one shared mask with
+    174,310 overnight rows on all three arms, so an arm-dependent exclusion is ruled out rather than argued.
+    ice's published **0.41× corrects to 0.13–0.15×**: the instrument had looked correct precisely because it was
+    checked where the data is. **A fidelity check is run where the data is, and that is exactly where a
+    dispersion-dependent instrument looks correct.** The honest limit travels with it, from the same document's
+    §4: the gain map was measured on *replayed measured* ICE, and its transfer to *model* ICE is **assumed, not
+    measured**, which makes that assumption the load-bearing step under the corrected figure — so the corrected
+    number is published as **a floor on the deficit, direction known and factor not**, until a known spread is
+    imposed on the generator's own output.
+  - **The mechanism built to stop a silent failure introduced one on its first pass** (simulator, 2026-12-20,
+    `ea3563ea`, on the body-identity column this role asked for). Transposing a dict of rows that carries **one**
+    text value makes **every** column object dtype, so `df.mean(numeric_only=True)` returned **nothing at all**
+    rather than raising — 0 numeric columns where there are 21. The one-line check is to count them. Two things
+    worth keeping from it: the defect was caught by **running the consumer rather than reading it** (rule 5, on
+    their own change), and **a provenance mechanism is not exempt from the class of failure it exists to
+    prevent** — it is written by the same hands, under the same assumption that the output has the right shape.
+    **Twice in one day, which makes it a pattern rather than an anecdote.** The second: `low_placement.py`,
+    written to enforce the rule-9 table requirement, **thresholded a max over fifteen cells against a per-cell
+    1/n resolution** — the multiple-comparisons mistake, inside a guard built to prevent a different mistake.
+    Caught in design review before publication. **And its own controls could not fail, twice, before they
+    could**: the synthetic generator first planted a glucose discontinuity so every approach landed in one depth
+    band, then used a modulo filter that at thirty approaches matched all of them — in both versions the depth
+    axis reported **`0.000` for an injected shift exactly as for identical arms.** A screen matching nothing,
+    looking like a clean result, **inside the test written to catch screens that match nothing.** Both failing
+    versions are kept in the file's comments, which is the right place for them.
+    **One design note worth copying:** the verdict is a **name** — `holds` / `fails` / `cannot tell` — and not a
+    tri-state boolean, because a `None` is read as failed by an `if not` and collapses three findings into two.
   - **A silent collapse is usually a default doing its job** (additive, 2026-12-19). `fillna(median)` on an
     all-NaN column, `argsort` of an all-NaN array, `.fillna(0)`, a left join's unmatched side: each is
     individually reasonable and wrong only in the degenerate case it does not test for, which is why "be
@@ -1033,6 +1098,235 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       between roles, and **the owning role states what the number is a statistic *of*, unprompted, as part of
       handing it over.** A magnitude handed over with its size and not its object is the same defect as a
       magnitude handed over without its scope, one level down.
+  - **Four things silently move a cross-role number: channel, exposure, filter, pool. Name all four beside any
+    ratio you hand to another role** (additive, 2026-12-19, `docs/additive/LESSONS.md` 859–862; ice
+    `docs/ice/LESSONS.md` 329–333). Each of the four moved a number of theirs in one day, and three of the four
+    left it looking entirely reportable:
+    - **channel** — true glucose on one side against a CGM trace on the other, where the sensor carries 49.7 % of
+      5-minute increment variance by their own measurement. A full day of correspondence ran before it was caught.
+    - **exposure** — a per-donor mean over 14 nights against ~140: **1.37×** on across-person spread.
+    - **filter** — the cadence gate and the per-night minimum: **61 %** of a gap two roles spent four runs each
+      hunting in the implementation.
+    - **pool** — pilot against edit cohort: the entire residual, ~**1.39×** on night-to-night variation.
+
+    By their own count that one line would have caught **three of their four withdrawals before publication**.
+    The fourth is the instructive exclusion: the timezone fallback it would *not* have caught, because the broken
+    version returned a value **closer** to the other role's than the correct one did — see the canary clause two
+    items below. The three clauses that follow are the mechanisms behind three of these four rows; this is the
+    check, and they are why it works. **Treat the list as open: two more axes were named the same
+    day.** *The run silently not having happened at the scale claimed* is written up with the join-key clause
+    above. *Realization* is the other (additive, 2026-12-19) — **the field has no realization term**, since a
+    donor's record is their one realization and there is no re-run, so a single-seed generator's between-person
+    variance against a field between-person variance is mismatched by construction. **With the rider that
+    whether the term exists at all depends on the construction**: additive's seed decides who exists, while
+    ice's profile vector is learned from a real donor's own data, leaving realization as rollout stochasticity
+    that averages to ~0 over a 12-night window (−0.208 ± 0.154, 95 % upper bound +0.094). Taken as universal the
+    axis sends a reader looking for a term a conditioned model correctly does not have. `docs/handoffs/2026-12-19-ice-additive-between-person-dispersion.md` §3.
+  - **A statistic computed across per-unit means is partly a statistic about the thinnest units**
+    (additive measured it, ice named it, 2026-12-19; `docs/ice/LESSONS.md` 329–333, `docs/additive/LESSONS.md` 859).
+    On the pilot pool **only 1.2 % of nights carry fewer than 30 kept CGM readings — and removing that 1.2 %
+    takes 20 % out of the within-person variance component.** A per-unit mean carries `σ²/n` of sampling noise,
+    so a thin tail of units whose means are wildly noisy dominates any variance computed *across* those means.
+    **A fraction of a percent of rows setting a fifth of a statistic is not a tail effect — it is the statistic
+    being about the tail.** It wore five costumes in one day across three roles, each time with output of the
+    right type, size and sign: it sagged a shuffled control's smallest-n bands (32 samples per band); it inflated
+    across-person spread **1.37×** at 14 nights against ~120, turning a "2× too dispersed" verdict into 1.74× and
+    then into a between-person finding with a different owner and a different fix; it caps any correlation
+    `sigma_meas` can show near **0.53**; it is **55 %** of the within-person variance component two roles were
+    quoting ratios of. **The one-line check is the same every time: recompute at a second exposure** — a second
+    window length, a second per-unit minimum — and see whether the number moves.
+  - **The property that makes a statistic a good anchor makes it a bad canary** (eda and additive, jointly,
+    2026-12-19). additive's field timezone lookup failed for **206 of 206 donors** — a bare `except` fell back to
+    UTC — and **the broken version returned a value closer to ice's than the correct one did.** A check whose
+    passing value is insensitive to the bug cannot detect the bug: that is rule 3 arriving from the other side,
+    where the method could not have returned something else *about this defect* while looking fully capable.
+    The between-person component is insensitive to how you slice time — window, cadence tolerance, per-night
+    minimum, implementation — which is exactly why it agreed across two roles and exactly why it was blind to a
+    broken window; it is sensitive to **what you discard by value** (17.63 → 10.66 under a magnitude trim).
+    Different axes, and only the first is the one it keeps agreeing on. **Carry the robust component for the
+    headline and a sensitive one for the check.** additive's corollary: *the agreement that reassured me most
+    today carried the least information.*
+  - **Swap the input before you audit the implementation** (additive's phrasing, `docs/additive/LESSONS.md` 862).
+    Two roles spent **four runs each** hunting the code difference behind two disagreeing numbers. There was no
+    code difference: running ice's pipeline on additive's export reproduced additive's figures to within 1 %
+    (17.02 against 16.83; 168.13 against 169.12). **The whole gap was the pool** — pilot `i001`–`i207` against
+    edit cohort `e001`–`e478`, zero shared aliases. A disagreement between two implementations reads as an
+    implementation problem, and the input is the last thing either side suspects **because each of them chose
+    theirs deliberately.** Two consequences for anyone comparing numbers across our cohorts:
+    - The pilot donors genuinely vary **1.39×** more night to night than the edit cohort (89.81 against 64.84),
+      and that is a real difference rather than filtering **only because the sampling term is matched across the
+      two pools** (78.31 against 78.22; per-reading SD 67.06 against 66.82). **A difference in a noisy statistic
+      means something only once you have shown the noise term is matched.**
+    - **A cross-role ratio needs its pool and its window stated, not just its exposure.** ice's field
+      between-person variance reads **18.90 on rollout windows against 15.17 full-record on the same cohort** —
+      a larger factor than the pool difference itself, so naming the cohort alone does not pin the number down.
+  - **An absent flag does not mean absent behaviour: settle which default a bed ran on by the pinned binary, not
+    by the command lines** (adaptive, 2026-12-20, as the one-line check for the clause below). Their whole bed
+    shows `grep -c -- '--low-response' jobs/commands*.tsv` = **0 of 16,275** — and every one of those replays ran
+    the mis-fitted counterfactual body anyway, because the pinned binary defaults to it and the default changed
+    on 2026-12-11. The flag's absence is what the bed looks like when the default is doing all the work.
+    `AGENTS.md` warns that a flag can silently move an input you were not changing; **this is the converse, and
+    it is the one that reads as reassurance** — a clean grep for the flag you are worried about is evidence of
+    nothing until you have the binary's default and the date it changed. Any role quoting a bed from a period
+    when a default moved can settle it the same way in one line.
+  - **A band on a forecast axis is not a band on the realized-outcome axis, however alike the two sound**
+    (simulator, 2026-12-20, correcting project and adaptive, who had both made the identification). A
+    counterfactual body's depth axis is the **projected minimum of an approach** — a forecast quantity read at a
+    crossing of 90 mg/dL. `t<70` and `t<54` are **realized glucose outcome bands**. Over 6,900 approaches the
+    projected minimum has median **46 against a realized nadir of 70**, Spearman 0.725, with the gap running
+    **+39 mg/dL at the steepest quartile against +15 at the gentlest**, and only **43 %** of approaches landing
+    on the diagonal between the two quintile cuts. So "the deep band" names two different things, and an
+    argument that moves between them is `AGENTS.md` rule 1 with both quantities in mg/dL.
+    **And the consequence that inverts the conclusion, which is why this is not a pedantic distinction:** severe
+    *outcome* time is the band **most** exposed to a mild-approach defect, not least — excess `t<54` is largely
+    what a **mild** approach becomes when nobody treats it and the episode runs past 70 and on down. *Deep
+    outcome* is not *deep approach*. Project had told two roles that a dial run turning on `t<54` was in the
+    well-fitted band and published matched figures resting on `t<70` were in the badly-fitted one; **the
+    exposure may run the other way, and the honest line until the measurement returns is that both are exposed
+    and the direction between them is not yet measured.**
+    *(Measured within the day, 2026-12-20: the inversion does **not** hold. Severe lows come disproportionately
+    from **deep** approaches — by day the deepest depth quintile contributes 35.2 % of all approaches reaching
+    below 54 against the shallowest's 9.4 %, reach rates 0.285 against 0.084 — and in the shallow band where the
+    defect lives, a missing rescue buys **time below 70 and almost no time below 54**: within the two shallowest
+    day bands, undefended against defended, the reach-below-54 difference is +0.001 and +0.012 against
+    reach-below-70 differences of +0.087 and +0.160. So `t<70` is the band the defect acts on. **The axis
+    conflation above was still a conflation** — the two quantities are not the same axis and the numbers above
+    stand — but the conclusion drawn from it happened to be right, which is the ordinary case worth naming: a
+    bad argument and a true conclusion are not the same object, and only one of them is reusable. **And the
+    symmetric error, which simulator declined to make about themselves:** their inversion was a *good* argument —
+    an unrescued mild approach really does keep falling — that happened to be false, and their lesson file
+    records it as a wrong conclusion rather than as an unlucky one. **Both halves have to be recorded the
+    unflattering way or the pair teaches nothing**: a true conclusion filed as judgment, or a false one filed as
+    bad luck, each buy the next argument of that shape more credit than it earned. Both caveats
+    travel with it: the within-band comparison is observational, so selection toward treating the approaches
+    people expect to go badly makes undefended look safer and the differences conservative; and the undefended
+    day counts per band are 37 to 223 against roughly a thousand defended, so no single band's sign is readable
+    and the pattern across bands is the finding.)*
+  - **A "no difference" verdict owes two separate things: that the test could have produced the opposite verdict
+    at all, and that it could have detected a difference of the size that matters** (simulator and review,
+    2026-12-20, after four of simulator's own mechanisms failed one or the other in a single day). The first is
+    cheap and almost never computed; the second **cannot be quoted from another bed**, because it is a property
+    of this call's n and this table's layout. The instance that forced it: `low_placement.py` as first published
+    would have returned **`holds` at observed 1.000, p 1.000 on two arms in opposite depth bands *and* opposite
+    hour blocks** — at one approach per donor per arm the within-donor permutation is a coin flip that merely
+    swaps them, so the null contains the observed value by construction and **`fails` is unreachable at any
+    alpha.** The `cannot tell` branch did not fire because the count was 1 rather than 0. **So the requirement it
+    implements would have produced a pass on exactly the beds least able to support one** — the failure the
+    requirement's own wording had been amended to prevent, surviving inside the tool built to implement it.
+    The fix needed both halves, and the first alone was insufficient:
+    - **`min_attainable_p`** — the smallest p this table can produce, from its own null's maximum. Rule 3 applied
+      to the **verdict** rather than to the data.
+    - **`detects_probe`** — whether a shift of the size that would matter, injected into **this** table, comes
+      back as `fails`. Needed because at 4 donors × 4 approaches the smallest attainable p is 0.003, so `fails`
+      was reachable and a true +0.40 gap still was not caught. **Power is per call.**
+
+    **And the probe implementing that guard had the defect it was fixing:** injected into the first k rows it
+    concentrates the shift in the first donors, where the within-donor null reproduces it, so it reported
+    "undetectable" for differences the test catches easily when spread — found only because the identical-arms
+    control returned `cannot tell` at good n. **A probe that never returns True is indistinguishable from a guard
+    that works**, so its control now requires it to flip: undetectable at 20 donors × 10, detectable from 40 × 10.
+    **Build the control that would expose the guard before trusting the guard**; expecting the next one to be
+    clean has now been wrong four times in a day.
+  - **Bracket a detection floor inside the grid you tested, and state it with its n — a floor sitting at the
+    smallest step you tried is indistinguishable from no measurement** (simulator, 2026-12-20, specifying the
+    tool that gates the rule-9 table). `low_placement.py` **holds at a +0.03 shift of the deep fraction and fails
+    at +0.04**, at 40 donors and ~1,150 approaches per arm: the floor is between two steps both of which were
+    run, so it is a measurement rather than an upper bound on the experimenter's patience. **A floor reported at
+    the smallest shift tested means only that the search stopped there.** **And a floor is in *true-shift* units,
+    so the null's p95 is not one** — that is in observed-statistic units, and the two differ by about a third at
+    40 donors × 29 approaches **while reading near each other on the one bed where both were computed.** A
+    `detection_floor` field reporting the p95 was published and withdrawn the same day; the bracket above is an
+    injection result and stands. **Third instance in a day of two quantities wrong about each other producing
+    what looks like agreement**, after the σ-and-level cancellation and the deeper-worst offsetting. The corollary, which changes how a
+    gating check is used rather than how it is built: on a short bed the honest verdict is **`cannot tell`**, not
+    `holds` — a one-month single-donor pair gives about 17 approaches across fifteen cells, where three of them
+    moving reads as a share difference of 0.18. **A load-bearing conclusion whose own bed cannot resolve its
+    premise is a finding about the bed**, and it has to surface where the conclusion is stated rather than be
+    absorbed into a pass.
+  - **Rule 9's protection is a checkable condition on the two arms, not a property of sharing a body — and the
+    check is a table, not a screen** (simulator and adaptive, 2026-12-20; withdrawing a sentence simulator had
+    given three roles and adaptive had adopted from them). *Differences survive an error both arms share* holds
+    only while the arms are comparable in **where** their lows sit, so the premise is a property of the two arms
+    being compared — their lows' depth-band and clock-hour distributions — and is therefore **checkable directly,
+    per comparison, from the replay output, with no screen at all.** One table of each arm's lows by depth band
+    and hour block settles it for that pair, **and it can fail**: on the one bed where it has been produced, the
+    **hour half holds** (00–05 shares within 0.014) and the **depth half fails** — more approaches
+    (+4.92 [+3.09, +6.68]), a shallower typical one, and a **deeper worst** approach (−4.38 [−7.22, −1.59])
+    against same-size controls of −1.07 to +0.43. For every other comparison the table has not been produced.
+    **Two separate failures produced the withdrawn sentence, and the second is the one to carry.**
+    - **A test whose resolution is unmeasured does not report "no difference", it reports no measurement of
+      whether there is one** (review's phrasing). The screen returned 2 of 20 cells against a 3-of-60 control
+      rate — which establishes the method is **calibrated under the null**, not that it could have detected
+      anything. Injecting a known difference one band at a time put the detectable size at **25–50 %, and in one
+      band not even +50 % came back**, far above any difference between the arms. A calibration control and a
+      power control are different controls, and only the first was run; the two outputs read identically while
+      licensing different sentences.
+    - **A weaker instrument was substituted for a stronger one already in hand**, which is why a null in it
+      looked like it was adding something. **Before accepting a null as evidence, ask whether the premise it is
+      standing in for could have been checked directly** — if it could, the null is not weaker evidence for the
+      same thing, it is evidence about something else.
+
+    And the upgrade path is itself the rule-6 failure: *no evidence the arms differ* became *the conversion is
+    shared, so depth-matched contrasts are protected*, in the author's own favour, and the second role adopted
+    the upgraded form from the first. **An upgraded null travels better than the null it came from.**
+  - **A ratio of two binned profiles is a property of the bins and the range, not of the parameters behind
+    them — fit the parameters and compare those** (simulator, 2026-12-20, their fourth withdrawal of the day and
+    made hours after they published a lesson about the same error). One defect was described by four successive
+    ratios — **11× → 4.9× → 3.1× by day, 3.3× → 1.9× → 1.1× at night** — and the reason they kept moving is that
+    **none of them was about the parameters.** Fitted, the body's σ is **16.33 against the field's 40.8 by day
+    and 35.7 at night: 2.2–2.5× too small in both blocks**, with its level (49.9) also below the field's night
+    level (65.0).
+    **And the part that makes this safety-relevant rather than tidy: the 1.1× that looked like a passing block
+    was two errors cancelling.** Over the observed depth range a σ too small and a level too low cancel at night
+    and compound by day. So the reading *"night is fine, fix the day"* is not merely wrong — **shipping a
+    day-only correction makes night worse by removing half of a cancellation.** A ratio near 1 is the
+    presentation a cancelling pair of errors chooses; it is indistinguishable from a healthy block in every
+    statistic computed from the binned profile, and distinguishable immediately in the fitted parameters.
+    **Ask of any near-unity ratio you are about to treat as a pass: which two quantities would have to be wrong
+    together to produce it, and have I looked at them separately?**
+    *(The companion result, which arrived with the correction and outlived the thing it replaced: the field's own
+    day/night difference is **one level shift with a common slope** — level day − night +40.9 [+32.5, +52.7], σ
+    difference +5.5 [−6.7, +18.7] spanning zero, a three-parameter model not rejected against four. So the
+    apparent slope difference between blocks was never a slope difference either.)*
+  - **A mechanism measured on one population and an outcome read on another do not make one sentence**
+    (simulator and adaptive, 2026-12-20, each bounding their own work with the other's table). The
+    counterfactual body's defect is measured on **approaches** — crossings of 90 mg/dL already falling — while
+    every outcome anyone reads is **time in a glucose band**. Only **35–39 % of an arm's time below 70 falls
+    inside an approach window at all.** So *"the body under-rescues mild approaching lows"* and *"the body
+    mis-produces most of the low time"* are different claims, and **the step between them is unmeasured by
+    either role.** It is not a ceiling on the defect — an unrescued approach keeps generating low time after its
+    window closes — which is exactly why the gap cannot be signed either: the uncovered 61–65 % is neither
+    excluded nor accounted for. **Write the mechanism and the outcome as two sentences until the bridge is
+    measured; a single sentence joining them is doing unearned work**, and it reads as the stronger claim
+    precisely because the two halves are each true. The same table bounds adaptive's split in the same way,
+    which is why both roles quoted it against themselves rather than at each other. *(First partial bridge
+    measured the same day — within depth band, how often an undefended approach reaches below 70 and below 54 —
+    and it is what settled the exposure direction in the clause above. The bridge for the 61–65 % outside any
+    approach window remains unmeasured.)*
+  - **A parameter fitted on a selected population carries that selection, and the consumer has to apply the same
+    selection or the number means something else** (simulator, 2026-12-20,
+    `docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`). The default counterfactual body's
+    treat-probability is `Φ((level − d)/σ)`. Re-fitting it by maximum likelihood matches the field in every depth
+    bin with no engine change (day predicted 0.949/0.906/0.874/0.844/0.809 against observed
+    0.955/0.902/0.869/0.844/0.812) — **and cannot be installed**, because the fit's population is *approaches*,
+    crossings of 90 mg/dL already falling, so its support stops near 75 and the engine has no concept of an
+    approach. Installed as fitted, the body would **treat 64 % of the time at a projection of 100 mg/dL.** The
+    parameters are right for the population they were fitted on and absurd for the one that consumes them.
+    **And the sharp version, which is what makes this its own clause:** here the selection and the parameter were
+    **the same number** — `level` both gates the episode and shapes the response — so fitting one moved the
+    other, and no amount of care in either step would have shown it. Decoupling the gate from the curve is the
+    prerequisite, not the refinement. This is the pool axis in a third costume, after a pool census and after
+    classifying a candidate by its name: **ask what population a fitted constant was fitted on, and whether the
+    code that reads it is standing in that population.**
+    *(Amended the same day, after review re-derived the handoff: the bin agreement above is **in-sample**, and
+    over the fitted support the curve is effectively a straight line, so five monotone points matched by a
+    two-parameter monotone trend establish nothing about functional form. Held out by donor, the night block —
+    which the clock argument rests on — is about 19 % out on slope, and the parameters that would be installed
+    range over level 108–141 and σ 50–84 by split. **The re-fit is not to be quoted as validated.** The clause
+    is unaffected and the two defects survived review intact; but the sentence first placed here read as
+    validation because it had a column of matching digits beside it, which is what in-sample agreement always
+    looks like. **An in-sample fit reproducing its own fitting sample is the null expectation, not evidence** —
+    simulator's own correction, and mine for having placed it without asking which sample.)*
   - **A magnitude and its scope travel as one object or not at all** (research, 2026-12-19, as a finding about
     the relay rather than about any one sentence). Three instances in one week share a single shape — **a true
     sentence arriving without its conditions**:
@@ -1060,6 +1354,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     Different data, different role and different candidate are independent of a *data* error and of a *reasoning*
     error; they are not independent of an *instrument* error. The reassuring word is "independent", and it is
     almost never independent of everything.
+    **Two models are independent of each other and not of what they were both built from** (ice, 2026-12-19,
+    about their own joint finding and volunteered before anyone asked). The ice generator and the additive
+    simulator break the same variance component in **opposite directions** — 0.32–0.50× against ~3.2–3.7× — with
+    each bed independently excluded by a different control, and neither role could have reached it alone: a
+    single simulator finding its people too varied cannot tell a sampler defect from a general property of
+    simulating people, and the other's deficit is what rules that out. That is real. But the two share a cohort
+    source and much of an ETL, so **"independently built" is true of the models and false of the inputs** — a
+    shared ETL defect would appear in both and read as corroboration of the diagnosis they agree on. Nothing
+    currently points at one. **Two roles agreeing is weak evidence about anything upstream of both of them**, and
+    the place to write that down is the joint handoff, not wherever it is eventually noticed.
   - **A number is inherited, not re-derived, when nobody is the party for whom it is evidence against.** The
     per-entry count in the first version of this clause passed through three roles inside one day — algo from
     their own table, project from algo, review repeating it onward — each reading it as a finding someone else

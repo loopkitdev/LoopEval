@@ -11701,6 +11701,11 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      it is confounded above 240 by ICE persistence. Do not use eda's high-side level to set anything until settled,
      and do not treat this as resolved in A1's favour: the sign of the discrepancy is the wrong way round.
 
+   - **RE-MARKED 2026-12-19 (L 856)**: the field low-side gain this was compared against is estimated largely INSIDE
+     labelled meal windows — ice's kept share at band 70 is 0.366, so 63% of those rows sit in a meal window. Their
+     slope barely moves on exclusion, but that is robustness to exclusion, not absence of the confound. Read the
+     "our constant gain and threshold are in the right place" conclusion with that attached.
+
 847. **L 846's force table is a GAIN table, and it omits the largest upward flux there is: at the low end glucose
    rises because EGP continues while insulin action decays, not because a glucose-keyed force switches on.** Found
    2026-12-19 when ice reported band-wise insulin action from their own panel as FLAT across the low bands
@@ -11933,12 +11938,24 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
      **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
      too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
-   - **And it is OUR component, not a thing simulated people do.** ice's own arms, same nights: the arm on its own
-     background matches the field on both (0.94x / 0.94x), the arm fed the field's real background nearly DOUBLES
-     between-person variance (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use,
-     concealed by an unremarkable total spread of 1.28x. They also withdrew "0.77 and 1.30 bracket the field": the
-     0.77 was an IQR on a skewed quantity, not a variance ratio. **An IQR ratio and a variance ratio are not the same
-     statistic — do not headline one as dispersion.**
+     **[SUPERSEDED by L 860: the figure is ~3.3x. This 4.3x put the twins' TRUE glucose against the field's CGM; the
+     CGM-to-CGM ratio is 3.20–3.43x. The within-person line is withdrawn outright — see L 859, 861.]**
+   - ice's own arms, same nights: the arm fed the field's real background nearly DOUBLES between-person variance
+     (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use, concealed by an unremarkable
+     total spread of 1.28x, and sharpened by that checkpoint running with glucose effectiveness OFF, so nothing in it
+     damps a person-specific mismatch between a real background and a simulated body's insulin response. They also
+     withdrew "0.77 and 1.30 bracket the field": the 0.77 was an IQR on a skewed quantity, not a variance ratio.
+     **An IQR ratio and a variance ratio are not the same statistic — do not headline one as dispersion.**
+   - **"And it is OUR component, not a thing simulated people do" was published here and is WITHDRAWN** (ice checked
+     their own arms against the job script rather than their labels, 2026-12-19). It rested on their second arm
+     matching the field at 0.94x/0.94x, but that arm is an **open-loop replay** of model-drawn background in the
+     first arm's states — no arm in their 2x2 has the generator answering the controller. **So no closed-loop
+     generator but ours is in that comparison, and 4.3x against 0.94x is not a contrast of two simulators.**
+   - **What is unaffected is the finding itself**, because it is measured against the FIELD, not against another
+     simulator: our between-person variance is 4.3x the field's by ice's direct ANOVA. The claim that fell is only the
+     gloss that other simulated people do not have the problem — which was never needed for the conclusion and which
+     I reached for because it made ours sound like a locatable defect rather than a shared one. **Check whether a
+     comparison you are using to make your own result specific is even between comparable objects.**
    - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
      variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
      at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
@@ -12052,3 +12069,433 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
      refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
      like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.
+
+856. **The high-side restoring gain is NOT IDENTIFIABLE from banded observational field data, and that is now a
+   measured negative rather than an untried direction.** ice's 773 (156 donors, 12,480 rows, 2 windows x meal-excluded
+   on/off x prior-hour-ICE partialled on/off), above-240 slope across eight defensible specifications: **−0.165 to
+   +0.130 — the range spans zero.** A positive slope above 240 is an *anti*-restoring force, which no body does, so
+   those specifications report that the estimator has nothing to estimate there.
+
+   - **What makes it a result and not a failed run is the control on the same rows**: the 70–110 slope over the same
+     eight specifications is −0.428 to −0.828, **all one sign**, with the 1.9x spread driven almost entirely by window
+     (consistent with their 1.46x) and meal exclusion moving it only 0.02–0.10. Same rows, same bands, same estimator
+     — identifies the low side robustly and fails on the high side. **This is verification rule 3 supplied properly:
+     a null needs proof the method could have returned something else, and the low-side arm is that proof.**
+   - **It confirms our meal hypothesis about the high end while refusing to give a number.** Excluding meal windows
+     moves the above-240 slope by **+0.165** all-hours and +0.072 overnight, against ~0.02 at the low end — meals are
+     the high-side confound by an order of magnitude. But removing them moves the estimate **across zero** rather than
+     revealing a gain underneath. Above 240 the field is dominated by meals and corrections.
+   - **Consequence for A1**: the high-side flag (L 850, recorded as unmeasured-not-vindicated) is now **unmeasurable by
+     this route**, which is a stronger statement and closes the direction. ice withdrew the implication that the field
+     could pin the value — right about the mechanism (their curve contains the controller), wrong that the data could
+     then price it. **A high-side gain needs a bed where the disturbance is KNOWN**, not banded field data: the
+     natural-experiment arms, or our own plant where the truth is logged. Do not spend another pass on this axis.
+   - **And the caveat ice volunteered about their own low side matters more than the negative**: the kept share at band
+     70 is **0.366** all-hours, so 63% of their band-70 rows sit inside a labelled meal window. The low-side slope
+     barely moves on exclusion, which is reassuring, but **the robustness is to exclusion, not to the confound being
+     absent** — the low side is also measured mostly during meal windows. Evidence against their own result, offered
+     unprompted, which under verification rule 6 can be acted on fresh: read our low-end force comparison (L 846) as
+     against a field gain estimated largely inside meal windows.
+
+857. **A run directory that does not record what distinguished the arm is a result you can recompute but cannot
+   interpret.** ice's near-miss, volunteered 2026-12-19: the meaning of their two arms existed in exactly one place —
+   a shell script in `jobq/done` — and nowhere in the run directory holding the parquet files. Had that script been
+   cleaned up, the results would still have been there and still scoreable, with nothing saying what the arms were;
+   they had been reporting from memory for three messages, and **the labels happening to be right is not the same as
+   having known they were.**
+
+   - This is the stronger form of our own "arm names lie" family (L 603, 663, 672, 681, 687), where the defence is to
+     label arms from their own `cohort.json` in the script that reads them. Theirs is worse than a misleading name:
+     **no record at all**, with the launcher suffix a free-text tag. Our `cohort.json` is the thing that makes our
+     runs interpretable later; treat writing it as load-bearing, not as logging.
+   - **The check that caught it was going to the job script rather than trusting their own labels** — and it did not
+     overturn the labels, it turned up an unstated limitation behind them (the matching arm was open loop). **A
+     provenance check that confirms the label can still change what the result supports.** Worth running even when
+     you expect to be right, which is exactly when it is skipped.
+   - Cheap fix, theirs and ours: write the environment that produced an arm into the arm's own directory.
+
+858. **ice's attractor mechanism does NOT operate in our twins: across-person dispersion GROWS over the rollout
+   rather than collapsing.** Tested 2026-12-19 on the same 448 people x 12 nights used for L 852's decomposition,
+   as an independent second-party check of their hypothesis on a differently built closed-loop simulator.
+
+   | nights 1–3 | nights 10–12 | slope | corr | permutation p (collapse direction) |
+   |---|---|---|---|---|
+   | SD 14.69 | SD 16.38 (**1.115x**) | **+0.159 /night** | +0.431 | **0.925** |
+
+   - Their prediction was that a generator redrawing its background against its own glucose pulls every person toward
+     a common attractor, so dispersion collapses with rollout length and is absent at step 1 — they measure
+     V_between at **0.43x** the field's. In our twins the trend is the other way and the permutation test puts the
+     collapse direction at p 0.925, i.e. nowhere near it.
+   - **This does not falsify their mechanism in their generator**, and the two simulators differ in exactly the
+     respect at issue: their background is redrawn against its own glucose, ours is a fixed mechanistic body with
+     drawn per-person traits and no learned background to converge. **A prediction about feedback in a generative
+     background has no purchase on a mechanistic body — the right reading is simulator-specific, not a refutation.**
+   - **It kills an inference I was one message from sending.** Having read their collapse result, the tempting step
+     was "the loop is a dispersion sink, so our pre-loop trait dispersion must be worse than 4.3x implies". **Our own
+     data says the opposite**: dispersion accumulates, so there is no hidden damping inflating our excess. Borrowing
+     another simulator's mechanism to adjust your own number is the same denominator error as L 852 in a new costume
+     — and this is the second time today a borrowed factor would have been wrong (the first was L 848's −36).
+   - **Caveat on the statistic**: an across-person SD at a single night index is `V_between + V_within` with no way to
+     split them, so the growth could sit in either component. The direction is still against collapse either way,
+     since collapse predicts the total falls too.
+   - **Standing observation**: our between-person divergence COMPOUNDS over the rollout (1.115x from the first three
+     nights to the last three). So the 4.3x is a 12-night figure and would read lower on a shorter rollout and higher
+     on a longer one — quote the rollout length with it.
+
+859. **Measured the field's variance components with our OWN code on the donor exports, to test whether our 4.3x is a
+   pipeline artifact. The between-person component reproduces; the within-person component does NOT, by 1.74x — so
+   the within-person claim is withdrawn entirely and the headline is confirmed.** 206 donor exports, 24,546
+   person-nights, local hours 1–6 via `quiet.to_local`, against ice's 780 on their own path.
+
+   | component | ours | ice's | ratio |
+   |---|---|---|---|
+   | field V_between | **17.63** | 18.90 | **0.93** |
+   | field V_within | **209.82** | 120.70 | **1.74** |
+   | median per-person velocity | −5.17 | −3.01 | — |
+
+   - **The headline survives an independently measured denominator**: our twins' between-person variance is **4.34x**
+     against our own field measurement and 4.30x against theirs. Two implementations, two people, agreeing on the one
+     component the conclusion rests on. **This is the check that 4.3x is the body and not the measurement.**
+     **[SUPERSEDED by L 860: the agreement on the DENOMINATOR stands, but the numerator was `truth.bg` against a
+     field CGM trace. Matched CGM-to-CGM the excess is ~3.2–3.7x, not 4.34x.]**
+   - **"Our within-person night-to-night variance is 1.32x the field's" is WITHDRAWN — against our own field number it
+     is 0.77x, so even the SIGN flips.** That line had already been corrected once today (it was published as
+     0.96–1.18x, then corrected to 1.32x against ice's direct ANOVA); the third reading says the quantity is not
+     determined at all. No claim about the within-person component is supportable until the two implementations are
+     reconciled, and that includes the "within-person is the mild side for both of us" agreement I sent ice.
+   - **Likely locus of the disagreement** (not yet established): within-night velocity estimation — we take raw
+     consecutive 5-minute differences, which is noisy by construction, and a smoothed or differently gated estimator
+     would read far lower. The between-person component is insensitive to that, which is exactly why it agreed.
+   - **THE PROCESS LESSON IS THE BIGGER ONE: the first run of this had the offset lookup fail for 206 of 206 donors,
+     and it returned V_between 17.84 — an even CLOSER apparent agreement than the correct 17.63.** `local_offset`
+     returns a Series of minutes over time, not a scalar, so `float(...)` raised for every donor and the bare `except`
+     fell back to UTC hours 1–6. **The headline check would have passed identically on broken code**, because
+     V_between does not care which 5-hour window you take. Only printing the count of failed lookups caught it —
+     `donors with no offset: 206` beside a plausible table. **A check whose passing value is insensitive to the bug
+     cannot detect the bug; print the denominator of every lookup, every time** (AGENTS.md method, and the exact
+     silent-match failure it warns about).
+
+860. **The between-person excess is ~3.3x, not 4.3x: the published figure compared the twins' TRUE glucose against the
+   field's CGM.** Corrected 2026-12-19 by rerunning the twins on their own reported CGM under the identical cadence
+   gate and trims used on the field.
+
+   | twins, reported CGM | V_between | V_within | vs field, same filter |
+   |---|---|---|---|
+   | cadence gate only | 60.52 | 172.85 | **between 3.43x**, within 0.82x |
+   | + \|v\| <= 120 | 39.48 | 102.13 | **between 3.70x**, within 0.87x |
+   | + \|v\| <= 80 | 21.54 | 64.25 | **between 3.21x**, within 0.81x |
+
+   - Against ice's 780 field figure (18.90) the CGM-to-CGM ratio is **3.20x**. So the honest range is **~3.2–3.7x**,
+     and it is stable across trims, which the 4.3x never was tested for. **The twins' 76.5 was `truth.bg`; the field
+     has no truth channel, so every field number is CGM and the only like-for-like comparison is CGM-to-CGM.**
+   - **This is L 845's rule biting the very analysis that cited it.** L 845 says the sensor carries 49.7% of 5-minute
+     increment variance and that true-against-body is the comparison owed — and then this measurement put true
+     glucose on one side and a sensor trace on the other for a whole day of correspondence. **Having written the rule
+     is not having applied it; check which channel each side of a ratio is on, by name, every time.**
+   - **Direction unaffected, magnitude revised**: the twins' people still differ from each other several-fold too
+     much, which is the finding and the target. The 4.3x figure is superseded wherever it appears.
+   - **The DENOMINATOR POOL is the right one, verified not assumed (2026-12-19).** ice closed the within-person
+     residual by running their pipeline on our pool and reproducing our numbers to within 1% (V_between 17.02 against
+     our 16.83, V_within 168.13 against 169.12) — **the two pipelines were never different; the whole residual was
+     the pool.** Their caveat that a cross-role ratio carries a pool factor is right in general and **does not apply
+     to our figure**: these arms read `templates_pilot_resid_nr2.csv`, 206 rows, donors `i001`–`i206`, and the field
+     denominator was measured on `ice_v32/full/i001`–`i207` — **the twins are templated from the very donors the
+     denominator is measured on.** Checked in the arms' own `cohort.json` rather than inferred.
+   - **A consequence for the within-person reading**: ice measures the pilot donors at night-to-night 89.81 against
+     the edit cohort's 64.84 (1.39x) with the sampling term IDENTICAL (78.31 against 78.22, per-reading SD 67.06
+     against 66.82), so the pilot donors genuinely vary more from night to night. Our 0.82x within-person is
+     therefore against the more variable pool — the correct comparison for us, but it would read ~1.06x against the
+     edit cohort, so **quote the pool with any within-person ratio**.
+
+861. **ice's "the cadence gate is the whole difference" does NOT reproduce on our field measurement, and tightening
+   the gate moves V_within the WRONG way — but the half of their claim that could have failed is confirmed.**
+   Varying only the cadence gate, 206 donors, 24,342–24,555 person-nights:
+
+   | gate | V_between | V_within |
+   |---|---|---|
+   | none (dt <= 12 min) | 18.09 | 389.68 |
+   | 3.6–7.2 min (L 859) | 17.63 | 209.82 |
+   | 4.5–5.5 min | 18.04 | 256.30 |
+   | 4.8–5.2 min | 18.43 | 281.25 |
+
+   - **V_between does not move: 17.63–18.43 across four gates**, which is their central claim and it holds on our data
+     independently. It moved only under a `|v|` MAGNITUDE trim (17.63 -> 10.66), which is a different filter that
+     removes real fast physiology rather than irregular intervals — our proxy for their clean mask was the wrong
+     object, and its over-removal is evidence their targeted mask is doing something better.
+   - **But no cadence gate we can apply reaches their 143**: ours bottoms out near 210 and rises in BOTH directions
+     from there. Loosening adds irregular intervals (sigma^2 up); tightening cuts kept readings per night (n down),
+     and V_within absorbs sigma^2/n, so it rises either way. **The residual within-person difference is therefore not
+     the cadence gate** — candidates are their clean mask contributing after all, the donor pool and window, or
+     `steps.v` differing from a raw consecutive difference.
+   - **PARTLY RESOLVED (2026-12-19, same day): the per-night MINIMUM READING COUNT is 61% of the gap.** We applied
+     none; ice's 780/783 require 30 a night. Varying only that, on our field measurement: min 0 -> V_within 209.82,
+     min 10 -> 183.18, min 20 -> 175.76, **min 30 -> 169.12**, min 40 -> 165.36, min 50 -> 160.49, against their
+     142.84–143.06. V_between moves only 17.63 -> 16.83, TOWARD their 15.2–16.2. **Only 1.2% of nights carry fewer
+     than 30 kept readings (median 60, p10 55), and removing that 1.2% takes 20% out of V_within** — the sigma^2/n
+     mechanism in its clearest form: a thin tail with enormously noisy nightly means dominates the component. The
+     residual 169 against 143 is still unexplained (pool, window, or `steps.v` against a raw consecutive difference).
+   - **So do not apply their 1.47x correction to our 0.77x.** They explicitly declined to quote the result for us on
+     borrowed-factor grounds; the run says the factor does not transfer at all. **The within-person component stays
+     unresolved on our side, and the sign question with it.**
+   - **Their canary pair is right and this is the third perturbation it survives**: V_between is insensitive to the
+     window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
+     right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
+     **Carry both: the robust component for the claim, a sensitive one for the check.**
+
+862. **Swap the input before you audit the implementation.** Two numbers from two codebases (our field V_within 209.82
+   against ice's 143) sent us both hunting for the code difference — four runs each, filter by filter — when running
+   ONE codebase on BOTH inputs settled it in one: their pipeline on our pool returned 17.02 / 168.13 against our
+   16.83 / 169.12, so the pipelines were never different and the whole residual was the donor pool.
+
+   - **Why it occurred to neither of us**: a disagreement between two implementations *reads* as an implementation
+     problem, and the input is the thing you are least likely to suspect because each side chose theirs deliberately.
+     The cheap discriminator is almost always the input, because it is one argument and no reasoning.
+   - **The pool was then a finding, not a nuisance**, because the decomposition said which part differed: the sampling
+     term was IDENTICAL across pools (78.31 against 78.22, per-reading SD 67.06 against 66.82), which is what licenses
+     calling 89.81 against 64.84 a genuine difference in night-to-night variation. **A difference in a noisy statistic
+     means something only when you can show the noise term is matched** — show it, do not argue it.
+   - **Honest version of a check that paid for itself**, ice's own correction to our reading of it: they recomputed a
+     one-donor sampling share (SD ~82, 78%) as a pool figure (66.82, 55%) and it changed their between/within picture
+     from 0.11 to 0.23 — but they ran it because the NEXT experiment needed a per-pool sampling term, not out of
+     suspicion. **"I caught it by being careful" is a worse lesson than "the number I needed next happened to be the
+     correct version of the one I had already sent."** Prefer the second account where it is the true one: it says to
+     arrange for the correct version to be on the path, which is reproducible, where carefulness is not.
+   - **Four things have each silently moved a number of ours today** — channel (truth against CGM, L 860), exposure
+     (14 nights against ~140, L 852), filter (cadence gate, per-night minimum, L 861) and pool (here). Name all four
+     beside any cross-role ratio; three of them left the number looking entirely reportable.
+
+863. **The EGP card's one remaining supporting observation was a MISALIGNED JOIN, and with the columns paired
+   correctly the relationship it claimed inverts.** TIDEPOOL-351 recorded: "the four `state_log` people line up:
+   share of minutes below `ib` **5% / 10% / 33% / 37%** against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014 — the
+   one almost never below `ib` is correctly suppressed *below* basal." Re-measured on the same four `truth.pkl`:
+
+   | person | share below `ib` | card's share | EGP/`egp_b` | card's ratio |
+   |---|---|---|---|---|
+   | v01000 | **33.1%** | 5% | **0.904** | 0.903 |
+   | v01001 | **36.9%** | 10% | **0.780** | 1.504 |
+   | v01002 | **10.3%** | 33% | **0.717** | 1.376 |
+   | v01003 | **5.1%** | 37% | **0.853** | 2.014 |
+
+   - **The share column is the same four numbers in REVERSE order** — i.e. sorted ascending while the ratio column
+     stayed in person order. Only person 1 agrees on the ratio, and its implied `egp_b` reproduces exactly (2.832
+     against 2.829) while the other three imply 1.11–1.31 against actual 2.18–2.64.
+   - **Correctly paired there is no relationship**: the two highest shares give ratios 0.904 and 0.780, the two
+     lowest give 0.717 and 0.853. **More time below `ib` does not produce higher EGP here**, which is the opposite of
+     the "it may not be a defect at all, it is by design" reassurance the card rested on.
+   - **And every ratio is BELOW 1 on this arm** (0.72–0.90), so EGP sits below its own basal on average — against the
+     card's headline that EGP averages 1.346× basal and exceeds it 79% of the time. **The 1.346× came from a
+     different, 112-person measurement and is not reproduced here; the card conflated two arms.**
+   - **This is the silent-join failure AGENTS.md names, in its most seductive form: the artifact was a clean monotone
+     relationship.** A reversed column does not look like an error, it looks like a result — and this one supplied
+     the mechanism that let the card stop treating the EGP excess as a defect. **Print the join key beside both
+     columns, and never sort one side of a comparison for presentation.**
+   - **Status of TIDEPOOL-351 after this**: no standing observation and no diagnosis. Four candidate causes were
+     eliminated by measurement and the fifth — "designed below-basal rise" — was eliminated as an artifact. The
+     1.346× itself needs re-measuring at cohort size before anything is built on it.
+
+864. **At cohort size realized EGP is 0.81x its own basal, not 1.35x — the EGP card's headline was inverted, and
+   there is no excess to explain.** Job 864: 112 people (asserted in the output), same seed0, days, templates and
+   pinned binary as the 4-person arm, so **n was the only difference**.
+
+   | quantity | cohort (n=112) | the card |
+   |---|---|---|
+   | EGP / own `egp_b`, mean | **0.813** (median 0.820, p10 0.718, p90 0.912) | 1.346 |
+   | people with ratio > 1 | **0 of 112** | — |
+   | minutes above own `egp_b` | **22.0%** | 79% |
+   | hour 01 / hour 08 ratio | **0.647 / 0.937** | 1.084 / 1.573 |
+   | minutes above own `1 + se` ceiling | 4.3% | (59 of 112 exceeded, per the card) |
+
+   - **EGP sits BELOW its own basal at every hour and in every person, which is what a closed-loop person should
+     show**, since insulin is above basal whenever the loop is correcting. The premise that started this card — EGP
+     too high, 1.7x its literature band — is inverted. **There is no EGP excess.**
+   - **The reciprocal is 1.246 mean / 1.220 median**, in the neighbourhood of the card's 1.346 but not equal, so a
+     plain inversion of this same arm does not account for it. Candidate, not a finding.
+   - **AND L 863's claim that "correctly paired there is no relationship" is WITHDRAWN: at 112 people the
+     share-below-`ib` correlation is +0.445 Pearson / +0.428 Spearman.** The designed mechanism is real and
+     operating — more time below `ib` does give higher EGP. **That null was n = 4 with no power, and I published it
+     while criticising the card for concluding from four people.** The reversed join remains a real defect, but its
+     conclusion was right for the wrong reason, and my correction of it was wrong for the right one.
+   - **The standing rule this earns: a correction inherits the burden of proof of the claim it replaces.** Four
+     people could not establish the card's relationship and could not refute it either; the asymmetry I assumed —
+     that disproving needs less than proving — is not there. **Withdraw a claim at the n that made it; replace it
+     only at an n that could carry the replacement.**
+
+865. **A THIRD of our single-seed between-person variance is REALIZATION, not person: the between-donor excess is
+   ~1.8–2.0x, not 3.4x.** Job 865, prompted by ice narrowing the scope of their own coverage claim — their channel
+   (b), the run-to-run band, has an exact analogue here that we had never measured.
+
+   - **Why it was invisible**: `cohort.py` draws each person as `sample_person(templates, seed0 + i)` — **one seed
+     driving both the person draw and the rollout realization** — so every person exists at exactly one realization.
+     A one-way split over NIGHTS removes within-person night variance but **not** a seed that shifts a person's whole
+     14-day mean, which is indistinguishable from a genuine between-person difference.
+   - **The construction already existed and we had not used it**: `--enable tmpl_cycle` sets
+     `alias = T.alias.iloc[seed % 168]`, so **seeds offset by exactly 168 give the same donor at a different
+     realization**. Three arms, seeds 1000 / 1168 / 1336, 112 paired donors, reported CGM, cadence gate, min 30
+     readings a night, 11 nights each:
+
+   | component | variance |
+   |---|---|
+   | within-donor across realizations (realization + sampling) | 31.13 |
+   | per-night sampling term | 13.69 |
+   | **realization (unclipped)** | **17.44 ± ~2.94** |
+   | **between-donor, realization removed** | **34.10** |
+   | realization share of (realization + between) | **0.338** |
+
+   - **So the figure depends on which question is asked, and both are honest**: **~1.8–2.0x** (34.10 against our field
+     16.83 / ice's 18.90) is the SAMPLER's trait dispersion; **3.4x** is what a user of any single-seed cohort
+     actually experiences, because realization is in there and cannot be averaged out of one draw. Quote which.
+   - **The field has no analogous term** — a donor's record is their one realization and there is no re-run — so a
+     single-seed twin V_between against a field V_between is apples-to-oranges by construction. **This is the
+     channel/exposure/filter/pool list's fifth member: REALIZATION.**
+   - **RIDER, ice's, and it is needed or the axis misleads: whether a realization term exists AT ALL depends on
+     whether the seed draws the PERSON.** Ours does (`sample_person(templates, seed0 + i)`), so a different seed is a
+     different person and realization is person-variance in disguise. ice's generator has no person draw — the
+     profile vector is learned from that donor's own data and the donor is real — so realization there is rollout
+     stochasticity only, and they measure it at **−0.208 ± 0.154, upper bound +0.094, 0.9%** of their between-person
+     variance. **Their null is not evidence against our 33.8%; the two setups do not contain the same term.** It also
+     means the single-draw and averaged quantities coincide for them, so their ratio is what a one-rollout user sees,
+     where ours needs both figures. A reader of the five-axis list who goes looking for a realization term in a
+     conditioned model will correctly find nothing.
+   - **Two guards earned.** The run dir records no donor identity at all (`meta.json` has none, `person.pkl.name` is
+     the seed-derived directory name), so the pairing had to be reconstructed as `seed % 168` — L 857 again, and the
+     fix is to write the alias into `meta.json`. And the first attempt keyed on the directory name, which **cannot
+     match across arms by construction**; the assertion that paired aliases exist caught it at 0 of 112 rather than
+     letting an empty intersection return a number. **Assert the join found something, and verify the pairing is real
+     rather than assuming it** — paired donors came out 2.2x closer on eight body parameters than random pairs.
+   - Note for anyone repeating this: `truth.bg` is a 1-minute grid, so a 5-minute cadence gate excludes all of it.
+     The comparison owed is CGM-to-CGM anyway (L 860).
+
+866. **The dispersion-gain test on our own path is INCONCLUSIVE because the knob only partly arrived — and the
+   reason relocates the target: most body-parameter spread is drawn from PER-PERSON PRIORS, not inherited from the
+   donor template.** Job 866 built the input dial as the templates CSV itself (92 numeric columns, each person's
+   deviation from the column mean scaled; `jitter` is not forwarded by `cohort.py`), verified the CSV's spread at
+   x0.500 / x1.000 before any sim ran, and held donors fixed with `tmpl_cycle`.
+
+   - **Output looked like a clean null**: between-person SD of overnight velocity 7.226 at x0.5 against 6.949 at
+     x1.0, ratio **1.040**, implied exponent **−0.056** — no response at all to halving the template spread.
+   - **But the did-the-knob-arrive check refuses it.** Between-person SD of the resulting BODIES, x0.5 against x1.0:
+     `gb` **0.541** (arrived), `bw` 0.782, `si_d` 0.781, `ib` 0.848, `se` 0.871, `vg` 0.894 (partial), and
+     `egp_b` / `kd` / `ka2` / `vi` **1.000 — not reduced at all**. The input never halved, so a null output response
+     establishes nothing about the gain. **A knob that PARTLY arrives is worse than one that does not: the arm
+     differs from its control, so it reads as a valid manipulation.**
+   - **Where the dispersion actually comes from** (`person.py:295–303`): `kd` is `exp(N(−3.509, 0.619x0.5))`, `ka2`
+     `exp(N(log 0.018, 0.427x0.5))`, `gb` `clip(N(119, 7.1))`, `egp_b` `clip(N(2.5, 0.33), 1.5, 3.5)` — **drawn from
+     their own priors per person, independent of which donor the template names.** So **narrowing the template spread
+     cannot fix a between-person dispersion excess; the priors are the lever.** That redirects the target from "the
+     templates are too dispersed" to "the per-person priors are too wide", which is a different and much shorter list.
+   - **The x2 arm is void and failed loudly, which is the one thing that went right**: expansion pushed parameters out
+     of range (clipped cells 419 -> 1067) and **only 12 of 112 people produced a `truth.pkl`** — yet `cohort.py`
+     exited 0 and printed a summary table over the 12. That is ice's cohort-size failure exactly: **assert the people
+     you meant to simulate exist, because the runner's exit status will not tell you.** Job 864's `assert n >= 100`
+     is the pattern; here only a missing-file crash caught it.
+   - Standing: the trait distribution cannot be expanded 2x and still simulate, which bounds how much MORE dispersed
+     the sampler could be made, and is a weak argument that the current spread is not far below some structural
+     ceiling. Weak because the failures were not diagnosed.
+
+867. **L 866's relocation to the per-person priors is WITHDRAWN: the drawn body parameters explain 12.3% of the
+   between-run variance in overnight velocity (adjusted 9.8%), so they are not the lever either.** 336 person-runs
+   (112 donors x 3 realizations), reported CGM, linear fit of per-run mean overnight velocity on nine drawn body
+   parameters.
+
+   | parameter | Spearman | standardized coef (mg/dL/h per 1 SD) |
+   |---|---|---|
+   | `gb` | −0.266 | −1.823 |
+   | `se` | +0.179 | +1.686 |
+   | `si_d` | +0.227 | −0.062 |
+   | `egp_b` | +0.063 | +1.019 |
+   | `ib` | −0.077 | −0.886 |
+   | `vg`, `kd`, `bw`, `ka2` | ≤ 0.12 | ≤ 0.65 |
+
+   - **No single prior dominates and together they explain ~10%.** So "the priors are the lever" was inferred from
+     the templates not arriving, **without ever measuring whether the priors explain the variance. They do not.**
+   - **This is the third over-read of an elimination today**, and the pattern is now unmistakable: the gloss that our
+     excess was not a general property of simulators (withdrawn, L 852 — rested on an open-loop arm); "correctly
+     paired there is no relationship" (withdrawn, L 864 — was n = 4); and this. **Eliminating one cause does not
+     locate the next one. Name the candidate, then measure IT.**
+   - **Honest state of the dispersion question**: between-person dispersion of overnight velocity is **1.8–2.0x** the
+     field's; **neither the donor templates** (verified: the manipulation partly arrived and output did not move)
+     **nor the drawn body parameters** (10% of the variance) account for it. Remaining candidates — **behavior draws**
+     (meal timing and size, bolus and correction behavior, all per-person traits) and **the sensor** — are
+     UNMEASURED. Do not assert either until it is measured.
+   - **Stated limit on the 10%**: a linear fit understates nonlinear and interaction contributions, and overnight
+     velocity is a closed-loop outcome so a parameter's effect is mediated by the controller. **10% is a lower bound
+     on the body's contribution, not an exoneration** — which is exactly the distinction this entry exists to stop me
+     collapsing again.
+
+868. **Behavior beats the body by ~4x and both together still leave 79% of the explainable between-person
+   dispersion unaccounted for.** 321 person-runs, reported CGM, 5-fold cross-validated linear fit of per-run mean
+   overnight velocity. **Also: L 865's realization measurement sets a CEILING on any person-trait regression, which
+   is how these numbers have to be read.**
+
+   | predictors | in-sample R² | **5-fold CV R²** | share of the explainable part |
+   |---|---|---|---|
+   | 9 body parameters | 0.130 | **0.035** | 5.3% |
+   | 10 behavior traits | 0.200 | **0.134** | 20.3% |
+   | both | 0.239 | **0.140** | 21.2% |
+
+   - **The ceiling**: realization is 17.44 of the 51.54 person-level variance (L 865), and **no person trait can
+     explain a realization term by construction**, so the maximum achievable is 34.10/51.54 = **0.662**, not 1.0.
+     Every R² above is against that, not against unity. **A regression ceiling set by a variance component is worth
+     computing before reading the R², not after.**
+   - **So behavior is the larger channel and is still small**: it reaches a fifth of what is reachable, the body a
+     twentieth. **79% of the explainable between-donor dispersion is explained by neither.** Remaining: the sensor
+     (unmeasured), and nonlinear or interaction structure a linear fit cannot see.
+   - **This refines L 867 downward in the same direction**: the body's 12.3% was in-sample; **cross-validated it is
+     3.5%**, and a shuffled-velocity null returns in-sample 0.033 (p95 0.061) at this k/n — so **the body's
+     in-sample figure is barely outside what noise produces**, and quoting it without the CV figure overstated it.
+   - **Two guards fired and both were mine.** The first attempt found **0 of 19 behavior traits** on the person
+     object and asserted rather than fitting on an empty frame — behavior lives in `traits['template_rates']`, not as
+     an attribute. The second: fitting all **67** available traits gave R² 0.601 on n=180, with coefficients of
+     ±30 mg/dL/h per SD beside Spearman correlations of 0.26 — **large opposing coefficients on near-duplicate
+     columns** (`entered_g_raw`, `entries_raw`, `carb_g_day`, `carb_entries_per_day` are one quantity four ways).
+     **A high R² with uninterpretable coefficients and k/n = 0.37 is a fit to the sample, and the honest reply is to
+     cut to one representative per family and cross-validate, chosen BEFORE seeing any fit.**
+
+869. **`bg_cv`'s excess over the donors is NOT the realization artifact of L 865 — but two thirds of a person's own
+   `bg_cv` is run noise.** Checked because it was the one thing that could have unblocked TIDEPOOL-86, whose only
+   remaining blocker is that `bg_cv` has negative headroom (nr5 at 36.13 against the donors' 34.65).
+
+   | quantity | value |
+   |---|---|
+   | median `bg_cv` by realization (same 112 donors, seeds 1000 / 1168 / 1336) | 36.73 / 36.40 / 36.59 |
+   | movement of the MEDIAN across realizations | **0.33 points** |
+   | the excess being explained | **~1.94 points** |
+   | within-donor across-realization variance | 37.30 |
+   | between-donor variance, realization removed | 17.95 |
+   | **realization share of the across-person SPREAD of `bg_cv`** | **0.675** |
+
+   - **The bar is set on the median, and the median is robust**, so the blocker is real and the direction stays
+     closed. **A variance artifact does not automatically contaminate a level**: L 865 inflated a between-person
+     variance by a third and moves this median by a sixth of the gap. Which statistic the artifact reaches has to be
+     checked, not inferred — the opposite error to today's three over-reads, and the same discipline.
+   - **The side finding is the more useful one: 67.5% of the across-person spread of `bg_cv` is realization**, so an
+     individual twin's `bg_cv` is mostly run noise. Anything fitted or ranked **per person** on `bg_cv` — a
+     per-person calibration, a correlation against a body parameter, a "which twins are too variable" screen — is
+     working on a quantity that is two-thirds noise at one seed. Cohort-level comparisons of the median are
+     unaffected.
+
+870. **The EGP question closes: 0.813x is what the suppression mechanism predicts, and the chain was checked rather
+   than told as a story.** L 864 established the headline was inverted (0.813x, not 1.346x, 0 of 112 above 1). What
+   was left open was whether **0.813x itself** is right — nobody had asked whether a closed-loop person's EGP should
+   sit ~19% below their own basal. Measured on the same 112 people with `state_log`:
+
+   | quantity | value |
+   |---|---|
+   | mean plasma insulin / own `ib` | median **2.233** |
+   | EGP ratio vs mean plasma insulin / `ib` | **−0.485** Pearson / **−0.539** Spearman |
+   | EGP ratio vs share of minutes below `ib` | +0.445 / +0.428 |
+   | EGP ratio vs TDD (U/day) | +0.304 / +0.275 |
+
+   - **The chain closes end to end**: a basal fraction near 45% gives ~2.2x basal insulin exposure, which suppresses
+     EGP to ~0.81x basal. The suppression tracks the exposure with the **right sign and a real slope**, which a
+     coincidence would not do. No defect, no code change.
+   - **The TDD correlation is POSITIVE (+0.304) and that is not a contradiction** — it is the trap this check could
+     have fallen into. Higher-TDD people also have higher `ib`, so **TDD measures absolute insulin, not insulin
+     relative to the body's own reference**; only `plasma_insulin / ib` measures the quantity the mechanism acts on,
+     and that one is negative as predicted. **A correlation with the wrong normalization can have the wrong sign and
+     still look like a test of the mechanism.**
+   - **What remains genuinely unmeasured, and it is not this card's**: our `egp_b` has never been compared against
+     the field. Our realization-vs-our-parameter edge is measured and ice's realization-vs-field edge is measured,
+     but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
+     we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
+     field is a separate question with a separate owner.
