@@ -1774,6 +1774,18 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
+    - **"p03's two sensors are different families" above is stated more firmly than the evidence supports** —
+      one of its streams has no `deviceId`, so the claim rests on the increment-SD gap (10.8 against 6.7, the
+      smoothed one being twiist/Libre 3) rather than on a label. See the amendment in [[lesson 74]].
+    - **And additive's variance-ratio statistic for these donors is not free on local data**, which belongs
+      beside the n = 5. Their form is right and better than a correlation: with two simultaneous sensors,
+      `var(within-pair difference in sigma_meas) = 2 × var(sensor component)` under no person component,
+      falling to 0.6 of that at a 40% person share, so a ratio against a known reference on 5 df beats
+      estimating `r` at SE ≈ 0.5 — while still reaching only about p 0.2. But it needs **per-stream**
+      `sigma_meas`, which needs the pairing, which this lesson's own three failures say is not recoverable
+      from what the ETL writes: phase drifts, parity reverses with separation, and assignment by roughness is
+      circular. **So it is gated on the same per-reading `deviceId` pull as the switcher design rather than
+      being free on data already identified** — what is identified here is the donor, not the streams.
 
 74. **A screen for a rare population needs a known positive run through it every time, and the two-step framing
     I was proud of would not have caught the failure** (2026-12-19, `pull_dual_streams.py`). The screen looks for
@@ -1807,6 +1819,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
       export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
       no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+    - **That family reading does not survive being asked which STREAM it describes** (2026-12-22, when
+      additive asked whether `p03` is one of the five, because a same-family simultaneous pair is the one
+      design that answers whether a per-person sensor-noise level exists). `dual_streams.csv` has no family
+      column and `pull_dual_streams.py` records none: the screen reports a family per DONOR, and for `p03`
+      **one of the two streams is the HealthKit path with no `deviceId` at all** ([[lesson 21]]), which the
+      fixed query reads as `'<no deviceId>'`. So the Libre 3 / Libre (Abbott) label belongs to the
+      identifiable stream and **the other stream's family is unknown**. `p03` is therefore established as
+      neither a same-family nor a cross-family pair — which is what decides whether it carries an instrument
+      confound — and the script has to print the family of EACH stream before the question can be answered.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
