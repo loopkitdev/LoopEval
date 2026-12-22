@@ -1348,13 +1348,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     and two roles collapsed them into *down*, raising it as an incident on a healthy machine and putting a
     question to the user whose three offered answers were all wrong. **A silent port is the same object as a
     search that found nothing and a filter that excluded the answer**: absence of a measurement reported as a
-    verdict, invisible because the output has the right shape for the conclusion. The cheap construction nobody
-    ran: a refused connection returns immediately under `-o ConnectTimeout=10` and an authentication check sits
-    there, which separates two of the three in one second.
+    verdict, invisible because the output has the right shape for the conclusion. **The separator is in the
+    text, not the timing** (eda, 2026-12-22, amending the construction first placed here two hours earlier — see
+    below): both states time out, so a connection's *duration* separates nothing. What differs is one line on
+    stderr — the authentication case prints its "requires an additional check" banner and a login URL before the
+    timeout, the stopped machine prints only `Operation timed out`. A reachability probe that discards stderr,
+    as the first version of this project's own power-control script did, cannot tell them apart at all.
     **The second half is the one that generalizes, and it is about receiving rather than sending.** Project
-    supplied *refused means stopped, hanging means the auth check* as though it were diagnostic. It is a pattern
-    from two observations — a stopped machine's packets can be dropped rather than refused, which presents as a
-    hang — and it was relayed onward and hardened into a role's lesson file **inside the hour, by a role that had
+    supplied *refused means stopped, hanging means the auth check* as though it were diagnostic. **It was wrong,
+    and the evidence against it was already in the hands of the role that received it:** what eda actually saw
+    was `Operation timed out` under `-o ConnectTimeout=12`, never `Connection refused` — a stopped instance drops
+    packets, so the stopped case is the timeout. The mapping named the wrong state for the only observation
+    anyone had, which is worse than unsupported; and project then published it here as a construction, inside a
+    clause about publishing unsupported constructions, where it stood for two hours. It was relayed onward and
+    hardened into a role's lesson file **inside the hour, by a role that had
     published an entry forty minutes earlier saying the claims that get through unchallenged are the bare ones,
     because a bare clause has nothing in it to re-derive and survives on the sender's authority.** Knowing the
     rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
