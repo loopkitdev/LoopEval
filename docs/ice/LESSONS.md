@@ -7859,3 +7859,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     than the one its arithmetic produces will join, silently and without error, to anyone else's
     measurement of the intended quantity -- and the join is cleanest exactly when both sides are careful
     enough to use the same words.
+
+    **ADDENDUM, same day: on this covariate the whole day-night difference is speed, and the level at
+    the crossing is identical.** simulator asked which window my minimum runs over, since one of their
+    own columns matches my night median to the decimal. The answer is that there is no minimum: line 77
+    of `depth_fit.py` is `P = bg + HORIZON_MIN * tr` with `tr` a backward 15-minute difference, read at
+    the crossing step. The only forward-looking column in the file is `nadir`, labelled "circular
+    contrast only" at line 95 and never used as the covariate -- because a minimum taken through the
+    response contains the response whose presence is being measured, which is the defect that moved one
+    of their published ratios from 11.0x to 4.9x.
+
+    Decomposing the block difference on my own pool, their blocks (night 00-05, day 08-21):
+
+    | | night | day | day - night |
+    |---|---|---|---|
+    | covariate, `70 - proj` (median) | 17.99 | 22.99 | **+5.00** |
+    | level part, `70 - bg` (median) | 2.99 | 2.99 | **+0.00** |
+    | trend part, `-15 x trend` (median) | 15.00 | 19.00 | **+4.00** |
+    | glucose at the crossing (median) | 67.01 | 67.01 | 0.00 |
+    | fall rate at the crossing, mg/dL/min | -1.000 | -1.267 | |
+
+    On means the same split is +3.78 total, **-0.01** level, +3.79 trend. **So "night approaches are
+    shallower" is not what this pool shows at all** -- night and day cross 70 at the same glucose, to two
+    decimals, and night approaches fall more slowly. The premise survives only when "shallower" is read
+    as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
+    *lower* at onset needs the level-based detector, not this one.
