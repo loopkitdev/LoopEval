@@ -117,6 +117,11 @@ public struct ClosedLoopSimResult: Codable, Sendable {
     /// (2026-12-20). The depth at the trigger is deliberately NOT here -- it is a projection whose
     /// construction has to match the consumer's sample for sample, so a consumer computes it from
     /// the glucose series rather than inheriting a number whose window it cannot see.
+    ///
+    /// **WARNING, and the name is the problem: these are mass increments, not treatments.** See
+    /// `BodyTreatment.mgdl`. The claim this field was published with -- "records every treatment the
+    /// body started", so a refit can be checked against what the body did -- is **true of the mass and
+    /// false of the count**. Under the default body one approach yields a run of fractional entries.
     public var bodyTreatments: [BodyTreatment] = []
 
     public struct BodyTreatment: Codable, Sendable {
@@ -125,8 +130,20 @@ public struct ClosedLoopSimResult: Codable, Sendable {
         /// a writer that pre-formats its dates -- a bare `Date` here came out as a raw epoch double
         /// beside ISO strings everywhere else, which a consumer reads as seconds since 2001.
         public var tISO: String { ClosedLoopSimResult.isoFormatter().string(from: t) }
-        /// mg/dL the treatment adds in total, NOT grams: the body's own units, already through the
+        /// mg/dL this ENTRY adds, NOT grams: the body's own units, already through the
         /// carb-sensitivity factor where one applied.
+        ///
+        /// **An entry is not a treatment under the default body, and this field's name is wrong for
+        /// it** (found 2026-12-21, after the field had been published and its meaning described to two
+        /// roles). `--low-response trigger` is a mass-EXPECTATION model, not a treat/don't-treat draw:
+        /// each step delivers `(increment in the first-passage probability) x sizeMgdl`, so one
+        /// approach produces a RUN of fractional entries summing to `delta-p x sizeMgdl`, and no entry
+        /// ever reaches `sizeMgdl`. Measured on one donor over two months: 367 entries, median
+        /// 0.0 mg/dL, max 39.4 against a `sizeMgdl` of 78.8. Under `--low-response curve` the entries
+        /// are per-step hazard-weighted partials, which is a different quantity again.
+        ///
+        /// **So: sum these to get mass the body added; do NOT count them as treatments, and do not read
+        /// one as an event.** There is no defend/don't-defend event in the default body to count.
         public let mgdl: Double
 
         enum CodingKeys: String, CodingKey { case t, mgdl }

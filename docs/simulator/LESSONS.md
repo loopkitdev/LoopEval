@@ -1536,6 +1536,71 @@ measurement returns whichever answer it likes, including the right one** — the
 wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
 resampling before reading a rate as a rate.
 
+**Matching how a detector is CONSTRUCTED is not matching where it FIRES** — ice's correction of the
+weaker form of this lesson, which was published here first and was not enough. Their null for the
+depth-detection artifact at first built the baseline ICE without the carb-window exclusion the field
+side uses (`typ` 38.1 against 15.5 mg/dL/h), and they reasoned — plausibly — that a higher baseline
+makes a defense *harder* to see on the null side and so **understates** the artifact, making the
+comparison conservative. Matching the construction moved the artifact from **77 % of the field gradient
+to 50 %**, so the conservative-direction argument was simply wrong. **But matching the construction
+still left the firing threshold 14 mg/dL/h apart**, because an identical rule takes a different input
+from a field record than from a rollout; the residual mismatch showed up as a multiplicative
+decomposition implying a true defense share **above 1**, which is impossible. Either check the firing
+level itself or take the construction out of the rule: an absolute threshold has no baseline to
+mismatch. **Do not reason about which way a mismatch leans — and do not assume a matched recipe gives
+a matched instrument.**
+
+Had the conservative-direction argument stood, it would have arrived at this role as reassurance that
+the whole gradient was behavior: **the most expensive form an error can take, since nothing about it
+invites a re-check.**
+
+**And its companion: a bar on an association has to be registered as an excess over a mechanism-free
+floor, not as an absolute size.** Ice registered |t| ≥ 3 and an effect worth ≥ 25 % of the mean before
+running; the field cleared it at 27 % and was still wrong, because an absolute-size bar has no
+specificity clause — any confound that scales with the covariate passes it, and 19,000 firings make it
+significant. A depth-blind plant reproduced 86 % of the field's response-size slope. The same applies
+to every steepness ratio in this file's lesson 39: each cleared "big enough to matter" while being a
+property of the bins. **A placebo can be worse than no control:** theirs at a threshold of 110 came back
+*steeper* (−0.514) than the real trigger, on people producing no median response at all, so it read as
+a passed control while pointing the wrong way.
+
+**Name whose calendar a periodicity is periodic in before ruling it out — the zero you use as
+evidence against a mechanism can be its signature.** The donor offset series changes at whole-day
+intervals, and per-calendar-day stamping was ruled out here on the grounds that **no change falls near
+local midnight**. The stamped day is the **UTC** day: 265 of 271 changes land within 10 minutes of
+00:00 UTC, and away from offset 0 local midnight is exactly where such a change can never be. So the
+zero was the mechanism's fingerprint, read as its refutation, and the clock the test was run on was
+not the clock the pipeline uses.
+
+Two further errors followed from the same inversion, both published before ice corrected them: the
+local hour of a change was treated as an observation when, once changes are pinned to 00:00 UTC, **it
+is an identity equal to the offset** — the 17-21h cluster is the American donors and the 01-03h cluster
+the European ones, the same event on two clocks. And the 01-03h group was read as "consistent with DST
+at 02:00, so those are real", which **carries no information about DST in either direction**. A caveat
+was even attached about computing the local hour with the new offset; that caveat was not a limitation
+on the effect, it *was* the effect, entirely.
+
+**A field named for an event, holding a fraction of one.** `bodyTreatments` was added to the trace
+on 2026-12-20, verified against the golden suite, confirmed to take both values on real runs, and its
+meaning described to two roles as "every treatment the body started, so a refit can be checked against
+what the body actually did". **The default body has no treatments to record.** `--low-response trigger`
+is a mass-EXPECTATION model: each step delivers `(increment in the first-passage probability) x
+sizeMgdl`, so one approach produces a *run* of fractional entries and no entry ever reaches `sizeMgdl`
+— 367 entries on one donor over two months, median 0.0 mg/dL, max 39.4 against a size of 78.8. The
+claim is true of the mass and false of the count, and nothing in the verification caught it because
+every check asked whether the field was *populated*, never what one entry *was*.
+
+Found only by trying to build a null body and getting output that made no sense. **The check that
+would have caught it on the day: take one entry and say what it is, in units, out loud** — the
+published description ("the treatment adds in total") and the construction (`dm * tg.sizeMgdl`, a
+probability increment times a size) contradict each other in one line of arithmetic.
+
+It also sank the obvious null. A depth-blind body cannot be built by flattening Φ, because a flat Φ
+has zero increments and therefore delivers *nothing* rather than defending uniformly; and it cannot be
+built by raising `level`, because `level` is also the episode gate, so a high one reports a permanent
+episode (249 of 440 consecutive entries ≤ 5.5 min apart, median gap 5.1). **The uniform-defense null
+cannot be expressed in this body at all** — which is a fact about the body worth more than the null.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.

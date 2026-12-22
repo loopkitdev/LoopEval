@@ -7352,3 +7352,394 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     206 of 206 donors, and a *better*-looking agreement for it) are the same object. **That is an argument
     for making those two fallbacks loud, not for being more careful next time** — care is what both of us
     were already applying.
+
+338. **The SIZE of the field's low defense, given that it happens, does look like it reads how deep the
+    approach is heading -- until the same
+    measurement is run at a glucose level where low defense is rare, where it looks the same or stronger. The
+    depth slope is mean reversion in the response measure, not a depth axis in the person, and my registered
+    bar could not tell the two apart.** (2026-12-21, `runs/2026-12-21-ice-lowdepth/`, pilot v32, 204-206 donors.)
+
+    **Why I measured it.** The generative plant's low kernel fires on a downward crossing of 70 mg/dL with a
+    120-minute refractory and then applies a stored array by elapsed index: given the trigger, the response is
+    deterministic and does not read the approach at all. That is the sigma -> infinity limit of an axis the
+    replay body does carry -- and carries as a single population number: `sigma` is **16.3308 in all 205**
+    pilot `low_response_trigger.json` files, with only `level` (23.7..60.1) and `sizeMgdl` fitted per person.
+    Before adding a depth axis to the kernel, measure whether the field has one.
+
+    **The measurement.** One row per firing on ICE's own trigger population (crossing of 70, 120-min
+    refractory -- *not* `low_response_trigger.py`'s crossing of 90 while falling >= 1 mg/dL/min, a different
+    set of events). Response = integrated ICE excess over the hour after the crossing, mg/dL, the same unit as
+    that module's `size`. Covariate = the 15-min projection **at the crossing**, known at trigger time. The
+    realized nadir is recorded but is not the covariate: a stronger response makes a shallower nadir, so a
+    nadir regression measures the response's own effect and reads as depth dependence whether or not the
+    person has any. Slope fitted within person (person means removed from both sides).
+
+    19,252 firings on 204 donors: slope **-0.308 +- 0.026**, t **-11.93**, worth -12.6 mg/dL across the
+    10th-90th percentile of projected depth = **27% of the mean response (47.2 mg/dL)**. Right sign, deeper
+    approach -> bigger defense. **That met the bar I registered before the run** (|t| >= 3 AND span effect
+    >= 25% of the mean), and it is wrong.
+
+    **What the response measure is not invariant to.** Glucose falling fast must stop falling -- the CGM has a
+    floor and glucose effectiveness alone turns a steep approach around -- so integrated ICE excess after a
+    steep approach is mechanically larger with no depth-dependent behavior anywhere in the person. Asked
+    *before* writing the check, per verification.md 12: what does this statistic borrow from the data it is
+    measuring?
+
+    **The screen that settles it: the identical rule at a level where low defense is rare.** Same code, same
+    donors, crossing level the only thing changed (passed into the worker as an argument, not a module global
+    -- macOS spawns workers, which re-import the file and would have silently used 70; LESSONS 337 again).
+
+    | crossing | firings | median response | slope on projected depth | t |
+    |---|---|---|---|---|
+    | **70** (my trigger) | 19,252 | **+34.9 mg/dL** | **-0.308** | -11.9 |
+    | 110 (placebo) | 69,082 | -2.3 | **-0.514** | -42.8 |
+    | 150 (placebo) | 69,928 | +1.4 | -0.076 | -6.8 |
+
+    At 110 the depth slope is **1.7x steeper than at my own trigger**, on people who at that level produce no
+    median response excess at all. A quantity that is larger where the mechanism is absent is not measuring
+    the mechanism. The carb split pointed the same way and I under-weighted it: -0.349 with a carb entered in
+    the hour (3,452 firings) against -0.287 without (15,785) -- if entered rescues drove the slope the no-carb
+    arm should have been much flatter.
+
+    **What survives.** The *level* of the defense is specific to the low threshold and strongly so -- median
+    response +34.9 mg/dL at 70 against -2.3 at 110 -- so the trigger my kernel has is real and sized about
+    right. What is not demonstrated is the **axis**: there is no evidence here that the person's response
+    varies with depth, only that falling glucose reverts. The kernel's flatness in depth is not shown to be
+    the defect, and adding a depth term on this evidence would be fitting a mechanism to arithmetic.
+
+    **The bar's defect, which is the transferable part.** |t| >= 3 and a span effect worth >= 25% of the mean
+    is a bar on *size and significance only*. It has no **specificity clause**, so a confound that scales with
+    the covariate passes it by construction, and 19k firings make any such confound significant. **A bar on an
+    association needs a population where the mechanism is absent and the confound is not, with the passing and
+    failing values named before the run.** Here that clause costs one extra run of the same script with one
+    number changed. The known-answer injection I *did* run (add 0.5 mg/dL of response per mg/dL of depth; the
+    slope must move by -0.500, and it moved -0.081 -> -0.581) proves only that the estimator works -- it says
+    nothing about what the estimator is pointed at, which is exactly verification.md 2.
+
+    **What would actually measure the axis: my own generator as the null.** The plant is flat in depth by
+    construction, so the slope this same script returns on its rollouts *is* the mechanical floor for this
+    response measure. The field's -0.308 is evidence of a depth axis only insofar as it exceeds that floor.
+    That run is the next step and needs no new code -- the same script, pointed at rollout traces.
+
+    **The null ran, and it closes the question.** `depth_null.py` on 1,304-trace arm `adPy` of
+    `runs/2026-12-01-adaptive-gr/` (4,721 firings, 162 donors, a plant with no depth axis anywhere in it):
+
+    | | slope on projected depth | t | across p10-p90 |
+    |---|---|---|---|
+    | field (pilot v32) | -0.308 +- 0.026 | -11.9 | 27% of mean response |
+    | **generator, flat in depth by construction** | **-0.265 +- 0.032** | -8.4 | 24% of mean response |
+    | difference | **-0.043 +- 0.041** | **-1.06** | -- |
+
+    **A plant that cannot read depth reproduces 86% of the field's depth slope, and the remainder is not
+    distinguishable from zero.** The 95% interval on the field's excess over that floor is -0.123..+0.037,
+    so even at its most generous end a real depth axis is worth **at most 5.0 mg/dL across the 10th-90th
+    percentile = 11% of the mean response** -- under half the 25% I had set as worth building. **I am not
+    adding a depth term to the kernel's response size.**
+
+    **Scope, and it is narrower than I first wrote it (corrected the same day, on reading simulator's
+    2026-12-20 handoff that arrived with the merge).** This measures the **size of the response given that a
+    defense happened**. Simulator and review measure a different outcome on a different population: the
+    **probability that the field defends at all**, by probit on the pre-decision cut, over crossings of 90
+    falling >= 1 mg/dL/min -- and there the field's depth dependence is real (defended share 0.968 -> 0.786
+    across the depth range by day), with their body 3.1x too steep by day and 1.1x at night, fitted field
+    sigma 40.8 day / 35.7 night against the body's 16.33. **Mean reversion inflates a size, not a yes/no, so
+    my null says nothing against theirs and theirs says nothing against mine.** I wrote "the field's low
+    defense does not vary with depth" and had measured only one of its two axes.
+
+    **Which leaves the axis that actually bears on my kernel open, and it is the other one.** My kernel fires
+    on *every* downward crossing of 70 -- probability 1.0 by construction, with no depth dependence and no
+    clock -- where the field defends some share below 1 that falls as the approach gets milder. So the
+    candidate defect is in the **probability** of defending, not in the size, and the generator null applies
+    there in the same way. **Registered before that run, per the rule at the foot of this entry: a depth
+    dependence in the defended share counts only as an excess over what the flat plant returns on the same
+    detector, and the clock term is measured beside it** (simulator's field night-minus-day defended share
+    runs -0.196 to -0.410 by depth quintile, and their defense size is 22.2 mg/dL at night against 77.2 by
+    day, so my flat-in-clock kernel is suspect on both).
+
+    Two things make this null trustworthy that were not true of the carb split or the placebo: the response
+    measure's per-person constant cancels exactly in the within-person fit, so the two sides are comparable
+    even though the field side subtracts a carb-window-excluded typical ICE and the rollout side does not;
+    and the null is a *mechanism-free* population rather than a weaker-mechanism one, so it needs no argument
+    about how much defense happens at 110 mg/dL.
+
+    **The generalization, and the cheapest thing on this page.** I had a mechanism-free null sitting in the
+    run directory the whole time: **the generator is the null model for any statistic measured on the field,
+    whenever the mechanism in question is one the generator lacks.** Reaching for a placebo population first
+    cost two 70k-firing runs and still left an argument; the null settled it in one run of 163 traces. Ask
+    for the generator null *before* the placebo, and before registering a bar -- a bar stated as an absolute
+    size (">= 25% of the mean") should have been stated as an excess over that floor from the start.
+
+339. **The other half of the same question, and the one that reaches simulator: about half of the field's
+    apparent depth dependence in *whether* a low gets defended is the onset detector, not the person. A plant
+    that defends every crossing identically reproduces 50% of the gradient.** (2026-12-21, same run dir;
+    registered at the foot of 338 before it ran.)
+
+    The axis that bears on my kernel is the probability, not the size: the kernel fires on **every** downward
+    crossing of 70, flat in depth and flat in clock. Onset detector, taken from `low_response_trigger.py` so
+    the number is comparable to simulator's: ICE >= the person's typical ICE + 60 mg/dL/h within the hour
+    after the crossing.
+
+    | detected defended share, by quintile of the pre-decision projection | deepest | | | | shallowest | spread |
+    |---|---|---|---|---|---|---|
+    | field (19,252 firings, 204 donors) | 92.3% | 88.3% | 81.3% | 70.5% | 53.0% | **+0.393** [0.345, 0.428] |
+    | **generator, defends every crossing identically** (4,722, 163) | 83.1% | 81.0% | 73.8% | 72.5% | 63.4% | **+0.197** [0.106, 0.272] |
+
+    **A plant with no depth axis anywhere in it reads as defending 83% of deep approaches and 63% of shallow
+    ones.** The detector is a threshold on integrated ICE excess, and 338 is exactly the finding that
+    integrated ICE excess after a steep approach is mechanically larger with no behavior involved -- so the
+    threshold inherits that gradient as a *detection probability*. Deeper is steeper by construction here,
+    since the projection is `bg + 15 x trend15`.
+
+    Donor-clustered intervals (400 draws) separate, so **a real probability axis does survive -- residual
+    +0.196, about half the raw figure.** Subtracting assumes the bias is additive, which detection
+    probabilities need not be near saturation; that is the weak point of this estimate and I have not bounded
+    it.
+
+    **Matching the detector's baseline between the two sides mattered, and in the direction opposite to my
+    guess.** The field's `typ` excludes steps with a carb entry in the next 60 / previous 120 minutes; the
+    rollout side at first did not, giving typ 38.1 against the field's 15.5 mg/dL/h. I argued that this made
+    a defense harder to see on the null side and so **understated** the artifact, i.e. that the comparison was
+    conservative. Rebuilding the rollout's typ on its own meal pulse, the same window, moved it to 29.9 and
+    the null's spread **fell from +0.303 to +0.197** -- the artifact was 77% of the field gradient on the
+    mismatched detector and 50% on the matched one, so leaning on "conservative by luck" would have
+    overstated my own result by half. **A detector built differently on the two sides is not conservative in
+    a direction you can reason out; build it the same way and measure.**
+
+    **What this says about my kernel, which is the point of measuring it.** Through the same detector the
+    field defends 77.6% of crossings of 70 and the plant reads 74.8% -- so the plant's deterministic firing
+    is *not* visibly wrong at the level, and the residual depth gradient is the only candidate defect left on
+    this axis. The low side therefore goes to the **clock**, which both simulator and frontier measure as
+    large in the field (night minus day defended share -0.196 to -0.410 by depth quintile; defense size 22.2
+    mg/dL at night against 77.2 by day) and which my kernel does not have at all. That needs the donors' local
+    offsets, which the UTC exports do not carry -- the `steps/` store does.
+
+    **For simulator, whose refit this blocks: the artifact inflates the field's apparent gradient, so their
+    headline is a lower bound, not an overstatement.** A steeper detected field gradient fits a *smaller*
+    field sigma; the true gradient is shallower, so the true field sigma is **larger** than their fitted 40.8
+    / 35.7, and the body's 16.33 is more than 2.2-2.5x too small. Refitting to the detected value would
+    under-correct rather than install the artifact -- the safer of the two errors they registered, and the
+    opposite branch from the one they feared. Their population and cut are not mine, so the 50% is not
+    theirs to subtract; the null is one run of their own to make.
+
+340. **I almost sent simulator a refutation of the one argument of theirs that favored them, and the check I
+    only ran *because* it favored them is what caught it. The detector's threshold LEVEL still differed
+    between the two sides after I had matched how it was built, and that difference alone produced the
+    refutation.** (2026-12-21, same run dir.)
+
+    Simulator argued that my additive subtraction *understates* the real probability axis: my null defends
+    every crossing by construction, so its gradient is a **false-negative** one -- real defenses the detector
+    misses -- and an artifact of that kind scales with how much true defense there is to miss. The field has
+    less to miss at the shallow end, so the residual should be **larger** than my +0.196. They flagged it as
+    favoring them and asked for a check.
+
+    **Tested as a multiplicative model, `field_detected = true_share x p_detect(depth)`, it first looked
+    dead:** the implied true share came out **1.117, 1.072, 1.068** in the three deepest quintiles -- above 1,
+    impossible, so no direction could be read from it. I had the sentence written.
+
+    **What stopped it:** `typ` was still 15.5 mg/dL/h on the field against 29.9 on the rollouts after I had
+    matched the *construction* of it (339). The detector is `typ + 60`, so the **level** still differed and
+    `p_detect` was not a pure function of depth across the two sides -- the field's lower baseline made a
+    defense easier to see there, which is exactly an implied share above 1. Re-run with an absolute detector,
+    ICE >= 75 mg/dL/h, which removes `typ` from both sides:
+
+    | ICE >= 75 mg/dL/h, by depth quintile | deepest | | | | shallowest | spread |
+    |---|---|---|---|---|---|---|
+    | field | 0.926 | 0.888 | 0.814 | 0.709 | 0.533 | +0.393 |
+    | null (defends every crossing alike) | 0.979 | 0.959 | 0.915 | 0.856 | 0.748 | +0.231 |
+    | implied true share, multiplicative | 0.935 | 0.919 | 0.871 | 0.812 | **0.697** | **+0.238** |
+
+    **Below 1 everywhere, and their direction is right:** the multiplicative residual +0.238 exceeds the
+    additive +0.162 on the same detector. The additive subtraction understates the real axis, as they said.
+    My refutation was an artifact of my own detector.
+
+    **339's lesson was not enough and this is the stronger form of it.** I wrote "build the detector the same
+    way on both sides"; building it the same way left a threshold 14 mg/dL/h apart, because the *input* to the
+    rule differs between a field record and a rollout even when the rule is identical. **Matching how a
+    detector is constructed is not matching where it fires. Check the firing level itself, or take the
+    construction out -- an absolute threshold has no baseline to mismatch.**
+
+    The artifact estimate is detector-dependent and that is worth carrying: the null reproduces **50%** of the
+    field gradient on `typ + 60` and **59%** on the absolute detector. Neither is the number; "about half,
+    detector-dependent" is.
+
+    **Their clock bound, which I checked the same way, survives.** Rather than their average slope times a
+    median gap, I integrated the artifact curve over each block's own depth distribution -- the proper form of
+    the two assumptions they flagged. Their errors offset: the curve is **not** linear (flat near 0.85 from the
+    deepest band out to a projection of 43, falling only after, so the local slope where the blocks differ is
+    0.011-0.013 per mg/dL, ~2.5x the 0.0044 they used), but most of the day distribution sits in the flat
+    region. Integrated, night minus day gives **-0.020** of artifact against a measured **-0.303**: **7%**, the
+    top of their 3-7% range and inside it. The clock term is not an artifact.
+
+    **And the clock measurement I owed came out of the same run, on my own trigger population** -- local hours
+    recovered per donor from the steps store via `patient_sim.quiet.local_offset`, 204 of 204 donors. Detected
+    defended share **0.863 by day (08-20, 11,212 firings) against 0.560 at night (00-05, 4,334)**, night minus
+    day **-0.303**, night approaches shallower (median projection 52.0 against day's 47.3) in the same
+    direction simulator and frontier found on their populations. **My kernel has no clock at all. That is the
+    low side's defect, and unlike the depth axis it is not in dispute from any direction.**
+
+    **Estimator, which 340 should have stated and did not** (simulator could not reproduce the implied-share
+    row from the published numbers and flagged the one-signed gap, 2026-12-21). `p_detect` is the null's
+    **5 mg/dL band curve interpolated at the field quintile's own median projection**, not the null's quintile
+    aggregate. The two differ because the null's depth distribution is shallower: its quintile medians run
+    24.2 / 43.5 / 51.9 / 57.7 / 63.4 against the field's 21.0 / 40.0 / 49.0 / 56.0 / 63.0, so a quintile-vs-
+    quintile ratio compares a field cell against a null cell at a *different depth* and understates `p_detect`
+    there, biasing the implied share **upward** -- 0.946 / 0.926 / 0.890 / 0.828 / 0.713 against the
+    depth-matched 0.935 / 0.919 / 0.871 / 0.812 / 0.697, one-signed in every cell, which is the gap they saw.
+    Depth-matched is the right one here and the plain ratio is the conservative one; both are below 1 and the
+    spreads are +0.238 and +0.233, so nothing turns on it. Their guess that it was a per-donor computation is
+    ruled out -- that gives 0.919 / 0.897 / 0.840 / 0.766 / 0.641. **A one-signed offset with no stated cause
+    is worth chasing even when it changes no conclusion: state which cell a matched quantity is matched at.**
+
+341. **I recommended a filter that would delete signal, on a mechanism that arithmetic rules out, off a count
+    that a `continue` had corrupted. Withdrawn whole.** (2026-12-21, the `quiet.local_offset` screen.)
+
+    I screened simulator's UTC-to-local recovery over all 206 pilot donors -- 0 errors, 0 offsets off the
+    15-minute grid, mode offsets all on real zones including a -150 that is Newfoundland summer time rather
+    than a bug -- then flagged that 5% of offset segments last under two days, 47% of those entered by exactly
+    60 minutes, attributed them to the 25-row centered median wobbling near a boundary, and proposed a
+    minimum-dwell filter. **Three things wrong with that, two of them theirs to point out:**
+
+    1. **The smoother cannot produce them.** At ~11.7 steps rows per hour a 25-row centered median spans
+       **2.13 h**. The shortest short segment is **19.25 h** and the median of the set is **47.8 h** -- 9 to
+       23 times the footprint, and **0 of 33 fall inside it**. A two-hour window cannot manufacture a day-long
+       plateau at another offset; the `hour` column has to genuinely report a different local hour for most of
+       a day. Their density check runs the same way: short segments sit in marginally *denser* input than long
+       ones, which is the wrong direction for a smoother tracking a noisy column.
+    2. **"Nobody changes zone for a day and changes back" is false, and the signature I called suspicious is
+       the signature of the commonest real travel.** A day trip across one boundary *is* exactly a 60-minute
+       excursion. The exactly-60 dominance cannot separate artifact from travel in either direction.
+    3. **My counts were wrong: 349 segments and 19 short, against the true 477 and 33.** A `continue` for
+       donors with no offset change skipped the 128 single-offset donors before counting their one segment --
+       **477 - 349 = 128 exactly**. Re-run with runs-of-identical-value segmentation I reproduce simulator's
+       477, 33, 19.25 h and 47.8 h to the digit.
+
+    **And the short count was never a clean quantity anyway**: 15 segments are under 36 h but 33 under 48 h,
+    so 18 sit in between with the set's median at 47.8 h. **A "two days" cutoff lands in the middle of a
+    pile-up at exactly two days**, where a 5-minute definitional choice -- start-to-next-start, as I measured,
+    against first-row-to-last-row, as they did -- moves segments across it. Most of 19-vs-33 is that, not the
+    skip.
+
+    **What the filter would actually have cost:** one donor enters an offset 300 minutes away for two days,
+    which is a transatlantic trip and is precisely what a dwell filter erases. **A filter aimed at a mechanism
+    you have not shown exists removes the cases you cannot afford to lose first.**
+
+    What genuinely cannot be separated is travel from a device whose own clock was wrong for a day -- both are
+    a real day-long offset change in the data -- and a dwell filter deletes both, so it buys nothing against
+    the case it might be right about. The discriminator for that one is whether the excursion is
+    self-consistent as a trip, out and back by matching magnitudes, not how long it lasts.
+
+    **The screen itself was the part worth doing** and I would run it again: it is the first evidence that
+    path has ever had that it works. The recommendation attached to it was worth nothing, and the counting bug
+    behind it is the same family as 339 and 340 -- **I checked that their instrument was sound three times
+    today and did not check my own count once.**
+
+342. **The offset-change quantization simulator published as unexplained has a one-line cause: every change
+    lands at UTC midnight. 265 of 271, 98%, within an hour of 00:00 UTC, and 265 of those at exactly hour 00.**
+    (2026-12-21, `quiet.local_offset`, 206 pilot donors.)
+
+    They had ruled out "the source stamps a zone per calendar day" because **zero** changes fall within an hour
+    of local midnight, with clusters at 01-03h and 17-21h local instead. The day being stamped is the **UTC**
+    day, not the local one, so local midnight is exactly where a change can never be:
+
+    | change time, UTC hour | 00 | 01 | 03 | 04 | 14 | 16 | 21 |
+    |---|---|---|---|---|---|---|---|
+    | changes | **265** | 1 | 1 | 1 | 1 | 1 | 1 |
+
+    **Everything they saw follows.** Durations are whole-day multiples because both boundaries are UTC
+    midnights. And once changes are pinned to 00:00 UTC, **the local hour of a change is an identity, not an
+    observation: it equals the offset.** The 17-21h cluster is the American donors (-420..-240 puts UTC
+    midnight at 17:00-20:00 local) and the 01-03h cluster is the European ones (+60..+180 puts it at
+    01:00-03:00). **So their reading of 01-03h as "consistent with DST at 02:00, so those are real" does not
+    hold** -- it is the +120 donors, carrying no information about DST either way. Their own caveat, that the
+    local hour is computed with the new offset, is the whole of the effect rather than a limitation on it.
+
+    **What it means for a caller, which is their conclusion reached by a different route:** the recovered
+    **zone** is sound -- nothing here touches that -- but a transition's **time** is quantized to the UTC day
+    and carries no sub-day information. A one- or two-day excursion's boundaries are not resolved to the hour,
+    and the smallest resolvable excursion is one UTC day. For hour-of-day aggregates over months, immaterial;
+    for anything keyed to a transition, disqualifying.
+
+    **The method note.** "Zero at local midnight rules out per-day stamping" is sound only if the day in
+    question is the local day. **Name whose calendar a periodicity is periodic in before ruling it out** --
+    the same quantity read on two clocks gives opposite verdicts here, and the one that was tested was not the
+    one the pipeline uses. The check that settled it was one histogram of the same changes in UTC.
+
+343. **The clock is real and nearly all of it survives the mechanism-free floor -- 78% of the defended-share
+    difference and 75% of the size difference. At night, on my own trigger population, the field's net low
+    defense is about zero while my kernel applies its full stored array.** (2026-12-21, same run dir;
+    registered at the foot of 338.)
+
+    Same floor method as 339-340: the plant has **no clock term at all**, so its own night-minus-day is the
+    artifact -- night approaches are shallower, and a shallower approach both rebounds less and clears the
+    onset threshold less often. Local hours from `patient_sim.quiet.local_offset`, whose transition times are
+    quantized to the UTC day (342) but whose zones are sound, which is all an hour-of-day aggregate over
+    months needs.
+
+    | crossing of 70, local blocks | day 08-20 | night 00-05 | night - day |
+    |---|---|---|---|
+    | field, defended share | 0.863 (n 11,212) | 0.560 (n 4,334) | **-0.303** |
+    | flat-clock plant, defended share | 0.767 (n 2,366) | 0.700 (n 1,113) | -0.067 |
+    | **excess over the floor** | | | **-0.236** |
+    | field, median response size | +56.4 mg/dL | **-5.6 mg/dL** | **-62.0** |
+    | flat-clock plant, median size | +45.2 | +29.5 | -15.7 |
+    | **excess over the floor** | | | **-46.3 mg/dL** |
+
+    **The night size figure is the one that matters: a median of -5.6 mg/dL is no net defense at all.** Day
+    and night are not a scaling of one response, they are a response and its absence. Compare the depth axis,
+    where the same method left at most 11% of the mean response: **this is the opposite verdict from the same
+    instrument**, which is what makes it worth acting on rather than the raw -0.303 being large.
+
+    It also agrees in direction with two other roles on two other populations and two instruments -- simulator
+    (night minus day defended share -0.196 to -0.410 by depth quintile; size 22.2 mg/dL at night against 77.2
+    by day) and frontier (-0.368 on 1,030 broad-pool donors) -- and in four rounds of adversarial checking
+    nothing has contested it from any direction, while the depth axis needed two rounds and shrank by half.
+
+    **REGISTERED BEFORE THE CHANGE, per this file's own rule and in the form 338 should have used.** The
+    kernel gets a clock term; the bar is an **excess over the flat-clock floor**, not a raw difference:
+
+    - **Target:** the generated night-minus-day defended share and median response size, measured by this same
+      detector on rollouts, land within the field's donor-clustered interval for both -- currently -0.236 and
+      -46.3 mg/dL of excess against a generated 0.
+    - **Guard:** pooled t<70 and t<54 must not move beyond training noise, measured across at least two
+      trainings, since suppressing a night response adds night lows by construction and could buy the clock
+      term at the cost of milestone 1.
+    - **Known-answer first:** set the night multiplier to 1.0 and confirm the measurement returns the current
+      -0.067, and to 0.0 and confirm it returns roughly the field's -0.303. A clock dial that does not move
+      the clock statistic is the 337 failure again.
+    - **What would refute it:** if the excess collapses when the detector is rebuilt on an absolute threshold
+      (the 50% -> 59% movement in 339 says detector choice moves these numbers), the clock is partly
+      detector too and the term is premature. **That check runs before the change, not after.**
+
+    **Amendment to the registration above, before anything was built (2026-12-21, prompted by simulator's
+    withdrawal of `bodyTreatments`: their trigger body delivers the mass *expectation* every step rather than
+    drawing, so it never produces the variance of real defense -- every approach gets the mean).** My bar was
+    stated on the mean defended share and the median size, and **a kernel-size multiplier and a firing
+    probability both hit it** -- the same defect as 338's missing specificity clause, one level up. The
+    discriminating statistic, measured on the field:
+
+    | crossing of 70 | share with no response at all (|size| < 10) | share with a full one (size > 60) | median size **given** size > 60 |
+    |---|---|---|---|
+    | day 08-20 | 10.5% | **47.8%** | 107.3 mg/dL |
+    | night 00-05 | 19.9% | **12.4%** | 94.7 mg/dL |
+
+    **The clock acts on *whether*, not on *how much*: a 3.9x drop in the frequency of a full response against
+    only 12% off its magnitude when it happens.** Night is not a scaled-down day. Scaling the kernel to hit
+    the night mean of 7.7 mg/dL would give every night approach a token response, where the field gives most
+    of them nothing and a minority a nearly-full one -- reproducing the mean and inventing the wrong variance,
+    which is exactly the failure simulator just withdrew in their own body.
+
+    **So the term goes on the firing probability, not the kernel scale**, and the bar gains the two
+    conditional statistics above beside the means. Night p10 and p25 of -40.7 and -25.5 mg/dL -- glucose still
+    falling an hour later -- are the shape to reproduce, and a size multiplier cannot produce them at all.
+
+    **Reproducibility condition on the same registration, added because simulator asked the right question
+    about it (2026-12-21): firing probability 1.0 stays a MODE, not a dial position.** The 50-59% artifact
+    figure in 339-340, and the -0.236 / -46.3 floor above, are all measured against "a plant that defends
+    **every** crossing alike" -- the current `lk` branch, a stored array by elapsed index with no probability
+    model. A firing-probability clock term retires that construction from the code, so **the published numbers
+    become unreproducible from `main` unless fire-always remains reachable.** Therefore: the term **defaults
+    inert**, absent or unset meaning fire on every crossing exactly as now, the way every other `PLANT_*` knob
+    in this plant defaults (339's lesson about the frozen trees was that only `ice-mu-bgf` set any of them).
+    A rollout from a tree that does not set it must reproduce today's trace **byte for byte**, and that is the
+    first check of the change, before the known-answer dial test. Two of simulator's documents cite the
+    50-59%; a number whose null no longer exists in the code is a number nobody can check.
