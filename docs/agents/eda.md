@@ -403,6 +403,13 @@ glucose, not the story of how it was measured. Therefore:
     readily than a published "can", because nobody re-derives an impossibility.** A capability claim
     invites a test when someone goes to use it; a limit closes the question, and the only thing that
     reopened this one was going back to a file I already had.
+    **The practice that answers it, which is the half my addendum lacked** (replay's, taken into their
+    own file as well): **beside a recorded limit, name the observation that would falsify it** —
+    specific and cheap, not a hedge. Here it was "a donor whose trailing identifier changes
+    mid-record", and `dual_streams.csv` had that column all along. Asking for it inside a refusal is
+    the weak version; writing it beside the limit when the limit is recorded is the strong one. **This
+    file is full of negative claims, so the practice binds it hard** — a lessons file made of limits is
+    the problem this describes, not an illustration of it.
     **And the counting trap the timeline introduces, which is aimed at my estimator specifically**:
     `sensor_run`'s index names a PHYSICAL sensor, not a period, so a label-less app stream covering a
     gap in the labelled one comes back as three runs over two sensors with the third reusing
@@ -490,6 +497,27 @@ glucose, not the story of how it was measured. Therefore:
     someone else. So **attach the construction to the parts you are NOT arguing for**, because nobody
     will question those. That is the opposite of how a message naturally gets written, and it is why
     both of the day's surviving errors were in sentences neither of us was defending.
+    **And the rule as first written can be passed by narrative specificity, which is how it failed
+    within the hour** (additive's repair, after my own violation of it). I sent them "yesterday it
+    prompted for re-auth, today it answers nothing, so it may be more than the prompt" — two
+    timepoints and a specific change, so it has the texture of provenance, but the operative word
+    ("prompted") was not a measurement. What I had measured was `Operation timed out`, which is what a
+    stopped machine looks like, **so my evidence pointed at the benign cause and the inference I sent
+    pointed away from it.** They relayed it onward as the construction-attached detail. So "did it
+    arrive with its population and window" is not sufficient; the repaired test is **ask what was
+    measured, and whether the inference points the same way as the measurement** — checkable from the
+    sentence alone. Three of us ran this failure inside one hour, each while writing or citing the
+    rule about it.
+    **And underneath all three instances: nobody read the error text.** The lead published a timing
+    construction separating a refused connection from an auth check, and had to withdraw it — both
+    states time out, the auth case prints a banner line on stderr *and then times out too*, so the
+    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... 2>&1 >/dev/null`
+    and **discarded the only signal that distinguishes the two states**, which is a tool built to say
+    why a box is unreachable throwing away the reason. **[[AGENTS.md]] rule 5 applies to an operational
+    signal exactly as to a file**: to learn what something writes, read its output, not your model of
+    its output. I held the text (`Operation timed out`) and still reasoned about what it implied
+    instead of testing whether the other state looks different — so being the one with the measurement
+    is no protection if you never look at it.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
