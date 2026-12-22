@@ -508,6 +508,16 @@ glucose, not the story of how it was measured. Therefore:
     measured, and whether the inference points the same way as the measurement** — checkable from the
     sentence alone. Three of us ran this failure inside one hour, each while writing or citing the
     rule about it.
+    **And underneath all three instances: nobody read the error text.** The lead published a timing
+    construction separating a refused connection from an auth check, and had to withdraw it — both
+    states time out, the auth case prints a banner line on stderr *and then times out too*, so the
+    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... 2>&1 >/dev/null`
+    and **discarded the only signal that distinguishes the two states**, which is a tool built to say
+    why a box is unreachable throwing away the reason. **[[AGENTS.md]] rule 5 applies to an operational
+    signal exactly as to a file**: to learn what something writes, read its output, not your model of
+    its output. I held the text (`Operation timed out`) and still reasoned about what it implied
+    instead of testing whether the other state looks different — so being the one with the measurement
+    is no protection if you never look at it.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
