@@ -395,8 +395,19 @@ glucose, not the story of how it was measured. Therefore:
     Libre (Abbott) at **9.0** days-per-label against Libre's 14-day session, where `h13` fits at 13.3 and
     `h08` fits G7's 10 at 9.4. So either `p27`'s dominant family label is wrong, or its labels are not all
     one family, or days-per-label is a poor estimator when runs are uneven — and days-per-label was the
-    very check I offered as the discriminator. **`h08` is the sound member and the one the conclusion
-    rests on**; `p27` needs its own answer before it is counted. **I wrote the original clause from the median, then asked the simulator role for a column to
+    very check I offered as the discriminator. **`h08` is the sound member**; `p27` needs its own
+    answer before it is counted.
+    **That sentence used to end "and the one the conclusion rests on", which was an overclaim about
+    another role's work, and the way it survived is the lesson.** v43 does not rest on `h08`: it
+    degrades gracefully, reporting `Abbott#1 → Dexcom#1` dated if all three donors turn out to be
+    family changes, and closes the single-sensor gap regardless — `h08` only decided whether serving
+    within-family swaps was worth the work. I wrote the clause *believing it was the careful half*,
+    because it was flagging my own weak row. **The first half of a caveat buys credibility that the
+    second half then spends**, which is replay's formulation and the reason this direction goes
+    unremarked — overstating what your evidence supports does not feel like overclaiming while you are
+    doing it, if the sentence opens by conceding something. **So check the second half of your own
+    caveats.** It was the only correction of the day running that way; the other nine ran toward
+    understatement. **I wrote the original clause from the median, then asked the simulator role for a column to
     date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
     from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed,
     and their own sharpening of it is the version to keep: **a published "cannot" is acted on MORE
@@ -508,6 +519,44 @@ glucose, not the story of how it was measured. Therefore:
     measured, and whether the inference points the same way as the measurement** — checkable from the
     sentence alone. Three of us ran this failure inside one hour, each while writing or citing the
     rule about it.
+    **And underneath all three instances: nobody read the error text.** The lead published a timing
+    construction separating a refused connection from an auth check, and had to withdraw it — both
+    states time out, the auth case prints a banner line on stderr *and then times out too*, so the
+    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... >/dev/null 2>&1`
+    and **discarded the only signal that distinguishes the two states**, which is a tool built to say
+    why a box is unreachable throwing away the reason. **I first wrote that as `2>&1 >/dev/null`, which
+    inverts the example** (caught by the lead): redirections apply left to right, so `>/dev/null 2>&1`
+    sends stdout to the void and then points stderr at the same void — both lost, the bug — while
+    `2>&1 >/dev/null` copies stderr onto the *current* stdout, the terminal, and only then discards
+    stdout, so **the reason survives**. Verified rather than reasoned: the first captures `''`, the
+    second `'ERR'`. The pair is a better instance of this lesson than either form alone — two orderings
+    that read as equivalent, one of which silently destroys the signal, and nothing in the output to
+    say which you wrote. **And the check I ran to confirm it returned a false counterexample**: under
+    zsh, `cmd >/dev/null 2>&1 | cat` prints both streams, because MULTIOS tees stdout to the pipe AND
+    the file; `setopt NO_MULTIOS`, or the same line under bash, prints nothing. **The interactive shell
+    here is zsh and the scripts are bash**, so a redirection check run at the prompt can disagree with
+    the script it is checking.
+    **The condition is the PIPE, not the prompt — and under a pipe zsh cannot tell the two orderings
+    apart at all**, which is the discrimination the check exists to make (measured both ways after the
+    lead re-derived the first half):
+
+    | form | bash | zsh |
+    |---|---|---|
+    | `>/dev/null 2>&1 \| cat` | *(empty)* | `OUT ERR` |
+    | `2>&1 >/dev/null \| cat` | `ERR` | `ERR OUT` |
+    | `$(cmd >/dev/null 2>&1)` | *(empty)* | *(empty)* |
+    | `$(cmd 2>&1 >/dev/null)` | `ERR` | `ERR` |
+
+    So MULTIOS corrupts BOTH orderings, returning the same two lines in a different order — the pipe
+    form answers "which ordering is this" with no information while looking like it answered.
+    **Command substitution agrees across shells, so use `$(...)` rather than `| cat` to find out what a
+    command writes**, which is cheaper than remembering to reach for `bash -c`. And note where the trap
+    sits: substitution is correct everywhere and the pipe is the form someone reaches for when taking a
+    quick look, so the shells disagree exactly where a quick check is most likely to be used. **[[AGENTS.md]] rule 5 applies to an operational
+    signal exactly as to a file**: to learn what something writes, read its output, not your model of
+    its output. I held the text (`Operation timed out`) and still reasoned about what it implied
+    instead of testing whether the other state looks different — so being the one with the measurement
+    is no protection if you never look at it.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
@@ -1156,7 +1205,8 @@ glucose, not the story of how it was measured. Therefore:
         twiist–Libre 3–temp **1.202**, surviving in all four TIR quartiles (0.718/0.898, 0.758/1.174,
         0.936/1.252, 1.020/1.231). Not attributable to strategy — [[lesson 33]] and [[lesson 49]] put these
         three axes on top of each other in this cohort.
-      - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
+      - **~~And the TDD gradient is the TIR one in disguise~~ — WITHDRAWN two bullets down; only the
+        bed-local figure's withdrawal stands.** It withdrew something I had already sent to
         another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
         0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
         "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; the window is TDD-shaped and the
@@ -1838,10 +1888,12 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
-    - **"p03's two sensors are different families" above is stated more firmly than the evidence supports** —
+    - **"p03's two sensors are different families" above is SUPERSEDED — stated more firmly than the
+      evidence supports** —
       one of its streams has no `deviceId`, so the claim rests on the increment-SD gap (10.8 against 6.7, the
       smoothed one being twiist/Libre 3) rather than on a label. See the amendment in [[lesson 74]].
-    - **And additive's variance-ratio statistic for these donors is not free on local data**, which belongs
+    - **~~additive's variance-ratio statistic for these donors is not free on local data~~ — WITHDRAWN in the
+      next bullet; kept for the two measuring errors behind it.** It belongs
       beside the n = 5. Their form is right and better than a correlation: with two simultaneous sensors,
       `var(within-pair difference in sigma_meas) = 2 × var(sensor component)` under no person component,
       falling to 0.6 of that at a 40% person share, so a ratio against a known reference on 5 df beats
@@ -1907,8 +1959,10 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       written: make a new check fail on purpose once, and read what it says when it does.
     - **The corrected screen, 186 donors over 2026-04-01 → 10-07**: 45 candidates with ≥5 concurrent-stream days,
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
-      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
-      no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — ~~one family pair,
+      no second~~, **which the next bullet WITHDRAWS: that is the family of the IDENTIFIABLE stream per
+      donor, not of both streams in a pair.** A cross-family sensor decomposition stays unavailable, but
+      not for this reason ([[lesson 73]]).
     - **That family reading does not survive being asked which STREAM it describes** (2026-12-22, when
       additive asked whether `p03` is one of the five, because a same-family simultaneous pair is the one
       design that answers whether a per-person sensor-noise level exists). `dual_streams.csv` has no family
@@ -1918,6 +1972,24 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       identifiable stream and **the other stream's family is unknown**. `p03` is therefore established as
       neither a same-family nor a cross-family pair — which is what decides whether it carries an instrument
       confound — and the script has to print the family of EACH stream before the question can be answered.
+    - **The write-time rule this produced, in replay's sharper form: a withdrawal must carry the same
+      typographic weight as the claim it kills, not merely sit near it.** My first version said "mark the
+      original headline in the same edit", which is necessary and not sufficient — **a plain-text
+      correction under a bolded assertion loses on contrast regardless of proximity**, because a bold-only
+      scan is how the file is actually read. Their own retractions survive that scan not by adjacency (one
+      sits eleven lines from its claim) but because each is **bold and adversative**, opening with a "But",
+      so a scanner reads claim → qualification → limit in sequence and cannot quote the dead version. Mine
+      pass the same test after the four fixes: the only retraction words outside a bold span are narrative
+      references to withdrawals that happened, not live corrections of bolded claims above them.
+    - **And the automated bold-sweep earns a supplement's place, not a replacement's** — it reads
+      differently from how I read, which is why it found lesson 74's headline where my own pass did not.
+      Its honest limits, both measured: **5% precision on my file and worse on replay's (33% flag rate
+      against my 14%, because they bold every statistic)**, so a real hit there would be the 118th line of
+      output and still found by reading. And my first implementation detected bold spans **per line**,
+      missing every span that straddles a newline — 29 flags against 18 once it scanned the whole text,
+      with the extra 11 being my own correctly-marked retractions reported as defects. **A span detector
+      that stops at the line break is this file's recurring failure wearing a new costume**: the check ran,
+      produced plausible output, and the output was about the tool.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
