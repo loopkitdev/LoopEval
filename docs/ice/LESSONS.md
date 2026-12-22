@@ -6614,8 +6614,20 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     neither the regression probe's lower-bound caveat (their lesson 53) nor the yardstick rule
     (lesson 54, ISF = 1267/TDD^0.90) applies to it. **And the construction cannot be the factor
     either way**: at the arms' TDD of 37.9 the two population rules give 46.7 and 48.1 mg/dL/U, a 3%
-    difference, reaching 14% only down at TDD 20. What is unbounded is the titration bias of scheduled
-    settings themselves — people's stored ISF is not their body's — and I have not measured its sign.
+    difference, reaching 14% only down at TDD 20. **But that 3% is a property of this bed's TDD, not of
+    the rules** (eda, 2026-12-22, reproducing the figures independently): the two cross at about TDD 48
+    — ratio 1.140 at TDD 20, 1.029 at 37.9, 0.985 at 50, 0.913 at 80 — so over a cohort whose daily
+    totals run 9 to 184 U the choice is a **tilt that reverses sign mid-range**, not a small constant.
+    Harmless here; not harmless if the definitional factor is ever taken per donor.
+
+    **The titration bias of scheduled settings is measured, not unknown, and it is centred** (eda, from
+    `ice/isf_estimate.csv`, 158 donors, yardstick ÷ scheduled ISF): median **1.000**, 50.0% above 1,
+    Wilcoxon on the log ratio **p = 0.75**. So at the cohort median a stored setting and a measured
+    response agree, which is stronger than the "sign unknown" I published this morning. **It licenses
+    nothing per person**: p10–p90 is 0.62–1.55 and 49% of people sit more than 25% from their own
+    setting, well beyond the yardstick's own 13–15% month-to-month instability. Two caveats travel with
+    it — it is eda's cohort rather than this bed, and it is a readable null, not a proven one, since no
+    positive control was built that would have forced the median to 1 by construction.
     The direction that remains to distrust is eda's: a scheduled setting is in the clinical-ISF family,
     the mass-balance coefficient is larger, and understating the denominator inflates the definitional
     factor, which is the direction that favours my own conclusion.

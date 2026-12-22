@@ -1024,6 +1024,27 @@ glucose, not the story of how it was measured. Therefore:
       reduce diet dependence (already ~0) and costs ~30% more days for the same precision.
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
+    - **What people SET and what the yardstick measures agree at the cohort median and disagree by about
+      a quarter per person** (measured 2026-12-22 from `ice/isf_estimate.csv`, 158 donors, asked by ice
+      because they were using [[lesson 49]]'s scheduled-ISF fit where a measured response belongs).
+      Yardstick ÷ scheduled is **median 1.000**, 50.0% above 1, Wilcoxon on the log ratio **p = 0.75** —
+      and p10–p90 **0.62 to 1.55**, with 49% of people more than 25% away from their own schedule and a
+      median absolute log gap of **23.8%**. That spread is well beyond the yardstick's own 13–15%
+      month-to-month instability, so most of it is real disagreement between a setting and a response,
+      not estimator noise. **So the titration bias of stored settings has no detectable sign at the
+      cohort median, which is a stronger statement than "unmeasured" — and it licenses nothing
+      per-person**, the [[lesson 75]] shape exactly: a centred cohort median sits above a distribution
+      half of whose members are a quarter out. Two guards on reading it: the comparison has resolution
+      (the two could and do disagree per person) but I have **not** built a positive control that would
+      make the median land at 1 by construction, so the null is readable rather than proven; and the
+      yardstick is independent of the schedule by construction — its basal rule comes from the measured
+      fasting insulin rate, not from the setting — which is what makes the comparison a comparison at all.
+    - **And do not read [[lesson 53]]'s 0.50× as "schedules overstate sensitivity by two-fold".** The
+      regression-identified ISF is 0.50× the schedule *and is a lower bound*, biased toward zero by an
+      unbounded amount, so it excludes only a body less than half as sensitive as the setting and permits
+      the setting to be right or too weak. Reading that figure as a point estimate is [[lesson 69]]'s
+      error — a bound's point estimate quoted as reassurance — and I was one step from sending it to
+      another role as a signed direction before the yardstick comparison above said the sign is centred.
 
 55. **Predictability from history, first pass (2026-12-05, goal item 3).** `lowdim.py` builds
     30-min windows. `predictability.py` evaluates them on the broad bed: 1,057 donors, local
