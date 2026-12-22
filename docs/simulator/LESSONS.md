@@ -1837,12 +1837,38 @@ clean test of whether the person answers it. Measured by block on 120 donors wit
 +21.96 pp differential.** So the probit behind the +40.9 clock term is fitted on the survivors of a filter
 that removes the most promptly-answered day approaches at twice the night rate.
 
-**Direction: it understates the gap.** The dropped approaches are excluded outright rather than counted as
-undefended, and they are disproportionately day defenses, so the day defended share comes out low and the
-day - night contrast narrows. That is the third bias today pointing the same way -- with the absolute
-bar's night fallback (24.0 % against 4.7 % netting negative excess) and the margin sweep reaching +81.9 --
-against the one that inflates it, ice's 7 % detector artifact. **The floor of +25.4 is conservative on
-three axes and generous on one.**
+**Direction: I got this wrong, and it goes the other way.** I reasoned that the dropped rows are
+disproportionately day defenses, so the day share comes out low and the contrast narrows -- which does not
+follow from the drop rates, as `loopeval-review` showed within the hour. A dropped approach has
+`on != None`, so it is **defended by the detector's own definition**: dropping removes defenses only. With
+drop fraction `f` and survivor share `s` the unfiltered share is `f + (1-f)s`, so the filter's effect on
+the gap is `f_day(1-s_day) - f_night(1-s_night)`, and night's far larger *undefended* share more than
+offsets day's higher drop rate. Measured on one population, 12,174 in-window in-block approaches, full
+pool (`runs/2026-12-22-onset-filter/filtercheck.csv`):
+
+| | n | drop `f` | survivor share `s` | unfiltered `f+(1-f)s` |
+|---|---|---|---|---|
+| day 08-21 | 9,833 | 0.4132 | 0.8785 | 0.9287 |
+| night 00-05 | 2,341 | 0.1978 | 0.5719 | 0.6566 |
+
+Gap filtered **+0.3066**, unfiltered **+0.2722**: the filter **WIDENS the share gap by +0.0345**, against
+review's +0.0377 predicted on mixed populations. For it to narrow the gap it would have to drop under
+12.1 % of night approaches; it drops 19.8 %.
+
+**So this bias inflates the share contrast rather than narrowing it, and the count is two narrowing axes,
+not three** -- the absolute bar's night fallback (24.0 % against 4.7 % netting negative excess) and the
+margin sweep reaching +81.9 -- against two inflating it, ice's 7 % artifact and this filter. For the
+fitted `level` gap specifically the sign is **unsigned pending a refit on the unfiltered in-window table**,
+since the clock term is a level gap from a probit on fall rate and not a share gap. The input that decides
+it is now measured: dropped rows sit **3.00 mg/dL deeper than kept rows by day and 7.00 deeper at night**
+(`mPre` medians 56.00/59.00 day, 55.00/62.00 night), so the filter reshapes the night depth distribution
+more than twice as much as the day one.
+
+**The lesson inside the lesson: a differential drop rate does not give a direction.** "Removes day
+defenses at twice the rate, therefore understates the day-night contrast" is the kind of inference that
+sounds mechanical and is not -- it ignores that the removed rows are all of one class, so what matters is
+each block's room to move, `1-s`. Run the two-line share arithmetic before asserting which way a filter
+pushes.
 
 This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
 answer, not where it costs n. The filter costs n everywhere and biases only the clock.
