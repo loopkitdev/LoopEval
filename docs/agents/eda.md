@@ -1039,6 +1039,38 @@ glucose, not the story of how it was measured. Therefore:
       make the median land at 1 by construction, so the null is readable rather than proven; and the
       yardstick is independent of the schedule by construction — its basal rule comes from the measured
       fasting insulin rate, not from the setting — which is what makes the comparison a comparison at all.
+    - **The centred median is centred because it POOLS TWO OPPOSING STRUCTURES, and the positive control
+      ice proposed for it could not have found that** (measured within the hour of publishing the bullet
+      above, which is why it is an amendment rather than a separate entry). Their design was to inject a
+      known multiplicative offset into the scheduled side and confirm the median ratio moves by it: scaling
+      by 1.30 returns **0.7694 against the arithmetic 0.7692**, which is the point — **a uniform
+      multiplicative injection is the one perturbation a log-ratio median is trivially equivariant to, so
+      that half of the control cannot fail** ([[lesson 25]]'s unfailable-check family, in a null's clothing).
+      The Wilcoxon half is real and does carry information: p = 3.4e-14 at ×1.30 and 5.5e-12 at ×0.80
+      against 0.75 unscaled, so a uniform shift of that size WOULD have been seen at n = 158. That is a
+      **power** statement, not a positive control on the estimand, and the distinction is the whole lesson:
+      **the null was weak in a direction no uniform injection addresses.**
+      - **Outcome:** spearman(log ratio, TIR) **+0.315**, **+0.279 holding TDD** (p = 0.0004), running
+        **0.821 → 0.973 → 1.156 → 1.129** across TIR quartiles, and it survives inside both dosing
+        strategies (+0.301 bolus, +0.287 temp). **So the gap between what a person SETS and what their body
+        does tracks how well they are treated** — [[lesson 72]] category (b) exactly, a quantity that looks
+        like a body property and moves with TIR.
+      - **Strategy, which here is pump and sensor too:** Omnipod–Dexcom–bolus **0.877** against
+        twiist–Libre 3–temp **1.202**, surviving in all four TIR quartiles (0.718/0.898, 0.758/1.174,
+        0.936/1.252, 1.020/1.231). Not attributable to strategy — [[lesson 33]] and [[lesson 49]] put these
+        three axes on top of each other in this cohort.
+      - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
+        another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
+        0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
+        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; it is a TIR and strategy reading
+        of a TDD-shaped window. [[lesson 47]]'s shape — the apparent age gradient that was the pump —
+        on a quantity of my own.
+      - **An open construction worry in something I own and another role consumes.** The yardstick's basal
+        rule is built from the measured fasting insulin RATE, and for a temp-basal user delivered basal is
+        every correction Loop made ([[lesson 9]]); median `basal_frac` is 0.73 for temp against 0.25 for
+        bolus. So I cannot exclude that the 0.877-against-1.202 split is **how the yardstick reads a
+        strategy** rather than a fact about people's settings. Untested, and it belongs tested before
+        `isf_estimate.csv` is used per stratum.
     - **And do not read [[lesson 53]]'s 0.50× as "schedules overstate sensitivity by two-fold".** The
       regression-identified ISF is 0.50× the schedule *and is a lower bound*, biased toward zero by an
       unbounded amount, so it excludes only a body less than half as sensitive as the setting and permits
