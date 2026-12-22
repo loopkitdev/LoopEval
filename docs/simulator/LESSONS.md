@@ -1977,3 +1977,10 @@ The matching caution on the other side, since the exchange produced both: eda sa
 three donors was the one my change rested on, and it was not -- the timeline degrades gracefully and the
 single-sensor gap it closes never depended on their datum. **Overstating what your evidence is holding up
 is the same defect as understating it**, and rarer, so it goes unremarked.
+
+Eda's account of why it hides is the part worth keeping: **the overstatement was wearing the clothes of a
+caveat.** They wrote "h08 is the sound member and the one the conclusion rests on" believing it was the
+careful sentence, because its first clause flagged their own weak row -- and the second clause was a claim
+about someone else's work they had no basis for. It does not feel like overclaiming while you are doing
+it, which is exactly the protection a hedge affords: **check the second half of your own caveats, because
+the first half buys them credibility the whole sentence then spends.**
