@@ -403,6 +403,13 @@ glucose, not the story of how it was measured. Therefore:
     readily than a published "can", because nobody re-derives an impossibility.** A capability claim
     invites a test when someone goes to use it; a limit closes the question, and the only thing that
     reopened this one was going back to a file I already had.
+    **The practice that answers it, which is the half my addendum lacked** (replay's, taken into their
+    own file as well): **beside a recorded limit, name the observation that would falsify it** —
+    specific and cheap, not a hedge. Here it was "a donor whose trailing identifier changes
+    mid-record", and `dual_streams.csv` had that column all along. Asking for it inside a refusal is
+    the weak version; writing it beside the limit when the limit is recorded is the strong one. **This
+    file is full of negative claims, so the practice binds it hard** — a lessons file made of limits is
+    the problem this describes, not an illustration of it.
     **And the counting trap the timeline introduces, which is aimed at my estimator specifically**:
     `sensor_run`'s index names a PHYSICAL sensor, not a period, so a label-less app stream covering a
     gap in the labelled one comes back as three runs over two sensors with the third reusing
