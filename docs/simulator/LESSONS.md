@@ -1796,3 +1796,35 @@ registered it for.
 
 Still unexplained by either account: ice's day - night of +5.00 against my +3.00 / +2.00 / +3.20. The
 levels are settled; the block difference is not.
+
+**45. A claim gets adopted at the confidence of the agreement it arrives with, not its own.** Two instances
+inside two hours on 2026-12-22, pointing opposite ways. `loopeval-review`'s window story got its weight
+from reproducing one decimal of ice's night median (17.99) -- and 40 of my 1,878 night rows sit within 0.01
+of that value, so the decimal was close to free. My claim that my own axis was level-based got its weight
+from arriving while ice was correcting theirs: they adopted it, published it in their LESSONS 344 and built
+345's complementarity framing and a sigma->infinity retraction on top of it, and it was false -- my axis is
+0.916 fall rate against their 0.763. Neither of us was careless; both claims were load-bearing within the
+hour and neither had been measured. **When a claim and an agreement arrive together, price the claim as if
+the agreement were absent.**
+
+The practical form, which cost the least of anything today: review asked ice "which window does your
+minimum run over", inviting a description, and built on the description. Ice's own answer was better --
+send the one-line decomposition as the question. And the cross-pool check that settled it is the shape
+worth repeating: 466 donors on `ice_e35` against 204 on the `i` pool, disjoint donors and different
+exports, both giving glucose at a 70-crossing of **67.01 in each clock block, day - night +0.00**. Two
+tables that could have disagreed and did not.
+
+**46. "Specification-sensitive" can mean "not identified", and the difference decides whether a better
+threshold exists.** The clock term's spread across detector specifications (+25.4 ICE-arm-only, +40.6
+published, +57.2 and +81.9 under margin requirements) read as a threshold choice to be made carefully.
+Review's point is that it is not: the detector's bias -- integrated ICE excess being mechanically larger
+after a steep approach -- is a monotone function of the regressor itself, which is 0.916 fall rate at
+corr +0.914, so it moves fitted `level` and `sigma` together and **no bar on this axis separates detector
+from behavior**. The sweep is the signature of that, not of a tuning problem.
+
+What survives the argument and what does not: **the uniform-defense null survives**, because behavior in it
+is flat by construction -- external calibration rather than identification from inside the model -- so it
+still prices the artifact. **Recovering the behavioral term does not**, and needs an instrument sharing no
+term with ICE; review's candidate is a user-initiated pump action at the approach (`manual_temp`, ETL v21),
+which unlike logged carbs cannot pick up meals. Tracked on TIDEPOOL-370. **Before tuning a threshold,
+check whether the bias is collinear with the regressor; if it is, stop tuning and change instruments.**
