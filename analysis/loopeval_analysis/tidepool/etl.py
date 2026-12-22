@@ -305,7 +305,20 @@ from . import cgm_streams as _cgm
 #      Versions of ONE override still overlap by design and are untouched. The manifest also carries
 #      per-file content hashes now, so a MODIFIED export cannot pass as the one the ETL wrote.
 
-DATA_VERSION = 42
+#  43  cgm_quality.csv gains `sensor_run` rows: one per contiguous run of the KEPT stream's physical
+#      sensor, named `type#index` (Dexcom#1, Dexcom#2, ...) with its start, end and reading count.
+#      ADDITIVE -- no existing row, column or field changes, and consumers that filter cgm_quality by
+#      `kind` are unaffected; one that counts its rows is not. Emitted for EVERY donor, so a
+#      single-sensor donor now has a device record at all: 336 of 478 in the 2026-12 pool had none
+#      anywhere in their export, because the family was written only on conflict and quality events.
+#      Dates a sensor change WITHIN one family, which no exportable field could before -- two
+#      successive G7s are both `Dexcom_G7`, and the per-sensor label that distinguishes them carries a
+#      serial and still never leaves the process (eda's h08: 20 successive labels over 189 days, 9.4
+#      days each against the G7's 10-day session). Successive labels are not a conflict, so a swap
+#      arrives as two runs rather than a two_sensors hour. Tests: analysis/tests/test_cgm_streams.py,
+#      including controls that concurrent sensors still conflict and a HealthKit mirror is not a swap.
+
+DATA_VERSION = 43
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
