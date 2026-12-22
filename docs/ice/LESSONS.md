@@ -7239,6 +7239,16 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     which are robust to the band being crude. A coverage percentage travels without its footnote better
     than anything else here, so it waits for seeded ensembles.
 
+    **KNOWN LIMIT, recorded 2026-12-22 (eda's lesson, their cohort): this null is pooled and has not been
+    run within strata.** They found a TDD gradient of theirs reversing under stratification -- pooled
+    partial -0.066 against -0.238 inside Omnipod and -0.097 inside twiist, the between-pump contrast
+    cancelling the within-pump one. A flat *pooled* correlation can likewise sit on opposing
+    within-stratum gradients, and the strata that matter here are the ones milestone 2 reports on anyway
+    (dosing strategy, announcing group). The check is to re-run both Spearmans inside each stratum, not
+    to partial the stratum out. Job 782's per-donor table lives on the compute host, so this is owed
+    rather than done, and until it is run the flatness is a statement about the pool and not about the
+    strata.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.
