@@ -1959,8 +1959,10 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       written: make a new check fail on purpose once, and read what it says when it does.
     - **The corrected screen, 186 donors over 2026-04-01 → 10-07**: 45 candidates with ≥5 concurrent-stream days,
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
-      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
-      no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — ~~one family pair,
+      no second~~, **which the next bullet WITHDRAWS: that is the family of the IDENTIFIABLE stream per
+      donor, not of both streams in a pair.** A cross-family sensor decomposition stays unavailable, but
+      not for this reason ([[lesson 73]]).
     - **That family reading does not survive being asked which STREAM it describes** (2026-12-22, when
       additive asked whether `p03` is one of the five, because a same-family simultaneous pair is the one
       design that answers whether a per-person sensor-noise level exists). `dual_streams.csv` has no family
