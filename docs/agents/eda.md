@@ -535,7 +535,24 @@ glucose, not the story of how it was measured. Therefore:
     zsh, `cmd >/dev/null 2>&1 | cat` prints both streams, because MULTIOS tees stdout to the pipe AND
     the file; `setopt NO_MULTIOS`, or the same line under bash, prints nothing. **The interactive shell
     here is zsh and the scripts are bash**, so a redirection check run at the prompt can disagree with
-    the script it is checking. **[[AGENTS.md]] rule 5 applies to an operational
+    the script it is checking.
+    **The condition is the PIPE, not the prompt — and under a pipe zsh cannot tell the two orderings
+    apart at all**, which is the discrimination the check exists to make (measured both ways after the
+    lead re-derived the first half):
+
+    | form | bash | zsh |
+    |---|---|---|
+    | `>/dev/null 2>&1 \| cat` | *(empty)* | `OUT ERR` |
+    | `2>&1 >/dev/null \| cat` | `ERR` | `ERR OUT` |
+    | `$(cmd >/dev/null 2>&1)` | *(empty)* | *(empty)* |
+    | `$(cmd 2>&1 >/dev/null)` | `ERR` | `ERR` |
+
+    So MULTIOS corrupts BOTH orderings, returning the same two lines in a different order — the pipe
+    form answers "which ordering is this" with no information while looking like it answered.
+    **Command substitution agrees across shells, so use `$(...)` rather than `| cat` to find out what a
+    command writes**, which is cheaper than remembering to reach for `bash -c`. And note where the trap
+    sits: substitution is correct everywhere and the pipe is the form someone reaches for when taking a
+    quick look, so the shells disagree exactly where a quick check is most likely to be used. **[[AGENTS.md]] rule 5 applies to an operational
     signal exactly as to a file**: to learn what something writes, read its output, not your model of
     its output. I held the text (`Operation timed out`) and still reasoned about what it implied
     instead of testing whether the other state looks different — so being the one with the measurement
