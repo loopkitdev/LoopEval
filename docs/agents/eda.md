@@ -1350,6 +1350,40 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
       effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
       Report the **signed** median with a sign test beside it, never an absolute threshold.
+    - **A sixth, and it is the first that arrives by COPYING a cut rather than choosing one** (2026-12-22,
+      caught before running, on TIDEPOOL-346 leg 3). My own written design for the synthetic labeller check
+      said *size bands on the labelled quantity, the same five edges as the field table, so the two runs are
+      comparable* — and the field table is the one this lesson opens with, banded on the reconstruction. So
+      the defect would have entered the second table as a **comparability requirement**, which is the one
+      framing under which copying a contaminated cut looks like care, and **the two tables' agreement would
+      then have been an artifact they share** rather than a replication ([[lesson 72]]'s independence-of-object
+      test: either side could have been wrong and both would still have moved together).
+      **But half of my first statement of the repair was wrong, and ice's correction of it is the part worth
+      carrying.** I wrote that conditioning on the truth appearance is the mirror of conditioning on
+      `size_mgdl`. It is not: **the artifact needs measurement error in the conditioning variable**, and the
+      truth appearance has none — additive verified the per-parcel series against the truth frame's `ra`
+      minute by minute at exactly 0.000e+00 — so conditioning on it is the classically correct
+      `E[estimate | truth]` of a measurement-error study. **A term of a ratio is dangerous to band on because
+      it usually carries error, not because it is a term**, which is the sharper form of this whole lesson and
+      the form that says which axes are safe rather than only which are not.
+      **The argument for fed grams is exogeneity, and additive's harness check proves it rather than assuming
+      it**: meal minutes, true grams, fat, protein, entered grams and bolus ratios are all drawn before any
+      glucose exists, which is what the plan-identity control measured — plan identical in 112 of 112 people at
+      exactly 0.000e+00 while `truth.bg` differs in all 112 — so fed grams cannot contain anything downstream
+      of the trace, the labeller or the body knob. That survives a reader who doubts `ra` is error-free, where
+      "it is the numerator" does not. **So the grams and appearance bandings are both results** — agreement
+      means the labeller's error is flat in composition, disagreement measures composition's own contribution
+      (fat slowing emptying by 1/(1 + fat/60), protein's 0.3 g glucose per gram delayed 90 min) — and only the
+      labelled-size banding stays a comparability column with its contamination named.
+    - **And the caveat the two safe bandings share, which is mine.** Each bands on a PER-PARCEL quantity, so
+      where one labelled meal spans two eaten events the smaller member carries a numerator for one event
+      against a denominator covering both, and the low band of *either* axis is enriched in exactly those
+      members. The `gid`-collision count belongs printed per band in both tables, with the one-to-one pairs as
+      the primary. **A conditioning axis can be exogenous and error-free and still be selected on by the
+      pairing** — which is the residue of this lesson that neither "is it a term" nor "does it carry error"
+      asks about.
+      **Matching another table's cuts is not a neutral act; the cut has to be re-derived on the new data's own
+      terms.**
 
 69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
     effect — even when it is the only interval that clears zero** (2026-12-18, with additive).
