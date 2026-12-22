@@ -12802,3 +12802,27 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
      each caught only by the receiving party re-deriving rather than restating. The sender's half of that
      discipline costs something (a longer message whose weak points are findable), which is the argument for it.
+
+875. **A silent `ssh simbox-mux` is three states, not one, and I reported the benign one as an incident.** The box
+   timed out on port 22, two roles saw it, and I reported it to the lead as a blocker. **It was stopped
+   deliberately**: Pete asked on 2026-12-21 whether anything was running, the lead checked (load 0.39 on 192
+   cores, queue 0 pending / 0 running, last job finished Dec 20 12:19, disk 66%) and reported it idle, and he
+   stopped the instance on that advice. It is EC2, so **stopped presents exactly as a network timeout.**
+
+   - **The operational distinction, which neither client could see:** a **timeout** is a stopped instance and is
+     now the EXPECTED state between jobs; a **hang** is a Tailscale re-auth that only Pete can clear. Identical
+     from a client, completely different fixes, and only one of them needs him. Check with the lead before calling
+     a timeout a fault.
+   - **The error is the one this file has been accumulating all day: I treated the absence of a measurement as a
+     verdict.** `ssh` not answering is consistent with stopped, booting, and up-but-unreachable; the output had
+     the right shape for "down" so three states collapsed into one. Same family as the `sigma_meas` account (an
+     account of my own generator offered as an account of the field) and the withdrawn +0.514 (two reliabilities
+     at different windows read as one discrepancy) — **a result with the right type and size, standing in for a
+     measurement that was never taken.**
+   - **`~/.loop-eval/simbox-power.sh start|stop|status` now exists on workmac** (the lead has start/stop; reading
+     the instance's power state is NOT granted). So an off box is one command rather than a wait on Pete. Its
+     `status` cannot tell *stopped* from *booting* from *up but unreachable* and **says so rather than guessing**
+     — "NOT REACHABLE" is the absence of a measurement, not a finding, which is the right design and the same
+     distinction as the bullet above.
+   - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
+     lead, explicitly): hold an arm for the right host rather than falling back.
