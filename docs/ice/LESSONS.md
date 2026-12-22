@@ -7802,3 +7802,139 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     A rollout from a tree that does not set it must reproduce today's trace **byte for byte**, and that is the
     first check of the change, before the known-answer dial test. Two of simulator's documents cite the
     50-59%; a number whose null no longer exists in the code is a number nobody can check.
+
+344. **The axis I called depth in 338-343 is 76% fall rate and 5% level. The comparisons survive; the
+    name does not, and it had already joined silently to someone else's measurement of the other thing.**
+    Found by simulator (2026-12-22) running the check I gave them for the opposite purpose: before
+    interpolating their null's detection curve at my block-wise medians, confirm their own pool's medians
+    agree with mine to within a band. They disagree by a factor of two, and neither the export version
+    nor the disjoint donor pools -- where we both looked first -- is the cause.
+
+    **The arithmetic, which is the whole finding.** My detector fires on a downward crossing of 70 and
+    takes `proj = bg + 15 x trend` at that step, so
+
+        depth = 70 - proj = (70 - bg) + (-15 x trend).
+
+    `bg` at a crossing of 70 cannot vary much, because the crossing is what defines it: median 67.0,
+    p10 61.0. Over 19,252 approaches on 204 donors:
+
+    | | mean | sd | p10 | p90 | share of depth's variance |
+    |---|---|---|---|---|---|
+    | depth, `70 - proj` | 25.67 | 18.23 | 7.99 | 49.00 | |
+    | level part, `70 - bg` | 4.12 | 3.90 | 0.99 | 8.99 | **0.046** |
+    | trend part, `-15 x trend` | 21.55 | 15.93 | 6.00 | 42.01 | **0.763** |
+    | covariance | | | | | 0.191 |
+
+    corr(depth, trend part) = **0.983**; corr(depth, level part) = 0.661. **So the covariate is the
+    15-minute projection of the fall rate with a small level offset on top**, and every sentence in
+    338-343 reading "deeper" means "faster-approaching".
+
+    **It joined to a genuinely different quantity without complaint.** simulator's comparable detector
+    fires at a crossing of **90** and takes the running *minimum* of the projection up to that crossing,
+    so theirs is largely level: medians **8.0 night / 11.0 day** against my **18.0 / 23.0**, with 70% of
+    their approaches under 15 mg/dL against 36% of mine. Both are "projected depth below 70 in mg/dL on
+    a 24-step refractory"; both are the right type and a plausible size; the names match exactly. Had
+    they read their curve at my 17.99 and 22.99 they would have evaluated it where their own night
+    approaches almost never go -- in the steep shallow region, with the error running the same way as
+    the term being measured.
+
+    **What survives, and it is everything quantitative.** Field and null were measured on the *same*
+    covariate throughout, so the artifact shares (50% at `typ + 60`, 59% absolute), the size null
+    (-0.043 +/- 0.041, t -1.06) and the clock excess (-0.236 defended share, -46.3 mg/dL size) are
+    unaffected. What changes is what they are *about*: an axis in **approach speed**, not in how low the
+    person was heading.
+
+    **And it tightens the artifact rather than loosening it.** The mean-reversion artifact named in 339
+    -- glucose falling fast must stop falling, so integrated excess after a steep approach is larger with
+    no behavior anywhere -- acts specifically on fall rate. Finding that the covariate *is* fall rate
+    removes the step where that mechanism had to be assumed to reach depth.
+
+    **Retract, consequently:** the claim on TIDEPOOL-322 that this plant's flat kernel is "the sigma to
+    infinity limit of the same axis" as the engine's trigger body. Their sigma is on a level-based depth
+    and mine on a speed-based one; the two sigmas are not on the same axis and cannot be compared.
+
+    **Guard, one line and available before the first run: write the covariate's own algebra out and put
+    the parts' standard deviations beside it.** `70 - proj = (70 - bg) - 15 x trend`, sd 3.90 against
+    15.93, says this immediately. A covariate named for the quantity it was *meant* to capture rather
+    than the one its arithmetic produces will join, silently and without error, to anyone else's
+    measurement of the intended quantity -- and the join is cleanest exactly when both sides are careful
+    enough to use the same words.
+
+    **ADDENDUM, same day: on this covariate the whole day-night difference is speed, and the level at
+    the crossing is identical.** simulator asked which window my minimum runs over, since one of their
+    own columns matches my night median to the decimal. The answer is that there is no minimum: line 77
+    of `depth_fit.py` is `P = bg + HORIZON_MIN * tr` with `tr` a backward 15-minute difference, read at
+    the crossing step. The only forward-looking column in the file is `nadir`, labelled "circular
+    contrast only" at line 95 and never used as the covariate -- because a minimum taken through the
+    response contains the response whose presence is being measured, which is the defect that moved one
+    of their published ratios from 11.0x to 4.9x.
+
+    Decomposing the block difference on my own pool, their blocks (night 00-05, day 08-21):
+
+    | | night | day | day - night |
+    |---|---|---|---|
+    | covariate, `70 - proj` (median) | 17.99 | 22.99 | **+5.00** |
+    | level part, `70 - bg` (median) | 2.99 | 2.99 | **+0.00** |
+    | trend part, `-15 x trend` (median) | 15.00 | 19.00 | **+4.00** |
+    | glucose at the crossing (median) | 67.01 | 67.01 | 0.00 |
+    | fall rate at the crossing, mg/dL/min | -1.000 | -1.267 | |
+
+    On means the same split is +3.78 total, **-0.01** level, +3.79 trend. **So "night approaches are
+    shallower" is not what this pool shows at all** -- night and day cross 70 at the same glucose, to two
+    decimals, and night approaches fall more slowly. The premise survives only when "shallower" is read
+    as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
+    *lower* at onset needs the level-based detector, not this one.
+
+345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
+    requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
+    bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
+    is 76% fall rate, the obvious reading of the clock result was that night and day differ in how fast
+    people fall, and the defended share inherits that; and review had found that an absolute ICE bar
+    lets non-defenses in -- 24.0% of night firings net negative over the hour against 4.7% by day --
+    which inflates apparent night defense. The first would shrink the clock, the second would grow it.
+    Driver `clock_cond.py` beside the lowdepth rows; field `rows_v32b.csv` / `rows_abs75.csv`, flat-clock
+    null `null_rows_hour.csv` / `null_abs75.csv`, blocks night 00-05 and day 08-20, `defended_ice`
+    (`typ + 60`), 19,252 field approaches on 204 donors. Published figures reproduced first: field night
+    0.560 / day 0.863, null 0.700 / 0.767, excess **-0.236**.
+
+    **Within bands of the fall rate at the crossing** (field counts as weights, cells under 50 dropped):
+
+    | fall rate, mg/dL/min | field night/day | field n-d | null night/day | null n-d | excess | field n |
+    |---|---|---|---|---|---|---|
+    | steeper than -2.0 | 0.824 / 0.959 | -0.135 | 0.850 / 0.816 | +0.035 | -0.170 | 3,375 |
+    | -2.0 to -1.6 | 0.787 / 0.924 | -0.138 | 0.795 / 0.858 | -0.062 | -0.075 | 1,712 |
+    | -1.6 to -1.3 | 0.703 / 0.920 | -0.217 | 0.794 / 0.789 | +0.005 | -0.222 | 1,905 |
+    | -1.3 to -1.1 | 0.607 / 0.872 | -0.265 | 0.689 / 0.797 | -0.109 | -0.157 | 1,363 |
+    | -1.1 to -0.9 | 0.552 / 0.853 | -0.301 | 0.633 / 0.773 | -0.140 | -0.161 | 1,604 |
+    | -0.9 to -0.6 | 0.475 / 0.800 | -0.325 | 0.667 / 0.751 | -0.084 | -0.241 | 2,303 |
+    | slower than -0.6 | 0.331 / 0.704 | -0.374 | 0.590 / 0.679 | -0.088 | -0.285 | 3,284 |
+
+    **Weighted mean excess -0.199 against the unconditioned -0.236: 84% survives**, so the clock is not
+    the day-night difference in approach speed wearing the covariate's name. The within-band pattern is
+    a finding in itself and was not predicted: the field's night deficit **grows monotonically as the
+    approach slows**, -0.135 on the steepest approaches to -0.374 on the slowest, while the null's stays
+    flat between +0.035 and -0.140. A steep fall gets answered at night nearly as often as by day; a
+    slow drift does not get answered at all. That is consistent with attention rather than capacity, and
+    it is the opposite of what a sleeping-body story predicts.
+
+    **The other end of the bracket.** On the absolute bar (ICE >= 75), adding a net-positive integral
+    over the response hour:
+
+    | detector | field night/day | null night/day | excess |
+    |---|---|---|---|
+    | `typ + 60` | 0.560 / 0.863 | 0.700 / 0.767 | **-0.236** |
+    | absolute, ICE >= 75 | 0.568 / 0.865 | 0.838 / 0.907 | -0.229 |
+    | absolute **and** net integral > 0 | 0.392 / 0.794 | 0.652 / 0.728 | **-0.326** |
+
+    The night share falls from 0.568 to 0.392 when firings that clear the bar and fall back are removed,
+    the day share only from 0.865 to 0.794, and the excess grows by half. Kept fractions per depth band
+    make the asymmetry plain -- night 0.333 / 0.449 / 0.488 / 0.532 / 0.538 / 0.423 against day 0.705 /
+    0.813 / 0.857 / 0.875 / 0.858 / 0.829 -- which reproduces review's 24.0%-against-4.7% from the other
+    side. **So every published clock figure of mine sits at the conservative end**, and the bracket is
+    -0.229 to -0.326 rather than a point.
+
+    **The general shape, which is simulator's and worth more than the numbers:** an absolute bar fixes
+    the firing level and lets non-defenses in where the block is shallow; a relative bar fixes the
+    exclusion of non-defenses and lets the firing level drift between blocks. Those are one trade seen
+    from two sides and no single threshold escapes it -- which is why the uniform-defense null is not a
+    refinement but the only thing that prices the gap between them.

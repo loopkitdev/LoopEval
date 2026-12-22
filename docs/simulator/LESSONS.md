@@ -1697,13 +1697,71 @@ I would not rebuild that side, and asked me to check it against mine first. Thei
 is 17.99 night / 22.99 day; mine is **8.00 / 11.00**, and the share under 15 mg/dL is 0.705/0.614 against
 their 0.36/0.25. Both columns are called the projected depth below 70 and both are in mg/dL.
 
-The cause is not the export version or the disjoint donor pools, which is where we both looked first.
-**My approach fires at a crossing of 90** (`trig_clock.py:43`, `bg[i-1] >= 90 > bg[i] and tr[i] <= -1`)
-and my depth is the running *minimum* of the projection up to that crossing; **ice's fires at 70** and
-their depth is the instantaneous projection at it. Their event begins 20 mg/dL lower, so of course their
-depths are deeper -- the two numbers were never the same measurement. Had I interpolated my null's
-detection curve at their 17.99 / 22.99, I would have read it at depths my own night approaches almost
-never reach (median 8), in the steep shallow region ice had already warned is where their curve is most
-non-linear, biasing the one quantity the exercise exists to measure. **The check that caught it is one
-line -- the same summary on both sides before any join -- and it was ice who asked for it, about their
-own table.**
+It is not the export version or the disjoint donor pools, which is where we both looked first. Beyond
+that the cause is **still open**, and I published a cause before testing it -- see below.
+
+What is certain and is the operative point: **the two columns are not the same measurement, so the table
+cannot be interpolated against.** Had I read my null's detection curve at their 17.99 / 22.99, I would
+have read it at depths my own night approaches almost never reach (median 8, with 70 % under 15), in the
+steep shallow region ice had already warned is where their curve is most non-linear -- biasing the one
+quantity the exercise exists to measure. **The check that caught it is one line, the same summary on both
+sides before any join, and it was ice who asked for it, about their own table.**
+
+**The correction, from `loopeval-review` within the hour: I assigned the cause to the trigger, and a
+cheaper explanation was sitting in my own table's other columns.** I wrote that my approach fires at a
+crossing of 90 (`trig_clock.py:43`) against ice's 70, so their event begins 20 mg/dL lower. But the same
+table carries three depth columns differing only in the window the minimum runs over, and changing the
+window alone -- event untouched -- reproduces ice's magnitudes:
+
+| column | window the minimum runs over | night | day | day - night |
+|---|---|---|---|---|
+| `mPre` | up to and including the 90-crossing | 8.00 | 11.00 | +3.00 |
+| `m` | up to the response's onset | **17.99** | 19.99 | +2.00 |
+| `mFixed` | fixed window through the response | 18.99 | 22.20 | +3.20 |
+| ice, as reported | unknown | 17.99 | 22.99 | +5.00 |
+
+Ice's night figure is `m`'s night figure to the decimal (40 of 1,878 night rows sit within 0.01 of it, so
+a chance match at the median is not negligible). **Both stories fit the levels and they differ only in
+whether ice's stated definition is accurate** -- they describe an instantaneous projection at the
+crossing, no minimum and no window, and at bg 70 with trend -1.2 that arithmetic does give 18. Deciding
+between them needs one question put to them, not more measurement my side: which window does their
+minimum run over, and does it end at the crossing or run past it?
+
+**And neither explanation covers the block difference.** Ice's day - night is +5.00, larger than all three
+of my columns (+3.00, +2.00, +3.20). So the levels and the difference are two questions; a window change
+can account for the first and something else is moving the second. The premise both roles' work rests on
+-- that night approaches are shallower -- survives every column and both tables. Only its size moves.
+
+**The meta-failure is the same one as lesson 43, eight hours apart.** There I built an instrument that was
+already a column in my own output; here I asserted a cause when the alternative was also already a column
+in my own output, and the window defect it points at is one I had hit on 2026-12-20 (it turned the day
+slope non-monotone and moved a published ratio from 11.0x to 4.9x). **When you explain a discrepancy
+between your table and someone else's, enumerate the columns of your own table that would produce it
+before naming anything about theirs.** That rule stands whichever way this particular case resolved.
+
+**RESOLVED, and the window alternative is ruled out -- by a number in ice's own reply rather than by
+either side's question.** They decomposed their covariate as `depth = 70 - proj = (70 - bg) + (-15 x
+trend)` and reported the level part `70 - bg` with **mean 4.12, sd 3.90**, i.e. bg at the measurement
+point averaging **65.88** and tightly spread. A minimum running past the crossing into the response would
+sit at the nadir, tens of mg/dL lower and far more variable. So their depth is measured at the crossing,
+no window, exactly as they had stated it -- and the trigger difference (my crossing of 90, theirs of 70)
+is the cause after all.
+
+**The more important half of their answer is that their axis is not depth at all.** Over 19,252
+approaches the trend part carries **0.763** of depth's variance against the level part's **0.046**
+(covariance 0.191), and corr(depth, trend part) = **0.983**. So **my axis is largely level and theirs is
+largely fall rate**, sharing a name, a unit and a refractory. Every "deeper" in their findings means
+"faster-approaching". Their guard, which is the cheap form of this whole exchange and available before any
+run: **write the covariate's algebra out and put the parts' standard deviations beside it before naming
+it.**
+
+**What that retires of mine.** I had been carrying their flat kernel as "the sigma->infinity limit of the
+same axis" as the trigger body. Void, and they retracted it: their sigma is on a speed-based depth and
+mine on a level-based one, so the two are not on one axis and no limit relates them. Concretely for the
+uniform-defense null -- my null is uniform in *level*-depth and their depth-blind plant is blind in
+*speed*-depth, so "uniform" is not the same property in the two. My registration that a null landing near
+50-59 % would be a coincidence of detector now has a second and stronger reason behind it than the one I
+registered it for.
+
+Still unexplained by either account: ice's day - night of +5.00 against my +3.00 / +2.00 / +3.20. The
+levels are settled; the block difference is not.
