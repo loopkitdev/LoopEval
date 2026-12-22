@@ -1828,3 +1828,31 @@ still prices the artifact. **Recovering the behavioral term does not**, and need
 term with ICE; review's candidate is a user-initiated pump action at the approach (`manual_temp`, ETL v21),
 which unlike logged carbs cannot pick up meals. Tracked on TIDEPOOL-370. **Before tuning a threshold,
 check whether the bias is collinear with the regressor; if it is, stop tuning and change instruments.**
+
+**47. The exclusion that keeps a test clean dropped 43 % of day approaches against 21 % of night ones.**
+`approach_table.py:64` skips an approach whose response onset precedes the crossing by 3 steps or more
+(`on <= i - 3`) -- defensible, since a low already being answered 15 minutes before the crossing is not a
+clean test of whether the person answers it. Measured by block on 120 donors with the fit window applied
+(`runs/2026-12-22-onset-filter/`): **day 1,072 of 2,499 dropped = 42.90 %, night 130 of 621 = 20.93 %, a
++21.96 pp differential.** So the probit behind the +40.9 clock term is fitted on the survivors of a filter
+that removes the most promptly-answered day approaches at twice the night rate.
+
+**Direction: it understates the gap.** The dropped approaches are excluded outright rather than counted as
+undefended, and they are disproportionately day defenses, so the day defended share comes out low and the
+day - night contrast narrows. That is the third bias today pointing the same way -- with the absolute
+bar's night fallback (24.0 % against 4.7 % netting negative excess) and the margin sweep reaching +81.9 --
+against the one that inflates it, ice's 7 % detector artifact. **The floor of +25.4 is conservative on
+three axes and generous on one.**
+
+This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
+answer, not where it costs n. The filter costs n everywhere and biases only the clock.
+
+**The near-miss worth recording with it.** `loopeval-review` attributed the 14,161-against-8,965 row
+difference between my decomposition pass and `approaches_v2.csv` to the **fit window**
+(`low_response_trigger.json`, 2026-06-01 to 2026-10-01), reasoning from the two files they could see, and
+their 1.58x ratio did fit a 6-month record against a 4-month window. My pass applies that window
+(`decomp.py:35-39`); the cause was the onset filter I had dropped, and with the window held in both counts
+the filter alone gives **1.643** on 60 donors. A window is time selection and an onset filter is
+**behavior** selection -- for a clock question those are not interchangeable, and the plausible ratio would
+have retired the question. **When two populations differ and a plausible cause fits the ratio, test the
+cause rather than the ratio.**
