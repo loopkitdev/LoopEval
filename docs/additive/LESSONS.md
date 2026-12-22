@@ -12595,12 +12595,23 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      statistic whose donor spread is inflated by measurement error gets a wider `S` and a **smaller** `d50`
      penalty for the same real error. That half of the original reading stands.
    - **The test is NOT "is this statistic reliable" but "is the within-person movement something the thing being
-     scored also generates" (eda's, and the correction that mattered).** `sigma_meas` is the case: its
-     within-person movement is a per-session redraw that `sensor.py:_new_session()` reproduces — G7 on ten-day
-     sessions — so a real record and a simulated one each average over ~a dozen draws and **both carry the same
-     sampling term**. Correcting only the donor side there would charge a generator for reproducing the mechanism
-     correctly. A quantity whose estimand is itself a sample average has no fixed per-person value to correct
-     toward.
+     scored also generates" (eda's, and the correction that mattered).** A quantity whose estimand is itself a
+     sample average has no fixed per-person value to correct toward.
+   - **WITHDRAWN, and it was mine: "`sigma_meas` needs no correction because the session redraw means both sides
+     carry the same sampling term."** Wrong at both ends. (a) eda ran the 1/N test the framing made available
+     (their main `f4d40fb6`): donor within-person variance falls 0.2279 -> 0.1846 from N = 7 to 57, a factor of
+     **1.23 where 1/N predicts 8.1**, so the session redraw is **excluded** as the account of the field
+     instability — 86.3% of within-person variance at 13 days is the non-averaging floor and the ceiling is 0.303.
+     (b) `sensor.py:260` is `sigma = max(0.5, r.normal(*f.sigma))` where `f` is the **sensor FAMILY, not the
+     person**: every session of every wearer of a brand draws from one distribution, so the twins have **no
+     per-person noise level at all** and no component that survives a session boundary. The twins' `sigma_meas`
+     must average as 1/N, which the donors demonstrably do not. **I offered an account of my own generator as an
+     account of the field, and never checked that the per-person quantity it presumed exists** — the claim was
+     about a person-level draw and `sigma` is a family-level one. One grep, no arm. Consequence, with no fix
+     proposed: on my side that row's cohort spread is brand mix plus sampling and on the donors' it is trait plus
+     a dominant persistent term, so **matching widths there would agree for unrelated reasons** — the `bg_cv`
+     cancellation one tier up, again. A per-person `sigma` level would be a new component needing its own
+     evidence, not a scoring argument.
    - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
      modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
      between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
@@ -12635,7 +12646,12 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      **non-averaging floor C = 2.25**, so reliability ceilings at **0.943** and Spearman-Brown overpredicts at
      every N because it assumes C = 0). Their 13-day figure is **0.776** against my 0.800 on a different 206-donor
      pool, and their 57-day 0.911 against the 0.909 their contiguous split-half gave — two cohorts agreeing at the
-     short end, two methods at the long end. Against those donor values at a MATCHED window:
+     short end, two methods at the long end. (Their controlled re-run on the 116 donors present at EVERY window
+     gives `bg_cv` 0.764 at 13 days, ceiling 0.935. **For this scorer the 0.800 is the figure that applies** —
+     `real_pilot_blocks.csv` IS the pool `compare_pilot.csv`'s reference is built from, so it is the same
+     population rather than a check on it; theirs is the better-controlled measurement of the statistic, mine the
+     right denominator for `S`. Keep both labelled rather than reconciling them. `acf_min` ceilings at **0.826**,
+     the lowest of the survivors and in `validate.py:32`'s INSTRUMENT set.) Against those donor values at a MATCHED window:
 
      | component | donors @13d | twins @14d | |
      |---|---|---|---|
