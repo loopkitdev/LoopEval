@@ -1536,6 +1536,71 @@ measurement returns whichever answer it likes, including the right one** — the
 wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
 resampling before reading a rate as a rate.
 
+**Matching how a detector is CONSTRUCTED is not matching where it FIRES** — ice's correction of the
+weaker form of this lesson, which was published here first and was not enough. Their null for the
+depth-detection artifact at first built the baseline ICE without the carb-window exclusion the field
+side uses (`typ` 38.1 against 15.5 mg/dL/h), and they reasoned — plausibly — that a higher baseline
+makes a defense *harder* to see on the null side and so **understates** the artifact, making the
+comparison conservative. Matching the construction moved the artifact from **77 % of the field gradient
+to 50 %**, so the conservative-direction argument was simply wrong. **But matching the construction
+still left the firing threshold 14 mg/dL/h apart**, because an identical rule takes a different input
+from a field record than from a rollout; the residual mismatch showed up as a multiplicative
+decomposition implying a true defense share **above 1**, which is impossible. Either check the firing
+level itself or take the construction out of the rule: an absolute threshold has no baseline to
+mismatch. **Do not reason about which way a mismatch leans — and do not assume a matched recipe gives
+a matched instrument.**
+
+Had the conservative-direction argument stood, it would have arrived at this role as reassurance that
+the whole gradient was behavior: **the most expensive form an error can take, since nothing about it
+invites a re-check.**
+
+**And its companion: a bar on an association has to be registered as an excess over a mechanism-free
+floor, not as an absolute size.** Ice registered |t| ≥ 3 and an effect worth ≥ 25 % of the mean before
+running; the field cleared it at 27 % and was still wrong, because an absolute-size bar has no
+specificity clause — any confound that scales with the covariate passes it, and 19,000 firings make it
+significant. A depth-blind plant reproduced 86 % of the field's response-size slope. The same applies
+to every steepness ratio in this file's lesson 39: each cleared "big enough to matter" while being a
+property of the bins. **A placebo can be worse than no control:** theirs at a threshold of 110 came back
+*steeper* (−0.514) than the real trigger, on people producing no median response at all, so it read as
+a passed control while pointing the wrong way.
+
+**Name whose calendar a periodicity is periodic in before ruling it out — the zero you use as
+evidence against a mechanism can be its signature.** The donor offset series changes at whole-day
+intervals, and per-calendar-day stamping was ruled out here on the grounds that **no change falls near
+local midnight**. The stamped day is the **UTC** day: 265 of 271 changes land within 10 minutes of
+00:00 UTC, and away from offset 0 local midnight is exactly where such a change can never be. So the
+zero was the mechanism's fingerprint, read as its refutation, and the clock the test was run on was
+not the clock the pipeline uses.
+
+Two further errors followed from the same inversion, both published before ice corrected them: the
+local hour of a change was treated as an observation when, once changes are pinned to 00:00 UTC, **it
+is an identity equal to the offset** — the 17-21h cluster is the American donors and the 01-03h cluster
+the European ones, the same event on two clocks. And the 01-03h group was read as "consistent with DST
+at 02:00, so those are real", which **carries no information about DST in either direction**. A caveat
+was even attached about computing the local hour with the new offset; that caveat was not a limitation
+on the effect, it *was* the effect, entirely.
+
+**A field named for an event, holding a fraction of one.** `bodyTreatments` was added to the trace
+on 2026-12-20, verified against the golden suite, confirmed to take both values on real runs, and its
+meaning described to two roles as "every treatment the body started, so a refit can be checked against
+what the body actually did". **The default body has no treatments to record.** `--low-response trigger`
+is a mass-EXPECTATION model: each step delivers `(increment in the first-passage probability) x
+sizeMgdl`, so one approach produces a *run* of fractional entries and no entry ever reaches `sizeMgdl`
+— 367 entries on one donor over two months, median 0.0 mg/dL, max 39.4 against a size of 78.8. The
+claim is true of the mass and false of the count, and nothing in the verification caught it because
+every check asked whether the field was *populated*, never what one entry *was*.
+
+Found only by trying to build a null body and getting output that made no sense. **The check that
+would have caught it on the day: take one entry and say what it is, in units, out loud** — the
+published description ("the treatment adds in total") and the construction (`dm * tg.sizeMgdl`, a
+probability increment times a size) contradict each other in one line of arithmetic.
+
+It also sank the obvious null. A depth-blind body cannot be built by flattening Φ, because a flat Φ
+has zero increments and therefore delivers *nothing* rather than defending uniformly; and it cannot be
+built by raising `level`, because `level` is also the episode gate, so a high one reports a permanent
+episode (249 of 440 consecutive entries ≤ 5.5 min apart, median gap 5.1). **The uniform-defense null
+cannot be expressed in this body at all** — which is a fact about the body worth more than the null.
+
 **The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
 written by the same hands, on the same day, under the same assumption that output of the right shape is
 output of the right content** — so it inherits the whole failure class rather than standing outside it.
@@ -1547,3 +1612,156 @@ the size that would matter.** Four separate mechanisms in one day — the dtype 
 max-against-1/n threshold, the unreachable `fails`, and the concentrated probe — each written by the
 same hands, within hours, to police the class it then joined. Expect the next guard to do it too and
 build the control that would show it, first.
+
+**41. A published number needs its cut attached, or three honest fits of the same thing read as one
+contradicted number.** The trigger body's day/night `level` gap was published as +40.9 in
+`docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`. Tracing it on 2026-12-22 to
+re-price it against ice's detector artifact, it was not where I expected: my own all-approaches ML fit
+(`runs/2026-12-20-trigger-clock/probit.log`) says day 124.2 / night 57.9, a **+66.3** gap. The +40.9 is
+review's fit on the pre-decision cut (`runs/2026-12-20-review-trigger/pre.txt:14`), and the defended-share
+figures in the same handoff use a third window again. Nothing was wrong: 08-21 against 08-20 against
+all-approaches are three populations, and each number is right on its own. But the document stated two of
+them a few lines apart with the cut named only once, so reproducing either from the other's window gives a
+mismatch that reads as an error in the finding. **The check: before quoting a number you did not compute
+this session, grep for it in the run dirs and confirm the script that emitted it used the cut you are
+about to describe.** Here that cost four greps and corrected both the provenance and a 7 % inflation.
+
+A second thing fell out of the same trace. The cross-check this card had been carrying for two days --
+the `runs/2026-12-05-defense-v2/pushfit` push fit, binned by local hour, as an *independent* second
+derivation -- is not independent. Its dependent variable is `push = forward-30min(v +
+insulin_activity x ISF) - baseline`, which is ICE: the same quantity the defense detector thresholds, so
+it inherits the same mechanical depth inflation. Two ICE instruments agreeing would have been two reads of
+one artifact, published as a confirmation. **Before calling a second instrument independent, name its
+dependent variable and check it is not the first one's.** What is actually independent here is logged
+rescue carbs at the approach (`carbs_g`, populated on 4,868 of 125,844 clean sub-80 steps over 60 donors):
+recorded behavior, not inferred from glucose, with night under-logging as its own unrelated bias.
+
+**42. Check a proposed second instrument for POWER against its own required denominator before you put
+it on a card as the plan.** On 2026-12-22 I replaced the push-fit cross-check (dead: it reads ICE, the
+same quantity the detector thresholds) with logged rescue carbs, checked that `carbs_g` was populated --
+4,868 entries on 125,844 clean sub-80 steps -- and wrote it onto TIDEPOOL-341 as the remaining work. That
+check established the column could return something, which is the right check for an empty-result trap and
+the wrong one here. `loopeval-ice` named the real problem within the hour: night under-logging pushes the
+same way as the hypothesis, so the raw rate confirms nothing and does not bound the term either.
+
+Priced on a logging-propensity denominator (manual bolus at BG>=180: hand-entered, not a defense, and
+night highs do still get corrected), the instrument has **nothing left** -- defense 3.31x against
+propensity 3.56x on the same 19 donors, **residual 0.93x [0.10, 5.33], p 0.258**. The whole logged-rescue
+clock gap is how much less people hand-enter anything overnight. Evidence in
+`runs/2026-12-22-carb-instrument/`.
+
+**Do not quote that 0.93x as a point estimate** (`loopeval-ice`'s sharpening, and it is the better
+framing): at n=19 with a CI spanning [0.10, 5.33] the instrument cannot detect the effect in either
+direction, so the honest one-line summary is **"biased, and unable to detect the effect either way"**,
+never "residual about 1". The two read identically to the person who ran it and very differently to
+whoever finds the number in six months -- which is the whole audience a lessons file is written for.
+
+Ice's own generalization of why their denominator failed is the one to carry forward, because it is
+checkable before any data is pulled: **a propensity control has to be an action whose OPPORTUNITY is
+flat across the axis you are conditioning on.** Entered carbs at BG>=100 prices opportunity, not
+propensity -- nobody eats at 3am -- so it measures the clock axis itself, and dividing by it subtracts
+the effect. Manual corrections at a high clear that bar; ordinary meals never could.
+
+Ice's own proposed denominator -- entered carbs per clock hour -- fails worse, and in the instructive
+direction: at **17.39x** it conflates logging less with **eating less**, nobody eats at 3am, and dividing
+by it would correct the gap to 0.19x and invert the finding. **A propensity denominator has to be a
+hand-entered action that genuinely still occurs at the hour you are pricing.**
+
+Two guards for reading that 0.93x. It is **not** evidence against the clock term -- the probit measures
+on ICE-detected defense and never touches logging, so a logging bias cannot explain it; it says only that
+this instrument cannot check it. And it is not a fair point estimate either, because a night high can be
+left until morning while a night low gets eaten, so the denominator overstates the suppression that
+applies to an urgent rescue and biases the residual down. **The general form: when both the numerator and
+the denominator of a correction are suppressed by the same cause, check whether that cause acts on them
+equally before dividing.** Here it does not, and the card had claimed agreement would be informative.
+
+**43. The instrument I spent a morning building was already a column in my own script's output.**
+`approach_table.py:83` writes `kind` for every approach -- 2 = a logged carb entry at onset, 1 = the ICE
+threshold only, 0 = undefended -- so the behavior-recorded arm the clock term needed was labeled in
+`approaches_v2.csv` (1,870 / 4,985 / 2,110) the whole time. On 2026-12-22 I went and built a carb
+instrument from `carbs_g` in a different export instead, and `loopeval-review` answered the question off
+my own table in an afternoon. Lesson 5 says to read what code *writes* rather than the code that reads
+it; I applied it to my inputs (checking `carbs_g` was populated) and not to my own outputs. **Before
+building an instrument, `head -1` the artifact your own pipeline already produced.**
+
+Review's measurement on that column also kills the carb arm outright, which my propensity check only
+showed had no power: fitted alone it **identifies no `level` at all** -- the MLE runs to level -1.29e9,
+sigma 2.50e9 along the flat ridge level/sigma = const, the signature of depth-independent firing -- and
+by day the carb rate **rises** as approaches get shallower (0.267 -> 0.371 across `mPre` quintiles 31 ->
+71). That is the wrong sign for a defense and is meal entries at shallow dips. Verified on
+`approaches_v2.csv` 2026-12-22.
+
+**44. Two tables whose columns mean the same words can be different quantities on different events, and
+the sizes will look close enough to join.** `loopeval-ice` offered their block-wise depth distribution so
+I would not rebuild that side, and asked me to check it against mine first. Their median depth below 70
+is 17.99 night / 22.99 day; mine is **8.00 / 11.00**, and the share under 15 mg/dL is 0.705/0.614 against
+their 0.36/0.25. Both columns are called the projected depth below 70 and both are in mg/dL.
+
+It is not the export version or the disjoint donor pools, which is where we both looked first. Beyond
+that the cause is **still open**, and I published a cause before testing it -- see below.
+
+What is certain and is the operative point: **the two columns are not the same measurement, so the table
+cannot be interpolated against.** Had I read my null's detection curve at their 17.99 / 22.99, I would
+have read it at depths my own night approaches almost never reach (median 8, with 70 % under 15), in the
+steep shallow region ice had already warned is where their curve is most non-linear -- biasing the one
+quantity the exercise exists to measure. **The check that caught it is one line, the same summary on both
+sides before any join, and it was ice who asked for it, about their own table.**
+
+**The correction, from `loopeval-review` within the hour: I assigned the cause to the trigger, and a
+cheaper explanation was sitting in my own table's other columns.** I wrote that my approach fires at a
+crossing of 90 (`trig_clock.py:43`) against ice's 70, so their event begins 20 mg/dL lower. But the same
+table carries three depth columns differing only in the window the minimum runs over, and changing the
+window alone -- event untouched -- reproduces ice's magnitudes:
+
+| column | window the minimum runs over | night | day | day - night |
+|---|---|---|---|---|
+| `mPre` | up to and including the 90-crossing | 8.00 | 11.00 | +3.00 |
+| `m` | up to the response's onset | **17.99** | 19.99 | +2.00 |
+| `mFixed` | fixed window through the response | 18.99 | 22.20 | +3.20 |
+| ice, as reported | unknown | 17.99 | 22.99 | +5.00 |
+
+Ice's night figure is `m`'s night figure to the decimal (40 of 1,878 night rows sit within 0.01 of it, so
+a chance match at the median is not negligible). **Both stories fit the levels and they differ only in
+whether ice's stated definition is accurate** -- they describe an instantaneous projection at the
+crossing, no minimum and no window, and at bg 70 with trend -1.2 that arithmetic does give 18. Deciding
+between them needs one question put to them, not more measurement my side: which window does their
+minimum run over, and does it end at the crossing or run past it?
+
+**And neither explanation covers the block difference.** Ice's day - night is +5.00, larger than all three
+of my columns (+3.00, +2.00, +3.20). So the levels and the difference are two questions; a window change
+can account for the first and something else is moving the second. The premise both roles' work rests on
+-- that night approaches are shallower -- survives every column and both tables. Only its size moves.
+
+**The meta-failure is the same one as lesson 43, eight hours apart.** There I built an instrument that was
+already a column in my own output; here I asserted a cause when the alternative was also already a column
+in my own output, and the window defect it points at is one I had hit on 2026-12-20 (it turned the day
+slope non-monotone and moved a published ratio from 11.0x to 4.9x). **When you explain a discrepancy
+between your table and someone else's, enumerate the columns of your own table that would produce it
+before naming anything about theirs.** That rule stands whichever way this particular case resolved.
+
+**RESOLVED, and the window alternative is ruled out -- by a number in ice's own reply rather than by
+either side's question.** They decomposed their covariate as `depth = 70 - proj = (70 - bg) + (-15 x
+trend)` and reported the level part `70 - bg` with **mean 4.12, sd 3.90**, i.e. bg at the measurement
+point averaging **65.88** and tightly spread. A minimum running past the crossing into the response would
+sit at the nadir, tens of mg/dL lower and far more variable. So their depth is measured at the crossing,
+no window, exactly as they had stated it -- and the trigger difference (my crossing of 90, theirs of 70)
+is the cause after all.
+
+**The more important half of their answer is that their axis is not depth at all.** Over 19,252
+approaches the trend part carries **0.763** of depth's variance against the level part's **0.046**
+(covariance 0.191), and corr(depth, trend part) = **0.983**. So **my axis is largely level and theirs is
+largely fall rate**, sharing a name, a unit and a refractory. Every "deeper" in their findings means
+"faster-approaching". Their guard, which is the cheap form of this whole exchange and available before any
+run: **write the covariate's algebra out and put the parts' standard deviations beside it before naming
+it.**
+
+**What that retires of mine.** I had been carrying their flat kernel as "the sigma->infinity limit of the
+same axis" as the trigger body. Void, and they retracted it: their sigma is on a speed-based depth and
+mine on a level-based one, so the two are not on one axis and no limit relates them. Concretely for the
+uniform-defense null -- my null is uniform in *level*-depth and their depth-blind plant is blind in
+*speed*-depth, so "uniform" is not the same property in the two. My registration that a null landing near
+50-59 % would be a coincidence of detector now has a second and stronger reason behind it than the one I
+registered it for.
+
+Still unexplained by either account: ice's day - night of +5.00 against my +3.00 / +2.00 / +3.20. The
+levels are settled; the block difference is not.

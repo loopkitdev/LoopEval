@@ -1024,6 +1024,81 @@ glucose, not the story of how it was measured. Therefore:
       reduce diet dependence (already ~0) and costs ~30% more days for the same precision.
     - **The bad-data screen moved the yardstick** a median 3.4% (8.4% for the 17 people with large
       no-insulin-record gaps): run `ice_raw.py` before `isf_basal_prior.py`.
+    - **What people SET and what the yardstick measures agree at the cohort median and disagree by about
+      a quarter per person** (measured 2026-12-22 from `ice/isf_estimate.csv`, 158 donors, asked by ice
+      because they were using [[lesson 49]]'s scheduled-ISF fit where a measured response belongs).
+      Yardstick ÷ scheduled is **median 1.000**, 50.0% above 1, Wilcoxon on the log ratio **p = 0.75** —
+      and p10–p90 **0.62 to 1.55**, with 49% of people more than 25% away from their own schedule and a
+      median absolute log gap of **23.8%**. That spread is well beyond the yardstick's own 13–15%
+      month-to-month instability, so most of it is real disagreement between a setting and a response,
+      not estimator noise. **So the titration bias of stored settings has no detectable sign at the
+      cohort median, which is a stronger statement than "unmeasured" — and it licenses nothing
+      per-person**, the [[lesson 75]] shape exactly: a centred cohort median sits above a distribution
+      half of whose members are a quarter out. Two guards on reading it: the comparison has resolution
+      (the two could and do disagree per person) but I have **not** built a positive control that would
+      make the median land at 1 by construction, so the null is readable rather than proven; and the
+      yardstick is independent of the schedule by construction — its basal rule comes from the measured
+      fasting insulin rate, not from the setting — which is what makes the comparison a comparison at all.
+    - **The centred median is centred because it POOLS TWO OPPOSING STRUCTURES, and the positive control
+      ice proposed for it could not have found that** (measured within the hour of publishing the bullet
+      above, which is why it is an amendment rather than a separate entry). Their design was to inject a
+      known multiplicative offset into the scheduled side and confirm the median ratio moves by it: scaling
+      by 1.30 returns **0.7694 against the arithmetic 0.7692**, which is the point — **a uniform
+      multiplicative injection is the one perturbation a log-ratio median is trivially equivariant to, so
+      that half of the control cannot fail** ([[lesson 25]]'s unfailable-check family, in a null's clothing).
+      The Wilcoxon half is real and does carry information: p = 3.4e-14 at ×1.30 and 5.5e-12 at ×0.80
+      against 0.75 unscaled, so a uniform shift of that size WOULD have been seen at n = 158. That is a
+      **power** statement, not a positive control on the estimand, and the distinction is the whole lesson:
+      **the null was weak in a direction no uniform injection addresses.**
+      - **Outcome:** spearman(log ratio, TIR) **+0.315**, **+0.279 holding TDD** (p = 0.0004), running
+        **0.821 → 0.973 → 1.156 → 1.129** across TIR quartiles, and it survives inside both dosing
+        strategies (+0.301 bolus, +0.287 temp). **So the gap between what a person SETS and what their body
+        does tracks how well they are treated** — [[lesson 72]] category (b) exactly, a quantity that looks
+        like a body property and moves with TIR.
+      - **Strategy, which here is pump and sensor too:** Omnipod–Dexcom–bolus **0.877** against
+        twiist–Libre 3–temp **1.202**, surviving in all four TIR quartiles (0.718/0.898, 0.758/1.174,
+        0.936/1.252, 1.020/1.231). Not attributable to strategy — [[lesson 33]] and [[lesson 49]] put these
+        three axes on top of each other in this cohort.
+      - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
+        another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
+        0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
+        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; it is a TIR and strategy reading
+        of a TDD-shaped window. [[lesson 47]]'s shape — the apparent age gradient that was the pump —
+        on a quantity of my own.
+      - **An open construction worry in something I own and another role consumes.** The yardstick's basal
+        rule is built from the measured fasting insulin RATE, and for a temp-basal user delivered basal is
+        every correction Loop made ([[lesson 9]]); median `basal_frac` is 0.73 for temp against 0.25 for
+        bolus. So I cannot exclude that the 0.877-against-1.202 split is **how the yardstick reads a
+        strategy** rather than a fact about people's settings. Untested, and it belongs tested before
+        `isf_estimate.csv` is used per stratum. **Consumers checked rather than assumed** (ice named them,
+        I confirmed the paths): `loopeval_analysis/patient_sim/templates.py:39,48` takes `isf_true = isf_est`
+        and **`basal_true = fb_uhr`** — the very fasting-rate column the worry is about — into additive's body
+        templates, `resid_tools/pool/build_template.py:292` calls `add_isf_yardstick`, and two views of my own
+        (`dist_views/openloop.py:65`, `state_space.py:71`) read `isf_est`. `ice_gen` does **not** read it;
+        ICE is defined at the lesson 49 scheduled fit. The role whose results it could gate is additive, not ice.
+      - **The control that DOES work, and the rule behind it** (ice's, after their uniform one failed):
+        **an injected perturbation tests an estimator only where the estimator is not equivariant to it.**
+        Inject a tilt rather than a factor — multiply each stored setting by `exp(g·z(axis))` on an axis with
+        no real relationship to the ratio (a permutation of z(TIR)), and ask whether the pooled median stays
+        put while the per-band statistic recovers the tilt. At g = 0.3 it does: **pooled median 1.054 with
+        Wilcoxon p = 0.52** while the Spearman against the injected axis goes **+0.116 (p 0.15) → +0.662
+        (p 2.8e-21)** and its quartile medians run 0.597 → 1.460. The recovered slope is +0.341 against the
+        injected 0.300. **So the pooled median's blindness to opposing structure is now demonstrated rather
+        than inferred** — this is what turns the centred median from readable to proven, and it is the
+        positive control AGENTS.md rule 3 asks for on a null.
+      - **But run as first specified the control breaks silently, which is this thread's own shape a third
+        time.** The linear form `1 + g·z` goes non-positive where z does: min z(TIR) is −3.42, so `1 + 0.3 z`
+        is ≤ 0 for one person of 158, their injected setting is negative, `log` of it is NaN — and **the
+        Wilcoxon printed `nan` while the quartile medians printed plausible numbers beside it**. Use
+        `exp(g·z)`, which cannot change sign and is the natural form for a statistic defined on a log ratio.
+        One honest residue: injecting on the permuted axis dilutes the real TIR correlation from +0.315 to
+        +0.245, which is expected attenuation from the added noise, not a failure of the control.
+    - **And do not read [[lesson 53]]'s 0.50× as "schedules overstate sensitivity by two-fold".** The
+      regression-identified ISF is 0.50× the schedule *and is a lower bound*, biased toward zero by an
+      unbounded amount, so it excludes only a body less than half as sensitive as the setting and permits
+      the setting to be right or too weak. Reading that figure as a point estimate is [[lesson 69]]'s
+      error — a bound's point estimate quoted as reassurance — and I was one step from sending it to
+      another role as a signed direction before the yardstick comparison above said the sign is centred.
 
 55. **Predictability from history, first pass (2026-12-05, goal item 3).** `lowdim.py` builds
     30-min windows. `predictability.py` evaluates them on the broad bed: 1,057 donors, local
@@ -1350,6 +1425,40 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       passes every arm where the treatment does nothing, because median |Δ| is positive at exactly zero
       effect. Nothing in that code looks circular — you have to know what the statistic reads under the null.
       Report the **signed** median with a sign test beside it, never an absolute threshold.
+    - **A sixth, and it is the first that arrives by COPYING a cut rather than choosing one** (2026-12-22,
+      caught before running, on TIDEPOOL-346 leg 3). My own written design for the synthetic labeller check
+      said *size bands on the labelled quantity, the same five edges as the field table, so the two runs are
+      comparable* — and the field table is the one this lesson opens with, banded on the reconstruction. So
+      the defect would have entered the second table as a **comparability requirement**, which is the one
+      framing under which copying a contaminated cut looks like care, and **the two tables' agreement would
+      then have been an artifact they share** rather than a replication ([[lesson 72]]'s independence-of-object
+      test: either side could have been wrong and both would still have moved together).
+      **But half of my first statement of the repair was wrong, and ice's correction of it is the part worth
+      carrying.** I wrote that conditioning on the truth appearance is the mirror of conditioning on
+      `size_mgdl`. It is not: **the artifact needs measurement error in the conditioning variable**, and the
+      truth appearance has none — additive verified the per-parcel series against the truth frame's `ra`
+      minute by minute at exactly 0.000e+00 — so conditioning on it is the classically correct
+      `E[estimate | truth]` of a measurement-error study. **A term of a ratio is dangerous to band on because
+      it usually carries error, not because it is a term**, which is the sharper form of this whole lesson and
+      the form that says which axes are safe rather than only which are not.
+      **The argument for fed grams is exogeneity, and additive's harness check proves it rather than assuming
+      it**: meal minutes, true grams, fat, protein, entered grams and bolus ratios are all drawn before any
+      glucose exists, which is what the plan-identity control measured — plan identical in 112 of 112 people at
+      exactly 0.000e+00 while `truth.bg` differs in all 112 — so fed grams cannot contain anything downstream
+      of the trace, the labeller or the body knob. That survives a reader who doubts `ra` is error-free, where
+      "it is the numerator" does not. **So the grams and appearance bandings are both results** — agreement
+      means the labeller's error is flat in composition, disagreement measures composition's own contribution
+      (fat slowing emptying by 1/(1 + fat/60), protein's 0.3 g glucose per gram delayed 90 min) — and only the
+      labelled-size banding stays a comparability column with its contamination named.
+    - **And the caveat the two safe bandings share, which is mine.** Each bands on a PER-PARCEL quantity, so
+      where one labelled meal spans two eaten events the smaller member carries a numerator for one event
+      against a denominator covering both, and the low band of *either* axis is enriched in exactly those
+      members. The `gid`-collision count belongs printed per band in both tables, with the one-to-one pairs as
+      the primary. **A conditioning axis can be exogenous and error-free and still be selected on by the
+      pairing** — which is the residue of this lesson that neither "is it a term" nor "does it carry error"
+      asks about.
+      **Matching another table's cuts is not a neutral act; the cut has to be re-derived on the new data's own
+      terms.**
 
 69. **A mechanism says WHERE its effect must appear, and a result at the wrong place is not that
     effect — even when it is the only interval that clears zero** (2026-12-18, with additive).

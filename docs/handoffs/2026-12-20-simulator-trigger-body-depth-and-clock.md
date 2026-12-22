@@ -58,6 +58,51 @@ parameter model — common σ 38.6, levels 103.0 and 65.4 — is not rejected ag
 1 df, p = 0.24) and matches the per-block fits held out by donor. A lower night level puts the curve
 nearer its steep middle over the same depth range, and that is the entire binned slope difference.
 
+> **CORRECTION 2026-12-21: about 7 % of that +40.9 is the detector, not people — and it inflates it.**
+> `loopeval-ice` showed the defense detector (a threshold on integrated ICE excess) manufactures part
+> of its own depth gradient: ICE excess after a steep approach is mechanically larger with no behavior
+> involved. The artifact also moves `level`, `level` carries the whole clock term, and night approaches
+> are shallower — so the artifact pushes **the same way** as the measured split. Integrated over each
+> block's own depth distribution it is **7 % of the relative detector**. Direction and the "real and
+> large" verdict are unaffected; only the size is.
+>
+> **SUPERSEDED the same day on the size, by `loopeval-review`: do not read this as "+38".** That 7 %
+> is about 3 mg/dL, and the spread across defensible specifications of the detector is **+25 to +82**,
+> so the artifact correction is an order of magnitude inside it. Review measured three arms using the
+> `kind` field `approach_table.py` already writes (2 = logged carb at onset, 1 = ICE threshold only,
+> 0 = undefended), evidence in `runs/2026-12-22-review-clockinstr/`:
+>
+> - published, carb OR ICE: **+40.6 [+32.6, +52.4]** (reproduces the +40.9)
+> - ICE arm alone: **+25.4 [+20.9, +31.8]** — a floor, since dropping logged defenses removes a
+>   day-heavy category (30 % of day approaches against 6 % of night)
+> - logged carb alone: **no `level` identified at all** — the MLE runs to level −1.29e9, σ 2.50e9
+>   along the flat ridge level/σ = const, which is what depth-independent firing looks like. By day the
+>   carb rate **rises** as approaches get shallower (0.267 → 0.371 across `mPre` quintiles 31 → 71):
+>   the wrong sign for a defense, and consistent with meal entries at shallow dips. Verified on
+>   `approaches_v2.csv` 2026-12-22.
+>
+> **And the larger bias runs the other way, narrowing the gap rather than inflating it.** The ICE bar
+> is absolute, so night firings clear it and fall back: median integrated excess for ICE-only firings
+> is 20.9 at night against 84.4 by day, and **232 of 965 night ICE firings (24.0 %) net *negative*
+> excess over the hour after onset, against 155 of 3,320 (4.7 %) by day**. Counter-regulation and
+> sensor noise look like that; a rescue does not. Requiring an ICE firing to clear the bar by a margin
+> (carb onsets always counting) gives **+57.2 [+47.8, +67.3]** at margin 0 and **+81.9 [+69.8, +95.5]**
+> at 30. Larger margins extrapolate outside the night depth support (night `mPre` p2.5 = 14) and the
+> sweep re-selects what counts as a defense per block, so they are not measurements.
+>
+> **Quote the direction, the floor and the specification — not a point.** Positive under every
+> specification tried, smallest **+25.4**, no interval reaching zero.
+> (My own first bound of 3 % was right only by compensation — a local slope 2.5× too large against a day
+> distribution mostly in the flat region. Do not reuse it.)
+>
+> **Provenance and windows, because the two clock statements in this document do not share a cut.**
+> The +40.9 and the 103.0 / 65.4 / 38.6 are **review's** independent fit, `pre.py` in their run dir
+> `runs/2026-12-20-review-trigger/` (`pre.txt` lines 14 and 22), on **night 00-05, day 08-21**. The
+> defended-share figures in section 2 below are on **day 08-20**. My own all-approaches ML fit
+> (`runs/2026-12-20-trigger-clock/probit.log`) is a third cut again — levels 124.2 day / 57.9 night,
+> a +66.3 gap — because it fits all approaches rather than the pre-decision cut. Three numbers, three
+> populations; quote whichever you use with its cut attached.
+
 **Which reverses the risk at the fix.** It is not that a refit might "fix" a block that was not broken:
 both are broken, in σ, by a similar factor. It is that **reading the night ratio as licence to leave
 night alone, and shipping a day-only correction, would make night worse by removing half of a
