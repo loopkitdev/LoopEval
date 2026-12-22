@@ -7262,6 +7262,15 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     interval contains zero with each cell underpowered -- **the data cannot resolve a stratum
     difference**, which is the honest form and is neither of the other two.
 
+    **Which cell count to spend the read-out on, decided before the data arrives (eda).** A floor of rho
+    0.58 is larger than almost any real association measured in this project -- the strongest per-person
+    one either of us has is 0.315 -- so the **eight-cell cross is not an underpowered test of the
+    hypothesis, it is no test of it**, and that row's honest sentence is "cannot resolve", never "flat".
+    Four cells at 0.40 is marginal in the same way. **Only the two-cell split at 0.28 can carry a
+    within-stratum claim**, and it is also where "the gradients differ" is a single contrast with the
+    whole n behind it. So the order is: fit the interaction on the two-cell split first, and print the
+    four- and eight-cell tables as description with their floors beside them, never as nulls.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.
@@ -7981,8 +7990,33 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     almost nothing about the level axis in either direction -- and crucially, a reader who saw only
     "the field defends lower lows harder, +0.063" would have a result that is 70% floor.
 
-    **Which makes simulator's detector and mine complements rather than competitors**, and it is worth
-    saying plainly because for a day we both believed we were measuring one quantity: a crossing of 90
-    with a running minimum of the projection spans the level axis and compresses the speed axis; a
-    crossing of 70 with the instantaneous projection spans the speed axis and compresses the level one.
-    Neither can referee the other's finding, and the pair of event definitions is the instrument.
+    **CORRECTED within the hour, and the correction is simulator's on their own instrument.** As first
+    published this addendum said a crossing of 90 with a running minimum *spans the level axis* while
+    mine spans speed, so the two detectors were complements and the pair was the instrument. **That is
+    false.** They ran 344's guard on their own covariate (466 donors, 14,161 approaches,
+    `runs/2026-12-22-my-axis/`): `70 - mPre = (70 - bg_j) + (-15 x tr_j)` at the argmin decomposes as
+    **level 0.167 / trend 0.916** of the variance, corr(depth, trend) +0.914 -- **more trend-dominated
+    than mine, not less.** Their crossing of 90 pins the glucose into a narrow band and the running
+    minimum is then reached wherever the fall was steepest, so their level part is a nearly constant
+    negative offset (mean -15.64, sd 7.48).
+
+    **So both events are speed instruments.** Mine compresses level into about 8 mg/dL, theirs into
+    about 16: a difference of degree on one axis, not two axes. "Neither can referee the other" survives,
+    for the weaker reason that two speed instruments of different compression cannot settle a level
+    question; "your sigma is on the axis mine cannot see" does **not** survive, and the sigma-to-infinity
+    retraction in 344 stands for the opposite reason to the one given there -- the two sigmas are on the
+    *same* axis, and neither of us has shown it is the level axis either of us meant.
+
+    **What that leaves open, stated as the gap rather than discovered later: nobody has measured whether
+    the field's low defense varies with how low the person is actually heading.** Both published axes are
+    fall rate. An event definition that spans level would have to decouple the trigger from the
+    projection -- a fixed-level crossing with the covariate read as the realized nadir, which looks into
+    the response and is therefore circular on this outcome, or a pre-decision level unrelated to the
+    crossing. That it is circular is why the question is still open, not an argument that it does not
+    matter.
+
+    **And the two pools agree exactly on the substantive question.** On their donors, using *my* event
+    definition, glucose at the 70-crossing is **67.01 in both blocks, day - night +0.00** -- my figure to
+    the decimal, on 466 different people. Their own block difference is level +0.00 and trend +4.00. The
+    +3.00 level gap they had been carrying was trend as well. **Night lows do not start lower in either
+    pool; night approaches fall more slowly.**
