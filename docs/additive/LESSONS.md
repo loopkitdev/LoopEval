@@ -12579,8 +12579,10 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      their result, which L 6 says waits; agreement that good on a cut nobody specified is the cheapest thing to
      re-run pooled.
 
-872. **`score.py`'s two halves punish an unreliable statistic in opposite directions, and the worst case is `bg_cv`
-   at tier 2 — not `sigma_meas` at tier 3.** eda measured donor-side split-half reliability for every statistic
+872. **A reliability figure only reaches `score.py` if the within-person movement is something the SIMULATOR does
+   not also generate — and for `bg_cv` the scorer was already window-matched, so my first reading of this was
+   wrong in kind.** (Corrected 2026-12-22, within the hour; the withdrawn number is kept below because it was sent
+   to another role.) eda measured donor-side split-half reliability for every statistic
    this study publishes (their main `d13f4da3`): `bg_cv` 0.909, TIR 0.903 (control), `hurst_short` 0.891,
    `hurst_long` 0.869, flat-step 0.867, `sd_over_mad` 0.818, `acf_min` 0.809, `v_skew` 0.687, `bg_skew` 0.586,
    **`sigma_meas` 0.283**. They asked whether my scoring reads any of them per person.
@@ -12589,24 +12591,45 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      donors', as `d50 = (sim_p50 − real_p50)/S` and `spread = log((sim_p90−p10)/(real_p90−p10))`. No twin is paired
      to a donor anywhere in the score. So a per-person reliability figure does not reach it the way it would reach
      a per-person fit (`twin_isf_mult`, `lvl_isf_mult`, `basal_share_fit` are the places that would).
-   - **But it reaches both halves, with opposite signs.** `spread` compares two noise floors — both widths are
-     inflated by their own error, so matching the donors' observed spread on a statistic of reliability 0.283
-     **means matching eda's instrument**, and an arm reproducing the TRUE between-person spread is charged for
-     being too narrow. Meanwhile `S` is the donor 10–90 width (`_scale`, line 58) and is the DENOMINATOR of the
-     level half, so an unreliable statistic gets a wider `S` and a **smaller** `d50` penalty for the same real
-     error. **Unreliable rows are scored leniently on the level and misleadingly on the spread**, and because the
-     two point opposite ways neither shows up as an obviously bad row.
-   - **`bg_cv` is the sharp case because the floor is on OUR side.** Donor reliability 0.909 (observed width
-     ×1.049 over trait-only); the twins' per-person reliability is **0.325** — L 869's within-donor 37.30 against
-     between-donor 17.95, i.e. the 0.675 realization share read as a reliability — for a width ×1.754. **Noise
-     alone contributes +0.514 to that `spread` term: a PERFECT trait model should read ~1.67x wide on `bg_cv`
-     between-person spread, and the scorer charges it as a modeling failure.** A donor's `bg_cv` is a real trait;
-     a twin's is mostly which seed it drew.
+   - **`S` is the donor 10–90 width (`_scale`, line 58) and is the DENOMINATOR of the level half**, so a
+     statistic whose donor spread is inflated by measurement error gets a wider `S` and a **smaller** `d50`
+     penalty for the same real error. That half of the original reading stands.
+   - **The test is NOT "is this statistic reliable" but "is the within-person movement something the thing being
+     scored also generates" (eda's, and the correction that mattered).** `sigma_meas` is the case: its
+     within-person movement is a per-session redraw that `sensor.py:_new_session()` reproduces — G7 on ten-day
+     sessions — so a real record and a simulated one each average over ~a dozen draws and **both carry the same
+     sampling term**. Correcting only the donor side there would charge a generator for reproducing the mechanism
+     correctly. A quantity whose estimand is itself a sample average has no fixed per-person value to correct
+     toward.
+   - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
+     modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
+     between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
+     neither number.** `validate.py:399–401` — my own L 330 — represents "each donor by ONE of its 13-day blocks,
+     as each simulated person is by its one 13-day window", so **the donor side already carries the same
+     within-person sampling term the twins do**. This is the error eda had warned about for `sigma_meas` one
+     message earlier, made while answering that warning: I checked the arithmetic and not the estimand.
+   - **Measured on the quantity `S` is actually built from** (`real_pilot_blocks.csv`, 206 donors, median 9 blocks
+     each, one-way decomposition across 13-day blocks):
+
+     | | within-person (window) | between-person (trait) | reliability of one window |
+     |---|---|---|---|
+     | donors, 13-day blocks | **8.00** | **31.95** | **0.800** |
+     | twins, 14-day realizations (L 869) | 37.30 | 17.95 | 0.325 |
+
+     The honest `spread` contribution is **+0.162** (observed 55.25 against 39.95, width ratio 1.176), not +0.514.
+   - **And the corrected number exposes a worse defect than the one it withdraws: the components do not match at
+     all.** Twin window noise is **4.66x** the donors' (37.30 against 8.00) and twin trait spread is **0.56x**
+     theirs (17.95 against 31.95). **The twins substitute realization noise for real person-to-person variation in
+     `bg_cv`**, and the two errors of opposite sign very nearly cancel in the single width the scorer reads — so
+     that term is close to correct **for the wrong reason**. No scoring rule can fix this and none was proposed;
+     it is a generator defect sitting inside a nearly-correct aggregate, and it is adjacent to the dispersion
+     thread Pete closed on 2026-12-20, so no arm was spent. **A cancellation this clean is exactly what printing
+     the components beside the derived number is for.**
    - **This does NOT touch the `bg_cv` blocker on TIDEPOOL-86**, and the distinction is the one L 867 was written
      about. That blocker is the **median** (36.13 against 34.65), and realization moves the median only 0.33 of a
      ~1.94 excess (L 869). The median half is sound; only the spread half compares noise to noise. **Two halves of
-     one statistic, one affected.** No action taken: correcting `spread` for reliability is a change to the
-     scoring rules, which goes to Pete.
+     one statistic, one affected.** No rule change proposed: once the window is matched there is no reliability
+     correction to make, and applying one to the donor side would have been the `sigma_meas` error.
    - **Precision and reliability come apart, and the scorer has the sign backwards.** eda's `sd_over_mad` has the
      tightest half-to-half difference of any statistic (1.1% of level) and a correlation of only 0.818, because
      its between-person SD is 0.0424 against a within-person 0.0191 — everyone genuinely sits within a tenth of
