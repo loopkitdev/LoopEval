@@ -398,8 +398,21 @@ glucose, not the story of how it was measured. Therefore:
     very check I offered as the discriminator. **`h08` is the sound member and the one the conclusion
     rests on**; `p27` needs its own answer before it is counted. **I wrote the original clause from the median, then asked the simulator role for a column to
     date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
-    from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed:
-    **a clause saying a thing CANNOT be done is acted on exactly as readily as one saying it can.**
+    from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed,
+    and their own sharpening of it is the version to keep: **a published "cannot" is acted on MORE
+    readily than a published "can", because nobody re-derives an impossibility.** A capability claim
+    invites a test when someone goes to use it; a limit closes the question, and the only thing that
+    reopened this one was going back to a file I already had.
+    **And the counting trap the timeline introduces, which is aimed at my estimator specifically**:
+    `sensor_run`'s index names a PHYSICAL sensor, not a period, so a label-less app stream covering a
+    gap in the labelled one comes back as three runs over two sensors with the third reusing
+    `Dexcom#1`. **Distinct names is a sensor count and row count is a period count** — days-per-label
+    divided by the first and the re-export reports the second. Rapid alternation under two concurrent
+    labels yields one run rather than one per alternation, so a high run count is a real source change
+    rather than noise. Days-per-label is a ratio of two aggregates and the timeline gives exact run
+    lengths, so `p27` resolves on re-export without the estimator having had to be right: uneven
+    `Abbott#1…#N` means the estimator was poor, a mixed prefix means `screen.csv`'s dominant-family
+    column needs its own caveat.
 
 33. **The sensor changes the numbers, and switchers prove it.** Comparing sensors
     across people confounds the instrument with whoever chose it; donors who switched

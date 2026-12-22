@@ -317,6 +317,10 @@ from . import cgm_streams as _cgm
 #      days each against the G7's 10-day session). Successive labels are not a conflict, so a swap
 #      arrives as two runs rather than a two_sensors hour. Tests: analysis/tests/test_cgm_streams.py,
 #      including controls that concurrent sensors still conflict and a HealthKit mirror is not a swap.
+#      READ BEFORE COUNTING: the index names a PHYSICAL SENSOR, not a period, so a record that leaves
+#      a sensor and returns to it reuses its index (Dexcom#1, HealthKit#1, Dexcom#1 when another app
+#      covers a gap). Distinct names is therefore a sensor count and row count is a period count, and
+#      they are different numbers.
 
 DATA_VERSION = 43
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
