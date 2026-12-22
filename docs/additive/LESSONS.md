@@ -12499,3 +12499,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
      we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
      field is a separate question with a separate owner.
+
+871. **A template column and a body variable share the name `basal_true`, and only one of them does anything — plus:
+   check your own pool contains both arms of a contrast before accepting a cross-role bias.** eda reported
+   (their lesson 54, main `3b8805b0`) that the ISF yardstick they supply, divided by the person's own scheduled
+   ISF, has a centred median (1.000, p = 0.75) that cancels two structures: TIR (Spearman +0.315, +0.279 holding
+   TDD) and dosing strategy (0.877 Omnipod-Dexcom-bolus against 1.202 twiist-Libre 3-temp). Their worry was that
+   `basal_true` = their `fb_uhr` is a **delivered** fasting rate, which for a temp-basal user is every correction
+   Loop made, so the strategy split might be the yardstick reading a controller. They asked, before testing,
+   whether anything of mine scored **per stratum** rests on it.
+
+   - **`basal_true` the template column is inert.** `person.py:261` reads it once into `fasting_rate`, which goes
+     into `truth` and is read by nothing (`grep -rn fasting_rate analysis/ --include=*.py` returns only the write
+     and the dict). **The body's `basal_true` is a LOCAL REBINDING at `person.py:431`** — `tdd * share / 24.0` —
+     and that local is what `calibrate()` and the night bisection use. So the name appears throughout the body
+     code while the column by that name reaches none of it; `share` comes from the default, `basal_fit`, or
+     `basal_own` built on `row.basal` (**scheduled**) x `night_ratio`. **Grepping the name finds the body code and
+     reads as proof the column drives it.** The check that settles it is grepping the consumers of what the value
+     is stored INTO, not the name it is stored under.
+   - **`isf_true` is the opposite: it is the body's ISF at full weight.** `clip(isf_true/isf, 0.5, 2.0) ** ISF_W`
+     with `ISF_W` 1.0 (Pete 2026-10-19, L 259), and no per-person multiplier absorbs it at nr5 (`twin`, `lvl_own`
+     both off). The clip bites 14 of 168. So the body-vs-controller sensitivity mismatch **is** eda's ratio.
+   - **Neither structure transfers to the 168 pilot templates.** Strategy 1.013 (n=112) against 1.086 (n=56) —
+     **1.07x, MWU p = 0.14**, not 1.37x. TIR **+0.103 (p = 0.19)**, and **+0.017 holding TDD (p = 0.83)**. What IS
+     present is the axis they partialled out: **TDD, −0.288 (p = 0.00015)**.
+   - **The reason the strategy split cannot transfer is composition, and it is checkable in one line:** my pool has
+     **0 twiist rows and 6 Libre 3 of 168, every person Omnipod**. Their contrast is largely between cells my pool
+     does not both contain, so my 1.07 is **not evidence against their 1.37** — it means the finding does not reach
+     this consumer. Before reordering work for a bias reported on another role's cohort, count the rows your own
+     pool has in each arm of it.
+   - **Near-miss worth the line it takes.** The *bolus column alone* of my TIR x strategy table reads 0.818 /
+     0.983 / 1.210 / 1.115 against their published 0.821 / 0.973 / 1.156 / 1.129, and I had "your TIR structure
+     reproduces exactly" written before running the pooled version, which is **0.881 / 1.08 / 1.25 / 0.94** —
+     non-monotone, top quartile turning back down, partial correlation null. **One column of a 4x2 table matched a
+     published four-number sequence by composition.** A sequence agreeing with someone else's is confirmation of
+     their result, which L 6 says waits; agreement that good on a cut nobody specified is the cheapest thing to
+     re-run pooled.

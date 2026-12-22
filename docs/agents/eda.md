@@ -1062,9 +1062,24 @@ glucose, not the story of how it was measured. Therefore:
       - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
         another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
         0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
-        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; it is a TIR and strategy reading
-        of a TDD-shaped window. [[lesson 47]]'s shape — the apparent age gradient that was the pump —
-        on a quantity of my own.
+        "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; the window is TDD-shaped and the
+        value in it is not a TDD value. **That withdrawal of the bed-local figure stands. The accompanying
+        claim that "the TDD gradient is the TIR gradient in disguise" does NOT, and it was wrong for an
+        instructive reason** — see the next bullet.
+      - **A partial correlation pooled across a stratum that differs on BOTH of its variables can cancel a
+        real within-stratum effect, and the conclusion it hands you is "the gradient is the other one in
+        disguise."** additive put their own TDD figure on the record — **−0.288 (p = 0.00015)** on 168
+        templates, a pool that is **every person Omnipod** — against my pooled −0.066. Restricted to my
+        cohort's Omnipod half, the same composition as theirs, mine gives **−0.292 raw and −0.238 holding
+        TIR (p = 0.049)**: *their finding reproduces and my withdrawal of it was the error.* Inside twiist it
+        is −0.097 (p = 0.38). The pooled partial is weaker than **both** subgroups because the between-pump
+        contrast runs the other way — Omnipod sits at TDD 41.3 with ratio 0.877 and twiist at 46.9 with 1.202,
+        so a positive between-group association cancels the negative within-group one. Textbook Simpson, on a
+        **partial** rather than on a raw correlation, which is where I did not expect it. **So inside a pump
+        both axes are live and comparable** (TIR | TDD = +0.292, TDD | TIR = −0.238, n = 69), and the honest
+        statement is that pooling across pumps destroys the TDD term rather than revealing it to be spurious.
+        **Before saying one gradient is another in disguise, run the partial inside each stratum**; a pooled
+        partial is not the within-stratum one and cannot stand in for it.
       - **An open construction worry in something I own and another role consumes.** The yardstick's basal
         rule is built from the measured fasting insulin RATE, and for a temp-basal user delivered basal is
         every correction Loop made ([[lesson 9]]); median `basal_frac` is 0.73 for temp against 0.25 for
@@ -1858,3 +1873,30 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The mechanism is not established and should not be guessed at.** Sensor family changes mid-window for a
       substantial minority ([[lesson 32]]: 15 of 60 in the old cohort) and would do exactly this, but ice's steps
       carry no `deviceId` and I did not test it. **What is established is the instability, not its cause.**
+
+76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
+    one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the
+    check then run on my own situations bed). This is [[AGENTS.md]] rule 12 in its most common concrete
+    form — a measurement taken at a point the data itself chose, where **the crossing IS the chosen point**.
+    - **ice's instance, which is what makes the size real.** Their depth covariate's level part, measured at a
+      crossing of 70, spans **p10 0.99 to p90 8.99 mg/dL** — so "does the field defend a lower low harder" is
+      being asked across eight milligrams. Over that window the field slope is +0.00786 per mg/dL (+0.063
+      across the span) and a **mechanism-free flat-clock null reproduces +0.044 of it**, leaving +0.019. A
+      reader given only "+0.063" holds a number that is **70% floor**.
+    - **The check, and it costs one line: print each covariate's observable span INSIDE the event definition
+      before quoting any slope on it.** A slope per unit is always quotable; a slope times a span is a claim,
+      and the span is set by the event rather than by the population. The tell is a covariate whose name
+      describes the event ("depth" at a depth threshold, "level" at a level crossing) — those are the ones
+      the definition has already flattened.
+    - **Run on my own low-precursor bed, and it does not bite — verified rather than read off the design.**
+      `situations.py` samples decisions **above** the threshold every 15 min with the label being an onset in
+      the next 150 min, so glucose-now keeps its full range and variant `g` can stratify on it. Of the onset
+      covariates actually used, all carry span: over 39,160 episodes in 300 donors, nadir p10–p90 **23.8**
+      mg/dL, net IOB at onset **4.98** U, Loop's 4 h forecast minimum **98.5** mg/dL. The one quantity with
+      no range by construction — **the level at the crossing itself, 70 minus one step** — is not used
+      anywhere, which is the reason the sampling rule is written the way it is.
+    - **So two detectors with different event definitions cannot referee each other's findings** (ice's
+      conclusion, and the part worth carrying): a crossing of 90 with a running minimum spans the level axis
+      and compresses speed; a crossing of 70 with an instantaneous projection does the reverse. **The pair of
+      definitions is the instrument, not a competition between them** — and for about a day two roles each
+      believed they were measuring one quantity under one name, same unit, same refractory window.
