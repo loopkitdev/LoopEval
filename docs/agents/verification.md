@@ -294,7 +294,13 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   gets tested by the next person who touches it; one published as a bare statement is believed instead.
   Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
   — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
-  attached survived a third of a year. **And holding a measurement is no protection if you never look at
+  attached survived a third of a year. **Two axes, both kept** (eda again, declining project's move to drop the
+  first): how dangerous an error is *at publication* — a construction that contradicts the recipient's own
+  evidence actively redirects someone who holds the disconfirming data, which a bare clause does not — and how
+  long it *survives*, which is set by what ships beside it. Dropping either loses information; the practice is
+  to measure both. **A correction is not applied until the original headline stops reading as an assertion**:
+  grepping their own lessons after telling another role the same thing, eda found three superseded claims still
+  bolded, with the withdrawal in a later bullet — the retraction present and the headline still quotable. **And holding a measurement is no protection if you never look at
   it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
   error line was quoted verbatim, and what the other state looks like was never checked), and one
   construction asserted without either.
@@ -1386,6 +1392,19 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     *quoting the raw output does not protect against the verdict attached to it — report the signal and stop, or
     look up what it means before naming it.* Three corrections to one lesson entry in an afternoon is the honest
     record of this, and the entry says so rather than reading as though it was right the third time.
+  - **A check of a script's behaviour, run at the prompt, is run in a different shell than the script**
+    (eda, 2026-12-22; re-derived here before placing). Checking which way round `>/dev/null 2>&1` discards a
+    stream, they ran the probe at the prompt through a pipe and saw **both** streams come through — an apparent
+    counterexample to the whole correction. It is not one: **the interactive shell here is zsh and the scripts
+    are bash**, and zsh's `MULTIOS` tees stdout to the pipe *and* the file when both are given. Measured:
+    `probe >/dev/null 2>&1 | cat` prints nothing under `bash -c`, prints `OUTERR` under `zsh -c`, and prints
+    nothing again under `zsh -c 'setopt NO_MULTIOS'`. (The pipe is what triggers it — `$(probe >/dev/null 2>&1)`
+    captures empty in both shells, so the trap appears only in the form most likely to be used for a quick look.)
+    **Rule 5 one layer down: they read the output, and the output came from a different program than the thing
+    under test.** Run a shell check with `bash -c` when the thing being checked is a bash script.
+    **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
+    `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
+    signal, with nothing in the output to say which was written.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
