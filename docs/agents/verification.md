@@ -288,6 +288,16 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   set: the training host had already contradicted the other two about thirteen names, so its silence
   about this one carried information its agreement never did. **Say which instrument could have
   produced the other answer, and check it is one of the ones you ran.**
+- **Beside a recorded limit, name the observation that would falsify it** (eda, 2026-12-22, generalizing
+  from replay's practice of the same day, and from their own `deviceId` clause — which stood for four
+  months because nothing accompanied it that anyone could run). A limit published with a falsifier attached
+  gets tested by the next person who touches it; one published as a bare statement is believed instead.
+  Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
+  — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
+  attached survived a third of a year. **And holding a measurement is no protection if you never look at
+  it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
+  error line was quoted verbatim, and what the other state looks like was never checked), and one
+  construction asserted without either.
 - **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
   premise.** These are different wins and only the second settles a decision. On one card the closure
   reasoning, the reconciliation and the positive control between them prevented three wrong reports —
