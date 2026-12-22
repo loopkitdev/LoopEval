@@ -385,8 +385,18 @@ glucose, not the story of how it was measured. Therefore:
     donors and true for most**, and days-per-label against the known session length is the one-line
     check that says which. Every other high-count donor's labels are *concurrent* — HealthKit mirrors,
     not successive sensors — so the overlap column separates the two; the check still owed before using
-    the three is that all of one donor's labels share a family prefix, which needs a small targeted
-    query. **I wrote the original clause from the median, then asked the simulator role for a column to
+    the three is that all of one donor's labels share a family prefix. **ETL v43 answers it without a
+    query**: `cgm_quality.csv` now carries `kind=sensor_run` rows as `Dexcom#1`, `Dexcom#2`, … per
+    contiguous run of the kept stream's physical sensor, so twenty `Dexcom#N` rows for `h08` means a
+    within-family axis and a mix of prefixes means `screen.csv`'s dominant label hid a family change.
+    (Unvalidated on real data — labels are discarded post-ETL, so it needs the next re-export; a donor
+    coming back with hundreds of runs is that change, not the data.)
+    **One of the three does not fit and I published them as a set**: `p27` is recorded as
+    Libre (Abbott) at **9.0** days-per-label against Libre's 14-day session, where `h13` fits at 13.3 and
+    `h08` fits G7's 10 at 9.4. So either `p27`'s dominant family label is wrong, or its labels are not all
+    one family, or days-per-label is a poor estimator when runs are uneven — and days-per-label was the
+    very check I offered as the discriminator. **`h08` is the sound member and the one the conclusion
+    rests on**; `p27` needs its own answer before it is counted. **I wrote the original clause from the median, then asked the simulator role for a column to
     date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
     from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed:
     **a clause saying a thing CANNOT be done is acted on exactly as readily as one saying it can.**
@@ -456,6 +466,17 @@ glucose, not the story of how it was measured. Therefore:
     to offer another role an instrument contrast that does not exist — so sweep the imperatives
     and the "until you do X" clauses when the cohort changes, not only the magnitudes
     ([[lesson 23]] applies to what a lesson tells you to do, not just to what it tells you).
+    **And the sender-side rule, which is the half this entry was missing** (additive's, 2026-12-22, after
+    a day in which every correction either of us landed hit a number that arrived with its population,
+    window or construction attached, while the two claims that got through unchallenged were bare
+    clauses — my "`deviceId` cannot date sensor swaps" and their "no therapy confound" on `p03`).
+    **A bare clause cannot be re-derived, so it survives on the sender's authority, which is the one
+    thing the receiver cannot audit.** What makes it worth a rule is that **the instinct runs backwards**:
+    what gets compressed to a clause is whatever the sender is most confident about, and confidence is
+    not accuracy — in both those cases it was a limit learned once and carried, or a figure relayed from
+    someone else. So **attach the construction to the parts you are NOT arguing for**, because nobody
+    will question those. That is the opposite of how a message naturally gets written, and it is why
+    both of the day's surviving errors were in sentences neither of us was defending.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the

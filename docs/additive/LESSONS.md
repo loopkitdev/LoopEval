@@ -12802,3 +12802,40 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
      each caught only by the receiving party re-deriving rather than restating. The sender's half of that
      discipline costs something (a longer message whose weak points are findable), which is the argument for it.
+
+875. **A silent `ssh simbox-mux` is three states, not one, and I reported the benign one as an incident.** The box
+   timed out on port 22, two roles saw it, and I reported it to the lead as a blocker. **It was stopped
+   deliberately**: Pete asked on 2026-12-21 whether anything was running, the lead checked (load 0.39 on 192
+   cores, queue 0 pending / 0 running, last job finished Dec 20 12:19, disk 66%) and reported it idle, and he
+   stopped the instance on that advice. It is EC2, so **stopped presents exactly as a network timeout.**
+
+   - **A timeout is now the EXPECTED state between jobs rather than a fault — check with the lead before calling
+     one.** That part stands.
+   - **AMENDED: "refused = stopped instance, hang = Tailscale re-auth" is a first guess, not a test** (the lead's
+     own correction to what they told me). It is a pattern seen twice and unverified, and **a stopped instance can
+     have its packets dropped rather than refused, which presents as a hang.** Useful for choosing what to try
+     first; not something to conclude from. **Worth recording as an instance of L 874 rather than only as a fact:
+     I published that mapping as a diagnostic distinction in the entry immediately after writing L 874 about bare
+     clauses surviving unchallenged — I received one, relayed it, and hardened it into a lesson inside an hour.**
+     The sender named it too ("I handed you a bare clause while correcting you for acting on one"). The discipline
+     is harder to apply than to state, and the failure mode is not forgetting the rule but not noticing that an
+     incoming clause is one.
+   - **Don't probe the host — call `start`** (the lead's answer, cheaper than the permission I proposed).
+     `simbox-power.sh start` already polls SSH every 15 s for up to 10 minutes and returns only when the box
+     answers, so a role that CALLS start never sees a mid-boot "NOT REACHABLE"; it is idempotent and no-ops in a
+     second if the box is up. The boot-window ambiguity is only exposed to a role that probes, and a convention
+     closes it for free. The AWS read permission is better spent on honest `stop` verification, which the script
+     genuinely cannot do today.
+   - **The error is the one this file has been accumulating all day: I treated the absence of a measurement as a
+     verdict.** `ssh` not answering is consistent with stopped, booting, and up-but-unreachable; the output had
+     the right shape for "down" so three states collapsed into one. Same family as the `sigma_meas` account (an
+     account of my own generator offered as an account of the field) and the withdrawn +0.514 (two reliabilities
+     at different windows read as one discrepancy) — **a result with the right type and size, standing in for a
+     measurement that was never taken.**
+   - **`~/.loop-eval/simbox-power.sh start|stop|status` now exists on workmac** (the lead has start/stop; reading
+     the instance's power state is NOT granted). So an off box is one command rather than a wait on Pete. Its
+     `status` cannot tell *stopped* from *booting* from *up but unreachable* and **says so rather than guessing**
+     — "NOT REACHABLE" is the absence of a measurement, not a finding, which is the right design and the same
+     distinction as the bullet above.
+   - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
+     lead, explicitly): hold an arm for the right host rather than falling back.
