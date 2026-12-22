@@ -7938,3 +7938,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     exclusion of non-defenses and lets the firing level drift between blocks. Those are one trade seen
     from two sides and no single threshold escapes it -- which is why the uniform-defense null is not a
     refinement but the only thing that prices the gap between them.
+
+    **ADDENDUM: the level axis is not merely untested on this detector -- it is close to unmeasurable
+    on it.** eda's framing of 344 was that a covariate being mostly the wrong thing does not make a
+    result built on it wrong, only unproven until re-derived on the right one. For the fall-rate part
+    that re-derivation is the table above. For the level part it cannot be done here, and the reason is
+    the event definition rather than the sample. At a crossing of 70 the level part spans p10 0.99 to
+    p90 8.99 mg/dL (sd 3.90), so the question "does the field defend a lower low harder" is being asked
+    across an 8 mg/dL window. Within fall-rate bands (`level_axis.py`):
+
+    | | slope of defended share per mg/dL of level | across the 8 mg/dL span |
+    |---|---|---|
+    | field | +0.00786 | **+0.063** |
+    | flat-clock null | +0.00553 | **+0.044** |
+    | excess over the floor | | **+0.019** |
+
+    **The mechanism-free null reproduces 70% of the field's level gradient**, and what is left is two
+    percentage points of defended share across the entire observable range. So this detector says
+    almost nothing about the level axis in either direction -- and crucially, a reader who saw only
+    "the field defends lower lows harder, +0.063" would have a result that is 70% floor.
+
+    **Which makes simulator's detector and mine complements rather than competitors**, and it is worth
+    saying plainly because for a day we both believed we were measuring one quantity: a crossing of 90
+    with a running minimum of the projection spans the level axis and compresses the speed axis; a
+    crossing of 70 with the instantaneous projection spans the speed axis and compresses the level one.
+    Neither can referee the other's finding, and the pair of event definitions is the instrument.
