@@ -6480,16 +6480,19 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | `app_runs` share of true carb appearance | 0.766 | 0.719 | 0.809 |
     | `app_outside` — inside no labelled window at all | 0.234 | 0.191 | 0.281 |
     | **`size_mgdl` ÷ carb appearance in the support** | **0.343** | 0.237 | 0.426 |
-    | **whole-record `sum(ICE)` ÷ gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
-    | `isf_needed` ÷ `isf_pop` | **3.11** | 2.61 | 3.54 |
+    | whole-record `sum(ICE)` ÷ gross (carbs + EGP) — *not independent of the row below; see the 2026-12-22 amendment* | 0.316 | 0.282 | 0.397 |
+    | `isf_needed` ÷ `isf_pop` — *this is 1 ÷ 0.322, the same number inverted* | 3.11 | 2.61 | 3.54 |
     | `ISF_pop × absorbed` ÷ gross | 0.322 | 0.282 | 0.383 |
 
     **What the labeller gets right:** the partition closes exactly, and **every true event is caught**
     — 0 of 82 gids per person with no labelled meal over them, 1 of 44 labelled meals with no
     appearance under it. The sizing shortfall is not a detection failure.
 
-    **Where the shortfall is.** `ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
-    so the ISF term accounts for all of it and nothing else is left to find. Over a long window
+    **Where the shortfall is.** ~~`ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
+    so the ISF term accounts for all of it and nothing else is left to find.~~ **(Withdrawn 2026-12-22:
+    those two quantities share `ISF_pop` and differ only by net BG drift — see the amendment at the end
+    of this entry. What stands in its place: the labeller's 0.343 against the definition's 0.322, which
+    are not tied by that identity.)** Over a long window
     ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed` while gross inflow equals insulin-mediated disposal at
     the **mass-balance coefficient** (mg/dL of inflow offset per unit delivered) — a different
     quantity from the **clinical ISF** eda's rule fits (acute BG drop per unit), and systematically
@@ -6579,6 +6582,50 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     re-deriving anything whose field justification reads "fasting overnight" (the slope behind
     `PATIENT_INSULIN_GAIN`, `plant_v3.py:135`) would condition on an empty set rather than a small one.
     Nothing in `ice_gen` currently conditions on an absence of carbs; checked.
+
+    **AMENDED 2026-12-22 — three of the table's rows are one number, and the sentence they were
+    supporting is withdrawn.** eda named the check without sending me its answer (deliberately, citing
+    my retracted claim (d) above): *does `ISF_pop` enter both sides of the 0.322-against-0.316
+    comparison?* It does. `extract.py:5` defines `ice = v + ISF_tdd x absorbed / dt`, so summed over a
+    record
+
+        sum(ICE) - ISF_pop x absorbed  =  sum(v)  =  the window's net BG change,
+
+    which over 14 days is a few hundred mg/dL against a gross inflow of thousands. **So 0.316 and 0.322
+    differ by construction only by net BG drift and the clean-step mask**, and their agreeing to 2% is
+    an identity holding, not a second measurement confirming the first. `isf_needed / isf_pop` is the
+    same number a third time: 1 / 0.322 = **3.106** against the 3.11 in the table. Withdrawn:
+    *"`ISF_pop x absorbed / gross` = 0.322 against `sum(ICE)/gross` = 0.316, so the ISF term accounts
+    for all of it and nothing else is left to find."* Those two rows cannot establish that, and nothing
+    about "nothing else is left to find" was measured.
+
+    **What survives, and it is the result the entry should have led with.** The labeller's own
+    recovery, **0.343**, is a meal-window quantity measured against additive's recorded appearance;
+    the ICE-to-gross ratio, **0.322**, is a whole-record quantity. Those two are *not* tied by the
+    identity — the labeller could have lost extra mass to its windows, its floor subtraction or its
+    step-rate exclusion and read well below 0.322. It does not. **So the finding is that the labeller
+    adds nothing beyond the shortfall ICE's own definition already imposes**, which is both the useful
+    statement and a strictly weaker one than what was published. The 729-combination mass-balance sweep
+    (1.85, p10 1.52, p90 2.24) is independent of the identity and stands as written.
+
+    **Which ISF the rule is, since the answer is neither of the two eda offered to bound.** `ISF_K,
+    ISF_B = 688.0, 0.74` (`extract.py:50`) is their **lesson 49** fit of *scheduled* ISF on TDD over 157
+    donors — fitted to what people have in their pump settings, not to any measured response. So
+    neither the regression probe's lower-bound caveat (their lesson 53) nor the yardstick rule
+    (lesson 54, ISF = 1267/TDD^0.90) applies to it. **And the construction cannot be the factor
+    either way**: at the arms' TDD of 37.9 the two population rules give 46.7 and 48.1 mg/dL/U, a 3%
+    difference, reaching 14% only down at TDD 20. What is unbounded is the titration bias of scheduled
+    settings themselves — people's stored ISF is not their body's — and I have not measured its sign.
+    The direction that remains to distrust is eda's: a scheduled setting is in the clinical-ISF family,
+    the mass-balance coefficient is larger, and understating the denominator inflates the definitional
+    factor, which is the direction that favours my own conclusion.
+
+    **The generalization worth more than either, and it is eda's.** My correction to their lesson 68
+    was that an axis is dangerous to condition on because it carries *error*, not because it is a
+    *term* of the ratio. The failure here is the mirror of that on the other side of a comparison:
+    **two quantities sharing a term agree for the same reason an axis sharing error misleads.** The
+    cheap check in both cases is the same one line — write the two quantities out symbolically and
+    cancel. Here the cancellation takes one line and leaves `sum(v)`.
 
 326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
     as one would have produced a full set of plausible, meaningless numbers.** It stops at
