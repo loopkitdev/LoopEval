@@ -12708,3 +12708,39 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      by a cohort-median cross-check (1.958 recomputed against 1.393 published, ratio 1.405); on the published
      definition it reproduces to 1.390 and reads 0.818. **Recompute a statistic outside the module that owns it
      and the cohort median gets checked against the published column before any claim is made about it.**
+
+873. **`sensor_eda.py` must not be asked to fit the donors' `sigma_meas` SPREAD until eda's person-share bracket
+   resolves — the fit would manufacture within-person noise to cover a between-person width the model cannot
+   hold.** The prospective form of L 872's `bg_cv` failure, found by checking which of my consumers read a
+   statistic per person (answer: none — `score.py` and `sensor_eda.py` both compare distributions over the
+   donors' 13-day blocks, L 330, so eda's "stop reading `acf_min` per person" was already satisfied and needed
+   no change).
+
+   - **The mechanism.** `sensor_eda.py` scores sensor variants by how closely their statistics' DISTRIBUTIONS
+     match the donors' (median KS p over draws of one block per donor). `sensor.py:260` draws `sigma` — and
+     `tau`, `a0`, `slope`, `curve`, `b0`, `d1`, `trans_rate` — from the sensor FAMILY, so nothing in the noise
+     path survives a session boundary. If the donors' `sigma_meas` spread carries a persistent per-person
+     component (eda brackets it at **0% to 40%** of the non-family spread, their main `86a2281b`), the only way a
+     family-draw model can widen that distribution is **by inflating the session-level draw** — buying a
+     between-person width with within-person noise, exactly as the twins do on `bg_cv`, except that here **the fit
+     would create it and the objective would read as improving.**
+   - **Decision: `sigma_meas` LEVEL stays in the objective, SPREAD comes out, conditional on the bracket.** Near
+     0% it goes back in and the family-only draw is vindicated; near 40% a per-person `sigma` level is a component
+     `03-sensor` owes, and the fit must not be asked to substitute for it. This is the first concrete criterion
+     for the open "which statistics survive the estimand problem" question on that task.
+   - **`acf_min` is disqualified for any per-person read and that costs nothing**: 23% between-family on a 0.826
+     ceiling is reliability 0.660 at 13 days with a quarter of the between-person spread being instrument. It is
+     in `validate.py:32`'s INSTRUMENT set, so the family part is handled by the per-family grouping; what is left
+     is a cohort-level shape statistic, which is all anything of mine uses it as.
+   - **The measurement that would settle the bracket is being deleted as contamination.** The trait cohort's
+     `p03` wears two CGMs at once from 2026-06-03 (two interleaved sensors a median 14 mg/dL apart) and its record
+     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. **Same person,
+     same placement era, two physical sensors, no therapy confound and no session boundary to date** — that
+     stretch is the instrument this question needs. The screen was right for the distribution study; the point is
+     that **what one study excludes as contamination can be another's only clean measurement**, so record the
+     exclusion in a form that can be found rather than extended. eda's lesson 73 has five Abbott dual-wearers of
+     the same shape (n = 5, underpowered: read as a variance ratio rather than a correlation — no person component
+     gives `var(within-pair diff) = 2·var(sensor)` and a 40% share drops it to 0.6 of that, F(5,∞) ~ p 0.2).
+   - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
+     per person for months and is not a session id, so a same-family swap is not datable from our exports. A
+     family change is datable but reintroduces the therapy confound and is not same-family by definition.
