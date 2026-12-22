@@ -12612,6 +12612,25 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      a dominant persistent term, so **matching widths there would agree for unrelated reasons** — the `bg_cv`
      cancellation one tier up, again. A per-person `sigma` level would be a new component needing its own
      evidence, not a scoring argument.
+   - **CORRECTED AGAIN: the twins are not at zero, they are at "one session draw" — and so is a donor at the
+     window the scorer uses.** `sensor.py` sessions are **Libre 3 / Libre 2 14 days, G6 10, G7 10.5, Medtronic 7**,
+     and `sensor.py:233` starts each run at a uniform random offset into one, so a 12-day scored window crosses
+     ~0.86 boundaries on Libre 3, 1.14 on G7, 1.7 on Medtronic: a twin's `sigma_meas` is a mean over **1–2.7
+     draws**. The right cell is **per-RUN level with nothing surviving across realizations**, not "no level". And
+     a donor's **13-day** block also spans about one session, so the session-sampling term is on both sides in
+     about the same amount at 13-against-14 days — it is only unmatched against eda's **57-day** blocks, which
+     average over 4–6 sessions. **The same window error as the withdrawn +0.514, inverted**: there I compared a
+     long-window donor figure to a short-window twin one; here I accepted a 57-day family decomposition as bearing
+     on 14-day runs. What remains is narrower and real: **whatever persistent component the donors carry beyond
+     one session draw — eda bracketed it at 0% to 40% of the non-family spread — the twins cannot have at any
+     window, because the family redraw erases it at every boundary.** For a 14-day consumer "persistent over
+     months" and "a fixed per-person trait" are the same object with the same consequence.
+   - **`v_sd` is 94% between-sensor-family and `bg_cv` 9%** (eda, 112 labelled donors, 3 families). This confirms
+     an existing design choice rather than finding a defect: `score.py:152` and `gaps()` line 89 group INSTRUMENT
+     statistics **within sensor family** and pool everything else, so `v_sd` is already scored within family and
+     `bg_cv` is correctly outside the set. **`acf_min` is the row to watch** — in the set, 23% between-family, and
+     a 0.826 ceiling, so a quarter instrument on top of the lowest ceiling of any survivor leaves little for a
+     person-level comparison to read.
    - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
      modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
      between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
