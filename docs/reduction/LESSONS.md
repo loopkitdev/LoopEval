@@ -1779,6 +1779,19 @@ double-weights a pooled statistic**; a partial overlap of two shares from one in
 once the install is the key, while a subset distorts every per-package mean whether or not anyone
 noticed the pair.
 
+**Closed 2026-12-23: the figures that did not reproduce were a different unit, not a different pair.**
+The owner's counts came from a regex over the raw bytes of each decisions file for a date key at *any*
+depth, so they include nested dates; mine are unique top-level decision dates, which is the unit the
+claim is about, and the owner has adopted them. Their "6,642 inside 7,837" is my containment pair and
+their "8,034 shared of 11,839 and 11,864" is my partial pair — **the 7,837 that appears in both
+accounts is a coincidence of two different counts**, and it is what made the pairs look cross-mapped.
+So "mapped their partial pair onto my containment" above was my misreading of a shared number, not
+their error. Agreed by both: two overlapping pairs, every overlapping pair on one install id, 9
+installs, 9 an upper bound on people. The owner also reports a third package joining the containment
+install in the newer folder; I have not re-derived that. Check: before calling two counts of the same
+objects irreproducible, ask what each one counted — rule 1 — and do not match pairs across two
+accounts by a number that appears in both.
+
 **And a correction to 55c's own wording, not just its arithmetic.** "Two of the packages are the same
 person" overstates what the key supports. **An install id identifies a device install**: it merges
 repeat shares from one install, which is what both pairs are, and that is exactly the job. It cannot
