@@ -54,7 +54,22 @@ def _ids() -> dict[str, str]:
         p = LOOP_EVAL / d / "alias_map.json"
         if p.exists():
             out.update(json.loads(p.read_text()))
-    return out
+    # One PERSON can sit in several maps under different aliases: 888 aliases held
+    # 737 distinct ids on 2026-12-23. A result joined back through {id: alias} then
+    # gives the data to one alias and reports the others as returning nothing, which
+    # is how 151 people were published as missing from the warehouse (eda L78, L81).
+    # Keep the first alias per id and say how many were folded.
+    one: dict[str, str] = {}
+    held = set()
+    for a, u in out.items():
+        if u not in held:
+            held.add(u)
+            one[a] = u
+    if len(one) != len(out):
+        print(f"{len(out)} aliases hold {len(one)} distinct ids: "
+              f"{len(out) - len(one)} duplicate aliases folded into the first alias per id")
+    assert len(one) == len(set(one.values()))
+    return one
 
 
 def main() -> int:
