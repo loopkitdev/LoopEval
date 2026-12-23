@@ -13069,3 +13069,48 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Supersedes L 878's framing.** The TIR-quartile stratification there was right to run and the attenuation
      finding stands, but the decomposition is the better instrument: the pooled ratio mixes a real settings
      difference with a cancelled estimator difference, and stratifying by TIR cannot separate those.
+
+880. **`sensor_sigp` DOES NOT ADOPT. The per-person noise offset is unobservable at the 13-14 day window
+   everything of mine scores at, and on the largest sensor group it makes the fit to the donors' `sigma_meas`
+   distribution WORSE.** 10 paired draws against nr5 (112 people, 14 d, `rc_own`, one pinned binary, job 817,
+   `runs/2026-12-23-additive-sigp`); arms labelled from their own `cohort.json`, knob confirmed arriving (20 of 20
+   people differ in `truth.bg`).
+
+   - **The statistic it was built to move did not move**: between-person SD of `sigma_meas` **0.4924 -> 0.4885
+     (0.992x)** over 10 draws. **And that is exactly what the arithmetic predicts.** A 14-day window spans only
+     ~1.37 sessions (G7, 10 d + grace), so the window mean of session sigmas has variance `S²/n_eff ≈ 0.71 S²` at
+     p = 0 against `0.10 S² + 0.90 S²/n_eff ≈ 0.74 S²` at p = 0.10 — a **predicted 1.018x on the SD**,
+     cohort-weighted. Unobservable against draw noise, and measured at 0.992x.
+   - **So at this window a per-session redraw and a held per-person offset are nearly the same thing**, which is
+     L 872's `bg_cv` conclusion arriving for `sigma_meas`: the donors' own 13-day blocks span ~1 session too, so
+     **the donors' 13-day `sigma_meas` spread is itself mostly session-level, and the family-only draw was never
+     the deficit the objective worry assumed.** You cannot both match eda's measured person-share (~0.15) and move
+     the statistic at this window; moving it would need p ≈ 0.4, which the field does not support.
+   - **Worse than neutral on the fit.** Dexcom G7 (n_sim 88, n_real 50), `sigma_meas` p10/p50/p90: donors
+     0.714 / 1.536 / 2.276 (10-90 width **1.562**), control 0.590 / 1.298 / 1.847 (width **1.257**), sigp
+     0.635 / 1.299 / 1.707 (width **1.072**). **KS p 0.0148 -> 0.0040.** The twins were already too NARROW, and the
+     change narrows them further. G6 improves (KS 0.050 -> 0.269) by moving the median, Libre 3 degrades on 3
+     simulated people against 87 real — read the composition, not the three KS values.
+   - **Why narrower rather than the predicted slightly wider: part of the control's between-person spread in a
+     WINDOWED noise estimate is within-window heterogeneity**, and holding a component constant reduces the
+     estimator's own dispersion. The pooled between-person SD (0.992x) mixes families and hid this; the
+     within-family 10-90 width (−15% on G7) is the honest measure. **Pooling across sensor families masked a
+     within-family change in the statistic whose whole design is per-family** (`score.py:152` groups INSTRUMENT
+     statistics by sensor — I knew that and still read the pooled SD first).
+   - **Not free on outcomes either**, all p < 0.001 over 10 paired draws: TIR **−0.157** [−0.200, −0.114],
+     t180 **+0.178**, t54 **−0.033**, t70 **−0.021**, TDD **−0.050**. Small against the between-draw sd of 2.19 TIR,
+     but systematic — because a held offset makes a person's noise persistent, which changes their dosing all 14
+     days even though the cohort's marginal `sigma` distribution is preserved.
+   - **The method failure that matters: my pre-flight check was correct and at the wrong level of aggregation.**
+     L 877 verified the mechanism on the SESSION draws, where it works exactly as designed (between-person SD
+     0.189 -> 0.282, block r 0.095-0.106, marginal preserved, KS p 0.42-0.76) — and **none of that bears on
+     whether the statistic the consumer reads moves, because the consumer reads a 13-14 day WINDOW MEAN of those
+     draws.** Rule 2, on an aggregation level rather than a file: I measured the thing I changed instead of the
+     thing that is scored. The arithmetic linking them is two lines and I could have written it before building.
+   - **Disposition**: `sensor_sigp` stays in the code, off by default, documented here as measured and declined —
+     it is the right model of the field (eda's r 0.10-0.21 flat to 80 days is real) and the wrong thing to spend
+     TIR on at this window. **`sigma_meas` spread can go back into the `sensor_eda.py` objective** (reversing
+     L 873) — not because the model gained the structure, but because at the objective's own window the structure
+     is indistinguishable from what the model already had, so the fit has nothing to manufacture. **The real
+     deficit is that the twins' `sigma_meas` is too NARROW within family** (1.257 against 1.562 on G7) — a
+     different question, and a per-person offset at the field's person-share is not its answer.
