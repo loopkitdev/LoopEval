@@ -8276,3 +8276,74 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
     asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
     control arm can be graded here, and against 3.23 after all.
+
+353. **The strategy gap eda found in the ISF yardstick is also in my TDD rule, and it comes from delivery,
+    not from either estimator's shape (2026-12-23).** eda (lesson 84, TIDEPOOL-377) measured yardstick /
+    scheduled ISF at 0.876 for automatic-bolus users against 1.198 for temp-basal users, a gap of 1.367x, and
+    warned that anything comparing strategy groups through the yardstick inherits it. The reflex answer --
+    `ice_gen/extract.py` takes ISF from `688 / TDD^0.74` and never touches `isf_yardstick.py`, so the gap
+    cannot reach ICE -- is **wrong**, and the same ratio computed for my own rule says so: 202 pilot donors,
+    scheduled ISF weighted by segment hours, median `isf_tdd / sched` **0.850 auto, 0.866 switch, 1.011
+    temp**, temp/auto **1.189**. A rule with no strategy input still lands 1.19x apart by strategy.
+
+    **Which side moves is the useful part, and it is not the one I expected.** Scheduled ISF is nearly
+    identical across the two groups -- median **46.39 auto against 45.15 temp, ratio 0.973** -- while **TDD is
+    not: 44.7 U/day auto against 34.8 U/day temp, 0.780**. Automatic-bolus users deliver about 28% more
+    insulin a day, so any yardstick anchored on delivery assigns them a stronger ISF and reads low against a
+    schedule that did not move. And it is not the exponent: regressing log ratio on log TDD gives a nearly
+    flat slope (**+0.043**) and leaves the strategy split intact, **1.204 after matching on TDD** -- so at
+    equal TDD, temp users' own settings are ~20% more aggressive than auto users'. That is a fact about the
+    people's settings, not about 688 / TDD^0.74.
+
+    **For ice, the exposure is real but bounded, and the direction matters.** ICE is *defined* at the
+    population rule, so a strategy-blind ISF is the intended scale and nothing in the generator, plant or
+    rollouts reads a strategy. What inherits the gap is any statement that sets ICE magnitudes from one
+    strategy group beside scheduled ISF, or beside the other group's: those two groups' insulin terms sit on
+    scales 1.19x apart relative to their own schedules. Within-person work -- the switch test, every
+    before/after edit -- is untouched, which is also eda's conclusion for their estimator.
+
+    **And it partly separates what eda said no change of inputs could separate.** Their yardstick and my rule
+    share a delivery anchor and nothing else: mine has no closed-loop slope term, theirs weights the person's
+    own slope at 0.90. Same denominator, so the two gaps divide: **1.367 / 1.20 = 1.14x** is the most their
+    slope term can be contributing, and ~1.20x is inherited from TDD by any delivery-anchored prior. The
+    check that would settle the rest is theirs to run: does the yardstick gap persist beyond 1.20x at matched
+    TDD, as mine does?
+
+354. **The conserved quantity is the rule constant, and it replicates across two disjoint cohorts to 2%
+    (2026-12-23).** eda re-derived LESSONS 353's check on their own pool and got the opposite decomposition:
+    in their 159 people TDD barely differs by strategy (42.5 bolus against 45.1 temp) and scheduled ISF does
+    (50 against 40), where in my 202 pilot donors TDD differs (44.7 against 34.8) and scheduled ISF is flat
+    (46.4 against 45.2) -- yet both give the same ~1.2x gap in estimate / scheduled ISF. **The alias spaces do
+    not intersect at all** (`cohort.csv` is d/p/bddp aliases, 178 people; the ICE pilot is i001-i207), and the
+    strategy labels are different objects -- theirs is two-valued from `cohort.csv`, mine is auto / temp /
+    switch from `pilot_strata.csv`, with a third of the pilot in a class theirs does not have. So no
+    cross-tabulation of labels was possible, and none was needed, because the invariant is visible in each
+    cohort on its own.
+
+    Write the person's own setting as `sched_ISF = K / TDD^0.74` and read off their K:
+
+    | | K temp | K auto/bolus | temp/auto |
+    |---|---|---|---|
+    | ICE pilot, median (this entry) | 680 | 809 | **0.841** |
+    | eda's cohort (lesson 49's fit, their amendment) | 1810 | 2112 | **0.857** |
+
+    The constants are anchored differently and are not comparable; **the ratio is, and it agrees to 2%.**
+    Temp-basal users' settings follow a rule constant about 15% smaller -- at equal TDD their scheduled ISF is
+    ~1.19x stronger -- and that single fact produces the same ratio gap in both cohorts no matter whether the
+    cohort's composition puts the difference on the delivery side or the settings side. **Which side moves is
+    cohort composition; K is what is conserved.** For my rule the consequence is exact: 688 is a pooled
+    constant, and the per-strategy constants sit ~1.19x apart around it.
+
+    **It also answers the piece eda could not explain, by pointing the other way.** Their yardstick's gap
+    grows across TDD terciles (1.21, 1.43, 1.71) while a TDD rule's shrinks (1.38, 1.18, 1.19 on their
+    cohort). Mine shrinks the same way on mine -- K ratio **0.702, 0.854, 0.908** from low to high TDD, the
+    ratio **1.424, 1.171, 1.102** -- so the settings gap is largest in the low-TDD third and nearly closed in
+    the high-TDD third, replicated across both pools. Dividing their two profiles, **the slope term's own
+    strategy bias runs 0.88, 1.21, 1.44 across TDD terciles**: it is not a constant 1.12x, it rises with TDD
+    while the thing it is supposed to be measuring falls. I am not offering a mechanism -- the obvious
+    errors-in-variables story predicts the wrong sign -- but it gives additive's twin test a sharp
+    prediction: if the slope fit's strategy bias is **flat in TDD** on twins with strategy forced both ways,
+    the growth is a population confound among high-TDD temp users and not the estimator.
+
+    Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
+    single cell carries this; the monotone direction reproducing in two disjoint cohorts does.

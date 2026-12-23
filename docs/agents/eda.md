@@ -2798,4 +2798,22 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       regression.
     - Control: the script's `published` column reproduces `isf_estimate.csv` at a largest log
       difference of 0.0000.
+    - **AMENDED the same day, after ice asked which side of the ratio moves: most of the split is the
+      SCHEDULE, and the bullet above ("does not license reading the split as a fact about people's
+      settings") is wrong for that part.** Regressing on a strategy term, 159 people, temp against
+      bolus: scheduled ISF **x0.800 [0.737, 0.868] holding TDD** (x0.770 raw), so temp-basal users
+      set an ISF a fifth stronger at the same daily insulin, which is [[lesson 49]]'s 1810 against
+      2112. The yardstick itself is **x1.125 [1.018, 1.244] holding TDD** (x1.076 [0.910, 1.273]
+      raw). 1.125 / 0.800 = 1.41, the whole gap. **So of the 1.4x in yardstick / schedule, 1.25x is
+      what people set and 1.12x is the yardstick**, and only the 1.12x can be estimator bias. A rule
+      with no slope in it (688 / TDD^0.74) reads x1.249 against the schedule here and x1.19 on ice's
+      202 pilot donors.
+    - **I tested which input of the yardstick made the gap and never asked which side of the RATIO
+      did.** [[AGENTS.md]] rule 1 on my own headline statistic: a ratio's two terms each need their
+      own split printed before the ratio's split is attributed to either.
+    - The yardstick's gap is not flat in TDD: by TDD third the median gap in yardstick / schedule is
+      1.21x, 1.43x, 1.71x, against 1.38x, 1.18x, 1.19x for the TDD rule. Unexplained.
+    - Open, and additive has offered the test that can settle the 1.12x: run the slope fit
+      (`ice/isf_shrink.fit` on `ice_first._quiet_mask`) on simulated people with known body ISF and
+      the strategy forced both ways.
 
