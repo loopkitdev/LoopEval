@@ -2008,6 +2008,31 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
       difference from replay's case is the result, not the method — they had one in their unseen 28% and I
       had none in mine, which is only knowable by running it.
+    - **A known positive validates the CLASSIFIER and says nothing about COVERAGE, which is a second place
+      this screen's guard sits one step past the failure** (2026-12-22, when the pull was finally run wide:
+      888 donors from every alias map on disk, one block, 145,259 `(alias, device, day)` rows). **158 of the
+      888 returned NO rows at all** — concentrated in the trait-cohort maps, **51 of the 60 `p` donors**, plus
+      42 `g`, 32 `t`, 12 `d`, 9 `h`. They are not donors without a second stream; **they are donors the screen
+      never saw**, and the silent ones hold **30–44k CGM readings each in local exports covering exactly the
+      queried window**, so the ids do not resolve rather than the data being absent. Unfixed, a silent donor
+      is counted `devices = 1` → **"single stream", the same output as a donor genuinely wearing one sensor**
+      — [[AGENTS.md]] rule 3 for the third time in this one script.
+      **The `p03` assert passed and could not have caught it, because `p03` is one of the nine `p` donors that
+      DOES return.** So the practice this lesson opens with is necessary and insufficient in a second way: it
+      proves the screen finds what it is for, and **coverage needs its own check — a set difference between
+      the donors asked for and the donors returned, printed before any count.**
+      **Consequence for this lesson's own published numbers: the "186 donors over 2026-04-01 → 10-07, 45
+      candidates" above was computed with an unknown number of silent donors counted as single-stream**, and
+      **`p25` — one of [[lesson 73]]'s three confirmed dual-wearers — is one of the silent ones**, so it came
+      back classified single-stream with no flag. The corrected run reports 730 screened of 888 asked, 227
+      candidates, 2 verified, 217 untestable. **Treat the 45 and the five-donor family claim as unsound on
+      coverage grounds, not merely imprecise.**
+      **And the fix makes the verdict recomputable without the scan**: `--from-timeline` rebuilds every
+      verdict from the kept frame in seconds, which is the whole argument for keeping it — **the verdict is
+      the cheap half and the scan is the expensive one**, and for three threads this script kept the cheap
+      half and discarded the expensive one. One cost paid for finding out: the previously published
+      `dual_streams.csv` was overwritten by the wide run before the silent class existed, so that exact file
+      is gone, recomputable only for the donors that return.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
@@ -2331,3 +2356,179 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       and compresses speed; a crossing of 70 with an instantaneous projection does the reverse. **The pair of
       definitions is the instrument, not a competition between them** — and for about a day two roles each
       believed they were measuring one quantity under one name, same unit, same refractory window.
+
+77. **A warehouse floor kills a START date and leaves a HANDOVER date untouched, and the two designs look
+    identical from outside** (2026-12-22, on the parked myloop thread the lead routed to me: the CamAPS
+    startup total-daily-dose prior read as a natural experiment on platform switches).
+    - **The caution, relayed from myloop, is correct and binds a design nobody has to run.** `dosingDecision`
+      and `pumpSettings` exist in the warehouse only from 2025-08/09, so any cohort built on each donor's
+      *earliest record* piles its "starts" on the floor, the first-72-hour window lands on ordinary
+      steady-state days, and the result returns a clean null — in the direction everyone expects, which is
+      what makes it dangerous. Their check (plot the inferred start dates and confirm the distribution is not
+      piled on the floor) is the right check for that design. **But the measurable event here is a handover
+      between two apps inside one record, not a start**: a switch is detectable from `bolus`/`basal`
+      `origin.name` alone, which predates the floor by years, and i030's whole transition sits in 2026-09.
+      What survives of the caution is its weaker half, and it still binds — a switch at the window edge is
+      indistinguishable from "already switched", so require dose and CGM history on both sides. That form of
+      the failure only *loses* switchers; it does not manufacture them. **But "not a start" is too
+      strong, and measuring it the same day corrected it: `trio_start` IS a first-record date on the
+      new platform, so myloop's mechanism reaches this design directly rather than through the floor.**
+      What the floor cannot do is manufacture a handover; what a first record still cannot do is locate
+      a start — and **13 of 25 switchers were wearing a sensor and not uploading doses across the
+      handover gap**, measured at the end of this lesson.
+    - **Asking which design a relayed caution binds is the step that was nearly skipped**, and skipping it
+      would have sent me to measure a start-date distribution for a cohort I was never going to build. Two
+      roles had already handled the caution's object correctly and neither of us noticed it was aimed past
+      the design.
+    - **The population was screened fourteen months ago and the count was sitting in a memory note**
+      (`second-app-dose-records`, simulator's screen of the ice pilot, `runs/2026-10-11-dose-apps/`, handoff
+      `docs/handoffs/2026-10-11-ice-second-app-doses.md`). Of **205 pilot Loop donors, 9 carry a
+      second AID app** (8 Trio, 1 twiist) and **4 are clean switchers** — i030, i083, i130 to Trio, i171 to
+      twiist. So **"donors with a second app" overstates the switcher population by 2.25×**, because 4 of the
+      9 upload *concurrently* with Loop and 1 (i126) is a 29 U sliver against 1,741 U of Loop that the handoff
+      does not classify at all. **Concurrency reading as a transition is [[lesson 74]]'s HealthKit mirror in a
+      second place** — and the existing screen already carries the discriminating column, no same-day overlap,
+      which is why it is a better starting point than either route I was offered (a fresh mine, or trio's
+      Tidepool-Trio picture, which counts Trio users rather than switchers).
+    - **The power, which is what decides it, and the construction is attached because it is the part I am
+      confident about.** Within-person SD of time below 70 over a **3-day non-overlapping block**, computed on
+      the 60 glucose-only wide-cohort donors (`trait-cohort/p*.pkl`, not the 159; blocks needing ≥80% of
+      3×288 readings, median 38 blocks/donor, t<70 as a percentage of readings): **median 1.46 points**
+      (p10–p90 0.46–3.85), against a median person's own 3-day t<70 of **1.53%**. Paired MDE at 80% power,
+      two-sided 0.05, with small-sample t critical values:
+
+      | n switchers | MDE in points of t<70 | as a multiple of the median person's own level |
+      |---|---|---|
+      | 4 | 3.04 | 1.99× |
+      | 10 | 1.45 | 0.95× |
+      | 20 | 0.96 | 0.63× |
+      | 40 | 0.66 | 0.43× |
+
+      **At the four switchers now in hand the transition would have to roughly triple a person's time below 70
+      across the full 72 h to register**, which is a stronger effect than CamDiab's record describes. A
+      broad-bed extension of the same screen extrapolates to about **21 switchers (≈15 of them Loop↔Trio)** at
+      4 of 205, where a **+63%** startup penalty becomes detectable. **Averaging the baseline arm over the
+      person's other ~30 blocks buys almost nothing** (1.46 → 1.49 effective at n=4): the noise is in the
+      event's own single block, so more baseline is not the lever and more people is.
+    - **And the estimand is not the one the regulatory record is about, which the lead corrected before I
+      asked.** A DIY switcher carries their own ISF, CR and basal across, so **no TDD prior is entered by
+      anyone** — the only TDD-keyed warm-up on the Trio side is dynISF's weighted TDD. So the quantity
+      available is an average platform-transition penalty, not the response to an overestimated prior, and the
+      dose-response that would make it a natural experiment on the prior's *size* is unavailable because the
+      size is never observed. Keyed to delivered TDD it would also be circular (myloop's caution: more insulin
+      raises TDD raises gain), so it keys to outcomes.
+    - **Selection points toward the null, which is the opposite of the usual worry.** People change platform
+      after a bad stretch, so the pre-switch arm sits below the person's own level and regression toward it
+      lands in the post arm — making the transition look *better*, not worse. That is [[lesson 62]]'s shape at
+      a larger amplitude than a settings edit, so the control has to be drawn the way the real units were
+      selected ([[lesson 63]]) rather than matched on a level.
+    - **One confound is already measured and is smaller than the window**: a switch usually comes with new
+      hardware, and [[lesson 52]] puts a routine site change at about **+28 mg/dL for 0–3 h, back to baseline
+      by ~6 h** — hours inside a 72-hour window, subtractable rather than fatal.
+    - **So the verdict I gave: live in design, not runnable at n = 4, and worth exactly one cheap step** —
+      extending the existing per-app screen from 205 pilot donors to the broad bed's 1,057, which is the same
+      query already written. **What would change it**: the extension returning materially more than ~21 clean
+      switchers, or those four donors' own post-switch excess coming back above 3 points, either of which
+      makes the small-n look worth taking. **What would close it**: the extension returning the same 4-in-205
+      rate, since ~21 cannot carry a dose-response even where it can see an average penalty.
+
+    **MEASURED THE SAME DAY, and the screen extension was never run because the cohort already existed**
+    (`analysis/dist_views/switch_startup.py`; 27 dated Loop→Trio switchers at `~/.loop-eval/switch_v41`,
+    ETL v41 exported 2026-12-16 for replay's late-CGM work, `windows.csv` giving `loop_end` and
+    `trio_start` per donor with exports on disk). **That is the second time in one thread that the answer
+    was already on disk** — first the per-app screen, then the cohort itself — and 27 cleared the ~21 I had
+    pre-registered, so the thread stayed alive at zero warehouse cost. The pre-registered verdicts were
+    written before any of this and are not renegotiated after it.
+    - **There is no detectable 72-hour startup penalty in lows.** Primary contrast, `post72 − post_rest`,
+      both arms on the NEW platform in the same sensor era so the Loop-side selection cannot reach it:
+      **−0.14 [−0.91, +0.64] points of t<70, n = 23**. Against the person's own Loop level −0.32
+      [−0.94, +0.30]; t<54 +0.10 [−0.17, +0.37]; TIR −0.30 [−3.91, +3.32]; mean glucose +1.38
+      [−3.60, +6.35] mg/dL. **The tight-gap subset goes slightly more negative, not positive**
+      (−0.56 [−1.66, +0.55] at gap ≤ 7 d, −0.68 at ≤ 5 d), so restricting to located handovers reveals no
+      hidden penalty. **And the selection I predicted is not there either**: `loop_pre14 − loop_base` is
+      −0.24 [−0.64, +0.16], so these switchers' last Loop fortnight is not detectably worse than their own
+      level — the bad-stretch story is a reasonable prior that this cohort does not support.
+    - **What the null licenses, which is less than it looks.** Upper bound **+0.64 points of t<70** against a
+      post72 median level of 0.69%, so **roughly a doubling is excluded and a +50% penalty is not**. The
+      design's resolution came out as predicted — CI half-width **0.77** against the **0.89** MDE forecast
+      from this lesson's own 1.46-point block-noise figure — which is the one quantity here that replicated,
+      on a different cohort from the one it was measured on.
+    - **The must-be-zero control is LESS PRECISE than the effect sought, and that is the finding that makes
+      this a weak null rather than a clean one.** A placebo handover at each donor's Loop-era midpoint
+      returns **+0.55 [−0.31, +1.41]** — consistent with zero, and centred 0.69 points above the primary. So
+      the primary should be read against that centre rather than against zero, and any machinery bias is
+      bounded only at about ±1.4 points, wider than the thing being measured. **An imprecise must-be-zero
+      control does not license a null; it only fails to contradict one** — which is a distinction
+      [[lesson 65]] and [[lesson 69]] each make about a different kind of check and neither makes about this
+      one.
+    - **The positive control had to be chosen around an equivariance.** Injecting a known penalty into the
+      post72 arm cannot fail: a paired mean difference is **exactly** equivariant to an additive injection,
+      which is [[lesson 54]]'s uniform-injection trap in a new place and would have printed a perfect
+      recovery. What does demonstrate resolution is each donor's own **worst real 72 h inside `post_rest`**:
+      **+1.57 [+0.83, +2.31], p < 0.001**, so the machinery detects a genuine within-person 72-hour
+      excursion of that size. It is a selected maximum, so **a ceiling on detection, not a calibration**.
+    - **The instrument confound is unchecked and is not checkable from these exports.** `cgm_quality.csv`
+      holds only `two_sensors` rows — a log of ambiguity hours, not a sensor timeline — so a sensor family
+      change across the handover is not datable, which is [[lesson 32]] and [[lesson 75]]'s discarded
+      per-reading `deviceId` for the third time. sw01 alone carries 2,139 two-sensor hours. Two sensors sit
+      9–14 mg/dL apart and **t<70 is the statistic most exposed to a calibration offset**, so this is the
+      confound most able to move the answer in either direction, and it is the same per-reading pull
+      [[lesson 75]] already needs.
+    - **So: closed on a measurement rather than on reasoning, with the null stated as weak.** What would
+      reopen it is not more donors — it is locating the platform date from `pumpSettings` or `origin` rather
+      than from the first dose record, and the `deviceId` pull. **The `deviceId` half of that is now dead, and I
+      published it twice before testing it**: the pull ran the same day (see [[lesson 74]]) and across a
+      platform handover `deviceId` measures the UPLOADER, not the sensor. Of 26 testable switchers 17 change
+      device label, and the change is overwhelmingly *into* `Apple Inc._iPhone`, the HealthKit upload path —
+      which is what a platform switch IS. **The label is confounded with the exposure by construction**, so
+      it cannot answer whether the instrument changed. Only the handful whose trailing identifier changes
+      within one model (`DexcomG7_…` → a different `DexcomG7_…`) carry a sensor change, too few to stratify
+      on. So the sensor confound on this lesson stays open with no cheap route to it.
+      **And the thread is not what its name says**:
+      no TDD prior is entered by anyone on a DIY switch, so the axis CamDiab's record is about is never
+      observed and myloop's own justification — a real intervention rather than an association — does not
+      survive. What was measured is an average platform-transition penalty with no dose-response available
+      at any n. The next person to read "natural experiment" in a parked overlay will read it as the
+      stronger thing.
+
+78. **A trap written down in the code that routes around it is written in the wrong place** (2026-12-23;
+    the lead found it from two lines of source, I narrowed it for free, and it is **not resolved**).
+    The ETL's canonical time expression handles both forms Tidepool stores `time` in, with a comment naming
+    the trap and the donor it bit (`i083`: 33 overrides, one of which crashed `_overrides`):
+    `{"$date":{"$numberLong":"<ms>"}}` and, on some uploads, `{"$date":"2025-09-22T20:30:08Z"}`. Reading only
+    the first gives the second a NULL time, **so the row fails every window filter silently**.
+    **Seven pulls under `analysis/dist_views/` each carried their own copy of the first branch alone** —
+    `screen_cohort.py`, `pull_dual_streams.py`, `pull_tir_coverage.py`, `announce_drift.py`, `late_lows.py`,
+    `pull_experiments.py`, `bolus_vs_rec.py`. All seven now import one public definition from the ETL.
+    - **What the free tests establish, which is less than the hypothesis.** The silence behind
+      [[lesson 74]]'s 158 donors is **all-or-nothing per donor**: every returned donor carries at least as
+      many warehouse rows as its own export over shared days, with **zero days present locally and absent
+      upstream**, so nothing is being partly dropped. It **stratifies perfectly by pump — 0 of 17 Omnipod
+      donors returned against 9 of 38 twiist — and is not explained by it**, since 29 twiist donors are
+      silent too. And `p03` and `p25` sit in the same alias map with the same id, same pump, same sensor,
+      both confirmed dual-wearers, one returned and one silent.
+    - **The contradiction that kills the format account as stated, and it is a date.** `screen_cohort.py`
+      uses the **identical** narrow expression and in September returned all 17 of those Omnipod donors with
+      `wear` 1.0 and `loop_frac` 1.000. Same expression, same donors, opposite coverage, `screen.csv` built
+      2026-09-05 against a timeline built 2026-12-23. **So something in the extract changed between those
+      dates and the expression alone does not account for it** — which is why the fix is published and the
+      cause is not claimed.
+    - **The one-scan design that separates the two causes, instead of a fix-and-hope re-run.** In one block,
+      per donor: `count(*)`, `count(<narrow>)`, `count(<canonical>)`. **`count(*) = 0` is an id that does not
+      resolve; `count(*) > 0` with `count(<narrow>) = 0` is the format.** Re-running with the canonical
+      expression alone cannot distinguish them, because both causes predict the same recovery for the Omnipod
+      donors — which is the trap of fixing the thing you suspect and reading the fix as a diagnosis.
+      **Pre-registered so the run can fail**: the format account predicts recovery of the 17 Omnipod donors
+      and **not** of the 29 silent twiist ones. If everything comes back, the all-or-nothing reading above is
+      wrong.
+    - **Every output those seven scripts have produced predates the fix, and one of them sets a cohort.**
+      `screen.csv` carries `wear` and `loop_frac`, which are the eligibility gate ([[lesson 43]]), so a
+      re-run can move the modelling cohort's membership. The code is corrected; **nothing is re-run, and the
+      re-run is a decision rather than a chore.**
+    - **The general form, which is the lead's and is why this is its own entry: a trap discovered while
+      writing an ETL belongs where the next person querying that field will look, not only in the ETL that
+      routes around it.** This one was written in plain English, with its instance, two directories from
+      every consumer. It is the third time in two days that the answer already existed and sat where the
+      person holding the question had no reason to look — myloop's threads in its own overlay, the switcher
+      cohort's provenance inside the cohort, and this. **The common shape is not that nobody wrote it down;
+      it is that writing it down beside the code that handles it feels like documenting it.**

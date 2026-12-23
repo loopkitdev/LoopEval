@@ -88,6 +88,20 @@ replayed or checked for fidelity. Every CamAPS idea is tested as a mechanism on 
 
 ## Status
 
+**Parked (Pete, 2026-12-22).** The CamAPS and Boost experiments are finished and `docs/GOALS.md`
+gives this role no milestone, so nobody is working on it. Board card TIDEPOOL-101 is closed. Two
+things are left on the table if it is ever picked up again:
+
+- **Integral retrospective correction has never run on the ICE generator.** The GBAF / gr2 / slow
+  RC recommendation in `docs/myloop/E8-gbaf-gr.md` left it off on the strength of replay alone. One
+  paired batch would close that: with and without it, in both carb-entry regimes, references rerun
+  alongside.
+- **The startup total-daily-dose prior, read as a natural experiment.** CamAPS reweights the TDD
+  entered at startup over the first one to three days, and its regulatory record ties an
+  overestimate to raised hypoglycemia risk for 24–72 h. Platform switches in the donor data have
+  the same shape, so measuring them would serve the goal of improving the simulators' prediction of
+  outcomes. Never designed or run.
+
 - 2026-10-25: role started; Pete approved the plan. First step: an offline forecast study of
   multi-model ranking (idea 1) with a bar fixed before the run, plus a count of carbs entered at or
   near a low (idea 4).

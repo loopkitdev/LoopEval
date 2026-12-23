@@ -247,7 +247,14 @@ final class LowResponseState {
 
     private var rng: UInt64
     private var active: [(start: Date, grams: Double, csf: Double)] = []
-    private(set) var started: [(t: Date, grams: Double)] = []
+    /// Every response the body STARTED, in mg/dL of glucose it will add (signed: a mirrored body
+    /// subtracts). Surfaced as `ClosedLoopSimResult.bodyTreatments`.
+    ///
+    /// **mg/dL on every path, enforced by `start(_:_:_:)` below.** It was not: `active` carries
+    /// (amount, factor) and this carried the amount alone, so the trigger and severe paths -- which
+    /// pre-multiplied -- wrote mg/dL while the hazard and dose paths wrote grams, into a field the
+    /// consumer labels `mgdl`. Found by `loopeval` reading the two appends side by side, 2026-12-22.
+    private(set) var started: [(t: Date, mgdl: Double)] = []
     private var cum: [Double]                                     // cumulative effect per (g × CSF) at k × 5 min
     private var fieldNext = 0
     private var trigState: [(runMin: Double, pMax: Double)] = [(.infinity, 0), (.infinity, 0)]   // [counterfactual, field]
@@ -314,7 +321,7 @@ final class LowResponseState {
         if let sv = model.severe, bg.isFinite, bg < sv.level, csf.isFinite, csf > 0,
            !(fieldBg.isFinite && bg >= fieldBg - sv.margin),
            lastSevere.map({ t.timeIntervalSince($0) >= sv.refractoryMin * 60 }) ?? true {
-            lastSevere = t; active.append((t, sv.grams, csf)); started.append((t, sv.grams * csf))
+            lastSevere = t; start(t, sv.grams, csf)
         }
         if let tg = model.trigger {
             func phi(_ z: Double) -> Double { 0.5 * erfc(-z / 2.squareRoot()) }
@@ -334,7 +341,7 @@ final class LowResponseState {
                 return dm * tg.sizeMgdl + deeper
             }
             let a = mass(0, bg, trend), f = mass(1, fieldBg, fieldTrend)
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if a != 0 { start(t, a, 1) }
             if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
             return
         }
@@ -345,7 +352,7 @@ final class LowResponseState {
             let lc = P.isFinite ? min(bg, P) : bg, lf = PF.isFinite ? min(fieldBg, PF) : fieldBg
             let a = (bg < model.gateBg ? cv.at(lc, t, trend: trend) : 0) * dtH
             let f = (fieldBg.isFinite && fieldBg < model.gateBg ? cv.at(lf, t, trend: fieldTrend) : 0) * dtH
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if a != 0 { start(t, a, 1) }
             if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
             return
         }
@@ -359,7 +366,7 @@ final class LowResponseState {
             }
             let dtH = 5.0 / 60.0
             let a = rate(bg, trend, iob) * dtH, f = rate(fieldBg, fieldTrend, fieldIob) * dtH
-            if a != 0 { active.append((t, a, 1)); started.append((t, a)) }
+            if a != 0 { start(t, a, 1) }
             if f != 0 { active.append((t, -f, 1)); gated.append((t, f)) }
             return
         }
@@ -375,7 +382,7 @@ final class LowResponseState {
             let k = unit * ((model.mirror ?? false) ? -1 : 1)
             if bg.isFinite && bg < model.gateBg {
                 let h = min(cap, hazard(bg: bg, trend: trend, iobn: iobn, night: night, projected: P))
-                active.append((t, h * size(bg), k)); started.append((t, h * size(bg)))
+                start(t, h * size(bg), k)
             }
             if fieldBg.isFinite && fieldBg < model.gateBg {
                 let h = min(cap, hazard(bg: fieldBg, trend: fieldTrend, iobn: fieldIobn.isFinite ? fieldIobn : iobn,
@@ -403,7 +410,15 @@ final class LowResponseState {
         guard u < h, !model.doses.isEmpty else { return }
         var g = model.doses[min(model.doses.count - 1, Int(u2 * Double(model.doses.count)))]
         if let oc = model.overcorrect { g = min(80, max(3, g * (1 + oc * max(0, 80 - bg) / 20))) }
-        active.append((t, g, model.mgdlPerGram ?? csf)); started.append((t, g))
+        start(t, g, model.mgdlPerGram ?? csf)
+    }
+
+    /// Record a started response in BOTH ledgers, so they cannot diverge: `active` integrates
+    /// `amount x factor` over the effect curve and `started` holds that same product. Six paired
+    /// appends written separately is what let two of them pre-multiply and two not.
+    private func start(_ t: Date, _ amount: Double, _ factor: Double) {
+        active.append((t, amount, factor))
+        started.append((t, amount * factor))
     }
 
     private func cumAt(_ sec: Double) -> Double {
