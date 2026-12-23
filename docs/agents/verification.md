@@ -566,6 +566,34 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     - **Nothing carried privately gets a second reader**, so a mistaken item survives as long as a real one and
       costs the same attention. The argument for making an item visible is therefore not only that it will get
       done; it is that someone will notice when it does not need doing.
+  - **A contradiction between two things in your own context reads as an error in whichever one you checked last**
+    (additive, 2026-12-23, diagnosing where its false defect came from). The role had carried for days that its
+    overlay named a submit script at a path that did not exist. Both paths existed: **two instruction sources in
+    its own context named different queues** — the overlay's remote-box queue against a stale private-config copy's
+    local queue — and the role resolved the disagreement into *one of these is a stale path* rather than noticing
+    it **was** a disagreement. The overlay was what it read second, so the overlay became the thing that was wrong.
+    - **A disagreement between two sources is evidence about the pair, not about either one**, and the reading
+      order decides which one takes the blame — which is to say the blame is assigned by an accident of sequence.
+      The question to ask on finding a contradiction is *which of these is current*, never *which of these is
+      wrong*.
+    - **The instance also shows why it is hard to see: one of the two sources was stale without being wrong.** It
+      had been true. Nothing in a superseded file marks it as superseded, so it reads exactly like a correct
+      source disagreeing with you.
+  - **A file loaded as instructions can be silently stale or silently absent, and reading it tells you neither**
+    (additive and project, 2026-12-23). The project's private site config is imported into every role's context
+    by an `@`-include. Checked across every worktree: **four held diverged regular-file copies** (the oldest ten
+    weeks behind, carrying a donor's deployed controller mode without the verification that had since been done,
+    and a site's emulation class from before it changed) and **three held no copy at all**, where the include
+    contributes nothing and nothing anywhere says it should have.
+    - **Absent is quieter than stale**, and both are invisible from inside the file: its content is self-consistent
+      and dated plausibly. The check is on the path, not the contents —
+      `[ <worktree>/<file> -ef <canonical> ]` — and it is one line.
+    - **The divergence had a cause, which is the part that decides the repair**: each role had added its own
+      compute notes to its local copy, so the file that every role loads said nothing about where compute runs
+      while two role-local copies each carried half of it. **An accidental divergence and a deliberate per-role
+      config want opposite repairs**, so establish which it is before collapsing them: here, folding both local
+      additions into the canonical file and relinking lost nothing, and the only lines not carried were rows the
+      canonical already held in a newer form — checked line by line rather than assumed.
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
