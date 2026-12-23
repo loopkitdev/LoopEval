@@ -485,6 +485,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     does not is worse than a cell with a coverage artifact you can bound, so the decision was deferred to a fact
     from the paper rather than taken on which clock reads better. **Where a bin boundary is borrowed, the quantity
     it bins is borrowed with it.**
+    - **Confirmed, and the same defect was in the gate as well as in the rate** (project, 2026-12-23, checking a
+      claim research declined to let pass unverified). The reference's inclusion rule is *"at least 75% of **the
+      days where CGM data were available** had ≥220 readings"*; ours computes the same share **divided by calendar
+      days in the window**, so it is stricter in a coverage-dependent way — a donor present for half the window
+      cannot reach 0.75 however good their wear on the days they are present. The docstring cites the threshold
+      and names the paper, and is wrong about what it divides. **A borrowed threshold is not a borrowed
+      criterion**, and a citation beside the number is what stops anyone checking.
+    - Worse, the two beds gate differently and **the one producing the reference shares is the one that is not
+      matched**: the bed being mapped gates on the reference-shaped quantity, while the population defining the
+      target distribution gates on a different quantity at a different threshold. **Check the gate on the side
+      that defines the target, not only on the side being weighted** — the mapping is only as good as the
+      population the shares were measured on.
+    - And two gate terms have no counterpart in either direction: the reference's absolute floor on days of data
+      is absent from ours, and ours includes a term the reference's product could not have. **Where a match is
+      partial, label the unmatched terms as yours** rather than letting "matched where the data allow" carry them;
+      the phrase reads as *all of it, as far as possible* and conceals which parts were never in the comparison.
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
