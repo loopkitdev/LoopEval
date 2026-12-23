@@ -2532,3 +2532,70 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       person holding the question had no reason to look — myloop's threads in its own overlay, the switcher
       cohort's provenance inside the cohort, and this. **The common shape is not that nobody wrote it down;
       it is that writing it down beside the code that handles it feels like documenting it.**
+    - **ANSWERED BY THE THREE-COUNT SCAN, and it was neither cause: 152 of the 888 donor ids return ZERO
+      `cbg` rows ever** — not zero in the window, zero in the extract (`diagnose_silence.py`, one block,
+      2026-12-23). **Rows exist but the narrow expression reads none of them: 0 donors. Narrow reads some
+      but none in-window while the canonical does: 0 donors.** The remaining 6 of the original 158 have rows
+      only *outside* the queried window, which the filter excluded correctly, so 152 + 6 reconciles the
+      count exactly and none of it is a format effect.
+      **The pre-registered prediction is falsified in the direction that kills the hypothesis**: the format
+      account predicted recovery of the 17 Omnipod donors, and all 17 have no rows at all (plus 2 Medtronic
+      and 29 twiist). **So the fix was worth making and was not the explanation** — which is why the
+      three-count design mattered, because a canonical re-run would have recovered nobody and that reads as
+      "the fix did not work" exactly as easily as "the fix was irrelevant".
+    - **The format defect's true size, worst case rather than average, because the two disagree by three
+      orders of magnitude.** Across the 736 donors that resolve, the canonical expression recovers **40,929
+      in-window rows of 47,930,668 — 0.085%** — and it touches **only 4 of 736 donors**. But the worst of
+      those four gains **+16,144 rows, 26.2% of its own in-window data**. **A cohort aggregate of 0.085% and
+      a per-donor worst case of 26% are both true and only the second decides whether a consumer is
+      affected** — the same shape as [[lesson 75]]'s centred median over a distribution half of whose
+      members are a quarter out. So the `screen.csv` re-run moves no cohort statistic and does materially
+      move one donor's record.
+    - **And the real finding sits somewhere neither of us had looked: a third of the donors in our alias
+      maps cannot be re-queried at all.** 146 of the 152 come from the oldest maps (`p` 51, `g` 42, `t` 32,
+      `d` 12, `h` 9) against 11 from the newer cohorts. **This is not established as a defect** — a donor
+      withdrawing from the donation programme is a correct reason for their rows to leave the extract, and
+      if that is what this is, the finding is about **what our local exports still hold** rather than about
+      a broken query. Raised rather than diagnosed, because the two readings have opposite consequences and
+      only one of them is technical.
+
+79. **A dependency that arrives through a function's DEFAULT is invisible to a search for the file's
+    readers, and the default here was documented as the wrong value** (2026-12-23, with the lead, out of
+    lesson 78's re-run question). The eligibility gate's columns live in `screen.csv`. Asking who reads
+    that file finds the handful of scripts that open it. **Asking who calls `style.cohort()` without an
+    argument finds 50 call sites** — plus two passing `'modelling'` explicitly, against three that opt out
+    (`claims.py`'s `all`/`core`/`targeted`) — because `cohort(stratum="modelling")` filters on `eligible`
+    and raises if the column is absent. **Every bare `S.cohort()` has a screen-gated donor list whatever
+    the view is about**, and none of those 50 appears in a search for readers of the file.
+    - **Enumerate by AST, not by grep.** A grep for `cohort(` cannot tell a bare call from one passing a
+      stratum, so it reports the union and the lead's own pass found about twenty. Parsing each file and
+      reading the first positional argument — or the `stratum=` keyword, or its absence — partitions them,
+      and the partition is the whole point: the bare calls are the dependency and the explicit ones are not.
+    - **Ten of the 50 are under `dist_views/ice/`**, including `isf_yardstick.py` and `isf_estimate.py`,
+      whose `isf_estimate.csv` feeds another role's body templates ([[lesson 54]]). So a second role's
+      inputs sit behind my gate, reached through the default rather than through any filename — which is
+      why the lead's first attempt to route it by grepping for `screen.csv` matched `ice_raw.py` on a
+      substring (`ice/raw_screen.csv`, which that script *writes*) and found none of the real ten.
+      **A near-identical filename in the same tree is a grep's failure mode, and the ten it missed were
+      never going to be found that way.**
+    - **`style.py` said the default was `core`**, in the comment that exists to explain which stratum a
+      figure draws, three lines from a signature reading `stratum: str = "modelling"`. Corrected. **A
+      comment asserting a default, inside the function whose default is the question, is the stale
+      enabling clause of [[lesson 33]] in source rather than in a lessons file** — and the same property
+      makes it dangerous: nobody re-derives a documented default before relying on it.
+
+    **And the gate cannot move under lesson 78's fix, which answers the re-run question structurally
+    rather than statistically.** The gate is `(wear >= 0.7) & (loop_frac >= 0.5) & tdd.between(5, 250)`.
+    - The canonical expression **only adds rows** — it recovers rows the narrow one read as NULL and
+      removes none. `wear`'s denominator is a constant slot count and `loop_frac`'s is a constant day
+      count, so **both can only rise, and can therefore only ADD a donor to the cohort, never remove one.**
+    - `tdd` is the one two-sided gate, so crossing 250 is the only mechanism that could remove anybody.
+      **The maximum TDD among the 164 eligible donors is 160.8** — 36% below the ceiling, against a largest
+      observed row gain anywhere of 26.2%. **Zero eligible donors are within reach of it.**
+    - So the 164 stay 164 or grow. What could grow it: 4 ineligible donors sit at `wear` in [0.55, 0.70)
+      and 7 at `loop_frac` in [0.40, 0.50).
+    - **The limit is mine to name: the scan counted `type='cbg'` only.** `wear` comes from that stream and
+      is therefore measured — of the four donors the fix moves, only `h22` is in the cohort at all, and it
+      is already eligible. But `loop_frac` comes from `dosingDecision` and `tdd` from `bolus`+`basal`, and
+      **those row types were not counted**, so the one-sided direction is proven for all three while the
+      magnitude is measured for one. The cheap close is the same three counts on those types.
