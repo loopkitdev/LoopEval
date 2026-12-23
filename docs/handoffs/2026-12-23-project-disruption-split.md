@@ -33,8 +33,9 @@ An outage is a run of disrupted five-minute steps, runs closer than 10 minutes m
 - **Only 1.22 points went out of range during an outage**, and 0.73 of that is in outages of
   six hours or longer, which happen about once a month per person (0.03 a day).
 - **0.62 points sit in outages shorter than 30 minutes**, 3.35 a day, almost all carried in.
-  These are mostly brief pump-communication errors. Loop is in effect running, a candidate
-  would change glucose there, and the score mask removes them.
+  In a 60-donor sample of `disruptions.csv` the commonest record by far is a pump error of
+  about three minutes. Dosing is barely interrupted, a candidate would change glucose there,
+  and by the card's description the score mask removes them.
 - 93 % is time above 180.
 
 ## After dosing resumes, and the placebo before
