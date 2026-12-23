@@ -707,6 +707,35 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     per-person lookup into a single date lookup, needing none of the per-person mapping the original question
     was blocked on. Worth one check before any work that assumes the per-person form; coincident dates are a
     lead, not a finding.
+  - **A missing field is not a negative value: divide by the rows that could have carried it** (algo,
+    2026-12-23, reading the packages directly and correcting the percentages above). The partial shares were not
+    partial. On three installs, **the share of cycles carrying the `algorithmExperiments` key at all equals the
+    share declaring the feature exactly** — 0.76 and 0.76, 0.69 and 0.69, 0.81 and 0.81. **Every cycle that
+    declares experiments declares the feature**; the earlier "off" days are days on a build that did not write
+    the key. So those shares are **100% of what is observable and unknown before that date**, not 76/69/81%, and
+    the dates the key first appears vary per install (2026-10-15/16, 10-17, 10-21, 11-13, 11-15).
+    **Computing the share over all cycles divides by cycles that could not have declared anything.**
+    - **This is the third denominator of the same day and the third of the same family**: a rate over a fixed
+      window rather than the person's own days; an exposure over a file's span rather than the window an arm
+      scored; and now a declaration rate over all rows rather than the rows carrying the key. **Each produced a
+      figure of plausible size that meant something other than its name**, and in each case the correct
+      denominator was *the rows that were eligible to answer* — which is the general form and is worth asking
+      before any rate is reported, not after it looks odd.
+    - **The tell is that the two shares were identical to two decimals.** An equality like that is not a
+      coincidence to note in passing: **when a measured rate equals the coverage of the thing measuring it, the
+      rate is the coverage.** Compute the coverage beside any rate read off an optional field, and compare them
+      before interpreting either.
+  - **A build date locates an event without establishing its effect** (algo, 2026-12-23, confirming project's
+    mechanism and then refusing the conclusion drawn from it). A feature switching off on one shared date was
+    traced to a specific release: on two installs the feature goes **1.00 → 0.73 → 0.00** and **1.00 → 0.08**
+    exactly as the new build's own feature comes **0.00 → 0.27 → 1.00** and **0.00 → 0.92** — same days, same
+    proportions, one event. **And it still does not answer the question**: a third install adopts the same build
+    two days later and keeps the feature at 1.00, and two more run both together a month on. **On two of five
+    adopters the feature went off with the update and on three it stayed.**
+    - So the hoped-for collapse — *one date lookup replaces a per-person lookup* — **fails**, and the role said
+      so about its own lead. **Dating an event tells you where to expect a change, never what the state is after
+      it**; only the per-subject record answers *was it on over the window I scored*. A common-mode cause does
+      not imply a common-mode effect, and the step that looks like a shortcut is exactly where that gets assumed.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
