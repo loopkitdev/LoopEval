@@ -736,6 +736,42 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       so about its own lead. **Dating an event tells you where to expect a change, never what the state is after
       it**; only the per-subject record answers *was it on over the window I scored*. A common-mode cause does
       not imply a common-mode effect, and the step that looks like a shortcut is exactly where that gets assumed.
+  - **An identifier set describes what the build declares, not what is enabled — so a declaration going silent is
+    not a feature going off** (adaptive, 2026-12-23, correcting its own answer against itself). At the transition
+    the declared set **swaps in a single cycle**: two feature identifiers out, a new one in, with a third
+    appearing about eight days later. **Post-transition cycles carry no application-factor key at all.** The
+    tempting reading — the feature was disabled — is refused by the company it left in: **the other identifier
+    that vanished in the same cycle is one nobody would plausibly have disabled simultaneously.**
+    - So **a declared state and a silence are not the same measurement and cannot be compared as if they were.**
+      A per-period share computed across the transition mixes "declared on" with "not declared at all", and the
+      second is a property of the build's logging rather than of the subject.
+    - **And it inverts the answer to the question that prompted it.** The records answer *which build, and when*
+      — and **not** *was this feature enabled* — for exactly the period the question was about. The earlier,
+      cheaper answer was right for the period that does not matter and wrong for the one that does. **A lookup
+      that resolves the wrong window is not a cheaper version of the right answer**; it is a different answer,
+      and the blocking problem is not retired but replaced by a worse one: there is no declaration left to look
+      up.
+    - What remains needs neither contact nor a mapping, and is worth stating as the pattern: **when a declaration
+      disappears, fall back to inferring the behaviour from its effect** — here, the dose recommendation against
+      the dose enacted as a function of glucose, which is the screen that originally detected this feature on
+      another donor. **Inference costs a screen where declaration cost a lookup**, and that is the real price of
+      the build change.
+  - **Two subjects in a pool can be one person, and millisecond-equal timestamps are the tell** (adaptive,
+    2026-12-23, found only because two figures were suspiciously equal). In a nineteen-package pool, **all 6,320
+    dosing-decision timestamps of one package are present among another's 7,472**, and their transition cycles
+    agree **to the millisecond** across three separate events. **Two people do not update at the same
+    millisecond.**
+    - **Every per-subject statistic over that pool double-counts them**, including the shares quoted earlier in
+      this thread. And it corrected the role's own lead in passing: *three subjects changing state on one date*
+      was **two distinct people sixteen hours apart plus a duplicate** — so the apparent common-mode event was
+      weaker than reported by exactly the duplicate.
+    - Same family as the mirrored-record duplication already known in the donor pool, with a different key:
+      **where records arrive from two uploads of one device, dedup on a timestamp set rather than on an id**, and
+      **check containment, not equality** — the smaller package was a subset, not a copy, so a row-count or
+      checksum comparison would have passed it.
+    - The role **routed it rather than acting on it**, the pool not being theirs. Correct: **a defect in shared
+      data is reported to its owner even when the finder could fix it**, because the owner is the only one who
+      knows which other results were computed from it.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
