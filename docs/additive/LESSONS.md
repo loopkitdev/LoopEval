@@ -12933,3 +12933,34 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      distinction as the bullet above.
    - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
      lead, explicitly): hold an arm for the right host rather than falling back.
+
+876. **My worktree's `PRIVATE.md` is a stale COPY where other worktrees hold a symlink, and the two instruction
+   sources it put in my context are where the false `sbq`/`jobq` defect came from.** Found 2026-12-23 while
+   deciding where to record a machine-local fact, not by any check aimed at it.
+
+   - **The state.** `LoopEval/PRIVATE.md` and `loopeval-eda/PRIVATE.md` are symlinks to `~/.loop-eval/PRIVATE.md`
+     (canonical, 2026-12-12). **`loopeval-additive/PRIVATE.md` is a regular file dated 2026-11-02** and
+     `loopeval-ice/PRIVATE.md` one dated 2026-10-13. `CLAUDE.md` imports it with `@PRIVATE.md`, so **two roles
+     have been loading a seven- and ten-week-old copy of the shared site config as instructions** with nothing to
+     indicate it.
+   - **What my copy is missing**: ns3 has been **class 2 since 2026-10-24 21:44Z** (build 3.15.2 next-dev with
+     guard+runway on, package defaults) where my copy carries only the class-1 emulation flags, and a whole
+     dataset added since (tester G from the gr2 outcomes cohort) is absent. Neither is load-bearing for this role,
+     which is luck rather than a reason the staleness was safe.
+   - **What my copy has that the canonical one does NOT**: the "Compute hosts" paragraph — *additive cohorts and
+     evals run on this Mac through the job queue `~/.loop-eval/jobq/`*, plus the gamepc details. It describes
+     other roles too, so it is general infra that never reached the canonical file rather than anything
+     additive-specific.
+   - **And that is the diagnosis of L 875's retired false defect.** I carried "the overlay names
+     `~/.loop-eval/sbq/submit.sh`, a path that does not exist; the queue is `jobq`" for days. Both exist — `sbq`
+     is the simbox queue, `jobq` the Mac queue. **The conflation was not careless reading: two instruction sources
+     in my own context named different queues** — my overlay's "simbox first (`sbq/submit.sh`)" against this stale
+     copy's "additive cohorts run on this Mac through `jobq`" — and I resolved the disagreement into *one of them
+     is a stale path* instead of noticing it was a disagreement. **A contradiction between two things in your own
+     context reads as an error in the one you checked last.**
+   - **The check**: `[ <worktree>/PRIVATE.md -ef ~/.loop-eval/PRIVATE.md ]`, or `ls -la` for the arrow. One
+     command, and it distinguishes a shared file from a divergent copy, which no amount of reading either one can.
+   - **NOT fixed here.** Replacing a 31 KB private config holding real URLs and tokens, or pushing my copy's extra
+     paragraph into the canonical file, affects every role and is Pete's call — routed to the lead, who keeps
+     cross-role infra. The divergence looks accidental, but a per-role private config could also be deliberate,
+     and the two cases want opposite repairs.
