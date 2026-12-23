@@ -3456,12 +3456,27 @@ daytime motion, with a lag-resolved target for the first time.** ice's L 166 def
   with the 2nd difference at **0.74** on both draws. So the twins' daytime glucose has about the right 30-min
   excursion SIZE and too little motion inside it — which is the same defect as `acf_zero_min` (momentum reverses in
   60 min against the donors' 40) seen at a fixed lag instead of through an ACF.
-- **The sensor is exonerated, which is the structural half of this.** The same sensor model, on the same people,
-  lands on the donors at night and 19% short by day, so the missing variance cannot be sensor noise — it is the
-  body's own daytime motion. (Softener, stated: parts of the sensor model ARE rate-dependent, e.g. the G7 lag x1.5
-  while falling, so its CONTRIBUTION is larger by day than at night. That makes the body deficit larger than 19%,
-  not smaller.) This is the first time the short-scale limit has been split from the sensor by measurement rather
-  than argued.
+- **A CONSTANT sensor term is excluded, which is the structural half of this** (reworded 2026-12-18; it read "the
+  sensor is exonerated", which claims more than the design gives — see below). The same sensor model, on the same
+  people, lands on the donors at night and 19% short by day; the donors' own sensor is likewise common to their
+  night and their day. So no sensor contribution that is the same in both windows can produce the gap, on either
+  side of the comparison.
+- **Two sensor components survive that argument, and as of 2026-12-18 both are unresolved.** (1) *Rate-dependence*:
+  parts of the sensor model are rate-dependent (the G7 lag x1.5 while falling), so its contribution is larger by day
+  than at night, which makes the body deficit larger than 19% — but the donors' real sensors are rate-dependent too,
+  inflating THEIR day roughness, which makes it smaller. Both are true and the net sign is not known; this file
+  previously stated only the first half. (2) *Vendor filtering* of the reference streams attenuates high-frequency
+  content, depressing the donors' day number and so making the deficit an understatement — direction known,
+  magnitude unbounded at 5-15 min. eda's attempted bound (G7 against Libre 3 in the core stratum, their `eff8d7fa`)
+  was WITHDRAWN: in that cohort the sensor split is the pump split (G7 Omnipod 16 of 16, Libre 3 twiist 37 of 38,
+  field TIR 70.0 against 76.7), so it is a therapy contrast wearing a sensor label; and the observed differences
+  RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), where filtering must act most at the shortest
+  lag and fade, so the only interval clearing zero is the one least likely to be instrumental. The k = 5-15
+  intervals reach +24% to +30% at their upper ends, so they do not exclude an effect larger than the 19% either.
+- **So: the short-scale limit is split from a constant sensor term by measurement, not from the sensor as such.**
+  The only design here that separates instrument from person is the within-person sensor switchers (eda L 33),
+  which is a recorded and unverified result; the pull was declined 2026-12-18 because nothing downstream of this
+  number is load-bearing. Do not write "sensor exonerated" for it.
 - **Size, as the component that would close it.** Treating it as independent of what we have, the missing daytime
   rms is **4.30 / 4.20 mg/dL per 5-min step** (robust across draws), rising to 6.5-7.1 at 10 min and 8.2-9.0 at 15.
   At 30 min the two draws disagree (8.3 against 12.0) and `sqrt(k)` growth from the 5-min value predicts 10.5, so
@@ -10729,18 +10744,18 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      REACTIVE traits come from the donor (`treat_thr`, `treat_grams`) and every PRE-EMPTIVE one is a population draw
      (`pro_onset`, `pro_grams`, `p_retreat`, `low_alert`, `p_wake_alarm`, `behavior.py:378-385`). Instrument: quiet
      falls (no carb entry or user bolus in 2 h, CGM crossing down through 110 with a 15-min change <= -10, one per
-     hour), and per fall the mean ICE over the next 30 min — the BRAKE, unlogged eating plus counter-regulation — and
+     hour), and per fall the mean ICE over the next 30 min — unlogged eating plus counter-regulation — and
      whether CGM reaches < 70 within 45 min. Twins use the donors' own ICE recipe (`ice_gen/extract.py`: v +
      ISF_tdd x absorbed, ISF from the person's own TDD); Loop's `candidateICE` uses the settings ISF and is NOT
-     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** brake p10/50/90
+     comparable (it spread the twins −87 to +109 against the donors' 18 to 52). **Donors (195):** post-fall ICE p10/50/90
      17.7 / 35.4 / 52.8 mg/dL/h, split-half rho **0.85** (odd / even days), against own t70 −0.29 (−0.31 partial on
      TDD; −0.30 cross-half). Dividing by ISF over-corrects (rho −0.86 with ISF), so keep mg/dL/h. **Twins (one nr5
-     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** brake median 30.7 against 36.0; twin vs own donor rho +0.36,
-     **+0.29 partial on TDD**. By donor-brake tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
+     arm, `tmpl_cycle`, 168 x 28 days, 164 pairs):** post-fall ICE median 30.7 against 36.0; twin vs own donor rho +0.36,
+     **+0.29 partial on TDD**. By donor post-fall-ICE tercile the donors read 22 / 36 / 49 and their twins **26 / 30 / 35**,
      about a third of the spread. But the low-time consequence is small: t70 donors 2.26 / 2.65 / 0.87 against twins
-     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's brake.
+     2.16 / 1.80 / 1.22, and the twin's t70 miss (twin − donor) correlates only **+0.13** with the donor's post-fall ICE.
      So keying `pro_onset` to the donor would sharpen a real trait and close little of L 821's per-person low-side
-     compression (twin-donor t70 rho 0.38 here). The brake is not pure behavior — counter-regulation and insulin-model
+     compression (twin-donor t70 rho 0.38 here). That post-fall ICE is not pure behavior — counter-regulation and insulin-model
      error sit in the same ICE — so a fitted `pro_onset` would also absorb those.
 
 823. **Per-person body parameters below ISF are NOT recoverable from a closed-loop record; ISF's magnitude is.**
@@ -10973,9 +10988,17 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    `runs/2026-12-14-additive-predboard`; `docs/credibility/prediction-scoreboard.md`).** Each held-out settings edit's twin is
    run 14 d under BEFORE and AFTER settings, paired, 3 seeds, and the predicted change is scored against eda's matched-placebo
    reference (`natural-experiment-placebo.csv`, `ref_` columns), 95 people / 126 events (e32 83 / 110, pilot 12 / 16).
-   (1) **Baseline on nr5 (pin-447d6869-era arms)**: ΔTIR bias −2.74, r +0.28; the predicted spread is a third of the
-   reference's and the low side goes the wrong way (lows +0.78/wk against the reference's −0.22). Held-out controls drift
-   ΔTIR +0.36 and −1.03 lows/wk, so most of that reference-side low drift is the field's, not ours.
+   (1) **Baseline on nr5 (pin-447d6869-era arms)**: ΔTIR bias −2.74, r +0.28, and the low side goes the wrong way
+   (lows +0.78/wk against the reference's −0.22). (The spread comparison first written here — predicted spread a third
+   of the reference's — is WITHDRAWN as a size measure, ceec2356: a twin holds the dosing effect alone while the
+   reference holds that plus every other change over the two windows plus the sampling error of the control mean, and
+   subtracting a matched placebo removes that term's mean, not its variance, so a correctly sized twin MUST show the
+   smaller spread. The size measure is the reference regressed on the prediction; the mean statement, the reference
+   showing +2.9 where the twins predict ~0, stands.) Held-out controls drift
+   ΔTIR +0.36 and −0.20 lows/wk, so part of that reference-side low drift is the field's, not ours. (The −1.03 first
+   written here is SUPERSEDED: it was one date per person and is sampling noise. `natural-experiment-placebo.md` measures
+   the same 61 people over all 4,310 of their settings-free days at −0.20, which accounts for much less of the reference's
+   low-side fall than −1.03 did.)
    (2) **Reading the low side as replay does** (reference regressed on the prediction, 1 = right-sized; its lesson 2): base
    0.48 Δt<70 / 0.42 Δlows, i.e. the twins overstate low-side change about twofold.
    (3) **The engine/plant fix is worth more than any body change tried here.** The same events on pin-a6d41c4b (contains
@@ -10986,8 +11009,8 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    +0.35 → +0.41, lows bias +0.74 → +0.57, paired Δlows |error| −0.168 [−0.373, +0.053]. ΔTIR is untouched (bias −2.66 →
    −2.71). Five statistics agreeing in direction is a lead, not a result.
    (5) **The calibration target had to change, and the first one was measurable-wrong.** `pro_onset` swept over its whole
-   range (5 → 105) moves the post-fall brake (L 822's instrument: mean ICE over 30 min after a quiet fall through 110) by only
-   **+2.3 mg/dL/h paired [+0.8, +3.7]**, against a donor spread of ~19 — the brake cannot identify it. It does move lows
+   range (5 → 105) moves the mean ICE over the 30 min after a quiet fall through 110 (L 822's instrument) by only
+   **+2.3 mg/dL/h paired [+0.8, +3.7]**, against a donor spread of ~19 — that measurement cannot identify it. It does move lows
    (t<70 3.85 → 1.91, falls-to-lows conversion 0.135 → 0.083), so the target became the donor's own lows per week over the
    28 days BEFORE the edit (no leak), curve fitted on non-held-out twins only.
    (6) **Limit to quote with the row:** the twins span only 3.5–7.8 lows/week across that whole sweep, and **70% of donors
@@ -11010,3 +11033,1845 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    cannot audit is indistinguishable from one nobody measured. The coverage gap itself belongs upstream: whether
    anything systematic (a duplicated CGM stream, say) costs a donor its meal labelling is ice's labeller and replay's
    duplication screen to answer, on 38 against 168, not additive's to assert.
+
+836. **A list built around another simulator's fidelity requirement is not an event universe, and the name said
+   data quality** (TIDEPOOL-293; job 810; `runs/2026-12-14-additive-predboard`;
+   `docs/credibility/prediction-scoreboard.md`). The pilot half of the scoreboard rows was scored on the events in
+   **`clean_pt.txt`**, which reads as a cleanliness list and is a replay-fidelity list: it requires the replay
+   counterfactual's mean glucose within 15 mg/dL of actual and its maximum under 450, in
+   `runs/2026-12-05-defense-v2/real_edits/ctrl.py`. **A twin has no counterfactual-versus-actual identity to pass**, so
+   the requirement is irrelevant to this simulator and silently restricted its pilot half to the windows replay could
+   reproduce — which also means replay's row and those pilot rows were never scored on independently chosen windows.
+   Confirmed by inheritance before it was believed: all 82 edit events in the pilot arm are on that list, and the arm's
+   edits match `edits_pt.csv` exactly. **The guard is the one-line form of L 835's**: the arm driver and the scorer must
+   each count their inputs, count their outputs and name what fell out, because here nothing fell out in the arm at all
+   — the loss was already baked into the list the arm was handed, which is the harder version to see.
+   - **Measured rather than asserted, in three parts, because old-against-new confounds the screen removed with the
+     events added.** (1) The rebuilt run restricted to the previously published events reproduces them exactly, ΔTIR bias
+     −4.963 / r +0.486 against the published −4.963 / +0.486, with all 108 shared runs **byte-identical in `truth.bg`**
+     — so the harness is not what moved. (2) The unscreened list, 23 scored events over 17 people against 17 over 13,
+     gives pilot ΔTIR bias −5.51, r +0.515. (3) Removing the screen therefore costs **0.55 points of pilot ΔTIR bias**,
+     all of it from the six added events, and the combined headline moves −2.50 → −2.69 because e32 carries 110 of 133.
+     **The selection was buying about half a point on the pilot half and a fifth of a point on the scoreboard** — small,
+     real, and in the flattering direction.
+   - **It reverses the own-donor defense's sign on the pilot half.** On the screened list that arm was the better of the
+     two; on the unscreened list it is worse (pilot ΔTIR bias −5.87 against −5.51, r +0.424 against +0.515). Six events
+     flip a difference that never cleared its interval, which is exactly what "a lead, not a result" is for.
+   - **Two sources of noise that have to be stated beside any slope, both measured here.** Predicted ΔTIR varies across
+     seeds with a pooled per-event sd of **2.965 (e32) / 2.837 (pilot)** at 3 seeds per event in both pools, giving a
+     per-person reliability of **0.665** — so a reference-on-prediction slope from these arms is attenuated and
+     understates the twins' shortfall by about a third. And the spread is not uniform: **target-only edits carry more
+     than double the seed spread of any other edit type** (mean per-event sd 4.44 against 2.00–2.38, n 7), with the two
+     largest in the pool both target-only. The worst, e071_0821 at sd 12.999, is **not a failed run** — all six runs are
+     complete and finite — but a genuinely bistable cell: one seed draws a high-running body (pre-edit mean 156 against
+     144 and 139) and a 100 → 120 target raises it to mean 180 / TIR 54, while the other two seeds barely move. So the
+     cell with the worst bias (L 834's target-only −10.68) is also the noisiest, and both facts have the same cause —
+     a target change acts on the operating point, which is where the draw-to-draw variation lives.
+   - **Two things not to repeat from this episode.** A constant copied by hand is an input change wearing the clothes of
+     a constant: writing job 776's calibration curve into a script rounded to 2 dp, `{5: 7.81, 25: 7.67, …}` against
+     `{7.8076923…, 7.673076…, …}`, moved every mapped threshold by up to 0.082 — invisible in review, and fatal to a
+     bitwise comparison three steps later. Recompute the curve from its source; do not transcribe it. And `submit.sh`
+     **snapshots** the script at submit time, so editing the run-dir copy afterwards changes nothing: re-submit, and
+     verify the queued copy under `jobq/pending/`, not the one you edited.
+
+837. **CORRECTED the same day, twice — read the correction block at the end of this entry before any number in it.
+   What stands: at INCREMENT scale the twins' stream is ~20% TOO SMOOTH against a SENSOR-MATCHED field group while
+   carrying TWICE the excess kurtosis, so it is quieter than the field most of the time and jumpier occasionally;
+   and the sensor error carries a smooth dynamic component that neither white nor AR(1) noise describes.** The
+   original claim here — "rougher than the field, more sensor and less glucose" — was measured against a field
+   MIXTURE whose sensor composition is nearly the opposite of ours, and it reverses under matching.** Measured 2026-12-18 on 60 people of `runs/2026-10-26-additive-pulse/mA` (an October tree, NOT the clean
+   configuration — re-measure on the labeller arms), raw samples at the stream's own 5-min cadence, contiguous runs
+   split on any gap, no interpolated grid, using `traits._hurst_and_noise` and `traits._acf` so the method is eda's.
+   Field targets are eda's, 159 people off `wholerecord.csv`.
+
+   | quantity | twins (median, p10–p90) | field (median, p10–p90) |
+   |---|---|---|
+   | SD of the 5-min increment | 6.74 (5.18–8.91) | 5.92 (4.59–8.44) |
+   | implied measurement sigma (structure-function intercept) | 1.50 (0.65–2.04) | 1.24 (0.67–1.97) |
+   | excess kurtosis of the increment | **4.41** (2.18–15.68) | **2.30** (1.43–3.91) |
+   | `acf_zero_min` (first lag with negative increment ACF) | 55 min (24–70) | 45 (33–62) |
+
+   - **The kurtosis row was read as a different distribution (+92% on the median, p90 15.7 against 3.9) and that
+     reading is WITHDRAWN — see L 838's retraction block. It is a STANDARDIZATION artifact**: our increment SD is 20%
+     below field G7's, so the same absolute event is a larger sigma multiple here. In mg/dL our extremes are rarer and
+     smaller than the field's at every threshold. The claim that heavy tails inflate the labeller's fragmentation term
+     is therefore withdrawn, and the "opposite directions under one cause, never net the two" argument with it: a
+     uniformly quieter stream moves both terms the same way. Keep them unnetted because they are different
+     mechanisms — the weaker, general reason.
+   - **The error series' own increment ACF, which is the decisive measurement for OUR sensor** (`cgm` minus true
+     glucose at the sampled minutes): lag 1 **+0.4240 (positive in 100% of people)**, lag 2 +0.0661 (97%), then
+     negative from lag 3 (−0.1099, 13% positive) through lag 11 (−0.0358, 8%). Not iid (−0.5 at lag 1, exactly 0
+     beyond) and not AR(1) (negative throughout): a smoothly drifting error — interstitial lag and filter — has
+     POSITIVELY correlated increments. So "noise can only move a sign change earlier" is **false for our sensor at
+     lags 1–2**, and the `acf_zero_min` reading holds only where the crossing is past lag 3. At the median (lag 11)
+     it holds; **for our own p10 at 24 min, lag 4–5, it does not** — state that per person, not per cohort.
+   - **Three roughness rows establish the MIXTURE (too much sensor, too little glucose); they do not establish the
+     persistence**, which rests on L 648's night/day motion measurement. Those are different claims on different
+     evidence and letting them merge is the error both sides of that thread made.
+   - **A field-family comparison was offered, taken, and withdrawn — read the withdrawal before reaching for one
+     again.** eda's core stratum cannot be split by sensor even in principle: Dexcom G7 is Omnipod 16 of 16 and
+     Libre 3 is twiist 37 of 38, field TIR 70.0 against 76.7, so a family contrast there is a therapy contrast
+     wearing a sensor label. Consequence for us: the planned family-to-family comparison of these statistics is
+     **dead**, because it would set our clean split (the twins draw a sensor independently of therapy) against a
+     confounded one. Compare **mixture against mixture with both mixtures named**; compute our per-family split as
+     information about our own sensor model, never as a match to a field family.
+   - **Two method lessons from the same thread, both general.** (1) *A mechanism says where its effect must appear,
+     and a result at the wrong place is not that effect even when it is the only interval clearing zero.* Vendor
+     filtering attenuates high-frequency content, so it must act hardest at the shortest lag and fade; the observed
+     differences RISE with lag (+0.084, +0.080, +0.142, +0.274 at k = 5/10/15/30), so the single significant row was
+     the artifactual one and the null rows were the informative ones. Write the prediction down before reading the
+     table — the clearing interval attracts the reading on its own. (2) *A null that cannot exclude the effect under
+     test is not a bound*: those k = 5–15 intervals reach +24% to +30% at their upper ends, consistent with zero and
+     with an effect larger than the 19% they were meant to bound. **And the consumer-side half is not smaller**: the
+     intervals were asked for precisely so a summary sentence would not have to be trusted, and the summary sentence
+     was taken anyway. A bound that arrives pre-digested is where the person who asked for the raw numbers stops
+     checking.
+   - **The asymmetry to state with any of this, both halves or neither.** Our sensor error is measurable against
+     truth and the field's is not, by any design short of within-person sensor switchers — but what ours measures is
+     **our model's own error, not a sensor's**. We can decompose and our object is synthetic; the field cannot be
+     decomposed and its object is real. "Measurable" is construction fidelity, not realism, and alone it reads as a
+     ranking in our favor, which is the opposite of what the pair says.
+
+   - **CORRECTION 1 (same day, the four statistics re-measured on the CLEAN arms, 448 people, 4 draws).** The
+     October-arm numbers above are superseded for the labeller work: increment SD **6.21**, sigma **1.30**, excess
+     kurtosis **5.59**, `acf_zero_min` **65 min**. Closer to the field mixture on the first two, worse on the other two.
+   - **CORRECTION 2, which REVERSES the headline: the comparison was mixture against mixture, and the two mixtures are
+     nearly opposite.** Ours is Dexcom G7 353 / G6 81 / Libre 3 14 (79% G7); eda's modelling cohort is 87 Libre 3 /
+     50 G7 / 14 G6 / 6 unlabelled / 2 Libre-Abbott (and their lesson's "38/13/3/8" is the stale 60-donor era). Field
+     roughness runs G7 > G6 > Libre-via-twiist, so ours sits at the rough end of that ordering and theirs at the
+     smooth end. **Matched G7 against G7** (ours n 353, theirs n 50):
+
+     | statistic | ours | field G7 | ratio |
+     |---|---|---|---|
+     | SD of the 5-min increment | 6.17 | 7.67 | **0.80** |
+     | implied sigma | 1.27 | 1.54 | **0.82** |
+     | excess kurtosis | 4.90 | 2.44 | **2.01** |
+
+     So sensor-matched the stream is **20% too smooth** on the increment SD and **18% too low** on sigma, not 5% too
+     rough; the +5% against the mixture was composition and more than all of it. **"Too much sensor and too little
+     glucose at increment scale" is RETRACTED** — matched, both components are low, and the simpler statement agrees
+     with L 648 instead of sitting awkwardly beside it. The kurtosis survives at **+101%** instead of +143% (p90 14.45
+     against 3.30): it shrinks by a third under matching and still doubles, so the heavy tails are not composition.
+   - **The reversal makes the tails a SHARPER finding.** A stream 20% too smooth in its ordinary increments with twice
+     the excess kurtosis is quieter than the field most of the time and jumpier occasionally. For a floor that is a
+     rolling percentile of smoothed ICE those pull opposite ways — the quiet majority lowers the floor, the rare jumps
+     cross it — so which dominates is not predictable from either number and has to be measured.
+   - **The crossing is WITHDRAWN on these arms, and the configuration argument is the one that stands alone**: the
+     clean configuration disables grazing and the behavioral low-side defense, which removes real glucose motion and
+     pushes a crossing later BY CONSTRUCTION, whatever the noise does. The sign-table reason is secondary (positive in
+     25% of people at lag 11, and a 65-min crossing is lag 13, past where the sign is determined). All four numbers
+     are the CLEAN configuration's, not the reference's — state it per row, since it bites very differently by row.
+   - **Our family split does not reproduce the field's family ordering**: ours is Libre 3 roughest (inc SD 6.93, n 14)
+     and G7 smoothest (6.17), the field's is the reverse. Most likely the absence of an upload path, not a wrong
+     sensor — eda's Libre is Libre-via-twiist in 86 of 87 people and sigma is a property of the REPORTED stream — but
+     n 14 cannot settle it.
+   - **Caveat on every matched row: in eda's cohort family IS pump** (G7 Omnipod 50 of 50, Libre 3 twiist 86 of 87,
+     G6 Omnipod 13 of 14), so a family-matched comparison is instrument-matched only to the extent that
+     increment-scale roughness is sensor-dominated — which rests on the recorded-and-unverified switcher result.
+     Better posed than mixture against mixture; not clean.
+   - **The method lesson of the reversal, which is the one to keep.** A composition difference that reverses a sign is
+     not a caveat on a finding, it IS the finding — and the version of the claim that sat awkwardly beside an existing
+     measurement (L 648's body deficit) was the wrong one, while the corrected version agrees with it. Discomfort
+     between a new result and an old one is a reason to check the new one's population, not to reconcile them in prose.
+     **eda's sharpening, which is the mechanism**: a composite claim that needs two components to point OPPOSITE ways is
+     held up by whichever is weaker, so **the version that fits with LESS strain is the one to check first** — the
+     opposite of how a two-sided story feels while it is being assembled, which is why it needs writing down.
+   - **The same failure has a level-up form, flagged before it happened on the floor regression**: a slope fitted on a
+     MIXTURE and applied to a MATCHED offset carries family structure the offset does not. Fit the slope on the matched
+     subgroup, or fit it pooled and test the interaction; never pair an offset and a slope estimated on different
+     populations.
+
+838. **RETRACTED IN PART THE SAME DAY — see the retraction block at the end. What stands: the excess is a
+   STANDARDIZATION artifact. Per sigma our tail is twice the field's; per mg/dL it is LIGHTER, and ICE and the floor
+   are in mg/dL, so in the units that bear on the labeller our stream is uniformly quieter than field G7 — ordinary
+   increments and extremes alike. What is withdrawn: "part of the excess has no real counterpart", and with it the
+   claim that heavy tails inflate the labeller's fragmentation term.** Measured 2026-12-18 on the clean labeller arms, our Dexcom G7 subgroup, n 353, median 13.5 days
+   each, with eda's field side on 158 five-minute-cadence donors.
+   - **The broad tail MATCHES the field.** q99 of |increment| divided by the increment SD is **3.35** on our arms
+     against **3.08–3.46** across the three field families. The whole excess is further out: our q99.9 scaling slope
+     is **+1.321** against the field's within-family **+0.457 to +0.706**, all of whose intervals sit well below 1.
+   - **Which confirmed a registered prediction and killed an earlier one of mine.** The field's negative SD-kurtosis
+     relation (−0.805 within G7, against **+0.373** within ours) is produced by a **person-independent tail
+     population** — compressions, pressure events, calibration steps, roughly the same absolute size whoever wears the
+     sensor — sitting on a varying smooth background, so its standardized contribution is largest in the quietest
+     people. My first hypothesis, vendor filtering attenuating bulk more than spikes, was REFUTED by eda's family
+     split: the relation is strongest in the unfiltered families (G7 −0.805, G6 −0.875) and weakest in the filtered
+     one (Libre-via-twiist −0.580), the opposite of its prediction. Our tails scale with the bulk because our sensor
+     draws heteroscedastic innovations; the field's do not scale at all.
+   - **Quantization is ruled out as the asymmetry, checked before it was reached for**: our stream is 100.0% exact
+     integers with 11.3% of increments exactly 0 and 28.7% within 1 mg/dL, so a spiky quantized core is present on
+     both sides.
+   - **The fixed-threshold count, which is the comparison to use** (no quantile matching, no standardization, no fit):
+     events per person-day at or above |increment| of 20 / 30 / 40 / 50 / 60 mg/dL = **3.598 / 0.732 / 0.152 / 0.000 /
+     0.000** at the median, with 35% of people having nothing above 40 and 77% nothing above 60.
+   - **Consequence for the ICE labeller, eda's framing**: a floor that is a 25th percentile of 30-min-smoothed ICE is
+     barely moved by one spike every few days, so the excess should show up as **a few large spurious above-floor
+     crossings rather than a pervasive bias** — a rare large false fragment, which lands on the fragmentation term and
+     not on the floor. A prediction, settled by ice's measured floor: near-zero floor difference with differing
+     fragment counts confirms it; a shifted floor refutes it.
+   - **SIMPSON'S, third instance of the day in these same two variables, and the worst-disguised one.** The pooled
+     q99 slope is **+1.017** against +0.819 to +0.860 within every family, and pooled q99.9 is +0.856 against +0.457
+     to +0.706 — so a pooled fit returns "tails scale with the bulk", refuting the hypothesis that every family
+     confirms, at a slope of almost exactly 1. Nothing about that number invites a second look. (The other two:
+     pooled SD-kurtosis correlation −0.209 against −0.58 to −0.88 per family; the twins' own mixture against the
+     field mixture reversing a sign, L 837.) **Stratify these two by sensor family by default, not on suspicion.**
+   - **What to do with it is NOT to match the distribution.** The q99 agreement says the broad tail is already right,
+     so a fix belongs at the extreme generator specifically — a cap or a separate artifact component with a real
+     mechanism and a real magnitude — and never a uniform reduction of the noise, which would break the row that
+     already matches. Unfixed as of 2026-12-18; the limit is stated with any labeller result.
+
+   - **RETRACTION (same day, eda's fixed-threshold count on field Dexcom G7, n 50, UNDESPIKED).** In absolute terms
+     the field's extremes are **larger and more frequent than ours at every threshold**: events per person-day at
+     20 / 30 / 40 / 50 / 60 mg/dL = **8.081 / 1.424 / 0.214 / 0.038 / 0.000** against ours 3.598 / 0.732 / 0.152 /
+     0.000 / 0.000, and 52% of field people reach >= 60 where 77% of ours reach nothing. Cohort maximum 143 mg/dL at
+     comparable total exposure (field 50 x 100 = 5,000 person-days, ours 353 x 13.5 = 4,766), so **our 152 is not
+     anomalous**. The physiology argument against it was true of glucose and irrelevant to a sensor.
+   - **The error to keep: I said the fixed-threshold count was the cleanest form of the question and pre-judged its
+     answer in the same message**, reaching for a plausibility argument when a count was available from the person who
+     had the data. A plausibility argument is what you use when no count exists, not what you use to anticipate one.
+   - **One row of that table is NOT comparable and should not be quoted**: per-person "largest increment" is an
+     extreme-value statistic and the field records are a median 100 days against our 13.5, about **7.4x the exposure
+     per person**, so the field's median-largest 58 against our 46 is mostly record length. The per-person-day RATES
+     are exposure-normalized and carry the conclusion on their own, size included, since a higher rate at a higher
+     threshold is a size statement.
+   - **Consequence: the fragmentation prediction is withdrawn, not qualified.** On the absolute reading there is no
+     excess to surface, so our arms should produce FEWER large false fragments than a field stream, not more. **And
+     the non-netting argument has to be rebuilt**: it rested on one cause pushing fragmentation and truncation in
+     opposite directions, and a uniformly quieter stream moves both the same way. Keeping the two terms separate is
+     probably still right because they are different mechanisms — a weaker and more general reason than the one it
+     replaces, and it must be stated as the weaker one rather than inherited.
+   - **A cleaning step whose output is a constant at its own threshold looks like a measurement of the data.** Our
+     standard pipeline despikes at 8 mg/dL/min, which at 5-minute cadence is a hard limit of 40, so the despiked field
+     column reads 0.009 at >= 40 with a largest increment of **exactly 40 for every person, max 40** — the guard
+     reporting itself. Had that been the column, the field would have read quiet and this retraction would have gone
+     the other way. Which column is right depends on whether the labeller sees raw or cleaned ICE; open with ice as of
+     2026-12-18, and nothing here should be quoted until it is answered.
+
+   - **RESOLUTION (same day, both exposure AND cohort size matched): the increment DISTRIBUTION is not heavy-tailed —
+     a MINORITY OF OUR PEOPLE ARE TOO NOISY.** Five results that looked contradictory all fit this one statement:
+     - per-person largest |increment| at matched exposure: field resampled to 13.5 d **median 46** against ours **46**,
+       so exposure explained the whole of the 58-against-46 gap (eda, 200 random contiguous windows per person);
+     - but **70 of our 353 G7 people (19.8%) exceed the field's p90 of 64**, where 10% do by construction — **2.0x
+       the share above that point**; 11 exceed 100 mg/dL, 3 exceed 140. (CORRECTED from 23% against a p90 of 59: that
+       59 was a MEDIAN OF 200 WINDOWS per person, variance-reduced, against our SINGLE 13.5-d realization. Compare
+       like-constructed statistics of the same quantity — the fix moved the headline by a third. Our full per-person
+       quantile curve, so no threshold need be reconstructed again: p5 28.6, p10 31.0, p25 36.0, p50 46.0, p75 58.0,
+       p90 77.0, p95 92.4, p99 122.9.)
+     - our per-person spread **p90/p10 = 2.48 against the field's single-window 1.78, 40% wider** (corrected from 64%
+       against the variance-reduced 1.51);
+     - the field's per-person-day RATES are higher at every threshold (2.2x at >=20, 1.9x at >=30, 1.4x at >=40);
+     - standardized kurtosis doubled because our SD is 20% lower.
+     A minority of very noisy people cannot lift a median per-person-day rate, which is exactly why the field leads on
+     the rates while we have the long upper tail ACROSS PEOPLE. **The defect is the per-person noise-LEVEL draw, not
+     the innovation shape** — a different component from anything else named this day, and not fixed by any change to
+     the tail distribution.
+   - **THE FIELD'S OWN RATE IS UNCERTAIN BY A FACTOR OF 1.9 AT THE THRESHOLD THAT GOVERNS FRAGMENTS, AND OUR ARMS SIT
+     INSIDE THAT RANGE — so no one-sided statement about quieter-or-noisier is available.** ice's 136 G7 pilot donors
+     read **0.115** events per person-day at >= 40 against eda's 50 G7 donors' **0.214**, with 0 of 6,000 of eda's
+     bootstrap medians reaching 0.115: two labelled-G7 field samples, same definition, disagreeing beyond sampling
+     error. Ours is **0.152**, between them. So "uniformly quieter in absolute terms" holds against one field sample
+     and fails against the other, and a claim that depends on which field sample is picked is not a claim. **Open as of
+     2026-12-18.** The two resolutions point OPPOSITE ways for us: a labelling difference (despiking, gap rule, family
+     assignment) means one sample is not measuring this and the comparison must be rebuilt rather than averaged; a
+     people difference means the field's own per-person rate is heavily right-skewed, which is the same finding as our
+     19.8% on the field side and would make our wider spread normal rather than excessive.
+   - **RESOLVED to the labelling branch (eda, same day): 11 of ice's 136 "G7" donors carry a largest increment of 33-39
+     and a >=20 rate of 1.625 against the other 125's 7.019 — quiet end to end, not clipped, records of normal length,
+     and matching eda's Libre-via-twiist profile rather than their G7 profile** (49 of the 51 donors with a largest
+     increment below 40 in eda's 177 are Libre 3). So the label probably means "reported a G7 deviceId at some point",
+     and the comparison is rebuilt rather than averaged: **the reference is the 125 non-smoothed donors at 0.134**, not
+     0.115 and not 0.214. Not fully settled — eda has one genuinely smoothed G7 in 57, so the combination exists at
+     1.8% against their 8.1%; the per-reading deviceId would decide it and was declined as not load-bearing here.
+   - **The rate ratio and the per-person tail are ONE finding, which should have been derived before it was measured.**
+     Field divided by ours is **2.25 at >=20, 1.95 at >=30, 1.41 at >=40 (eda's 50) and 0.88 at >=40 (the 125
+     non-smoothed)** — a monotone decline crossing 1 near 40 mg/dL. A common-event rate is set by the MEDIAN person,
+     where we are quieter; a rare-event rate is set by the NOISY MINORITY, where we are not. The 19.8%-above-64 in the
+     per-person tail has to appear as a rising rate ratio, and it does. **Registered falsifier**: ask the 125
+     non-smoothed donors for >=20 and >=30; our ratio should stay well below 1 and rise with threshold. If ours exceeds
+     1 at >=20 the minority explanation is wrong and something uniform is going on. **>=20 is the CLEAN threshold and
+     >=40 is the contaminated one**: at 13.5 days one event is 0.074/day, so a person at a true rate of 0.05 more often
+     than not records nothing, and a rate's zero fraction and lower quantiles are NOT exposure-normalized even though
+     the rate is.
+   - **The "noisy minority" derivation above is VOID, and so is the size-not-frequency reconciliation offered in its
+     place.** Matched to our exposure, the field's >=40 rate distribution is zeros **20%**, p10 0.001, median 0.198,
+     p90 **1.023** against ours 35% / 0.000 / 0.152 / **1.005** — so **our noisy end matches the field exactly and the
+     difference is at the quiet end and the middle: more of our people are too QUIET.** And it is not size instead of
+     frequency, because within our 353 the per-person largest increment and the per-person >=40 rate correlate at
+     **Spearman 0.917**: the 70 people above max 64 have a median >=40 rate of 0.872 against the other 283's 0.075, and
+     **0 of 70** sit at or below the field's matched median. Our high-max people ARE our high-rate people.
+   - **What is left is a BETWEEN-cohort size term, and one statistic decides it.** If max tracks rate at 0.917 in our
+     cohort and our rate tail matches the field's, then at a given frequency our people reach larger maxima — which is
+     a different claim from the within-cohort one and can hold alongside it. The deciding statistic is the
+     **conditional size**, the magnitude distribution GIVEN an exceedance, which involves no rate and no exposure and is
+     immune to both confounds that caught this thread four times. Ours, G7, 353 people: given |increment| >= 40, n 1,706
+     events, median 47.0, p75 55.0, p90 69.0, p99 103.0, max 152, median excess over threshold +7.0 and p90 excess
+     +29.0; given >= 30, n 5,114, median 36.0, p90 53.0, excess +6.0 / +23.0. **Matching conditional sizes mean the
+     whole difference is the shape of the rate distribution and there is no size term.** Open as of 2026-12-18, with
+     the >=20 ratio; no mechanism is stated in this file until both come back.
+   - **So the position is: quieter at moderate thresholds, comparable to slightly noisier at >=40 against a non-smoothed
+     reference — which is where fragments are generated.** The earlier retraction was right to withdraw "heavy tails
+     inflate fragmentation" and WRONG to replace it with "fewer false fragments": the median person's fragment rate is
+     probably fine and a noisy minority's is not, which is a per-person caveat, not a level claim.
+   - **And the per-person noise-level draw is a LIVE defect, not a pending comparison.** The labelling branch says
+     nothing about field skew, so our 19.8% against 10% stands with no field-side counterpart proposed. "Unexplained"
+     was treated as neutral here and is not.
+   - **A mislabelled subpopulation is invisible in any aggregate and obvious in a per-donor profile.** Two field samples
+     disagreeing 1.9x on one statistic resolved to eleven donors whose family label does not match their stream's
+     profile — found by comparing a per-donor distribution against a family profile, not by auditing the label. Same
+     shape as the day's Simpson's instances: the aggregate was not attenuated, it was the opposite of every subgroup.
+   - **Consequence for the labeller, narrower than either earlier version**: the terms are driven by rates of
+     above-floor crossings, so IF eda's sample is the right reference the MEDIAN person's labeller error is not
+     inflated by our tails. What the 23% bears on is **the SPREAD of the labeller error across our people, possibly too wide where its
+     centre is right** — a caveat on per-person variability in the decomposition, not on its level, to be stated once
+     the per-person terms exist rather than predicted.
+   - **"Our 152 has no field counterpart" stays UNDECIDED, and the reason is worth more than the answer.** A maximum
+     grows with BOTH exposure and cohort size: ours is over 353 people x 13.5 d, the field's 143 over 50 x 100 d.
+     Cohort-size matched, the maximum over a random 50 of our 353 has median **120** (p10 95, p90 152) against the
+     field's matched **96** (p10 80, p90 136) — a quarter higher at the median, not double, with the field's p90 above
+     our median, so the distributions overlap heavily and 152 is not unusual for our own cohort either. Neither raw
+     maximum answers anything. **The per-person quantile at matched
+     exposure is the statistic; a maximum is not a comparison between cohorts of different size.**
+
+839. **CORRECTED the same evening — the frequency half is WRONG. What stands: when our bodies move fast they go
+   FURTHER than the field's do, at a comparable or LOWER rate of moving fast at all; and the "sensor tail" chased all
+   day was the body, not the sensor model.** Our TRUE rates per person-day are **1.714 at >= 20, 0.500 at >= 30, 0.143
+   at >= 40**, which is well below ice's 125 cleaned G7 donors at >= 20 and >= 30 and essentially EQUAL at >= 40 (their
+   0.134, eda's 0.214). The original headline, "the body moves too fast and too far", was asserted from our own
+   extremes without ever putting our rate beside the field's at the same thresholds.** Found 2026-12-18 by printing the true glucose beside the reported value for four on-cadence large
+   increments, after an afternoon of inferring from stream statistics with the sensor parameter file open.
+   - **The decisive number: our sampled >= 40 mg/dL increment rate is 0.152 per person-day and our TRUE rate is 0.143
+     — about 94% of the extreme tail is the body and almost none is the sensor.** It could not have been the sensor:
+     G7's innovations are near-Gaussian by construction (`df` 30), which one `grep` would have shown.
+   - **Per-person largest TRUE 5-min step, all three configurations** (clean / all-on / clean `meal_k` 2.0): median
+     **45 / 45 / 44**, p90 **74 / 95 / 75**, max **131 / 191 / 129**. So it is not a clean-configuration artifact.
+     55% of 448 people have at least one true step >= 40, 93% at least one >= 20.
+   - **The threshold I used to call that impossible, 3-4 mg/dL/min, is a RECALLED RULE OF THUMB and is not sourced.**
+     It was asserted to two roles and is the exclusion threshold one of them will use. eda's field tail survives four
+     artifact tests (not rails, not transients, not compression, not post-gap), is 94.8% sustained in direction and 25%
+     carb-preceded within person against an 11.4% baseline, so the premise is the weaker side of that disagreement.
+     **It is WORSE than unsourced: eda traced it and every 3-4 mg/dL/min figure comes from device display and alert
+     conventions, not physiology** — Dexcom's two-arrow band, the Libre arrow, FDA iCGM accuracy bands (which bound
+     agreement, not rate), and calibration gates. **Eversense 365 lets a user set a rate-of-change alert anywhere from
+     1.5 to 5.0 mg/dL/min, so the vendor assumes rates above the premise occur.** No clinical source for a
+     physiological ceiling was found. Anything built on it — including the 20 mg/dL per 5-min exclusion threshold ice
+     is using — must be labelled a CHOSEN threshold, never an impossibility.
+     **And the comparison figure was wrong too: 191 is ~1.4x eda's EXPOSURE-MATCHED COHORT maximum (median 96, p90 136,
+     21.9% of draws >= 120), not 2.4x.** The 2.4x came from dividing by a per-person matched maximum of 74, which is a
+     median over 200 windows and so variance-reduced — the same matched-baseline error eda had corrected in my own p90
+     figures that morning, reappearing with them supplying the baseline. **191 is extreme against their field and is
+     not 2.4x anything anyone measured.**
+   - **RAIL EXPOSURE SPLITS BY RAIL and the combined figure should never have left the machine.** Low rail (<= 40) is
+     the clean configuration's DISABLED low-side defense: 0.7162% median on clean (p90 4.937%) against **0.0000%** on
+     all-on (p90 0.276%). High rail (>= 400) is the body: 0.1651% against 0.1001%. **The reference-configuration total
+     is ~0.16%, just UNDER eda's field G7 median of 0.179%** — no rail excess in the reference arms. The combined
+     1.6% was quoted to two roles, one of whom built on it; the correction reached them before publication.
+   - **Railing SUPPRESSES the large-increment rate instead of producing it**: our railed episodes are sustained
+     residence, median 30 min, p75 75, p90 145, max 785, with 75% of railed time in hour-plus stretches, and **83% of
+     rail-touching steps are exactly 0 mg/dL**. eda measures the same in the field (median 20 min, 81% in hour-plus,
+     73% zeros), so this is not an arms-vs-field regime difference. Consequence in our favour: the clean arms' low-rail
+     time DEPRESSES their large-increment rate, so the "fewer exceedances" result is understated by the configuration
+     rather than produced by it. And rail EXITS do not make large steps either (eda: 5 of 1,356, 0.3% of large steps) —
+     a sensor leaves a rail gradually.
+   - **Clamping does not contaminate the one surviving comparison**: excluding every step with either endpoint at a rail
+     moves our increment SD 6.18 -> 6.23, ratio against field G7 **0.81 either way**. On eda's side, splitting at every
+     |delta| >= 40 moves theirs 7.684 -> 7.593, so the ratio goes 0.803 -> 0.813. **"The bulk is ~20% smoother than
+     field G7" is the single statement from this day that is robust on both sides.**
+   - **A MEDIAN PER-PERSON SHARE IS USELESS AT A MAGNITUDE WHERE MOST PEOPLE ARE ZERO** — the fifth appearance of the
+     exposure confound in one day. Our high-rail exposure read **0.000%** in both high-TIR bands, which read as a
+     structurally absent mechanism; in fact **22-23% of our >80-TIR people exceed 400 mg/dL** with a longest-stretch-
+     above-250 p90 of 268-294 min. The median is zero because 78% have no railed reading in a 13.5-day record, while
+     the field's 0.036% over 100-day records is ~10 readings and so non-zero for most. **Use the share of people who
+     EVER exceed a level, or match exposure; never a median share in the rare regime.**
+   - **Use the `ao` arms when a rail-free stream is wanted**: four draws, 448 people, low rail 0.0000% median with 58%
+     of people at exactly zero, same templates and draws as `cl`. Better than excluding railed windows, which selects
+     against the people whose lows are deepest.
+   - **The high-TIR comparison agrees once the statistic survives exposure**: share of people who EVER exceed 400 is
+     **22-23% in our >80-TIR band against ice's 21.9%** on 129-day records. The mechanism fires in the right people at
+     the right rate. ice's apparent 0.036% gap was their COMBINED rail meeting our split figure — their >80 high-rail
+     median is 0.000% too. **Both sides exported a combined rail number on the same evening and the gap was the two
+     conventions meeting, not the two bodies.**
+   - **What is still open and is MINE**: why fast moves, when they happen, go further than the field's — conditional
+     p90 excess +23 / +29 against a replicated +13 / +14, band-robust at 1.6-2.4x in every TIR band, single maximum
+     ~1.4x the field's exposure-matched cohort maximum. NOT a frequency defect. Not fixed as of 2026-12-18.
+   - **The cost of a step-rate threshold is nearly ALL-OR-NOTHING across a factor of two, and the defect hides inside
+     it.** On the field, excluding steps above 20 mg/dL per 5 min costs **31.5%** of labelled appearance; above 40 it
+     costs **0.34%** (ice's A/B, 60 donors, readmitted / excluded = 1.0034) — the field has 4.1 steps/person-day above
+     20 and 0.121 above 40, a ~34x drop. **Our conditional p90 excess of +23 / +29 puts our events at ~53 and ~69, past
+     that cliff, on the part of the field distribution that is already nearly empty.** So the body is putting mass
+     where the field's own distribution has fallen away, not stretching the whole upper tail — a sharper target than
+     "the extremes are too large", and one that is intrinsically a few-hundred-events statistic on each side.
+   - **Exactness on the frequency correction, the less favourable way**: our true 0.143 at >= 40 is **1.23x** ice's
+     0.116 and below eda's 0.214, so it sits INSIDE the field's spread across samples rather than matching one.
+     "No more frequent than the field" holds; "about equal at the top" was tidier than the numbers.
+   - **RESOLVED: the field baseline is the UNFILTERED stream, so the comparison is sound — but ask this of any borrowed
+     baseline.** ice's labeller `clean` drops every step above 8 mg/dL/min, exactly 40 per 5-min step, and removes
+     0.121 steps/person-day — the same number as the field >= 40 rate quoted to me (0.116). **They are the same cut
+     counted on the same stream** (`jump` is |dbg|/dt > 8 mg/dL/min; a 5-min step of 40 is exactly 8), differing only in
+     steps whose dt is not 5 min — not one stream substituted for another. Confirmed by grep of their four scripts, each
+     filtering `on_cadence` and none touching `clean`. **The check that mattered: a conditional-size comparison against
+     a distribution truncated at exactly the threshold under discussion reads as an excess whatever the body does, and
+     neither party can see it from the inside.** Ask which stream produced a borrowed baseline, every time.
+   - **A threshold borrowed from a convention cannot carry an exclusion.** ice was about to exclude meals containing a
+     step above 20 mg/dL per 5 min, on my premise; on the field that is **24.2% of labelled meals carrying 31.5% of all
+     labelled appearance**, at 4.1 such steps per person-day. An exclusion at that level removes a third of the field's
+     own signal. Recommended dropping it and keeping the RAIL exclusion, which has a measured cause and depends on no
+     premise of mine.
+
+840. **`data/doses.json` is the burn-in HISTORY, not a record of the run — post-burn-in insulin lives only in
+   `truth.pkl`'s `delivered`.** ice read the exported data dir for the arms' insulin, found exactly 30.0 hours of doses
+   against 336 hours of glucose on every person in every arm, and reported it as a truncation defect. It is the design:
+   `loopeval_io.export()` is called after `run_internal(burn_end)` with `burn_end = 30 * 60.0`, and every loop in it
+   stops there (`if s >= burn_end: continue` for doses and carb entries, the mirror for the sensor schedule and
+   outages); the constant's own comment reads *"generous: the first request depends on the data (observed 16-22 h)"*,
+   and a guard raises if the plant's first request arrives past the exported history. **The 30.0 hours and
+   `burn_end` 1800 are the same number because they are the same thing.** Uniform across people because the constant is.
+   - **What a consumer wants instead, per person**: `truth.pkl` -> `truth["delivered"]`, per-minute over all 20,161
+     minutes (checked: 24.45 U in minutes 0-1800, **317.12 U in 1800-20150** with 8,828 non-zero minutes), and
+     `truth["bolus_requests"]` for bolus events. Nothing in the data dir will ever carry post-burn-in insulin on any
+     arm, because the engine owns dosing from that point and the plant protocol carries it over the wire.
+   - **The trap, turned on an INPUT**: to find out what code writes, read its output, not the code that reads it — here
+     a controller-INPUT file was read as a record of the run. It is an easy read: the file is named `doses.json` and
+     sits beside `glucose.json`, which does span the whole window. **What caught it was the consumer's own exclusion
+     flag** (91.1% of steps marked `unrecorded`, ICE NaN'd); without it ICE would have been glucose velocity alone over
+     91% of the record and every per-term number would have been computable and meaningless.
+   - **Say this to any role given an arm**, and offer a flat per-person CSV of delivery and bolus events rather than
+     letting them reach into the pickle.
+
+841. **The twins' disposal budget: glucose effectiveness removes ~3.6% of gross glucose inflow and renal loss ~0.1%
+   — insulin-mediated disposal is essentially all of it.** Measured 2026-12-18 on 40 `ao1000` people, post-burn-in,
+   integrated over 336 h, every constant read LIVE per person (`body.sg` 0.0018-0.0094 /min, median 0.0043, against the
+   0.0045 prior with lognormal sigma 0.5; `body.gb`, `body.rcl` 0.0005, `body.rthr`) — never the dataclass defaults.
+
+   | term (mg/dL integrated over the window) | median | p10 | p90 |
+   |---|---|---|---|
+   | carb appearance | 31,706 | 22,489 | 49,725 |
+   | EGP | 36,248 | 28,708 | 45,354 |
+   | glucose-effectiveness disposal (G > Gb) | 2,581 | 1,174 | 5,430 |
+   | SG restoring flux (G < Gb) | 542 | 268 | 1,506 |
+   | renal loss | 94 | 8 | 334 |
+
+   Shares of gross inflow: glucose effectiveness **0.036** (p10 0.015, p90 0.077), renal 0.0011, **total 0.038**.
+   - **This kills "the shortfall is the net-versus-gross identity" as an explanation for a ~3x ICE recovery deficit.**
+     ice measured `sum(ICE)` / (carbs + EGP) = 0.316 on these arms and attributed it to the disposal ICE does not
+     model; the omitted terms are two orders too small to carry it, at any parameterization. Over 336 h the velocity
+     integrates to nothing (dBG 11.3 / 53.9 / 7.0 on three people), so `sum(ICE)` is almost all ISF x insulin absorbed,
+     and the body's insulin disposal must be ~0.96 of gross for the trace to be flat. **A 3x deficit is therefore in the
+     ISF or insulin series the consumer applied, not in our physiology.**
+   - **Consequence, opposite to what was published**: if it is the ISF convention it is NOT plant-specific, so the
+     recovery fraction would transfer to the field rather than being ours. The body's ISF and the controller's are
+     decoupled by construction (data-fitted body, configured settings), and 3x is well inside that.
+   - **Honest limit**: the full mass balance does NOT close here — a naive `si * absorbed` product comes to 0.1-0.5% of
+     gross, so that term's units are wrong and the insulin side cannot be itemized from `truth` alone. **The two terms
+     above need only the true BG trace and three live constants, so they hold regardless of the insulin unit
+     convention** — which is why they, and not a closed budget, are what rules glucose effectiveness out.
+
+842. **The twins' realized EGP averages 1.346x its own `egp_b` at every hour of the day — observation standing, CAUSE
+   UNKNOWN after three candidates were eliminated.** (Lessons 843 and 844 are folded in here; the evening produced four
+   successive positions on one question and two of them were wrong.) Measured 2026-12-18 on 112 `ao1000` people plus a
+   4-person `--enable state_log` run (`runs/2026-12-18-additive-labeller/egpdiag`), every constant read per person.
+
+   | | |
+   |---|---|
+   | EGP / own `egp_b`, 24 h unweighted mean | **1.353** (record-weighted 1.346 — they agree, so not a composition artifact) |
+   | hourly range | 1.084 at 01h to **1.573** at 08h — above 1 at every hour |
+   | realized EGP | **3.41 mg/kg/min** against a 1.75-2.4 literature basal band (Hovorka F01, UVA/Padova EGP0) |
+   | share of minutes with EGP above its own basal | **79%** (p10 50%, p90 97%) |
+
+   **Candidates eliminated, each by measurement:**
+   - **The level.** `egp_b` is median **2.520** (p10 2.034, p90 2.884) against its evidenced prior N(2.5, 0.33). The
+     parameter sits exactly where its evidence puts it. **Do not touch `egp_b`.**
+   - **The profile.** `egp_mult` mean **0.9963 / 0.9987 / 0.9970 / 1.0093** — normalized to mean 1 as `templates.py`
+     builds it (`prof / prof.mean()`), with B2 dawn correctly gated off when a donor profile exists (`world.py:193`).
+   - **Both additive terms.** `haaf_a9` is **not** a counter-regulation magnitude but the HAAF ATTENUATION factor, in
+     [0.655, 1.0] where 1 means no blunting — counter-regulation fires essentially never here. `ex_intensity` has an
+     exponential decay floor (min ~1e-36), is a flat per-person PLATEAU at 0.026-0.077 for 57-71% of minutes, and
+     reaches C4's >= 8 MET gate only in its p99 tail (0.22-0.39).
+
+   **What is left, and it may not be a defect at all: EGP above basal is BY DESIGN when plasma insulin is below the
+   body's basal reference `ib`**, and the four people line up — share of minutes below `ib` 5% / 10% / 33% / 37%
+   against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014, the one almost never below `ib` correctly suppressed BELOW
+   basal. With each person's own ceiling `1 + se` (median 0.276, p90 0.550, max 1.081 — the ceiling spans 1.14-2.08),
+   59 of 112 still exceed it, so some additive contribution remains unaccounted. **Next step before any edit: separate
+   the designed below-basal rise from the rest.** Board TIDEPOOL-351.
+
+   **Retracted, with what each cost:**
+   - *"The EGP level is 1.7x its band."* Published and sent to ice, who recomputed a factor decomposition on it. The
+     4.12 mg/kg/min behind it was partly a **dawn selection** — 67% of the lowest-appearance-decile minutes fall in
+     04:00-12:00. **A state chosen to be comparable to a literature definition is itself a cut**; print the hour
+     profile beside any such figure. The unconditioned 24 h mean was on disk the whole time.
+   - *"The profile normalization is wrong."* Published, and ice quoted it. The argument rested on `se` = 0.215, which
+     was **one person's value** — the third single-`person.pkl` generalization that day (after body weight 50 vs
+     67.2 kg and `body.sg`), and the second of the three to reach another role in a message. **The cohort read is the
+     same query with the subscript removed.**
+   - *A closure with ice's factor to within 2%.* Both sides' point estimates; one moved 20% and the agreement was
+     coincidence. The residual (2.08-2.19) sits inside their own 729-combination p10-p90 of 1.52-2.24, **so nothing
+     requires explaining — and by the same token nothing was confirmed.**
+
+   **Two traps generalize past this bed, both instances of AGENTS.md check 3 from entry points its examples do not
+   cover — a condition that selects EVERYTHING rather than something:** a `> 0` threshold on a column with a decay
+   floor (never exactly zero), and a named state that does not occur (no true fasting window exists here — carb
+   appearance is at exactly zero for a median **0.0%** of minutes, 3 h tails overlapping even with grazing disabled).
+   Both read as ordinary conditioning and both fail silently. **Print the distribution, never the share above a
+   threshold** — and a column whose name and sign both point the wrong way, like `haaf_a9`, is visible only that way.
+
+843. **Recovering true BG from the reported trace CANNOT be done by smoothing: the sensor error is a SMOOTH process
+   with no white part, so a filter removes body and keeps error.** Measured 2026-12-18 on 224 twins (`ao1000` +
+   `cl1000`), post-burn-in, true BG interpolated at the sample instants, segments split at CGM gaps. Direction set by
+   Pete's 2026-12-18 ask for a physiological inverse model (slow traits + fast state + an estimate of real BG).
+
+   | RMSE against TRUE BG (mg/dL) | median | p10 | p90 | vs raw |
+   |---|---|---|---|---|
+   | reported CGM, no smoothing | **15.52** | 11.48 | 28.17 | — |
+   | centered MA, 15 min | 15.01 | 11.14 | 28.08 | −3.3% |
+   | centered MA, 45 min | **14.15** | 10.27 | 27.79 | **−8.8%** (best) |
+   | centered MA, 75 min | 14.65 | 10.69 | 28.81 | −5.7% |
+   | centered MA, 125 min | 18.11 | 12.80 | 32.55 | **+16.7%** |
+
+   These are RETROSPECTIVE (centered, using future samples), so they bound a causal filter from below.
+   - **The error variogram is CONVEX at short lags — 12.0 / 33.9 / 57.6 mg/dL^2 at 5 / 10 / 15 min** (V(10) > 2.V(5)),
+     which is the signature of a smooth process; a white component would put a positive intercept at lag 0. **Do not
+     estimate the white share by extrapolating the variogram linearly: the clamp `max(intercept, 0)` returned exactly
+     0.0% for 224 of 224 people**, which reads as a measurement and is an artifact of fitting a line to a convex curve.
+     Measure the gain directly instead.
+   - **Error autocorrelation 0.944 at 5 min, 0.492 at 30, 0.307 at 60, 0.167 at 120; error SD 14.56.** Best uniform
+     time shift is 4 min (p10 1, p90 8) and removes only **2.3%** of RMSE — so the error is not lag either.
+   - **Pairs exactly with L 842's tail result and inverts the usual assumption**: the FAST part of the reported trace
+     is real body (sampled >= 40 rate 0.152 against a true 0.143) and the ERROR is slow. **Smoothing therefore removes
+     the body and keeps the error**, which is why 45 min is the optimum and 125 min is worse than doing nothing.
+   - **Design consequence**: an estimate of true BG has to come from information that pins the LEVEL — the
+     physiological model's mass balance driven by insulin and carbs — not from any filter on the trace. So the two
+     halves of Pete's ask are not parallel: recovering the mechanisms IS the mechanism for recovering BG, and L 827's
+     recoverability bounds (total SI 0.42, meal appearance 0.49, EGP 0.20 held-out R^2) bound how tightly it can be
+     pinned.
+   - **Scored forecasts inherit this.** A forecast anchored on CGM at t and scored against CGM at t+h carries the
+     error twice, so RMSE has a floor of sd.sqrt(2(1-rho)) = **14.7 / 17.1 / 18.8 mg/dL at +30 / +60 / +120**. Against
+     L 827's best-case +30 RMSE of 21.2, **nearly half of the irreducible short-horizon error is measurement noise in
+     the target, not forecast error.** A latent-BG estimate would let forecasts be scored against the quantity they
+     are about.
+   - **AND THE MASS-BALANCE ANCHOR IS WEAK ON THE INFLOW SIDE: an estimator sees ~15% of the glucose entering the
+     system as a declared input.** Measured on 224 all-on people (normal announcing): true carb appearance median
+     **3,569 g** over the window against **1,280 g entered** — **coverage 0.322** (p10 0.034, p90 0.739), with only
+     **8%** of people entering >= 80% of what appeared and 2% entering nothing. Carbs are **47.8%** of total glucose
+     inflow and **EGP, the other half, is never entered at all.** So 0.322 x 0.478 ~ **15% declared, ~85% hidden**.
+     Insulin is the one input known exactly (it is the pump record).
+     [Caveat: declared grams and modelled appearance are not exactly commensurable — bioavailability is applied per
+     meal — but that would make true appearance SMALLER than entered, so the 3.1x gap is real under-declaration.]
+   - **Taken together the two results bound the deliverable**: filtering the trace buys <= 9%, and the mass balance
+     cannot be closed from declared inputs, with the inferable inflow terms at held-out R^2 0.49 (meal appearance) and
+     0.20 (EGP). **So the honest product of purpose 2 is an uncertainty BAND, not a point estimate** — which is what
+     "a probabilistic sense" asked for, and it is the only defensible output rather than a nicety.
+   - **The decisive open question, and the next test**: the sensor bias is slow and physiology is slow, so **can they
+     be separated at all?** Exactly-known insulin is the one lever that could do it, since it enters the balance with
+     no uncertainty. If they are not separable, a true-BG estimate is capped near the CGM itself, and that cap is
+     measurable here against `truth.bg` where no field study could measure it.
+   - **Transfer caveat**: this is the MODEL's sensor. Its error is smooth because our increment ACF is +0.41 at lag 1
+     (a smooth dynamic component, measured the same day). Whether the field's sensor error is equally white-free is
+     unknown and unknowable without field truth — the same unresolved sensor item as L 648. If the real sensor has a
+     white part, smoothing buys more there than here.
+
+844. **The sensor's slow bias is NOT separable from slow physiology with the information an estimator has, and the
+   field holds no fingersticks to anchor it with.** The two measurements that close out L 843's "decisive open
+   question", both 2026-12-18.
+
+   **(a) Is the error predictable?** 112 twins, 385,792 samples, target = reported CGM − true BG, held out by PERSON
+   (5 folds), features ONLY CGM history, insulin delivered, entered carbs and clock — nothing from `truth`.
+
+   | | R^2 | per-person median RMSE |
+   |---|---|---|
+   | causal (past CGM + insulin + carbs) | 0.124 | 15.24 -> **15.45** (*worse*) |
+   | retrospective (adds future CGM) | 0.321 | 15.24 -> **13.34** (−12.5%) |
+   | **control: 25 mg/dL 12 h sinusoid injected, causal** | **0.465** | 23.60 -> **15.80** (−33%) |
+
+   - **The control proves the null could have come out otherwise** (rule 3) and proves it QUANTITATIVELY: a 25 mg/dL
+     sinusoid carries variance 25^2/2 = 312, and per person 23.60^2 − 312 = 244 -> 15.62 expected against 15.80
+     achieved, so the method recovers **essentially all** of an injected clock-locked bias of exactly the magnitude at
+     issue — while recovering **none** of the real error causally. "Not predictable" is the error, not the features.
+   - **Read the PER-PERSON column, not R^2 or pooled RMSE.** The causal pooled −7.3% is between-person variance
+     (pooled RMSE 21.32 against a per-person median of 15.24: a few heavy-tailed people inflate it), so R^2 0.124 is
+     mostly "some people carry more bias than others", which tells you nothing about anyone's BG now — and per person
+     the causal model is slightly WORSE than leaving the CGM alone. A pooled gain over a per-person-varying target is
+     a population statistic wearing a within-person label (AGENTS.md rule 1).
+   - **Four independent attacks now agree the error is ~2/3 irreducible**: smoothing 8.8% (L 843), lag 2.3%, learned
+     causal ~0%, learned retrospective 12.5%. With insulin known exactly and the whole trace in hand.
+
+   **(b) Can fingersticks anchor it? No — the record holds 79.** One bounded aggregate query, `type='smbg'`, the
+   eleven validated donors, 2026-04-01..07-31. **smbg had never been extracted** — it appears nowhere in the ETL,
+   only in an unused tuple in `announce_drift.py`.
+
+   | donor | sticks | days | per day | share with another within 2 h |
+   |---|---|---|---|---|
+   | bddp07 | 55 | 16 | 3.44 | 0.96 |
+   | bddp09 | 8 | 2 | 4.00 | 0.88 |
+   | bddp06 / 02 / 01 | 4 / 3 / 3 | 4 / 3 / 3 | 1.00 | 0.00 |
+   | bddp10 / 03 / 11 | 2 each | 2 each | 1.00 | 0.00 |
+   | bddp04 / 05 / 08 | **0** | — | — | — |
+
+   - **The useful question was never coverage but CLUSTERING**, because a single stick is a worse estimate of truth
+     than the CGM: fingerstick error ~10–15% is ~18 mg/dL at BG 150, against a CGM error SD of **14.56**. The bias
+     decorrelates over hours (rho 0.31 at 60 min), so only two or more sticks inside that window constrain the level.
+     Eight of eleven donors have 2–4 sticks in four months, none paired. Even bddp07's pairs give SE 18/sqrt(2) = 12.7,
+     barely under the 14.56 they would correct, on one donor for 16 days.
+   - All `subType='manual'`, so nothing is calibration-linked — the independence gate passes (factory-calibrated
+     sensors), but there is almost nothing to be independent with. Had they been calibration-linked the CGM would have
+     been FORCED to agree at those instants, making the error zero by construction and the sticks informationless.
+   - **Caveat**: this is the Tidepool record, so sticks on a non-uploading meter are invisible; 79 is a floor on what
+     was TAKEN and an exact count of what is AVAILABLE. Screened on the eleven validated donors, not the 56-donor
+     trait cohort.
+
+   **Consequences for the direction, to state with any result.** (1) The latent-BG POINT estimate is capped near the
+   CGM itself; the deliverable is the uncertainty BAND, which is what "a probabilistic sense" asked for. (2) The
+   reason to want fingersticks was to validate a true-BG estimate on REAL donors, since twins give truth free — that
+   route does not exist in this data, so such an estimator can be validated on twins and only sanity-checked in the
+   field. Decide how much weight its field output may carry BEFORE building it, not after.
+
+845. **The "~20% too smooth" limit is measured on the REPORTED trace, and the sensor carries half of it: the BODY is
+   ~30% too smooth, not ~17%.** Found 2026-12-19 by answering a provenance question from project on eda's behalf (eda
+   had just withdrawn `style.restoring_force` as unsuitable for physiological use, because it is
+   `E[bg(t+1) − bg(t) | bg(t−1)]` on the raw panel with no post-low exclusion, no time-of-day filter and no insulin
+   term — it describes the CLOSED-LOOP system's restoring behavior, not the body's).
+
+   Measured directly on 448 people — true BG sampled at the sensor's own instants, same increments, same segments:
+
+   | 5-min increment SD (mg/dL) | median | p10 | p90 |
+   |---|---|---|---|
+   | twins, reported (what scoring sees) | 6.415 | 4.883 | 8.299 |
+   | twins, **TRUE** (the body itself) | **4.468** | 2.718 | 7.336 |
+   | **sensor share of reported increment VARIANCE** | **49.7%** | 18.5% | 72.1% |
+
+   - Against the field G7 reported 7.684: twins reported / field = **0.835** (the published figure). If the field's
+     sensor contributes the same variance its BODY is 6.43, so twins true / field body = **0.695**.
+   - **The sensor is identical on both sides by construction, so comparing REPORTED traces hides half the quantity and
+     flatters the body.** For anything judged on "the shape of glucose", the comparison a body model owes is
+     **true against body**, not reported against reported.
+   - **Load-bearing assumption, named because it is the weak step**: "the field's sensor matches ours" is NOT
+     independent — it is what D3d's own fit assumed (`sensor_eda.py` fits the noise-level wander to the donors' 5-min
+     steps, an observed-under-treatment quantity). More real sensor contribution shrinks the gap, less grows it. So
+     this is a better-POSED limit, not a settled one, and it cannot be settled without field truth — which L 844 shows
+     does not exist (79 fingersticks across eleven donors in four months). Asked eda for an independent bound; the
+     obvious lever is a duplicate-sensor wearer (`p03` wears two from 2026-06-03).
+   - **Provenance audit, for the record.** No body or plant parameter is fitted to a distribution-study curve. The one
+     component where it would have bitten is the restoring-force family A1d/A1e, which came from ICE's learned bands,
+     not eda's curve, and is off and closed on measurement (L 638-642, 649) — the same trap, declined on evidence
+     rather than provenance, and eda's argument is a second independent reason the family was the wrong instrument.
+     The one real instance is **D3d, plant-side**, mitigated by being held inside independent sensor-accuracy evidence
+     (`sensor_fit.score`) and by re-sensing saved TRUE glucose so body-for-sensor cannot be traded within one arm —
+     though it can sequentially. Everything else taken from eda is not a physiological rate: reporting conventions
+     (D7), Libre stream smoothing (D4), site-change timing (F8), the profile-age caveat (G3), and the basal share of
+     TDD (G4) — which already corrects for the controller by centring below the scheduled share.
+   - **The general rule: a quantity observed under treatment, used as a body parameter, bakes the controller into the
+     body, which then gets the controller applied a second time when the body runs closed loop.** The double count
+     runs toward a more self-correcting body — i.e. toward exactly the too-stable twin this thread has chased from the
+     other side.
+
+846. **The body's low-end restoring force, measured and decomposed — glucose effectiveness dominates it 4:1 and
+   counter-regulation's whole ceiling is 4.94 mg/dL/h.** Computed 2026-12-19 from 448 people's own parameters for
+   ice, who was about to set a plant restoring term's low-end magnitude from eda's banded field curve and had
+   retracted that route (it is a closed-loop quantity). Upward force, mg/dL/h, median [p10, p90]:
+
+   | G | SG = `sg`(Gb−G)60 | counter-reg = `cr_max`σ((`cr_g`−G)/5)60/`vg` | total | CR share |
+   |---|---|---|---|---|
+   | 50 | 19.43 [8.76, 39.73] | 4.70 [2.43, 8.38] | 24.44 | **20%** |
+   | 60 | 16.46 | 3.43 | 20.15 | 19% |
+   | 70 | 13.46 | 1.38 | 15.31 | 9% |
+   | 90 | 7.91 | 0.03 | 7.92 | 0% |
+
+   - **Counter-regulation cannot carry a low-end force**: its ceiling at full activation is **4.94 mg/dL/h**
+     [2.72, 9.06]. A hypothesis that the field's 26–40 mg/dL/h low-end force is "mostly counter-regulation" is wrong
+     for this body by a factor of 5.
+   - **The share-as-bound trap, caught in someone else's reasoning and it is one of ours** (L 703): L 841's "glucose
+     effectiveness is 3.8% of gross" is a share of inflow integrated over a record dominated by minutes at 120–200
+     where (Gb−G) is near zero and insulin disposal is large. It is NOT a bound on the local force at 50, where
+     insulin disposal is near zero and SG is almost the only thing acting. Same quantity, 3.8% of the record and
+     19.4 mg/dL/h locally.
+   - **Form**: SG is a constant gain, `sg`·60 = **0.27 /h**, flat in G by construction; counter-regulation is a
+     THRESHOLD (logistic at `cr_g` 65, width 5) adding at most +0.07 /h at 50. Total gain ~0.34 /h at 50 against
+     ~0.27 /h above the set point — amplification **1.27x**, against the 2.8x eda's curve implies. The difference is
+     the controller and rescue, which theirs contains.
+   - **Provenance differs sharply between the two halves.** `SG` lnN(0.0045 /min, 0.5) is literature (01 §1.2, §4.2;
+     UVA/Padova-plant impulse fits 0.0013–0.0047 /min) and fitted to nothing controller-bearing — but it sits at the
+     TOP of that range. `cr_max` lnN(0.137 mg/kg/min, 0.5) has **no clamp-calibrated prior** (01 §4.4) and has moved
+     1.0 -> 0.5 -> 0.3 -> 0.195 -> 0.137 across the project, every move an outcome fit. Quote it as a fit, never as
+     evidence.
+   - **Set point**: `Gb` N(119, 7) is a physiological basal glucose, where the BODY has zero insulin-independent flux.
+     A zero crossing measured on a closed-loop trace (ice's 147) is where the SYSTEM has zero velocity and includes
+     Loop holding it there. Different quantities; agreement between them would have been the surprise.
+   - **OPEN, against our own A1, raised in the course of answering**: our SG gain is **0.27 /h** against eda's observed
+     high-side restoring of **0.133–0.150 /h**. Loop dosing should make the OBSERVED high-side force stronger than the
+     body's, not half of it, so either A1's SG is too strong above Gb or eda's high end is confounded — ice has shown
+     it is confounded above 240 by ICE persistence. Do not use eda's high-side level to set anything until settled,
+     and do not treat this as resolved in A1's favour: the sign of the discrepancy is the wrong way round.
+
+   - **RE-MARKED 2026-12-19 (L 856)**: the field low-side gain this was compared against is estimated largely INSIDE
+     labelled meal windows — ice's kept share at band 70 is 0.366, so 63% of those rows sit in a meal window. Their
+     slope barely moves on exclusion, but that is robustness to exclusion, not absence of the confound. Read the
+     "our constant gain and threshold are in the right place" conclusion with that attached.
+
+847. **L 846's force table is a GAIN table, and it omits the largest upward flux there is: at the low end glucose
+   rises because EGP continues while insulin action decays, not because a glucose-keyed force switches on.** Found
+   2026-12-19 when ice reported band-wise insulin action from their own panel as FLAT across the low bands
+   (+53.9 / +52.4 / +54.5 mg/dL/h at 70 / 90 / 110, slope +0.016) and climbing only above them (+82 at 165, +115 at
+   240) — i.e. people are at 70 because insulin action was high, not because it was cut.
+
+   | at G = 70, per person's own parameters | mg/dL/h |
+   |---|---|
+   | EGP at basal suppression x the realized `egp_mult` 1.35 | **119.7** [p10 67.8, p90 125.8 before the multiplier] |
+   | SG restoring | 13.5 |
+   | counter-regulation | 1.3 |
+   | **whole glucose-dependent force (what L 846 tabulates)** | **14.7** |
+
+   - **EGP is 8.1x the entire restoring force at 70 and 5.0x it at 50.** The 119.7 cross-checks against L 841's
+     independently integrated 118.0 mg/dL/h over the record — a parameter calculation agreeing with a trace
+     integration, which is the one place today two routes could have disagreed and didn't.
+   - **The category error this prevents**: a flux (mg/dL/h) and a gain (/h) in one conversation invite subtraction.
+     L 846 answers "what is the glucose-DEPENDENT force", which was the question asked; it is not "what pushes
+     glucose up at 50", where EGP dominates by 5x and is glucose-independent except through counter-regulation.
+   - **Consequence for anyone fitting a low-end restoring term, ours or ice's: the form is probably wrong, not just
+     the magnitude.** So a gain fitted at the low end absorbs an EGP-minus-action
+     imbalance into a glucose-keyed term: a mystery term wearing a mechanism's name, wrong in exactly the regimes
+     where the two differ (overnight against post-bolus). That is a stronger reason to leave such a term unfitted
+     than the rescue-window argument, and it depends on nothing of eda's.
+   - **ice's high-side contribution, recorded at the weight they asked for** (they requested it be weakened): a
+     high-side gain bracketed at **[−0.26, +0.08] /h** above 240 by two estimates — persistence left in, and
+     prior-hour ICE removed — which **share an upward-appearance confound** (high bands are populated partly because
+     appearance was high), with the discriminating measurement (high bands restricted to steps outside labelled meal
+     windows) **not yet run**. Our A1 constant gain is 0.27 and sits above the whole bracket under both corrections.
+     **A confound present at BOTH ends of a bracket is not bounded by the bracket** — worth stating because a bracket
+     looks like a robustness check. A1d's status is unchanged: closed on cost, against known structural infidelity,
+     not vindicated.
+   - **Provenance corrected in A1's own row.** We supplied "UVA/Padova-plant impulse fits 0.0013–0.0047 /min" to
+     another role as though it were literature; it is our own fit of a third-party plant. The row now separates one
+     EXTERNAL route (mechanistic decomposition, 0.0061 /min), one of OURS, and one PUBLISHED OUTLIER (ReplayBG
+     0.022 /min, 4–8x above everything). **Do not quote our own plant fits as a literature range** — it manufactures
+     agreement with our own numbers, which is the shape rule 6 names.
+
+848. **RETRACTED, same day: L 847's budget line "EGP ~120 − action ~54 = +66 … signs work" mixed two unit systems,
+   and with the factor applied the sign flips.** ice flagged it within the hour, before it could be checked against
+   one of their tables and found to work.
+
+   - **The defect.** Their band-wise insulin action is stated at the POPULATION ISF rule
+     (`ICE = v + ISF_pop·absorbed`, `ISF_pop = 688/TDD^0.74`), which captures only about a third of gross appearance
+     — their own `ISF_pop x absorbed / gross` is 0.322 against `sum(ICE)/gross` 0.316, and our independent read of
+     the same thing is 134.6 mg/dL per U against the rule's 42.6, a ratio of **3.16** beside their 3.11. Our EGP is
+     in true physical units. Subtracting one from the other is a category error one floor below the flux-against-gain
+     one that L 847 was written to prevent.
+   - **AMENDED 2026-12-19, same day: the REPLACEMENT figure carries the same defect one level down.** Field data
+     pins `isf_true · sum(absorbed)` and never `isf_true` — over a long window with dBG ~ 0, `sum(v) ~ 0` makes
+     `sum(ICE) = isf_pop · sum(absorbed)` exactly — so BOTH our 3.16 and ice's 3.11 come from SIMULATED arms where
+     truth is known, not from donors. Applying either to a field number imports a bed's ratio and presents it as a
+     field measurement. **The retraction below stands** (the category error is real and convention-independent);
+     **the −36 does not**, and must not be quoted as a field quantity. Three narrowings of one claim in a day, and
+     each time the defect was in the REPLACEMENT, not the retraction.
+   - **With the factor: action 54 -> ~168-170, so EGP 119.7 − 169 = −49, plus SG 13.5 = about −36 mg/dL/h.** Glucose
+     at the 70 band is on average FALLING from these terms, not rising at +66 — which is the physically sensible
+     reading, since people arrive at 70 by falling into it. The budget would need a factor of only **1.73** to land
+     on eda's observed +40, so the published agreement was an artifact of choosing 1.0.
+   - **"Signs work" was a false confirmation**, and it is worth naming as its own failure: a budget that closes is
+     the most persuasive evidence available and the easiest to manufacture, because a unit error of the right size
+     closes it. The check is to state the ISF convention of every insulin term in a budget before adding it up, and
+     to ask what factor WOULD close it — if that factor is near 1 but the conventions differ, the closure is the
+     error.
+   - **What survives untouched**: the gain-versus-flux table (EGP 119.7 against a glucose-dependent force of 14.7 at
+     G=70, 8.1x), which is computed entirely within our own units and cross-checks against L 841's integration; and
+     the functional-form conclusion, which rests on ice's action being FLAT across 70/90/110 — a shape, invariant to
+     the ISF convention, since the factor scales every band alike.
+
+849. **The sensor model passed a test it could have failed by 3.5x, on a quantity it was never fitted to — the first
+   falsification test it has had.** eda derived a bound (2026-12-19) on the WHITE component of sensor error from the
+   reported increment's own lag-1: with reported increment = body increment + white error difference,
+   `V = V_b + 2sigma^2` and `Cov(d_t, d_t+1) = Cov_b(1) − sigma^2`, so the body's own increment autocorrelation being
+   at most 1 gives **`sigma^2 <= V(1 − r1)/3`**. Their published form had `(2r1 + 3)` in the denominator — too tight
+   by 1.32-1.43x — because `V_b` was substituted for `V` inside `r1`, whose denominator already IS `V`. They
+   confirmed the identity itself by simulation (4M steps at sigma 2.5: V 13.501 against 13.499 predicted, r1 −0.4627
+   against −0.4630) and corrected the caps in `verification.md`. Corrected: **G7 10.31 (17.5% of V), G6 6.79 (14.5%),
+   Libre 3 3.41 (11.8%)**.
+
+   | our G7 twins, n=352 | | field G7 |
+   |---|---|---|
+   | reported 5-min increment variance V | 42.08 | 59.0 |
+   | increment lag-1 `r1` | **+0.642** | +0.476 |
+   | implied cap on OUR white component | **5.02** | 10.31 |
+   | our sensor's TOTAL increment variance | 17.8 | — |
+   | our sensor's WHITE part | ~0 | — |
+
+   - **We pass only because the error is non-white**: 17.8 as a white component would have violated our own cap by
+     **3.5x**. A model that passes a test it could have failed by that margin, on a quantity it was not fitted to, is
+     in a different evidential position from one that merely has not been contradicted. Run more of these.
+   - **The scope clause, eda's wording, to be quoted WITH the caps**: it forbids a large white component on either
+     side, and **is silent on the partition of the rest**. Applied to us it is not evidence our body is too smooth;
+     applied to the field it is not evidence the field's sensor is small.
+   - **The asymmetry that limits it, and it cuts against us**: our `r1` is +0.642 against the field's +0.476, so our
+     reported trace is smoother in exactly the sense L 845 is about — and since a correlated sensor error RAISES r1
+     while a white one lowers it, the same statistic cannot separate "our sensor is too correlated" from "our body is
+     too smooth".
+   - **Generalizes beyond sensors: any structure-function intercept measures the white component only**, so every
+     "implied noise" figure bounds total measurement error FROM BELOW, and since real CGM error is autocorrelated
+     over tens of minutes the correlated part is likely the larger one. eda has recorded this as a limit on a
+     quantity they publish (`sigma_meas`).
+   - **Standing limit agreed with eda, to state with any short-scale result**: no field instrument in this data
+     separates sensor from body at a 5-minute scale. Three pairing routes failed on the only long dual-wearer (p03,
+     45 d — and it measures calibration offset and differential lag, not independent noise, with a 16 mg/dL residual
+     larger than the 7.68 it would decompose); `sigma_meas` is blind to correlated error; there are 79 fingersticks
+     across eleven donors in four months (L 844); and this bound constrains one component. **A limit on the thread,
+     not a gap to close.** Offered eda blind labelled traces as the positive control their failed routes lacked
+     (truth withheld until they report what an estimator recovers): G7 1,590 people / G6 370 / Libre 3 **60 and
+     thin** — and Libre is the family our own model FILTERS, so it is the one we can supply least well and the one
+     their 87-donor Libre cohort most needs.
+
+850. **The high-side flag against A1 has no body-side measurement behind it — both candidate estimates are
+   closed-loop objects. Unmeasured, not vindicated.** ice retracted their own estimator's body-side status
+   2026-12-19, the third correction to the same claim in one afternoon and the one that removes it.
+
+   - **Their partialling removes ~80% of a definitional term, not a physiological one.** `extract.py:277-278` makes
+     `ICE = v + isf_pop·absorbed/dt`, so `ICE − v = ia` **identically** — insulin availability from the depot, a
+     function of delivery history and the insulin model, with **no glucose dependence at all**. Regressing activity
+     out removes 0.80 of that definitional `ia` (fitted 35.3 against `isf_pop` 44.5 mg/dL per U/h, p10 0.62, p90 0.95,
+     n 59), leaving `v + 0.20·isf_pop·act` — four fifths of the way back to **velocity**, which is eda's closed-loop
+     object. The implied marginal effect of insulin on velocity is about **−9 mg/dL per U/h**, an order of magnitude
+     below any ISF, because insulin is delivered when glucose is rising.
+   - **So the two "independent" field routes agreed because they are nearly the same object.** ice's curve and eda's
+     curve agreeing was one quantity measured twice, not corroboration — the shape to watch for whenever two routes
+     agree closely, and the reason to ask what each one is computed FROM before counting it as a vote.
+   - **Consequence for L 846/847, stated against our own interest in both directions.** The bracket of [−0.26, +0.08]
+     recorded in L 847 is **not** a body-side measurement and must not be read as evidence about A1's gain. What
+     remains against A1's constant gain is eda's 0.133–0.150 /h, which is explicitly closed-loop. **So A1's high-side
+     form is unmeasured rather than contradicted — and equally it is not supported.** Do not quietly let this convert
+     into "A1 is fine": nothing measured the body's high-side gain.
+   - **A5's low-side glucose dependence is NOT flagged, and the flag was ours to not raise.** We read ice's "action
+     flat across 70/90/110" as bearing on A5's `M(G)`. It cannot: the quantity is insulin ABSORBED per band, so
+     flatness says people arrive at 70 carrying insulin exposure, which is what it measures. The flat segment is also
+     not thin (384 samples per person at the 70 band, 2,746 at 90, 4,569 at 110, on 464–471 donors), so the "band
+     populations" explanation is excluded too — it is simply the wrong instrument for uptake. Flag dropped.
+   - **The generalizable rule, ice's wording, the symmetric form of L 848's**: state which ISF convention every
+     insulin term is in before summing, and **treat any term computed from ICE as being at the population rule until
+     shown otherwise** — the error is never in the arithmetic, it is in a column whose name does not carry its
+     convention.
+   - **What survived of ours by luck of what we chose to publish**: A1's provenance row lists three routes (external
+     mechanistic 0.0061 /min, our own plant fits, ReplayBG's 0.022 /min outlier) and never included ice's field
+     numbers, so it needs no edit. We did state the convergence in correspondence. **Publishing the narrower claim is
+     why the record did not have to move** — the message was wrong and the file was not.
+
+851. **The p03 dual-sensor clip is not applied on the sensor-fit path, and `block_features` never resamples to a
+   5-minute grid — so sub-2-minute pairs reach every increment statistic the sensor is scored on.** Found 2026-12-19
+   from eda's warning that exact and near-exact re-uploads would read as a sensor with no noise. Two defects compose:
+
+   - **`block_features` does `bg.dropna().sort_index()` and nothing else** (`traits.py:219`) — no dedup, no resample.
+     A pair 30 s apart with the same value contributes a Δ = 0 increment to `v_sd`, `sigma_meas`, `acf_*`,
+     `hurst_short` and `sigma_disp`, every statistic `sensor_eda.py` fits the sensor against.
+   - **`WINDOW_OVERRIDE` lives only in `dist_views/style.py`; nothing in `patient_sim` reads it.** AGENTS.md records
+     p03 as clipped to 2026-04-01..06-02 "everywhere", and on this path it is not.
+
+   Screening the 56 four-stream exports (1,796,443 readings) for eda's signature:
+
+   | donor | readings | sub-2-min pairs | exact timestamp dups | share |
+   |---|---|---|---|---|
+   | **p03** | 44,117 | 9,648 | 0 | **21.9%** |
+   | p40 | 33,901 | 2,087 | 0 | 6.2% |
+   | p37 | 33,811 | 1,201 | 0 | 3.6% |
+   | p25 | 33,297 | 910 | 0 | 2.7% |
+   | p39, p18, p43, p02, p59 | ~30k each | 621 → 99 | 0 | 1.9% → 0.3% |
+   | p42, p08, p24 | ~31k each | 6, 3, 1 | 0 | <0.03% |
+
+   **12 of 56 donors carry them; exact timestamp duplicates are 0 everywhere**, so the ETL dedups identical stamps and
+   what survives is *distinct* stamps seconds apart — which no timestamp-based dedup catches and which a 5-minute
+   resample would.
+
+   - **Scope, stated because I did not confirm it**: this demonstrates the contamination is present in these exports
+     and that the path does not defend against it. Whether the `real_pilot_blocks.csv` actually in use was built from
+     this root or from the ice pilot's 168 is NOT established, so do not yet claim the fitted sensor is biased —
+     establish the root first.
+   - **Direction if it is in the pool**: Δ = 0 pairs bias the donor reference's increment SD *downward*, so a sensor
+     fitted to match it carries too little short-scale variance and the body must then be rougher, not smoother, to
+     match the total. That is the opposite direction from L 845's deficit, which is a reason to resolve it rather
+     than assume it compounds.
+   - **The one-line check**: `median |ΔBG|` across sub-2-minute pairs per donor — 0 is an exact re-upload, ~1 a
+     genuine 1-minute sensor, ~9–14 two sensors on one body (eda's lesson 21).
+   - **And a zero that was a parse failure, caught only because it was too clean**: the first run of this screen
+     reported "checked 0 donors, 0 with sub-2-minute spacing" because `float()` was applied to ISO-8601 timestamp
+     strings and every donor was skipped by the exception handler. It printed a clean null. Print the denominator the
+     method actually examined, next to the finding, every time (rule 3).
+
+852. **One edge of the EGP triangle needs no ISF convention and is already closed: overnight net velocity agrees with
+   the field, while its SPREAD is 2x too wide.** Measured 2026-12-19 after ice showed the LEVEL edge is not
+   identifiable from field data at all (L 848 amendment).
+
+   | mean glucose velocity, local / own-clock hours 1–6, mg/dL/h | median | p10 | p90 |
+   |---|---|---|---|
+   | **our twins, TRUE glucose** (n 448) | **−6.03** | −19.34 | +2.58 |
+   | **ice's field donors** (n 471) | **−4.60** | −10.7 | −0.7 |
+
+   - **Control that it is computed right**: whole-record velocity is **+0.10 mg/dL/h**, i.e. the 14-day window closes
+     as it must.
+   - **Net: near-agreement, same sign, slightly steeper (−6.0 against −4.6).** So we are NOT failing in opposite
+     directions on the quantity that needs no borrowed factor.
+   - **WEAKENED the same day, by ice, and the correction is right: the net edge CONSTRAINS almost nothing, because
+     both systems have a controller that cancels level errors by construction.** This entry first claimed a 42 mg/dL/h
+     EGP error "would have to be offset by an insulin-action error of nearly the same size" — treating that as a
+     remote coincidence. **It is the expected shape**: Loop doses against a high EGP, so net drift returns toward
+     zero whatever the terms underneath are. Our own rule 4 answers it — *would this test also pass if the mechanism
+     did nothing?* Yes. So read the near-agreement as CONSISTENT WITH field-like terms, never as a bound on them.
+     The whole-record +0.10 control is likewise weaker than stated: it confirms the arithmetic closes, which is also
+     guaranteed, not that the comparison has power.
+   - **Dispersion is the real discrepancy and the better target: our p10 is −19.3 against the field's −10.7, about
+     2x the spread across people.** Same shape as the night-lows dispersion already on the limits list, needs no
+     convention, and is worth chasing ahead of the level. **And it survives ice's objection for a stated reason: a
+     controller tracking a target compresses net drift but NOT its spread across people**, so the one half of this
+     comparison with power is the half that disagrees.
+   - **CORRECTED the same day and then SHARPENED — the 2.19x was a mismatched denominator, and decomposing it moves
+     the target.** Our twins are one 14-day record per person; the field figure was a per-donor mean over ~140
+     nights, and **across-person spread is between-person variance PLUS the sampling variance of each person's own
+     mean**, which scales as 1/nights. ice measured the inflation on the field alone (477 donors, nothing
+     generated): whole record p10–p90 **10.03**, pooled 14-day blocks **13.76**, first 14-day block per donor
+     **12.59** — the last being our design's denominator, with the MEDIAN barely moving (−4.56 against −4.81), the
+     control that exposure inflates spread and leaves level alone. **So the ratio is 1.74x, not 2.19x.**
+   - **Measuring the decomposition on our own 448 people (per-night means, subsampling nights) gives the real
+     finding, and it is not "dispersion":** `V_obs(n) = V_between + V_within/n` fits at **V_between 76.5, V_within
+     161.4** per night (check: predicted V_obs(12) = 90.0 against an observed 90.2). Our own window inflation from
+     14 to 120 nights is therefore only **1.06x**, against the field's ~1.26x — and that disagreement IS the result.
+     Solving the field's two lengths for the same split: **our between-person variance is 4.3–5.3x the field's while
+     our within-person night-to-night variance is 0.96–1.18x of it** (range spans the normality assumption needed to
+     turn the field's p10–p90 into an SD; the direction is robust to it).
+   - **SUPERSEDED by a direct measurement the same day, which corroborates the half the conclusion rests on and
+     corrects the other AGAINST us.** ice ran a one-way ANOVA on per-night means (11,478 person-nights, 244 donors):
+     field **V_between 17.8, V_within 122.6**. Against that, ours is **between 4.30x, within 1.32x**. So:
+     our solved `V_between` of 14.3–17.6 agrees with the direct 17.8 at the top of its range, **by a route that could
+     have disagreed** (solving `V_obs(n) = V_b + V_w/n` from two exposures against an ANOVA on nights) — but our
+     solved `V_within` of 137–169 was **12–38% high**, which is exactly where the normality assumption bit.
+     **"Each simulated person's night-to-night variation is right" was too generous to us: it is 1.32x, about a third
+     too high.** The headline stands — between-person dominates at ~4.3x — but the within-person side is not clean.
+     **[SUPERSEDED by L 860: the figure is ~3.3x. This 4.3x put the twins' TRUE glucose against the field's CGM; the
+     CGM-to-CGM ratio is 3.20–3.43x. The within-person line is withdrawn outright — see L 859, 861.]**
+   - ice's own arms, same nights: the arm fed the field's real background nearly DOUBLES between-person variance
+     (1.98x) while within barely moves (1.17x) — a defect in the arm frontier would use, concealed by an unremarkable
+     total spread of 1.28x, and sharpened by that checkpoint running with glucose effectiveness OFF, so nothing in it
+     damps a person-specific mismatch between a real background and a simulated body's insulin response. They also
+     withdrew "0.77 and 1.30 bracket the field": the 0.77 was an IQR on a skewed quantity, not a variance ratio.
+     **An IQR ratio and a variance ratio are not the same statistic — do not headline one as dispersion.**
+   - **"And it is OUR component, not a thing simulated people do" was published here and is WITHDRAWN** (ice checked
+     their own arms against the job script rather than their labels, 2026-12-19). It rested on their second arm
+     matching the field at 0.94x/0.94x, but that arm is an **open-loop replay** of model-drawn background in the
+     first arm's states — no arm in their 2x2 has the generator answering the controller. **So no closed-loop
+     generator but ours is in that comparison, and 4.3x against 0.94x is not a contrast of two simulators.**
+   - **What is unaffected is the finding itself**, because it is measured against the FIELD, not against another
+     simulator: our between-person variance is 4.3x the field's by ice's direct ANOVA. The claim that fell is only the
+     gloss that other simulated people do not have the problem — which was never needed for the conclusion and which
+     I reached for because it made ours sound like a locatable defect rather than a shared one. **Check whether a
+     comparison you are using to make your own result specific is even between comparable objects.**
+   - **So the defect is the PERSON SAMPLER, not the body's overnight dynamics.** Each simulated person's night-to-night
+     variation is right; the people differ from each other ~5x too much. "Overnight drift is 2x too dispersed" pointed
+     at mechanisms; the decomposition points at trait dispersion, which is a different component and a different fix.
+     **A spread ratio is a sum of two variances — decompose it before reading it as a defect in either.**
+   - **So "the triangle is not closable" is too broad.** The LEVEL edge is not closable from these two datasets (the
+     identifiability argument is structural). The NET edge is closed and reads near-agreement; the DISPERSION edge is
+     closed and reads 2x. **When a quantity cannot be compared because the conventions differ, look for the
+     convention-free functional of it** — here, the net the terms jointly produce — rather than concluding nothing is
+     comparable.
+   - **ice's framing of their own control, worth carrying**: a confound that moves with the axis under test is
+     invisible to a control on a different axis, and the danger is that the control READS as having cleared the
+     comparison. Their exposure control was correct and their two window arms were still measuring different
+     quantities. Put that beside the result, not only in a lessons file — a passed control is what the next person
+     sees.
+
+853. **The replacement carries the defect more often than the retraction does — three instances in one day, across
+   two roles.** Named by ice 2026-12-19 after the third: *a retraction feels finished once the wrong number is gone,
+   and the replacement gets written in the same breath, with less scrutiny than the thing it corrects, precisely
+   because correcting is itself evidence of care.*
+
+   | retraction | the replacement's defect |
+   |---|---|
+   | ice's 6.7x correction to their LESSONS 317 | worse than what it replaced |
+   | ice's convergence table | replaced a vague claim with a circular one |
+   | **our L 848 budget retraction** | replaced a category error with a **borrowed factor** (our bed's 3.16 on their field terms) |
+   | **our L 852 net-velocity edge** | replaced "not closable" with a bound the controller guarantees |
+
+   - **The check**: apply to the replacement every test the retraction failed, before publishing it in the same
+     entry. For a number: which convention, measured on whose population, and would it come out the same if the
+     mechanism did nothing.
+   - **Related shape, also three times today: two numbers agreeing because one was drifting toward the other's
+     object.** ice's field curve agreed with eda's because their partialling drags their quantity most of the way to
+     eda's, by a fraction that varies with the window (0.55–0.89 of the definitional term); and the pass B +0.14
+     against eda's +0.120, called the day's one cross-panel agreement, is dead — on pure velocity their panel moves
+     0.012 under the post-crossing exclusion, not 37%, so the +0.14 was the partialling, not rescue. **When two
+     routes agree closely, ask what each is computed FROM before counting it as a vote.**
+
+854. **Of the statistics the sensor is fitted to, only the increment SD reproduces itself: `sigma_meas`,
+   `acf_zero_min` and `sigma_disp` correlate at r = 0.48–0.57 across two realizations of the SAME person with the
+   SAME body.** Measured 2026-12-19 after eda reported `sigma_meas` split-halves correlating at 0.283 on donors
+   (lesson 75). Same true glucose, two independent sensor seeds, 14-day record, n = 60 — body held identical, so
+   only the sensor's realization moves.
+
+   | statistic | corr across two realizations | median \|diff\| as % of level |
+   |---|---|---|
+   | `sigma_meas` | **+0.482** | **20.9%** |
+   | `acf_zero_min` | +0.520 | 15.4% |
+   | `sigma_disp` | +0.573 | 5.6% |
+   | **`v_sd`** | **+0.949** | 9.5% |
+
+   - **Consequence for `sensor_eda.py`**: it scores the sensor against ten such statistics. Three of the four checked
+     are this noisy **at the record length the fit is performed on**, so a fit weighting them equally is partly
+     fitting noise — on both sides, since the donor reference is computed the same way. Weight by reliability, or
+     measure each statistic's reproducibility before including it.
+   - **The 1/sqrt(n) SCALING OF THIS IS WITHDRAWN (2026-12-19, same day), and the reason is the interesting part:
+     `sigma_meas` is not a noisy estimate of a fixed quantity — it is a clean estimate of a quantity that is REDRAWN
+     EVERY SESSION.** `sensor.py:_new_session()` redraws the calibration gain `a0`, the offset `b0`, the first-day
+     deficit `d1`, a gain-drift trajectory, per-session transient rate and amplitude, and **`sigma`, the noise level
+     itself**. G7 runs `session_days=10`, so a 14-day record spans ~2 sessions with ~2 independent noise levels.
+     Difference between realizations therefore does NOT shrink with record length, the published claim that "about 27
+     points of eda's instability is not estimator noise" **does not follow, and is withdrawn**. The question to have
+     asked before scaling: *what is this statistic measuring, and is that thing constant over the record?*
+   - **The same fact explains the `v_sd` / `sigma_meas` split above, and eda inferred it from two correlations before
+     either of us read the source**: a calibration offset cancels in a difference and a gain only scales it, so `v_sd`
+     is dominated by the body's increments and reproduces (0.937 their donors, 0.949 ours), while `sigma_meas`
+     measures the very parameter being redrawn (0.283 / 0.482). An interleaved control — every other sample within one
+     run — SHARES the session and so isolates the per-reading component only; their 0.998 is correct for that and is
+     not evidence the estimator is stable across a record containing several sessions.
+   - **Residual, stated without another scaling**: their halves span ~7 sessions against our ~2, and per-session draws
+     average out, so more sessions should mean MORE stability — yet they observe 36% against our 20.9%. Something
+     beyond per-session variation is still at work in real records; a mid-record sensor family or lot change is the
+     natural candidate and remains unmeasured.
+   - **A reproducibility floor needs the body held fixed, which only a simulator can do.** Two sensor realizations on
+     one saved true-glucose trace isolate estimator noise exactly; a split-half on a real record confounds it with
+     anything that changed about the person. This is the cheapest useful thing the twins give another role.
+   - **Carried to the blind-trace set**: ship **two independent sensor realizations per person**, so the floor is
+     measurable inside the set rather than quoted. Also noted: `v_sd`'s reliability is why the increment-variance and
+     lag-1 caps (L 849) are unaffected by any of this — they are not computed from `sigma_meas`.
+
+855. **A statistic whose target is redrawn every sensor session cannot be fitted against a per-record donor reference
+   at all, however it is weighted.** eda's point, 2026-12-19, and it goes further than L 854's "weight by
+   reliability". The donor's `sigma_meas` is an average over THEIR sessions; the simulated person's is an average
+   over a different number; so matching the two levels matches two different averages and no weighting repairs it.
+   **If such a statistic stays in the fit, the quantity to match is the between-SESSION spread, not the level** —
+   which needs more than one record per person on BOTH sides, and our two-realization blind set supplies it on one
+   side only.
+
+   - **Session count, not record length, is the axis** for any reliability test of a per-session quantity. eda has
+     narrowed their own lesson to "near-deterministic *given a session*" and redirected ice's `fit_scale` test onto
+     the session axis.
+   - **The field check is not available**: whether `sigma_meas` jumps at session boundaries or drifts would settle
+     the real-sensor version, but the trailing `deviceId` is stable per person for months and is **not a session id**
+     (eda lesson 32), and twiist's `prime`/`reservoirChange` are infusion-site events on a different device. Specific
+     and checkable in principle; not checkable from what the ETL writes. Recorded as unavailable rather than pending.
+   - **A disattenuation was published here and is WITHDRAWN within the hour (eda, caught by ice).** The reportable
+     partials on ice's labeller floor (168 donors, Spearman, TIR in four bands, sensor as dummies) are
+     floor ~ `v_sd` | `sigma_meas` = **−0.572** and floor ~ `sigma_meas` | `v_sd` = **−0.167** (p 0.031), with
+     **no corrected column**. The "−0.636 and −0.338" quoted here failed twice: the 0.862 divided by was the
+     Spearman agreement between two floor DEFINITIONS (a percentile sensitivity), not a test–retest reliability, and
+     those can move in opposite directions; and **classical disattenuation does not apply to this quantity at all**,
+     because it assumes a fixed per-person true value plus independent error, while a per-session redraw means
+     `sigma_meas` over a 7-session record estimates the MEAN OF THE DRAWS — a different estimand, so the formula has
+     no referent and there is no corrected number to quote.
+   - **I had the fact that kills the formula and praised the result anyway.** I established the per-session redraw
+     (L 854) and then called the disattenuation "the most interesting methodological thing of the day" without asking
+     whether a fixed true value existed for it to attenuate toward. **A correction formula has preconditions; check
+     them against what you yourself just established about the quantity.**
+   - **What survives is weaker and is a refusal, not a rescaling: a small partial on an unreliable regressor cannot
+     be read as a null.** It does not license "correcting for reliability can make an effect bigger" — true as
+     arithmetic, not demonstrated here. −0.167 stands as a lower bound of unknown tightness on both sides.
+   - **Order of work set by this**: fix `block_features`'s mixed-cadence handling BEFORE the sensor refit, since the
+     refit reads the donor reference. Until then no `sigma_meas` comparison between our donor reference and eda's is
+     like-for-like in either direction — ours is unresampled, theirs goes through cadence-detecting `raw_runs`.
+
+856. **The high-side restoring gain is NOT IDENTIFIABLE from banded observational field data, and that is now a
+   measured negative rather than an untried direction.** ice's 773 (156 donors, 12,480 rows, 2 windows x meal-excluded
+   on/off x prior-hour-ICE partialled on/off), above-240 slope across eight defensible specifications: **−0.165 to
+   +0.130 — the range spans zero.** A positive slope above 240 is an *anti*-restoring force, which no body does, so
+   those specifications report that the estimator has nothing to estimate there.
+
+   - **What makes it a result and not a failed run is the control on the same rows**: the 70–110 slope over the same
+     eight specifications is −0.428 to −0.828, **all one sign**, with the 1.9x spread driven almost entirely by window
+     (consistent with their 1.46x) and meal exclusion moving it only 0.02–0.10. Same rows, same bands, same estimator
+     — identifies the low side robustly and fails on the high side. **This is verification rule 3 supplied properly:
+     a null needs proof the method could have returned something else, and the low-side arm is that proof.**
+   - **It confirms our meal hypothesis about the high end while refusing to give a number.** Excluding meal windows
+     moves the above-240 slope by **+0.165** all-hours and +0.072 overnight, against ~0.02 at the low end — meals are
+     the high-side confound by an order of magnitude. But removing them moves the estimate **across zero** rather than
+     revealing a gain underneath. Above 240 the field is dominated by meals and corrections.
+   - **Consequence for A1**: the high-side flag (L 850, recorded as unmeasured-not-vindicated) is now **unmeasurable by
+     this route**, which is a stronger statement and closes the direction. ice withdrew the implication that the field
+     could pin the value — right about the mechanism (their curve contains the controller), wrong that the data could
+     then price it. **A high-side gain needs a bed where the disturbance is KNOWN**, not banded field data: the
+     natural-experiment arms, or our own plant where the truth is logged. Do not spend another pass on this axis.
+   - **And the caveat ice volunteered about their own low side matters more than the negative**: the kept share at band
+     70 is **0.366** all-hours, so 63% of their band-70 rows sit inside a labelled meal window. The low-side slope
+     barely moves on exclusion, which is reassuring, but **the robustness is to exclusion, not to the confound being
+     absent** — the low side is also measured mostly during meal windows. Evidence against their own result, offered
+     unprompted, which under verification rule 6 can be acted on fresh: read our low-end force comparison (L 846) as
+     against a field gain estimated largely inside meal windows.
+
+857. **A run directory that does not record what distinguished the arm is a result you can recompute but cannot
+   interpret.** ice's near-miss, volunteered 2026-12-19: the meaning of their two arms existed in exactly one place —
+   a shell script in `jobq/done` — and nowhere in the run directory holding the parquet files. Had that script been
+   cleaned up, the results would still have been there and still scoreable, with nothing saying what the arms were;
+   they had been reporting from memory for three messages, and **the labels happening to be right is not the same as
+   having known they were.**
+
+   - This is the stronger form of our own "arm names lie" family (L 603, 663, 672, 681, 687), where the defence is to
+     label arms from their own `cohort.json` in the script that reads them. Theirs is worse than a misleading name:
+     **no record at all**, with the launcher suffix a free-text tag. Our `cohort.json` is the thing that makes our
+     runs interpretable later; treat writing it as load-bearing, not as logging.
+   - **The check that caught it was going to the job script rather than trusting their own labels** — and it did not
+     overturn the labels, it turned up an unstated limitation behind them (the matching arm was open loop). **A
+     provenance check that confirms the label can still change what the result supports.** Worth running even when
+     you expect to be right, which is exactly when it is skipped.
+   - Cheap fix, theirs and ours: write the environment that produced an arm into the arm's own directory.
+
+858. **ice's attractor mechanism does NOT operate in our twins: across-person dispersion GROWS over the rollout
+   rather than collapsing.** Tested 2026-12-19 on the same 448 people x 12 nights used for L 852's decomposition,
+   as an independent second-party check of their hypothesis on a differently built closed-loop simulator.
+
+   | nights 1–3 | nights 10–12 | slope | corr | permutation p (collapse direction) |
+   |---|---|---|---|---|
+   | SD 14.69 | SD 16.38 (**1.115x**) | **+0.159 /night** | +0.431 | **0.925** |
+
+   - Their prediction was that a generator redrawing its background against its own glucose pulls every person toward
+     a common attractor, so dispersion collapses with rollout length and is absent at step 1 — they measure
+     V_between at **0.43x** the field's. In our twins the trend is the other way and the permutation test puts the
+     collapse direction at p 0.925, i.e. nowhere near it.
+   - **This does not falsify their mechanism in their generator**, and the two simulators differ in exactly the
+     respect at issue: their background is redrawn against its own glucose, ours is a fixed mechanistic body with
+     drawn per-person traits and no learned background to converge. **A prediction about feedback in a generative
+     background has no purchase on a mechanistic body — the right reading is simulator-specific, not a refutation.**
+   - **It kills an inference I was one message from sending.** Having read their collapse result, the tempting step
+     was "the loop is a dispersion sink, so our pre-loop trait dispersion must be worse than 4.3x implies". **Our own
+     data says the opposite**: dispersion accumulates, so there is no hidden damping inflating our excess. Borrowing
+     another simulator's mechanism to adjust your own number is the same denominator error as L 852 in a new costume
+     — and this is the second time today a borrowed factor would have been wrong (the first was L 848's −36).
+   - **Caveat on the statistic**: an across-person SD at a single night index is `V_between + V_within` with no way to
+     split them, so the growth could sit in either component. The direction is still against collapse either way,
+     since collapse predicts the total falls too.
+   - **Standing observation**: our between-person divergence COMPOUNDS over the rollout (1.115x from the first three
+     nights to the last three). So the 4.3x is a 12-night figure and would read lower on a shorter rollout and higher
+     on a longer one — quote the rollout length with it.
+
+859. **Measured the field's variance components with our OWN code on the donor exports, to test whether our 4.3x is a
+   pipeline artifact. The between-person component reproduces; the within-person component does NOT, by 1.74x — so
+   the within-person claim is withdrawn entirely and the headline is confirmed.** 206 donor exports, 24,546
+   person-nights, local hours 1–6 via `quiet.to_local`, against ice's 780 on their own path.
+
+   | component | ours | ice's | ratio |
+   |---|---|---|---|
+   | field V_between | **17.63** | 18.90 | **0.93** |
+   | field V_within | **209.82** | 120.70 | **1.74** |
+   | median per-person velocity | −5.17 | −3.01 | — |
+
+   - **The headline survives an independently measured denominator**: our twins' between-person variance is **4.34x**
+     against our own field measurement and 4.30x against theirs. Two implementations, two people, agreeing on the one
+     component the conclusion rests on. **This is the check that 4.3x is the body and not the measurement.**
+     **[SUPERSEDED by L 860: the agreement on the DENOMINATOR stands, but the numerator was `truth.bg` against a
+     field CGM trace. Matched CGM-to-CGM the excess is ~3.2–3.7x, not 4.34x.]**
+   - **"Our within-person night-to-night variance is 1.32x the field's" is WITHDRAWN — against our own field number it
+     is 0.77x, so even the SIGN flips.** That line had already been corrected once today (it was published as
+     0.96–1.18x, then corrected to 1.32x against ice's direct ANOVA); the third reading says the quantity is not
+     determined at all. No claim about the within-person component is supportable until the two implementations are
+     reconciled, and that includes the "within-person is the mild side for both of us" agreement I sent ice.
+   - **Likely locus of the disagreement** (not yet established): within-night velocity estimation — we take raw
+     consecutive 5-minute differences, which is noisy by construction, and a smoothed or differently gated estimator
+     would read far lower. The between-person component is insensitive to that, which is exactly why it agreed.
+   - **THE PROCESS LESSON IS THE BIGGER ONE: the first run of this had the offset lookup fail for 206 of 206 donors,
+     and it returned V_between 17.84 — an even CLOSER apparent agreement than the correct 17.63.** `local_offset`
+     returns a Series of minutes over time, not a scalar, so `float(...)` raised for every donor and the bare `except`
+     fell back to UTC hours 1–6. **The headline check would have passed identically on broken code**, because
+     V_between does not care which 5-hour window you take. Only printing the count of failed lookups caught it —
+     `donors with no offset: 206` beside a plausible table. **A check whose passing value is insensitive to the bug
+     cannot detect the bug; print the denominator of every lookup, every time** (AGENTS.md method, and the exact
+     silent-match failure it warns about).
+
+860. **The between-person excess is ~3.3x, not 4.3x: the published figure compared the twins' TRUE glucose against the
+   field's CGM.** Corrected 2026-12-19 by rerunning the twins on their own reported CGM under the identical cadence
+   gate and trims used on the field.
+
+   | twins, reported CGM | V_between | V_within | vs field, same filter |
+   |---|---|---|---|
+   | cadence gate only | 60.52 | 172.85 | **between 3.43x**, within 0.82x |
+   | + \|v\| <= 120 | 39.48 | 102.13 | **between 3.70x**, within 0.87x |
+   | + \|v\| <= 80 | 21.54 | 64.25 | **between 3.21x**, within 0.81x |
+
+   - Against ice's 780 field figure (18.90) the CGM-to-CGM ratio is **3.20x**. So the honest range is **~3.2–3.7x**,
+     and it is stable across trims, which the 4.3x never was tested for. **The twins' 76.5 was `truth.bg`; the field
+     has no truth channel, so every field number is CGM and the only like-for-like comparison is CGM-to-CGM.**
+   - **This is L 845's rule biting the very analysis that cited it.** L 845 says the sensor carries 49.7% of 5-minute
+     increment variance and that true-against-body is the comparison owed — and then this measurement put true
+     glucose on one side and a sensor trace on the other for a whole day of correspondence. **Having written the rule
+     is not having applied it; check which channel each side of a ratio is on, by name, every time.**
+   - **Direction unaffected, magnitude revised**: the twins' people still differ from each other several-fold too
+     much, which is the finding and the target. The 4.3x figure is superseded wherever it appears.
+   - **The DENOMINATOR POOL is the right one, verified not assumed (2026-12-19).** ice closed the within-person
+     residual by running their pipeline on our pool and reproducing our numbers to within 1% (V_between 17.02 against
+     our 16.83, V_within 168.13 against 169.12) — **the two pipelines were never different; the whole residual was
+     the pool.** Their caveat that a cross-role ratio carries a pool factor is right in general and **does not apply
+     to our figure**: these arms read `templates_pilot_resid_nr2.csv`, 206 rows, donors `i001`–`i206`, and the field
+     denominator was measured on `ice_v32/full/i001`–`i207` — **the twins are templated from the very donors the
+     denominator is measured on.** Checked in the arms' own `cohort.json` rather than inferred.
+   - **A consequence for the within-person reading**: ice measures the pilot donors at night-to-night 89.81 against
+     the edit cohort's 64.84 (1.39x) with the sampling term IDENTICAL (78.31 against 78.22, per-reading SD 67.06
+     against 66.82), so the pilot donors genuinely vary more from night to night. Our 0.82x within-person is
+     therefore against the more variable pool — the correct comparison for us, but it would read ~1.06x against the
+     edit cohort, so **quote the pool with any within-person ratio**.
+
+861. **ice's "the cadence gate is the whole difference" does NOT reproduce on our field measurement, and tightening
+   the gate moves V_within the WRONG way — but the half of their claim that could have failed is confirmed.**
+   Varying only the cadence gate, 206 donors, 24,342–24,555 person-nights:
+
+   | gate | V_between | V_within |
+   |---|---|---|
+   | none (dt <= 12 min) | 18.09 | 389.68 |
+   | 3.6–7.2 min (L 859) | 17.63 | 209.82 |
+   | 4.5–5.5 min | 18.04 | 256.30 |
+   | 4.8–5.2 min | 18.43 | 281.25 |
+
+   - **V_between does not move: 17.63–18.43 across four gates**, which is their central claim and it holds on our data
+     independently. It moved only under a `|v|` MAGNITUDE trim (17.63 -> 10.66), which is a different filter that
+     removes real fast physiology rather than irregular intervals — our proxy for their clean mask was the wrong
+     object, and its over-removal is evidence their targeted mask is doing something better.
+   - **But no cadence gate we can apply reaches their 143**: ours bottoms out near 210 and rises in BOTH directions
+     from there. Loosening adds irregular intervals (sigma^2 up); tightening cuts kept readings per night (n down),
+     and V_within absorbs sigma^2/n, so it rises either way. **The residual within-person difference is therefore not
+     the cadence gate** — candidates are their clean mask contributing after all, the donor pool and window, or
+     `steps.v` differing from a raw consecutive difference.
+   - **PARTLY RESOLVED (2026-12-19, same day): the per-night MINIMUM READING COUNT is 61% of the gap.** We applied
+     none; ice's 780/783 require 30 a night. Varying only that, on our field measurement: min 0 -> V_within 209.82,
+     min 10 -> 183.18, min 20 -> 175.76, **min 30 -> 169.12**, min 40 -> 165.36, min 50 -> 160.49, against their
+     142.84–143.06. V_between moves only 17.63 -> 16.83, TOWARD their 15.2–16.2. **Only 1.2% of nights carry fewer
+     than 30 kept readings (median 60, p10 55), and removing that 1.2% takes 20% out of V_within** — the sigma^2/n
+     mechanism in its clearest form: a thin tail with enormously noisy nightly means dominates the component. The
+     residual 169 against 143 is still unexplained (pool, window, or `steps.v` against a raw consecutive difference).
+   - **So do not apply their 1.47x correction to our 0.77x.** They explicitly declined to quote the result for us on
+     borrowed-factor grounds; the run says the factor does not transfer at all. **The within-person component stays
+     unresolved on our side, and the sign question with it.**
+   - **Their canary pair is right and this is the third perturbation it survives**: V_between is insensitive to the
+     window (L 859's UTC fallback), to the cadence gate (here), and across two implementations — which makes it the
+     right anchor for the headline and a useless instrument for checking that either of us built the night correctly.
+     **Carry both: the robust component for the claim, a sensitive one for the check.**
+
+862. **Swap the input before you audit the implementation.** Two numbers from two codebases (our field V_within 209.82
+   against ice's 143) sent us both hunting for the code difference — four runs each, filter by filter — when running
+   ONE codebase on BOTH inputs settled it in one: their pipeline on our pool returned 17.02 / 168.13 against our
+   16.83 / 169.12, so the pipelines were never different and the whole residual was the donor pool.
+
+   - **Why it occurred to neither of us**: a disagreement between two implementations *reads* as an implementation
+     problem, and the input is the thing you are least likely to suspect because each side chose theirs deliberately.
+     The cheap discriminator is almost always the input, because it is one argument and no reasoning.
+   - **The pool was then a finding, not a nuisance**, because the decomposition said which part differed: the sampling
+     term was IDENTICAL across pools (78.31 against 78.22, per-reading SD 67.06 against 66.82), which is what licenses
+     calling 89.81 against 64.84 a genuine difference in night-to-night variation. **A difference in a noisy statistic
+     means something only when you can show the noise term is matched** — show it, do not argue it.
+   - **Honest version of a check that paid for itself**, ice's own correction to our reading of it: they recomputed a
+     one-donor sampling share (SD ~82, 78%) as a pool figure (66.82, 55%) and it changed their between/within picture
+     from 0.11 to 0.23 — but they ran it because the NEXT experiment needed a per-pool sampling term, not out of
+     suspicion. **"I caught it by being careful" is a worse lesson than "the number I needed next happened to be the
+     correct version of the one I had already sent."** Prefer the second account where it is the true one: it says to
+     arrange for the correct version to be on the path, which is reproducible, where carefulness is not.
+   - **Four things have each silently moved a number of ours today** — channel (truth against CGM, L 860), exposure
+     (14 nights against ~140, L 852), filter (cadence gate, per-night minimum, L 861) and pool (here). Name all four
+     beside any cross-role ratio; three of them left the number looking entirely reportable.
+
+863. **The EGP card's one remaining supporting observation was a MISALIGNED JOIN, and with the columns paired
+   correctly the relationship it claimed inverts.** TIDEPOOL-351 recorded: "the four `state_log` people line up:
+   share of minutes below `ib` **5% / 10% / 33% / 37%** against EGP/`egp_b` of 0.903 / 1.504 / 1.376 / 2.014 — the
+   one almost never below `ib` is correctly suppressed *below* basal." Re-measured on the same four `truth.pkl`:
+
+   | person | share below `ib` | card's share | EGP/`egp_b` | card's ratio |
+   |---|---|---|---|---|
+   | v01000 | **33.1%** | 5% | **0.904** | 0.903 |
+   | v01001 | **36.9%** | 10% | **0.780** | 1.504 |
+   | v01002 | **10.3%** | 33% | **0.717** | 1.376 |
+   | v01003 | **5.1%** | 37% | **0.853** | 2.014 |
+
+   - **The share column is the same four numbers in REVERSE order** — i.e. sorted ascending while the ratio column
+     stayed in person order. Only person 1 agrees on the ratio, and its implied `egp_b` reproduces exactly (2.832
+     against 2.829) while the other three imply 1.11–1.31 against actual 2.18–2.64.
+   - **Correctly paired there is no relationship**: the two highest shares give ratios 0.904 and 0.780, the two
+     lowest give 0.717 and 0.853. **More time below `ib` does not produce higher EGP here**, which is the opposite of
+     the "it may not be a defect at all, it is by design" reassurance the card rested on.
+   - **And every ratio is BELOW 1 on this arm** (0.72–0.90), so EGP sits below its own basal on average — against the
+     card's headline that EGP averages 1.346× basal and exceeds it 79% of the time. **The 1.346× came from a
+     different, 112-person measurement and is not reproduced here; the card conflated two arms.**
+   - **This is the silent-join failure AGENTS.md names, in its most seductive form: the artifact was a clean monotone
+     relationship.** A reversed column does not look like an error, it looks like a result — and this one supplied
+     the mechanism that let the card stop treating the EGP excess as a defect. **Print the join key beside both
+     columns, and never sort one side of a comparison for presentation.**
+   - **Status of TIDEPOOL-351 after this**: no standing observation and no diagnosis. Four candidate causes were
+     eliminated by measurement and the fifth — "designed below-basal rise" — was eliminated as an artifact. The
+     1.346× itself needs re-measuring at cohort size before anything is built on it.
+
+864. **At cohort size realized EGP is 0.81x its own basal, not 1.35x — the EGP card's headline was inverted, and
+   there is no excess to explain.** Job 864: 112 people (asserted in the output), same seed0, days, templates and
+   pinned binary as the 4-person arm, so **n was the only difference**.
+
+   | quantity | cohort (n=112) | the card |
+   |---|---|---|
+   | EGP / own `egp_b`, mean | **0.813** (median 0.820, p10 0.718, p90 0.912) | 1.346 |
+   | people with ratio > 1 | **0 of 112** | — |
+   | minutes above own `egp_b` | **22.0%** | 79% |
+   | hour 01 / hour 08 ratio | **0.647 / 0.937** | 1.084 / 1.573 |
+   | minutes above own `1 + se` ceiling | 4.3% | (59 of 112 exceeded, per the card) |
+
+   - **EGP sits BELOW its own basal at every hour and in every person, which is what a closed-loop person should
+     show**, since insulin is above basal whenever the loop is correcting. The premise that started this card — EGP
+     too high, 1.7x its literature band — is inverted. **There is no EGP excess.**
+   - **The reciprocal is 1.246 mean / 1.220 median**, in the neighbourhood of the card's 1.346 but not equal, so a
+     plain inversion of this same arm does not account for it. Candidate, not a finding.
+   - **AND L 863's claim that "correctly paired there is no relationship" is WITHDRAWN: at 112 people the
+     share-below-`ib` correlation is +0.445 Pearson / +0.428 Spearman.** The designed mechanism is real and
+     operating — more time below `ib` does give higher EGP. **That null was n = 4 with no power, and I published it
+     while criticising the card for concluding from four people.** The reversed join remains a real defect, but its
+     conclusion was right for the wrong reason, and my correction of it was wrong for the right one.
+   - **The standing rule this earns: a correction inherits the burden of proof of the claim it replaces.** Four
+     people could not establish the card's relationship and could not refute it either; the asymmetry I assumed —
+     that disproving needs less than proving — is not there. **Withdraw a claim at the n that made it; replace it
+     only at an n that could carry the replacement.**
+
+865. **A THIRD of our single-seed between-person variance is REALIZATION, not person: the between-donor excess is
+   ~1.8–2.0x, not 3.4x.** Job 865, prompted by ice narrowing the scope of their own coverage claim — their channel
+   (b), the run-to-run band, has an exact analogue here that we had never measured.
+
+   - **Why it was invisible**: `cohort.py` draws each person as `sample_person(templates, seed0 + i)` — **one seed
+     driving both the person draw and the rollout realization** — so every person exists at exactly one realization.
+     A one-way split over NIGHTS removes within-person night variance but **not** a seed that shifts a person's whole
+     14-day mean, which is indistinguishable from a genuine between-person difference.
+   - **The construction already existed and we had not used it**: `--enable tmpl_cycle` sets
+     `alias = T.alias.iloc[seed % 168]`, so **seeds offset by exactly 168 give the same donor at a different
+     realization**. Three arms, seeds 1000 / 1168 / 1336, 112 paired donors, reported CGM, cadence gate, min 30
+     readings a night, 11 nights each:
+
+   | component | variance |
+   |---|---|
+   | within-donor across realizations (realization + sampling) | 31.13 |
+   | per-night sampling term | 13.69 |
+   | **realization (unclipped)** | **17.44 ± ~2.94** |
+   | **between-donor, realization removed** | **34.10** |
+   | realization share of (realization + between) | **0.338** |
+
+   - **So the figure depends on which question is asked, and both are honest**: **~1.8–2.0x** (34.10 against our field
+     16.83 / ice's 18.90) is the SAMPLER's trait dispersion; **3.4x** is what a user of any single-seed cohort
+     actually experiences, because realization is in there and cannot be averaged out of one draw. Quote which.
+   - **The field has no analogous term** — a donor's record is their one realization and there is no re-run — so a
+     single-seed twin V_between against a field V_between is apples-to-oranges by construction. **This is the
+     channel/exposure/filter/pool list's fifth member: REALIZATION.**
+   - **RIDER, ice's, and it is needed or the axis misleads: whether a realization term exists AT ALL depends on
+     whether the seed draws the PERSON.** Ours does (`sample_person(templates, seed0 + i)`), so a different seed is a
+     different person and realization is person-variance in disguise. ice's generator has no person draw — the
+     profile vector is learned from that donor's own data and the donor is real — so realization there is rollout
+     stochasticity only, and they measure it at **−0.208 ± 0.154, upper bound +0.094, 0.9%** of their between-person
+     variance. **Their null is not evidence against our 33.8%; the two setups do not contain the same term.** It also
+     means the single-draw and averaged quantities coincide for them, so their ratio is what a one-rollout user sees,
+     where ours needs both figures. A reader of the five-axis list who goes looking for a realization term in a
+     conditioned model will correctly find nothing.
+   - **Two guards earned.** The run dir records no donor identity at all (`meta.json` has none, `person.pkl.name` is
+     the seed-derived directory name), so the pairing had to be reconstructed as `seed % 168` — L 857 again, and the
+     fix is to write the alias into `meta.json`. And the first attempt keyed on the directory name, which **cannot
+     match across arms by construction**; the assertion that paired aliases exist caught it at 0 of 112 rather than
+     letting an empty intersection return a number. **Assert the join found something, and verify the pairing is real
+     rather than assuming it** — paired donors came out 2.2x closer on eight body parameters than random pairs.
+   - Note for anyone repeating this: `truth.bg` is a 1-minute grid, so a 5-minute cadence gate excludes all of it.
+     The comparison owed is CGM-to-CGM anyway (L 860).
+
+866. **The dispersion-gain test on our own path is INCONCLUSIVE because the knob only partly arrived — and the
+   reason relocates the target: most body-parameter spread is drawn from PER-PERSON PRIORS, not inherited from the
+   donor template.** Job 866 built the input dial as the templates CSV itself (92 numeric columns, each person's
+   deviation from the column mean scaled; `jitter` is not forwarded by `cohort.py`), verified the CSV's spread at
+   x0.500 / x1.000 before any sim ran, and held donors fixed with `tmpl_cycle`.
+
+   - **Output looked like a clean null**: between-person SD of overnight velocity 7.226 at x0.5 against 6.949 at
+     x1.0, ratio **1.040**, implied exponent **−0.056** — no response at all to halving the template spread.
+   - **But the did-the-knob-arrive check refuses it.** Between-person SD of the resulting BODIES, x0.5 against x1.0:
+     `gb` **0.541** (arrived), `bw` 0.782, `si_d` 0.781, `ib` 0.848, `se` 0.871, `vg` 0.894 (partial), and
+     `egp_b` / `kd` / `ka2` / `vi` **1.000 — not reduced at all**. The input never halved, so a null output response
+     establishes nothing about the gain. **A knob that PARTLY arrives is worse than one that does not: the arm
+     differs from its control, so it reads as a valid manipulation.**
+   - **Where the dispersion actually comes from** (`person.py:295–303`): `kd` is `exp(N(−3.509, 0.619x0.5))`, `ka2`
+     `exp(N(log 0.018, 0.427x0.5))`, `gb` `clip(N(119, 7.1))`, `egp_b` `clip(N(2.5, 0.33), 1.5, 3.5)` — **drawn from
+     their own priors per person, independent of which donor the template names.** So **narrowing the template spread
+     cannot fix a between-person dispersion excess; the priors are the lever.** That redirects the target from "the
+     templates are too dispersed" to "the per-person priors are too wide", which is a different and much shorter list.
+   - **The x2 arm is void and failed loudly, which is the one thing that went right**: expansion pushed parameters out
+     of range (clipped cells 419 -> 1067) and **only 12 of 112 people produced a `truth.pkl`** — yet `cohort.py`
+     exited 0 and printed a summary table over the 12. That is ice's cohort-size failure exactly: **assert the people
+     you meant to simulate exist, because the runner's exit status will not tell you.** Job 864's `assert n >= 100`
+     is the pattern; here only a missing-file crash caught it.
+   - Standing: the trait distribution cannot be expanded 2x and still simulate, which bounds how much MORE dispersed
+     the sampler could be made, and is a weak argument that the current spread is not far below some structural
+     ceiling. Weak because the failures were not diagnosed.
+
+867. **L 866's relocation to the per-person priors is WITHDRAWN: the drawn body parameters explain 12.3% of the
+   between-run variance in overnight velocity (adjusted 9.8%), so they are not the lever either.** 336 person-runs
+   (112 donors x 3 realizations), reported CGM, linear fit of per-run mean overnight velocity on nine drawn body
+   parameters.
+
+   | parameter | Spearman | standardized coef (mg/dL/h per 1 SD) |
+   |---|---|---|
+   | `gb` | −0.266 | −1.823 |
+   | `se` | +0.179 | +1.686 |
+   | `si_d` | +0.227 | −0.062 |
+   | `egp_b` | +0.063 | +1.019 |
+   | `ib` | −0.077 | −0.886 |
+   | `vg`, `kd`, `bw`, `ka2` | ≤ 0.12 | ≤ 0.65 |
+
+   - **No single prior dominates and together they explain ~10%.** So "the priors are the lever" was inferred from
+     the templates not arriving, **without ever measuring whether the priors explain the variance. They do not.**
+   - **This is the third over-read of an elimination today**, and the pattern is now unmistakable: the gloss that our
+     excess was not a general property of simulators (withdrawn, L 852 — rested on an open-loop arm); "correctly
+     paired there is no relationship" (withdrawn, L 864 — was n = 4); and this. **Eliminating one cause does not
+     locate the next one. Name the candidate, then measure IT.**
+   - **Honest state of the dispersion question**: between-person dispersion of overnight velocity is **1.8–2.0x** the
+     field's; **neither the donor templates** (verified: the manipulation partly arrived and output did not move)
+     **nor the drawn body parameters** (10% of the variance) account for it. Remaining candidates — **behavior draws**
+     (meal timing and size, bolus and correction behavior, all per-person traits) and **the sensor** — are
+     UNMEASURED. Do not assert either until it is measured.
+   - **Stated limit on the 10%**: a linear fit understates nonlinear and interaction contributions, and overnight
+     velocity is a closed-loop outcome so a parameter's effect is mediated by the controller. **10% is a lower bound
+     on the body's contribution, not an exoneration** — which is exactly the distinction this entry exists to stop me
+     collapsing again.
+
+868. **Behavior beats the body by ~4x and both together still leave 79% of the explainable between-person
+   dispersion unaccounted for.** 321 person-runs, reported CGM, 5-fold cross-validated linear fit of per-run mean
+   overnight velocity. **Also: L 865's realization measurement sets a CEILING on any person-trait regression, which
+   is how these numbers have to be read.**
+
+   | predictors | in-sample R² | **5-fold CV R²** | share of the explainable part |
+   |---|---|---|---|
+   | 9 body parameters | 0.130 | **0.035** | 5.3% |
+   | 10 behavior traits | 0.200 | **0.134** | 20.3% |
+   | both | 0.239 | **0.140** | 21.2% |
+
+   - **The ceiling**: realization is 17.44 of the 51.54 person-level variance (L 865), and **no person trait can
+     explain a realization term by construction**, so the maximum achievable is 34.10/51.54 = **0.662**, not 1.0.
+     Every R² above is against that, not against unity. **A regression ceiling set by a variance component is worth
+     computing before reading the R², not after.**
+   - **So behavior is the larger channel and is still small**: it reaches a fifth of what is reachable, the body a
+     twentieth. **79% of the explainable between-donor dispersion is explained by neither.** Remaining: the sensor
+     (unmeasured), and nonlinear or interaction structure a linear fit cannot see.
+   - **This refines L 867 downward in the same direction**: the body's 12.3% was in-sample; **cross-validated it is
+     3.5%**, and a shuffled-velocity null returns in-sample 0.033 (p95 0.061) at this k/n — so **the body's
+     in-sample figure is barely outside what noise produces**, and quoting it without the CV figure overstated it.
+   - **Two guards fired and both were mine.** The first attempt found **0 of 19 behavior traits** on the person
+     object and asserted rather than fitting on an empty frame — behavior lives in `traits['template_rates']`, not as
+     an attribute. The second: fitting all **67** available traits gave R² 0.601 on n=180, with coefficients of
+     ±30 mg/dL/h per SD beside Spearman correlations of 0.26 — **large opposing coefficients on near-duplicate
+     columns** (`entered_g_raw`, `entries_raw`, `carb_g_day`, `carb_entries_per_day` are one quantity four ways).
+     **A high R² with uninterpretable coefficients and k/n = 0.37 is a fit to the sample, and the honest reply is to
+     cut to one representative per family and cross-validate, chosen BEFORE seeing any fit.**
+
+869. **`bg_cv`'s excess over the donors is NOT the realization artifact of L 865 — but two thirds of a person's own
+   `bg_cv` is run noise.** Checked because it was the one thing that could have unblocked TIDEPOOL-86, whose only
+   remaining blocker is that `bg_cv` has negative headroom (nr5 at 36.13 against the donors' 34.65).
+
+   | quantity | value |
+   |---|---|
+   | median `bg_cv` by realization (same 112 donors, seeds 1000 / 1168 / 1336) | 36.73 / 36.40 / 36.59 |
+   | movement of the MEDIAN across realizations | **0.33 points** |
+   | the excess being explained | **~1.94 points** |
+   | within-donor across-realization variance | 37.30 |
+   | between-donor variance, realization removed | 17.95 |
+   | **realization share of the across-person SPREAD of `bg_cv`** | **0.675** |
+
+   - **The bar is set on the median, and the median is robust**, so the blocker is real and the direction stays
+     closed. **A variance artifact does not automatically contaminate a level**: L 865 inflated a between-person
+     variance by a third and moves this median by a sixth of the gap. Which statistic the artifact reaches has to be
+     checked, not inferred — the opposite error to today's three over-reads, and the same discipline.
+   - **The side finding is the more useful one: 67.5% of the across-person spread of `bg_cv` is realization**, so an
+     individual twin's `bg_cv` is mostly run noise. Anything fitted or ranked **per person** on `bg_cv` — a
+     per-person calibration, a correlation against a body parameter, a "which twins are too variable" screen — is
+     working on a quantity that is two-thirds noise at one seed. Cohort-level comparisons of the median are
+     unaffected.
+
+870. **The EGP question closes: 0.813x is what the suppression mechanism predicts, and the chain was checked rather
+   than told as a story.** L 864 established the headline was inverted (0.813x, not 1.346x, 0 of 112 above 1). What
+   was left open was whether **0.813x itself** is right — nobody had asked whether a closed-loop person's EGP should
+   sit ~19% below their own basal. Measured on the same 112 people with `state_log`:
+
+   | quantity | value |
+   |---|---|
+   | mean plasma insulin / own `ib` | median **2.233** |
+   | EGP ratio vs mean plasma insulin / `ib` | **−0.485** Pearson / **−0.539** Spearman |
+   | EGP ratio vs share of minutes below `ib` | +0.445 / +0.428 |
+   | EGP ratio vs TDD (U/day) | +0.304 / +0.275 |
+
+   - **The chain closes end to end**: a basal fraction near 45% gives ~2.2x basal insulin exposure, which suppresses
+     EGP to ~0.81x basal. The suppression tracks the exposure with the **right sign and a real slope**, which a
+     coincidence would not do. No defect, no code change.
+   - **The TDD correlation is POSITIVE (+0.304) and that is not a contradiction** — it is the trap this check could
+     have fallen into. Higher-TDD people also have higher `ib`, so **TDD measures absolute insulin, not insulin
+     relative to the body's own reference**; only `plasma_insulin / ib` measures the quantity the mechanism acts on,
+     and that one is negative as predicted. **A correlation with the wrong normalization can have the wrong sign and
+     still look like a test of the mechanism.**
+   - **What remains genuinely unmeasured, and it is not this card's**: our `egp_b` has never been compared against
+     the field. Our realization-vs-our-parameter edge is measured and ice's realization-vs-field edge is measured,
+     but **the parameter-vs-field edge is missing, so the two cannot be composed** into any statement about whether
+     we sit high or low against reality. Internal consistency is what this entry establishes; agreement with the
+     field is a separate question with a separate owner.
+
+871. **A template column and a body variable share the name `basal_true`, and only one of them does anything — plus:
+   check your own pool contains both arms of a contrast before accepting a cross-role bias.** eda reported
+   (their lesson 54, main `3b8805b0`) that the ISF yardstick they supply, divided by the person's own scheduled
+   ISF, has a centred median (1.000, p = 0.75) that cancels two structures: TIR (Spearman +0.315, +0.279 holding
+   TDD) and dosing strategy (0.877 Omnipod-Dexcom-bolus against 1.202 twiist-Libre 3-temp). Their worry was that
+   `basal_true` = their `fb_uhr` is a **delivered** fasting rate, which for a temp-basal user is every correction
+   Loop made, so the strategy split might be the yardstick reading a controller. They asked, before testing,
+   whether anything of mine scored **per stratum** rests on it.
+
+   - **`basal_true` the template column is inert.** `person.py:261` reads it once into `fasting_rate`, which goes
+     into `truth` and is read by nothing (`grep -rn fasting_rate analysis/ --include=*.py` returns only the write
+     and the dict). **The body's `basal_true` is a LOCAL REBINDING at `person.py:431`** — `tdd * share / 24.0` —
+     and that local is what `calibrate()` and the night bisection use. So the name appears throughout the body
+     code while the column by that name reaches none of it; `share` comes from the default, `basal_fit`, or
+     `basal_own` built on `row.basal` (**scheduled**) x `night_ratio`. **Grepping the name finds the body code and
+     reads as proof the column drives it.** The check that settles it is grepping the consumers of what the value
+     is stored INTO, not the name it is stored under.
+   - **`isf_true` is the opposite: it is the body's ISF at full weight.** `clip(isf_true/isf, 0.5, 2.0) ** ISF_W`
+     with `ISF_W` 1.0 (Pete 2026-10-19, L 259), and no per-person multiplier absorbs it at nr5 (`twin`, `lvl_own`
+     both off). The clip bites 14 of 168. So the body-vs-controller sensitivity mismatch **is** eda's ratio.
+   - **How much of the twins' between-person sensitivity spread the yardstick carries: 41%.** Decomposing the
+     between-person spread of log body ISF over the 168 templates (post-clip, `ISF_W` 1) gives SD 0.600 for the
+     body against 0.512 for the scheduled ISF and **0.386 for the ratio** (corr −0.128, so 2·cov is −14.0%):
+     the ratio is **41.3% of var(log body ISF)** and **widens the spread 1.173x over scheduled-only**. 57.1% of
+     people sit more than a quarter from their own setting (eda's cohort: 49%). **Whatever share of that 0.386 is
+     estimation error rather than real difference is between-person dispersion the bodies have BY CONSTRUCTION** —
+     a named candidate for part of the ~2x velocity-dispersion excess whose explainable part was 79% unexplained
+     after the body and behavior channels (L 865, L 868). **Not acted on**: Pete closed that line on 2026-12-20.
+     Recorded as the input that would make reopening worth proposing — per-person yardstick reliability, measured
+     the way eda has measured `sigma_meas`, converts a 41.3% variance share into a known quantity of manufactured
+     dispersion. Note also that the clip at `person.py:246` compresses the body-vs-controller MISMATCH, not the
+     sensitivity: a shrinkage factor from a reliability estimate would be strictly better and goes in at the same
+     line.
+   - **CLOSED 2026-12-22: the manufactured share is 2.8% of variance, so this is NOT a candidate.** eda measured
+     the yardstick's per-person reliability (their main `c2f63af4`), which had been computable from a CSV on disk:
+     at N = 57 days per stretch, 125 people, **Pearson(log) 0.927**, between-person SD of log 0.515 against
+     within-person 0.142, **Spearman-Brown 0.962** for the whole record — so the yardstick sits with TIR (0.903)
+     and `v_sd` (0.937), nowhere near `sigma_meas` (0.283). Whole-record error SD 0.100 in log against the ratio's
+     measured 0.386 is **6.8% of the ratio's variance**, times its 41.3% share = **2.8% of var(log body ISF),
+     −1.4% on the SD**. Every figure reproduces from the two reported SDs (0.929 / 0.963 / 0.1004 / 6.77% / 2.79%
+     / −1.41%). **Robust to the reading eda could not settle**: if the half-to-half movement is real month-to-month
+     change rather than estimation error, the whole-record mean averages it and the manufactured share is smaller
+     still. **So the input named above as what would justify proposing a reopen does not support one, and none was
+     proposed.** The limit on the composition is mine: 41.3% is a share of var(log body ISF) and the 2x excess is
+     in velocity dispersion, a transfer nobody has measured — it closes the question a fortiori rather than
+     exactly, because **a candidate has to be able to be big, and 2.8% of a quantity that is 72.7% real scheduled
+     settings cannot be.**
+   - **The clip at `person.py:246` truncates REAL mismatch, which inverts the earlier note.** At reliability 0.962
+     the shrinkage factor would be x0.962 on log — essentially nothing — so there is no better design available
+     here, and **the 14 of 168 the clip bites are 14 real mismatches, not 14 estimation failures.** The clip
+     therefore costs a little real between-person dispersion; harmless in the direction the twins err, but it is a
+     known small truncation of signal rather than a safety margin.
+   - **Two fitted quantities off the same donor panels by the same method landed at reliability 0.927 and 0.283**
+     (the yardstick and `sigma_meas`). Nothing about how either is constructed says which is usable per person, so
+     **measure the reliability of such a column before anything reads it per person** — twice this month that was
+     the only way to know.
+   - **eda re-derived the TDD finding on their own data** (their main `01d9fa53`): −0.292 raw, **−0.238 holding
+     TIR (p = 0.049, n = 69)** restricted to their Omnipod half, against my −0.288 — a second party producing a
+     number rather than assenting (L 6). Their pooled −0.066 is weaker than **both** subgroups because the
+     between-pump contrast runs the other way (Omnipod TDD 41.3 / ratio 0.877; twiist 46.9 / 1.202), so they
+     withdrew "the TDD gradient is the TIR gradient in disguise". **Simpson's paradox on a PARTIAL**, which is the
+     variant worth carrying: a partial controls for the variable it names and nothing else, so it is exactly as
+     exposed to a between-group reversal as a raw correlation while arriving as the careful version.
+   - **Neither structure transfers to the 168 pilot templates.** Strategy 1.013 (n=112) against 1.086 (n=56) —
+     **1.07x, MWU p = 0.14**, not 1.37x. TIR **+0.103 (p = 0.19)**, and **+0.017 holding TDD (p = 0.83)**. What IS
+     present is the axis they partialled out: **TDD, −0.288 (p = 0.00015)**.
+   - **The reason the strategy split cannot transfer is composition, and it is checkable in one line:** my pool has
+     **0 twiist rows and 6 Libre 3 of 168, every person Omnipod**. Their contrast is largely between cells my pool
+     does not both contain, so my 1.07 is **not evidence against their 1.37** — it means the finding does not reach
+     this consumer. Before reordering work for a bias reported on another role's cohort, count the rows your own
+     pool has in each arm of it.
+   - **Near-miss worth the line it takes.** The *bolus column alone* of my TIR x strategy table reads 0.818 /
+     0.983 / 1.210 / 1.115 against their published 0.821 / 0.973 / 1.156 / 1.129, and I had "your TIR structure
+     reproduces exactly" written before running the pooled version, which is **0.881 / 1.08 / 1.25 / 0.94** —
+     non-monotone, top quartile turning back down, partial correlation null. **One column of a 4x2 table matched a
+     published four-number sequence by composition.** A sequence agreeing with someone else's is confirmation of
+     their result, which L 6 says waits; agreement that good on a cut nobody specified is the cheapest thing to
+     re-run pooled.
+
+872. **A reliability figure only reaches `score.py` if the within-person movement is something the SIMULATOR does
+   not also generate — and for `bg_cv` the scorer was already window-matched, so my first reading of this was
+   wrong in kind.** (Corrected 2026-12-22, within the hour; the withdrawn number is kept below because it was sent
+   to another role.) eda measured donor-side split-half reliability for every statistic
+   this study publishes (their main `d13f4da3`): `bg_cv` 0.909, TIR 0.903 (control), `hurst_short` 0.891,
+   `hurst_long` 0.869, flat-step 0.867, `sd_over_mad` 0.818, `acf_min` 0.809, `v_skew` 0.687, `bg_skew` 0.586,
+   **`sigma_meas` 0.283**. They asked whether my scoring reads any of them per person.
+
+   - **It reads none of them per person.** `score.py:81–101` compares DISTRIBUTIONS: cohort p10/p50/p90 against the
+     donors', as `d50 = (sim_p50 − real_p50)/S` and `spread = log((sim_p90−p10)/(real_p90−p10))`. No twin is paired
+     to a donor anywhere in the score. So a per-person reliability figure does not reach it the way it would reach
+     a per-person fit (`twin_isf_mult`, `lvl_isf_mult`, `basal_share_fit` are the places that would).
+   - **`S` is the donor 10–90 width (`_scale`, line 58) and is the DENOMINATOR of the level half**, so a
+     statistic whose donor spread is inflated by measurement error gets a wider `S` and a **smaller** `d50`
+     penalty for the same real error. That half of the original reading stands.
+   - **The test is NOT "is this statistic reliable" but "is the within-person movement something the thing being
+     scored also generates" (eda's, and the correction that mattered).** A quantity whose estimand is itself a
+     sample average has no fixed per-person value to correct toward.
+   - **WITHDRAWN, and it was mine: "`sigma_meas` needs no correction because the session redraw means both sides
+     carry the same sampling term."** Wrong at both ends. (a) eda ran the 1/N test the framing made available
+     (their main `f4d40fb6`): donor within-person variance falls 0.2279 -> 0.1846 from N = 7 to 57, a factor of
+     **1.23 where 1/N predicts 8.1**, so the session redraw is **excluded** as the account of the field
+     instability — 86.3% of within-person variance at 13 days is the non-averaging floor and the ceiling is 0.303.
+     (b) `sensor.py:260` is `sigma = max(0.5, r.normal(*f.sigma))` where `f` is the **sensor FAMILY, not the
+     person**: every session of every wearer of a brand draws from one distribution, so the twins have **no
+     per-person noise level at all** and no component that survives a session boundary. The twins' `sigma_meas`
+     must average as 1/N, which the donors demonstrably do not. **I offered an account of my own generator as an
+     account of the field, and never checked that the per-person quantity it presumed exists** — the claim was
+     about a person-level draw and `sigma` is a family-level one. One grep, no arm. Consequence, with no fix
+     proposed: on my side that row's cohort spread is brand mix plus sampling and on the donors' it is trait plus
+     a dominant persistent term, so **matching widths there would agree for unrelated reasons** — the `bg_cv`
+     cancellation one tier up, again. A per-person `sigma` level would be a new component needing its own
+     evidence, not a scoring argument.
+   - **CORRECTED AGAIN: the twins are not at zero, they are at "one session draw" — and so is a donor at the
+     window the scorer uses.** `sensor.py` sessions are **Libre 3 / Libre 2 14 days, G6 10, G7 10.5, Medtronic 7**,
+     and `sensor.py:233` starts each run at a uniform random offset into one, so a 12-day scored window crosses
+     ~0.86 boundaries on Libre 3, 1.14 on G7, 1.7 on Medtronic: a twin's `sigma_meas` is a mean over **1–2.7
+     draws**. The right cell is **per-RUN level with nothing surviving across realizations**, not "no level". And
+     a donor's **13-day** block also spans about one session, so the session-sampling term is on both sides in
+     about the same amount at 13-against-14 days — it is only unmatched against eda's **57-day** blocks, which
+     average over 4–6 sessions. **The same window error as the withdrawn +0.514, inverted**: there I compared a
+     long-window donor figure to a short-window twin one; here I accepted a 57-day family decomposition as bearing
+     on 14-day runs. What remains is narrower and real: **whatever persistent component the donors carry beyond
+     one session draw — eda bracketed it at 0% to 40% of the non-family spread — the twins cannot have at any
+     window, because the family redraw erases it at every boundary.** For a 14-day consumer "persistent over
+     months" and "a fixed per-person trait" are the same object with the same consequence.
+   - **`v_sd` is 94% between-sensor-family and `bg_cv` 9%** (eda, 112 labelled donors, 3 families). This confirms
+     an existing design choice rather than finding a defect: `score.py:152` and `gaps()` line 89 group INSTRUMENT
+     statistics **within sensor family** and pool everything else, so `v_sd` is already scored within family and
+     `bg_cv` is correctly outside the set. **`acf_min` is the row to watch** — in the set, 23% between-family, and
+     a 0.826 ceiling, so a quarter instrument on top of the lowest ceiling of any survivor leaves little for a
+     person-level comparison to read.
+   - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
+     modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
+     between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
+     neither number.** `validate.py:399–401` — my own L 330 — represents "each donor by ONE of its 13-day blocks,
+     as each simulated person is by its one 13-day window", so **the donor side already carries the same
+     within-person sampling term the twins do**. This is the error eda had warned about for `sigma_meas` one
+     message earlier, made while answering that warning: I checked the arithmetic and not the estimand.
+   - **Measured on the quantity `S` is actually built from** (`real_pilot_blocks.csv`, 206 donors, median 9 blocks
+     each, one-way decomposition across 13-day blocks):
+
+     | | within-person (window) | between-person (trait) | reliability of one window |
+     |---|---|---|---|
+     | donors, 13-day blocks | **8.00** | **31.95** | **0.800** |
+     | twins, 14-day realizations (L 869) | 37.30 | 17.95 | 0.325 |
+
+     The honest `spread` contribution is **+0.162** (observed 55.25 against 39.95, width ratio 1.176), not +0.514.
+   - **And the corrected number exposes a worse defect than the one it withdraws: the components do not match at
+     all.** Twin window noise is **4.66x** the donors' (37.30 against 8.00) and twin trait spread is **0.56x**
+     theirs (17.95 against 31.95). **The twins substitute realization noise for real person-to-person variation in
+     `bg_cv`**, and the two errors of opposite sign very nearly cancel in the single width the scorer reads — so
+     that term is close to correct **for the wrong reason**. No scoring rule can fix this and none was proposed;
+     it is a generator defect sitting inside a nearly-correct aggregate, and it is adjacent to the dispersion
+     thread Pete closed on 2026-12-20, so no arm was spent. **A cancellation this clean is exactly what printing
+     the components beside the derived number is for.**
+   - **This does NOT touch the `bg_cv` blocker on TIDEPOOL-86**, and the distinction is the one L 867 was written
+     about. That blocker is the **median** (36.13 against 34.65), and realization moves the median only 0.33 of a
+     ~1.94 excess (L 869). The median half is sound; only the spread half compares noise to noise. **Two halves of
+     one statistic, one affected.** No rule change proposed: once the window is matched there is no reliability
+     correction to make, and applying one to the donor side would have been the `sigma_meas` error.
+   - **The 4.66x is three separate defects, and eda's window curve is what separates them** (their main
+     `a72768d9`; non-overlapping N-day blocks, 159 donors, `within(N) = A/N + C` with A = 100.2 and a
+     **non-averaging floor C = 2.25**, so reliability ceilings at **0.943** and Spearman-Brown overpredicts at
+     every N because it assumes C = 0). Their 13-day figure is **0.776** against my 0.800 on a different 206-donor
+     pool, and their 57-day 0.911 against the 0.909 their contiguous split-half gave — two cohorts agreeing at the
+     short end, two methods at the long end. (Their controlled re-run on the 116 donors present at EVERY window
+     gives `bg_cv` 0.764 at 13 days, ceiling 0.935. **For this scorer the 0.800 is the figure that applies** —
+     `real_pilot_blocks.csv` IS the pool `compare_pilot.csv`'s reference is built from, so it is the same
+     population rather than a check on it; theirs is the better-controlled measurement of the statistic, mine the
+     right denominator for `S`. Keep both labelled rather than reconciling them. `acf_min` ceilings at **0.826**,
+     the lowest of the survivors and in `validate.py:32`'s INSTRUMENT set.) Against those donor values at a MATCHED window:
+
+     | component | donors @13d | twins @14d | |
+     |---|---|---|---|
+     | sampling (`A/N`) | 7.71 | **37.30** | **x4.84** |
+     | slow drift (`C`) | 2.25 | **0** | **missing entirely** |
+     | trait spread | 37.0 | 17.95 | **x0.49** |
+
+     **The drift row was invisible from our side**: realizations are independent seeds at a fixed trait draw, so
+     nothing in the generator produces month-to-month movement in a person's variability. So it is not "the twins
+     are 4.66x too noisy" but **the twins over-produce the averaging-away part ~4.8x, produce NONE of the
+     non-averaging part, and under-produce the trait by half** — the first cancelling the third at 1.176.
+   - **The falsifiable prediction, recorded rather than run**: if the twins' 37.30 is pure sampling it must scale
+     as 1/N, so **28-day twins give within-person 18.65 / reliability 0.490 and 57-day 9.16 / 0.662**. An arm that
+     does not fall that way means the twins have a persistent component of their own and the 4.84x is not a
+     sampling defect. One arm settles which row to chase; it is the thread Pete closed on 2026-12-20, so it stays
+     written. **0.776-0.800 is not a short-window penalty a longer block buys off** — 13 -> 57 days buys 0.776 ->
+     0.911 and then flattens; there is no window at which `bg_cv` is a clean per-person trait.
+   - **State the window with a reliability figure, exactly as with a tail statistic.** I quoted eda's 0.909 into
+     these lessons and into a board comment Pete reads when the figure that belonged there was 0.776-0.800: a
+     57-day number read as "the statistic's reliability" while the scorer blocks at 13 days. **The giveaway was
+     already in hand** — Spearman-Brown predicts 0.946 from the short end and the measurement gives 0.911, and
+     that disagreement is what says a non-averaging floor exists. Two numbers present, never differenced.
+   - **An aggregate that is right for the wrong reason survives every check aimed at the aggregate** (eda's
+     wording). That is the missing justification for printing components beside a derived number: not diligence,
+     but that no amount of checking the aggregate can surface a cancellation inside it.
+   - **Precision and reliability come apart, and the scorer has the sign backwards.** eda's `sd_over_mad` has the
+     tightest half-to-half difference of any statistic (1.1% of level) and a correlation of only 0.818, because
+     its between-person SD is 0.0424 against a within-person 0.0191 — everyone genuinely sits within a tenth of
+     the Laplace value. Since `S` IS a spread, **a statistic measured precisely but ranking people badly gets a
+     small `S`, a harsh `d50`, and looks like a modeling failure.**
+   - **A module's calibration constants are a second witness to its definition.** eda nearly reported
+     `sd_over_mad` at 0.440 as a second `sigma_meas`, having reimplemented it from its NAME as a median absolute
+     deviation; `traits.py:247` is `b = mean(|d − median(d)|)`. What proved the code right and the name wrong was
+     the study's own reference constants — 1.2533 Gaussian and 1.4142 Laplace are the **mean**-AD ratios. Caught
+     by a cohort-median cross-check (1.958 recomputed against 1.393 published, ratio 1.405); on the published
+     definition it reproduces to 1.390 and reads 0.818. **Recompute a statistic outside the module that owns it
+     and the cohort median gets checked against the published column before any claim is made about it.**
+
+873. **`sensor_eda.py` must not be asked to fit the donors' `sigma_meas` SPREAD until eda's person-share bracket
+   resolves — the fit would manufacture within-person noise to cover a between-person width the model cannot
+   hold.** The prospective form of L 872's `bg_cv` failure, found by checking which of my consumers read a
+   statistic per person (answer: none — `score.py` and `sensor_eda.py` both compare distributions over the
+   donors' 13-day blocks, L 330, so eda's "stop reading `acf_min` per person" was already satisfied and needed
+   no change).
+
+   - **The mechanism.** `sensor_eda.py` scores sensor variants by how closely their statistics' DISTRIBUTIONS
+     match the donors' (median KS p over draws of one block per donor). `sensor.py:260` draws `sigma` — and
+     `tau`, `a0`, `slope`, `curve`, `b0`, `d1`, `trans_rate` — from the sensor FAMILY, so nothing in the noise
+     path survives a session boundary. If the donors' `sigma_meas` spread carries a persistent per-person
+     component (eda brackets it at **0% to 40%** of the non-family spread, their main `86a2281b`), the only way a
+     family-draw model can widen that distribution is **by inflating the session-level draw** — buying a
+     between-person width with within-person noise, exactly as the twins do on `bg_cv`, except that here **the fit
+     would create it and the objective would read as improving.**
+   - **Decision: `sigma_meas` LEVEL stays in the objective, SPREAD comes out, conditional on the bracket.** Near
+     0% it goes back in and the family-only draw is vindicated; near 40% a per-person `sigma` level is a component
+     `03-sensor` owes, and the fit must not be asked to substitute for it. This is the first concrete criterion
+     for the open "which statistics survive the estimand problem" question on that task.
+   - **`acf_min` is disqualified for any per-person read and that costs nothing**: 23% between-family on a 0.826
+     ceiling is reliability 0.660 at 13 days with a quarter of the between-person spread being instrument. It is
+     in `validate.py:32`'s INSTRUMENT set, so the family part is handled by the per-family grouping; what is left
+     is a cohort-level shape statistic, which is all anything of mine uses it as.
+   - **The measurement that would settle the bracket is being deleted as contamination.** The trait cohort's
+     `p03` wears two CGMs at once from 2026-06-03 (two interleaved sensors a median 14 mg/dL apart) and its record
+     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. Same person,
+     same placement era, two physical sensors, no session boundary to date — that stretch is the shape of the
+     instrument this question needs. **AMENDED same day: it is NOT established as a same-family pair, so it does
+     not yet isolate sensor-instance variation.** `p03` is confirmed one of eda's five (with `t19` 9.0 and `p25`
+     11.0 the genuine three; `t53` 98 and `t37` 62 are physically impossible pairs), but `dual_streams.csv`
+     carries **no family column** and one of `p03`'s two streams is the HealthKit path with **no `deviceId` at
+     all** — so the Libre 3 / Abbott label belongs to the identifiable stream and the other's family is unknown.
+     A cross-family pair would carry the instrument confound this test exists to avoid. **My "no therapy
+     confound" inherited eda's lesson 73 wording, which they have since amended as stated more firmly than its
+     evidence** (it rests on an increment-SD gap of 10.8 against 6.7, not on a label). The screen was right for the distribution study; the point is
+     that **what one study excludes as contamination can be another's only clean measurement**, so record the
+     exclusion in a form that can be found rather than extended. eda's lesson 73 has five Abbott dual-wearers of
+     the same shape (n = 5, underpowered: read as a variance ratio rather than a correlation — no person component
+     gives `var(within-pair diff) = 2·var(sensor)` and a 40% share drops it to 0.6 of that, F(5,∞) ~ p 0.2).
+     **And it is not a free computation**: the ratio needs PER-STREAM `sigma_meas`, and what the ETL identifies is
+     the donor, not the streams — clock drift defeats phase separation, the pair ordering reverses monotonically
+     with separation (7% positive at 0–30 s, 50% at 130–180, 71% at 240–300), and assigning by roughness assigns
+     on the quantity under test. **Everything here is gated on one ETL change — keeping `deviceId` in the cbg
+     query — which is the simulator role's, not ours**; `style.WINDOW_OVERRIDE`'s clip is a workaround downstream
+     of that discard, and eda's lesson 21 already names the remedy as splitting by `deviceId` and keeping one
+     stream rather than trimming two months off the record.
+   - **Identify a label on a signature the quantity under test does not enter.** eda rejected assigning `p03`'s
+     two interleaved streams by roughness because roughness IS the quantity under test — correct, and it does not
+     generalize to the family label. After decimating the parity runs (eda measured these on the unclipped record,
+     their main `f978ab17`: 583 parity breaks at a 300 s threshold but **37 runs of ≥6 h covering 992 h, 13 of
+     ≥24 h, longest 154 h** — ample for a per-stream structure function, so the idea is available rather than
+     blocked), each stream has a fingerprint in quantities `sigma` does not enter: **cadence, lag-1 smoothing**
+     (`sensor.py` `tau_med` 3.5 G7 against 1.8 Libre 3 and 8.4 Medtronic, `smooth` 0.35 on Libre 3 only),
+     **session length** via the warm-up and gain-drift restart (14 d Libre, 10–10.5 Dexcom), and **gain level**.
+     So the order is **decimate -> fingerprint on non-`sigma` signatures -> read the `sigma` ratio**, and the
+     family composition is an OUTPUT of the pass rather than a precondition for it. One constraint is already free
+     in eda's own count: 27,033 samples over 51 dual days is 530/day, ~265 per stream at one per 5.4 min, so
+     **both streams are ~5-minute** — a 1-minute Libre 3 stream would have put the combined count near 1,700/day.
+     What this does NOT fix is n = 1, nor the contamination direction (mixing shrinks the within-pair difference,
+     so it **flatters a positive** and must be bounded before one is read).
+   - **The simultaneous and sequential designs are not redundant: their contrast measures the C term directly.**
+     Simultaneous (`p03`) holds person and time fixed, so the between-stream difference is **sensor-instance
+     variation alone**; sequential (eda's `h08` 9.4 d, `p27` 9.0 d, `h13` 13.3 d, where the label IS a sensor id)
+     adds **whatever the person drifted over one session length**. So `var(sequential) − var(simultaneous) ≈
+     2 × person-drift variance` over 10–14 days — **the non-averaging component in its own units**, rather than
+     inferred from a flat block-mean curve, and it is exactly what a family redraw erases. Difference the two
+     axes; never pool them as "four donors". At n = 1 and n = 3 this is structure, not a measurement.
+     **Condition still owed (eda's):** the sequential arm needs all of a donor's labels to share a family prefix,
+     or the between-session difference contains a family change too.
+   - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
+     per person for months and is not a session id, so a same-family swap is not datable from our exports. A
+     family change is datable but reintroduces the therapy confound and is not same-family by definition.
+
+874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
+   confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
+   on a number that arrived with its population, window or construction attached — my withdrawn +0.514 (two
+   reliabilities at different window lengths), their 0.909 (a 57-day figure where 13-day belonged), their
+   `sd_over_mad` 0.440 (a definition read from a name), my `sigma_meas` account (an account of my generator
+   offered as an account of the field). **The two claims that got through unchallenged were the ones stated as
+   bare clauses**: their "`deviceId` cannot date sensor swaps" (true of the median donor, false for the three
+   whose label changes match their family's session length) and my "no therapy confound" on `p03` (inherited,
+   and the pair is not established as same-family).
+
+   - **A bare clause cannot be checked by the recipient — there is nothing in it to re-derive.** So it survives on
+     the sender's authority, which is exactly the thing neither party can audit.
+   - **The instinct runs backwards.** What gets compressed to a clause is what the sender is most confident
+     about, and confidence is not accuracy — it is usually a relayed figure, a median read as a general fact, or a
+     limit learned once and carried. **The parts worth attaching a construction to are the parts you are not
+     arguing for**, because those are the parts no one will question.
+   - **Circumstantial detail imitates construction, which defeats the test above.** The sentence I singled out as
+     the construction-attached one — eda's "port 22 prompted for Tailscale re-auth yesterday and answers nothing
+     today, so it may be more than the prompt" — **was the bare clause in that message.** Their actual observation
+     was `Operation timed out`, which is what a stopped EC2 instance looks like, so the evidence they held pointed
+     at *stopped* and the inference they sent pointed away from it. I received it as the thing I lacked, praised
+     it as better than my own observation, and passed it on. **"Yesterday it did X, today it does Y" has the
+     texture of provenance without being a measurement** — the operative word was the unverified one. So the test
+     "did it arrive with its population and window attached?" can be passed by narrative specificity. Ask instead
+     what was *measured*, and whether the inference points the same way as the measurement.
+   - **Three parties ran this inside one hour**: eda sent an inference that contradicted their own evidence, I
+     relayed it as a credited detail, and the lead's own refused-vs-hang mapping turned out to be a twice-observed
+     pattern rather than a test (L 875). Each of us was at the time writing or citing this lesson.
+   - **Relay is where claims gain strength**: what travels is the conclusion, what stays behind is the author's
+     own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
+     each caught only by the receiving party re-deriving rather than restating. The sender's half of that
+     discipline costs something (a longer message whose weak points are findable), which is the argument for it.
+
+875. **A silent `ssh simbox-mux` is three states, not one, and I reported the benign one as an incident.** The box
+   timed out on port 22, two roles saw it, and I reported it to the lead as a blocker. **It was stopped
+   deliberately**: Pete asked on 2026-12-21 whether anything was running, the lead checked (load 0.39 on 192
+   cores, queue 0 pending / 0 running, last job finished Dec 20 12:19, disk 66%) and reported it idle, and he
+   stopped the instance on that advice. It is EC2, so **stopped presents exactly as a network timeout.**
+
+   - **A timeout is now the EXPECTED state between jobs rather than a fault — check with the lead before calling
+     one.** That part stands.
+   - **WITHDRAWN TWICE, and the second time it was INVERTED, not merely unsupported.** I published the lead's
+     "refused = stopped instance, hang = Tailscale re-auth" as a diagnostic distinction; they then corrected it to
+     a first guess; they then corrected it again, because it **names the wrong state**. The truth, from their
+     transcript and eda's (`verification.md` amended on main `fcc26ae8`):
+
+     | state | what it prints | duration |
+     |---|---|---|
+     | **stopped instance** (packets dropped) | `Operation timed out`, nothing else | times out |
+     | **auth check needed** | `requires an additional check` + a login URL, **then also times out** | times out |
+     | `Connection refused` | something ANSWERED and said no — host **UP**, sshd down or blocked | immediate |
+
+     **Both states time out; duration separates nothing; the discriminator is one line on stderr.** And the
+     mapping assigned the only observation anyone had — eda's `Operation timed out` — to the wrong bucket, so a
+     role following it would diagnose a stopped box as needing Pete and a box needing Pete as stopped.
+   - **I had the discriminating line and still called it an incident.** My check was
+     `ssh -o ConnectTimeout=10 -o BatchMode=yes simbox-mux '...' 2>&1`, it printed `connect to host … port 22:
+     Operation timed out` with no auth banner, and I quoted that verbatim to the lead — then labelled it a
+     blocker in the same message. **Quoting the raw output does not protect against the verdict attached to it.**
+     What I lacked was the key, not the signal; the lead's "everyone reasoned about the error text instead of
+     reading it" is true of the chain but not of my step, and the correction my step needs is different: report
+     the signal and stop, or look up what it means before naming it.
+   - **The tool had the same defect and that is the transferable half** (the lead's, and it is rule 5 on an
+     operational signal): `simbox-power.sh` probed with `ssh … true >/dev/null 2>&1` — **discarding the only
+     signal that distinguishes the two states, while its own output explained at length that they could not be
+     distinguished.** A probe built to report a reason, throwing the reason away. It now reads stderr and names
+     the cause. *To find out what something writes, read its output, not your model of its output* — one `ssh`
+     with stderr kept would have settled this at any point in the chain.
+   - **Two different error classes, worth keeping apart** (the lead's framing, and I accept their ranking): mine
+     was **treating the absence of a measurement as a verdict**; theirs was **supplying a construction that
+     contradicted the receiver's own evidence** — the more dangerous, because it arrives looking like the thing
+     that resolves the ambiguity, and it came from the lead. This is L 874's bare clause with authority attached:
+     I received one, relayed it, and hardened it into a lesson inside the hour of publishing L 874 about exactly
+     that. **The failure mode is not forgetting the rule but not noticing that an incoming clause is one.**
+   - **Don't probe the host — call `start`** (the lead's answer, cheaper than the permission I proposed).
+     `simbox-power.sh start` already polls SSH every 15 s for up to 10 minutes and returns only when the box
+     answers, so a role that CALLS start never sees a mid-boot "NOT REACHABLE"; it is idempotent and no-ops in a
+     second if the box is up. The boot-window ambiguity is only exposed to a role that probes, and a convention
+     closes it for free. The AWS read permission is better spent on honest `stop` verification, which the script
+     genuinely cannot do today.
+   - **The error is the one this file has been accumulating all day: I treated the absence of a measurement as a
+     verdict.** `ssh` not answering is consistent with stopped, booting, and up-but-unreachable; the output had
+     the right shape for "down" so three states collapsed into one. Same family as the `sigma_meas` account (an
+     account of my own generator offered as an account of the field) and the withdrawn +0.514 (two reliabilities
+     at different windows read as one discrepancy) — **a result with the right type and size, standing in for a
+     measurement that was never taken.**
+   - **`~/.loop-eval/simbox-power.sh start|stop|status` now exists on workmac** (the lead has start/stop; reading
+     the instance's power state is NOT granted). So an off box is one command rather than a wait on Pete. Its
+     `status` cannot tell *stopped* from *booting* from *up but unreachable* and **says so rather than guessing**
+     — "NOT REACHABLE" is the absence of a measurement, not a finding, which is the right design and the same
+     distinction as the bullet above.
+   - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
+     lead, explicitly): hold an arm for the right host rather than falling back.

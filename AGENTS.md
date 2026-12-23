@@ -37,13 +37,16 @@ an overlay that `CLAUDE.md` imports through `ROLE.md`, a git-ignored one-line fi
 | trio | `docs/agents/trio.md` | Trio (oref) under LoopEval: oref fidelity on Trio donors, and Loop vs Trio on the same people. |
 | myloop | `docs/agents/myloop.md` | CamAPS FX as a source of ideas: verified evidence base, CamAPS-inspired candidates for Loop and for simulation. |
 | adaptive | `docs/agents/adaptive.md` | The Loop Adaptive Algorithm: dosing with far fewer inputs and no settings to manage, judged against LoopAlgorithm. |
-| earned | `docs/agents/earned.md` | The simplest body model and dosing function that reproduce outcomes, each mechanism added only when a statistic that matters to a decision fails. |
 | review | `docs/agents/review.md` | Independent check of other roles' results before they reach the user: claims, statistics, reproducibility, faithful replay; finds what to simplify, merge or remove. |
 | project | `docs/agents/project.md` | The project as a whole: keeps roles on GOALS.md, moves findings between them, owns the representative cohort and shared compute order, reports to the user. |
 | — | `docs/agents/verification.md` | Faithful replay and identity checks: the standard every role checks its own work against, run independently by review. |
 
 **Keep to your own overlay.** One file, one owner, so merging between worktrees stays
 conflict-free. What turns out to matter to every role moves into *this* file as its own commit.
+
+**A `—` in the Role column means ownerless by design, not unsettled** — two roles have read it as an
+open question and held back. `verification.md` is the shared standard, kept by **project**; review runs
+its checks independently rather than holding the file. A clause a role wants in it, project places.
 
 ## Publishing to `main`
 
@@ -126,6 +129,10 @@ rule below came from several real failures here; the instances are in the role l
 6. **Evidence against your own result can be acted on fresh; evidence for it waits for someone
    else to re-derive it.** Which way it points matters more than how good it looks. Agreeing with
    your construction is not re-deriving it: did the second party produce a number, or assent?
+   And when you are the second party, **the piece of someone's argument most worth re-deriving is
+   the one that lets them stop worrying** — the fact that makes a known defect harmless, not the
+   result itself. It is where the care runs out, on both sides: they found it and were relieved,
+   you are being told the problem is already handled.
 7. **Write the claim for someone who was not in the conversation, and enumerate the population a
    cut, weight, control, scope section or quoted statistic is specified on.** In a thread "without
    donor X" reads as a decision; beside the member list it is a claim that can be false.
@@ -138,6 +145,13 @@ rule below came from several real failures here; the instances are in the role l
     a control pool per reason as you would the sample, and report its size per unit.
 11. **An association that does not reproduce when you intervene on its own axis marks a trait; it
     is not a lever.** Before building on one, ask whether anyone has moved that axis and watched.
+12. **Ask what a statistic is invariant to, and what it borrows from the data it is measuring.** The
+    recurring shape is **a measurement taken at a point the data itself chose**, invisible because the
+    output has the right type and size: a matched-lows delta read at the arm's own time below 70 lets
+    an arm buying range with lows be merely re-placed, so its delta improves while the person is worse
+    off. Askable *before* the check is written, which "is this answer suspiciously clean" is not. Three
+    instances and the variant that walked through both a written rule and an implementation built to
+    enforce it are in `verification.md`.
 
 ## Design principle: change the controller's inputs, not its output
 

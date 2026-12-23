@@ -62,9 +62,11 @@ test the engine is anchored on. Because both arms share the same day, day-to-day
 difference, so paired effects are measured several times more tightly than the levels.
 
 - **Strength:** no fitted cohort and no scenario generator. The messy real world is included for free.
-- **Limit:** ICE is frozen. The person's reactions stay where they were in the record even when the candidate changes
-  what they would have reacted to. That matters most for rescue carbs: a candidate that prevents a low still inherits
-  the carbs eaten to treat it, and one that causes a deeper low gets no extra rescue.
+- **Limit:** measured ICE is frozen, so the person's reactions stay where they were in the record even when the
+  candidate changes what they would have reacted to. Their **low treatments** are the exception: since 2026-12-11 the
+  body treats its own lows (`--low-response trigger`), at the person's own trigger level and size, so a candidate that
+  reaches a low the field never had gets a treatment and one that shares the field's approach gets no extra. Meals,
+  exercise and illness are still fixed where they were.
 - **Run it:** `simulate --candidate-counterfactual`, with no plant. This is the mode documented in depth in the
   [simulator guide](simulator-guide/).
 
@@ -79,8 +81,8 @@ recent glucose, insulin, ICE and clock time, plus a learned per-person profile. 
 person's own carb entries, manual boluses and low treatments **in response to the simulated state**. In effect it
 models the person as a second controller.
 
-- **Strength:** reactive behavior follows the counterfactual. A candidate that prevents a low no longer inherits the
-  rescue, which is exactly where static replay is weakest.
+- **Strength:** all of the person's behavior follows the counterfactual — carb entries and meal boluses as well as
+  low treatments, where replay moves only the treatments.
 - **Limit:** a learned model interpolates. Where a candidate drives a person into states the data rarely visited, the
   model is extrapolating. A new person must be **enrolled**, with their profile fitted onto a frozen checkpoint and
   checked against held-out days, before the model can stand in for them. How well a change is predicted tracks how
@@ -127,9 +129,11 @@ only in the body.
 | Physiology beyond insulin | measured, frozen | learned (plus named components as they land) | named components, evidenced |
 | Person's reactions | inherited from the record | generated from the simulated state | generated from traits |
 | People | the real donors | enrolled donors | twins and synthetic people |
-| Ranks ΔTIR and Δmean | best so far | close behind | weaker |
-| Ranks Δt<70 | tied with the generator; ahead on the largest pool | tied with replay; ahead on the other two pools | weaker (pilot edits only) |
-| Size of changes | overstated: insulin response ~1.7× the field's, t<70 ~2× | closest, slightly under; carb-ratio changes partly cancelled | understated: mean ~2×, t<70 ~2–4× |
+| Ranks ΔTIR and Δmean | best, r +0.50 | close behind, r +0.48 | weaker, r +0.35–0.37 |
+| Ranks Δt<70 | r +0.31 | best, r +0.51 | weaker, r +0.23–0.29 |
+| Size of a low-range change | **right-sized** with the default body, slope 0.73 / 0.94; 0.18 / 0.27 with the previous one | not reported in this form | 0.61 / 0.74, improving to 0.76 / 0.79 with each twin's own defense |
+| Size of a TIR change, same slope | **+1.32** [+0.85, +1.76] — contains 1, so the scaling is not the defect | missing (file on the compute host) | +1.00 [+0.41, +1.49], pending its run-to-run spread |
+| Intercept of that fit | **+1.88** [+0.65, +3.11] points at every edit, predicted by nothing | — | +2.68 [+1.46, +3.91] |
 | Δt<54 | no tool beats predicting no change | same | same |
 | Situations nobody recorded | no | partly | yes |
 | Cost | cheap, deterministic | GPU training, seeds, two checkpoints | CPU, seeds, many draws |
@@ -167,43 +171,98 @@ donor record contains real changes made by real people, so we test against those
 
 **Design.** Take 14 days before and after each event. In each window, simulate the person on both the old and the new
 settings: their own, then the other window's settings applied to the controller only. The predicted change is new
-minus old, averaged over the two windows; it is also scored from the pre-edit window alone, the honest "before
-trying it" case. The field change is the recorded after minus before. Three guards make the comparison fair:
+minus old; the scoreboard scores it from the **pre-edit window alone**, the honest "before trying it" case. Four
+guards make the comparison fair:
 
 - A **faithful filter**: the run on the person's own settings must reproduce their field within a set tolerance.
-- A **need-shift covariate**: the change in mean ICE between windows. People mostly edit settings because their needs
-  changed.
+- A **placebo-controlled field reference**: the field change *minus* the mean change over 10 matched settings-free
+  days from other people, matched on pre-window TIR, pre-window t<70 and the last 4 days' TIR
+  (`docs/credibility/natural-experiment-placebo.md`). Every current scoreboard column scores against this, not the raw
+  field change.
+- A **drawn holdout**: 30% of people by stratum, fixed seed. No role chooses a setting, gain, tolerance or tool from a
+  held-out person's outcome (`docs/credibility/README.md`, which also sets out the three different things the phrase
+  "held out" covers, only one of which is a leakage control).
 - A **noise floor**: the same scoring around random dates with no event.
 
-The field's change is regressed on each tool's predicted change: a coefficient of 1 means right-sized; below 1, the
-tool overstates the change (0.7 = the field moved 0.7 per point predicted); above 1, it understates it. Replay and the generator are scored on about 500 edits from three
-donor pools; the additive simulator on the first 62.
+### What each measure can and cannot show
+
+This is the part that has to be read before quoting any number, and the part the project has twice got wrong. Write
+the field change as
+
+> reference change = the dosing effect + every other real-world change over the two windows + the sampling error of
+> the 10-day control mean
+
+while a simulator's prediction contains **the first term only** — it changes the controller and nothing else, by
+construction. Which statistics survive that follows directly:
+
+| Measure | What it answers | Robust to the extra terms? |
+|---|---|---|
+| **Correlation** of predicted with reference change, per person | Ranking: does the tool put people in the right order? | Yes in expectation, but **depressed** by them — the ceiling here is low, and ~0.5 is near it |
+| **Mean** predicted against mean reference | Bias: is the average effect the right size? | **Yes.** Independent noise does not move a mean |
+| **Slope** of the reference regressed on the prediction, 1 = right-sized | Scaling: is a predicted 3 points followed by 3 points? | **Yes.** Noise in the dependent variable widens residuals and lowers r without biasing the slope |
+| **Intercept** of that same fit | What appears at every event regardless of the prediction | **Yes**, and it is where a blind spot or a non-dosing gain shows up |
+| **Ratio of spreads**, predicted SD against reference SD | *Nothing.* | **No.** The reference's SD contains terms the prediction's cannot, so a correctly sized tool **must** show the smaller spread. Never quote it as evidence of mis-sizing |
+
+Three rules follow, and all three come from a real failure here:
+
+1. **Fit the slope in the right direction.** Reference on prediction. The reverse, prediction on reference, returns
+   about r² for a perfectly sized tool — replay's 0.20 and 0.28 on the low side look like severe attenuation and are
+   nothing of the kind.
+2. **State the predictor's own run-to-run spread beside its slope.** Noise in the *predictor* does attenuate the
+   slope, biasing it toward "understates". Replay is deterministic; the generator averages 3 seeds × 5 trainings and
+   the twins vary run to run, so without their own spread those two flatter themselves.
+3. **Read the intercept, and do not assume it is someone else's problem.** An intervention the model is
+   **structurally blind to** has its true effect land in the intercept rather than the slope — replay cannot see a
+   carb-ratio edit at all, because it gives the person's manual boluses verbatim. So a constant gain unrelated to the
+   *prediction* is not thereby unrelated to the *edit*. Separating "the model cannot see this edit" from "this gain
+   was never the edit's" needs the fit run separately on the arms the model can and cannot see.
 
 **How to read the numbers.** Field changes at these events are mostly need and noise: on the largest pool, TIR changes
 at real edits are barely more spread out than at random dates. No tool predicts a single edit much better than "no
 change". The comparison is about ranking and size across many events. Change in time below 54 is too rare to measure
-at single edits: no tool predicts it better than "no change", which is why time below 70 is the low-side axis.
+at single edits: no tool predicts it better than "no change", which is why time below 70 is the low-side axis. And
+**every low-range figure names the body that produced it** — changing only the low-glucose response model, on
+identical events, moves the size of a low-side prediction three- to fivefold while barely moving its ranking.
 
 **Current position.**
 
-- **Measured-ICE replay** ranks ΔTIR and Δmean best of the three, and leads on the pooled ~500 edits. It overstates
-  every change: glucose moves about 1.7 times as much per unit of insulin change as in the field, and t<70 changes
-  come out about twice the field's, so its error on t<70 is worse than predicting no change. It ranks t<70 changes as
-  well as the generator pooled, and better on the largest pool.
-- **The ICE generator** gets the size of changes closest to the field, slightly under. Its ranking is close to
-  replay's: ahead on t<70 in two of the three donor pools, behind on the largest, and worst where the person's level
-  was poorly enrolled. It has the lowest t<70 error of the three. Its predictions are compressed, it cancels part of a
-  carb-ratio change (the defect above), and it adds lows 1–4 hours after meals that the field catches.
-- **The additive simulator** understates changes: about twofold on mean glucose, two- to fourfold on t<70. It also gets the field's control-level pattern wrong:
-  in the field, people already in tight control gain no TIR and more lows from extra insulin, while everyone else gains
+Every figure here is from `docs/credibility/prediction-scoreboard.md`, on held-out people, against the placebo
+reference, predicted from the pre-edit window.
+
+- **Measured-ICE replay** ranks ΔTIR best, r +0.50, consistently across pools. **With the default (trigger) body its
+  low side is right-sized**, slope 0.73 on Δt<70 and 0.94 on Δlows; the previous static body gave 0.18 and 0.27 on the
+  identical events, so the low-range magnitude is a property of the body, not the engine. Its TIR mean is short, +0.7
+  against +2.9, and the deficit is localized: basal and ISF edits that cut insulin are right-sized, while **carb-ratio
+  edits are structurally invisible** to it and edits that add insulin fall short.
+- **The ICE generator** ranks Δt<70 best, r +0.51, and ΔTIR close behind at +0.48. Its low side has the right
+  direction problem rather than the right size: it predicts a rise in lows where the reference shows a small fall,
+  traced to bolus timing — it boluses before the meal where about 45% of field boluses come after eating begins. It
+  also adds lows 1–4 hours after meals, the excess sitting in where meals start rather than in catching falls.
+- **The additive simulator** ranks weakest, ΔTIR r +0.35 and Δt<70 r +0.23, improving to +0.37 / +0.29 when each twin
+  takes its own donor's low-defense threshold. Its low side overstates by about a third (slope 0.61 / 0.74, or
+  0.76 / 0.79 with that threshold), down from about twofold before an engine fix. Its standing limit is the TIR side:
+  the twins predict about 0 where the reference shows +2.9. It also gets the field's control-level pattern wrong — in
+  the field, people already in tight control gain no TIR and more lows from extra insulin, while everyone else gains
   TIR at no cost in lows (`docs/handoffs/2026-10-24-additive-response-by-control-level.md`).
 
-The practical rule is to **rank candidates on ΔTIR and Δt<70 from replay and the generator, and read the size of a
-change from the generator**, never from replay's raw delta. Where the two tools disagree on the direction of a t<70
-change, there is no verdict. Δt<54 is a guard, not a ranking: no tool predicts it better than no change. Strategy
-switches remain a gap: no tool ranks their t<70 change. Evidence:
-`docs/handoffs/2026-10-15-frontier-replay-predicts-change.md`, `docs/handoffs/2026-10-26-frontier-low-side-t70.md`,
-ledger entries M11 and E56, and `docs/ice/LESSONS.md` 143–148.
+The practical rule is to **rank candidates on ΔTIR and Δt<70 from replay and the generator**, treat the size of a TIR
+gain as **a floor from every tool**, and **name the body beside any low-range number**. Where the two tools disagree
+on the direction of a t<70 change, there is no verdict. Δt<54 is a guard, not a ranking: no tool predicts it better
+than no change. Strategy switches remain a gap, and so does a controller switch — tested against a correlation floor
+registered before the run and failing it (`docs/credibility/replay-validation-report.md` §6.7).
+
+**The rule used to end "and read the size of a change from the generator". It was withdrawn on 2026-12-17**, together
+with the comparison it rested on: the three tools were ranked for size on the ratio of each one's predicted spread to
+the field's, which is the measure the table above says answers nothing. Against the current reference no tool has a
+measured TIR scaling, and on the low range the ordering has reversed. Worth knowing as a process failure as much as a
+measurement one: **the slope was named as the measure in this section the whole time**, and the results documents
+drifted onto a ratio of predicted change spread to reference change spread anyway. (Spelled out because at least
+three distinct quantities here have been called a "spread ratio" — see the scoreboard's note; only this one is
+withdrawn.) A method written once in the map does not survive by itself; it survives by the
+documents that quote it saying which measure they used.
+
+Evidence: `docs/credibility/` in full, `docs/handoffs/2026-10-26-frontier-low-side-t70.md`, ledger entries M11 and
+E56, and `docs/ice/LESSONS.md` 143–148.
 
 ## How a candidate earns a verdict
 
@@ -224,17 +283,23 @@ candidate tried, failed ones included, is the [candidate ledger](candidates/READ
    person-bootstrap CIs, the worst donors, and the split by **typical glucose** (tight, middle, high). Who gains often
    differs by control level. A multi-donor result is the only headline; a single-donor or single-window win is a
    hypothesis.
-5. **Cross-check across tools.** Rank ΔTIR and Δt<70 on replay and the generator, take the size of the change from
-   the generator, and give no verdict where they disagree on the direction of t<70. Use the additive
-   simulator for situations no donor recorded, such as reduced carb entry or a strategy switch, and for ablations,
-   reading its numbers as category means.
+5. **Cross-check across tools.** Rank ΔTIR and Δt<70 on replay and the generator, and give no verdict where they
+   disagree on the direction of t<70. **Treat the size of a TIR gain as a floor from every tool** — the measured
+   reference-on-prediction slope is +1.32 [+0.85, +1.76] for replay, an interval containing 1, beside an intercept
+   of about two points that no tool predicts, so the shortfall is not a scaling any tool can be preferred on.
+   Name the body beside any low-range number. Use the additive simulator for situations no donor recorded, such as
+   reduced carb entry or a strategy switch, and for ablations, reading its numbers as category means.
+   *(Until 2026-12-17 this step read "take the size of the change from the generator"; see Natural experiments
+   above for why that was withdrawn.)*
 6. **Robustness.** Run the full date range, the operating band, both directions of the dial, the alternative
    manual-bolus handling, and ±10% patient sensitivity. Check IOB at the moment of crossing 54 alongside the t<54 guard.
 
 Candidates that pass go to the upstream algorithm as opt-in experiments. Guard + runway is in the LoopAlgorithm
 experiments PR and landing in Loop's development branch. It is a volatility-aware lower forecast band, a post-low cut
-to retrospective correction, and a correction reserve sized to what Loop could still take back. While it lands, its
-constants are frozen, and new candidates stack on top of it.
+to retrospective correction, and a correction reserve sized to what Loop could still take back. Its constants are
+frozen while it lands. **A candidate is built on and scored against gr2**, its second version — the flag list is in
+[SIMULATORS.md](SIMULATORS.md) — and counts only if it gains over the insulin-needs dial applied to gr2, not over
+the stock algorithm.
 
 ## Known confounds to keep in mind
 

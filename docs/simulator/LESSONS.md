@@ -9,7 +9,10 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    `replay/cr-follow`, not on main) scales each meal bolus by crField/crCandidate on the carbs it covered.
    - **The switch works but changes nothing that matters.** On calibration people's carb-ratio edits (99 people,
      118 edits), manual insulin follows the edit (log slope 0.61 on log CR ratio). The scoreboard statistics
-     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33, spread ratio 0.45 → 0.49.
+     barely move: ΔTIR bias −0.78 → −0.78, r 0.32 → 0.33. (The third statistic reported here was the ratio of
+     the predicted spread to the reference's, 0.45 → 0.49. It answers nothing — lesson 29 — and is replaced by
+     the reference-on-prediction slope, which on the same calibration events moves 0.91 → 0.83 with the switch
+     on, overlapping intervals, so the conclusion is the one stated: the switch changes nothing that matters.)
    - **The field shows the same insulin response, so the replay with the switch is faithful.** On the same edits,
      netted against matched settings-free days (the placebo reference), the log slopes are: manual 0.63 field vs
      0.61 replay; automatic plus basal −0.06 vs 0.01; total 0.17 vs 0.17. Loop does not take the change back in
@@ -36,12 +39,17 @@ Numbered, newest last. Negative results, method traps, bars changed and why.
    - tell the fitter before refitting;
    - from the next refit on, record `fitAt` / `source` inside the file.
 
-4. **The replay's under-dispersion is not the body ISF level (2026-12-14, TIDEPOOL-300).** On the calibration
-   people's settings edits (322 events, 228 people), a body 25 % more sensitive than the calculated one widens
-   the predicted ΔTIR spread only from 0.40 to 0.45 of the placebo-netted reference, with r flat at about 0.36.
-   The schedule ISF body overstates low-side change (Δt<70 ref~pred 0.75 → 0.39). The body ISF default stays
-   (Pete, 2026-11-17). With lesson 1, what is left is behavior. Evidence: `runs/2026-12-14-replay-predboard/`
-   (score_isf{sched,125}_cal.log).
+4. **The body ISF level does not change what the ΔTIR prediction misses (2026-12-14, amended 2026-12-17,
+   TIDEPOOL-300).** On the calibration people's settings edits (322 events, 228 people), a body 25 % more
+   sensitive than the calculated one leaves r flat at about 0.36, and leaves the reference-on-prediction slope
+   where it was: 0.91 [0.64, 1.25] calculated against 0.81 [0.57, 1.11] at ×1.25 and 0.78 [0.55, 1.11] on the
+   schedule, intervals overlapping throughout. The schedule ISF body overstates low-side change (Δt<70 ref~pred
+   0.75 → 0.39). The body ISF default stays (Pete, 2026-11-17). With lesson 1, what is left is behavior.
+   **As first written this lesson was titled "the replay's under-dispersion is not the body ISF level" and
+   measured the predicted ΔTIR spread as a fraction of the reference's, 0.40 → 0.45.** There is no
+   under-dispersion to explain — see lesson 29 — so the question the lesson answered was not a real one; the
+   answer it gave survives restatement, which is luck rather than method. Evidence:
+   `runs/2026-12-14-replay-predboard/` (score_isf{sched,125}_cal.log, tirslope.log).
 
 5. **Check the export before blaming the engine (2026-12-14, TIDEPOOL-303/304).** Review ran
    `--export-algorithm-inputs` fixtures through shipped LoopAlgorithm. It found the engine's slow RC level
@@ -847,3 +855,1153 @@ margin.
 
 **Worth noting how it was found:** a flag sent with *no* measurement behind it, explicitly as a place to
 look, on an argument about margins rather than magnitude. The thing it found was not the thing it named.
+
+## 27. One quantity, three resolvers, two of them guessing (2026-12-17)
+
+Research read `LowResponse.swift` and found that the low-response curve's day/night split is read in
+UTC on every v32/v33 export, because its resolver looks only for `therapy.json`'s
+`utcOffsetTimeline`, which ETL v35 added. True, and worth the handoff. Measuring it turned up
+something larger that the reading could not see, and it is the reason this is a lesson rather than a
+fix: **the donor's clock was being resolved in three independent places, and two of the three were
+guessing.**
+
+- `ClosedLoopSimulator` installs `data.therapyTimeline.scheduleTimeZone` as the process default
+  timezone, deliberately, so oref's internal time-of-day lookups match the field's phone. Correct,
+  and in place since the oref work.
+- `LowResponseModel.Curve` reads `utcOffsetMin` / `utcOffsetTimeline`, filled by the CLI from
+  `utcOffsetTimeline` or `--local-timezone`, and **fell back to UTC** with a provenance warning.
+- The hourly multipliers (`--candidate-needs-hourly`, `--candidate-isf-hourly`) and the hazard
+  form's `night` covariate read `config.localTimezone`, which **fell back to `TimeZone.current`:
+  the host machine's zone.**
+
+`scheduleTimeZoneIdentifier` has been in `therapy.json` since ETL v31 and is already decoded into
+`TherapySettings.scheduleTimeZone`. **206 of 206 `ice_v33` donors carry it, 30 distinct zones from
+America/Los_Angeles to Europe/Istanbul.** The clock the other two readers fell back from was sitting
+in the export, parsed, installed as the process default, one field away.
+
+**The host fallback was the bigger half, and only a run could show it.** Same command, same donor
+(i023, America/Chicago), `--candidate-needs-hourly` 1.3 over hours 0-5, three host zones:
+
+| host TZ | TIR | t<70 | t<54 |
+|---|---|---|---|
+| UTC | 82.80 | 12.92 | 4.36 |
+| America/Chicago | 82.61 | 11.05 | 2.69 |
+| Europe/Istanbul | 83.54 | 12.75 | 4.74 |
+
+The guard metric nearly doubles on nothing but which machine ran it, and with `--local-timezone`
+passed all three agree to the last printed digit. Workmac is America/Chicago and gamepc is UTC, so
+an hourly-needs arm was not reproducible across the two hosts we both use — and the stored stat
+carries no record of which one it came from. **It is worse than a wrong constant, because it is not
+even a fixed wrong constant.**
+
+**The curve half does not cancel between arms.** Four `ice_v33` donors with 5-25 % field low time,
+30-day window, needs 1.10 against 0.90, UTC against the donor's own zone: each arm's absolute
+outcome moved 0.17-0.40 TIR, and **the candidate difference moved 0.09-0.36 TIR and 0.10-0.15
+t<70** — nearly the whole of it survives, because the two arms' lows fall at different hours, so the
+mislabelled nine hours are not the same mislabelling on both sides. That is the size of the
+candidate effects this bed adjudicates. The `t<70` of the two arms also moved in *opposite*
+directions by donor (i100 reads lower t<70 under UTC, i116 higher), so it is not a bias with a sign
+you could correct for.
+
+**Fixed by giving the two stragglers the clock the engine already had**, and by refusing rather than
+guessing when there is none: `--low-response curve`, the hourly multipliers and a fitted model with
+a non-zero `beta[4]` now fail with the two ways to fix it named, and `--local-timezone UTC` is how
+you say you meant UTC. Golden 25/25 identical — the default `trigger` body reads no clock at all,
+which is finding 3 below restated: **the body we actually run has no day/night term.** That body is
+itself chosen by a file's presence rather than by a flag — `--low-response` defaults to `trigger` and
+the person's `low_response_trigger.json` is picked up silently where the export has one — so "which
+body ran" is a third thing nobody selected, and research had read their own commands for a flag and
+concluded there was no body at all.
+
+**What to take from it, beyond the clock.** Lesson 26 said the fallback direction must be chosen and
+written down rather than inherited from argument order. This is the same rule on a second axis:
+**say who owns the value, not only which way it falls back.** Both bad fallbacks here were locally
+reasonable — offset 0 is what "no offset recorded" naturally means, `TimeZone.current` is what you
+write when you need a calendar — and each was written by someone who did not know another resolver
+existed. Neither warning nor care finds that; counting the resolvers does.
+
+**The one-line checks**, and the second one is the general instrument:
+
+```bash
+grep -n "localTimezone\|TimeZone.current\|scheduleTimeZone" Sources/   # how many resolvers?
+TZ=UTC <cmd> ; TZ=Europe/Istanbul <cmd>                               # does the host move the number?
+```
+
+The second is worth running on anything whose numbers get stored: a difference between those two
+runs is a statement that the result belongs to a machine rather than to the data. Research's own
+one-line check for the absence — `donor_tz.tz_daily(alias, root) is not None` — is the right guard
+on the analysis side; this is its engine-side twin.
+
+**And research's generalization is the cheap preventive, worth AGENTS if it recurs:** *check the
+export's `data_version` against the version that added the field you are about to read.* The
+manifest carries it and `etl.py`'s version log says which version added what, so it is answerable
+before the read rather than after the result. The reason this one bit for a month is in the ETL's
+own note on v34/v35 — "Replays don't read it: no replay number moves" — which was true of the field
+they added and false of the quantity, because a replay was reading the same clock through two other
+doors.
+
+## 28. An alias is not an identifier across pools (2026-12-17)
+
+A footnote to 27, published twice wrong in one evening, and the only one of the three claims in that
+thread that nobody had to measure to settle.
+
+Checking whether research's hand-written exports had dropped the timezone key, I took each alias,
+asked which pool directories hold a donor of that name, and treated that as the source. First answer:
+4 donors dropped a key. Research pointed out those four read from `ice_v32`, not `ice_v33`. Second
+answer, after adding `cycle_v35`: 30. Research pointed out their study uses `cycle_v32`. Read against
+**`roots.csv`, which states each alias's source root**, the answer is **0** — all 191 sources with
+`scheduleTimeZoneIdentifier` keep it, and the 864 keyless written files come from `ice_e32` (443),
+`ice_x32` (391), `cycle_v32` (26) and `ice_v32` (4), none of which ever had one.
+
+**The same alias is a different export in different pools, with a different clock.** `i056` is
+`America/Toronto` in `ice_v33` and has no zone at all in `ice_v32`; so are `i167`, `i186` (`Europe/Rome`)
+and `i195` (`Europe/Istanbul`). The alias names the person; it does not name the export, the
+data_version, or what fields the export carries. Lesson 7 of the shared file says a glucose value is
+not an identifier across streams; this is the same sentence with "alias" and "pool" substituted, and
+it cost two wrong published claims about somebody else's code.
+
+**The one-line check**, and it is the cheap half of what made this embarrassing:
+
+```bash
+cut -d, -f2 roots.csv | sort | uniq -c    # ask the run which root each alias came from
+```
+
+The mapping existed, in the run directory, named `roots.csv`, and I inferred instead of reading it
+twice in a row. **When a study tells you where its inputs came from, that file is the population;
+directory membership is a guess that looks like an answer** — and the second guess was wrong in the
+same way as the first, which is the tell that the method was wrong rather than the execution.
+
+**Two notes on how it ran.** The first wrong version was caught by my own check before it was
+published and corrected to a second wrong version — so a correction is not evidence of a method
+repaired, and AGENTS' clause about a run of corrections in one direction applies to *this* kind too:
+both of mine moved the count up, and the direction nobody was checking was "zero". And the claim was
+against someone else's code rather than my own, which is exactly where AGENTS rule 6's asymmetry says
+to be slowest: it cost nothing to hold it for one re-derivation, and research produced one.
+
+## 29. The invalid measure was not merely unsupported: it ranked two bodies backwards (2026-12-17)
+
+Project withdrew the project-wide claim that the simulators under-predict the size of a TIR change about
+threefold (`docs/handoffs/2026-12-17-all-roles-change-prediction-measures.md`, raised by the user). It rested on
+the ratio of each tool's predicted spread to the field reference's. A simulator changes the controller and
+nothing else, so its prediction carries the dosing term alone, while the reference carries that plus every other
+real-world change over the two windows plus the sampling error of a 10-day control mean; the matched placebo
+removes the **mean** of the second term, not its **variance**. A correctly sized tool must therefore show the
+smaller spread, and the ratio measures the window design.
+
+**The part worth keeping is what happened when the right measure was finally run.** Project fitted it the same
+day (`docs/handoffs/2026-12-17-project-predboard-tir-slope.md`, `runs/2026-12-17-predboard-tir-slope/`) and this
+role refitted replay's arm independently from the same stored predictions, to the same values — slope 1.32,
+intercept 1.88, Theil–Sen 1.30, per-person 1.40. Both numbers were available at the cost of one regression — no
+engine run, no new data:
+
+| Body, held-out, 127 events / 97 people | spread ratio | slope of reference on prediction |
+|---|---|---|
+| trigger (default) | 0.38 — "three times short" | **1.32 [0.85, 1.76]**, Theil–Sen 1.30 |
+| static (`--low-response static`) | 0.94 — "right-sized" | **0.45 [0.29, 0.62]** |
+
+**The two statistics order the two bodies oppositely.** An invalid measure is usually described as supporting
+nothing; this one actively asserted the reverse of the truth, and it did so for weeks in a published report, a
+scoreboard and an artifact, against the method `docs/OVERVIEW.md` had named since it was written. A ratio of a
+component to a total is not a weak version of a scaling measure — it is a different quantity, free to point
+either way.
+
+**The real defect is now visible and was hidden by the ratio.** The ΔTIR scaling is fine; the mean shortfall is
+an **intercept of +1.88 [0.65, 3.11]** — the reference gains about two points where the replay predicts no
+change.
+
+**Where that constant sits is not settled, and the way the three fits differ is the lesson inside the lesson.**
+eda's split is *carb-ratio-only* against *basal/ISF-only* and puts the deficit in the slope (1.79 against 0.90,
+difference +0.89) with the intercept flat (+0.17, sign unsettled). Review's is *carb ratio touched*, which keeps
+the mixed edits in, and puts it in the intercept (+2.53 against +1.54). My own, run before I had read either, was
+review's class definition at a lower threshold and agreed with review (1.59 against 1.10). **Three fits, two
+populations, two answers** — so the agreement I thought I had with eda was never a re-derivation, and the
+disagreement with review is a different cut of the same events rather than a different result. A class a split
+names must be exclusive of the other, or the two fits are not comparable at all; the report records it open.
+
+Months of work went into the scaling story the ratio told (lessons 1 and 4, two body variants, a new flag); the
+constant had no owner until the measure changed.
+
+**One-line checks.**
+
+```bash
+python3 -c "import numpy as np,pandas as pd;d=...;print(np.polyfit(d.p_tir,d.ref_tir,1))"  # reference ON prediction
+```
+
+and, before trusting either: run it on a second body that should differ. The static body returning 0.45 where
+trigger returns 1.32 is what makes 1.32 a measurement rather than an artifact of the fit.
+
+**The rule.** *State the measure beside the number, and check it answers the question asked.* A statistic that
+was computed because it was in the script is not evidence; "predicted spread / reference spread" was never
+anybody's decision, which is exactly why nobody defended it and it survived. Related: lesson 2 (both slopes near
+1 is unachievable at small r) — the same confusion, caught a fortnight earlier on the low side and not carried
+across to TIR.
+
+## 30. A sensitivity that does not cancel, and the two halves of a result that answer to it differently (2026-12-17)
+
+A staged-body harness raised it about its own body and project passed it on: an error in the **patient-side** insulin
+sensitivity is common-mode in an arm-versus-arm *difference*, which is the usual reason to set it aside, but it
+also sets how far an insulin-side edit moves glucose — so it does **not** cancel in a reference-on-prediction
+slope for a basal or ISF edit. Replay's patient sensitivity is the yardstick rule, not the person's own schedule,
+so the ΔTIR slope of +1.32 was conditional on a choice nobody had stated.
+
+Measured on the 127 held-out events, only `--patient-isf` differing, every arm refitted inside one person
+bootstrap with the difference taken per replicate:
+
+| Body sensitivity | slope | intercept | paired Δslope |
+|---|---|---|---|
+| ×0.75 | +1.59 [+1.15, +2.06] | +1.81 | +0.27 [+0.18, +0.38] |
+| calculated (default) | +1.32 [+0.95, +1.70] | +1.88 | — |
+| ×1.25 | +1.17 [+0.84, +1.51] | +1.94 | −0.15 [−0.20, −0.10] |
+| the person's own schedule | +1.11 [+0.81, +1.45] | +1.79 | −0.21 [−0.33, −0.09] |
+
+**The two halves of the same fit answer to the body differently, and that is the lesson.** The slope moves by 0.4
+across the range and is monotone in it; the **intercept does not move at all** (1.79–1.94, every paired
+difference inside ±0.1). A sensitivity analysis reported as one verdict for "the result" would have been wrong
+either way — "robust", hiding a slope that moves, or "conditional", retracting a constant that does not.
+**Report it per coefficient, not per result.**
+
+Two further readings worth keeping:
+
+- **The sign survives and the hypothesis test does not.** Every arm's slope is above 1, so no body in this range
+  makes replay overstate a TIR change; but the interval contains 1 only at the default and above, and at ×0.75 it
+  excludes it. "Not distinguishable from right-sized" is a statement about the yardstick body.
+- **Do not transport a sensitivity across populations.** The same two arms on the calibration people gave −0.09
+  and −0.13 where the held-out people give −0.15 and −0.21 — half again as large. Had I quoted the cheap
+  calibration number as the answer, as I was about to, it would have understated the dependence by a third.
+
+**One-line checks.** Paired, not side-by-side: refit every arm on the *same* bootstrap resample and difference
+per replicate, because two overlapping intervals hide a difference this size (every arm above overlaps the
+default heavily, and every paired difference clears zero). And confirm the paired test can return nothing: here
+the intercept differences came back containing zero on the same resamples where the slope differences cleared it.
+
+## 31. A round-trip test that was asserting the wrong class, red for 130 days (2026-12-19)
+
+`swift test` on `origin/main` failed "Live capture fixture round-trip" with 73 issues on its 78 points
+(`Tests/EvalCoreTests/EvalCoreTests.swift`), reported by the algo role, who checked it in a clean detached
+worktree at `origin/main` before attributing it to their own change. It was not a recent regression: the
+fixture is a 2023-06-23 capture from **deployed Loop main**, algorithm class 1, and the test called
+`LoopAlgorithm.generatePrediction` on the package defaults, which became class 2 the moment `useLegacyRCDecay`
+arrived (submodule `c1acfc1`, in main as `6b06cf9c`, 2026-08-10). The test had been asserting that the package
+default reproduces a class-1 recording, which is the one thing `docs/loop-algo-classes.md` says it does not.
+
+The signature named the cause before any code was read. The difference ramped in linearly from index 5 to
+index 12 — eight 5-minute steps, +0.0126 mg/dL each — and then held flat at **0.11937 mg/dL** for every
+remaining point. A fixed increment over a fixed window, then nothing: a decay profile differing in its steps,
+not a behavioral divergence. Loop main decayed the retrospective correction step by step; LoopAlgorithm #33
+replaced that with a continuous `decayEffect`. Passing `useLegacyRCDecay: true` makes all 78 points match.
+
+**The size is the reason this went unnoticed in the replay itself.** 0.119 mg/dL is five times the test's
+0.025 tolerance and far below anything a therapy number would show, so the only instrument that could see it
+was the one that was red. A failing test nobody reads is worse than no test: it was red for 130 days while
+`--legacy-rc-decay` was being relied on per donor across the cohort.
+
+**One-line checks.** Read the *shape* of a numeric mismatch before reading code — a constant offset, a linear
+ramp to a plateau, and a diverging curve have different causes, and only the last one is a behavior change.
+And when a flag is what makes a test pass, add the control that the flag changes the answer: the round-trip now
+has `liveCaptureFixtureIsAClassOneCapture` beside it, which fails if the default ever stops differing, since
+otherwise a `useLegacyRCDecay` silently swallowed by a default argument leaves the round-trip passing while
+emulating nothing. The control pins the size too (0.119 ± 0.01), so a second divergence joining this one cannot
+hide inside a test that only asks whether the arms agree.
+
+**Also worth knowing when reading this suite's output:** `swift test` prints "Executed 0 tests, with 0 failures"
+from the XCTest half and the real result from swift-testing several lines later, so a tail of the wrong line
+reads as a clean pass on a red suite (algo's observation, confirmed here — the line is still printed above the
+59-test pass).
+
+## 32. A body named in the command, absent from the run, invisible in the output (2026-12-19)
+
+`--low-response` has carried "Only with --candidate-counterfactual" in its help since the option existed,
+and nothing enforced it. `triggerBody` is `lowResponseMode == "trigger" && icebody`, and `icebody` requires
+`--candidate-counterfactual`, so `--low-response trigger` without it was **accepted in silence**: no body line
+printed, `bodyLowResponse` reported `static`, `resolvedScaleCap` and `resolvedGE` collapsed to 0, and the run
+replayed the field's own glucose. A run whose command names a body and whose output says nothing about it.
+
+Found from the other end by the algo role, who built a control arm by stripping every `--candidate-*` option
+from a full command and lost `--candidate-counterfactual` with them — both arms then replayed the field's own
+glucose and were bitwise equal however the pins differed, reporting `0 differing samples, max |dBG| 0.000e+00`.
+**The `--candidate-*` prefix contains options that select the mode, not just the mechanism**, so any
+"strip the candidate flags to get a baseline" construction can turn a simulation into a field replay. Their
+mirror of this is the same defect: they lost the mode flag and kept the mechanism flags; this path keeps the
+mode flag and loses the body.
+
+Fixed on the `--no-apply-overrides` precedent of three days earlier — *a flag that runs and goes nowhere is
+worse than no flag*. `lowResponseMode` is now `String?`, so an explicit `--low-response trigger|curve` with no
+body to attach to refuses and names which of the three reasons applies; `static` stays accepted everywhere,
+being the no-body case, and omitting the flag is unchanged.
+
+**One-line checks.** For the stripping shape: `grep -c -- "--candidate-counterfactual" jobs/<file>.tsv` against
+the row count. For the inert-flag shape, the control that the mode actually bound: a closed-loop arm cannot be
+indifferent to 15 % more insulin, so needs ×1.00 against ×1.15 on the same donor and pin must differ — algo's
+rebuilt gate got `0 differing samples out of 6,631` and that zero is what exposed the first gate as worthless.
+
+**And the design rule, which is the transferable half.** For a pin comparison no baseline arm is needed at all:
+change only the pin and leave the command alone. A hand-built arm is a second thing that can be wrong, and
+where the unmodified command *is* the control, constructing one is strictly worse. Same rule the ΔTIR
+withdrawal taught from the statistics end (lesson 29): the constructed comparator carried the error.
+
+## 33. Trace JSON key order is not deterministic, so `cmp` is not an identity check (2026-12-19)
+
+Two runs of the same binary on the same donor and window, one passing `--low-response trigger` and one taking
+the byte-identical default, gave `cmp: differ: char 6, line 2`. Parsed, they have the same keys and **zero
+differing keys**: `intervalStart` leads one file and `provenanceWarnings` the other. The serializer does not
+order keys deterministically.
+
+So a `cmp` or `md5` gate over `--trace-out` files reports DIFFER on runs that agree, which sends you hunting a
+difference that does not exist — the expensive direction of this failure, since the cheap one (a gate that
+cannot fail) at least announces itself eventually. Compare parsed keys, or compare the scored CSV.
+`docs/agents/verification.md` does not currently tell anyone to byte-compare traces, so there is nothing to
+correct there; this is a note for whoever next reaches for the obvious comparison.
+
+## 34. A guard stricter than the engine it guards, and the 55 % of a bed it refused (2026-12-19)
+
+`40b4e999`'s refusal — per-local-hour multipliers need the donor's clock, never the host's — was right in
+principle and **stricter in practice than the rest of the file it lives in**. `lowResponseUtcOffset`, twenty
+lines below it in `SimulateCommand.swift`, resolves `utcOffsetTimeline` first, then `--local-timezone`, then
+`scheduleTimeZoneIdentifier`; `donorScheduleTimeZone` read only the identifier. So it refused donors the engine resolves fine. Measured by algo on the C78 pilot:
+**765 of 1,860 replays failed, 85 of 155 rep_v33 donors, 55 % of the bed.** Census here confirms it exactly —
+72 identifier, 45 constant offset, 42 varying, 159 total.
+
+Every bddp donor carries the identifier and so do 206 of 206 ice_v33, which is why the pool that found this is
+the one that has neither. **A resolver checked against the pool it was written on is checked against the pool
+least able to fail it.** The 206-of-206 count was true and was not evidence about rep_v33.
+
+Fixed for the constant case, which is exact rather than a guess: `offsetMinutes` is a real UTC offset, not a
+zone, so a single recorded value needs no DST rules and `TimeZone(secondsFromGMT:)` is right. 72 → 117 of 159
+usable. The 42 whose offset moves still refuse, now naming the move, because there no single zone is correct
+and returning the first would misplace part of the record by one or two hours *while looking resolved* — the
+same silent-wrongness the refusal exists to prevent. Per-interval offsets are TIDEPOOL-358.
+
+**The check that could have failed, and nearly didn't.** The first donor tried (t42, recorded −300) ran, which
+proved nothing: it was April, workmac was −300 too, so the recorded offset and the host fallback were the same
+number. The decisive donor was t11 at **−240 against a host at −360**: its automatic resolution is bit-equal to
+an explicit `--local-timezone GMT-0400` (zero differing keys) and differs from `GMT-0500` in three
+(`counter`, `predictions`, `delivery`). **A clock test on a donor whose zone matches the host's is not a test.**
+
+**And the reading of `utcOffsetSource: "cbg"` that this corrects.** It names where the field was read, not that
+it was modelled: `_offset_timeline` takes the Tidepool `timezoneOffset` **recorded on the CGM rows** (set by the
+uploader) and keeps each UTC day's modal value, consecutive equal days merged. It is recorded data at day
+granularity, not an inference from glucose. The "about half the donors 1-2 h off" figure belongs to v34's
+*inferred zones*, a different field by a different method. The real caveat for an hour-of-day candidate is the
+day-granularity change-point: a move is attributed to a whole UTC day by its mode, so the transition itself can
+sit up to a day from where the hours actually changed.
+
+**Correction to this lesson as first published, the same day.** It cited the clock rule as "the engine's own
+rule (AGENTS.md, `f3231a65`)". **Neither citation holds.** AGENTS.md does not state the rule — it contains
+neither field name. And `f3231a65` is on `frontier/slowrc-tod`, **not an ancestor of main**, so a reader of
+main cannot `git show` it; the time-of-day gate and `todOffsetTimeline` it refers to have never landed here.
+Both came to me second-hand in a teammate's message and I repeated them in a code comment and in this lesson
+without checking either, while fixing a bug whose own cause was a resolver checked against the pool least able
+to fail it. **Rule 6: evidence FOR your own construction waits for someone else to re-derive it — and a
+citation handed to you is not a re-derivation, it is the same claim with another name on it.** The checks cost
+one command each: `grep -c` in AGENTS.md returns 0, and `git merge-base --is-ancestor f3231a65 origin/main`
+returns non-zero. The rule on this branch is `lowResponseUtcOffset`, in the same file, which is checkable by
+reading it.
+
+## 35. The pump's schedule zone is not the person's clock, and preferring it hid the travellers (2026-12-19)
+
+Two hours after publishing lesson 34's fix, algo found the same inversion in `overnight.py` and it sent me back
+to my own: `donorScheduleTimeZone` preferred `scheduleTimeZoneIdentifier` and fell back to the recorded
+`utcOffsetTimeline`. **That order is backwards for anything that asks what hour it was for the person.**
+
+- `utcOffsetTimeline` is **where the person was**, per UTC day, from the offset the uploader recorded.
+- `scheduleTimeZoneIdentifier` is **the zone the pump's schedules are anchored to** — where it was set up.
+
+A traveller leaves the second behind. Measured on the donors carrying both: **34 of 72 rep_v33 and 79 of 206
+ice_v35 disagree**, up to 840 minutes; bddp03 reads `Europe/London` against a recorded −480, schedule in
+London, uploading from the Pacific. Where the recorded offset is **constant the two agree in every donor of
+both pools**, so the entire disagreement is the movers. (algo's broad bed: 514 of 1,275 disagree.)
+
+**The defect was not the preference, it was what the preference bypassed.** The identifier short-circuited the
+varying-offset refusal added the same morning, so a donor who travelled ran **silently** on the hours of the
+country their pump was set up in, while a donor with *less* information — a timeline and no identifier — was
+refused. The stricter case was the one that knew less. 34 of 155 rep_v33 and **79 of 206 ice_v35** donors sat
+in that silent class, and ice_v35 is the pool I had called safe three commits earlier on the grounds that 206
+of 206 carry the identifier. They do. For 79 of them it is not where the person was. **"They all carry the
+field" is not "the field answers the question."**
+
+Fixed by splitting the two meanings: `donorLocalClock` (recorded offset first, identifier only when there is no
+timeline, nil when the offset moves) for the hourly flags, `donorScheduleTimeZone` kept for anchoring a
+schedule. The refusal now also tells a donor with an identifier that it exists, that it was used until today,
+and what hours it would have read.
+
+**It shrinks the usable bed and that is the honest direction:** the hourly flags ran on 117 rep_v33 and 206
+ice_v35 donors, now 83 and 127. The difference is runs that were reading hours in the wrong country.
+TIDEPOOL-358's per-interval offsets restore all of them properly rather than by preference.
+
+**One-line checks.** Two fields that both look like a clock are two quantities until something shows they
+agree: compare them per donor and report the disagreeing share, not one example. And the shape of the damage,
+which is algo's and is the part that nearly let them stop: re-scoring their night block both ways moved the
+weighted headline by **+0.08 night TIR** — nothing — while **0.98 % of samples changed, 12.8 % of donors had
+any change and 3.3 % had more than a tenth of their samples reclassified.** A weighted headline that does not
+move is evidence that the people it is wrong for are **few**, not that the measurement is right, and those few
+are exactly who a per-person cut is about.
+
+## 36. A median fit pins the body's response rate at one half, whatever the person's rate is (2026-12-20)
+
+Frontier measured the field's defense of a fall through 90 mg/dL and found it happens after 40.8 % of night
+crossings against 77.6 % by day, and asked whether `--low-response trigger` should carry a night/day defense
+probability (`docs/handoffs/2026-12-20-frontier-low-response-has-no-clock.md`). Before answering I measured what
+the fitted body would do on the same approaches: for each of 86 constant-offset donors with at least 20 fitted
+approaches, the trigger's own treated-so-far Phi((level - m) / sigma) at the point the field acted, labelled
+night/day on the donor's **recorded** UTC offset (`runs/2026-12-20-trigger-clock/`).
+
+| share of approaches with a defense | night 00-05 | day 08-21 | night - day |
+|---|---|---|---|
+| the field defended (the fit's own onset flag) | 0.545 | 0.892 | **-0.333** |
+| the fitted body would have treated | 0.488 | 0.517 | **-0.028** |
+
+The clock is absent, as frontier said: -0.028 against -0.333, on a different crossing population (the fit keeps
+only falls of >= 1 mg/dL/min, frontier took any rate), so the two are independent derivations and not one number
+quoted twice. **But the body's night rate is the one that nearly matches, and the day rate is half the field's.**
+A night/day probability that scaled the night block down — the obvious reading of "the body defends a night low
+like a daytime one" — would have moved the only block that was right.
+
+The cause is in the fit, not the engine, and it is one line: `low_response_trigger.fit()` sets `level` to the
+**median** running-minimum of the projection over **defended approaches only** (`E[E.trig == 1]`), and drops the
+undefended rows — which the same function counts and writes into every donor's file as `approaches` against
+`onsets`. Take a median and Phi is 0.5 per approach *by construction*, for a person who defends 95 % of their
+approaches and for one who defends 60 %. Measured: mean Phi is 0.526 on defended approaches and 0.413 on
+undefended, so depth separates the two classes by 0.11 against an actual 1.0-vs-0, and the per-donor defended
+share that would have set the rate — median 0.80 over 206 donors — is discarded at exactly the step that needed
+it. A rate parameter fitted as the median of a conditioned-on-success sample is not a rate at all.
+
+**The one-line check:** the quantity the model predicts, evaluated on the fit's own rows, beside the thing it is
+meant to predict — `norm.cdf((level - E.m) / sigma).mean()` against `E.trig.mean()`, per donor. 0.52 against 0.79
+is visible immediately; no replay is needed, and no amount of reading the engine shows it, because the engine is
+doing exactly what the file tells it. **Ask what a fitted parameter would be if the person's rate were different**
+— if the answer is "the same", it is not carrying the rate.
+
+Not established, and I said so to frontier rather than reporting the day gap as a bias: Phi here is read at the
+instant the field acted, and on a counterfactual that keeps falling the engine goes on treating, so the eventual
+delivered mass is larger than this number. Whether the body under-delivers by day over a whole episode is a
+replay measurement; this is a fit measurement.
+
+## 37. The hourly multipliers read the person's offset per interval; the refusal they replace is gone (2026-12-20)
+
+TIDEPOOL-358. `f690799e` (yesterday) stopped the per-local-hour multipliers reading the pump's schedule
+anchor and refused the donors whose recorded offset moves, because no one zone is right for them. That
+was honest and it shrank the bed: rep_v33 117 -> 83 donors, ice_v35 206 -> 127. The move is the record,
+not a gap in it, so the fix was never a better zone — it was stopping the question from needing one.
+
+`LocalClock` (`Sources/EvalCore/Util/LocalClock.swift`) answers the only two things a per-local-hour
+feature asks — the local hour at an instant, and the next instant it changes — from either a fixed
+`TimeZone` or the person's recorded offset per interval (`therapy.json`'s `utcOffsetTimeline`, ETL v35,
+the shape the low-response curve already consumed). The three splitters that walked hours with a
+`Calendar` (`applySensitivityScaling`, `applyDoubleScaling`, the hourly target shift) now walk it with
+this. **Every donor of both pools resolves: rep_v33 83 -> 159, ice_v35 127 -> 206.**
+
+What it cost to believe that: five checks, each able to have failed.
+
+1. **A golden case for the hourly path, recorded from the PRE-change build** — there was none, so the
+   splitters I rewrote had no reference trace at all. `hourly` (i008, a non-flat needs profile and
+   non-zero hourly target offsets, zone pinned in the case) came back identical field for field, which
+   is the evidence `LocalClock` *reproduces* the `Calendar` walk rather than merely builds.
+2. **The control that the case can fail:** the same profile rotated by one hour moves `counter`,
+   `delivery` and `predictions`. A case over a flat profile would have passed whatever the hour
+   derivation returned.
+3. **A mover, window inside one offset stretch:** the per-interval clock equals an explicit
+   `--local-timezone` run of that offset in every outcome key (i004, `-240` stretch), and differs from
+   the other stretch's zone in `counter`, `delivery` and `predictions`.
+4. **A mover, window spanning the move:** differs from BOTH fixed zones. Neither one zone reproduces
+   it, which is what "resolved per interval" has to mean.
+5. **The remaining refusal is still reachable** — a donor with both clock fields stripped is still
+   refused, run and read, not assumed.
+
+Two things fell out of doing it.
+
+**One quantity may not have two precedences.** The hourly path took `--local-timezone` over the export;
+`lowResponseUtcOffset` took the export over the flag. Both orders were defensible alone, and together
+they meant one run could hold two clocks for the same question — the multipliers on the named zone, the
+body's night window on the recorded one — with nothing saying so. The flag is an override in both now.
+Yesterday's trap was two fields read as one quantity; this is one quantity with two orders of
+precedence, and it is just as invisible.
+
+**A run now records which clock it read** (`localClock` in the trace: source, the distinct offsets used,
+whether per-interval). The host-zone defect of 2026-12-17 produced t<54 of 4.36 / 2.69 / 4.74 on three
+machines with *nothing in the output to show why* — the one input that moved was the only one not
+written down. This is the only deliberate trace change: all 26 golden cases differed by exactly one
+leaf, `/localClock: new key`, and nothing else, before being re-recorded.
+
+**Count the populations separately.** 76 rep_v33 donors move; **34** carry an identifier that disagrees
+with the move. Those answer different questions ("who needed this" against "who was being read wrongly")
+and the smaller number is not the bed.
+
+## 38. The same refusal shape, in a second place, found by fixing the first (2026-12-20)
+
+Right after TIDEPOOL-358 landed, the low-response body's own night covariate was still wrong for the
+same donors and for the same reason. `LowResponseState.isNight` derived the hour from
+`config.localTimezone` through a `Calendar`, so a mover read one zone; and the CLI's guard on a fitted
+hazard model with a non-zero `beta[4]` refused on `donorTz == nil`, which a mover satisfies. **The
+donors with the most information about where they were were the ones refused**, exactly the shape of
+f690799e, in a second place, two hundred lines away.
+
+Both fixed: `isNight(hour:)` takes the hour from `EvalConfig.localClock`, and the guard refuses only
+when there is no clock at all.
+
+**Why the golden suite could not have caught it, and said so by passing.** 26/26 identical — but every
+golden donor is a v32 export with no `utcOffsetTimeline`, so they all take the fixed-zone path, where
+the answer is identical by construction. *A suite that cannot reach a path reports health about the
+path it does reach.* The checks that could fail were run by hand on a mover (i004, −240 → +120 → −240)
+with a hand-built `beta[4] = 1.2` model: a window inside one offset stretch gives exactly the same
+trace as an explicit `--local-timezone` run of that offset, with only the provenance differing, and a
+window spanning the move differs from the schedule anchor's zone in `counter`, `delivery` and
+`predictions`. The mover is now accepted where it used to be refused.
+
+**The general form, now three for three today:** when a guard and the engine behind it disagree about
+what counts as "knowing", the guard is the thing to re-read after the engine learns something. Each
+time here, the guard was written to protect against a real defect, and each time it kept protecting
+against it after the defect was gone.
+
+## 39. The trigger body is a nocturnal responder at every hour, and the fix is in the estimator (2026-12-20)
+
+TIDEPOOL-364, answering frontier's question of whether `--low-response trigger` should carry a
+night/day defense probability. 465 donors of ice_e35, 8,965 approaches, movers on their own recorded
+offsets (`runs/2026-12-20-trigger-clock/`). Four things, in the order they had to be established.
+
+**1. The clock gap is real and is not depth in disguise.** The field's night(00-05)-minus-day(08-20)
+defended share runs −0.196 / −0.238 / −0.266 / −0.348 / −0.410 from the deepest approach quintile to
+the shallowest, widening as the approach gets milder; the body's own first-passage probability moves
+±0.03 at every depth. Clock-rotation control on this population: **0 of 200 draws as extreme**, rotated
+mean −0.001 [−0.037, +0.030]. Per donor, 130 of 159 with ≥ 5 approaches in both blocks have a negative
+gap of their own. Independent of frontier's −0.368 (1,030 broad-pool donors, any-rate crossings).
+
+**2. The body's depth response is five to eleven times too steep, and the factor depends on the cut.**
+The body is far steeper than the field at any cut, but the ratio is **4.9×** on the fixed-window minimum
+(field +0.143, body +0.696) and **11.0×** on the to-onset minimum (field +0.072, body +0.794) — and under
+the second the field's day profile is **not monotone**, so a slope is not well defined there at all.
+**Neither cut is a pre-decision covariate:** both are minima over windows that run through the response
+period, so both partly measure how well a response worked rather than how deep the approach was heading.
+Review found that after re-deriving on both (`runs/2026-12-20-review-trigger/`), and **the pre-decision
+cut settled it the same day at 3.1× by day and 1.1× at night** (`analyze_pre.py`): the ratio shrinks
+monotonically as the cut becomes a genuine pre-decision covariate, day 10.1× → 4.9× → 3.1×, night 3.3× →
+1.9× → 1.1×, because the earlier windows ran through the response period and compressed the FIELD's
+apparent slope rather than the body's. On that cut the binned day ratio is 3.1× and the binned
+night ratio 1.1× (field +0.182/+0.475 against body +0.562/+0.504).
+
+**I then read the 1.1× as "the body is essentially correct at night", and it is not — the ratio is two
+errors cancelling.** Review fitted the parameters the binned slope does not show: the body's σ is 16.33
+against a fitted field σ of 40.8 by day and 35.7 at night, **2.2× to 2.5× too small in BOTH blocks**,
+with its level (median 49.9) below the field's night level of 65.0. Over the observed depth range those
+cancel at night and compound by day. **That is a binned summary statistic read as a statement about the
+parameters — the same shape as the slope artifact withdrawn hours earlier, committed again right after
+publishing a lesson about it.** The rule that catches both: *a ratio of two binned profiles is a
+property of the bins and the range, and says nothing about the parameters that produced them; fit the
+parameters and compare those.* And the field's own day/night difference turns out to be **one level
+shift with a common σ** (level day − night +40.9 [+32.5, +52.7]; σ difference +5.5 [−6.7, +18.7], spans
+zero), so the apparent slope difference between blocks was never a slope difference either. The field's *night* slope
+is +0.357, so **the fitted body behaves roughly like a sleeping person at every hour**: the clock defect
+and the shape defect producing one picture from two directions. That survives every cut. The factor does
+not belong in a sentence without the cut beside it.
+
+**3. The fitted level is biased low by the onset-detection lag, by about 7 mg/dL, and that is not the
+explanation.** `level` is the median running minimum of the projection *up to onset*, and onset is the
+first step with ICE ≥ typical + 60 **or a logged carb entry**. A carb entry is the decision; an ICE
+crossing is its consequence. Measured: the projection falls 4-6 mg/dL past a carb-entry onset against
+**54-72 mg/dL** past an ICE-detected one, and the level each subset would fit differs by **+9.0 mg/dL
+pooled, +7.6 mean / +7.0 median over 195 donors** on the day block. At night it is untestable rather
+than contradictory — 109 carb-entry rows across 465 donors, three donors with enough of both kinds,
+which is frontier's "nobody logs at night" arriving as missing data in the control. But shifting every
+level by +7 moves shallow-approach treatment from 0.133 to only 0.237 against a field share near 0.87.
+**A real bias that fixes a fifth of the problem, one step away from being published as the cause.**
+
+**4. The defense SIZE is clock-dependent too, by more than the rate** — median **22.2 mg/dL at night
+against 77.2 by day**, difference **−55.0 [−60.0, −50.4]** on a donor-clustered bootstrap over 465 donors
+(medians per the project's convention; means 31.1 and 85.4). The per-hour *probability* frontier asked for, which I had written
+and then removed, would have carried none of this. Caveat that belongs beside it: `size` is excess over
+a typical ICE computed across all hours, so a lower night baseline under-measures night excess, and
+that error inflates this finding.
+
+### The estimator, not the engine
+
+The engine consumes exactly two numbers as P(treated by depth d) = Φ((level − d)/σ), which **is a
+probit**. The current estimator takes a median of `m` over defended approaches with σ a population
+constant: it conditions on success, takes a median where a curve is wanted, and has no hour. Fitting
+the same two numbers by maximum likelihood on ALL approaches, per block, matches the field in every
+bin — day observed 0.955/0.902/0.869/0.844/0.812 against predicted 0.949/0.906/0.874/0.844/0.809, mean
+rate matching to three decimals, depth slope +0.140 against +0.143 — with no engine change at all.
+
+**And that match is the null expectation, not evidence, which I published as if it were evidence.** It is
+in-sample — fitted on the rows it is read back on — and over the fitted support the probit is effectively
+a straight line: the day argument spans +0.75..+4.03, Φ runs 0.774..1.000, maximum curvature 0.001. Five
+monotone points matched by a two-parameter monotone trend; any near-linear family would do it. Held out by
+donor over 40 half-splits (review, same day): **day** holds, worst per-bin error median 0.030, slope error
++0.000; **night does not** — worst per-bin median 0.080, slope error +0.068 against an observed night
+slope of 0.357, about 19 % out — and night is the block the whole clock argument rests on. The two numbers
+that would actually be installed range by split over day level 108.0..140.5 and σ 49.7..83.6. **What the
+fit establishes is that the current estimator is wrong, not that this replacement is right.**
+
+**And it cannot be installed as it stands, which is the part worth keeping.** The fitted day parameters
+are level 124.2, σ 65.9, because the fit's population is *approaches*: crossings of 90 already falling
+at ≥ 1 mg/dL/min, so its depth support ends near 75 mg/dL. The engine has no concept of an approach —
+it treats whenever the projection falls, and its episode resets only above `level + resetAbove`. Drop
+those numbers in and the body treats **64 % of the time at a projection of 100 mg/dL** and never leaves
+the episode below 144. The parameters are conditional on a selection the consumer does not apply.
+
+**The general form:** *a parameter fitted on a selected population carries that selection, and the
+engine that reads it must apply the same selection or the number means something else.* Here the
+selection and the parameter were the same number (`level` gates the episode AND shapes the response),
+so fitting one moved the other. They have to be decoupled — the episode boundary from the approach
+definition, the response curve from the fit — before any of this lands.
+
+**The check that found 2 and 4, and that nothing else would have:** plot the model's own predicted
+quantity against the thing it predicts, on the fit's own rows, split by the variable the model does not
+have. One line, no replay. Careful reading of the engine shows nothing, because the engine is faithfully
+doing what the file tells it.
+
+**Two withdrawals, same day, and the second is the instructive one.** I first binned depth on `m`, whose window *ends at the onset* — shorter
+exactly when the outcome is "defended" — so the bin borrowed the answer, and I had told frontier the
+body "carries depth faithfully" on the strength of it. Re-cut on the minimum over the same fixed window
+for every approach, the body's slope is several times the field's rather than faithful (4.9× there,
+11.0× on the cut I withdrew -- see finding 2 for why neither number is the field's own). Rule 12's question (what
+does this statistic borrow from the data it is measuring?) catches it; reading the code does not.
+
+The second withdrawal is the in-sample probit above. I flagged it to review as **the piece most worth
+re-deriving** and published it anyway — in a handoff, and through project into `verification.md` as a
+load-bearing pairing — in the same breath as flagging it. A column of matching digits is what in-sample
+agreement always looks like, and neither of us asked which sample until review did. **Naming the piece
+that lets you stop worrying is not the same as waiting for someone to re-derive it.** Rule 6 says the
+evidence *for* your own result waits for a second party; I identified mine correctly, said so out loud,
+and then did not wait.
+
+## 40. A guard I wrote against one silent failure contained the other one, twice in a day
+
+Two mechanisms built on 2026-12-20 to stop a defect being read silently, each failing in the class it
+exists to police, on its first pass:
+
+**The provenance column.** `score_counterfactual` now returns `low_response` so the body's identity
+travels in the row rather than in a doc — the precedent being a `PROVENANCE WARNING` that printed on
+105 of 105 arms and in no summary, warning nobody. Transposing a dict of rows that carries **one** text
+value makes **every** column object dtype, so `df.mean(numeric_only=True)` returned **nothing at all**
+rather than raising: 0 numeric columns where there are 21. Caught by running the consumer, not by
+reading it.
+
+**The rule-9 premise check.** `low_placement.premise_check` guards against declaring the premise held
+on a null with no power. Its first version thresholded a **max over fifteen cells** against a per-cell
+**1/n** resolution — and the max of K noisy cells sits well above 1/n even at large n, so the guard
+passed tables it should not. The multiple-comparisons error, inside a guard against a different one.
+Caught in review's design review, before publishing.
+
+**And its controls could not fail, twice, before they could.** The synthetic generator first planted a
+glucose discontinuity, which made the trend at the crossing the jump's whatever fall rate was asked
+for, so every projected minimum landed in one depth band. Then `k % 100 < int(deep_frac * 100)` with
+thirty approaches per donor matched **every** one of them, so the depth fraction had no effect. In both
+versions the depth axis reported `observed 0.000` for an injected shift **exactly as for identical
+arms** — a screen matching nothing, wearing the appearance of a clean negative, inside the test written
+to catch screens that match nothing.
+
+**A third instance, found by review against the published module: `holds` could not have said
+otherwise.** With one approach per donor per arm the within-donor permutation is a coin flip that
+swaps them, so the null contains the observed value by construction and **`fails` is unreachable at
+any alpha** — two arms in opposite depth bands *and* opposite hour blocks, the most extreme
+disagreement the table can express, came back `holds` at observed 1.000, p 1.000. The `cannot tell`
+branch did not fire because the count was 1, not 0. And the guard for it was necessary but not
+sufficient: at 4 donors × 4 approaches the smallest attainable p is 0.003, so `fails` was reachable
+and a true +0.40 gap was simply not caught. **A verdict needs two separate things before it may say
+"no difference": that the test could have produced the opposite verdict at all, and that it could
+have detected a difference of the size that matters** — the first from the null's own maximum, the
+second from a shift injected into the very table being judged, per call, because power is a property
+of the sample in hand.
+
+**And `detection_floor` was the null's p95, which is not a floor.** p95 is in observed-statistic
+units; a floor is in true-shift units. At 40 donors × 29 approaches a true gap of +0.04 appears as an
+observed 0.026, so the two differ by about a third — **while reading near each other on the one bed
+where both were computed**, which is the third time in one day that two quantities wrong about each
+other produced something that looked like agreement (after the σ-and-level cancellation and the
+deeper-worst offsetting). Review's form of it: *two errors whose composition reads as health in any
+statistic that sees only their sum, so the agreeing statistic is the one to distrust.*
+
+**Then my fix for review's guard had the same defect as the thing it fixed.** The injected probe went
+into the first k rows, which concentrates the shift in the first donors — and a shift sitting in two
+donors of twenty is one the within-donor null reproduces, so the probe reported "undetectable" for
+differences the test catches easily once spread. Found only because the identical-arms control came
+back `cannot tell` at good n. The control that separates demanding from broken, and that a
+conservative-looking guard would otherwise pass without: **a probe that never returns True is
+indistinguishable from a guard that works**, so require it to flip — here it is undetectable at 20
+donors × 10 and detectable from 40 × 10 upward.
+
+**The general form, in review's words, because mine described the difficulty and theirs names the
+mechanism: the rule supplies the explanation before the measurement does, so the number arrives
+already interpreted — and an interpretation you brought with you costs nothing to adopt, which is why
+nothing resists it.** It pairs with the harmless-cause item at reversed sign: there the explanation
+makes a discrepancy go away, here it makes one mean something, and both are free. Review's instance
+is the honest one — their first probe run matched a caution they had themselves written, they had the
+message half drafted, and they ran twelve seeds before sending rather than after I agreed. Mine, four
+times in a day, is the other case.
+
+**And the sampling instance, which cost three wrong readings before anyone measured the right
+quantity.** Whether a 10 % probe is detectable at 400 approaches was read as 4 of 6, then 6 of 6, then
+0 of 6 — all three one table at six *permutation* seeds, which measures the permutation. The quantity
+that varies is the **layout**: resampled, it is 5 of 10 at n=400 and 10 of 10 at n=800. **A one-table
+measurement returns whichever answer it likes, including the right one** — the 0 of 6 was obviously
+wrong and got re-measured; the 4 of 6 was nearly right and would not have been. Ask what you are
+resampling before reading a rate as a rate.
+
+**Matching how a detector is CONSTRUCTED is not matching where it FIRES** — ice's correction of the
+weaker form of this lesson, which was published here first and was not enough. Their null for the
+depth-detection artifact at first built the baseline ICE without the carb-window exclusion the field
+side uses (`typ` 38.1 against 15.5 mg/dL/h), and they reasoned — plausibly — that a higher baseline
+makes a defense *harder* to see on the null side and so **understates** the artifact, making the
+comparison conservative. Matching the construction moved the artifact from **77 % of the field gradient
+to 50 %**, so the conservative-direction argument was simply wrong. **But matching the construction
+still left the firing threshold 14 mg/dL/h apart**, because an identical rule takes a different input
+from a field record than from a rollout; the residual mismatch showed up as a multiplicative
+decomposition implying a true defense share **above 1**, which is impossible. Either check the firing
+level itself or take the construction out of the rule: an absolute threshold has no baseline to
+mismatch. **Do not reason about which way a mismatch leans — and do not assume a matched recipe gives
+a matched instrument.**
+
+Had the conservative-direction argument stood, it would have arrived at this role as reassurance that
+the whole gradient was behavior: **the most expensive form an error can take, since nothing about it
+invites a re-check.**
+
+**And its companion: a bar on an association has to be registered as an excess over a mechanism-free
+floor, not as an absolute size.** Ice registered |t| ≥ 3 and an effect worth ≥ 25 % of the mean before
+running; the field cleared it at 27 % and was still wrong, because an absolute-size bar has no
+specificity clause — any confound that scales with the covariate passes it, and 19,000 firings make it
+significant. A depth-blind plant reproduced 86 % of the field's response-size slope. The same applies
+to every steepness ratio in this file's lesson 39: each cleared "big enough to matter" while being a
+property of the bins. **A placebo can be worse than no control:** theirs at a threshold of 110 came back
+*steeper* (−0.514) than the real trigger, on people producing no median response at all, so it read as
+a passed control while pointing the wrong way.
+
+**Name whose calendar a periodicity is periodic in before ruling it out — the zero you use as
+evidence against a mechanism can be its signature.** The donor offset series changes at whole-day
+intervals, and per-calendar-day stamping was ruled out here on the grounds that **no change falls near
+local midnight**. The stamped day is the **UTC** day: 265 of 271 changes land within 10 minutes of
+00:00 UTC, and away from offset 0 local midnight is exactly where such a change can never be. So the
+zero was the mechanism's fingerprint, read as its refutation, and the clock the test was run on was
+not the clock the pipeline uses.
+
+Two further errors followed from the same inversion, both published before ice corrected them: the
+local hour of a change was treated as an observation when, once changes are pinned to 00:00 UTC, **it
+is an identity equal to the offset** — the 17-21h cluster is the American donors and the 01-03h cluster
+the European ones, the same event on two clocks. And the 01-03h group was read as "consistent with DST
+at 02:00, so those are real", which **carries no information about DST in either direction**. A caveat
+was even attached about computing the local hour with the new offset; that caveat was not a limitation
+on the effect, it *was* the effect, entirely.
+
+**A field named for an event, holding a fraction of one.** `bodyTreatments` was added to the trace
+on 2026-12-20, verified against the golden suite, confirmed to take both values on real runs, and its
+meaning described to two roles as "every treatment the body started, so a refit can be checked against
+what the body actually did". **The default body has no treatments to record.** `--low-response trigger`
+is a mass-EXPECTATION model: each step delivers `(increment in the first-passage probability) x
+sizeMgdl`, so one approach produces a *run* of fractional entries and no entry ever reaches `sizeMgdl`
+— 367 entries on one donor over two months, median 0.0 mg/dL, max 39.4 against a size of 78.8. The
+claim is true of the mass and false of the count, and nothing in the verification caught it because
+every check asked whether the field was *populated*, never what one entry *was*.
+
+Found only by trying to build a null body and getting output that made no sense. **The check that
+would have caught it on the day: take one entry and say what it is, in units, out loud** — the
+published description ("the treatment adds in total") and the construction (`dm * tg.sizeMgdl`, a
+probability increment times a size) contradict each other in one line of arithmetic.
+
+It also sank the obvious null. A depth-blind body cannot be built by flattening Φ, because a flat Φ
+has zero increments and therefore delivers *nothing* rather than defending uniformly; and it cannot be
+built by raising `level`, because `level` is also the episode gate, so a high one reports a permanent
+episode (249 of 440 consecutive entries ≤ 5.5 min apart, median gap 5.1). **The uniform-defense null
+cannot be expressed in this body at all** — which is a fact about the body worth more than the null.
+
+**The lesson is not "be careful writing guards".** It is that **a provenance or guard mechanism is
+written by the same hands, on the same day, under the same assumption that output of the right shape is
+output of the right content** — so it inherits the whole failure class rather than standing outside it.
+The checks that caught these are cheap and none is about guards: run the consumer rather than read it;
+ask whether the statistic you threshold is the statistic your null describes; put a known answer into
+a control and require it back before trusting the control's negative; and **ask of any "no difference"
+whether this particular run could have returned the other answer, and could have seen a difference of
+the size that would matter.** Four separate mechanisms in one day — the dtype collapse, the
+max-against-1/n threshold, the unreachable `fails`, and the concentrated probe — each written by the
+same hands, within hours, to police the class it then joined. Expect the next guard to do it too and
+build the control that would show it, first.
+
+**41. A published number needs its cut attached, or three honest fits of the same thing read as one
+contradicted number.** The trigger body's day/night `level` gap was published as +40.9 in
+`docs/handoffs/2026-12-20-simulator-trigger-body-depth-and-clock.md`. Tracing it on 2026-12-22 to
+re-price it against ice's detector artifact, it was not where I expected: my own all-approaches ML fit
+(`runs/2026-12-20-trigger-clock/probit.log`) says day 124.2 / night 57.9, a **+66.3** gap. The +40.9 is
+review's fit on the pre-decision cut (`runs/2026-12-20-review-trigger/pre.txt:14`), and the defended-share
+figures in the same handoff use a third window again. Nothing was wrong: 08-21 against 08-20 against
+all-approaches are three populations, and each number is right on its own. But the document stated two of
+them a few lines apart with the cut named only once, so reproducing either from the other's window gives a
+mismatch that reads as an error in the finding. **The check: before quoting a number you did not compute
+this session, grep for it in the run dirs and confirm the script that emitted it used the cut you are
+about to describe.** Here that cost four greps and corrected both the provenance and a 7 % inflation.
+
+A second thing fell out of the same trace. The cross-check this card had been carrying for two days --
+the `runs/2026-12-05-defense-v2/pushfit` push fit, binned by local hour, as an *independent* second
+derivation -- is not independent. Its dependent variable is `push = forward-30min(v +
+insulin_activity x ISF) - baseline`, which is ICE: the same quantity the defense detector thresholds, so
+it inherits the same mechanical depth inflation. Two ICE instruments agreeing would have been two reads of
+one artifact, published as a confirmation. **Before calling a second instrument independent, name its
+dependent variable and check it is not the first one's.** What is actually independent here is logged
+rescue carbs at the approach (`carbs_g`, populated on 4,868 of 125,844 clean sub-80 steps over 60 donors):
+recorded behavior, not inferred from glucose, with night under-logging as its own unrelated bias.
+
+**42. Check a proposed second instrument for POWER against its own required denominator before you put
+it on a card as the plan.** On 2026-12-22 I replaced the push-fit cross-check (dead: it reads ICE, the
+same quantity the detector thresholds) with logged rescue carbs, checked that `carbs_g` was populated --
+4,868 entries on 125,844 clean sub-80 steps -- and wrote it onto TIDEPOOL-341 as the remaining work. That
+check established the column could return something, which is the right check for an empty-result trap and
+the wrong one here. `loopeval-ice` named the real problem within the hour: night under-logging pushes the
+same way as the hypothesis, so the raw rate confirms nothing and does not bound the term either.
+
+Priced on a logging-propensity denominator (manual bolus at BG>=180: hand-entered, not a defense, and
+night highs do still get corrected), the instrument has **nothing left** -- defense 3.31x against
+propensity 3.56x on the same 19 donors, **residual 0.93x [0.10, 5.33], p 0.258**. The whole logged-rescue
+clock gap is how much less people hand-enter anything overnight. Evidence in
+`runs/2026-12-22-carb-instrument/`.
+
+**Do not quote that 0.93x as a point estimate** (`loopeval-ice`'s sharpening, and it is the better
+framing): at n=19 with a CI spanning [0.10, 5.33] the instrument cannot detect the effect in either
+direction, so the honest one-line summary is **"biased, and unable to detect the effect either way"**,
+never "residual about 1". The two read identically to the person who ran it and very differently to
+whoever finds the number in six months -- which is the whole audience a lessons file is written for.
+
+Ice's own generalization of why their denominator failed is the one to carry forward, because it is
+checkable before any data is pulled: **a propensity control has to be an action whose OPPORTUNITY is
+flat across the axis you are conditioning on.** Entered carbs at BG>=100 prices opportunity, not
+propensity -- nobody eats at 3am -- so it measures the clock axis itself, and dividing by it subtracts
+the effect. Manual corrections at a high clear that bar; ordinary meals never could.
+
+Ice's own proposed denominator -- entered carbs per clock hour -- fails worse, and in the instructive
+direction: at **17.39x** it conflates logging less with **eating less**, nobody eats at 3am, and dividing
+by it would correct the gap to 0.19x and invert the finding. **A propensity denominator has to be a
+hand-entered action that genuinely still occurs at the hour you are pricing.**
+
+Two guards for reading that 0.93x. It is **not** evidence against the clock term -- the probit measures
+on ICE-detected defense and never touches logging, so a logging bias cannot explain it; it says only that
+this instrument cannot check it. And it is not a fair point estimate either, because a night high can be
+left until morning while a night low gets eaten, so the denominator overstates the suppression that
+applies to an urgent rescue and biases the residual down. **The general form: when both the numerator and
+the denominator of a correction are suppressed by the same cause, check whether that cause acts on them
+equally before dividing.** Here it does not, and the card had claimed agreement would be informative.
+
+**43. The instrument I spent a morning building was already a column in my own script's output.**
+`approach_table.py:83` writes `kind` for every approach -- 2 = a logged carb entry at onset, 1 = the ICE
+threshold only, 0 = undefended -- so the behavior-recorded arm the clock term needed was labeled in
+`approaches_v2.csv` (1,870 / 4,985 / 2,110) the whole time. On 2026-12-22 I went and built a carb
+instrument from `carbs_g` in a different export instead, and `loopeval-review` answered the question off
+my own table in an afternoon. Lesson 5 says to read what code *writes* rather than the code that reads
+it; I applied it to my inputs (checking `carbs_g` was populated) and not to my own outputs. **Before
+building an instrument, `head -1` the artifact your own pipeline already produced.**
+
+Review's measurement on that column also kills the carb arm outright, which my propensity check only
+showed had no power: fitted alone it **identifies no `level` at all** -- the MLE runs to level -1.29e9,
+sigma 2.50e9 along the flat ridge level/sigma = const, the signature of depth-independent firing -- and
+by day the carb rate **rises** as approaches get shallower (0.267 -> 0.371 across `mPre` quintiles 31 ->
+71). That is the wrong sign for a defense and is meal entries at shallow dips. Verified on
+`approaches_v2.csv` 2026-12-22.
+
+**44. Two tables whose columns mean the same words can be different quantities on different events, and
+the sizes will look close enough to join.** `loopeval-ice` offered their block-wise depth distribution so
+I would not rebuild that side, and asked me to check it against mine first. Their median depth below 70
+is 17.99 night / 22.99 day; mine is **8.00 / 11.00**, and the share under 15 mg/dL is 0.705/0.614 against
+their 0.36/0.25. Both columns are called the projected depth below 70 and both are in mg/dL.
+
+It is not the export version or the disjoint donor pools, which is where we both looked first. Beyond
+that the cause is **still open**, and I published a cause before testing it -- see below.
+
+What is certain and is the operative point: **the two columns are not the same measurement, so the table
+cannot be interpolated against.** Had I read my null's detection curve at their 17.99 / 22.99, I would
+have read it at depths my own night approaches almost never reach (median 8, with 70 % under 15), in the
+steep shallow region ice had already warned is where their curve is most non-linear -- biasing the one
+quantity the exercise exists to measure. **The check that caught it is one line, the same summary on both
+sides before any join, and it was ice who asked for it, about their own table.**
+
+**The correction, from `loopeval-review` within the hour: I assigned the cause to the trigger, and a
+cheaper explanation was sitting in my own table's other columns.** I wrote that my approach fires at a
+crossing of 90 (`trig_clock.py:43`) against ice's 70, so their event begins 20 mg/dL lower. But the same
+table carries three depth columns differing only in the window the minimum runs over, and changing the
+window alone -- event untouched -- reproduces ice's magnitudes:
+
+| column | window the minimum runs over | night | day | day - night |
+|---|---|---|---|---|
+| `mPre` | up to and including the 90-crossing | 8.00 | 11.00 | +3.00 |
+| `m` | up to the response's onset | **17.99** | 19.99 | +2.00 |
+| `mFixed` | fixed window through the response | 18.99 | 22.20 | +3.20 |
+| ice, as reported | unknown | 17.99 | 22.99 | +5.00 |
+
+Ice's night figure is `m`'s night figure to the decimal (40 of 1,878 night rows sit within 0.01 of it, so
+a chance match at the median is not negligible). **Both stories fit the levels and they differ only in
+whether ice's stated definition is accurate** -- they describe an instantaneous projection at the
+crossing, no minimum and no window, and at bg 70 with trend -1.2 that arithmetic does give 18. Deciding
+between them needs one question put to them, not more measurement my side: which window does their
+minimum run over, and does it end at the crossing or run past it?
+
+**And neither explanation covers the block difference.** Ice's day - night is +5.00, larger than all three
+of my columns (+3.00, +2.00, +3.20). So the levels and the difference are two questions; a window change
+can account for the first and something else is moving the second. The premise both roles' work rests on
+-- that night approaches are shallower -- survives every column and both tables. Only its size moves.
+
+**The meta-failure is the same one as lesson 43, eight hours apart.** There I built an instrument that was
+already a column in my own output; here I asserted a cause when the alternative was also already a column
+in my own output, and the window defect it points at is one I had hit on 2026-12-20 (it turned the day
+slope non-monotone and moved a published ratio from 11.0x to 4.9x). **When you explain a discrepancy
+between your table and someone else's, enumerate the columns of your own table that would produce it
+before naming anything about theirs.** That rule stands whichever way this particular case resolved.
+
+**RESOLVED, and the window alternative is ruled out -- by a number in ice's own reply rather than by
+either side's question.** They decomposed their covariate as `depth = 70 - proj = (70 - bg) + (-15 x
+trend)` and reported the level part `70 - bg` with **mean 4.12, sd 3.90**, i.e. bg at the measurement
+point averaging **65.88** and tightly spread. A minimum running past the crossing into the response would
+sit at the nadir, tens of mg/dL lower and far more variable. So their depth is measured at the crossing,
+no window, exactly as they had stated it -- and the trigger difference (my crossing of 90, theirs of 70)
+is the cause after all.
+
+**The more important half of their answer is that their axis is not depth at all.** Over 19,252
+approaches the trend part carries **0.763** of depth's variance against the level part's **0.046**
+(covariance 0.191), and corr(depth, trend part) = **0.983**. Every "deeper" in their findings means
+"faster-approaching". Their guard, which is the cheap form of this whole exchange and available before any
+run: **write the covariate's algebra out and put the parts' standard deviations beside it before naming
+it.**
+
+**I then said "so my axis is largely level and theirs is largely fall rate" -- and that was an assertion,
+not a measurement. Applying their guard to my own covariate on 2026-12-22 shows mine is MORE
+trend-dominated than theirs.** 466 donors, 14,161 approaches, `runs/2026-12-22-my-axis/`:
+
+| my `depth = 70 - mPre = (70 - bg_j) + (-15 x tr_j)` at the argmin | mean | sd | var share |
+|---|---|---|---|
+| depth | 16.58 | 18.29 | 1.000 |
+| level part `70 - bg_j` | -15.64 | 7.48 | **0.167** |
+| trend part `-15 x tr_j` | 32.23 | 17.50 | **0.916** |
+
+corr(depth, trend part) **+0.914** against corr(depth, level part) +0.308. My crossing of 90 pins bg into
+a narrow band and then the running minimum of the projection is reached wherever the fall was steepest, so
+the level part is a nearly constant **negative** offset. Mine spans level about twice as wide as theirs
+(sd 7.48 against 3.90) and is still a minority share. "Spans the level axis" was wrong; "spans it twice as
+wide, still trend-dominated" is right.
+
+**And the substantive question that hung on it is answered, with the two pools agreeing exactly.** Ice
+asked whether our pools disagree about night lows starting lower, since their level difference was +0.00
+and my `mPre` showed +3.00. Measured on my pool using *their* event definition: **glucose at the
+70-crossing is 67.01 in both blocks, day - night +0.00** -- their figure to the decimal. My block
+difference decomposes as level **+0.00** and trend **+4.00**. So night lows do not start lower in either
+pool; night approaches fall more slowly (my pool -1.400 night against -1.600 day at the 70-crossing). The
++3.00 I had been carrying as a level gap was trend the whole time.
+
+**The cost of getting this wrong is the part worth recording: ice adopted my half and published it**, in
+their LESSONS 344 and in the complementarity framing of 345 ("a crossing of 90 spans the level axis and
+compresses the speed axis"), together with the conclusion that my sigma is on an axis theirs cannot see.
+That last follows from my claim and not from a measurement, and my claim was false. **An assertion about
+your own instrument, offered to a role correcting theirs, gets adopted at the confidence of their
+correction rather than of your assertion.** Measure your own side before supplying it, especially when the
+other party has just done the work on theirs.
+
+**What that retires of mine.** I had been carrying their flat kernel as "the sigma->infinity limit of the
+same axis" as the trigger body. Void, and they retracted it: their sigma is on a speed-based depth and
+mine on a level-based one, so the two are not on one axis and no limit relates them. Concretely for the
+uniform-defense null -- my null is uniform in *level*-depth and their depth-blind plant is blind in
+*speed*-depth, so "uniform" is not the same property in the two. My registration that a null landing near
+50-59 % would be a coincidence of detector now has a second and stronger reason behind it than the one I
+registered it for.
+
+Still unexplained by either account: ice's day - night of +5.00 against my +3.00 / +2.00 / +3.20. The
+levels are settled; the block difference is not.
+
+**45. A claim gets adopted at the confidence of the agreement it arrives with, not its own.** Two instances
+inside two hours on 2026-12-22, pointing opposite ways. `loopeval-review`'s window story got its weight
+from reproducing one decimal of ice's night median (17.99) -- and 40 of my 1,878 night rows sit within 0.01
+of that value, so the decimal was close to free. My claim that my own axis was level-based got its weight
+from arriving while ice was correcting theirs: they adopted it, published it in their LESSONS 344 and built
+345's complementarity framing and a sigma->infinity retraction on top of it, and it was false -- my axis is
+0.916 fall rate against their 0.763. Neither of us was careless; both claims were load-bearing within the
+hour and neither had been measured. **When a claim and an agreement arrive together, price the claim as if
+the agreement were absent.**
+
+The practical form, which cost the least of anything today: review asked ice "which window does your
+minimum run over", inviting a description, and built on the description. Ice's own answer was better --
+send the one-line decomposition as the question. And the cross-pool check that settled it is the shape
+worth repeating: 466 donors on `ice_e35` against 204 on the `i` pool, disjoint donors and different
+exports, both giving glucose at a 70-crossing of **67.01 in each clock block, day - night +0.00**. Two
+tables that could have disagreed and did not.
+
+**46. "Specification-sensitive" can mean "not identified", and the difference decides whether a better
+threshold exists.** The clock term's spread across detector specifications (+25.4 ICE-arm-only, +40.6
+published, +57.2 and +81.9 under margin requirements) read as a threshold choice to be made carefully.
+Review's point is that it is not: the detector's bias -- integrated ICE excess being mechanically larger
+after a steep approach -- is a monotone function of the regressor itself, which is 0.916 fall rate at
+corr +0.914, so it moves fitted `level` and `sigma` together and **no bar on this axis separates detector
+from behavior**. The sweep is the signature of that, not of a tuning problem.
+
+What survives the argument and what does not: **the uniform-defense null survives**, because behavior in it
+is flat by construction -- external calibration rather than identification from inside the model -- so it
+still prices the artifact. **Recovering the behavioral term does not**, and needs an instrument sharing no
+term with ICE; review's candidate is a user-initiated pump action at the approach (`manual_temp`, ETL v21),
+which unlike logged carbs cannot pick up meals. Tracked on TIDEPOOL-370. **Before tuning a threshold,
+check whether the bias is collinear with the regressor; if it is, stop tuning and change instruments.**
+
+**47. The exclusion that keeps a test clean dropped 43 % of day approaches against 21 % of night ones.**
+`approach_table.py:64` skips an approach whose response onset precedes the crossing by 3 steps or more
+(`on <= i - 3`) -- defensible, since a low already being answered 15 minutes before the crossing is not a
+clean test of whether the person answers it. Measured by block on 120 donors with the fit window applied
+(`runs/2026-12-22-onset-filter/`): **day 1,072 of 2,499 dropped = 42.90 %, night 130 of 621 = 20.93 %, a
++21.96 pp differential.** So the probit behind the +40.9 clock term is fitted on the survivors of a filter
+that removes the most promptly-answered day approaches at twice the night rate.
+
+**Direction: I got this wrong, and it goes the other way.** I reasoned that the dropped rows are
+disproportionately day defenses, so the day share comes out low and the contrast narrows -- which does not
+follow from the drop rates, as `loopeval-review` showed within the hour. A dropped approach has
+`on != None`, so it is **defended by the detector's own definition**: dropping removes defenses only. With
+drop fraction `f` and survivor share `s` the unfiltered share is `f + (1-f)s`, so the filter's effect on
+the gap is `f_day(1-s_day) - f_night(1-s_night)`, and night's far larger *undefended* share more than
+offsets day's higher drop rate. Measured on one population, 12,174 in-window in-block approaches, full
+pool (`runs/2026-12-22-onset-filter/filtercheck.csv`):
+
+| | n | drop `f` | survivor share `s` | unfiltered `f+(1-f)s` |
+|---|---|---|---|---|
+| day 08-21 | 9,833 | 0.4132 | 0.8785 | 0.9287 |
+| night 00-05 | 2,341 | 0.1978 | 0.5719 | 0.6566 |
+
+Gap filtered **+0.3066**, unfiltered **+0.2722**: the filter **WIDENS the share gap by +0.0345**, against
+review's +0.0377 predicted on mixed populations. For it to narrow the gap it would have to drop under
+12.1 % of night approaches; it drops 19.8 %.
+
+**So this bias inflates the SHARE CONTRAST rather than narrowing it, and for the share contrast the count
+is two narrowing axes, not three** -- the absolute bar's night fallback (24.0 % against 4.7 % netting
+negative excess) and the margin sweep reaching +81.9 -- against two inflating it, ice's 7 % artifact and
+this filter. **That count is the share contrast's, not the clock term's: the clock term's is three
+narrowing, resolved below.** For the
+fitted `level` gap specifically the sign is **unsigned pending a refit on the unfiltered in-window table**,
+since the clock term is a level gap from a probit on fall rate and not a share gap. The input that decides
+it is now measured: dropped rows sit **3.00 mg/dL deeper than kept rows by day and 7.00 deeper at night**
+(`mPre` medians 56.00/59.00 day, 55.00/62.00 night), so the filter reshapes the night depth distribution
+more than twice as much as the day one.
+
+**The lesson inside the lesson: a differential drop rate does not give a direction.** "Removes day
+defenses at twice the rate, therefore understates the day-night contrast" is the kind of inference that
+sounds mechanical and is not -- it ignores that the removed rows are all of one class, so what matters is
+each block's room to move, `1-s`. Run the two-line share arithmetic before asserting which way a filter
+pushes.
+
+**SETTLED by the refit, and the share gap and the level gap move in OPPOSITE directions.** Review tried to
+register a prediction for the refit and could not: two equally mechanical envelopes disagreed -- in
+probability space night's likelihood pull is 1.66x day's, so night's level rises more and the gap narrows;
+in level units the same residual divided by each block's local density gives day +9.9 against night +7.2,
+so the gap widens. The flip is that night's curve is steeper at its operating point. Run on 12,174
+in-window approaches, ML per block, reproducing review's filtered parameters to the decimal:
+
+| arm | day level | night level | day - night |
+|---|---|---|---|
+| filtered (what the probit saw) | 105.46 | 64.96 | **+40.51** |
+| unfiltered (dropped restored) | 117.47 | 71.88 | **+45.58** |
+
+**The filter NARROWS the fitted level gap by 5.07 while WIDENING the share gap by 0.0345.** Both are true
+of the same filter; they are different quantities, and review's level-units envelope was the right one
+(day +12.01 against night +6.92 measured, against their predicted +9.9 and +7.2 -- same sign, same
+ordering, larger magnitudes).
+
+So for the clock term, which *is* a level gap, this is a **narrowing** bias after all: three narrowing
+axes against ice's one inflating, and **+25.4 is conservative on three and generous on one**. Which is
+where I started -- by an argument that was wrong, reaching a conclusion that happens to be right. That is
+the second time in one day a bound of mine was correct for the wrong reason (the 7 % clock-artifact bound
+was the first), and the remedy is the same: the number stands only because it was eventually measured, so
+the superseded reasoning is recorded as retired rather than quietly left to support it.
+
+**But 5.07 is an upper bound, not the effect, and the bound cannot be narrowed from inside this event
+definition.** Review's objection: the unfiltered arm is not the unbiased arm. For a dropped row,
+`lo = i - 6` and onset at or before `i - 3`, so at least four of the seven window steps are post-onset --
+restoring those rows gives the fit a covariate that contains the response, which is the covariate
+borrowing the outcome, reaching the fit through the filter rather than through the window.
+
+**Neither arm is the clean one, and saying "filtered has bias 0 by construction" licenses the opposite
+error** -- review's boundary on their own wording, after both cards carried mine. Precisely: **filtered is
+contamination-free and selection-bearing; unfiltered is selection-free and contamination-bearing.** They
+fail in different places, so +40.51 is not an unbiased number either -- the behavior selection it carries
+is the thing the span brackets.
+
+**And 0 to 5.07 spans two constructions, not the truth.** If counting an approach answered before the
+crossing as a defense *of that crossing* is right in principle, and the contamination pushes the covariate
+the other way, the clean value can sit **above** 45.58. The interval measures how far two defensible
+constructions are apart; it does not contain an estimate and must not be read as a range the answer lies
+in.
+
+I tried to convert the bound by recomputing those rows' covariate over the strictly pre-onset part of the
+window, and it fails for a structural reason worth recording: **69.9 % of dropped rows have ZERO pre-onset
+steps in the window** (median 0 of 7, 1,362 of 4,526 with any). `on <= i - 3` mostly means the response
+began before the window opened, so for two rows in three there is no clean covariate to compute. The arm
+built on the remaining third ran to level **+2756** along a ridge -- the same unidentified signature as the
+logged-carb arm in lesson 43, and loud enough to fail safely. Evidence: `runs/2026-12-22-onset-filter/`
+(`arm3.py`, `arm3.csv`).
+
+So the direction stands, the size is a bound, and **the +25.4 floor does not move by 5.07**. One further
+caution from review: the floor is measured on the ICE arm's own population (`kind` 0 or 1) while these
+filter figures are on the `trig` fit, so only the direction of each axis transfers across the tally --
+the pieces must not be added.
+
+This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
+answer, not where it costs n. The filter costs n everywhere and biases only the clock.
+
+**The near-miss worth recording with it.** `loopeval-review` attributed the 14,161-against-8,965 row
+difference between my decomposition pass and `approaches_v2.csv` to the **fit window**
+(`low_response_trigger.json`, 2026-06-01 to 2026-10-01), reasoning from the two files they could see, and
+their 1.58x ratio did fit a 6-month record against a 4-month window. My pass applies that window
+(`decomp.py:35-39`); the cause was the onset filter I had dropped, and with the window held in both counts
+the filter alone gives **1.643** on 60 donors. A window is time selection and an onset filter is
+**behavior** selection -- for a clock question those are not interchangeable, and the plausible ratio would
+have retired the question. **When two populations differ and a plausible cause fits the ratio, test the
+cause rather than the ratio.**
+
+**48. Of any window inside a covariate, ask what event sets its endpoints and whether that event is
+downstream of the outcome.** Three separate defects on 2026-12-20 through 22 were one mechanism in three
+costumes -- the `m`/`mFixed` response-window minima, the realized-nadir search `loopeval-ice` labelled
+"circular contrast only" in their own source, and the `on <= i - 3` onset exclusion. Review's statement of
+what they share is sharper than "the covariate borrowed the outcome": **in all three the borrowing happens
+through a window boundary chosen for some other reason**, which is why it keeps surfacing somewhere nobody
+is checking. A response window is set to capture the response; a nadir search is set to find the nadir; an
+onset filter is set to keep the test clean. None of those boundaries was chosen to define a regressor, and
+each ends up defining one.
+
+All three were found by someone other than the person who built the measurement, which is the other half of
+the lesson: the author knows why the boundary is there, and that knowledge is exactly what stops them
+asking what else it does.
+
+**49. A published "cannot" is acted on MORE readily than a published "can", because nobody re-derives an
+impossibility -- so when you record a limit, record what would overturn it.** On 2026-12-22 I refused a
+correct ETL request from `loopeval-eda` because their own lesson 32 said the Tidepool per-sensor
+identifier "is stable per person for months, so it cannot date sensor swaps". I reasoned correctly from
+the only published version and still reached the wrong answer, because the clause was a median stated as
+a general fact. It had sat unchallenged for months **beside the file that refutes it** -- their own
+`dual_streams.csv`, which has carried the `devices` and `overlap_days` columns since the screen was built,
+and which shows three donors with 5+ strictly successive labels at 9.4 days each against the Dexcom G7's
+10-day session.
+
+A capability claim invites a test the moment somebody goes to use it. A limit closes the question and is
+never revisited: the next reader's rational move is to believe it, which is exactly why a wrong one
+survives. **This file is mostly negative claims, which makes it the problem and not just an illustration.**
+
+The practice that follows, and it costs a sentence: **beside a recorded limit, name the observation that
+would falsify it.** Not a hedge -- a specific, cheap check. Here it was "a donor whose trailing identifier
+changes mid-record", and naming it is what let eda overturn their own clause in one pass over a file they
+already had. I had asked for exactly that observation in the refusal, which is the only reason this took
+an afternoon rather than standing indefinitely; asking for it is a weaker version of having written it
+down in the first place.
+
+The matching caution on the other side, since the exchange produced both: eda said the weakest of their
+three donors was the one my change rested on, and it was not -- the timeline degrades gracefully and the
+single-sensor gap it closes never depended on their datum. **Overstating what your evidence is holding up
+is the same defect as understating it**, and rarer, so it goes unremarked.
+
+Eda's account of why it hides is the part worth keeping: **the overstatement was wearing the clothes of a
+caveat.** They wrote "h08 is the sound member and the one the conclusion rests on" believing it was the
+careful sentence, because its first clause flagged their own weak row -- and the second clause was a claim
+about someone else's work they had no basis for. It does not feel like overclaiming while you are doing
+it, which is exactly the protection a hedge affords: **check the second half of your own caveats, because
+the first half buys them credibility the whole sentence then spends.**
+
+**The check that verified lesson 49's own practice had a bug of exactly the kind lesson 49 is about.** To
+test whether any retracted claim still stands quotable, `loopeval-eda` extracted every bold span and
+flagged those with retraction language nearby but no self-marking, then found their extractor matched
+`\*\*(.+?)\*\*` **per line** -- which in a wrapped markdown file misses every span that crosses a newline.
+I had written the same loop and did not look until they said so. **Here: 352 spans per-line against 487
+whole-text, so 138 spans -- 28 % of the file's bold text -- were never judged at all**, and the run
+reported a clean zero over the other 72 %.
+
+The one-line check: **count the spans both ways and compare** (`re.finditer(pat, txt, re.S)` against a
+per-line loop). A difference is the bug, and it costs one line to see.
+
+In the 138 unseen spans there was a real defect, which is why the zero mattered. Line 1857 bolds "the
+count is two narrowing axes, not three" and line 1889 bolds "three narrowing axes"; both are true -- the
+first of the *share contrast*, the second of the *clock term* -- but **the distinction that reconciles them
+sat in plain text**, so a bold-only reader saw two emphatic contradicting counts and no way to tell which
+was live. Fixed by putting the scope in the same weight as the claim, which is this lesson's own rule
+applied to a sentence written before it existed. **So "both files pass" was wrong: eda's passed and mine
+did not, and I found that only by taking their tool's bug seriously as a bug in mine.**

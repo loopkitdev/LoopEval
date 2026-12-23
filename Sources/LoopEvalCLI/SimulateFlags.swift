@@ -38,7 +38,9 @@ struct SimulateDataFlags: ParsableArguments {
     @Option(name: .long, help: "Candidate label")
     var candidateLabel: String = "Candidate"
 
-    @Option(name: .long, help: "Local timezone identifier")
+    @Option(name: .long, help: """
+        Local timezone identifier, for every per-local-hour question: the --candidate-*-hourly         multipliers and the low-response body's night window. OVERRIDES the export: without it the         donor's own recorded offset per interval (therapy.json utcOffsetTimeline, ETL v35) is used,         which is the only form that is right for a donor who moved inside the window, and failing         that the schedule anchor (scheduleTimeZoneIdentifier, v31) -- never the host machine's zone,         which gave t<54 4.36 / 2.69 / 4.74 on one donor on three hosts. Pass UTC to say UTC         deliberately.
+        """)
     var localTimezone: String?
 
     @Option(name: .long, help: "Output trace JSON path")
@@ -225,6 +227,15 @@ struct SimulateCandidateFlags: ParsableArguments {
     @Option(name: .long, help: "Per-local-hour INSULIN-NEEDS multipliers for the candidate (24 csv, or @file): basal × h, ISF ÷ h, CR ÷ h per hour — the hourly form of --candidate-insulin-needs (a learned circadian needs schedule). Hours are interpreted in --local-timezone. Composes with --candidate-insulin-needs and --candidate-isf-hourly.")
     var candidateNeedsHourly: String?
 
+    @Option(name: .long, help: "Per-local-hour correction-range OFFSETS for the candidate, mg/dL (24 csv, or @file): the correction range is shifted by the offset of the local hour the dose is DECIDED in (see --candidate-target-hourly-as-schedule for the other reading). Negative = aim lower. A negative offset never takes a bound below --candidate-target-hourly-floor. Hours are interpreted in --local-timezone. All zeros is identical to omitting the flag. Changes what the controller aims for, not how much it doses per mg/dL (contrast --candidate-needs-hourly).")
+    var candidateTargetHourly: String?
+
+    @Option(name: .long, help: "Lowest correction-range bound a negative --candidate-target-hourly offset may produce (a bound already below it is left alone). Default 87, Loop's lower guardrail.")
+    var candidateTargetHourlyFloor: Double = 87
+
+    @Flag(name: .long, help: "Read --candidate-target-hourly as a SCHEDULE (each future hour carries its own offset) instead of by DECISION TIME (the default: the range is shifted by the offset of the hour the dose is decided in). Under the per-point target read a schedule acts on doses up to a forecast length before the hour named.")
+    var candidateTargetHourlyAsSchedule: Bool = false
+
     @Option(name: .long, help: "A therapy.json whose basal/ISF/CR/target schedules (and their raw, un-override forms) the CANDIDATE controller runs instead of the field's: a settings edit replayed in a window that ran the other settings. The candidate's pump runs this basal wherever it falls back to scheduled basal. Limits, overrides and insulin model stay the field's; the patient is unchanged. Composes with the candidate multipliers.")
     var candidateSchedulesJson: String?
 
@@ -312,8 +323,8 @@ struct SimulateBodyFlags: ParsableArguments {
     @Option(name: .customLong("counter-reg-tau-min"), help: "Research: first-order lag (min) on the absolute counter-regulation rate; 0 = instantaneous. With --counter-reg-absolute.")
     var counterRegTauMin: Double = 0
 
-    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `trigger` (DEFAULT since 2026-12-11): the person treats once per near-low approach, when glucose projected 15 min ahead first passes their trigger level (read from the export's low_response_trigger.json, written by loopeval_analysis.low_response_trigger; the population trigger without it), and the insulin difference acts in proportion to (glucose / the field's mean)^2, capped at 1; plus glucose effectiveness 0.008, counter-regulation term off. `curve`: the measured low-response curve by CGM level and local day/night, glucose effectiveness 0.008, no insulin scaling (the default 2026-12-08..12-11, 'v3'). `static`: the frozen response (before 2026-12-08). All are zero at identity. Only with --candidate-counterfactual. Evidence: simulator guide §8a.")
-    var lowResponseMode: String = "trigger"
+    @Option(name: .customLong("low-response"), help: "How the counterfactual body responds to glucose it didn't have in the field. `trigger` (DEFAULT since 2026-12-11): the person treats once per near-low approach, when glucose projected 15 min ahead first passes their trigger level (read from the export's low_response_trigger.json, written by loopeval_analysis.low_response_trigger; the population trigger without it), and the insulin difference acts in proportion to (glucose / the field's mean)^2, capped at 1; plus glucose effectiveness 0.008, counter-regulation term off. `curve`: the measured low-response curve by CGM level and local day/night, glucose effectiveness 0.008, no insulin scaling (the default 2026-12-08..12-11, 'v3'). `static`: the frozen response (before 2026-12-08). All are zero at identity. Only with --candidate-counterfactual: `trigger` and `curve` are REFUSED without it (and under --external-plant or --decision-time-replay), since there would be no body to attach them to; `static` is the no-body case and is accepted everywhere. Omitting the flag defaults to `trigger`. Evidence: simulator guide §8a.")
+    var lowResponseMode: String? = nil   // nil = not given; SimulateCommand defaults it to "trigger"
 
     @Option(name: .customLong("glucose-effectiveness"), help: "Glucose effectiveness SG (1/min). The counterfactual relaxes toward the field trace at -SG·(counter − field) per minute, the body's own pull the frozen trace carries only at the field's glucose. Zero at identity. Default 0.008 with --low-response curve, 0 with static.")
     var glucoseEffectiveness: Double? = nil
@@ -970,6 +981,9 @@ extension SimulateCommand {
     var candidateClipInProgressTempBasal: Bool { get { candidate.candidateClipInProgressTempBasal } set { candidate.candidateClipInProgressTempBasal = newValue } }
     var candidateIsfHourly: String? { get { candidate.candidateIsfHourly } set { candidate.candidateIsfHourly = newValue } }
     var candidateNeedsHourly: String? { get { candidate.candidateNeedsHourly } set { candidate.candidateNeedsHourly = newValue } }
+    var candidateTargetHourly: String? { get { candidate.candidateTargetHourly } set { candidate.candidateTargetHourly = newValue } }
+    var candidateTargetHourlyFloor: Double { get { candidate.candidateTargetHourlyFloor } set { candidate.candidateTargetHourlyFloor = newValue } }
+    var candidateTargetHourlyAsSchedule: Bool { get { candidate.candidateTargetHourlyAsSchedule } set { candidate.candidateTargetHourlyAsSchedule = newValue } }
     var candidateSchedulesJson: String? { get { candidate.candidateSchedulesJson } set { candidate.candidateSchedulesJson = newValue } }
     var candidateTargetMid: Double? { get { candidate.candidateTargetMid } set { candidate.candidateTargetMid = newValue } }
     var candidateTargetWidth: Double? { get { candidate.candidateTargetWidth } set { candidate.candidateTargetWidth = newValue } }
@@ -1002,7 +1016,7 @@ extension SimulateCommand {
     var counterRegAbsolute: Bool { get { body.counterRegAbsolute } set { body.counterRegAbsolute = newValue } }
     var counterRegTauMin: Double { get { body.counterRegTauMin } set { body.counterRegTauMin = newValue } }
     var glucoseEffectiveness: Double? { get { body.glucoseEffectiveness } set { body.glucoseEffectiveness = newValue } }
-    var lowResponseMode: String { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
+    var lowResponseMode: String? { get { body.lowResponseMode } set { body.lowResponseMode = newValue } }
     var insulinGlucoseScalingCap: Double? { get { body.insulinGlucoseScalingCap } set { body.insulinGlucoseScalingCap = newValue } }
     var insulinGlucoseScalingPower: Double? { get { body.insulinGlucoseScalingPower } set { body.insulinGlucoseScalingPower = newValue } }
     var lowResponseModel: String? { get { body.lowResponseModel } set { body.lowResponseModel = newValue } }

@@ -11,6 +11,17 @@ A meal is a pulse of excess ICE, with whatever the person logged and bolused for
   entry     carb entries logged (entryDate) from ENTRY_BEFORE before to ENTRY_AFTER after onset,
             each entry assigned to its nearest onset -> announced, grams, entry delay, estimate
             ratio (grams / pulse g-eq)
+
+`size_g` is NOT grams eaten, despite the name and the unit. It is the glucose APPEARANCE the meal
+produced, expressed in the grams that would have produced it at the population ISF/TDD rule. Meal
+composition sits between the two - 60 g of juice and 60 g of pizza are one entry and are not one
+appearance, in height, in duration, or in how much of it lands inside a 30-min excess window at all -
+so `size_g` and `entry_g` are measurements of different quantities and do not calibrate each other.
+Measured: on 158,302 announced meals they agree at log-correlation 0.21, flat across every entry-delay
+band including entries made within 30 min of onset, and the same person entering the same gram value
+still produces reconstructed sizes spread by a factor of 1.67 at one SD (eda, 2026-12-18). The only
+grams-eaten quantity in this table is `entry_g`. `size_g`'s absolute scale has never been calibrated
+against a known truth and its own floor knobs move it 1.4-1.7x (ice LESSONS 314).
   bolus     manual boluses (calculator decision records) in the same window -> mode (calculator
             ratio or override units), lead time vs onset
   rescue    an unannounced pulse whose onset follows BG < 70 within 30 min
@@ -88,12 +99,29 @@ def label(steps: pd.DataFrame, carbs: list, bolus_dec: pd.DataFrame, tdd: float,
     meals = []
     for a, b in runs:
         seg = ex.iloc[a:b].clip(lower=0)
-        size = float(np.nansum(seg) * 5 / 60 / geq)
+        # Appearance in mg/dL, before any gram conversion: `ex` is excess in mg/dL/h and each step
+        # is 5 min. `size_g` is this divided by the donor's single `geq`, so the two carry the same
+        # information and the same error; `size_mgdl` is emitted beside it so a consumer comparing
+        # against a known appearance never has to undo the conversion (and so never needs the
+        # donor's TDD and ISF to do it). TIDEPOOL-346 level 1 compares this against sum(ra/vg).
+        size_mgdl = float(np.nansum(seg) * 5 / 60)
+        size = size_mgdl / geq
+        # The local floor integrated over the same support, mg/dL. `size_mgdl` is excess ABOVE this,
+        # so a consumer comparing against a true appearance has a known positive offset of exactly
+        # this size even with perfect support and summation. The floor is a rolling quantile, so it
+        # varies minute to minute inside one meal - a single floor value times the duration is wrong.
+        floor_mgdl = float(np.nansum(floor.iloc[a:b]) * 5 / 60)
         if size < (RESCUE_GATE_G if a in rescue_part else GATE_G):
             continue
         pk = int(np.nanargmax(seg.to_numpy()))
         pre = g.bg.iloc[max(a - 6, 0):a + 1]
-        meals.append(dict(onset=idx[a], end=idx[b - 1], size_g=size, dur_h=(b - a) * 5 / 60,
+        # The above-floor runs this meal's size was summed over. One element until a later phase is
+        # folded in below, and then `onset`..`end` spans the below-floor gap between them while the
+        # sum does not - so the window is NOT the support of `size_mgdl`, and anything comparing a
+        # per-minute series against the size has to truncate to these runs, not to the window.
+        meals.append(dict(onset=idx[a], end=idx[b - 1], size_g=size, size_mgdl=size_mgdl,
+                          floor_mgdl=floor_mgdl,
+                          run_starts=[idx[a]], run_ends=[idx[b - 1]], dur_h=(b - a) * 5 / 60,
                           peak_h=pk * 5 / 60, peak_geq_h=float(seg.iloc[pk]) / geq,
                           hour=float(g.hour.iloc[a]), bg_onset=float(g.bg.iloc[a]) if np.isfinite(g.bg.iloc[a]) else np.nan,
                           low_before=bool((pre < 70).any())))
@@ -153,6 +181,10 @@ def label(steps: pd.DataFrame, carbs: list, bolus_dec: pd.DataFrame, tdd: float,
         if host >= 0 and keep[host] and (m.onset.iloc[i] - m.onset.iloc[host]) <= pd.Timedelta(hours=PHASE_H) \
                 and m.size_g.iloc[i] < m.size_g.iloc[host] and m.bolus_u.iloc[i] == 0:
             m.loc[host, "size_g"] += m.size_g.iloc[i]
+            m.loc[host, "size_mgdl"] += m.size_mgdl.iloc[i]      # fold both, or the two disagree
+            m.loc[host, "floor_mgdl"] += m.floor_mgdl.iloc[i]
+            m.at[host, "run_starts"] = m.at[host, "run_starts"] + m.at[i, "run_starts"]
+            m.at[host, "run_ends"] = m.at[host, "run_ends"] + m.at[i, "run_ends"]
             m.loc[host, "end"] = max(m.end.iloc[host], m.end.iloc[i])
             m.loc[host, "phases"] = m.phases.iloc[host] + 1
             keep[i] = False

@@ -68,7 +68,9 @@ S=0 RUN_DIR=<same> ARMS=stock,gr2 DONORS=<same> python3 scripts/gen/gen.py score
 - Built-in arms: `stock` (current Loop, class 1), `gr2`, `B` (gr2 + slow RC B) and `gr` (the earlier frozen guard
   and runway). Any other arm comes from an `ARMS_FILE` whose `arm()` hook returns flags and env.
 - Each donor runs its held-out last 28 days after one warm-up day, against its deployed controller config. Without
-  `DONORS`, every enrolled donor runs.
+  `DONORS` it runs the donors that are in the bundle's `r2_multipliers.csv`, have a profile in the checkpoint, and
+  have both `full/<alias>/` and `steps/<alias>.parquet` in the pool — a donor missing any of the three is skipped
+  silently, so check the printed donor count against the number you expected.
 - Scores per donor, arm and seed: `cgm_` and `true_` TIR, t70, t54 and mean (read the `_c` clean-time columns),
   insulin, and plant IOB at crossings of 54.
 - Optional env: `RECIPE` (`mu`, the default, or `v32`, the earlier bundle `~/.loop-eval/gen-v32`, kept so older results
@@ -76,6 +78,12 @@ S=0 RUN_DIR=<same> ARMS=stock,gr2 DONORS=<same> python3 scripts/gen/gen.py score
   engine, default this checkout's build).
 - Run `S` = 0 and 1 at least, and every arm being compared with the same engine and bundle.
 - The bundle and the donor pool must be copied to any machine that runs it.
+- The simulated body reads about 50 further settings from the environment (`PLANT_*`, `PATIENT_INSULIN_GAIN*`,
+  `DRAW_*`, `LEVEL_*`, `GE_SG`, `SLOW_SCALE`, `ANNOUNCE`). The reference values are the `PLANT_ENV` block at the top
+  of `gen.py`; an arm changes them through its `env` hook, and each is documented where it was measured, in
+  [ice/LESSONS.md](ice/LESSONS.md). The bundle's `plant/` is a **frozen copy** of
+  `analysis/loopeval_analysis/ice_gen`, not this checkout's — that is what keeps older results reproducible, and it
+  means a change to the checkout's plant code does not reach a run until the bundle is rebuilt.
 
 ## 3. Additive simulator
 
@@ -93,7 +101,9 @@ python3 -m loopeval_analysis.patient_sim.cohort --n 12 --days 14 --seed0 1000 --
 
 - `--controller loop-main` is current Loop (class 1); `loopalgorithm` is class 2. A candidate is `--flags-json` with
   `{"*": [flag, …]}`, for example the gr2 list above.
-- Numeric body settings go in `--set k=v`; `--enable` takes switch names only.
+- Numeric body settings go in `--set k=v`; `--enable` takes switch names only. Both reject a name the code does not
+  read, with near matches, so a typo can no longer run as its own control. The switch list is
+  [additive/MODEL_GUIDE.md](additive/MODEL_GUIDE.md); a run's own `cohort.json` records what it was given.
 - Give `--bin` an immutable copy of the engine, the same one for an arm and its control.
 - Use a fresh `--out` per arm (an existing directory returns cached people) and `--n` of 3 or more.
 - Score paired per-twin deltas and lift over the insulin-needs dial with
@@ -106,3 +116,8 @@ python3 -m loopeval_analysis.patient_sim.cohort --n 12 --days 14 --seed0 1000 --
 A candidate is the same set of engine flags in all three: the replay command line, the `flags` of a `gen.py` arm and
 the `--flags-json` of an additive arm. Rank on ΔTIR and Δt<70, report t<54 beside them, and give no verdict where the
 simulators disagree on the direction of t<70 ([FRONTIERS.md](FRONTIERS.md)).
+
+**Before quoting a number from any of them**, read [OVERVIEW.md → Natural experiments](OVERVIEW.md) for which measure
+answers which question. Three apply to every comparison here: the size of a TIR gain is a floor from all three tools
+and has no measured scaling; a ratio of a predicted spread to a field spread is evidence of nothing; and every
+low-range figure names the body that produced it.

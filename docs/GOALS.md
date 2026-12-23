@@ -72,6 +72,18 @@ burden condition so it can't be met by helping announcers alone.
 
 - **Target, central case:** **weighted median TIR > 70%** with each person announcing as they do
   today (the replayed with-entries arm), the weighted share of people above 70% beside it.
+  - **Which weighted median, and why it is stated here** (2026-12-19). The target means
+    `loopeval_analysis.one_setting.wmed`: *the lowest value whose cumulative weight reaches half* — a
+    true order statistic, no interpolation. Every published row uses it, so the tables are mutually
+    consistent; what is not safe is any of them against an outside median. **This is named because the
+    choice is larger than the margin it decides:** on rep_v33 the step and interpolated medians differ
+    by **0.403** TIR centrally and 0.195 with no entries, while the best clean arm is **0.39** short of
+    the central target. The convention therefore decides whether an arm clears 70, independently of
+    anything the algorithm does.
+  - **The diagnostic, which fires on the symptom rather than on suspicion:** if two parties compare a
+    median and disagree, **check the means first.** Means agreeing to the digit while medians differ by
+    tenths cannot be the data, so it is the estimator. That is how this was found — project computed
+    61.460 where algo had 61.66, with both means at 68.271.
 - **Burden condition, both required:**
   - *Stress case:* the target still holds at a high-drift mix of 29% stop / 19% partial / 52%
     full, with the least-announcing people stopping first. Stop = fully automated; partial = each
@@ -241,7 +253,7 @@ date, on fixed metrics.
 
 | Role | Current milestone |
 |---|---|
-| frontier | Candidates toward M2: daytime drift (C45), detection and withholding for low-engagement people (C47); late or high-start announced meals (C48) were rejected (no lift, extra lows on meals entered high); see eda's `2026-12-05-frontier-where-tir-is-lost.md` |
+| frontier | Candidates toward M2: daytime drift (C45), detection and withholding for low-engagement people (C47); late or high-start announced meals (C48) were rejected (no lift, extra lows on meals entered high). Size them on eda's `2026-12-05-frontier-where-tir-is-lost.md` — corrected three times on 2026-12-18 and read **per column, defaulting to the recoverable one**, which *is* the quantity a candidate is sized against (what fixing the worse half of a context would return). Announced meals lead it by **+4.49 [+4.25, +4.75]** against the 2.4-point gap, every resample above. **The two columns are different estimands, not one quantity at two precisions, and can order a pair in opposite directions** — daytime drift over unannounced rises on the recoverable column (+0.19 [+0.07, +0.32]) and the reverse point estimate on the ceiling, where that pair is tied and **the column asserts no order on it** (published as `unannounced rises − daytime drift | +0.08 [−0.27, +0.41]`), the two columns differing by +0.27 [+0.04, +0.50] — so **an ordering from one column must never be read back onto the other**. Resolution floors are per pair and per column; the handoff carries them, this file quotes none |
 | eda | Situations track step 1: low-precursor setups ranked by relative risk, reach and severity (above). Also: the three estimators' weights and model; the broad ~1,000-donor sample drawn; cohort refreshed on v33 |
 | additive | Meal-detection headroom: TIR and t<70 recovered against detection delay and meal-size error |
 | ice | Tier-3 t<70 passes; the cohort enrolled and scored per stratum |

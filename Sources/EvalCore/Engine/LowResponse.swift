@@ -35,6 +35,15 @@ public struct LowResponseModel: Codable, Sendable {
     /// How soon: + a * (p0 - P)/10 with projected glucose P = CGM + horizonMin * trend - ISF * IOB + CSF * COB
     /// (the candidate's own IOB and announced COB, scheduled ISF / CR: what the person's app shows).
     public var anticipation: Anticipation? = nil
+    /// The hours `night` is true for, on the donor's local clock, as a half-open [start, end).
+    /// Default 0..<6, the window `beta[4]` was fitted on. `Curve` carries its OWN window
+    /// (dayStartHour 7 / dayEndHour 22, so night is 22..<7) because its push curves were measured on
+    /// that one; the two are not interchangeable and neither may be moved to match the other without
+    /// refitting what reads it. State it here rather than inheriting whichever window the code path
+    /// you landed on happens to use (research, 2026-12-17). Wrapping windows are allowed: start 22,
+    /// end 7 means 22:00-07:00.
+    public var nightStartHour: Double? = nil
+    public var nightEndHour: Double? = nil
     /// Glucose effect per gram-equivalent (mg/dL), replacing the app's CSF (ISF / CR): the person's real response
     /// strength. With it, `kernel` should integrate to 1.
     public var mgdlPerGram: Double? = nil
@@ -86,6 +95,30 @@ public struct LowResponseModel: Codable, Sendable {
         public var sizeMgdl: Double     // glucose added by one treatment, mg/dL in total
         public var horizonMin: Double   // projection horizon, min
         public var resetAbove: Double   // mg/dL above level at which the episode ends
+        /// mg/dL: the projection above which an episode ENDS, decoupled from `level`.
+        ///
+        /// **nil means `level + resetAbove` — today's behavior, bit-identical.** Present so a refit can
+        /// move `level`, which is the response curve's centre, without also moving the gate that
+        /// decides an episode is under way. They were the same number until 2026-12-21, which made the
+        /// estimator unfittable (changing one changed the other) and the obvious artifact null
+        /// unbuildable: raising `level` to saturate Φ also told the body an episode was permanently in
+        /// progress, producing a body that dribbled 249 of 440 entries ≤ 5.5 min apart and read, from
+        /// the outside, exactly like a working null. See TIDEPOOL-364.
+        ///
+        /// **Verified two ways, because a knob that defaults inert and is never exercised cannot be
+        /// told from one that is ignored** (`--no-gradual-transitions-gate` was silently dropped for
+        /// weeks). Golden check 26/26 identical with the key absent; and on one donor over a month,
+        /// `gateAbove = level + resetAbove` written explicitly is **bit-identical** to leaving it out
+        /// (295 entries, 5019.3 mg/dL, same hash), while `level` 200 with the gate held **differs**
+        /// (169 entries, 12289.7 mg/dL).
+        ///
+        /// That second arm is also the uniform-defense null this unblocks: with the gate held, a
+        /// saturating `level` makes Φ reach 1 on an episode's first step, so the body delivers **one
+        /// full-size response per episode whatever the depth** — 156 of 169 entries at exactly
+        /// `sizeMgdl`, median gap 122.6 min, the other 13 being floating-point dust at 1e-14 mg/dL
+        /// (1.2e-15 % of mass). The faithful body on the same donor spreads fractions instead: 295
+        /// entries, median 12.9 mg/dL, one at full size.
+        public var gateAbove: Double? = nil
         /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
         /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
         public var depthSlope: Double? = nil
@@ -201,6 +234,17 @@ public struct LowResponseModel: Codable, Sendable {
 
 final class LowResponseState {
     let model: LowResponseModel
+
+    /// Is local hour `hour` inside this model's own night window? The caller supplies the hour,
+    /// because a model file carries hours and not a zone, and because what hour it was for the PERSON
+    /// is `EvalConfig.localClock`'s answer -- the recorded offset per interval where there is one, so
+    /// a donor who travelled is not read on one zone (TIDEPOOL-358).
+    func isNight(hour: Int) -> Bool {
+        let h = Double(hour)
+        let s = model.nightStartHour ?? 0, e = model.nightEndHour ?? 6
+        return s <= e ? (h >= s && h < e) : (h >= s || h < e)   // wrapping window, e.g. 22..<7
+    }
+
     private var rng: UInt64
     private var active: [(start: Date, grams: Double, csf: Double)] = []
     private(set) var started: [(t: Date, grams: Double)] = []
@@ -277,7 +321,7 @@ final class LowResponseState {
             func mass(_ i: Int, _ g: Double, _ tr: Double) -> Double {
                 guard g.isFinite else { return 0 }
                 let proj = g + tg.horizonMin * (tr.isFinite ? tr : 0)
-                if proj > tg.level + tg.resetAbove { trigState[i] = (.infinity, 0); return 0 }
+                if proj > (tg.gateAbove ?? tg.level + tg.resetAbove) { trigState[i] = (.infinity, 0); return 0 }
                 let prevMin = trigState[i].runMin
                 let rm = min(prevMin, proj)
                 let p = phi((tg.level - rm) / max(1, tg.sigma))
