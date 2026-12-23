@@ -496,6 +496,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     misreading a correct result; it does nothing about a wrong one.
   - So: name a member of the target population *before* running the screen, and assert it comes back. Here the
     donor was `p03`, the case the whole question came from, which read `devices = 1` over 189 days.
+  - **`timeout` does not exist on macOS, and a command wrapped in it never runs while the wrapper still succeeds**
+    (replay, 2026-12-22, after two passes of an audit returned a clean zero; re-derived here in two lines).
+    `timeout 5 grep ...` prints `bash: timeout: command not found`, and a trailing `echo` sentinel prints anyway,
+    so a pipeline that reports completion by sentinel **reports success for a search that did not happen**. The
+    audit was looking for consumers of a field whose units had been wrong; the "zero hits" was the absence of the
+    grep, not the absence of hits, and the role caught it only by putting a file it already knew about back in as
+    a control — the very file the zero had just failed to find. **Whatever a wrapper is for, confirm the wrapper
+    exists**: `which timeout` is the whole check, `gtimeout` is the coreutils name if one is installed, and a
+    sentinel line proves the shell reached the end of the script, never that the command in the middle ran.
 - **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
   the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
   which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
