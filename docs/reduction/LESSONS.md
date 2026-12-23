@@ -1671,3 +1671,34 @@ outcomes cohort, not a replay.
 **Check to carry:** when a bed's donors changed deployment inside the study window, date the config
 screen against the switch before comparing anything to it — a `required_flags` list is a statement
 about a window, and a window is exactly what this bed does not share with it.
+
+## 55b. A percentage hides whether the variation is in time or in kind
+
+Following 55's addendum, the question "do the six GBAF testers still run it" turned out to be a
+lookup rather than an ask: each shared outcome package declares the feature per cycle, by name, in
+`algorithmExperiments`, dated. Reading the share of cycles that declare it gave 100 % on four
+sharers, 0 % on two and **1 %, 31 %, 40 %, 45 %, 49 % on five** — and I reported that as "the answer
+is a date range per person, not a yes/no", which project was about to place as a clause in my name.
+
+**I had not ruled out the other cause, and a percentage cannot distinguish them.** A partial share of
+cycles is either *the feature was on for part of the window* (variation in time) or *it is declared
+only on the cycles where it was consulted* — automatic-bolus cycles and not temp-basal ones, say
+(variation in kind). Both produce 45 %.
+
+**Printed per day, it is both.** Three of the five show a single dated switch-off: full declaration
+on every cycle for days, one mixed day, zero for the rest. One toggles inside days — two full days,
+then 70 %, 64 %, 0 %, 7 %, 0 %, 6 %, 0 % on consecutive days, which no date range describes. So my
+own compression was wrong for at least one person in exactly the way the original yes/no was wrong
+for five.
+
+**The lesson is one step back from the one I nearly let out:** *a yes/no question asked of a
+per-cycle record gets whatever resolution the record has.* Print it at the record's resolution before
+summarizing to the question's — 34 rows here — because the summary statistic is the thing that hides
+which kind of variation you are looking at. **The failure mode is not asking too coarse a question;
+it is answering it with a statistic whose shape the question cannot see.**
+
+**Also recorded as a lead, not a finding:** the three dated switch-offs share their mixed day, the
+same calendar date. Three people changing on one date is a common-mode event — a release or a default
+change — rather than three decisions, and if the testers moved on a shared date too, the six-person
+question collapses into one date and needs no per-person mapping at all. Three coincident dates and
+no more; whoever owns that pipeline can confirm or kill it (TIDEPOOL-109, TIDEPOOL-320).
