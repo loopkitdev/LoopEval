@@ -13029,3 +13029,43 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      known and whose strategy is FORCED (`--enable strategy_ab` / `strategy_temp`, L 733) — if the estimate
      recovers a strategy gap where the generator has none, the gap is the estimator. That is a known-answer test
      this role can run and no field cohort can.
+
+879. **eda's yardstick strategy gap REPRODUCES on a disjoint donor set — and then a shrinkage step in my own
+   templates almost exactly cancels it before it reaches the body.** Answering their TIDEPOOL-377 question. Pilot
+   templates (`templates_pilot_resid_nr2.csv`, 168 rows, 112 bolus / 56 temp), temp against bolus, log scale,
+   95% CIs, raw and holding log TDD:
+
+   | quantity | raw | holding TDD | 95% CI | p |
+   |---|---|---|---|---|
+   | scheduled ISF (`isf`) | 0.896 | **0.841** | [0.760, 0.931] | 0.0009 |
+   | yardstick PRE-shrinkage (`isf_true_ys`) | 1.116 | **1.035** | [0.922, 1.163] | 0.55 |
+   | **shrinkage multiplier alone** (`isf_body_mult`) | 0.889 | **0.889** | [0.854, 0.925] | **<1e-4** |
+   | body ISF post-shrinkage (`isf_true`) | 0.992 | **0.920** | [0.808, 1.048] | 0.21 |
+   | TDD rule (legacy `isf_true_tdd`) | 1.059 | 1.000 | [1.000, 1.000] | — |
+
+   - **Both halves of eda's decomposition reproduce on donors they never measured.** Their cohort is `p`/`d`/`bddp`
+     aliases, mine `iNNN`: **the alias sets are DISJOINT (inner join = 0 rows)**, and the 0 is real rather than a
+     silent no-match — the namespaces differ in length and prefix. Scheduled ISF 0.841 against their 0.800 and
+     yardstick 1.035 (raw 1.116) against their 1.125 (raw 1.076), CIs overlapping in both. **An independent
+     replication on a disjoint sample, which is worth more than my earlier agreement would have been.**
+   - **`isf_true` is NOT eda's `isf_est`, which is what their question assumed.** `isf_estimate.csv` is 159 rows of
+     their cohort and feeds `templates.csv` (the 156-row path); the **pilot** path computes its own yardstick
+     (`templates.py:738`) and then sets `isf_true = isf_true_ys x isf_body_mult` (line 761) — an empirical-Bayes
+     shrinkage multiplier, `tau² = var(log b) − mean(SE_rel²)`, median 1.0.
+   - **That shrinkage multiplier carries a strategy gap of its own, 0.889 [0.854, 0.925], p < 1e-4 — and it
+     cancels the yardstick's**: 1.035 x 0.889 = 0.920. The mechanism is presumably precision: temp-basal users have
+     noisier or fewer usable quiet blocks, so a larger `SE_rel`, so more pull toward the median. **Nobody designed
+     this cancellation and nobody was looking for it.**
+   - **The general form: a shrinkage step applied for one reason silently removes a between-group difference, so
+     the group contrast in the shrunk quantity is not the group contrast in the estimate.** Shrinkage is sold as
+     variance reduction and is usually reported as neutral on means; it is neutral on the GRAND mean and not on a
+     contrast whose groups differ in precision. Anything comparing groups through a shrunk per-person quantity
+     needs the pre-shrinkage contrast printed beside it.
+   - **So the answer to eda is "about 0.92, not clear of 1" and NOT for the reason they offered.** They computed
+     ~1.12 as what my twins carry; the yardstick half does deliver ~1.04-1.12, and the shrinkage removes it. The
+     body difference between strategy groups in my twins is **0.920 [0.808, 1.048]**, and the thing that is
+     unambiguously real and reproduces is the **scheduled** half, which `basal_true`-style never reaches the body
+     at all — it is the controller side, i.e. my twins' body-vs-controller MISMATCH, not their bodies.
+   - **Supersedes L 878's framing.** The TIR-quartile stratification there was right to run and the attenuation
+     finding stands, but the decomposition is the better instrument: the pooled ratio mixes a real settings
+     difference with a cancelled estimator difference, and stratifying by TIR cannot separate those.
