@@ -12781,6 +12781,55 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
      per person for months and is not a session id, so a same-family swap is not datable from our exports. A
      family change is datable but reintroduces the therapy confound and is not same-family by definition.
+   - **RESOLVED 2026-12-23: the bracket landed at ~15% and FLAT, which is neither branch I wrote.** eda's
+     block-separation decay test, 159 donors, block values centered on the **sensor-family** mean (centering on
+     the person biases every lag negative), donor-bootstrap CIs:
+
+     | separation | 7-day blocks | 13-day blocks |
+     |---|---|---|
+     | 1 block | +0.138 [+0.076, +0.194] | +0.151 [+0.065, +0.236] |
+     | ~4 weeks | +0.181 [+0.117, +0.236] | +0.166 [+0.081, +0.246] |
+     | ~7–8 weeks | +0.112 [+0.044, +0.175] | +0.140 [+0.035, +0.242] |
+     | ~11 weeks | +0.214 [+0.123, +0.314] | +0.134 [+0.008, +0.267] |
+
+     **r sits at 0.10–0.21 from 7 days out to ~80**, CIs excluding zero until pairs thin past ~85 days. **Rule 3
+     is satisfied in both directions on the same code**: `v_sd` +0.79 -> +0.62 and `bg_cv` +0.66 flat prove it can
+     return high, donors permuted within family give −0.05 to +0.05 proving it can return zero.
+   - **So the decision inverts: give the GENERATOR the structure, then spread goes back in the objective.** My two
+     branches were "near 0%, the family-only draw is vindicated" and "near 40%, `03-sensor` owes a per-person
+     level". 15% is the case where **both halves bind** — the family-only draw is not vindicated, and the fit must
+     still not be asked to substitute for the missing component. The objective rule settles it: a
+     distribution-matching objective may contain only statistics whose generative structure the model possesses,
+     so the fix is to possess it, not to keep the statistic out.
+   - **Implementation, and the part that is easy to get wrong: it is a VARIANCE DECOMPOSITION of the existing
+     family draw, not a term added on top.** `sensor.py:260` is `sigma = max(0.5, r.normal(*f.sigma))` with family
+     SD `S`. The change splits `S` into a per-person offset drawn ONCE and held (SD `sqrt(p)·S`) plus a
+     per-session redraw (SD `sqrt(1−p)·S`), total variance preserved. **Adding a person term on top would widen
+     the cohort `sigma` distribution and invalidate the level the objective already matches** — the one thing the
+     fit currently gets right. Only the between/within split changes.
+   - **Size it at the LOW end, p ~ 0.10 rather than 0.15** (the lead recommended 15% and flagged the reason to go
+     under it; this takes the flag). eda's third limit is that **family is the dominant label per donor, so a
+     mid-record family change reads as person-level** — which biases the estimate up, not down. A conservative
+     build is the right asymmetry here because over-sizing reintroduces in the generator the exact error the
+     objective was being protected from.
+   - **No decay, no autocorrelation structure.** The flatness is the instruction: adjacent weeks are no more alike
+     than weeks two months apart (+0.138 at 7 days against ~+0.12 at 56–70), so there is **nothing session-level
+     or slowly-varying to model inside a 10–14 day sensor life**. A block is mostly block-specific noise plus a
+     small fixed offset.
+   - **The flatness also rules out reading the current generator as a weak version of this, which is what I would
+     have assumed.** The per-session redraw gives a per-RUN level averaged over the 1–2.7 session draws a 12-day
+     window spans, so it produces block-to-block correlation at short separations that **decays to zero past ~2
+     session lengths**. The field's is flat to 80 days. **No choice of session variance reproduces a flat curve**
+     — it is a different shape, not a smaller one. **Falsifiable and NOT testable on any current arm**: the twins
+     run 14 days, so separations past 14 days do not exist; it needs a long-window arm.
+   - **State it as a persistent per-person OFFSET at these separations, not a per-person TRAIT** (eda's wording,
+     and the distinction is theirs): a slow placement or wear habit is observationally identical to a fixed trait
+     at 7–80 days, and blocks are indexed by **days of data, not calendar days**. The modelling choice is
+     unaffected; the claim is. Rule 11's shape — an axis nobody has intervened on is a trait at best and a label
+     at worst.
+   - **Not adopted yet.** A `sensor.py` change needs the standard bar (10 paired draws against nr5, `score.py`
+     tiers, `review.py` over every component) and simbox is stopped, so this is queued, not done. Per the lead,
+     **hold rather than re-route to workmac.**
 
 874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
    confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
