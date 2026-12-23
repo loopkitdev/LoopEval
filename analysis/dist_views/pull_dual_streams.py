@@ -26,6 +26,14 @@ apart (p03 14, t19 9, p25 11). A donor reading 62 or 98 is not wearing two
 sensors -- t37's stream reaches 483 mg/dL, above the 401 clamp, so some of its
 rows are not clamped CGM at all. Read the median WITH its quartiles.
 
+TWO FILES OUT, and the second is the one later threads kept asking for:
+`dual_streams.csv` is the per-donor verdict, `dual_streams_timeline.csv` is the
+per (alias, device, day) frame the verdict is computed from. The timeline dates
+a device-family CHANGE; it does not date a same-family sensor swap except for
+the minority of donors whose trailing identifier behaves like a session id
+(lesson 32). Three threads recorded "needs a deviceId pull" for a pull this
+query was already running and discarding.
+
 Run:  python3 pull_dual_streams.py            (needs Databricks credentials)
       python3 pull_dual_streams.py --start 2026-04-01 --end 2026-10-07
 """
@@ -46,10 +54,17 @@ import style as S                                            # noqa: E402
 from loopeval_analysis import dists as D                     # noqa: E402
 from loopeval_analysis.tidepool.conn import query            # noqa: E402
 
-CACHE = Path(os.path.expanduser("~/.loop-eval/trait-cohort"))
+LOOP_EVAL = Path(os.path.expanduser("~/.loop-eval"))
+CACHE = LOOP_EVAL / "trait-cohort"
 MAPS = ("alias_map.json", "handsoff_alias_map.json", "grid_alias_map.json",
         "grid2_alias_map.json", "device_alias_map.json", "bddp_alias_map.json",
         "tir_alias_map.json")
+# Other cohorts keep their own map beside their exports. The scan costs the same
+# for one donor as for a thousand (~104 GB, unclustered), so a narrow `IN` list
+# buys nothing and leaves the next thread to pay for the identical query --
+# which is how the switcher cohort came to be screened twice.
+EXTRA_MAPS = ("switch_v41", "ice", "rep_v33", "cycle_v32", "fieldexp", "d1sw",
+              "twiist_v39")
 TBL = os.environ.get("TIDEPOOL_TABLE") or "prod.default.device_data"
 T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
 
@@ -72,6 +87,10 @@ def _ids() -> dict[str, str]:
     out: dict[str, str] = {}
     for f in MAPS:
         p = CACHE / f
+        if p.exists():
+            out.update(json.loads(p.read_text()))
+    for d in EXTRA_MAPS:
+        p = LOOP_EVAL / d / "alias_map.json"
         if p.exists():
             out.update(json.loads(p.read_text()))
     return out
@@ -151,6 +170,27 @@ def main() -> int:
 
     df["alias"] = df["_userId"].map({v: k for k, v in amap.items()})
     df = df.drop(columns=["_userId"])                 # the id stops here
+
+    # KEEP THE TIMELINE. Every version of this script until 2026-12-22 computed
+    # this frame, collapsed it to one verdict row per donor and threw the rest
+    # away -- so three later threads each recorded "a per-reading deviceId pull
+    # is needed" for a pull this query had already run. Writing it is one line.
+    #
+    # What it answers: which device families a donor uploaded, on which days,
+    # and therefore whether a family CHANGED and when -- dated to the day. That
+    # covers the sensor-family half of lesson 73/74 (which family each stream of
+    # a concurrent pair is) and lesson 77's handover check.
+    #
+    # What it does NOT answer, and the distinction matters because the frame
+    # looks like it should: a same-family sensor SWAP is not datable from this
+    # for most donors, because the trailing identifier is stable for months and
+    # is not a session id (lesson 32). It behaves like a sensor id for a
+    # minority -- the days-per-label-against-session-length check says which --
+    # so lesson 75's within-family question is answered for those donors only,
+    # not by the frame as a whole.
+    tl = S.OUT / a.out.replace(".csv", "_timeline.csv")
+    df.sort_values(["alias", "day", "device"]).to_csv(tl, index=False)
+    print(f"  wrote {tl}: per (alias, device, day) rows, the id already dropped")
 
     busy = df[df["n"] >= MIN_ROWS_PER_DAY]
     per_day = busy.groupby(["alias", "day"])["device"].nunique()
