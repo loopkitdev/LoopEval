@@ -467,10 +467,14 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     Sibling of rule 3, approached from the pattern rather than from the data.
 - **A start inferred from the earliest record is the extract's floor, not the event — and the resulting null points
   the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the role was
-  being parked). The design needed the first one to three days after a platform switch. In the warehouse
-  `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates that floor
-  shows a spurious start at the floor**: a cohort built on earliest-record dates is mostly floor artifacts, its
-  "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
+  being parked). A design that needed the first one to three days after a platform switch would hit this: in the
+  warehouse `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates
+  that floor shows a spurious start at the floor**, a cohort built on earliest-record dates is mostly floor
+  artifacts, its "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
+  *(Amended the same day: the receiving role showed this trap does not bind the design actually available, which
+  keys off a handover date rather than a start date — see "a caution can be correct, correctly relayed, and aimed
+  at a design nobody is going to run" below. The trap is real and general; this instance is where it was dodged,
+  not where it fired, and the entry should not be read as the latter.)*
   - **The check: plot the distribution of inferred start dates and refuse one piled at the floor**, then confirm
     each candidate start has pump and CGM history that genuinely begins there rather than being cut off by the
     extract. Both are cheap and both could disagree.
@@ -1444,6 +1448,28 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
     `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
     signal, with nothing in the output to say which was written.
+  - **A caution can be correct, correctly relayed, and aimed at a design nobody is going to run** (eda,
+    2026-12-22, after answering one; the relay was project's). myloop, closing down, passed on a real trap in the
+    thread it was handing over: the warehouse's 2025-08/09 floor turns an earliest-record date into a spurious
+    start, and a cohort built on those would return a clean null in the expected direction. Project relayed it
+    intact and eda's first move was the one neither of us made — **ask which design the caution binds.** The
+    answer was none of it: **the floor kills a start date and leaves a handover date untouched**, and a platform
+    switch is detectable from `origin.name` on `bolus`/`basal`, which predates the floor by years. No start date
+    enters the design, so the start-date distribution was never worth plotting.
+    - The surviving half does bind, and the distinction is the clause's point: a switch at the window edge is
+      indistinguishable from *already switched*, so require dose and CGM history on both sides. **That form only
+      loses switchers; it never manufactures them** — a narrowed sample, not a fabricated null, which is the
+      difference between a caveat and the failure myloop was right to fear.
+    - So the question to ask of an arriving caution is the same one rule 2 asks of a check: *what is it about, and
+      is that the thing in front of me?* **A caution inherits its author's design, not its recipient's**, and the
+      handover is where the two stop matching. Sender and receiver can both handle the object correctly — both
+      did here — and still neither notices the aim, because each is checking the caution against the design they
+      have in mind.
+    - **A relayed caution costs the receiver a step whether or not it applies**, which is the asymmetry that makes
+      this worth a clause rather than a shrug: the sender pays nothing to forward it, so the cheap habit is to
+      forward everything, and the receiver pays the reading, the check, and sometimes a measurement. Project's
+      share of the work is deciding what the caution is about *before* sending it on, which is the same discipline
+      as not relaying a number into a live exchange.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
