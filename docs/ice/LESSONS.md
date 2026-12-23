@@ -8401,3 +8401,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     if it does not, the level diagnosis is wrong and I stop rather than tune -- and then, **if and only if the
     mean comes right**, t<70 decides. t<70 staying above ~8 means the excess lows survive the correction and
     285's reading stands on a sound arm; t<70 landing near the anchor means 285's reading was the harness.
+
+    **The gate on the fix, two legs, because the change has to do nothing in one configuration and something
+    in the other.** Tree b (the committed `treat_log` tree) against tree c (b + the bypass), one file apart,
+    same env, same seed, same two windows, kernels on:
+
+    | leg | configuration | trace parquet | required |
+    |---|---|---|---|
+    | 1 | `PLANT_REAL_BG` unset -- the whole model fleet | **identical** (and b against itself identical) | identical |
+    | 2 | `PLANT_REAL_BG=1` -- the substitution arm | **differs** | differs, or the fix is inert |
+
+    Leg 2's size and direction are the known answer: mean background ICE **+30.90 -> +39.17 mg/dL/h**, mean
+    glucose **103.7 -> 124.7**, t<70 **17.64% -> 8.05%** on those two windows. Two windows of one donor is not
+    a result -- it is the demonstration that the term was doing the damage claimed and that removing it moves
+    the level up, not down. Leg 1 is the one that licenses leaving the change unconditional: every arm that
+    does not substitute the field's background is byte-identical, so nothing in the fleet has to remember it.
