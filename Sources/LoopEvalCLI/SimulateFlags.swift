@@ -422,6 +422,18 @@ struct SimulateLoopExperimentFlags: ParsableArguments {
     @Option(name: .long, help: "Thinned announcing: manual boluses up to this many minutes after a dropped meal count as its meal bolus. Default 60.")
     var candidateCarbThinBolusAfterMin: Double = 60
 
+    @Option(name: .long, help: "Fewer manual boluses: the candidate keeps each of the person's manual boluses in --candidate-manual-bolus-class with this probability (deterministic per bolus and seed). Carb entries stay. Baseline unchanged. Default 1 (off).")
+    var candidateManualBolusKeepFraction: Double = 1
+
+    @Option(name: .long, help: "Fewer manual boluses: seed for which boluses are kept. Default 0.")
+    var candidateManualBolusKeepSeed: Int = 0
+
+    @Option(name: .long, help: "Which manual boluses --candidate-manual-bolus-keep-fraction and --candidate-manual-bolus-scale act on: all, meal (inside the thinning window of a logged meal) or correction (every other). Default all.")
+    var candidateManualBolusClass: String = "all"
+
+    @Option(name: .long, help: "Smaller manual boluses: the candidate delivers the person's manual boluses in --candidate-manual-bolus-class at this multiple of their volume (verbatim and IOB-adjusted passthrough; for the recommendation mode use --candidate-manual-bolus-rec-scale). Baseline unchanged. Default 1 (off).")
+    var candidateManualBolusScale: Double = 1
+
     @Option(name: .long, help: "IOB-cover hedge: active while BG >= --candidate-cover-bg-min and IOB x ISF >= this x (BG - target midpoint). 0 = off.")
     var candidateCoverK: Double = 0
 
