@@ -8141,3 +8141,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **And a script that cites the stale file does not announce itself either.** `ns3_run.py` names
     `PRIVATE.md` as its source of truth in its own docstring, so a reader of the number has no way to tell
     which copy produced it. Citing a per-worktree file by name is citing an unversioned input.
+
+349. **Moving the registered bisection to a second compute host changes what its target means, so the target is
+    re-measured on the host (registered 2026-12-23, before any arm runs).** LESSONS 285 fixed the design and
+    the target: arm C's excess lows are graded against **t<70 3.23**, the engine's replay of the same measured
+    ICE on the same 340 windows, chosen because it was a number already in hand. The simbox host has been
+    unreachable since 2026-12-21 (plain connection timeout, no Tailscale prompt), and gamepc is idle, carries
+    `ice_e32`, both `pssq9lki` checkpoints, `change_run.py` at the path 804 expects and all four inputs
+    `box_env.sh` names. So the arms can run there -- but **3.23 was produced by simbox's pinned engine
+    wrapper, and a number measured on one build does not grade arms measured on another.** gamepc's binary is
+    `~/bin/loop-eval-ice11d`, named for the same engine, which is a reason to check rather than a reason to
+    assume.
+
+    **Registered now, before the port:** the replay anchor is **re-run on gamepc as the first arm**, on the
+    same windows, and the control arm is graded against *that* number rather than against 3.23. One extra arm
+    buys the comparison outright and costs less than establishing build identity by inspection. If the two
+    anchors agree, that is also the build check, obtained from a number the design needs anyway. **Which side
+    of a comparison the host sits on is part of naming what each side counts** (AGENTS.md rule 1), and a host
+    change is exactly the substitution that leaves both numbers the right type and size.
+
+    **Precondition on the frozen tree, which is the gate and not a step.** The tree must carry the per-firing
+    `treat_log` (uncommitted in `plant_v3` since 2026-12-20), because without it "the generator put a low
+    here" and "the low kernel fired and did not prevent it" are the same row in the trace, and the bisection's
+    result cannot be read. But that change also **refactored the `calib_low_kernel_iob` band selection** onto
+    an explicit `lki_idx`, which is on the kernel-selection path -- so LESSONS 343's byte-identity check runs
+    **first**: a rollout from the tree with `treat_log` must reproduce the current trace byte for byte, with
+    only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
+    added unconditionally is still an output, and the identity check is what makes that safe rather than the
+    intent behind it.
