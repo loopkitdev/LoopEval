@@ -8347,3 +8347,57 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
     Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
     single cell carries this; the monotone direction reproducing in two disjoint cohorts does.
+
+355. **The all-off control failed, and then turned out not to be all-off: the biggest term in the arm has no
+    ablation switch (2026-12-23).** Job 807 on gamepc, 340 windows common to both arms, 267 people,
+    person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor (this box) | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | **abAll, every registered term off** | **59.38** | **20.72** | **13.61** | **127.2** | 19.54 |
+    | (arm C, for reference, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+
+    Stripping the terms did not move t<70 from 12.52 toward 3.23; it took it to **20.72**, past arm C in the
+    wrong direction, with the mean **23 mg/dL below the anchor**. By the rule registered in LESSONS 285 that
+    ends the ladder: the gap is not in the added terms. But the direction and the mean together say the arm
+    was mis-built, so I read the code before reading anything into the number.
+
+    **`plant_v3.py` applies three model background calibrations on top of the substituted field background,
+    and the ablation list covers one of them.** In order, per step: `near_low_bgice` is added (line 717);
+    `bb_off` is computed; `bgice_draw` is recorded; **`PLANT_REAL_BG` overwrites `bgice` outright (line 726)**;
+    then `level_off` and `calib_level_band` are *subtracted* and, under `PLANT_BGBAND_AFTER=1`, `bb_off` is
+    added. From the checkpoint behind every one of these arms: `calib_level` is **empty**, so `level_off` is
+    inert; `calib_level_band` has 299 keys with median **[+5.44, +2.46, +0.10, -0.43]** mg/dL per hour by
+    6-hour clock band, subtracted every step; `calib_bg_band` is **[+5.15 below 60, +8.44 at 60-70, +2.70 at
+    70-80, +2.47 at 80-90, 0 above 90]**, added every step.
+
+    So in **every** `PLANT_REAL_BG` arm the field's measured background runs through a nightly **-5.44 mg/dL/h**
+    pull across the whole normal range plus a **+8.44** prop below 70 -- calibrations fitted to correct the
+    *model's* background, applied to a background that already is the person's own. Two consequences:
+
+    - **The control was not all-off.** `calib_level_band` is the largest single number in the arm and
+      `plant_v3` has **no switch for it**; `PLANT_BG_BAND_SCALE=0` removed the low-side prop and left the
+      nightly pull running, which is exactly a 23 mg/dL level collapse with the lows that follow it. No arm
+      in the registered ladder could have turned that term off.
+    - **The `abNear` rung was vacuous before it ran.** `near_low_bgice` is added two lines before the
+      substitution overwrites `bgice`, so it has no effect in any `PLANT_REAL_BG` arm; `PLANT_NEAR_LOW_SCALE=0`
+      there could not have changed a number. Same shape as this morning's ablation-switches-at-0 identity
+      check -- **a rung that cannot fail is not evidence, and it reads as a clean null.**
+
+    And it reaches further back than the bisection: **798's arm C was never "the field's own background"**, it
+    was the field's background plus the model's level calibration, which is also the obvious candidate for why
+    that arm sits 9 mg/dL below the field on the mean. LESSONS 285's "the excess lows are the plant's body and
+    its coupling to the controller" was read off that arm. The coupling half is where this lands.
+
+    **Registered now, before any of it runs.** (1) `PLANT_REAL_BG` substitutes the person's whole background,
+    so the three calibrations are bypassed in that arm **unconditionally, not behind a flag** -- a correctness
+    switch is a correctness switch every run has to remember (LESSONS 348). `PLANT_BG_FILE` arms keep the
+    current path: there the substituted series is the model's own draw, which under `BGBAND_AFTER=1` does not
+    include `bb_off`, so applying it after is what reproduces the run being replayed. (2) `calib_level_band`
+    gets `PLANT_LEVEL_BAND_SCALE`, default 1, so a control can be all-off. (3) Arm C is re-run corrected, and
+    the **bar is split before the numbers exist**: the mean must come up from 136.5 toward the field's 145.9 --
+    if it does not, the level diagnosis is wrong and I stop rather than tune -- and then, **if and only if the
+    mean comes right**, t<70 decides. t<70 staying above ~8 means the excess lows survive the correction and
+    285's reading stands on a sound arm; t<70 landing near the anchor means 285's reading was the harness.
