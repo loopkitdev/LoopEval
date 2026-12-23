@@ -485,6 +485,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     does not is worse than a cell with a coverage artifact you can bound, so the decision was deferred to a fact
     from the paper rather than taken on which clock reads better. **Where a bin boundary is borrowed, the quantity
     it bins is borrowed with it.**
+    - **And the repair for a borrowed-denominator defect is the most likely place to commit it again**
+      (eda, 2026-12-23, stopping a correction of its own before it was applied). Asked for the size of the
+      correction, the role computed it with a **third** denominator — days carrying a controller decision, which
+      was neither of the reference's candidates — and handed the result over as the delta to apply. The figure
+      was not wrong so much as **not a bound**: bracketed afterwards against the smallest admissible denominator,
+      the true delta is in **[0, 13]** while the stand-in said **8**, and the stand-in is below the reference's
+      own minimum for **34 of 164** donors, so it is not conservative in either direction. The medians differ in
+      kind as well — **1.034 against exactly 1.000** — so the stand-in said almost nobody was affected where most
+      donors take a small correction.
+    - **Bracket a quantity you cannot yet compute, instead of substituting one you can.** The bracket came from
+      an identity available for free — a calendar day holds at most 288 five-minute slots, so
+      `days >= slots / 288` — and it bounds the answer from both ends without the missing column. **A stand-in
+      denominator reads as an estimate and is not one**; a bracket cannot be mistaken for a point estimate,
+      which is its advantage over a better-chosen stand-in rather than a drawback.
     - **Confirmed, and the same defect was in the gate as well as in the rate** (project, 2026-12-23, checking a
       claim research declined to let pass unverified). The reference's inclusion rule is *"at least 75% of **the
       days where CGM data were available** had ≥220 readings"*; ours computes the same share **divided by calendar
@@ -769,6 +783,18 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   golden passes `--low-response` at all**, so every case runs the default trigger body, the one path that was
   already correct. **The suite could not have failed on that change.** A green suite is evidence about the paths
   it covers and silence about the rest, and the output does not distinguish the two.
+  - **A conclusion hardcoded in a script's output is worse than the same sentence in prose** (eda, 2026-12-23,
+    catching it in its own code). Checking the size of a correction, the role wrote *"so my 8 is an upper bound
+    and the true figure is smaller"* into the script's closing `print` **before the numbers existed** — and the
+    numbers came back 13. Rule 4 inside a print statement, in a script written to check someone else's
+    correction, caught only by reading output it had just generated.
+    - **It prints beside real numbers, in the same block, from the same code, so it reads as a result.** Prose
+      asserting a conclusion ahead of the evidence is at least visibly prose; the same sentence in an output
+      stream inherits the authority of the figures around it, and a later reader has nothing to mark it as the
+      author's prior rather than the program's finding.
+    - There is no guard for this beyond not writing the sentence. **A script's output may state what was
+      measured and must not state what it means** — if a closing line would still be printed when the numbers
+      come back the other way, it is not a finding.
   - **The check that replaced it was one whose answer was statable in advance**: a dose-path run with
     `doses [20.0]` and `mgdlPerGram 4.0`, so one treatment is exactly **80.0 mg/dL**. The dump and the trace field
     both read 80.0; pre-fix they would have read 20.0. **That check could have failed**, which is the whole
