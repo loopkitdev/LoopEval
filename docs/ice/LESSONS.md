@@ -8416,3 +8416,53 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     a result -- it is the demonstration that the term was doing the damage claimed and that removing it moves
     the level up, not down. Leg 1 is the one that licenses leaving the change unconditional: every arm that
     does not substitute the field's background is byte-identical, so nothing in the fleet has to remember it.
+
+356. **The corrected arm C: the harness carried four fifths of the excess lows, and LESSONS 285's premise
+    does not survive in the form it was written (2026-12-23).** Job 808, frozen tree ice-349c, identical to
+    798's bgC in every other respect -- field background substituted, field meals and bolus requests replayed,
+    gain 1.0, the same 355 e edits, pre window, own settings, training 0. 340 windows common to all four arms,
+    267 people, person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | arm C as published (798 bgC, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+    | **arm C corrected (bgCfix)** | **69.95** | **5.13** | **2.64** | **148.5** | 7.15 |
+    | abAll, the invalid control | 59.38 | 20.72 | 13.61 | 127.2 | 19.54 |
+
+    **The registered bar, taken in its registered order.** The mean had to come up from 136.5 toward the
+    field's 145.8 before t<70 was allowed to decide: it came up to **148.5**, essentially the anchor's level,
+    so the level diagnosis holds and the second question is live. On t<70 the correction moves **12.52 ->
+    5.13**, which is **79.5% of the arm-C-to-anchor gap**, and TIR closes from 6.51 below the anchor to
+    **1.91**.
+
+    **The value fell in the gap I left in my own bar, and the bar does not get rewritten now.** I registered
+    "above ~8 means the excess lows survive on a sound arm; near the anchor means 285's reading was the
+    harness" and 5.13 is neither. What the numbers support, stated without picking a side: the harness defect
+    carried about four fifths of it, and a real residual of **1.91 points of t<70 (1.59x the anchor, 1.76x the
+    field)** remains on a corrected arm. So LESSONS 285's "the excess lows are the plant's body and its
+    coupling to the controller" was right to name the coupling and wrong in its weighting -- the sentence that
+    followed it, that arm C "carries the field's own background", was false, and the asymmetry argument built
+    on it ("a right high side with a doubled low side wants a term that bites only below a level") was reading
+    a term that bites only below a level, `calib_bg_band`'s +8.44 at 60-70, being applied where it did not
+    belong.
+
+    **What this arm does not separate.** The bypass removes the nightly `calib_level_band` pull *and* the
+    below-70 `calib_bg_band` prop together. The first makes lows, the second hides them, and they moved as a
+    pair, so this run cannot apportion the 7.4 points between them. That decomposition would cost an arm and
+    answers no question that changes what is built next, so it is not being run. t<54 is also still **3.1x the
+    anchor** (2.64 against 0.86) where t<70 is 1.59x, so the residual is concentrated in the deep end -- which
+    is the guard, reported beside, not ranked on.
+
+    **Registered next, before it runs, and it is not another ablation rung.** 285's cumulative ladder was
+    specified for terms that *add* ICE; on the corrected arm the remaining low-side candidates are the low
+    kernels, which *defend* lows, so stripping them makes the lows worse and the ladder's logic does not
+    transfer. The next question is where the residual 1.91 points sit, and the per-firing `treat_log`
+    committed this morning was built for exactly it: for each sub-70 episode in bgCfix, did the low kernel fire
+    and fail to prevent it, or never fire at all, and how does that split compare with the field's own sub-70
+    episodes on the same windows. **No new simulation** -- the logs are already written beside the 340
+    windows. The split it has to be able to return is both ways: a residual concentrated in never-fired
+    episodes points at detection (the bare 70-crossing with a 120-minute refractory, LESSONS 350), one
+    concentrated in fired-and-failed episodes points at the response size, and a split matching the field's
+    points at neither and sends this back to the body.
