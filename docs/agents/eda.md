@@ -2679,3 +2679,32 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         weighted to an external reference's `<4` / `≥4` split, so the denominator has to be whatever that
         reference counts, or the weights map our people onto a population counting something else. Being
         established from the paper rather than assumed.
+
+81. **The consent check's own control failed, and two findings survive it anyway — one of which is that
+    withdrawal does not look like this** (2026-12-23, authorized by Pete through the lead after
+    [[lesson 78]] left 152 donor ids returning nothing; `consent_check.py`, `prod.default.consent_records`
+    only, no identity column selected, aliases in the output).
+    - **The control fails outright: of the 736 donors that DO resolve in `device_data`, only 320 — 43.5% —
+      have a consent row at all.** `consent_records` is not a registry of the donation programme, so
+      **absence from it cannot by itself mean withdrawal**, because absence is the majority state among
+      known-active donors. That was pre-registered as the failure condition and it fired, which is the
+      only reason the 0-of-152 below is not being read as proof.
+    - **Finding that survives it, because it compares like with like.** Vintage was the obvious confound —
+      146 of the 152 come from the oldest alias maps — so the matched control is old-map donors that
+      *resolve*: **22 of 73, 30.1%.** The silent 152 are at **0.0%**, where 30.1% predicts about 46.
+      P(0 of 152 at p = 0.301) = **2.1e-24**. **So the silence is categorical in two tables at once, and
+      map vintage does not explain it** — which the unmatched comparison could not have shown.
+    - **And the decisive datum, which is about what the warehouse DOES with a withdrawal.** `status` takes
+      two values across our donors: `active` 319 and **`revoked` 2**. Both revoked donors — `i159` and
+      `tw053` — **still carry their consent row AND 109,044 and 114,958 `device_data` rows.** So a
+      revocation is recorded as a status with the clinical data left in place. **The 152's signature,
+      zero rows in both tables, is not what a withdrawal looks like here.**
+    - **But that excludes less than it appears to, and the gap is the whole point for anyone deciding what
+      to do next.** It rules out *withdrawal that leaves a revocation record*. It does **not** rule out
+      *withdrawal executed as full erasure*, which would remove the consent row too and is therefore
+      indistinguishable from an id rotation on this evidence. **The most benign reading (the ids are no
+      longer the keys) and the most serious one (the records were erased on request) produce the identical
+      signature**, and this query cannot separate them. Separating them needs Tidepool, not a query.
+    - **Nothing was done to the local exports and nothing should be on the strength of this.** The
+      instruction that the check settles how to find out and settles nothing about what follows is the
+      right shape, and it matters most precisely in the branch where the serious reading is true.
