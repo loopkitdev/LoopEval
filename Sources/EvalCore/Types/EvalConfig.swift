@@ -691,6 +691,16 @@ public struct EvalConfig: Codable, Sendable {
     public var carbStopAfterDays: Double = 0
     public var carbThinBolusBeforeMin: Double = 30
     public var carbThinBolusAfterMin: Double = 60
+    /// Fewer or smaller manual boluses (frontier 2026-12-23, TIDEPOOL-384): of the person's post-burn-in manual boluses in
+    /// class manualBolusKeepClass ("all", "meal" = within [meal - carbThinBolusBeforeMin, meal + carbThinBolusAfterMin] of a
+    /// logged meal, "correction" = every other), the CANDIDATE keeps each with probability manualBolusKeepFraction
+    /// (deterministic per bolus: FNV-1a of its start second with manualBolusKeepSeed) and delivers the kept ones at
+    /// manualBolusScale x their volume. Carb entries are untouched. Baseline unchanged. 1 and 1 = off.
+    /// Set post-construction.
+    public var manualBolusKeepFraction: Double = 1
+    public var manualBolusKeepSeed: Int = 0
+    public var manualBolusKeepClass: String = "all"
+    public var manualBolusScale: Double = 1
     /// IOB-cover hedge (frontier 2026-12-05): while BG >= coverBgMin and insulin on board x ISF already covers
     /// coverK x (BG - target midpoint), the forecast's ISF x coverIsfScale and the positive RC discrepancy x
     /// coverRcRiseScale. 0 K = off. Set post-construction.
