@@ -84,3 +84,37 @@ predict: people leaving a bad stretch would improve whichever way they switched.
 
 Files: `~/.loop-eval/broad_bed/strategy_switch/{switchers.csv, mixed.csv, summary.txt}`.
 Script: `analysis/dist_views/strategy_switch.py` (uses `announce_change.py`'s per-day table).
+
+## Second pass: stints, for people who alternate (added the same day)
+
+`analysis/dist_views/strategy_stints.py`. A stint is a run of at least 7 qualifying days on one
+strategy with its first and last day dropped; a person is kept with 14 or more stint-days on
+each strategy. Per person: automatic-bolus stints minus temp-basal stints.
+
+**57 people qualify, and 34 of them are the one-way switchers above**, so this is mostly the
+same sample measured a second way. **23 are new.** Stated before running: this design can call
+a change in time below 70 of about ±0.4 to ±0.5 points and no smaller.
+
+| | all 57 | the 23 not in the first pass | 20 with ≥ 2 stints of each |
+|---|---|---|---|
+| Time in range | +3.38 ± 0.86 (up in 43) | **+1.73 ± 1.30** (up in 17) | +3.44 ± 1.39 (up in 16) |
+| Time below 70 | +0.46 ± 0.23 (up in 36) | **+0.12 ± 0.25** (up in 12) | +0.44 ± 0.44 (up in 12) |
+| Time below 54 | +0.11 ± 0.07 | +0.08 ± 0.10 | +0.06 ± 0.10 |
+| Mean glucose, mg/dL | −7.0 ± 1.4 | −4.6 ± 2.1 | −7.0 ± 2.0 |
+| Total insulin, U/day | +2.1 ± 0.8 | +2.5 ± 0.7 | +3.8 ± 1.5 |
+
+- **Placebo** (each person's stint calendar laid onto five stable people of similar time in
+  range): time in range −0.32 ± 0.35, time below 70 +0.08 ± 0.08, time below 54 +0.07 ± 0.03.
+  All 57 minus their own placebo: time in range +3.70 ± 0.93, time below 70 +0.38 ± 0.24.
+- **Behavior between stint types is flat:** carb entries −0.12 ± 0.17 a day, manual boluses
+  +0.15 ± 0.24, carbs −0.2 ± 3.5 g. Total insulin is higher on automatic-bolus stints.
+- Level on temp-basal stints, median: time in range 75.2 %, time below 70 1.81 %, below 54
+  0.19 %. Worst cases in the 57: time below 70 +6.1 points, time in range −9.0.
+
+**Reading.** The independent 23 confirm the direction of everything and about a third of the
+size for time in range. **Time below 70 is positive in every sample (+0.45, +0.46, +0.12) and
+clear of zero in none that is independent.** A rise of 0.4 to 0.5 points is at the edge of what
+this design can call; a rise of 0.1 to 0.3 is below it. So the low side stays unresolved from
+local data: more insulin, lower glucose, more time in range, and a low-side cost that is
+probably positive and smaller than half a point. Under GOALS.md that is not a gain until the
+low side is bounded.
