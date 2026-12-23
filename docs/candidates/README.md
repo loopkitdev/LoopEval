@@ -37,7 +37,7 @@ AGENTS' plant-admission criterion — read an arm's levels only where its distan
 **necessary and not sufficient on the low side**, because a distance test on the centre cannot see a tail: at zero
 divergence there is no distance to test. Measured on two bodies agreeing on mean glucose to **0.03 mg/dL** (152.12
 against 152.09), with per-person divergence unbiased (mean +0.03, SD 6.74), where the plant still runs **2.2× the
-time below 70 and 7× below 54** (earned, 2026-12-16; an upper bound, since those bodies differ by more than the low
+time below 70 and 7× below 54** (2026-12-16; an upper bound, since those bodies differ by more than the low
 response, and job 811 will split it). So **every generator or plant t<70 and t<54 in this ledger is a between-arm
 comparison, never a level** — the arms carry the artifact equally, which is the half of the criterion this does not
 touch. Where a low-side level is wanted, it comes from replay or the field, with replay's own 5–10× Δt<54
@@ -178,7 +178,7 @@ hash have no surviving traces.
 | [C59](#c59--per-person-overnight-needs-level-learned-from-earlier-weeks) | Per-person overnight needs level on iN8: each person's overnight gain set from their own earlier CGM, scored on later held-out weeks | adaptive needs, per person | scored (job 741, held-out weeks 3–4), per-regime guard: **not supported** | Rule +0.30 [−0.05, +0.64] over iN8z on held-out weeks, placed below the dial, stop-share t<70 up; single g lose to iN8z; mornings unchanged | **· E92 (2026-12-19, after three reversals): the gate is this family's MECHANISM, not a confound — no arm passes both it and `--candidate-integral-rc`, so `iN8z` *is* "integral RC 0–8 am" (C58). The headline over `iN8z` is clean. What remains is the narrower objection that also hits C64's bar: this entry's rows against *current Loop* set an arm that has overnight integral RC beside one that does not, which is a difference in declared mechanism and not a like-for-like guard comparison.**
 | [C60](#c60--early-primer-on-the-lead-stack) | Early primer (20 mg/dL extra bolus at the start of a fast rise, early trigger) on gr2 + slow RC B and on iN8, under the per-regime guard | dose-more, timing | sBP (job 738) and iN8zP (job 741) scored, per-regime guard, full guard | **Not established:** on B +0.13 [−0.24, +0.21], P 0.78; on iN8z +0.04 [−0.42, +0.26], P 0.77 (placement re-done per resample, full guard); mornings unchanged |
 | [E65](#e65--curve-optimizer-on-gr2-no-entries) | *Experiment*: CMA-ES over eight gr2 curve parameters (ISF vs BG, runway, guard band, RC after lows, primer), fully automated, real-data replay v33 | — | done | **No entries: +1.0 [+0.7, +1.3] over the gr2 dial at ×0.95, holds held-out. With entries: none inside the guard (×0.95 −0.01).** The primer carries most of it, the high-glucose ISF factor the rest |
-| [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing (earned role) | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on earned's staged body; rung 5 not earned. Earned lessons 18–19 |
+| [C76](#c76--earned-dose-ladder-a-tdd-scaled-dosing-function-grown-one-term-at-a-time) | Earned dose ladder: a dosing function from pre-window TDD alone, grown one term at a time (one gain; + glucose level; + trend; + insulin on board; + entered carbs), each rung on its own gain sweep | reduced-input dosing | scored (jobs 732, 739–744) | **Loses to gr2 on the engine's replay (rep_v33, 145 weighted donors): rung 3 −2.4, rung 4 −2.4 to −2.7 TIR at matched t<70**; gap grows with baseline control, each band at matched t<70 (80+ TIR: −6). Rung 4 ties gr2 only on the staged body; rung 5 not earned |
 | [E94](#e94--the-no-entry-tir-deficit-is-entirely-hyperglycemia-hour-by-hour-and-the-low-side-improves) | *Experiment*: the broad bed's own-entries and no-entries arms re-read per local hour — where the no-entry TIR deficit sits and which side it is lost to (no new replays) | — | done | **The whole deficit is above 180 and the low side improves: 111 % above 180, −11 % below 70, and t<70 is lower without entries at every one of the 24 hours.** Worst hours 22:00 (−15.9), 15:00 (−15.8), 21:00 (−15.5); night is mildest by 4× (00–08 −3.3 against 12–17 −13.9 and 17–24 −13.6). **Non-announcers have low-side room** — the opposite setup from C78, which cut insulin in a window. The hours say when the model is wrong, not how much to dose then (E93) |
 | [E95](#e95--the-guard-binds-everywhere-at-once-so-no-tir-is-available-from-where-the-dial-is-placed) | *Experiment*: where each guard group places `std` and `st2` on the broad bed, and what releasing the stress groups is worth | — | done | **Every group's placement sits within 0.0103 of every other's, so releasing all but central and no-entry moves the dial +0.0029 — worth +0.07 TIR. A binding SHARE is the rate at which one group wins a near-tie, not a ranking** |
 | [E96](#e96--the-low-side-bar-is-the-whole-gap-to-70--at-todays-announcing--and-no-entries-cannot-reach-70--at-any-setting) | *Experiment*: which guard condition binds, and what the 70 % goal costs in t<70, on both beds | — | done | **Non-inferiority binds; newly-over-4 is entirely slack (1.09 %/0.80 % of a 5 % bar). Non-inferiority is worth +1.535/+1.614 TIR. Median 70 % central costs +0.081 (broad) / +0.057 (rep_v33) t<70; no entries unreached on either bed** |
@@ -7637,8 +7637,9 @@ TIR points per point of t<70** over any appreciable range, which is where all fo
 Script: `runs/2026-12-19-night/` (the headroom sweep and the per-arm goal pricing).
 
 ## C76 · Earned dose ladder: a TDD-scaled dosing function grown one term at a time
-Registered by earned (TIDEPOOL-242, 2026-12-12; renumbered from C55 on publish, the ID was already taken on main).
-`analysis/earned/dose.py` through `--candidate-external-controller`: it reads only the pre-window TDD (14 days,
+Registered 2026-12-12 (TIDEPOOL-242; renumbered from C55 on publish, the ID was already taken on main). An external
+dosing function through `--candidate-external-controller`, **since removed from the repo, so this entry is a record
+and no longer reproducible**: it read only the pre-window TDD (14 days,
 `reduction.tdd`), the decision's glucose and the pump's limits; never the schedules or Loop's own decision.
 b = g × TDD/48; ISF_T = 688/TDD^0.74. Rung 1: temp = b. Rung 2: + kg × (G − 110)/ISF_T. Rung 3: the level term on
 G + slope × 30 min. Rung 4: the level term less net insulin on board above background. Rung 5: also less entered
@@ -7648,7 +7649,7 @@ kg 0.5–6. Reference: gr2 on the needs dial ×0.85–×1.15. A rung stays only 
 rung within the guard (t<70 not above gr2's, ≤ 5 % newly over 4 % t<70, t<54 reported).
 
 **Scored on the engine's replay — the primary evidence** (rep_v33, 155 donors, 145 weighted by `weight_cal_dev`, engine
-a6d41c4b, recipe confirmed by replay; `runs/2026-12-14-earned-dose-rep/`, simbox job 744). Weighted TIR lift over the
+a6d41c4b, recipe confirmed by replay; job 744). Weighted TIR lift over the
 gr2 needs dial at matched t<70, newly over 4 % t<70 beside it:
 
 | Rung | Lift | Newly over 4 % |
@@ -7668,9 +7669,8 @@ sits ≈ 2.5 TIR behind gr2; for well-controlled people gr2's per-person setting
 
 *Limits.* The patient insulin curve on this base is not the one the replay body's low response was calibrated on, so only
 differences between arms are reported, never absolute low counts. The 155 donors were not split pilot/held-out on the
-replay leg; rung 4's only tuned values are two gains and the whole grid is reported. Earlier legs on earned's staged body
-(+0.1, parity) and on the plant's gross replay (−15) both misjudged it — earned lessons 18–19,
-`runs/2026-12-12-earned-dose/` (jobs 732, 739–743).
+replay leg; rung 4's only tuned values are two gains and the whole grid is reported. Earlier legs on the staged body
+(+0.1, parity) and on the plant's gross replay (−15) both misjudged it (jobs 732, 739–743).
 
 ## E94 · The no-entry TIR deficit is entirely hyperglycemia, hour by hour, and the low side improves
 

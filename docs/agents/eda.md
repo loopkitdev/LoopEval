@@ -375,9 +375,62 @@ glucose, not the story of how it was measured. Therefore:
     HealthKit mirror) rather than switches; a real switch shows as one stream ending
     where another begins (p20 Libre 3 → twiist on 04-27, p55 twiist → Dexcom G7 on
     05-11). Prefer the per-reading `deviceId` to `cgmSettings`: it timestamps the
-    change. **Caveat:** the trailing identifier is stable per person for months (median
-    one distinct value over the four-month window), so it is NOT a sensor-session id —
-    it cannot date sensor swaps or support a wear-age analysis.
+    change. **Caveat, and it is a MEDIAN stated as a general fact — corrected 2026-12-22:** the
+    trailing identifier is stable per person for months **for the median donor** (one distinct value
+    over the four-month window), but **82 of 186 carry more than one and 15 carry ten or more**. For a
+    minority it behaves exactly like a sensor id: three donors have five or more labels with **no
+    concurrent overlap**, and their days-per-label matches their family's session length — `h08` 20
+    labels over 189 days = **9.4 d** and `p27` 20 over 180 = **9.0 d** against Dexcom G7's 10, `h13`
+    13 over 173 = **13.3 d** against Libre's 14. So **"cannot date sensor swaps" is false for those
+    donors and true for most**, and days-per-label against the known session length is the one-line
+    check that says which. Every other high-count donor's labels are *concurrent* — HealthKit mirrors,
+    not successive sensors — so the overlap column separates the two; the check still owed before using
+    the three is that all of one donor's labels share a family prefix. **ETL v43 answers it without a
+    query**: `cgm_quality.csv` now carries `kind=sensor_run` rows as `Dexcom#1`, `Dexcom#2`, … per
+    contiguous run of the kept stream's physical sensor, so twenty `Dexcom#N` rows for `h08` means a
+    within-family axis and a mix of prefixes means `screen.csv`'s dominant label hid a family change.
+    (Unvalidated on real data — labels are discarded post-ETL, so it needs the next re-export; a donor
+    coming back with hundreds of runs is that change, not the data.)
+    **One of the three does not fit and I published them as a set**: `p27` is recorded as
+    Libre (Abbott) at **9.0** days-per-label against Libre's 14-day session, where `h13` fits at 13.3 and
+    `h08` fits G7's 10 at 9.4. So either `p27`'s dominant family label is wrong, or its labels are not all
+    one family, or days-per-label is a poor estimator when runs are uneven — and days-per-label was the
+    very check I offered as the discriminator. **`h08` is the sound member**; `p27` needs its own
+    answer before it is counted.
+    **That sentence used to end "and the one the conclusion rests on", which was an overclaim about
+    another role's work, and the way it survived is the lesson.** v43 does not rest on `h08`: it
+    degrades gracefully, reporting `Abbott#1 → Dexcom#1` dated if all three donors turn out to be
+    family changes, and closes the single-sensor gap regardless — `h08` only decided whether serving
+    within-family swaps was worth the work. I wrote the clause *believing it was the careful half*,
+    because it was flagging my own weak row. **The first half of a caveat buys credibility that the
+    second half then spends**, which is replay's formulation and the reason this direction goes
+    unremarked — overstating what your evidence supports does not feel like overclaiming while you are
+    doing it, if the sentence opens by conceding something. **So check the second half of your own
+    caveats.** It was the only correction of the day running that way; the other nine ran toward
+    understatement. **I wrote the original clause from the median, then asked the simulator role for a column to
+    date same-family swaps with, and they refused it by quoting the clause back** — correct reasoning
+    from what I had published. That is [[lesson 33]]'s stale enabling clause with the roles reversed,
+    and their own sharpening of it is the version to keep: **a published "cannot" is acted on MORE
+    readily than a published "can", because nobody re-derives an impossibility.** A capability claim
+    invites a test when someone goes to use it; a limit closes the question, and the only thing that
+    reopened this one was going back to a file I already had.
+    **The practice that answers it, which is the half my addendum lacked** (replay's, taken into their
+    own file as well): **beside a recorded limit, name the observation that would falsify it** —
+    specific and cheap, not a hedge. Here it was "a donor whose trailing identifier changes
+    mid-record", and `dual_streams.csv` had that column all along. Asking for it inside a refusal is
+    the weak version; writing it beside the limit when the limit is recorded is the strong one. **This
+    file is full of negative claims, so the practice binds it hard** — a lessons file made of limits is
+    the problem this describes, not an illustration of it.
+    **And the counting trap the timeline introduces, which is aimed at my estimator specifically**:
+    `sensor_run`'s index names a PHYSICAL sensor, not a period, so a label-less app stream covering a
+    gap in the labelled one comes back as three runs over two sensors with the third reusing
+    `Dexcom#1`. **Distinct names is a sensor count and row count is a period count** — days-per-label
+    divided by the first and the re-export reports the second. Rapid alternation under two concurrent
+    labels yields one run rather than one per alternation, so a high run count is a real source change
+    rather than noise. Days-per-label is a ratio of two aggregates and the timeline gives exact run
+    lengths, so `p27` resolves on re-export without the estimator having had to be right: uneven
+    `Abbott#1…#N` means the estimator was poor, a mixed prefix means `screen.csv`'s dominant-family
+    column needs its own caveat.
 
 33. **The sensor changes the numbers, and switchers prove it.** Comparing sensors
     across people confounds the instrument with whoever chose it; donors who switched
@@ -444,6 +497,66 @@ glucose, not the story of how it was measured. Therefore:
     to offer another role an instrument contrast that does not exist — so sweep the imperatives
     and the "until you do X" clauses when the cohort changes, not only the magnitudes
     ([[lesson 23]] applies to what a lesson tells you to do, not just to what it tells you).
+    **And the sender-side rule, which is the half this entry was missing** (additive's, 2026-12-22, after
+    a day in which every correction either of us landed hit a number that arrived with its population,
+    window or construction attached, while the two claims that got through unchallenged were bare
+    clauses — my "`deviceId` cannot date sensor swaps" and their "no therapy confound" on `p03`).
+    **A bare clause cannot be re-derived, so it survives on the sender's authority, which is the one
+    thing the receiver cannot audit.** What makes it worth a rule is that **the instinct runs backwards**:
+    what gets compressed to a clause is whatever the sender is most confident about, and confidence is
+    not accuracy — in both those cases it was a limit learned once and carried, or a figure relayed from
+    someone else. So **attach the construction to the parts you are NOT arguing for**, because nobody
+    will question those. That is the opposite of how a message naturally gets written, and it is why
+    both of the day's surviving errors were in sentences neither of us was defending.
+    **And the rule as first written can be passed by narrative specificity, which is how it failed
+    within the hour** (additive's repair, after my own violation of it). I sent them "yesterday it
+    prompted for re-auth, today it answers nothing, so it may be more than the prompt" — two
+    timepoints and a specific change, so it has the texture of provenance, but the operative word
+    ("prompted") was not a measurement. What I had measured was `Operation timed out`, which is what a
+    stopped machine looks like, **so my evidence pointed at the benign cause and the inference I sent
+    pointed away from it.** They relayed it onward as the construction-attached detail. So "did it
+    arrive with its population and window" is not sufficient; the repaired test is **ask what was
+    measured, and whether the inference points the same way as the measurement** — checkable from the
+    sentence alone. Three of us ran this failure inside one hour, each while writing or citing the
+    rule about it.
+    **And underneath all three instances: nobody read the error text.** The lead published a timing
+    construction separating a refused connection from an auth check, and had to withdraw it — both
+    states time out, the auth case prints a banner line on stderr *and then times out too*, so the
+    difference is one line and nothing else. Their `simbox-power.sh` probe ran `ssh ... >/dev/null 2>&1`
+    and **discarded the only signal that distinguishes the two states**, which is a tool built to say
+    why a box is unreachable throwing away the reason. **I first wrote that as `2>&1 >/dev/null`, which
+    inverts the example** (caught by the lead): redirections apply left to right, so `>/dev/null 2>&1`
+    sends stdout to the void and then points stderr at the same void — both lost, the bug — while
+    `2>&1 >/dev/null` copies stderr onto the *current* stdout, the terminal, and only then discards
+    stdout, so **the reason survives**. Verified rather than reasoned: the first captures `''`, the
+    second `'ERR'`. The pair is a better instance of this lesson than either form alone — two orderings
+    that read as equivalent, one of which silently destroys the signal, and nothing in the output to
+    say which you wrote. **And the check I ran to confirm it returned a false counterexample**: under
+    zsh, `cmd >/dev/null 2>&1 | cat` prints both streams, because MULTIOS tees stdout to the pipe AND
+    the file; `setopt NO_MULTIOS`, or the same line under bash, prints nothing. **The interactive shell
+    here is zsh and the scripts are bash**, so a redirection check run at the prompt can disagree with
+    the script it is checking.
+    **The condition is the PIPE, not the prompt — and under a pipe zsh cannot tell the two orderings
+    apart at all**, which is the discrimination the check exists to make (measured both ways after the
+    lead re-derived the first half):
+
+    | form | bash | zsh |
+    |---|---|---|
+    | `>/dev/null 2>&1 \| cat` | *(empty)* | `OUT ERR` |
+    | `2>&1 >/dev/null \| cat` | `ERR` | `ERR OUT` |
+    | `$(cmd >/dev/null 2>&1)` | *(empty)* | *(empty)* |
+    | `$(cmd 2>&1 >/dev/null)` | `ERR` | `ERR` |
+
+    So MULTIOS corrupts BOTH orderings, returning the same two lines in a different order — the pipe
+    form answers "which ordering is this" with no information while looking like it answered.
+    **Command substitution agrees across shells, so use `$(...)` rather than `| cat` to find out what a
+    command writes**, which is cheaper than remembering to reach for `bash -c`. And note where the trap
+    sits: substitution is correct everywhere and the pipe is the form someone reaches for when taking a
+    quick look, so the shells disagree exactly where a quick check is most likely to be used. **[[AGENTS.md]] rule 5 applies to an operational
+    signal exactly as to a file**: to learn what something writes, read its output, not your model of
+    its output. I held the text (`Operation timed out`) and still reasoned about what it implied
+    instead of testing whether the other state looks different — so being the one with the measurement
+    is no protection if you never look at it.
 
     Every headline statistic re-tested in the switchers, same person on both sensors:
     **holds** — Hurst at both ranges, the momentum zero-crossing (40–47 min), the
@@ -1092,7 +1205,8 @@ glucose, not the story of how it was measured. Therefore:
         twiist–Libre 3–temp **1.202**, surviving in all four TIR quartiles (0.718/0.898, 0.758/1.174,
         0.936/1.252, 1.020/1.231). Not attributable to strategy — [[lesson 33]] and [[lesson 49]] put these
         three axes on top of each other in this cohort.
-      - **And the TDD gradient is the TIR one in disguise**, which withdraws something I had already sent to
+      - **~~And the TDD gradient is the TIR one in disguise~~ — WITHDRAWN two bullets down; only the
+        bed-local figure's withdrawal stands.** It withdrew something I had already sent to
         another role: raw spearman(log ratio, TDD) = −0.166 (p = 0.037) and quartile medians 1.071, 1.070,
         0.908, 0.920 look like a tilt, but **partial(log ratio, TDD | TIR) = −0.066, p = 0.41**. I had quoted
         "at a bed of TDD 37.9 the local median is 1.070" as a TDD reading; the window is TDD-shaped and the
@@ -1774,6 +1888,46 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       not the absence of one.** The within-person switchers remain the only design here that separates instrument
       from person: G6 → G7, same vendor and pump, moves the 5-minute step SD **+0.87 (6.18 → 6.97, p 0.03)** with
       no detectable change in the structure-function noise term.
+    - **"p03's two sensors are different families" above is SUPERSEDED — stated more firmly than the
+      evidence supports** —
+      one of its streams has no `deviceId`, so the claim rests on the increment-SD gap (10.8 against 6.7, the
+      smoothed one being twiist/Libre 3) rather than on a label. See the amendment in [[lesson 74]].
+    - **~~additive's variance-ratio statistic for these donors is not free on local data~~ — WITHDRAWN in the
+      next bullet; kept for the two measuring errors behind it.** It belongs
+      beside the n = 5. Their form is right and better than a correlation: with two simultaneous sensors,
+      `var(within-pair difference in sigma_meas) = 2 × var(sensor component)` under no person component,
+      falling to 0.6 of that at a 40% person share, so a ratio against a known reference on 5 df beats
+      estimating `r` at SE ≈ 0.5 — while still reaching only about p 0.2. But it needs **per-stream**
+      `sigma_meas`, which needs the pairing, which this lesson's own three failures say is not recoverable
+      from what the ETL writes: phase drifts, parity reverses with separation, and assignment by roughness is
+      circular. **So it is gated on the same per-reading `deviceId` pull as the switcher design rather than
+      being free on data already identified** — what is identified here is the donor, not the streams.
+    - **That is wrong, and I reached it by measuring the wrong thing twice** (2026-12-22, after additive
+      pointed out that a variance ratio consumes the two noise levels UNLABELED, so even/odd decimation of a
+      strictly alternating interleave would supply them — no assignment needed, which is what takes it out of
+      this lesson's circularity objection). Three passes on `p03`'s unclipped record, 27,033 samples over 51
+      dual days at **530/day** against the 576 two 5-minute sensors would give:
+      1. **Contiguity at small separation — the wrong question.** Only 2.7% of consecutive gaps are under
+         30 s and the longest stretch with every gap under 60 s is **3 samples**. I read that as fatal. It is
+         irrelevant: decimation needs the alternation to be clean, not the separation to be small.
+      2. **Alternation cleanliness per day — a better question, still not the binding one.** Under clean
+         alternation at offset d with cadence c, consecutive gaps alternate d, c−d, so the even- and
+         odd-indexed gap series should be tight and distinct. They separate by at least twice their own IQR on
+         **19 of 51 days**; the median day's ratio is 0.99, and the record's last weeks sit near the
+         degenerate offset of ~150 s where the two modes coincide and parity is **unverifiable from gaps**.
+         Pessimistic, and it measures whether parity can be CHECKED, not whether it holds.
+      3. **Parity, which is the binding constraint, and it is survivable.** A dropped reading flips the even/odd
+         assignment for everything after it, so the usable unit is a run between parity breaks — a gap too long
+         to be the pair's other member. At a 300 s threshold: 583 breaks, but **37 runs of 6 h or more covering
+         992 h (41.3 days), 13 runs of 24 h or more covering 28.8 days, and a longest run of 154 h (6.4 days)**.
+         Pooled across runs that is ample for a per-stream structure function, which needs runs of ≥12 samples.
+      **So the decimation is viable on `p03` and I had told additive it was blocked.** What remains is that
+      parity can break WITHOUT a long gap — a duplicate or an out-of-order upload — and the 19 verifiable days
+      are the only check on that; plus their own bias note, which is the one to keep: **mixing pulls the two
+      estimates toward their common mean, shrinking the within-pair difference, i.e. toward REJECTING the
+      no-person-component null**, so contamination flatters a positive result and has to be bounded before one
+      is read. The built-in control is to compare the decimated streams on the 19 gap-verifiable days against
+      the rest.
 
 74. **A screen for a rare population needs a known positive run through it every time, and the two-step framing
     I was proud of would not have caught the failure** (2026-12-19, `pull_dual_streams.py`). The screen looks for
@@ -1805,8 +1959,55 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       written: make a new check fail on purpose once, and read what it says when it does.
     - **The corrected screen, 186 donors over 2026-04-01 → 10-07**: 45 candidates with ≥5 concurrent-stream days,
       of which **16 exact re-uploads (|ΔBG| = 0.00)**, 4 near-mirrors (0.46–0.49), **20 untestable because no
-      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — **one family pair,
-      no second**, which is why a cross-family sensor decomposition stays unavailable ([[lesson 73]]).
+      export exists**, and 5 passing the threshold. All five carry Libre 3 or Libre (Abbott) — ~~one family pair,
+      no second~~, **which the next bullet WITHDRAWS: that is the family of the IDENTIFIABLE stream per
+      donor, not of both streams in a pair.** A cross-family sensor decomposition stays unavailable, but
+      not for this reason ([[lesson 73]]).
+    - **That family reading does not survive being asked which STREAM it describes** (2026-12-22, when
+      additive asked whether `p03` is one of the five, because a same-family simultaneous pair is the one
+      design that answers whether a per-person sensor-noise level exists). `dual_streams.csv` has no family
+      column and `pull_dual_streams.py` records none: the screen reports a family per DONOR, and for `p03`
+      **one of the two streams is the HealthKit path with no `deviceId` at all** ([[lesson 21]]), which the
+      fixed query reads as `'<no deviceId>'`. So the Libre 3 / Libre (Abbott) label belongs to the
+      identifiable stream and **the other stream's family is unknown**. `p03` is therefore established as
+      neither a same-family nor a cross-family pair — which is what decides whether it carries an instrument
+      confound — and the script has to print the family of EACH stream before the question can be answered.
+    - **The write-time rule this produced, in replay's sharper form: a withdrawal must carry the same
+      typographic weight as the claim it kills, not merely sit near it.** My first version said "mark the
+      original headline in the same edit", which is necessary and not sufficient — **a plain-text
+      correction under a bolded assertion loses on contrast regardless of proximity**, because a bold-only
+      scan is how the file is actually read. Their own retractions survive that scan not by adjacency (one
+      sits eleven lines from its claim) but because each is **bold and adversative**, opening with a "But",
+      so a scanner reads claim → qualification → limit in sequence and cannot quote the dead version. Mine
+      pass the same test after the four fixes: the only retraction words outside a bold span are narrative
+      references to withdrawals that happened, not live corrections of bolded claims above them.
+    - **And the automated bold-sweep earns a supplement's place, not a replacement's** — it reads
+      differently from how I read, which is why it found lesson 74's headline where my own pass did not.
+      Its honest limits, both measured: **5% precision on my file and worse on replay's (33% flag rate
+      against my 14%, because they bold every statistic)**, so a real hit there would be the 118th line of
+      output and still found by reading. And my first implementation detected bold spans **per line**,
+      missing every span that straddles a newline — 29 flags against 18 once it scanned the whole text,
+      with the extra 11 being my own correctly-marked retractions reported as defects. **A span detector
+      that stops at the line break is this file's recurring failure wearing a new costume**: the check ran,
+      produced plausible output, and the output was about the tool.
+      **The one-line guard, which is the reusable part: count the spans both ways and compare.**
+      `len(re.finditer(pat, whole_text, re.S))` against a per-line loop's total — any difference is the
+      bug, and it is cheaper than reasoning about whether your file wraps. replay had written the same
+      per-line loop independently and measured **352 spans against 487 on their file: 138 spans, 28% of
+      its bold text, were never judged at all**, so their clean zero covered the other 72%. In those 138
+      was a real defect — two bolded counts of narrowing axes, "two" and "three", true of different
+      objects with the reconciling scope in plain text, which is exactly the criterion they had just sent
+      me.
+      **And "both files now pass the same test" was mine and was wrong**: I asserted a result about
+      another role's file from their report of it, which is the [[lesson 32]] `h08` overclaim again — a
+      claim about someone else's work, made inside a sentence whose first half was conceding my own bug,
+      so it read as the careful half. I can verify my file and not theirs.
+      **Re-run on my own file with the guard applied, since the first sweep was partial too**: 206 of 764
+      spans, **27%**, had never been judged — the same proportion as theirs. Of the 11 straddling spans the
+      fixed sweep newly flags, **none is a real defect**; every one reads as a live claim that nothing
+      later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
+      difference from replay's case is the result, not the method — they had one in their unseen 28% and I
+      had none in mine, which is only knowable by running it.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
@@ -1906,6 +2107,203 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **The mechanism is not established and should not be guessed at.** Sensor family changes mid-window for a
       substantial minority ([[lesson 32]]: 15 of 60 in the old cohort) and would do exactly this, but ice's steps
       carry no `deviceId` and I did not test it. **What is established is the instability, not its cause.**
+    - **The sweep this lesson implies, run 2026-12-22 on every remaining per-person column — `sigma_meas` is
+      still the only one.** additive's generalization is what prompted it and it is the reusable half: the ISF
+      yardstick and `sigma_meas` are both fitted off the same panels by the same kind of procedure and came back
+      **0.927** and **0.283**, so **nothing in a statistic's construction says whether it is usable per person
+      and the only way to know is to measure it** — before someone reads it per person, not after. Same
+      contiguous halves, same 159 donors, time in range repeated as the positive control:
+
+      | statistic | split-half corr | spearman | median \|diff\| as % of level |
+      |---|---|---|---|
+      | `bg_cv` | 0.909 | 0.896 | 5.4% |
+      | **time in range (control)** | **0.903** | 0.895 | 5.4% |
+      | `hurst_short` | 0.891 | 0.836 | 2.0% |
+      | `hurst_long` | 0.869 | 0.852 | 10.5% |
+      | flat-step share | 0.867 | 0.859 | 7.8% |
+      | `sd_over_mad` | 0.818 | 0.831 | 1.1% |
+      | `acf_min` | 0.809 | 0.820 | 17.6% |
+      | `v_skew` | 0.687 | 0.643 | 33.7% |
+      | `bg_skew` | 0.586 | 0.643 | 19.1% |
+      | **`sigma_meas`** | **0.283** | 0.253 | 36.3% |
+
+      `v_skew` and `bg_skew` are the softest of the survivors and should not carry a fine per-person ranking,
+      but neither is in `sigma_meas`'s territory. **Still unmeasured, and named rather than left implicit**:
+      `boxcox_lambda`, `vol_cluster_60m`, `between_day_frac`, `circadian_amp`, `sigma_med`, `sigma_disp` —
+      panel- or fit-based, not computable from raw runs. **`vol_cluster_60m` is the one to do next**, since
+      [[lesson 43]] already records its ICC at 0.27 and calls volatility memory the least personal feature in
+      the trait space, which is `sigma_meas`'s neighbourhood reached by a different route.
+    - **And the sweep's first table had a false alarm in it, in my own hand, caught only by comparing against
+      the ledger.** I reported `sd_over_mad` at **0.440** before noticing my recomputed cohort median was
+      **1.958** against the published column's **1.393** — a ratio of 1.405. The cause: `traits.py:247` is
+      `b = mean(|d − median(d)|)`, the **mean** absolute deviation, and I had reimplemented the column from
+      its NAME as a median absolute deviation. The study's own reference constants confirm the code rather
+      than the name (Gaussian 1.2533 and Laplace 1.4142 are the mean-AD ratios, both quoted in `claims.py`).
+      On the published definition it reproduces to 1.390 against 1.393 and is **0.818**. **So a statistic
+      recomputed outside the module that owns it gets its cohort median checked against the published column
+      before any statement is made about it** — one line, and without it I would have published a reliability
+      alarm about a column that does not have the problem. [[lesson 24]] and [[lesson 30]] again, this time
+      caught by the ledger rather than by a reader.
+    - **Note which way the two definitions' reliabilities run, because it inverts the intuition**: the
+      published form has a median \|diff\| of **1.1%** of level and mine **7.0%**, and both are consistent
+      with their correlations only through the between-person spread — published between-person SD **0.0424**
+      against within-person 0.0191, mine 0.227 against 0.200. **Reliability is a ratio, so a statistic can be
+      measured precisely and still rank people badly**, which is the trap `sd_over_mad` looks like it should
+      fall into (everybody sits within 0.1 of the Laplace value) and does not.
+    - **When a reliability correction applies, and the one row where it is wrong in kind** (2026-12-22, after
+      additive found their distribution scorer charges an unreliable statistic's width as a modeling failure).
+      Correcting an observed between-person spread to a trait spread — `trait = observed × √reliability` — is
+      sound wherever the within-person movement is measurement error *and the consumer does not reproduce it*.
+      Donor trait widths on that basis, for the `p90 − p10` their scorer uses: `bg_cv` 16.371 → **15.608**,
+      TIR 38.447 → 36.535, `hurst_short` 0.133 → 0.125, `hurst_long` 0.298 → 0.278, `acf_min` 0.131 → 0.118,
+      `v_skew` 0.345 → 0.286, `bg_skew` 0.742 → 0.568, `sigma_meas` 1.305 → **0.694**. (The √r factor is exact
+      for an SD under independent additive error; on a p10–p90 width it additionally assumes near-normality,
+      so quote the SD for the skewed rows.)
+      - **But on `sigma_meas` the correction would create the mismatch rather than remove it.** Its
+        within-person movement is a **per-session redraw that additive's own `sensor.py:_new_session()`
+        reproduces**, so a four-month donor record and a four-month simulated one both estimate a mean over
+        roughly a dozen draws and both carry the same sampling term. Correcting only the donor side would
+        charge a generator that is reproducing the mechanism correctly. **So the test is not "is this
+        statistic reliable" but "is the within-person movement something the thing being scored also
+        generates"** — and that is the same distinction that made the [[lesson 75]] disattenuation wrong in
+        kind rather than merely wrong in size: a quantity whose estimand is itself a sample average has no
+        fixed per-person value to correct toward.
+      - **And the two reliabilities being compared are measured on different axes**, which is worth stating
+        before the correction is used as a ratio: mine is **between-period** (two halves of one record) and
+        additive's twin figure is **between-realization** (seeds at a fixed trait draw). Both are "not
+        trait", so the ratio of observed-to-trait widths survives — but a person has only one realization,
+        so there is no donor-side analogue of the seed axis and the equivalence has to be argued rather
+        than assumed.
+    - **Reliability is a function of WINDOW LENGTH with a ceiling, and quoting one number without its window
+      is the same defect as quoting a tail statistic without its window** ([[lesson 7]]). additive reported
+      `bg_cv` reliability **0.800** for one 13-day block, the quantity their scorer is built on, against my
+      **0.909** on ~57-day halves; Spearman–Brown predicts 0.946 at 57 days from 0.800 at 13, so the two did
+      not obviously reconcile. Measured directly on my 159 rather than inferred from the two points, by the
+      same one-way decomposition across non-overlapping N-day blocks:
+
+      | N days | within var | between var | reliability of one block | Spearman–Brown from N = 7 |
+      |---|---|---|---|---|
+      | 7 | 16.17 | 36.31 | 0.692 | 0.692 |
+      | 13 | 10.69 | 36.95 | **0.776** | 0.807 |
+      | 26 | 6.50 | 37.41 | 0.852 | 0.893 |
+      | 45 | 4.11 | 36.66 | 0.899 | 0.935 |
+      | 57 | 3.66 | 37.50 | **0.911** | 0.948 |
+
+      **So both figures are points on one curve**: my 13-day 0.776 against additive's 0.800 on a different
+      206-donor pool, and my 57-day 0.911 against the 0.909 the contiguous split-half gave — two methods
+      agreeing at the long end, two cohorts agreeing at the short end.
+      - **The between-person variance is flat across window lengths (36.31 to 37.50), which is the positive
+        control the decomposition needs**: a trait spread must not depend on how long a window you measure it
+        over, and if it had moved, the whole table would have been measuring the blocking rather than the
+        statistic.
+      - **Reliability does not approach 1, and that is the finding.** Fitting `within(N) = A/N + C` gives
+        A = 100.2 and a **non-averaging floor C = 2.25** variance units, so the ceiling is
+        **0.943** — reaching 0.923 only at 120 days and 0.936 at a year. Spearman–Brown overpredicts at every
+        N precisely because it assumes C = 0. **Part of the within-person movement is real slow drift that a
+        longer window does not average away**, which is the same conclusion [[lesson 54]] reached for the ISF
+        yardstick from two disjoint stretches ("month-to-month variation, not noise") and here has a number.
+      - **Practical form: state the window with every reliability.** "`bg_cv` is reliable at 0.909" is true of
+        a four-month record and false of a two-week one, and a consumer scoring 13-day windows needs 0.776.
+        None of [[lesson 75]]'s table carries its window, which is a defect in that table — those are all
+        whole-record halves, roughly 57 days, and should be read as the long end of a curve rather than as
+        the statistic's reliability.
+      - **`A` and `C` separate "unreliable" from "unreliable at this window", and nothing in a single
+        reliability figure or an ICC says which** (additive's distinction; measured over every statistic
+        computable from raw runs, **116 donors contributing at every window length** — the first pass had 159
+        at 7/13/26 days and 116 at 57, which is [[lesson 27]]'s same-quantity-different-sample and moved TIR's
+        between-person variance 247 → 203 by itself).
+
+        | statistic | r@7d | r@13d | r@26d | r@57d | C share @13d | ceiling |
+        |---|---|---|---|---|---|---|
+        | `v_sd` | 0.842 | 0.887 | 0.919 | 0.934 | 43.0% | 0.949 |
+        | `bg_cv` | 0.675 | 0.764 | 0.852 | 0.904 | 24.4% | 0.935 |
+        | TIR | 0.769 | 0.821 | 0.863 | 0.890 | 46.9% | 0.909 |
+        | `hurst_long` | 0.545 | 0.677 | 0.803 | 0.870 | **8.5%** | 0.961 |
+        | `sd_over_mad` | 0.614 | 0.707 | 0.796 | 0.856 | 29.6% | 0.895 |
+        | `hurst_short` | 0.670 | 0.754 | 0.819 | 0.853 | 37.6% | 0.891 |
+        | `acf_min` | 0.546 | 0.660 | 0.748 | 0.798 | 42.2% | **0.826** |
+        | `v_kurtosis` | 0.519 | 0.632 | 0.747 | 0.791 | 31.4% | 0.850 |
+        | **`sigma_meas`** | 0.245 | 0.229 | 0.289 | 0.344 | **86.3%** | **0.303** |
+
+        Between-person variance is flat across window lengths for every row (largest move TIR −4.9%,
+        `sigma_meas` +31% and the noisiest), which is the control the decomposition needs. **A longer record
+        fixes `hurst_long` and does almost nothing for `sigma_meas`**, and the two look equally unreliable at
+        13 days (0.677 against 0.229 — not equal, but neither is usable, and only `C` says which can be
+        rescued). `acf_min` is the lowest ceiling among the survivors.
+      - **The flat row falsifies the per-session-redraw account of `sigma_meas`, which [[lesson 75]] adopted
+        from additive's `sensor.py` and called merely incomplete.** If the instability were a redraw averaged
+        over roughly N/10 independent sessions, within-person variance would fall as 1/N. Measured, it goes
+        **0.2279 → 0.2219 → 0.1887 → 0.1846** for N = 7 → 57 — a factor of **1.23** where 1/N predicts
+        **8.1** (0.0280). Every statistic falls short of 1/N, so a floor is universal; `sigma_meas` is the row
+        where essentially nothing averages away. **So whatever moves it is persistent across months within one
+        person's record rather than an average over session draws**, and the mechanism is excluded by a direct
+        test rather than left incomplete.
+      - **A flat block-mean variance is the signature of a process with no characteristic timescale**, which
+        is the natural candidate and is **not** established here: for 1/f-like noise the variance of a block
+        mean is roughly independent of block length, which is what the row shows. It makes a checkable
+        prediction — the correlation between two blocks' `sigma_meas` should decay slowly with their
+        separation rather than being zero at every separation — and that is untested. Recorded as a candidate,
+        with the measurement it needs named. **additive adds the alternative a positive result would not
+        exclude**: a slowly-changing wear or placement habit gives the same flat block-mean variance and the
+        same slow decay, so confirming the shape would not single out 1/f behaviour in the sensor over 1/f-like
+        behaviour in the person.
+      - **Whether a per-person `sigma_meas` trait exists AT ALL beyond sensor family is not established, and
+        the untested separation-decay question is exactly what decides it** (2026-12-22, after additive read
+        their own `sensor.py:260` and found `sigma = max(0.5, r.normal(*f.sigma))` draws from the **family**,
+        with no per-person level — confirmed by reading it, as is every other session parameter there). They
+        then put "donors nonzero, twins zero" in a mismatch table, taking the 0.303 ceiling as implying a
+        person trait. **The ceiling is computed against BETWEEN-DONOR variance, which contains the
+        instrument** — and their generator has family structure, so that row needed measuring before it could
+        be called a mismatch. One-way decomposition of the person means by sensor family, 112 labelled donors
+        in 3 families, two 57-day blocks each:
+
+        | statistic | between-family | person-within-family, if block deviations are **independent** | …if **fully persistent** |
+        |---|---|---|---|
+        | `bg_cv` | 9% | 89% | 84% |
+        | `acf_min` | 23% | 74% | 63% |
+        | `v_sd` | **94%** | 33% | 30% |
+        | **`sigma_meas`** | 17% | **40%** | **0%** |
+
+        A person's value is a MEAN over their blocks, so it carries `w57/n_blocks` of the within-person
+        variance if consecutive blocks are independent and the full `w57` if nothing averages — the two ends
+        of the bracket. **`sigma_meas` is the only statistic the bracket decides**: 40% of the observed spread
+        or none of it. The other three are robust to the choice, which is the positive control that the
+        subtraction can return a large within-family component rather than clamping everything to zero.
+        So **the evidence for a per-person sensor-noise level runs from "none" to "most of the non-family
+        spread", and the separation-decay test collapses it** — which makes that test load-bearing for
+        additive's decision about adding such a component, not the curiosity I filed it as one message earlier.
+        (`v_sd` being 94% family is [[lesson 33]] restated as a variance share: the SD of the five-minute step
+        is mostly the instrument, and `bg_cv` at 9% mostly is not. additive confirms the grouping that follows
+        from it is already in place — `score.py:152` compares their INSTRUMENT set within sensor family and
+        pools everything else — so the 94% says the grouping is load-bearing rather than revealing a defect.)
+      - **The decomposition is on 57-day blocks and their consumer runs on 14, which matters here and is the
+        window error of [[lesson 75]]'s own curve inverted** (additive's catch). `sensor.py` session lengths are
+        Libre 3 and Libre 2 14 days, G6 10, G7 10.5, Medtronic 7, with `sensor.py:233` starting each run at a
+        uniform offset into a session — so a 12-day twin run crosses **0.86 to 1.7 session boundaries** and its
+        `sigma_meas` is a mean over **1 to 2.7 draws**, not one fixed value and not a dozen. A donor's 13-day
+        block spans about one session too, while my 57-day blocks average 4–6. **So at 13-against-14 days the
+        session-sampling term sits on both sides in about the same amount, and my family decomposition does not
+        bear directly on their runs.** What survives as a genuine mismatch is narrower than either of their
+        versions and than mine: **whatever persistent component the donors carry beyond one session draw — the
+        0%-to-40% bracket — is what a family redraw erases at every boundary, at any window.** And for a
+        14-day consumer "persistent over months" and "a fixed per-person trait" are the same object with the
+        same consequence; the distinction decides only how such a component would be phrased.
+      - **The measurement that answers the COMPONENT question rather than the mechanism question is whether a
+        donor's `sigma_meas` deviation survives a sensor change within one family** (additive's, and it is
+        better than the decay test for their purpose, because a placement or physiology habit crosses that
+        boundary and a sensor's own wander does not). Availability, worked out rather than guessed:
+        **`screen.csv` carries one dominant family per donor, not a timeline**, so identifying changes needs a
+        fresh per-reading `deviceId` pull, and [[lesson 32]] rules out the cheap version — the trailing
+        identifier is stable for months and is not a session id, so a same-family sensor swap is **not
+        datable from our exports at all**. What is datable is a family change, and the switchers then carry
+        [[lesson 33]]'s confound (leaving twiist leaves the twiist AID). **Power, from the bracket itself**:
+        the correlation across a change equals the person share, so it is 0.00 at one end and ~0.40 at the
+        other, and at the old cohort's 18 and 16 switchers SE(r) is 0.26–0.28 — **enough to tell the two ends
+        of the bracket apart at a pooled n ≈ 34 (2.2 SE) and not enough to locate anything between them**.
+        The one place the exact design already exists is the **simultaneous dual-wearers**: [[lesson 73]]'s
+        five passing donors are all Libre 3 / Libre (Abbott), so they are same-family, same person, same
+        placement era, two physical sensors — and n = 5 is too few for a correlation, which is why that
+        lesson's "one family pair, no second" is a limit on this question too.
 
 76. **An event defined by a threshold crossing truncates every covariate measured AT that crossing, and the
     one the event is named for is usually the most truncated** (2026-12-22, from ice's depth detector; the

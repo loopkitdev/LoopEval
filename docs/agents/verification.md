@@ -88,11 +88,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   setting.** A mechanism that shifts the operating level otherwise takes credit or blame for the shift: read at its
   own x1.00 one brake looks like a lows-only fix with TIR almost still (69.32 -> 69.76), and at matched level it
   closes **77%** of the TIR gap. Same construction as `frontier.lift` against the dial, applied to bodies instead of
-  candidates. `matched.py` and `lvl.py` in `runs/2026-12-16-earned-rvse/` do both on any per-person outcomes table.
-  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are earned's, LESSONS 24; the CV
+  candidates. Both run on any per-person outcomes table.
+  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are a staged-body harness's; the CV
   precondition and the second confirmation are ice's, LESSONS 307. Incidental to both, and the best evidence either
   has for **engine replay as the proxy**: each one's replay anchor reproduces its field's spread — ice
-  1.048 / 1.023 / 1.043 on 270 people, earned 0.996 / 0.994 / 0.989 on 86.)
+  1.048 / 1.023 / 1.043 on 270 people, the staged body 0.996 / 0.994 / 0.989 on 86.)
 - **Deployment-faithful config per dataset**: match the deployed insulin model, RC mode
   (`--integral-rc` for IRC eras), Loop-main emulation flags
   (`--no-mid-absorption-isf --no-gradual-transitions-gate`), overrides
@@ -230,11 +230,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   against would both raise the number. Note its direction: the contamination made the candidate body
   look *better*, so it concealed a gap rather than inventing one. **In three of the four, the author was
   the person best placed to know the measure's floor and read the clean number as a result anyway**
-  (formulation ice, observation earned). In the sharpest case the author had written down, 2m20s
+  (formulation ice, observation the staged-body harness). In the sharpest case the author had written down, 2m20s
   earlier and in the same file, the very fact that made the cell wrong — that the kernel fires only at
   or after a crossing — and still did not see they were counting post-crossing states. The guard that
-  fixes it is two lines with the hazard named in a comment above them (`brake.py`,
-  `runs/2026-12-16-earned-rvse/`): obvious once named, invisible before, which is the argument for it
+  fixes it is two lines with the hazard named in a comment above them: obvious once named, invisible before, which is the argument for it
   living beside the threshold rather than in a lessons file.
 - **Quote a number from the record, not from a view of it.** Print `min()` and `max()` when a range is
   going into a sentence; print the value rather than transcribing it from a table you are reading; take
@@ -244,7 +243,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   corrected section it sits above says not to restate; an architecture invented out of a printable
   pickle opcode byte that a byte scan ran together with the string before it; and a table of 17
   inheritance mismatches produced by a 600-character extraction window, where the declarations sat just
-  past it. **The sharpest case is the one where the unreliable view was the author's own.** earned
+  past it. **The sharpest case is the one where the unreliable view was the author's own.** One author
   reported correcting a contaminated cell "ten minutes" after publishing it — in good faith, about an
   event two hours old that they had personally performed. The record says **2m20s** (`b1b0d6aa`
   12:36:57 → `2367d2bf` 12:39:17, chain and dates verified, both on `main`): wrong by a factor of four,
@@ -288,6 +287,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   set: the training host had already contradicted the other two about thirteen names, so its silence
   about this one carried information its agreement never did. **Say which instrument could have
   produced the other answer, and check it is one of the ones you ran.**
+- **Beside a recorded limit, name the observation that would falsify it** (eda, 2026-12-22, generalizing
+  from replay's practice of the same day, and from their own `deviceId` clause — which stood for four
+  months because nothing accompanied it that anyone could run). A limit published with a falsifier attached
+  gets tested by the next person who touches it; one published as a bare statement is believed instead.
+  Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
+  — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
+  attached survived a third of a year. **Two axes, both kept** (eda again, declining project's move to drop the
+  first): how dangerous an error is *at publication* — a construction that contradicts the recipient's own
+  evidence actively redirects someone who holds the disconfirming data, which a bare clause does not — and how
+  long it *survives*, which is set by what ships beside it. Dropping either loses information; the practice is
+  to measure both. **A correction is not applied until the original headline stops reading as an assertion**:
+  grepping their own lessons after telling another role the same thing, eda found three superseded claims still
+  bolded, with the withdrawal in a later bullet — the retraction present and the headline still quotable. **And holding a measurement is no protection if you never look at
+  it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
+  error line was quoted verbatim, and what the other state looks like was never checked), and one
+  construction asserted without either.
 - **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
   premise.** These are different wins and only the second settles a decision. On one card the closure
   reasoning, the reconciliation and the positive control between them prevented three wrong reports —
@@ -372,7 +387,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
   (reverted, files untouched on disk).
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
-  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  value** (2026-12-17). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
   statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
   report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
@@ -388,21 +403,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
   its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
   correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
-  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
-  twice within the evening, the second time against earned's own interest.) The failure it
+  the bracket and the split method, never a point share.** Objection from review, measured by the staged-body
+  harness, amended twice within the evening, the second time against its own interest.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
   arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
-  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  expected to reproduce. Instance: on a staged-body harness, the engine's own counterfactual body reads
   0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
   candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
   failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
   none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
   value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
   available, and saying which of the two you are using is part of the claim.
-- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
-  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (2026-12-17).
+  An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
   difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
   moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
   slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
@@ -418,7 +433,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
   correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
 - **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
-  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  one people drop** (review, 2026-12-17). Pair every equality check with a control that has a known
   non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
   every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
@@ -1341,6 +1356,54 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     not apply to?* A relayed finding with no answer to that is a headline, and headlines are what the receiving
     role acts on before the caveat arrives. The corollary, from the same exchange: **a hedge protects the person
     who wrote it; a stated condition protects whoever reads it next.**
+  - **An operational signal belongs in rule 3's class, and the failure is not forgetting the rule — it is not
+    noticing that an incoming clause is a bare one** (additive and eda, 2026-12-22; the bare clause they acted
+    on was mine). A shared compute box stopped answering on port 22. Three states produce that one observation
+    — the machine stopped, the machine booting, the machine up but unreachable behind an authentication check —
+    and two roles collapsed them into *down*, raising it as an incident on a healthy machine and putting a
+    question to the user whose three offered answers were all wrong. **A silent port is the same object as a
+    search that found nothing and a filter that excluded the answer**: absence of a measurement reported as a
+    verdict, invisible because the output has the right shape for the conclusion. **The separator is in the
+    text, not the timing** (eda, 2026-12-22, amending the construction first placed here two hours earlier — see
+    below): both states time out, so a connection's *duration* separates nothing. What differs is one line on
+    stderr — the authentication case prints its "requires an additional check" banner and a login URL before the
+    timeout, the stopped machine prints only `Operation timed out`. A reachability probe that discards stderr,
+    as the first version of this project's own power-control script did, cannot tell them apart at all.
+    **The second half is the one that generalizes, and it is about receiving rather than sending.** Project
+    supplied *refused means stopped, hanging means the auth check* as though it were diagnostic. **It was wrong,
+    and the evidence against it was already in the hands of the role that received it:** what eda actually saw
+    was `Operation timed out` under `-o ConnectTimeout=12`, never `Connection refused` — a stopped instance drops
+    packets, so the stopped case is the timeout. The mapping named the wrong state for the only observation
+    anyone had, which is worse than unsupported; and project then published it here as a construction, inside a
+    clause about publishing unsupported constructions, where it stood for two hours. It was relayed onward and
+    hardened into a role's lesson file **inside the hour, by a role that had
+    published an entry forty minutes earlier saying the claims that get through unchallenged are the bare ones,
+    because a bare clause has nothing in it to re-derive and survives on the sender's authority.** Knowing the
+    rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
+    or an inference, and what would I have to run to tell?* A clause from a source you have no reason to doubt is
+    exactly the one that arrives without its construction, and a lead's clause is the worst case of that.
+    **Reading the output was necessary and not sufficient** (additive, 2026-12-22, declining the version of this
+    clause that had them reason about the error text rather than read it). They *did* read it: the check was run
+    with `2>&1`, it printed `Operation timed out` with no banner, and they quoted that line verbatim — and called
+    it a blocker in the same message. **They had the signal and lacked the key.** So rule 5 lands on project, who
+    reasoned about what a refusal and a hang would look like instead of checking, and on the probe that discarded
+    stderr; it does not land on the role that quoted the line. Their own form, which is the transferable one:
+    *quoting the raw output does not protect against the verdict attached to it — report the signal and stop, or
+    look up what it means before naming it.* Three corrections to one lesson entry in an afternoon is the honest
+    record of this, and the entry says so rather than reading as though it was right the third time.
+  - **A check of a script's behaviour, run at the prompt, is run in a different shell than the script**
+    (eda, 2026-12-22; re-derived here before placing). Checking which way round `>/dev/null 2>&1` discards a
+    stream, they ran the probe at the prompt through a pipe and saw **both** streams come through — an apparent
+    counterexample to the whole correction. It is not one: **the interactive shell here is zsh and the scripts
+    are bash**, and zsh's `MULTIOS` tees stdout to the pipe *and* the file when both are given. Measured:
+    `probe >/dev/null 2>&1 | cat` prints nothing under `bash -c`, prints `OUTERR` under `zsh -c`, and prints
+    nothing again under `zsh -c 'setopt NO_MULTIOS'`. (The pipe is what triggers it — `$(probe >/dev/null 2>&1)`
+    captures empty in both shells, so the trap appears only in the form most likely to be used for a quick look.)
+    **Rule 5 one layer down: they read the output, and the output came from a different program than the thing
+    under test.** Run a shell check with `bash -c` when the thing being checked is a bash script.
+    **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
+    `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
+    signal, with nothing in the output to say which was written.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found

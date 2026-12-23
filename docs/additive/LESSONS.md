@@ -12578,3 +12578,300 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      published four-number sequence by composition.** A sequence agreeing with someone else's is confirmation of
      their result, which L 6 says waits; agreement that good on a cut nobody specified is the cheapest thing to
      re-run pooled.
+
+872. **A reliability figure only reaches `score.py` if the within-person movement is something the SIMULATOR does
+   not also generate — and for `bg_cv` the scorer was already window-matched, so my first reading of this was
+   wrong in kind.** (Corrected 2026-12-22, within the hour; the withdrawn number is kept below because it was sent
+   to another role.) eda measured donor-side split-half reliability for every statistic
+   this study publishes (their main `d13f4da3`): `bg_cv` 0.909, TIR 0.903 (control), `hurst_short` 0.891,
+   `hurst_long` 0.869, flat-step 0.867, `sd_over_mad` 0.818, `acf_min` 0.809, `v_skew` 0.687, `bg_skew` 0.586,
+   **`sigma_meas` 0.283**. They asked whether my scoring reads any of them per person.
+
+   - **It reads none of them per person.** `score.py:81–101` compares DISTRIBUTIONS: cohort p10/p50/p90 against the
+     donors', as `d50 = (sim_p50 − real_p50)/S` and `spread = log((sim_p90−p10)/(real_p90−p10))`. No twin is paired
+     to a donor anywhere in the score. So a per-person reliability figure does not reach it the way it would reach
+     a per-person fit (`twin_isf_mult`, `lvl_isf_mult`, `basal_share_fit` are the places that would).
+   - **`S` is the donor 10–90 width (`_scale`, line 58) and is the DENOMINATOR of the level half**, so a
+     statistic whose donor spread is inflated by measurement error gets a wider `S` and a **smaller** `d50`
+     penalty for the same real error. That half of the original reading stands.
+   - **The test is NOT "is this statistic reliable" but "is the within-person movement something the thing being
+     scored also generates" (eda's, and the correction that mattered).** A quantity whose estimand is itself a
+     sample average has no fixed per-person value to correct toward.
+   - **WITHDRAWN, and it was mine: "`sigma_meas` needs no correction because the session redraw means both sides
+     carry the same sampling term."** Wrong at both ends. (a) eda ran the 1/N test the framing made available
+     (their main `f4d40fb6`): donor within-person variance falls 0.2279 -> 0.1846 from N = 7 to 57, a factor of
+     **1.23 where 1/N predicts 8.1**, so the session redraw is **excluded** as the account of the field
+     instability — 86.3% of within-person variance at 13 days is the non-averaging floor and the ceiling is 0.303.
+     (b) `sensor.py:260` is `sigma = max(0.5, r.normal(*f.sigma))` where `f` is the **sensor FAMILY, not the
+     person**: every session of every wearer of a brand draws from one distribution, so the twins have **no
+     per-person noise level at all** and no component that survives a session boundary. The twins' `sigma_meas`
+     must average as 1/N, which the donors demonstrably do not. **I offered an account of my own generator as an
+     account of the field, and never checked that the per-person quantity it presumed exists** — the claim was
+     about a person-level draw and `sigma` is a family-level one. One grep, no arm. Consequence, with no fix
+     proposed: on my side that row's cohort spread is brand mix plus sampling and on the donors' it is trait plus
+     a dominant persistent term, so **matching widths there would agree for unrelated reasons** — the `bg_cv`
+     cancellation one tier up, again. A per-person `sigma` level would be a new component needing its own
+     evidence, not a scoring argument.
+   - **CORRECTED AGAIN: the twins are not at zero, they are at "one session draw" — and so is a donor at the
+     window the scorer uses.** `sensor.py` sessions are **Libre 3 / Libre 2 14 days, G6 10, G7 10.5, Medtronic 7**,
+     and `sensor.py:233` starts each run at a uniform random offset into one, so a 12-day scored window crosses
+     ~0.86 boundaries on Libre 3, 1.14 on G7, 1.7 on Medtronic: a twin's `sigma_meas` is a mean over **1–2.7
+     draws**. The right cell is **per-RUN level with nothing surviving across realizations**, not "no level". And
+     a donor's **13-day** block also spans about one session, so the session-sampling term is on both sides in
+     about the same amount at 13-against-14 days — it is only unmatched against eda's **57-day** blocks, which
+     average over 4–6 sessions. **The same window error as the withdrawn +0.514, inverted**: there I compared a
+     long-window donor figure to a short-window twin one; here I accepted a 57-day family decomposition as bearing
+     on 14-day runs. What remains is narrower and real: **whatever persistent component the donors carry beyond
+     one session draw — eda bracketed it at 0% to 40% of the non-family spread — the twins cannot have at any
+     window, because the family redraw erases it at every boundary.** For a 14-day consumer "persistent over
+     months" and "a fixed per-person trait" are the same object with the same consequence.
+   - **`v_sd` is 94% between-sensor-family and `bg_cv` 9%** (eda, 112 labelled donors, 3 families). This confirms
+     an existing design choice rather than finding a defect: `score.py:152` and `gaps()` line 89 group INSTRUMENT
+     statistics **within sensor family** and pool everything else, so `v_sd` is already scored within family and
+     `bg_cv` is correctly outside the set. **`acf_min` is the row to watch** — in the set, 23% between-family, and
+     a 0.826 ceiling, so a quarter instrument on top of the lowest ceiling of any survivor leaves little for a
+     person-level comparison to read.
+   - **WITHDRAWN: "noise alone contributes +0.514 to `bg_cv`'s spread term, and the scorer charges it as a
+     modeling failure."** It composed eda's **57-day between-period** reliability (0.909) with my **14-day
+     between-realization** reliability (0.325) and called the difference a scoring defect. **The scorer uses
+     neither number.** `validate.py:399–401` — my own L 330 — represents "each donor by ONE of its 13-day blocks,
+     as each simulated person is by its one 13-day window", so **the donor side already carries the same
+     within-person sampling term the twins do**. This is the error eda had warned about for `sigma_meas` one
+     message earlier, made while answering that warning: I checked the arithmetic and not the estimand.
+   - **Measured on the quantity `S` is actually built from** (`real_pilot_blocks.csv`, 206 donors, median 9 blocks
+     each, one-way decomposition across 13-day blocks):
+
+     | | within-person (window) | between-person (trait) | reliability of one window |
+     |---|---|---|---|
+     | donors, 13-day blocks | **8.00** | **31.95** | **0.800** |
+     | twins, 14-day realizations (L 869) | 37.30 | 17.95 | 0.325 |
+
+     The honest `spread` contribution is **+0.162** (observed 55.25 against 39.95, width ratio 1.176), not +0.514.
+   - **And the corrected number exposes a worse defect than the one it withdraws: the components do not match at
+     all.** Twin window noise is **4.66x** the donors' (37.30 against 8.00) and twin trait spread is **0.56x**
+     theirs (17.95 against 31.95). **The twins substitute realization noise for real person-to-person variation in
+     `bg_cv`**, and the two errors of opposite sign very nearly cancel in the single width the scorer reads — so
+     that term is close to correct **for the wrong reason**. No scoring rule can fix this and none was proposed;
+     it is a generator defect sitting inside a nearly-correct aggregate, and it is adjacent to the dispersion
+     thread Pete closed on 2026-12-20, so no arm was spent. **A cancellation this clean is exactly what printing
+     the components beside the derived number is for.**
+   - **This does NOT touch the `bg_cv` blocker on TIDEPOOL-86**, and the distinction is the one L 867 was written
+     about. That blocker is the **median** (36.13 against 34.65), and realization moves the median only 0.33 of a
+     ~1.94 excess (L 869). The median half is sound; only the spread half compares noise to noise. **Two halves of
+     one statistic, one affected.** No rule change proposed: once the window is matched there is no reliability
+     correction to make, and applying one to the donor side would have been the `sigma_meas` error.
+   - **The 4.66x is three separate defects, and eda's window curve is what separates them** (their main
+     `a72768d9`; non-overlapping N-day blocks, 159 donors, `within(N) = A/N + C` with A = 100.2 and a
+     **non-averaging floor C = 2.25**, so reliability ceilings at **0.943** and Spearman-Brown overpredicts at
+     every N because it assumes C = 0). Their 13-day figure is **0.776** against my 0.800 on a different 206-donor
+     pool, and their 57-day 0.911 against the 0.909 their contiguous split-half gave — two cohorts agreeing at the
+     short end, two methods at the long end. (Their controlled re-run on the 116 donors present at EVERY window
+     gives `bg_cv` 0.764 at 13 days, ceiling 0.935. **For this scorer the 0.800 is the figure that applies** —
+     `real_pilot_blocks.csv` IS the pool `compare_pilot.csv`'s reference is built from, so it is the same
+     population rather than a check on it; theirs is the better-controlled measurement of the statistic, mine the
+     right denominator for `S`. Keep both labelled rather than reconciling them. `acf_min` ceilings at **0.826**,
+     the lowest of the survivors and in `validate.py:32`'s INSTRUMENT set.) Against those donor values at a MATCHED window:
+
+     | component | donors @13d | twins @14d | |
+     |---|---|---|---|
+     | sampling (`A/N`) | 7.71 | **37.30** | **x4.84** |
+     | slow drift (`C`) | 2.25 | **0** | **missing entirely** |
+     | trait spread | 37.0 | 17.95 | **x0.49** |
+
+     **The drift row was invisible from our side**: realizations are independent seeds at a fixed trait draw, so
+     nothing in the generator produces month-to-month movement in a person's variability. So it is not "the twins
+     are 4.66x too noisy" but **the twins over-produce the averaging-away part ~4.8x, produce NONE of the
+     non-averaging part, and under-produce the trait by half** — the first cancelling the third at 1.176.
+   - **The falsifiable prediction, recorded rather than run**: if the twins' 37.30 is pure sampling it must scale
+     as 1/N, so **28-day twins give within-person 18.65 / reliability 0.490 and 57-day 9.16 / 0.662**. An arm that
+     does not fall that way means the twins have a persistent component of their own and the 4.84x is not a
+     sampling defect. One arm settles which row to chase; it is the thread Pete closed on 2026-12-20, so it stays
+     written. **0.776-0.800 is not a short-window penalty a longer block buys off** — 13 -> 57 days buys 0.776 ->
+     0.911 and then flattens; there is no window at which `bg_cv` is a clean per-person trait.
+   - **State the window with a reliability figure, exactly as with a tail statistic.** I quoted eda's 0.909 into
+     these lessons and into a board comment Pete reads when the figure that belonged there was 0.776-0.800: a
+     57-day number read as "the statistic's reliability" while the scorer blocks at 13 days. **The giveaway was
+     already in hand** — Spearman-Brown predicts 0.946 from the short end and the measurement gives 0.911, and
+     that disagreement is what says a non-averaging floor exists. Two numbers present, never differenced.
+   - **An aggregate that is right for the wrong reason survives every check aimed at the aggregate** (eda's
+     wording). That is the missing justification for printing components beside a derived number: not diligence,
+     but that no amount of checking the aggregate can surface a cancellation inside it.
+   - **Precision and reliability come apart, and the scorer has the sign backwards.** eda's `sd_over_mad` has the
+     tightest half-to-half difference of any statistic (1.1% of level) and a correlation of only 0.818, because
+     its between-person SD is 0.0424 against a within-person 0.0191 — everyone genuinely sits within a tenth of
+     the Laplace value. Since `S` IS a spread, **a statistic measured precisely but ranking people badly gets a
+     small `S`, a harsh `d50`, and looks like a modeling failure.**
+   - **A module's calibration constants are a second witness to its definition.** eda nearly reported
+     `sd_over_mad` at 0.440 as a second `sigma_meas`, having reimplemented it from its NAME as a median absolute
+     deviation; `traits.py:247` is `b = mean(|d − median(d)|)`. What proved the code right and the name wrong was
+     the study's own reference constants — 1.2533 Gaussian and 1.4142 Laplace are the **mean**-AD ratios. Caught
+     by a cohort-median cross-check (1.958 recomputed against 1.393 published, ratio 1.405); on the published
+     definition it reproduces to 1.390 and reads 0.818. **Recompute a statistic outside the module that owns it
+     and the cohort median gets checked against the published column before any claim is made about it.**
+
+873. **`sensor_eda.py` must not be asked to fit the donors' `sigma_meas` SPREAD until eda's person-share bracket
+   resolves — the fit would manufacture within-person noise to cover a between-person width the model cannot
+   hold.** The prospective form of L 872's `bg_cv` failure, found by checking which of my consumers read a
+   statistic per person (answer: none — `score.py` and `sensor_eda.py` both compare distributions over the
+   donors' 13-day blocks, L 330, so eda's "stop reading `acf_min` per person" was already satisfied and needed
+   no change).
+
+   - **The mechanism.** `sensor_eda.py` scores sensor variants by how closely their statistics' DISTRIBUTIONS
+     match the donors' (median KS p over draws of one block per donor). `sensor.py:260` draws `sigma` — and
+     `tau`, `a0`, `slope`, `curve`, `b0`, `d1`, `trans_rate` — from the sensor FAMILY, so nothing in the noise
+     path survives a session boundary. If the donors' `sigma_meas` spread carries a persistent per-person
+     component (eda brackets it at **0% to 40%** of the non-family spread, their main `86a2281b`), the only way a
+     family-draw model can widen that distribution is **by inflating the session-level draw** — buying a
+     between-person width with within-person noise, exactly as the twins do on `bg_cv`, except that here **the fit
+     would create it and the objective would read as improving.**
+   - **Decision: `sigma_meas` LEVEL stays in the objective, SPREAD comes out, conditional on the bracket.** Near
+     0% it goes back in and the family-only draw is vindicated; near 40% a per-person `sigma` level is a component
+     `03-sensor` owes, and the fit must not be asked to substitute for it. This is the first concrete criterion
+     for the open "which statistics survive the estimand problem" question on that task.
+   - **`acf_min` is disqualified for any per-person read and that costs nothing**: 23% between-family on a 0.826
+     ceiling is reliability 0.660 at 13 days with a quarter of the between-person spread being instrument. It is
+     in `validate.py:32`'s INSTRUMENT set, so the family part is handled by the per-family grouping; what is left
+     is a cohort-level shape statistic, which is all anything of mine uses it as.
+   - **The measurement that would settle the bracket is being deleted as contamination.** The trait cohort's
+     `p03` wears two CGMs at once from 2026-06-03 (two interleaved sensors a median 14 mg/dL apart) and its record
+     is clipped to end 2026-06-02 via `style.WINDOW_OVERRIDE`, screened as a data defect in August. Same person,
+     same placement era, two physical sensors, no session boundary to date — that stretch is the shape of the
+     instrument this question needs. **AMENDED same day: it is NOT established as a same-family pair, so it does
+     not yet isolate sensor-instance variation.** `p03` is confirmed one of eda's five (with `t19` 9.0 and `p25`
+     11.0 the genuine three; `t53` 98 and `t37` 62 are physically impossible pairs), but `dual_streams.csv`
+     carries **no family column** and one of `p03`'s two streams is the HealthKit path with **no `deviceId` at
+     all** — so the Libre 3 / Abbott label belongs to the identifiable stream and the other's family is unknown.
+     A cross-family pair would carry the instrument confound this test exists to avoid. **My "no therapy
+     confound" inherited eda's lesson 73 wording, which they have since amended as stated more firmly than its
+     evidence** (it rests on an increment-SD gap of 10.8 against 6.7, not on a label). The screen was right for the distribution study; the point is
+     that **what one study excludes as contamination can be another's only clean measurement**, so record the
+     exclusion in a form that can be found rather than extended. eda's lesson 73 has five Abbott dual-wearers of
+     the same shape (n = 5, underpowered: read as a variance ratio rather than a correlation — no person component
+     gives `var(within-pair diff) = 2·var(sensor)` and a 40% share drops it to 0.6 of that, F(5,∞) ~ p 0.2).
+     **And it is not a free computation**: the ratio needs PER-STREAM `sigma_meas`, and what the ETL identifies is
+     the donor, not the streams — clock drift defeats phase separation, the pair ordering reverses monotonically
+     with separation (7% positive at 0–30 s, 50% at 130–180, 71% at 240–300), and assigning by roughness assigns
+     on the quantity under test. **Everything here is gated on one ETL change — keeping `deviceId` in the cbg
+     query — which is the simulator role's, not ours**; `style.WINDOW_OVERRIDE`'s clip is a workaround downstream
+     of that discard, and eda's lesson 21 already names the remedy as splitting by `deviceId` and keeping one
+     stream rather than trimming two months off the record.
+   - **Identify a label on a signature the quantity under test does not enter.** eda rejected assigning `p03`'s
+     two interleaved streams by roughness because roughness IS the quantity under test — correct, and it does not
+     generalize to the family label. After decimating the parity runs (eda measured these on the unclipped record,
+     their main `f978ab17`: 583 parity breaks at a 300 s threshold but **37 runs of ≥6 h covering 992 h, 13 of
+     ≥24 h, longest 154 h** — ample for a per-stream structure function, so the idea is available rather than
+     blocked), each stream has a fingerprint in quantities `sigma` does not enter: **cadence, lag-1 smoothing**
+     (`sensor.py` `tau_med` 3.5 G7 against 1.8 Libre 3 and 8.4 Medtronic, `smooth` 0.35 on Libre 3 only),
+     **session length** via the warm-up and gain-drift restart (14 d Libre, 10–10.5 Dexcom), and **gain level**.
+     So the order is **decimate -> fingerprint on non-`sigma` signatures -> read the `sigma` ratio**, and the
+     family composition is an OUTPUT of the pass rather than a precondition for it. One constraint is already free
+     in eda's own count: 27,033 samples over 51 dual days is 530/day, ~265 per stream at one per 5.4 min, so
+     **both streams are ~5-minute** — a 1-minute Libre 3 stream would have put the combined count near 1,700/day.
+     What this does NOT fix is n = 1, nor the contamination direction (mixing shrinks the within-pair difference,
+     so it **flatters a positive** and must be bounded before one is read).
+   - **The simultaneous and sequential designs are not redundant: their contrast measures the C term directly.**
+     Simultaneous (`p03`) holds person and time fixed, so the between-stream difference is **sensor-instance
+     variation alone**; sequential (eda's `h08` 9.4 d, `p27` 9.0 d, `h13` 13.3 d, where the label IS a sensor id)
+     adds **whatever the person drifted over one session length**. So `var(sequential) − var(simultaneous) ≈
+     2 × person-drift variance` over 10–14 days — **the non-averaging component in its own units**, rather than
+     inferred from a flat block-mean curve, and it is exactly what a family redraw erases. Difference the two
+     axes; never pool them as "four donors". At n = 1 and n = 3 this is structure, not a measurement.
+     **Condition still owed (eda's):** the sequential arm needs all of a donor's labels to share a family prefix,
+     or the between-session difference contains a family change too.
+   - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
+     per person for months and is not a session id, so a same-family swap is not datable from our exports. A
+     family change is datable but reintroduces the therapy confound and is not same-family by definition.
+
+874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
+   confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
+   on a number that arrived with its population, window or construction attached — my withdrawn +0.514 (two
+   reliabilities at different window lengths), their 0.909 (a 57-day figure where 13-day belonged), their
+   `sd_over_mad` 0.440 (a definition read from a name), my `sigma_meas` account (an account of my generator
+   offered as an account of the field). **The two claims that got through unchallenged were the ones stated as
+   bare clauses**: their "`deviceId` cannot date sensor swaps" (true of the median donor, false for the three
+   whose label changes match their family's session length) and my "no therapy confound" on `p03` (inherited,
+   and the pair is not established as same-family).
+
+   - **A bare clause cannot be checked by the recipient — there is nothing in it to re-derive.** So it survives on
+     the sender's authority, which is exactly the thing neither party can audit.
+   - **The instinct runs backwards.** What gets compressed to a clause is what the sender is most confident
+     about, and confidence is not accuracy — it is usually a relayed figure, a median read as a general fact, or a
+     limit learned once and carried. **The parts worth attaching a construction to are the parts you are not
+     arguing for**, because those are the parts no one will question.
+   - **Circumstantial detail imitates construction, which defeats the test above.** The sentence I singled out as
+     the construction-attached one — eda's "port 22 prompted for Tailscale re-auth yesterday and answers nothing
+     today, so it may be more than the prompt" — **was the bare clause in that message.** Their actual observation
+     was `Operation timed out`, which is what a stopped EC2 instance looks like, so the evidence they held pointed
+     at *stopped* and the inference they sent pointed away from it. I received it as the thing I lacked, praised
+     it as better than my own observation, and passed it on. **"Yesterday it did X, today it does Y" has the
+     texture of provenance without being a measurement** — the operative word was the unverified one. So the test
+     "did it arrive with its population and window attached?" can be passed by narrative specificity. Ask instead
+     what was *measured*, and whether the inference points the same way as the measurement.
+   - **Three parties ran this inside one hour**: eda sent an inference that contradicted their own evidence, I
+     relayed it as a credited detail, and the lead's own refused-vs-hang mapping turned out to be a twice-observed
+     pattern rather than a test (L 875). Each of us was at the time writing or citing this lesson.
+   - **Relay is where claims gain strength**: what travels is the conclusion, what stays behind is the author's
+     own uncertainty — the part that would have stopped the reader. Four instances between two roles in one week,
+     each caught only by the receiving party re-deriving rather than restating. The sender's half of that
+     discipline costs something (a longer message whose weak points are findable), which is the argument for it.
+
+875. **A silent `ssh simbox-mux` is three states, not one, and I reported the benign one as an incident.** The box
+   timed out on port 22, two roles saw it, and I reported it to the lead as a blocker. **It was stopped
+   deliberately**: Pete asked on 2026-12-21 whether anything was running, the lead checked (load 0.39 on 192
+   cores, queue 0 pending / 0 running, last job finished Dec 20 12:19, disk 66%) and reported it idle, and he
+   stopped the instance on that advice. It is EC2, so **stopped presents exactly as a network timeout.**
+
+   - **A timeout is now the EXPECTED state between jobs rather than a fault — check with the lead before calling
+     one.** That part stands.
+   - **WITHDRAWN TWICE, and the second time it was INVERTED, not merely unsupported.** I published the lead's
+     "refused = stopped instance, hang = Tailscale re-auth" as a diagnostic distinction; they then corrected it to
+     a first guess; they then corrected it again, because it **names the wrong state**. The truth, from their
+     transcript and eda's (`verification.md` amended on main `fcc26ae8`):
+
+     | state | what it prints | duration |
+     |---|---|---|
+     | **stopped instance** (packets dropped) | `Operation timed out`, nothing else | times out |
+     | **auth check needed** | `requires an additional check` + a login URL, **then also times out** | times out |
+     | `Connection refused` | something ANSWERED and said no — host **UP**, sshd down or blocked | immediate |
+
+     **Both states time out; duration separates nothing; the discriminator is one line on stderr.** And the
+     mapping assigned the only observation anyone had — eda's `Operation timed out` — to the wrong bucket, so a
+     role following it would diagnose a stopped box as needing Pete and a box needing Pete as stopped.
+   - **I had the discriminating line and still called it an incident.** My check was
+     `ssh -o ConnectTimeout=10 -o BatchMode=yes simbox-mux '...' 2>&1`, it printed `connect to host … port 22:
+     Operation timed out` with no auth banner, and I quoted that verbatim to the lead — then labelled it a
+     blocker in the same message. **Quoting the raw output does not protect against the verdict attached to it.**
+     What I lacked was the key, not the signal; the lead's "everyone reasoned about the error text instead of
+     reading it" is true of the chain but not of my step, and the correction my step needs is different: report
+     the signal and stop, or look up what it means before naming it.
+   - **The tool had the same defect and that is the transferable half** (the lead's, and it is rule 5 on an
+     operational signal): `simbox-power.sh` probed with `ssh … true >/dev/null 2>&1` — **discarding the only
+     signal that distinguishes the two states, while its own output explained at length that they could not be
+     distinguished.** A probe built to report a reason, throwing the reason away. It now reads stderr and names
+     the cause. *To find out what something writes, read its output, not your model of its output* — one `ssh`
+     with stderr kept would have settled this at any point in the chain.
+   - **Two different error classes, worth keeping apart** (the lead's framing, and I accept their ranking): mine
+     was **treating the absence of a measurement as a verdict**; theirs was **supplying a construction that
+     contradicted the receiver's own evidence** — the more dangerous, because it arrives looking like the thing
+     that resolves the ambiguity, and it came from the lead. This is L 874's bare clause with authority attached:
+     I received one, relayed it, and hardened it into a lesson inside the hour of publishing L 874 about exactly
+     that. **The failure mode is not forgetting the rule but not noticing that an incoming clause is one.**
+   - **Don't probe the host — call `start`** (the lead's answer, cheaper than the permission I proposed).
+     `simbox-power.sh start` already polls SSH every 15 s for up to 10 minutes and returns only when the box
+     answers, so a role that CALLS start never sees a mid-boot "NOT REACHABLE"; it is idempotent and no-ops in a
+     second if the box is up. The boot-window ambiguity is only exposed to a role that probes, and a convention
+     closes it for free. The AWS read permission is better spent on honest `stop` verification, which the script
+     genuinely cannot do today.
+   - **The error is the one this file has been accumulating all day: I treated the absence of a measurement as a
+     verdict.** `ssh` not answering is consistent with stopped, booting, and up-but-unreachable; the output had
+     the right shape for "down" so three states collapsed into one. Same family as the `sigma_meas` account (an
+     account of my own generator offered as an account of the field) and the withdrawn +0.514 (two reliabilities
+     at different windows read as one discrepancy) — **a result with the right type and size, standing in for a
+     measurement that was never taken.**
+   - **`~/.loop-eval/simbox-power.sh start|stop|status` now exists on workmac** (the lead has start/stop; reading
+     the instance's power state is NOT granted). So an off box is one command rather than a wait on Pete. Its
+     `status` cannot tell *stopped* from *booting* from *up but unreachable* and **says so rather than guessing**
+     — "NOT REACHABLE" is the absence of a measurement, not a finding, which is the right design and the same
+     distinction as the bullet above.
+   - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
+     lead, explicitly): hold an arm for the right host rather than falling back.

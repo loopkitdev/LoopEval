@@ -25,7 +25,7 @@ from loopeval_analysis import dists as D            # noqa: E402
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
-BDDP_ROOT = os.path.expanduser("~/dev/LoopEval/runs/2026-08-13-cohort-2mo")
+BDDP_ROOT = os.environ.get("BDDP_ROOT", os.path.expanduser("~/.loop-eval/runs/2026-08-13-cohort-2mo"))
 # The wide cohort's own four-stream exports (alias-named; ids never on disk here).
 WIDE_ROOT = os.path.expanduser("~/.loop-eval/trait-cohort/full")
 # Deliberately over-sampled, NOT hash-ordered: people who announce few carbs,

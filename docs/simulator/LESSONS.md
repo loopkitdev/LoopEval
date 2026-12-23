@@ -1038,7 +1038,7 @@ across to TIR.
 
 ## 30. A sensitivity that does not cancel, and the two halves of a result that answer to it differently (2026-12-17)
 
-Earned raised it about its own body and project passed it on: an error in the **patient-side** insulin
+A staged-body harness raised it about its own body and project passed it on: an error in the **patient-side** insulin
 sensitivity is common-mode in an arm-versus-arm *difference*, which is the usual reason to set it aside, but it
 also sets how far an insulin-side edit moves glucose — so it does **not** cancel in a reference-on-prediction
 slope for a basal or ISF edit. Replay's patient sensitivity is the yardstick rule, not the person's own schedule,
@@ -1796,3 +1796,212 @@ registered it for.
 
 Still unexplained by either account: ice's day - night of +5.00 against my +3.00 / +2.00 / +3.20. The
 levels are settled; the block difference is not.
+
+**45. A claim gets adopted at the confidence of the agreement it arrives with, not its own.** Two instances
+inside two hours on 2026-12-22, pointing opposite ways. `loopeval-review`'s window story got its weight
+from reproducing one decimal of ice's night median (17.99) -- and 40 of my 1,878 night rows sit within 0.01
+of that value, so the decimal was close to free. My claim that my own axis was level-based got its weight
+from arriving while ice was correcting theirs: they adopted it, published it in their LESSONS 344 and built
+345's complementarity framing and a sigma->infinity retraction on top of it, and it was false -- my axis is
+0.916 fall rate against their 0.763. Neither of us was careless; both claims were load-bearing within the
+hour and neither had been measured. **When a claim and an agreement arrive together, price the claim as if
+the agreement were absent.**
+
+The practical form, which cost the least of anything today: review asked ice "which window does your
+minimum run over", inviting a description, and built on the description. Ice's own answer was better --
+send the one-line decomposition as the question. And the cross-pool check that settled it is the shape
+worth repeating: 466 donors on `ice_e35` against 204 on the `i` pool, disjoint donors and different
+exports, both giving glucose at a 70-crossing of **67.01 in each clock block, day - night +0.00**. Two
+tables that could have disagreed and did not.
+
+**46. "Specification-sensitive" can mean "not identified", and the difference decides whether a better
+threshold exists.** The clock term's spread across detector specifications (+25.4 ICE-arm-only, +40.6
+published, +57.2 and +81.9 under margin requirements) read as a threshold choice to be made carefully.
+Review's point is that it is not: the detector's bias -- integrated ICE excess being mechanically larger
+after a steep approach -- is a monotone function of the regressor itself, which is 0.916 fall rate at
+corr +0.914, so it moves fitted `level` and `sigma` together and **no bar on this axis separates detector
+from behavior**. The sweep is the signature of that, not of a tuning problem.
+
+What survives the argument and what does not: **the uniform-defense null survives**, because behavior in it
+is flat by construction -- external calibration rather than identification from inside the model -- so it
+still prices the artifact. **Recovering the behavioral term does not**, and needs an instrument sharing no
+term with ICE; review's candidate is a user-initiated pump action at the approach (`manual_temp`, ETL v21),
+which unlike logged carbs cannot pick up meals. Tracked on TIDEPOOL-370. **Before tuning a threshold,
+check whether the bias is collinear with the regressor; if it is, stop tuning and change instruments.**
+
+**47. The exclusion that keeps a test clean dropped 43 % of day approaches against 21 % of night ones.**
+`approach_table.py:64` skips an approach whose response onset precedes the crossing by 3 steps or more
+(`on <= i - 3`) -- defensible, since a low already being answered 15 minutes before the crossing is not a
+clean test of whether the person answers it. Measured by block on 120 donors with the fit window applied
+(`runs/2026-12-22-onset-filter/`): **day 1,072 of 2,499 dropped = 42.90 %, night 130 of 621 = 20.93 %, a
++21.96 pp differential.** So the probit behind the +40.9 clock term is fitted on the survivors of a filter
+that removes the most promptly-answered day approaches at twice the night rate.
+
+**Direction: I got this wrong, and it goes the other way.** I reasoned that the dropped rows are
+disproportionately day defenses, so the day share comes out low and the contrast narrows -- which does not
+follow from the drop rates, as `loopeval-review` showed within the hour. A dropped approach has
+`on != None`, so it is **defended by the detector's own definition**: dropping removes defenses only. With
+drop fraction `f` and survivor share `s` the unfiltered share is `f + (1-f)s`, so the filter's effect on
+the gap is `f_day(1-s_day) - f_night(1-s_night)`, and night's far larger *undefended* share more than
+offsets day's higher drop rate. Measured on one population, 12,174 in-window in-block approaches, full
+pool (`runs/2026-12-22-onset-filter/filtercheck.csv`):
+
+| | n | drop `f` | survivor share `s` | unfiltered `f+(1-f)s` |
+|---|---|---|---|---|
+| day 08-21 | 9,833 | 0.4132 | 0.8785 | 0.9287 |
+| night 00-05 | 2,341 | 0.1978 | 0.5719 | 0.6566 |
+
+Gap filtered **+0.3066**, unfiltered **+0.2722**: the filter **WIDENS the share gap by +0.0345**, against
+review's +0.0377 predicted on mixed populations. For it to narrow the gap it would have to drop under
+12.1 % of night approaches; it drops 19.8 %.
+
+**So this bias inflates the SHARE CONTRAST rather than narrowing it, and for the share contrast the count
+is two narrowing axes, not three** -- the absolute bar's night fallback (24.0 % against 4.7 % netting
+negative excess) and the margin sweep reaching +81.9 -- against two inflating it, ice's 7 % artifact and
+this filter. **That count is the share contrast's, not the clock term's: the clock term's is three
+narrowing, resolved below.** For the
+fitted `level` gap specifically the sign is **unsigned pending a refit on the unfiltered in-window table**,
+since the clock term is a level gap from a probit on fall rate and not a share gap. The input that decides
+it is now measured: dropped rows sit **3.00 mg/dL deeper than kept rows by day and 7.00 deeper at night**
+(`mPre` medians 56.00/59.00 day, 55.00/62.00 night), so the filter reshapes the night depth distribution
+more than twice as much as the day one.
+
+**The lesson inside the lesson: a differential drop rate does not give a direction.** "Removes day
+defenses at twice the rate, therefore understates the day-night contrast" is the kind of inference that
+sounds mechanical and is not -- it ignores that the removed rows are all of one class, so what matters is
+each block's room to move, `1-s`. Run the two-line share arithmetic before asserting which way a filter
+pushes.
+
+**SETTLED by the refit, and the share gap and the level gap move in OPPOSITE directions.** Review tried to
+register a prediction for the refit and could not: two equally mechanical envelopes disagreed -- in
+probability space night's likelihood pull is 1.66x day's, so night's level rises more and the gap narrows;
+in level units the same residual divided by each block's local density gives day +9.9 against night +7.2,
+so the gap widens. The flip is that night's curve is steeper at its operating point. Run on 12,174
+in-window approaches, ML per block, reproducing review's filtered parameters to the decimal:
+
+| arm | day level | night level | day - night |
+|---|---|---|---|
+| filtered (what the probit saw) | 105.46 | 64.96 | **+40.51** |
+| unfiltered (dropped restored) | 117.47 | 71.88 | **+45.58** |
+
+**The filter NARROWS the fitted level gap by 5.07 while WIDENING the share gap by 0.0345.** Both are true
+of the same filter; they are different quantities, and review's level-units envelope was the right one
+(day +12.01 against night +6.92 measured, against their predicted +9.9 and +7.2 -- same sign, same
+ordering, larger magnitudes).
+
+So for the clock term, which *is* a level gap, this is a **narrowing** bias after all: three narrowing
+axes against ice's one inflating, and **+25.4 is conservative on three and generous on one**. Which is
+where I started -- by an argument that was wrong, reaching a conclusion that happens to be right. That is
+the second time in one day a bound of mine was correct for the wrong reason (the 7 % clock-artifact bound
+was the first), and the remedy is the same: the number stands only because it was eventually measured, so
+the superseded reasoning is recorded as retired rather than quietly left to support it.
+
+**But 5.07 is an upper bound, not the effect, and the bound cannot be narrowed from inside this event
+definition.** Review's objection: the unfiltered arm is not the unbiased arm. For a dropped row,
+`lo = i - 6` and onset at or before `i - 3`, so at least four of the seven window steps are post-onset --
+restoring those rows gives the fit a covariate that contains the response, which is the covariate
+borrowing the outcome, reaching the fit through the filter rather than through the window.
+
+**Neither arm is the clean one, and saying "filtered has bias 0 by construction" licenses the opposite
+error** -- review's boundary on their own wording, after both cards carried mine. Precisely: **filtered is
+contamination-free and selection-bearing; unfiltered is selection-free and contamination-bearing.** They
+fail in different places, so +40.51 is not an unbiased number either -- the behavior selection it carries
+is the thing the span brackets.
+
+**And 0 to 5.07 spans two constructions, not the truth.** If counting an approach answered before the
+crossing as a defense *of that crossing* is right in principle, and the contamination pushes the covariate
+the other way, the clean value can sit **above** 45.58. The interval measures how far two defensible
+constructions are apart; it does not contain an estimate and must not be read as a range the answer lies
+in.
+
+I tried to convert the bound by recomputing those rows' covariate over the strictly pre-onset part of the
+window, and it fails for a structural reason worth recording: **69.9 % of dropped rows have ZERO pre-onset
+steps in the window** (median 0 of 7, 1,362 of 4,526 with any). `on <= i - 3` mostly means the response
+began before the window opened, so for two rows in three there is no clean covariate to compute. The arm
+built on the remaining third ran to level **+2756** along a ridge -- the same unidentified signature as the
+logged-carb arm in lesson 43, and loud enough to fail safely. Evidence: `runs/2026-12-22-onset-filter/`
+(`arm3.py`, `arm3.csv`).
+
+So the direction stands, the size is a bound, and **the +25.4 floor does not move by 5.07**. One further
+caution from review: the floor is measured on the ICE arm's own population (`kind` 0 or 1) while these
+filter figures are on the `trig` fit, so only the direction of each axis transfers across the tally --
+the pieces must not be added.
+
+This is AGENTS.md rule 10 in its exact form: audit first the axis where a silently dropped row biases the
+answer, not where it costs n. The filter costs n everywhere and biases only the clock.
+
+**The near-miss worth recording with it.** `loopeval-review` attributed the 14,161-against-8,965 row
+difference between my decomposition pass and `approaches_v2.csv` to the **fit window**
+(`low_response_trigger.json`, 2026-06-01 to 2026-10-01), reasoning from the two files they could see, and
+their 1.58x ratio did fit a 6-month record against a 4-month window. My pass applies that window
+(`decomp.py:35-39`); the cause was the onset filter I had dropped, and with the window held in both counts
+the filter alone gives **1.643** on 60 donors. A window is time selection and an onset filter is
+**behavior** selection -- for a clock question those are not interchangeable, and the plausible ratio would
+have retired the question. **When two populations differ and a plausible cause fits the ratio, test the
+cause rather than the ratio.**
+
+**48. Of any window inside a covariate, ask what event sets its endpoints and whether that event is
+downstream of the outcome.** Three separate defects on 2026-12-20 through 22 were one mechanism in three
+costumes -- the `m`/`mFixed` response-window minima, the realized-nadir search `loopeval-ice` labelled
+"circular contrast only" in their own source, and the `on <= i - 3` onset exclusion. Review's statement of
+what they share is sharper than "the covariate borrowed the outcome": **in all three the borrowing happens
+through a window boundary chosen for some other reason**, which is why it keeps surfacing somewhere nobody
+is checking. A response window is set to capture the response; a nadir search is set to find the nadir; an
+onset filter is set to keep the test clean. None of those boundaries was chosen to define a regressor, and
+each ends up defining one.
+
+All three were found by someone other than the person who built the measurement, which is the other half of
+the lesson: the author knows why the boundary is there, and that knowledge is exactly what stops them
+asking what else it does.
+
+**49. A published "cannot" is acted on MORE readily than a published "can", because nobody re-derives an
+impossibility -- so when you record a limit, record what would overturn it.** On 2026-12-22 I refused a
+correct ETL request from `loopeval-eda` because their own lesson 32 said the Tidepool per-sensor
+identifier "is stable per person for months, so it cannot date sensor swaps". I reasoned correctly from
+the only published version and still reached the wrong answer, because the clause was a median stated as
+a general fact. It had sat unchallenged for months **beside the file that refutes it** -- their own
+`dual_streams.csv`, which has carried the `devices` and `overlap_days` columns since the screen was built,
+and which shows three donors with 5+ strictly successive labels at 9.4 days each against the Dexcom G7's
+10-day session.
+
+A capability claim invites a test the moment somebody goes to use it. A limit closes the question and is
+never revisited: the next reader's rational move is to believe it, which is exactly why a wrong one
+survives. **This file is mostly negative claims, which makes it the problem and not just an illustration.**
+
+The practice that follows, and it costs a sentence: **beside a recorded limit, name the observation that
+would falsify it.** Not a hedge -- a specific, cheap check. Here it was "a donor whose trailing identifier
+changes mid-record", and naming it is what let eda overturn their own clause in one pass over a file they
+already had. I had asked for exactly that observation in the refusal, which is the only reason this took
+an afternoon rather than standing indefinitely; asking for it is a weaker version of having written it
+down in the first place.
+
+The matching caution on the other side, since the exchange produced both: eda said the weakest of their
+three donors was the one my change rested on, and it was not -- the timeline degrades gracefully and the
+single-sensor gap it closes never depended on their datum. **Overstating what your evidence is holding up
+is the same defect as understating it**, and rarer, so it goes unremarked.
+
+Eda's account of why it hides is the part worth keeping: **the overstatement was wearing the clothes of a
+caveat.** They wrote "h08 is the sound member and the one the conclusion rests on" believing it was the
+careful sentence, because its first clause flagged their own weak row -- and the second clause was a claim
+about someone else's work they had no basis for. It does not feel like overclaiming while you are doing
+it, which is exactly the protection a hedge affords: **check the second half of your own caveats, because
+the first half buys them credibility the whole sentence then spends.**
+
+**The check that verified lesson 49's own practice had a bug of exactly the kind lesson 49 is about.** To
+test whether any retracted claim still stands quotable, `loopeval-eda` extracted every bold span and
+flagged those with retraction language nearby but no self-marking, then found their extractor matched
+`\*\*(.+?)\*\*` **per line** -- which in a wrapped markdown file misses every span that crosses a newline.
+I had written the same loop and did not look until they said so. **Here: 352 spans per-line against 487
+whole-text, so 138 spans -- 28 % of the file's bold text -- were never judged at all**, and the run
+reported a clean zero over the other 72 %.
+
+The one-line check: **count the spans both ways and compare** (`re.finditer(pat, txt, re.S)` against a
+per-line loop). A difference is the bug, and it costs one line to see.
+
+In the 138 unseen spans there was a real defect, which is why the zero mattered. Line 1857 bolds "the
+count is two narrowing axes, not three" and line 1889 bolds "three narrowing axes"; both are true -- the
+first of the *share contrast*, the second of the *clock term* -- but **the distinction that reconciles them
+sat in plain text**, so a bold-only reader saw two emphatic contradicting counts and no way to tell which
+was live. Fixed by putting the scope in the same weight as the claim, which is this lesson's own rule
+applied to a sentence written before it existed. **So "both files pass" was wrong: eda's passed and mine
+did not, and I found that only by taking their tool's bug seriously as a bug in mine.**

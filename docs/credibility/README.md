@@ -36,6 +36,5 @@ phrase implies. Before reporting a result as held-out, say which.
 
 The general form, which is the reason this is in the file governing the holdout rather than in a lessons entry: **a
 holdout cut keeps its name whatever it measures.** A reader sees "held out" and credits a leakage control; on a claim
-with no fitted quantity the same words describe a different and weaker guarantee. Identified by earned while running
-the cut, 2026-12-16; `lvl.py` in `runs/2026-12-16-earned-rvse/` reproduces the table from any `paired.csv` with
-per-person level columns.
+with no fitted quantity the same words describe a different and weaker guarantee. Identified while running
+the cut, 2026-12-16. The level-matched table reproduces from any `paired.csv` with per-person level columns.

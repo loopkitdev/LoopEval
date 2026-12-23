@@ -397,7 +397,7 @@ class PlantV3:
             self.fs = (mpost + L @ torch.randn(2, generator=torch.Generator().manual_seed(int(self.seed_v4)))).tolist()
         self.xbuf = [torch.from_numpy(r)[None, None] for r in X[-WARMUP:]]
         self.t = hist.t1.iloc[-1]; self.bg = float(hist.bg1.iloc[-1]) - self.e     # reported = real CGM at start
-        # pull toward the person's level (LESSONS 277; earned's staged body): ICE += lo*(ref-bg) below ref, -hi*(bg-ref) above,
+        # pull toward the person's level (LESSONS 277; a staged-body harness): ICE += lo*(ref-bg) below ref, -hi*(bg-ref) above,
         # 1/h; ref = mean field CGM before the rollout start (causal). PLANT_PULL_LO / _HI, 0 = off
         self.pull_lo = float(os.environ.get("PLANT_PULL_LO", "0")); self.pull_hi = float(os.environ.get("PLANT_PULL_HI", "0"))
         self.pull_ref = float(self.steps.bg1[self.steps.t1 <= self.t].mean()) if (self.pull_lo or self.pull_hi) else 0.0
