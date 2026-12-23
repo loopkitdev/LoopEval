@@ -216,6 +216,20 @@ class Sensor:
                 kw["ar"] = (overrides.get("sensor_a1", self.f.ar[0]), overrides.get("sensor_a2", self.f.ar[1]))
             if kw: self.f = _r(self.f, **kw)
         self.rng = rng
+        # Per-person noise LEVEL (L 873, eda's block-separation test: block-to-block r 0.10-0.21, FLAT from
+        # 7 days out to ~80). A DECOMPOSITION of the family draw, never an addition: the person offset takes
+        # `sigp` of var(f.sigma[1]) and the per-session redraw keeps the rest, so the cohort's marginal sigma
+        # distribution is unchanged and only the between/within split moves. Default 0.0 = the old behaviour,
+        # and at 0.0 nothing is drawn and the main stream is untouched, so an arm is bit-identical to its
+        # control. Own stream, spawned from the sensor seed sequence (spawning does not advance `rng`).
+        _sigp = float((overrides or {}).get("sensor_sigp", 0.0)) if isinstance(overrides, dict) else 0.0
+        _sigp = min(max(_sigp, 0.0), 1.0)
+        self.sig_res = math.sqrt(1.0 - _sigp)             # scale on the per-session draw
+        self.sig_off = 0.0                                # this person's held offset, mg/dL
+        if _sigp > 0.0:
+            _sq = getattr(rng.bit_generator, "seed_seq", None)
+            r_sigp = np.random.default_rng(_sq.spawn(1)[0] if _sq is not None else 0)
+            self.sig_off = float(r_sigp.normal(0.0, self.f.sigma[1] * math.sqrt(_sigp)))
         self.compression_rate = compression_rate          # events per asleep-day
         self.ig: Optional[float] = None
         self.v1 = self.v2 = 0.0
@@ -257,7 +271,8 @@ class Sensor:
         s = Session(start=start, end=start + length,
                     tau=float(np.exp(math.log(f.tau_med) + r.normal(0, f.tau_logsd))),
                     a0=r.normal(*f.a0), slope=slope, curve=curve, b0=r.normal(*f.b0),
-                    d1=r.normal(*f.day1), sigma=max(0.5, r.normal(*f.sigma)),
+                    d1=r.normal(*f.day1),
+                    sigma=max(0.5, self.sig_off + r.normal(f.sigma[0], f.sigma[1] * self.sig_res)),
                     trans_rate=float(f.trans_rate[0] * np.exp(r.normal(0, f.trans_rate[1]))) if f.trans_rate[0] > 0 else 0.0)
         if warm:
             self.gap_until = max(self.gap_until, start + f.warmup)
