@@ -439,6 +439,28 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
+  one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
+  a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
+  that injection**: it recovers the constant perfectly, by construction, for any data and any defect in the
+  pipeline. It would have printed a flawless recovery and certified nothing.
+  - What works instead is a control the data has to supply: **each donor's own worst real 72 hours** inside the
+    comparison arm, which returned **+1.57 [+0.83, +2.31], p < 0.001**. That is a ceiling on what the design can
+    detect rather than a calibration of it — and unlike the injection, the pipeline could have failed to find it.
+  - The general test, and it is askable before writing the control: **ask what the statistic is invariant to, then
+    check your positive control is not built out of exactly that** (rule 12, turned on the control instead of the
+    measurement). An injected constant tests the arithmetic of a difference; it cannot test the selection, the
+    alignment, the window, or the join — which is where every real failure in this project has been.
+- **An imprecise must-be-zero control does not license a null; it only fails to contradict one** (eda, 2026-12-22,
+  stating the limit of its own negative result). A placebo handover placed at each donor's Loop-era midpoint
+  returned **+0.55 [−0.31, +1.41]** points — "consistent with zero", and **centred 0.69 above the primary contrast
+  it was built to validate**. So the primary reads against that centre rather than against zero, and the machinery
+  bias it was meant to bound is bounded only at about ±1.4 points, which is wider than the effect sought.
+  - **A control is only as useful as its own confidence interval**, and "consistent with zero" is a statement
+    about the interval's width as much as about the centre. Report the control's CI beside the primary's; if the
+    control is the less precise of the two, say that the null is weak and say why, rather than citing the control
+    as support. Companion to the equality-control entry above: that one says which control to keep, this one says
+    a kept control still has to be sharp enough to do the job.
 - **A screen for a rare population needs a known member run through it every time** (eda, 2026-12-19, caught
   only because the donor the problem was discovered on was missing from its own result). The dual-stream screen
   filtered `deviceId IS NOT NULL` — correct in `screen_cohort.py`, where the column names a sensor family, and
@@ -465,19 +487,25 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
     departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
     Sibling of rule 3, approached from the pattern rather than from the data.
-- **A start inferred from the earliest record is the extract's floor, not the event — and the resulting null points
-  the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the role was
-  being parked). A design that needed the first one to three days after a platform switch would hit this: in the
+- **A start inferred from the earliest record is the record's beginning, not the event — and the resulting null
+  points the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the
+  role was being parked). **Two routes in, and this thread met both.** A design that needed the first one to three days after a platform switch would hit this: in the
   warehouse `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates
   that floor shows a spurious start at the floor**, a cohort built on earliest-record dates is mostly floor
   artifacts, its "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
-  *(Amended the same day: the receiving role showed this trap does not bind the design actually available, which
-  keys off a handover date rather than a start date — see "a caution can be correct, correctly relayed, and aimed
-  at a design nobody is going to run" below. The trap is real and general; this instance is where it was dodged,
-  not where it fired, and the entry should not be read as the latter.)*
-  - **The check: plot the distribution of inferred start dates and refuse one piled at the floor**, then confirm
-    each candidate start has pump and CGM history that genuinely begins there rather than being cut off by the
-    extract. Both are cheap and both could disagree.
+  *(Amended twice the same day. First reading: the receiving role showed the trap did not bind the design
+  available, which keys off a handover date. **That was wrong and is withdrawn** — the handover date is itself a
+  first dose record, and 13 of 25 switchers wore a CGM without uploading doses across the gap, one for 72 days, so
+  the platform date is weeks from located for half the cohort. The trap binds; the **2025-08/09 floor** is not how
+  it gets in. See "separate a caution's mechanism from the instance it arrives wrapped in" below.)*
+  - The other route, which is the one that bound here: **the person was there before the records were.** A
+    switcher's `trio_start` is their first dose record on the new platform, and **13 of 25 wore a CGM across the
+    handover gap without uploading doses** — one at 99% coverage for 72 days — so the platform date is weeks late
+    for half the cohort, with no floor involved.
+  - **The check covers both: plot the distribution of inferred start dates and refuse one piled at an extract
+    boundary, then confirm each candidate start has pump *and* CGM history that genuinely begins there** rather
+    than being cut off by the extract or preceded by months of the person's own data in the other stream. Cheap,
+    and both could disagree. The second half is what the first reading of this entry skipped.
   - The reason this one is worse than rule 3's usual shape: **the artifact's null is the answer the experiment was
     braced for.** Rule 6 says evidence for your result waits for someone else to re-derive it, and a null that
     agrees with the prior is exactly that evidence — but it does not feel like a result, so it is filed rather than
@@ -1466,28 +1494,39 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
     `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
     signal, with nothing in the output to say which was written.
-  - **A caution can be correct, correctly relayed, and aimed at a design nobody is going to run** (eda,
-    2026-12-22, after answering one; the relay was project's). myloop, closing down, passed on a real trap in the
-    thread it was handing over: the warehouse's 2025-08/09 floor turns an earliest-record date into a spurious
-    start, and a cohort built on those would return a clean null in the expected direction. Project relayed it
-    intact and eda's first move was the one neither of us made — **ask which design the caution binds.** The
-    answer was none of it: **the floor kills a start date and leaves a handover date untouched**, and a platform
-    switch is detectable from `origin.name` on `bolus`/`basal`, which predates the floor by years. No start date
-    enters the design, so the start-date distribution was never worth plotting.
-    - The surviving half does bind, and the distinction is the clause's point: a switch at the window edge is
-      indistinguishable from *already switched*, so require dose and CGM history on both sides. **That form only
-      loses switchers; it never manufactures them** — a narrowed sample, not a fabricated null, which is the
-      difference between a caveat and the failure myloop was right to fear.
-    - So the question to ask of an arriving caution is the same one rule 2 asks of a check: *what is it about, and
-      is that the thing in front of me?* **A caution inherits its author's design, not its recipient's**, and the
-      handover is where the two stop matching. Sender and receiver can both handle the object correctly — both
-      did here — and still neither notices the aim, because each is checking the caution against the design they
-      have in mind.
-    - **A relayed caution costs the receiver a step whether or not it applies**, which is the asymmetry that makes
-      this worth a clause rather than a shrug: the sender pays nothing to forward it, so the cheap habit is to
-      forward everything, and the receiver pays the reading, the check, and sometimes a measurement. Project's
-      share of the work is deciding what the caution is about *before* sending it on, which is the same discipline
-      as not relaying a number into a live exchange.
+  - **Separate a caution's mechanism from the instance it arrives wrapped in: the instance can miss while the
+    mechanism lands** (myloop, eda and project, 2026-12-22; this entry corrected twice in one day, and the
+    headline rewritten both times rather than qualified underneath). myloop, closing down, passed on a trap in the
+    thread it was handing over: **a first record is not an event**, instanced as the warehouse's 2025-08/09
+    `dosingDecision` floor, which would make a cohort of earliest-record "starts" return a clean null in the
+    expected direction. Project relayed it intact without asking what it was about.
+    - **eda's first move was the step neither of us took — ask which design the caution binds — and the first
+      answer to it was wrong.** Answered from the schema, the caution looked aimed past the design: a handover is
+      detectable from `origin.name` on `bolus`/`basal`, which predates the floor by years, so no floor-limited
+      start date enters it. True, and not the question. **`trio_start` is itself a first-record date on the new
+      platform**, so myloop's mechanism reaches the design directly; only their *floor localization* of it does
+      not.
+    - **What overturned the structural answer was a measurement, and it is a large one: 13 of 25 switchers have
+      more than 70% CGM coverage inside the handover gap** — wearing a sensor and not uploading doses — one at 99%
+      across 72 days, another at 95% across 28. For those the platform date is weeks from located, which is the
+      same defect myloop named, arriving by a different route than the one they described. **A caution answered
+      from the schema is not answered**; the schema says which column could carry the event, the data says whether
+      it does.
+    - So the question to ask of an arriving caution is the one rule 2 asks of a check — *what is it about, and is
+      that the thing in front of me?* — asked of the **mechanism**, not of the instance it was taught with. A
+      sender reaches for the instance they met it in, and the instance is the part most likely not to transfer.
+      Sender and receiver can both handle the object correctly, as both did here, and still miss the aim, because
+      each checks the caution against the design they have in mind.
+    - **A relayed caution costs the receiver a step whether or not it applies.** The sender pays nothing to
+      forward it, so the cheap habit is to forward everything, and the receiver pays the reading, the check, and
+      sometimes a measurement. Project's share is deciding what the caution is *about* before sending it on — not
+      whether it is true, which was never in doubt here.
+    - Beside this, the part that cost the most and reads smallest: **twice in one thread the answer was already on
+      disk**, and both times the role was about to re-derive it — the second-app screen in a fourteen-month-old
+      handoff, then a 27-donor switcher cohort another role had exported six days earlier for unrelated work.
+      Neither was findable from the thread. **A cohort built for one question is invisible to the next one unless
+      someone whose job spans both says it exists**, which is the project role's, and it failed here twice before
+      the role found them itself.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found
