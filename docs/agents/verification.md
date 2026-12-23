@@ -604,6 +604,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       already forms the product it needs from the pieces — `active` builds `(1 − w) · gcsf` immediately below the
       weight — **the quantity the engine consumes is the one the ledger should hold**, and the other is an
       intermediate that was never the answer.
+    - **Then rename, and make the new name false of the reading you dropped** (replay, 2026-12-22, turning the
+      point above into the card's acceptance criterion rather than agreeing with it in a message). If a name vague
+      enough to be true of both readings is *how* the two got written into one place, then unifying the writers
+      while keeping the vague name **leaves the mechanism loaded for the next writer**. The test is checkable, not
+      aesthetic: **take the proposed name and the rejected quantity, and ask whether the name would still read as
+      true of it.** `gated` beside a retention fraction passes that test today, which is precisely the defect; a
+      name that states the unit and the direction — a mass in mg/dL that was removed — does not, so a future
+      writer holding a weight cannot put it there and still be describing what they wrote.
+    - Worth noting how both halves of this were found, because it is the same mechanism twice in a day: **a claim
+      sent in a message went unchecked and the same claim written into an artifact got checked.** "It diverges the
+      moment anyone pre-multiplies" survived as a message and died on contact with a card, which required a
+      location and an exposure bound; and a per-line grep that reported a file clean was overturned by a sweep
+      over the file's bolded spans. **Writing a claim somewhere it has to be specific is itself the check** — not
+      because artifacts are careful, but because a card has fields a message does not, and the fields are where
+      the vagueness has nowhere to hide.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
