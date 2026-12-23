@@ -8046,3 +8046,59 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     same work is not his to spend attention on -- **check that the branches differ before asking**, the same
     test as registering a bar a measurement could fail. The bar stays at the field's 2.92 with the anchor
     reported beside it, which is how it was already written.
+
+347. **A dependency on a gate is not found by searching for the gate's file, and the project asked me about
+    the wrong file (2026-12-22).** The project role warned that `dist_views/ice/ice_raw.py` reads
+    `screen.csv`, that `screen.csv` may be wrong (eda's device screen returned nothing for 158 of 888 donors
+    who hold 30-44k readings each in local exports), and asked whether `ice_raw.py` is in my chain. Two
+    things, checked at `675192b6`:
+
+    **(a) It is not, and it does not read that file.** `ice_gen/extract.py:8` cites `ice_raw.py` in a
+    docstring as the convention it **re-implements**; there is no import and `grep -rn "screen\.csv"` over
+    `loopeval_analysis/` is empty. And `ice_raw.py` does not read `screen.csv` either -- it *writes*
+    `ice/raw_screen.csv` (line 259), a different file with a near-identical name in the same directory, and
+    takes its donor list from `style.datasets()`, which enumerates export roots on disk. **Two files whose
+    names differ by a prefix, one read and one written, is the shape that makes a dependency look present to
+    a grep and a real one look absent.**
+
+    **(b) The gate's reach is found by following the column, not the file.** `build.py:260` joins
+    `screen.csv` into **`cohort.csv`** (contributing `eligible`, `wear`, `loop_frac` and the engagement
+    cells), and `style.cohort()`'s **default** stratum `modelling` then filters on `eligible`
+    (`style.py:107-113`). So **every script calling bare `S.cohort()` carries a screen-gated donor list**,
+    including `ice/isf_estimate.py:23` -- which is how the gate reaches `ice/isf_estimate.csv`, which
+    `patient_sim/templates.py:8-9` reads for every template's `isf_true`/`basal_true` and which **LESSONS
+    325's titration-bias measurement was published off** the day before. A search for readers of `screen.csv`
+    finds none of that.
+
+    **The one-line check when told an input may be wrong: grep for the gate's *column*, then for the accessor
+    that applies it by default.** A default argument is where a gate becomes invisible -- `S.cohort()` with
+    no stratum reads as "the cohort" at every call site and means "the cohort that passed this screen". The
+    generator itself is clear either way: extraction, plant and rollouts read per-donor exports on disk.
+
+    **(c) Addendum, and it reaches milestone 2 (2026-12-23).** The project role traced their own reassurance
+    and it came out **inverted** from the split I proposed: broad-bed *membership* is clean
+    (`broad_bed/measures.csv` via `screen_local.py`, local exports and local gates), and the **weights** are
+    the exposed half -- `broad_weights.py:targets()` (line 56-58) reads `cohort.csv`, filters `eligible`, and
+    groups by `dosing|settings` to get the target shares, so the reference distribution the whole bed is
+    weighted to is computed on the screen-gated cohort. Verified here. Three things follow:
+
+    **The mechanism is one line.** `build.py:268`: `cohort["eligible"] = cohort["eligible"].fillna(False)`.
+    **A donor the screen never returned is recorded as having failed the gate** -- no NaN, no count, nothing
+    downstream that could tell an absent donor from a rejected one. That is the entire path from a query
+    fault to a gate decision, in the unsafe direction, and it is rule 10's shape: the dropped row biases the
+    answer rather than costing n.
+
+    **The instrument was already written.** `broad_weights.py:209-210` computes `dosing_cell_agreement` and
+    `settings_cell_agreement` on donors in both the bed and the cohort -- bed cells from locally measured
+    rates (lines 46-51), cohort cells cut from `screen.csv`'s columns (`build.py:267-272`). So that number
+    already reads whether the screen's per-donor *measurements* agree with local ones on the same people,
+    and separates "only membership is wrong" from "the target shares are wrong anyway". **Reading a number
+    the pipeline already writes beats commissioning the scan that would produce it.**
+
+    **And the failure mode that reaches milestone 2 is a vanishing stratum, not a shifted weight.**
+    `reweight()` (lines 97-98) maps cell shares with `.fillna(0)` and then **drops** every bed donor whose
+    cell has target 0, so a cell with no eligible cohort member leaves the bed entirely rather than being
+    down-weighted. Milestone 2 reports tier-3 **per engagement stratum** and the strata are these cells:
+    **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
+    read identically downstream.** A per-cell member count printed beside the target shares is the check,
+    independent of what caused the screen fault.
