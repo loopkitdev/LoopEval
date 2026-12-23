@@ -8102,3 +8102,70 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
     read identically downstream.** A per-cell member count printed beside the target shares is the check,
     independent of what caused the screen fault.
+
+348. **A per-worktree config file imported as instructions is a silent-staleness channel, and my copy was ten
+    weeks old (2026-12-23).** `CLAUDE.md` imports `PRIVATE.md` with `@PRIVATE.md`, so the file is loaded as
+    instructions with nothing in it to say which copy. Mine dated 2026-10-13; all four diverged worktrees are
+    now symlinks to `~/.loop-eval/PRIVATE.md`. **The one-line check, which reading the file cannot give you:**
+    `[ ~/dev/loopeval-ice/PRIVATE.md -ef ~/.loop-eval/PRIVATE.md ]`. The failure it catches is a file that
+    reads perfectly.
+
+    **What it cost here, checked rather than assumed.** The two donors whose RC verification my copy was
+    missing never entered any ICE work: `grep -rn "bddp" ice_gen/` returns nothing, and where the drivers
+    need an RC mode they read `rc_mode.csv` (`scripts/gen/gen.py:63`) and `config.csv`, not the config file.
+    **ns3 is the one that did read it** -- `ns3_run.py`'s docstring says "strategy and RC mode are given here
+    (ns3: autobolus, standard RC, PRIVATE.md)" -- and the value read was correct, identical in both copies.
+
+    **The real cost is a default that was never updated, and it is the environment-variable argument one
+    layer up.** ns3 moved to emulation class 2 on 2026-10-24; I learned it from another role on 2026-11-18
+    and built `NS3_CUR=1` (`ns3_run.py:18`) to strip the class-1 flags and add the deployed guard+runway and
+    slow RC. It was set on **one of seven arms**; the six fitting and candidate arms kept class-1.
+
+    **Corrected within the hour, and the error is the one this entry is about.** I first wrote that `ice_ns3n`
+    runs to 2026-11-17 so "about 24 of 169 days (14%)" sit after the flip. **That is the export's span, not
+    the window any arm scored.** `rollout.window` takes the last 28 days and `WIN=train` steps back another
+    28, so on `ice_ns3n` that is **train 2026-09-22 -> 2026-10-20** and **test 2026-10-20 -> 2026-11-17**.
+    The four fitting arms (`ns3b.sh` lines 23, 29, 32, 37) all pass `WIN=train` and are **entirely before the
+    flip -- clean, class-1 correct**; the one wrong arm is line 40 (`_g125`, no `WIN`, so test), whose scored
+    window is **24 of 28 days (86%) after the flip**, with its correct counterpart `_g125cur` run immediately
+    after on line 42. One arm almost wholly wrong, not six slightly wrong -- and the pair's existence is why
+    it is recoverable. **The exposure of a dated fault is the scored window, not the export span**: 169 days
+    were on disk and 28 were measured.
+
+    **A correctness switch behind an environment variable is a correctness switch every run has to
+    remember** -- simulator's argument for making `bodyTreatments` unconditional, which I had already adopted
+    for the low-kernel firing log and had not applied to this. The fix is to make the class flags follow the
+    window's dates rather than an env var, and to refuse rather than guess when a window straddles a known
+    configuration change, since no single class is right for the whole of it.
+
+    **And a script that cites the stale file does not announce itself either.** `ns3_run.py` names
+    `PRIVATE.md` as its source of truth in its own docstring, so a reader of the number has no way to tell
+    which copy produced it. Citing a per-worktree file by name is citing an unversioned input.
+
+349. **Moving the registered bisection to a second compute host changes what its target means, so the target is
+    re-measured on the host (registered 2026-12-23, before any arm runs).** LESSONS 285 fixed the design and
+    the target: arm C's excess lows are graded against **t<70 3.23**, the engine's replay of the same measured
+    ICE on the same 340 windows, chosen because it was a number already in hand. The simbox host has been
+    unreachable since 2026-12-21 (plain connection timeout, no Tailscale prompt), and gamepc is idle, carries
+    `ice_e32`, both `pssq9lki` checkpoints, `change_run.py` at the path 804 expects and all four inputs
+    `box_env.sh` names. So the arms can run there -- but **3.23 was produced by simbox's pinned engine
+    wrapper, and a number measured on one build does not grade arms measured on another.** gamepc's binary is
+    `~/bin/loop-eval-ice11d`, named for the same engine, which is a reason to check rather than a reason to
+    assume.
+
+    **Registered now, before the port:** the replay anchor is **re-run on gamepc as the first arm**, on the
+    same windows, and the control arm is graded against *that* number rather than against 3.23. One extra arm
+    buys the comparison outright and costs less than establishing build identity by inspection. If the two
+    anchors agree, that is also the build check, obtained from a number the design needs anyway. **Which side
+    of a comparison the host sits on is part of naming what each side counts** (AGENTS.md rule 1), and a host
+    change is exactly the substitution that leaves both numbers the right type and size.
+
+    **Precondition on the frozen tree, which is the gate and not a step.** The tree must carry the per-firing
+    `treat_log` (uncommitted in `plant_v3` since 2026-12-20), because without it "the generator put a low
+    here" and "the low kernel fired and did not prevent it" are the same row in the trace, and the bisection's
+    result cannot be read. But that change also **refactored the `calib_low_kernel_iob` band selection** onto
+    an explicit `lki_idx`, which is on the kernel-selection path -- so LESSONS 343's byte-identity check runs
+    **first**: a rollout from the tree with `treat_log` must reproduce the current trace byte for byte, with
+    only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
+    added unconditionally is still an output, and the identity check is what makes that safe rather than the
+    intent behind it.

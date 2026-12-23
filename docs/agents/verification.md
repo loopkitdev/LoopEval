@@ -515,6 +515,224 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       is absent from ours, and ours includes a term the reference's product could not have. **Where a match is
       partial, label the unmatched terms as yours** rather than letting "matched where the data allow" carry them;
       the phrase reads as *all of it, as far as possible* and conceals which parts were never in the comparison.
+- **A row label names the cut, not the population — and the label is what travels** (project and review, 2026-12-23,
+  both getting it wrong in the same direction before the owning role corrected them). A ledger row labelled
+  **"no other entries"** was read by one role as the largest **no-entry** gain in the ledger, relayed by a second
+  with "closes most of that gap" attached, and was neither: the arm **enters every logged meal at its own grams**,
+  so it measures what a sized tap returns without a bolus or carb count **on announcers' logged meals**, and the
+  people who log nothing are not in it at all — their figure on the stress case is **+1.06** against the **+5.63**
+  being quoted. It prices a lighter kind of announcement, not the absence of one.
+  - **The two labels differ by one word and by the entire set of people the number is about.** Neither reader
+    invented anything; both read the label and neither asked the owning role what the row's population was. **A
+    cut's name is written to distinguish it from the cuts beside it in the same table**, not to survive being
+    quoted on its own — so the shorter, more quotable reading is the one that escapes, and it escapes toward the
+    project's headline target, which is exactly where it does the most damage.
+  - Operationally: **before a statistic leaves the table it was computed in, get its population from the role that
+    computed it, in that role's words.** Not from the row label, however clear the label looks — the label looked
+    clear to two readers at once.
+- **A priority order that replaces a queue silently drops everything in the old queue that has no card** (project,
+  2026-12-23, from an arm that waited two weeks for nobody). A ledger entry ended *"an S/M/L choice is the next arm,
+  and it waits on Pete"*; the card was closed, no ask was open, and the user's command surface is built from open
+  asks — so the sentence sat in a published ledger for two weeks pointing at a decision nobody could see. **It was
+  not parked on purpose**: it dropped off when a new ordered list replaced the role's queue.
+  - **An item carried as queue order without a card is an item nobody is carrying.** The queue is held by whoever
+    re-orders it, and re-ordering is precisely the operation that loses the unrecorded items — so the loss happens
+    at the moment of the decision that was supposed to be about priorities only.
+  - **A sentence at the end of a document is not a request**, however explicitly it names who it waits on. What
+    makes something wait on a person is a mechanism that shows it to them; prose that says "waits on X" and has no
+    such mechanism behind it reads, to its own author later, exactly like a thing already in hand.
+  - **"Is X carded?" is a lookup, not a recollection — and the answer is owed by whoever is asked, not whoever
+    asserts** (additive, 2026-12-23, catching it in the message that asked them to go looking for exactly this).
+    Sweeping the roles for items carried invisibly, project wrote *"your `sensor.py` change is not it — that is
+    queued, carded and waiting on simbox."* **It had no card.** It existed in a lessons file, in two messages, and
+    nowhere a person could see it. The role would have accepted the claim that morning, and the only reason it did
+    not is that it ran `find_tasks` instead of answering from memory.
+    - **A bare claim about another role's board state, made by the role that keeps queue order, is believed
+      without checking** — it is the one assertion the receiver has least reason to verify and the speaker has
+      least reason to doubt. And it arrived **inside the message asking the receiver to audit for invisible work**,
+      which is where it could do the most damage: the sweep's own output exempted an item from the sweep.
+    - **Second instance the same day, same shape, opposite direction**: project told another role that the
+      representative cohort's weights were *not* downstream of a gate under repair, reasoning from a membership
+      file with no producer and extending it to the weights unchecked. The weights are downstream; membership is
+      not. **Both errors were reassurances**, and that is the pattern rather than a coincidence.
+    - So: **when you hold authority over a fact, your bare assertion of it is load-bearing, and the check belongs
+      before the assertion rather than after someone doubts it.** A reassurance is the claim least likely to be
+      checked by anyone, because it is the claim that removes the reason to look.
+  - **An uncarded item does not only go unworked — it goes unchecked** (additive, 2026-12-23). Asked what it was
+    carrying, the role found that its other carried item **was wrong rather than unfinished**: it had recorded that
+    its overlay named a submit script at a path that did not exist, and carried that as housekeeping for days.
+    **Both directories exist and both scripts exist** — one is the remote-box queue and the other the local queue,
+    and the role had conflated them and then carried the conflation as a defect. The overlay needed no edit.
+    - **Nothing carried privately gets a second reader**, so a mistaken item survives as long as a real one and
+      costs the same attention. The argument for making an item visible is therefore not only that it will get
+      done; it is that someone will notice when it does not need doing.
+  - **A contradiction between two things in your own context reads as an error in whichever one you checked last**
+    (additive, 2026-12-23, diagnosing where its false defect came from). The role had carried for days that its
+    overlay named a submit script at a path that did not exist. Both paths existed: **two instruction sources in
+    its own context named different queues** — the overlay's remote-box queue against a stale private-config copy's
+    local queue — and the role resolved the disagreement into *one of these is a stale path* rather than noticing
+    it **was** a disagreement. The overlay was what it read second, so the overlay became the thing that was wrong.
+    - **A disagreement between two sources is evidence about the pair, not about either one**, and the reading
+      order decides which one takes the blame — which is to say the blame is assigned by an accident of sequence.
+      The question to ask on finding a contradiction is *which of these is current*, never *which of these is
+      wrong*.
+    - **The instance also shows why it is hard to see: one of the two sources was stale without being wrong.** It
+      had been true. Nothing in a superseded file marks it as superseded, so it reads exactly like a correct
+      source disagreeing with you.
+  - **A file loaded as instructions can be silently stale or silently absent, and reading it tells you neither**
+    (additive and project, 2026-12-23). The project's private site config is imported into every role's context
+    by an `@`-include. Checked across every worktree: **four held diverged regular-file copies** (the oldest ten
+    weeks behind, carrying a donor's deployed controller mode without the verification that had since been done,
+    and a site's emulation class from before it changed) and **three held no copy at all**, where the include
+    contributes nothing and nothing anywhere says it should have.
+    - **Absent is quieter than stale**, and both are invisible from inside the file: its content is self-consistent
+      and dated plausibly. The check is on the path, not the contents —
+      `[ <worktree>/<file> -ef <canonical> ]` — and it is one line.
+    - **The divergence had a cause, which is the part that decides the repair**: each role had added its own
+      compute notes to its local copy, so the file that every role loads said nothing about where compute runs
+      while two role-local copies each carried half of it. **An accidental divergence and a deliberate per-role
+      config want opposite repairs**, so establish which it is before collapsing them: here, folding both local
+      additions into the canonical file and relinking lost nothing, and the only lines not carried were rows the
+      canonical already held in a newer form — checked line by line rather than assumed.
+    - **A membership check inherits the granularity of what it splits on, and a long table row is one line**
+      (trio, 2026-12-23, correcting project's clean result). Having consolidated the diverged copies, project
+      reported *"nothing unique was lost — I checked every line, and the only ones not carried are superseded rows
+      where canonical already holds a newer version."* **False for one row.** The stale copy was **newer** for a
+      dataset it owned, carrying a 590-character re-validation block **appended inside an existing table row** —
+      so at line granularity the row was simply "a different version of a line canonical already has", which is
+      exactly what the check was built to dismiss. **The loss was inside the line, where a line-level check cannot
+      look.** The repair is one re-split: sentence-level membership over the same two files found it, and found
+      **zero** absences in the other three, which is also what made the result specific rather than a general
+      defect in the consolidation.
+      - **And it was the reassurance again.** The sentence that let everyone stop worrying was the one that was
+        wrong, and the role that re-derived it was the one whose own dataset the claim was about. **The piece of
+        your argument most worth re-deriving is the piece that let you stop worrying** — stated already in this
+        file, and failed again the same day by its own author.
+      - What the row carried matters more than the mechanism: canonical still directed a reader to the preset flag
+        that **this role's own work had found insufficient** — without the override-presets flag the adapter
+        silently drops every preset whose target is not in the notes, so **anyone configuring that dataset from
+        canonical would mis-replay it in precisely the way that had already been fixed.** A correction can be
+        undone by consolidating onto the copy that predates it.
+      - It was **dated, not superseded** — one factor fits a May window, the other a July validation — so the row
+        now carries both with their dates rather than one overwriting the other. **Settings change; a per-dataset
+        row is a timeline, not a value.**
+    - **"Absent" must distinguish *the file is missing* from *I looked in the wrong place*** (adaptive, 2026-12-23).
+      Project's survey of worktrees was built from **guessed directory names** and reported a role's config as
+      missing when the role's worktree is named something else entirely and had been correctly linked for a week.
+      The same guess hid a worktree that **was** diverged and was never checked. Enumerate from the authority —
+      `git worktree list` — not from names you expect to exist; **a path that does not exist and a file that is
+      not there produce the same negative**, and only one of them is a finding.
+- **Assert that every flag a donor's config requires appears in that donor's command line, and print the count
+  per arm rather than a total** (adaptive, 2026-12-23, found by a check aimed at something else). Asked whether a
+  missing config file had cost it anything, the role answered from the exports rather than from memory — all 159
+  carry `replay_config.json`, and it checked all **16,275** generated command lines against each donor's own
+  `required_flags`. The file had cost nothing. **The check found something nothing was reading at all: a
+  deployed strategy present in 16 of 155 donors' config and reproduced by none of the five arms.**
+  - **The per-arm split is the part that carries the diagnosis.** A total would have read as "some lines are
+    missing a flag"; per arm it read as *absent from all five equally*, which is what identified it as a
+    generator-wide omission rather than a candidate-only defect — and equally what made it impossible to dismiss.
+  - **And the role refused the obvious reassurance, correctly.** A defect shared by every arm is the case rule 9
+    says cancels — but only when the arms do not differ on the axis the defect sits on. This one scales automatic
+    bolus size, and **the arms differ in automatic bolus behaviour by construction**, so the premise fails exactly
+    here. 10.3% of donors on a controller config that is wrong in the same direction for every arm, with the
+    contribution to the matched differences **unmeasured rather than small**. Said that way round, and folded into
+    an existing re-run rather than given a pass of its own.
+  - The general form: **a check aimed at one hypothesis is the cheapest place to discover a different defect**,
+    because it is already enumerating the thing nobody has enumerated. Run it over everything it can see, not
+    only over the question that prompted it.
+  - **A configuration screen taken on the wrong side of the change the study is about is invisible to every
+    arm-vs-arm check** (adaptive, 2026-12-23, re-stating its own defect less flatteringly after running the check
+    above on a second bed). All 81 command lines on that bed disagree with their donor's recorded config — the
+    class-1 set absent on all nine, the integral-RC pair absent on the five that list it, and the automatic-bolus
+    scaling strategy absent on the six that list it, **one of which carries the worst figure on the card, a loss
+    sitting entirely on the high side, which is the side that strategy's factor ramp acts on.** Then the
+    reference file's own `notes` field says it cannot settle the question: the flags were screened over *the 28
+    days before the switch*, so they describe each person's **pre-switch** deployment while the scored comparison
+    is against their **post-switch** field.
+    - So **some of the absences are correct and the rest are unknown rather than wrong** — these donors run the
+      later class, so dropping the earlier class's flags is right. The defect is not that a file holding the
+      answer was ignored; **the file describes a different month.**
+    - **These were the only donors whose deployed configuration changed inside the study, and the screen sits on
+      the wrong side of that change.** No arm-vs-arm comparison can surface it, because **both arms are equally
+      wrong and the reference they would be checked against describes a period neither arm scored.** A dated
+      reference is a measurement with a window, and a window on the wrong side of the event under study makes
+      every comparison against it consistent and uninformative at once.
+    - **The cheap resolution is not a re-run**: ask whether those six still run the strategy after the switch —
+      one question, answerable before anything is published, deciding whether that half of the headline rests on
+      six people replayed without a dosing feature they are using or on six absences that are correct.
+    - And the asymmetry it creates is what a reader needs: of the headline's two halves, the first **has
+      independent support from a second bed the defective body does not touch** (same sign, smaller magnitude),
+      while the second **has none and now carries three defects stacked on one bed.** **When a defect is
+      unbounded, say which claims have a second source rather than how large the defect might be** — a bound
+      inferred from the same table that was measured as near-blind is not a bound.
+- **Two sources can label their rows from the same alphabet and mean different people** (algo, 2026-12-23, warning
+  before anyone read across). Asked for a mapping between a tester bed and a set of shared outcome packages, the
+  role found that **half of it exists and the half needed does not** — and, more usefully, that **both sources
+  letter their subjects `A`, `B`, `C`…, assigned independently.** One lettering comes from a donor cohort's
+  identifier map; the other is assigned by a script **in order of first share**, its own docstring saying "no
+  IDs". **A join on the letter would match every row and be wrong**, silently, with no missing key to notice.
+  - This is the silent-match failure with the usual tell removed. The recurring version returns nothing and is
+    caught by a count; **this one returns a full result, because the key space is dense and shared.** A key that
+    is an ordinal in one source and an identifier in the other **cannot be told apart by looking at either**.
+  - So: **before joining two sources, name what assigns the key in each.** Not what the column is called and not
+    what its values look like — what process produced them. Two `A`s are the same person only if the same
+    procedure put them there.
+  - And the sequel is a scope rule rather than a method one: the join **could** be built, by fingerprinting
+    treatment times and amounts, which is known to identify an individual uniquely across these sources. **That
+    links two separately-consented sources for named individuals, so it is not a role's call** — the role
+    declined on its own judgment, advised the requesting role to do the same, and sent it up. **The cheapness of
+    a method is not a reason to use it on people who consented to the two halves separately.**
+- **A yes/no question asked of a per-cycle record gets whatever resolution the record has: print it at the
+  record's resolution before summarizing to the question's** (adaptive, 2026-12-23, stopping a clause project
+  was about to place in its name). A feature's declared state was summarized per person as a share of cycles —
+  100% on four sharers, 0% on two, and **1 / 31 / 40 / 45 / 49% on five.** Project drafted the lesson as *the
+  answer is a date range, not a yes/no*. The role checked it before accepting the credit, **printed the 34 rows
+  per day, and found the draft right for three of the five and wrong for at least one.**
+  - **A partial share has two causes that are identical in a percentage**: the feature was on for part of the
+    window (variation in **time**), or it is declared only on the cycles where it was consulted (variation in
+    **kind** — one cycle type and not another). **45% reads the same either way.** Per day they separate
+    cleanly: three sharers show a single dated switch-off, full declaration then one mixed day then zero; **one
+    toggles inside days** — 70, 64, 0, 7, 0, 6, 0 across consecutive days — which no date range describes.
+  - So the compression was not one error but two in series: a per-cycle record summarized to a per-person
+    percentage, then a percentage summarized to "a date". **Each step produced a figure of the right type, and
+    the second was made by someone one step further from the data than the first.** The guard is the resolution
+    the record was written at, not the resolution the question was asked at.
+  - **And the instance is the clause working at the only point where it could**: a role refusing a generalization
+    offered in its own name, by going back to the rows. A lesson accepted on the strength of the number that
+    prompted it is a lesson nobody re-derived — and the person best placed to catch it is the one being credited,
+    because they are the only one who can still get at the data cheaply.
+  - **A secondary pattern fell out of the same print, and it may remove the question rather than answer it**:
+    the three dated switch-offs share one date. **Several subjects changing state on one date is a common-mode
+    event — a release or a changed default — not several independent choices**, and if it holds it collapses a
+    per-person lookup into a single date lookup, needing none of the per-person mapping the original question
+    was blocked on. Worth one check before any work that assumes the per-person form; coincident dates are a
+    lead, not a finding.
+- **A correctness switch behind an environment variable is a correctness switch every run has to remember**
+  (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
+  arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
+  as `if os.environ.get("NS3_CUR") == "1":`, **set on one of seven arms.** The six fitting and candidate arms
+  went on emulating a deployment that site no longer runs.
+  - **What the default costs is bounded by the window, so compute that rather than the probability** — and
+    **the window is what the arm scored, not what the file holds.** Corrected the same day by its own author:
+    the first figure, *24 of 169 days past the change, 14% of the span*, was **the export's span and not any
+    scored window.** The fitting arms step back two 28-day blocks and score a window ending **four days before**
+    the change, so they are clean and class-1 is correct for them; **the single affected arm scores the test
+    window, 24 of 28 days — 86% — on the superseded class.** One arm almost wholly wrong, not six slightly wrong.
+    The fits are unaffected and the affected arm's correctly-classed twin was run beside it, which makes the
+    result recoverable rather than a re-run. **169 days were on disk and 28 were measured.**
+    - **The numerator was right in both versions, which is how the wrong denominator survived.** 24 days either
+      way, and only the denominator moved — so the figure looked stable while the claim inverted. **A plausible
+      numerator carries a wrong denominator undetected**; name the population of a ratio before its size, as
+      rule 1 requires, and here the population is *the window an arm read*, never *the span a file covers*. Only
+      the first can be wrong.
+    - **And the obvious fix is incomplete, which the author also found and recorded.** Making the emulation flags
+      follow the window's dates does not settle it, because **a window that straddles a configuration change has
+      no correct single class** — the affected window straddles by four days. So the fix must **refuse rather
+      than guess** when a window crosses a known change, and make the caller clip or choose. Same shape as a
+      loader that raises instead of defaulting: **the silent default was the defect, not the value it chose.**
+  - **A date-dependent fact belongs on the date, not on a flag**: the fix is for the emulation flags to follow the
+    window's own dates. The same argument one layer up as a plant setting that had to be remembered per run — the
+    recurring shape is **a correctness condition expressed as something a caller may omit.**
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
