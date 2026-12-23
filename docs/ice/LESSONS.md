@@ -8102,3 +8102,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
     read identically downstream.** A per-cell member count printed beside the target shares is the check,
     independent of what caused the screen fault.
+
+348. **A per-worktree config file imported as instructions is a silent-staleness channel, and my copy was ten
+    weeks old (2026-12-23).** `CLAUDE.md` imports `PRIVATE.md` with `@PRIVATE.md`, so the file is loaded as
+    instructions with nothing in it to say which copy. Mine dated 2026-10-13; all four diverged worktrees are
+    now symlinks to `~/.loop-eval/PRIVATE.md`. **The one-line check, which reading the file cannot give you:**
+    `[ ~/dev/loopeval-ice/PRIVATE.md -ef ~/.loop-eval/PRIVATE.md ]`. The failure it catches is a file that
+    reads perfectly.
+
+    **What it cost here, checked rather than assumed.** The two donors whose RC verification my copy was
+    missing never entered any ICE work: `grep -rn "bddp" ice_gen/` returns nothing, and where the drivers
+    need an RC mode they read `rc_mode.csv` (`scripts/gen/gen.py:63`) and `config.csv`, not the config file.
+    **ns3 is the one that did read it** -- `ns3_run.py`'s docstring says "strategy and RC mode are given here
+    (ns3: autobolus, standard RC, PRIVATE.md)" -- and the value read was correct, identical in both copies.
+
+    **The real cost is a default that was never updated, and it is the environment-variable argument one
+    layer up.** ns3 moved to emulation class 2 on 2026-10-24; I learned it from another role on 2026-11-18
+    and built `NS3_CUR=1` (`ns3_run.py:18`) to strip the class-1 flags and add the deployed guard+runway and
+    slow RC. It was set on **one of seven arms**; the six fitting and candidate arms kept class-1. Windows
+    decide whether that matters: the `ice_ns3` export ends 2026-10-20 and is clean, while `ice_ns3n` runs to
+    2026-11-17, so **about 24 of 169 days (14%) sit after the flip** and are emulated on the superseded
+    class in every arm but one. **A correctness switch behind an environment variable is a correctness switch
+    every run has to remember** -- simulator's argument for making `bodyTreatments` unconditional, which I
+    had already adopted for the low-kernel firing log and had not applied to this. The fix is to make the
+    class flags follow the window's dates rather than an env var.
+
+    **And a script that cites the stale file does not announce itself either.** `ns3_run.py` names
+    `PRIVATE.md` as its source of truth in its own docstring, so a reader of the number has no way to tell
+    which copy produced it. Citing a per-worktree file by name is citing an unversioned input.
