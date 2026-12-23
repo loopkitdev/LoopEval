@@ -195,6 +195,7 @@ hash have no surviving traces.
 | [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **rejected** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. **A dial.** eV90 − eN90 on whole-window t<70 is −0.0130 [−0.0356, +0.0092] (spans zero) and on TIR −0.1322 [−0.2341, −0.0223] — the evening window is *worse*; the hours are not the mechanism. eV85 is ≈1.5× eV90 on every axis, one line with three points on it. The evening window only RELOCATES the low reduction into the night (night t<70 −0.0726 [−0.1106, −0.0352]) while whole-window t<70 does not move — conjunct 3 alone would have called it a win. HBGI +0.318 for LBGI −0.018. The 9,300-replay dial run was never spent, because the deciding control is cheaper than what it decides. Joins C12 and C53 |
 | [C79](#c79--score-low-side-candidates-on-headroom-efficiency-not-on-t70--registered-before-results) | *Scoring change*: judge low-side candidates on TIR per unit of t<70 freed, on the candidate's own dial, central and no-entry reported separately | scoring | **registered, nothing run** | From E95/E96/E98/E99: every arm is pinned at a bar none of them moves, and the bar is the whole central gap. Registers the score, the mechanism-off control, the guard columns, and the prediction that the first low-side mechanism will show WORSE raw TIR and better efficiency — better raw TIR too would signal a dial |
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
+| [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | registered, not yet run |
 
 ---
 
@@ -8281,6 +8282,59 @@ one untried branch — the clock changing what the controller **aims for** rathe
     the replay agrees in kind — but the measurement asked how *safely* glucose could be lowered by hour and
     never asked how much *range* there was to gain by hour. LESSONS 31.
 - **Status: rejected (pilot; no dial run).** Not run: a per-person form, and any arm under a clocked body.
+
+## C81 · Fewer or smaller manual boluses: what a change in the person's bolusing buys on the low side
+
+Pete, 2026-12-23 (TIDEPOOL-384): aim measurements at a behavior change where people bolus manually less often, or
+bolus suggestions are reduced below 100 % of need. This is a **measurement of a behavior change, not an algorithm
+candidate**; behavior levers were parked on 2026-12-14 and this entry is the exception he named. Why now: no arm on
+the ledger improves the low side (E98), every arm trades 8–11 TIR points per point of time below 70 (E99), and the two
+largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's own boluses.
+- **Registered before any result.** New engine flags, all acting only on the candidate's copy of the person's
+  post-burn-in manual boluses; carb entries stay: `--candidate-manual-bolus-keep-fraction` (keep each with this
+  probability, deterministic per bolus), `--candidate-manual-bolus-scale` (deliver at this multiple),
+  `--candidate-manual-bolus-class all|meal|correction` (meal = inside the thinning window of a logged meal, 30 min
+  before to 60 min after). Checks on two donors before registration: flags off is bit-identical to engine `17578c6a`
+  (max glucose difference 0.0); keep 0 is bit-identical to `--no-user-boluses`; the meal and correction classes
+  partition the units exactly (469.4 = 414.95 + 54.45 U); scale 0.8 delivers 0.800 of the units; keep 0.5 keeps 184
+  of 359 boluses.
+- **Base:** gr2 + slow RC B with exact slow RC (`--candidate-slow-rc-recompute-min 5`), trigger body, needs ×1.00,
+  the person's boluses passed through as delivered (the own-entries convention of every bed since M1).
+- **Bed:** rep_v33 first (155 donors, C80's windows and commands), own and half entries. With no entries there are no
+  manual boluses, so every arm is `B` there and only `B` is run. The broad bed follows for the arms that matter.
+- **Arms.**
+  - *Fewer:* `k50` keeps half of all manual boluses; `k0` none (automatic dosing covers announced meals and highs);
+    `k0c` drops corrections only; `k0m` drops meal boluses only.
+  - *Smaller:* `s90`, `s80`, `s70`, `s60` deliver every manual bolus at that share; `s70c` corrections only.
+  - *Suggestion mode:* `R100` replaces each bolus with the bolus calculator's recommendation at that moment, `R80` and
+    `R60` with that share of it (`--candidate-manual-bolus-rec-scale`). `R100` against `B` says how far the person's
+    own boluses are from the suggestion; `R80` and `R60` against `R100` are "suggestions below 100 % of need".
+  - *Reference:* `B` over the needs dial ×0.90–1.10 in all three regimes, same job and engine, for the dial's line.
+- **Read-out, each line able to fail.** Arm minus its control (`B`, or `R100` for `R80` / `R60`), `weight_cal_dev`,
+  own entries and the stress mix, 95 % donor bootstrap, unplaced first since the low side is the point:
+  1. *Does it act.* Manual units fall by the designed share, and the share of the removed insulin that automatic
+     dosing gives back is reported.
+  2. *Low side.* Time below 70 falls against the control.
+  3. *Price.* TIR lost per point of time below 70 removed, against `B`'s own dial line on the same donors. An arm is
+     a better way to buy lows than the dial only if its TIR sits above that line with the interval excluding 0. This
+     is a projection along the dial, not a placement; an arm that passes gets its own dial before any claim.
+  4. *Which boluses.* `k0c` against `k0m`, and `s70c` against `s70`, say whether corrections or meal boluses carry it.
+- **Predictions:** 1 holds, automatic dosing gives back 40–70 %. 2 holds for every arm, largest for `k0`. 3 fails for
+  meal boluses (a bolus at the meal is worth more TIR than the lows it causes) and holds, if anywhere, for corrections
+  (`k0c`, `s70c`). `R100` is close to `B`.
+- **Limits stated up front.**
+  - Replay predicts a change in TIR and not in time below 70 (M11), and this entry's payoff is on the low side. A
+    replay result here is a reason to run the generator or the additive body, not a finding by itself.
+  - The body answers every approach to a low with the mean response (C80's caveat), so time below 54 is understated
+    and an arm that prevents lows is not credited for the rescues it would have saved.
+  - The boluses that remain are replayed as delivered. A person running higher after skipping a bolus would correct
+    again; that response is absent, which flatters the low side and understates the range lost. The suggestion-mode
+    arms do respond to the replayed state and are the cleaner reading of a reduced suggestion.
+  - TIDEPOOL-320 found manual-bolus share a trait across people, not a lever. This is the within-person intervention
+    AGENTS rule 11 asks for; expect a smaller effect than the between-person tables suggest.
+  - t<54, LBGI / HBGI, mean glucose, the 00:00–08:00 block and wake-up-in-range beside every arm; the depth-band and
+    hour premise verdict for the arms the conclusion rests on.
+- **Status: registered, not yet run** (queued behind C54c's job on the same box).
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each
