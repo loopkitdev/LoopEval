@@ -35,20 +35,45 @@ curve — **was not applied pool-wide here.**
 
 ## What this does and does not bias
 
-**It is a fidelity limitation, and only partly a comparison one.** The insulin curve is a property of
-the simulated body, shared by every arm, so by the rule that an error both arms share cancels, a
-matched difference between two arms on the same donor is largely protected. Two qualifications, and
-the second is the one to watch:
+**It is a fidelity limitation, and less of a comparison one — but less protected than first written
+here.** Both paragraphs below were **reasoned from how the replay is built, not measured**, and
+replay amended project's first version of them on 2026-12-23; they are marked as reasoning because
+nothing has measured the size of the contrast residual.
+
+**The insulin type is not only a property of the body: the same field drives the controller's own
+model.** It sets the controller's IOB and forecast as well as the simulated body's response to
+insulin. So a defaulted donor carries **two** defects, not one: a controller that may not be the one
+the field ran — which shows up as a dose-fidelity gap against the recording **before any candidate is
+involved** — and a body with the wrong absorption shape. An earlier version of this section said
+"a property of the simulated body, shared by every arm", which covers only the second.
+
+**The cancellation is exact at identity and weakens with distance from the field's dosing.** At
+identity the error cancels exactly: the insulin effect removed from the field trace and the one added
+back use the same wrong curve. Away from identity, only the **difference** in insulin between the arm
+and the field passes through the wrong curve, so each arm's error scales with how far that arm
+departs from what the field delivered — and **two arms that depart by different amounts do not cancel
+each other.** In replay's wording: *cancels exactly at identity; in a contrast, the residual grows
+with each arm's departure from field dosing, so arms at different distances from the field are not
+protected by the cancellation argument.* Protection is best for small, similar departures and worst
+when one arm sits close to the field and the other far from it.
+
+Two qualifications follow, and the second is the extreme case of the paragraph above:
 
 - **Absolute figures are not protected.** Any `rep_v33` time-in-range, mean glucose or time-below
   level, and any check that a donor's replay passes through their field point, rests on the curve
   being right for that donor. The eleven validated donors are not affected — their curves were
   inferred individually — but the 87 are a different population from those eleven.
-- **A candidate that acts on insulin timing breaks the cancellation.** The shared-error argument
+- **A candidate that acts on insulin timing breaks the cancellation outright.** The shared-error argument
   requires the arms not to differ on the axis the error sits on. Anything touching IOB, decay, the
   insulin tail or bolus timing differs on exactly that axis, so for those candidates the defect does
   **not** cancel and the direction is not predictable from here. Name it explicitly when registering
   such an arm rather than relying on the general argument.
+
+**What exists as evidence, for scale only.** When the original validated donors had their insulin
+type corrected, **absolute** outcomes moved: one donor's whole-trace time in range 87.8 → 90.3, and
+another's time below 54 from 2.02 to a clean field match once Fiasp and the override fixes were in.
+Those are absolute levels on single donors, not arm contrasts, so they support the "absolute levels
+are not protected" half and **say nothing about the size of the contrast residual**.
 
 ## The two available repairs, neither of them run
 

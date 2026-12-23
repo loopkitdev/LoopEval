@@ -665,6 +665,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       while the second **has none and now carries three defects stacked on one bed.** **When a defect is
       unbounded, say which claims have a second source rather than how large the defect might be** — a bound
       inferred from the same table that was measured as near-blind is not a bound.
+- **Two sources can label their rows from the same alphabet and mean different people** (algo, 2026-12-23, warning
+  before anyone read across). Asked for a mapping between a tester bed and a set of shared outcome packages, the
+  role found that **half of it exists and the half needed does not** — and, more usefully, that **both sources
+  letter their subjects `A`, `B`, `C`…, assigned independently.** One lettering comes from a donor cohort's
+  identifier map; the other is assigned by a script **in order of first share**, its own docstring saying "no
+  IDs". **A join on the letter would match every row and be wrong**, silently, with no missing key to notice.
+  - This is the silent-match failure with the usual tell removed. The recurring version returns nothing and is
+    caught by a count; **this one returns a full result, because the key space is dense and shared.** A key that
+    is an ordinal in one source and an identifier in the other **cannot be told apart by looking at either**.
+  - So: **before joining two sources, name what assigns the key in each.** Not what the column is called and not
+    what its values look like — what process produced them. Two `A`s are the same person only if the same
+    procedure put them there.
+  - And the sequel is a scope rule rather than a method one: the join **could** be built, by fingerprinting
+    treatment times and amounts, which is known to identify an individual uniquely across these sources. **That
+    links two separately-consented sources for named individuals, so it is not a role's call** — the role
+    declined on its own judgment, advised the requesting role to do the same, and sent it up. **The cheapness of
+    a method is not a reason to use it on people who consented to the two halves separately.**
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
