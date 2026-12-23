@@ -462,6 +462,41 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     sensor swap, because the trailing identifier is stable for months and is not a session id. **Say what a frame
     does not answer in its own docstring**, next to what it does — a frame that dates a family change reads as
     dating a sensor change, and the next reader spends a thread on the difference.
+- **A rate divided by a fixed window is a measure of coverage as much as of behaviour** (eda and project,
+  2026-12-23, after each misdiagnosed the same disagreement in a different direction). Two screens binned the same
+  people into engagement cells and disagreed on 13 of 58. **Both compute `count / FIXED_DAYS`** — so a donor with
+  data on half the window has their rate halved and can land a cell or two below where their behaviour puts them.
+  The eligibility gate bounds it, because it requires coverage ≥ 0.5, which is **why the worst eligible donor is
+  understated by exactly 1.915× — that is 1/coverage, not a unit conversion** — and **8 of 164 eligible donors
+  cross a cell edge**, moving two shares by 3–4 members.
+  - **Both diagnoses offered before this one were wrong, in opposite directions, and each was plausible.** One
+    role read it as absent-recorded-as-zero and cited four donors, of whom **three had full counts and all four
+    were already ineligible**, so every cited instance stopped before reaching a weight. The other read it as
+    per-calendar-day against per-dosing-day, which **does not reproduce the numbers** (9.65 against 9.88, 6.51
+    against 6.03, 5.78 against 7.61) — the tell of a near-fit standing in for a mechanism. **A near-fit is more
+    dangerous than no fit**, because it ends the search.
+  - The actual difference was **temporal**: the two fixed windows are 90 days and 128 days and overlap by one
+    month, so the comparison was a donor's April–June rate against their June–October rate. **A definitional gap
+    is a constant you can divide out; a four-month gap is not.** Before comparing two screens' cells at all, check
+    they cover the same days — and until they do, the agreement rate is uninterpretable in both directions, which
+    includes the reassuring one.
+  - And the choice that remains is not settled by preference: **the cells exist to be weighted to a published
+    reference's split, so the denominator has to be the reference's.** A cell that counts something the reference
+    does not is worse than a cell with a coverage artifact you can bound, so the decision was deferred to a fact
+    from the paper rather than taken on which clock reads better. **Where a bin boundary is borrowed, the quantity
+    it bins is borrowed with it.**
+- **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
+  its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
+  required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
+  disqualified 45 eligible donors with no settings-change rows and 5 with no food rows, every one a genuine zero**,
+  because not editing your settings is a real behaviour and not an absence of data about you.
+  - **A fix for a silent-failure bug is itself a filter, and inherits rule 3.** The repair was caught the same way
+    the original was: by measuring the new flag's reach before trusting it, rather than by reasoning about what it
+    ought to catch.
+  - The same fix also indexed its parts list by position, reproducing an ordinal-as-key defect **inside the
+    correction for an absence defect**, and was guarded with an assert made to fail on purpose. Worth stating
+    because it is the pattern and not the accident: **the code written to repair a failure class is written under
+    the same habits that produced it**, and is the least reviewed code in the change.
 - **A fix cannot diagnose: "the fix did not work" and "the fix was irrelevant" are the same output** (eda,
   2026-12-23, refusing to re-run a corrected query until a diagnostic had separated the causes). A screen returned
   nothing for 158 of 888 donors. Two accounts were live — the ids do not resolve, or a timestamp expression read
