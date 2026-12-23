@@ -88,11 +88,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   setting.** A mechanism that shifts the operating level otherwise takes credit or blame for the shift: read at its
   own x1.00 one brake looks like a lows-only fix with TIR almost still (69.32 -> 69.76), and at matched level it
   closes **77%** of the TIR gap. Same construction as `frontier.lift` against the dial, applied to bodies instead of
-  candidates. `matched.py` and `lvl.py` in `runs/2026-12-16-earned-rvse/` do both on any per-person outcomes table.
-  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are earned's, LESSONS 24; the CV
+  candidates. Both run on any per-person outcomes table.
+  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are a staged-body harness's; the CV
   precondition and the second confirmation are ice's, LESSONS 307. Incidental to both, and the best evidence either
   has for **engine replay as the proxy**: each one's replay anchor reproduces its field's spread — ice
-  1.048 / 1.023 / 1.043 on 270 people, earned 0.996 / 0.994 / 0.989 on 86.)
+  1.048 / 1.023 / 1.043 on 270 people, the staged body 0.996 / 0.994 / 0.989 on 86.)
 - **Deployment-faithful config per dataset**: match the deployed insulin model, RC mode
   (`--integral-rc` for IRC eras), Loop-main emulation flags
   (`--no-mid-absorption-isf --no-gradual-transitions-gate`), overrides
@@ -230,11 +230,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   against would both raise the number. Note its direction: the contamination made the candidate body
   look *better*, so it concealed a gap rather than inventing one. **In three of the four, the author was
   the person best placed to know the measure's floor and read the clean number as a result anyway**
-  (formulation ice, observation earned). In the sharpest case the author had written down, 2m20s
+  (formulation ice, observation the staged-body harness). In the sharpest case the author had written down, 2m20s
   earlier and in the same file, the very fact that made the cell wrong — that the kernel fires only at
   or after a crossing — and still did not see they were counting post-crossing states. The guard that
-  fixes it is two lines with the hazard named in a comment above them (`brake.py`,
-  `runs/2026-12-16-earned-rvse/`): obvious once named, invisible before, which is the argument for it
+  fixes it is two lines with the hazard named in a comment above them: obvious once named, invisible before, which is the argument for it
   living beside the threshold rather than in a lessons file.
 - **Quote a number from the record, not from a view of it.** Print `min()` and `max()` when a range is
   going into a sentence; print the value rather than transcribing it from a table you are reading; take
@@ -244,7 +243,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   corrected section it sits above says not to restate; an architecture invented out of a printable
   pickle opcode byte that a byte scan ran together with the string before it; and a table of 17
   inheritance mismatches produced by a 600-character extraction window, where the declarations sat just
-  past it. **The sharpest case is the one where the unreliable view was the author's own.** earned
+  past it. **The sharpest case is the one where the unreliable view was the author's own.** One author
   reported correcting a contaminated cell "ten minutes" after publishing it — in good faith, about an
   event two hours old that they had personally performed. The record says **2m20s** (`b1b0d6aa`
   12:36:57 → `2367d2bf` 12:39:17, chain and dates verified, both on `main`): wrong by a factor of four,
@@ -388,7 +387,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
   (reverted, files untouched on disk).
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
-  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  value** (2026-12-17). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
   statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
   report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
@@ -404,21 +403,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
   its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
   correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
-  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
-  twice within the evening, the second time against earned's own interest.) The failure it
+  the bracket and the split method, never a point share.** Objection from review, measured by the staged-body
+  harness, amended twice within the evening, the second time against its own interest.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
   arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
-  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  expected to reproduce. Instance: on a staged-body harness, the engine's own counterfactual body reads
   0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
   candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
   failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
   none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
   value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
   available, and saying which of the two you are using is part of the claim.
-- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
-  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (2026-12-17).
+  An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
   difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
   moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
   slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
@@ -434,7 +433,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
   correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
 - **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
-  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  one people drop** (review, 2026-12-17). Pair every equality check with a control that has a known
   non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
   every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
@@ -466,6 +465,50 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
     departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
     Sibling of rule 3, approached from the pattern rather than from the data.
+- **A start inferred from the earliest record is the extract's floor, not the event — and the resulting null points
+  the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the role was
+  being parked). A design that needed the first one to three days after a platform switch would hit this: in the
+  warehouse `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates
+  that floor shows a spurious start at the floor**, a cohort built on earliest-record dates is mostly floor
+  artifacts, its "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
+  *(Amended the same day: the receiving role showed this trap does not bind the design actually available, which
+  keys off a handover date rather than a start date — see "a caution can be correct, correctly relayed, and aimed
+  at a design nobody is going to run" below. The trap is real and general; this instance is where it was dodged,
+  not where it fired, and the entry should not be read as the latter.)*
+  - **The check: plot the distribution of inferred start dates and refuse one piled at the floor**, then confirm
+    each candidate start has pump and CGM history that genuinely begins there rather than being cut off by the
+    extract. Both are cheap and both could disagree.
+  - The reason this one is worse than rule 3's usual shape: **the artifact's null is the answer the experiment was
+    braced for.** Rule 6 says evidence for your result waits for someone else to re-derive it, and a null that
+    agrees with the prior is exactly that evidence — but it does not feel like a result, so it is filed rather than
+    re-derived. **A null is a measurement and inherits every obligation one carries**; "we looked and found
+    nothing" is a claim about the method's reach before it is a claim about the world.
+  - **Beside the `bodyTreatments` entry below, the contrast is the lesson** (replay's observation, 2026-12-22).
+    Both are a name taken at face value — a date there, a field here — but replay's defect **produced output that
+    made no sense, which is why it was found at all**, while an extract floor read as an event start produces the
+    expected answer and therefore arrives with its own corroboration. **A defect is discovered in proportion to how
+    implausible its output is**, which is the opposite of how much it matters: so the checks have to be spent where
+    the output would look right, not where something would look wrong.
+- **A check that a field is populated is not a check that it holds what its name says** (replay, 2026-12-21,
+  withdrawing their own description of `bodyTreatments`; the pairing below is theirs too, correcting this entry's
+  first form). The field was read as *counting treatments* and supports only *summing mass*. **The name is the
+  hypothesis** — and there are two tests, in this order:
+  - **Where you can read the construction, the units are the test, and it is free.** One entry is
+    `dm * tg.sizeMgdl`: a dimensionless probability increment times `sizeMgdl`, *"glucose added by one treatment,
+    mg/dL in total"*. So one entry is **a fraction of one treatment**, which contradicts "every treatment the body
+    started" in one line of arithmetic — **no run, no data, no known size needed**, and it fires before anything
+    has executed. The doc comment eight lines up says *"starts that fraction of a treatment of `sizeMgdl`"*: the
+    construction was not merely readable here, it was **already written out in words, and the field name still
+    won**.
+  - **Where you cannot read the construction — a warehouse column, another role's module, a name that is all you
+    have — the distribution against a known size is the test**, and it is the only one available. Here that was
+    367 entries, median 0.0 mg/dL, max 39.4 against a treatment size of 78.8: populated, plausibly sized, and not
+    the quantity the name promised.
+  - **Keep the order.** The distribution is second-line for two reasons replay's instance happens to dodge: it
+    needs a reference magnitude to exist at all, and **it misses a same-scale semantic mismatch** — had the
+    per-step mass landed near one treatment's size, the distribution would have looked exactly right while the
+    field still was not counting treatments. The unit check does not care how the numbers came out.
+  - Rule 1 from the data's side: the unit a column *is* in, against the unit its name implies.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
@@ -1405,6 +1448,28 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
     `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
     signal, with nothing in the output to say which was written.
+  - **A caution can be correct, correctly relayed, and aimed at a design nobody is going to run** (eda,
+    2026-12-22, after answering one; the relay was project's). myloop, closing down, passed on a real trap in the
+    thread it was handing over: the warehouse's 2025-08/09 floor turns an earliest-record date into a spurious
+    start, and a cohort built on those would return a clean null in the expected direction. Project relayed it
+    intact and eda's first move was the one neither of us made — **ask which design the caution binds.** The
+    answer was none of it: **the floor kills a start date and leaves a handover date untouched**, and a platform
+    switch is detectable from `origin.name` on `bolus`/`basal`, which predates the floor by years. No start date
+    enters the design, so the start-date distribution was never worth plotting.
+    - The surviving half does bind, and the distinction is the clause's point: a switch at the window edge is
+      indistinguishable from *already switched*, so require dose and CGM history on both sides. **That form only
+      loses switchers; it never manufactures them** — a narrowed sample, not a fabricated null, which is the
+      difference between a caveat and the failure myloop was right to fear.
+    - So the question to ask of an arriving caution is the same one rule 2 asks of a check: *what is it about, and
+      is that the thing in front of me?* **A caution inherits its author's design, not its recipient's**, and the
+      handover is where the two stop matching. Sender and receiver can both handle the object correctly — both
+      did here — and still neither notices the aim, because each is checking the caution against the design they
+      have in mind.
+    - **A relayed caution costs the receiver a step whether or not it applies**, which is the asymmetry that makes
+      this worth a clause rather than a shrug: the sender pays nothing to forward it, so the cheap habit is to
+      forward everything, and the receiver pays the reading, the check, and sometimes a measurement. Project's
+      share of the work is deciding what the caution is about *before* sending it on, which is the same discipline
+      as not relaying a number into a live exchange.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found

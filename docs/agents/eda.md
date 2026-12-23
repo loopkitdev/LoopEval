@@ -1990,6 +1990,24 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       with the extra 11 being my own correctly-marked retractions reported as defects. **A span detector
       that stops at the line break is this file's recurring failure wearing a new costume**: the check ran,
       produced plausible output, and the output was about the tool.
+      **The one-line guard, which is the reusable part: count the spans both ways and compare.**
+      `len(re.finditer(pat, whole_text, re.S))` against a per-line loop's total — any difference is the
+      bug, and it is cheaper than reasoning about whether your file wraps. replay had written the same
+      per-line loop independently and measured **352 spans against 487 on their file: 138 spans, 28% of
+      its bold text, were never judged at all**, so their clean zero covered the other 72%. In those 138
+      was a real defect — two bolded counts of narrowing axes, "two" and "three", true of different
+      objects with the reconciling scope in plain text, which is exactly the criterion they had just sent
+      me.
+      **And "both files now pass the same test" was mine and was wrong**: I asserted a result about
+      another role's file from their report of it, which is the [[lesson 32]] `h08` overclaim again — a
+      claim about someone else's work, made inside a sentence whose first half was conceding my own bug,
+      so it read as the careful half. I can verify my file and not theirs.
+      **Re-run on my own file with the guard applied, since the first sweep was partial too**: 206 of 764
+      spans, **27%**, had never been judged — the same proportion as theirs. Of the 11 straddling spans the
+      fixed sweep newly flags, **none is a real defect**; every one reads as a live claim that nothing
+      later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
+      difference from replay's case is the result, not the method — they had one in their unseen 28% and I
+      had none in mine, which is only knowable by running it.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
@@ -2313,3 +2331,73 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       and compresses speed; a crossing of 70 with an instantaneous projection does the reverse. **The pair of
       definitions is the instrument, not a competition between them** — and for about a day two roles each
       believed they were measuring one quantity under one name, same unit, same refractory window.
+
+77. **A warehouse floor kills a START date and leaves a HANDOVER date untouched, and the two designs look
+    identical from outside** (2026-12-22, on the parked myloop thread the lead routed to me: the CamAPS
+    startup total-daily-dose prior read as a natural experiment on platform switches).
+    - **The caution, relayed from myloop, is correct and binds a design nobody has to run.** `dosingDecision`
+      and `pumpSettings` exist in the warehouse only from 2025-08/09, so any cohort built on each donor's
+      *earliest record* piles its "starts" on the floor, the first-72-hour window lands on ordinary
+      steady-state days, and the result returns a clean null — in the direction everyone expects, which is
+      what makes it dangerous. Their check (plot the inferred start dates and confirm the distribution is not
+      piled on the floor) is the right check for that design. **But the measurable event here is a handover
+      between two apps inside one record, not a start**: a switch is detectable from `bolus`/`basal`
+      `origin.name` alone, which predates the floor by years, and i030's whole transition sits in 2026-09.
+      What survives of the caution is its weaker half, and it still binds — a switch at the window edge is
+      indistinguishable from "already switched", so require dose and CGM history on both sides. That form of
+      the failure only *loses* switchers; it does not manufacture them.
+    - **Asking which design a relayed caution binds is the step that was nearly skipped**, and skipping it
+      would have sent me to measure a start-date distribution for a cohort I was never going to build. Two
+      roles had already handled the caution's object correctly and neither of us noticed it was aimed past
+      the design.
+    - **The population was screened fourteen months ago and the count was sitting in a memory note**
+      (`second-app-dose-records`, simulator's screen of the ice pilot, `runs/2026-10-11-dose-apps/`, handoff
+      `docs/handoffs/2026-10-11-ice-second-app-doses.md`). Of **205 pilot Loop donors, 9 carry a
+      second AID app** (8 Trio, 1 twiist) and **4 are clean switchers** — i030, i083, i130 to Trio, i171 to
+      twiist. So **"donors with a second app" overstates the switcher population by 2.25×**, because 4 of the
+      9 upload *concurrently* with Loop and 1 (i126) is a 29 U sliver against 1,741 U of Loop that the handoff
+      does not classify at all. **Concurrency reading as a transition is [[lesson 74]]'s HealthKit mirror in a
+      second place** — and the existing screen already carries the discriminating column, no same-day overlap,
+      which is why it is a better starting point than either route I was offered (a fresh mine, or trio's
+      Tidepool-Trio picture, which counts Trio users rather than switchers).
+    - **The power, which is what decides it, and the construction is attached because it is the part I am
+      confident about.** Within-person SD of time below 70 over a **3-day non-overlapping block**, computed on
+      the 60 glucose-only wide-cohort donors (`trait-cohort/p*.pkl`, not the 159; blocks needing ≥80% of
+      3×288 readings, median 38 blocks/donor, t<70 as a percentage of readings): **median 1.46 points**
+      (p10–p90 0.46–3.85), against a median person's own 3-day t<70 of **1.53%**. Paired MDE at 80% power,
+      two-sided 0.05, with small-sample t critical values:
+
+      | n switchers | MDE in points of t<70 | as a multiple of the median person's own level |
+      |---|---|---|
+      | 4 | 3.04 | 1.99× |
+      | 10 | 1.45 | 0.95× |
+      | 20 | 0.96 | 0.63× |
+      | 40 | 0.66 | 0.43× |
+
+      **At the four switchers now in hand the transition would have to roughly triple a person's time below 70
+      across the full 72 h to register**, which is a stronger effect than CamDiab's record describes. A
+      broad-bed extension of the same screen extrapolates to about **21 switchers (≈15 of them Loop↔Trio)** at
+      4 of 205, where a **+63%** startup penalty becomes detectable. **Averaging the baseline arm over the
+      person's other ~30 blocks buys almost nothing** (1.46 → 1.49 effective at n=4): the noise is in the
+      event's own single block, so more baseline is not the lever and more people is.
+    - **And the estimand is not the one the regulatory record is about, which the lead corrected before I
+      asked.** A DIY switcher carries their own ISF, CR and basal across, so **no TDD prior is entered by
+      anyone** — the only TDD-keyed warm-up on the Trio side is dynISF's weighted TDD. So the quantity
+      available is an average platform-transition penalty, not the response to an overestimated prior, and the
+      dose-response that would make it a natural experiment on the prior's *size* is unavailable because the
+      size is never observed. Keyed to delivered TDD it would also be circular (myloop's caution: more insulin
+      raises TDD raises gain), so it keys to outcomes.
+    - **Selection points toward the null, which is the opposite of the usual worry.** People change platform
+      after a bad stretch, so the pre-switch arm sits below the person's own level and regression toward it
+      lands in the post arm — making the transition look *better*, not worse. That is [[lesson 62]]'s shape at
+      a larger amplitude than a settings edit, so the control has to be drawn the way the real units were
+      selected ([[lesson 63]]) rather than matched on a level.
+    - **One confound is already measured and is smaller than the window**: a switch usually comes with new
+      hardware, and [[lesson 52]] puts a routine site change at about **+28 mg/dL for 0–3 h, back to baseline
+      by ~6 h** — hours inside a 72-hour window, subtractable rather than fatal.
+    - **So the verdict I gave: live in design, not runnable at n = 4, and worth exactly one cheap step** —
+      extending the existing per-app screen from 205 pilot donors to the broad bed's 1,057, which is the same
+      query already written. **What would change it**: the extension returning materially more than ~21 clean
+      switchers, or those four donors' own post-switch excess coming back above 3 points, either of which
+      makes the small-n look worth taking. **What would close it**: the extension returning the same 4-in-205
+      rate, since ~21 cannot carry a dose-response even where it can see an average penalty.

@@ -46,8 +46,10 @@ error gets misattributed to candidates. Per dataset, determine:
   users are peak-55, not the rapid-acting-adult default.
 - **RC mode**: `--integral-rc [--integral-rc-clamp]` for periods the user ran Integral
   Retrospective Correction. The flag isn't uploaded — infer from data if unknown.
-- **Deployed-Loop emulation**: `--no-mid-absorption-isf --no-gradual-transitions-gate`
-  matches the shipping Loop app (see `docs/loop-algo-classes.md`).
+- **Deployed-Loop emulation**: `--no-mid-absorption-isf --no-gradual-transitions-gate
+  --legacy-rc-decay` matches the shipping Loop app (see `docs/loop-algo-classes.md`).
+  An export carries the donor's own required flags in `replay_config.json`, and `simulate`
+  warns about any that are missing; a warning means the numbers are not faithful.
 - **Overrides / carb edits**: `--apply-overrides --override-targets-json overrides.json`,
   `--carb-revisions-json carbrev.json` where applicable.
 
@@ -58,10 +60,9 @@ A good validation that the config is right: the stock sweep's curve should pass 
 
 ```bash
 BIN=.build/release/loop-eval
-CR="--counter-reg-onset 54 --counter-reg-gain 0.4 --counter-reg-max 8.0 \
-    --cgm-stale-guard-min 5 --glucose-lookback-hours 24 --insulin-lookback-hours 24"
-BASE="--candidate-counterfactual --candidate-infer-sensitivity \
-      --no-mid-absorption-isf --no-gradual-transitions-gate $CR \
+WINDOWS="--cgm-stale-guard-min 5 --glucose-lookback-hours 24 --insulin-lookback-hours 24"
+BASE="--candidate-counterfactual \
+      --no-mid-absorption-isf --no-gradual-transitions-gate --legacy-rc-decay $WINDOWS \
       --outages-csv outages.csv --nightscout-url $NS \
       --start 2026-05-01 --end 2026-07-01"
 # ... plus your per-dataset flags from step 2 (insulin type, IRC, overrides, carbrev)
@@ -88,8 +89,12 @@ $BIN simulate $BASE --candidate-sensitive-mode-tau-min 180 \
     --candidate-sensitive-mode-gain 0.02 --candidate-label dlp --trace-out dlp.json
 ```
 
-The counter-regulation floor (`--counter-reg-*`) models the body's endogenous response
-below 54, keeping counterfactual lows physiologic instead of unbounded.
+**The body's low response.** Since 2026-12-11 the counterfactual body treats its own lows by
+default (`--low-response trigger`): the person treats once per approach at their own trigger level
+and size, read from the export's `low_response_trigger.json`. The older counter-regulation floor
+(`--counter-reg-*`) is **ignored** under that default — the engine prints a line saying so — and
+runs only under `--low-response static`. See the
+[simulator guide §8a](simulator-guide/README.md#8a-low-response-and-glucose-effectiveness-the-default).
 
 ## 4. Score, compute lift, plot
 
@@ -146,7 +151,8 @@ Numbers don't transfer between datasets as absolutes.
 
 - **Guard + runway** is the leading candidate. It combines a volatility-aware lower forecast band (C29), a post-low cut to
   retrospective correction (C20) and a correction reserve (C40). It is in the LoopAlgorithm experiments PR, landing in
-  Loop's development branch, and its constants are frozen; new candidates stack on top of it.
+  Loop's development branch, and its constants are frozen. New candidates are built on and scored against **gr2**, its
+  second version, whose flag list is in [SIMULATORS.md](SIMULATORS.md).
 - **Asymmetric IRC** (C01) and the deployable stack (C30) beat the person's own setting on most of the long beds.
 - **Double lows** (a second low after Loop doses into the rebound from a first one) are handled by guard + runway's
   post-low cut (C20). An earlier attempt at the same problem, raising ISF after recent drops, is closed as worse (C08).
@@ -190,6 +196,6 @@ Practice:
    point (information-layer candidates need the future-CGM oracle).
 3. **Error discipline**: block-bootstrap CIs per donor; multi-donor mean is the only
    headline; single-window/single-donor wins are hypotheses.
-4. Absolute t<54 is confounded (compression lows, CGM floor, counter-reg floor, rescue
-   carbs) — rank on within-reference deltas, bound the rescue-carb bias by dual scoring
+4. Absolute t<54 is confounded (compression lows, CGM floor, the body's modeled low
+   response, rescue carbs) — rank on within-reference deltas, bound the rescue-carb bias by dual scoring
    (with/without rescue windows).

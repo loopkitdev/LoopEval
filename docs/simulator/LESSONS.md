@@ -1038,7 +1038,7 @@ across to TIR.
 
 ## 30. A sensitivity that does not cancel, and the two halves of a result that answer to it differently (2026-12-17)
 
-Earned raised it about its own body and project passed it on: an error in the **patient-side** insulin
+A staged-body harness raised it about its own body and project passed it on: an error in the **patient-side** insulin
 sensitivity is common-mode in an arm-versus-arm *difference*, which is the usual reason to set it aside, but it
 also sets how far an insulin-side edit moves glucose — so it does **not** cancel in a reference-on-prediction
 slope for a basal or ISF edit. Replay's patient sensitivity is the yardstick rule, not the person's own schedule,

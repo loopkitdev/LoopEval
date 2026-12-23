@@ -528,7 +528,7 @@ claims**, and only the second was checkable.
   aside — but it also sets how far an insulin-side edit moves glucose, so it does **not** cancel in a
   reference-on-prediction slope for a basal or ISF edit. Replay's patient sensitivity comes from the yardstick
   rule rather than the person's own schedule (`--patient-isf` selects otherwise), so **+1.32 is conditional on
-  that choice**. Raised by earned about its own future slope; it applies to this one. **First quantification, on
+  that choice**. Raised by a staged-body harness about its own future slope; it applies to this one. **First quantification, on
   the calibration people** (322 events, 228 people), all three arms refitted inside one person bootstrap with the
   difference taken per replicate rather than by comparing overlapping intervals: a 25 % more sensitive body moves
   the slope by **−0.09** [−0.14, −0.06] and the person's own schedule by **−0.13** [−0.19, −0.06], both in the
@@ -768,9 +768,9 @@ claims**, and only the second was checkable.
   on the deviation-matched reference it reads about +0.6 and +0.9 for replay, with the constant touching zero. No
   constant should be quoted without naming which reference it is on.
 - **The within-person drift term is now measured on the reference's own pool, and it does not threaten the
-  intercept** (eda, closing the item earned opened). 40,646 settings-free person-days on 666 donors, no material
+  intercept** (eda, closing the item a staged-body harness opened). 40,646 settings-free person-days on 666 donors, no material
   settings change in the 27-day span: contiguous window-pair sd **6.67** against **4.34** interleaved by day
-  parity, so **58 % of the variance is drift between the halves** — close to earned's 47 % on one person with a
+  parity, so **58 % of the variance is drift between the halves** — close to the 47 % on one person with a
   deterministic body, and the same in both pools. But it is a variance term with **no mean** (−0.27), the
   bootstrap interval already carries it, and the reference's own placebo-on-placebo self-test already existed:
   3,000 settings-free days scored as pseudo-events through the identical machinery return **+0.086**
@@ -787,8 +787,7 @@ claims**, and only the second was checkable.
 - **That narrower term is established to exist and its size on this design is unmeasured.** Within-person
   non-stationarity of the record has been demonstrated at a measurable size **on an unrelated statistic and a
   longer window** — 47 % of a contiguous-split variance is drift between the halves of a ~6-month window, read
-  off the *same deterministic body*, so it cannot be a model artifact (earned, 2026-12-17, `docs/earned/LESSONS.md`
-  27). The field arm of the reference is post-window minus pre-window on one person, so a drift of that kind is a
+  off the *same deterministic body*, so it cannot be a model artifact (a staged-body harness, 2026-12-17). The field arm of the reference is post-window minus pre-window on one person, so a drift of that kind is a
   term in it that the cross-person placebo does not remove. **Corrected 2026-12-17, by its own author against this
   report:** the first version of this bullet called 47 % the first size on that term, and it is not a size on it at
   all. The statistic is a body-to-field glucose *level*-spread ratio, not ΔTIR and not any quantity the reference
@@ -802,7 +801,7 @@ claims**, and only the second was checkable.
   measurement. Recorded this way at the number's author's insistence, against its own earlier wording.
   **What is reported about settling it is a mean and not a spread:** over all 4,310 settings-free days of the 61 control
   people the drift is −0.20 points, which bounds the *bias* and says nothing about the per-person variance that
-  the intercept's interval would have to absorb. The cheap test is earned's — interleave alternate days rather
+  the intercept's interval would have to absorb. The cheap test is that harness's — interleave alternate days rather
   than halving the window — on the settings-free pool, where a window pair can be placed with no edit in it. Open,
   and assigned to whoever owns the reference fit; the intercept survives ice's objection on the arm eda ran, but
   this is the one term neither that arm nor the placebo controls.

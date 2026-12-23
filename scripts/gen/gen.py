@@ -9,6 +9,12 @@ RECIPE (default mu) picks the generator:
   v32  the earlier bundle (v32oc<S>TcB2FGUCGLBGGSKaLK, gain 1.0, S=0..1), kept so older results reproduce. ~/.loop-eval/gen-v32.
 Run it with a Python that has torch: the plant inherits this interpreter. One RUN_DIR per experiment: scores go to
 scores_<TAG>.csv.
+Donors: those in the bundle's r2_multipliers.csv that also have a profile in the checkpoint and both full/<alias>/ and
+steps/<alias>.parquet in the pool. A donor missing any of the three is skipped silently — the run line prints the count.
+The plant reads ~50 further settings of its own from the environment (PLANT_*, PATIENT_INSULIN_GAIN*, DRAW_*, LEVEL_*,
+GE_SG, SLOW_SCALE, ANNOUNCE, ...). The reference values are PLANT_ENV below; an arm overrides them through its env hook.
+They are documented where they were measured, in docs/ice/LESSONS.md, and the bundle's plant/ tree is a FROZEN copy of
+analysis/loopeval_analysis/ice_gen -- it does not follow this checkout, which is what keeps old results reproducible.
 Scores: cgm_ / true_ TIR, t70, t54, mean (_c: clean time), insulin_u, and plant IOB at 54 crossings
 (scoring.crossing_iob_stats; clean time, compression artifacts excluded: compare with cgm_t54_c, not cgm_t54).
 Built-in arms: stock (Loop as deployed today, class 1), gr2 (the baseline: guard + runway 2, class 2), B (gr2 + slow RC B,
