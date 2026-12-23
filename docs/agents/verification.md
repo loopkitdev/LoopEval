@@ -543,6 +543,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       Linux boxes from it, so this is a standing hazard rather than a one-off. All four verified at the prompt
       before being listed; `ps -eo pid,cmd` is the worst of them, because it writes its error to stderr **and**
       still prints a header to stdout, so the grep finds nothing and the `||` fires by a second route.
+- **The dependency is not who reads the file, it is who inherits the default** (ice, 2026-12-23, correcting
+  project's enumeration of what a suspect eligibility gate could reach). Asked what depended on a screen output,
+  project grepped for readers of `screen.csv` and found a handful. **The real surface is `style.cohort()`, whose
+  default stratum filters on the `eligible` column that output contributes** — so **every script calling bare
+  `S.cohort()` carries a screen-gated donor list whatever the script is about**, more than twenty of them, and a
+  search for readers of the file finds **none** of them.
+  - **A default is a dependency with no citation.** Grep finds the explicit reader and cannot find the caller who
+    took what it was given, so the search that feels thorough — follow the filename — systematically misses the
+    larger half. Enumerate from the **accessor** instead: who calls the function that applies the gate, and what
+    does it apply when nobody passes an argument.
+  - Beside it, the same hazard in miniature: the grep that did run matched `raw_screen.csv`, **a different file
+    with a near-identical name in the same tree, and both its hits were writes rather than reads.** So the one
+    dependency the filename search did report was a name collision pointing the wrong way down the arrow. **Check
+    whether a grep hit is an input or an output before building on it** — `to_csv` and `read_csv` are one word
+    apart in the line the search prints.
+  - And the comment in that accessor said *"decided by `cohort()`, which is core by default"* while the signature
+    two hundred lines above said `stratum: str = "modelling"`. **A stale comment about a default is worse than no
+    comment**, because the default is invisible at every call site, so the comment is the only thing a reader has.
 - **A trap discovered while writing a workaround belongs in the shared standard, not only in the code that routes
   around it** (project, 2026-12-23, after the third instance in two days). A screen returned nothing for 158 of
   888 donors who demonstrably hold the data; the **suspected** cause was its time expression reading only one of
@@ -666,6 +684,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       already forms the product it needs from the pieces — `active` builds `(1 − w) · gcsf` immediately below the
       weight — **the quantity the engine consumes is the one the ledger should hold**, and the other is an
       intermediate that was never the answer.
+  - **The piece of your own argument that let everyone stop worrying is the piece to re-derive, even when nobody
+    has challenged it** (project, 2026-12-23, after being asked to). Reassuring two roles that a suspect
+    eligibility gate could not reach the representative cohort or its weights, project reasoned from "that file has
+    no producer anywhere in `analysis/`" — true of the membership file it had actually checked, and **extended to
+    the weights without checking**. Traced on request: the weights file does have a producer, and its target cell
+    shares are read from the screen-gated cohort, so **the weighted median the project's headline figure is
+    measured on does depend on the suspect gate** — while membership, the half that had looked exposed, is clean.
+    - The shape is rule 6's own subject with the roles reversed. Rule 6 says the piece most worth re-deriving is
+      the one that lets the *other* party stop worrying. **When you are the one who produced the relief, there is
+      no second party to re-derive it at all**, and its author is the least likely person to go back to it. The
+      sentence was never challenged; it was asked about, once, by the role it was meant to reassure.
+    - Practically: **a reassurance is a claim and inherits a claim's obligations.** Write it with the same citation
+      a result would carry — which file, which line, what it filters on — and when the reassurance generalizes
+      from one object to a neighbouring one ("no producer" from membership to weights), that generalization is the
+      step to check, because it is the step nobody said out loud.
     - **Then rename, and make the new name false of the reading you dropped** (replay, 2026-12-22, turning the
       point above into the card's acceptance criterion rather than agreeing with it in a message). If a name vague
       enough to be true of both readings is *how* the two got written into one place, then unifying the writers
