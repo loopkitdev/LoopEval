@@ -8020,3 +8020,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the decimal, on 466 different people. Their own block difference is level +0.00 and trend +4.00. The
     +3.00 level gap they had been carrying was trend as well. **Night lows do not start lower in either
     pool; night approaches fall more slowly.**
+
+346. **A question to Pete that names the quantity by the arm's generic type reads as the whole system, and he
+    answered the question I wrote rather than the one I meant (2026-12-22).** I asked him how milestone 1's
+    t<70 bar should be anchored, opening with *"counterfactual lows inherit the person's real rescue carbs at
+    the times they really ate them, so a low landing anywhere else is never ended."* That is true of exactly
+    one arm -- the replay anchor, the engine replaying the measured ICE -- and false of every generator arm,
+    where `--plant-behavior` has been on since before the question existed and the plant's person treats its
+    own lows from the low-response kernel. He read "counterfactual" as the thing being measured and asked
+    **"Don't we already have the reactive rescue fix?"** We do, and LESSONS 283 and 286 are mine saying so:
+    job 801 ran it, the lows got **worse** (arm C t<70 14.20 against the frozen stream's 12.52, both
+    trainings), and what going live fixed was the level, not the lows.
+
+    **The defect is not inaccuracy, it is that the sentence was true of a part and scoped to the whole.**
+    AGENTS.md rule 7 asks for the population a quoted statistic is specified on; the same applies to a
+    *mechanism* -- name the arm, not the arm's class. "Counterfactual lows" is a true description of the
+    replay anchor and a type name shared with nothing else in the comparison, so it reads as the category.
+    **The one-line check before a question leaves: read the first sentence as someone who knows the system
+    but not this week, and ask which arms it is true of.** Had it opened "the replay anchor inherits the
+    person's real rescue carbs", the answer would have been the anchor decision rather than a fix we shipped.
+
+    **And the decision it asked for was moot**, which is the second half of the lesson: the generator sits at
+    8.65 against the field's 2.92 or the anchor's 3.23, so the choice of anchor moves nothing while the gap is
+    3x either way, and the harness residual of 0.31 is a tenth of it. A question whose two answers lead to the
+    same work is not his to spend attention on -- **check that the branches differ before asking**, the same
+    test as registering a bar a measurement could fail. The bar stays at the field's 2.92 with the anchor
+    reported beside it, which is how it was already written.
