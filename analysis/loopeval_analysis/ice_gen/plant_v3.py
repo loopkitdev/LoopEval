@@ -361,6 +361,12 @@ class PlantV3:
         self.due = []              # (due Timestamp, kind, payload)
         self.anchor_times = []
         self.log, self.actions_log, self.doses_log = [], [], []
+        # One row per low- or high-kernel firing, written unconditionally beside the log. Without it
+        # "the generator put a low here" and "the low kernel fired and did not prevent it" are the
+        # same row in the trace, and the kernel's own dependence on how deep the approach is heading
+        # cannot be measured at all. Deliberately NOT behind an env var: a quantity behind one is a
+        # quantity every bed has to know to keep (simulator, 2026-12-20).
+        self.treat_log = []
 
     def _start(self, t0):
         for x in self.doses_real:
@@ -746,11 +752,17 @@ class PlantV3:
                 if (self.low_kernel is not None and self.lk_prev_bg is not None and bg_in < self.lk_thr <= self.lk_prev_bg
                         and (self.lk_t is None or t - self.lk_t >= self.lk_ref)):
                     self.lk_t = t
+                    lki_idx = -1
                     if self.lki is not None:
-                        self.lki_row = self.lki[1][int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))]
+                        lki_idx = int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))
+                        self.lki_row = self.lki[1][lki_idx]
+                    self.treat_log.append({"t": t, "kind": "low", "bg": bg_in, "prev_bg": self.lk_prev_bg,
+                                           "thr": self.lk_thr, "lki_idx": lki_idx})
                 if (self.high_kernel is not None and self.lk_prev_bg is not None and bg_in >= self.hk_thr > self.lk_prev_bg
                         and (self.hk_t is None or t - self.hk_t >= self.hk_ref)):
                     self.hk_t = t
+                    self.treat_log.append({"t": t, "kind": "high", "bg": bg_in, "prev_bg": self.lk_prev_bg,
+                                           "thr": self.hk_thr, "lki_idx": -1})
                 self.lk_prev_bg = bg_in
             if self.high_kernel is not None and self.hk_t is not None:
                 i_ = int((t - self.hk_t).total_seconds() // 300)
@@ -824,6 +836,9 @@ class PlantV3:
             lg.insert(0, "alias", self.alias)
         lg.to_parquet(path, index=False)
         pd.DataFrame(self.actions_log).to_parquet(str(path) + ".actions.parquet", index=False)
+        tl = pd.DataFrame(self.treat_log, columns=["t", "kind", "bg", "prev_bg", "thr", "lki_idx"])
+        tl.insert(0, "alias", self.alias)
+        tl.to_parquet(str(path) + ".treatments.parquet", index=False)
         if self.xlog:
             pd.DataFrame(np.array(self.xlog), columns=self.features).to_parquet(str(path) + ".x.parquet", index=False)
         with open(str(path) + ".doses.json", "w") as f:
