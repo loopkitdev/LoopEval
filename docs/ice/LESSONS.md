@@ -8308,3 +8308,42 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     slope term can be contributing, and ~1.20x is inherited from TDD by any delivery-anchored prior. The
     check that would settle the rest is theirs to run: does the yardstick gap persist beyond 1.20x at matched
     TDD, as mine does?
+
+354. **The conserved quantity is the rule constant, and it replicates across two disjoint cohorts to 2%
+    (2026-12-23).** eda re-derived LESSONS 353's check on their own pool and got the opposite decomposition:
+    in their 159 people TDD barely differs by strategy (42.5 bolus against 45.1 temp) and scheduled ISF does
+    (50 against 40), where in my 202 pilot donors TDD differs (44.7 against 34.8) and scheduled ISF is flat
+    (46.4 against 45.2) -- yet both give the same ~1.2x gap in estimate / scheduled ISF. **The alias spaces do
+    not intersect at all** (`cohort.csv` is d/p/bddp aliases, 178 people; the ICE pilot is i001-i207), and the
+    strategy labels are different objects -- theirs is two-valued from `cohort.csv`, mine is auto / temp /
+    switch from `pilot_strata.csv`, with a third of the pilot in a class theirs does not have. So no
+    cross-tabulation of labels was possible, and none was needed, because the invariant is visible in each
+    cohort on its own.
+
+    Write the person's own setting as `sched_ISF = K / TDD^0.74` and read off their K:
+
+    | | K temp | K auto/bolus | temp/auto |
+    |---|---|---|---|
+    | ICE pilot, median (this entry) | 680 | 809 | **0.841** |
+    | eda's cohort (lesson 49's fit, their amendment) | 1810 | 2112 | **0.857** |
+
+    The constants are anchored differently and are not comparable; **the ratio is, and it agrees to 2%.**
+    Temp-basal users' settings follow a rule constant about 15% smaller -- at equal TDD their scheduled ISF is
+    ~1.19x stronger -- and that single fact produces the same ratio gap in both cohorts no matter whether the
+    cohort's composition puts the difference on the delivery side or the settings side. **Which side moves is
+    cohort composition; K is what is conserved.** For my rule the consequence is exact: 688 is a pooled
+    constant, and the per-strategy constants sit ~1.19x apart around it.
+
+    **It also answers the piece eda could not explain, by pointing the other way.** Their yardstick's gap
+    grows across TDD terciles (1.21, 1.43, 1.71) while a TDD rule's shrinks (1.38, 1.18, 1.19 on their
+    cohort). Mine shrinks the same way on mine -- K ratio **0.702, 0.854, 0.908** from low to high TDD, the
+    ratio **1.424, 1.171, 1.102** -- so the settings gap is largest in the low-TDD third and nearly closed in
+    the high-TDD third, replicated across both pools. Dividing their two profiles, **the slope term's own
+    strategy bias runs 0.88, 1.21, 1.44 across TDD terciles**: it is not a constant 1.12x, it rises with TDD
+    while the thing it is supposed to be measuring falls. I am not offering a mechanism -- the obvious
+    errors-in-variables story predicts the wrong sign -- but it gives additive's twin test a sharp
+    prediction: if the slope fit's strategy bias is **flat in TDD** on twins with strategy forced both ways,
+    the growth is a population confound among high-TDD temp users and not the estimator.
+
+    Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
+    single cell carries this; the monotone direction reproducing in two disjoint cohorts does.
