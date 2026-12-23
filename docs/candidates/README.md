@@ -3875,9 +3875,30 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
     pressed a quarter of the time: 8.1 g; half the time: 10.4 g. Control: three identical buttons at the median give
     14.5 g, the one-typical-size row above.
 
-  Whether 5.8 g of size error keeps the own-grams gain is a replay question (C54c). **Not registered and not run: the
-  decision to run it is asked of Pete on its own board card (2026-12-23); until answered, C54c is parked for that reason
-  and no other.**
+- **C54c · three-button meal size — REGISTERED 2026-12-23 before any replay (Pete: run it).** `runs/2026-12-23-c54c/`
+  (`taps.py`, `mk.py`).
+  - **Base, changed from C54b:** gr2 + slow RC B with the exact slow RC (`--candidate-slow-rc-recompute-min 5`), no needs
+    rule, needs ×1.00, trigger body, v37 mask, engine `6659d21c`. C54b's numbers are on the older M2 stack and are not
+    compared across; the own-grams and typical-size arms are repeated here for that reason.
+  - **Arms, all on logged meals, dated to the meal start, visible at +15 min, no bolus:** `B` no taps; `Lx` the entry's
+    own grams; `L` one typical size; `S` three buttons (medians of the lower, middle and upper third of the person's
+    logged meals in the 28 days before the start; 63 of 1,066 donors with fewer than 5 prior meals use the typical size
+    × 0.55 / 1 / 1.55), nearest pressed; `Sq` the same with a quarter of presses drawn one button off — 16.7 % actually
+    land off, because a press off the end of the row stays put. Size error 0 / 14.0 / 5.8 / 8.0 g.
+    No entries and half entries for the tap arms; own entries runs `B` only (every logged meal is already entered).
+    1,066 donors, 11,726 replays, this Mac.
+  - **Test, each line able to fail.** Arm minus `B`, weighted, no entries and the stress mix, 95 % donor bootstrap:
+    1. *Repeat.* `Lx` raises TIR with t<70 not above `B`'s (C54b: +6.2 as run, t<70 2.40 against 2.92).
+    2. *Control.* `L` raises t<70 above `B`'s (C54b: 3.16 against 2.92). If `L` reads as a clean gain here the body or
+       the base changed what a mis-sized entry costs, and `S` is not interpretable.
+    3. *The question.* `S` keeps at least two thirds of `Lx`'s TIR gain with t<70 not above `B`'s; `Sq` at least half.
+  - **Predictions:** 1 and 2 hold; `S` keeps 70–85 % of the gain, t<70 between `Lx`'s and `B`'s; `Sq` 55–70 %.
+  - **Not in this run:** a needs dial. An arm whose t<70 is above `B`'s is reported as not a gain as run, with no
+    extrapolated equal-lows number. t<54, LBGI / HBGI, mean glucose, the 00:00–08:00 block and wake-up-in-range are
+    reported beside every arm, and the depth-band and hour premise verdict for `S` and `Lx` against `B`.
+  - **Limits known in advance:** the person still taps every meal; the meals are those announcers logged; time below 54
+    is understated on this body (it never leaves a low unanswered).
+- **Status: C54c registered, running.**
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
