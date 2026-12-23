@@ -682,6 +682,31 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     links two separately-consented sources for named individuals, so it is not a role's call** — the role
     declined on its own judgment, advised the requesting role to do the same, and sent it up. **The cheapness of
     a method is not a reason to use it on people who consented to the two halves separately.**
+- **A yes/no question asked of a per-cycle record gets whatever resolution the record has: print it at the
+  record's resolution before summarizing to the question's** (adaptive, 2026-12-23, stopping a clause project
+  was about to place in its name). A feature's declared state was summarized per person as a share of cycles —
+  100% on four sharers, 0% on two, and **1 / 31 / 40 / 45 / 49% on five.** Project drafted the lesson as *the
+  answer is a date range, not a yes/no*. The role checked it before accepting the credit, **printed the 34 rows
+  per day, and found the draft right for three of the five and wrong for at least one.**
+  - **A partial share has two causes that are identical in a percentage**: the feature was on for part of the
+    window (variation in **time**), or it is declared only on the cycles where it was consulted (variation in
+    **kind** — one cycle type and not another). **45% reads the same either way.** Per day they separate
+    cleanly: three sharers show a single dated switch-off, full declaration then one mixed day then zero; **one
+    toggles inside days** — 70, 64, 0, 7, 0, 6, 0 across consecutive days — which no date range describes.
+  - So the compression was not one error but two in series: a per-cycle record summarized to a per-person
+    percentage, then a percentage summarized to "a date". **Each step produced a figure of the right type, and
+    the second was made by someone one step further from the data than the first.** The guard is the resolution
+    the record was written at, not the resolution the question was asked at.
+  - **And the instance is the clause working at the only point where it could**: a role refusing a generalization
+    offered in its own name, by going back to the rows. A lesson accepted on the strength of the number that
+    prompted it is a lesson nobody re-derived — and the person best placed to catch it is the one being credited,
+    because they are the only one who can still get at the data cheaply.
+  - **A secondary pattern fell out of the same print, and it may remove the question rather than answer it**:
+    the three dated switch-offs share one date. **Several subjects changing state on one date is a common-mode
+    event — a release or a changed default — not several independent choices**, and if it holds it collapses a
+    per-person lookup into a single date lookup, needing none of the per-person mapping the original question
+    was blocked on. Worth one check before any work that assumes the per-person form; coincident dates are a
+    lead, not a finding.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
