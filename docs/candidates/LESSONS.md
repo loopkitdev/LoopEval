@@ -820,3 +820,15 @@ Numbered, newest last. Method notes, negative results and housekeeping that don'
     correction, so −10 mg/dL at 00:00–05:00 moved glucose at 19:00–01:00 and not at 02:00–05:00. The check
     that caught it was the identity run's by-hour glucose difference, not its totals — the totals looked like
     a working flag.
+
+32. **Before joining two sources, name what assigns the key in each (2026-12-23).** Asked for the link between the
+    tester aliases and the portal outcome shares, I found two files that both label people `A, B, C…`: the gr2
+    outcomes cohort (letters from its own identifier map, Tidepool donors) and the share extract (installs lettered
+    in order of first share). A join on the letter matches every row and is wrong, and nothing is missing to notice.
+    The tester bed was selected from the Tidepool cohort, never from the shares, so no share-to-alias link exists —
+    by construction, not by loss. Letter-to-alias is in `runs/2026-12-08-tester-v35/info.csv`.
+
+    Same day, same data: **a share of cycles declaring an experiment has to be taken over cycles that carry the
+    key.** Three installs read as GBAF "on 76 / 69 / 81 % of cycles"; each is 100 % of the cycles whose build wrote
+    `algorithmExperiments`, and unknown before. The check is two numbers side by side per person: share of cycles
+    carrying the key, share declaring the experiment. Equal means "always on where observable".
