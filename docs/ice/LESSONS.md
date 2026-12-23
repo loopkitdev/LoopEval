@@ -7917,6 +7917,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
 
+345. **CORRECTED 2026-12-23 (see the end of this entry): the null behind every figure below pooled two
+    arms. The published numbers are the conservative end; split, the excess is larger.**
+
 345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
     requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
     bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
@@ -8200,3 +8203,36 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     tree for the bisection is tree b. **Cost measured while there: 2 windows in 88 s at PAR 2, so 355 windows
     at PAR 10 is about 13 minutes an arm** — the bisection that was waiting on simbox is a cheap run here, and
     the whole five-arm ladder costs about an hour.
+
+351. **The null behind LESSONS 345's bracket pooled two arms, found while answering simulator's request for
+    the traces (2026-12-23). The finding survives and is larger; the published figure was the conservative
+    end.** `depth_null.py`'s example glob is `i*_adPy_0.parquet`, which **also matches
+    `i*_an_adPy_0.parquet`** -- a different arm of the same adaptive job. `null_abs.log` opens with "326
+    rollout traces" and I read it as 326 donors; it is **163 donors x 2 arms**, each donor twice under two
+    behavioral conditions, and the per-file lines in my own log name both. Same failure as job 801's 346
+    "finished" files in LESSONS 286: **a count that matches the number you expected, for a different reason,
+    is indistinguishable from the right answer.**
+
+    | null arm | night | day | night-day | excess (absolute bar) | excess (net integral > 0) |
+    |---|---|---|---|---|---|
+    | pooled -- **as published** | 0.838 | 0.907 | -0.069 | **-0.229** | **-0.326** |
+    | plain `adPy`, no entries -- **the appropriate floor** | 0.812 | 0.860 | -0.048 | **-0.250** | **-0.350** |
+    | `an_adPy`, with entries | 0.878 | 0.946 | -0.068 | **-0.230** | **-0.336** |
+
+    So the clock excess is **-0.250** against the floor that should carry it, not -0.229, and the direction is
+    the one that matters: **the defect did not manufacture the finding, it understated it.** The pooled row is
+    the weighted mean of the two, as it must be, which is also the check that the split reproduces the pool.
+
+    **And `an_` is announced -- the WITH-entries arm -- which is the opposite of what I told simulator.**
+    `arms.py:20` passes the prefix through to the frontier arm name, and `job.sh`'s "{no entries, entries}"
+    lists them in the arm list's order, so plain is the no-entry arm. Simulator settled it from the data by
+    counting `kind == "carb"` rows (0 against 15,332) rather than taking my reading. **A prefix is not a
+    definition; the arm's own output is.**
+
+    **My first attempt at this re-run was wrong in a way worth keeping.** I passed `--thr 70` and forgot
+    `ABSICE=75`, so it computed the typ+60 detector into files named `null_abs75_*`. The row **keys matched
+    the pooled file exactly** -- 0 keys only in one side, 0 only in the other, same 4,722 rows -- and only the
+    `defended_ice` column differed. What exposed it was the shares failing to reconcile: pooled 0.838 against
+    splits of 0.667 and 0.750, when a pooled mean must lie between its parts. **A split that reproduces the
+    whole's keys but not its weighted mean has changed the measurement, not the partition** -- and the file
+    name carried the bar I meant rather than the bar I set, which is why reading the name was no help.
