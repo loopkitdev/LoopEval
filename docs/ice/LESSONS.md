@@ -8466,3 +8466,45 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     episodes points at detection (the bare 70-crossing with a 120-minute refractory, LESSONS 350), one
     concentrated in fired-and-failed episodes points at the response size, and a split matching the field's
     points at neither and sends this back to the body.
+
+357. **The residual is not more lows and not missed lows: it is the same lows, deeper (2026-12-23).** The
+    registered `treat_log` split of LESSONS 356, no new simulation, 347 windows, 273 people, 16,284 sub-70
+    episodes, field clean mask, episodes split by whether a low-kernel firing (arm) or a recorded carb entry
+    (field) falls in [start - 15 min, end]:
+
+    | | t<70 never fired | t<70 fired | episodes/person never / fired | median nadir never / fired |
+    |---|---|---|---|---|
+    | field | **2.48** | **0.52** | 24.96 / 4.20 | 62.0 / 60.0 |
+    | arm C corrected | **2.01** | **3.09** | 13.14 / 18.81 | 54.8 / 56.9 |
+
+    The parts sum to the whole: 2.48 + 0.52 = 3.00 against the scorer's field 2.91, and 2.01 + 3.09 = 5.10
+    against its 5.13, the residue being the slightly wider window set this script keeps (347 against 340). The
+    split therefore partitions the measurement rather than changing it (LESSONS 351).
+
+    **Three things follow, and the first two kill the obvious explanations.**
+    - **Not a detection failure.** Undefended sub-70 time is **2.01 against the field's 2.48** -- *less*. If the
+      bare 70-crossing trigger with its 120-minute refractory (LESSONS 350) were missing lows, this is the cell
+      it would show up in, and it is the one cell where the arm beats the field.
+    - **Not more lows.** Total sub-70 episodes per person are **31.95 against 29.16**, within 10%. The
+      generator is not putting lows where the field has none.
+    - **The whole residual sits in episodes the kernel fired into: 3.09 against 0.52**, and those episodes run
+      **deeper: median nadir 54.8 / 56.9 against 62.0 / 60.0**, 5-7 mg/dL lower in both classes. Same count of
+      lows, same or better coverage, deeper floor -- which is the response, as the registered reading said that
+      cell would mean. It is also why t<54 is 3.1x the anchor where t<70 is 1.59x (LESSONS 356): a uniform 5-7
+      mg/dL of extra depth moves the 54 line far more than the 70 line.
+
+    **What is not like-for-like here, said before anyone reads the counts as a treatment rate.** The two
+    "fired" classes come from different instruments -- the arm's is its kernel firing, the field's is a
+    recorded carb entry -- so 18.81 against 4.20 episodes is not a comparison of how often each treats. What is
+    comparable is the sub-70 *time* in each class and the *nadir*, and those are the two numbers this entry
+    rests on. The arm also replays the field's own carbs at their real times (`PLANT_REAL_MEALS`), which fall at
+    the field's low times and not at the arm's, so the arm's own lows are defended by the kernel alone.
+
+    **Registered next, again from logs already written.** Two candidates remain for a deeper floor at equal
+    count: the response is too small, or the fall into the low is too fast for a response of that size to
+    catch. They are separable without a new run -- the descent rate over the 30 minutes before each sub-70
+    crossing, arm against field, on the same windows. If the arm's approach speed matches the field's, the
+    depth is the response's size and the low kernel's magnitude is the thing to calibrate; if the arm falls
+    faster, no response size fixes it and the cause is upstream in the body. **Fixed before the number
+    exists:** the response reading needs the arm's median approach speed within 10% of the field's; faster
+    than that and the depth is not the kernel's to answer for.
