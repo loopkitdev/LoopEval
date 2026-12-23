@@ -908,6 +908,33 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     and a measurement landing between the two pre-registered branches made both halves bind at once. **The
     resolution is to possess the structure, not to keep the statistic out of the objective** — excluding it would
     have been the reading that required no work.
+- **Exact agreement between groups that should differ is one draw printed several times** (additive, 2026-12-23,
+  chasing a shift it could have reported as noise). After adding a per-person component, the pooled mean rose in
+  **5 of 5** sensor families — too consistent to leave, so the role chased it instead of waiting for it to matter.
+  It was not the variance floor (0.003 of it). **The person seeds are reused across families, so the ratio of the
+  offset mean to the family scale is `+0.02279` in every family to five decimals.** One draw, printed five times.
+  - **The tell was that the agreement was exact rather than approximate.** Five independent groups agreeing
+    closely is evidence; five agreeing to five decimals is a shared input. This is the measurements-agreeing rule
+    with the sharper test attached: **ask not whether two numbers agree but whether they could have disagreed —
+    and if they agree beyond the precision either was measured to, they did not.**
+  - Beside it, two checks the role named in advance and that could have failed: that a seed-sequence spawn does
+    not advance the parent generator, **which the zero-parameter identity test does not exercise** because no
+    spawn happens there — so the bit-identity result and the structure result rest on different facts and needed
+    separate checks; and that the pooled distribution is unchanged (KS p 0.42–0.76), which is the decompose-don't-
+    add requirement measured rather than assumed.
+- **Two known biases in opposite directions do not make a bound** (additive, 2026-12-23, retracting a rationale
+  that had passed through three roles' messages including project's). A per-person share measured at 0.10–0.21
+  was argued down on the ground that an undated mid-record group change inflates it. **True, and incomplete:
+  block estimation noise biases the measured correlation *down* relative to the generative parameter** — the
+  measurement is `var(person)/(var(person)+var(session)+var(est))` while the parameter is
+  `var(person)/(var(person)+var(session))`. **The two point opposite ways and the net is unknown.**
+  - So the chosen value stands **on the asymmetric cost of over-sizing, not on the measurement being too high** —
+    same decision, different and weaker grounds, and the published lesson was corrected to say so. **A direction
+    argued from one bias is not a direction**, and the second bias is usually the one nobody names because it
+    belongs to the estimator rather than to the data.
+  - Project had relayed the one-sided version to a third role **and asked them to spend work partly on its
+    basis.** A rationale travels further than the number it supports, because it is shorter and sounds like
+    reasoning rather than a result.
 - **A mechanism that produces a smaller version of an observed effect is not a weaker version of it if the shape
   differs** (additive, 2026-12-23, retiring an assumption of its own against eda's decay curve). The generator
   redraws sensor noise per session, which over a 12-day window averages 1–2.7 draws and **does** produce a

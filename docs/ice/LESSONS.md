@@ -7917,6 +7917,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
 
+345. **CORRECTED 2026-12-23 (see the end of this entry): the null behind every figure below pooled two
+    arms. The published numbers are the conservative end; split, the excess is larger.**
+
 345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
     requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
     bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
@@ -8169,3 +8172,178 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
     added unconditionally is still an output, and the identity check is what makes that safe rather than the
     intent behind it.
+
+350. **The treat_log passes LESSONS 349's byte-identity gate, and the control that made the result readable was
+    running the same tree twice (2026-12-23).** Two frozen trees on gamepc differing in exactly one file
+    (`diff -rq` confirms it), same env, same seed, same two windows, kernels **on** so the refactored
+    `calib_low_kernel_iob` band selection actually executes:
+
+    | output | a (main) vs b (treat_log) | a vs a, same code twice |
+    |---|---|---|
+    | the trace `.parquet` | **identical** | identical |
+    | `.actions.parquet` | **identical** | identical |
+    | `.doses.json` | **differs** | **differs** |
+
+    **The third row is the lesson.** One of three outputs differing reads as "the change altered dosing", and
+    that reading is wrong: the same tree run twice differs in the same file, and a content comparison shows
+    **0 of 3,621 dose rows differing** — identical `start`, `end`, `type`, `volume` throughout. It is
+    serialization non-determinism in that writer, not behavior. **An identity check that finds one output
+    differing has to establish whether that output is deterministic before attributing the difference**, and
+    the only thing that separates the two is re-running the unchanged side. Without it I had one differing
+    file, a plausible story for it, and no way to tell.
+
+    **And the check could have failed.** The treatment logs carry **68 and 51 firings** across the two windows
+    with `lki_idx` spanning **all four bands (0-3)**, so the refactored selection ran on every branch. My first
+    version of this script set the ablation switches to 0 — the control arm's own configuration — under which
+    the kernels never fire, `treat_log` stays empty and the refactored path is never reached: **a pass that
+    could not have been a failure**, caught before running because rule 3 asks for it by name. The
+    configuration that exercises the change is not the configuration the change was made for.
+
+    `plant_v3.py`'s per-firing log is therefore committed, unconditional as simulator argued, and the frozen
+    tree for the bisection is tree b. **Cost measured while there: 2 windows in 88 s at PAR 2, so 355 windows
+    at PAR 10 is about 13 minutes an arm** — the bisection that was waiting on simbox is a cheap run here, and
+    the whole five-arm ladder costs about an hour.
+
+351. **The null behind LESSONS 345's bracket pooled two arms, found while answering simulator's request for
+    the traces (2026-12-23). The finding survives and is larger; the published figure was the conservative
+    end.** `depth_null.py`'s example glob is `i*_adPy_0.parquet`, which **also matches
+    `i*_an_adPy_0.parquet`** -- a different arm of the same adaptive job. `null_abs.log` opens with "326
+    rollout traces" and I read it as 326 donors; it is **163 donors x 2 arms**, each donor twice under two
+    behavioral conditions, and the per-file lines in my own log name both. Same failure as job 801's 346
+    "finished" files in LESSONS 286: **a count that matches the number you expected, for a different reason,
+    is indistinguishable from the right answer.**
+
+    | null arm | night | day | night-day | excess (absolute bar) | excess (net integral > 0) |
+    |---|---|---|---|---|---|
+    | pooled -- **as published** | 0.838 | 0.907 | -0.069 | **-0.229** | **-0.326** |
+    | plain `adPy`, no entries -- **the appropriate floor** | 0.812 | 0.860 | -0.048 | **-0.250** | **-0.350** |
+    | `an_adPy`, with entries | 0.878 | 0.946 | -0.068 | **-0.230** | **-0.336** |
+
+    So the clock excess is **-0.250** against the floor that should carry it, not -0.229, and the direction is
+    the one that matters: **the defect did not manufacture the finding, it understated it.** The pooled row is
+    the weighted mean of the two, as it must be, which is also the check that the split reproduces the pool.
+
+    **And `an_` is announced -- the WITH-entries arm -- which is the opposite of what I told simulator.**
+    `arms.py:20` passes the prefix through to the frontier arm name, and `job.sh`'s "{no entries, entries}"
+    lists them in the arm list's order, so plain is the no-entry arm. Simulator settled it from the data by
+    counting `kind == "carb"` rows (0 against 15,332) rather than taking my reading. **A prefix is not a
+    definition; the arm's own output is.**
+
+    **My first attempt at this re-run was wrong in a way worth keeping.** I passed `--thr 70` and forgot
+    `ABSICE=75`, so it computed the typ+60 detector into files named `null_abs75_*`. The row **keys matched
+    the pooled file exactly** -- 0 keys only in one side, 0 only in the other, same 4,722 rows -- and only the
+    `defended_ice` column differed. What exposed it was the shares failing to reconcile: pooled 0.838 against
+    splits of 0.667 and 0.750, when a pooled mean must lie between its parts. **A split that reproduces the
+    whole's keys but not its weighted mean has changed the measurement, not the partition** -- and the file
+    name carried the bar I meant rather than the bar I set, which is why reading the name was no help.
+
+352. **A filter environment variable that nothing reads looks exactly like one that read and matched
+    everything; found while porting the 285 bisection to gamepc (2026-12-23).** Job 798 measured the replay
+    anchor with `env ONLY_PRE_BEFORE_REPLAY=1 ONLY_PRE_BEFORE_MODEL= ... change_run.py 355`. **Nothing in
+    `change_run.py` has ever read `ONLY_PRE_BEFORE_REPLAY`** -- `grep -c` returns 0 on both hosts' copies as of
+    this morning. Clearing `ONLY_PRE_BEFORE_MODEL` was real, so the invocation ran the **unfiltered** job list:
+    pre and post x before and after settings x generator seed 0 **and** replay, 1,420 runs into one directory
+    instead of 355.
+
+    That directory is the anchor's. `openbg_score.py` collects an arm's windows with
+    `glob(<dir>/<eid>_pre_before_*_[0-9].parquet)` and labels **every** match with the arm's name, and
+    `run()` writes `<eid>_<win>_<sett>_<mode>_<seed>.parquet` -- so `_pre_before_model_0.parquet` matches
+    the same glob as `_pre_before_replay_0.parquet`. If both were written, **the "replay anchor" row of
+    LESSONS 285 and 286 is a mean of the engine's replay and a generator arm**, pooled under the one label
+    that licenses reading every other arm in both jobs. Whether they were both written cannot be checked
+    today: 798's outputs and its `798_rep.log` are on simbox, stopped since 2026-12-21, and nothing from that
+    job was copied to the Mac.
+
+    **The one-line check is the line the script prints before it runs anything:** `<tag>: 355 edits, 355 runs`
+    with the filter, `355 edits, 1420 runs` without it. Today's anchor arm has the filter implemented, and the
+    two-edit smoke printed `2 edits, 2 runs` and wrote only `_pre_before_replay_0.parquet` -- the passing
+    values, against a failing value four times larger. **An unknown environment variable raises nothing**;
+    the name sitting in the command line is the whole of the evidence that a filter was applied, and it is
+    worth none. A name is not an interface, and the earlier lesson's form holds here too: a run count that
+    matches what you asked for, for a different reason, is indistinguishable from the right answer.
+
+    Found because the port needed the filter to exist. Also corrected while there: gamepc's `change_run.py`
+    was three lines behind the Mac's (no `BGFROM` hook, added for 798); both hosts are now the same file.
+
+    **Resolved the same morning, by measurement rather than by inspection: the published anchor was clean.**
+    The gamepc re-run, filter implemented and verified (355 of 355), scores **TIR 71.71 / t<70 3.23 / t<54
+    0.88 / mean 150.02** on 343 windows and 274 people -- the published row to the decimal in all four
+    columns. A generator arm pooled into those per-person means would have moved them by several points of
+    TIR and several of t<70, so 798's anchor directory effectively held replay rows only; the most likely
+    reason is that its unfiltered model runs failed for want of the three `PLANT_SIZE_PERSON` /
+    `PLANT_HOUR_PERSON` / `PLANT_SIZE_HOUR` files, which `arm()` supplies and the bare rep invocation did not
+    -- unconfirmable until simbox is back, and no longer load-bearing. **The defect was real in the
+    invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
+    asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
+    control arm can be graded here, and against 3.23 after all.
+
+353. **The strategy gap eda found in the ISF yardstick is also in my TDD rule, and it comes from delivery,
+    not from either estimator's shape (2026-12-23).** eda (lesson 84, TIDEPOOL-377) measured yardstick /
+    scheduled ISF at 0.876 for automatic-bolus users against 1.198 for temp-basal users, a gap of 1.367x, and
+    warned that anything comparing strategy groups through the yardstick inherits it. The reflex answer --
+    `ice_gen/extract.py` takes ISF from `688 / TDD^0.74` and never touches `isf_yardstick.py`, so the gap
+    cannot reach ICE -- is **wrong**, and the same ratio computed for my own rule says so: 202 pilot donors,
+    scheduled ISF weighted by segment hours, median `isf_tdd / sched` **0.850 auto, 0.866 switch, 1.011
+    temp**, temp/auto **1.189**. A rule with no strategy input still lands 1.19x apart by strategy.
+
+    **Which side moves is the useful part, and it is not the one I expected.** Scheduled ISF is nearly
+    identical across the two groups -- median **46.39 auto against 45.15 temp, ratio 0.973** -- while **TDD is
+    not: 44.7 U/day auto against 34.8 U/day temp, 0.780**. Automatic-bolus users deliver about 28% more
+    insulin a day, so any yardstick anchored on delivery assigns them a stronger ISF and reads low against a
+    schedule that did not move. And it is not the exponent: regressing log ratio on log TDD gives a nearly
+    flat slope (**+0.043**) and leaves the strategy split intact, **1.204 after matching on TDD** -- so at
+    equal TDD, temp users' own settings are ~20% more aggressive than auto users'. That is a fact about the
+    people's settings, not about 688 / TDD^0.74.
+
+    **For ice, the exposure is real but bounded, and the direction matters.** ICE is *defined* at the
+    population rule, so a strategy-blind ISF is the intended scale and nothing in the generator, plant or
+    rollouts reads a strategy. What inherits the gap is any statement that sets ICE magnitudes from one
+    strategy group beside scheduled ISF, or beside the other group's: those two groups' insulin terms sit on
+    scales 1.19x apart relative to their own schedules. Within-person work -- the switch test, every
+    before/after edit -- is untouched, which is also eda's conclusion for their estimator.
+
+    **And it partly separates what eda said no change of inputs could separate.** Their yardstick and my rule
+    share a delivery anchor and nothing else: mine has no closed-loop slope term, theirs weights the person's
+    own slope at 0.90. Same denominator, so the two gaps divide: **1.367 / 1.20 = 1.14x** is the most their
+    slope term can be contributing, and ~1.20x is inherited from TDD by any delivery-anchored prior. The
+    check that would settle the rest is theirs to run: does the yardstick gap persist beyond 1.20x at matched
+    TDD, as mine does?
+
+354. **The conserved quantity is the rule constant, and it replicates across two disjoint cohorts to 2%
+    (2026-12-23).** eda re-derived LESSONS 353's check on their own pool and got the opposite decomposition:
+    in their 159 people TDD barely differs by strategy (42.5 bolus against 45.1 temp) and scheduled ISF does
+    (50 against 40), where in my 202 pilot donors TDD differs (44.7 against 34.8) and scheduled ISF is flat
+    (46.4 against 45.2) -- yet both give the same ~1.2x gap in estimate / scheduled ISF. **The alias spaces do
+    not intersect at all** (`cohort.csv` is d/p/bddp aliases, 178 people; the ICE pilot is i001-i207), and the
+    strategy labels are different objects -- theirs is two-valued from `cohort.csv`, mine is auto / temp /
+    switch from `pilot_strata.csv`, with a third of the pilot in a class theirs does not have. So no
+    cross-tabulation of labels was possible, and none was needed, because the invariant is visible in each
+    cohort on its own.
+
+    Write the person's own setting as `sched_ISF = K / TDD^0.74` and read off their K:
+
+    | | K temp | K auto/bolus | temp/auto |
+    |---|---|---|---|
+    | ICE pilot, median (this entry) | 680 | 809 | **0.841** |
+    | eda's cohort (lesson 49's fit, their amendment) | 1810 | 2112 | **0.857** |
+
+    The constants are anchored differently and are not comparable; **the ratio is, and it agrees to 2%.**
+    Temp-basal users' settings follow a rule constant about 15% smaller -- at equal TDD their scheduled ISF is
+    ~1.19x stronger -- and that single fact produces the same ratio gap in both cohorts no matter whether the
+    cohort's composition puts the difference on the delivery side or the settings side. **Which side moves is
+    cohort composition; K is what is conserved.** For my rule the consequence is exact: 688 is a pooled
+    constant, and the per-strategy constants sit ~1.19x apart around it.
+
+    **It also answers the piece eda could not explain, by pointing the other way.** Their yardstick's gap
+    grows across TDD terciles (1.21, 1.43, 1.71) while a TDD rule's shrinks (1.38, 1.18, 1.19 on their
+    cohort). Mine shrinks the same way on mine -- K ratio **0.702, 0.854, 0.908** from low to high TDD, the
+    ratio **1.424, 1.171, 1.102** -- so the settings gap is largest in the low-TDD third and nearly closed in
+    the high-TDD third, replicated across both pools. Dividing their two profiles, **the slope term's own
+    strategy bias runs 0.88, 1.21, 1.44 across TDD terciles**: it is not a constant 1.12x, it rises with TDD
+    while the thing it is supposed to be measuring falls. I am not offering a mechanism -- the obvious
+    errors-in-variables story predicts the wrong sign -- but it gives additive's twin test a sharp
+    prediction: if the slope fit's strategy bias is **flat in TDD** on twins with strategy forced both ways,
+    the growth is a population confound among high-TDD temp users and not the estimator.
+
+    Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
+    single cell carries this; the monotone direction reproducing in two disjoint cohorts does.

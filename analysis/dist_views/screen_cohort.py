@@ -97,14 +97,26 @@ def main() -> int:
         return d
 
     parts = [
+        # Grouped by day first so the same single scan yields `cgm_days` (calendar
+        # days, UTC, holding ANY reading -- Forlenza 2024's unit) and `cgm_days_220`
+        # (days with >= 220 distinct five-minute slots). Slots nest inside days, so
+        # the per-day distinct counts sum to the window's distinct count.
         go("glucose", f"""
-        SELECT _userId, count(*) AS n_cgm,
-               count(DISTINCT floor({T}/300000)) AS slots,
-               100*avg(CASE WHEN {V} BETWEEN 70 AND 180 THEN 1.0 ELSE 0.0 END) AS tir,
-               100*avg(CASE WHEN {V} < 70 THEN 1.0 ELSE 0.0 END) AS t70,
-               100*avg(CASE WHEN {V} < 54 THEN 1.0 ELSE 0.0 END) AS t54,
-               avg({V}) AS mean_bg, 100*stddev({V})/avg({V}) AS cv
-        FROM {TBL} WHERE type='cbg' AND {W} GROUP BY 1"""),
+        SELECT _userId, sum(n) AS n_cgm, sum(s) AS slots,
+               count(*) AS cgm_days,
+               sum(CASE WHEN s >= 220 THEN 1 ELSE 0 END) AS cgm_days_220,
+               100*sum(n_tir)/sum(n) AS tir, 100*sum(n_70)/sum(n) AS t70,
+               100*sum(n_54)/sum(n) AS t54, sum(sv)/sum(n) AS mean_bg,
+               100*sqrt((sum(sv2) - sum(sv)*sum(sv)/sum(n)) / (sum(n) - 1))
+                   / (sum(sv)/sum(n)) AS cv
+        FROM (SELECT _userId, floor({T}/86400000) AS dy, count(*) AS n,
+                     count(DISTINCT floor({T}/300000)) AS s,
+                     sum(CASE WHEN {V} BETWEEN 70 AND 180 THEN 1 ELSE 0 END) AS n_tir,
+                     sum(CASE WHEN {V} < 70 THEN 1 ELSE 0 END) AS n_70,
+                     sum(CASE WHEN {V} < 54 THEN 1 ELSE 0 END) AS n_54,
+                     sum({V}) AS sv, sum({V}*{V}) AS sv2
+              FROM {TBL} WHERE type='cbg' AND {W} GROUP BY 1, 2)
+        GROUP BY 1"""),
         go("boluses", f"""
         SELECT _userId,
                sum(CASE WHEN subType='normal' THEN 1 ELSE 0 END) AS n_manual,
@@ -190,6 +202,11 @@ def main() -> int:
     d["carb_entries_per_day"] = d["n_carb"] / DAYS
     d["tdd"] = (d["u_bolus"] + d["u_basal"]) / DAYS
     d["loop_frac"] = d["loop_days"] / DAYS
+    # Reported beside the fixed-window rate, never instead of it: which
+    # denominator the engagement cells use is not this script's decision.
+    d["user_boluses_per_loop_day"] = d["n_manual"] / d["loop_days"].where(d["loop_days"] > 0)
+    d["user_boluses_per_cgm_day"] = d["n_manual"] / d["cgm_days"].where(d["cgm_days"] > 0)
+    d["days_220_of_cgm_days"] = d["cgm_days_220"] / d["cgm_days"].where(d["cgm_days"] > 0)
     d["settings_sessions_per_30d"] = d["n_sessions"] / DAYS * 30
     # Only the streams the GATE reads can disqualify: tdd comes from bolus+basal
     # and loop_frac from dosingDecision. A donor with no `food` or `pumpSettings`
