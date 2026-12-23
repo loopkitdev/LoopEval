@@ -8074,3 +8074,31 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     that applies it by default.** A default argument is where a gate becomes invisible -- `S.cohort()` with
     no stratum reads as "the cohort" at every call site and means "the cohort that passed this screen". The
     generator itself is clear either way: extraction, plant and rollouts read per-donor exports on disk.
+
+    **(c) Addendum, and it reaches milestone 2 (2026-12-23).** The project role traced their own reassurance
+    and it came out **inverted** from the split I proposed: broad-bed *membership* is clean
+    (`broad_bed/measures.csv` via `screen_local.py`, local exports and local gates), and the **weights** are
+    the exposed half -- `broad_weights.py:targets()` (line 56-58) reads `cohort.csv`, filters `eligible`, and
+    groups by `dosing|settings` to get the target shares, so the reference distribution the whole bed is
+    weighted to is computed on the screen-gated cohort. Verified here. Three things follow:
+
+    **The mechanism is one line.** `build.py:268`: `cohort["eligible"] = cohort["eligible"].fillna(False)`.
+    **A donor the screen never returned is recorded as having failed the gate** -- no NaN, no count, nothing
+    downstream that could tell an absent donor from a rejected one. That is the entire path from a query
+    fault to a gate decision, in the unsafe direction, and it is rule 10's shape: the dropped row biases the
+    answer rather than costing n.
+
+    **The instrument was already written.** `broad_weights.py:209-210` computes `dosing_cell_agreement` and
+    `settings_cell_agreement` on donors in both the bed and the cohort -- bed cells from locally measured
+    rates (lines 46-51), cohort cells cut from `screen.csv`'s columns (`build.py:267-272`). So that number
+    already reads whether the screen's per-donor *measurements* agree with local ones on the same people,
+    and separates "only membership is wrong" from "the target shares are wrong anyway". **Reading a number
+    the pipeline already writes beats commissioning the scan that would produce it.**
+
+    **And the failure mode that reaches milestone 2 is a vanishing stratum, not a shifted weight.**
+    `reweight()` (lines 97-98) maps cell shares with `.fillna(0)` and then **drops** every bed donor whose
+    cell has target 0, so a cell with no eligible cohort member leaves the bed entirely rather than being
+    down-weighted. Milestone 2 reports tier-3 **per engagement stratum** and the strata are these cells:
+    **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
+    read identically downstream.** A per-cell member count printed beside the target shares is the check,
+    independent of what caused the screen fault.
