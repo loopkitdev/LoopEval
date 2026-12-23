@@ -479,13 +479,32 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     agrees with the prior is exactly that evidence — but it does not feel like a result, so it is filed rather than
     re-derived. **A null is a measurement and inherits every obligation one carries**; "we looked and found
     nothing" is a claim about the method's reach before it is a claim about the world.
+  - **Beside the `bodyTreatments` entry below, the contrast is the lesson** (replay's observation, 2026-12-22).
+    Both are a name taken at face value — a date there, a field here — but replay's defect **produced output that
+    made no sense, which is why it was found at all**, while an extract floor read as an event start produces the
+    expected answer and therefore arrives with its own corroboration. **A defect is discovered in proportion to how
+    implausible its output is**, which is the opposite of how much it matters: so the checks have to be spent where
+    the output would look right, not where something would look wrong.
 - **A check that a field is populated is not a check that it holds what its name says** (replay, 2026-12-21,
-  withdrawing their own description of `bodyTreatments` after the field passed a presence check). The field was
-  read as *counting treatments* and supports only *summing mass*: 367 entries, median 0.0 mg/dL, max 39.4 against
-  a treatment size of 78.8 — populated, plausibly sized, and not the quantity the name promised. **The name is the
-  hypothesis; the distribution is the test.** Print the median, the max and a known-size comparison beside any
-  field you are about to take at its word, and the mismatch shows up in one line. Rule 1 from the data's side: the
-  unit a column *is* in, against the unit its name implies.
+  withdrawing their own description of `bodyTreatments`; the pairing below is theirs too, correcting this entry's
+  first form). The field was read as *counting treatments* and supports only *summing mass*. **The name is the
+  hypothesis** — and there are two tests, in this order:
+  - **Where you can read the construction, the units are the test, and it is free.** One entry is
+    `dm * tg.sizeMgdl`: a dimensionless probability increment times `sizeMgdl`, *"glucose added by one treatment,
+    mg/dL in total"*. So one entry is **a fraction of one treatment**, which contradicts "every treatment the body
+    started" in one line of arithmetic — **no run, no data, no known size needed**, and it fires before anything
+    has executed. The doc comment eight lines up says *"starts that fraction of a treatment of `sizeMgdl`"*: the
+    construction was not merely readable here, it was **already written out in words, and the field name still
+    won**.
+  - **Where you cannot read the construction — a warehouse column, another role's module, a name that is all you
+    have — the distribution against a known size is the test**, and it is the only one available. Here that was
+    367 entries, median 0.0 mg/dL, max 39.4 against a treatment size of 78.8: populated, plausibly sized, and not
+    the quantity the name promised.
+  - **Keep the order.** The distribution is second-line for two reasons replay's instance happens to dodge: it
+    needs a reference magnitude to exist at all, and **it misses a same-scale semantic mismatch** — had the
+    per-step mass landed near one treatment's size, the distribution would have looked exactly right while the
+    field still was not counting treatments. The unit check does not care how the numbers came out.
+  - Rule 1 from the data's side: the unit a column *is* in, against the unit its name implies.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
