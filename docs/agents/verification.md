@@ -439,6 +439,29 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **Write the intermediate, not just the verdict — a query that discards its own frame leaves no trace that it
+  ever had the answer** (eda, 2026-12-22, finding it in its own code while answering a question about someone
+  else's oversight). `pull_dual_streams.py` queries the `(donor, device, day)` frame, collapses it to one verdict
+  row per donor, and drops the rest. **Three separate lessons then recorded "needs a per-reading `deviceId` pull"
+  for a pull that was already running and throwing its answer away** — the cost of the discard measured in threads
+  that asked for what was already on the wire.
+  - **The verdict is the cheap half and the frame is the expensive half.** A verdict recomputes from a saved frame
+    in seconds; a frame recomputes only by paying the scan again (~104 GB a block here, whether it asks about one
+    donor or a thousand). So the default is backwards: keep the thing that cost money, derive the thing that did
+    not.
+  - **A verdict is exactly as confident as the frame it came from, and nothing in it says so.** This is why the
+    failure survives — the output is a clean per-donor answer of the right type and size, and the question it
+    cannot support looks like a question it merely was not asked.
+  - **Sibling, same day, same shape, different role**: project built a probe to report *why* a host was
+    unreachable and ran it as `ssh ... >/dev/null 2>&1`, discarding the one line on stderr that separated the
+    states, while publishing a paragraph explaining that the states could not be separated. **A tool built to
+    report something, discarding the thing it was built to report**, twice in a day. In both cases the output
+    looked complete. Worth stating as the general warning it is: **when a tool's job is to explain, the explaining
+    part is the part with no consumer asserting it exists**, so nothing fails when it is thrown away.
+  - And the scope note that goes beside such a frame: it dates a device **family** change, not a same-family
+    sensor swap, because the trailing identifier is stable for months and is not a session id. **Say what a frame
+    does not answer in its own docstring**, next to what it does — a frame that dates a family change reads as
+    dating a sensor change, and the next reader spends a thread on the difference.
 - **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
   one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
   a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
