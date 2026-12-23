@@ -2532,3 +2532,214 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       person holding the question had no reason to look — myloop's threads in its own overlay, the switcher
       cohort's provenance inside the cohort, and this. **The common shape is not that nobody wrote it down;
       it is that writing it down beside the code that handles it feels like documenting it.**
+    - **ANSWERED BY THE THREE-COUNT SCAN, and it was neither cause: 152 of the 888 donor ids return ZERO
+      `cbg` rows ever** — not zero in the window, zero in the extract (`diagnose_silence.py`, one block,
+      2026-12-23). **Rows exist but the narrow expression reads none of them: 0 donors. Narrow reads some
+      but none in-window while the canonical does: 0 donors.** The remaining 6 of the original 158 have rows
+      only *outside* the queried window, which the filter excluded correctly, so 152 + 6 reconciles the
+      count exactly and none of it is a format effect.
+      **The pre-registered prediction is falsified in the direction that kills the hypothesis**: the format
+      account predicted recovery of the 17 Omnipod donors, and all 17 have no rows at all (plus 2 Medtronic
+      and 29 twiist). **So the fix was worth making and was not the explanation** — which is why the
+      three-count design mattered, because a canonical re-run would have recovered nobody and that reads as
+      "the fix did not work" exactly as easily as "the fix was irrelevant".
+    - **The format defect's true size, worst case rather than average, because the two disagree by three
+      orders of magnitude.** Across the 736 donors that resolve, the canonical expression recovers **40,929
+      in-window rows of 47,930,668 — 0.085%** — and it touches **only 4 of 736 donors**. But the worst of
+      those four gains **+16,144 rows, 26.2% of its own in-window data**. **A cohort aggregate of 0.085% and
+      a per-donor worst case of 26% are both true and only the second decides whether a consumer is
+      affected** — the same shape as [[lesson 75]]'s centred median over a distribution half of whose
+      members are a quarter out. So the `screen.csv` re-run moves no cohort statistic and does materially
+      move one donor's record.
+    - **And the real finding sits somewhere neither of us had looked: a third of the donors in our alias
+      maps cannot be re-queried at all.** 146 of the 152 come from the oldest maps (`p` 51, `g` 42, `t` 32,
+      `d` 12, `h` 9) against 11 from the newer cohorts. **This is not established as a defect** — a donor
+      withdrawing from the donation programme is a correct reason for their rows to leave the extract, and
+      if that is what this is, the finding is about **what our local exports still hold** rather than about
+      a broken query. Raised rather than diagnosed, because the two readings have opposite consequences and
+      only one of them is technical.
+
+79. **A dependency that arrives through a function's DEFAULT is invisible to a search for the file's
+    readers, and the default here was documented as the wrong value** (2026-12-23, with the lead, out of
+    lesson 78's re-run question). The eligibility gate's columns live in `screen.csv`. Asking who reads
+    that file finds the handful of scripts that open it. **Asking who calls `style.cohort()` without an
+    argument finds 50 call sites** — plus two passing `'modelling'` explicitly, against three that opt out
+    (`claims.py`'s `all`/`core`/`targeted`) — because `cohort(stratum="modelling")` filters on `eligible`
+    and raises if the column is absent. **Every bare `S.cohort()` has a screen-gated donor list whatever
+    the view is about**, and none of those 50 appears in a search for readers of the file.
+    - **Enumerate by AST, not by grep.** A grep for `cohort(` cannot tell a bare call from one passing a
+      stratum, so it reports the union and the lead's own pass found about twenty. Parsing each file and
+      reading the first positional argument — or the `stratum=` keyword, or its absence — partitions them,
+      and the partition is the whole point: the bare calls are the dependency and the explicit ones are not.
+    - **Ten of the 50 are under `dist_views/ice/`**, including `isf_yardstick.py` and `isf_estimate.py`,
+      whose `isf_estimate.csv` feeds another role's body templates ([[lesson 54]]). So a second role's
+      inputs sit behind my gate, reached through the default rather than through any filename — which is
+      why the lead's first attempt to route it by grepping for `screen.csv` matched `ice_raw.py` on a
+      substring (`ice/raw_screen.csv`, which that script *writes*) and found none of the real ten.
+      **A near-identical filename in the same tree is a grep's failure mode, and the ten it missed were
+      never going to be found that way.**
+    - **`style.py` said the default was `core`**, in the comment that exists to explain which stratum a
+      figure draws, three lines from a signature reading `stratum: str = "modelling"`. Corrected. **A
+      comment asserting a default, inside the function whose default is the question, is the stale
+      enabling clause of [[lesson 33]] in source rather than in a lessons file** — and the same property
+      makes it dangerous: nobody re-derives a documented default before relying on it.
+
+    **And the gate cannot move under lesson 78's fix, which answers the re-run question structurally
+    rather than statistically.** The gate is `(wear >= 0.7) & (loop_frac >= 0.5) & tdd.between(5, 250)`.
+    - The canonical expression **only adds rows** — it recovers rows the narrow one read as NULL and
+      removes none. `wear`'s denominator is a constant slot count and `loop_frac`'s is a constant day
+      count, so **both can only rise, and can therefore only ADD a donor to the cohort, never remove one.**
+    - `tdd` is the one two-sided gate, so crossing 250 is the only mechanism that could remove anybody.
+      **The maximum TDD among the 164 eligible donors is 160.8** — 36% below the ceiling, against a largest
+      observed row gain anywhere of 26.2%. **Zero eligible donors are within reach of it.**
+    - So the 164 stay 164 or grow. What could grow it: 4 ineligible donors sit at `wear` in [0.55, 0.70)
+      and 7 at `loop_frac` in [0.40, 0.50).
+    - **The limit is mine to name: the scan counted `type='cbg'` only.** `wear` comes from that stream and
+      is therefore measured — of the four donors the fix moves, only `h22` is in the cohort at all, and it
+      is already eligible. But `loop_frac` comes from `dosingDecision` and `tdd` from `bolus`+`basal`, and
+      **those row types were not counted**, so the one-sided direction is proven for all three while the
+      magnitude is measured for one. The cheap close is the same three counts on those types.
+
+80. **An absent measurement filled with zero becomes a real count, then a cell, then a weight — and the
+    four instances offered as proof of it were caused by something else** (2026-12-23, with the lead and
+    ice, out of lesson 78's re-run question). Two defects, both real, both mine, and they were being
+    attributed to each other.
+    - **The absence is manufactured a step upstream of where it was placed.** `screen_cohort.py` left-joins
+      one query per Tidepool type onto the CGM query and then fills `n_manual`, `n_auto`, `n_carb`,
+      `u_bolus`, `u_basal`, `loop_days` and `n_sessions` with 0. **A per-type left join gives an absent
+      stream the same NULL a genuinely-zero count gets**, so the fill destroys the difference *before*
+      `build.py` ever joins the column — fixing the consumer would not have fixed it. Named instance: `p10`
+      records **0.0 user boluses per day beside 306 carb entries and 1,409 U of basal**, with `pump` and
+      `sensor` both absent. A person entering 306 carb entries boluses.
+    - **But the four donors offered as its signature are all `eligible = False`, and `targets()` filters
+      `c[c.eligible]`** — so not one of them contributes to any target share. The chain *absent → cell →
+      target share → every donor's weight* is a real mechanism whose every cited instance stops at step 3.
+      Measured directly: among the 164 eligible donors, `n_manual`, `u_bolus` and `loop_days` are zero for
+      **0, 0 and 0** of them. **The absent-as-zero defect currently reaches no eligible donor at all.**
+    - **Three of the four are not absent-as-zero in the first place — ~~they are a denominator mismatch~~
+      WITHDRAWN in the bullet below: both screens divide by a FIXED window and neither divides by
+      days-with-data. The disagreement is TEMPORAL. The original, wrong, reading follows so the
+      correction can be read against it:**
+      which is [[AGENTS.md]] rule 1 wearing a cell label. `user_boluses_per_day = n_manual / DAYS` divides
+      by the **fixed window**, while the bed divides by the donor's **own days with data**: `p08` is 328
+      boluses, published 328/90 = 3.64 against the bed's 9.88 ≈ 328/34; `g07` 358/90 = 3.98 against 6.03 ≈
+      358/55. Both numbers are right and they count different clocks. **Neither definition is wrong** —
+      per-calendar-day is defensible — so the cell-agreement instrument is comparing two quantities as
+      though they were one, and its disagreement rate is partly definitional by construction. It also
+      explains the settings column's all-adjacent, one-directional disagreements without a window-length
+      story: `settings_sessions_per_30d` carries the same fixed denominator.
+    - **And unlike the first defect, this one does reach the eligible donors, with a magnitude.** The gate
+      forces `loop_frac >= 0.5`, so the per-dosing-day ratio is median 1.000, p90 1.275, **max 1.915** —
+      bounded, and enough to cross a cell edge: **8 of 164 eligible donors change engagement cell** (4.9%),
+      moving the shares `<3` 57→53 and `>6` 38→41. So a magnitude was available for the axis that moves,
+      where none was available for the axis that was diagnosed.
+    - **Repairs, and one of them nearly cost 45 donors.** `screen_cohort.py` now records a `missing` column
+      naming the streams that returned nothing, and `build.py` separates `screened` ("the screen returned a
+      row") from `eligible` ("it returned a row and the row passed"), which `fillna(False)` had collapsed
+      into one state. My first version made the gate require `missing` to be **empty outright** — which
+      would have disqualified the **45 eligible donors with no `pumpSettings` rows and 5 with no `food`
+      rows**, every one of them a genuine zero, since not editing your settings is a real behaviour and not
+      a missing measurement. **The gate requirement has to be scoped to the streams the gate reads**
+      (`bolus`, `basal`, `dosingDecision`), and the general form is: *an absence flag disqualifies only the
+      quantities computed from the absent stream.* Caught by measuring the flag's reach before trusting it,
+      which is the same move as [[lesson 74]]'s known positive.
+    - **The absence detector indexes `parts[]` by position, which is [[lesson 60]]'s ordinal-as-key inside
+      the fix for an absence bug**: inserting a query silently relabels every stream after it, and every
+      count still reconciles. Guarded with a `PART_TYPES` tuple asserted against `len(parts)`, made to fail
+      on purpose once, and the two queries that share the `pumpSettings` label union rather than overwrite.
+    - **WITHDRAWN AND REPLACED, same day, by the lead's re-derivation: the mechanism is TEMPORAL, not
+      definitional, and my own evidence for it was a near-fit I read as a fit.** Both screens divide by a
+      **fixed** window and **neither** divides by the donor's own days with data — `screen_local.py:41`
+      is `W0, W1 = 2026-06-01 .. 2026-10-07`, `DAYS = 128`, `count / DAYS`; `screen_cohort.py:53` is
+      `2026-04-02 .. 2026-07-01`, `DAYS = 90`, `n_manual / DAYS`. **The two windows overlap by 30 days**,
+      so the instrument compares a donor's April–June rate against their June–October rate. `p08` is 328
+      boluses in the first and ~1,264 in the second: a behaviour or coverage change across four months.
+      **This is worse for the agreement metric than my version was** — a definitional gap is a constant you
+      can divide out and a four-month gap is not.
+      - **How I got it wrong is the reusable part: my `÷ loop_days` column matched two of three donors
+        (9.65 against 9.88, 6.51 against 6.03) and missed the third by 24% (5.78 against 7.61), and I
+        published the table calling it the mechanism.** Two coincidental near-fits and one plain miss, read
+        as a fit because the first two rows agreed. **A mechanism that reproduces some of its instances is
+        not partially right; the rows it misses are the result.** [[AGENTS.md]] rule 8 — report the worst
+        case — applies to how well an explanation fits as much as to a metric.
+      - **What survives, correctly labelled, is the coverage artifact, and it is exactly what my point 4
+        measured.** `n_manual / FIXED_DAYS` makes the rate **a function of coverage**: a donor with data on
+        half the window has their bolus rate halved. My `ratio` was `90 / loop_days`, which **is**
+        `1 / loop_frac` identically — so its maximum of **1.915** is the worst eligible donor's coverage
+        reciprocal and never was a clock conversion. The magnitude stands: **8 of 164 eligible donors cross
+        a cell edge, shares `<3` 57→53 and `>6` 38→41.** It also explains the settings column's
+        all-adjacent one-directional disagreements, since `settings_sessions_per_30d` carries the same
+        fixed denominator and the same understatement pushes donors toward `none`.
+      - **And the window alignment the lead asked for is not free, which is the one thing their note does
+        not price.** The windows overlap by **30 days**, and [[lesson 75]]'s reliability curve puts a
+        13-day block at 0.776 and a 26-day block at 0.852 for `bg_cv` — so restricting both screens to
+        their overlap buys comparability with a window too short to carry a stable engagement rate.
+        Recomputing one screen over the other's window is the sound move and it costs a warehouse scan.
+      - **The right denominator is not a matter of taste and neither of us should pick it**: the cells are
+        weighted to an external reference's `<4` / `≥4` split, so the denominator has to be whatever that
+        reference counts, or the weights map our people onto a population counting something else. Being
+        established from the paper rather than assumed.
+
+81. **The consent check's own control failed, and two findings survive it anyway — one of which is that
+    withdrawal does not look like this** (2026-12-23, authorized by Pete through the lead after
+    [[lesson 78]] left 152 donor ids returning nothing; `consent_check.py`, `prod.default.consent_records`
+    only, no identity column selected, aliases in the output).
+    - **The control fails outright: of the 736 donors that DO resolve in `device_data`, only 320 — 43.5% —
+      have a consent row at all.** `consent_records` is not a registry of the donation programme, so
+      **absence from it cannot by itself mean withdrawal**, because absence is the majority state among
+      known-active donors. That was pre-registered as the failure condition and it fired, which is the
+      only reason the 0-of-152 below is not being read as proof.
+    - **Finding that survives it, because it compares like with like.** Vintage was the obvious confound —
+      146 of the 152 come from the oldest alias maps — so the matched control is old-map donors that
+      *resolve*: **22 of 73, 30.1%.** The silent 152 are at **0.0%**, where 30.1% predicts about 46.
+      P(0 of 152 at p = 0.301) = **2.1e-24**. **So the silence is categorical in two tables at once, and
+      map vintage does not explain it** — which the unmatched comparison could not have shown.
+    - **And the decisive datum, which is about what the warehouse DOES with a withdrawal.** `status` takes
+      two values across our donors: `active` 319 and **`revoked` 2**. Both revoked donors — `i159` and
+      `tw053` — **still carry their consent row AND 109,044 and 114,958 `device_data` rows.** So a
+      revocation is recorded as a status with the clinical data left in place. **The 152's signature,
+      zero rows in both tables, is not what a withdrawal looks like here.**
+    - **But that excludes less than it appears to, and the gap is the whole point for anyone deciding what
+      to do next.** It rules out *withdrawal that leaves a revocation record*. It does **not** rule out
+      *withdrawal executed as full erasure*, which would remove the consent row too and is therefore
+      indistinguishable from an id rotation on this evidence. **The most benign reading (the ids are no
+      longer the keys) and the most serious one (the records were erased on request) produce the identical
+      signature**, and this query cannot separate them. Separating them needs Tidepool, not a query.
+    - **Nothing was done to the local exports and nothing should be on the strength of this.** The
+      instruction that the check settles how to find out and settles nothing about what follows is the
+      right shape, and it matters most precisely in the branch where the serious reading is true.
+
+82. **A borrowed threshold is not a borrowed criterion — and my own delta for the repair borrowed a third
+    denominator that is neither of the paper's** (2026-12-23, the clause is project's, in
+    `verification.md` at `236c377e`; this entry is what it cost me). Forlenza 2024's two inclusion gates
+    are counted in **days with any sensor reading**, with **no window term at all** — `n_cgm_days >= 90`
+    and `(days with >= 220 readings) / n_cgm_days >= 0.75` — and every per-user quantity is computed
+    "across the entire duration of use", a per-person span whose median is ~3x the 90-day floor. Ours
+    gated on `wear >= 0.7` of five-minute **slots** and divided `days_220` by a **fixed** window, so both
+    the quantity and its denominator differ from the rule whose threshold they quote.
+    - **My extension of the clause, which reaches further than gates: a published limit gets acted on more
+      readily than a published capability**, because nobody re-derives an impossibility ([[lesson 32]]).
+      A borrowed threshold is the same object — it arrives looking settled, and the denominator is the part
+      nobody asks for.
+    - **And then the instance in my own hand, which is the reason this is an entry and not a citation.**
+      [[lesson 80]]'s surviving magnitude — 8 of 164 eligible donors crossing an engagement-cell edge —
+      was computed with `n_manual / loop_days`, where `loop_days` is **days with a `dosingDecision`**.
+      Forlenza's candidates are days-of-use or days-with-CGM, and **`loop_days` is neither.** `screen.csv`
+      carries no days-with-any-reading column at all, so the correct quantity is **not computable from the
+      published table** and the recompute needs a new `cgm_days` column.
+    - **Bracketed instead of guessed.** A calendar day holds at most 288 five-minute slots, so
+      `cgm_days >= slots/288`, which brackets the correction: **the smallest admissible `cgm_days` gives
+      13 cell moves and the largest gives 0.** So the true delta under Forlenza's denominator lies in
+      **[0, 13]**, and **my 8 is not a bound on it** — it is a third definition sitting inside the bracket.
+      The median ratio also differs in kind: **1.034 under the `cgm_days` bound against exactly 1.000
+      under `loop_days`**, so most donors take a small correction where mine said almost none did.
+    - **I wrote "so my 8 is an UPPER bound and the true figure is smaller" into the script's own closing
+      print, before the numbers existed, and the numbers contradicted it** — 13 against 8. That is
+      [[AGENTS.md]] rule 4 exactly ("print the signed statistic, never a conclusion written before the
+      number existed"), committed inside a print statement in a script written to check somebody else's
+      correction, and caught only by reading the output I had just generated. **A conclusion hardcoded in
+      a script's output looks like a result**, which is worse than the same sentence in prose: it is
+      printed beside real numbers, in the same block, by the same code.
+    - **Consequence for the consumer: the 8 must not be applied as the delta.** It was sent to another
+      role to be applied and reported, which is the [[lesson 44]] relay shape — a number that travels with
+      its magnitude and not its construction. Supplying the bracket and the missing column is the repair.

@@ -3868,7 +3868,16 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
     17–18 g. On field CGM (bolused) the correlation is 0.06–0.08.
 
   Neither clock time nor the early rise carries the size, so an automatic size is not a candidate. The own-grams gain needs
-  the person's input: an S/M/L choice (C54c) is the next arm, and it waits on Pete.
+  the person's input.
+  - **three buttons from the person's own meals** (`diag/size_by_sml.py`, 2026-12-23; 977 donors, 88,483 logged meals):
+    S / M / L = the medians of the lower, middle and upper third of the 28 days before the start (19.8 / 35.4 / 54.6 g on
+    average). Nearest button pressed: **5.8 g**, meals oversized by more than half 3 % against 22 %; a neighboring button
+    pressed a quarter of the time: 8.1 g; half the time: 10.4 g. Control: three identical buttons at the median give
+    14.5 g, the one-typical-size row above.
+
+  Whether 5.8 g of size error keeps the own-grams gain is a replay question (C54c). **Not registered and not run: the
+  decision to run it is asked of Pete on its own board card (2026-12-23); until answered, C54c is parked for that reason
+  and no other.**
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
