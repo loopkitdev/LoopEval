@@ -80,6 +80,45 @@ role proposes the change; the owner makes it, or Pete assigns it. Removing is a 
     adapter) is checked for what repeated application does, not only for one static window.
 11. **One copy.** Does the result rest on a private copy of shared code or data (a forked harness, a local σ file, a
     re-typed flag list)? If so, does the copy match the shared one, and could the shared one have been used?
+    **Before pooling two run directories, prove they are two samples and not one sample twice** — by a column
+    neither instrument should have touched, not by the row count. Instance: two `--selftest 3000` directories
+    differing only in a flag agree on `pre_dev` row for row, which two independent draws of 3,000 days from
+    25,826 cannot; pooled, they reported 6,000 rows for a sample of 3,000 and averaged two instruments over
+    one sample (review's own error, 2026-12-18). Two runs differing only in a flag write output identical in
+    every column except the one being measured, so the artifacts cannot disclose the difference themselves.
+12. **Two intervals are not a test of their difference.** Any sentence quoting two arms' intervals and
+    concluding something about the gap between them is unsupported until the arms are refit inside one
+    resample with the difference taken per replicate, which cancels the variance they share. Search for
+    the shape, not the word: of six instances found in two documents on 2026-12-18, one said
+    "indistinguishable" and five did not. Where the arms score a shared event set, pair on it and name its
+    size **and its population** — a pair restricted to the events both scored can be a different population
+    from the one either marginal row describes. Where they score no shared set, the pair cannot be ordered;
+    the marginals are not a fallback. And a contrast reporting no difference needs a detection check, the
+    way one reporting a zero needs a positive control: inject a known offset and report the smallest one
+    the pair recovers, because an event count cannot tell "not separated" from "could not have been".
+    Apply AGENTS rule 12 to the detection check itself, which is where its variants come from:
+    **inject, never scale** (scaling the difference shrinks the spread proportionally and cannot fail);
+    **never inject into a pair that already separates** (24 of 28 such pairs returned the grid's
+    smallest step); **subtract the observed difference first, because a tied pair is not a null**; and
+    **state the grid**, since a floor at the smallest grid value is indistinguishable from no
+    measurement, and a grid with no step between 0.5 and 0.7 reports a true 0.6 as 0.7. The uncentred
+    bias is **not one-directional and must never be stated as such** — of 8 tied pairs it understated 2
+    and overstated 4 — because a reader told it runs one way treats an uncentred floor as conservative
+    and quotes it. The interval and the floor are two instruments: the interval says whether *this*
+    difference is distinguishable, the floor says how large one *would have had to be* to show up had
+    there been none.
+13. **A resolution floor belongs to a pair, not to a table — so write the pair's name in the same
+    sentence as the figure**, leaving no grammatical place to put a number without the pair it came
+    from. Floors do not transfer between pairs or between columns: on one table the four tied pairs ran
+    0.08–0.15 where the other column's ran 0.2–0.7, and a single pair's 0.10 was twice published as the
+    column's (2026-12-18, caught by a third role both times — knowing the rule stopped nobody).
+14. **Two columns of the same table can be different estimands, not one quantity at two precisions.**
+    Where a measure has a raw and a trimmed form, check whether the trimming removes the nuisance term
+    it is said to remove — if the ratio of their spreads is near-constant across every pair, it is a
+    change of units and not the removal of a component. The test that settles it: pair the two columns
+    on the same units and fit their difference. They can order a pair *oppositely* and have that
+    disagreement be itself resolved, in which case an ordering read off one column must not be read back
+    onto the other (instance 2026-12-18: +0.272 [+0.039, +0.504] between columns, with opposite signs).
 
 ## How results are reported
 

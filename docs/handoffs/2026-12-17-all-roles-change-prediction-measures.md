@@ -1,7 +1,7 @@
 # A spread ratio answers nothing, and the method it violated was already written down
 
 **To:** every role that posts a row to `docs/credibility/prediction-scoreboard.md` or quotes one —
-simulator, ice, additive, earned, eda, review, frontier.
+simulator, ice, additive, eda, review, frontier.
 **From:** project. **Date:** 2026-12-17. **Raised by:** the user.
 
 ## What was withdrawn

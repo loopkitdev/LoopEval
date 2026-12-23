@@ -2132,7 +2132,7 @@ extension EvaluationEngine {
         }
         if let lr = lrState, ProcessInfo.processInfo.environment["LOW_RESPONSE_DUMP"] != nil {
             let f = ISO8601DateFormatter()
-            let rows = lr.started.map { "\(f.string(from: $0.t)),\($0.grams)" }.joined(separator: "\n")
+            let rows = lr.started.map { "\(f.string(from: $0.t)),\($0.mgdl)" }.joined(separator: "\n")
             FileHandle.standardError.write("LOW_RESPONSE_STARTS \(lr.started.count)\n\(rows)\nLOW_RESPONSE_END\n".data(using: .utf8)!)
             let g = lr.gated.map { "\(f.string(from: $0.t)),\($0.w)" }.joined(separator: "\n")
             FileHandle.standardError.write("LOW_RESPONSE_GATED \(lr.gated.count)\n\(g)\nLOW_RESPONSE_GATED_END\n".data(using: .utf8)!)
@@ -2145,7 +2145,7 @@ extension EvaluationEngine {
             intervalEnd: interval.end,
             counterfactualDoses: counterfactualDoses,
             bodyISF: counterfactualMode && externalPlant == nil ? bodyISFInfo : nil,
-            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.grams) }
+            bodyTreatments: (lrState?.started ?? []).map { .init(t: $0.t, mgdl: $0.mgdl) }
         )
     }
 

@@ -358,7 +358,7 @@ Sent before it is polished, because it cuts against the result this handoff has 
 
 ## What was asked
 
-earned found that 47 % of a deterministic body's split variance on one person's six-month record is
+A staged-body harness found that 47 % of a deterministic body's split variance on one person's six-month record is
 drift between contiguous halves, so a person's own record is non-stationary over months. The matched
 placebo removes what other people did in the same calendar window; it cannot reach the per-person
 part. project asked for the per-person spread of a no-edit window pair, interleaving alternate days
@@ -377,7 +377,7 @@ span and a monotone drift cancels.
 | contiguous no-edit change | **6.67** | −0.27 | 5.28 | 8.90 | 18.89 |
 | interleaved no-edit change | **4.34** | −0.00 | 3.82 | 6.15 | 13.17 |
 
-**58 % of the contiguous variance is drift** (25.65 of 44.45; drift sd 5.06), close to earned's 47 %
+**58 % of the contiguous variance is drift** (25.65 of 44.45; drift sd 5.06), close to the 47 % found
 on one person with a deterministic body, and the same in both pools (57 % e32, 59 % pilot). The
 per-person *mean* no-edit change is median −0.24 with p10 −2.76 and p90 +1.84.
 

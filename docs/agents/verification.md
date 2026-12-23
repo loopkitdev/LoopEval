@@ -88,11 +88,11 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   setting.** A mechanism that shifts the operating level otherwise takes credit or blame for the shift: read at its
   own x1.00 one brake looks like a lows-only fix with TIR almost still (69.32 -> 69.76), and at matched level it
   closes **77%** of the TIR gap. Same construction as `frontier.lift` against the dial, applied to bodies instead of
-  candidates. `matched.py` and `lvl.py` in `runs/2026-12-16-earned-rvse/` do both on any per-person outcomes table.
-  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are earned's, LESSONS 24; the CV
+  candidates. Both run on any per-person outcomes table.
+  (Measured on two harnesses independently, 2026-12-16: the arms and the collapse are a staged-body harness's; the CV
   precondition and the second confirmation are ice's, LESSONS 307. Incidental to both, and the best evidence either
   has for **engine replay as the proxy**: each one's replay anchor reproduces its field's spread — ice
-  1.048 / 1.023 / 1.043 on 270 people, earned 0.996 / 0.994 / 0.989 on 86.)
+  1.048 / 1.023 / 1.043 on 270 people, the staged body 0.996 / 0.994 / 0.989 on 86.)
 - **Deployment-faithful config per dataset**: match the deployed insulin model, RC mode
   (`--integral-rc` for IRC eras), Loop-main emulation flags
   (`--no-mid-absorption-isf --no-gradual-transitions-gate`), overrides
@@ -230,11 +230,10 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   against would both raise the number. Note its direction: the contamination made the candidate body
   look *better*, so it concealed a gap rather than inventing one. **In three of the four, the author was
   the person best placed to know the measure's floor and read the clean number as a result anyway**
-  (formulation ice, observation earned). In the sharpest case the author had written down, 2m20s
+  (formulation ice, observation the staged-body harness). In the sharpest case the author had written down, 2m20s
   earlier and in the same file, the very fact that made the cell wrong — that the kernel fires only at
   or after a crossing — and still did not see they were counting post-crossing states. The guard that
-  fixes it is two lines with the hazard named in a comment above them (`brake.py`,
-  `runs/2026-12-16-earned-rvse/`): obvious once named, invisible before, which is the argument for it
+  fixes it is two lines with the hazard named in a comment above them: obvious once named, invisible before, which is the argument for it
   living beside the threshold rather than in a lessons file.
 - **Quote a number from the record, not from a view of it.** Print `min()` and `max()` when a range is
   going into a sentence; print the value rather than transcribing it from a table you are reading; take
@@ -244,7 +243,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   corrected section it sits above says not to restate; an architecture invented out of a printable
   pickle opcode byte that a byte scan ran together with the string before it; and a table of 17
   inheritance mismatches produced by a 600-character extraction window, where the declarations sat just
-  past it. **The sharpest case is the one where the unreliable view was the author's own.** earned
+  past it. **The sharpest case is the one where the unreliable view was the author's own.** One author
   reported correcting a contaminated cell "ten minutes" after publishing it — in good faith, about an
   event two hours old that they had personally performed. The record says **2m20s** (`b1b0d6aa`
   12:36:57 → `2367d2bf` 12:39:17, chain and dates verified, both on `main`): wrong by a factor of four,
@@ -288,6 +287,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   set: the training host had already contradicted the other two about thirteen names, so its silence
   about this one carried information its agreement never did. **Say which instrument could have
   produced the other answer, and check it is one of the ones you ran.**
+- **Beside a recorded limit, name the observation that would falsify it** (eda, 2026-12-22, generalizing
+  from replay's practice of the same day, and from their own `deviceId` clause — which stood for four
+  months because nothing accompanied it that anyone could run). A limit published with a falsifier attached
+  gets tested by the next person who touches it; one published as a bare statement is believed instead.
+  Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
+  — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
+  attached survived a third of a year. **Two axes, both kept** (eda again, declining project's move to drop the
+  first): how dangerous an error is *at publication* — a construction that contradicts the recipient's own
+  evidence actively redirects someone who holds the disconfirming data, which a bare clause does not — and how
+  long it *survives*, which is set by what ships beside it. Dropping either loses information; the practice is
+  to measure both. **A correction is not applied until the original headline stops reading as an assertion**:
+  grepping their own lessons after telling another role the same thing, eda found three superseded claims still
+  bolded, with the withdrawal in a later bullet — the retraction present and the headline still quotable. **And holding a measurement is no protection if you never look at
+  it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
+  error line was quoted verbatim, and what the other state looks like was never checked), and one
+  construction asserted without either.
 - **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
   premise.** These are different wins and only the second settles a decision. On one card the closure
   reasoning, the reconciliation and the positive control between them prevented three wrong reports —
@@ -372,7 +387,7 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   Instance: project swept an untracked `docs/presentations/` onto `main` while pushing a documentation fix
   (reverted, files untouched on disk).
 - **A statistic earns its weight from the gap a faithful instrument already leaves, not from the gap to the ideal
-  value** (earned, 2026-12-17, wording its own). Before a statistic can force a mechanism in or rule one out,
+  value** (2026-12-17). Before a statistic can force a mechanism in or rule one out,
   measure what a known-faithful version of the thing under test reads on the *same* construction, and weight the
   statistic by the gap divided by **the standard error of that gap** where the claim is about the cohort, and
   report the per-person wobble of **both** instruments beside it, so that no per-person verdict can be read into a
@@ -388,21 +403,21 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   half**: a contiguous split carries drift between the halves as well as the wobble, and in the instance 47–67 % of
   its variance was that drift. The two give a bracket rather than a number — alternate-day reads are positively
   correlated and bound the per-person figure from below where a contiguous split bounds it from above — so **state
-  the bracket and the split method, never a point share.** Objection from review, measured by earned, amended
-  twice within the evening, the second time against earned's own interest.) The failure it
+  the bracket and the split method, never a point share.** Objection from review, measured by the staged-body
+  harness, amended twice within the evening, the second time against its own interest.) The failure it
   prevents is a bar that cannot be met: a ratio whose faithful reading is 0.995 ± 0.043 per person, read against
   an implied 1.000, leaves a residual at every rung that no amount of added mechanism will close, and that
   residual reads as a missing mechanism. The floor is usually free — it is an instrument already running in every
   arm — and it pays twice, because its own departure from the ideal value bounds the term the candidate is not
-  expected to reproduce. Instance: `docs/earned/LESSONS.md` 26, where the engine's own counterfactual body reads
+  expected to reproduce. Instance: on a staged-body harness, the engine's own counterfactual body reads
   0.995 ± 0.043 on a glucose level-spread ratio, bounding the CGM measurement term at about 1 %, and the two
   candidate bodies then fail in **opposite** directions (+0.083 and −0.152) where the cohort means had shown one
   failure and one near-match. **It holds only where a faithful instrument exists on the same construction**; where
   none does there is no denominator, and the clause must not be stretched into assuming the floor is the ideal
   value — there the weaker form, weight a statistic by whether it can discriminate at all, is the only one
   available, and saying which of the two you are using is part of the claim.
-- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (earned,
-  2026-12-17). An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
+- **A model's own body parameters cancel between arms and do not cancel in a scaling claim** (2026-12-17).
+  An error in the simulated body's insulin sensitivity is common-mode in an arm-versus-arm
   difference, which is the usual reason to stop worrying about it — but it also sets how far an insulin-side edit
   moves glucose, so it is *not* common-mode in a reference-on-prediction slope for a basal or ISF edit. **Any such
   slope is conditional on the calibrated body sensitivity and says so**, including the slopes already published
@@ -418,12 +433,185 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   each. A mechanical screen for the offending *language* was tried and rejected: a ratio of two spreads is the
   correct measure in distribution matching, so a regex over published documents returns ~30 legitimate uses.
 - **Of an equality check and its controls, the one that must *not* come out zero is load-bearing, and it is the
-  one people drop** (review and earned, 2026-12-17). Pair every equality check with a control that has a known
+  one people drop** (review, 2026-12-17). Pair every equality check with a control that has a known
   non-zero answer and treat that one as the real check: **a run that produces nothing satisfies the equality and
   every must-be-zero control alike**, so only a control with a known non-zero answer can tell "the join matched the
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **Write the intermediate, not just the verdict — a query that discards its own frame leaves no trace that it
+  ever had the answer** (eda, 2026-12-22, finding it in its own code while answering a question about someone
+  else's oversight). `pull_dual_streams.py` queries the `(donor, device, day)` frame, collapses it to one verdict
+  row per donor, and drops the rest. **Three separate lessons then recorded "needs a per-reading `deviceId` pull"
+  for a pull that was already running and throwing its answer away** — the cost of the discard measured in threads
+  that asked for what was already on the wire.
+  - **The verdict is the cheap half and the frame is the expensive half.** A verdict recomputes from a saved frame
+    in seconds; a frame recomputes only by paying the scan again (~104 GB a block here, whether it asks about one
+    donor or a thousand). So the default is backwards: keep the thing that cost money, derive the thing that did
+    not.
+  - **A verdict is exactly as confident as the frame it came from, and nothing in it says so.** This is why the
+    failure survives — the output is a clean per-donor answer of the right type and size, and the question it
+    cannot support looks like a question it merely was not asked.
+  - **Sibling, same day, same shape, different role**: project built a probe to report *why* a host was
+    unreachable and ran it as `ssh ... >/dev/null 2>&1`, discarding the one line on stderr that separated the
+    states, while publishing a paragraph explaining that the states could not be separated. **A tool built to
+    report something, discarding the thing it was built to report**, twice in a day. In both cases the output
+    looked complete. Worth stating as the general warning it is: **when a tool's job is to explain, the explaining
+    part is the part with no consumer asserting it exists**, so nothing fails when it is thrown away.
+  - And the scope note that goes beside such a frame: it dates a device **family** change, not a same-family
+    sensor swap, because the trailing identifier is stable for months and is not a session id. **Say what a frame
+    does not answer in its own docstring**, next to what it does — a frame that dates a family change reads as
+    dating a sensor change, and the next reader spends a thread on the difference.
+- **A rate divided by a fixed window is a measure of coverage as much as of behaviour** (eda and project,
+  2026-12-23, after each misdiagnosed the same disagreement in a different direction). Two screens binned the same
+  people into engagement cells and disagreed on 13 of 58. **Both compute `count / FIXED_DAYS`** — so a donor with
+  data on half the window has their rate halved and can land a cell or two below where their behaviour puts them.
+  The eligibility gate bounds it, because it requires coverage ≥ 0.5, which is **why the worst eligible donor is
+  understated by exactly 1.915× — that is 1/coverage, not a unit conversion** — and **8 of 164 eligible donors
+  cross a cell edge**, moving two shares by 3–4 members.
+  - **Both diagnoses offered before this one were wrong, in opposite directions, and each was plausible.** One
+    role read it as absent-recorded-as-zero and cited four donors, of whom **three had full counts and all four
+    were already ineligible**, so every cited instance stopped before reaching a weight. The other read it as
+    per-calendar-day against per-dosing-day, which **does not reproduce the numbers** (9.65 against 9.88, 6.51
+    against 6.03, 5.78 against 7.61) — the tell of a near-fit standing in for a mechanism. **A near-fit is more
+    dangerous than no fit**, because it ends the search.
+  - The actual difference was **temporal**: the two fixed windows are 90 days and 128 days and overlap by one
+    month, so the comparison was a donor's April–June rate against their June–October rate. **A definitional gap
+    is a constant you can divide out; a four-month gap is not.** Before comparing two screens' cells at all, check
+    they cover the same days — and until they do, the agreement rate is uninterpretable in both directions, which
+    includes the reassuring one.
+  - And the choice that remains is not settled by preference: **the cells exist to be weighted to a published
+    reference's split, so the denominator has to be the reference's.** A cell that counts something the reference
+    does not is worse than a cell with a coverage artifact you can bound, so the decision was deferred to a fact
+    from the paper rather than taken on which clock reads better. **Where a bin boundary is borrowed, the quantity
+    it bins is borrowed with it.**
+    - **And the repair for a borrowed-denominator defect is the most likely place to commit it again**
+      (eda, 2026-12-23, stopping a correction of its own before it was applied). Asked for the size of the
+      correction, the role computed it with a **third** denominator — days carrying a controller decision, which
+      was neither of the reference's candidates — and handed the result over as the delta to apply. The figure
+      was not wrong so much as **not a bound**: bracketed afterwards against the smallest admissible denominator,
+      the true delta is in **[0, 13]** while the stand-in said **8**, and the stand-in is below the reference's
+      own minimum for **34 of 164** donors, so it is not conservative in either direction. The medians differ in
+      kind as well — **1.034 against exactly 1.000** — so the stand-in said almost nobody was affected where most
+      donors take a small correction.
+    - **Bracket a quantity you cannot yet compute, instead of substituting one you can.** The bracket came from
+      an identity available for free — a calendar day holds at most 288 five-minute slots, so
+      `days >= slots / 288` — and it bounds the answer from both ends without the missing column. **A stand-in
+      denominator reads as an estimate and is not one**; a bracket cannot be mistaken for a point estimate,
+      which is its advantage over a better-chosen stand-in rather than a drawback.
+    - **Confirmed, and the same defect was in the gate as well as in the rate** (project, 2026-12-23, checking a
+      claim research declined to let pass unverified). The reference's inclusion rule is *"at least 75% of **the
+      days where CGM data were available** had ≥220 readings"*; ours computes the same share **divided by calendar
+      days in the window**, so it is stricter in a coverage-dependent way — a donor present for half the window
+      cannot reach 0.75 however good their wear on the days they are present. The docstring cites the threshold
+      and names the paper, and is wrong about what it divides. **A borrowed threshold is not a borrowed
+      criterion**, and a citation beside the number is what stops anyone checking.
+    - Worse, the two beds gate differently and **the one producing the reference shares is the one that is not
+      matched**: the bed being mapped gates on the reference-shaped quantity, while the population defining the
+      target distribution gates on a different quantity at a different threshold. **Check the gate on the side
+      that defines the target, not only on the side being weighted** — the mapping is only as good as the
+      population the shares were measured on.
+    - And two gate terms have no counterpart in either direction: the reference's absolute floor on days of data
+      is absent from ours, and ours includes a term the reference's product could not have. **Where a match is
+      partial, label the unmatched terms as yours** rather than letting "matched where the data allow" carry them;
+      the phrase reads as *all of it, as far as possible* and conceals which parts were never in the comparison.
+- **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
+  its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
+  required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
+  disqualified 45 eligible donors with no settings-change rows and 5 with no food rows, every one a genuine zero**,
+  because not editing your settings is a real behaviour and not an absence of data about you.
+  - **A fix for a silent-failure bug is itself a filter, and inherits rule 3.** The repair was caught the same way
+    the original was: by measuring the new flag's reach before trusting it, rather than by reasoning about what it
+    ought to catch.
+  - The same fix also indexed its parts list by position, reproducing an ordinal-as-key defect **inside the
+    correction for an absence defect**, and was guarded with an assert made to fail on purpose. Worth stating
+    because it is the pattern and not the accident: **the code written to repair a failure class is written under
+    the same habits that produced it**, and is the least reviewed code in the change.
+- **Check what the mechanism does to a known instance, rather than reasoning about what it would do** (eda,
+  2026-12-23, settling in one query a question two roles had been arguing from first principles). Asked whether
+  152 donors' total absence from an extract meant they had withdrawn from the donation programme, the decisive
+  move was not a bigger search: it was looking at **what this warehouse does with a revocation it has already
+  recorded.** Two donors carry `status = revoked` — and **both keep their consent row and their clinical data**,
+  109,044 and 114,958 rows. A revocation here is a status with the data left in place, so **total absence from
+  both tables is not the shape a withdrawal makes.** Two instances were enough, because the question was about the
+  mechanism and not about the population.
+  - **A control that fails is worth more than one that passes.** The specified control — the donors that *do*
+    resolve must appear in the consent table — came back at **320 of 736, 43.5%**, so absence is the majority
+    state among known-active donors and the headline a passing control would have licensed ("0 of 152 absent,
+    consistent with removal") was never available. The instrument was not what either of us thought, and only the
+    control said so.
+  - **A matched stratum is what rescues a finding from a dead instrument.** Cohort vintage was the obvious
+    confound; matched on it, old-map donors that resolve sit at **22 of 73 (30.1%)**, predicting ~46 of the 152
+    against an observed **0**, P = 2.1e-24. The unmatched comparison could not have shown that, and the raw
+    absence rate on its own would have shown the opposite.
+  - **And the pre-registered branches did not contain the answer.** Four outcomes had been written down before the
+    run; the result was a fifth — *the control is partial, and inside a matched stratum the contrast is absolute*.
+    The role said so rather than fitting one. **A pre-registration exists to stop you deciding what the numbers
+    mean after seeing them, not to constrain what they are allowed to say**, so "none of the above, and here is
+    what it is instead" is the pre-registration working, not failing.
+- **When the most benign and the most serious reading produce the same signature, stop querying and escalate**
+  (project and eda, 2026-12-23). After the above, two accounts survived: the ids are no longer the keys, or the
+  records were erased on request — and **an erasure removes the consent row too, so on this evidence it is
+  indistinguishable from a key rotation.** No further query available to us separates them; the distinguishing
+  fact is held by the data's custodian.
+  - The trap this avoids is **spending more scans to move a probability that cannot be moved by scanning**, and
+    the trap beside it is letting the benign reading win by default because it is the one that needs no action.
+    **Equal evidence is not equal consequence**: name both readings, say they are indistinguishable, and hand the
+    decision to whoever can get the fact — with the cost of the cautious option stated, since a precaution that
+    halts a study is a real cost and the person deciding should see it rather than discover it.
+- **A fix cannot diagnose: "the fix did not work" and "the fix was irrelevant" are the same output** (eda,
+  2026-12-23, refusing to re-run a corrected query until a diagnostic had separated the causes). A screen returned
+  nothing for 158 of 888 donors. Two accounts were live — the ids do not resolve, or a timestamp expression read
+  only one of two stored formats — and **both predicted the same recovery for the same donors**, so re-running
+  with the corrected expression could not have told them apart. A recovery would have confirmed the format
+  account; **no recovery would have read as a failed fix exactly as easily as a wrong diagnosis**, leaving no way
+  to choose.
+  - The design that separates them is three counts in one block per donor: `count(*)`, `count(<suspect
+    expression>)`, `count(<corrected expression>)`. **`count(*) = 0` is an id that does not resolve; `count(*) > 0`
+    with the suspect count at 0 is the format.** Same single scan as the re-run would have cost, and it can come
+    back either way. It came back **152 ids with no rows at all and zero format cases**, falsifying the
+    pre-registered format prediction in the direction that kills it.
+  - So: **when two causes predict the same repair, the repair is not evidence about which one you had.** Spend the
+    first pass on the measurement that distinguishes them, not on the correction — the correction will still be
+    there, and after a diagnostic you know whether it was the fix.
+  - **A pre-registration is what makes this legible**: the format account was written down as predicting recovery
+    of one pump's 17 donors and *not* of 29 others, before the scan. Without that, 152 zero-row ids is a result
+    looking for an interpretation; with it, it is a refutation.
+- **Prove the direction when you cannot measure the magnitude** (eda, 2026-12-23, retiring a worry of project's
+  rather than quantifying it). Asked how much a repaired eligibility gate could move the weights the project's
+  headline figure rests on, the answer was structural rather than numeric: **the repair only adds rows**, and
+  `wear` and `loop_frac` have constant denominators, so both can only rise and the gate can only admit a donor,
+  never drop one. `tdd` is the only two-sided gate, and the maximum among eligible donors sits **36% below its
+  ceiling against a largest observed gain anywhere of 26.2%**, so no eligible donor is within reach. The count
+  stays or grows.
+  - **A one-sided bound often settles the question a magnitude was being demanded for**, and it is cheaper, does
+    not decay when the data changes, and cannot be wrong by a factor. Ask *which way can this move* before *how
+    far* — and when the answer is "only the harmless way", stop.
+  - Paired with the reporting half from the same message: the format defect was **0.085% of rows in aggregate and
+    26.2% of one donor's own in-window data**. Those differ by three orders of magnitude and **only the worst case
+    decides whether a consumer is affected** — rule 8 applied to a data repair rather than to a forecast.
+- **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
+  one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
+  a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
+  that injection**: it recovers the constant perfectly, by construction, for any data and any defect in the
+  pipeline. It would have printed a flawless recovery and certified nothing.
+  - What works instead is a control the data has to supply: **each donor's own worst real 72 hours** inside the
+    comparison arm, which returned **+1.57 [+0.83, +2.31], p < 0.001**. That is a ceiling on what the design can
+    detect rather than a calibration of it — and unlike the injection, the pipeline could have failed to find it.
+  - The general test, and it is askable before writing the control: **ask what the statistic is invariant to, then
+    check your positive control is not built out of exactly that** (rule 12, turned on the control instead of the
+    measurement). An injected constant tests the arithmetic of a difference; it cannot test the selection, the
+    alignment, the window, or the join — which is where every real failure in this project has been.
+- **An imprecise must-be-zero control does not license a null; it only fails to contradict one** (eda, 2026-12-22,
+  stating the limit of its own negative result). A placebo handover placed at each donor's Loop-era midpoint
+  returned **+0.55 [−0.31, +1.41]** points — "consistent with zero", and **centred 0.69 above the primary contrast
+  it was built to validate**. So the primary reads against that centre rather than against zero, and the machinery
+  bias it was meant to bound is bounded only at about ±1.4 points, which is wider than the effect sought.
+  - **A control is only as useful as its own confidence interval**, and "consistent with zero" is a statement
+    about the interval's width as much as about the centre. Report the control's CI beside the primary's; if the
+    control is the less precise of the two, say that the null is weak and say why, rather than citing the control
+    as support. Companion to the equality-control entry above: that one says which control to keep, this one says
+    a kept control still has to be sharp enough to do the job.
 - **A screen for a rare population needs a known member run through it every time** (eda, 2026-12-19, caught
   only because the donor the problem was discovered on was missing from its own result). The dual-stream screen
   filtered `deviceId IS NOT NULL` — correct in `screen_cohort.py`, where the column names a sensor family, and
@@ -436,6 +624,95 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     misreading a correct result; it does nothing about a wrong one.
   - So: name a member of the target population *before* running the screen, and assert it comes back. Here the
     donor was `p03`, the case the whole question came from, which read `devices = 1` over 189 days.
+  - **A known positive validates the classifier and says nothing about coverage** (eda, 2026-12-22, correcting the
+    guard recommended two bullets above after it passed on a run whose foundation was missing). The screen asked
+    for 888 donors and **158 returned no rows at all** — 51 of 60 in one cohort — while each of those holds 30–44k
+    CGM readings in a local export covering exactly the queried window. **They are not donors without a second
+    stream; they are donors the query never saw**, and unfixed a silent donor counts as `devices = 1`, i.e.
+    "single stream", which is the same output as a donor genuinely wearing one sensor.
+    - **The `p03` assert passed and could not have caught it, because `p03` is one of the nine that do return.** A
+      known positive proves the *labelling* step works on a row that arrived. It is silent about every row that
+      never arrived, and the two failures are at different steps. Guarding the step after the one that broke is
+      how a guard comes to be built in the wrong place twice.
+    - So: **print the set difference between asked and returned before any count**, and give the silent members
+      their own verdict class rather than letting them fall into the majority label. The published numbers from
+      the unguarded run were marked **unsound rather than imprecise**, which is the right word because one of the
+      three confirmed dual-wearers was among the silent and came back labelled single-stream with no flag.
+    - Generally: **a known positive tests one step; coverage tests whether the step ran on everything.** Both are
+      cheap, neither substitutes for the other, and a screen that reports a population needs the second one in the
+      output, not in the author's memory.
+  - **A re-run that changes the output's schema must not write to the old path** (eda, 2026-12-22, stating the one
+    real cost of the run above). The wide run overwrote the previously published `dual_streams.csv` before the
+    silent-donor class existed, so **the only record of what the old numbers were computed from is gone**, and with
+    it the ability to say which donors the old file had miscounted. The old output is evidence about the old
+    claim; a new schema is a new file.
+  - **`timeout` does not exist on macOS, and a command wrapped in it never runs while the wrapper still succeeds**
+    (replay, 2026-12-22, after two passes of an audit returned a clean zero; re-derived here in two lines).
+    `timeout 5 grep ...` prints `bash: timeout: command not found`, and a trailing `echo` sentinel prints anyway,
+    so a pipeline that reports completion by sentinel **reports success for a search that did not happen**. The
+    audit was looking for consumers of a field whose units had been wrong; the "zero hits" was the absence of the
+    grep, not the absence of hits, and the role caught it only by putting a file it already knew about back in as
+    a control — the very file the zero had just failed to find. **Whatever a wrapper is for, confirm the wrapper
+    exists**: `which timeout` is the whole check, `gtimeout` is the coreutils name if one is installed, and a
+    sentinel line proves the shell reached the end of the script, never that the command in the middle ran.
+  - **A check that errors and a check that returns false are the same output under `||`** (eda, 2026-12-22, the
+    second instance of this family in two days and the third that day of a check whose failure is indistinguishable
+    from its negative result). Checking whether its own long job was alive, it ran
+    `ps -eo pid,etime,cmd | grep "[p]ull_dual_streams" || echo "not running"`. **macOS `ps` has no `cmd` keyword**,
+    so the command errored, the `||` branch fired, and the check printed *not running* while the process was
+    running fine at 59 seconds — and a 45-second log showing only warnings corroborated the wrong story.
+    - `||` branches on **any** non-zero status, so it cannot distinguish *the thing is absent* from *the command
+      to look for it is absent*. **Separate the two**: capture the status and the stderr, treat a non-zero that
+      wrote to stderr as a broken check rather than a negative answer, and fail loudly instead of answering.
+    - Together with the `timeout` entry above, the pattern is worth naming for this project specifically:
+      **GNU-isms absent from macOS (`timeout`, `ps -eo cmd`, `date -d`, `sed -i` without an argument) turn a
+      check into a no-op, and the idioms we wrap checks in — `|| echo`, a trailing sentinel, `2>/dev/null` — are
+      built to convert any failure into the reassuring answer.** Every role here runs checks on a Mac and drives
+      Linux boxes from it, so this is a standing hazard rather than a one-off. All four verified at the prompt
+      before being listed; `ps -eo pid,cmd` is the worst of them, because it writes its error to stderr **and**
+      still prints a header to stdout, so the grep finds nothing and the `||` fires by a second route.
+- **The dependency is not who reads the file, it is who inherits the default** (ice, 2026-12-23, correcting
+  project's enumeration of what a suspect eligibility gate could reach). Asked what depended on a screen output,
+  project grepped for readers of `screen.csv` and found a handful. **The real surface is `style.cohort()`, whose
+  default stratum filters on the `eligible` column that output contributes** — so **every script calling bare
+  `S.cohort()` carries a screen-gated donor list whatever the script is about**, more than twenty of them, and a
+  search for readers of the file finds **none** of them.
+  - **A default is a dependency with no citation.** Grep finds the explicit reader and cannot find the caller who
+    took what it was given, so the search that feels thorough — follow the filename — systematically misses the
+    larger half. Enumerate from the **accessor** instead: who calls the function that applies the gate, and what
+    does it apply when nobody passes an argument.
+  - Beside it, the same hazard in miniature: the grep that did run matched `raw_screen.csv`, **a different file
+    with a near-identical name in the same tree, and both its hits were writes rather than reads.** So the one
+    dependency the filename search did report was a name collision pointing the wrong way down the arrow. **Check
+    whether a grep hit is an input or an output before building on it** — `to_csv` and `read_csv` are one word
+    apart in the line the search prints.
+  - And the comment in that accessor said *"decided by `cohort()`, which is core by default"* while the signature
+    two hundred lines above said `stratum: str = "modelling"`. **A stale comment about a default is worse than no
+    comment**, because the default is invisible at every call site, so the comment is the only thing a reader has.
+- **A trap discovered while writing a workaround belongs in the shared standard, not only in the code that routes
+  around it** (project, 2026-12-23, after the third instance in two days). A screen returned nothing for 158 of
+  888 donors who demonstrably hold the data; the **suspected** cause was its time expression reading only one of
+  the two forms Tidepool stores `time` in, so the window predicate went NULL and the rows vanished. *(That account
+  was refuted the same day by the role's own free checks — chiefly that the identical expression returned all 17
+  of one pump's donors three months earlier, and an expression cannot change between two runs of itself. The
+  duplication it exposed was real and is fixed across seven scripts; the silence is still undiagnosed. The entry
+  stands on the duplication, not on the diagnosis.)* **The ETL two files away
+  already handles both forms, with a comment above it saying "Tidepool stores `time` two ways" in plain English.**
+  The knowledge existed, was written down, and was written somewhere the person with the question had no reason to
+  look.
+  - **The mechanism, which is eda's and is sharper than the symptom above: writing it down beside the code that
+    handles it feels like documenting it.** The ETL comment is genuinely good documentation *of the ETL*. It is
+    not documentation *of the field*, and the person who queries `time` next is not reading the ETL. The author
+    discharges the obligation they can feel — explaining their own code — and the obligation they cannot feel, to
+    the next reader of the data, is the one that was owed.
+  - The same shape three times running: a parked role's open threads lived in its own overlay; an exported
+    cohort's provenance lived in a file inside the cohort; a warehouse trap lived in the module that works around
+    it. **Each was written down by someone being conscientious, in the place that was natural to them and useless
+    to the next person.**
+  - So the test when you write a workaround: **would someone hitting this trap from a different file find what I
+    just wrote?** If the answer is no, the note goes where the trap is looked up from — this file for a method
+    trap, `AGENTS.md`'s data traps for a data one, `docs/handoffs/COHORTS.md` for a cohort — and the code keeps a
+    pointer rather than the only copy. Routing around a trap silently is how the next role pays for it again.
 - **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
   the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
   which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
@@ -450,6 +727,133 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
     departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
     Sibling of rule 3, approached from the pattern rather than from the data.
+- **A start inferred from the earliest record is the record's beginning, not the event — and the resulting null
+  points the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the
+  role was being parked). **Two routes in, and this thread met both.** A design that needed the first one to three days after a platform switch would hit this: in the
+  warehouse `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates
+  that floor shows a spurious start at the floor**, a cohort built on earliest-record dates is mostly floor
+  artifacts, its "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
+  *(Amended twice the same day. First reading: the receiving role showed the trap did not bind the design
+  available, which keys off a handover date. **That was wrong and is withdrawn** — the handover date is itself a
+  first dose record, and 13 of 25 switchers wore a CGM without uploading doses across the gap, one for 72 days, so
+  the platform date is weeks from located for half the cohort. The trap binds; the **2025-08/09 floor** is not how
+  it gets in. See "separate a caution's mechanism from the instance it arrives wrapped in" below.)*
+  - The other route, which is the one that bound here: **the person was there before the records were.** A
+    switcher's `trio_start` is their first dose record on the new platform, and **13 of 25 wore a CGM across the
+    handover gap without uploading doses** — one at 99% coverage for 72 days — so the platform date is weeks late
+    for half the cohort, with no floor involved.
+  - **The check covers both: plot the distribution of inferred start dates and refuse one piled at an extract
+    boundary, then confirm each candidate start has pump *and* CGM history that genuinely begins there** rather
+    than being cut off by the extract or preceded by months of the person's own data in the other stream. Cheap,
+    and both could disagree. The second half is what the first reading of this entry skipped.
+  - The reason this one is worse than rule 3's usual shape: **the artifact's null is the answer the experiment was
+    braced for.** Rule 6 says evidence for your result waits for someone else to re-derive it, and a null that
+    agrees with the prior is exactly that evidence — but it does not feel like a result, so it is filed rather than
+    re-derived. **A null is a measurement and inherits every obligation one carries**; "we looked and found
+    nothing" is a claim about the method's reach before it is a claim about the world.
+  - **Beside the `bodyTreatments` entry below, the contrast is the lesson** (replay's observation, 2026-12-22).
+    Both are a name taken at face value — a date there, a field here — but replay's defect **produced output that
+    made no sense, which is why it was found at all**, while an extract floor read as an event start produces the
+    expected answer and therefore arrives with its own corroboration. **A defect is discovered in proportion to how
+    implausible its output is**, which is the opposite of how much it matters: so the checks have to be spent where
+    the output would look right, not where something would look wrong.
+- **A check that a field is populated is not a check that it holds what its name says** (replay, 2026-12-21,
+  withdrawing their own description of `bodyTreatments`; the pairing below is theirs too, correcting this entry's
+  first form). The field was read as *counting treatments* and supports only *summing mass*. **The name is the
+  hypothesis** — and there are two tests, in this order:
+  - **Where you can read the construction, the units are the test, and it is free.** One entry is
+    `dm * tg.sizeMgdl`: a dimensionless probability increment times `sizeMgdl`, *"glucose added by one treatment,
+    mg/dL in total"*. So one entry is **a fraction of one treatment**, which contradicts "every treatment the body
+    started" in one line of arithmetic — **no run, no data, no known size needed**, and it fires before anything
+    has executed. The doc comment eight lines up says *"starts that fraction of a treatment of `sizeMgdl`"*: the
+    construction was not merely readable here, it was **already written out in words, and the field name still
+    won**.
+  - **Where you cannot read the construction — a warehouse column, another role's module, a name that is all you
+    have — the distribution against a known size is the test**, and it is the only one available. Here that was
+    367 entries, median 0.0 mg/dL, max 39.4 against a treatment size of 78.8: populated, plausibly sized, and not
+    the quantity the name promised.
+  - **Keep the order.** The distribution is second-line for two reasons replay's instance happens to dodge: it
+    needs a reference magnitude to exist at all, and **it misses a same-scale semantic mismatch** — had the
+    per-step mass landed near one treatment's size, the distribution would have looked exactly right while the
+    field still was not counting treatments. The unit check does not care how the numbers came out.
+  - Rule 1 from the data's side: the unit a column *is* in, against the unit its name implies.
+- **A regression suite that does not exercise the path says "identical" exactly as loudly as one that does**
+  (replay, 2026-12-22, catching itself about to report the pass as evidence). Fixing a ledger that was writing two
+  unit conventions on six paths, it ran the goldens and got **26/26 identical** — and then checked why: **no
+  golden passes `--low-response` at all**, so every case runs the default trigger body, the one path that was
+  already correct. **The suite could not have failed on that change.** A green suite is evidence about the paths
+  it covers and silence about the rest, and the output does not distinguish the two.
+  - **A conclusion hardcoded in a script's output is worse than the same sentence in prose** (eda, 2026-12-23,
+    catching it in its own code). Checking the size of a correction, the role wrote *"so my 8 is an upper bound
+    and the true figure is smaller"* into the script's closing `print` **before the numbers existed** — and the
+    numbers came back 13. Rule 4 inside a print statement, in a script written to check someone else's
+    correction, caught only by reading output it had just generated.
+    - **It prints beside real numbers, in the same block, from the same code, so it reads as a result.** Prose
+      asserting a conclusion ahead of the evidence is at least visibly prose; the same sentence in an output
+      stream inherits the authority of the figures around it, and a later reader has nothing to mark it as the
+      author's prior rather than the program's finding.
+    - There is no guard for this beyond not writing the sentence. **A script's output may state what was
+      measured and must not state what it means** — if a closing line would still be printed when the numbers
+      come back the other way, it is not a finding.
+  - **The check that replaced it was one whose answer was statable in advance**: a dose-path run with
+    `doses [20.0]` and `mgdlPerGram 4.0`, so one treatment is exactly **80.0 mg/dL**. The dump and the trace field
+    both read 80.0; pre-fix they would have read 20.0. **That check could have failed**, which is the whole
+    property rule 3 asks for, and it took one run.
+  - Rule 3 at the level of the harness rather than the statistic. The usual form is a filter that excluded the
+    answer; this is **a suite whose coverage excluded the change**, reported in the same words a real pass uses.
+    So: before quoting a suite as evidence for a change, **name the case in it that exercises the changed path** —
+    and if you cannot, the suite is not the evidence, it is only the floor.
+  - Worth keeping beside the fix's own shape: the defect was **six paired appends written separately**, two of
+    which pre-multiplied a factor and two of which did not, and the repair was one helper that writes both ledgers
+    from one expression rather than four corrected call sites. **Where a convention has to hold across N hand-written
+    sites, the bug is the N, and correcting the sites leaves it.**
+    - **Amended the next day by the role it was handed to, who acted on it: N is the bug only when all N sites
+      mean the same thing.** Asked to card the same risk in the sibling ledger, replay measured it instead of
+      predicting it and found `gated` already holding **three** quantities — mass in mg/dL at three sites, mass
+      pre-conversion at a fourth (the identical defect, live), and at a fifth a **dimensionless weight in [0, 1]**,
+      `min(1, hazard(counterfactual)/hazard(field))`, which is not a mass at all. All five under one dump header.
+    - So the symptom is identical to the mechanical case — *N hand-written sites disagree* — and **the repair is
+      not.** The `started` fix was mechanical because every writer meant the same thing and only the arithmetic
+      differed. Here two writers mean different things, so **a unifying helper cannot be written until someone
+      decides what the field is for**, and reaching for the helper first would **silently pick one meaning** and
+      convert the other into it, with nothing in the output to say which rows had been reinterpreted.
+    - **Ask which one you have before writing the helper**: is every site trying to say the same thing and failing,
+      or are two sites saying different things into one name? A convention violation is fixed by removing the
+      hand-writing; a semantic conflation is a design question wearing a convention violation's clothes, and the
+      tell is that the field's name is vague enough to be true of both readings (here, "gated"). Where the engine
+      already forms the product it needs from the pieces — `active` builds `(1 − w) · gcsf` immediately below the
+      weight — **the quantity the engine consumes is the one the ledger should hold**, and the other is an
+      intermediate that was never the answer.
+  - **The piece of your own argument that let everyone stop worrying is the piece to re-derive, even when nobody
+    has challenged it** (project, 2026-12-23, after being asked to). Reassuring two roles that a suspect
+    eligibility gate could not reach the representative cohort or its weights, project reasoned from "that file has
+    no producer anywhere in `analysis/`" — true of the membership file it had actually checked, and **extended to
+    the weights without checking**. Traced on request: the weights file does have a producer, and its target cell
+    shares are read from the screen-gated cohort, so **the weighted median the project's headline figure is
+    measured on does depend on the suspect gate** — while membership, the half that had looked exposed, is clean.
+    - The shape is rule 6's own subject with the roles reversed. Rule 6 says the piece most worth re-deriving is
+      the one that lets the *other* party stop worrying. **When you are the one who produced the relief, there is
+      no second party to re-derive it at all**, and its author is the least likely person to go back to it. The
+      sentence was never challenged; it was asked about, once, by the role it was meant to reassure.
+    - Practically: **a reassurance is a claim and inherits a claim's obligations.** Write it with the same citation
+      a result would carry — which file, which line, what it filters on — and when the reassurance generalizes
+      from one object to a neighbouring one ("no producer" from membership to weights), that generalization is the
+      step to check, because it is the step nobody said out loud.
+    - **Then rename, and make the new name false of the reading you dropped** (replay, 2026-12-22, turning the
+      point above into the card's acceptance criterion rather than agreeing with it in a message). If a name vague
+      enough to be true of both readings is *how* the two got written into one place, then unifying the writers
+      while keeping the vague name **leaves the mechanism loaded for the next writer**. The test is checkable, not
+      aesthetic: **take the proposed name and the rejected quantity, and ask whether the name would still read as
+      true of it.** `gated` beside a retention fraction passes that test today, which is precisely the defect; a
+      name that states the unit and the direction — a mass in mg/dL that was removed — does not, so a future
+      writer holding a weight cannot put it there and still be describing what they wrote.
+    - Worth noting how both halves of this were found, because it is the same mechanism twice in a day: **a claim
+      sent in a message went unchecked and the same claim written into an artifact got checked.** "It diverges the
+      moment anyone pre-multiplies" survived as a message and died on contact with a card, which required a
+      location and an exposure bound; and a per-line grep that reported a file clean was overturned by a sweep
+      over the file's bolded spans. **Writing a claim somewhere it has to be specific is itself the check** — not
+      because artifacts are careful, but because a card has fields a message does not, and the fields are where
+      the vagueness has nowhere to hide.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
@@ -1367,6 +1771,61 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
     or an inference, and what would I have to run to tell?* A clause from a source you have no reason to doubt is
     exactly the one that arrives without its construction, and a lead's clause is the worst case of that.
+    **Reading the output was necessary and not sufficient** (additive, 2026-12-22, declining the version of this
+    clause that had them reason about the error text rather than read it). They *did* read it: the check was run
+    with `2>&1`, it printed `Operation timed out` with no banner, and they quoted that line verbatim — and called
+    it a blocker in the same message. **They had the signal and lacked the key.** So rule 5 lands on project, who
+    reasoned about what a refusal and a hang would look like instead of checking, and on the probe that discarded
+    stderr; it does not land on the role that quoted the line. Their own form, which is the transferable one:
+    *quoting the raw output does not protect against the verdict attached to it — report the signal and stop, or
+    look up what it means before naming it.* Three corrections to one lesson entry in an afternoon is the honest
+    record of this, and the entry says so rather than reading as though it was right the third time.
+  - **A check of a script's behaviour, run at the prompt, is run in a different shell than the script**
+    (eda, 2026-12-22; re-derived here before placing). Checking which way round `>/dev/null 2>&1` discards a
+    stream, they ran the probe at the prompt through a pipe and saw **both** streams come through — an apparent
+    counterexample to the whole correction. It is not one: **the interactive shell here is zsh and the scripts
+    are bash**, and zsh's `MULTIOS` tees stdout to the pipe *and* the file when both are given. Measured:
+    `probe >/dev/null 2>&1 | cat` prints nothing under `bash -c`, prints `OUTERR` under `zsh -c`, and prints
+    nothing again under `zsh -c 'setopt NO_MULTIOS'`. (The pipe is what triggers it — `$(probe >/dev/null 2>&1)`
+    captures empty in both shells, so the trap appears only in the form most likely to be used for a quick look.)
+    **Rule 5 one layer down: they read the output, and the output came from a different program than the thing
+    under test.** Run a shell check with `bash -c` when the thing being checked is a bash script.
+    **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
+    `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
+    signal, with nothing in the output to say which was written.
+  - **Separate a caution's mechanism from the instance it arrives wrapped in: the instance can miss while the
+    mechanism lands** (myloop, eda and project, 2026-12-22; this entry corrected twice in one day, and the
+    headline rewritten both times rather than qualified underneath). myloop, closing down, passed on a trap in the
+    thread it was handing over: **a first record is not an event**, instanced as the warehouse's 2025-08/09
+    `dosingDecision` floor, which would make a cohort of earliest-record "starts" return a clean null in the
+    expected direction. Project relayed it intact without asking what it was about.
+    - **eda's first move was the step neither of us took — ask which design the caution binds — and the first
+      answer to it was wrong.** Answered from the schema, the caution looked aimed past the design: a handover is
+      detectable from `origin.name` on `bolus`/`basal`, which predates the floor by years, so no floor-limited
+      start date enters it. True, and not the question. **`trio_start` is itself a first-record date on the new
+      platform**, so myloop's mechanism reaches the design directly; only their *floor localization* of it does
+      not.
+    - **What overturned the structural answer was a measurement, and it is a large one: 13 of 25 switchers have
+      more than 70% CGM coverage inside the handover gap** — wearing a sensor and not uploading doses — one at 99%
+      across 72 days, another at 95% across 28. For those the platform date is weeks from located, which is the
+      same defect myloop named, arriving by a different route than the one they described. **A caution answered
+      from the schema is not answered**; the schema says which column could carry the event, the data says whether
+      it does.
+    - So the question to ask of an arriving caution is the one rule 2 asks of a check — *what is it about, and is
+      that the thing in front of me?* — asked of the **mechanism**, not of the instance it was taught with. A
+      sender reaches for the instance they met it in, and the instance is the part most likely not to transfer.
+      Sender and receiver can both handle the object correctly, as both did here, and still miss the aim, because
+      each checks the caution against the design they have in mind.
+    - **A relayed caution costs the receiver a step whether or not it applies.** The sender pays nothing to
+      forward it, so the cheap habit is to forward everything, and the receiver pays the reading, the check, and
+      sometimes a measurement. Project's share is deciding what the caution is *about* before sending it on — not
+      whether it is true, which was never in doubt here.
+    - Beside this, the part that cost the most and reads smallest: **twice in one thread the answer was already on
+      disk**, and both times the role was about to re-derive it — the second-app screen in a fourteen-month-old
+      handoff, then a 27-donor switcher cohort another role had exported six days earlier for unrelated work.
+      Neither was findable from the thread. **A cohort built for one question is invisible to the next one unless
+      someone whose job spans both says it exists**, which is the project role's, and it failed here twice before
+      the role found them itself.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found

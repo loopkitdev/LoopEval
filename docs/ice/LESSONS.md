@@ -4334,12 +4334,12 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Reading: the trend cue above 90 is not what keeps meal starts high at 90–140 after insulin-adding edits. Teacher-
     forced, it moved starts (275), but in closed loop the other cues (clock, glucose level, pending insulin, entries)
     carry the same starts, and removing the cue costs ranking. The model's extra "more" response sits in the meal path,
-    but not in this one input. Not adopted. Next on the training side: earned's low-only pull (staged body, handoff
-    2026-12-11) as a sweep 0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
+    but not in this one input. Not adopted. Next on the training side: the staged body's low-only pull as a sweep
+    0 / 0.1 / 0.2 / 0.4, registered separately. Runs: box runs/2026-10-13-ice-change
     runs_v32bt{0,1}…EL and runs_v32oc{0,1}…ELnms; scoring runs/2026-12-10-ice-behtrend/727.log.
 
-277. **Registered before running (2026-12-13): a pull toward the person's own level, below it only (earned's staged
-    body, handoff 2026-12-11), strength sweep on mu.** Earned's body gets t<70 +0.00 against mu's +0.77 from a pull
+277. **Registered before running (2026-12-13): a pull toward the person's own level, below it only (the staged
+    body), strength sweep on mu.** The staged body gets t<70 +0.00 against mu's +0.77 from a pull
     below the person's mean glucose plus a CGM-triggered low response; its pull shrinks t<70 lifts to ~0.3× without
     reordering arms. L146's glucose effectiveness failed, but it was symmetric and absolute (60·SG·G). This one is
     one-sided and measured from the person's level. plant_v3 `PLANT_PULL_LO` / `PLANT_PULL_HI` (1/h): ICE +=
@@ -4347,7 +4347,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     Stage A (plant-only, a probe, not a candidate for adoption): mu (pssq9lki, gain 1.25 ramped, personal mealtimes and
     size by hour), PULL_LO 0.1 / 0.2 / 0.4, PULL_HI 0, trainings 0 and 1, 337 e edits, pre window, on the box against
     mu's own runs there. Scored as 273 (scorecard per-donor t<70 coverage and pooled ratio, TIR and mean bias,
-    ps_eval_k ranking vs mu, editpulse/mealresp, gendose). Reading agreed with earned: if the level falls first (t<70
+    ps_eval_k ranking vs mu, editpulse/mealresp, gendose). Reading agreed with the staged-body harness: if the level falls first (t<70
     coverage up, pooled ratio down, ranking held), mu lacks counter-regulation; if the "more" side of the change
     contrast shrinks first while the level holds, the gap is in mu's disturbance, not the body.
     Go to stage B only if some strength raises per-donor t<70 coverage by ≥10 points over mu (62%) with TIR bias within
@@ -5189,7 +5189,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     small fraction of its estimate has very likely done nothing. That comparison is cheaper than any of the guards
     above and it would have caught both rounds without knowing anything about pools.
 
-292. **The low kernel's exit behavior, and the +0.64 divergence statistic's missing condition (2026-12-16).** earned
+292. **The low kernel's exit behavior, and the +0.64 divergence statistic's missing condition (2026-12-16).** The staged-body harness
     replicated the mean-divergence statistic on a different body (+0.62 against my +0.64) and found a case the
     AGENTS.md clause does not cover: two bodies agreeing on mean glucose to **0.03 mg/dL** with the plant still at
     2.2x the time below 70 and 7x below 54 - a right centre and a wrong tail, where the clause's admission test
@@ -5222,18 +5222,18 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     oppositely and the magnitude form collapses. **+0.64 is a property of arms that have actually diverged, not of
     bodies in general**, and it should never be quoted without that condition.
 
-    **And both of earned's cases are in my data, which bounds the clause better than either alone.** Per person at
+    **And both of the staged-body harness's cases are in my data, which bounds the clause better than either alone.** Per person at
     |dmean| < 1: the **replay anchor** (n=90) runs dTIR -0.33, dt<70 +0.22 (1.07x), dt<54 +0.13 (**1.25x**) - a
     matched centre with an intact tail; the **field-background arm** (n=8) runs dt<70 +4.91 (2.01x), dt<54 +3.28
     (**6.35x**) - a matched centre with a broken one. So the clause's line is about **sufficiency, not
     impossibility**: a matched centre does not admit a low-side level and does not forbid one either, and a faithful
-    body matches both. My broken-tail cell is n=8 against the anchor's n=90, so earned's 86-donor instance leads and
+    body matches both. My broken-tail cell is n=8 against the anchor's n=90, so the staged-body harness's 86-donor instance leads and
     mine corroborates.
 
     **Correction to this entry, from reading the fitter instead of the numbers.** Above I called the kernel's negative
     late phase a candidate mechanism for too-weak defense, and tested whether it was an averaging artifact over
     recovered windows (it is not: field ICE over 65-180 min is **75.6 still-low / 73.6 mid / 77.6 recovered**,
-    corr(BG at 65 min, late ICE) **+0.05**, though 66% of crossings have indeed recovered by then, so earned's
+    corr(BG at 65 min, late ICE) **+0.05**, though 66% of crossings have indeed recovered by then, so the staged-body harness's
     compositional premise was right and its consequence does not follow). I then measured the field's post-crossing
     excess over each donor's own mean clean ICE - **+28.7 mg/dL/h over 0-65 min and +6.6 over 65-180**, positive in
     72% of donors - and was about to report that the kernel is negative where the field is positive, i.e. a sign error
@@ -5243,14 +5243,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     event-averaged, median over donors.** So a negative late phase means **the generator's own post-crossing ICE runs
     ABOVE the field's over 65-180 min, and the kernel pulls it down.** Not a missing defense - a corrected overshoot,
     correctly signed. My baseline comparison measured a different quantity than the kernel is, and "the kernel is
-    negative where the field is positive" would have been the increment-versus-level error I had warned earned about
+    negative where the field is positive" would have been the increment-versus-level error I had warned the staged-body harness about
     in the same conversation, two hours earlier, in the same term.
 
     **The consequence is for anyone else's body, and it is the reason this matters beyond the correction.** The kernel
     is **not a transferable low response**. It is a difference term specific to the generator it was fitted against,
     and it carries that generator's late overshoot inside it. A plant with no low-side mechanism that adopts it would
     subtract a correction for an overshoot it does not have - taking away defense that was never there, late in the
-    episode, which is precisely where such a body's lows already run long. Told to earned before job 811 ran on it.
+    episode, which is precisely where such a body's lows already run long. Told to the staged-body harness before job 811 ran on it.
 
     Two further properties of the fit worth recording while it is open: `k = k + prev["k"]` makes the shipped kernel a
     **cumulative sum over calibration rounds**, so no single value reads as "the field's response"; and the tail is
@@ -5287,9 +5287,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     matter" is only usable once measured.
 
 294. **Registered before running: the low kernel's refractory is 120 min and probably should not be (2026-12-16).**
-    earned's body fires its low response on a **30-minute** refractory; mine uses `REF_MIN=120`. Measured on the
+    the staged body fires its low response on a **30-minute** refractory; mine uses `REF_MIN=120`. Measured on the
     field, the share of sub-70 onsets arriving inside the window is **37.3% pooled / 27.8% person-weighted at 120 min**
-    against **8.4% / 7.5% at 30 min** (earned's figures on their own pool: 26.8 / 21.2 and 8.4 / 7.5 - the 30-min
+    against **8.4% / 7.5% at 30 min** (the staged-body harness's figures on their own pool: 26.8 / 21.2 and 8.4 / 7.5 - the 30-min
     numbers agree exactly, the 120-min ones differ by operating point). So **my kernel is silent on about 29% of the
     field's lows that a 30-minute refractory would defend**, and silent on them *by construction*, whatever its shape.
 
@@ -5306,7 +5306,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     goes in as a negative result regardless of the headline. The t<54 guard applies as always.
 
 295. **The field's low response is a lopsided MIXTURE, replicated on 21,056 crossings - and it amends the candidate
-    registered one entry ago (2026-12-16).** earned measured the field's post-crossing excess split by whether a carb
+    registered one entry ago (2026-12-16).** The staged-body harness measured the field's post-crossing excess split by whether a carb
     entry follows within 30 min; I replicated it on 157 donors of the e pool, excess over each donor's own mean clean
     ICE:
 
@@ -5316,9 +5316,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | no entry | mean 20.0, median 12.8 | mean 3.0, **median -4.9** | **59.0** | 16,669 |
 
     Per donor the treated response is **1.99x** the untreated one early (45.9 against 23.0, higher for **88% of 153
-    donors**); earned's independent fit on their own pool gives **1.79x** and 83%. **The nadir is identical in both
-    groups** - 59.0 against 59.0, and earned found the same - so **treatment is not selected by depth**, which neither
-    of us expected. Treated share **20.8% pooled / 20.3% person-weighted** here against earned's 10.4 / 11.8; both are
+    donors**); the staged-body harness's independent fit on their own pool gives **1.79x** and 83%. **The nadir is identical in both
+    groups** - 59.0 against 59.0, and the staged-body harness found the same - so **treatment is not selected by depth**, which neither
+    of us expected. Treated share **20.8% pooled / 20.3% person-weighted** here against the staged-body harness's 10.4 / 11.8; both are
     lower bounds, since an unannounced rescue is invisible to a carb-entry criterion, and that bias pushes the two
     groups *together*, so the 1.8-2.0x split is an understatement.
 
@@ -5331,7 +5331,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
     **Amendment to LESSONS 294, before the arm runs.** Refitting the kernel at `REF_MIN=30` still averages the same
     lopsided mixture, so a 30-minute kernel is **treated-inflated by about 2x relative to the untreated case it fires
-    into four times in five** - earned's caution, quantified here. A refractory change alone therefore buys coverage
+    into four times in five** - the staged-body harness's caution, quantified here. A refractory change alone therefore buys coverage
     of more lows while delivering the wrong amplitude to most of them, and the predicted signature is **a narrower
     duration gap with lows shallower than the field's**. So the candidate is amended: **fit two kernels, treated and
     untreated, and fire the treated one at the person's own treated rate** - which is a trait the pool already carries
@@ -5343,7 +5343,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     one episode in five, and it does not depend on how deep the episode goes.
 
 296. **The treated rate cannot be a per-person parameter: it correlates +0.68 with how much the donor logs at all
-    (2026-12-16).** earned cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
+    (2026-12-16).** The staged-body harness cautioned that the "treated rate" my amended candidate planned to fire kernels at is really
     the *entered*-carb rate, and announcing is itself a per-person trait. Checked on 25,695 crossings, 160 donors:
 
     - **corr(per-donor treated share, that donor's overall carb entries per day) = +0.68.** The lowest third by
@@ -5361,7 +5361,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
       one, until a rate estimator exists that does not read logging diligence. The amplitude is a body property; the
       rate as measured is part body, part record-keeping, and the two cannot be separated from entries alone.
 
-    **And the window resolves the other half, against my own guess.** earned found their 2x share gap was window
+    **And the window resolves the other half, against my own guess.** The staged-body harness found their 2x share gap was window
     length, not pool, and I guessed "pool and era before criterion". On my pool: **18.5% at 30 min strictly after the
     crossing, 20.9% including the crossing step, 31.7% at 60 min** - so the window roughly doubles the share here too,
     replicating their effect. But theirs runs **10.2% at 30 min and 17.5% at 60**, so **mine is about 1.8x theirs at
@@ -5373,29 +5373,29 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the mixture weight by nearly 2x and the weight is exactly what sets how treated-inflated a mean kernel is.
 
 297. **Three corrections to 296, and a rebound mixture that looked like the fix and fails its own validation
-    (2026-12-16).** earned replicated the logging confound (+0.65 on 205 donors against my +0.68) and took three
+    (2026-12-16).** The staged-body harness replicated the logging confound (+0.65 on 205 donors against my +0.68) and took three
     things further; all three stand against what I published an hour earlier.
 
     **(a) The "untreated class is genuinely untreated" discriminator was overstated.** I wrote that
-    corr(treated share, untreated rebound) = **-0.17** supports it. On earned's pool the same statistic is **+0.10** -
+    corr(treated share, untreated rebound) = **-0.17** supports it. On the staged body's pool the same statistic is **+0.10** -
     **the sign flips between pools, so it discriminates nothing in either direction.** What survives is the
     *magnitude* argument alone: treated episodes rebound 93.1 against untreated 65.2 here, 112.7 against 98.8 there,
     and the low-logging tercile's untreated rebound is elevated by only 4-7 mg/dL in both pools - in the direction
     hidden treatment would produce, far too small to carry the share offset. That magnitude argument was always the
     one doing the work; the correlation was decoration I presented as evidence.
 
-    **(b) A pooled rate inherits the confound at cohort level - it is averaged, not cancelled.** earned's pool logs
+    **(b) A pooled rate inherits the confound at cohort level - it is averaged, not cancelled.** the staged body's pool logs
     about half as much as mine (median 3.52 entries/day) and its pooled treated share is **9.6% against my 18.5% at
     the same definition**. Same body, same mechanism, twice the firing rate, decided by the cohort's logging habits.
     So LESSONS 296's "fire at a pooled rate" fixes the per-person term and leaves a cohort term.
 
     **(c) The 1.8x pool offset is mostly that confound, not a difference in treating.** Treated share tracks logging
-    at r ~ 0.65 in both pools and earned's cohort logs half as much, which accounts for most of the gap. I had
+    at r ~ 0.65 in both pools and the staged body's cohort logs half as much, which accounts for most of the gap. I had
     recorded the offset as "population, not window" - true as far as it goes, and the sharper statement is that the
     population difference **is** the logging difference. These people do not treat lows differently; they write
     things down differently.
 
-    **The attempted fix, and why it does not get used.** earned suggested a mixture decomposition on rebound to
+    **The attempted fix, and why it does not get used.** The staged-body harness suggested a mixture decomposition on rebound to
     estimate the treated *fraction* without reading entries at all. Two-component EM on rebound from the nadir,
     25,695 crossings, entries never touched: components at **71.5 and 141.7 mg/dL**, upper weight **0.388** against
     the entry-based 0.185 - and, the encouraging part, **flat across logging terciles (0.416 / 0.369 / 0.397) while
@@ -5439,11 +5439,11 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     - **The test is the distribution:** episode duration spread, the deep-low count, and the share of episodes ending
       quickly against slowly, against the field's own. That is a tier-1/2 fidelity claim and it is what the change is
       actually for.
-    - earned's measurement says the two responses separate **early** - standardized separation 0.44 at 30 min against
+    - the staged-body harness's measurement says the two responses separate **early** - standardized separation 0.44 at 30 min against
       0.31 at the 2 h peak, sharper when the entry is >= 15 g - so the two kernels should differ mostly in the first
       hour, and a refit that produces two near-identical early phases has not found the structure.
 
-    **Definition fixed before fitting, after earned's point:** treated means a logged entry of **>= 15 g** strictly
+    **Definition fixed before fitting, after the staged-body harness's point:** treated means a logged entry of **>= 15 g** strictly
     within 30 min after the crossing step. "Any logged carb" counts a meal the person was going to eat anyway, and
     including the crossing step itself inflated my share from 18.5% to 20.9% (LESSONS 296). Changing it now rather
     than discovering later that the amplitude split was partly meal contamination.
@@ -5453,7 +5453,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     would have discovered from an arm that moved nothing, and would then have been tempted to read as "the refractory
     was not the problem."
 
-299. **earned's 811 says the fault is LATENCY, and my kernel's own coefficients show it - which means the two-kernel
+299. **The staged body's job 811 says the fault is LATENCY, and my kernel's own coefficients show it - which means the two-kernel
     candidate is aimed at the wrong axis (2026-12-16).** Their `Rgl` body, carrying a kernel shaped like mine, fires
     at the right rate (0.96 episodes/day against the engine body's 0.97, count untouched) and still leaves half the
     duration gap. The anatomy is the finding: **still below 70 at 77.1% at 5 min and 51.5% at 15, against the field's
@@ -5463,7 +5463,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
     **My kernel's coefficients say the same thing without needing their arm.** `k` by 5-min step is
     `-23.4, 11.5, 17.1, 25.1, 36.8, ...`, peaking at **+39.4 at step 6 (30 min)**. The first three steps sum to about
-    **+5 mg/dL/h, i.e. roughly +1.3 mg/dL of glucose over the first 15 minutes** - the window where earned's body
+    **+5 mg/dL/h, i.e. roughly +1.3 mg/dL of glucose over the first 15 minutes** - the window where the staged body
     carries its entire residual. **The kernel delivers essentially nothing when the episode starts and its peak arrives
     at half an hour.** The leading coefficient is *negative*: being `field - generated`, it says the generator's own
     ICE exceeds the field's at the crossing step, so the term's first act is to subtract.
@@ -5471,7 +5471,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **Consequence for the registered candidate, before it runs.** LESSONS 298 established that the two-kernel split
     preserves the mean and changes only the dispersion. A dispersion change cannot move latency: splitting one
     mean-shaped response into two mean-shaped responses of different amplitude leaves both arriving at 30 min.
-    **So the candidate as registered is predicted not to close the duration gap**, and earned's signature for it is
+    **So the candidate as registered is predicted not to close the duration gap**, and the staged-body harness's signature for it is
     specific - lows getting shallower late rather than shorter early. That is now the pre-registered expectation
     rather than a post-hoc reading.
 
@@ -5486,7 +5486,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     from another role's body before I spent an arm on either**, and the third was visible in coefficients I had
     printed and read four hours earlier without seeing what the first three numbers meant.
 
-    **Do not cite earned's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
+    **Do not cite the staged-body harness's amplitude test as support for front-loading here (their flag, 2026-12-16).** Their job 815
     scaled the kernel amplitude over a 2x range and moved the late overshoot 16 mg/dL while moving episode duration
     2.6 min of a 14.3 min gap, **in opposite directions** - halving nearly closes the overshoot and makes episodes
     *longer*. That excludes amplitude on their body and leaves a signature of mass distributed too late, which is an
@@ -5514,7 +5514,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     response**, yet the kernel adds it to `bgice` as one, where it subtracts 23.4 mg/dL/h at exactly the moment the
     episode begins. A response term cannot precede its own trigger.
 
-    So the latency earned's body shows has a component that is **not a fitting choice about timing but a category
+    So the latency the staged body shows has a component that is **not a fitting choice about timing but a category
     error at the first coefficient**: the term spends its opening step pushing glucose down because the two bodies
     enter lows differently. Before any front-loading experiment, the fit should anchor step 0 at zero and the onset
     difference should be measured as what it is - an onset property, which belongs with the meal and trajectory work
@@ -5530,8 +5530,8 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     physiology.** The common guard is to read the term out of the artifact and check it against what the term is
     supposed to mean, before building a switch, an arm or a ladder on it.
 
-301. **The same descent measurement gives my body the opposite diagnosis to earned's - which restores the
-    front-loading aim on independent evidence (2026-12-16).** earned withdrew "too slow": their plant falls into lows
+301. **The same descent measurement gives my body the opposite diagnosis to the staged-body harness's - which restores the
+    front-loading aim on independent evidence (2026-12-16).** The staged-body harness withdrew "too slow": their plant falls into lows
     **35% faster** than the field (-56.4 mg/dL per half hour against -40.6) and from a higher start, so its early
     residual is inherited momentum rather than late defense. They suggested measuring the same thing on my bodies.
     Same 13-day pre-edit windows, field clean mask, 120-min refractory:
@@ -5549,7 +5549,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     arrived with a third less momentum.** Less speed in, more depth after: on this body the early deficit is not
     inherited from the descent, and something is failing to arrest it.
 
-    So earned's correction is right for their plant and does not transfer, and the front-loading aim survives on
+    So the staged-body harness's correction is right for their plant and does not transfer, and the front-loading aim survives on
     evidence from my own body rather than on their withdrawn reason. **Two bodies, one measurement, opposite causes for
     the same symptom** - which is the argument for running a peer's diagnostic on your own data instead of adopting
     their conclusion. I had already re-aimed a candidate on their reading before they withdrew it.
@@ -5562,7 +5562,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     against 102.6, -36.1 against -36.5, 36.0% against 36.7%) is what licenses reading any of it.
 
 302. **The level fault is upstream of the defense fault, and for mu's own background it is almost the whole story -
-    so the work reorders (2026-12-16).** earned argued that a displaced operating level changes the denominator of
+    so the work reorders (2026-12-16).** The staged-body harness argued that a displaced operating level changes the denominator of
     everything: at a lower level the same disturbance crosses 70 more often, the defense fires more, and its
     deficiencies show up more, so a defense repair fitted on top of a level fault is fitted on sand. Tested on my own
     arms, per person, binned by distance from the field's mean glucose over the same windows:
@@ -5597,14 +5597,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
 303. **The missing mechanism is a level-dependent restoring force, it is absent at every band rather than only near 70,
     and `ge_sg = 0.0` is the term that should supply it - which I verified as "a no-op" this morning and read as
-    nothing to ablate (2026-12-16).** earned found their plant manages half the field's brake in 70-90 on a fast fall
+    nothing to ablate (2026-12-16).** The staged-body harness found their plant manages half the field's brake in 70-90 on a fast fall
     and suggested the test. On my arms, mean next-30-min BG change given the previous 30 min fell >= 30 mg/dL, over
     ~1.05 M clean spans per body, same windows and mask:
 
     States that were below 70 in the previous 2 h are **excluded**, so the cell measures the *approach* rather than the
     recovery - without that, glucose coming back up after a crossing, where a post-crossing kernel is already firing,
     fills a cell meant to measure what happens before one, and "the missing mechanism acts before the crossing" cannot
-    be falsified (earned's catch on their own table, which applied to mine identically):
+    be falsified (the staged-body harness's catch on their own table, which applied to mine identically):
 
     | arm | SD of 30-min change | share < -40 | **70-90** | 90-110 | 110-140 | 140-180 | 180-250 |
     |---|---|---|---|---|---|---|---|
@@ -5614,14 +5614,14 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | bgG | 24.6 | 3.83% | **-2.3** | -8.5 | -12.9 | -16.9 | -21.5 |
 
     **On my arms the exclusion changes almost nothing** - field +11.7 to +11.1, bgC -2.9 to -3.2, the deficit 14.6 to
-    14.3 - where on earned's body the same fix moved their kernel's contribution from most of the gap to about half
+    14.3 - where on the staged body the same fix moved their kernel's contribution from most of the gap to about half
     (+9.1 to +7.6 against an undefended +4.6). **That difference is itself a result:** their kernel lifts the approach
     cell through a mean-preserving baseline offset running in reverse, and mine does not measurably, so whatever
     compensation my fit applies is either absent from this cell or much smaller. It is the first evidence on the
     question their hazard raised.
 
     **The anchor reproduces the field's brake (+11.5 against +11.1), and both model arms fail it with the wrong
-    sign** - they keep falling where the person arrests and reverses. That is worse than earned's plant, which at
+    sign** - they keep falling where the person arrests and reverses. That is worse than the staged body's plant, which at
     least brakes halfway.
 
     **But it is not a low-side mechanism, and that is the finding.** The deficit runs through every band: the field's
@@ -5651,10 +5651,10 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     gradient toward -9.7 and raise mean glucose together**, since they are the same mechanism. If the gradient
     steepens and the level does not follow, they are not the same mechanism and this entry is wrong. Guard: episode
     **count** must not collapse - a restoring force that prevents lows rather than ending them fails the same tripwire
-    earned's glucose-level pulls failed at 65%.
+    the staged body's glucose-level pulls failed at 65%.
 
 304. **The restoring deficit is present at near-zero divergence, so it is absence rather than displacement - which is
-    the opposite of earned's body and keeps `ge_sg = 0` as the explanation (2026-12-16).** earned showed their `Rg`
+    the opposite of the staged body and keeps `ge_sg = 0` as the explanation (2026-12-16).** The staged-body harness showed their `Rg`
     carries **96%** of the field's restoring slope above 90 while having no glucose-feedback term at all, because a
     replay inherits the person's own glucose effectiveness from the measured ICE, at the times it happened - so their
     bottom-band deficit is a **displaced** mechanism that lands at the wrong moments once the trajectory diverges, not
@@ -5672,7 +5672,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **At near-zero divergence the arms still carry barely any brake - +0.7 and +0.4 in 70-90 against the field's
     +10.5 - and only about 56% of the field's slope above the bottom band** (0.116 and 0.110 against 0.207). The mild
     gradient with divergence (bgC 0.169 to 0.108) says displacement contributes something, but **the bulk of the
-    deficit is there before the arm has gone anywhere.** earned's body is at 96% of the field above 90; mine is at 56%
+    deficit is there before the arm has gone anywhere.** the staged body is at 96% of the field above 90; mine is at 56%
     undiverged.
 
     **So the two faults are different objects, confirmed rather than assumed**, and the asymmetry has a clean
@@ -5749,7 +5749,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the ordinary one-copy problem and still worth collapsing.
 
 306. **Amendment to LESSONS 303's registered prediction, before the arm runs: fixing the restoring-force cell is not
-    evidence that it caused the duration excess - on earned's body it fixed the cell exactly and moved the episodes
+    evidence that it caused the duration excess - on the staged body it fixed the cell exactly and moved the episodes
     almost not at all (2026-12-16).** Their job 814 (1,936 replays, 0 failed) fitted a pull of 0.05-0.08/h acting only
     below the person's own level and **matched the field's fast-fall cell**: +10.2 against +10.6 at 70-90, -1.1 against
     -1.6 at 90-110, 180-250 untouched. **Median low duration 19.71 min against the kernel-only 19.88 and the engine
@@ -5760,7 +5760,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     mean glucose moving together still falsifies the mechanism if they don't; but if they do, **the episode axes -
     rate, duration, nadir - must be read separately before any claim that this was also the duration fault.** On the
     one body where the experiment has been run, it was not. That makes the unifying story in 303 (one cause for four
-    symptoms) a hypothesis about **my** body that earned's data already contradicts for theirs.
+    symptoms) a hypothesis about **my** body that the staged body's data already contradicts for theirs.
 
     **And the reading rule that goes with it, which bites harder here than there: compare bodies at matched mean
     glucose by interpolating each one's own needs dial, never at a shared nominal setting.** Their brake raises mean
@@ -5778,7 +5778,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     to answer.**
 
 307. **The increment-based variance check adopted in LESSONS 306 is wrong, the level distribution is the right axis -
-    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** earned went to verify the claim they had
+    and on a body whose mean is displaced, CV is wrong too (2026-12-16).** The staged-body harness went to verify the claim they had
     sent me and found that their collapsing arm **passes an increment check cleanly**: 30-min increment SD 0.99x the
     field's and steep-fall share 0.98x, while its level CV is 0.80x, IQR 0.75x and p5 106.6 against 85.3. It suppresses
     multi-hour excursion amplitude and leaves five-minute noise exactly alone. So `bgC` matching the field on increment
@@ -5803,12 +5803,12 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **too wide** (SD 1.158, IQR 1.166) with a badly extended low tail (p5 62.0 against 81.1), so a restoring force
     narrowing it moves *toward* the field - there is headroom. `bgG` is **already too narrow in absolute terms**
     (SD 0.925, IQR 0.918), so the same force can only take it further away, and every level statistic would improve
-    while the distribution narrowed - earned's worst-row signature exactly. Registered: **the force helps `bgC` on
+    while the distribution narrowed - the staged-body harness's worst-row signature exactly. Registered: **the force helps `bgC` on
     spread and hurts `bgG`**, and if both improve I have measured something other than what I think.
 
     **The refinement their guard needs for my body: CV is contaminated by the level fault.** `bgG`'s CV reads 1.034,
     essentially the field's, **only because SD and mean are both low** - 45.29 over 132.1 against 49.06 over 145.8. On
-    earned's body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
+    the staged body, level-matched by construction, CV and SD agree and either serves. On mine they disagree by 11
     percentage points of ratio, and **the one that matters is the absolute pair (SD, IQR in mg/dL), because what a
     controller feels is mg/dL rather than a ratio to a mean it does not know.** So: guard on SD and IQR, read CV only
     after the level is corrected. **A normalized statistic divides out exactly the quantity under repair**, which is
@@ -6002,7 +6002,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 312. **The measurement I had registered as the next step cannot come out otherwise, found by reading the plant before
     running it (2026-12-17).** The step after LESSONS 307's registration was to compare the plant's mean generated
     disturbance in windows at least 2 h from any glucose crossing, with and without the low-response kernel term, to
-    test whether my fit depresses the between-response baseline the way earned reported theirs does. **It is an
+    test whether my fit depresses the between-response baseline the way the staged-body harness reported theirs does. **It is an
     identity.** `calibrate_low_kernel.py` fits the kernel post hoc as field-minus-generated total ICE over the 3 h
     after a crossing and writes it into the checkpoint; the network is never retrained with it, and `plant_v3.py:759`
     adds `low_kernel[i]` to `bgice` only while `i < len(low_kernel)`, i.e. inside 3 h of an entry below 70. **Away from
@@ -6010,7 +6010,7 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     comparison answers nothing - the "a predicted outcome has to be capable of coming out otherwise" clause, and I
     wrote the registration four days after citing that clause at someone else.
 
-    **The mechanism I borrowed from earned does not exist in my body, which is why the test came out hollow.** Theirs
+    **The mechanism I borrowed from the staged-body harness does not exist in my body, which is why the test came out hollow.** Theirs
     is a *brake* - a restoring force acting on glucose, which can depress the level between responses. Mine is an
     *additive* kernel that only ever adds. So "does the fix depress the baseline" is the wrong question to carry over;
     the risk in an additive fit runs the other way. If the network, trained on field ICE that contains real low
@@ -8020,3 +8020,85 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the decimal, on 466 different people. Their own block difference is level +0.00 and trend +4.00. The
     +3.00 level gap they had been carrying was trend as well. **Night lows do not start lower in either
     pool; night approaches fall more slowly.**
+
+346. **A question to Pete that names the quantity by the arm's generic type reads as the whole system, and he
+    answered the question I wrote rather than the one I meant (2026-12-22).** I asked him how milestone 1's
+    t<70 bar should be anchored, opening with *"counterfactual lows inherit the person's real rescue carbs at
+    the times they really ate them, so a low landing anywhere else is never ended."* That is true of exactly
+    one arm -- the replay anchor, the engine replaying the measured ICE -- and false of every generator arm,
+    where `--plant-behavior` has been on since before the question existed and the plant's person treats its
+    own lows from the low-response kernel. He read "counterfactual" as the thing being measured and asked
+    **"Don't we already have the reactive rescue fix?"** We do, and LESSONS 283 and 286 are mine saying so:
+    job 801 ran it, the lows got **worse** (arm C t<70 14.20 against the frozen stream's 12.52, both
+    trainings), and what going live fixed was the level, not the lows.
+
+    **The defect is not inaccuracy, it is that the sentence was true of a part and scoped to the whole.**
+    AGENTS.md rule 7 asks for the population a quoted statistic is specified on; the same applies to a
+    *mechanism* -- name the arm, not the arm's class. "Counterfactual lows" is a true description of the
+    replay anchor and a type name shared with nothing else in the comparison, so it reads as the category.
+    **The one-line check before a question leaves: read the first sentence as someone who knows the system
+    but not this week, and ask which arms it is true of.** Had it opened "the replay anchor inherits the
+    person's real rescue carbs", the answer would have been the anchor decision rather than a fix we shipped.
+
+    **And the decision it asked for was moot**, which is the second half of the lesson: the generator sits at
+    8.65 against the field's 2.92 or the anchor's 3.23, so the choice of anchor moves nothing while the gap is
+    3x either way, and the harness residual of 0.31 is a tenth of it. A question whose two answers lead to the
+    same work is not his to spend attention on -- **check that the branches differ before asking**, the same
+    test as registering a bar a measurement could fail. The bar stays at the field's 2.92 with the anchor
+    reported beside it, which is how it was already written.
+
+347. **A dependency on a gate is not found by searching for the gate's file, and the project asked me about
+    the wrong file (2026-12-22).** The project role warned that `dist_views/ice/ice_raw.py` reads
+    `screen.csv`, that `screen.csv` may be wrong (eda's device screen returned nothing for 158 of 888 donors
+    who hold 30-44k readings each in local exports), and asked whether `ice_raw.py` is in my chain. Two
+    things, checked at `675192b6`:
+
+    **(a) It is not, and it does not read that file.** `ice_gen/extract.py:8` cites `ice_raw.py` in a
+    docstring as the convention it **re-implements**; there is no import and `grep -rn "screen\.csv"` over
+    `loopeval_analysis/` is empty. And `ice_raw.py` does not read `screen.csv` either -- it *writes*
+    `ice/raw_screen.csv` (line 259), a different file with a near-identical name in the same directory, and
+    takes its donor list from `style.datasets()`, which enumerates export roots on disk. **Two files whose
+    names differ by a prefix, one read and one written, is the shape that makes a dependency look present to
+    a grep and a real one look absent.**
+
+    **(b) The gate's reach is found by following the column, not the file.** `build.py:260` joins
+    `screen.csv` into **`cohort.csv`** (contributing `eligible`, `wear`, `loop_frac` and the engagement
+    cells), and `style.cohort()`'s **default** stratum `modelling` then filters on `eligible`
+    (`style.py:107-113`). So **every script calling bare `S.cohort()` carries a screen-gated donor list**,
+    including `ice/isf_estimate.py:23` -- which is how the gate reaches `ice/isf_estimate.csv`, which
+    `patient_sim/templates.py:8-9` reads for every template's `isf_true`/`basal_true` and which **LESSONS
+    325's titration-bias measurement was published off** the day before. A search for readers of `screen.csv`
+    finds none of that.
+
+    **The one-line check when told an input may be wrong: grep for the gate's *column*, then for the accessor
+    that applies it by default.** A default argument is where a gate becomes invisible -- `S.cohort()` with
+    no stratum reads as "the cohort" at every call site and means "the cohort that passed this screen". The
+    generator itself is clear either way: extraction, plant and rollouts read per-donor exports on disk.
+
+    **(c) Addendum, and it reaches milestone 2 (2026-12-23).** The project role traced their own reassurance
+    and it came out **inverted** from the split I proposed: broad-bed *membership* is clean
+    (`broad_bed/measures.csv` via `screen_local.py`, local exports and local gates), and the **weights** are
+    the exposed half -- `broad_weights.py:targets()` (line 56-58) reads `cohort.csv`, filters `eligible`, and
+    groups by `dosing|settings` to get the target shares, so the reference distribution the whole bed is
+    weighted to is computed on the screen-gated cohort. Verified here. Three things follow:
+
+    **The mechanism is one line.** `build.py:268`: `cohort["eligible"] = cohort["eligible"].fillna(False)`.
+    **A donor the screen never returned is recorded as having failed the gate** -- no NaN, no count, nothing
+    downstream that could tell an absent donor from a rejected one. That is the entire path from a query
+    fault to a gate decision, in the unsafe direction, and it is rule 10's shape: the dropped row biases the
+    answer rather than costing n.
+
+    **The instrument was already written.** `broad_weights.py:209-210` computes `dosing_cell_agreement` and
+    `settings_cell_agreement` on donors in both the bed and the cohort -- bed cells from locally measured
+    rates (lines 46-51), cohort cells cut from `screen.csv`'s columns (`build.py:267-272`). So that number
+    already reads whether the screen's per-donor *measurements* agree with local ones on the same people,
+    and separates "only membership is wrong" from "the target shares are wrong anyway". **Reading a number
+    the pipeline already writes beats commissioning the scan that would produce it.**
+
+    **And the failure mode that reaches milestone 2 is a vanishing stratum, not a shifted weight.**
+    `reweight()` (lines 97-98) maps cell shares with `.fillna(0)` and then **drops** every bed donor whose
+    cell has target 0, so a cell with no eligible cohort member leaves the bed entirely rather than being
+    down-weighted. Milestone 2 reports tier-3 **per engagement stratum** and the strata are these cells:
+    **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
+    read identically downstream.** A per-cell member count printed beside the target shares is the check,
+    independent of what caused the screen fault.
