@@ -462,6 +462,37 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     sensor swap, because the trailing identifier is stable for months and is not a session id. **Say what a frame
     does not answer in its own docstring**, next to what it does — a frame that dates a family change reads as
     dating a sensor change, and the next reader spends a thread on the difference.
+- **A fix cannot diagnose: "the fix did not work" and "the fix was irrelevant" are the same output** (eda,
+  2026-12-23, refusing to re-run a corrected query until a diagnostic had separated the causes). A screen returned
+  nothing for 158 of 888 donors. Two accounts were live — the ids do not resolve, or a timestamp expression read
+  only one of two stored formats — and **both predicted the same recovery for the same donors**, so re-running
+  with the corrected expression could not have told them apart. A recovery would have confirmed the format
+  account; **no recovery would have read as a failed fix exactly as easily as a wrong diagnosis**, leaving no way
+  to choose.
+  - The design that separates them is three counts in one block per donor: `count(*)`, `count(<suspect
+    expression>)`, `count(<corrected expression>)`. **`count(*) = 0` is an id that does not resolve; `count(*) > 0`
+    with the suspect count at 0 is the format.** Same single scan as the re-run would have cost, and it can come
+    back either way. It came back **152 ids with no rows at all and zero format cases**, falsifying the
+    pre-registered format prediction in the direction that kills it.
+  - So: **when two causes predict the same repair, the repair is not evidence about which one you had.** Spend the
+    first pass on the measurement that distinguishes them, not on the correction — the correction will still be
+    there, and after a diagnostic you know whether it was the fix.
+  - **A pre-registration is what makes this legible**: the format account was written down as predicting recovery
+    of one pump's 17 donors and *not* of 29 others, before the scan. Without that, 152 zero-row ids is a result
+    looking for an interpretation; with it, it is a refutation.
+- **Prove the direction when you cannot measure the magnitude** (eda, 2026-12-23, retiring a worry of project's
+  rather than quantifying it). Asked how much a repaired eligibility gate could move the weights the project's
+  headline figure rests on, the answer was structural rather than numeric: **the repair only adds rows**, and
+  `wear` and `loop_frac` have constant denominators, so both can only rise and the gate can only admit a donor,
+  never drop one. `tdd` is the only two-sided gate, and the maximum among eligible donors sits **36% below its
+  ceiling against a largest observed gain anywhere of 26.2%**, so no eligible donor is within reach. The count
+  stays or grows.
+  - **A one-sided bound often settles the question a magnitude was being demanded for**, and it is cheaper, does
+    not decay when the data changes, and cannot be wrong by a factor. Ask *which way can this move* before *how
+    far* — and when the answer is "only the harmless way", stop.
+  - Paired with the reporting half from the same message: the format defect was **0.085% of rows in aggregate and
+    26.2% of one donor's own in-window data**. Those differ by three orders of magnitude and **only the worst case
+    decides whether a consumer is affected** — rule 8 applied to a data repair rather than to a forecast.
 - **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
   one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
   a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
