@@ -513,6 +513,38 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     correction for an absence defect**, and was guarded with an assert made to fail on purpose. Worth stating
     because it is the pattern and not the accident: **the code written to repair a failure class is written under
     the same habits that produced it**, and is the least reviewed code in the change.
+- **Check what the mechanism does to a known instance, rather than reasoning about what it would do** (eda,
+  2026-12-23, settling in one query a question two roles had been arguing from first principles). Asked whether
+  152 donors' total absence from an extract meant they had withdrawn from the donation programme, the decisive
+  move was not a bigger search: it was looking at **what this warehouse does with a revocation it has already
+  recorded.** Two donors carry `status = revoked` — and **both keep their consent row and their clinical data**,
+  109,044 and 114,958 rows. A revocation here is a status with the data left in place, so **total absence from
+  both tables is not the shape a withdrawal makes.** Two instances were enough, because the question was about the
+  mechanism and not about the population.
+  - **A control that fails is worth more than one that passes.** The specified control — the donors that *do*
+    resolve must appear in the consent table — came back at **320 of 736, 43.5%**, so absence is the majority
+    state among known-active donors and the headline a passing control would have licensed ("0 of 152 absent,
+    consistent with removal") was never available. The instrument was not what either of us thought, and only the
+    control said so.
+  - **A matched stratum is what rescues a finding from a dead instrument.** Cohort vintage was the obvious
+    confound; matched on it, old-map donors that resolve sit at **22 of 73 (30.1%)**, predicting ~46 of the 152
+    against an observed **0**, P = 2.1e-24. The unmatched comparison could not have shown that, and the raw
+    absence rate on its own would have shown the opposite.
+  - **And the pre-registered branches did not contain the answer.** Four outcomes had been written down before the
+    run; the result was a fifth — *the control is partial, and inside a matched stratum the contrast is absolute*.
+    The role said so rather than fitting one. **A pre-registration exists to stop you deciding what the numbers
+    mean after seeing them, not to constrain what they are allowed to say**, so "none of the above, and here is
+    what it is instead" is the pre-registration working, not failing.
+- **When the most benign and the most serious reading produce the same signature, stop querying and escalate**
+  (project and eda, 2026-12-23). After the above, two accounts survived: the ids are no longer the keys, or the
+  records were erased on request — and **an erasure removes the consent row too, so on this evidence it is
+  indistinguishable from a key rotation.** No further query available to us separates them; the distinguishing
+  fact is held by the data's custodian.
+  - The trap this avoids is **spending more scans to move a probability that cannot be moved by scanning**, and
+    the trap beside it is letting the benign reading win by default because it is the one that needs no action.
+    **Equal evidence is not equal consequence**: name both readings, say they are indistinguishable, and hand the
+    decision to whoever can get the fact — with the cost of the cautious option stated, since a precaution that
+    halts a study is a real cost and the person deciding should see it rather than discover it.
 - **A fix cannot diagnose: "the fix did not work" and "the fix was irrelevant" are the same output** (eda,
   2026-12-23, refusing to re-run a corrected query until a diagnostic had separated the causes). A screen returned
   nothing for 158 of 888 donors. Two accounts were live — the ids do not resolve, or a timestamp expression read
