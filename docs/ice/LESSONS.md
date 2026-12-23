@@ -7917,6 +7917,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
 
+345. **CORRECTED 2026-12-23 (see the end of this entry): the null behind every figure below pooled two
+    arms. The published numbers are the conservative end; split, the excess is larger.**
+
 345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
     requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
     bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
@@ -8169,3 +8172,107 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
     added unconditionally is still an output, and the identity check is what makes that safe rather than the
     intent behind it.
+
+350. **The treat_log passes LESSONS 349's byte-identity gate, and the control that made the result readable was
+    running the same tree twice (2026-12-23).** Two frozen trees on gamepc differing in exactly one file
+    (`diff -rq` confirms it), same env, same seed, same two windows, kernels **on** so the refactored
+    `calib_low_kernel_iob` band selection actually executes:
+
+    | output | a (main) vs b (treat_log) | a vs a, same code twice |
+    |---|---|---|
+    | the trace `.parquet` | **identical** | identical |
+    | `.actions.parquet` | **identical** | identical |
+    | `.doses.json` | **differs** | **differs** |
+
+    **The third row is the lesson.** One of three outputs differing reads as "the change altered dosing", and
+    that reading is wrong: the same tree run twice differs in the same file, and a content comparison shows
+    **0 of 3,621 dose rows differing** — identical `start`, `end`, `type`, `volume` throughout. It is
+    serialization non-determinism in that writer, not behavior. **An identity check that finds one output
+    differing has to establish whether that output is deterministic before attributing the difference**, and
+    the only thing that separates the two is re-running the unchanged side. Without it I had one differing
+    file, a plausible story for it, and no way to tell.
+
+    **And the check could have failed.** The treatment logs carry **68 and 51 firings** across the two windows
+    with `lki_idx` spanning **all four bands (0-3)**, so the refactored selection ran on every branch. My first
+    version of this script set the ablation switches to 0 — the control arm's own configuration — under which
+    the kernels never fire, `treat_log` stays empty and the refactored path is never reached: **a pass that
+    could not have been a failure**, caught before running because rule 3 asks for it by name. The
+    configuration that exercises the change is not the configuration the change was made for.
+
+    `plant_v3.py`'s per-firing log is therefore committed, unconditional as simulator argued, and the frozen
+    tree for the bisection is tree b. **Cost measured while there: 2 windows in 88 s at PAR 2, so 355 windows
+    at PAR 10 is about 13 minutes an arm** — the bisection that was waiting on simbox is a cheap run here, and
+    the whole five-arm ladder costs about an hour.
+
+351. **The null behind LESSONS 345's bracket pooled two arms, found while answering simulator's request for
+    the traces (2026-12-23). The finding survives and is larger; the published figure was the conservative
+    end.** `depth_null.py`'s example glob is `i*_adPy_0.parquet`, which **also matches
+    `i*_an_adPy_0.parquet`** -- a different arm of the same adaptive job. `null_abs.log` opens with "326
+    rollout traces" and I read it as 326 donors; it is **163 donors x 2 arms**, each donor twice under two
+    behavioral conditions, and the per-file lines in my own log name both. Same failure as job 801's 346
+    "finished" files in LESSONS 286: **a count that matches the number you expected, for a different reason,
+    is indistinguishable from the right answer.**
+
+    | null arm | night | day | night-day | excess (absolute bar) | excess (net integral > 0) |
+    |---|---|---|---|---|---|
+    | pooled -- **as published** | 0.838 | 0.907 | -0.069 | **-0.229** | **-0.326** |
+    | plain `adPy`, no entries -- **the appropriate floor** | 0.812 | 0.860 | -0.048 | **-0.250** | **-0.350** |
+    | `an_adPy`, with entries | 0.878 | 0.946 | -0.068 | **-0.230** | **-0.336** |
+
+    So the clock excess is **-0.250** against the floor that should carry it, not -0.229, and the direction is
+    the one that matters: **the defect did not manufacture the finding, it understated it.** The pooled row is
+    the weighted mean of the two, as it must be, which is also the check that the split reproduces the pool.
+
+    **And `an_` is announced -- the WITH-entries arm -- which is the opposite of what I told simulator.**
+    `arms.py:20` passes the prefix through to the frontier arm name, and `job.sh`'s "{no entries, entries}"
+    lists them in the arm list's order, so plain is the no-entry arm. Simulator settled it from the data by
+    counting `kind == "carb"` rows (0 against 15,332) rather than taking my reading. **A prefix is not a
+    definition; the arm's own output is.**
+
+    **My first attempt at this re-run was wrong in a way worth keeping.** I passed `--thr 70` and forgot
+    `ABSICE=75`, so it computed the typ+60 detector into files named `null_abs75_*`. The row **keys matched
+    the pooled file exactly** -- 0 keys only in one side, 0 only in the other, same 4,722 rows -- and only the
+    `defended_ice` column differed. What exposed it was the shares failing to reconcile: pooled 0.838 against
+    splits of 0.667 and 0.750, when a pooled mean must lie between its parts. **A split that reproduces the
+    whole's keys but not its weighted mean has changed the measurement, not the partition** -- and the file
+    name carried the bar I meant rather than the bar I set, which is why reading the name was no help.
+
+352. **A filter environment variable that nothing reads looks exactly like one that read and matched
+    everything; found while porting the 285 bisection to gamepc (2026-12-23).** Job 798 measured the replay
+    anchor with `env ONLY_PRE_BEFORE_REPLAY=1 ONLY_PRE_BEFORE_MODEL= ... change_run.py 355`. **Nothing in
+    `change_run.py` has ever read `ONLY_PRE_BEFORE_REPLAY`** -- `grep -c` returns 0 on both hosts' copies as of
+    this morning. Clearing `ONLY_PRE_BEFORE_MODEL` was real, so the invocation ran the **unfiltered** job list:
+    pre and post x before and after settings x generator seed 0 **and** replay, 1,420 runs into one directory
+    instead of 355.
+
+    That directory is the anchor's. `openbg_score.py` collects an arm's windows with
+    `glob(<dir>/<eid>_pre_before_*_[0-9].parquet)` and labels **every** match with the arm's name, and
+    `run()` writes `<eid>_<win>_<sett>_<mode>_<seed>.parquet` -- so `_pre_before_model_0.parquet` matches
+    the same glob as `_pre_before_replay_0.parquet`. If both were written, **the "replay anchor" row of
+    LESSONS 285 and 286 is a mean of the engine's replay and a generator arm**, pooled under the one label
+    that licenses reading every other arm in both jobs. Whether they were both written cannot be checked
+    today: 798's outputs and its `798_rep.log` are on simbox, stopped since 2026-12-21, and nothing from that
+    job was copied to the Mac.
+
+    **The one-line check is the line the script prints before it runs anything:** `<tag>: 355 edits, 355 runs`
+    with the filter, `355 edits, 1420 runs` without it. Today's anchor arm has the filter implemented, and the
+    two-edit smoke printed `2 edits, 2 runs` and wrote only `_pre_before_replay_0.parquet` -- the passing
+    values, against a failing value four times larger. **An unknown environment variable raises nothing**;
+    the name sitting in the command line is the whole of the evidence that a filter was applied, and it is
+    worth none. A name is not an interface, and the earlier lesson's form holds here too: a run count that
+    matches what you asked for, for a different reason, is indistinguishable from the right answer.
+
+    Found because the port needed the filter to exist. Also corrected while there: gamepc's `change_run.py`
+    was three lines behind the Mac's (no `BGFROM` hook, added for 798); both hosts are now the same file.
+
+    **Resolved the same morning, by measurement rather than by inspection: the published anchor was clean.**
+    The gamepc re-run, filter implemented and verified (355 of 355), scores **TIR 71.71 / t<70 3.23 / t<54
+    0.88 / mean 150.02** on 343 windows and 274 people -- the published row to the decimal in all four
+    columns. A generator arm pooled into those per-person means would have moved them by several points of
+    TIR and several of t<70, so 798's anchor directory effectively held replay rows only; the most likely
+    reason is that its unfiltered model runs failed for want of the three `PLANT_SIZE_PERSON` /
+    `PLANT_HOUR_PERSON` / `PLANT_SIZE_HOUR` files, which `arm()` supplies and the bare rep invocation did not
+    -- unconfirmable until simbox is back, and no longer load-bearing. **The defect was real in the
+    invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
+    asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
+    control arm can be graded here, and against 3.23 after all.

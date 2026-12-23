@@ -2008,7 +2008,7 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
       difference from replay's case is the result, not the method — they had one in their unseen 28% and I
       had none in mine, which is only knowable by running it.
-    - **A known positive validates the CLASSIFIER and says nothing about COVERAGE, which is a second place
+    - **The 158 "silent" donors below are WITHDRAWN by [[lesson 83]] — they are duplicate aliases, and `p25` was returned under its other alias. The coverage check itself stands.** **A known positive validates the CLASSIFIER and says nothing about COVERAGE, which is a second place
       this screen's guard sits one step past the failure** (2026-12-22, when the pull was finally run wide:
       888 donors from every alias map on disk, one block, 145,259 `(alias, device, day)` rows). **158 of the
       888 returned NO rows at all** — concentrated in the trait-cohort maps, **51 of the 60 `p` donors**, plus
@@ -2532,7 +2532,7 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       person holding the question had no reason to look — myloop's threads in its own overlay, the switcher
       cohort's provenance inside the cohort, and this. **The common shape is not that nobody wrote it down;
       it is that writing it down beside the code that handles it feels like documenting it.**
-    - **ANSWERED BY THE THREE-COUNT SCAN, and it was neither cause: 152 of the 888 donor ids return ZERO
+    - **WITHDRAWN 2026-12-23 by [[lesson 83]]: these are not missing donors. 151 of the 152 are second aliases of ids that DID return rows; the join back to aliases kept one alias per id.** **ANSWERED BY THE THREE-COUNT SCAN, and it was neither cause: 152 of the 888 donor ids return ZERO
       `cbg` rows ever** — not zero in the window, zero in the extract (`diagnose_silence.py`, one block,
       2026-12-23). **Rows exist but the narrow expression reads none of them: 0 donors. Narrow reads some
       but none in-window while the canonical does: 0 donors.** The remaining 6 of the original 158 have rows
@@ -2551,7 +2551,7 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       affected** — the same shape as [[lesson 75]]'s centred median over a distribution half of whose
       members are a quarter out. So the `screen.csv` re-run moves no cohort statistic and does materially
       move one donor's record.
-    - **And the real finding sits somewhere neither of us had looked: a third of the donors in our alias
+    - **WITHDRAWN 2026-12-23 by [[lesson 83]]: these are not missing donors. 151 of the 152 are second aliases of ids that DID return rows; the join back to aliases kept one alias per id.** **And the real finding sits somewhere neither of us had looked: a third of the donors in our alias
       maps cannot be re-queried at all.** 146 of the 152 come from the oldest maps (`p` 51, `g` 42, `t` 32,
       `d` 12, `h` 9) against 11 from the newer cohorts. **This is not established as a defect** — a donor
       withdrawing from the donation programme is a correct reason for their rows to leave the extract, and
@@ -2680,7 +2680,10 @@ therapy proposals go to `docs/candidates/README.md`, not here.
         reference counts, or the weights map our people onto a population counting something else. Being
         established from the paper rather than assumed.
 
-81. **The consent check's own control failed, and two findings survive it anyway — one of which is that
+81. **WITHDRAWN IN ITS MAIN FINDING by [[lesson 83]]: "0 of 152 silent donors have a consent row" is the
+    same duplicate-alias artifact, since the 152 were never separate people. What stands: 320 of the
+    resolving donors have a consent row, and the two `revoked` donors keep their data.** Original:
+    **The consent check's own control failed, and two findings survive it anyway — one of which is that
     withdrawal does not look like this** (2026-12-23, authorized by Pete through the lead after
     [[lesson 78]] left 152 donor ids returning nothing; `consent_check.py`, `prod.default.consent_records`
     only, no identity column selected, aliases in the output).
@@ -2743,3 +2746,56 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **Consequence for the consumer: the 8 must not be applied as the delta.** It was sent to another
       role to be applied and reported, which is the [[lesson 44]] relay shape — a number that travels with
       its magnitude and not its construction. Supplying the bracket and the missing column is the repair.
+
+83. **The 152 "missing" donors were 151 duplicate aliases and one donor, and the number that said so was
+    printed by my own script and not read** (2026-12-23; found when the cohort screen re-run for
+    TIDEPOOL-378 returned all 60 `p` donors, 51 of whom [[lesson 78]] had listed as returning nothing).
+    The alias maps hold **888 aliases and 737 distinct ids**: 150 people sit under two aliases, an old one
+    (`p` 51, `g` 39, `t` 32, `d` 12, `h` 9) and a newer one (`tw` 66, `i` 52, `s` 31). The warehouse returns
+    one row per id; `df["_userId"].map({v: k for k, v in amap.items()})` keeps the LAST alias per id; every
+    earlier alias then has no row and was counted silent.
+    - **Measured without a query**: 151 of the 152 silent aliases share their id with an alias that returned
+      rows in the same scan (`silence_diagnosis.csv` against the maps). One alias, `cy54`, holds an id no
+      returning alias holds — the whole residue.
+    - **Every downstream reading inherited it**: "a third of the old maps cannot be re-queried", "0 of 152
+      have a consent row, P = 2.1e-24" ([[lesson 81]] — zero by construction, since the 152 were never in
+      the result frame), the 158 silent donors of [[lesson 74]], and the vintage stratification, which was
+      simply which map was loaded first. It reached a card, a decision by Pete, and a question sent to
+      Tidepool with example ids.
+    - **`consent_check.py` printed "asking for 737 distinct ids (888 aliases)" on its first line.** The
+      difference, 151, is the finding to within one. I wrote that print and read past it, and then ran a
+      matched control and a binomial tail on a count that was structurally zero.
+    - **The check**: `len(amap)` against `len(set(amap.values()))` before any per-alias count, and a
+      "missing" set computed over IDS asked-for minus ids returned, never over aliases. All three scripts
+      now fold duplicate aliases to the first alias per id and print how many were folded.
+    - **What made it survive three rounds of care**: each check asked *why* the donors were missing
+      (format, vintage, consent) and none asked *whether* they were. [[AGENTS.md]] rule 2 — check that what
+      you measured is what the claim is about — and the cheapest test of that was available the whole time:
+      pick one "missing" donor and query its id alone.
+
+84. **The yardstick's strategy split is not made by its basal rule; it sits in the person's own slope,
+    which is the term with a known strategy-dependent bias** (2026-12-23, TIDEPOOL-377,
+    `ice/isf_sched_basal_check.py`, 159 people; closes the open worry in [[lesson 54]]).
+    Yardstick / scheduled ISF, median, automatic-bolus against temp-basal users:
+    - **published 0.876 / 1.198, gap 1.367x; with SCHEDULED basal fed to the basal rule 0.884 / 1.201,
+      gap 1.359x.** The swap moves nothing because the median weight on the person's own slope is
+      **0.90** (0.89 bolus, 0.92 temp), so the basal rule carries about a tenth of the estimate.
+    - **The own slope alone, which uses no basal rate, has the widest gap: 0.822 / 1.160, 1.411x.**
+      The priors alone: measured fasting rate 1.204x, scheduled basal 1.063x. So the rule does read
+      strategy a little, and it is not where the split comes from.
+    - Within TIR quartiles the published gap is 1.337x, 1.538x, 1.337x, 1.246x and with scheduled
+      basal 1.274x, 1.515x, 1.305x, 1.219x: present in every quartile both ways.
+    - **My worry had the mechanism wrong.** The "measured fasting rate" is insulin ABSORBED per hour
+      in quiet hours, all insulin included, so automatic boluses are in it exactly as temp basals
+      are. Measured / scheduled basal is **1.506 for bolus users and 1.279 for temp users**: the
+      larger departure is on the side I had assumed was clean.
+    - **What this does not license: reading the split as a fact about people's settings.** The slope
+      is a closed-loop regression of glucose change on insulin absorbed, and [[lesson 53]] measured
+      that regression's bias at 0.43x the schedule for bolus users against 0.57x for temp users, a
+      ratio of 1.33x, the size of the gap here. One cohort level factor (2.005) is applied to both.
+      So the artifact question moves from the prior to the slope, where no swap of inputs can test
+      it; a per-strategy level factor is the obvious repair and needs an anchor that is not this
+      regression.
+    - Control: the script's `published` column reproduces `isf_estimate.csv` at a largest log
+      difference of 0.0000.
+
