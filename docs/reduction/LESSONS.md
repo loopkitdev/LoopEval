@@ -1702,3 +1702,44 @@ same calendar date. Three people changing on one date is a common-mode event —
 change — rather than three decisions, and if the testers moved on a shared date too, the six-person
 question collapses into one date and needs no per-person mapping at all. Three coincident dates and
 no more; whoever owns that pipeline can confirm or kill it (TIDEPOOL-109, TIDEPOOL-320).
+
+## 55c. A field that stops being emitted is not a feature that stopped — and two of the shares are one person
+
+Project proposed a named candidate for 55b's coincident date: a build landing 2026-10-24 21:44Z, which
+would show its first mixed day on 2026-10-25. Checking it confirmed the shape and destroyed my own
+answer.
+
+**The rollout is real, and the date was never the evidence.** At each transition the identifier set
+**swaps in a single cycle** — `glucoseBasedApplicationFactor` *and* `integralRetrospectiveCorrection`
+out, `guardAndRunway` in — with `slowRetrospectiveCorrection` appearing about eight days later. One
+device switches at 01:53:46.982Z, another at 17:54:41.736Z, both on 2026-10-25. Two devices and two
+times is not a release; the one-cycle identifier swap is what makes it a build change.
+
+**The correction that goes against me: the field stops being emitted at the switch.** Post-switch
+cycles carry **no application-factor key at all**. So the shares answer *which build, and when*, and
+**not** *is the feature enabled* — for exactly the post-switch period my tester question is about. My
+"it is a lookup, not an ask" was right for the pre-switch window and wrong for the one that matters,
+and the mapping problem is not retired but superseded: there is no declaration left to look up.
+
+**The mirror of it, which has to be said in the same breath: the disappearance is not evidence the
+feature was turned off.** Integral RC vanishes in the same cycle, and it is not credible that everyone
+disabled integral RC simultaneously. **The identifier set describes what the build declares, not what
+is enabled**, so declared-before and silent-after are not the same measurement and cannot be
+differenced. Every percentage in 55b is a statement about declaration, nothing more. What remains,
+needing neither contact nor a mapping, is **inference** from the automatic recommendation against the
+enacted bolus as a function of glucose — the screen that found this feature on bddp04 — which costs a
+screen rather than a lookup.
+
+**And a defect in the pool, found only because two numbers were suspiciously equal: two of the
+nineteen packages are the same person.** All 6,320 of the smaller one's dosing-decision timestamps
+appear in the larger's 7,472, and their transition cycles agree **to the millisecond** across three
+separate changes. Two people do not update at the same millisecond. **Anything computed per sharer
+over that pool double-counts them**, the shares I quoted included, and it corrects 55b's lead from
+"three sharers on one date" to **two distinct people sixteen hours apart plus a duplicate**. Routed to
+the pool's owner rather than acted on.
+
+**Check to carry:** before differencing a per-cycle flag across a period, confirm the flag is still
+*emitted* in both halves — a field that disappears and a feature that is disabled are the same absence
+in every summary, and the tell is a second unrelated flag disappearing in the same cycle. And when two
+members of a pool produce identical statistics, compare their raw keys before explaining the
+coincidence (TIDEPOOL-109, TIDEPOOL-320).
