@@ -1601,3 +1601,44 @@ question** — it can only fail to find what the exposure table would have shown
 **negative** factor and requiring the sign to flip is self-controlling, where injecting against a
 "known-null" cell depends on having correctly identified a null cell — which is the same error the
 test exists to catch, one level up.
+
+## 55. A question about a missing file found a deployed-config element nothing was reading
+
+Project asked (2026-12-23) whether my worktree's empty `@PRIVATE.md` import had cost me anything,
+since that file carries per-donor insulin model, deployed RC mode and the class-flag sets. Two answers
+came out of checking, and the second is the one that mattered.
+
+**The premise was wrong.** `PRIVATE.md` is a symlink into `~/.loop-eval/`, created 2026-12-16, and it
+resolves — the file's own ns3 note is what let me confirm that dropping the class-1 flags is right for
+a next-dev build. A detector that reads a symlink as an absent file will say the same thing about
+two other worktrees that are also fine.
+
+**The check it prompted passed on everything the file would have supplied, and failed on one thing it
+would not have.** Asserting every `--`-prefixed token of each donor's `replay_config.json`
+`required_flags` against each of that donor's command lines, over all 16,275 lines of the m1rep bed:
+`--integral-rc --integral-rc-clamp` present on every line of all 19 donors that need it, 0 absent;
+`--temp-basal-strategy`, `--basal-pulse-quantum`, `--candidate-bolus-increment`, `--time-based-af`
+all 0 absent; no line passes `--insulin-type` at all, so the controller's insulin model is the
+export's (12 fiasp, 9 lyumjev, 138 rapidActingAdult) and nothing overrides it; class-1 flags on all
+3,100 `pure` lines and none of the gr2-family or candidate lines, which is correct rather than missing.
+
+**The failure: GBAF is in 16 of 155 donors' deployed config and no arm reproduces it** — absent from
+all five (adp 336 lines, nrB 384, pure 320, sB 320, std 320). The generator read `required_flags` for
+RC mode and the class set and did not carry the GBAF group through. **It is shared across arms and I
+am not claiming it cancels**: GBAF scales automatic bolus size and the arms differ in automatic bolus
+behavior by construction, which is exactly where rule 9's premise fails — the same shape as the depth
+axis in 54f, found the same way, and with the same consequence of being unmeasured. 10.3 % of donors
+on a wrong controller config, contribution unbounded; folded into the TIDEPOOL-364 re-run, which
+re-derives the whole matching anyway.
+
+**The check, as a line:** for each donor, assert every `--` token of its `replay_config.json`
+`required_flags` appears in each of its command lines, and **print the absences per arm, not as a
+total**. The per-arm split is what distinguished "symmetric config gap" from "candidate-only defect"
+here, and a total would have read as one number with no way to tell which it was. The passing value
+is 0 per flag per arm; the failing value was 1,680 lines over five arms in near-proportion to each
+arm's line count, which is the signature of a generator omission rather than an arm-specific one.
+
+**What generalizes past this bed:** a config element that is in the export, required, and read by
+nobody is invisible to every check that compares arms with each other, because it is wrong the same
+way in all of them. Only a check against the *export's own* statement of what is required can see it,
+and that check costs one pass over the command lines (TIDEPOOL-109, TIDEPOOL-364).
