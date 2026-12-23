@@ -134,6 +134,10 @@ def main() -> int:
     ap.add_argument("--start", default="2026-04-01")
     ap.add_argument("--end", default="2026-10-07")
     ap.add_argument("--out", default="dual_streams.csv")
+    ap.add_argument("--from-timeline", action="store_true",
+                    help="recompute the verdicts from a kept timeline, no warehouse scan. "
+                         "This flag is the argument for keeping the frame: the verdict is "
+                         "the cheap half and the scan is the expensive one.")
     a = ap.parse_args()
     lo = int(pd.Timestamp(a.start, tz="UTC").timestamp() * 1000)
     hi = int(pd.Timestamp(a.end, tz="UTC").timestamp() * 1000)
@@ -144,6 +148,16 @@ def main() -> int:
         print("no alias maps on disk", file=sys.stderr)
         return 1
     print(f"{len(amap)} donors, {a.start} -> {a.end}")
+
+    tl_path = S.OUT / a.out.replace(".csv", "_timeline.csv")
+    if a.from_timeline:
+        if not tl_path.exists():
+            print(f"no timeline at {tl_path}; run once without --from-timeline",
+                  file=sys.stderr)
+            return 1
+        df = pd.read_csv(tl_path)
+        print(f"  read {len(df):,} (alias, device, day) rows from {tl_path} "
+              f"-- NO warehouse scan")
 
     # ONE aggregate block: the same scan screen_cohort.py:149 already runs,
     # grouped by day and device instead of collapsed to the dominant family.
@@ -156,7 +170,8 @@ def main() -> int:
     # and t19 read as two streams that never overlap. The screen excluded
     # exactly the population it exists to find, and returned a clean-looking
     # count of three. An unlabelled stream is a stream: give it a label.
-    df = query(f"""
+    if not a.from_timeline:
+      df = query(f"""
         SELECT _userId, d AS device, day, count(*) AS n FROM (
           SELECT _userId,
                  COALESCE(CAST(deviceId AS STRING), '<no deviceId>') AS d,
@@ -166,10 +181,9 @@ def main() -> int:
             AND _userId IN ({ids})
             AND {T} >= {lo} AND {T} < {hi})
         GROUP BY 1, 2, 3""")
-    print(f"  {len(df):,} (donor, device, day) rows")
-
-    df["alias"] = df["_userId"].map({v: k for k, v in amap.items()})
-    df = df.drop(columns=["_userId"])                 # the id stops here
+      print(f"  {len(df):,} (donor, device, day) rows")
+      df["alias"] = df["_userId"].map({v: k for k, v in amap.items()})
+      df = df.drop(columns=["_userId"])               # the id stops here
 
     # KEEP THE TIMELINE. Every version of this script until 2026-12-22 computed
     # this frame, collapsed it to one verdict row per donor and threw the rest
@@ -188,16 +202,42 @@ def main() -> int:
     # minority -- the days-per-label-against-session-length check says which --
     # so lesson 75's within-family question is answered for those donors only,
     # not by the frame as a whole.
-    tl = S.OUT / a.out.replace(".csv", "_timeline.csv")
-    df.sort_values(["alias", "day", "device"]).to_csv(tl, index=False)
-    print(f"  wrote {tl}: per (alias, device, day) rows, the id already dropped")
+      df.sort_values(["alias", "day", "device"]).to_csv(tl_path, index=False)
+      print(f"  wrote {tl_path}: per (alias, device, day) rows, the id already dropped")
 
     busy = df[df["n"] >= MIN_ROWS_PER_DAY]
     per_day = busy.groupby(["alias", "day"])["device"].nunique()
     overlap = per_day[per_day >= 2].groupby("alias").size().rename("overlap_days")
 
+    # COVERAGE. A donor the query returned NO rows for is classified below as
+    # `devices = 1` -> "single stream", which is the same output as a donor
+    # genuinely wearing one sensor. That is this screen's own recurring failure
+    # a second time: the first version excluded the population it was built to
+    # find, and this one silently drops the donors it never saw.
+    #
+    # The p03 known-positive assert CANNOT catch it -- p03 is one of the donors
+    # that does return. A known positive proves the CLASSIFIER works; it says
+    # nothing about how many donors the screen never looked at. Coverage needs
+    # its own check, and it is a set difference.
+    silent = sorted(set(amap) - set(df["alias"].dropna()))
+    if silent:
+        print(f"\n  SILENT: {len(silent)} of {len(amap)} donors asked for returned NO rows. "
+              f"They are NOT single-stream donors, they are donors this screen did not see.")
+        pref: dict[str, int] = {}
+        for s in silent:
+            k = "".join(ch for ch in s if ch.isalpha())
+            pref[k] = pref.get(k, 0) + 1
+        print("    by alias prefix: " + ", ".join(f"{k}={v}" for k, v in
+                                                  sorted(pref.items(), key=lambda kv: -kv[1])))
+        print("    an id that does not resolve and a donor with one sensor are the same "
+              "output here, so any count below is over the RETURNED donors only.")
+
     rows: list[dict] = []
     untested: dict[str, int] = {}
+    for alias in silent:
+        rows.append({"alias": alias, "devices": 0, "days": 0, "overlap_days": 0,
+                     "median_abs_dbg": float("nan"), "n_pairs": 0,
+                     "verdict": "no warehouse rows", "untested_because": "id returned nothing"})
     for alias, g in df.groupby("alias"):
         od = int(overlap.get(alias, 0))
         mdv, npairs, why = (dual_verdict(alias, a.start, a.end)
@@ -241,7 +281,9 @@ def main() -> int:
 
     path = S.OUT / a.out
     out.to_csv(path, index=False)
-    print(f"\nwrote {path}: {len(out)} donors")
+    nsil = int(out.verdict.eq("no warehouse rows").sum())
+    print(f"\nwrote {path}: {len(out)} donors, of which {nsil} returned no rows at all")
+    print(f"  screened (returned rows): {len(out) - nsil}")
     print(f"  with >= {MIN_OVERLAP_DAYS} concurrent-stream days: "
           f"{int((out.overlap_days >= MIN_OVERLAP_DAYS).sum())}")
     print(f"  of those, REAL dual-wearers by the |dBG| test: {len(real)}")

@@ -2008,6 +2008,31 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       later withdraws. So my "4 real" survives and my "5% precision" was computed on 73% of the file. The
       difference from replay's case is the result, not the method — they had one in their unseen 28% and I
       had none in mine, which is only knowable by running it.
+    - **A known positive validates the CLASSIFIER and says nothing about COVERAGE, which is a second place
+      this screen's guard sits one step past the failure** (2026-12-22, when the pull was finally run wide:
+      888 donors from every alias map on disk, one block, 145,259 `(alias, device, day)` rows). **158 of the
+      888 returned NO rows at all** — concentrated in the trait-cohort maps, **51 of the 60 `p` donors**, plus
+      42 `g`, 32 `t`, 12 `d`, 9 `h`. They are not donors without a second stream; **they are donors the screen
+      never saw**, and the silent ones hold **30–44k CGM readings each in local exports covering exactly the
+      queried window**, so the ids do not resolve rather than the data being absent. Unfixed, a silent donor
+      is counted `devices = 1` → **"single stream", the same output as a donor genuinely wearing one sensor**
+      — [[AGENTS.md]] rule 3 for the third time in this one script.
+      **The `p03` assert passed and could not have caught it, because `p03` is one of the nine `p` donors that
+      DOES return.** So the practice this lesson opens with is necessary and insufficient in a second way: it
+      proves the screen finds what it is for, and **coverage needs its own check — a set difference between
+      the donors asked for and the donors returned, printed before any count.**
+      **Consequence for this lesson's own published numbers: the "186 donors over 2026-04-01 → 10-07, 45
+      candidates" above was computed with an unknown number of silent donors counted as single-stream**, and
+      **`p25` — one of [[lesson 73]]'s three confirmed dual-wearers — is one of the silent ones**, so it came
+      back classified single-stream with no flag. The corrected run reports 730 screened of 888 asked, 227
+      candidates, 2 verified, 217 untestable. **Treat the 45 and the five-donor family claim as unsound on
+      coverage grounds, not merely imprecise.**
+      **And the fix makes the verdict recomputable without the scan**: `--from-timeline` rebuilds every
+      verdict from the kept frame in seconds, which is the whole argument for keeping it — **the verdict is
+      the cheap half and the scan is the expensive one**, and for three threads this script kept the cheap
+      half and discarded the expensive one. One cost paid for finding out: the previously published
+      `dual_streams.csv` was overwritten by the wide run before the silent class existed, so that exact file
+      is gone, recomputable only for the donors that return.
     - **And a third decision the |ΔBG| value makes, which neither step was designed for: whether the pair is
       physically possible.** Two sensors on one body sit 9–14 mg/dL apart. t53 reads 98 with an IQR of 38–146 and
       t37 reads 62 with a **maximum reading of 483 mg/dL — above the 401 clamp**, so some of its rows are not
@@ -2451,7 +2476,15 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       [[lesson 75]] already needs.
     - **So: closed on a measurement rather than on reasoning, with the null stated as weak.** What would
       reopen it is not more donors — it is locating the platform date from `pumpSettings` or `origin` rather
-      than from the first dose record, and the `deviceId` pull. **And the thread is not what its name says**:
+      than from the first dose record, and the `deviceId` pull. **The `deviceId` half of that is now dead, and I
+      published it twice before testing it**: the pull ran the same day (see [[lesson 74]]) and across a
+      platform handover `deviceId` measures the UPLOADER, not the sensor. Of 26 testable switchers 17 change
+      device label, and the change is overwhelmingly *into* `Apple Inc._iPhone`, the HealthKit upload path —
+      which is what a platform switch IS. **The label is confounded with the exposure by construction**, so
+      it cannot answer whether the instrument changed. Only the handful whose trailing identifier changes
+      within one model (`DexcomG7_…` → a different `DexcomG7_…`) carry a sensor change, too few to stratify
+      on. So the sensor confound on this lesson stays open with no cheap route to it.
+      **And the thread is not what its name says**:
       no TDD prior is entered by anyone on a DIY switch, so the axis CamDiab's record is about is never
       observed and myloop's own justification — a real intervention rather than an association — does not
       survive. What was measured is an average platform-transition penalty with no dose-response available
