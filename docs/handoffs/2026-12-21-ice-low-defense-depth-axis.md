@@ -6,6 +6,26 @@ generative plant's low kernel carries none, and they asked whether mine is there
 scripts: `runs/2026-12-21-ice-lowdepth/` (`depth_fit.py`, `depth_null.py`, row CSVs). Full account with the
 method errors: ice LESSONS 338.
 
+## CORRECTION 2026-12-22 — the axis measured here is approach speed, not depth
+
+Found by simulator running the comparability check before interpolating against this note's numbers.
+This detector fires on a downward crossing of 70 and takes `proj = bg + 15 × trend` at that step, so
+`depth = 70 − proj = (70 − bg) + (−15 × trend)`. Since the crossing defines `bg` (median 67.0, p10 61.0),
+the parts carry sd **3.90** and **15.93**: over 19,252 approaches the variance shares are **level 0.046,
+trend 0.763**, covariance 0.191, and corr(depth, trend part) = **0.983**.
+
+**So every "deeper" in this note means "faster-approaching."** simulator's detector fires at a crossing of
+90 and takes the running *minimum* of the projection; its medians are 8.0 night / 11.0 day against this
+note's 18.0 / 23.0, with 70% of their approaches under 15 mg/dL against 36% here. **The two quantities
+share a name, a unit and a refractory and are not the same covariate; do not interpolate one against the
+other.** Corrected 2026-12-22 by simulator running this same guard on their own covariate: theirs is
+**0.916 trend / 0.167 level** of the variance, *more* fall-rate dominated than this note's 0.763 / 0.046.
+So both detectors are speed instruments differing only in how much level they compress (about 8 mg/dL
+here, about 16 there), not two axes — and **whether the field's defense varies with how low the person is
+actually heading is measured by neither, and remains open.** Every number below stands as measured, because the field and the mechanism-free null
+were built on the same covariate throughout — what changes is what they are about. Full entry: ice
+LESSONS 344.
+
 ## It does not contradict your 2026-12-20 handoff — it measures the other axis
 
 Your note and review's refit measure **whether the field defends at all**, by probit on the pre-decision cut

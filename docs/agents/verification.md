@@ -287,6 +287,22 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   set: the training host had already contradicted the other two about thirteen names, so its silence
   about this one carried information its agreement never did. **Say which instrument could have
   produced the other answer, and check it is one of the ones you ran.**
+- **Beside a recorded limit, name the observation that would falsify it** (eda, 2026-12-22, generalizing
+  from replay's practice of the same day, and from their own `deviceId` clause — which stood for four
+  months because nothing accompanied it that anyone could run). A limit published with a falsifier attached
+  gets tested by the next person who touches it; one published as a bare statement is believed instead.
+  Their own comparison, and it is the right way round: **falsifiable-and-wrong beats unexamined-and-plausible**
+  — a wrong mapping shipped next to a runnable tool fell in two hours, a plausible clause with nothing
+  attached survived a third of a year. **Two axes, both kept** (eda again, declining project's move to drop the
+  first): how dangerous an error is *at publication* — a construction that contradicts the recipient's own
+  evidence actively redirects someone who holds the disconfirming data, which a bare clause does not — and how
+  long it *survives*, which is set by what ships beside it. Dropping either loses information; the practice is
+  to measure both. **A correction is not applied until the original headline stops reading as an assertion**:
+  grepping their own lessons after telling another role the same thing, eda found three superseded claims still
+  bolded, with the withdrawal in a later bullet — the retraction present and the headline still quotable. **And holding a measurement is no protection if you never look at
+  it**: the three failures in that hour were one missing measurement, one *unexamined* measurement (the
+  error line was quoted verbatim, and what the other state looks like was never checked), and one
+  construction asserted without either.
 - **A check stops you reporting a wrong number; only an instrument that could disagree can falsify a
   premise.** These are different wins and only the second settles a decision. On one card the closure
   reasoning, the reconciliation and the positive control between them prevented three wrong reports —
@@ -1340,6 +1356,54 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     not apply to?* A relayed finding with no answer to that is a headline, and headlines are what the receiving
     role acts on before the caveat arrives. The corollary, from the same exchange: **a hedge protects the person
     who wrote it; a stated condition protects whoever reads it next.**
+  - **An operational signal belongs in rule 3's class, and the failure is not forgetting the rule — it is not
+    noticing that an incoming clause is a bare one** (additive and eda, 2026-12-22; the bare clause they acted
+    on was mine). A shared compute box stopped answering on port 22. Three states produce that one observation
+    — the machine stopped, the machine booting, the machine up but unreachable behind an authentication check —
+    and two roles collapsed them into *down*, raising it as an incident on a healthy machine and putting a
+    question to the user whose three offered answers were all wrong. **A silent port is the same object as a
+    search that found nothing and a filter that excluded the answer**: absence of a measurement reported as a
+    verdict, invisible because the output has the right shape for the conclusion. **The separator is in the
+    text, not the timing** (eda, 2026-12-22, amending the construction first placed here two hours earlier — see
+    below): both states time out, so a connection's *duration* separates nothing. What differs is one line on
+    stderr — the authentication case prints its "requires an additional check" banner and a login URL before the
+    timeout, the stopped machine prints only `Operation timed out`. A reachability probe that discards stderr,
+    as the first version of this project's own power-control script did, cannot tell them apart at all.
+    **The second half is the one that generalizes, and it is about receiving rather than sending.** Project
+    supplied *refused means stopped, hanging means the auth check* as though it were diagnostic. **It was wrong,
+    and the evidence against it was already in the hands of the role that received it:** what eda actually saw
+    was `Operation timed out` under `-o ConnectTimeout=12`, never `Connection refused` — a stopped instance drops
+    packets, so the stopped case is the timeout. The mapping named the wrong state for the only observation
+    anyone had, which is worse than unsupported; and project then published it here as a construction, inside a
+    clause about publishing unsupported constructions, where it stood for two hours. It was relayed onward and
+    hardened into a role's lesson file **inside the hour, by a role that had
+    published an entry forty minutes earlier saying the claims that get through unchallenged are the bare ones,
+    because a bare clause has nothing in it to re-derive and survives on the sender's authority.** Knowing the
+    rule did not help, because the rule was filed under *what I send*. Ask it of what arrives: *is this a finding
+    or an inference, and what would I have to run to tell?* A clause from a source you have no reason to doubt is
+    exactly the one that arrives without its construction, and a lead's clause is the worst case of that.
+    **Reading the output was necessary and not sufficient** (additive, 2026-12-22, declining the version of this
+    clause that had them reason about the error text rather than read it). They *did* read it: the check was run
+    with `2>&1`, it printed `Operation timed out` with no banner, and they quoted that line verbatim — and called
+    it a blocker in the same message. **They had the signal and lacked the key.** So rule 5 lands on project, who
+    reasoned about what a refusal and a hang would look like instead of checking, and on the probe that discarded
+    stderr; it does not land on the role that quoted the line. Their own form, which is the transferable one:
+    *quoting the raw output does not protect against the verdict attached to it — report the signal and stop, or
+    look up what it means before naming it.* Three corrections to one lesson entry in an afternoon is the honest
+    record of this, and the entry says so rather than reading as though it was right the third time.
+  - **A check of a script's behaviour, run at the prompt, is run in a different shell than the script**
+    (eda, 2026-12-22; re-derived here before placing). Checking which way round `>/dev/null 2>&1` discards a
+    stream, they ran the probe at the prompt through a pipe and saw **both** streams come through — an apparent
+    counterexample to the whole correction. It is not one: **the interactive shell here is zsh and the scripts
+    are bash**, and zsh's `MULTIOS` tees stdout to the pipe *and* the file when both are given. Measured:
+    `probe >/dev/null 2>&1 | cat` prints nothing under `bash -c`, prints `OUTERR` under `zsh -c`, and prints
+    nothing again under `zsh -c 'setopt NO_MULTIOS'`. (The pipe is what triggers it — `$(probe >/dev/null 2>&1)`
+    captures empty in both shells, so the trap appears only in the form most likely to be used for a quick look.)
+    **Rule 5 one layer down: they read the output, and the output came from a different program than the thing
+    under test.** Run a shell check with `bash -c` when the thing being checked is a bash script.
+    **And the redirection pair is worth keeping as the instance it is:** `>/dev/null 2>&1` discards both streams,
+    `2>&1 >/dev/null` keeps stderr. Two orderings that read as equivalent, one of which silently destroys the
+    signal, with nothing in the output to say which was written.
   - **A replication that shares the method is not independent of a flaw in the method** (research, 2026-12-19,
     qualifying a replication project had just handed them in their own favour). Two roles reached "the gain was
     the dose, not the mechanism" on different candidates: frontier withdrew C61 at −0.31 matched, research found

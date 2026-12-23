@@ -6480,16 +6480,19 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     | `app_runs` share of true carb appearance | 0.766 | 0.719 | 0.809 |
     | `app_outside` — inside no labelled window at all | 0.234 | 0.191 | 0.281 |
     | **`size_mgdl` ÷ carb appearance in the support** | **0.343** | 0.237 | 0.426 |
-    | **whole-record `sum(ICE)` ÷ gross (carbs + EGP)** | **0.316** | 0.282 | 0.397 |
-    | `isf_needed` ÷ `isf_pop` | **3.11** | 2.61 | 3.54 |
+    | whole-record `sum(ICE)` ÷ gross (carbs + EGP) — *not independent of the row below; see the 2026-12-22 amendment* | 0.316 | 0.282 | 0.397 |
+    | `isf_needed` ÷ `isf_pop` — *this is 1 ÷ 0.322, the same number inverted* | 3.11 | 2.61 | 3.54 |
     | `ISF_pop × absorbed` ÷ gross | 0.322 | 0.282 | 0.383 |
 
     **What the labeller gets right:** the partition closes exactly, and **every true event is caught**
     — 0 of 82 gids per person with no labelled meal over them, 1 of 44 labelled meals with no
     appearance under it. The sizing shortfall is not a detection failure.
 
-    **Where the shortfall is.** `ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
-    so the ISF term accounts for all of it and nothing else is left to find. Over a long window
+    **Where the shortfall is.** ~~`ISF_pop × absorbed ÷ gross` = 0.322 against `sum(ICE)/gross` = 0.316,
+    so the ISF term accounts for all of it and nothing else is left to find.~~ **(Withdrawn 2026-12-22:
+    those two quantities share `ISF_pop` and differ only by net BG drift — see the amendment at the end
+    of this entry. What stands in its place: the labeller's 0.343 against the definition's 0.322, which
+    are not tied by that identity.)** Over a long window
     ΔBG ≈ 0, so `sum(ICE) ≈ ISF_pop × absorbed` while gross inflow equals insulin-mediated disposal at
     the **mass-balance coefficient** (mg/dL of inflow offset per unit delivered) — a different
     quantity from the **clinical ISF** eda's rule fits (acute BG drop per unit), and systematically
@@ -6579,6 +6582,62 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     re-deriving anything whose field justification reads "fasting overnight" (the slope behind
     `PATIENT_INSULIN_GAIN`, `plant_v3.py:135`) would condition on an empty set rather than a small one.
     Nothing in `ice_gen` currently conditions on an absence of carbs; checked.
+
+    **AMENDED 2026-12-22 — three of the table's rows are one number, and the sentence they were
+    supporting is withdrawn.** eda named the check without sending me its answer (deliberately, citing
+    my retracted claim (d) above): *does `ISF_pop` enter both sides of the 0.322-against-0.316
+    comparison?* It does. `extract.py:5` defines `ice = v + ISF_tdd x absorbed / dt`, so summed over a
+    record
+
+        sum(ICE) - ISF_pop x absorbed  =  sum(v)  =  the window's net BG change,
+
+    which over 14 days is a few hundred mg/dL against a gross inflow of thousands. **So 0.316 and 0.322
+    differ by construction only by net BG drift and the clean-step mask**, and their agreeing to 2% is
+    an identity holding, not a second measurement confirming the first. `isf_needed / isf_pop` is the
+    same number a third time: 1 / 0.322 = **3.106** against the 3.11 in the table. Withdrawn:
+    *"`ISF_pop x absorbed / gross` = 0.322 against `sum(ICE)/gross` = 0.316, so the ISF term accounts
+    for all of it and nothing else is left to find."* Those two rows cannot establish that, and nothing
+    about "nothing else is left to find" was measured.
+
+    **What survives, and it is the result the entry should have led with.** The labeller's own
+    recovery, **0.343**, is a meal-window quantity measured against additive's recorded appearance;
+    the ICE-to-gross ratio, **0.322**, is a whole-record quantity. Those two are *not* tied by the
+    identity — the labeller could have lost extra mass to its windows, its floor subtraction or its
+    step-rate exclusion and read well below 0.322. It does not. **So the finding is that the labeller
+    adds nothing beyond the shortfall ICE's own definition already imposes**, which is both the useful
+    statement and a strictly weaker one than what was published. The 729-combination mass-balance sweep
+    (1.85, p10 1.52, p90 2.24) is independent of the identity and stands as written.
+
+    **Which ISF the rule is, since the answer is neither of the two eda offered to bound.** `ISF_K,
+    ISF_B = 688.0, 0.74` (`extract.py:50`) is their **lesson 49** fit of *scheduled* ISF on TDD over 157
+    donors — fitted to what people have in their pump settings, not to any measured response. So
+    neither the regression probe's lower-bound caveat (their lesson 53) nor the yardstick rule
+    (lesson 54, ISF = 1267/TDD^0.90) applies to it. **And the construction cannot be the factor
+    either way**: at the arms' TDD of 37.9 the two population rules give 46.7 and 48.1 mg/dL/U, a 3%
+    difference, reaching 14% only down at TDD 20. **But that 3% is a property of this bed's TDD, not of
+    the rules** (eda, 2026-12-22, reproducing the figures independently): the two cross at about TDD 48
+    — ratio 1.140 at TDD 20, 1.029 at 37.9, 0.985 at 50, 0.913 at 80 — so over a cohort whose daily
+    totals run 9 to 184 U the choice is a **tilt that reverses sign mid-range**, not a small constant.
+    Harmless here; not harmless if the definitional factor is ever taken per donor.
+
+    **The titration bias of scheduled settings is measured, not unknown, and it is centred** (eda, from
+    `ice/isf_estimate.csv`, 158 donors, yardstick ÷ scheduled ISF): median **1.000**, 50.0% above 1,
+    Wilcoxon on the log ratio **p = 0.75**. So at the cohort median a stored setting and a measured
+    response agree, which is stronger than the "sign unknown" I published this morning. **It licenses
+    nothing per person**: p10–p90 is 0.62–1.55 and 49% of people sit more than 25% from their own
+    setting, well beyond the yardstick's own 13–15% month-to-month instability. Two caveats travel with
+    it — it is eda's cohort rather than this bed, and it is a readable null, not a proven one, since no
+    positive control was built that would have forced the median to 1 by construction.
+    The direction that remains to distrust is eda's: a scheduled setting is in the clinical-ISF family,
+    the mass-balance coefficient is larger, and understating the denominator inflates the definitional
+    factor, which is the direction that favours my own conclusion.
+
+    **The generalization worth more than either, and it is eda's.** My correction to their lesson 68
+    was that an axis is dangerous to condition on because it carries *error*, not because it is a
+    *term* of the ratio. The failure here is the mirror of that on the other side of a comparison:
+    **two quantities sharing a term agree for the same reason an axis sharing error misleads.** The
+    cheap check in both cases is the same one line — write the two quantities out symbolically and
+    cancel. Here the cancellation takes one line and leaves `sum(v)`.
 
 326. **The arms' `data/doses.json` is the burn-in history, not a record of the run — and reading it
     as one would have produced a full set of plausible, meaningless numbers.** It stops at
@@ -7180,6 +7239,38 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     which are robust to the band being crude. A coverage percentage travels without its footnote better
     than anything else here, so it waits for seeded ensembles.
 
+    **KNOWN LIMIT, recorded 2026-12-22 (eda's lesson, their cohort): this null is pooled and has not been
+    run within strata.** They found a TDD gradient of theirs reversing under stratification -- pooled
+    partial -0.066 against -0.238 inside Omnipod and -0.097 inside twiist, the between-pump contrast
+    cancelling the within-pump one. A flat *pooled* correlation can likewise sit on opposing
+    within-stratum gradients, and the strata that matter here are the ones milestone 2 reports on anyway
+    (dosing strategy, announcing group). The check is to re-run both Spearmans inside each stratum, not
+    to partial the stratum out. Job 782's per-donor table lives on the compute host, so this is owed
+    rather than done, and until it is run the flatness is a statement about the pool and not about the
+    strata.
+
+    **And the re-run must not degrade the power clause that makes this entry readable** (eda, same day,
+    before it lands). The rho 0.194 floor above is computed at n = 206; splitting the pool raises it as
+    roughly 2.8/sqrt(n-3) per cell -- **0.28 at two cells of ~103, 0.40 at four of ~52, 0.58 at eight of
+    ~26**. So four flat within-stratum Spearmans would each *exclude less* than the one pooled Spearman
+    does, and reporting them as "flat in every stratum" would be a weaker claim wearing a stronger one's
+    clothes. **State the floor per cell, not once for the table.** Better still, the contrast is the
+    better-powered question: fit a stratum x predictor interaction, which has the whole n behind it,
+    rather than fitting k times and comparing the centres. **Stratify to find out whether the gradients
+    differ; fit the interaction to say that they do.** The three outcomes are distinct sentences and
+    only one of them is "flat": flat in the pool, flat in every stratum, or -- if the interaction
+    interval contains zero with each cell underpowered -- **the data cannot resolve a stratum
+    difference**, which is the honest form and is neither of the other two.
+
+    **Which cell count to spend the read-out on, decided before the data arrives (eda).** A floor of rho
+    0.58 is larger than almost any real association measured in this project -- the strongest per-person
+    one either of us has is 0.315 -- so the **eight-cell cross is not an underpowered test of the
+    hypothesis, it is no test of it**, and that row's honest sentence is "cannot resolve", never "flat".
+    Four cells at 0.40 is marginal in the same way. **Only the two-cell split at 0.28 can carry a
+    within-stratum claim**, and it is also where "the gradients differ" is a single contrast with the
+    whole n behind it. So the order is: fit the interaction on the two-cell split first, and print the
+    four- and eight-cell tables as description with their floors beside them, never as nulls.
+
 335. **The between-person deficit is there on the first night and does not grow, so the loop is not consuming
     the differences — the people are drawn too alike. And realization variance is a tight zero here, which
     took fixing my own estimator to establish.** Two results from the same 781b run.
@@ -7743,3 +7834,189 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     A rollout from a tree that does not set it must reproduce today's trace **byte for byte**, and that is the
     first check of the change, before the known-answer dial test. Two of simulator's documents cite the
     50-59%; a number whose null no longer exists in the code is a number nobody can check.
+
+344. **The axis I called depth in 338-343 is 76% fall rate and 5% level. The comparisons survive; the
+    name does not, and it had already joined silently to someone else's measurement of the other thing.**
+    Found by simulator (2026-12-22) running the check I gave them for the opposite purpose: before
+    interpolating their null's detection curve at my block-wise medians, confirm their own pool's medians
+    agree with mine to within a band. They disagree by a factor of two, and neither the export version
+    nor the disjoint donor pools -- where we both looked first -- is the cause.
+
+    **The arithmetic, which is the whole finding.** My detector fires on a downward crossing of 70 and
+    takes `proj = bg + 15 x trend` at that step, so
+
+        depth = 70 - proj = (70 - bg) + (-15 x trend).
+
+    `bg` at a crossing of 70 cannot vary much, because the crossing is what defines it: median 67.0,
+    p10 61.0. Over 19,252 approaches on 204 donors:
+
+    | | mean | sd | p10 | p90 | share of depth's variance |
+    |---|---|---|---|---|---|
+    | depth, `70 - proj` | 25.67 | 18.23 | 7.99 | 49.00 | |
+    | level part, `70 - bg` | 4.12 | 3.90 | 0.99 | 8.99 | **0.046** |
+    | trend part, `-15 x trend` | 21.55 | 15.93 | 6.00 | 42.01 | **0.763** |
+    | covariance | | | | | 0.191 |
+
+    corr(depth, trend part) = **0.983**; corr(depth, level part) = 0.661. **So the covariate is the
+    15-minute projection of the fall rate with a small level offset on top**, and every sentence in
+    338-343 reading "deeper" means "faster-approaching".
+
+    **It joined to a genuinely different quantity without complaint.** simulator's comparable detector
+    fires at a crossing of **90** and takes the running *minimum* of the projection up to that crossing,
+    so theirs is largely level: medians **8.0 night / 11.0 day** against my **18.0 / 23.0**, with 70% of
+    their approaches under 15 mg/dL against 36% of mine. Both are "projected depth below 70 in mg/dL on
+    a 24-step refractory"; both are the right type and a plausible size; the names match exactly. Had
+    they read their curve at my 17.99 and 22.99 they would have evaluated it where their own night
+    approaches almost never go -- in the steep shallow region, with the error running the same way as
+    the term being measured.
+
+    **What survives, and it is everything quantitative.** Field and null were measured on the *same*
+    covariate throughout, so the artifact shares (50% at `typ + 60`, 59% absolute), the size null
+    (-0.043 +/- 0.041, t -1.06) and the clock excess (-0.236 defended share, -46.3 mg/dL size) are
+    unaffected. What changes is what they are *about*: an axis in **approach speed**, not in how low the
+    person was heading.
+
+    **And it tightens the artifact rather than loosening it.** The mean-reversion artifact named in 339
+    -- glucose falling fast must stop falling, so integrated excess after a steep approach is larger with
+    no behavior anywhere -- acts specifically on fall rate. Finding that the covariate *is* fall rate
+    removes the step where that mechanism had to be assumed to reach depth.
+
+    **Retract, consequently:** the claim on TIDEPOOL-322 that this plant's flat kernel is "the sigma to
+    infinity limit of the same axis" as the engine's trigger body. Their sigma is on a level-based depth
+    and mine on a speed-based one; the two sigmas are not on the same axis and cannot be compared.
+
+    **Guard, one line and available before the first run: write the covariate's own algebra out and put
+    the parts' standard deviations beside it.** `70 - proj = (70 - bg) - 15 x trend`, sd 3.90 against
+    15.93, says this immediately. A covariate named for the quantity it was *meant* to capture rather
+    than the one its arithmetic produces will join, silently and without error, to anyone else's
+    measurement of the intended quantity -- and the join is cleanest exactly when both sides are careful
+    enough to use the same words.
+
+    **ADDENDUM, same day: on this covariate the whole day-night difference is speed, and the level at
+    the crossing is identical.** simulator asked which window my minimum runs over, since one of their
+    own columns matches my night median to the decimal. The answer is that there is no minimum: line 77
+    of `depth_fit.py` is `P = bg + HORIZON_MIN * tr` with `tr` a backward 15-minute difference, read at
+    the crossing step. The only forward-looking column in the file is `nadir`, labelled "circular
+    contrast only" at line 95 and never used as the covariate -- because a minimum taken through the
+    response contains the response whose presence is being measured, which is the defect that moved one
+    of their published ratios from 11.0x to 4.9x.
+
+    Decomposing the block difference on my own pool, their blocks (night 00-05, day 08-21):
+
+    | | night | day | day - night |
+    |---|---|---|---|
+    | covariate, `70 - proj` (median) | 17.99 | 22.99 | **+5.00** |
+    | level part, `70 - bg` (median) | 2.99 | 2.99 | **+0.00** |
+    | trend part, `-15 x trend` (median) | 15.00 | 19.00 | **+4.00** |
+    | glucose at the crossing (median) | 67.01 | 67.01 | 0.00 |
+    | fall rate at the crossing, mg/dL/min | -1.000 | -1.267 | |
+
+    On means the same split is +3.78 total, **-0.01** level, +3.79 trend. **So "night approaches are
+    shallower" is not what this pool shows at all** -- night and day cross 70 at the same glucose, to two
+    decimals, and night approaches fall more slowly. The premise survives only when "shallower" is read
+    as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
+    *lower* at onset needs the level-based detector, not this one.
+
+345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
+    requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
+    bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
+    is 76% fall rate, the obvious reading of the clock result was that night and day differ in how fast
+    people fall, and the defended share inherits that; and review had found that an absolute ICE bar
+    lets non-defenses in -- 24.0% of night firings net negative over the hour against 4.7% by day --
+    which inflates apparent night defense. The first would shrink the clock, the second would grow it.
+    Driver `clock_cond.py` beside the lowdepth rows; field `rows_v32b.csv` / `rows_abs75.csv`, flat-clock
+    null `null_rows_hour.csv` / `null_abs75.csv`, blocks night 00-05 and day 08-20, `defended_ice`
+    (`typ + 60`), 19,252 field approaches on 204 donors. Published figures reproduced first: field night
+    0.560 / day 0.863, null 0.700 / 0.767, excess **-0.236**.
+
+    **Within bands of the fall rate at the crossing** (field counts as weights, cells under 50 dropped):
+
+    | fall rate, mg/dL/min | field night/day | field n-d | null night/day | null n-d | excess | field n |
+    |---|---|---|---|---|---|---|
+    | steeper than -2.0 | 0.824 / 0.959 | -0.135 | 0.850 / 0.816 | +0.035 | -0.170 | 3,375 |
+    | -2.0 to -1.6 | 0.787 / 0.924 | -0.138 | 0.795 / 0.858 | -0.062 | -0.075 | 1,712 |
+    | -1.6 to -1.3 | 0.703 / 0.920 | -0.217 | 0.794 / 0.789 | +0.005 | -0.222 | 1,905 |
+    | -1.3 to -1.1 | 0.607 / 0.872 | -0.265 | 0.689 / 0.797 | -0.109 | -0.157 | 1,363 |
+    | -1.1 to -0.9 | 0.552 / 0.853 | -0.301 | 0.633 / 0.773 | -0.140 | -0.161 | 1,604 |
+    | -0.9 to -0.6 | 0.475 / 0.800 | -0.325 | 0.667 / 0.751 | -0.084 | -0.241 | 2,303 |
+    | slower than -0.6 | 0.331 / 0.704 | -0.374 | 0.590 / 0.679 | -0.088 | -0.285 | 3,284 |
+
+    **Weighted mean excess -0.199 against the unconditioned -0.236: 84% survives**, so the clock is not
+    the day-night difference in approach speed wearing the covariate's name. The within-band pattern is
+    a finding in itself and was not predicted: the field's night deficit **grows monotonically as the
+    approach slows**, -0.135 on the steepest approaches to -0.374 on the slowest, while the null's stays
+    flat between +0.035 and -0.140. A steep fall gets answered at night nearly as often as by day; a
+    slow drift does not get answered at all. That is consistent with attention rather than capacity, and
+    it is the opposite of what a sleeping-body story predicts.
+
+    **The other end of the bracket.** On the absolute bar (ICE >= 75), adding a net-positive integral
+    over the response hour:
+
+    | detector | field night/day | null night/day | excess |
+    |---|---|---|---|
+    | `typ + 60` | 0.560 / 0.863 | 0.700 / 0.767 | **-0.236** |
+    | absolute, ICE >= 75 | 0.568 / 0.865 | 0.838 / 0.907 | -0.229 |
+    | absolute **and** net integral > 0 | 0.392 / 0.794 | 0.652 / 0.728 | **-0.326** |
+
+    The night share falls from 0.568 to 0.392 when firings that clear the bar and fall back are removed,
+    the day share only from 0.865 to 0.794, and the excess grows by half. Kept fractions per depth band
+    make the asymmetry plain -- night 0.333 / 0.449 / 0.488 / 0.532 / 0.538 / 0.423 against day 0.705 /
+    0.813 / 0.857 / 0.875 / 0.858 / 0.829 -- which reproduces review's 24.0%-against-4.7% from the other
+    side. **So every published clock figure of mine sits at the conservative end**, and the bracket is
+    -0.229 to -0.326 rather than a point.
+
+    **The general shape, which is simulator's and worth more than the numbers:** an absolute bar fixes
+    the firing level and lets non-defenses in where the block is shallow; a relative bar fixes the
+    exclusion of non-defenses and lets the firing level drift between blocks. Those are one trade seen
+    from two sides and no single threshold escapes it -- which is why the uniform-defense null is not a
+    refinement but the only thing that prices the gap between them.
+
+    **ADDENDUM: the level axis is not merely untested on this detector -- it is close to unmeasurable
+    on it.** eda's framing of 344 was that a covariate being mostly the wrong thing does not make a
+    result built on it wrong, only unproven until re-derived on the right one. For the fall-rate part
+    that re-derivation is the table above. For the level part it cannot be done here, and the reason is
+    the event definition rather than the sample. At a crossing of 70 the level part spans p10 0.99 to
+    p90 8.99 mg/dL (sd 3.90), so the question "does the field defend a lower low harder" is being asked
+    across an 8 mg/dL window. Within fall-rate bands (`level_axis.py`):
+
+    | | slope of defended share per mg/dL of level | across the 8 mg/dL span |
+    |---|---|---|
+    | field | +0.00786 | **+0.063** |
+    | flat-clock null | +0.00553 | **+0.044** |
+    | excess over the floor | | **+0.019** |
+
+    **The mechanism-free null reproduces 70% of the field's level gradient**, and what is left is two
+    percentage points of defended share across the entire observable range. So this detector says
+    almost nothing about the level axis in either direction -- and crucially, a reader who saw only
+    "the field defends lower lows harder, +0.063" would have a result that is 70% floor.
+
+    **CORRECTED within the hour, and the correction is simulator's on their own instrument.** As first
+    published this addendum said a crossing of 90 with a running minimum *spans the level axis* while
+    mine spans speed, so the two detectors were complements and the pair was the instrument. **That is
+    false.** They ran 344's guard on their own covariate (466 donors, 14,161 approaches,
+    `runs/2026-12-22-my-axis/`): `70 - mPre = (70 - bg_j) + (-15 x tr_j)` at the argmin decomposes as
+    **level 0.167 / trend 0.916** of the variance, corr(depth, trend) +0.914 -- **more trend-dominated
+    than mine, not less.** Their crossing of 90 pins the glucose into a narrow band and the running
+    minimum is then reached wherever the fall was steepest, so their level part is a nearly constant
+    negative offset (mean -15.64, sd 7.48).
+
+    **So both events are speed instruments.** Mine compresses level into about 8 mg/dL, theirs into
+    about 16: a difference of degree on one axis, not two axes. "Neither can referee the other" survives,
+    for the weaker reason that two speed instruments of different compression cannot settle a level
+    question; "your sigma is on the axis mine cannot see" does **not** survive, and the sigma-to-infinity
+    retraction in 344 stands for the opposite reason to the one given there -- the two sigmas are on the
+    *same* axis, and neither of us has shown it is the level axis either of us meant.
+
+    **What that leaves open, stated as the gap rather than discovered later: nobody has measured whether
+    the field's low defense varies with how low the person is actually heading.** Both published axes are
+    fall rate. An event definition that spans level would have to decouple the trigger from the
+    projection -- a fixed-level crossing with the covariate read as the realized nadir, which looks into
+    the response and is therefore circular on this outcome, or a pre-decision level unrelated to the
+    crossing. That it is circular is why the question is still open, not an argument that it does not
+    matter.
+
+    **And the two pools agree exactly on the substantive question.** On their donors, using *my* event
+    definition, glucose at the 70-crossing is **67.01 in both blocks, day - night +0.00** -- my figure to
+    the decimal, on 466 different people. Their own block difference is level +0.00 and trend +4.00. The
+    +3.00 level gap they had been carrying was trend as well. **Night lows do not start lower in either
+    pool; night approaches fall more slowly.**
