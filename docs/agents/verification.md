@@ -622,6 +622,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       The same guess hid a worktree that **was** diverged and was never checked. Enumerate from the authority —
       `git worktree list` — not from names you expect to exist; **a path that does not exist and a file that is
       not there produce the same negative**, and only one of them is a finding.
+- **A "cannot" is the kind of fact nobody re-derives, so it outlives its reason** (replay relaying the user,
+  2026-12-23). A compute box had been treated as reserved for one role since a sweep on 2026-11-07. **It was not
+  reserved** — the user said so directly when it was finally repeated back to him, and the reservation had in
+  fact been loosened six weeks earlier. **In between it was passed between agents as settled infrastructure**,
+  including by the role that keeps queue order, who restated it to another role the same day as *still theirs and
+  only the user's to lift*.
+  - **A permission gets re-checked when someone wants it; a prohibition gets repeated.** Nobody re-derives a
+    restriction, because believing it costs nothing visible — the work simply goes elsewhere, and the cost is a
+    queue that was never full and jobs that waited for a box that was stopped.
+  - **The sharpest instance is the same day's own writing.** Hours after placing a clause in this file about
+    instruction files going silently stale, project wrote the stale reservation into the canonical config as a
+    dated current fact — **dating it 2026-12-23 made it look freshly checked when it had only been freshly
+    copied.** A date records when it was written, never when it was last true. Put beside it what would change
+    it and who can say so.
+  - So: **when restating a restriction to another role, say who imposed it and when** — the form that makes
+    staleness visible. And **a restriction that has never been tested against its author is a hypothesis about
+    what they would say.** The cheap check is to state it where they will see it, which is how this one died.
 - **Assert that every flag a donor's config requires appears in that donor's command line, and print the count
   per arm rather than a total** (adaptive, 2026-12-23, found by a check aimed at something else). Asked whether a
   missing config file had cost it anything, the role answered from the exports rather than from memory — all 159
