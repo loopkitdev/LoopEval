@@ -496,6 +496,28 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     misreading a correct result; it does nothing about a wrong one.
   - So: name a member of the target population *before* running the screen, and assert it comes back. Here the
     donor was `p03`, the case the whole question came from, which read `devices = 1` over 189 days.
+  - **A known positive validates the classifier and says nothing about coverage** (eda, 2026-12-22, correcting the
+    guard recommended two bullets above after it passed on a run whose foundation was missing). The screen asked
+    for 888 donors and **158 returned no rows at all** — 51 of 60 in one cohort — while each of those holds 30–44k
+    CGM readings in a local export covering exactly the queried window. **They are not donors without a second
+    stream; they are donors the query never saw**, and unfixed a silent donor counts as `devices = 1`, i.e.
+    "single stream", which is the same output as a donor genuinely wearing one sensor.
+    - **The `p03` assert passed and could not have caught it, because `p03` is one of the nine that do return.** A
+      known positive proves the *labelling* step works on a row that arrived. It is silent about every row that
+      never arrived, and the two failures are at different steps. Guarding the step after the one that broke is
+      how a guard comes to be built in the wrong place twice.
+    - So: **print the set difference between asked and returned before any count**, and give the silent members
+      their own verdict class rather than letting them fall into the majority label. The published numbers from
+      the unguarded run were marked **unsound rather than imprecise**, which is the right word because one of the
+      three confirmed dual-wearers was among the silent and came back labelled single-stream with no flag.
+    - Generally: **a known positive tests one step; coverage tests whether the step ran on everything.** Both are
+      cheap, neither substitutes for the other, and a screen that reports a population needs the second one in the
+      output, not in the author's memory.
+  - **A re-run that changes the output's schema must not write to the old path** (eda, 2026-12-22, stating the one
+    real cost of the run above). The wide run overwrote the previously published `dual_streams.csv` before the
+    silent-donor class existed, so **the only record of what the old numbers were computed from is gone**, and with
+    it the ability to say which donors the old file had miscounted. The old output is evidence about the old
+    claim; a new schema is a new file.
   - **`timeout` does not exist on macOS, and a command wrapped in it never runs while the wrapper still succeeds**
     (replay, 2026-12-22, after two passes of an audit returned a clean zero; re-derived here in two lines).
     `timeout 5 grep ...` prints `bash: timeout: command not found`, and a trailing `echo` sentinel prints anyway,
@@ -505,6 +527,37 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     a control — the very file the zero had just failed to find. **Whatever a wrapper is for, confirm the wrapper
     exists**: `which timeout` is the whole check, `gtimeout` is the coreutils name if one is installed, and a
     sentinel line proves the shell reached the end of the script, never that the command in the middle ran.
+  - **A check that errors and a check that returns false are the same output under `||`** (eda, 2026-12-22, the
+    second instance of this family in two days and the third that day of a check whose failure is indistinguishable
+    from its negative result). Checking whether its own long job was alive, it ran
+    `ps -eo pid,etime,cmd | grep "[p]ull_dual_streams" || echo "not running"`. **macOS `ps` has no `cmd` keyword**,
+    so the command errored, the `||` branch fired, and the check printed *not running* while the process was
+    running fine at 59 seconds — and a 45-second log showing only warnings corroborated the wrong story.
+    - `||` branches on **any** non-zero status, so it cannot distinguish *the thing is absent* from *the command
+      to look for it is absent*. **Separate the two**: capture the status and the stderr, treat a non-zero that
+      wrote to stderr as a broken check rather than a negative answer, and fail loudly instead of answering.
+    - Together with the `timeout` entry above, the pattern is worth naming for this project specifically:
+      **GNU-isms absent from macOS (`timeout`, `ps -eo cmd`, `date -d`, `sed -i` without an argument) turn a
+      check into a no-op, and the idioms we wrap checks in — `|| echo`, a trailing sentinel, `2>/dev/null` — are
+      built to convert any failure into the reassuring answer.** Every role here runs checks on a Mac and drives
+      Linux boxes from it, so this is a standing hazard rather than a one-off. All four verified at the prompt
+      before being listed; `ps -eo pid,cmd` is the worst of them, because it writes its error to stderr **and**
+      still prints a header to stdout, so the grep finds nothing and the `||` fires by a second route.
+- **A trap discovered while writing a workaround belongs in the shared standard, not only in the code that routes
+  around it** (project, 2026-12-23, after the third instance in two days). A screen returned nothing for 158 of
+  888 donors who demonstrably hold the data; the cause was its time expression reading only one of the two forms
+  Tidepool stores `time` in, so the window predicate went NULL and the rows vanished. **The ETL two files away
+  already handles both forms, with a comment above it saying "Tidepool stores `time` two ways" in plain English.**
+  The knowledge existed, was written down, and was written somewhere the person with the question had no reason to
+  look.
+  - The same shape three times running: a parked role's open threads lived in its own overlay; an exported
+    cohort's provenance lived in a file inside the cohort; a warehouse trap lived in the module that works around
+    it. **Each was written down by someone being conscientious, in the place that was natural to them and useless
+    to the next person.**
+  - So the test when you write a workaround: **would someone hitting this trap from a different file find what I
+    just wrote?** If the answer is no, the note goes where the trap is looked up from — this file for a method
+    trap, `AGENTS.md`'s data traps for a data one, `docs/handoffs/COHORTS.md` for a cohort — and the code keeps a
+    pointer rather than the only copy. Routing around a trap silently is how the next role pays for it again.
 - **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
   the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
   which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
