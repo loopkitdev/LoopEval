@@ -8169,3 +8169,34 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
     added unconditionally is still an output, and the identity check is what makes that safe rather than the
     intent behind it.
+
+350. **The treat_log passes LESSONS 349's byte-identity gate, and the control that made the result readable was
+    running the same tree twice (2026-12-23).** Two frozen trees on gamepc differing in exactly one file
+    (`diff -rq` confirms it), same env, same seed, same two windows, kernels **on** so the refactored
+    `calib_low_kernel_iob` band selection actually executes:
+
+    | output | a (main) vs b (treat_log) | a vs a, same code twice |
+    |---|---|---|
+    | the trace `.parquet` | **identical** | identical |
+    | `.actions.parquet` | **identical** | identical |
+    | `.doses.json` | **differs** | **differs** |
+
+    **The third row is the lesson.** One of three outputs differing reads as "the change altered dosing", and
+    that reading is wrong: the same tree run twice differs in the same file, and a content comparison shows
+    **0 of 3,621 dose rows differing** — identical `start`, `end`, `type`, `volume` throughout. It is
+    serialization non-determinism in that writer, not behavior. **An identity check that finds one output
+    differing has to establish whether that output is deterministic before attributing the difference**, and
+    the only thing that separates the two is re-running the unchanged side. Without it I had one differing
+    file, a plausible story for it, and no way to tell.
+
+    **And the check could have failed.** The treatment logs carry **68 and 51 firings** across the two windows
+    with `lki_idx` spanning **all four bands (0-3)**, so the refactored selection ran on every branch. My first
+    version of this script set the ablation switches to 0 — the control arm's own configuration — under which
+    the kernels never fire, `treat_log` stays empty and the refactored path is never reached: **a pass that
+    could not have been a failure**, caught before running because rule 3 asks for it by name. The
+    configuration that exercises the change is not the configuration the change was made for.
+
+    `plant_v3.py`'s per-firing log is therefore committed, unconditional as simulator argued, and the frozen
+    tree for the bisection is tree b. **Cost measured while there: 2 windows in 88 s at PAR 2, so 355 windows
+    at PAR 10 is about 13 minutes an arm** — the bisection that was waiting on simbox is a cheap run here, and
+    the whole five-arm ladder costs about an hour.
