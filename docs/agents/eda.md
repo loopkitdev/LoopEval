@@ -2616,7 +2616,10 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       target share → every donor's weight* is a real mechanism whose every cited instance stops at step 3.
       Measured directly: among the 164 eligible donors, `n_manual`, `u_bolus` and `loop_days` are zero for
       **0, 0 and 0** of them. **The absent-as-zero defect currently reaches no eligible donor at all.**
-    - **Three of the four are not absent-as-zero in the first place — they are a denominator mismatch**,
+    - **Three of the four are not absent-as-zero in the first place — ~~they are a denominator mismatch~~
+      WITHDRAWN in the bullet below: both screens divide by a FIXED window and neither divides by
+      days-with-data. The disagreement is TEMPORAL. The original, wrong, reading follows so the
+      correction can be read against it:**
       which is [[AGENTS.md]] rule 1 wearing a cell label. `user_boluses_per_day = n_manual / DAYS` divides
       by the **fixed window**, while the bed divides by the donor's **own days with data**: `p08` is 328
       boluses, published 328/90 = 3.64 against the bed's 9.88 ≈ 328/34; `g07` 358/90 = 3.98 against 6.03 ≈
@@ -2644,3 +2647,35 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       the fix for an absence bug**: inserting a query silently relabels every stream after it, and every
       count still reconciles. Guarded with a `PART_TYPES` tuple asserted against `len(parts)`, made to fail
       on purpose once, and the two queries that share the `pumpSettings` label union rather than overwrite.
+    - **WITHDRAWN AND REPLACED, same day, by the lead's re-derivation: the mechanism is TEMPORAL, not
+      definitional, and my own evidence for it was a near-fit I read as a fit.** Both screens divide by a
+      **fixed** window and **neither** divides by the donor's own days with data — `screen_local.py:41`
+      is `W0, W1 = 2026-06-01 .. 2026-10-07`, `DAYS = 128`, `count / DAYS`; `screen_cohort.py:53` is
+      `2026-04-02 .. 2026-07-01`, `DAYS = 90`, `n_manual / DAYS`. **The two windows overlap by 30 days**,
+      so the instrument compares a donor's April–June rate against their June–October rate. `p08` is 328
+      boluses in the first and ~1,264 in the second: a behaviour or coverage change across four months.
+      **This is worse for the agreement metric than my version was** — a definitional gap is a constant you
+      can divide out and a four-month gap is not.
+      - **How I got it wrong is the reusable part: my `÷ loop_days` column matched two of three donors
+        (9.65 against 9.88, 6.51 against 6.03) and missed the third by 24% (5.78 against 7.61), and I
+        published the table calling it the mechanism.** Two coincidental near-fits and one plain miss, read
+        as a fit because the first two rows agreed. **A mechanism that reproduces some of its instances is
+        not partially right; the rows it misses are the result.** [[AGENTS.md]] rule 8 — report the worst
+        case — applies to how well an explanation fits as much as to a metric.
+      - **What survives, correctly labelled, is the coverage artifact, and it is exactly what my point 4
+        measured.** `n_manual / FIXED_DAYS` makes the rate **a function of coverage**: a donor with data on
+        half the window has their bolus rate halved. My `ratio` was `90 / loop_days`, which **is**
+        `1 / loop_frac` identically — so its maximum of **1.915** is the worst eligible donor's coverage
+        reciprocal and never was a clock conversion. The magnitude stands: **8 of 164 eligible donors cross
+        a cell edge, shares `<3` 57→53 and `>6` 38→41.** It also explains the settings column's
+        all-adjacent one-directional disagreements, since `settings_sessions_per_30d` carries the same
+        fixed denominator and the same understatement pushes donors toward `none`.
+      - **And the window alignment the lead asked for is not free, which is the one thing their note does
+        not price.** The windows overlap by **30 days**, and [[lesson 75]]'s reliability curve puts a
+        13-day block at 0.776 and a 26-day block at 0.852 for `bg_cv` — so restricting both screens to
+        their overlap buys comparability with a window too short to carry a stable engagement rate.
+        Recomputing one screen over the other's window is the sound move and it costs a warehouse scan.
+      - **The right denominator is not a matter of taste and neither of us should pick it**: the cells are
+        weighted to an external reference's `<4` / `≥4` split, so the denominator has to be whatever that
+        reference counts, or the weights map our people onto a population counting something else. Being
+        established from the paper rather than assumed.
