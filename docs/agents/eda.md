@@ -2345,7 +2345,12 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       `origin.name` alone, which predates the floor by years, and i030's whole transition sits in 2026-09.
       What survives of the caution is its weaker half, and it still binds — a switch at the window edge is
       indistinguishable from "already switched", so require dose and CGM history on both sides. That form of
-      the failure only *loses* switchers; it does not manufacture them.
+      the failure only *loses* switchers; it does not manufacture them. **But "not a start" is too
+      strong, and measuring it the same day corrected it: `trio_start` IS a first-record date on the
+      new platform, so myloop's mechanism reaches this design directly rather than through the floor.**
+      What the floor cannot do is manufacture a handover; what a first record still cannot do is locate
+      a start — and **13 of 25 switchers were wearing a sensor and not uploading doses across the
+      handover gap**, measured at the end of this lesson.
     - **Asking which design a relayed caution binds is the step that was nearly skipped**, and skipping it
       would have sent me to measure a start-date distribution for a cohort I was never going to build. Two
       roles had already handled the caution's object correctly and neither of us noticed it was aimed past
@@ -2401,3 +2406,54 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       switchers, or those four donors' own post-switch excess coming back above 3 points, either of which
       makes the small-n look worth taking. **What would close it**: the extension returning the same 4-in-205
       rate, since ~21 cannot carry a dose-response even where it can see an average penalty.
+
+    **MEASURED THE SAME DAY, and the screen extension was never run because the cohort already existed**
+    (`analysis/dist_views/switch_startup.py`; 27 dated Loop→Trio switchers at `~/.loop-eval/switch_v41`,
+    ETL v41 exported 2026-12-16 for replay's late-CGM work, `windows.csv` giving `loop_end` and
+    `trio_start` per donor with exports on disk). **That is the second time in one thread that the answer
+    was already on disk** — first the per-app screen, then the cohort itself — and 27 cleared the ~21 I had
+    pre-registered, so the thread stayed alive at zero warehouse cost. The pre-registered verdicts were
+    written before any of this and are not renegotiated after it.
+    - **There is no detectable 72-hour startup penalty in lows.** Primary contrast, `post72 − post_rest`,
+      both arms on the NEW platform in the same sensor era so the Loop-side selection cannot reach it:
+      **−0.14 [−0.91, +0.64] points of t<70, n = 23**. Against the person's own Loop level −0.32
+      [−0.94, +0.30]; t<54 +0.10 [−0.17, +0.37]; TIR −0.30 [−3.91, +3.32]; mean glucose +1.38
+      [−3.60, +6.35] mg/dL. **The tight-gap subset goes slightly more negative, not positive**
+      (−0.56 [−1.66, +0.55] at gap ≤ 7 d, −0.68 at ≤ 5 d), so restricting to located handovers reveals no
+      hidden penalty. **And the selection I predicted is not there either**: `loop_pre14 − loop_base` is
+      −0.24 [−0.64, +0.16], so these switchers' last Loop fortnight is not detectably worse than their own
+      level — the bad-stretch story is a reasonable prior that this cohort does not support.
+    - **What the null licenses, which is less than it looks.** Upper bound **+0.64 points of t<70** against a
+      post72 median level of 0.69%, so **roughly a doubling is excluded and a +50% penalty is not**. The
+      design's resolution came out as predicted — CI half-width **0.77** against the **0.89** MDE forecast
+      from this lesson's own 1.46-point block-noise figure — which is the one quantity here that replicated,
+      on a different cohort from the one it was measured on.
+    - **The must-be-zero control is LESS PRECISE than the effect sought, and that is the finding that makes
+      this a weak null rather than a clean one.** A placebo handover at each donor's Loop-era midpoint
+      returns **+0.55 [−0.31, +1.41]** — consistent with zero, and centred 0.69 points above the primary. So
+      the primary should be read against that centre rather than against zero, and any machinery bias is
+      bounded only at about ±1.4 points, wider than the thing being measured. **An imprecise must-be-zero
+      control does not license a null; it only fails to contradict one** — which is a distinction
+      [[lesson 65]] and [[lesson 69]] each make about a different kind of check and neither makes about this
+      one.
+    - **The positive control had to be chosen around an equivariance.** Injecting a known penalty into the
+      post72 arm cannot fail: a paired mean difference is **exactly** equivariant to an additive injection,
+      which is [[lesson 54]]'s uniform-injection trap in a new place and would have printed a perfect
+      recovery. What does demonstrate resolution is each donor's own **worst real 72 h inside `post_rest`**:
+      **+1.57 [+0.83, +2.31], p < 0.001**, so the machinery detects a genuine within-person 72-hour
+      excursion of that size. It is a selected maximum, so **a ceiling on detection, not a calibration**.
+    - **The instrument confound is unchecked and is not checkable from these exports.** `cgm_quality.csv`
+      holds only `two_sensors` rows — a log of ambiguity hours, not a sensor timeline — so a sensor family
+      change across the handover is not datable, which is [[lesson 32]] and [[lesson 75]]'s discarded
+      per-reading `deviceId` for the third time. sw01 alone carries 2,139 two-sensor hours. Two sensors sit
+      9–14 mg/dL apart and **t<70 is the statistic most exposed to a calibration offset**, so this is the
+      confound most able to move the answer in either direction, and it is the same per-reading pull
+      [[lesson 75]] already needs.
+    - **So: closed on a measurement rather than on reasoning, with the null stated as weak.** What would
+      reopen it is not more donors — it is locating the platform date from `pumpSettings` or `origin` rather
+      than from the first dose record, and the `deviceId` pull. **And the thread is not what its name says**:
+      no TDD prior is entered by anyone on a DIY switch, so the axis CamDiab's record is about is never
+      observed and myloop's own justification — a real intervention rather than an association — does not
+      survive. What was measured is an average platform-transition penalty with no dose-response available
+      at any n. The next person to read "natural experiment" in a parked overlay will read it as the
+      stronger thing.
