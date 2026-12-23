@@ -3878,7 +3878,7 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
 - **C54c · three-button meal size — REGISTERED 2026-12-23 before any replay (Pete: run it).** `runs/2026-12-23-c54c/`
   (`taps.py`, `mk.py`).
   - **Base, changed from C54b:** gr2 + slow RC B with the exact slow RC (`--candidate-slow-rc-recompute-min 5`), no needs
-    rule, needs ×1.00, trigger body, v37 mask, engine `6659d21c`. C54b's numbers are on the older M2 stack and are not
+    rule, needs ×1.00, trigger body, v37 mask, engine `17578c6a`. C54b's numbers are on the older M2 stack and are not
     compared across; the own-grams and typical-size arms are repeated here for that reason.
   - **Arms, all on logged meals, dated to the meal start, visible at +15 min, no bolus:** `B` no taps; `Lx` the entry's
     own grams; `L` one typical size; `S` three buttons (medians of the lower, middle and upper third of the person's
