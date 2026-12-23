@@ -439,6 +439,29 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   wrong thing" or "nothing ran" from "it worked". This is the operative half of rule 3 in AGENTS — put an answer
   you can name into the input and confirm it comes back — stated as which half to keep when only one is run. The
   instance was an empty table that passed its own equality and its own zero control and was caught by neither.
+- **Write the intermediate, not just the verdict — a query that discards its own frame leaves no trace that it
+  ever had the answer** (eda, 2026-12-22, finding it in its own code while answering a question about someone
+  else's oversight). `pull_dual_streams.py` queries the `(donor, device, day)` frame, collapses it to one verdict
+  row per donor, and drops the rest. **Three separate lessons then recorded "needs a per-reading `deviceId` pull"
+  for a pull that was already running and throwing its answer away** — the cost of the discard measured in threads
+  that asked for what was already on the wire.
+  - **The verdict is the cheap half and the frame is the expensive half.** A verdict recomputes from a saved frame
+    in seconds; a frame recomputes only by paying the scan again (~104 GB a block here, whether it asks about one
+    donor or a thousand). So the default is backwards: keep the thing that cost money, derive the thing that did
+    not.
+  - **A verdict is exactly as confident as the frame it came from, and nothing in it says so.** This is why the
+    failure survives — the output is a clean per-donor answer of the right type and size, and the question it
+    cannot support looks like a question it merely was not asked.
+  - **Sibling, same day, same shape, different role**: project built a probe to report *why* a host was
+    unreachable and ran it as `ssh ... >/dev/null 2>&1`, discarding the one line on stderr that separated the
+    states, while publishing a paragraph explaining that the states could not be separated. **A tool built to
+    report something, discarding the thing it was built to report**, twice in a day. In both cases the output
+    looked complete. Worth stating as the general warning it is: **when a tool's job is to explain, the explaining
+    part is the part with no consumer asserting it exists**, so nothing fails when it is thrown away.
+  - And the scope note that goes beside such a frame: it dates a device **family** change, not a same-family
+    sensor swap, because the trailing identifier is stable for months and is not a session id. **Say what a frame
+    does not answer in its own docstring**, next to what it does — a frame that dates a family change reads as
+    dating a sensor change, and the next reader spends a thread on the difference.
 - **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
   one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
   a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
@@ -473,6 +496,15 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     misreading a correct result; it does nothing about a wrong one.
   - So: name a member of the target population *before* running the screen, and assert it comes back. Here the
     donor was `p03`, the case the whole question came from, which read `devices = 1` over 189 days.
+  - **`timeout` does not exist on macOS, and a command wrapped in it never runs while the wrapper still succeeds**
+    (replay, 2026-12-22, after two passes of an audit returned a clean zero; re-derived here in two lines).
+    `timeout 5 grep ...` prints `bash: timeout: command not found`, and a trailing `echo` sentinel prints anyway,
+    so a pipeline that reports completion by sentinel **reports success for a search that did not happen**. The
+    audit was looking for consumers of a field whose units had been wrong; the "zero hits" was the absence of the
+    grep, not the absence of hits, and the role caught it only by putting a file it already knew about back in as
+    a control — the very file the zero had just failed to find. **Whatever a wrapper is for, confirm the wrapper
+    exists**: `which timeout` is the whole check, `gtimeout` is the coreutils name if one is installed, and a
+    sentinel line proves the shell reached the end of the script, never that the command in the middle ran.
 - **Ask what a default makes unwritable** (frontier, 2026-12-19, E101 and their lesson 27 — the instance theirs,
   the rule placed here). A grep for a flag's name across every bed **and every run on the machine** returned zero,
   which read as *all on one side, clean answer* — the reassuring outcome, and it would have been filed. The cause:
@@ -555,6 +587,38 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     which pre-multiplied a factor and two of which did not, and the repair was one helper that writes both ledgers
     from one expression rather than four corrected call sites. **Where a convention has to hold across N hand-written
     sites, the bug is the N, and correcting the sites leaves it.**
+    - **Amended the next day by the role it was handed to, who acted on it: N is the bug only when all N sites
+      mean the same thing.** Asked to card the same risk in the sibling ledger, replay measured it instead of
+      predicting it and found `gated` already holding **three** quantities — mass in mg/dL at three sites, mass
+      pre-conversion at a fourth (the identical defect, live), and at a fifth a **dimensionless weight in [0, 1]**,
+      `min(1, hazard(counterfactual)/hazard(field))`, which is not a mass at all. All five under one dump header.
+    - So the symptom is identical to the mechanical case — *N hand-written sites disagree* — and **the repair is
+      not.** The `started` fix was mechanical because every writer meant the same thing and only the arithmetic
+      differed. Here two writers mean different things, so **a unifying helper cannot be written until someone
+      decides what the field is for**, and reaching for the helper first would **silently pick one meaning** and
+      convert the other into it, with nothing in the output to say which rows had been reinterpreted.
+    - **Ask which one you have before writing the helper**: is every site trying to say the same thing and failing,
+      or are two sites saying different things into one name? A convention violation is fixed by removing the
+      hand-writing; a semantic conflation is a design question wearing a convention violation's clothes, and the
+      tell is that the field's name is vague enough to be true of both readings (here, "gated"). Where the engine
+      already forms the product it needs from the pieces — `active` builds `(1 − w) · gcsf` immediately below the
+      weight — **the quantity the engine consumes is the one the ledger should hold**, and the other is an
+      intermediate that was never the answer.
+    - **Then rename, and make the new name false of the reading you dropped** (replay, 2026-12-22, turning the
+      point above into the card's acceptance criterion rather than agreeing with it in a message). If a name vague
+      enough to be true of both readings is *how* the two got written into one place, then unifying the writers
+      while keeping the vague name **leaves the mechanism loaded for the next writer**. The test is checkable, not
+      aesthetic: **take the proposed name and the rejected quantity, and ask whether the name would still read as
+      true of it.** `gated` beside a retention fraction passes that test today, which is precisely the defect; a
+      name that states the unit and the direction — a mass in mg/dL that was removed — does not, so a future
+      writer holding a weight cannot put it there and still be describing what they wrote.
+    - Worth noting how both halves of this were found, because it is the same mechanism twice in a day: **a claim
+      sent in a message went unchecked and the same claim written into an artifact got checked.** "It diverges the
+      moment anyone pre-multiplies" survived as a message and died on contact with a card, which required a
+      location and an exposure bound; and a per-line grep that reported a file clean was overturned by a sweep
+      over the file's bolded spans. **Writing a claim somewhere it has to be specific is itself the check** — not
+      because artifacts are careful, but because a card has fields a message does not, and the fields are where
+      the vagueness has nowhere to hide.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two

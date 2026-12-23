@@ -27,13 +27,35 @@ covers.
 | `cycle_v35` | 67 (`cy*`) | v35, 2026-12-08 | 2025-08-10 → 2026-10-14 | Donors running cycle-named overrides. |
 | `twiist_v39` | 300 | v39 | — | twiist export set (`2026-12-11-all-twiist-export-set.md`). |
 | `trait-cohort` | 56 (`p*`) | v19, 2026-08-26 | 2026-04-01 → 07-24 | The wide trait cohort for the distribution study. **Unvalidated** — see AGENTS.md. Note `p03` wears two CGMs from 2026-06-03 and is clipped everywhere. |
-| `d1sw_v35` | 60 (`s*`) | v35, 2026-12-10 | 2026-06-01 → 12-10 | **Unattributed.** 765 MB, and it appears in no document, no lessons file and no commit in this repo. If you built it, add the row; if you are about to export something like it, ask first. |
+| `d1sw_v35` | 60 (`s*`) | v35, 2026-12-10 | 2026-06-01 → 12-10 | **D1 switchers** — donors with a platform switch date. Simulator's, built for the v37 `no_loop_dosing` back-fill (TIDEPOOL-225), reused by frontier for its D1 field check. Keep. Per-donor switch dates are **not in the cohort**: `runs/2026-12-09-d1field/people2.csv`. Provenance in `full/TRIGGER_REFIT_2026-12-14.md`. **See the suffix warning below.** |
 
 Older or superseded copies of the same populations exist beside several of these
 (`rep_v33`, `rep_v34`, `fieldexp_v34`, `switch_v41_noov`, `twiist_v37`, the `ice_*` variants).
 They are kept for reproducibility of dated results and are **not** the thing to build new work
 on: take the highest ETL version unless a dated record says otherwise, and check the manifest's
 `etl_source_hash` if a number has to be reproduced exactly.
+
+## One warning that does not fit in a row
+
+**Inside `d1sw_v35`, a `_v35` file suffix means something different from the `_v35` directory
+suffix.** The directory suffix is the ETL version that wrote the export. The file suffix on
+`low_response_trigger_v35.json` marks **a superseded private input kept for reproduction only, and
+it must never be used live.** One role had written its own pre-switch trigger fits into the shared
+pool as a private input by mistake; the back-fill overwrote them, and those `_v35` files preserve
+that prior for **45 of the 60 exports** — the other 15 have no kept prior. The live file is
+`low_response_trigger.json`, verified 2026-12-14 as byte-identical on all 60 to a fresh
+whole-export fit with the back-fill rows masked; per-donor windows, deltas and sha256 prefixes are
+in `full/TRIGGER_REFIT_2026-12-14.csv`. No published number read the affected files.
+
+Two suffixes meaning different things inside one tree is the sharpest version of the general rule
+here: **a name tells you which process wrote a file, never what the file is for.** Read the
+manifest or the dated note beside it.
+
+**Announce a cohort when it lands, don't leave it to be reconstructed.** Both of the cohorts that
+cost a role a re-derivation this month had their only description inside their own directory,
+where only someone already in it would read it. A one-line board message when an export finishes —
+what it is and what it answers — is what this file cannot replace, because this file is read by
+someone who already suspects the data exists.
 
 **Adding a row is part of exporting a cohort**, not a courtesy afterwards. One line with the
 alias prefix, the donor count, the window and the question it was built for is enough — the
