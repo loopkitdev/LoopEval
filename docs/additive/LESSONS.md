@@ -12807,6 +12807,15 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      per-session redraw (SD `sqrt(1−p)·S`), total variance preserved. **Adding a person term on top would widen
      the cohort `sigma` distribution and invalidate the level the objective already matches** — the one thing the
      fit currently gets right. Only the between/within split changes.
+   - **The check this needs, because preserving the variance in the arithmetic is not the same as verifying it**
+     (the general form is the lead's, placed in the shared standard `34641fa8`): **adding structure to a model
+     that already matches an aggregate trades a correct aggregate for a correct decomposition, and reports it as
+     an improvement.** The failure is invisible in the component being added and visible only in a statistic
+     nobody re-checks **because it was already passing**. So when this is built, the pass/fail is not "does
+     `sigma_meas` spread now match" — it is **the cohort `sigma` distribution before and after, which must be
+     unchanged**: compare the pooled `sigma` draws across the cohort at p = 0 and p = 0.10 and require the
+     distributions to agree, not just the intended SDs. This is `review.py`-after-every-adoption's whole purpose
+     and the case it exists to catch, pointed at a specific statistic in advance.
    - **Size it at the LOW end, p ~ 0.10 rather than 0.15** (the lead recommended 15% and flagged the reason to go
      under it; this takes the flag). eda's third limit is that **family is the dominant label per donor, so a
      mid-record family change reads as person-level** — which biases the estimate up, not down. A conservative
