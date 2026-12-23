@@ -640,15 +640,96 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   - The general form: **a check aimed at one hypothesis is the cheapest place to discover a different defect**,
     because it is already enumerating the thing nobody has enumerated. Run it over everything it can see, not
     only over the question that prompted it.
+  - **A configuration screen taken on the wrong side of the change the study is about is invisible to every
+    arm-vs-arm check** (adaptive, 2026-12-23, re-stating its own defect less flatteringly after running the check
+    above on a second bed). All 81 command lines on that bed disagree with their donor's recorded config — the
+    class-1 set absent on all nine, the integral-RC pair absent on the five that list it, and the automatic-bolus
+    scaling strategy absent on the six that list it, **one of which carries the worst figure on the card, a loss
+    sitting entirely on the high side, which is the side that strategy's factor ramp acts on.** Then the
+    reference file's own `notes` field says it cannot settle the question: the flags were screened over *the 28
+    days before the switch*, so they describe each person's **pre-switch** deployment while the scored comparison
+    is against their **post-switch** field.
+    - So **some of the absences are correct and the rest are unknown rather than wrong** — these donors run the
+      later class, so dropping the earlier class's flags is right. The defect is not that a file holding the
+      answer was ignored; **the file describes a different month.**
+    - **These were the only donors whose deployed configuration changed inside the study, and the screen sits on
+      the wrong side of that change.** No arm-vs-arm comparison can surface it, because **both arms are equally
+      wrong and the reference they would be checked against describes a period neither arm scored.** A dated
+      reference is a measurement with a window, and a window on the wrong side of the event under study makes
+      every comparison against it consistent and uninformative at once.
+    - **The cheap resolution is not a re-run**: ask whether those six still run the strategy after the switch —
+      one question, answerable before anything is published, deciding whether that half of the headline rests on
+      six people replayed without a dosing feature they are using or on six absences that are correct.
+    - And the asymmetry it creates is what a reader needs: of the headline's two halves, the first **has
+      independent support from a second bed the defective body does not touch** (same sign, smaller magnitude),
+      while the second **has none and now carries three defects stacked on one bed.** **When a defect is
+      unbounded, say which claims have a second source rather than how large the defect might be** — a bound
+      inferred from the same table that was measured as near-blind is not a bound.
+- **Two sources can label their rows from the same alphabet and mean different people** (algo, 2026-12-23, warning
+  before anyone read across). Asked for a mapping between a tester bed and a set of shared outcome packages, the
+  role found that **half of it exists and the half needed does not** — and, more usefully, that **both sources
+  letter their subjects `A`, `B`, `C`…, assigned independently.** One lettering comes from a donor cohort's
+  identifier map; the other is assigned by a script **in order of first share**, its own docstring saying "no
+  IDs". **A join on the letter would match every row and be wrong**, silently, with no missing key to notice.
+  - This is the silent-match failure with the usual tell removed. The recurring version returns nothing and is
+    caught by a count; **this one returns a full result, because the key space is dense and shared.** A key that
+    is an ordinal in one source and an identifier in the other **cannot be told apart by looking at either**.
+  - So: **before joining two sources, name what assigns the key in each.** Not what the column is called and not
+    what its values look like — what process produced them. Two `A`s are the same person only if the same
+    procedure put them there.
+  - And the sequel is a scope rule rather than a method one: the join **could** be built, by fingerprinting
+    treatment times and amounts, which is known to identify an individual uniquely across these sources. **That
+    links two separately-consented sources for named individuals, so it is not a role's call** — the role
+    declined on its own judgment, advised the requesting role to do the same, and sent it up. **The cheapness of
+    a method is not a reason to use it on people who consented to the two halves separately.**
+- **A yes/no question asked of a per-cycle record gets whatever resolution the record has: print it at the
+  record's resolution before summarizing to the question's** (adaptive, 2026-12-23, stopping a clause project
+  was about to place in its name). A feature's declared state was summarized per person as a share of cycles —
+  100% on four sharers, 0% on two, and **1 / 31 / 40 / 45 / 49% on five.** Project drafted the lesson as *the
+  answer is a date range, not a yes/no*. The role checked it before accepting the credit, **printed the 34 rows
+  per day, and found the draft right for three of the five and wrong for at least one.**
+  - **A partial share has two causes that are identical in a percentage**: the feature was on for part of the
+    window (variation in **time**), or it is declared only on the cycles where it was consulted (variation in
+    **kind** — one cycle type and not another). **45% reads the same either way.** Per day they separate
+    cleanly: three sharers show a single dated switch-off, full declaration then one mixed day then zero; **one
+    toggles inside days** — 70, 64, 0, 7, 0, 6, 0 across consecutive days — which no date range describes.
+  - So the compression was not one error but two in series: a per-cycle record summarized to a per-person
+    percentage, then a percentage summarized to "a date". **Each step produced a figure of the right type, and
+    the second was made by someone one step further from the data than the first.** The guard is the resolution
+    the record was written at, not the resolution the question was asked at.
+  - **And the instance is the clause working at the only point where it could**: a role refusing a generalization
+    offered in its own name, by going back to the rows. A lesson accepted on the strength of the number that
+    prompted it is a lesson nobody re-derived — and the person best placed to catch it is the one being credited,
+    because they are the only one who can still get at the data cheaply.
+  - **A secondary pattern fell out of the same print, and it may remove the question rather than answer it**:
+    the three dated switch-offs share one date. **Several subjects changing state on one date is a common-mode
+    event — a release or a changed default — not several independent choices**, and if it holds it collapses a
+    per-person lookup into a single date lookup, needing none of the per-person mapping the original question
+    was blocked on. Worth one check before any work that assumes the per-person form; coincident dates are a
+    lead, not a finding.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
   as `if os.environ.get("NS3_CUR") == "1":`, **set on one of seven arms.** The six fitting and candidate arms
   went on emulating a deployment that site no longer runs.
-  - **What the default costs is bounded by the window, so compute that rather than the probability.** One export
-    ends before the change and is clean; the other runs 24 of 169 days past it, so **14% of its span sits on the
-    wrong controller class for every arm but one.** That is a result to re-check with a stated size, not a near
-    miss — and the role said so about its own numbers unprompted.
+  - **What the default costs is bounded by the window, so compute that rather than the probability** — and
+    **the window is what the arm scored, not what the file holds.** Corrected the same day by its own author:
+    the first figure, *24 of 169 days past the change, 14% of the span*, was **the export's span and not any
+    scored window.** The fitting arms step back two 28-day blocks and score a window ending **four days before**
+    the change, so they are clean and class-1 is correct for them; **the single affected arm scores the test
+    window, 24 of 28 days — 86% — on the superseded class.** One arm almost wholly wrong, not six slightly wrong.
+    The fits are unaffected and the affected arm's correctly-classed twin was run beside it, which makes the
+    result recoverable rather than a re-run. **169 days were on disk and 28 were measured.**
+    - **The numerator was right in both versions, which is how the wrong denominator survived.** 24 days either
+      way, and only the denominator moved — so the figure looked stable while the claim inverted. **A plausible
+      numerator carries a wrong denominator undetected**; name the population of a ratio before its size, as
+      rule 1 requires, and here the population is *the window an arm read*, never *the span a file covers*. Only
+      the first can be wrong.
+    - **And the obvious fix is incomplete, which the author also found and recorded.** Making the emulation flags
+      follow the window's dates does not settle it, because **a window that straddles a configuration change has
+      no correct single class** — the affected window straddles by four days. So the fix must **refuse rather
+      than guess** when a window crosses a known change, and make the caller clip or choose. Same shape as a
+      loader that raises instead of defaulting: **the silent default was the defect, not the value it chose.**
   - **A date-dependent fact belongs on the date, not on a flag**: the fix is for the emulation flags to follow the
     window's own dates. The same argument one layer up as a plant setting that had to be remembered per run — the
     recurring shape is **a correctness condition expressed as something a caller may omit.**
