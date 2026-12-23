@@ -1743,3 +1743,52 @@ the pool's owner rather than acted on.
 in every summary, and the tell is a second unrelated flag disappearing in the same cycle. And when two
 members of a pool produce identical statistics, compare their raw keys before explaining the
 coincidence (TIDEPOOL-109, TIDEPOOL-320).
+
+## 55d — I counted the directory listing, not the packages
+
+**The pool's owner re-derived 55c's duplicate and came back with a different count: 11 packages where
+I said 19.** They were right, and the error is not a difference in convention. The folder holds 19
+*entries*: **11 package directories, 6 zip archives of six of those same packages, and 2 list files**.
+I globbed the folder and called every entry a package.
+
+**One statement I had already handed on was built from that denominator, and it measured nothing:**
+"the per-cycle experiments array is present at all in 11 of 19 packages." **All 11 packages carry it.**
+The eight "absences" are six archives of packages already counted in the numerator and two index
+files — a grep over a zip finds nothing, and I read that nothing as a feature being absent. This is
+rule 3 with the method and the claim pointed at different objects: a search that found nothing and a
+search whose input could not contain the answer are identical in a table. The per-package percentages
+in 55b survive, because those were computed over the 11 real directories; only the ratio whose
+denominator came from the listing had to be withdrawn.
+
+**Keying on the install id is right, and the folder already carried it.** The older folder has its own
+complete list beside the stale one — the stale list covers 9 of its 11 packages, the complete list all
+11 — and the complete list agrees with the later folder's on **every one of the 11 common packages, 0
+disagreements**, so the two are one key space. Keyed that way, **11 packages are 9 installs**, and the
+declaration table becomes 100 % on three installs, 0 % on two, and 1.1 / 31.5 / 40.3 / 45.4 % on four.
+**The 49.2 % row disappears: it and the 40.3 % row are two packages of one install** — one install
+reading two different percentages depending which of its packages you picked, which is the same tell
+as 55c's, one level up.
+
+**The two overlapping pairs are different shapes, and that distinction is the whole point.** Mine is a
+**containment** — all 6,320 of the smaller's decision timestamps inside the larger's 7,472, fraction
+1.000. The other is a **partial overlap** — 7,837 timestamps shared of 11,529 and 11,593, fraction
+0.680. The owner's report mapped their partial pair onto my containment as "the same pair on a
+different timestamp field"; it is not, and their quoted figures do not reproduce on either timestamp
+field I can read. Both pairs are real. **Which is which matters because only the subset silently
+double-weights a pooled statistic**; a partial overlap of two shares from one install distorts nothing
+once the install is the key, while a subset distorts every per-package mean whether or not anyone
+noticed the pair.
+
+**And a correction to 55c's own wording, not just its arithmetic.** "Two of the packages are the same
+person" overstates what the key supports. **An install id identifies a device install**: it merges
+repeat shares from one install, which is what both pairs are, and that is exactly the job. It cannot
+merge one person's two installs, nor split a shared device. So nine is an **upper bound on the number
+of people**, not a count of them, and 55c's millisecond agreement proves one install, not one person —
+the stronger claim was never needed for the defect it was reporting.
+
+**Check to carry:** when a count is about to be reported as "n of N", print what each of the N is
+before taking the ratio — the failure here was a denominator assembled by a glob, where archives of
+the numerator's own members and index files sat in the same namespace as the things being counted and
+read as negatives. The one-line form: list the entries with their type beside the count, and a glob
+over a data directory is a candidate denominator only once every entry in it has been named
+(TIDEPOOL-109, TIDEPOOL-320).
