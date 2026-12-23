@@ -10,7 +10,7 @@ lived it. Local exports only; no warehouse query was run.
 **The short answer.** The broad bed holds **17 such people out of 1,005** with enough data to
 split (5 stopped, 12 dropped), plus 7 whose announcing rose. **At most 3 of the 17 look like the
 case replay builds**, and in the field the 17 did not lose time in range against matched
-controls. The reason is visible in the dose column: in 7 of 17 total daily insulin moved by more
+controls. The reason is visible in the dose column: in 6 of 17 total daily insulin moved by more
 than 20 % at the same time, which is what a change in eating looks like, not a change in
 announcing. **This draw cannot confirm or refute replay's −18.8 points.** It can give replay
 three people to run, listed below.
@@ -49,8 +49,7 @@ Counts: 1,057 panels; 52 with too few qualifying days; 510 stable, 12 dropped, 5
 The first draw, on panels alone, returned 6 stopped / 14 dropped / 18 rose. Two of the six
 "stopped" (`e460`, `x377`) have **no dose or carb record at all after 2026-08-30 while CGM
 continues**; their panels read scheduled basal, zero boluses, zero carbs and `disrupted = False`
-for those weeks. Eleven of the eighteen "rose" were the same thing at the start of the record,
-or no-dose cycles throughout. **51 of 1,005 donors have 14 or more CGM days with no evidence
+for those weeks. Eleven of the eighteen "rose" also left the draw under the same requirement. **51 of 1,005 donors have 14 or more CGM days with no evidence
 Loop was dosing** (27 have 28 or more); the per-donor count is `cgm_days_not_dosing` in
 `people.csv`. Any bed statistic on insulin, bolus rate or announcing includes those days as
 real zeros.
@@ -84,7 +83,7 @@ stable announcers' pseudo-changes (same date ± 7 days, nearest before-window ti
 79 % and 61 %; time in range against controls moved −9.8, −3.9 and −2.2 points. These are
 partial drops, so the matching replay arm removes the same share of entries and their boluses,
 not all of them. `e421` is the nearest thing to a full stop (entries and manual boluses both
-near zero, insulin flat, unannounced meal-sized rises up from 1.3 to 1.9 a day) with one
+near zero, insulin flat, meal-sized rises up from 1.25 to 2.00 a day) with one
 schedule change beside it.
 
 ## Controls, and what they returned
@@ -96,7 +95,7 @@ schedule change beside it.
   +0.82 (n 12, −9.8 to +15.1); rose −6.34 (n 7, −21.6 to +3.0). **Both signs are opposite to
   "less announcing costs range"**, which is why these are not read as the effect of announcing.
 - **Regression to the mean.** Time in range in the last 28 before-days against the earlier ones
-  is in `b_late_minus_early_tir`; it exists for 9 of the 17 (the rest have too short a
+  is in `b_late_minus_early_tir`; it exists for 8 of the 17 (the rest have too short a
   before-window) and runs −9.4 to +7.9.
 - **Opposite direction.** The 7 risers are in `events.csv` as a second arm.
 
