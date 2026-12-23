@@ -465,6 +465,27 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     setting is skewed toward whatever departs from its default.** Counting occurrences of a name measures
     departures from the default, never the setting — and a pattern that cannot fire anywhere is not a measurement.
     Sibling of rule 3, approached from the pattern rather than from the data.
+- **A start inferred from the earliest record is the extract's floor, not the event — and the resulting null points
+  the way you expected** (myloop, 2026-12-22, passing the trap to the role inheriting the thread as the role was
+  being parked). The design needed the first one to three days after a platform switch. In the warehouse
+  `dosingDecision` and `pumpSettings` exist only from 2025-08/09, so **every donor whose loop predates that floor
+  shows a spurious start at the floor**: a cohort built on earliest-record dates is mostly floor artifacts, its
+  "first 72 hours" are ordinary steady-state days, and the measurement comes back a clean null.
+  - **The check: plot the distribution of inferred start dates and refuse one piled at the floor**, then confirm
+    each candidate start has pump and CGM history that genuinely begins there rather than being cut off by the
+    extract. Both are cheap and both could disagree.
+  - The reason this one is worse than rule 3's usual shape: **the artifact's null is the answer the experiment was
+    braced for.** Rule 6 says evidence for your result waits for someone else to re-derive it, and a null that
+    agrees with the prior is exactly that evidence — but it does not feel like a result, so it is filed rather than
+    re-derived. **A null is a measurement and inherits every obligation one carries**; "we looked and found
+    nothing" is a claim about the method's reach before it is a claim about the world.
+- **A check that a field is populated is not a check that it holds what its name says** (replay, 2026-12-21,
+  withdrawing their own description of `bodyTreatments` after the field passed a presence check). The field was
+  read as *counting treatments* and supports only *summing mass*: 367 entries, median 0.0 mg/dL, max 39.4 against
+  a treatment size of 78.8 — populated, plausibly sized, and not the quantity the name promised. **The name is the
+  hypothesis; the distribution is the test.** Print the median, the max and a known-size comparison beside any
+  field you are about to take at its word, and the mismatch shows up in one line. Rule 1 from the data's side: the
+  unit a column *is* in, against the unit its name implies.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
