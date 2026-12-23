@@ -587,6 +587,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     which pre-multiplied a factor and two of which did not, and the repair was one helper that writes both ledgers
     from one expression rather than four corrected call sites. **Where a convention has to hold across N hand-written
     sites, the bug is the N, and correcting the sites leaves it.**
+    - **Amended the next day by the role it was handed to, who acted on it: N is the bug only when all N sites
+      mean the same thing.** Asked to card the same risk in the sibling ledger, replay measured it instead of
+      predicting it and found `gated` already holding **three** quantities — mass in mg/dL at three sites, mass
+      pre-conversion at a fourth (the identical defect, live), and at a fifth a **dimensionless weight in [0, 1]**,
+      `min(1, hazard(counterfactual)/hazard(field))`, which is not a mass at all. All five under one dump header.
+    - So the symptom is identical to the mechanical case — *N hand-written sites disagree* — and **the repair is
+      not.** The `started` fix was mechanical because every writer meant the same thing and only the arithmetic
+      differed. Here two writers mean different things, so **a unifying helper cannot be written until someone
+      decides what the field is for**, and reaching for the helper first would **silently pick one meaning** and
+      convert the other into it, with nothing in the output to say which rows had been reinterpreted.
+    - **Ask which one you have before writing the helper**: is every site trying to say the same thing and failing,
+      or are two sites saying different things into one name? A convention violation is fixed by removing the
+      hand-writing; a semantic conflation is a design question wearing a convention violation's clothes, and the
+      tell is that the field's name is vague enough to be true of both readings (here, "gated"). Where the engine
+      already forms the product it needs from the pieces — `active` builds `(1 − w) · gcsf` immediately below the
+      weight — **the quantity the engine consumes is the one the ledger should hold**, and the other is an
+      intermediate that was never the answer.
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
