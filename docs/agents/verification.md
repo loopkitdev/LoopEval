@@ -515,6 +515,32 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       is absent from ours, and ours includes a term the reference's product could not have. **Where a match is
       partial, label the unmatched terms as yours** rather than letting "matched where the data allow" carry them;
       the phrase reads as *all of it, as far as possible* and conceals which parts were never in the comparison.
+- **A row label names the cut, not the population — and the label is what travels** (project and review, 2026-12-23,
+  both getting it wrong in the same direction before the owning role corrected them). A ledger row labelled
+  **"no other entries"** was read by one role as the largest **no-entry** gain in the ledger, relayed by a second
+  with "closes most of that gap" attached, and was neither: the arm **enters every logged meal at its own grams**,
+  so it measures what a sized tap returns without a bolus or carb count **on announcers' logged meals**, and the
+  people who log nothing are not in it at all — their figure on the stress case is **+1.06** against the **+5.63**
+  being quoted. It prices a lighter kind of announcement, not the absence of one.
+  - **The two labels differ by one word and by the entire set of people the number is about.** Neither reader
+    invented anything; both read the label and neither asked the owning role what the row's population was. **A
+    cut's name is written to distinguish it from the cuts beside it in the same table**, not to survive being
+    quoted on its own — so the shorter, more quotable reading is the one that escapes, and it escapes toward the
+    project's headline target, which is exactly where it does the most damage.
+  - Operationally: **before a statistic leaves the table it was computed in, get its population from the role that
+    computed it, in that role's words.** Not from the row label, however clear the label looks — the label looked
+    clear to two readers at once.
+- **A priority order that replaces a queue silently drops everything in the old queue that has no card** (project,
+  2026-12-23, from an arm that waited two weeks for nobody). A ledger entry ended *"an S/M/L choice is the next arm,
+  and it waits on Pete"*; the card was closed, no ask was open, and the user's command surface is built from open
+  asks — so the sentence sat in a published ledger for two weeks pointing at a decision nobody could see. **It was
+  not parked on purpose**: it dropped off when a new ordered list replaced the role's queue.
+  - **An item carried as queue order without a card is an item nobody is carrying.** The queue is held by whoever
+    re-orders it, and re-ordering is precisely the operation that loses the unrecorded items — so the loss happens
+    at the moment of the decision that was supposed to be about priorities only.
+  - **A sentence at the end of a document is not a request**, however explicitly it names who it waits on. What
+    makes something wait on a person is a mechanism that shows it to them; prose that says "waits on X" and has no
+    such mechanism behind it reads, to its own author later, exactly like a thing already in hand.
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
