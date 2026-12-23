@@ -640,6 +640,31 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   - The general form: **a check aimed at one hypothesis is the cheapest place to discover a different defect**,
     because it is already enumerating the thing nobody has enumerated. Run it over everything it can see, not
     only over the question that prompted it.
+  - **A configuration screen taken on the wrong side of the change the study is about is invisible to every
+    arm-vs-arm check** (adaptive, 2026-12-23, re-stating its own defect less flatteringly after running the check
+    above on a second bed). All 81 command lines on that bed disagree with their donor's recorded config — the
+    class-1 set absent on all nine, the integral-RC pair absent on the five that list it, and the automatic-bolus
+    scaling strategy absent on the six that list it, **one of which carries the worst figure on the card, a loss
+    sitting entirely on the high side, which is the side that strategy's factor ramp acts on.** Then the
+    reference file's own `notes` field says it cannot settle the question: the flags were screened over *the 28
+    days before the switch*, so they describe each person's **pre-switch** deployment while the scored comparison
+    is against their **post-switch** field.
+    - So **some of the absences are correct and the rest are unknown rather than wrong** — these donors run the
+      later class, so dropping the earlier class's flags is right. The defect is not that a file holding the
+      answer was ignored; **the file describes a different month.**
+    - **These were the only donors whose deployed configuration changed inside the study, and the screen sits on
+      the wrong side of that change.** No arm-vs-arm comparison can surface it, because **both arms are equally
+      wrong and the reference they would be checked against describes a period neither arm scored.** A dated
+      reference is a measurement with a window, and a window on the wrong side of the event under study makes
+      every comparison against it consistent and uninformative at once.
+    - **The cheap resolution is not a re-run**: ask whether those six still run the strategy after the switch —
+      one question, answerable before anything is published, deciding whether that half of the headline rests on
+      six people replayed without a dosing feature they are using or on six absences that are correct.
+    - And the asymmetry it creates is what a reader needs: of the headline's two halves, the first **has
+      independent support from a second bed the defective body does not touch** (same sign, smaller magnitude),
+      while the second **has none and now carries three defects stacked on one bed.** **When a defect is
+      unbounded, say which claims have a second source rather than how large the defect might be** — a bound
+      inferred from the same table that was measured as near-blind is not a bound.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
