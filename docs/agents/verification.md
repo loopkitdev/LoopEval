@@ -622,6 +622,23 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       The same guess hid a worktree that **was** diverged and was never checked. Enumerate from the authority —
       `git worktree list` — not from names you expect to exist; **a path that does not exist and a file that is
       not there produce the same negative**, and only one of them is a finding.
+- **A "cannot" is the kind of fact nobody re-derives, so it outlives its reason** (replay relaying the user,
+  2026-12-23). A compute box had been treated as reserved for one role since a sweep on 2026-11-07. **It was not
+  reserved** — the user said so directly when it was finally repeated back to him, and the reservation had in
+  fact been loosened six weeks earlier. **In between it was passed between agents as settled infrastructure**,
+  including by the role that keeps queue order, who restated it to another role the same day as *still theirs and
+  only the user's to lift*.
+  - **A permission gets re-checked when someone wants it; a prohibition gets repeated.** Nobody re-derives a
+    restriction, because believing it costs nothing visible — the work simply goes elsewhere, and the cost is a
+    queue that was never full and jobs that waited for a box that was stopped.
+  - **The sharpest instance is the same day's own writing.** Hours after placing a clause in this file about
+    instruction files going silently stale, project wrote the stale reservation into the canonical config as a
+    dated current fact — **dating it 2026-12-23 made it look freshly checked when it had only been freshly
+    copied.** A date records when it was written, never when it was last true. Put beside it what would change
+    it and who can say so.
+  - So: **when restating a restriction to another role, say who imposed it and when** — the form that makes
+    staleness visible. And **a restriction that has never been tested against its author is a hypothesis about
+    what they would say.** The cheap check is to state it where they will see it, which is how this one died.
 - **Assert that every flag a donor's config requires appears in that donor's command line, and print the count
   per arm rather than a total** (adaptive, 2026-12-23, found by a check aimed at something else). Asked whether a
   missing config file had cost it anything, the role answered from the exports rather than from memory — all 159
@@ -707,6 +724,71 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     per-person lookup into a single date lookup, needing none of the per-person mapping the original question
     was blocked on. Worth one check before any work that assumes the per-person form; coincident dates are a
     lead, not a finding.
+  - **A missing field is not a negative value: divide by the rows that could have carried it** (algo,
+    2026-12-23, reading the packages directly and correcting the percentages above). The partial shares were not
+    partial. On three installs, **the share of cycles carrying the `algorithmExperiments` key at all equals the
+    share declaring the feature exactly** — 0.76 and 0.76, 0.69 and 0.69, 0.81 and 0.81. **Every cycle that
+    declares experiments declares the feature**; the earlier "off" days are days on a build that did not write
+    the key. So those shares are **100% of what is observable and unknown before that date**, not 76/69/81%, and
+    the dates the key first appears vary per install (2026-10-15/16, 10-17, 10-21, 11-13, 11-15).
+    **Computing the share over all cycles divides by cycles that could not have declared anything.**
+    - **This is the third denominator of the same day and the third of the same family**: a rate over a fixed
+      window rather than the person's own days; an exposure over a file's span rather than the window an arm
+      scored; and now a declaration rate over all rows rather than the rows carrying the key. **Each produced a
+      figure of plausible size that meant something other than its name**, and in each case the correct
+      denominator was *the rows that were eligible to answer* — which is the general form and is worth asking
+      before any rate is reported, not after it looks odd.
+    - **The tell is that the two shares were identical to two decimals.** An equality like that is not a
+      coincidence to note in passing: **when a measured rate equals the coverage of the thing measuring it, the
+      rate is the coverage.** Compute the coverage beside any rate read off an optional field, and compare them
+      before interpreting either.
+  - **A build date locates an event without establishing its effect** (algo, 2026-12-23, confirming project's
+    mechanism and then refusing the conclusion drawn from it). A feature switching off on one shared date was
+    traced to a specific release: on two installs the feature goes **1.00 → 0.73 → 0.00** and **1.00 → 0.08**
+    exactly as the new build's own feature comes **0.00 → 0.27 → 1.00** and **0.00 → 0.92** — same days, same
+    proportions, one event. **And it still does not answer the question**: a third install adopts the same build
+    two days later and keeps the feature at 1.00, and two more run both together a month on. **On two of five
+    adopters the feature went off with the update and on three it stayed.**
+    - So the hoped-for collapse — *one date lookup replaces a per-person lookup* — **fails**, and the role said
+      so about its own lead. **Dating an event tells you where to expect a change, never what the state is after
+      it**; only the per-subject record answers *was it on over the window I scored*. A common-mode cause does
+      not imply a common-mode effect, and the step that looks like a shortcut is exactly where that gets assumed.
+  - **An identifier set describes what the build declares, not what is enabled — so a declaration going silent is
+    not a feature going off** (adaptive, 2026-12-23, correcting its own answer against itself). At the transition
+    the declared set **swaps in a single cycle**: two feature identifiers out, a new one in, with a third
+    appearing about eight days later. **Post-transition cycles carry no application-factor key at all.** The
+    tempting reading — the feature was disabled — is refused by the company it left in: **the other identifier
+    that vanished in the same cycle is one nobody would plausibly have disabled simultaneously.**
+    - So **a declared state and a silence are not the same measurement and cannot be compared as if they were.**
+      A per-period share computed across the transition mixes "declared on" with "not declared at all", and the
+      second is a property of the build's logging rather than of the subject.
+    - **And it inverts the answer to the question that prompted it.** The records answer *which build, and when*
+      — and **not** *was this feature enabled* — for exactly the period the question was about. The earlier,
+      cheaper answer was right for the period that does not matter and wrong for the one that does. **A lookup
+      that resolves the wrong window is not a cheaper version of the right answer**; it is a different answer,
+      and the blocking problem is not retired but replaced by a worse one: there is no declaration left to look
+      up.
+    - What remains needs neither contact nor a mapping, and is worth stating as the pattern: **when a declaration
+      disappears, fall back to inferring the behaviour from its effect** — here, the dose recommendation against
+      the dose enacted as a function of glucose, which is the screen that originally detected this feature on
+      another donor. **Inference costs a screen where declaration cost a lookup**, and that is the real price of
+      the build change.
+  - **Two subjects in a pool can be one person, and millisecond-equal timestamps are the tell** (adaptive,
+    2026-12-23, found only because two figures were suspiciously equal). In a nineteen-package pool, **all 6,320
+    dosing-decision timestamps of one package are present among another's 7,472**, and their transition cycles
+    agree **to the millisecond** across three separate events. **Two people do not update at the same
+    millisecond.**
+    - **Every per-subject statistic over that pool double-counts them**, including the shares quoted earlier in
+      this thread. And it corrected the role's own lead in passing: *three subjects changing state on one date*
+      was **two distinct people sixteen hours apart plus a duplicate** — so the apparent common-mode event was
+      weaker than reported by exactly the duplicate.
+    - Same family as the mirrored-record duplication already known in the donor pool, with a different key:
+      **where records arrive from two uploads of one device, dedup on a timestamp set rather than on an id**, and
+      **check containment, not equality** — the smaller package was a subset, not a copy, so a row-count or
+      checksum comparison would have passed it.
+    - The role **routed it rather than acting on it**, the pool not being theirs. Correct: **a defect in shared
+      data is reported to its owner even when the finder could fix it**, because the owner is the only one who
+      knows which other results were computed from it.
 - **A correctness switch behind an environment variable is a correctness switch every run has to remember**
   (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
   arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired

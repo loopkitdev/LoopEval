@@ -12964,3 +12964,37 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      paragraph into the canonical file, affects every role and is Pete's call — routed to the lead, who keeps
      cross-role infra. The divergence looks accidental, but a per-role private config could also be deliberate,
      and the two cases want opposite repairs.
+
+877. **`sensor_sigp` built and verified off-cohort: the per-person `sigma_meas` offset as a variance
+   DECOMPOSITION of the family draw (TIDEPOOL-376, L 873's decision).** Off by default; `--set sensor_sigp=0.10`.
+   `sensor.py` splits the family noise SD `S = f.sigma[1]` into a person offset drawn ONCE and held
+   (`N(0, S·sqrt(p))`, own stream) plus the per-session redraw at `N(f.sigma[0], S·sqrt(1−p))`, so the marginal is
+   unchanged and only the between/within split moves.
+
+   - **The check named in advance passed** (400 people x 14 sessions x 5 families): pooled `sigma` distribution
+     **KS p 0.42–0.76** at p = 0.10 and 0.15 against p = 0, means and SDs within 1% — and **p = 0.0 is bit-identical
+     to no override at all** (`np.array_equal`), because at 0 nothing is drawn and the session call
+     `r.normal(m, S·1.0)` consumes the stream exactly as `r.normal(*f.sigma)` did.
+   - **The structure arrives at the size asked for**: block-to-block r **0.095–0.106 at p = 0.10** and
+     **0.140–0.156 at p = 0.15** in all five families, against eda's measured 0.10–0.21. Between-person SD rises,
+     within-person falls, total held.
+   - **Verified rather than assumed: `SeedSequence.spawn()` does not advance the parent generator.** The whole
+     bit-identity argument rests on it and the p = 0 test does not exercise it (no spawn happens at p = 0). Two
+     generators from the same seed, one spawned from before drawing: identical draws. One command, and it is
+     rule 5 on an RNG rather than a file.
+   - **A CONSISTENT SIGN ACROSS STRATA THAT SHARE A SEED IS ONE DRAW, NOT N.** The pooled mean rose in **5 of 5
+     families**, which I read as too consistent for noise and chased as a floor artefact. It is not: `max(0.5, ·)`
+     contributes ~0.003 (unclipped and clipped differences agree), and the shift is the **finite-cohort mean of
+     the person offsets** — observed +0.0155 against a drawn offset mean of +0.0182, SE 0.0125 over 400 people.
+     **The person seeds are reused across families, so `offset-mean/S` is `+0.02279` in every family to five
+     decimals**: one draw, printed five times. Same family as "cohort medians measure composition" (L 598, 610) —
+     and the tell is that the agreement was exact rather than approximate.
+   - **Worth stating against the bracket itself**: block `sigma_meas` carries block estimation noise, so the
+     measured r is `var(person) / (var(person) + var(session) + var(est))` while the generator's p is
+     `var(person) / (var(person) + var(session))` — **estimation noise biases r DOWN relative to p**, where eda's
+     family-change caveat biases it UP. The two point opposite ways and the net is unknown, so **p = 0.10 is
+     justified by the asymmetric cost of over-sizing, NOT by a claim that 0.15 is an over-estimate.** Both the
+     lead and I said the latter; only the former is supported. (On this cohort `sigma_meas` is estimated from
+     thousands of 5-min readings per block, so `var(est)` is probably small — probably, not measured.)
+   - **Still owed before adoption**: 10 paired draws against nr5, `score.py` tiers, `review.py` over every
+     component, and the change half.
