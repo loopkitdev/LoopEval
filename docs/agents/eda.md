@@ -2772,3 +2772,30 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       (format, vintage, consent) and none asked *whether* they were. [[AGENTS.md]] rule 2 — check that what
       you measured is what the claim is about — and the cheapest test of that was available the whole time:
       pick one "missing" donor and query its id alone.
+
+84. **The yardstick's strategy split is not made by its basal rule; it sits in the person's own slope,
+    which is the term with a known strategy-dependent bias** (2026-12-23, TIDEPOOL-377,
+    `ice/isf_sched_basal_check.py`, 159 people; closes the open worry in [[lesson 54]]).
+    Yardstick / scheduled ISF, median, automatic-bolus against temp-basal users:
+    - **published 0.876 / 1.198, gap 1.367x; with SCHEDULED basal fed to the basal rule 0.884 / 1.201,
+      gap 1.359x.** The swap moves nothing because the median weight on the person's own slope is
+      **0.90** (0.89 bolus, 0.92 temp), so the basal rule carries about a tenth of the estimate.
+    - **The own slope alone, which uses no basal rate, has the widest gap: 0.822 / 1.160, 1.411x.**
+      The priors alone: measured fasting rate 1.204x, scheduled basal 1.063x. So the rule does read
+      strategy a little, and it is not where the split comes from.
+    - Within TIR quartiles the published gap is 1.337x, 1.538x, 1.337x, 1.246x and with scheduled
+      basal 1.274x, 1.515x, 1.305x, 1.219x: present in every quartile both ways.
+    - **My worry had the mechanism wrong.** The "measured fasting rate" is insulin ABSORBED per hour
+      in quiet hours, all insulin included, so automatic boluses are in it exactly as temp basals
+      are. Measured / scheduled basal is **1.506 for bolus users and 1.279 for temp users**: the
+      larger departure is on the side I had assumed was clean.
+    - **What this does not license: reading the split as a fact about people's settings.** The slope
+      is a closed-loop regression of glucose change on insulin absorbed, and [[lesson 53]] measured
+      that regression's bias at 0.43x the schedule for bolus users against 0.57x for temp users, a
+      ratio of 1.33x, the size of the gap here. One cohort level factor (2.005) is applied to both.
+      So the artifact question moves from the prior to the slope, where no swap of inputs can test
+      it; a per-strategy level factor is the obvious repair and needs an anchor that is not this
+      regression.
+    - Control: the script's `published` column reproduces `isf_estimate.csv` at a largest log
+      difference of 0.0000.
+

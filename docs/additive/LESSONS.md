@@ -12998,3 +12998,34 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      thousands of 5-min readings per block, so `var(est)` is probably small — probably, not measured.)
    - **Still owed before adoption**: 10 paired draws against nr5, `score.py` tiers, `review.py` over every
      component, and the change half.
+
+878. **L 871's "neither structure transfers" was partly a POOLING artefact, and the correction came from running
+   eda's stratification rather than my own test.** eda's TIDEPOOL-377 (their lesson 84, main `c97b4664`) re-measures
+   the yardstick's dosing-strategy gap with the DEVICE confound removed — 0.876 automatic-bolus against 1.198
+   temp-basal, **1.367x on 159 people, present in every TIR quartile at 1.25-1.54x** — and shows it is not the
+   basal rule (own slope alone, which uses no basal rate, gives 1.411x; the rule carries a tenth).
+
+   - **On the nr5 reference templates (`templates_pilot_resid_nr2.csv`, 168 rows, 112 bolus / 56 temp) the pooled
+     gap is 1.072x, MWU p = 0.1438 — but WITHIN TIR quartiles it is 1.244 / 1.221 / 1.140 in Q1-Q3, same direction
+     as theirs, and 1.286 REVERSED in Q4** (bolus 1.115 against temp 0.867, ~14 temp rows per cell). Pooling across
+     quartiles attenuated a real within-stratum gap toward nothing, because strategy and TIR are related in this
+     pool. **My published "1.07x, not 1.37x" is the pooled number and understates what the twins carry.**
+   - **The reason I gave for the non-transfer is also dead.** L 871 attributed it to composition — 0 twiist rows,
+     6 Libre 3 of 168, every person Omnipod — against eda's *device-confounded* framing (Omnipod-Dexcom-bolus
+     against twiist-Libre 3-temp). Their new result is **strategy alone**, and my pool has both arms of that
+     contrast (112 / 56). So "my pool does not contain both arms" was the right check for their old claim and no
+     check at all for the new one. **A composition objection is specific to the contrast it was computed against.**
+   - **What the twins actually carry.** `isf_true` is the body's ISF at full weight (`clip(isf_true/isf, 0.5, 2.0)
+     ** ISF_W`, `ISF_W` 1.0, nothing absorbing it at nr5, clip bites 14 of 168), so **any strategy-dependent
+     component of the yardstick is a strategy-dependent body difference by construction**. `basal_true` is inert
+     (L 871), so their `fb_uhr` gap of 1.279 / 1.506 reaches nothing.
+   - **High reliability does NOT answer a bias question, and I nearly reached for it.** The yardstick's
+     Spearman-Brown is 0.962 (L 871) and that bounds the NOISE the twins inherit at 2.8% of var(log body ISF). It
+     says nothing about a strategy-dependent bias: **a biased estimator can be perfectly reliable**, since
+     reliability is agreement with itself. The 0.962 and eda's 1.367 are not in tension and neither constrains the
+     other.
+   - **What would separate estimator from body, since eda says no change of inputs can**: the twins are the one
+     place the true ISF is known. Run the yardstick's own slope regression on simulated people whose body ISF is
+     known and whose strategy is FORCED (`--enable strategy_ab` / `strategy_temp`, L 733) — if the estimate
+     recovers a strategy gap where the generator has none, the gap is the estimator. That is a known-answer test
+     this role can run and no field cohort can.
