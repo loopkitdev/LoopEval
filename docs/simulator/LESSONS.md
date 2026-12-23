@@ -2005,3 +2005,32 @@ sat in plain text**, so a bold-only reader saw two emphatic contradicting counts
 was live. Fixed by putting the scope in the same weight as the claim, which is this lesson's own rule
 applied to a sentence written before it existed. **So "both files pass" was wrong: eda's passed and mine
 did not, and I found that only by taking their tool's bug seriously as a bug in mine.**
+
+**50. The same field was wrong one layer out, and the golden suite could not have said so.** The
+`bodyTreatments` defect of lesson "a field named for an event, holding a fraction of one" had a second
+instance in the same object, found by `loopeval` reading the two appends side by side rather than by any
+check here. `active` carries `(amount, factor)` and integrates their product; `started` carried the
+amount alone -- so the trigger and severe paths, which pre-multiplied, wrote mg/dL while the hazard and
+dose paths wrote grams, all into a field the consumer labels `mgdl`. **Two conventions in one ledger,
+differing by the CSF, about 4x.**
+
+Three things worth keeping:
+
+**The clause fires on the boundary, not just the field.** `started` was declared `[(t: Date, grams:
+Double)]` and surfaced as `.init(t: $0.t, mgdl: $0.grams)` -- a member named `grams` assigned to a field
+named `mgdl`, on one line, with no conversion. Written out like that it reads as obviously wrong; it
+survived because the name was right for two of the four writers.
+
+**"26/26 identical" was guaranteed and I nearly reported it as evidence.** No golden passes
+`--low-response` at all, so every case runs the default trigger body -- the one path where `started` was
+already correct. The suite could not have failed on this change. **A regression suite that does not
+exercise the path says "identical" exactly as loudly as one that does**, which is rule 3 at the level of
+the harness rather than the statistic. What settled it was a run on the dose path with a model whose
+answer I could state in advance: `doses [20.0]`, `mgdlPerGram 4.0`, so a treatment is 80.0 mg/dL. The
+field read `80.0`; pre-fix it would have read `20.0`. That check could have failed, and the golden check
+could not.
+
+**The fix is structural, not a correction at four sites.** `start(t, amount, factor)` appends to both
+ledgers from one expression, so they cannot diverge again. Six paired appends written separately is what
+let two of them pre-multiply and two not; the invariant is now stated in one place and enforced by there
+being nowhere else to write.
