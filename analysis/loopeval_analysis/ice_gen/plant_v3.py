@@ -174,7 +174,13 @@ class PlantV3:
         # PLANT_REAL_BG=1 (diagnostic): background ICE from the field at the same time (measured ICE minus labeled pulses),
         # meals and behavior still generated; steps with no real value keep the draw
         self.real_bg = None
+        # True only for the FIELD substitution: that series is the person's whole background, so this run's model
+        # background calibrations (near_low_bgice, calib_bg_band, calib_level, calib_level_band) must not ride on top
+        # of it. They were fitted to correct the model's own draw. PLANT_BG_FILE substitutes a model draw and keeps
+        # them (ice LESSONS 355).
+        self.real_bg_field = False
         if os.environ.get("PLANT_REAL_BG") == "1":
+            self.real_bg_field = True
             from .dataset import to_grid
             from .kernel import reconstruct
             g_ = to_grid(self.steps); mr_ = pd.read_parquet(ROOT / "meals" / f"{alias}.parquet")
@@ -282,6 +288,10 @@ class PlantV3:
             self.calib_band.update(ck["calib_band_person"][alias])
         cb = ck.get("calib_level_band", {})
         self.level_band = cb.get("_median") if self.drawn else cb.get(alias, cb.get("_median"))
+        # PLANT_LEVEL_BAND_SCALE (diagnostic, default 1, 0 = off): this term had no switch, so the registered all-off
+        # control of the body bisection ran with the largest single term in the arm still on (ice LESSONS 355)
+        if self.level_band is not None:
+            self.level_band = [v * float(os.environ.get("PLANT_LEVEL_BAND_SCALE", "1")) for v in self.level_band]
         # PLANT_HOUR_PERSON (ice LESSONS 241): per-person hour-of-day logit offsets for the meal / entry heads, so a person eats
         # and logs at their own hours ({alias: {head: [24]}}, fit_hour.py); off when unset or the person is drawn
         hp_ = os.environ.get("PLANT_HOUR_PERSON"); self.hour_person = (json.load(open(hp_)).get(alias) if (hp_ and not self.drawn) else None)
@@ -713,17 +723,21 @@ class PlantV3:
                     bgice -= self.damp_k * (self.damp_e - self.damp_s)
                 else:
                     bgice -= self.damp_k * self.damp_e
-            if self.near_low_bgice and (float(x[0, -1, self.F["heading_low"]]) > 0.5 or float(x[0, -1, self.F["bg"]]) * 100 < 70):
+            if (self.near_low_bgice and not self.real_bg_field
+                    and (float(x[0, -1, self.F["heading_low"]]) > 0.5 or float(x[0, -1, self.F["bg"]]) * 100 < 70)):
                 bgice += self.near_low_bgice / ICE_SCALE
             bb_off = (float(self.bg_band[1][int(np.searchsorted(self.bg_band[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))]) / ICE_SCALE
                       if self.bg_band is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5 else 0.0)
             if not self.bgband_after:
                 bgice += bb_off
             bgice_draw = bgice * ICE_SCALE   # what the model drew here, before any substitution (PLANT_REAL_BG / PLANT_BG_FILE)
-            if self.real_bg is not None:
+            sub_now = False      # did the substituted series cover this step? steps it misses keep the draw, and
+            if self.real_bg is not None:   # therefore keep the calibrations that belong to the draw
                 k_ = self.real_bg.index.searchsorted(t.floor("5min"))
                 if k_ < len(self.real_bg) and self.real_bg.index[k_] == t.floor("5min") and np.isfinite(self.real_bg.iloc[k_]):
                     bgice = float(self.real_bg.iloc[k_]) / ICE_SCALE
+                    sub_now = True
+            field_now = sub_now and self.real_bg_field
             if self.feedback == "mean":
                 lg_, mu_, _ = out["bgice"][0, -1].split(self.net.K_ICE)
                 self.bgice = float((torch.softmax(lg_, -1) * mu_).sum())
@@ -737,11 +751,11 @@ class PlantV3:
                 self.own_bg = [(tt, v) for tt, v in self.own_bg if (t - (tt.tz_convert("UTC") if getattr(tt, "tzinfo", None) else tt.tz_localize("UTC"))) <= pd.Timedelta(hours=24)] + [(t, self.bgice)]
             pulse = self._pulse_rate(t)
             u = self.slow.step(dt_h) if self.slow else 0.0
-            if self.level_off:   # applied to the ICE the body sees, AFTER the draw was fed back: an offset on the fed-back draw
+            if self.level_off and not field_now:   # applied to the ICE the body sees, AFTER the draw was fed back: an offset on the fed-back draw
                 bgice -= self.level_off / ICE_SCALE   # went round the same channel that ratchets and overshot (LESSONS 89)
-            if self.level_band is not None:
+            if self.level_band is not None and not field_now:
                 bgice -= self.level_band[min(int(hour // 6), 3)] / ICE_SCALE
-            if self.bgband_after:   # the glucose-band offset on the ICE the body sees, not on the draw fed back (LESSONS 89)
+            if self.bgband_after and not field_now:   # the glucose-band offset on the ICE the body sees, not on the draw fed back (LESSONS 89)
                 bgice += bb_off
             if self.meal_kernel is not None and self.meal_bolus_t:
                 self.meal_bolus_t = [tb for tb in self.meal_bolus_t if (t - tb).total_seconds() < len(self.meal_kernel) * self.mk_step * 60]
