@@ -594,6 +594,34 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       config want opposite repairs**, so establish which it is before collapsing them: here, folding both local
       additions into the canonical file and relinking lost nothing, and the only lines not carried were rows the
       canonical already held in a newer form — checked line by line rather than assumed.
+    - **A membership check inherits the granularity of what it splits on, and a long table row is one line**
+      (trio, 2026-12-23, correcting project's clean result). Having consolidated the diverged copies, project
+      reported *"nothing unique was lost — I checked every line, and the only ones not carried are superseded rows
+      where canonical already holds a newer version."* **False for one row.** The stale copy was **newer** for a
+      dataset it owned, carrying a 590-character re-validation block **appended inside an existing table row** —
+      so at line granularity the row was simply "a different version of a line canonical already has", which is
+      exactly what the check was built to dismiss. **The loss was inside the line, where a line-level check cannot
+      look.** The repair is one re-split: sentence-level membership over the same two files found it, and found
+      **zero** absences in the other three, which is also what made the result specific rather than a general
+      defect in the consolidation.
+      - **And it was the reassurance again.** The sentence that let everyone stop worrying was the one that was
+        wrong, and the role that re-derived it was the one whose own dataset the claim was about. **The piece of
+        your argument most worth re-deriving is the piece that let you stop worrying** — stated already in this
+        file, and failed again the same day by its own author.
+      - What the row carried matters more than the mechanism: canonical still directed a reader to the preset flag
+        that **this role's own work had found insufficient** — without the override-presets flag the adapter
+        silently drops every preset whose target is not in the notes, so **anyone configuring that dataset from
+        canonical would mis-replay it in precisely the way that had already been fixed.** A correction can be
+        undone by consolidating onto the copy that predates it.
+      - It was **dated, not superseded** — one factor fits a May window, the other a July validation — so the row
+        now carries both with their dates rather than one overwriting the other. **Settings change; a per-dataset
+        row is a timeline, not a value.**
+    - **"Absent" must distinguish *the file is missing* from *I looked in the wrong place*** (adaptive, 2026-12-23).
+      Project's survey of worktrees was built from **guessed directory names** and reported a role's config as
+      missing when the role's worktree is named something else entirely and had been correctly linked for a week.
+      The same guess hid a worktree that **was** diverged and was never checked. Enumerate from the authority —
+      `git worktree list` — not from names you expect to exist; **a path that does not exist and a file that is
+      not there produce the same negative**, and only one of them is a finding.
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
