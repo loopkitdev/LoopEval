@@ -155,8 +155,32 @@ def main() -> int:
         WHERE rk = 1 AND sensor IS NOT NULL"""),
     ]
     d = parts[0]
-    for part in parts[1:]:
+    # Indexing parts[] by position is an ordinal standing in for a key: inserting
+    # a query silently relabels every stream after it. The assert is the guard --
+    # it fails loudly where a shifted label would pass every count (eda L60).
+    PART_TYPES = ("cbg", "bolus", "food", "basal", "dosingDecision",
+                  "pumpSettings", "pumpSettings", "cbg")
+    assert len(PART_TYPES) == len(parts), (
+        f"parts[] has {len(parts)} queries, PART_TYPES names {len(PART_TYPES)}: "
+        "a query was added or removed, so the stream labels below are wrong")
+    STREAM = {i: ty for i, ty in enumerate(PART_TYPES)
+              if i and ty in ("bolus", "food", "basal", "dosingDecision",
+                              "pumpSettings")}
+    absent = {}
+    for i, part in enumerate(parts[1:], start=1):
         d = d.merge(part, on="_userId", how="left")
+        if i in STREAM:                      # who returned NO row for this stream
+            absent.setdefault(STREAM[i], set()).update(
+                d.loc[~d["_userId"].isin(part["_userId"]), "_userId"])
+    # A per-type left join gives an absent stream the same NULL a genuinely-zero
+    # count gets, and filling both with 0 destroys the difference -- p10 recorded
+    # 0.0 user boluses per day beside 306 carb entries and 1409 U of basal, which
+    # is a missing bolus stream, not a person who never bolused. The fill stays,
+    # because for most donors a zero IS genuine (a temp-basal donor really does
+    # take no automatic boluses), but `missing` keeps the distinction a consumer
+    # needs, and `eligible` below is only meaningful where it is empty (eda L80).
+    d["missing"] = [",".join(sorted(s for s, ids in absent.items() if u in ids))
+                    for u in d["_userId"]]
     d = d.fillna({"n_manual": 0, "n_auto": 0, "n_carb": 0, "u_bolus": 0, "u_basal": 0,
                   "loop_days": 0, "n_sessions": 0})
     d["alias"] = d["_userId"].map({v: k for k, v in amap.items()})
@@ -167,7 +191,16 @@ def main() -> int:
     d["tdd"] = (d["u_bolus"] + d["u_basal"]) / DAYS
     d["loop_frac"] = d["loop_days"] / DAYS
     d["settings_sessions_per_30d"] = d["n_sessions"] / DAYS * 30
-    d["eligible"] = (d["wear"] >= 0.7) & (d["loop_frac"] >= 0.5) & d["tdd"].between(5, 250)
+    # Only the streams the GATE reads can disqualify: tdd comes from bolus+basal
+    # and loop_frac from dosingDecision. A donor with no `food` or `pumpSettings`
+    # rows genuinely has zero carb entries or zero settings edits -- requiring
+    # `missing` to be empty outright would have dropped the 45 eligible donors
+    # who never edit their settings, which is a real zero and not an absence.
+    d["missing_gate"] = [",".join(s for s in x.split(",")
+                                  if s in ("bolus", "basal", "dosingDecision"))
+                         for x in d["missing"]]
+    d["eligible"] = ((d["wear"] >= 0.7) & (d["loop_frac"] >= 0.5)
+                     & d["tdd"].between(5, 250) & d["missing_gate"].eq(""))
     # The id is an access key: it never reaches a file under runs/.
     out = d.drop(columns=["_userId"])
     out.to_csv(S.OUT / a.out, index=False)

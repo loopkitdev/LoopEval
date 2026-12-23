@@ -2599,3 +2599,48 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       is already eligible. But `loop_frac` comes from `dosingDecision` and `tdd` from `bolus`+`basal`, and
       **those row types were not counted**, so the one-sided direction is proven for all three while the
       magnitude is measured for one. The cheap close is the same three counts on those types.
+
+80. **An absent measurement filled with zero becomes a real count, then a cell, then a weight — and the
+    four instances offered as proof of it were caused by something else** (2026-12-23, with the lead and
+    ice, out of lesson 78's re-run question). Two defects, both real, both mine, and they were being
+    attributed to each other.
+    - **The absence is manufactured a step upstream of where it was placed.** `screen_cohort.py` left-joins
+      one query per Tidepool type onto the CGM query and then fills `n_manual`, `n_auto`, `n_carb`,
+      `u_bolus`, `u_basal`, `loop_days` and `n_sessions` with 0. **A per-type left join gives an absent
+      stream the same NULL a genuinely-zero count gets**, so the fill destroys the difference *before*
+      `build.py` ever joins the column — fixing the consumer would not have fixed it. Named instance: `p10`
+      records **0.0 user boluses per day beside 306 carb entries and 1,409 U of basal**, with `pump` and
+      `sensor` both absent. A person entering 306 carb entries boluses.
+    - **But the four donors offered as its signature are all `eligible = False`, and `targets()` filters
+      `c[c.eligible]`** — so not one of them contributes to any target share. The chain *absent → cell →
+      target share → every donor's weight* is a real mechanism whose every cited instance stops at step 3.
+      Measured directly: among the 164 eligible donors, `n_manual`, `u_bolus` and `loop_days` are zero for
+      **0, 0 and 0** of them. **The absent-as-zero defect currently reaches no eligible donor at all.**
+    - **Three of the four are not absent-as-zero in the first place — they are a denominator mismatch**,
+      which is [[AGENTS.md]] rule 1 wearing a cell label. `user_boluses_per_day = n_manual / DAYS` divides
+      by the **fixed window**, while the bed divides by the donor's **own days with data**: `p08` is 328
+      boluses, published 328/90 = 3.64 against the bed's 9.88 ≈ 328/34; `g07` 358/90 = 3.98 against 6.03 ≈
+      358/55. Both numbers are right and they count different clocks. **Neither definition is wrong** —
+      per-calendar-day is defensible — so the cell-agreement instrument is comparing two quantities as
+      though they were one, and its disagreement rate is partly definitional by construction. It also
+      explains the settings column's all-adjacent, one-directional disagreements without a window-length
+      story: `settings_sessions_per_30d` carries the same fixed denominator.
+    - **And unlike the first defect, this one does reach the eligible donors, with a magnitude.** The gate
+      forces `loop_frac >= 0.5`, so the per-dosing-day ratio is median 1.000, p90 1.275, **max 1.915** —
+      bounded, and enough to cross a cell edge: **8 of 164 eligible donors change engagement cell** (4.9%),
+      moving the shares `<3` 57→53 and `>6` 38→41. So a magnitude was available for the axis that moves,
+      where none was available for the axis that was diagnosed.
+    - **Repairs, and one of them nearly cost 45 donors.** `screen_cohort.py` now records a `missing` column
+      naming the streams that returned nothing, and `build.py` separates `screened` ("the screen returned a
+      row") from `eligible` ("it returned a row and the row passed"), which `fillna(False)` had collapsed
+      into one state. My first version made the gate require `missing` to be **empty outright** — which
+      would have disqualified the **45 eligible donors with no `pumpSettings` rows and 5 with no `food`
+      rows**, every one of them a genuine zero, since not editing your settings is a real behaviour and not
+      a missing measurement. **The gate requirement has to be scoped to the streams the gate reads**
+      (`bolus`, `basal`, `dosingDecision`), and the general form is: *an absence flag disqualifies only the
+      quantities computed from the absent stream.* Caught by measuring the flag's reach before trusting it,
+      which is the same move as [[lesson 74]]'s known positive.
+    - **The absence detector indexes `parts[]` by position, which is [[lesson 60]]'s ordinal-as-key inside
+      the fix for an absence bug**: inserting a query silently relabels every stream after it, and every
+      count still reconciles. Guarded with a `PART_TYPES` tuple asserted against `len(parts)`, made to fail
+      on purpose once, and the two queries that share the `pumpSettings` label union rather than overwrite.
