@@ -99,18 +99,66 @@ pair was measuring a single quantity.
 ## Repair order
 
 Three repairs interact, and running them singly in the wrong order produces three sets of numbers
-none of which is comparable to the published ones. The order, with what each is expected to move:
+none of which is comparable to the published ones. **Each step's expected direction is recorded
+here before it runs** — not merely its position — because otherwise the first repair that moves
+something reads as validating whichever order we happened to pick.
 
-1. **Per-person rate denominator** (licensed by the paper, above). Expected: the 8 cell moves and
-   nothing else. Do this one first and re-derive the weighted median against it.
-2. **Align the windows** — recompute `screen_cohort.py` over 2026-06-01 → 2026-10-07, the bed's
-   window, since that is the one the broad bed is defined on and `--start`/`--end` already exist.
-   Costs one warehouse scan. Restricting both screens to their 30-day overlap is **not** the move:
-   it trades a nameable temporal confound for unnameable estimator noise, and the reliability of a
-   13-day block is 0.776.
-3. **The gate denominators** (2) and (3). Project's to settle against the paper before anyone
-   implements, because a third definition is worse than either existing one.
+**0. Add the `cgm_days` column.** `count(DISTINCT date_trunc('DAY', ...))` over `type='cbg'`: days
+with *any* sensor reading, which is the unit both of Forlenza's gates are counted in. **This comes
+first because step 1's input does not otherwise exist** — `screen.csv` carries a 5-minute slot
+count and a `dosingDecision`-day count, and neither is days-with-any-reading. One line beside the
+existing slot count, free with step 2's scan. It also supplies the `n_cgm_days >= 90` floor we have
+no analogue for, from the same column.
+*Expected: no number moves. This step only adds a column.*
 
-Until (1) lands, no published engagement rate or weighted median in the distribution study is
+**1. Per-person rate denominator**, using `cgm_days`. *Expected: engagement rates rise or stay
+equal for every donor, never fall, since the denominator can only shrink. Cell moves are upward
+through the bolus bins. The bracket below says how many.*
+
+**2. Align the windows** — recompute `screen_cohort.py` over 2026-06-01 → 2026-10-07, the bed's
+window, since that is the one the broad bed is defined on and `--start`/`--end` already exist.
+*Expected: the cell-agreement figures become interpretable for the first time; both the stored
+`n 53 / 0.83 / 0.60` and the current `58 / 0.78 / 0.64` are superseded rather than corrected,
+because neither was measuring a single quantity.* Restricting both screens to their 30-day overlap
+is **not** the move: it trades a nameable temporal confound for unnameable estimator noise, and the
+reliability of a 13-day block is 0.776.
+
+**3. The gate denominators** — `days_220` over `cgm_days` rather than over window days, and the
+cohort's `wear >= 0.7` reconciled against the bed's `days_220 >= 0.75`. Project's to settle against
+the paper before anyone implements; a third definition is worse than either existing one.
+*Expected: the eligible count can only grow, since both changes relax a coverage-dependent
+stricture. 164 stays 164 or rises.*
+
+### How large the rate correction is: a bracket, not an estimate
+
+An earlier figure of **8 of 164 donors crossing a cell edge** was computed with
+`n_manual / loop_days`, where `loop_days` is days carrying a `dosingDecision`. **That is neither of
+the paper's candidates** — it borrowed the threshold's form and supplied a third denominator, which
+is the very failure this file documents. It is withdrawn as a delta and kept only as a point inside
+the bracket.
+
+A calendar day holds at most 288 five-minute slots, so `cgm_days >= slots / 288`, which brackets
+the correction from both ends:
+
+| denominator | median ratio | max ratio | cells moved |
+|---|---|---|---|
+| smallest admissible `cgm_days` (`slots / 288`) | 1.034 | 1.406 | **13** |
+| `loop_days` (a stand-in, withdrawn) | 1.000 | 1.915 | 8 |
+| largest (`= DAYS`, i.e. no correction) | 1.000 | 1.000 | **0** |
+
+**The true delta under Forlenza's denominator lies in [0, 13], and 8 is not a bound on it.**
+`loop_days < cgm_days_min` for 34 of 164 donors, so the two are not orderable and the stand-in
+cannot be read as conservative in either direction. The medians differ in kind as well as degree —
+**1.034 against exactly 1.000** — so most donors take a small correction where the stand-in said
+almost none did.
+
+### The unresolved second-order question becomes ours
+
+Whether the denominator is every calendar day of use or only days with CGM data is not stated in
+the paper's main text, and the supplement is unreachable. **With `cgm_days` in hand it no longer
+needs the supplement**: the rate can be computed both ways and the gap reported. The worst-case
+bound of roughly 25% of days predicts it stays inside the bracket above, which is the check.
+
+Until step 1 lands, no published engagement rate or weighted median in the distribution study is
 re-derived. Nothing here changes the direction of the separate eligibility repair: that one can
 only **add** donors, never drop one, so 164 eligible stays 164 or grows.
