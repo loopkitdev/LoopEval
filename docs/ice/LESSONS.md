@@ -8276,3 +8276,35 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
     asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
     control arm can be graded here, and against 3.23 after all.
+
+353. **The strategy gap eda found in the ISF yardstick is also in my TDD rule, and it comes from delivery,
+    not from either estimator's shape (2026-12-23).** eda (lesson 84, TIDEPOOL-377) measured yardstick /
+    scheduled ISF at 0.876 for automatic-bolus users against 1.198 for temp-basal users, a gap of 1.367x, and
+    warned that anything comparing strategy groups through the yardstick inherits it. The reflex answer --
+    `ice_gen/extract.py` takes ISF from `688 / TDD^0.74` and never touches `isf_yardstick.py`, so the gap
+    cannot reach ICE -- is **wrong**, and the same ratio computed for my own rule says so: 202 pilot donors,
+    scheduled ISF weighted by segment hours, median `isf_tdd / sched` **0.850 auto, 0.866 switch, 1.011
+    temp**, temp/auto **1.189**. A rule with no strategy input still lands 1.19x apart by strategy.
+
+    **Which side moves is the useful part, and it is not the one I expected.** Scheduled ISF is nearly
+    identical across the two groups -- median **46.39 auto against 45.15 temp, ratio 0.973** -- while **TDD is
+    not: 44.7 U/day auto against 34.8 U/day temp, 0.780**. Automatic-bolus users deliver about 28% more
+    insulin a day, so any yardstick anchored on delivery assigns them a stronger ISF and reads low against a
+    schedule that did not move. And it is not the exponent: regressing log ratio on log TDD gives a nearly
+    flat slope (**+0.043**) and leaves the strategy split intact, **1.204 after matching on TDD** -- so at
+    equal TDD, temp users' own settings are ~20% more aggressive than auto users'. That is a fact about the
+    people's settings, not about 688 / TDD^0.74.
+
+    **For ice, the exposure is real but bounded, and the direction matters.** ICE is *defined* at the
+    population rule, so a strategy-blind ISF is the intended scale and nothing in the generator, plant or
+    rollouts reads a strategy. What inherits the gap is any statement that sets ICE magnitudes from one
+    strategy group beside scheduled ISF, or beside the other group's: those two groups' insulin terms sit on
+    scales 1.19x apart relative to their own schedules. Within-person work -- the switch test, every
+    before/after edit -- is untouched, which is also eda's conclusion for their estimator.
+
+    **And it partly separates what eda said no change of inputs could separate.** Their yardstick and my rule
+    share a delivery anchor and nothing else: mine has no closed-loop slope term, theirs weights the person's
+    own slope at 0.90. Same denominator, so the two gaps divide: **1.367 / 1.20 = 1.14x** is the most their
+    slope term can be contributing, and ~1.20x is inherited from TDD by any delivery-anchored prior. The
+    check that would settle the rest is theirs to run: does the yardstick gap persist beyond 1.20x at matched
+    TDD, as mine does?
