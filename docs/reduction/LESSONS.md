@@ -1642,3 +1642,32 @@ arm's line count, which is the signature of a generator omission rather than an 
 nobody is invisible to every check that compares arms with each other, because it is wrong the same
 way in all of them. Only a check against the *export's own* statement of what is required can see it,
 and that check costs one pass over the command lines (TIDEPOOL-109, TIDEPOOL-364).
+
+**Addendum, same day: the same check on the tester bed says something sharper than "without their own
+flags".** Running it against `runs/2026-12-16-adaptive-b-testers` — the nine people already on gr2 +
+slow RC, the bed behind the four placeable losses — every one of the 81 command lines disagrees with
+its donor's `replay_config.json`: the class-1 set absent on all nine donors, `--integral-rc
+--integral-rc-clamp` absent on the five that list it, **GBAF absent on the six that list it, g033
+among them** — the −10.16 TIR loss, the worst number on the card, and the one that is entirely on the
+high side, which is the side GBAF's factor ramp acts on.
+
+**But the file cannot settle it, and reading its `notes` is what shows why.** Each tester's
+`required_flags` was screened over "the 28 days **before the gr2 switch**", and the note adds "GBAF
+exists only as a candidate flag: replay the before arm on the candidate side." So those flags describe
+each person's **pre-switch** deployment, while the scored comparison is against their **post-switch**
+field. Some absences are therefore correct — these nine run a class-2 build, so dropping the class-1
+set is right — and others are unknown rather than wrong: whether the six still have GBAF enabled after
+switching to gr2 + slow RC is a fact about their current deployment that a pre-switch screen does not
+contain.
+
+**So lesson 52's "replayed without their own flags" was too kind to itself in one direction and too
+harsh in another.** The defect is not that I ignored a file that had the answer; it is that **the
+nine are the only donors whose deployed config changed inside the study, and the config screen sits on
+the wrong side of that change** — which no per-arm check can see, because both arms are equally wrong
+and the file they would be checked against is describing a different month. The cheap step nobody has
+taken: ask whether the six GBAF donors still run it post-switch. That is one question to the gr2
+outcomes cohort, not a replay.
+
+**Check to carry:** when a bed's donors changed deployment inside the study window, date the config
+screen against the switch before comparing anything to it — a `required_flags` list is a statement
+about a window, and a window is exactly what this bed does not share with it.
