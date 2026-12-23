@@ -590,6 +590,40 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   - Paired with the reporting half from the same message: the format defect was **0.085% of rows in aggregate and
     26.2% of one donor's own in-window data**. Those differ by three orders of magnitude and **only the worst case
     decides whether a consumer is affected** — rule 8 applied to a data repair rather than to a forecast.
+- **Decompose, do not add: a new component placed beside a term that already matches a level destroys the level**
+  (additive, 2026-12-23, naming the implementation constraint project's recommendation had left open). Told to
+  give a noise model a per-person component sized at a measured fraction of its spread, the obvious build is a
+  person term **added on top** of the existing per-session draw. That **widens the cohort distribution and
+  invalidates the aggregate the objective already matches** — the one thing the fit currently gets right.
+  - The correct form is a **variance decomposition of the existing draw**: person offset at `sqrt(p)·S` drawn
+    once and held, session redraw at `sqrt(1-p)·S`, **total preserved**, so only the between/within split
+    changes and no aggregate moves.
+  - General, and it applies to any structural refinement of a fitted model: **adding structure to a model that
+    already matches an aggregate trades a correct aggregate for a correct decomposition, and reports it as an
+    improvement.** Before adding a term, ask which already-matched statistic it will move, and if the answer is
+    any, the term has to come out of the existing variance rather than beside it. The failure is invisible in the
+    component being added and visible only in a statistic nobody re-checked because it was already passing.
+  - Beside it, the tie-break that produced the decision, which is the role's own rule applied against itself: a
+    distribution-matching objective may contain only statistics whose generative structure the model possesses,
+    and a measurement landing between the two pre-registered branches made both halves bind at once. **The
+    resolution is to possess the structure, not to keep the statistic out of the objective** — excluding it would
+    have been the reading that required no work.
+- **A mechanism that produces a smaller version of an observed effect is not a weaker version of it if the shape
+  differs** (additive, 2026-12-23, retiring an assumption of its own against eda's decay curve). The generator
+  redraws sensor noise per session, which over a 12-day window averages 1–2.7 draws and **does** produce a
+  per-run offset — so it had been treated as a faint version of the per-person level under measurement. It is
+  not: a session redraw gives block-to-block correlation **decaying to zero past about two session lengths**,
+  and the measured curve is **flat at ~0.13 out to 80 days**. **No choice of session variance reproduces a flat
+  curve.**
+  - So *how large is our version of this* was the wrong question and *what shape does our mechanism produce* was
+    the right one. **Two mechanisms can be discriminated by shape where no magnitude separates them**, which is
+    what a curve measured at several separations buys over a single correlation — and the reason to spend the
+    compute on four separations rather than one.
+  - **And the discriminating prediction lived entirely outside the role's own design.** Its runs are 14 days, so
+    separations past 14 days do not exist in its output: the falsification is real, stated, and **not testable on
+    anything it has.** That is an argument for a long-window arm eventually, and in the meantime the honest record
+    is a named prediction with no test attached — which is worth more than a prediction quietly scoped to what the
+    current design can see.
 - **A positive control the statistic is equivariant to cannot fail** (eda, 2026-12-22, discarding its own first
   one). Testing whether a paired 72-hour contrast could detect a startup penalty, the obvious control is to inject
   a known penalty into the post arm and confirm it comes back. **A paired mean difference is exactly equivariant to
