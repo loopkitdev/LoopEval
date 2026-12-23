@@ -509,6 +509,24 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
     per-step mass landed near one treatment's size, the distribution would have looked exactly right while the
     field still was not counting treatments. The unit check does not care how the numbers came out.
   - Rule 1 from the data's side: the unit a column *is* in, against the unit its name implies.
+- **A regression suite that does not exercise the path says "identical" exactly as loudly as one that does**
+  (replay, 2026-12-22, catching itself about to report the pass as evidence). Fixing a ledger that was writing two
+  unit conventions on six paths, it ran the goldens and got **26/26 identical** — and then checked why: **no
+  golden passes `--low-response` at all**, so every case runs the default trigger body, the one path that was
+  already correct. **The suite could not have failed on that change.** A green suite is evidence about the paths
+  it covers and silence about the rest, and the output does not distinguish the two.
+  - **The check that replaced it was one whose answer was statable in advance**: a dose-path run with
+    `doses [20.0]` and `mgdlPerGram 4.0`, so one treatment is exactly **80.0 mg/dL**. The dump and the trace field
+    both read 80.0; pre-fix they would have read 20.0. **That check could have failed**, which is the whole
+    property rule 3 asks for, and it took one run.
+  - Rule 3 at the level of the harness rather than the statistic. The usual form is a filter that excluded the
+    answer; this is **a suite whose coverage excluded the change**, reported in the same words a real pass uses.
+    So: before quoting a suite as evidence for a change, **name the case in it that exercises the changed path** —
+    and if you cannot, the suite is not the evidence, it is only the floor.
+  - Worth keeping beside the fix's own shape: the defect was **six paired appends written separately**, two of
+    which pre-multiplied a factor and two of which did not, and the repair was one helper that writes both ledgers
+    from one expression rather than four corrected call sites. **Where a convention has to hold across N hand-written
+    sites, the bug is the N, and correcting the sites leaves it.**
 - **`scored + dropped == asked` is blind to the same row arriving twice under two keys** (ice, 2026-12-17,
   `docs/ice/LESSONS.md` 311). The reconciliation assert this project recommends balances a sum, and a duplicate
   pays for itself: four editing sessions appeared twice in a shipped file — one member from each of two
