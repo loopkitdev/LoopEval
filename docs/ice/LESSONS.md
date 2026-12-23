@@ -8236,3 +8236,43 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     splits of 0.667 and 0.750, when a pooled mean must lie between its parts. **A split that reproduces the
     whole's keys but not its weighted mean has changed the measurement, not the partition** -- and the file
     name carried the bar I meant rather than the bar I set, which is why reading the name was no help.
+
+352. **A filter environment variable that nothing reads looks exactly like one that read and matched
+    everything; found while porting the 285 bisection to gamepc (2026-12-23).** Job 798 measured the replay
+    anchor with `env ONLY_PRE_BEFORE_REPLAY=1 ONLY_PRE_BEFORE_MODEL= ... change_run.py 355`. **Nothing in
+    `change_run.py` has ever read `ONLY_PRE_BEFORE_REPLAY`** -- `grep -c` returns 0 on both hosts' copies as of
+    this morning. Clearing `ONLY_PRE_BEFORE_MODEL` was real, so the invocation ran the **unfiltered** job list:
+    pre and post x before and after settings x generator seed 0 **and** replay, 1,420 runs into one directory
+    instead of 355.
+
+    That directory is the anchor's. `openbg_score.py` collects an arm's windows with
+    `glob(<dir>/<eid>_pre_before_*_[0-9].parquet)` and labels **every** match with the arm's name, and
+    `run()` writes `<eid>_<win>_<sett>_<mode>_<seed>.parquet` -- so `_pre_before_model_0.parquet` matches
+    the same glob as `_pre_before_replay_0.parquet`. If both were written, **the "replay anchor" row of
+    LESSONS 285 and 286 is a mean of the engine's replay and a generator arm**, pooled under the one label
+    that licenses reading every other arm in both jobs. Whether they were both written cannot be checked
+    today: 798's outputs and its `798_rep.log` are on simbox, stopped since 2026-12-21, and nothing from that
+    job was copied to the Mac.
+
+    **The one-line check is the line the script prints before it runs anything:** `<tag>: 355 edits, 355 runs`
+    with the filter, `355 edits, 1420 runs` without it. Today's anchor arm has the filter implemented, and the
+    two-edit smoke printed `2 edits, 2 runs` and wrote only `_pre_before_replay_0.parquet` -- the passing
+    values, against a failing value four times larger. **An unknown environment variable raises nothing**;
+    the name sitting in the command line is the whole of the evidence that a filter was applied, and it is
+    worth none. A name is not an interface, and the earlier lesson's form holds here too: a run count that
+    matches what you asked for, for a different reason, is indistinguishable from the right answer.
+
+    Found because the port needed the filter to exist. Also corrected while there: gamepc's `change_run.py`
+    was three lines behind the Mac's (no `BGFROM` hook, added for 798); both hosts are now the same file.
+
+    **Resolved the same morning, by measurement rather than by inspection: the published anchor was clean.**
+    The gamepc re-run, filter implemented and verified (355 of 355), scores **TIR 71.71 / t<70 3.23 / t<54
+    0.88 / mean 150.02** on 343 windows and 274 people -- the published row to the decimal in all four
+    columns. A generator arm pooled into those per-person means would have moved them by several points of
+    TIR and several of t<70, so 798's anchor directory effectively held replay rows only; the most likely
+    reason is that its unfiltered model runs failed for want of the three `PLANT_SIZE_PERSON` /
+    `PLANT_HOUR_PERSON` / `PLANT_SIZE_HOUR` files, which `arm()` supplies and the bare rep invocation did not
+    -- unconfirmable until simbox is back, and no longer load-bearing. **The defect was real in the
+    invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
+    asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
+    control arm can be graded here, and against 3.23 after all.
