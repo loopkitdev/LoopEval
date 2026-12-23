@@ -8119,13 +8119,24 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     **The real cost is a default that was never updated, and it is the environment-variable argument one
     layer up.** ns3 moved to emulation class 2 on 2026-10-24; I learned it from another role on 2026-11-18
     and built `NS3_CUR=1` (`ns3_run.py:18`) to strip the class-1 flags and add the deployed guard+runway and
-    slow RC. It was set on **one of seven arms**; the six fitting and candidate arms kept class-1. Windows
-    decide whether that matters: the `ice_ns3` export ends 2026-10-20 and is clean, while `ice_ns3n` runs to
-    2026-11-17, so **about 24 of 169 days (14%) sit after the flip** and are emulated on the superseded
-    class in every arm but one. **A correctness switch behind an environment variable is a correctness switch
-    every run has to remember** -- simulator's argument for making `bodyTreatments` unconditional, which I
-    had already adopted for the low-kernel firing log and had not applied to this. The fix is to make the
-    class flags follow the window's dates rather than an env var.
+    slow RC. It was set on **one of seven arms**; the six fitting and candidate arms kept class-1.
+
+    **Corrected within the hour, and the error is the one this entry is about.** I first wrote that `ice_ns3n`
+    runs to 2026-11-17 so "about 24 of 169 days (14%)" sit after the flip. **That is the export's span, not
+    the window any arm scored.** `rollout.window` takes the last 28 days and `WIN=train` steps back another
+    28, so on `ice_ns3n` that is **train 2026-09-22 -> 2026-10-20** and **test 2026-10-20 -> 2026-11-17**.
+    The four fitting arms (`ns3b.sh` lines 23, 29, 32, 37) all pass `WIN=train` and are **entirely before the
+    flip -- clean, class-1 correct**; the one wrong arm is line 40 (`_g125`, no `WIN`, so test), whose scored
+    window is **24 of 28 days (86%) after the flip**, with its correct counterpart `_g125cur` run immediately
+    after on line 42. One arm almost wholly wrong, not six slightly wrong -- and the pair's existence is why
+    it is recoverable. **The exposure of a dated fault is the scored window, not the export span**: 169 days
+    were on disk and 28 were measured.
+
+    **A correctness switch behind an environment variable is a correctness switch every run has to
+    remember** -- simulator's argument for making `bodyTreatments` unconditional, which I had already adopted
+    for the low-kernel firing log and had not applied to this. The fix is to make the class flags follow the
+    window's dates rather than an env var, and to refuse rather than guess when a window straddles a known
+    configuration change, since no single class is right for the whole of it.
 
     **And a script that cites the stale file does not announce itself either.** `ns3_run.py` names
     `PRIVATE.md` as its source of truth in its own docstring, so a reader of the number has no way to tell
