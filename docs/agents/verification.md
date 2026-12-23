@@ -545,11 +545,20 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       still prints a header to stdout, so the grep finds nothing and the `||` fires by a second route.
 - **A trap discovered while writing a workaround belongs in the shared standard, not only in the code that routes
   around it** (project, 2026-12-23, after the third instance in two days). A screen returned nothing for 158 of
-  888 donors who demonstrably hold the data; the cause was its time expression reading only one of the two forms
-  Tidepool stores `time` in, so the window predicate went NULL and the rows vanished. **The ETL two files away
+  888 donors who demonstrably hold the data; the **suspected** cause was its time expression reading only one of
+  the two forms Tidepool stores `time` in, so the window predicate went NULL and the rows vanished. *(That account
+  was refuted the same day by the role's own free checks — chiefly that the identical expression returned all 17
+  of one pump's donors three months earlier, and an expression cannot change between two runs of itself. The
+  duplication it exposed was real and is fixed across seven scripts; the silence is still undiagnosed. The entry
+  stands on the duplication, not on the diagnosis.)* **The ETL two files away
   already handles both forms, with a comment above it saying "Tidepool stores `time` two ways" in plain English.**
   The knowledge existed, was written down, and was written somewhere the person with the question had no reason to
   look.
+  - **The mechanism, which is eda's and is sharper than the symptom above: writing it down beside the code that
+    handles it feels like documenting it.** The ETL comment is genuinely good documentation *of the ETL*. It is
+    not documentation *of the field*, and the person who queries `time` next is not reading the ETL. The author
+    discharges the obligation they can feel — explaining their own code — and the obligation they cannot feel, to
+    the next reader of the data, is the one that was owed.
   - The same shape three times running: a parked role's open threads lived in its own overlay; an exported
     cohort's provenance lived in a file inside the cohort; a warehouse trap lived in the module that works around
     it. **Each was written down by someone being conscientious, in the place that was natural to them and useless
