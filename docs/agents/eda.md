@@ -2490,3 +2490,45 @@ therapy proposals go to `docs/candidates/README.md`, not here.
       survive. What was measured is an average platform-transition penalty with no dose-response available
       at any n. The next person to read "natural experiment" in a parked overlay will read it as the
       stronger thing.
+
+78. **A trap written down in the code that routes around it is written in the wrong place** (2026-12-23;
+    the lead found it from two lines of source, I narrowed it for free, and it is **not resolved**).
+    The ETL's canonical time expression handles both forms Tidepool stores `time` in, with a comment naming
+    the trap and the donor it bit (`i083`: 33 overrides, one of which crashed `_overrides`):
+    `{"$date":{"$numberLong":"<ms>"}}` and, on some uploads, `{"$date":"2025-09-22T20:30:08Z"}`. Reading only
+    the first gives the second a NULL time, **so the row fails every window filter silently**.
+    **Seven pulls under `analysis/dist_views/` each carried their own copy of the first branch alone** —
+    `screen_cohort.py`, `pull_dual_streams.py`, `pull_tir_coverage.py`, `announce_drift.py`, `late_lows.py`,
+    `pull_experiments.py`, `bolus_vs_rec.py`. All seven now import one public definition from the ETL.
+    - **What the free tests establish, which is less than the hypothesis.** The silence behind
+      [[lesson 74]]'s 158 donors is **all-or-nothing per donor**: every returned donor carries at least as
+      many warehouse rows as its own export over shared days, with **zero days present locally and absent
+      upstream**, so nothing is being partly dropped. It **stratifies perfectly by pump — 0 of 17 Omnipod
+      donors returned against 9 of 38 twiist — and is not explained by it**, since 29 twiist donors are
+      silent too. And `p03` and `p25` sit in the same alias map with the same id, same pump, same sensor,
+      both confirmed dual-wearers, one returned and one silent.
+    - **The contradiction that kills the format account as stated, and it is a date.** `screen_cohort.py`
+      uses the **identical** narrow expression and in September returned all 17 of those Omnipod donors with
+      `wear` 1.0 and `loop_frac` 1.000. Same expression, same donors, opposite coverage, `screen.csv` built
+      2026-09-05 against a timeline built 2026-12-23. **So something in the extract changed between those
+      dates and the expression alone does not account for it** — which is why the fix is published and the
+      cause is not claimed.
+    - **The one-scan design that separates the two causes, instead of a fix-and-hope re-run.** In one block,
+      per donor: `count(*)`, `count(<narrow>)`, `count(<canonical>)`. **`count(*) = 0` is an id that does not
+      resolve; `count(*) > 0` with `count(<narrow>) = 0` is the format.** Re-running with the canonical
+      expression alone cannot distinguish them, because both causes predict the same recovery for the Omnipod
+      donors — which is the trap of fixing the thing you suspect and reading the fix as a diagnosis.
+      **Pre-registered so the run can fail**: the format account predicts recovery of the 17 Omnipod donors
+      and **not** of the 29 silent twiist ones. If everything comes back, the all-or-nothing reading above is
+      wrong.
+    - **Every output those seven scripts have produced predates the fix, and one of them sets a cohort.**
+      `screen.csv` carries `wear` and `loop_frac`, which are the eligibility gate ([[lesson 43]]), so a
+      re-run can move the modelling cohort's membership. The code is corrected; **nothing is re-run, and the
+      re-run is a decision rather than a chore.**
+    - **The general form, which is the lead's and is why this is its own entry: a trap discovered while
+      writing an ETL belongs where the next person querying that field will look, not only in the ETL that
+      routes around it.** This one was written in plain English, with its instance, two directories from
+      every consumer. It is the third time in two days that the answer already existed and sat where the
+      person holding the question had no reason to look — myloop's threads in its own overlay, the switcher
+      cohort's provenance inside the cohort, and this. **The common shape is not that nobody wrote it down;
+      it is that writing it down beside the code that handles it feels like documenting it.**

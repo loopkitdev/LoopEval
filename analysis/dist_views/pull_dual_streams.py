@@ -66,7 +66,10 @@ MAPS = ("alias_map.json", "handsoff_alias_map.json", "grid_alias_map.json",
 EXTRA_MAPS = ("switch_v41", "ice", "rep_v33", "cycle_v32", "fieldexp", "d1sw",
               "twiist_v39")
 TBL = os.environ.get("TIDEPOOL_TABLE") or "prod.default.device_data"
-T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
+# Tidepool stores `time` two ways and reading only the $numberLong form gives the
+# other a NULL time, which then fails every window filter silently. Use the ETL's
+# one definition rather than a local copy (eda lesson 78).
+from loopeval_analysis.tidepool.etl import T_MS as T  # noqa: E402
 
 # A stream has to carry real traffic on a day before two of them count as an
 # overlap: a handful of stray rows from an old sensor is not concurrent wear.
