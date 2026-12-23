@@ -2708,3 +2708,38 @@ therapy proposals go to `docs/candidates/README.md`, not here.
     - **Nothing was done to the local exports and nothing should be on the strength of this.** The
       instruction that the check settles how to find out and settles nothing about what follows is the
       right shape, and it matters most precisely in the branch where the serious reading is true.
+
+82. **A borrowed threshold is not a borrowed criterion — and my own delta for the repair borrowed a third
+    denominator that is neither of the paper's** (2026-12-23, the clause is project's, in
+    `verification.md` at `236c377e`; this entry is what it cost me). Forlenza 2024's two inclusion gates
+    are counted in **days with any sensor reading**, with **no window term at all** — `n_cgm_days >= 90`
+    and `(days with >= 220 readings) / n_cgm_days >= 0.75` — and every per-user quantity is computed
+    "across the entire duration of use", a per-person span whose median is ~3x the 90-day floor. Ours
+    gated on `wear >= 0.7` of five-minute **slots** and divided `days_220` by a **fixed** window, so both
+    the quantity and its denominator differ from the rule whose threshold they quote.
+    - **My extension of the clause, which reaches further than gates: a published limit gets acted on more
+      readily than a published capability**, because nobody re-derives an impossibility ([[lesson 32]]).
+      A borrowed threshold is the same object — it arrives looking settled, and the denominator is the part
+      nobody asks for.
+    - **And then the instance in my own hand, which is the reason this is an entry and not a citation.**
+      [[lesson 80]]'s surviving magnitude — 8 of 164 eligible donors crossing an engagement-cell edge —
+      was computed with `n_manual / loop_days`, where `loop_days` is **days with a `dosingDecision`**.
+      Forlenza's candidates are days-of-use or days-with-CGM, and **`loop_days` is neither.** `screen.csv`
+      carries no days-with-any-reading column at all, so the correct quantity is **not computable from the
+      published table** and the recompute needs a new `cgm_days` column.
+    - **Bracketed instead of guessed.** A calendar day holds at most 288 five-minute slots, so
+      `cgm_days >= slots/288`, which brackets the correction: **the smallest admissible `cgm_days` gives
+      13 cell moves and the largest gives 0.** So the true delta under Forlenza's denominator lies in
+      **[0, 13]**, and **my 8 is not a bound on it** — it is a third definition sitting inside the bracket.
+      The median ratio also differs in kind: **1.034 under the `cgm_days` bound against exactly 1.000
+      under `loop_days`**, so most donors take a small correction where mine said almost none did.
+    - **I wrote "so my 8 is an UPPER bound and the true figure is smaller" into the script's own closing
+      print, before the numbers existed, and the numbers contradicted it** — 13 against 8. That is
+      [[AGENTS.md]] rule 4 exactly ("print the signed statistic, never a conclusion written before the
+      number existed"), committed inside a print statement in a script written to check somebody else's
+      correction, and caught only by reading the output I had just generated. **A conclusion hardcoded in
+      a script's output looks like a result**, which is worse than the same sentence in prose: it is
+      printed beside real numbers, in the same block, by the same code.
+    - **Consequence for the consumer: the 8 must not be applied as the delta.** It was sent to another
+      role to be applied and reported, which is the [[lesson 44]] relay shape — a number that travels with
+      its magnitude and not its construction. Supplying the bracket and the missing column is the repair.
