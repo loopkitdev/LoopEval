@@ -594,6 +594,64 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
       config want opposite repairs**, so establish which it is before collapsing them: here, folding both local
       additions into the canonical file and relinking lost nothing, and the only lines not carried were rows the
       canonical already held in a newer form — checked line by line rather than assumed.
+    - **A membership check inherits the granularity of what it splits on, and a long table row is one line**
+      (trio, 2026-12-23, correcting project's clean result). Having consolidated the diverged copies, project
+      reported *"nothing unique was lost — I checked every line, and the only ones not carried are superseded rows
+      where canonical already holds a newer version."* **False for one row.** The stale copy was **newer** for a
+      dataset it owned, carrying a 590-character re-validation block **appended inside an existing table row** —
+      so at line granularity the row was simply "a different version of a line canonical already has", which is
+      exactly what the check was built to dismiss. **The loss was inside the line, where a line-level check cannot
+      look.** The repair is one re-split: sentence-level membership over the same two files found it, and found
+      **zero** absences in the other three, which is also what made the result specific rather than a general
+      defect in the consolidation.
+      - **And it was the reassurance again.** The sentence that let everyone stop worrying was the one that was
+        wrong, and the role that re-derived it was the one whose own dataset the claim was about. **The piece of
+        your argument most worth re-deriving is the piece that let you stop worrying** — stated already in this
+        file, and failed again the same day by its own author.
+      - What the row carried matters more than the mechanism: canonical still directed a reader to the preset flag
+        that **this role's own work had found insufficient** — without the override-presets flag the adapter
+        silently drops every preset whose target is not in the notes, so **anyone configuring that dataset from
+        canonical would mis-replay it in precisely the way that had already been fixed.** A correction can be
+        undone by consolidating onto the copy that predates it.
+      - It was **dated, not superseded** — one factor fits a May window, the other a July validation — so the row
+        now carries both with their dates rather than one overwriting the other. **Settings change; a per-dataset
+        row is a timeline, not a value.**
+    - **"Absent" must distinguish *the file is missing* from *I looked in the wrong place*** (adaptive, 2026-12-23).
+      Project's survey of worktrees was built from **guessed directory names** and reported a role's config as
+      missing when the role's worktree is named something else entirely and had been correctly linked for a week.
+      The same guess hid a worktree that **was** diverged and was never checked. Enumerate from the authority —
+      `git worktree list` — not from names you expect to exist; **a path that does not exist and a file that is
+      not there produce the same negative**, and only one of them is a finding.
+- **Assert that every flag a donor's config requires appears in that donor's command line, and print the count
+  per arm rather than a total** (adaptive, 2026-12-23, found by a check aimed at something else). Asked whether a
+  missing config file had cost it anything, the role answered from the exports rather than from memory — all 159
+  carry `replay_config.json`, and it checked all **16,275** generated command lines against each donor's own
+  `required_flags`. The file had cost nothing. **The check found something nothing was reading at all: a
+  deployed strategy present in 16 of 155 donors' config and reproduced by none of the five arms.**
+  - **The per-arm split is the part that carries the diagnosis.** A total would have read as "some lines are
+    missing a flag"; per arm it read as *absent from all five equally*, which is what identified it as a
+    generator-wide omission rather than a candidate-only defect — and equally what made it impossible to dismiss.
+  - **And the role refused the obvious reassurance, correctly.** A defect shared by every arm is the case rule 9
+    says cancels — but only when the arms do not differ on the axis the defect sits on. This one scales automatic
+    bolus size, and **the arms differ in automatic bolus behaviour by construction**, so the premise fails exactly
+    here. 10.3% of donors on a controller config that is wrong in the same direction for every arm, with the
+    contribution to the matched differences **unmeasured rather than small**. Said that way round, and folded into
+    an existing re-run rather than given a pass of its own.
+  - The general form: **a check aimed at one hypothesis is the cheapest place to discover a different defect**,
+    because it is already enumerating the thing nobody has enumerated. Run it over everything it can see, not
+    only over the question that prompted it.
+- **A correctness switch behind an environment variable is a correctness switch every run has to remember**
+  (ice, 2026-12-23, scoping its own published figures). Knowledge that a site had changed deployment class
+  arrived through another role's arm, nine weeks before the config file would have carried it — but it was wired
+  as `if os.environ.get("NS3_CUR") == "1":`, **set on one of seven arms.** The six fitting and candidate arms
+  went on emulating a deployment that site no longer runs.
+  - **What the default costs is bounded by the window, so compute that rather than the probability.** One export
+    ends before the change and is clean; the other runs 24 of 169 days past it, so **14% of its span sits on the
+    wrong controller class for every arm but one.** That is a result to re-check with a stated size, not a near
+    miss — and the role said so about its own numbers unprompted.
+  - **A date-dependent fact belongs on the date, not on a flag**: the fix is for the emulation flags to follow the
+    window's own dates. The same argument one layer up as a plant setting that had to be remembered per run — the
+    recurring shape is **a correctness condition expressed as something a caller may omit.**
 - **An absence flag disqualifies only the quantities computed from the absent stream** (eda, 2026-12-23, catching
   its own repair before publishing it). Fixing a screen that recorded absent streams as zeros, the first version
   required the new `missing` column to be empty for a donor to pass the gate — which **would have silently
