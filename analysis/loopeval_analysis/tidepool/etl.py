@@ -329,7 +329,17 @@ from . import cgm_streams as _cgm
 #      covers a gap). Distinct names is therefore a sensor count and row count is a period count, and
 #      they are different numbers.
 
-DATA_VERSION = 43
+#  44  (a) disruptions.csv gains `loop_offline` rows with source `tidepool/window_edge`: window start to the first
+#      record of a running system and its last record to window end, when longer than 20 min. A record is a Loop
+#      decision or a dose row. Before, only gaps between two decisions were rows, so CGM days before a person
+#      started or after they stopped were replayed and scored with nothing behind them (broad bed, v35 pools: 25
+#      donors, 453 CGM days; TIDEPOOL-386). Dose rows count so that days with automatic dosing and no uploaded
+#      decisions (69 donors, 1,353 days) stay unmasked. Manifest: loop_offline_edge_hours.
+#      (b) therapy.json gains `insulinTypeSource` (brand | default | forced) and `insulinBrand`: whether
+#      `insulinType` was read from a known insulinFormulation brand, fell back to the rapid default because no brand
+#      was recorded, or was passed in by the caller. ADDITIVE. Until now only the export log said which, and a
+#      defaulted rapidActingAdult could not be told from a recorded one (rep_v33: 87 of 138) (TIDEPOOL-380).
+DATA_VERSION = 44
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -831,6 +841,29 @@ def _loop_offline_gaps(user, s_ms, e_ms, min_gap_min=20):
     ts = [int(x) for x in df["t_ms"].tolist()]
     gap_ms = min_gap_min * 60 * 1000
     return [(a, b) for a, b in zip(ts, ts[1:]) if b - a > gap_ms]
+
+
+def _edge_gaps(evidence_ms, s_ms, e_ms, min_gap_min=20):
+    """The window's two EDGES with no sign of a running system (v44): window start to the first evidence and the
+    last evidence to window end, when longer than `min_gap_min`. `evidence_ms` is every time something was
+    recorded besides glucose: Loop decisions AND dose records (start and end). `_loop_offline_gaps` only sees
+    gaps BETWEEN two decisions, so a person who started inside the window or stopped before its end had CGM
+    days with nothing behind them and no disruption row (e460: 42 days after the last record; i152: 62 before
+    the first). No evidence at all makes the whole window one gap.
+
+    Dose records count as evidence on purpose. Decisions alone would be wrong: on the broad bed 69 donors have
+    1,353 CGM days before their first uploaded decision that carry ~200 automatic dose rows a day, i.e. a
+    system dosing whose decisions were not uploaded. Those are not offline and stay unmasked."""
+    gap_ms = min_gap_min * 60 * 1000
+    ev = [int(x) for x in evidence_ms if s_ms <= x <= e_ms]
+    if not ev:
+        return [(int(s_ms), int(e_ms))] if e_ms - s_ms > gap_ms else []
+    out = []
+    if min(ev) - s_ms > gap_ms:
+        out.append((int(s_ms), min(ev)))
+    if e_ms - max(ev) > gap_ms:
+        out.append((max(ev), int(e_ms)))
+    return out
 
 
 def _stale_cgm_decisions(user, s_ms, e_ms, glucose, tol_mgdl=2.0):
@@ -1453,6 +1486,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
     # Insulin type from data (insulinFormulation.simple.brand) unless caller forces one.
     forced = insulin_type is not None
     default_rapid = _default_rapid_model(user, e_ms)
+    brand = None
     if insulin_type is None:
         insulin_type, brand = _insulin_type_from_data(user, s_ms, e_ms)
         if insulin_type == "rapidActingAdult" and brand:
@@ -1768,6 +1802,8 @@ def export_donor(user, start, end, outdir, insulin_type=None):
 
     # ---- therapy (per-era pumpSettings schedules across the window; expand daily schedules) ----
     therapy = _therapy(user, s_ms, e_ms, insulin_type)
+    therapy["insulinTypeSource"] = "forced" if forced else ("brand" if brand and str(brand).strip().lower() in _BRAND_MAP else "default")
+    therapy["insulinBrand"] = str(brand) if brand else None
     cbg_off = _offset_timeline(g)
     if cbg_off:
         therapy["utcOffsetTimeline"], therapy["utcOffsetSource"] = cbg_off, "cbg"
@@ -1876,9 +1912,12 @@ def export_donor(user, start, end, outdir, insulin_type=None):
             w.writerow([_iso(r["t_ms"]), r["loop_anchor"], r["our_sample"], _iso(r["our_sample_t_ms"]),
                         _iso(r["matched_earlier_t_ms"]) if r["matched_earlier_t_ms"] else "UNKNOWN_SAMPLE"])
     nld = _all_guard_stretches(dts, second_app_ms)
+    edge = _edge_gaps([int(r["t_ms"]) for r in dts] + [_iso_to_ms(d[k]) for d in doses for k in ("startDate", "endDate") if d.get(k)],
+                      s_ms, e_ms)
     # merge all disruption intervals (suspends + offline gaps + pump errors + no Loop dosing), tagging source
     tagged = [(s, e, "suspend", "tidepool/suspend_dose") for s, e in sus] \
            + [(s, e, "loop_offline", "tidepool/decision_gap") for s, e in off] \
+           + [(s, e, "loop_offline", "tidepool/window_edge") for s, e in edge] \
            + [(s, e, "pump_error", "tidepool/dosing_decision_errors") for s, e in perr] \
            + [(s, e, "no_loop_dosing", src) for s, e, src in nld]
     # A manual temp wins wherever it overlaps another disruption: the pump runs the user's temp
@@ -1949,6 +1988,7 @@ def export_donor(user, start, end, outdir, insulin_type=None):
                                                               for x in therapy.get("scheduleShifts", [])) / 86400000, 1),
                                 second_app_basal_dropped=second_app_basal_dropped,
                                 dose_doubt_days=len(doubt_days),
+                                loop_offline_edge_hours=round(sum(e - s for s, e in edge) / 3600000.0, 1),
                                 bolus_other_brand=n_other_brand, basal_other_brand=n_other_basal,
                                 cgm_sensors=cgm_summary["sensors"], cgm_two_sensor_hours=cgm_summary["conflict_hours"],
                                 cgm_dropped=cgm_summary["dropped"], cgm_unresolved_hours=cgm_summary["unresolved_hours"],
