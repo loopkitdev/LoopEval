@@ -76,14 +76,17 @@ burden condition so it can't be met by helping announcers alone.
     `loopeval_analysis.one_setting.wmed`: *the lowest value whose cumulative weight reaches half* — a
     true order statistic, no interpolation. Every published row uses it, so the tables are mutually
     consistent; what is not safe is any of them against an outside median. **This is named because the
-    choice is larger than the margin it decides:** on rep_v33 the step and interpolated medians differ
-    by **0.403** TIR centrally and 0.195 with no entries, while the best clean arm is **0.39** short of
-    the central target. The convention therefore decides whether an arm clears 70, independently of
-    anything the algorithm does.
+    choice is of the same order as the margin it decides, and it is not stable:** on rep_v33's current
+    Loop the step and interpolated medians differ by **0.105** TIR centrally and 0.059 with no entries
+    (2026-12-24, ledger E102), while the best arm inside its replayed range is **0.43** short of the
+    central target. The same difference read 0.403 and 0.195 before a correction to 19 donors holding
+    11.8% of the weight (E81, E102), so it moves fourfold when a few donors near the middle move.
   - **The diagnostic, which fires on the symptom rather than on suspicion:** if two parties compare a
     median and disagree, **check the means first.** Means agreeing to the digit while medians differ by
-    tenths cannot be the data, so it is the estimator. That is how this was found — project computed
-    61.460 where algo had 61.66, with both means at 68.271.
+    tenths cannot be the data, so it is the estimator. **Agreement on the means says nothing about the
+    inputs:** two parties reading the same stats directory agree on every mean whether or not the
+    directory is the right one. The check for that is the level itself against the last corrected
+    entry — rep_v33 current Loop is 68.00 / 64.75 / 60.44 (own entries / stress / no entries, E81).
 - **Burden condition, both required:**
   - *Stress case:* the target still holds at a high-drift mix of 29% stop / 19% partial / 52%
     full, with the least-announcing people stopping first. Stop = fully automated; partial = each

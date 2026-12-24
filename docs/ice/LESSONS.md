@@ -8567,3 +8567,28 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     the diff names it (it printed exactly the two removed trigger files out of 3,193). The cheap version in a
     run's output is one line: `Low response: person trigger ...` against `population trigger ...` -- a run that
     printed the population line for a donor who has a fitted file used a different body.
+
+### 359. `rsync -a` over a pool whose `full/` is a symlink copies nothing and exits 0
+
+Closing out 358's one open item -- putting the 205 `low_response_trigger.json` files into the simbox copy
+of the `ice_v32` pool once the box was free -- the first attempt copied **nothing** and reported success.
+On the Mac, `~/.loop-eval/ice_v32/full` is a symlink to `~/.loop-eval/ice/full_v32`; on the box, `full/` is
+a real directory of 207 donor directories. `rsync -a` preserves a symlink rather than following it, and the
+filter `--include='full/' --include='full/*/' --include='full/*/low_response_trigger.json' --exclude='*'`
+matched the link itself, so there was no directory to descend into and no file ever matched. rsync printed
+no warning and exited 0; `RSYNC_OK` was the only evidence, and it meant nothing. The manifest written
+straight afterwards said 2,988 files on the box against 3,193 on the Mac -- a difference of exactly 205.
+
+The fix is to source the real path and name the real destination: from `~/.loop-eval/ice/full_v32`, with
+`--include='*/' --include='low_response_trigger.json' --exclude='*'`, into
+`<box>:/var/home/pete/.loop-eval/ice_v32/full/`. After that the pools are equal: `pool_manifest.py diff`
+reports `identical: 3193 of 3193`, zero only-in-either, zero differing, exit 0 -- and the same tool reported
+the 205-file gap before the copy, so it could have disagreed.
+
+**The one-line check:** never read a transfer's exit status as evidence that files moved -- count the thing
+you meant to move, on the far side, by name:
+`ssh <host> 'ls ~/.loop-eval/<pool>/full/*/<file> | wc -l'`, or `pool_manifest.py write` on both machines
+and `diff`. This is the same failure as 352 and 358 in a third costume: a filter that matches nothing and a
+filter that matches everything produce identical output, and a successful copy of zero files looks exactly
+like a successful copy. A pool that mixes symlinked and real directories across machines will keep
+generating it, so the manifest diff, not the copy command, is what says a pool is synced.
