@@ -197,6 +197,7 @@ hash have no surviving traces.
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
 | [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | closed (job 872): the upper bound removes 0.03 of the 0.2 points, nothing in the first hour; no resume rule built |
+| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | registered, queued |
 
 ---
 
@@ -8556,6 +8557,35 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     +0.066; waking in range +0.38 / +0.49, waking below 70 unchanged (no wake day crosses 70 in either arm's favor,
     3,926 wake days).
 - **Status: screened, closed. Dosing sooner after an outage has nothing to recover that this replay can score.**
+
+## C83 · Integral RC on gr2 + slow RC B, on the ICE generator
+
+**Registered 2026-12-24 before any rollout** (TIDEPOOL-372). `runs/2026-12-24-irc-gen/`.
+
+- **Why.** gr2 + slow RC shipped with integral retrospective correction off. That rests on replay only
+  ([C58](#c58--overnight-model-terms-for-tight-control-mornings): gated to 00:00–08:00, +0.23 TIR [−0.05, +0.73], not
+  established; donors who deploy it lose). It has never been run on the ICE generator, which has disagreed with replay
+  before.
+- **Arms**, ICE generator recipe mu (`scripts/gen/gen.py`), trainings 0 and 1, every donor the bundle carries,
+  automatic bolus for everyone (`REGIME=ab`), engine `17578c6a`:
+  - `B`: gr2 + slow RC B (gain 0.10, clip 3, the generator's built-in list) at needs ×0.90, ×1.00, ×1.10. A donor's
+    deployed integral RC is stripped from this arm (the engine otherwise carries `--integral-rc` into the candidate),
+    so `B` is standard RC for everyone.
+  - `BI`: the same with integral RC and its clamp on all day (`--candidate-integral-rc
+    --candidate-integral-rc-clamp`, the form people deploy), same three dial points.
+  - Own entries (the plant's default behavior) and no entries (`ANNOUNCE=0`, `PLANT_NO_BOLUS=1`).
+- **Read-out:** per donor, `BI` minus `B` at ×1.00; and `BI` placed on its own dial where its mean t<70 equals `B`
+  ×1.00's (linear between dial points, inside their range only), TIR there minus `B`'s, donor bootstrap with the
+  placement redone per resample, each training separately and pooled. Unweighted (the generator pool has no cohort
+  weights). CGM-scored on clean time. t<54, LBGI / HBGI, mean, the 00:00–08:00 block and wake-up beside it; the same
+  for the donors who deploy integral RC in the field and for the rest.
+- **Test:** integral RC is a gain if `BI` at equal t<70 is above `B` with the lower bound over zero, pooled, in
+  either case, without t<54 above `B`'s. Otherwise the exclusion stands, now tested on both bodies.
+- **Prediction:** not a gain: within ±0.3 TIR of `B` at equal t<70 in both cases; as run at ×1.00 it adds insulin
+  (TIR up, t<70 up).
+- **Limits:** slow RC here is the generator's standard form, not the exact-recompute form of the replay `B`; the
+  generator's t<70 changes run about 1.7 times the field's; one seed per training.
+- **Status: registered, queued on the Mac.**
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each
