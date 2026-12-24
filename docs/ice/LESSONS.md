@@ -8347,3 +8347,164 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
 
     Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
     single cell carries this; the monotone direction reproducing in two disjoint cohorts does.
+
+355. **The all-off control failed, and then turned out not to be all-off: the biggest term in the arm has no
+    ablation switch (2026-12-23).** Job 807 on gamepc, 340 windows common to both arms, 267 people,
+    person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor (this box) | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | **abAll, every registered term off** | **59.38** | **20.72** | **13.61** | **127.2** | 19.54 |
+    | (arm C, for reference, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+
+    Stripping the terms did not move t<70 from 12.52 toward 3.23; it took it to **20.72**, past arm C in the
+    wrong direction, with the mean **23 mg/dL below the anchor**. By the rule registered in LESSONS 285 that
+    ends the ladder: the gap is not in the added terms. But the direction and the mean together say the arm
+    was mis-built, so I read the code before reading anything into the number.
+
+    **`plant_v3.py` applies three model background calibrations on top of the substituted field background,
+    and the ablation list covers one of them.** In order, per step: `near_low_bgice` is added (line 717);
+    `bb_off` is computed; `bgice_draw` is recorded; **`PLANT_REAL_BG` overwrites `bgice` outright (line 726)**;
+    then `level_off` and `calib_level_band` are *subtracted* and, under `PLANT_BGBAND_AFTER=1`, `bb_off` is
+    added. From the checkpoint behind every one of these arms: `calib_level` is **empty**, so `level_off` is
+    inert; `calib_level_band` has 299 keys with median **[+5.44, +2.46, +0.10, -0.43]** mg/dL per hour by
+    6-hour clock band, subtracted every step; `calib_bg_band` is **[+5.15 below 60, +8.44 at 60-70, +2.70 at
+    70-80, +2.47 at 80-90, 0 above 90]**, added every step.
+
+    So in **every** `PLANT_REAL_BG` arm the field's measured background runs through a nightly **-5.44 mg/dL/h**
+    pull across the whole normal range plus a **+8.44** prop below 70 -- calibrations fitted to correct the
+    *model's* background, applied to a background that already is the person's own. Two consequences:
+
+    - **The control was not all-off.** `calib_level_band` is the largest single number in the arm and
+      `plant_v3` has **no switch for it**; `PLANT_BG_BAND_SCALE=0` removed the low-side prop and left the
+      nightly pull running, which is exactly a 23 mg/dL level collapse with the lows that follow it. No arm
+      in the registered ladder could have turned that term off.
+    - **The `abNear` rung was vacuous before it ran.** `near_low_bgice` is added two lines before the
+      substitution overwrites `bgice`, so it has no effect in any `PLANT_REAL_BG` arm; `PLANT_NEAR_LOW_SCALE=0`
+      there could not have changed a number. Same shape as this morning's ablation-switches-at-0 identity
+      check -- **a rung that cannot fail is not evidence, and it reads as a clean null.**
+
+    And it reaches further back than the bisection: **798's arm C was never "the field's own background"**, it
+    was the field's background plus the model's level calibration, which is also the obvious candidate for why
+    that arm sits 9 mg/dL below the field on the mean. LESSONS 285's "the excess lows are the plant's body and
+    its coupling to the controller" was read off that arm. The coupling half is where this lands.
+
+    **Registered now, before any of it runs.** (1) `PLANT_REAL_BG` substitutes the person's whole background,
+    so the three calibrations are bypassed in that arm **unconditionally, not behind a flag** -- a correctness
+    switch is a correctness switch every run has to remember (LESSONS 348). `PLANT_BG_FILE` arms keep the
+    current path: there the substituted series is the model's own draw, which under `BGBAND_AFTER=1` does not
+    include `bb_off`, so applying it after is what reproduces the run being replayed. (2) `calib_level_band`
+    gets `PLANT_LEVEL_BAND_SCALE`, default 1, so a control can be all-off. (3) Arm C is re-run corrected, and
+    the **bar is split before the numbers exist**: the mean must come up from 136.5 toward the field's 145.9 --
+    if it does not, the level diagnosis is wrong and I stop rather than tune -- and then, **if and only if the
+    mean comes right**, t<70 decides. t<70 staying above ~8 means the excess lows survive the correction and
+    285's reading stands on a sound arm; t<70 landing near the anchor means 285's reading was the harness.
+
+    **The gate on the fix, two legs, because the change has to do nothing in one configuration and something
+    in the other.** Tree b (the committed `treat_log` tree) against tree c (b + the bypass), one file apart,
+    same env, same seed, same two windows, kernels on:
+
+    | leg | configuration | trace parquet | required |
+    |---|---|---|---|
+    | 1 | `PLANT_REAL_BG` unset -- the whole model fleet | **identical** (and b against itself identical) | identical |
+    | 2 | `PLANT_REAL_BG=1` -- the substitution arm | **differs** | differs, or the fix is inert |
+
+    Leg 2's size and direction are the known answer: mean background ICE **+30.90 -> +39.17 mg/dL/h**, mean
+    glucose **103.7 -> 124.7**, t<70 **17.64% -> 8.05%** on those two windows. Two windows of one donor is not
+    a result -- it is the demonstration that the term was doing the damage claimed and that removing it moves
+    the level up, not down. Leg 1 is the one that licenses leaving the change unconditional: every arm that
+    does not substitute the field's background is byte-identical, so nothing in the fleet has to remember it.
+
+356. **The corrected arm C: the harness carried four fifths of the excess lows, and LESSONS 285's premise
+    does not survive in the form it was written (2026-12-23).** Job 808, frozen tree ice-349c, identical to
+    798's bgC in every other respect -- field background substituted, field meals and bolus requests replayed,
+    gain 1.0, the same 355 e edits, pre window, own settings, training 0. 340 windows common to all four arms,
+    267 people, person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | arm C as published (798 bgC, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+    | **arm C corrected (bgCfix)** | **69.95** | **5.13** | **2.64** | **148.5** | 7.15 |
+    | abAll, the invalid control | 59.38 | 20.72 | 13.61 | 127.2 | 19.54 |
+
+    **The registered bar, taken in its registered order.** The mean had to come up from 136.5 toward the
+    field's 145.8 before t<70 was allowed to decide: it came up to **148.5**, essentially the anchor's level,
+    so the level diagnosis holds and the second question is live. On t<70 the correction moves **12.52 ->
+    5.13**, which is **79.5% of the arm-C-to-anchor gap**, and TIR closes from 6.51 below the anchor to
+    **1.91**.
+
+    **The value fell in the gap I left in my own bar, and the bar does not get rewritten now.** I registered
+    "above ~8 means the excess lows survive on a sound arm; near the anchor means 285's reading was the
+    harness" and 5.13 is neither. What the numbers support, stated without picking a side: the harness defect
+    carried about four fifths of it, and a real residual of **1.91 points of t<70 (1.59x the anchor, 1.76x the
+    field)** remains on a corrected arm. So LESSONS 285's "the excess lows are the plant's body and its
+    coupling to the controller" was right to name the coupling and wrong in its weighting -- the sentence that
+    followed it, that arm C "carries the field's own background", was false, and the asymmetry argument built
+    on it ("a right high side with a doubled low side wants a term that bites only below a level") was reading
+    a term that bites only below a level, `calib_bg_band`'s +8.44 at 60-70, being applied where it did not
+    belong.
+
+    **What this arm does not separate.** The bypass removes the nightly `calib_level_band` pull *and* the
+    below-70 `calib_bg_band` prop together. The first makes lows, the second hides them, and they moved as a
+    pair, so this run cannot apportion the 7.4 points between them. That decomposition would cost an arm and
+    answers no question that changes what is built next, so it is not being run. t<54 is also still **3.1x the
+    anchor** (2.64 against 0.86) where t<70 is 1.59x, so the residual is concentrated in the deep end -- which
+    is the guard, reported beside, not ranked on.
+
+    **Registered next, before it runs, and it is not another ablation rung.** 285's cumulative ladder was
+    specified for terms that *add* ICE; on the corrected arm the remaining low-side candidates are the low
+    kernels, which *defend* lows, so stripping them makes the lows worse and the ladder's logic does not
+    transfer. The next question is where the residual 1.91 points sit, and the per-firing `treat_log`
+    committed this morning was built for exactly it: for each sub-70 episode in bgCfix, did the low kernel fire
+    and fail to prevent it, or never fire at all, and how does that split compare with the field's own sub-70
+    episodes on the same windows. **No new simulation** -- the logs are already written beside the 340
+    windows. The split it has to be able to return is both ways: a residual concentrated in never-fired
+    episodes points at detection (the bare 70-crossing with a 120-minute refractory, LESSONS 350), one
+    concentrated in fired-and-failed episodes points at the response size, and a split matching the field's
+    points at neither and sends this back to the body.
+
+357. **The residual is not more lows and not missed lows: it is the same lows, deeper (2026-12-23).** The
+    registered `treat_log` split of LESSONS 356, no new simulation, 347 windows, 273 people, 16,284 sub-70
+    episodes, field clean mask, episodes split by whether a low-kernel firing (arm) or a recorded carb entry
+    (field) falls in [start - 15 min, end]:
+
+    | | t<70 never fired | t<70 fired | episodes/person never / fired | median nadir never / fired |
+    |---|---|---|---|---|
+    | field | **2.48** | **0.52** | 24.96 / 4.20 | 62.0 / 60.0 |
+    | arm C corrected | **2.01** | **3.09** | 13.14 / 18.81 | 54.8 / 56.9 |
+
+    The parts sum to the whole: 2.48 + 0.52 = 3.00 against the scorer's field 2.91, and 2.01 + 3.09 = 5.10
+    against its 5.13, the residue being the slightly wider window set this script keeps (347 against 340). The
+    split therefore partitions the measurement rather than changing it (LESSONS 351).
+
+    **Three things follow, and the first two kill the obvious explanations.**
+    - **Not a detection failure.** Undefended sub-70 time is **2.01 against the field's 2.48** -- *less*. If the
+      bare 70-crossing trigger with its 120-minute refractory (LESSONS 350) were missing lows, this is the cell
+      it would show up in, and it is the one cell where the arm beats the field.
+    - **Not more lows.** Total sub-70 episodes per person are **31.95 against 29.16**, within 10%. The
+      generator is not putting lows where the field has none.
+    - **The whole residual sits in episodes the kernel fired into: 3.09 against 0.52**, and those episodes run
+      **deeper: median nadir 54.8 / 56.9 against 62.0 / 60.0**, 5-7 mg/dL lower in both classes. Same count of
+      lows, same or better coverage, deeper floor -- which is the response, as the registered reading said that
+      cell would mean. It is also why t<54 is 3.1x the anchor where t<70 is 1.59x (LESSONS 356): a uniform 5-7
+      mg/dL of extra depth moves the 54 line far more than the 70 line.
+
+    **What is not like-for-like here, said before anyone reads the counts as a treatment rate.** The two
+    "fired" classes come from different instruments -- the arm's is its kernel firing, the field's is a
+    recorded carb entry -- so 18.81 against 4.20 episodes is not a comparison of how often each treats. What is
+    comparable is the sub-70 *time* in each class and the *nadir*, and those are the two numbers this entry
+    rests on. The arm also replays the field's own carbs at their real times (`PLANT_REAL_MEALS`), which fall at
+    the field's low times and not at the arm's, so the arm's own lows are defended by the kernel alone.
+
+    **Registered next, again from logs already written.** Two candidates remain for a deeper floor at equal
+    count: the response is too small, or the fall into the low is too fast for a response of that size to
+    catch. They are separable without a new run -- the descent rate over the 30 minutes before each sub-70
+    crossing, arm against field, on the same windows. If the arm's approach speed matches the field's, the
+    depth is the response's size and the low kernel's magnitude is the thing to calibrate; if the arm falls
+    faster, no response size fixes it and the cause is upstream in the body. **Fixed before the number
+    exists:** the response reading needs the arm's median approach speed within 10% of the field's; faster
+    than that and the depth is not the kernel's to answer for.
