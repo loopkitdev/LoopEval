@@ -8745,6 +8745,29 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
   the simulated person responding to the arm, which the generator is built to do, not an artifact**; a rescue is a
   separate mechanism (an additive kernel with no grams, whose size ice is still calibrating). Equal seeds do not give
   equal meals, because draws follow the realized state.
+- **By how high the person runs in the field** (ice, `runs/2026-12-24-ice-descent/armbins.log`; donors binned on
+  their own field mean glucose over the whole pilot record, which shares no noise with a generated-minus-generated
+  difference; 166 generator donors, mean of two trainings, ×1.00 unless said):
+
+  | field mean glucose | n | own entries: `BI` − `B`, TIR / t<70 | own entries: `B` ×1.10 − `B` ×1.00, TIR / t<70 | no entries: `BI` − `B`, TIR / t<70 | no entries: dial step, TIR / t<70 |
+  |---|---|---|---|---|---|
+  | under 125 | 21 | +0.15 / +0.07 | +0.00 / +1.20 | +1.18 / +0.54 | +1.29 / +0.69 |
+  | 125–140 | 33 | +0.76 / +0.12 | +0.82 / +0.63 | +0.79 / +0.66 | +1.12 / +0.46 |
+  | 140–159 | 57 | +2.10 / +0.29 | +2.21 / +0.55 | +2.57 / +0.62 | +2.24 / +0.36 |
+  | 159 and over | 55 | +3.45 / +0.07 | +3.12 / +0.37 | +3.81 / +0.40 | +2.92 / +0.29 |
+
+  - **Own entries: integral RC buys the TIR of a 10 % needs step in every bin, for a fraction of the step's t<70.**
+    The TIR gain is graded by level exactly as the dial's is; the low-side cost is not (the dial's falls from +1.20 to
+    +0.37 with level, integral RC's stays between +0.07 and +0.29). Most of the TIR is in the two upper bins (112
+    donors); the advantage in lows is largest in the two lower bins (54 donors), where the dial is expensive.
+  - **No entries: integral RC is the dial step, with as many lows or more.** TIR and t<70 by bin are both close to the
+    10 % step's; in three of four bins integral RC has the higher t<70.
+- **A limit on every generator level and possibly on these differences (ice LESSONS 363, one training, one seed):**
+  the generated person's glucose is compressed toward the middle of the population. People who run high in the field
+  come out about 7 mg/dL lower and 5.7 TIR points better than their field window; people who run low have the right
+  mean and 1.5 points more t<70. Both arms share it, so it does not bias a difference by itself; whether a person who
+  really ran higher, with more disturbance, would gain more or less from the same change is not measured, and 112 of
+  these 166 donors are in the two bins it flatters.
 - **Registered follow-up, before it runs (C83b):** the same `B` and `BI` arms, own entries, ×0.90 / ×1.00 / ×1.10,
   both trainings, standard RC for everyone (`RC=std`), with `PLANT_REAL_MEALS=1`: each person's real meals, carb
   entries and manual boluses at their real times, identical in both arms. Read-out as registered above. It answers
