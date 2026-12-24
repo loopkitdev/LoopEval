@@ -198,7 +198,7 @@ hash have no surviving traces.
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
 | [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | closed (job 872): the upper bound removes 0.03 of the 0.2 points, nothing in the first hour; no resume rule built |
-| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); review's re-derivation pending | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
+| [C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator) | Integral RC (with clamp, all day) on gr2 + slow RC B, on the ICE generator (TIDEPOOL-372): the shipped exclusion rests on replay only (C58) | dose-more (RC) | run (simbox job 877); own-entries row re-derived by review | **Generator, 166 donors: own entries +1.46 TIR [+1.00, +1.93] at equal t<70, which replay (C58) did not show; no entries t<70 +0.54, t<54 +0.19 at ×1.00 with no equal-lows reading inside either dial.** gen.py's default path carries deployed integral RC for 39 donors: a level error of +0.54 / +0.74 TIR in a B arm |
 
 ---
 
@@ -8607,8 +8607,7 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
   (TIR up, t<70 up).
 - **Limits:** slow RC here is the generator's standard form, not the exact-recompute form of the replay `B`; the
   generator's t<70 changes run about 1.7 times the field's; one seed per training.
-- **Status: run (simbox job 877, 2026-12-24), result below. No conclusion until review has re-derived the own-entries
-  row from the rollout logs.**
+- **Status: run (simbox job 877, 2026-12-24), result below; the own-entries row re-derived by review.**
 
 **Result, 2026-12-24. This is the ICE generator, 166 donors, unweighted; it is not the rep_v33 answer, and replay
 ([C58](#c58--overnight-model-terms-for-tight-control-mornings)) did not show the own-entries gain.** 3,984 rollouts, 0
@@ -8618,10 +8617,10 @@ metrics reproduce gen.py's own clean-time scores on all 3,984 rollouts (max diff
 
 | | own entries | no entries |
 |---|---|---|
-| **registered read-out: `BI` moved down its own dial to `B` ×1.00's t<70, mean TIR** | **+1.46 [+1.00, +1.93]** (`BI` at ×0.973; inside its replayed dial in every resample) | not readable: `B`'s t<70 (1.51) is below `BI`'s lowest replayed point (1.64 at ×0.90) in 100 % of resamples; extrapolated +0.36 [−0.11, +0.85] |
+| **registered read-out: `BI` moved down its own dial to `B` ×1.00's t<70, mean TIR** | **+1.46 [+1.00, +1.93]** (`BI` at ×0.973; inside its replayed dial in every resample); per training +1.37 [+0.77, +2.02], +1.56 [+1.08, +2.09] (review) | not readable: `B`'s t<70 (1.51) is below `BI`'s lowest replayed point (1.64 at ×0.90) in 100 % of resamples; extrapolated +0.36 [−0.11, +0.85] |
 | same placement, t<54 | −0.008 [−0.051, +0.030] | extrapolated +0.027 [−0.002, +0.056] |
 | same placement, mean glucose | −1.9 [−2.6, −1.2] | extrapolated +0.2 |
-| `BI` ×1.00 against `B`'s own dial at `BI`'s t<70, mean TIR | +1.53 [+1.13, +1.97]; per training +1.49, +1.57 | −0.44 [−1.09, +0.08], `BI`'s t<70 (2.05) above `B`'s highest replayed point (1.91) in 100 % of resamples; per training −0.20, −0.97 |
+| `BI` ×1.00 against `B`'s own dial at `BI`'s t<70, mean TIR (the mirror of the registered read-out) | +1.53 [+1.13, +1.97]; per training +1.49, +1.57 | −0.44 [−1.09, +0.08], `BI`'s t<70 (2.05) above `B`'s highest replayed point (1.91) in 100 % of resamples; per training −0.20, −0.97 |
 | at ×1.00: TIR | +2.04 [+1.67, +2.43] | +2.45 [+2.02, +2.87] |
 | at ×1.00: **t<70** | +0.153 [+0.074, +0.233] | **+0.543 [+0.453, +0.637]** |
 | at ×1.00: **t<54** | +0.046 [−0.014, +0.104] | **+0.192 [+0.144, +0.244]** |
@@ -8631,9 +8630,16 @@ metrics reproduce gen.py's own clean-time scores on all 3,984 rollouts (max diff
 
 Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entries; 74.04, 1.51, 0.37 with no entries.
 
-- **Own entries: the registered test is met on these numbers** (lower bound over zero at equal t<70, t<54 not above
-  `B`'s), in each training separately, and **the registered prediction (within ±0.3 TIR) was wrong.**
-- **No entries: a resolved low-side cost and no readable gain.** As run, t<70 rises by about a third and t<54 by half,
+- **Own entries: the registered test is met** (lower bound over zero at equal t<70, t<54 not above `B`'s), in each
+  training separately, and **the registered prediction (within ±0.3 TIR) was wrong.** **Review re-derived the row from
+  the rollout logs with its own scorer** (`runs/2026-12-24-review-c83/`): +1.46 [+1.02, +1.96]. It does not rest on
+  the three-point linear dial: a quadratic dial gives +1.60 [+1.15, +2.04]; placing each donor on its own dial gives
+  +1.52 [+1.10, +1.95] on the 113 donors who place inside ×0.90–1.10 and +1.15 on the 149 with a monotone dial clamped
+  to ×0.8–1.2. With no interpolation the dial points bracket it: `BI` ×0.90 minus `B` ×1.00 is TIR −0.11
+  [−0.46, +0.26] at t<70 −0.42 [−0.53, −0.33] and t<54 −0.16; `BI` ×1.00 minus `B` ×1.10 is TIR +0.08 at t<70 −0.44.
+- **Own entries, the worst case at ×1.00 (review):** t<70 rises for 107 of 166 donors, by at most +1.69; 6 of 166 are
+  newly over 4 %; the largest TIR loss is −2.40.
+- **No entries: a resolved low-side cost and no demonstrated gain.** As run, t<70 rises by about a third and t<54 by half,
   the night and the 08:00 reading included, and neither arm's dial reaches the other's lows, so there is no
   equal-lows figure inside the replayed range.
 - **Depth band and hour block** (`low_placement.premise_check`, `BI` against `B` at ×1.00, approaches 2,750–3,600 per
@@ -8651,7 +8657,9 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
 - **Donors who deploy integral RC in the field (39) and the rest (127), `BI` minus `B` at ×1.00:** own entries TIR
   +2.28 [+1.33, +3.38] / +1.96 [+1.57, +2.39], t<70 +0.265 / +0.118; no entries TIR +3.14 / +2.24, t<70 +0.520 /
   +0.550. Against `B`'s dial at equal t<70, own entries: +1.64 [+0.68, +2.66] / +1.52 [+1.06, +2.02].
-- **Open:** review's re-derivation from the logs; why the generator and replay disagree with own entries (C58 was
+- **Open:** whether part of the own-entries gain is the simulated person bolusing differently rather than the
+  controller (at ×1.00 bolus volume −0.06 U/day and count −0.09/day, basal-typed delivery +1.09 U/day, review; the dose
+  file does not separate automatic from requested boluses); why the generator and replay disagree with own entries (C58 was
   gated to 00:00–08:00 and on the exact-recompute slow RC; this is all day on the generator's standard form); a wider
   dial for the no-entries case (`BI` below ×0.90, `B` above ×1.10).
 - **Limits as registered:** the generator's t<70 changes run about 1.7 times the field's; one seed per training.
