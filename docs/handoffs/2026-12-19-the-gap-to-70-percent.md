@@ -6,6 +6,38 @@ From: frontier, 2026-12-19. Evidence: ledger **E95**, **E96**, **E97**; scripts 
 (rep_v33, 145 weighted donors of 155), each arm placed once under the full guard, `one_setting`'s own
 step definition of the weighted median.
 
+## Correction, 2026-12-24
+
+Every representative-cohort figure below was scored on pre-fix replays of 19 donors whose deployed integral RC had
+leaked into every arm (ledger E81; found and corrected in **E102**). The corrected position:
+
+| arm | central | stress | no entries |
+|---|---|---|---|
+| current Loop (stock) | **68.00** (was 68.51) | **64.75** (was 65.78) | **60.44** (was 61.66) |
+| gr2 + standard RC | 69.34 (69.38) | 66.55 (67.97) | 62.69 (62.87) |
+| gr2 + slow RC B | 68.79 (69.32) | 67.37 (67.84) | 62.61 (63.77) |
+| per-person needs rule | 69.57 (69.61) | 67.21 (68.07) | 62.08 (63.06) |
+| *Loop Adaptive, g 0.672 (was 0.697)* | *71.74 (72.24)* | *68.22 (68.86)* | *64.46 (65.14)* |
+
+- **The gap on the arms placed inside the replayed grid is 0.43 central, 2.63 stress and 7.31 with no entries** (was
+  0.39 / 1.93 / 6.23). Which Loop arm is best in each case rotated; their intervals overlap, so the rotation is not a
+  finding.
+- §2: 70 % central on the plain dial is still at ×1.0232, for t<70 2.158 against current Loop's 2.099, **+0.060** (was
+  +0.057), t<54 0.404, 3.42 % newly over 4 %. That price guards the central group only; under the five-group rule the arm
+  stops at ×1.0168 on the stress-full group's newly-over-4 % share.
+- §2: the two weighted-median conventions now differ by 0.105 own entries and 0.059 with no entries (step 68.000 /
+  interpolated 67.895; 60.441 / 60.382; project's re-derivation), not 0.403 and 0.195, so the convention no longer
+  exceeds the gap.
+- §3: the last replayed no-entry point is 64.785 (was 64.969); the five guard groups' own placements span 0.018 (was
+  0.021); the remaining no-entry gap of 7.31 is about six times the best measured mechanism, not five.
+- §4: Loop Adaptive's burden median is +0.28 [−3.62, +6.30] (was −0.24 [−3.84, +5.98]); the interval spans zero both
+  times, so objection 2 reads "unresolved", not "failed". Objections 1 and 3 stand.
+- §5: the needs rule's night-block gain is +2.38 central and +3.57 with no entries, against whole-window median gains
+  of +1.57 and +1.64 (was +2.35 / +3.47 against +1.09 / +1.40). LBGI with no entries is 0.408–0.413 against 0.411.
+- §6: "the stress target (1.93 short)" is 2.63 short.
+
+The sections below are left as written on 2026-12-19.
+
 ## 1. Where the baseline stands
 
 | arm | central | stress | no entries |

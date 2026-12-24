@@ -187,6 +187,7 @@ hash have no surviving traces.
 | [E99](#e99--what-low-side-headroom-buys-and-the-needs-rule-reaches-70--centrally-for-0021-t70) | *Experiment*: TIR reachable on each arm's own dial as the t<70 bar is relaxed, and the headroom each needs to reach 70 % | — | done | **At +0.05 of headroom central, TIR spans +0.12 to +1.59 across arms and the ordering reverses between central and no entries — but the apparent 13× 'efficiency' spread is local curvature: all four arms converge on 8–11 TIR per point of t<70 over any appreciable range (withdrawn same day). Central 70 % costs the needs rule +0.021 t<70 against gr2+std's +0.122. No entries unreachable even at +0.50 of headroom** |
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
+| [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -4197,6 +4198,7 @@ end of the forecast always becomes the predicted minimum and the mechanism suspe
 everything.
 
 ## C56 · Needs-tracking slow RC: the level scales basal and carb ratio too
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 Pete (2026-12-12, through loopeval): first on the candidate list, and the fix arm for tight-control mornings (frontier
 overlay, Current goal items 4 and 5).
 - **Why this form.** In the morning-highs study (`runs/2026-12-12-setpoint/`, testers G, A and D on their own gr2 + slow RC
@@ -4790,8 +4792,8 @@ on rep_v33 or under the per-regime guard.
 carry it), which the scorers read first. Two readers took the m1rep file for the current state on 2026-12-24, and four
 later runs were built from the c56 file or its descendants and inherited the flags: `2026-12-19-c56x` (C56 under exact
 slow RC, 570 of 4,650 commands), `2026-12-20-nighttarget` (C80, 399 of 3,255), `2026-12-23-bolusless` (C81, 741 of
-6,045; C82, 38 of 310). Their 19 donors are being re-run with the flags removed (simbox job 875); until that is
-scored, C56's exact-slow-RC result, C80, C81 and C82 are provisional on those donors. *The check, at build time in any
+6,045; C82, 38 of 310). Their 19 donors were re-run with the flags removed (simbox job 875, 2026-12-24, 1,748 replays,
+0 failed); the re-scored figures are in E102. No entry's reading changed; five intervals moved across zero, listed there. *The check, at build time in any
 driver that copies commands: `grep -c -- '--integral-rc' jobs/commands.tsv` prints 0 (it printed 570, 399, 741, 38).*
 
 Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
@@ -7200,6 +7202,7 @@ lows on people who are already running B?** Reported per person, never pooled.
 ---
 
 ## E95 · The guard binds everywhere at once, so no TIR is available from where the dial is placed
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 Asked because E94 found the no-entry case's low side *improves* (below-70 accounts for **−11.4 %** of its
 TIR loss), which suggested the no-entry case carries unspent low-side room that the one setting never
 spends. If the dial were held back by the disruption scenarios, a candidate that fixed disruption lows
@@ -7248,6 +7251,7 @@ announce coverage 97.4 %, `cost.py` / `binding.py` in `runs/2026-12-19-overnight
   the check is for.
 
 ## E96 · The low-side bar is the whole gap to 70 % at today's announcing — and no entries cannot reach 70 % at any setting
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 The follow-on from E95: if no TIR comes from *where* the dial is placed, the thing with a price is the
 bar itself. The guard has **two** conditions, applied to every group (`_passes`): **(A) non-inferiority**,
 weighted mean t<70 ≤ current Loop's, and **(B) newly-over-4**, at most 5 % of weight going over a
@@ -7360,6 +7364,7 @@ coverage 97.4 %, `runs/2026-12-19-overnight/guardprice.py`.
   loosening a low-side bar is the one change this role should never make on its own reading.
 
 ## E97 · M1, the baseline: every arm on the representative cohort at one setting, and the gap to 70 %
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 Goal item 1 (frontier overlay). rep_v33, **145 weighted donors** of 155 (10 absent from
 `rep_weights.csv`), full guard, placement re-done on every resample, current Loop = `pure` (stock, the
 person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs/2026-12-11-m1rep`.
@@ -7581,6 +7586,7 @@ person's own settings). `runs/2026-12-19-overnight/repgoal.py`; stats from `runs
 
 
 ## E98 · Overnight is a per-person number, and the arm that helps most people is not the arm with the biggest gain
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 **Asked by Pete (2026-12-19): how well do we do overnight — people expect to wake up in range.** E97
 answered it as a cohort difference only, because the wake-up columns are flat across the dial for about
@@ -7707,6 +7713,7 @@ worth ≤ 0.09 TIR. Its row above is unaffected at that magnitude.
 
 
 ## E99 · What low-side headroom buys, and the needs rule reaches 70 % centrally for +0.021 t<70
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 **Why this is the question.** E95 and E96 established that **non-inferiority on t<70 is the sole binding
 guard condition** — the newly-over-4 budget is entirely slack — and E98 established that **no arm here
@@ -8268,6 +8275,7 @@ would score do not exist yet — [defense replay](../../docs/agents/frontier.md)
 next step is a mechanism, not a run.
 
 ## C80 · Shape-of-day target: aim lower in the hours that fall least, higher in the hours that fall undefended
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 Pete, 2026-12-20: pay attention to the shape of the day, for glucose and for variability. Night is calmer, so
 glucose can be pushed lower there at less risk; but a sleeping person cannot respond to a low, and awake people
@@ -8423,6 +8431,7 @@ one untried branch — the clock changing what the controller **aims for** rathe
 - **Status: rejected (pilot; no dial run).** Not run: a per-person form, and any arm under a clocked body.
 
 ## C81 · Fewer or smaller manual boluses: what a change in the person's bolusing buys on the low side
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 Pete, 2026-12-23 (TIDEPOOL-384): aim measurements at a behavior change where people bolus manually less often, or
 bolus suggestions are reduced below 100 % of need. This is a **measurement of a behavior change, not an algorithm
@@ -8519,6 +8528,7 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
   size the same null more tightly.
 
 ## C82 · Dosing sooner after an outage: an upper-bound screen
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 **Registered 2026-12-24 before any replay** (TIDEPOOL-382, placed by project as a small candidate).
 `runs/2026-12-23-shortmask/` (`short.py`, `recov.py`, `resume.py`).
@@ -8598,6 +8608,7 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
 - **Status: registered, queued on the Mac.**
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each
 arm's own route to the central 70 % goal. **Neither compared the arms with each other at equal lows**, so the
 ledger has never answered the question a reader actually has: for the same time below 70, which mechanism buys
@@ -8727,7 +8738,263 @@ every number is from the m1rep bed (`runs/2026-12-11-m1rep`) with E97's trace-co
   is not inert, which is adaptive's clip regeneration, not a frontier run.
 - **Status: measured, no new compute. `runs/2026-12-19-matched/` (`arms.py`, `arms.log`).**
 
+## E102 · Correction, 2026-12-24: entries scored on the 19 field-IRC donors' pre-fix replays
+
+**What was wrong.** E81 (2026-12-13) re-ran the 19 rep_v33 donors whose deployed integral RC had leaked into every arm
+(16 carry weight, 11.8 % of the cohort), into `runs/2026-12-13-ircfix`. The fix did not hold in two ways:
+
+- **Scorers.** `runs/2026-12-11-m1rep/stats` and `/bg` kept the pre-fix files, and every scorer written from 2026-12-19
+  on read that directory alone. For current Loop at needs ×1.00 on those donors the pre-fix files are +4.00 TIR and
+  +0.46 t<70 too high on average (57 donor-regimes, max 9.9 TIR).
+- **Command files.** `2026-12-19-c56x` was built from the pre-fix `2026-12-12-c56` commands, `2026-12-20-nighttarget`
+  from c56x, and `2026-12-23-bolusless` from nighttarget, so those runs replayed the 19 donors with integral RC on in
+  every arm (570 of 4,650, 399 of 3,255, 741 of 6,045 and 38 of 310 commands).
+
+**What was done.** The 1,482 pre-fix files in m1rep were replaced with job 742's (originals in `m1rep/prefix_irc/`,
+`README_IRCFIX.md` there). The three runs' 19 donors were re-run with the flags removed (simbox job 875, 1,748 replays,
+0 failed; old files in each run's `stats_irc/`, `bg_irc/`). Every scorer below was re-run unedited on the corrected
+files; the earlier output is kept beside the new one (`*_irc.log`, `*_irc.out`, `*_irc.csv`). Review reproduced the
+pre-fix E97 exactly with its own scorer and the corrected baseline independently (`runs/2026-12-24-review-ircbase`).
+
+**The checks that would have caught it.**
+- `grep -c -- '--integral-rc' jobs/commands.tsv` prints 0 for a stock-arm run. It printed 570 for c56x.
+- `d03_nat_pure_n100_calc` TIR in the stats a scorer reads is 59.13; the pre-fix file reads 61.38.
+- A scorer's current-Loop medians reproduce E81's 68.00 / 64.75 / 60.44. E97 printed 68.51 / 65.78 / 61.66, which are
+  E79's pre-fix values, and nothing compared the two entries.
+- Two independent checks of E97 on 2026-12-19 read the same directory, so they could agree about the estimator and
+  could not disagree about the inputs.
+
+**No entry's reading changed. Five intervals moved across zero**, each in its row below:
+
+1. **C81, every bolus ×0.9 against the dial at equal t<70, own entries, 155 donors:** +0.11 [−0.01, +0.25] →
+   +0.14 [+0.01, +0.27].
+2. **E91, qZ240 − B at own settings, 143 donors:** +0.29 [−0.02, +0.62] → +0.29 [+0.02, +0.63], on a placement now
+   outside the replayed dial in 142 of 300 resamples.
+3. **C80, half entries, 155 donors:** evening −10 [−0.291, +0.027] → [−0.344, −0.022] (now clear, and worse);
+   night −5 [−0.150, −0.007] → [−0.138, +0.012] (no longer clear).
+4. **E100, no entries, 143 donors, needs rule − Loop Adaptive:** the median interval and the matched-t<54 interval now
+   include zero.
+5. **E97, Loop Adaptive's burden condition, 145 donors:** the label "not met" → "met", the interval spanning zero both
+   times.
+
+**Scope: how it was drawn.** `grep -lE "2026-12-11-m1rep" runs/2026-12-1*/*.py runs/2026-12-2*/*.py`, then reading
+whether each hit loads `stats/` or `bg/` (several load only `inputs.csv`, `field.csv`, `announce.csv` or the command
+file) and whether it reads `2026-12-13-ircfix` first.
+
+- **Mine, re-run and corrected below:** `2026-12-19-overnight` (`repgoal`, `repfull`, `repextra`, `repcheck`,
+  `medprice`), `-matched` (`arms`, `guardmatch`), `-night` (`perperson`), `-c61x`, `-c56x`, `-classgap` (`barshift`),
+  `2026-12-20-nighttarget`, `2026-12-23-bolusless`, `-shortmask`, `-guardmargin`.
+- **Mine, checked and unchanged:** the E90 / E94 / C77 scripts (`hourprofile`, `dayclock`, `lowclock`, `binding`,
+  `cost`, `guardprice`, `adphour`, `night304`) and the broad-bed halves of E95, E96, E99 read the broad bed only, whose
+  commands carry the flag on 0 of 83,148 lines (review; the same grep prints 1,482 on m1rep's original). For the runs of
+  2026-12-12 to 2026-12-18 the grep finds: `2026-12-14-rescore304` (four scripts, all ircfix first; E88 prints the
+  corrected baseline), `2026-12-15-c75/mk.py` (ircfix commands override), `2026-12-12-setpoint` (reads `field.csv`
+  only), and the two below.
+- **`2026-12-12-c59/halves.py`** reads m1rep's traces for current Loop and B with no ircfix. C59 is closed and E81
+  already records its arms as pre-fix; not re-run.
+- **`2026-12-13-stopshare-lows/excess.py`** read m1rep's pre-fix current-Loop traces for 5 of the 56 stop-share donors
+  against clean candidate traces. It was an exploratory script; the published answer
+  (`docs/handoffs/2026-12-13-replay-stop-share-lows-answer.md`, replay's) uses `split.py` on its own same-batch
+  replays (0 of 560 commands flagged) and says so. Re-run on the corrected files, unweighted net excess t<70 for
+  qZ240 − current Loop is +0.150 (the pre-fix pairing gave +0.056) and for qB240 +0.044 (was −0.051), which is the
+  direction that handoff's "arms must match" line warned of. No published figure rests on `excess.py`.
+- **Carrying the flag on purpose:** C60's exact-slow-RC identity check, C58's clamp arms, E70's `dep` arms (deployed
+  integral RC against standard RC is the experiment), and C47's base commands (as deployed in every arm including the
+  control; closed, no lift, read arm minus control within the run).
+- **Not covered, other roles' runs that read the same files or carry the flag:** `2026-12-19-adaptive-natlowg`
+  (adaptive; 13 scripts read m1rep `stats` or `bg`), `2026-12-15-review-dupguard/repgrid.py` (review) and
+  `2026-12-13-flat-schedules` (research; as deployed by intent).
+
+Every row below names its case and bed. rep_v33 = 145 weighted donors unless a row says 143 (the donors with a
+measured announce share). Old → corrected.
+
+### E97 (and the handoff `2026-12-19-the-gap-to-70-percent.md`): the baseline
+
+Weighted median TIR, each arm at its own one setting, 145 donors:
+
+| arm | setting | own entries | stress mix | no entries |
+|---|---|---|---|---|
+| current Loop (stock) | — | 68.51 → **68.00** | 65.78 → **64.75** | 61.66 → **60.44** |
+| gr2 + standard RC | ×1.004 → ×1.002 | 69.38 → 69.34 | 67.97 → 66.55 | 62.87 → **62.69** |
+| gr2 + slow RC B | ×0.955 → ×0.956 | 69.32 → 68.79 | 67.84 → **67.37** | 63.77 → 62.61 |
+| per-person needs rule | −0.054 → −0.055 | 69.61 → **69.57** | 68.07 → 67.21 | 63.06 → 62.08 |
+| Loop Adaptive (placed outside its replayed range) | g 0.697 → 0.672 | 72.24 → 71.74 | 68.86 → 68.22 | 65.14 → 64.46 |
+
+- **Gap to 70 % on the arms placed inside the replayed grid: 0.39 → 0.43 own entries, 1.93 → 2.63 stress mix,
+  6.23 → 7.31 no entries.** The best arm with no entries is now gr2 + standard RC, not slow RC B, and under stress
+  slow RC B, not the needs rule; all three Loop arms' median intervals overlap in every case, so the rotation is not a
+  finding.
+- **The E97 table's slow RC B no-entries cell read 62.9; the arm's pre-fix value was 63.77** (the value the handoff
+  printed). Corrected value 62.61.
+- **Mean gain over current Loop, own entries / stress mix / no entries:** standard RC +1.18 / +1.29 / +1.87 →
+  +1.17 / +1.30 / +1.90; slow RC B +0.92 / +1.23 / +2.43 → +0.95 / +1.28 / +2.51; needs rule → +1.29 [+0.40, +1.75] /
+  +1.66 / +2.96; Loop Adaptive +2.28 / +2.47 / +3.83 → +2.20 / +2.38 / +3.80. Means move by 0.1 or less.
+- **Loop Adaptive's burden condition:** median −0.24 [−3.84, +5.98] ("not met") → +0.28 [−3.62, +6.30] ("met"). The
+  interval spans zero both times: unresolved, not a change. Its placement moved because the current-Loop bar moved;
+  its own replays did not change.
+- **Mean glucose, BGRI and the night block** (weighted means; arm minus current Loop in brackets):
+
+  | case | arm | mean glucose | LBGI | HBGI | night TIR | night t<70 |
+  |---|---|---|---|---|---|---|
+  | own entries | current Loop | 158.71 → 159.27 | 0.666 → 0.656 | 7.241 → 7.318 | 78.42 → 78.03 | 2.201 → 2.177 |
+  | | gr2 + standard RC | −1.67 → −1.67 | −0.007 → −0.007 | −0.307 → −0.304 | +1.84 → +1.86 | −0.112 → −0.127 |
+  | | gr2 + slow RC B | −0.83 → −0.89 | −0.050 → −0.050 | −0.259 → −0.268 | +1.95 → +2.00 | −0.193 → −0.199 |
+  | | needs rule | −1.25 → −1.25 | −0.072 → −0.073 | −0.372 → −0.373 | +2.35 → +2.38 | −0.248 → −0.267 |
+  | | Loop Adaptive | −0.88 → −0.72 | −0.161 → −0.162 | −0.419 → −0.386 | +3.78 → +3.88 | −0.527 → −0.532 |
+  | no entries | current Loop | 176.56 → 177.77 | 0.430 → 0.411 | 10.118 → 10.297 | 75.80 → 75.20 | 1.688 → 1.643 |
+  | | gr2 + standard RC | −2.92 → −2.99 | +0.001 → +0.002 | −0.507 → −0.516 | +2.13 → +2.20 | −0.077 → −0.085 |
+  | | gr2 + slow RC B | −4.12 → −4.27 | −0.003 → −0.003 | −0.763 → −0.785 | +2.93 → +3.05 | −0.105 → −0.100 |
+  | | needs rule | −5.06 → −5.17 | −0.003 → −0.003 | −0.932 → −0.949 | +3.47 → +3.57 | −0.102 → −0.101 |
+  | | Loop Adaptive | −4.89 → −4.79 | −0.021 → −0.014 | −0.878 → −0.854 | +4.11 → +4.19 | −0.203 → −0.193 |
+
+  E97's reading of this table stands: every arm moves all five the right way in both cases.
+
+### E95 / E96, representative-cohort rows (`repcheck.py`, `medprice.py`)
+
+| quantity, rep_v33 (145) | old | corrected |
+|---|---|---|
+| current Loop, own entries: mean / median | 68.271 / 68.513 | 68.004 / 68.000 |
+| spread of the five guard groups' own placements (gr2 + standard RC) | 0.021 | 0.018 |
+| own entries, at the guard (mean) | 69.45 | 69.17 |
+| 70 % median on the plain dial of gr2 + standard RC, own entries, **guarding the central group only** | ×1.0232, t<70 +0.057 over current Loop | ×1.0232, t<70 2.158 against 2.099, **+0.060**; t<54 0.404; newly over 4 % 3.42 % |
+| no entries, last replayed point (×1.10), median | 64.969 | 64.785 |
+| no entries, mean: maximum on the dial with the guard off | 68.89 (gap +1.11) | 68.55 (gap +1.45) |
+| no entries, mean at the guard | gap +8.65 | 60.81 (gap +9.19) |
+
+The readings stand: 70 % with own entries is reachable on the dial for about six hundredths of a point of t<70 **when
+only the central group guards**, and with no entries it is not reachable at any replayed setting. Under the
+five-group rule the same arm stops at ×1.0168, because the stress-full group's share newly over 4 % reaches 5.62 %
+(review), which is why the E99 row below never shows it at 70.
+
+### E98: night TIR per person (`2026-12-19-night/perperson.py`)
+
+| arm | case | night TIR, median Δ | IQR | share of weight helped |
+|---|---|---|---|---|
+| gr2 + standard RC | own entries | +1.62 → +1.68 | [+0.64, +3.07] → [+0.56, +3.05] | 90 % → 91 % |
+| gr2 + standard RC | no entries | +1.78 → +1.87 | [+0.73, +3.43] → [+0.77, +3.38] | 94 % → 94 % |
+| gr2 + slow RC B | own entries | +1.50 → +1.50 | [+0.38, +3.23] → [+0.48, +3.38] | 84 % → 83 % |
+| gr2 + slow RC B | no entries | +2.30 → +2.39 | [+0.90, +4.35] → [+1.07, +4.36] | 94 % → 96 % |
+| needs rule | own entries | +1.75 → +1.96 | [+0.48, +3.75] → [+0.49, +3.77] | 81 % → 82 % |
+| needs rule | no entries | +2.62 → +2.65 | [+0.94, +5.26] → [+1.08, +5.42] | 92 % → 93 % |
+| Loop Adaptive | own entries | +2.14 → +2.06 | [−0.97, +8.45] → [−0.32, +8.01] | 70 % → 72 % |
+| Loop Adaptive | no entries | +3.17 → +3.51 | [+0.61, +8.57] → [+0.77, +8.00] | 77 % → 82 % |
+
+The script's own control against E97's published medians failed on the corrected files for three of the four arms,
+as it should; it was built on 2026-12-19 from the pre-fix values and so passed then. Its expected values are now this entry's
+E97 medians, which review derived independently, so the control is not confirming itself a second time. E98's second table (mean glucose,
+HBGI, LBGI per person) is regenerated in `perperson.csv`; old copy `perperson_irc.csv`.
+
+### E99: representative-cohort rows
+
+Re-derived for TIDEPOOL-385 (`2026-12-23-guardmargin/margin.py`), own entries, weighted median TIR at the exact rule /
++0.05 / +0.10 of t<70 allowed in every guard group (all five groups guard, and the newly-over-4 % limit is not
+relaxed, so gr2 + standard RC stops short of 70 here while reaching it in the central-only row above): plain dial on current Loop 68.51 / 68.72 / 68.95 → 68.00 / 68.30 /
+68.65; gr2 + standard RC 69.35 / 69.63 / 69.72 → 69.33 / 69.66 / 69.72; slow RC B 69.31 / 69.64 / 70.12 → 68.76 /
+69.49 / 70.23; needs rule 69.58 / 70.49 / 71.08 → 69.56 / 70.54 / 71.08; Loop Adaptive 72.21 / 73.49 / 74.01 →
+71.73 / 72.66 / 73.78. The same arms cross 70 % at the same allowances. E99's "+0.021 t<70" for the needs rule was not
+re-derived by its own script; review's construction gives +0.025 on the pre-fix files and **+0.026** on the corrected
+ones (143 donors).
+
+### E100: the four arms at matched weighted-mean t<70 (`2026-12-19-matched/arms.py`)
+
+Mean TIR difference with the second arm moved to the first arm's t<70, 143 donors:
+
+| pair | own entries | no entries |
+|---|---|---|
+| slow RC B − standard RC | +0.571 [+0.341, +0.770] → +0.629 [+0.417, +0.817] | +0.541 [+0.342, +0.740] → +0.614 [+0.404, +0.822] |
+| needs rule − standard RC | +1.595 [+1.106, +2.054] → +1.661 [+1.172, +2.118] | +1.013 [+0.704, +1.343] → +1.054 [+0.765, +1.397] |
+| needs rule − slow RC B | +1.010 [+0.674, +1.324] → +1.027 [+0.672, +1.338] | +0.471 [+0.289, +0.660] → +0.440 [+0.253, +0.629] |
+| standard RC − Loop Adaptive | −5.980 [−7.610, −4.171] → −6.006 [−7.628, −4.163] | −3.452 [−4.621, −2.458] → **−3.099 [−4.297, −2.101]** |
+| slow RC B − Loop Adaptive | −5.305 [−6.856, −3.601] → −5.264 [−6.875, −3.584] | −2.911 [−4.160, −1.885] → **−2.486 [−3.659, −1.521]** |
+| needs rule − Loop Adaptive | −4.159 [−5.434, −2.778] → −4.098 [−5.423, −2.804] | −2.433 [−3.586, −1.422] → **−2.046 [−3.124, −1.055]** |
+
+- **The ordering Loop Adaptive > needs rule > slow RC B > standard RC in the mean stands in both cases.**
+- **Loop Adaptive's no-entry lead shrinks by 0.35 / 0.43 / 0.39**, with paired change intervals excluding zero
+  (review). Its files did not change; its comparators and the bar did.
+- **Medians:** the three Loop arms' no-entry median differences change sign (slow RC B − standard RC +0.907 →
+  −0.071; needs rule − standard RC +0.203 → −0.618), every interval spanning zero before and after. The needs rule
+  minus Loop Adaptive no-entry median interval now includes zero: −4.250 [−5.887, −0.448] → −3.929 [−6.002, +0.305].
+- **At matched mean t<54, no entries, needs rule − Loop Adaptive** (adaptive's re-run): −3.066 [−4.845, −1.235] →
+  −2.050 [−3.637, +0.114], no longer clear of zero.
+- `t54.py` could not be re-run as written: `one_setting.matched` now refuses a comparison of the quantity it matched
+  on. Its lines in E100 stand as pre-fix records.
+
+### E101: the class-switch bar relaxation (`2026-12-19-classgap/barshift.py`)
+
+`gap.py` is broad-bed and unchanged. `barshift.py` re-places the four arms on rep_v33 (143 donors, own entries) with
+the current-Loop bar relaxed, so it moved with the bar:
+
+| arm | setting moves | weighted median TIR, exact bar → relaxed bar | mean TIR |
+|---|---|---|---|
+| gr2 + standard RC | +0.0080 → +0.0083 | 69.362 → 69.586 becomes 69.296 → 69.526 (+0.230) | 69.445 → 69.637 becomes 69.154 → 69.354 |
+| gr2 + slow RC B | +0.0073 → +0.0075 | 69.288 → 69.419 becomes 68.741 → 69.018 (+0.277) | 69.153 → 69.339 becomes 68.928 → 69.122 |
+| needs rule | +0.0095 → +0.0092 | 69.513 → 69.893 becomes 69.510 → 69.879 (+0.369) | 69.507 → 69.734 becomes 69.267 → 69.489 |
+| Loop Adaptive (outside its grid, not readable) | +0.0253 → +0.0253 | 71.454 → 72.079 becomes 71.139 → 71.764 | 69.758 → 70.114 becomes 69.578 → 69.934 |
+
+No pairwise ordering flips; the largest change to a pairwise gap is 0.162 (was 0.171). E101's reading stands: the
+relaxation is worth +0.23 to +0.37 of median TIR to the three Loop arms (was +0.13 to +0.38) and none reaches 70 %,
+the best being the needs rule at 69.879. The median column is from `barshift_median.py`, the same script with a
+weighted-median print; the published column was computed outside the script on 2026-12-19.
+
+### E91: quiet slow RC under exact slow RC (`2026-12-19-c61x/score.py`)
+
+Both arms' own replays were clean; the current-Loop bar and extras were not. qZ240 − B, each at its own one setting,
+mean TIR: 145 donors (2 with a filled announce share) +0.42 [−0.05, +0.65] → +0.34 [−0.03, +0.58]; 143 donors
++0.29 [−0.02, +0.62] → +0.29 [+0.02, +0.63], an interval that now excludes zero on a placement that is outside the
+replayed dial in 142 of 300 resamples, so it is not to be read as a separation. t<70 +0.13 [+0.06, +0.17] → +0.12 [+0.07, +0.16] (145). Placements
+B ×0.913 → ×0.903, qZ240 ×0.967 → ×0.957 (143). **Resamples with a placement outside the replayed dial: 18 → 90 of
+300 on 145 donors, 44 → 142 on 143**, because the lower bar pushes both arms toward the bottom of the grid. E91's
+reading (a TIR gain paid for in t<70) stands; its placement is now extrapolated in about half the resamples.
+
+### C56: sBN against B under exact slow RC (`2026-12-19-c56x`, 19 donors re-run)
+
+| sBN − B, mean TIR | old | corrected |
+|---|---|---|
+| each at its own one setting, **stress mix**, 145 donors (2 filled announce shares) | +0.15 [−0.05, +0.40] | +0.19 [−0.09, +0.42] |
+| each at its own one setting, stress mix, 143 donors | | +0.11 (review) |
+| each at its own one setting, **own entries**, 145 / 143 donors | | +0.11 / +0.03 (review) |
+| B moved to sBN's t<70, no entries, 145 | +0.454 [+0.310, +0.658] | +0.488 [+0.348, +0.748] |
+| B moved to sBN's t<70, half entries, 145 | +0.521 [+0.357, +0.766] | +0.501 [+0.330, +0.753] |
+| B moved to sBN's t<70, own entries, 145 | +0.873 [+0.527, +1.185] | +0.904 [+0.558, +1.251] |
+
+- The own-setting row has been read as "own entries" at least twice; it is the stress-mix case. All own-setting
+  intervals span zero. At own settings sBN's t<70 is lower than B's by 0.11 [0.05, 0.18].
+- The two donors with a filled announce share move sBN's placement by 0.005 (×0.9080 on 145, ×0.9033 on 143) and the
+  stress-mix row by 0.08.
+- **Admissibility (review, corrected files, 143 donors): 160 of 300 resamples admit no sBN setting inside the replayed
+  dial** (167 fall below ×0.90 under extrapolation).
+- "sBN beats B at equal t<70" stands in every regime; B stays below 70 % in every case.
+
+### C80, C81, C82 (19 donors re-run)
+
+- **C80**, 155 donors (145 weighted), arm minus B at needs ×1.00, TIR above B's own dial line at the arm's t<70. No arm
+  is above the line in any case, before or after. No entries: night −10 −0.180 [−0.305, −0.068] → −0.194 [−0.321,
+  −0.071]; evening −10 −0.172 [−0.348, −0.030] → −0.264 [−0.434, −0.116]; daytime −10 +0.032 [−0.062, +0.140] →
+  +0.019 [−0.078, +0.121]. Half entries: night −5 −0.074 [−0.150, −0.007] → −0.056 [−0.138, +0.012]; evening −10
+  −0.109 [−0.291, +0.027] → −0.172 [−0.344, −0.022]. Own entries: all six intervals include zero both times.
+- **C81**, own entries, 155 donors, against B: keep none dTIR −4.02 → −3.98, dt<70 −0.548 → −0.551, given back 0.85;
+  against the dial at equal t<70 −1.39 [−2.25, −0.64] → −1.30 [−2.16, −0.56]. Every bolus ×0.9 against the dial at
+  equal t<70: +0.11 [−0.01, +0.25] → +0.14 [+0.01, +0.27]; ×0.8 +0.12 → +0.17 [−0.06, +0.42]; ×0.7 +0.18 → +0.24;
+  ×0.6 +0.21 → +0.28. **The ×0.9 interval now excludes zero, by 0.01.** It is one of four scales tested, the other three
+  (×0.8 to ×0.6) still include zero, and a 12 %-of-weight correction moved its lower end across. **Verdict wording
+  unchanged: not separable from the dial, ×0.9 at the edge**, until eda's field analogue (TIDEPOOL-384). The depth-band and hour-block table holds in all 14 rows both times.
+- **C82**: registered test still fails. After-outage excess removed 0.029 [0.003, 0.059] → 0.029 [0.004, 0.058]
+  against the 0.10 needed. Whole window, own entries: TIR +1.28 → +1.26, t<70 +0.237 → +0.225, t<54 +0.094 → +0.089.
+  The wake-below-70 difference, reported as exactly 0.000, is +0.019 [0.000, +0.060]. The sizing from existing traces
+  (`2026-12-23-shortmask`), re-run: short outages are 1.83 % of steps (58 % of masked time pooled, 61.5 % as a
+  per-person mean; C82 printed 59 %), leaving them in lowers TIR by 0.12–0.13 and changes no arm difference by more
+  than 0.004, and the after-outage excess is 0.18 (own entries) to 0.20 (no entries) for B and 0.19 to 0.21 for
+  standard RC (C82 printed 0.18 to 0.22).
+
+### Carried forward
+
+- Every driver of mine that copies a command line asserts the deployed flag is absent in what it writes.
+- No flagged command file keeps a name a builder would reach for: m1rep's are in `prefix_irc/jobs/`, the three runs'
+  in `prefix_irc_jobs/`, and `2026-12-12-c56` carries a `README_SUPERSEDED.md`.
+- The generator side of the same defect (gen.py carries a donor's deployed RC into every arm) is C83's second leg.
+
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 frontier (2026-12-19), registered before it ran. **C61 is the strongest of the three open candidates and it has never
 run under the slow RC that now ships.** Job 743's 6,975 replays all predate `9b628587` (2026-12-14), which recomputes
 slow RC from its whole window every cycle as LoopAlgorithm does; checked rather than assumed — `grep -c
@@ -9147,6 +9414,7 @@ same idea keeps being proposed and the reason it fails has only now been isolate
 - **Status: synthesis; no run.**
 
 ### E101 · The class-1 → class-2 switch is worth +0.05 to +0.15 TIR at equal lows, and it sits under every "vs current Loop" number
+> **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 bar-shift table in this entry was scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.
 
 **Registered before the result (2026-12-19):** project passed on a comparability constraint from
 research — a clock-indexed schedule shape fitted under one ISF regime is worth little under the other,
