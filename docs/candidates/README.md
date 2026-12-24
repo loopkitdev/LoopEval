@@ -170,7 +170,7 @@ hash have no surviving traces.
 | [E89](#e89--loop-adaptive-against-b-on-the-people-already-running-it) | *Experiment*: Loop Adaptive against B (gr2 + slow RC) at equal t<70 on the only people running B in the field — ns3 over its whole deployed-B era with its own low-response trigger, then the gr2 + slow RC field testers, per person | ns3: no stable value — ΔTIR −0.4 to +2.2 across windows of one continuous B era; nadir 4 mg/dL deeper, stable | part 1 done, no number published; part 2 running on the 11 v41 testers | [handoff](../handoffs/2026-12-16-adaptive-per-person-window-instability.md) |
 | [C52](#c52--fast-low-false-alarm-rise-detection-as-a-forecast-input-m3) | Fast, low-false-alarm detection of an unentered meal-like rise, entered into the forecast as a typical-size meal, on gr2 + slow RC + the needs rule | model-side, detection | stopped at screen (2026-12-07) | **No CGM-only detector is fast enough:** 15 min after an entered meal the median rise is +1.9 mg/dL (+4.2 at 20 min, +22 at 45). No detector reaches 0.3 false alarms a day; the best catches 7 % within 20 min at 0.6. Additive's headroom is gone by 45 min |
 | [C53](#c53--per-person-time-of-day-needs-outcome-keyed-m3) | Per-person, outcome-keyed needs factor per 6-h block of the day (E68's rule form, block-specific inputs), on gr2 + slow RC + the needs rule | personalization by time of day | stopped at offline fit (2026-12-07) | **The time-of-day shape loses to the day rule at the stress guard on held-out donors:** mean TIR −0.19 [−0.28, −0.12] stress, −0.19 central. Afternoon and evening highs follow meals; more insulin there buys lows. Ceiling was 3.5 points |
-| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress). C54c on gr2 + slow RC B (jobs 869, 871): unbolused taps at equal t<70 +0.94 own grams, +0.80 three buttons (no entries), +0.26 / +0.23 (stress), waking in range −0.8 / −0.6 with no entries | |
+| [C54](#c54--one-tap-meal-entries-of-a-typical-size-sizing-for-the-one-tap-flag) | *Experiment*: one-tap meal entries of one typical size per person, by delay, share of unentered meals tapped and dating, on the M2 stack | — | no gain (jobs 628, 629): a fixed typical-size tap gains nothing at equal t<70, even on logged meals; the same meals at their own grams +5.6 (no entries), +1.1 (stress). C54c on gr2 + slow RC B (jobs 869, 871): unbolused taps at equal t<70 +0.94 own grams, +0.80 three buttons (no entries), +0.26 / +0.23 (stress), waking in range −0.8 / −0.6 with no entries; paid in the daytime instead (job 873) +0.78 / +0.70, waking unchanged, night t<70 +0.09 | |
 | [C55](#c55--volatility-scaled-forecast-band-and-vbaf--rejected) | Volatility-scaled forecast band (σ of recent 5-min increments) and VBAF | pull-back, state-gated | rejected (2026-08-25) | **NO USABLE LIFT**: σ lags lows (peaks 50–95 min after the crossing); bddp11's positive band at needs 0.925–1.025 does not replicate on bddp10 |
 | [C56](#c56--needs-tracking-slow-rc-the-level-scales-basal-and-carb-ratio-too) | Needs-tracking slow RC: the slow RC multiplier also scales basal (×1/m) and carb ratio (×m), on gr2 + slow RC B | adaptive needs, forecast + basal | **re-scored under the exact slow RC (job 821): survives at matched t<70, published figure does not** | **Under the exact slow RC: +0.87 [+0.53, +1.19] mean TIR at matched t<70 (own entries), median unmoved; the +0.66 / +2.56 below is superseded.** Previously: needs form +0.66 at gain 0.10; sBN20 +1.84 mean TIR in the stress mix (weighted median +2.56 [+0.19, +4.09]), the gain's share untested; no- and half-entry regimes run above stock t<70 at the stress setting; tight-control mornings move ≤ 4 mg/dL |
 | [C57](#c57--time-of-day-slow-rc-in-needs-form-the-overnight-level) | Time-of-day slow RC in needs form: the level is learned per 8-h local clock block from the same block on previous days | adaptive needs by time of day | scored (job 735 + tester bed): no morning fix; **cohort run zone-affected** (see C58 zone note) | **No morning fix:** tight-control 0–8 am +0.7 to +1.6 mg/dL over B, as sBN20; cohort at best equal to sBN20 (stress mean +1.72 vs +1.84) |
@@ -3996,9 +3996,38 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
   - **Limits:** no entries only (half entries and the stress mix follow only if this passes); a raised daytime
     target also weakens daytime corrections with no meal behind them; the person taps every logged meal; t<54
     understated on this body.
-- **Status: C54c scored as run and at equal t<70; daytime payback registered, not queued. A tapped entry with no bolus is a small gain over `B` at equal t<70
-  (+0.9 TIR with no entries, +0.3 in the stress mix), three buttons keep 85 % of it, and with no entries it costs
-  0.8 points of waking in range unless the insulin given back is taken from the day only.**
+- **C54c daytime payback result (simbox job 873, 2026-12-24; 6,330 replays, none failed; the same 1,028 donors).**
+  `runs/2026-12-23-c54c/score_day.py`, `score_day.out`. No entries, each arm placed where its weighted mean t<70
+  equals `B` ×1.00's; arm minus `B`, 95 % donor bootstrap, placement redone on every resample (reached in all).
+
+  | At equal t<70, no entries | `Lx` daytime offset | `Lx` uniform dial | `S` daytime offset | `S` uniform dial |
+  |---|---|---|---|---|
+  | Placed at | +24.8 mg/dL | needs ×0.930 | +21.4 mg/dL | needs ×0.939 |
+  | TIR | +0.78 [+0.49, +1.08] | +0.94 [+0.67, +1.22] | +0.70 [+0.43, +0.98] | +0.80 [+0.56, +1.06] |
+  | Waking in range | +0.00 [−0.13, +0.16] | −0.78 | −0.01 [−0.12, +0.10] | −0.61 |
+  | 00:00–08:00 TIR | +0.29 [+0.14, +0.45] | −1.34 | +0.18 [+0.05, +0.30] | −1.24 |
+  | 00:00–08:00 t<70 | +0.086 [+0.057, +0.121] | −0.122 | +0.073 [+0.045, +0.104] | −0.109 |
+  | 00:00–08:00 t<54 | +0.018 [+0.003, +0.034] | −0.041 | +0.019 [+0.003, +0.035] | −0.036 |
+  | 08:00–24:00 t<70 | −0.044 | +0.063 | −0.037 | +0.057 |
+  | t<54 | −0.008 [−0.013, −0.001] | −0.019 | −0.007 [−0.012, −0.002] | −0.018 |
+
+  - **Test fails on line 1, as predicted; 2 and 3 hold.** The gain is under the uniform dial's: `Lx` −0.16 TIR
+    [−0.31, −0.03] against it, `S` −0.10 [−0.24, +0.02]. Waking in range is `B`'s and night TIR is above `B`'s.
+  - **It trades the night's range for the night's lows.** Paying in the daytime keeps the range the taps add at
+    night and keeps the lows they add there too: against `B`, night t<70 +0.09 and night t<54 +0.02 (both intervals
+    clear of zero), with daytime t<70 lower by 0.04. The uniform dial did the reverse. Neither placement is a gain
+    on every line: one loses 0.8 points of waking in range, the other puts 0.09 points of t<70 into the hours a
+    person is asleep. Whole-window LBGI −0.010 and HBGI −0.28 / −0.24, mean glucose −1.2 / −1.0, the same as the
+    uniform dial to within the intervals; newly over 4 % t<70 1.1 % / 1.0 % of weight.
+  - **Premise check** (`premise_day.py`, `premise_day.out`; +15 and +30 arms against `B`): depth band and hour block
+    both *fail* for all four arms (fewer shallow approaches, 62 and up, −0.9 to −1.4 points of share; hour shares
+    shifted by 1.3 to 1.7 points, p ≤ 0.03). Equal t<70 is not the same lows at other hours here; the night rows
+    above are the direct statement of that.
+  - **Limits:** no entries only; linear between run points 15 mg/dL apart; a raised daytime target also weakens
+    daytime corrections with no meal behind them; the person taps every logged meal; t<54 understated on this body.
+- **Status: C54c closed as scored. A tapped entry with no bolus is worth +0.7 to +0.9 TIR over `B` at equal t<70 with
+  no entries (+0.3 in the stress mix), three buttons keep 85 % of it, and either way of paying for it costs something
+  at night: waking in range (all-hours dial) or night lows (daytime target).**
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
