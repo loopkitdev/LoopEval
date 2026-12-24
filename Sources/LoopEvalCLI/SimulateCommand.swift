@@ -934,6 +934,16 @@ struct SimulateCommand: AsyncParsableCommand {
                     --local-timezone <zone>, or UTC to say you mean UTC.
                     """)
             }
+            // The trigger's night curve reads the same `night` flag, so it needs the same clock.
+            // (The export's own low_response_trigger.json is checked where it is loaded, below.)
+            if let tg = m.trigger, tg.nightLevel != nil || tg.nightSigma != nil, donorTz == nil, recordedOffsets == nil {
+                throw ValidationError("""
+                    this --low-response-model sets the trigger's nightLevel / nightSigma and the run \
+                    has no donor clock, so `night` would be read on the HOST machine's zone and the \
+                    same command would differ between machines. Pass --local-timezone <zone>, or UTC \
+                    to say you mean UTC.
+                    """)
+            }
             lowResponse = m
             printStderr("Low-response model: \(path)\n")
             bodyLowResponse = "model:" + URL(fileURLWithPath: path).lastPathComponent
@@ -941,6 +951,9 @@ struct SimulateCommand: AsyncParsableCommand {
             let personPath = dataDir.map { URL(fileURLWithPath: $0).appendingPathComponent("low_response_trigger.json") }
             if let p = personPath, FileManager.default.fileExists(atPath: p.path) {
                 let t = try JSONDecoder().decode(LowResponseModel.Trigger.self, from: Data(contentsOf: p))
+                if t.nightLevel != nil || t.nightSigma != nil, donorTz == nil, recordedOffsets == nil {
+                    throw ValidationError("low_response_trigger.json sets nightLevel / nightSigma and the run has no donor clock, so `night` would be read on the HOST machine's zone. Pass --local-timezone <zone>, or UTC to say you mean UTC.")
+                }
                 lowResponse = LowResponseModel.defaultTrigger(t)
                 bodyLowResponse = "trigger:person"
                 printStderr("Low response: person trigger \(String(format: "%.1f", t.level)) mg/dL, size \(String(format: "%.1f", t.sizeMgdl)) mg/dL; insulin scaling cap \(resolvedScaleCap) power \(resolvedScalePower); glucose effectiveness \(resolvedGE)\n")
