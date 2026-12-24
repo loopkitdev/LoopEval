@@ -3919,6 +3919,11 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
     00:00–08:00 TIR +0.41 / +0.29 with t<70 +0.08 / +0.07; waking in range +0.05 / +0.03 (neither separable from 0);
     the added lows are daytime (08:00–24:00 t<70 +0.34 / +0.29). Newly over 4 % t<70: 2.6 % / 2.0 % of weight.
   - **Three buttons are not worse than own grams per low:** `S` − `Lx` is −0.41 TIR [−0.46, −0.36] with t<70 0.04 lower.
+  - **Premise check** (`low_placement.premise_check` against `B`, 300 permutations, `premise.py`, `premise.out`):
+    depth band *holds* for every tap arm in both regimes (largest shift 0.006 of approaches, p ≥ 0.30); hour block
+    *fails* for every tap arm: their approaches sit more in 08:00–21:00 than `B`'s (+3.4 to +3.8 points of share with
+    no entries, +1.0 to +1.2 with half entries, p ≤ 0.007). The added lows are daytime lows, which the mean-response
+    body answers no sooner than night ones, so their t<70 cost is, if anything, overstated here.
   - **Why it is not yet an answer.** Each arm buys about 12 TIR points per point of t<70 (`L` 9). `B`'s own needs dial
     on rep_v33 (C56x, no entries) buys about 10. An unbolused entry may be little more than a dial move on this base;
     the run has no dial to say.
