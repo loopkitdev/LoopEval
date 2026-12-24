@@ -332,8 +332,8 @@ from . import cgm_streams as _cgm
 #  44  (a) disruptions.csv gains `loop_offline` rows with source `tidepool/window_edge`: window start to the first
 #      record of a running system and its last record to window end, when longer than 20 min. A record is a Loop
 #      decision or a dose row. Before, only gaps between two decisions were rows, so CGM days before a person
-#      started or after they stopped were replayed and scored with nothing behind them (broad bed, v35 pools: 25
-#      donors, 453 CGM days; TIDEPOOL-386). Dose rows count so that days with automatic dosing and no uploaded
+#      started or after they stopped were replayed and scored with nothing behind them (broad bed, v35 pools: 24
+#      donors, 447 CGM days; TIDEPOOL-386). Dose rows count so that days with automatic dosing and no uploaded
 #      decisions (69 donors, 1,353 days) stay unmasked. Manifest: loop_offline_edge_hours.
 #      (b) therapy.json gains `insulinTypeSource` (brand | default | forced) and `insulinBrand`: whether
 #      `insulinType` was read from a known insulinFormulation brand, fell back to the rapid default because no brand
