@@ -122,6 +122,20 @@ public struct LowResponseModel: Codable, Sendable {
         /// Depth scaling (opt-in): each further mg/dL the projection's running minimum falls below `level` adds
         /// depthSlope mg/dL of treatment, times the probability treated so far (field: about 0.56 within person).
         public var depthSlope: Double? = nil
+        /// The response curve's centre and spread during the model's night window (`nightStartHour`
+        /// ..< `nightEndHour`, default 0..<6, by the DONOR's clock: `EvalConfig.localClock`).
+        ///
+        /// **nil means `level` / `sigma` at every hour — bit-identical to before these existed.**
+        /// Only the curve moves: the episode gate (`gateAbove`), size, horizon and depth slope are
+        /// shared, and an episode that runs across the boundary keeps its running minimum and the
+        /// probability already delivered, so crossing 06:00 can add mass and never removes any.
+        ///
+        /// Why night and not a general hourly table: measured against a body that responds the same
+        /// at every depth, the field's daytime response is flat (0.95-0.98 of that body's at every
+        /// band, 5,648 approaches) and only night falls away with a shallower approach (0.94 -> 0.57,
+        /// 1,840 approaches). Hours 06-07 and 22-23 were in neither fitted block. TIDEPOOL-364.
+        public var nightLevel: Double? = nil
+        public var nightSigma: Double? = nil
     }
     /// Measured-curve form (defense v3): r = interpolated push (mg/dL/h) at the CGM level, day or night by the donor's
     /// local hour (utcOffsetMin, not the host zone), x scale. Measured as forward 30-min ICE above the person's steady
@@ -331,7 +345,9 @@ final class LowResponseState {
                 if proj > (tg.gateAbove ?? tg.level + tg.resetAbove) { trigState[i] = (.infinity, 0); return 0 }
                 let prevMin = trigState[i].runMin
                 let rm = min(prevMin, proj)
-                let p = phi((tg.level - rm) / max(1, tg.sigma))
+                let lv = night ? (tg.nightLevel ?? tg.level) : tg.level
+                let sg = night ? (tg.nightSigma ?? tg.sigma) : tg.sigma
+                let p = phi((lv - rm) / max(1, sg))
                 let dm = max(0, p - trigState[i].pMax)
                 var deeper = 0.0
                 if let k = tg.depthSlope, rm < tg.level {
