@@ -8408,7 +8408,7 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     unit (corrections ×0.7 / all ×0.7). Delivered boluses exceed the calculator's suggestion by 14 % of units; replacing
     them with the suggestion costs 0.92 TIR and removes 0.14 of t<70, again at the dial's price.
   - **Half entries and the stress mix read the same:** no arm separable from the dial (all-×0.9 in the stress mix is
-    +0.13 [+0.01, +0.25], the one interval clear of zero among 36).
+    +0.13 [+0.01, +0.25], the only interval above zero in the three cases).
   - **Beside it (all ×0.8 / drop corrections):** mean glucose +1.9 / +2.0 mg/dL; LBGI −0.044 / −0.030, HBGI +0.29 /
     +0.33; 00:00–08:00 TIR −0.35 / −0.69, t<70 −0.10 / −0.13; waking in range −0.03 / −0.27.
   - **Premise check** (`premise.py`, `premise.out`; seven arms against `B`, own and half entries, 300 permutations):
