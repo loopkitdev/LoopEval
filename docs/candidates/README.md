@@ -8657,9 +8657,15 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
 - **Donors who deploy integral RC in the field (39) and the rest (127), `BI` minus `B` at ×1.00:** own entries TIR
   +2.28 [+1.33, +3.38] / +1.96 [+1.57, +2.39], t<70 +0.265 / +0.118; no entries TIR +3.14 / +2.24, t<70 +0.520 /
   +0.550. Against `B`'s dial at equal t<70, own entries: +1.64 [+0.68, +2.66] / +1.52 [+1.06, +2.02].
-- **Open:** whether part of the own-entries gain is the simulated person bolusing differently rather than the
-  controller (at ×1.00 bolus volume −0.06 U/day and count −0.09/day, basal-typed delivery +1.09 U/day, review; the dose
-  file does not separate automatic from requested boluses); why the generator and replay disagree with own entries (C58 was
+- **Controller or simulated person (own entries, ×1.00, per day, `BI` minus `B`; the plant's action records, read
+  separately by review and by me):** not the person bolusing more. Requested bolus volume −0.06 U [−0.16, +0.04] of
+  10.3, requested boluses −0.09, carb entries −0.01, automatic bolus-typed volume +0.005, basal-typed +1.09 U.
+  *CONTROL (review): `B` ×0.90 against `B` ×1.00 shows requested boluses +0.20/day, so the method sees a behavior
+  change.*
+- **Meals are not fixed between arms.** The simulated person eats +4.4 g/day [+3.4, +5.4] more under `BI` (+0.13 meals
+  a day on 6.5, all unannounced), and −6.5 g/day in `B` ×0.90 against `B` ×1.00: eating moves with insulin delivered,
+  in both the candidate and the dial. It works against `BI`'s TIR; whether it also hides lows is not established.
+- **Open:** which mechanism in the plant moves the meals (asked of ice); why the generator and replay disagree with own entries (C58 was
   gated to 00:00–08:00 and on the exact-recompute slow RC; this is all day on the generator's standard form); a wider
   dial for the no-entries case (`BI` below ×0.90, `B` above ×1.10).
 - **Limits as registered:** the generator's t<70 changes run about 1.7 times the field's; one seed per training.
