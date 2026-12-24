@@ -188,6 +188,7 @@ hash have no surviving traces.
 | [E90](#e90--where-in-the-day-the-headline-arms-range-sits-the-overnight-block-wake-up-and-the-risk-indices) | *Experiment*: the broad-bed headline arms re-read on the 00:00–08:00 local block, wake-up-in-range, LBGI/HBGI and mean glucose, at the same one setting (no new replays) | — | done (rescore; columns committed) | **Loop Adaptive leads on every new column** — wake-up-in-range +4.0 points (86.1 → 90.1; stop group +6.8), night TIR +6.0, mean BG −6.2, HBGI −1.27 with LBGI also down; stock class 2 reads null on all of them. **The night is already the good part of the day** (current Loop TIR 75.2 night / 61.9 day with own entries; 71.8 / 49.9 with none) and wake-up is already 85–86 %, so the deficit is daytime — **with no entries the night carries 46.3 % of t<70 and 52.4 % of t<54 minutes on 34.2 % of the clock — by composition, not because non-announcers have an overnight problem**: stopping entries halves severe-low minutes (7.48 → 3.87 min/day) and the cut is almost all daytime, so what remains is overnight. What survives is where a candidate *pays*: the no-entry t<70 is the guard for nearly every candidate, and 45 % of its low minutes sit in 33 % of the clock. **The no-entry severe low is an overcorrected descent** — 176 mg/dL and a 126-point fall in the four hours before it — so the lever is the evening dose, not the overnight descent, which is why C65 was null |
 | [E100](#e100--at-equal-lows-the-four-arms-are-not-one-mechanism-loop-adaptive-leads-and-with-no-entries-the-reading-is-clean) | *Experiment*: the four M2-era arms against EACH OTHER at matched weighted-mean t<70, on the existing m1rep replays | Ordering adp > nrB > sB > std in the weighted MEAN (the three Loop arms' medians all span zero). Adaptive's no-entry lead survives matching on the guard column (`std - adp` -3.77 [-5.64, -1.91]) and holds the best worst-case t<54; with own entries it carries a broad severe-low penalty (63 % of weight over 0.25 against 36-39 %) | measured, amended twice the same day | Registered prediction (all gaps near zero, the arms being one mechanism) refuted. Loop Adaptive's OWN placement is outside its replayed nat grid -- only the direction that moves it up to the others' low side is readable. Its other three objections stand |
 | [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) | *Correction*: E91, E95–E101, C56, C80, C81, C82 re-scored on the fixed replays of the 19 field-IRC donors (scorers read pre-fix m1rep files; three runs inherited the flags) | — | done (job 875 + scorer re-runs) | **Current Loop 68.00 / 64.75 / 60.44, not 68.51 / 65.78 / 61.66; gap to 70 % 0.43 / 2.63 / 7.31 (was 0.39 / 1.93 / 6.23).** Mean gains move ≤ 0.1. No entry's reading changed; five intervals moved across zero (listed). Loop Adaptive's no-entry lead at matched t<70 shrinks by 0.35–0.43 |
+| [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) | *Correction*: E84 and E77's generator line rescored with the 39 integral-RC donors' Loop arms re-run stripped (job 878); adaptive's figures, re-derived by review | — | done | **Loop Adaptive's generator gain over current Loop rises: own entries median +1.8 to +3.0 by training (was +1.4 to +2.6); over gr2 + slow RC +2.7 to +3.9 (was +2.3 to +3.7).** Burden and guard hold before and after |
 | [E101](#e101--the-class-1--class-2-switch-is-worth-005-to-015-tir-at-equal-lows-and-it-sits-under-every-vs-current-loop-number) | *Experiment*: does any ledger bed mix `--mid-absorption-isf`, and how big is the class-1 -> class-2 switch with no mechanism change? | **+0.05 to +0.15 TIR at equal mean t<70** (+0.27 to +0.36 at the deployed dial), t<70 +0.019 to +0.036 | measured | Registered prediction (no bed mixes the flag) REFUTED: every bed does, and the flag tracks the ARM -- current Loop is class 1, every candidate class 2. A-vs-B rows are clean; levels vs current Loop and the guard's own bar are not |
 | [E91](#e91--does-c61-survive-tidepool-304s-exact-slow-rc) | *Experiment*: C61's `qZ240` and `B` re-run under `--candidate-slow-rc-recompute-min 5`, the exact slow RC that ships since `9b628587`; same donors, regimes and dial as job 743 | qZ240 − B +0.29 [−0.02, +0.62] mean TIR; **−0.31 [−0.51, −0.09] at matched t<70** | **C61's gain over its base withdrawn** | Registered before results. None of C61's 6,975 replays nor C56's 4,650 carry the flag (checked: 0 of each). The shared-error defense does not cover C61 because its mechanism changes *when* slow RC updates and the approximation changes the same thing — the error is in the same place as the change, so it does not cancel |
 | [E92](#e92--the-integral-rc-clock-gate-overwrites-useirc-rather-than-narrowing-it--a-latent-hazard-with-no-victim-among-the-scored-arms) | *Experiment*: what `--candidate-irc-gate-start-hour/-end-hour` actually does | — | done; **original premise withdrawn** | **The gate overwrites `useIRC` rather than narrowing it** (gate-set-IRC-off vs gate-set-IRC-on: 0 of 6,631 differing; gate vs no-gate: 47.9 mg/dL). **But its original claim — that this turned integral RC on where it was never requested — was FALSE: no arm passes both the gate and `--candidate-integral-rc`, so the gate flags ARE how C58's "integral RC 0–8 am" was delivered.** A latent hazard with no victim; all markings removed from C61/C62/C65/C66. The number it produced (+0.614 at ×1.00, **+0.327 at matched lows**, 80 replays) is the size of overnight integral RC, not of a confound, and bddp05 (+0.344 → −1.515) shows it is not a level shift. **The live finding is elsewhere: `qZ240 − iN8z` +0.33 [−0.06, +0.57] spans zero, so quiet slow RC alone is not established, and C62–C66 all sit on `qZ240`.** Four roles each stopped one level short — presence, hours, comparator, and finally how the arms were built |
@@ -3483,6 +3484,7 @@ hours and undervalues the insulin it withholds in sensitive hours, both against 
     but by less than one standard error. The body is static, and the switch moves several class-2 changes at once.
 
 ## E77 · Loop Adaptive per-person against gr2 + slow RC, three bodies (adaptive's result)
+> **Generator figures corrected in [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) (2026-12-24).** The Loop arms carried deployed integral RC for 39 of the 163 donors; stored and corrected values are side by side there.
 Registered from adaptive's handoff `docs/handoffs/2026-12-11-frontier-adaptive-trigger-body-and-generator.md` (TIDEPOOL-109);
 the runs are adaptive's, not frontier's. Per-person Loop Adaptive (scale clip(g·m_i, 0.5, 1.6), m_i from the person's TIR and
 t<70 over the 14 days before the window; dial g) against gr2 + slow RC B (dial insulin-needs). Each arm placed at stock ×1.00's
@@ -6422,6 +6424,7 @@ Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.tx
 `stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
 
 ## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard
+> **Generator figures corrected in [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) (2026-12-24).** The Loop arms carried deployed integral RC for 39 of the 163 donors; stored and corrected values are side by side there.
 adaptive (2026-12-14, TIDEPOOL-109). Registered before it ran (1f263dee). **Result: burden met and guard held in both trainings; the
 central gain is smaller than on replay.** It checks body dependence for E78's
 single-g row: on the v3 replay body, the lead was +1.7 and failed the guard (E77).
@@ -8580,6 +8583,67 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     3,926 wake days).
 - **Status: screened, closed. Dosing sooner after an outage has nothing to recover that this replay can score.**
 
+## E103 · Correction, 2026-12-24: Loop Adaptive's generator figures (E84, E77) with the Loop arms on standard RC
+
+**Text and figures are adaptive's; review re-derived every central figure to the digit**
+(`runs/2026-12-24-review-adaptive-gen`). Placed here by frontier at project's direction.
+
+**What was wrong.** Jobs 720 and 784 ran the generator driver's default path, which put a donor's deployed
+`--integral-rc --integral-rc-clamp` on every arm for 39 of the 163 scored donors ([C83](#c83--integral-rc-on-gr2--slow-rc-b-on-the-ice-generator),
+second leg). Loop Adaptive ignores both flags, so current Loop, gr2 and gr2 + slow RC were not stock for those donors
+and **the error sat in one arm of every Loop Adaptive difference**.
+
+**What was done.** The 39 donors' Loop arms were re-run with the flags stripped on the same engine (8dec4600), driver
+and bundle (simbox job 878, `runs/2026-12-24-adaptive-gen-std`) and spliced on (alias, arm, seed): 897 rows per
+training, 0 rows changed outside the 39, 0 Loop Adaptive rows changed. Rescore:
+`runs/2026-12-24-adaptive-gen-std-rescore`.
+
+- *CONTROL: Loop Adaptive's rollouts with and without the flags are byte-identical files, 60 of 60 (two affected
+  donors, 15 arms, both trainings); the same donors' Loop arms differ by 100 to 380 mg/dL, so it could have failed.*
+- *CONTROL: unstripped re-runs reproduce the stored output: half-entries rollouts byte-identical to job 784's stored
+  files (28 of 28) and score rows identical to the stored rows (160 of 160).*
+
+All figures: ICE generator, 163 donors, unweighted, all-time TIR (`cgm_tir`; C83's own figures are on clean time,
+`cgm_tir_c`, not the same footing). Stored → corrected, training 0 / training 1. The announce share is missing for 17
+of the 163 (median used) in the stress mix.
+
+### E84 (one g for everyone, against current Loop)
+
+| quantity | training 0 | training 1 |
+|---|---|---|
+| the one g (binding case stress partial before and after) | 0.872 → 0.866 | 0.824 → 0.820 |
+| own entries, median TIR gain | +2.62 [+0.75, +4.13] → **+3.01 [+1.08, +4.73]** | +1.42 [−1.03, +3.23] → **+1.81 [−0.58, +4.14]** |
+| own entries, mean TIR gain | +3.89 → +4.43 [+2.79, +5.67] | +3.54 → +4.02 [+2.20, +5.40] |
+| no entries, median | +4.89 [+2.69, +7.55] → +5.67 [+3.84, +8.46] | +4.75 [+2.47, +6.55] → +5.33 [+3.09, +7.08] |
+| stress mix, median | +3.86 [+1.17, +4.91] → +3.83 [+1.81, +5.34] | +1.80 [−0.30, +4.50] → +2.85 [+0.18, +5.48] |
+| burden (no-entry gain minus own-entries gain), median; met before and after | +2.27 [+0.53, +4.68] → +2.66 [+0.85, +5.31] | +3.33 [+1.51, +5.16] → +3.52 [+1.20, +5.31] |
+| current Loop t<70, own entries | 2.48 → 2.47 | 2.19 → 2.20 |
+| current Loop t<70, no entries | 1.40 → 1.35 | 1.27 → 1.22 |
+| current Loop median TIR, own entries | 78.27 → 77.84 | 79.31 → 78.92 |
+| current Loop median TIR, no entries | 72.10 → 71.34 | 73.68 → 73.08 |
+
+- **Guard:** Loop Adaptive at the one g is below current Loop's t<70 in every case; newly over 4 % at the one g is at
+  most 0.6 % in every case, before and after. The worst gate reading is at the dial edge, not the placement: own
+  entries, training 0, 4.91 %, unchanged.
+- **Intervals against zero:** one crossed, in Loop Adaptive's favor (training 1 stress median included zero and now
+  excludes it). Training 1 own-entries median includes zero before and after. None crossed the other way.
+- **E84's "central gain +1.4 to +2.6" becomes +1.8 to +3.0.**
+
+### E77, generator line (job 720; each arm placed at current Loop's mean t<70)
+
+Loop Adaptive minus gr2 + slow RC, median TIR, 163 generator donors:
+
+| case | training 0 | training 1 |
+|---|---|---|
+| own entries | +2.33 [+1.36, +4.50] → +2.72 [+1.65, +4.82] | +3.00 → +3.07 [+1.35, +4.44] |
+| no entries | +3.47 → +3.71 [+1.79, +5.09] | +3.69 → +3.86 [+2.21, +5.10] |
+
+- **"+2.3 to +3.7" becomes "+2.7 to +3.9".**
+- Caveat, unchanged: with own entries Loop Adaptive's dial tops out (g 1.40) with fewer lows than the target (t<70
+  2.14 against 2.47, 1.82 against 2.20), so those two rows are not at equal lows; newly over 4 % there 4.9 % / 1.8 →
+  1.2 %.
+- gr2 + slow RC minus gr2 includes zero in all four cells before and after.
+
 ## C83 · Integral RC on gr2 + slow RC B, on the ICE generator
 
 **Registered 2026-12-24 before any rollout** (TIDEPOOL-372). `runs/2026-12-24-irc-gen/`.
@@ -8713,7 +8777,7 @@ and differs from stripped `B` by up to 86 and 106 mg/dL.* So for the 39 the leak
   E87 and E98 quote a generator figure from elsewhere). **Two print a level: E84** (TIR and t<54 for current Loop and
   Loop Adaptive; cited in GOALS M2) **and C43** (t<54 of the gr reference). None of the four says whether the
   generator arms carried deployed integral RC; C43 says "deployed controller config". E84's "current Loop" on the
-  default path is not stock for those 39 donors. Not re-run.
+  default path is not stock for those 39 donors. **E84 and E77 are re-run and corrected in E103**; C43 is not re-run.
 - Evidence: `runs/2026-12-24-irc-gen/` (`arms.py`, `engine_noirc.sh`, `c83_extras.py`, `c83_score.py`, `c83_more.py`,
   `depcheck/`), outputs in `box/` (`score.log`, `more_s0.log`, `more_s1.log`).
 
