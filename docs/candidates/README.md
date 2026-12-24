@@ -8662,10 +8662,32 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
   10.3, requested boluses −0.09, carb entries −0.01, automatic bolus-typed volume +0.005, basal-typed +1.09 U.
   *CONTROL (review): `B` ×0.90 against `B` ×1.00 shows requested boluses +0.20/day, so the method sees a behavior
   change.*
-- **Meals are not fixed between arms.** The simulated person eats +4.4 g/day [+3.4, +5.4] more under `BI` (+0.13 meals
-  a day on 6.5, all unannounced), and −6.5 g/day in `B` ×0.90 against `B` ×1.00: eating moves with insulin delivered,
-  in both the candidate and the dial. It works against `BI`'s TIR; whether it also hides lows is not established.
-- **Open:** which mechanism in the plant moves the meals (asked of ice); why the generator and replay disagree with own entries (C58 was
+- **Meals are not fixed between arms, so the dial-placed +1.46 is at unequal eating and may understate `BI`'s lows.**
+  The simulated person eats +4.4 g/day [+3.4, +5.4] more under `BI` at ×1.00 (+0.13 meals a day on 6.5, all
+  unannounced). From review's table (`runs/2026-12-24-review-c83/meals.txt`, meals binned by CGM at the meal):
+  - the plant's unannounced-meal rate is graded over the whole glucose scale (`B` ×1.00, per 24 h spent in band:
+    below 70 7.9, 70–90 7.4, 90–120 4.9, 120–180 3.7, above 180 3.0), so more time lower means more eating;
+  - most of `BI`'s extra eating is at 70–120 (below 70 +0.021 meals/day, +0.8 g), and time shifting to lower bands
+    explains about +0.05 of the +0.14 meals/day; the rest is a higher rate inside each band that follows the arm and
+    not the dial (below 70: 8.24 for `BI` ×1.00 and 8.25 for `BI` ×0.90, against 7.94 and 8.03 for `B`), cause unread;
+  - **the replayed pair that does not lean on extra eating: `BI` ×0.90 against `B` ×1.00 eats 2.4 g/day less (fewer
+    meals in every band below 120) and still has t<70 −0.42 [−0.53, −0.33] and t<54 −0.16 at TIR −0.11
+    [−0.46, +0.26].** That is fewer lows at equal TIR with no interpolation; it is the form of the own-entries result
+    I would quote until the eating is held fixed.
+- **Why the meals move (ice, read from the plant and the mu checkpoint):** the generator's meal sampler is conditioned
+  on state. Besides the network's own meal head, the checkpoint carries a glucose-by-trend offset on the meal logit that
+  is dominated by trend: falling faster than 2 mg/dL per 5 min adds +0.18 to +0.54, rising subtracts 0.62 to 0.98, and
+  its row means over trend are near zero. Integral RC makes glucose fall more often, which draws more meals. **This is
+  the simulated person responding to the arm, which the generator is built to do, not an artifact**; a rescue is a
+  separate mechanism (an additive kernel with no grams, whose size ice is still calibrating). Equal seeds do not give
+  equal meals, because draws follow the realized state.
+- **Registered follow-up, before it runs (C83b):** the same `B` and `BI` arms, own entries, ×0.90 / ×1.00 / ×1.10,
+  both trainings, standard RC for everyone (`RC=std`), with `PLANT_REAL_MEALS=1`: each person's real meals, carb
+  entries and manual boluses at their real times, identical in both arms. Read-out as registered above. It answers
+  "what does integral RC do for a person who does not react to it", which bounds the part of the gain that does not
+  depend on the eating response; it is **not** the true effect, since on a real person the response is part of what
+  the change causes. Prediction: a gain remains at equal t<70, smaller than +1.46, between +0.5 and +1.2.
+- **Open:** why the generator and replay disagree with own entries (C58 was
   gated to 00:00–08:00 and on the exact-recompute slow RC; this is all day on the generator's standard form); a wider
   dial for the no-entries case (`BI` below ×0.90, `B` above ×1.10).
 - **Limits as registered:** the generator's t<70 changes run about 1.7 times the field's; one seed per training.
