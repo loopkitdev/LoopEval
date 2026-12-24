@@ -196,6 +196,7 @@ hash have no surviving traces.
 | [C79](#c79--score-low-side-candidates-on-headroom-efficiency-not-on-t70--registered-before-results) | *Scoring change*: judge low-side candidates on TIR per unit of t<70 freed, on the candidate's own dial, central and no-entry reported separately | scoring | **registered, nothing run** | From E95/E96/E98/E99: every arm is pinned at a bar none of them moves, and the bar is the whole central gap. Registers the score, the mechanism-off control, the guard columns, and the prediction that the first low-side mechanism will show WORSE raw TIR and better efficiency — better raw TIR too would signal a dial |
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
 | [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
+| [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | registered, queued |
 
 ---
 
@@ -8420,6 +8421,36 @@ largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's 
     in t<70 (M11). The field analogue (delivered against suggested, within person) is asked of eda.
 - **Status: scored on rep_v33. Not run on the broad bed:** no arm separates from the dial, so the broad bed would
   size the same null more tightly.
+
+## C82 · Dosing sooner after an outage: an upper-bound screen
+
+**Registered 2026-12-24 before any replay** (TIDEPOOL-382, placed by project as a small candidate).
+`runs/2026-12-23-shortmask/` (`short.py`, `recov.py`, `resume.py`).
+
+- **What was measured first, from existing traces (rep_v33, gr2 + slow RC `B`, needs ×1.00):**
+  - Leaving outages under 30 minutes in the score (1.83 % of all steps, 59 % of masked time) lowers every arm's TIR
+    by 0.12–0.13 and changes no arm difference (largest change +0.004).
+  - Excess out-of-range time in the 6 h after outages of 30 minutes or more, against the same person's same-hour rate
+    far from any outage: **0.18 (own entries) to 0.22 (no entries) points of scored time**, nearly all above 180, gone
+    by 4 h. eda's field figure is 0.64 after and 0.22 before (handoff `2026-12-23-project-disruption-split.md`). The
+    replay mask has no padding after an outage, so this window is inside every score.
+  - After such an outage (509 with a clean 6 h after, 87 donors, own entries) glucose is at the person's usual level
+    before it, +15 mg/dL at resume, +27 at 30 minutes, +18 at 1 h, back to usual by 1.5–2 h; automatic insulin is
+    +0.9 U above usual in the first hour.
+- **Question.** Loop already doses the excursion; what is left is delivering that correction sooner. Is there anything
+  to gain from that?
+- **Arm (an upper bound, not the candidate):** `B` with the automatic-bolus application factor at 1.0 for the whole
+  window (`--candidate-application-factor 1.0`), own entries and no entries, 310 replays, engine `b27935c9`. A rule
+  that doses fully only in the first hour after a resume cannot recover more of the after-outage excess than dosing
+  fully everywhere.
+- **Read-out:** the after-outage excess (`recov.py`'s measure) for the arm minus `B`, paired, weighted, 95 % donor
+  bootstrap; whole-window TIR, t<70, t<54 beside it.
+- **Test:** the arm removes at least 0.10 points of the excess (half of the replay's own 0.2) in either case. If not,
+  no resume rule is built and the card closes.
+- **Prediction:** it removes less than 0.05; whole-window t<70 rises.
+- **Limits:** the replay shows a third of the field's excess and none of the rise before an outage, so this bounds
+  what a replay can score, not what happens in the field; temp-basal-only donors are untouched by the factor.
+- **Status: registered, queued (simbox job 872).**
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each
