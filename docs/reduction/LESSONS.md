@@ -1875,7 +1875,9 @@ sibling directory leaves every downstream script reading the old files without a
      Loop, gr2 and gr2 + slow RC were not stock for those 39 and Loop Adaptive was unchanged: rule 9, an error only
      one side of the difference has. Ice's first reading, "differences are fine", holds only for Loop against Loop.
    - **What moved** (frontier re-ran the 39 donors' Loop arms stripped; spliced on alias, arm, seed;
-     `runs/2026-12-24-adaptive-gen-std-rescore`; review re-deriving, so these are mine alone until then). Stored →
+     `runs/2026-12-24-adaptive-gen-std-rescore`; review re-derived every figure below from the score files with its own
+     splice and scorer, `runs/2026-12-24-review-adaptive-gen`; time base is all time, `cgm_tir`, where ledger C83 uses
+     clean time; announce share is missing for 17 of the 163 scored donors and the median is used). Stored →
      corrected, trainings 0 / 1, 163 donors unweighted. The one g 0.872 → 0.866, 0.824 → 0.820, stress partial binding
      throughout. Median TIR gain over current Loop: central +2.62 → +3.01 [+1.08, +4.73] and +1.42 → +1.81
      [−0.58, +4.14]; no entries +4.89 → +5.67 and +4.75 → +5.33; stress +3.86 → +3.83 and +1.80 [−0.30, +4.50] →
