@@ -8636,3 +8636,31 @@ resolved flags for all 189 donors, no engine runs needed): `RC=deployed` reprodu
 other 144 byte-identical. The control is the second half -- a change that did nothing would pass the first check alone.
 That also re-derives, pool-wide and at the argv level, frontier's "zero on the 127 by construction": `rc` gates those
 two boolean flags and nothing else in `donor_flags` reads it.
+
+### 361. The bundle's frozen plant is not this checkout, and a feature read here may not exist in the tree that ran
+
+Answering frontier on where the generator records its low-response firings, I read
+`analysis/loopeval_analysis/ice_gen/plant_v3.py` in this checkout, found `treat_log` written to
+`<log>.treatments.parquet`, and told them to look there. The file was not in their output, and they asked rather than
+assuming -- correctly. The runs used `~/.loop-eval/gen-mu/plant/`, which is a **frozen** copy of the package and does
+not follow this checkout: it contains `low_kernel` 11 times and `treat_log` **zero** times, and writes only the
+rollout parquet, `.actions.parquet` and `.doses.json`. So across all 3,984 rollouts of job 877 the low response fired
+and **nothing recorded that it had**. That is a real gap in every mu-bundle result, not only theirs.
+
+The frozen tree is what keeps old numbers reproducible (gen.py's docstring says so), so this is the system working as
+designed; the mistake was mine, reading the live file to answer a question about a frozen run. Re-freezing the bundle
+to add the record would invalidate the reproducibility of every mu result to date, which is a bad trade for a
+diagnostic that can be reconstructed: the trigger is deterministic -- a downward crossing of `thr` with a `ref_min`
+refractory, both from the checkpoint (`calib_low_kernel`: thr 70.0, ref_min 120, 37 steps of 5 min, peak 39.4 mg/dL/h
+at S=0 and 41.1 at S=1) -- so firings can be recovered from the bg series already logged. The honest form of that
+recovery is a known-answer test, since the plant tests its own feature-window bg under a `bg_ok` gate that is not
+proven equal to the logged `bg1` at every step: re-run one donor on the current plant, reconstruct the same rollout,
+and confirm the firing times match before applying the reconstruction to the batch.
+
+**The one-line check, before telling anyone (or yourself) what a completed run recorded:** grep the tree that ran, not
+the checkout -- `grep -c '<symbol>' $GEN_DATA/plant/loopeval_analysis/ice_gen/plant_v3.py`, and
+`md5 -q` it against the checkout's copy when they are supposed to agree. Here they differ (81a4112f vs 28b0c183), and
+that one line would have replaced a wrong answer. Same shape as 358 and 359: the question was which artifact the claim
+is about, and a confident reading of the wrong file looks exactly like a confident reading of the right one. Checked
+while I was there, because it is load-bearing for 358: the frozen tree does not read `low_response_trigger.json`
+either, so that lesson is unaffected -- its threshold and kernel come from the checkpoint, not the pool.
