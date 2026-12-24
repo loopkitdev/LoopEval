@@ -8508,3 +8508,62 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     faster, no response size fixes it and the cause is upstream in the body. **Fixed before the number
     exists:** the response reading needs the arm's median approach speed within 10% of the field's; faster
     than that and the depth is not the kernel's to answer for.
+
+358. **A per-donor input file that one machine did not have, and the test that says whether it reached
+    anything (2026-12-24).** frontier found, moving C83 to the remote box, that the box's `ice_v32` pool held
+    none of the donors' `full/<alias>/low_response_trigger.json`, where this Mac holds **205** of them. The
+    engine reads that file when it is there and **silently substitutes a POPULATION fit when it is not** --
+    one stderr line apart, the same output shape either way, and a count of donor directories matches on both
+    machines (207 here). So the two machines could run the same command on different bodies with nothing
+    downstream saying so.
+
+    **Counts, reconciled, because three different numbers were in the thread:** 207 donor directories, 206
+    `steps/` parquets, **205 trigger files** on the Mac and 0 on the box; replay's independent count agreed at
+    205. frontier's "189 files" is the count of donors that actually *run* (`r2_multipliers.csv` ∩ the
+    checkpoint's people ∩ the pool), not a file count. Two donors have no file on either machine and get the
+    population trigger everywhere, which is not a gap.
+
+    **The question is whether it reaches anything under `--external-plant`, and it was answered by removing
+    it, not by reading the code.** The code says it cannot: the body is built only when
+    `candidateCounterfactual && externalPlant == nil && !decisionTimeReplay` (`SimulateCommand.swift:857`).
+    That reading is the weaker evidence here and is not what this entry rests on.
+
+    **The instrument, proven able to fail before it was trusted.** A deliberately corrupt
+    `low_response_trigger.json` makes any run that *opens* it die loudly -- the decode is
+    `try JSONDecoder().decode(...)`, not a tolerant read. Direct engine run on i001, counterfactual, no
+    external plant:
+
+    | trigger file | result |
+    |---|---|
+    | corrupt | **exit 1**, `DecodingError.dataCorrupted` |
+    | the real one | `Low response: person trigger 53.5 mg/dL, size 41.6 mg/dL` |
+    | absent (the box's state) | `Low response: population trigger (no low_response_trigger.json in the export...)` |
+
+    All three states are distinguishable, and two of them are distinguishable *loudly*. Only then is a null
+    worth anything.
+
+    **The measurement.** Two donors (i001, i002), mu training 0, arm gr2, the real 28-day rollout through
+    `gen.py` -- three pools differing in that one file per donor and nothing else (full symlink views of the
+    pool, so the donor set and every other input are identical):
+
+    | pool | rollout parquet |
+    |---|---|
+    | the real pool, run twice | **byte-identical to itself** (the determinism control, without which the rest means nothing) |
+    | file absent | **byte-identical to the real pool** |
+    | file corrupt | **byte-identical to the real pool** |
+
+    The corrupt leg completing *at all* is the finding: a run that opened the file could not have finished.
+    So the file reaches nothing under `--external-plant`, and **no generator run on either machine was
+    affected** -- every ice arm goes through an external plant, the measured-ICE replay arm included
+    (`gen.py:180`, and `change_run.py:166`, where the anchor is `plant --mode replay`). A run of mine that
+    dropped `--external-plant` would be affected, and the replay pools are where it bites: there the engine
+    owns glucose and the body is live. replay checked those and found them equal on both machines (rep_v33
+    159/159, ice_v35 206/206, ice_x35 448/448, ice_e35 478/478, cycle_v35 66/66, hashes identical).
+
+    **The check that would have caught it, and now does.** Pools were synced between machines by hand, with
+    nothing comparing the result, so "the pool is there" was read as "the pool is the same". `scripts/pool_manifest.py
+    write <pool>` on each machine and `diff a.tsv b.tsv` between them names every file one side lacks and
+    exits non-zero, so it can gate a batch; the known-answer test is to remove a file you can name and confirm
+    the diff names it (it printed exactly the two removed trigger files out of 3,193). The cheap version in a
+    run's output is one line: `Low response: person trigger ...` against `population trigger ...` -- a run that
+    printed the population line for a donor who has a fitted file used a different body.
