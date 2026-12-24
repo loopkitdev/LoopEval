@@ -1866,3 +1866,27 @@ failing one. (2) A scorer that reads a shared run directory should print one kno
 depends on — `d03_nat_pure_n100_calc` TIR 59.13 fixed, 61.38 stale — because a re-run that lands in a
 sibling directory leaves every downstream script reading the old files without an error
 (TIDEPOOL-109).
+
+57. **The same leak was on the generator, and there it sat in one arm of my difference only (2026-12-24).**
+   - **What was wrong.** The generator driver's donor flags carry each donor's deployed `--integral-rc
+     --integral-rc-clamp`, and jobs 720 and 784 inherited them on every arm: 39 of my 163 scored donors. Loop Adaptive
+     runs through the external-controller adapter and ignores both flags (frontier's job 878: rollouts with and without
+     them byte-identical, 60 of 60, on two affected donors whose Loop arms differ by 100 to 380 mg/dL). So current
+     Loop, gr2 and gr2 + slow RC were not stock for those 39 and Loop Adaptive was unchanged: rule 9, an error only
+     one side of the difference has. Ice's first reading, "differences are fine", holds only for Loop against Loop.
+   - **What moved** (frontier re-ran the 39 donors' Loop arms stripped; spliced on alias, arm, seed;
+     `runs/2026-12-24-adaptive-gen-std-rescore`; review re-deriving, so these are mine alone until then). Stored →
+     corrected, trainings 0 / 1, 163 donors unweighted. The one g 0.872 → 0.866, 0.824 → 0.820, stress partial binding
+     throughout. Median TIR gain over current Loop: central +2.62 → +3.01 [+1.08, +4.73] and +1.42 → +1.81
+     [−0.58, +4.14]; no entries +4.89 → +5.67 and +4.75 → +5.33; stress +3.86 → +3.83 and +1.80 [−0.30, +4.50] →
+     +2.85 [+0.18, +5.48]. One interval crossed zero, training 1 stress, in Loop Adaptive's favor; training 1
+     central includes zero before and after; none crossed the other way. Burden condition met before and after.
+     Job 720, Loop Adaptive minus gr2 + slow RC at current Loop's mean t<70: "+2.3 to +3.7" → +2.72, +3.71, +3.07,
+     +3.86.
+   - **What I got wrong in reporting it.** I summarized the rescore to project as "nothing changes sign or verdict"
+     with the crossing interval printed two lines above. A correction that favors my arm gets its crossings listed,
+     not summarized.
+   - **Check.** Before scoring a candidate against a reference from a shared driver, grep the resolved command of
+     each arm for flags the candidate's code path does not read: `grep -c -- '--integral-rc'` per arm family, passing
+     value 0 on the reference arms when the reference is defined as stock (failing: 39 donors × 23 Loop arms). From
+     2026-12-24 the driver requires `RC=deployed|std` and writes `controller_<TAG>.csv` per run.
