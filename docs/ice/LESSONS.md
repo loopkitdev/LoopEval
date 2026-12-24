@@ -8744,13 +8744,23 @@ Simulated: 70.8%. The generator scored against itself (each run against the othe
 70.2%. **So the published 61% was 9 points short of what any generator could score, not 19.**
 
 Plotting positions p(n+1) (`method="weibull"`) put the band at 1.6 and 14.4 and give a perfect generator 81.5% at 15
-runs. Two checks that it is the right estimator and not merely a more generous one:
+runs (review, own code: normal 70.9 / 81.6, lognormal 70.7 / 81.4, so near enough distribution-free). The generator
+scores 81-86% against itself with it on every row. **That is the whole support for the 80% bar keeping its anchor:
+if the generator is perfect, the field value and the 15 runs are exchangeable draws for that window, and the rank
+argument gives about 81.5% with no empirical anchor needed.**
 
-- **It could have failed on real data and did not.** Each person's record cut into consecutive 13-day windows (474
-  people, 4,352 windows, people with at least 6): a window falls inside the band of the person's *other* windows
-  80% of the time for t<70, 79% for TIR, 81% for median glucose. So 80% is what a real person scores against
-  themselves, and the bar keeps its anchor.
-- **The generator scores 81-86% against itself** with it, on every row.
+**Corrected the same day, by review: the second support I gave could not have failed.** I cut each person's record
+into consecutive 13-day windows (474 people, 4,352 windows), scored each window against the band of the person's
+other windows, got 80% and wrote that it "could have failed on real data and did not". Leave-one-out coverage against
+a band of the same person's other values is fixed by rank and the number of windows; the data do not enter. Review
+replaced the values with independent noise, with a straight-line trend 0, 1, 2, ... and with ranks, and got 79.0%
+each time against 79.5% for the real t<70. A trend is the least exchangeable series there is and it scores the same.
+**The check to run on any check: feed it an input for which the claim is false and see that the number moves.** I
+ran the positive case twice and never the negative one. Review's version that can fail (band from a person's first k
+windows, later windows scored, against the same people shuffled in time): k=5, 63.1% against 67.3%, difference -4.2
+[-6.9, -1.4]; k=7, 71.8% against 75.8%, -3.9 [-6.9, -1.0]. Real windows drift, so a band built from one period
+under-covers later ones by about 4 points. The generated runs are of the same window the field value comes from, so
+this does not move the ceiling here; it would for a generator conditioned on a different period.
 
 The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), field inside / below / above the band:
 
@@ -8763,15 +8773,19 @@ The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), fie
 | mean glucose | 67 / 9 / 24 | 75 / 7 / 18 |
 | insulin per day | 43 / 14 / 43 | 57 / 8 / 35 |
 
-**What limits it is the center, not the width.** Within-person SD of t<70 across real 13-day windows: median 0.91
-(0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32). For TIR and median glucose
-one training is too narrow (3.07 against 4.34; 4.44 against 7.09) and the five trainings together make it up (4.18;
-7.92), which is model uncertainty standing in for real window-to-window variation and not something to rely on.
-Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, on the default estimator):
-the misses change side. LESSONS 334's untested channel, that each person's band is too narrow, is closed for t<70.
-The worst row is insulin delivered: the field is above the band in 35% of windows.
+**The band is too wide, which flatters the corrected figure (review).** Within-person SD of t<70 across real
+13-day windows: median 0.91 (0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32).
+Across all 15 runs: **1.42** (0.45). So one training's spread matches a person's real variation and the pooled band
+adds model-to-model variation on top, which is not a person's variation and makes the band easier to land in. For TIR
+and median glucose the reverse holds within a training (3.07 against 4.34; 4.44 against 7.09) and the pooling makes it
+up (4.18; 7.92). The honest coverage figure is per training, which three seeds cannot give; it needs about 15 seeds
+of one training. Until then 69% is an upper reading. **And the miss is one-sided, which a symmetric 80% target
+hides: 27% of windows have the field below the band and 4% above. The split goes wherever the coverage figure goes.**
+Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, default estimator): the misses
+change side. The worst row is insulin delivered: the field is above the band in 35% of windows.
 
-This moves a milestone number in my favor, so it goes to review to re-derive before anything is built on it.
-`ice_gen.stats.predictive_band` is the estimator, with its two known answers in the docstring. **The one-line check
-for any "inside the generated range" figure: score the generator against itself the same way first; if that does not
-come back at the nominal rate, the estimator is the finding.**
+Review re-derived the estimator correction and the scorecard re-read (their join gives 310 windows, as here; the 313
+is the scorecard's field rows) in `runs/2026-12-24-review-coverage/`. `ice_gen.stats.predictive_band` is the
+estimator, with its two known answers in the docstring. **The one-line check for any "inside the generated range"
+figure: score the generator against itself the same way first; if that does not come back at the nominal rate, the
+estimator is the finding.**
