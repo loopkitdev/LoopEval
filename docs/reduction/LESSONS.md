@@ -1805,3 +1805,64 @@ the numerator's own members and index files sat in the same namespace as the thi
 read as negatives. The one-line form: list the entries with their type beside the count, and a glob
 over a data directory is a candidate denominator only once every entry in it has been named
 (TIDEPOOL-109, TIDEPOOL-320).
+
+## 56. I read a known defect as a passing check, and called its absence elsewhere a failure
+
+**Frontier replaced 1,482 stale files under the rep_v33 run my 2026-12-19 scripts read (2026-12-24).**
+For the 19 donors whose field RC is integral with clamp, every Loop arm on that bed — current Loop,
+gr2, gr2 + slow RC, the needs-rule stack — had been replayed with integral RC on all day (ledger E81,
+found 2026-12-12, re-run as job 742, and the re-run never copied back). Loop Adaptive's own files for
+those donors are identical before and after; what changed is everything it is matched against.
+
+**Lesson 55 had this exactly backwards.** Its check asserted each donor's `replay_config.json`
+`required_flags` against every command line and reported "`--integral-rc --integral-rc-clamp` present
+on every line of all 19 donors that need it, 0 absent" as a pass. That is the E81 defect, printed and
+approved. On this bed every arm is defined as stock for everyone — standard RC, no GBAF — so a donor's
+deployed flags are *not* required on any arm, and the same check's "failure", GBAF absent from all
+five arms for 16 donors, is the arms being built as defined. **The GBAF bound on the rep_v33 bed is
+withdrawn, and so is the "one-line GBAF fix" I had planned to carry into the re-run**, which would have
+reintroduced E81 with a different flag. What stands: on the nine-tester bed the comparison is against
+field, so whether those people still ran GBAF over the scored window still matters (55, 55b, 55c).
+
+**What moved, each script run unedited on a pre-fix view and on the fixed files**
+(`runs/2026-12-24-adaptive-ircfix-rerun/`; the pre-fix view reproduces all four saved outputs
+byte for byte, which is the control that the view is the old input):
+
+| Statement | Pre-fix | Fixed |
+|---|---|---|
+| No entries, gr2 − Loop Adaptive TIR at matched weighted-mean t<70 (143 donors) | −3.452 [−4.621, −2.458] | −3.099 [−4.297, −2.101] |
+| same, gr2 + slow RC − Loop Adaptive | −2.911 [−4.160, −1.885] | −2.486 [−3.659, −1.521] |
+| same, needs-rule stack − Loop Adaptive | −2.433 [−3.586, −1.422] | −2.046 [−3.124, −1.055] |
+| No entries, at matched weighted-mean t<54, needs-rule stack − Loop Adaptive | −3.066 [−4.845, −1.235] | −2.050 [−3.637, +0.114] |
+| Deepest approach per donor, own entries, pre-decision cut, Loop Adaptive − gr2 (mg/dL) | −4.382 [−7.218, −1.593] | −5.086 [−7.821, −2.132] |
+| same, no entries | −2.326 [−5.293, +0.852] | −4.147 [−7.915, −0.746] |
+| same, Loop-arm controls, own entries | −0.74 to +0.43 | −0.86 to +0.28 |
+| Night share of approaches, Loop Adaptive − gr2, own entries / none | −0.007 / +0.001 | −0.008 / +0.004 |
+| No entries: weight at or below gr2's median t<54 at g 0.60 | 50.36 % (target 0.0559) | 47.00 % (target 0.0530) |
+| Own entries: gr2's median t<54, the dial extension's target | 0.1221 | 0.1187 |
+| Approaches detected, all arms | 232,063 | 227,734 |
+
+Review's independent scorer gives the first row as −3.45 → −3.10, the same two numbers by a different
+code path. The direction is one cause throughout: the pre-fix Loop arms carried extra lows on those
+donors, so Loop Adaptive was matched up to a higher low level than it should have been and credited
+with the TIR that bought.
+
+**Three statements change, not only their decimals.**
+- **51 amendment, reversed for no entries.** "The target was reachable after all" rested on 50.36 % of
+  weight at or below the target at g 0.60. It is 47.00 %: three points short, so the no-entry median
+  target is *not* reached on the replayed grid.
+- **54f, strengthened.** The depth half of rule 9's premise fails by more, and now with no entries
+  too, where the interval used to span zero. The hour half still holds.
+- **The no-entry lead over the needs-rule stack is no longer clear of zero at matched mean t<54.**
+
+Unchanged in kind: the own-entry extrapolation still lands between g 0.65 and 0.70 (about 0.66), and
+the broad-bed headline (+5.8 / +8.04, lesson 31) is on command files with 0 of 57,564 lines carrying
+the flag.
+
+**Checks to carry.** (1) Before asserting a donor's deployed flags against an arm's command line,
+state what the arm is *defined* to run; a deployed flag on an arm defined as stock is the failure, and
+`grep -c -- '--integral-rc' jobs/commands.tsv` printing 0 was the passing value here, 1,482 the
+failing one. (2) A scorer that reads a shared run directory should print one known per-donor value it
+depends on — `d03_nat_pure_n100_calc` TIR 59.13 fixed, 61.38 stale — because a re-run that lands in a
+sibling directory leaves every downstream script reading the old files without an error
+(TIDEPOOL-109).
