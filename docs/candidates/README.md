@@ -2175,7 +2175,9 @@ sizes lows changes correctly; re-score pending on ice's carbs-aware retrain.**
 
 **Retrained generator** (ice reply `2026-10-26-frontier-needs-rule-r2-ice-reply-2.md`, arm oc; same 166 donors and
 setup). The retrain responds more strongly to extra insulin (−1.82 per unit against the field's −2.26, up from −1.47)
-and runs about twice the baseline lows (gr t<54 0.85–1.01 % by training, against 0.43).
+and runs about twice the baseline lows (gr t<54 0.85–1.01 % by training, against 0.43). *(Added 2026-12-24, C83: these generator arms
+ran gen.py's default path, which carries deployed integral RC for 39 of the 166 donors, so the gr level printed here
+is not stock for them. Not re-run.)*
 
 | arm | ΔTIR | Δt<54 | Δt<70 | tight Δt<54 / Δt<70 |
 |---|---|---|---|---|
