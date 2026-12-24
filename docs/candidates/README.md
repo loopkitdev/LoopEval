@@ -3899,7 +3899,44 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
     reported beside every arm, and the depth-band and hour premise verdict for `S` and `Lx` against `B`.
   - **Limits known in advance:** the person still taps every meal; the meals are those announcers logged; time below 54
     is understated on this body (it never leaves a low unanswered).
-- **Status: C54c registered, running.**
+- **C54c result as run (simbox job 869, 2026-12-23; 1,028 donors with every arm and a weight, weight_cal).**
+  `runs/2026-12-23-c54c/score.py`, `score.out`. Arm minus `B`, weighted mean, 95 % donor bootstrap. 11 donors fail in
+  every arm (no dosing decisions in the window) and are in no row.
+
+  | Arm | No entries: TIR | t<70 | t<54 | Stress mix: TIR | t<70 | t<54 |
+  |---|---|---|---|---|---|---|
+  | `B` level | 60.74 | 1.50 | 0.291 | 66.69 | 2.28 | 0.471 |
+  | `Lx` own grams | +3.08 [+2.82, +3.36] | +0.25 [+0.22, +0.29] | +0.043 | +0.46 [+0.36, +0.57] | +0.033 [+0.024, +0.043] | +0.006 |
+  | `L` one typical size | +2.43 [+2.21, +2.66] | +0.27 [+0.24, +0.31] | +0.056 | +0.39 [+0.31, +0.49] | +0.039 [+0.029, +0.052] | +0.010 |
+  | `S` three buttons | +2.67 [+2.43, +2.92] | +0.21 [+0.18, +0.24] | +0.033 | +0.40 [+0.32, +0.49] | +0.029 [+0.020, +0.038] | +0.006 |
+  | `Sq` three buttons, 1 in 4 off | +2.67 [+2.43, +2.92] | +0.24 [+0.21, +0.27] | +0.043 | +0.41 [+0.32, +0.50] | +0.030 [+0.022, +0.040] | +0.006 |
+
+  - **Test.** 1 *fails*: `Lx` raises TIR but its t<70 is above `B`'s in both cases (C54b's lower t<70 with own grams
+    does not repeat on this base). 2 *holds*: `L` raises t<70. 3 *fails on the low side*: `S` keeps 87 % [86, 88] of
+    `Lx`'s TIR gain with no entries and 87 % [84, 90] in the stress mix, `Sq` 87 % and 88 %, above the two thirds and
+    the half asked, but each with t<70 above `B`'s. **No tap arm is a gain as run.**
+  - **Beside it, no entries:** mean glucose −5.8 (`Lx`), −5.0 (`S`); LBGI +0.064 / +0.055, HBGI −0.96 / −0.82;
+    00:00–08:00 TIR +0.41 / +0.29 with t<70 +0.08 / +0.07; waking in range +0.05 / +0.03 (neither separable from 0);
+    the added lows are daytime (08:00–24:00 t<70 +0.34 / +0.29). Newly over 4 % t<70: 2.6 % / 2.0 % of weight.
+  - **Three buttons are not worse than own grams per low:** `S` − `Lx` is −0.41 TIR [−0.46, −0.36] with t<70 0.04 lower.
+  - **Why it is not yet an answer.** Each arm buys about 12 TIR points per point of t<70 (`L` 9). `B`'s own needs dial
+    on rep_v33 (C56x, no entries) buys about 10. An unbolused entry may be little more than a dial move on this base;
+    the run has no dial to say.
+- **C54c placement run — REGISTERED 2026-12-23 before any replay (simbox job 871).** `B`, `Lx` and `S` at needs ×0.90
+  and ×0.95, no entries and half entries, plus `B` own entries at both; same engine, bed and taps as job 869, whose
+  ×1.00 arms these extend. 14,770 replays (the 11 failing donors left out).
+  - **Read-out:** every person's needs moved by the same factor; each arm's weighted mean t<70 and TIR read along its
+    three dial points at `B` ×1.00's t<70 (interpolated inside the run range only; an arm still above `B`'s t<70 at
+    ×0.90 is reported as not reached). `Lx` − `B` and `S` − `B` TIR at equal t<70, no entries and the stress mix, 95 %
+    donor bootstrap with the read-out redone on every resample; t<54, LBGI / HBGI, mean, night block and wake-up at
+    the placed point.
+  - **Test, each able to fail:** (1) `Lx` at equal t<70 is above `B` (lower CI bound > 0) with no entries;
+    (2) `S` keeps at least two thirds of that.
+  - **Predictions:** `Lx` +0.3 to +1.0 with no entries, far under C54b's +5.6; `S` within 0.3 of `Lx`; stress mix not
+    separable from 0.
+  - **Limits:** a uniform dial, not `one_setting`'s per-group placement; the person still taps every meal; t<54
+    understated on this body.
+- **Status: C54c scored as run; placement run registered, queued.**
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
