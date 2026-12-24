@@ -8674,8 +8674,20 @@ Levels, for scale only: `B` ×1.00 TIR 77.37, t<70 2.36, t<54 0.77 with own entr
     meals in every band below 120) and still has t<70 −0.42 [−0.53, −0.33] and t<54 −0.16 at TIR −0.11
     [−0.46, +0.26].** That is fewer lows at equal TIR with no interpolation; it is the form of the own-entries result
     I would quote until the eating is held fixed.
-- **Open:** which mechanism in the plant moves the meals and whether a rerun can hold meal events to `B`'s (asked of
-  ice); why the generator and replay disagree with own entries (C58 was
+- **Why the meals move (ice, read from the plant and the mu checkpoint):** the generator's meal sampler is conditioned
+  on state. Besides the network's own meal head, the checkpoint carries a glucose-by-trend offset on the meal logit that
+  is dominated by trend: falling faster than 2 mg/dL per 5 min adds +0.18 to +0.54, rising subtracts 0.62 to 0.98, and
+  its row means over trend are near zero. Integral RC makes glucose fall more often, which draws more meals. **This is
+  the simulated person responding to the arm, which the generator is built to do, not an artifact**; a rescue is a
+  separate mechanism (an additive kernel with no grams, whose size ice is still calibrating). Equal seeds do not give
+  equal meals, because draws follow the realized state.
+- **Registered follow-up, before it runs (C83b):** the same `B` and `BI` arms, own entries, ×0.90 / ×1.00 / ×1.10,
+  both trainings, standard RC for everyone (`RC=std`), with `PLANT_REAL_MEALS=1`: each person's real meals, carb
+  entries and manual boluses at their real times, identical in both arms. Read-out as registered above. It answers
+  "what does integral RC do for a person who does not react to it", which bounds the part of the gain that does not
+  depend on the eating response; it is **not** the true effect, since on a real person the response is part of what
+  the change causes. Prediction: a gain remains at equal t<70, smaller than +1.46, between +0.5 and +1.2.
+- **Open:** why the generator and replay disagree with own entries (C58 was
   gated to 00:00–08:00 and on the exact-recompute slow RC; this is all day on the generator's standard form); a wider
   dial for the no-entries case (`BI` below ×0.90, `B` above ×1.10).
 - **Limits as registered:** the generator's t<70 changes run about 1.7 times the field's; one seed per training.
