@@ -1,7 +1,8 @@
 # What the shape of a person's day schedules is worth
 
-Status: findings, 2026-12-18; §5 added 2026-12-20 and it changes how §2–§4 must be read. Open for
-review; the design proposals in §7 are untested.
+Status: findings, 2026-12-18; §5 added 2026-12-20 and it changes how §2–§4 must be read; §5.1 added
+2026-12-24, closing the one candidate §5 left standing. Open for review; the design proposals in §7
+are untested.
 
 **Read §5 first.** Sections 2–4 are raw, unmatched numbers. At equal lows the hour-resolved effect is
 absent across the population and survives only inside the most-shaped quartile, where it is a
@@ -200,9 +201,10 @@ carry a lot of shape, not of the population.
   points *more* evening time below 70 than its matched comparison, while flattening the night gains
   range with 0.130 points more night lows. Any band figure here has to be read beside its own Δt<70
   column; the whole-day net is the only low-neutral number in the table.
-- What is left to test is therefore narrower and more specific than §6 proposed: **drop the overnight
+- What this left to test was narrower and more specific than §6 proposed: **drop the overnight
   reduction for people who carry a lot of basal shape, keep their evening elevation**, and score it
-  whole-day at matched lows. Nothing in this section supports applying a population shape to everyone.
+  whole-day at matched lows. That arm has now been run — §5.1. Nothing in this section supports
+  applying a population shape to everyone.
 
 **Method note worth carrying.** The first version of this sweep moved the flattened arm *upward only*,
 on the assumption that flattening gives up lows which matching must hand back. For 64 of 150 people
@@ -211,6 +213,54 @@ one-sided dial — and those 83 are exactly the people whose low-side difference
 that way the whole-day figure read +0.948 and every band landed between +0.858 and +1.267. Same data,
 same scorer. `LESSONS.md` lesson 13 records the check: print how many people fall below, inside and
 above the dial before scoring anything.
+
+### 5.1 The candidate §5 left standing, tested: the two halves do not separate
+
+Run 2026-12-24. The arm keeps the evening elevation exactly as deployed and removes only the overnight
+reduction: inside local 00:00–04:00 the basal rate is raised to the day's own average wherever it sits
+below it, and nothing else moves — not the rest of the basal day, not sensitivity, not carb ratio. Basal
+only on purpose, so the ISF-regime dependence recorded in §5 cannot be read into the answer. The night
+window is the same 00–03 band the overnight loss was measured in rather than a wider trough chosen after
+seeing it. 291 people, nine dial points each, 2,619 replays of 28 days, 0 failures; all 291 matched
+inside the dial. Positive now means **removing the overnight reduction earned range**, the opposite of
+the convention in the table above, because the arm and the comparison have swapped places.
+
+| band | raw | matched | 95% CI | 99% CI | Δt<70 in band |
+|---|---|---|---|---|---|
+| **night 00–03** | +0.446 | **+0.291** | +0.095 … +0.488 | +0.054 … +0.543 | +0.032 |
+| morning 07–10 | +0.183 | +0.084 | −0.024 … +0.202 | −0.050 … +0.240 | +0.015 |
+| midday 11–13 | +0.017 | **−0.222** | −0.357 … −0.084 | −0.401 … −0.040 | −0.063 |
+| evening 14–22 | −0.001 | **−0.230** | −0.377 … −0.087 | −0.412 … −0.032 | −0.065 |
+| late 22–23 | +0.017 | −0.185 | −0.361 … +0.013 | −0.414 … +0.087 | −0.078 |
+
+Whole day: raw +0.220, **matched +0.048** (95% CI −0.077 … +0.179, median exactly 0.000, better off for
+40% of 291). On the 162 people whose night insulin rises more than 10% — declared before the scores were
+read, and a cut on the size of the intervention rather than on its outcome — every figure scales up and
+the conclusion does not: night +0.460, midday −0.397, evening −0.383, whole day **+0.079** (CI −0.110 …
++0.282, median −0.018, better off 48%).
+
+**The overnight band gain is real, and it is funded from the rest of the day.** The matching dial is a
+whole-day instrument: the arm adds insulin (whole-day delivered ratio 1.0069 before matching), so
+equalizing whole-day lows pulls every hour's settings down together, to a median multiplier of 0.997,
+and the hours the arm never touched end up running slightly leaner than deployed. That shows up directly
+in the Δt<70 column — overnight lows up 0.032 while midday and evening lows fall 0.063 and 0.065 — and
+it is why three bands that were not changed lose range. Over the day the two cancel.
+
+**And the night gain is far smaller than §5's night figure: +0.291 against +1.043.** Flattening the whole
+schedule gains four times as much overnight as removing the overnight basal reduction does. Whatever the
+larger figure is, it is not simply the overnight basal reduction being undone — it includes the flattened
+sensitivity and carb-ratio schedules and the rest of the flattened basal day. That is measured here, not
+inferred: the two arms differ only in which parts of the schedule they change.
+
+**So this candidate is closed.** Not because the overnight effect is absent — it clears zero at 99% in its
+own band, on the pre-declared primary population and again on the secondary — but because at equal
+whole-day lows it buys nothing over the day, on either population, with a median of zero.
+
+Three limits travel with it. For 44 of the 291 the arm is a near no-op, because their basal trough is not
+overnight at all; the secondary population exists for exactly that reason and agrees. Every band figure
+again has to be read beside its own Δt<70 column, since matching is on whole-day lows. And the
+intervention is small in whole-day terms — median night insulin +14%, whole-day insulin +2.05% — so this
+bounds what removing an overnight reduction is worth, not what any larger overnight change would be.
 
 ## 6. What was tested and genuinely failed
 
@@ -318,9 +368,10 @@ Still owed:
   0 failures. The population effect does not survive; the quartile's does and nets to zero over the
   day. The band split within the quartile is still not low-neutral — lows move between bands — so
   band figures must be read beside their own Δt<70.
-- **Not yet run: the one candidate §5 leaves standing** — drop the overnight basal reduction for
-  people who carry a lot of basal shape while keeping their evening elevation, scored whole-day at
-  matched lows. That is a new candidate-schedule arm, not a re-score.
+- ~~The one candidate §5 leaves standing has not been run.~~ **Done 2026-12-24, §5.1.** A basal-only
+  arm removing the overnight reduction, 291 people × 9 dial points, 2,619 replays, 0 failures, all 291
+  matched. The overnight band gains 0.291 at 99% confidence and the untouched bands give it back:
+  whole day +0.048, median 0.000. The candidate is closed.
 - Everything above matches on the *replay's* time below 70, which is the quantity the external-plant
   run is being built to measure. The replay is known to overstate low-side change.
 - 9 of the 140-person cohort have more than 1% of CGM at or above 400; the robustness cut dropping
@@ -335,6 +386,12 @@ Still owed:
 Flat-schedule study (1012–1041 people, hour-resolved and quartile results): run directory
 `2026-12-13-flat-schedules`, scored by its own `score.py` into `persons.csv`; the hour-resolved and
 band tables here were computed from its per-person traces in that directory.
+
+Night arm for §5.1: the same run directory — built by `night.py` into `night/<alias>/night.json` with
+its intervention size in `night/stats_all.json`, job list `jobs/commands_night.tsv` (2,619 replays),
+arms stored as `traces/<alias>_night_m<mult>.pkl`, scored by `score_night.py` into
+`night/matched_night.csv`. The two populations are declared in `mk_jobs_night.py`, written before any
+score existed.
 
 Matched-lows dial sweep for §5: the same run directory, job lists `jobs/commands_dial.tsv`,
 `jobs/commands_dial_down.tsv` and `jobs/commands_dial_q4.tsv` (1,200 + 2,040 replays), arms stored as
