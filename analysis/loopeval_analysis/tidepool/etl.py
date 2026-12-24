@@ -92,6 +92,13 @@ def _ms_bounds(start, end):
 _TMS = ("COALESCE(CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT), "
         "unix_millis(try_to_timestamp(get_json_object(time,'$.$date'))))")
 
+# Public name, because seven scripts under analysis/dist_views/ each had their own
+# narrow copy of the FIRST branch only and so inherited the bug this comment
+# describes. The trap was written down here, two directories from every consumer,
+# which is the wrong place for a trap: it belongs where the next person querying
+# `time` will look. Import this; never re-type the expression.
+T_MS = _TMS
+
 from .provenance import write_manifest as _write_manifest
 from . import cgm_streams as _cgm
 

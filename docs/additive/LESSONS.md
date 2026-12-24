@@ -12781,6 +12781,64 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
    - **Why a same-family sensor SWAP cannot stand in** (eda's lesson 32): Tidepool's trailing `deviceId` is stable
      per person for months and is not a session id, so a same-family swap is not datable from our exports. A
      family change is datable but reintroduces the therapy confound and is not same-family by definition.
+   - **RESOLVED 2026-12-23: the bracket landed at ~15% and FLAT, which is neither branch I wrote.** eda's
+     block-separation decay test, 159 donors, block values centered on the **sensor-family** mean (centering on
+     the person biases every lag negative), donor-bootstrap CIs:
+
+     | separation | 7-day blocks | 13-day blocks |
+     |---|---|---|
+     | 1 block | +0.138 [+0.076, +0.194] | +0.151 [+0.065, +0.236] |
+     | ~4 weeks | +0.181 [+0.117, +0.236] | +0.166 [+0.081, +0.246] |
+     | ~7–8 weeks | +0.112 [+0.044, +0.175] | +0.140 [+0.035, +0.242] |
+     | ~11 weeks | +0.214 [+0.123, +0.314] | +0.134 [+0.008, +0.267] |
+
+     **r sits at 0.10–0.21 from 7 days out to ~80**, CIs excluding zero until pairs thin past ~85 days. **Rule 3
+     is satisfied in both directions on the same code**: `v_sd` +0.79 -> +0.62 and `bg_cv` +0.66 flat prove it can
+     return high, donors permuted within family give −0.05 to +0.05 proving it can return zero.
+   - **So the decision inverts: give the GENERATOR the structure, then spread goes back in the objective.** My two
+     branches were "near 0%, the family-only draw is vindicated" and "near 40%, `03-sensor` owes a per-person
+     level". 15% is the case where **both halves bind** — the family-only draw is not vindicated, and the fit must
+     still not be asked to substitute for the missing component. The objective rule settles it: a
+     distribution-matching objective may contain only statistics whose generative structure the model possesses,
+     so the fix is to possess it, not to keep the statistic out.
+   - **Implementation, and the part that is easy to get wrong: it is a VARIANCE DECOMPOSITION of the existing
+     family draw, not a term added on top.** `sensor.py:260` is `sigma = max(0.5, r.normal(*f.sigma))` with family
+     SD `S`. The change splits `S` into a per-person offset drawn ONCE and held (SD `sqrt(p)·S`) plus a
+     per-session redraw (SD `sqrt(1−p)·S`), total variance preserved. **Adding a person term on top would widen
+     the cohort `sigma` distribution and invalidate the level the objective already matches** — the one thing the
+     fit currently gets right. Only the between/within split changes.
+   - **The check this needs, because preserving the variance in the arithmetic is not the same as verifying it**
+     (the general form is the lead's, placed in the shared standard `34641fa8`): **adding structure to a model
+     that already matches an aggregate trades a correct aggregate for a correct decomposition, and reports it as
+     an improvement.** The failure is invisible in the component being added and visible only in a statistic
+     nobody re-checks **because it was already passing**. So when this is built, the pass/fail is not "does
+     `sigma_meas` spread now match" — it is **the cohort `sigma` distribution before and after, which must be
+     unchanged**: compare the pooled `sigma` draws across the cohort at p = 0 and p = 0.10 and require the
+     distributions to agree, not just the intended SDs. This is `review.py`-after-every-adoption's whole purpose
+     and the case it exists to catch, pointed at a specific statistic in advance.
+   - **Size it at the LOW end, p ~ 0.10 rather than 0.15** (the lead recommended 15% and flagged the reason to go
+     under it; this takes the flag). eda's third limit is that **family is the dominant label per donor, so a
+     mid-record family change reads as person-level** — which biases the estimate up, not down. A conservative
+     build is the right asymmetry here because over-sizing reintroduces in the generator the exact error the
+     objective was being protected from.
+   - **No decay, no autocorrelation structure.** The flatness is the instruction: adjacent weeks are no more alike
+     than weeks two months apart (+0.138 at 7 days against ~+0.12 at 56–70), so there is **nothing session-level
+     or slowly-varying to model inside a 10–14 day sensor life**. A block is mostly block-specific noise plus a
+     small fixed offset.
+   - **The flatness also rules out reading the current generator as a weak version of this, which is what I would
+     have assumed.** The per-session redraw gives a per-RUN level averaged over the 1–2.7 session draws a 12-day
+     window spans, so it produces block-to-block correlation at short separations that **decays to zero past ~2
+     session lengths**. The field's is flat to 80 days. **No choice of session variance reproduces a flat curve**
+     — it is a different shape, not a smaller one. **Falsifiable and NOT testable on any current arm**: the twins
+     run 14 days, so separations past 14 days do not exist; it needs a long-window arm.
+   - **State it as a persistent per-person OFFSET at these separations, not a per-person TRAIT** (eda's wording,
+     and the distinction is theirs): a slow placement or wear habit is observationally identical to a fixed trait
+     at 7–80 days, and blocks are indexed by **days of data, not calendar days**. The modelling choice is
+     unaffected; the claim is. Rule 11's shape — an axis nobody has intervened on is a trait at best and a label
+     at worst.
+   - **Not adopted yet.** A `sensor.py` change needs the standard bar (10 paired draws against nr5, `score.py`
+     tiers, `review.py` over every component) and simbox is stopped, so this is queued, not done. Per the lead,
+     **hold rather than re-route to workmac.**
 
 874. **In a cross-role exchange the claims that survive unchallenged are the BARE ones, so compression and
    confidence point the wrong way.** Over one day's exchange with eda, every correction in both directions landed
@@ -12875,3 +12933,184 @@ which is the partition reproduced from the templates in L 730, with the one rc_o
      distinction as the bullet above.
    - **simbox-first is unchanged and workmac's spare capacity is not the frontier reservation being lifted** (the
      lead, explicitly): hold an arm for the right host rather than falling back.
+
+876. **My worktree's `PRIVATE.md` is a stale COPY where other worktrees hold a symlink, and the two instruction
+   sources it put in my context are where the false `sbq`/`jobq` defect came from.** Found 2026-12-23 while
+   deciding where to record a machine-local fact, not by any check aimed at it.
+
+   - **The state.** `LoopEval/PRIVATE.md` and `loopeval-eda/PRIVATE.md` are symlinks to `~/.loop-eval/PRIVATE.md`
+     (canonical, 2026-12-12). **`loopeval-additive/PRIVATE.md` is a regular file dated 2026-11-02** and
+     `loopeval-ice/PRIVATE.md` one dated 2026-10-13. `CLAUDE.md` imports it with `@PRIVATE.md`, so **two roles
+     have been loading a seven- and ten-week-old copy of the shared site config as instructions** with nothing to
+     indicate it.
+   - **What my copy is missing**: ns3 has been **class 2 since 2026-10-24 21:44Z** (build 3.15.2 next-dev with
+     guard+runway on, package defaults) where my copy carries only the class-1 emulation flags, and a whole
+     dataset added since (tester G from the gr2 outcomes cohort) is absent. Neither is load-bearing for this role,
+     which is luck rather than a reason the staleness was safe.
+   - **What my copy has that the canonical one does NOT**: the "Compute hosts" paragraph — *additive cohorts and
+     evals run on this Mac through the job queue `~/.loop-eval/jobq/`*, plus the gamepc details. It describes
+     other roles too, so it is general infra that never reached the canonical file rather than anything
+     additive-specific.
+   - **And that is the diagnosis of L 875's retired false defect.** I carried "the overlay names
+     `~/.loop-eval/sbq/submit.sh`, a path that does not exist; the queue is `jobq`" for days. Both exist — `sbq`
+     is the simbox queue, `jobq` the Mac queue. **The conflation was not careless reading: two instruction sources
+     in my own context named different queues** — my overlay's "simbox first (`sbq/submit.sh`)" against this stale
+     copy's "additive cohorts run on this Mac through `jobq`" — and I resolved the disagreement into *one of them
+     is a stale path* instead of noticing it was a disagreement. **A contradiction between two things in your own
+     context reads as an error in the one you checked last.**
+   - **The check**: `[ <worktree>/PRIVATE.md -ef ~/.loop-eval/PRIVATE.md ]`, or `ls -la` for the arrow. One
+     command, and it distinguishes a shared file from a divergent copy, which no amount of reading either one can.
+   - **NOT fixed here.** Replacing a 31 KB private config holding real URLs and tokens, or pushing my copy's extra
+     paragraph into the canonical file, affects every role and is Pete's call — routed to the lead, who keeps
+     cross-role infra. The divergence looks accidental, but a per-role private config could also be deliberate,
+     and the two cases want opposite repairs.
+
+877. **`sensor_sigp` built and verified off-cohort: the per-person `sigma_meas` offset as a variance
+   DECOMPOSITION of the family draw (TIDEPOOL-376, L 873's decision).** Off by default; `--set sensor_sigp=0.10`.
+   `sensor.py` splits the family noise SD `S = f.sigma[1]` into a person offset drawn ONCE and held
+   (`N(0, S·sqrt(p))`, own stream) plus the per-session redraw at `N(f.sigma[0], S·sqrt(1−p))`, so the marginal is
+   unchanged and only the between/within split moves.
+
+   - **The check named in advance passed** (400 people x 14 sessions x 5 families): pooled `sigma` distribution
+     **KS p 0.42–0.76** at p = 0.10 and 0.15 against p = 0, means and SDs within 1% — and **p = 0.0 is bit-identical
+     to no override at all** (`np.array_equal`), because at 0 nothing is drawn and the session call
+     `r.normal(m, S·1.0)` consumes the stream exactly as `r.normal(*f.sigma)` did.
+   - **The structure arrives at the size asked for**: block-to-block r **0.095–0.106 at p = 0.10** and
+     **0.140–0.156 at p = 0.15** in all five families, against eda's measured 0.10–0.21. Between-person SD rises,
+     within-person falls, total held.
+   - **Verified rather than assumed: `SeedSequence.spawn()` does not advance the parent generator.** The whole
+     bit-identity argument rests on it and the p = 0 test does not exercise it (no spawn happens at p = 0). Two
+     generators from the same seed, one spawned from before drawing: identical draws. One command, and it is
+     rule 5 on an RNG rather than a file.
+   - **A CONSISTENT SIGN ACROSS STRATA THAT SHARE A SEED IS ONE DRAW, NOT N.** The pooled mean rose in **5 of 5
+     families**, which I read as too consistent for noise and chased as a floor artefact. It is not: `max(0.5, ·)`
+     contributes ~0.003 (unclipped and clipped differences agree), and the shift is the **finite-cohort mean of
+     the person offsets** — observed +0.0155 against a drawn offset mean of +0.0182, SE 0.0125 over 400 people.
+     **The person seeds are reused across families, so `offset-mean/S` is `+0.02279` in every family to five
+     decimals**: one draw, printed five times. Same family as "cohort medians measure composition" (L 598, 610) —
+     and the tell is that the agreement was exact rather than approximate.
+   - **Worth stating against the bracket itself**: block `sigma_meas` carries block estimation noise, so the
+     measured r is `var(person) / (var(person) + var(session) + var(est))` while the generator's p is
+     `var(person) / (var(person) + var(session))` — **estimation noise biases r DOWN relative to p**, where eda's
+     family-change caveat biases it UP. The two point opposite ways and the net is unknown, so **p = 0.10 is
+     justified by the asymmetric cost of over-sizing, NOT by a claim that 0.15 is an over-estimate.** Both the
+     lead and I said the latter; only the former is supported. (On this cohort `sigma_meas` is estimated from
+     thousands of 5-min readings per block, so `var(est)` is probably small — probably, not measured.)
+   - **Still owed before adoption**: 10 paired draws against nr5, `score.py` tiers, `review.py` over every
+     component, and the change half.
+
+878. **L 871's "neither structure transfers" was partly a POOLING artefact, and the correction came from running
+   eda's stratification rather than my own test.** eda's TIDEPOOL-377 (their lesson 84, main `c97b4664`) re-measures
+   the yardstick's dosing-strategy gap with the DEVICE confound removed — 0.876 automatic-bolus against 1.198
+   temp-basal, **1.367x on 159 people, present in every TIR quartile at 1.25-1.54x** — and shows it is not the
+   basal rule (own slope alone, which uses no basal rate, gives 1.411x; the rule carries a tenth).
+
+   - **On the nr5 reference templates (`templates_pilot_resid_nr2.csv`, 168 rows, 112 bolus / 56 temp) the pooled
+     gap is 1.072x, MWU p = 0.1438 — but WITHIN TIR quartiles it is 1.244 / 1.221 / 1.140 in Q1-Q3, same direction
+     as theirs, and 1.286 REVERSED in Q4** (bolus 1.115 against temp 0.867, ~14 temp rows per cell). Pooling across
+     quartiles attenuated a real within-stratum gap toward nothing, because strategy and TIR are related in this
+     pool. **My published "1.07x, not 1.37x" is the pooled number and understates what the twins carry.**
+   - **The reason I gave for the non-transfer is also dead.** L 871 attributed it to composition — 0 twiist rows,
+     6 Libre 3 of 168, every person Omnipod — against eda's *device-confounded* framing (Omnipod-Dexcom-bolus
+     against twiist-Libre 3-temp). Their new result is **strategy alone**, and my pool has both arms of that
+     contrast (112 / 56). So "my pool does not contain both arms" was the right check for their old claim and no
+     check at all for the new one. **A composition objection is specific to the contrast it was computed against.**
+   - **What the twins actually carry.** `isf_true` is the body's ISF at full weight (`clip(isf_true/isf, 0.5, 2.0)
+     ** ISF_W`, `ISF_W` 1.0, nothing absorbing it at nr5, clip bites 14 of 168), so **any strategy-dependent
+     component of the yardstick is a strategy-dependent body difference by construction**. `basal_true` is inert
+     (L 871), so their `fb_uhr` gap of 1.279 / 1.506 reaches nothing.
+   - **High reliability does NOT answer a bias question, and I nearly reached for it.** The yardstick's
+     Spearman-Brown is 0.962 (L 871) and that bounds the NOISE the twins inherit at 2.8% of var(log body ISF). It
+     says nothing about a strategy-dependent bias: **a biased estimator can be perfectly reliable**, since
+     reliability is agreement with itself. The 0.962 and eda's 1.367 are not in tension and neither constrains the
+     other.
+   - **What would separate estimator from body, since eda says no change of inputs can**: the twins are the one
+     place the true ISF is known. Run the yardstick's own slope regression on simulated people whose body ISF is
+     known and whose strategy is FORCED (`--enable strategy_ab` / `strategy_temp`, L 733) — if the estimate
+     recovers a strategy gap where the generator has none, the gap is the estimator. That is a known-answer test
+     this role can run and no field cohort can.
+
+879. **eda's yardstick strategy gap REPRODUCES on a disjoint donor set — and then a shrinkage step in my own
+   templates almost exactly cancels it before it reaches the body.** Answering their TIDEPOOL-377 question. Pilot
+   templates (`templates_pilot_resid_nr2.csv`, 168 rows, 112 bolus / 56 temp), temp against bolus, log scale,
+   95% CIs, raw and holding log TDD:
+
+   | quantity | raw | holding TDD | 95% CI | p |
+   |---|---|---|---|---|
+   | scheduled ISF (`isf`) | 0.896 | **0.841** | [0.760, 0.931] | 0.0009 |
+   | yardstick PRE-shrinkage (`isf_true_ys`) | 1.116 | **1.035** | [0.922, 1.163] | 0.55 |
+   | **shrinkage multiplier alone** (`isf_body_mult`) | 0.889 | **0.889** | [0.854, 0.925] | **<1e-4** |
+   | body ISF post-shrinkage (`isf_true`) | 0.992 | **0.920** | [0.808, 1.048] | 0.21 |
+   | TDD rule (legacy `isf_true_tdd`) | 1.059 | 1.000 | [1.000, 1.000] | — |
+
+   - **Both halves of eda's decomposition reproduce on donors they never measured.** Their cohort is `p`/`d`/`bddp`
+     aliases, mine `iNNN`: **the alias sets are DISJOINT (inner join = 0 rows)**, and the 0 is real rather than a
+     silent no-match — the namespaces differ in length and prefix. Scheduled ISF 0.841 against their 0.800 and
+     yardstick 1.035 (raw 1.116) against their 1.125 (raw 1.076), CIs overlapping in both. **An independent
+     replication on a disjoint sample, which is worth more than my earlier agreement would have been.**
+   - **`isf_true` is NOT eda's `isf_est`, which is what their question assumed.** `isf_estimate.csv` is 159 rows of
+     their cohort and feeds `templates.csv` (the 156-row path); the **pilot** path computes its own yardstick
+     (`templates.py:738`) and then sets `isf_true = isf_true_ys x isf_body_mult` (line 761) — an empirical-Bayes
+     shrinkage multiplier, `tau² = var(log b) − mean(SE_rel²)`, median 1.0.
+   - **That shrinkage multiplier carries a strategy gap of its own, 0.889 [0.854, 0.925], p < 1e-4 — and it
+     cancels the yardstick's**: 1.035 x 0.889 = 0.920. The mechanism is presumably precision: temp-basal users have
+     noisier or fewer usable quiet blocks, so a larger `SE_rel`, so more pull toward the median. **Nobody designed
+     this cancellation and nobody was looking for it.**
+   - **The general form: a shrinkage step applied for one reason silently removes a between-group difference, so
+     the group contrast in the shrunk quantity is not the group contrast in the estimate.** Shrinkage is sold as
+     variance reduction and is usually reported as neutral on means; it is neutral on the GRAND mean and not on a
+     contrast whose groups differ in precision. Anything comparing groups through a shrunk per-person quantity
+     needs the pre-shrinkage contrast printed beside it.
+   - **So the answer to eda is "about 0.92, not clear of 1" and NOT for the reason they offered.** They computed
+     ~1.12 as what my twins carry; the yardstick half does deliver ~1.04-1.12, and the shrinkage removes it. The
+     body difference between strategy groups in my twins is **0.920 [0.808, 1.048]**, and the thing that is
+     unambiguously real and reproduces is the **scheduled** half, which `basal_true`-style never reaches the body
+     at all — it is the controller side, i.e. my twins' body-vs-controller MISMATCH, not their bodies.
+   - **Supersedes L 878's framing.** The TIR-quartile stratification there was right to run and the attenuation
+     finding stands, but the decomposition is the better instrument: the pooled ratio mixes a real settings
+     difference with a cancelled estimator difference, and stratifying by TIR cannot separate those.
+
+880. **`sensor_sigp` DOES NOT ADOPT. The per-person noise offset is unobservable at the 13-14 day window
+   everything of mine scores at, and on the largest sensor group it makes the fit to the donors' `sigma_meas`
+   distribution WORSE.** 10 paired draws against nr5 (112 people, 14 d, `rc_own`, one pinned binary, job 817,
+   `runs/2026-12-23-additive-sigp`); arms labelled from their own `cohort.json`, knob confirmed arriving (20 of 20
+   people differ in `truth.bg`).
+
+   - **The statistic it was built to move did not move**: between-person SD of `sigma_meas` **0.4924 -> 0.4885
+     (0.992x)** over 10 draws. **And that is exactly what the arithmetic predicts.** A 14-day window spans only
+     ~1.37 sessions (G7, 10 d + grace), so the window mean of session sigmas has variance `S²/n_eff ≈ 0.71 S²` at
+     p = 0 against `0.10 S² + 0.90 S²/n_eff ≈ 0.74 S²` at p = 0.10 — a **predicted 1.018x on the SD**,
+     cohort-weighted. Unobservable against draw noise, and measured at 0.992x.
+   - **So at this window a per-session redraw and a held per-person offset are nearly the same thing**, which is
+     L 872's `bg_cv` conclusion arriving for `sigma_meas`: the donors' own 13-day blocks span ~1 session too, so
+     **the donors' 13-day `sigma_meas` spread is itself mostly session-level, and the family-only draw was never
+     the deficit the objective worry assumed.** You cannot both match eda's measured person-share (~0.15) and move
+     the statistic at this window; moving it would need p ≈ 0.4, which the field does not support.
+   - **Worse than neutral on the fit.** Dexcom G7 (n_sim 88, n_real 50), `sigma_meas` p10/p50/p90: donors
+     0.714 / 1.536 / 2.276 (10-90 width **1.562**), control 0.590 / 1.298 / 1.847 (width **1.257**), sigp
+     0.635 / 1.299 / 1.707 (width **1.072**). **KS p 0.0148 -> 0.0040.** The twins were already too NARROW, and the
+     change narrows them further. G6 improves (KS 0.050 -> 0.269) by moving the median, Libre 3 degrades on 3
+     simulated people against 87 real — read the composition, not the three KS values.
+   - **Why narrower rather than the predicted slightly wider: part of the control's between-person spread in a
+     WINDOWED noise estimate is within-window heterogeneity**, and holding a component constant reduces the
+     estimator's own dispersion. The pooled between-person SD (0.992x) mixes families and hid this; the
+     within-family 10-90 width (−15% on G7) is the honest measure. **Pooling across sensor families masked a
+     within-family change in the statistic whose whole design is per-family** (`score.py:152` groups INSTRUMENT
+     statistics by sensor — I knew that and still read the pooled SD first).
+   - **Not free on outcomes either**, all p < 0.001 over 10 paired draws: TIR **−0.157** [−0.200, −0.114],
+     t180 **+0.178**, t54 **−0.033**, t70 **−0.021**, TDD **−0.050**. Small against the between-draw sd of 2.19 TIR,
+     but systematic — because a held offset makes a person's noise persistent, which changes their dosing all 14
+     days even though the cohort's marginal `sigma` distribution is preserved.
+   - **The method failure that matters: my pre-flight check was correct and at the wrong level of aggregation.**
+     L 877 verified the mechanism on the SESSION draws, where it works exactly as designed (between-person SD
+     0.189 -> 0.282, block r 0.095-0.106, marginal preserved, KS p 0.42-0.76) — and **none of that bears on
+     whether the statistic the consumer reads moves, because the consumer reads a 13-14 day WINDOW MEAN of those
+     draws.** Rule 2, on an aggregation level rather than a file: I measured the thing I changed instead of the
+     thing that is scored. The arithmetic linking them is two lines and I could have written it before building.
+   - **Disposition**: `sensor_sigp` stays in the code, off by default, documented here as measured and declined —
+     it is the right model of the field (eda's r 0.10-0.21 flat to 80 days is real) and the wrong thing to spend
+     TIR on at this window. **`sigma_meas` spread can go back into the `sensor_eda.py` objective** (reversing
+     L 873) — not because the model gained the structure, but because at the objective's own window the structure
+     is indistinguishable from what the model already had, so the fit has nothing to manufacture. **The real
+     deficit is that the twins' `sigma_meas` is too NARROW within family** (1.257 against 1.562 on G7) — a
+     different question, and a per-person offset at the field's person-share is not its answer.

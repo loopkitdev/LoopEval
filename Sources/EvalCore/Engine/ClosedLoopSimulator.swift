@@ -555,6 +555,40 @@ extension EvaluationEngine {
             }
             return !(nearest?.dropped ?? false)
         }
+        // Fewer or smaller manual boluses (EvalConfig.manualBolusKeepFraction / manualBolusScale): which of the person's
+        // manual boluses the candidate drops or scales. A bolus is a meal bolus when it falls inside some logged meal's
+        // [first - before, last + after] window (the thinning window), a correction otherwise.
+        let mbKeep = candidateConfig.manualBolusKeepFraction, mbScale = candidateConfig.manualBolusScale
+        let mbClass = candidateConfig.manualBolusKeepClass, mbSeed = candidateConfig.manualBolusKeepSeed
+        let mbActive = mbKeep < 1 || mbScale != 1
+        var mbMealWindows: [(a: Date, b: Date)] = []
+        if mbActive && mbClass != "all" {
+            var extent: [String: (a: Date, b: Date)] = [:]
+            for c in data.carbs where c.quantity.doubleValue(for: .gram) > 0 {
+                let k = c.revisionKey ?? String(Int(c.startDate.timeIntervalSince1970))
+                let a = Swift.min(c.startDate, c.entryDate), b = Swift.max(c.startDate, c.entryDate)
+                extent[k] = extent[k].map { (Swift.min($0.a, a), Swift.max($0.b, b)) } ?? (a, b)
+            }
+            mbMealWindows = extent.values.map { (a: $0.a.addingTimeInterval(-thinBolusBefore), b: $0.b.addingTimeInterval(thinBolusAfter)) }
+        }
+        let mbWindows = mbMealWindows
+        func mbTargets(_ d: EvalInsulinDose) -> Bool {
+            guard mbActive else { return false }
+            if mbClass == "all" { return true }
+            let meal = mbWindows.contains { d.startDate >= $0.a && d.startDate <= $0.b }
+            return mbClass == "meal" ? meal : !meal
+        }
+        func mbKeeps(_ d: EvalInsulinDose) -> Bool {
+            guard mbKeep < 1, mbTargets(d) else { return true }
+            var h: UInt64 = 0xcbf29ce484222325   // FNV-1a 64, as thinning: deterministic across runs and hosts
+            for b in Array("\(Int(d.startDate.timeIntervalSince1970))|\(mbSeed)".utf8) { h ^= UInt64(b); h = h &* 0x100000001b3 }
+            return Double(h >> 11) / Double(UInt64(1) << 53) < mbKeep
+        }
+        func mbScaled(_ d: EvalInsulinDose) -> EvalInsulinDose {
+            guard mbScale != 1, mbTargets(d) else { return d }
+            return EvalInsulinDose(deliveryType: d.deliveryType, startDate: d.startDate, endDate: d.endDate,
+                                   volume: d.volume * mbScale, insulinType: d.insulinType, automatic: d.automatic)
+        }
         // REAL IOB at each manual bolus (excluding the bolus itself), for IOB-aware passthrough.
         var realManualBolusRealIOB: [Double] = []
         // Plant behavior (v2): the plant's person (CandidatePerson.swift).
@@ -697,7 +731,9 @@ extension EvaluationEngine {
                     dose.deliveryType != .basal && !dose.automatic
                     && dose.startDate >= cfActiveStart && dose.startDate < interval.end
                     && thinKeepsBolus(dose)
+                    && mbKeeps(dose)
                 }
+                .map { mbScaled($0) }
                 .sorted { $0.startDate < $1.startDate }
 
             // IOB-aware passthrough: precompute the REAL IOB the user faced at each manual bolus

@@ -212,3 +212,11 @@ same low-side guard.
 
 `swift build -c release` puts the binary at `.build/release/loop-eval`; smoke it with
 `simulate --help`. `swift test` needs the Swift `Testing` module; without it, use identity sims.
+
+**Run `git submodule update` after merging `main`.** A worktree that has not needs a newer
+`LoopAlgorithm` than it has checked out, and **the build fails naming symbols in whichever source
+file uses the new API** — `value of type 'X' has no member 'y'`, a dozen times, in one role's file.
+**It reads as that role's broken code and is not.** ` M LoopAlgorithm` in `git status` is the normal
+state for a role that never commits pointer changes, so the modified-submodule line is not the
+signal either; the signal is that the named symbols are new. Found 2026-12-23, after a build-less
+role hit it and passed it on rather than updating.

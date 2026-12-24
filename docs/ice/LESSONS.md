@@ -7917,6 +7917,9 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     as "less steeply approaching", which is the thing the name hid. Anything resting on night lows being
     *lower* at onset needs the level-based detector, not this one.
 
+345. **CORRECTED 2026-12-23 (see the end of this entry): the null behind every figure below pooled two
+    arms. The published numbers are the conservative end; split, the excess is larger.**
+
 345. **The clock survives conditioning on the fall rate -- 84% of it -- and a net-positive response
     requirement makes it LARGER, so the published -0.236 is the conservative end of the detector
     bracket.** Both checks were simulator's and review's rather than mine: once 344 showed the covariate
@@ -8046,3 +8049,462 @@ Method lessons from building the ICE generator. Each one cost time; the run dire
     same work is not his to spend attention on -- **check that the branches differ before asking**, the same
     test as registering a bar a measurement could fail. The bar stays at the field's 2.92 with the anchor
     reported beside it, which is how it was already written.
+
+347. **A dependency on a gate is not found by searching for the gate's file, and the project asked me about
+    the wrong file (2026-12-22).** The project role warned that `dist_views/ice/ice_raw.py` reads
+    `screen.csv`, that `screen.csv` may be wrong (eda's device screen returned nothing for 158 of 888 donors
+    who hold 30-44k readings each in local exports), and asked whether `ice_raw.py` is in my chain. Two
+    things, checked at `675192b6`:
+
+    **(a) It is not, and it does not read that file.** `ice_gen/extract.py:8` cites `ice_raw.py` in a
+    docstring as the convention it **re-implements**; there is no import and `grep -rn "screen\.csv"` over
+    `loopeval_analysis/` is empty. And `ice_raw.py` does not read `screen.csv` either -- it *writes*
+    `ice/raw_screen.csv` (line 259), a different file with a near-identical name in the same directory, and
+    takes its donor list from `style.datasets()`, which enumerates export roots on disk. **Two files whose
+    names differ by a prefix, one read and one written, is the shape that makes a dependency look present to
+    a grep and a real one look absent.**
+
+    **(b) The gate's reach is found by following the column, not the file.** `build.py:260` joins
+    `screen.csv` into **`cohort.csv`** (contributing `eligible`, `wear`, `loop_frac` and the engagement
+    cells), and `style.cohort()`'s **default** stratum `modelling` then filters on `eligible`
+    (`style.py:107-113`). So **every script calling bare `S.cohort()` carries a screen-gated donor list**,
+    including `ice/isf_estimate.py:23` -- which is how the gate reaches `ice/isf_estimate.csv`, which
+    `patient_sim/templates.py:8-9` reads for every template's `isf_true`/`basal_true` and which **LESSONS
+    325's titration-bias measurement was published off** the day before. A search for readers of `screen.csv`
+    finds none of that.
+
+    **The one-line check when told an input may be wrong: grep for the gate's *column*, then for the accessor
+    that applies it by default.** A default argument is where a gate becomes invisible -- `S.cohort()` with
+    no stratum reads as "the cohort" at every call site and means "the cohort that passed this screen". The
+    generator itself is clear either way: extraction, plant and rollouts read per-donor exports on disk.
+
+    **(c) Addendum, and it reaches milestone 2 (2026-12-23).** The project role traced their own reassurance
+    and it came out **inverted** from the split I proposed: broad-bed *membership* is clean
+    (`broad_bed/measures.csv` via `screen_local.py`, local exports and local gates), and the **weights** are
+    the exposed half -- `broad_weights.py:targets()` (line 56-58) reads `cohort.csv`, filters `eligible`, and
+    groups by `dosing|settings` to get the target shares, so the reference distribution the whole bed is
+    weighted to is computed on the screen-gated cohort. Verified here. Three things follow:
+
+    **The mechanism is one line.** `build.py:268`: `cohort["eligible"] = cohort["eligible"].fillna(False)`.
+    **A donor the screen never returned is recorded as having failed the gate** -- no NaN, no count, nothing
+    downstream that could tell an absent donor from a rejected one. That is the entire path from a query
+    fault to a gate decision, in the unsafe direction, and it is rule 10's shape: the dropped row biases the
+    answer rather than costing n.
+
+    **The instrument was already written.** `broad_weights.py:209-210` computes `dosing_cell_agreement` and
+    `settings_cell_agreement` on donors in both the bed and the cohort -- bed cells from locally measured
+    rates (lines 46-51), cohort cells cut from `screen.csv`'s columns (`build.py:267-272`). So that number
+    already reads whether the screen's per-donor *measurements* agree with local ones on the same people,
+    and separates "only membership is wrong" from "the target shares are wrong anyway". **Reading a number
+    the pipeline already writes beats commissioning the scan that would produce it.**
+
+    **And the failure mode that reaches milestone 2 is a vanishing stratum, not a shifted weight.**
+    `reweight()` (lines 97-98) maps cell shares with `.fillna(0)` and then **drops** every bed donor whose
+    cell has target 0, so a cell with no eligible cohort member leaves the bed entirely rather than being
+    down-weighted. Milestone 2 reports tier-3 **per engagement stratum** and the strata are these cells:
+    **a stratum empty because nobody is in it and a stratum empty because its cohort rows were `fillna`'d
+    read identically downstream.** A per-cell member count printed beside the target shares is the check,
+    independent of what caused the screen fault.
+
+348. **A per-worktree config file imported as instructions is a silent-staleness channel, and my copy was ten
+    weeks old (2026-12-23).** `CLAUDE.md` imports `PRIVATE.md` with `@PRIVATE.md`, so the file is loaded as
+    instructions with nothing in it to say which copy. Mine dated 2026-10-13; all four diverged worktrees are
+    now symlinks to `~/.loop-eval/PRIVATE.md`. **The one-line check, which reading the file cannot give you:**
+    `[ ~/dev/loopeval-ice/PRIVATE.md -ef ~/.loop-eval/PRIVATE.md ]`. The failure it catches is a file that
+    reads perfectly.
+
+    **What it cost here, checked rather than assumed.** The two donors whose RC verification my copy was
+    missing never entered any ICE work: `grep -rn "bddp" ice_gen/` returns nothing, and where the drivers
+    need an RC mode they read `rc_mode.csv` (`scripts/gen/gen.py:63`) and `config.csv`, not the config file.
+    **ns3 is the one that did read it** -- `ns3_run.py`'s docstring says "strategy and RC mode are given here
+    (ns3: autobolus, standard RC, PRIVATE.md)" -- and the value read was correct, identical in both copies.
+
+    **The real cost is a default that was never updated, and it is the environment-variable argument one
+    layer up.** ns3 moved to emulation class 2 on 2026-10-24; I learned it from another role on 2026-11-18
+    and built `NS3_CUR=1` (`ns3_run.py:18`) to strip the class-1 flags and add the deployed guard+runway and
+    slow RC. It was set on **one of seven arms**; the six fitting and candidate arms kept class-1.
+
+    **Corrected within the hour, and the error is the one this entry is about.** I first wrote that `ice_ns3n`
+    runs to 2026-11-17 so "about 24 of 169 days (14%)" sit after the flip. **That is the export's span, not
+    the window any arm scored.** `rollout.window` takes the last 28 days and `WIN=train` steps back another
+    28, so on `ice_ns3n` that is **train 2026-09-22 -> 2026-10-20** and **test 2026-10-20 -> 2026-11-17**.
+    The four fitting arms (`ns3b.sh` lines 23, 29, 32, 37) all pass `WIN=train` and are **entirely before the
+    flip -- clean, class-1 correct**; the one wrong arm is line 40 (`_g125`, no `WIN`, so test), whose scored
+    window is **24 of 28 days (86%) after the flip**, with its correct counterpart `_g125cur` run immediately
+    after on line 42. One arm almost wholly wrong, not six slightly wrong -- and the pair's existence is why
+    it is recoverable. **The exposure of a dated fault is the scored window, not the export span**: 169 days
+    were on disk and 28 were measured.
+
+    **A correctness switch behind an environment variable is a correctness switch every run has to
+    remember** -- simulator's argument for making `bodyTreatments` unconditional, which I had already adopted
+    for the low-kernel firing log and had not applied to this. The fix is to make the class flags follow the
+    window's dates rather than an env var, and to refuse rather than guess when a window straddles a known
+    configuration change, since no single class is right for the whole of it.
+
+    **And a script that cites the stale file does not announce itself either.** `ns3_run.py` names
+    `PRIVATE.md` as its source of truth in its own docstring, so a reader of the number has no way to tell
+    which copy produced it. Citing a per-worktree file by name is citing an unversioned input.
+
+349. **Moving the registered bisection to a second compute host changes what its target means, so the target is
+    re-measured on the host (registered 2026-12-23, before any arm runs).** LESSONS 285 fixed the design and
+    the target: arm C's excess lows are graded against **t<70 3.23**, the engine's replay of the same measured
+    ICE on the same 340 windows, chosen because it was a number already in hand. The simbox host has been
+    unreachable since 2026-12-21 (plain connection timeout, no Tailscale prompt), and gamepc is idle, carries
+    `ice_e32`, both `pssq9lki` checkpoints, `change_run.py` at the path 804 expects and all four inputs
+    `box_env.sh` names. So the arms can run there -- but **3.23 was produced by simbox's pinned engine
+    wrapper, and a number measured on one build does not grade arms measured on another.** gamepc's binary is
+    `~/bin/loop-eval-ice11d`, named for the same engine, which is a reason to check rather than a reason to
+    assume.
+
+    **Registered now, before the port:** the replay anchor is **re-run on gamepc as the first arm**, on the
+    same windows, and the control arm is graded against *that* number rather than against 3.23. One extra arm
+    buys the comparison outright and costs less than establishing build identity by inspection. If the two
+    anchors agree, that is also the build check, obtained from a number the design needs anyway. **Which side
+    of a comparison the host sits on is part of naming what each side counts** (AGENTS.md rule 1), and a host
+    change is exactly the substitution that leaves both numbers the right type and size.
+
+    **Precondition on the frozen tree, which is the gate and not a step.** The tree must carry the per-firing
+    `treat_log` (uncommitted in `plant_v3` since 2026-12-20), because without it "the generator put a low
+    here" and "the low kernel fired and did not prevent it" are the same row in the trace, and the bisection's
+    result cannot be read. But that change also **refactored the `calib_low_kernel_iob` band selection** onto
+    an explicit `lki_idx`, which is on the kernel-selection path -- so LESSONS 343's byte-identity check runs
+    **first**: a rollout from the tree with `treat_log` must reproduce the current trace byte for byte, with
+    only the new `.treatments.parquet` beside it. The log is written unconditionally by design; an output
+    added unconditionally is still an output, and the identity check is what makes that safe rather than the
+    intent behind it.
+
+350. **The treat_log passes LESSONS 349's byte-identity gate, and the control that made the result readable was
+    running the same tree twice (2026-12-23).** Two frozen trees on gamepc differing in exactly one file
+    (`diff -rq` confirms it), same env, same seed, same two windows, kernels **on** so the refactored
+    `calib_low_kernel_iob` band selection actually executes:
+
+    | output | a (main) vs b (treat_log) | a vs a, same code twice |
+    |---|---|---|
+    | the trace `.parquet` | **identical** | identical |
+    | `.actions.parquet` | **identical** | identical |
+    | `.doses.json` | **differs** | **differs** |
+
+    **The third row is the lesson.** One of three outputs differing reads as "the change altered dosing", and
+    that reading is wrong: the same tree run twice differs in the same file, and a content comparison shows
+    **0 of 3,621 dose rows differing** — identical `start`, `end`, `type`, `volume` throughout. It is
+    serialization non-determinism in that writer, not behavior. **An identity check that finds one output
+    differing has to establish whether that output is deterministic before attributing the difference**, and
+    the only thing that separates the two is re-running the unchanged side. Without it I had one differing
+    file, a plausible story for it, and no way to tell.
+
+    **And the check could have failed.** The treatment logs carry **68 and 51 firings** across the two windows
+    with `lki_idx` spanning **all four bands (0-3)**, so the refactored selection ran on every branch. My first
+    version of this script set the ablation switches to 0 — the control arm's own configuration — under which
+    the kernels never fire, `treat_log` stays empty and the refactored path is never reached: **a pass that
+    could not have been a failure**, caught before running because rule 3 asks for it by name. The
+    configuration that exercises the change is not the configuration the change was made for.
+
+    `plant_v3.py`'s per-firing log is therefore committed, unconditional as simulator argued, and the frozen
+    tree for the bisection is tree b. **Cost measured while there: 2 windows in 88 s at PAR 2, so 355 windows
+    at PAR 10 is about 13 minutes an arm** — the bisection that was waiting on simbox is a cheap run here, and
+    the whole five-arm ladder costs about an hour.
+
+351. **The null behind LESSONS 345's bracket pooled two arms, found while answering simulator's request for
+    the traces (2026-12-23). The finding survives and is larger; the published figure was the conservative
+    end.** `depth_null.py`'s example glob is `i*_adPy_0.parquet`, which **also matches
+    `i*_an_adPy_0.parquet`** -- a different arm of the same adaptive job. `null_abs.log` opens with "326
+    rollout traces" and I read it as 326 donors; it is **163 donors x 2 arms**, each donor twice under two
+    behavioral conditions, and the per-file lines in my own log name both. Same failure as job 801's 346
+    "finished" files in LESSONS 286: **a count that matches the number you expected, for a different reason,
+    is indistinguishable from the right answer.**
+
+    | null arm | night | day | night-day | excess (absolute bar) | excess (net integral > 0) |
+    |---|---|---|---|---|---|
+    | pooled -- **as published** | 0.838 | 0.907 | -0.069 | **-0.229** | **-0.326** |
+    | plain `adPy`, no entries -- **the appropriate floor** | 0.812 | 0.860 | -0.048 | **-0.250** | **-0.350** |
+    | `an_adPy`, with entries | 0.878 | 0.946 | -0.068 | **-0.230** | **-0.336** |
+
+    So the clock excess is **-0.250** against the floor that should carry it, not -0.229, and the direction is
+    the one that matters: **the defect did not manufacture the finding, it understated it.** The pooled row is
+    the weighted mean of the two, as it must be, which is also the check that the split reproduces the pool.
+
+    **And `an_` is announced -- the WITH-entries arm -- which is the opposite of what I told simulator.**
+    `arms.py:20` passes the prefix through to the frontier arm name, and `job.sh`'s "{no entries, entries}"
+    lists them in the arm list's order, so plain is the no-entry arm. Simulator settled it from the data by
+    counting `kind == "carb"` rows (0 against 15,332) rather than taking my reading. **A prefix is not a
+    definition; the arm's own output is.**
+
+    **My first attempt at this re-run was wrong in a way worth keeping.** I passed `--thr 70` and forgot
+    `ABSICE=75`, so it computed the typ+60 detector into files named `null_abs75_*`. The row **keys matched
+    the pooled file exactly** -- 0 keys only in one side, 0 only in the other, same 4,722 rows -- and only the
+    `defended_ice` column differed. What exposed it was the shares failing to reconcile: pooled 0.838 against
+    splits of 0.667 and 0.750, when a pooled mean must lie between its parts. **A split that reproduces the
+    whole's keys but not its weighted mean has changed the measurement, not the partition** -- and the file
+    name carried the bar I meant rather than the bar I set, which is why reading the name was no help.
+
+352. **A filter environment variable that nothing reads looks exactly like one that read and matched
+    everything; found while porting the 285 bisection to gamepc (2026-12-23).** Job 798 measured the replay
+    anchor with `env ONLY_PRE_BEFORE_REPLAY=1 ONLY_PRE_BEFORE_MODEL= ... change_run.py 355`. **Nothing in
+    `change_run.py` has ever read `ONLY_PRE_BEFORE_REPLAY`** -- `grep -c` returns 0 on both hosts' copies as of
+    this morning. Clearing `ONLY_PRE_BEFORE_MODEL` was real, so the invocation ran the **unfiltered** job list:
+    pre and post x before and after settings x generator seed 0 **and** replay, 1,420 runs into one directory
+    instead of 355.
+
+    That directory is the anchor's. `openbg_score.py` collects an arm's windows with
+    `glob(<dir>/<eid>_pre_before_*_[0-9].parquet)` and labels **every** match with the arm's name, and
+    `run()` writes `<eid>_<win>_<sett>_<mode>_<seed>.parquet` -- so `_pre_before_model_0.parquet` matches
+    the same glob as `_pre_before_replay_0.parquet`. If both were written, **the "replay anchor" row of
+    LESSONS 285 and 286 is a mean of the engine's replay and a generator arm**, pooled under the one label
+    that licenses reading every other arm in both jobs. Whether they were both written cannot be checked
+    today: 798's outputs and its `798_rep.log` are on simbox, stopped since 2026-12-21, and nothing from that
+    job was copied to the Mac.
+
+    **The one-line check is the line the script prints before it runs anything:** `<tag>: 355 edits, 355 runs`
+    with the filter, `355 edits, 1420 runs` without it. Today's anchor arm has the filter implemented, and the
+    two-edit smoke printed `2 edits, 2 runs` and wrote only `_pre_before_replay_0.parquet` -- the passing
+    values, against a failing value four times larger. **An unknown environment variable raises nothing**;
+    the name sitting in the command line is the whole of the evidence that a filter was applied, and it is
+    worth none. A name is not an interface, and the earlier lesson's form holds here too: a run count that
+    matches what you asked for, for a different reason, is indistinguishable from the right answer.
+
+    Found because the port needed the filter to exist. Also corrected while there: gamepc's `change_run.py`
+    was three lines behind the Mac's (no `BGFROM` hook, added for 798); both hosts are now the same file.
+
+    **Resolved the same morning, by measurement rather than by inspection: the published anchor was clean.**
+    The gamepc re-run, filter implemented and verified (355 of 355), scores **TIR 71.71 / t<70 3.23 / t<54
+    0.88 / mean 150.02** on 343 windows and 274 people -- the published row to the decimal in all four
+    columns. A generator arm pooled into those per-person means would have moved them by several points of
+    TIR and several of t<70, so 798's anchor directory effectively held replay rows only; the most likely
+    reason is that its unfiltered model runs failed for want of the three `PLANT_SIZE_PERSON` /
+    `PLANT_HOUR_PERSON` / `PLANT_SIZE_HOUR` files, which `arm()` supplies and the bare rep invocation did not
+    -- unconfirmable until simbox is back, and no longer load-bearing. **The defect was real in the
+    invocation and did not reach the number.** The same run is therefore also the build check LESSONS 349
+    asked for: this box's engine reproduces simbox's pinned engine on the measured ICE exactly, so the
+    control arm can be graded here, and against 3.23 after all.
+
+353. **The strategy gap eda found in the ISF yardstick is also in my TDD rule, and it comes from delivery,
+    not from either estimator's shape (2026-12-23).** eda (lesson 84, TIDEPOOL-377) measured yardstick /
+    scheduled ISF at 0.876 for automatic-bolus users against 1.198 for temp-basal users, a gap of 1.367x, and
+    warned that anything comparing strategy groups through the yardstick inherits it. The reflex answer --
+    `ice_gen/extract.py` takes ISF from `688 / TDD^0.74` and never touches `isf_yardstick.py`, so the gap
+    cannot reach ICE -- is **wrong**, and the same ratio computed for my own rule says so: 202 pilot donors,
+    scheduled ISF weighted by segment hours, median `isf_tdd / sched` **0.850 auto, 0.866 switch, 1.011
+    temp**, temp/auto **1.189**. A rule with no strategy input still lands 1.19x apart by strategy.
+
+    **Which side moves is the useful part, and it is not the one I expected.** Scheduled ISF is nearly
+    identical across the two groups -- median **46.39 auto against 45.15 temp, ratio 0.973** -- while **TDD is
+    not: 44.7 U/day auto against 34.8 U/day temp, 0.780**. Automatic-bolus users deliver about 28% more
+    insulin a day, so any yardstick anchored on delivery assigns them a stronger ISF and reads low against a
+    schedule that did not move. And it is not the exponent: regressing log ratio on log TDD gives a nearly
+    flat slope (**+0.043**) and leaves the strategy split intact, **1.204 after matching on TDD** -- so at
+    equal TDD, temp users' own settings are ~20% more aggressive than auto users'. That is a fact about the
+    people's settings, not about 688 / TDD^0.74.
+
+    **For ice, the exposure is real but bounded, and the direction matters.** ICE is *defined* at the
+    population rule, so a strategy-blind ISF is the intended scale and nothing in the generator, plant or
+    rollouts reads a strategy. What inherits the gap is any statement that sets ICE magnitudes from one
+    strategy group beside scheduled ISF, or beside the other group's: those two groups' insulin terms sit on
+    scales 1.19x apart relative to their own schedules. Within-person work -- the switch test, every
+    before/after edit -- is untouched, which is also eda's conclusion for their estimator.
+
+    **And it partly separates what eda said no change of inputs could separate.** Their yardstick and my rule
+    share a delivery anchor and nothing else: mine has no closed-loop slope term, theirs weights the person's
+    own slope at 0.90. Same denominator, so the two gaps divide: **1.367 / 1.20 = 1.14x** is the most their
+    slope term can be contributing, and ~1.20x is inherited from TDD by any delivery-anchored prior. The
+    check that would settle the rest is theirs to run: does the yardstick gap persist beyond 1.20x at matched
+    TDD, as mine does?
+
+354. **The conserved quantity is the rule constant, and it replicates across two disjoint cohorts to 2%
+    (2026-12-23).** eda re-derived LESSONS 353's check on their own pool and got the opposite decomposition:
+    in their 159 people TDD barely differs by strategy (42.5 bolus against 45.1 temp) and scheduled ISF does
+    (50 against 40), where in my 202 pilot donors TDD differs (44.7 against 34.8) and scheduled ISF is flat
+    (46.4 against 45.2) -- yet both give the same ~1.2x gap in estimate / scheduled ISF. **The alias spaces do
+    not intersect at all** (`cohort.csv` is d/p/bddp aliases, 178 people; the ICE pilot is i001-i207), and the
+    strategy labels are different objects -- theirs is two-valued from `cohort.csv`, mine is auto / temp /
+    switch from `pilot_strata.csv`, with a third of the pilot in a class theirs does not have. So no
+    cross-tabulation of labels was possible, and none was needed, because the invariant is visible in each
+    cohort on its own.
+
+    Write the person's own setting as `sched_ISF = K / TDD^0.74` and read off their K:
+
+    | | K temp | K auto/bolus | temp/auto |
+    |---|---|---|---|
+    | ICE pilot, median (this entry) | 680 | 809 | **0.841** |
+    | eda's cohort (lesson 49's fit, their amendment) | 1810 | 2112 | **0.857** |
+
+    The constants are anchored differently and are not comparable; **the ratio is, and it agrees to 2%.**
+    Temp-basal users' settings follow a rule constant about 15% smaller -- at equal TDD their scheduled ISF is
+    ~1.19x stronger -- and that single fact produces the same ratio gap in both cohorts no matter whether the
+    cohort's composition puts the difference on the delivery side or the settings side. **Which side moves is
+    cohort composition; K is what is conserved.** For my rule the consequence is exact: 688 is a pooled
+    constant, and the per-strategy constants sit ~1.19x apart around it.
+
+    **It also answers the piece eda could not explain, by pointing the other way.** Their yardstick's gap
+    grows across TDD terciles (1.21, 1.43, 1.71) while a TDD rule's shrinks (1.38, 1.18, 1.19 on their
+    cohort). Mine shrinks the same way on mine -- K ratio **0.702, 0.854, 0.908** from low to high TDD, the
+    ratio **1.424, 1.171, 1.102** -- so the settings gap is largest in the low-TDD third and nearly closed in
+    the high-TDD third, replicated across both pools. Dividing their two profiles, **the slope term's own
+    strategy bias runs 0.88, 1.21, 1.44 across TDD terciles**: it is not a constant 1.12x, it rises with TDD
+    while the thing it is supposed to be measuring falls. I am not offering a mechanism -- the obvious
+    errors-in-variables story predicts the wrong sign -- but it gives additive's twin test a sharp
+    prediction: if the slope fit's strategy bias is **flat in TDD** on twins with strategy forced both ways,
+    the growth is a population confound among high-TDD temp users and not the estimator.
+
+    Terciles are 45 people each with uneven strategy splits (16 auto against 29 temp in the low third), so no
+    single cell carries this; the monotone direction reproducing in two disjoint cohorts does.
+
+355. **The all-off control failed, and then turned out not to be all-off: the biggest term in the arm has no
+    ablation switch (2026-12-23).** Job 807 on gamepc, 340 windows common to both arms, 267 people,
+    person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor (this box) | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | **abAll, every registered term off** | **59.38** | **20.72** | **13.61** | **127.2** | 19.54 |
+    | (arm C, for reference, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+
+    Stripping the terms did not move t<70 from 12.52 toward 3.23; it took it to **20.72**, past arm C in the
+    wrong direction, with the mean **23 mg/dL below the anchor**. By the rule registered in LESSONS 285 that
+    ends the ladder: the gap is not in the added terms. But the direction and the mean together say the arm
+    was mis-built, so I read the code before reading anything into the number.
+
+    **`plant_v3.py` applies three model background calibrations on top of the substituted field background,
+    and the ablation list covers one of them.** In order, per step: `near_low_bgice` is added (line 717);
+    `bb_off` is computed; `bgice_draw` is recorded; **`PLANT_REAL_BG` overwrites `bgice` outright (line 726)**;
+    then `level_off` and `calib_level_band` are *subtracted* and, under `PLANT_BGBAND_AFTER=1`, `bb_off` is
+    added. From the checkpoint behind every one of these arms: `calib_level` is **empty**, so `level_off` is
+    inert; `calib_level_band` has 299 keys with median **[+5.44, +2.46, +0.10, -0.43]** mg/dL per hour by
+    6-hour clock band, subtracted every step; `calib_bg_band` is **[+5.15 below 60, +8.44 at 60-70, +2.70 at
+    70-80, +2.47 at 80-90, 0 above 90]**, added every step.
+
+    So in **every** `PLANT_REAL_BG` arm the field's measured background runs through a nightly **-5.44 mg/dL/h**
+    pull across the whole normal range plus a **+8.44** prop below 70 -- calibrations fitted to correct the
+    *model's* background, applied to a background that already is the person's own. Two consequences:
+
+    - **The control was not all-off.** `calib_level_band` is the largest single number in the arm and
+      `plant_v3` has **no switch for it**; `PLANT_BG_BAND_SCALE=0` removed the low-side prop and left the
+      nightly pull running, which is exactly a 23 mg/dL level collapse with the lows that follow it. No arm
+      in the registered ladder could have turned that term off.
+    - **The `abNear` rung was vacuous before it ran.** `near_low_bgice` is added two lines before the
+      substitution overwrites `bgice`, so it has no effect in any `PLANT_REAL_BG` arm; `PLANT_NEAR_LOW_SCALE=0`
+      there could not have changed a number. Same shape as this morning's ablation-switches-at-0 identity
+      check -- **a rung that cannot fail is not evidence, and it reads as a clean null.**
+
+    And it reaches further back than the bisection: **798's arm C was never "the field's own background"**, it
+    was the field's background plus the model's level calibration, which is also the obvious candidate for why
+    that arm sits 9 mg/dL below the field on the mean. LESSONS 285's "the excess lows are the plant's body and
+    its coupling to the controller" was read off that arm. The coupling half is where this lands.
+
+    **Registered now, before any of it runs.** (1) `PLANT_REAL_BG` substitutes the person's whole background,
+    so the three calibrations are bypassed in that arm **unconditionally, not behind a flag** -- a correctness
+    switch is a correctness switch every run has to remember (LESSONS 348). `PLANT_BG_FILE` arms keep the
+    current path: there the substituted series is the model's own draw, which under `BGBAND_AFTER=1` does not
+    include `bb_off`, so applying it after is what reproduces the run being replayed. (2) `calib_level_band`
+    gets `PLANT_LEVEL_BAND_SCALE`, default 1, so a control can be all-off. (3) Arm C is re-run corrected, and
+    the **bar is split before the numbers exist**: the mean must come up from 136.5 toward the field's 145.9 --
+    if it does not, the level diagnosis is wrong and I stop rather than tune -- and then, **if and only if the
+    mean comes right**, t<70 decides. t<70 staying above ~8 means the excess lows survive the correction and
+    285's reading stands on a sound arm; t<70 landing near the anchor means 285's reading was the harness.
+
+    **The gate on the fix, two legs, because the change has to do nothing in one configuration and something
+    in the other.** Tree b (the committed `treat_log` tree) against tree c (b + the bypass), one file apart,
+    same env, same seed, same two windows, kernels on:
+
+    | leg | configuration | trace parquet | required |
+    |---|---|---|---|
+    | 1 | `PLANT_REAL_BG` unset -- the whole model fleet | **identical** (and b against itself identical) | identical |
+    | 2 | `PLANT_REAL_BG=1` -- the substitution arm | **differs** | differs, or the fix is inert |
+
+    Leg 2's size and direction are the known answer: mean background ICE **+30.90 -> +39.17 mg/dL/h**, mean
+    glucose **103.7 -> 124.7**, t<70 **17.64% -> 8.05%** on those two windows. Two windows of one donor is not
+    a result -- it is the demonstration that the term was doing the damage claimed and that removing it moves
+    the level up, not down. Leg 1 is the one that licenses leaving the change unconditional: every arm that
+    does not substitute the field's background is byte-identical, so nothing in the fleet has to remember it.
+
+356. **The corrected arm C: the harness carried four fifths of the excess lows, and LESSONS 285's premise
+    does not survive in the form it was written (2026-12-23).** Job 808, frozen tree ice-349c, identical to
+    798's bgC in every other respect -- field background substituted, field meals and bolus requests replayed,
+    gain 1.0, the same 355 e edits, pre window, own settings, training 0. 340 windows common to all four arms,
+    267 people, person-weighted on the field's clean mask:
+
+    | arm | TIR | t<70 | t<54 | mean | t<70 post-bolus |
+    |---|---|---|---|---|---|
+    | field | 74.62 | 2.91 | 0.45 | 145.8 | 3.63 |
+    | replay anchor | 71.86 | 3.22 | 0.86 | 149.8 | 4.07 |
+    | arm C as published (798 bgC, gain 1.0) | 65.35 | 12.52 | 7.17 | 136.5 | |
+    | **arm C corrected (bgCfix)** | **69.95** | **5.13** | **2.64** | **148.5** | 7.15 |
+    | abAll, the invalid control | 59.38 | 20.72 | 13.61 | 127.2 | 19.54 |
+
+    **The registered bar, taken in its registered order.** The mean had to come up from 136.5 toward the
+    field's 145.8 before t<70 was allowed to decide: it came up to **148.5**, essentially the anchor's level,
+    so the level diagnosis holds and the second question is live. On t<70 the correction moves **12.52 ->
+    5.13**, which is **79.5% of the arm-C-to-anchor gap**, and TIR closes from 6.51 below the anchor to
+    **1.91**.
+
+    **The value fell in the gap I left in my own bar, and the bar does not get rewritten now.** I registered
+    "above ~8 means the excess lows survive on a sound arm; near the anchor means 285's reading was the
+    harness" and 5.13 is neither. What the numbers support, stated without picking a side: the harness defect
+    carried about four fifths of it, and a real residual of **1.91 points of t<70 (1.59x the anchor, 1.76x the
+    field)** remains on a corrected arm. So LESSONS 285's "the excess lows are the plant's body and its
+    coupling to the controller" was right to name the coupling and wrong in its weighting -- the sentence that
+    followed it, that arm C "carries the field's own background", was false, and the asymmetry argument built
+    on it ("a right high side with a doubled low side wants a term that bites only below a level") was reading
+    a term that bites only below a level, `calib_bg_band`'s +8.44 at 60-70, being applied where it did not
+    belong.
+
+    **What this arm does not separate.** The bypass removes the nightly `calib_level_band` pull *and* the
+    below-70 `calib_bg_band` prop together. The first makes lows, the second hides them, and they moved as a
+    pair, so this run cannot apportion the 7.4 points between them. That decomposition would cost an arm and
+    answers no question that changes what is built next, so it is not being run. t<54 is also still **3.1x the
+    anchor** (2.64 against 0.86) where t<70 is 1.59x, so the residual is concentrated in the deep end -- which
+    is the guard, reported beside, not ranked on.
+
+    **Registered next, before it runs, and it is not another ablation rung.** 285's cumulative ladder was
+    specified for terms that *add* ICE; on the corrected arm the remaining low-side candidates are the low
+    kernels, which *defend* lows, so stripping them makes the lows worse and the ladder's logic does not
+    transfer. The next question is where the residual 1.91 points sit, and the per-firing `treat_log`
+    committed this morning was built for exactly it: for each sub-70 episode in bgCfix, did the low kernel fire
+    and fail to prevent it, or never fire at all, and how does that split compare with the field's own sub-70
+    episodes on the same windows. **No new simulation** -- the logs are already written beside the 340
+    windows. The split it has to be able to return is both ways: a residual concentrated in never-fired
+    episodes points at detection (the bare 70-crossing with a 120-minute refractory, LESSONS 350), one
+    concentrated in fired-and-failed episodes points at the response size, and a split matching the field's
+    points at neither and sends this back to the body.
+
+357. **The residual is not more lows and not missed lows: it is the same lows, deeper (2026-12-23).** The
+    registered `treat_log` split of LESSONS 356, no new simulation, 347 windows, 273 people, 16,284 sub-70
+    episodes, field clean mask, episodes split by whether a low-kernel firing (arm) or a recorded carb entry
+    (field) falls in [start - 15 min, end]:
+
+    | | t<70 never fired | t<70 fired | episodes/person never / fired | median nadir never / fired |
+    |---|---|---|---|---|
+    | field | **2.48** | **0.52** | 24.96 / 4.20 | 62.0 / 60.0 |
+    | arm C corrected | **2.01** | **3.09** | 13.14 / 18.81 | 54.8 / 56.9 |
+
+    The parts sum to the whole: 2.48 + 0.52 = 3.00 against the scorer's field 2.91, and 2.01 + 3.09 = 5.10
+    against its 5.13, the residue being the slightly wider window set this script keeps (347 against 340). The
+    split therefore partitions the measurement rather than changing it (LESSONS 351).
+
+    **Three things follow, and the first two kill the obvious explanations.**
+    - **Not a detection failure.** Undefended sub-70 time is **2.01 against the field's 2.48** -- *less*. If the
+      bare 70-crossing trigger with its 120-minute refractory (LESSONS 350) were missing lows, this is the cell
+      it would show up in, and it is the one cell where the arm beats the field.
+    - **Not more lows.** Total sub-70 episodes per person are **31.95 against 29.16**, within 10%. The
+      generator is not putting lows where the field has none.
+    - **The whole residual sits in episodes the kernel fired into: 3.09 against 0.52**, and those episodes run
+      **deeper: median nadir 54.8 / 56.9 against 62.0 / 60.0**, 5-7 mg/dL lower in both classes. Same count of
+      lows, same or better coverage, deeper floor -- which is the response, as the registered reading said that
+      cell would mean. It is also why t<54 is 3.1x the anchor where t<70 is 1.59x (LESSONS 356): a uniform 5-7
+      mg/dL of extra depth moves the 54 line far more than the 70 line.
+
+    **What is not like-for-like here, said before anyone reads the counts as a treatment rate.** The two
+    "fired" classes come from different instruments -- the arm's is its kernel firing, the field's is a
+    recorded carb entry -- so 18.81 against 4.20 episodes is not a comparison of how often each treats. What is
+    comparable is the sub-70 *time* in each class and the *nadir*, and those are the two numbers this entry
+    rests on. The arm also replays the field's own carbs at their real times (`PLANT_REAL_MEALS`), which fall at
+    the field's low times and not at the arm's, so the arm's own lows are defended by the kernel alone.
+
+    **Registered next, again from logs already written.** Two candidates remain for a deeper floor at equal
+    count: the response is too small, or the fall into the low is too fast for a response of that size to
+    catch. They are separable without a new run -- the descent rate over the 30 minutes before each sub-70
+    crossing, arm against field, on the same windows. If the arm's approach speed matches the field's, the
+    depth is the response's size and the low kernel's magnitude is the thing to calibrate; if the arm falls
+    faster, no response size fixes it and the cause is upstream in the body. **Fixed before the number
+    exists:** the response reading needs the arm's median approach speed within 10% of the field's; faster
+    than that and the depth is not the kernel's to answer for.

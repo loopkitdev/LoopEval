@@ -195,6 +195,8 @@ hash have no surviving traces.
 | [C78](#c78--evening-pull-back-less-insulin-in-the-hours-whose-insulin-lands-during-sleep) | Evening pull-back on gr2 + slow RC B: per-local-hour insulin needs 0.90 / 0.85 in local hours 18–23, 1.00 elsewhere, with a same-size daytime window (09–14) as the control | pull-back, time-gated | **rejected** | From E90: the no-entry severe low is an overcorrected descent whose insulin is committed in the evening, and C65 shows the descent itself is too late to act on. **A dial.** eV90 − eN90 on whole-window t<70 is −0.0130 [−0.0356, +0.0092] (spans zero) and on TIR −0.1322 [−0.2341, −0.0223] — the evening window is *worse*; the hours are not the mechanism. eV85 is ≈1.5× eV90 on every axis, one line with three points on it. The evening window only RELOCATES the low reduction into the night (night t<70 −0.0726 [−0.1106, −0.0352]) while whole-window t<70 does not move — conjunct 3 alone would have called it a win. HBGI +0.318 for LBGI −0.018. The 9,300-replay dial run was never spent, because the deciding control is cheaper than what it decides. Joins C12 and C53 |
 | [C79](#c79--score-low-side-candidates-on-headroom-efficiency-not-on-t70--registered-before-results) | *Scoring change*: judge low-side candidates on TIR per unit of t<70 freed, on the candidate's own dial, central and no-entry reported separately | scoring | **registered, nothing run** | From E95/E96/E98/E99: every arm is pinned at a bar none of them moves, and the bar is the whole central gap. Registers the score, the mechanism-off control, the guard columns, and the prediction that the first low-side mechanism will show WORSE raw TIR and better efficiency — better raw TIR too would signal a dial |
 | [C80](#c80--shape-of-day-target-aim-lower-in-the-hours-that-fall-least-higher-in-the-hours-that-fall-undefended) | Shape-of-day target on gr2 + slow RC B: per-local-hour correction-range offsets by decision hour (new `--candidate-target-hourly`), −5 / −10 at 02–06 for the calm window, against the same offset at 21–01 and 11–15, and +10 / −10 by shape against its mirror | goal / clock | **rejected (pilot, job 868)** | Premise measured on the field (1,030 weighted donors): night's calm is on the rising side (falling 5th percentile −32 against −37, worth ~5 mg/dL of target), the calm hours are 03–08 and 00–02 are the day's worst for t<54, and descents through 90 are defended 41 % at night against 78 % by day. The replay body's low response has no clock and is too shallow in both blocks, so absolute t<70 is not the field's in either. **Result: the calm window is the worst place to lower the target — same lows and mean glucose as the daytime window for −0.166 TIR [−0.215, −0.123], 4.5 TIR per point of t<70 against the dial's 10.5 — because the night is already in range (night TIR 79.6 %). The shape (+10 early night, −10 pre-dawn) cuts early-night t<70 8–9 % and t<54 7–10 % at the dial's price, not better. Depth-and-hour premise holds in 36 of 36 cells** |
+| [C81](#c81--fewer-or-smaller-manual-boluses-what-a-change-in-the-persons-bolusing-buys-on-the-low-side) | A measured behavior change, not an algorithm candidate (Pete, 2026-12-23): on gr2 + slow RC B, drop or shrink a share of the person's manual boluses (all, meal-time, corrections), or replace them with a share of the calculator's suggestion; rep_v33 first | scored on rep_v33 (job 870): every arm lowers t<70 and TIR at the needs dial's own price; none separable from the dial at equal t<70; dropping all boluses is 1.4 points below it; corrections carry about 1.5× the t<70 and 2× the t<54 of meal-time boluses per unit |
+| [C82](#c82--dosing-sooner-after-an-outage-an-upper-bound-screen) | Recovery after outages of 30 min or more (TIDEPOOL-382): the replay's excess out-of-range time after them is 0.2 points; upper-bound arm = `B` with full automatic-bolus application everywhere | registered, queued |
 
 ---
 
@@ -3868,7 +3870,79 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
     17–18 g. On field CGM (bolused) the correlation is 0.06–0.08.
 
   Neither clock time nor the early rise carries the size, so an automatic size is not a candidate. The own-grams gain needs
-  the person's input: an S/M/L choice (C54c) is the next arm, and it waits on Pete.
+  the person's input.
+  - **three buttons from the person's own meals** (`diag/size_by_sml.py`, 2026-12-23; 977 donors, 88,483 logged meals):
+    S / M / L = the medians of the lower, middle and upper third of the 28 days before the start (19.8 / 35.4 / 54.6 g on
+    average). Nearest button pressed: **5.8 g**, meals oversized by more than half 3 % against 22 %; a neighboring button
+    pressed a quarter of the time: 8.1 g; half the time: 10.4 g. Control: three identical buttons at the median give
+    14.5 g, the one-typical-size row above.
+
+- **C54c · three-button meal size — REGISTERED 2026-12-23 before any replay (Pete: run it).** `runs/2026-12-23-c54c/`
+  (`taps.py`, `mk.py`).
+  - **Base, changed from C54b:** gr2 + slow RC B with the exact slow RC (`--candidate-slow-rc-recompute-min 5`), no needs
+    rule, needs ×1.00, trigger body, v37 mask, engine `17578c6a`. C54b's numbers are on the older M2 stack and are not
+    compared across; the own-grams and typical-size arms are repeated here for that reason.
+  - **Arms, all on logged meals, dated to the meal start, visible at +15 min, no bolus:** `B` no taps; `Lx` the entry's
+    own grams; `L` one typical size; `S` three buttons (medians of the lower, middle and upper third of the person's
+    logged meals in the 28 days before the start; 63 of 1,066 donors with fewer than 5 prior meals use the typical size
+    × 0.55 / 1 / 1.55), nearest pressed; `Sq` the same with a quarter of presses drawn one button off — 16.7 % actually
+    land off, because a press off the end of the row stays put. Size error 0 / 14.0 / 5.8 / 8.0 g.
+    No entries and half entries for the tap arms; own entries runs `B` only (every logged meal is already entered).
+    1,066 donors, 11,726 replays, this Mac.
+  - **Test, each line able to fail.** Arm minus `B`, weighted, no entries and the stress mix, 95 % donor bootstrap:
+    1. *Repeat.* `Lx` raises TIR with t<70 not above `B`'s (C54b: +6.2 as run, t<70 2.40 against 2.92).
+    2. *Control.* `L` raises t<70 above `B`'s (C54b: 3.16 against 2.92). If `L` reads as a clean gain here the body or
+       the base changed what a mis-sized entry costs, and `S` is not interpretable.
+    3. *The question.* `S` keeps at least two thirds of `Lx`'s TIR gain with t<70 not above `B`'s; `Sq` at least half.
+  - **Predictions:** 1 and 2 hold; `S` keeps 70–85 % of the gain, t<70 between `Lx`'s and `B`'s; `Sq` 55–70 %.
+  - **Not in this run:** a needs dial. An arm whose t<70 is above `B`'s is reported as not a gain as run, with no
+    extrapolated equal-lows number. t<54, LBGI / HBGI, mean glucose, the 00:00–08:00 block and wake-up-in-range are
+    reported beside every arm, and the depth-band and hour premise verdict for `S` and `Lx` against `B`.
+  - **Limits known in advance:** the person still taps every meal; the meals are those announcers logged; time below 54
+    is understated on this body (it never leaves a low unanswered).
+- **C54c result as run (simbox job 869, 2026-12-23; 1,028 donors with every arm and a weight, weight_cal).**
+  `runs/2026-12-23-c54c/score.py`, `score.out`. Arm minus `B`, weighted mean, 95 % donor bootstrap. 11 donors fail in
+  every arm (no dosing decisions in the window) and are in no row.
+
+  | Arm | No entries: TIR | t<70 | t<54 | Stress mix: TIR | t<70 | t<54 |
+  |---|---|---|---|---|---|---|
+  | `B` level | 60.74 | 1.50 | 0.291 | 66.69 | 2.28 | 0.471 |
+  | `Lx` own grams | +3.08 [+2.82, +3.36] | +0.25 [+0.22, +0.29] | +0.043 | +0.46 [+0.36, +0.57] | +0.033 [+0.024, +0.043] | +0.006 |
+  | `L` one typical size | +2.43 [+2.21, +2.66] | +0.27 [+0.24, +0.31] | +0.056 | +0.39 [+0.31, +0.49] | +0.039 [+0.029, +0.052] | +0.010 |
+  | `S` three buttons | +2.67 [+2.43, +2.92] | +0.21 [+0.18, +0.24] | +0.033 | +0.40 [+0.32, +0.49] | +0.029 [+0.020, +0.038] | +0.006 |
+  | `Sq` three buttons, 1 in 4 off | +2.67 [+2.43, +2.92] | +0.24 [+0.21, +0.27] | +0.043 | +0.41 [+0.32, +0.50] | +0.030 [+0.022, +0.040] | +0.006 |
+
+  - **Test.** 1 *fails*: `Lx` raises TIR but its t<70 is above `B`'s in both cases (C54b's lower t<70 with own grams
+    does not repeat on this base). 2 *holds*: `L` raises t<70. 3 *fails on the low side*: `S` keeps 87 % [86, 88] of
+    `Lx`'s TIR gain with no entries and 87 % [84, 90] in the stress mix, `Sq` 87 % and 88 %, above the two thirds and
+    the half asked, but each with t<70 above `B`'s. **No tap arm is a gain as run.**
+  - **Beside it, no entries:** mean glucose −5.8 (`Lx`), −5.0 (`S`); LBGI +0.064 / +0.055, HBGI −0.96 / −0.82;
+    00:00–08:00 TIR +0.41 / +0.29 with t<70 +0.08 / +0.07; waking in range +0.05 / +0.03 (neither separable from 0);
+    the added lows are daytime (08:00–24:00 t<70 +0.34 / +0.29). Newly over 4 % t<70: 2.6 % / 2.0 % of weight.
+  - **Three buttons are not worse than own grams per low:** `S` − `Lx` is −0.41 TIR [−0.46, −0.36] with t<70 0.04 lower.
+  - **Premise check** (`low_placement.premise_check` against `B`, 300 permutations, `premise.py`, `premise.out`):
+    depth band *holds* for every tap arm in both regimes (largest shift 0.006 of approaches, p ≥ 0.30); hour block
+    *fails* for every tap arm: their approaches sit more in 08:00–21:00 than `B`'s (+3.4 to +3.8 points of share with
+    no entries, +1.0 to +1.2 with half entries, p ≤ 0.007). The added lows are daytime lows, which the mean-response
+    body answers no sooner than night ones, so their t<70 cost is, if anything, overstated here.
+  - **Why it is not yet an answer.** Each arm buys about 12 TIR points per point of t<70 (`L` 9). `B`'s own needs dial
+    on rep_v33 (C56x, no entries) buys about 10. An unbolused entry may be little more than a dial move on this base;
+    the run has no dial to say.
+- **C54c placement run — REGISTERED 2026-12-23 before any replay (simbox job 871).** `B`, `Lx` and `S` at needs ×0.90
+  and ×0.95, no entries and half entries, plus `B` own entries at both; same engine, bed and taps as job 869, whose
+  ×1.00 arms these extend. 14,770 replays (the 11 failing donors left out).
+  - **Read-out:** every person's needs moved by the same factor; each arm's weighted mean t<70 and TIR read along its
+    three dial points at `B` ×1.00's t<70 (interpolated inside the run range only; an arm still above `B`'s t<70 at
+    ×0.90 is reported as not reached). `Lx` − `B` and `S` − `B` TIR at equal t<70, no entries and the stress mix, 95 %
+    donor bootstrap with the read-out redone on every resample; t<54, LBGI / HBGI, mean, night block and wake-up at
+    the placed point.
+  - **Test, each able to fail:** (1) `Lx` at equal t<70 is above `B` (lower CI bound > 0) with no entries;
+    (2) `S` keeps at least two thirds of that.
+  - **Predictions:** `Lx` +0.3 to +1.0 with no entries, far under C54b's +5.6; `S` within 0.3 of `Lx`; stress mix not
+    separable from 0.
+  - **Limits:** a uniform dial, not `one_setting`'s per-group placement; the person still taps every meal; t<54
+    understated on this body.
+- **Status: C54c scored as run; placement run registered, queued.**
 
 ## C48 · Announced meal entered high
 From eda's context breakdown (`docs/handoffs/2026-12-05-frontier-where-tir-is-lost.md`, 1,057 donors, weighted): announced
@@ -8251,6 +8325,132 @@ one untried branch — the clock changing what the controller **aims for** rathe
     the replay agrees in kind — but the measurement asked how *safely* glucose could be lowered by hour and
     never asked how much *range* there was to gain by hour. LESSONS 31.
 - **Status: rejected (pilot; no dial run).** Not run: a per-person form, and any arm under a clocked body.
+
+## C81 · Fewer or smaller manual boluses: what a change in the person's bolusing buys on the low side
+
+Pete, 2026-12-23 (TIDEPOOL-384): aim measurements at a behavior change where people bolus manually less often, or
+bolus suggestions are reduced below 100 % of need. This is a **measurement of a behavior change, not an algorithm
+candidate**; behavior levers were parked on 2026-12-14 and this entry is the exception he named. Why now: no arm on
+the ledger improves the low side (E98), every arm trades 8–11 TIR points per point of time below 70 (E99), and the two
+largest catalogued low setups (`docs/situations.md` S3, S4) follow the person's own boluses.
+- **Registered before any result.** New engine flags, all acting only on the candidate's copy of the person's
+  post-burn-in manual boluses; carb entries stay: `--candidate-manual-bolus-keep-fraction` (keep each with this
+  probability, deterministic per bolus), `--candidate-manual-bolus-scale` (deliver at this multiple),
+  `--candidate-manual-bolus-class all|meal|correction` (meal = inside the thinning window of a logged meal, 30 min
+  before to 60 min after). Checks on two donors before registration: flags off is bit-identical to engine `17578c6a`
+  (max glucose difference 0.0); keep 0 is bit-identical to `--no-user-boluses`; the meal and correction classes
+  partition the units exactly (469.4 = 414.95 + 54.45 U); scale 0.8 delivers 0.800 of the units; keep 0.5 keeps 184
+  of 359 boluses.
+- **Base:** gr2 + slow RC B with exact slow RC (`--candidate-slow-rc-recompute-min 5`), trigger body, needs ×1.00,
+  the person's boluses passed through as delivered (the own-entries convention of every bed since M1).
+- **Bed:** rep_v33 first (155 donors, C80's windows and commands), own and half entries. With no entries there are no
+  manual boluses, so every arm is `B` there and only `B` is run. The broad bed follows for the arms that matter.
+- **Arms.**
+  - *Fewer:* `k50` keeps half of all manual boluses; `k0` none (automatic dosing covers announced meals and highs);
+    `k0c` drops corrections only; `k0m` drops meal boluses only.
+  - *Smaller:* `s90`, `s80`, `s70`, `s60` deliver every manual bolus at that share; `s70c` corrections only.
+  - *Suggestion mode:* `R100` replaces each bolus with the bolus calculator's recommendation at that moment, `R80` and
+    `R60` with that share of it (`--candidate-manual-bolus-rec-scale`). `R100` against `B` says how far the person's
+    own boluses are from the suggestion; `R80` and `R60` against `R100` are "suggestions below 100 % of need".
+  - *Reference:* `B` over the needs dial ×0.90–1.10 in all three regimes, same job and engine, for the dial's line.
+- **Read-out, each line able to fail.** Arm minus its control (`B`, or `R100` for `R80` / `R60`), `weight_cal_dev`,
+  own entries and the stress mix, 95 % donor bootstrap, unplaced first since the low side is the point:
+  1. *Does it act.* Manual units fall by the designed share, and the share of the removed insulin that automatic
+     dosing gives back is reported.
+  2. *Low side.* Time below 70 falls against the control.
+  3. *Price.* TIR lost per point of time below 70 removed, against `B`'s own dial line on the same donors. An arm is
+     a better way to buy lows than the dial only if its TIR sits above that line with the interval excluding 0. This
+     is a projection along the dial, not a placement; an arm that passes gets its own dial before any claim.
+  4. *Which boluses.* `k0c` against `k0m`, and `s70c` against `s70`, say whether corrections or meal boluses carry it.
+- **Predictions:** 1 holds, automatic dosing gives back 40–70 %. 2 holds for every arm, largest for `k0`. 3 fails for
+  meal boluses (a bolus at the meal is worth more TIR than the lows it causes) and holds, if anywhere, for corrections
+  (`k0c`, `s70c`). `R100` is close to `B`.
+- **Limits stated up front.**
+  - Replay predicts a change in TIR and not in time below 70 (M11), and this entry's payoff is on the low side. A
+    replay result here is a reason to run the generator or the additive body, not a finding by itself.
+  - The body answers every approach to a low with the mean response (C80's caveat), so time below 54 is understated
+    and an arm that prevents lows is not credited for the rescues it would have saved.
+  - The boluses that remain are replayed as delivered. A person running higher after skipping a bolus would correct
+    again; that response is absent, which flatters the low side and understates the range lost. The suggestion-mode
+    arms do respond to the replayed state and are the cleaner reading of a reduced suggestion.
+  - TIDEPOOL-320 found manual-bolus share a trait across people, not a lever. This is the within-person intervention
+    AGENTS rule 11 asks for; expect a smaller effect than the between-person tables suggest.
+  - t<54, LBGI / HBGI, mean glucose, the 00:00–08:00 block and wake-up-in-range beside every arm; the depth-band and
+    hour premise verdict for the arms the conclusion rests on.
+- **Result on rep_v33 (simbox job 870, 2026-12-24; 6,045 replays, none failed; 145 weighted donors, weight_cal_dev).**
+  `runs/2026-12-23-bolusless/score.py`, `score.out`. Own entries; arm minus `B` ×1.00, weighted mean, 95 % donor
+  bootstrap. `B`: TIR 70.29, t<70 2.16, t<54 0.41; 15.3 U/d manual in 5.7 boluses, 33.0 U/d automatic. `B`'s needs
+  dial: ×0.90 67.66 / 1.75, ×0.95 69.02 / 1.95, ×1.05 71.42 / 2.39 (about 6 TIR points per point of t<70).
+
+  | Arm | manual U/d | given back by automatic dosing | TIR | t<70 | t<54 | TIR against `B`'s dial at the arm's t<70 |
+  |---|---|---|---|---|---|---|
+  | keep half of all | −7.7 | 84 % | −2.05 [−2.48, −1.65] | −0.27 [−0.34, −0.20] | −0.061 | −0.44 [−0.93, +0.09] |
+  | keep none | −15.3 | 85 % | −4.02 [−4.84, −3.30] | −0.55 [−0.69, −0.42] | −0.135 | below the dial's range (−1.4 at its end) |
+  | drop corrections | −2.6 | 84 % | −0.91 [−1.32, −0.54] | −0.13 [−0.18, −0.08] | −0.039 | −0.17 [−0.52, +0.15] |
+  | drop meal-time | −12.7 | 85 % | −3.13 [−3.89, −2.50] | −0.42 [−0.53, −0.32] | −0.095 | below the dial's range (−0.5 at its end) |
+  | all ×0.9 | −1.5 | 77 % | −0.46 [−0.55, −0.36] | −0.10 [−0.13, −0.07] | −0.031 | +0.11 [−0.01, +0.25] |
+  | all ×0.8 | −3.1 | 80 % | −0.89 [−1.08, −0.71] | −0.17 [−0.23, −0.13] | −0.060 | +0.12 [−0.11, +0.36] |
+  | all ×0.7 | −4.6 | 81 % | −1.29 [−1.58, −1.02] | −0.25 [−0.32, −0.18] | −0.077 | +0.18 [−0.15, +0.51] |
+  | all ×0.6 | −6.1 | 82 % | −1.68 [−2.07, −1.33] | −0.31 [−0.39, −0.23] | −0.096 | +0.21 [−0.22, +0.64] |
+  | corrections ×0.7 | −0.8 | 74 % | −0.33 [−0.51, −0.18] | −0.06 [−0.09, −0.03] | −0.025 | +0.00 [−0.20, +0.18] |
+  | suggestion ×1.0 | −2.2 | 68 % | −0.92 [−1.39, −0.47] | −0.14 [−0.21, −0.07] | −0.033 | −0.13 [−0.58, +0.31] |
+  | suggestion ×0.8 | −4.4 | 76 % | −1.43 [−1.91, −0.98] | −0.25 [−0.33, −0.17] | −0.065 | +0.03 [−0.44, +0.51] |
+  | suggestion ×0.6 | −6.9 | 79 % | −1.95 [−2.48, −1.45] | −0.33 [−0.43, −0.24] | −0.087 | +0.07 [−0.43, +0.61] |
+
+  - **1, it acts.** Manual units fall by the designed share in every arm; automatic dosing gives back 74–85 % of what is
+    removed (68 % when the suggestion replaces the bolus), so total insulin falls by only 0.2–2.4 U/d.
+  - **2, t<70 falls in every arm**, and t<54 with it; nobody is newly over 4 % except 0.7 % of weight in three arms.
+  - **3, the price is the needs dial's.** No arm is separable from `B`'s own dial read at the same t<70. Shrinking every
+    bolus sits +0.1 to +0.2 above the dial (not separable); dropping boluses outright sits below it, by 1.4 points for
+    dropping them all. **Bolusing less buys nothing a 5 % lower needs setting does not.** The last column is a
+    projection along the dial's line, not a placement.
+  - **4, which boluses.** Per unit removed, corrections carry more than meal-time boluses: 0.049 against 0.033 points
+    of t<70 and 0.35 against 0.25 points of TIR (drop corrections / drop meal-time); for t<54, 0.032 against 0.017 per
+    unit (corrections ×0.7 / all ×0.7). Delivered boluses exceed the calculator's suggestion by 14 % of units; replacing
+    them with the suggestion costs 0.92 TIR and removes 0.14 of t<70, again at the dial's price.
+  - **Half entries and the stress mix read the same:** no arm separable from the dial (all-×0.9 in the stress mix is
+    +0.13 [+0.01, +0.25], the only interval above zero in the three cases).
+  - **Beside it (all ×0.8 / drop corrections):** mean glucose +1.9 / +2.0 mg/dL; LBGI −0.044 / −0.030, HBGI +0.29 /
+    +0.33; 00:00–08:00 TIR −0.35 / −0.69, t<70 −0.10 / −0.13; waking in range −0.03 / −0.27.
+  - **Premise check** (`premise.py`, `premise.out`; seven arms against `B`, own and half entries, 300 permutations):
+    depth band and hour block *hold* for every arm (smallest p 0.10): the lows removed are placed like `B`'s.
+  - **Controls:** the per-step columns reproduce the box's stats exactly (6,045 pairs, largest difference 0.000000);
+    `B` ×1.00 reproduces C56x's `B` to 0.01 TIR and 0.003 t<70 on a later engine.
+  - **Limits as registered:** the body answers every low with the mean response; remaining boluses are replayed as
+    delivered, with no person reacting to the smaller dose (a second correction, more carbs); replay overstates changes
+    in t<70 (M11). The field analogue (delivered against suggested, within person) is asked of eda.
+- **Status: scored on rep_v33. Not run on the broad bed:** no arm separates from the dial, so the broad bed would
+  size the same null more tightly.
+
+## C82 · Dosing sooner after an outage: an upper-bound screen
+
+**Registered 2026-12-24 before any replay** (TIDEPOOL-382, placed by project as a small candidate).
+`runs/2026-12-23-shortmask/` (`short.py`, `recov.py`, `resume.py`).
+
+- **What was measured first, from existing traces (rep_v33, gr2 + slow RC `B`, needs ×1.00):**
+  - Leaving outages under 30 minutes in the score (1.83 % of all steps, 59 % of masked time) lowers every arm's TIR
+    by 0.12–0.13 and changes no arm difference (largest change +0.004).
+  - Excess out-of-range time in the 6 h after outages of 30 minutes or more, against the same person's same-hour rate
+    far from any outage: **0.18 (own entries) to 0.22 (no entries) points of scored time**, nearly all above 180, gone
+    by 4 h. eda's field figure is 0.64 after and 0.22 before (handoff `2026-12-23-project-disruption-split.md`). The
+    replay mask has no padding after an outage, so this window is inside every score.
+  - After such an outage (509 with a clean 6 h after, 87 donors, own entries) glucose is at the person's usual level
+    before it, +15 mg/dL at resume, +27 at 30 minutes, +18 at 1 h, back to usual by 1.5–2 h; automatic insulin is
+    +0.9 U above usual in the first hour.
+- **Question.** Loop already doses the excursion; what is left is delivering that correction sooner. Is there anything
+  to gain from that?
+- **Arm (an upper bound, not the candidate):** `B` with the automatic-bolus application factor at 1.0 for the whole
+  window (`--candidate-application-factor 1.0`), own entries and no entries, 310 replays, engine `b27935c9`. A rule
+  that doses fully only in the first hour after a resume cannot recover more of the after-outage excess than dosing
+  fully everywhere.
+- **Read-out:** the after-outage excess (`recov.py`'s measure) for the arm minus `B`, paired, weighted, 95 % donor
+  bootstrap; whole-window TIR, t<70, t<54 beside it.
+- **Test:** the arm removes at least 0.10 points of the excess (half of the replay's own 0.2) in either case. If not,
+  no resume rule is built and the card closes.
+- **Prediction:** it removes less than 0.05; whole-window t<70 rises.
+- **Limits:** the replay shows a third of the field's excess and none of the rise before an outage, so this bounds
+  what a replay can score, not what happens in the field; temp-basal-only donors are untouched by the factor.
+- **Status: registered, queued (simbox job 872).**
 
 ## E100 · At equal lows the four arms are not one mechanism: Loop Adaptive leads, and with no entries the reading is clean
 frontier (2026-12-19). E98 reported each arm's gain over current Loop at its own placement and E99 priced each

@@ -38,7 +38,10 @@ MAPS = ("alias_map.json", "handsoff_alias_map.json", "grid_alias_map.json",
         "grid2_alias_map.json", "device_alias_map.json", "bddp_alias_map.json",
         "tir_alias_map.json")
 TBL = os.environ.get("TIDEPOOL_TABLE") or "prod.default.device_data"
-T = "CAST(get_json_object(time,'$.$date.$numberLong') AS BIGINT)"
+# Tidepool stores `time` two ways and reading only the $numberLong form gives the
+# other a NULL time, which then fails every window filter silently. Use the ETL's
+# one definition rather than a local copy (eda lesson 78).
+from loopeval_analysis.tidepool.etl import T_MS as T  # noqa: E402
 V = ("COALESCE(CAST(get_json_object(value,'$.$numberDouble') AS DOUBLE),"
      "CAST(get_json_object(value,'$.$numberInt') AS DOUBLE)) * 18.0182")
 NORM = ("COALESCE(CAST(get_json_object(normal,'$.$numberDouble') AS DOUBLE),"
@@ -94,14 +97,26 @@ def main() -> int:
         return d
 
     parts = [
+        # Grouped by day first so the same single scan yields `cgm_days` (calendar
+        # days, UTC, holding ANY reading -- Forlenza 2024's unit) and `cgm_days_220`
+        # (days with >= 220 distinct five-minute slots). Slots nest inside days, so
+        # the per-day distinct counts sum to the window's distinct count.
         go("glucose", f"""
-        SELECT _userId, count(*) AS n_cgm,
-               count(DISTINCT floor({T}/300000)) AS slots,
-               100*avg(CASE WHEN {V} BETWEEN 70 AND 180 THEN 1.0 ELSE 0.0 END) AS tir,
-               100*avg(CASE WHEN {V} < 70 THEN 1.0 ELSE 0.0 END) AS t70,
-               100*avg(CASE WHEN {V} < 54 THEN 1.0 ELSE 0.0 END) AS t54,
-               avg({V}) AS mean_bg, 100*stddev({V})/avg({V}) AS cv
-        FROM {TBL} WHERE type='cbg' AND {W} GROUP BY 1"""),
+        SELECT _userId, sum(n) AS n_cgm, sum(s) AS slots,
+               count(*) AS cgm_days,
+               sum(CASE WHEN s >= 220 THEN 1 ELSE 0 END) AS cgm_days_220,
+               100*sum(n_tir)/sum(n) AS tir, 100*sum(n_70)/sum(n) AS t70,
+               100*sum(n_54)/sum(n) AS t54, sum(sv)/sum(n) AS mean_bg,
+               100*sqrt((sum(sv2) - sum(sv)*sum(sv)/sum(n)) / (sum(n) - 1))
+                   / (sum(sv)/sum(n)) AS cv
+        FROM (SELECT _userId, floor({T}/86400000) AS dy, count(*) AS n,
+                     count(DISTINCT floor({T}/300000)) AS s,
+                     sum(CASE WHEN {V} BETWEEN 70 AND 180 THEN 1 ELSE 0 END) AS n_tir,
+                     sum(CASE WHEN {V} < 70 THEN 1 ELSE 0 END) AS n_70,
+                     sum(CASE WHEN {V} < 54 THEN 1 ELSE 0 END) AS n_54,
+                     sum({V}) AS sv, sum({V}*{V}) AS sv2
+              FROM {TBL} WHERE type='cbg' AND {W} GROUP BY 1, 2)
+        GROUP BY 1"""),
         go("boluses", f"""
         SELECT _userId,
                sum(CASE WHEN subType='normal' THEN 1 ELSE 0 END) AS n_manual,
@@ -152,8 +167,32 @@ def main() -> int:
         WHERE rk = 1 AND sensor IS NOT NULL"""),
     ]
     d = parts[0]
-    for part in parts[1:]:
+    # Indexing parts[] by position is an ordinal standing in for a key: inserting
+    # a query silently relabels every stream after it. The assert is the guard --
+    # it fails loudly where a shifted label would pass every count (eda L60).
+    PART_TYPES = ("cbg", "bolus", "food", "basal", "dosingDecision",
+                  "pumpSettings", "pumpSettings", "cbg")
+    assert len(PART_TYPES) == len(parts), (
+        f"parts[] has {len(parts)} queries, PART_TYPES names {len(PART_TYPES)}: "
+        "a query was added or removed, so the stream labels below are wrong")
+    STREAM = {i: ty for i, ty in enumerate(PART_TYPES)
+              if i and ty in ("bolus", "food", "basal", "dosingDecision",
+                              "pumpSettings")}
+    absent = {}
+    for i, part in enumerate(parts[1:], start=1):
         d = d.merge(part, on="_userId", how="left")
+        if i in STREAM:                      # who returned NO row for this stream
+            absent.setdefault(STREAM[i], set()).update(
+                d.loc[~d["_userId"].isin(part["_userId"]), "_userId"])
+    # A per-type left join gives an absent stream the same NULL a genuinely-zero
+    # count gets, and filling both with 0 destroys the difference -- p10 recorded
+    # 0.0 user boluses per day beside 306 carb entries and 1409 U of basal, which
+    # is a missing bolus stream, not a person who never bolused. The fill stays,
+    # because for most donors a zero IS genuine (a temp-basal donor really does
+    # take no automatic boluses), but `missing` keeps the distinction a consumer
+    # needs, and `eligible` below is only meaningful where it is empty (eda L80).
+    d["missing"] = [",".join(sorted(s for s, ids in absent.items() if u in ids))
+                    for u in d["_userId"]]
     d = d.fillna({"n_manual": 0, "n_auto": 0, "n_carb": 0, "u_bolus": 0, "u_basal": 0,
                   "loop_days": 0, "n_sessions": 0})
     d["alias"] = d["_userId"].map({v: k for k, v in amap.items()})
@@ -163,8 +202,22 @@ def main() -> int:
     d["carb_entries_per_day"] = d["n_carb"] / DAYS
     d["tdd"] = (d["u_bolus"] + d["u_basal"]) / DAYS
     d["loop_frac"] = d["loop_days"] / DAYS
+    # Reported beside the fixed-window rate, never instead of it: which
+    # denominator the engagement cells use is not this script's decision.
+    d["user_boluses_per_loop_day"] = d["n_manual"] / d["loop_days"].where(d["loop_days"] > 0)
+    d["user_boluses_per_cgm_day"] = d["n_manual"] / d["cgm_days"].where(d["cgm_days"] > 0)
+    d["days_220_of_cgm_days"] = d["cgm_days_220"] / d["cgm_days"].where(d["cgm_days"] > 0)
     d["settings_sessions_per_30d"] = d["n_sessions"] / DAYS * 30
-    d["eligible"] = (d["wear"] >= 0.7) & (d["loop_frac"] >= 0.5) & d["tdd"].between(5, 250)
+    # Only the streams the GATE reads can disqualify: tdd comes from bolus+basal
+    # and loop_frac from dosingDecision. A donor with no `food` or `pumpSettings`
+    # rows genuinely has zero carb entries or zero settings edits -- requiring
+    # `missing` to be empty outright would have dropped the 45 eligible donors
+    # who never edit their settings, which is a real zero and not an absence.
+    d["missing_gate"] = [",".join(s for s in x.split(",")
+                                  if s in ("bolus", "basal", "dosingDecision"))
+                         for x in d["missing"]]
+    d["eligible"] = ((d["wear"] >= 0.7) & (d["loop_frac"] >= 0.5)
+                     & d["tdd"].between(5, 250) & d["missing_gate"].eq(""))
     # The id is an access key: it never reaches a file under runs/.
     out = d.drop(columns=["_userId"])
     out.to_csv(S.OUT / a.out, index=False)

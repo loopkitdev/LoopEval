@@ -336,6 +336,13 @@ struct SimulateCommand: AsyncParsableCommand {
         candidateConfig.carbStopAfterDays = loopExperiments.candidateStopEntriesAfterDays
         candidateConfig.carbThinBolusBeforeMin = loopExperiments.candidateCarbThinBolusBeforeMin
         candidateConfig.carbThinBolusAfterMin = loopExperiments.candidateCarbThinBolusAfterMin
+        guard ["all", "meal", "correction"].contains(loopExperiments.candidateManualBolusClass),
+              (0...1).contains(loopExperiments.candidateManualBolusKeepFraction), loopExperiments.candidateManualBolusScale >= 0
+        else { throw ValidationError("--candidate-manual-bolus-class must be all, meal or correction; -keep-fraction in 0...1; -scale >= 0.") }
+        candidateConfig.manualBolusKeepFraction = loopExperiments.candidateManualBolusKeepFraction
+        candidateConfig.manualBolusKeepSeed = loopExperiments.candidateManualBolusKeepSeed
+        candidateConfig.manualBolusKeepClass = loopExperiments.candidateManualBolusClass
+        candidateConfig.manualBolusScale = loopExperiments.candidateManualBolusScale
         candidateConfig.coverBgMin = loopExperiments.candidateCoverBgMin
         candidateConfig.coverIsfScale = loopExperiments.candidateCoverIsfScale
         candidateConfig.coverRcRiseScale = loopExperiments.candidateCoverRcRiseScale

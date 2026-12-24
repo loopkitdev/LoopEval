@@ -174,7 +174,13 @@ class PlantV3:
         # PLANT_REAL_BG=1 (diagnostic): background ICE from the field at the same time (measured ICE minus labeled pulses),
         # meals and behavior still generated; steps with no real value keep the draw
         self.real_bg = None
+        # True only for the FIELD substitution: that series is the person's whole background, so this run's model
+        # background calibrations (near_low_bgice, calib_bg_band, calib_level, calib_level_band) must not ride on top
+        # of it. They were fitted to correct the model's own draw. PLANT_BG_FILE substitutes a model draw and keeps
+        # them (ice LESSONS 355).
+        self.real_bg_field = False
         if os.environ.get("PLANT_REAL_BG") == "1":
+            self.real_bg_field = True
             from .dataset import to_grid
             from .kernel import reconstruct
             g_ = to_grid(self.steps); mr_ = pd.read_parquet(ROOT / "meals" / f"{alias}.parquet")
@@ -282,6 +288,10 @@ class PlantV3:
             self.calib_band.update(ck["calib_band_person"][alias])
         cb = ck.get("calib_level_band", {})
         self.level_band = cb.get("_median") if self.drawn else cb.get(alias, cb.get("_median"))
+        # PLANT_LEVEL_BAND_SCALE (diagnostic, default 1, 0 = off): this term had no switch, so the registered all-off
+        # control of the body bisection ran with the largest single term in the arm still on (ice LESSONS 355)
+        if self.level_band is not None:
+            self.level_band = [v * float(os.environ.get("PLANT_LEVEL_BAND_SCALE", "1")) for v in self.level_band]
         # PLANT_HOUR_PERSON (ice LESSONS 241): per-person hour-of-day logit offsets for the meal / entry heads, so a person eats
         # and logs at their own hours ({alias: {head: [24]}}, fit_hour.py); off when unset or the person is drawn
         hp_ = os.environ.get("PLANT_HOUR_PERSON"); self.hour_person = (json.load(open(hp_)).get(alias) if (hp_ and not self.drawn) else None)
@@ -361,6 +371,12 @@ class PlantV3:
         self.due = []              # (due Timestamp, kind, payload)
         self.anchor_times = []
         self.log, self.actions_log, self.doses_log = [], [], []
+        # One row per low- or high-kernel firing, written unconditionally beside the log. Without it
+        # "the generator put a low here" and "the low kernel fired and did not prevent it" are the
+        # same row in the trace, and the kernel's own dependence on how deep the approach is heading
+        # cannot be measured at all. Deliberately NOT behind an env var: a quantity behind one is a
+        # quantity every bed has to know to keep (simulator, 2026-12-20).
+        self.treat_log = []
 
     def _start(self, t0):
         for x in self.doses_real:
@@ -707,17 +723,21 @@ class PlantV3:
                     bgice -= self.damp_k * (self.damp_e - self.damp_s)
                 else:
                     bgice -= self.damp_k * self.damp_e
-            if self.near_low_bgice and (float(x[0, -1, self.F["heading_low"]]) > 0.5 or float(x[0, -1, self.F["bg"]]) * 100 < 70):
+            if (self.near_low_bgice and not self.real_bg_field
+                    and (float(x[0, -1, self.F["heading_low"]]) > 0.5 or float(x[0, -1, self.F["bg"]]) * 100 < 70)):
                 bgice += self.near_low_bgice / ICE_SCALE
             bb_off = (float(self.bg_band[1][int(np.searchsorted(self.bg_band[0], float(x[0, -1, self.F["bg"]]) * 100, side="right"))]) / ICE_SCALE
                       if self.bg_band is not None and float(x[0, -1, self.F["bg_ok"]]) > 0.5 else 0.0)
             if not self.bgband_after:
                 bgice += bb_off
             bgice_draw = bgice * ICE_SCALE   # what the model drew here, before any substitution (PLANT_REAL_BG / PLANT_BG_FILE)
-            if self.real_bg is not None:
+            sub_now = False      # did the substituted series cover this step? steps it misses keep the draw, and
+            if self.real_bg is not None:   # therefore keep the calibrations that belong to the draw
                 k_ = self.real_bg.index.searchsorted(t.floor("5min"))
                 if k_ < len(self.real_bg) and self.real_bg.index[k_] == t.floor("5min") and np.isfinite(self.real_bg.iloc[k_]):
                     bgice = float(self.real_bg.iloc[k_]) / ICE_SCALE
+                    sub_now = True
+            field_now = sub_now and self.real_bg_field
             if self.feedback == "mean":
                 lg_, mu_, _ = out["bgice"][0, -1].split(self.net.K_ICE)
                 self.bgice = float((torch.softmax(lg_, -1) * mu_).sum())
@@ -731,11 +751,11 @@ class PlantV3:
                 self.own_bg = [(tt, v) for tt, v in self.own_bg if (t - (tt.tz_convert("UTC") if getattr(tt, "tzinfo", None) else tt.tz_localize("UTC"))) <= pd.Timedelta(hours=24)] + [(t, self.bgice)]
             pulse = self._pulse_rate(t)
             u = self.slow.step(dt_h) if self.slow else 0.0
-            if self.level_off:   # applied to the ICE the body sees, AFTER the draw was fed back: an offset on the fed-back draw
+            if self.level_off and not field_now:   # applied to the ICE the body sees, AFTER the draw was fed back: an offset on the fed-back draw
                 bgice -= self.level_off / ICE_SCALE   # went round the same channel that ratchets and overshot (LESSONS 89)
-            if self.level_band is not None:
+            if self.level_band is not None and not field_now:
                 bgice -= self.level_band[min(int(hour // 6), 3)] / ICE_SCALE
-            if self.bgband_after:   # the glucose-band offset on the ICE the body sees, not on the draw fed back (LESSONS 89)
+            if self.bgband_after and not field_now:   # the glucose-band offset on the ICE the body sees, not on the draw fed back (LESSONS 89)
                 bgice += bb_off
             if self.meal_kernel is not None and self.meal_bolus_t:
                 self.meal_bolus_t = [tb for tb in self.meal_bolus_t if (t - tb).total_seconds() < len(self.meal_kernel) * self.mk_step * 60]
@@ -746,11 +766,17 @@ class PlantV3:
                 if (self.low_kernel is not None and self.lk_prev_bg is not None and bg_in < self.lk_thr <= self.lk_prev_bg
                         and (self.lk_t is None or t - self.lk_t >= self.lk_ref)):
                     self.lk_t = t
+                    lki_idx = -1
                     if self.lki is not None:
-                        self.lki_row = self.lki[1][int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))]
+                        lki_idx = int(np.searchsorted(self.lki[0], self.isf * absorbed / dt_h if self.lki_by == "effect" else self.ins.iob(t), side="right"))
+                        self.lki_row = self.lki[1][lki_idx]
+                    self.treat_log.append({"t": t, "kind": "low", "bg": bg_in, "prev_bg": self.lk_prev_bg,
+                                           "thr": self.lk_thr, "lki_idx": lki_idx})
                 if (self.high_kernel is not None and self.lk_prev_bg is not None and bg_in >= self.hk_thr > self.lk_prev_bg
                         and (self.hk_t is None or t - self.hk_t >= self.hk_ref)):
                     self.hk_t = t
+                    self.treat_log.append({"t": t, "kind": "high", "bg": bg_in, "prev_bg": self.lk_prev_bg,
+                                           "thr": self.hk_thr, "lki_idx": -1})
                 self.lk_prev_bg = bg_in
             if self.high_kernel is not None and self.hk_t is not None:
                 i_ = int((t - self.hk_t).total_seconds() // 300)
@@ -824,6 +850,9 @@ class PlantV3:
             lg.insert(0, "alias", self.alias)
         lg.to_parquet(path, index=False)
         pd.DataFrame(self.actions_log).to_parquet(str(path) + ".actions.parquet", index=False)
+        tl = pd.DataFrame(self.treat_log, columns=["t", "kind", "bg", "prev_bg", "thr", "lki_idx"])
+        tl.insert(0, "alias", self.alias)
+        tl.to_parquet(str(path) + ".treatments.parquet", index=False)
         if self.xlog:
             pd.DataFrame(np.array(self.xlog), columns=self.features).to_parquet(str(path) + ".x.parquet", index=False)
         with open(str(path) + ".doses.json", "w") as f:
