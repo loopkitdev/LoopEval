@@ -4784,6 +4784,16 @@ on rep_v33 or under the per-regime guard.
 - **Base-label correction (E92, 2026-12-19).** This run passed `--candidate-irc-gate-start-hour 0 --candidate-irc-gate-end-hour 8` and never passed `--candidate-integral-rc`. The gate **overwrites** `useIRC` rather than narrowing it, so **integral RC was live in a window in both arms**, and the base described here as gr2 + slow RC B was gr2 + slow RC B + windowed integral RC. Both arms carry it, so rule 9 carries the delta. Pin: `pin-b9851c3c`. **The window was the host's 0–8, not the donor's** — `pin-b9851c3c` has no `todOffsetTimeline` path, so `Calendar.current` resolved it on the box.
 
 ## E81 · Deployed integral RC leaked into every arm for the 19 field-IRC donors
+**Superseded files, do not read or build from them (2026-12-24):** `runs/2026-12-11-m1rep/jobs/commands.tsv` and
+`runs/2026-12-12-c56/jobs/commands.tsv` are the pre-fix command files and still carry the two flags for the 19 donors
+(1,482 of 12,090 and every arm of 19 donors). The corrected replays are `runs/2026-12-13-ircfix/` (0 of 3,192 commands
+carry it), which the scorers read first. Two readers took the m1rep file for the current state on 2026-12-24, and four
+later runs were built from the c56 file or its descendants and inherited the flags: `2026-12-19-c56x` (C56 under exact
+slow RC, 570 of 4,650 commands), `2026-12-20-nighttarget` (C80, 399 of 3,255), `2026-12-23-bolusless` (C81, 741 of
+6,045; C82, 38 of 310). Their 19 donors are being re-run with the flags removed (simbox job 875); until that is
+scored, C56's exact-slow-RC result, C80, C81 and C82 are provisional on those donors. *The check, at build time in any
+driver that copies commands: `grep -c -- '--integral-rc' jobs/commands.tsv` prints 0 (it printed 570, 399, 741, 38).*
+
 Found by review (2026-12-12). E79's `mk.py` put the donor's deployed RC flags (`--integral-rc`, plus `--integral-rc-clamp`
 for ircc) into the base command shared by every arm. The engine sets the candidate's integral RC to
 `candidateIntegralRC || integralRC` (`SimulateCommand.swift`), so for the 19 donors whose field RC was integral with clamp
