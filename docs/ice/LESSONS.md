@@ -8664,3 +8664,114 @@ that one line would have replaced a wrong answer. Same shape as 358 and 359: the
 is about, and a confident reading of the wrong file looks exactly like a confident reading of the right one. Checked
 while I was there, because it is load-bearing for 358: the frozen tree does not read `low_response_trigger.json`
 either, so that lesson is unaffected -- its threshold and kernel come from the checkpoint, not the pool.
+
+### 362. The registered approach-speed test passes its bar, and the arm it was run on cannot carry the conclusion
+
+LESSONS 357 registered: if the corrected field-background arm (`bgCfix`) approaches 70 within 10% of the field's speed,
+its 5-7 mg/dL of extra depth is the low response's size. Run 2026-12-24 on the logs already written
+(`runs/2026-12-24-ice-descent/descent.py`, 339 windows common to every arm, 266 people, field clean mask, every
+downward crossing of 70 preceded one step earlier by a reading at or above 70):
+
+| | crossings per person-day | approach speed -30..0 min, per-crossing median (mg/dL/h) | median nadir within 90 min | crossings reaching <54 |
+|---|---|---|---|---|
+| field | 1.591 | -52.0 | 61.0 | 25.1% |
+| replay of measured ICE | 1.502 | -51.6 | 60.4 | 29.8% |
+| `bgCfix` | 1.552 | -56.3 | 58.1 | 39.0% |
+
+The arm is 8.3% faster (person-mean median 1.9%), inside the bar, and at matched approach speed it is deeper in every
+speed bin (faster than 120 mg/dL/h: nadir 42.4 against 55.0). **By the registered rule that reads "the response is too
+small". It should not be read that way, and the reason is in the checkpoint, not in the table.** `calib_low_kernel` is
+`[-23.4, 11.5, 17.1, 25.1, 36.8, ...]` mg/dL/h: it was fitted as *field minus generated* total ICE after each entry
+below 70 (LESSONS 136), a correction on top of the low response the network already draws into its background.
+`PLANT_REAL_BG` replaces that background with the field's, which carries the person's rescues at the field's low times
+and nothing at the arm's. So the arm's own lows are met by a residual kernel alone, whose first step subtracts. The
+arm's counteraction five minutes after the crossing is +21 mg/dL/h against the field's +51, which is that missing
+piece measured. 357's depth residual is therefore at least partly the substitution harness, for the third time on this
+arm (282-284, 355, here), and **no property of the production generator's low response can be read off a
+`PLANT_REAL_BG` arm.** Short-lag sensor noise is not the difference: the SD of the second difference of glucose is
+7.11 field, 7.81 replay, 7.89 arm.
+
+**The check that would have caught it before 357 was written:** print the kernel. A defense kernel whose first
+coefficient is negative is a residual, and an arm that removes what it is a residual *of* has no defense to measure.
+
+### 363. The production recipe on the same windows: the excess below 70 is depth, it follows carb entries, and people who run high are pulled toward the middle
+
+Job 809, gamepc, frozen tree ice-349c (plant md5 = this checkout's, writes `treat_log`), mu training 0, gain 1.25
+ramped 90-160, per-person meal hours and sizes, the same 355 e edits, pre window, own settings. 340 windows, 267
+people, person-weighted, field clean mask:
+
+| | TIR | t<70 | t<54 | time 54-70 | mean | crossings/person-day | crossings reaching <54 |
+|---|---|---|---|---|---|---|---|
+| field | 74.64 | 2.92 | 0.45 | 2.47 | 145.7 | 1.591 | 25.1% |
+| replay of measured ICE | 71.84 | 3.22 | 0.86 | 2.36 | 149.8 | 1.502 | 29.8% |
+| production generator | 76.49 | 4.10 | 1.53 | 2.57 | 141.6 | 1.692 | 36.7% |
+
+- **The excess is below 54.** Of +1.18 points of t<70, +1.08 is t<54; time between 54 and 70 matches the field (2.57
+  against 2.47) and crossings are 6% more frequent. Same lows, deeper.
+- **It follows carb entries** (`postbolus.py`). Time within 3 h of a carb entry is 41% of the record on both sides;
+  t<70 there is 5.55% against 3.18%, t<54 2.20% against 0.53%. Outside it: 2.91 against 2.60, and 1.00 against 0.37.
+  As shares of all time, +1.04 of the +1.18 falls in the post-entry hours.
+- **More insulin is acting at the crossing.** IOB at the crossing 2.91 U against 2.36 (+23%); counteraction in the
+  30 minutes before it 50-60 mg/dL/h against 20-30, at the same approach speed (-49.9 against -52.0). The field falls
+  with ICE dropping; the generator falls with insulin winning against ICE that is still high. This reproduces LESSONS
+  279's profile on a different tree and scorer.
+- **Hour-scale ICE swings too far** (`tails.py`, rolling mean of ICE, per-person quantiles averaged over people):
+
+  | span | q01 field / gen | q05 | q50 | q95 | q99 |
+  |---|---|---|---|---|---|
+  | 30 min | -41.9 / -30.9 | -6.8 / -6.1 | 56.3 / 52.1 | 190.1 / 182.6 | 248.8 / 256.9 |
+  | 120 min | 8.7 / 2.1 | 19.6 / 12.2 | 54.5 / 51.4 | 144.6 / 145.4 | 183.2 / 197.4 |
+
+  The replay arm reproduces the field column to 0.1, so the instrument is not the difference. Sustained troughs and
+  sustained peaks are both too large, short negative excursions too small (LESSONS 229's drift, seen as quantiles).
+- **Level is compressed between people, and it survives the selection check.** Binning on a person's field mean in
+  the same window gives -10.9 mg/dL and +7.5 TIR for the highest quarter, but that bins on the outcome's own noise.
+  Binned on the field mean of the 28 days *before* the window (251 people): highest quarter (field mean 178, TIR
+  57.4) -7.0 mg/dL and **+5.7 TIR**; lowest quarter -0.4 and -2.0. Slope of window mean on prior-period mean: field
+  0.993, generator 0.873, replay 1.039. About a third of the same-window figure was regression to the mean. The
+  quarter it flatters is the one docs/GOALS.md is decided on.
+
+One training, one seed: the level figures are within what five trainings span (TARGETS: t<70 bias +1.45 to +1.73);
+the split by context and depth has not been repeated across trainings and job 810 is running them.
+
+### 364. The 10th-90th band was estimated in a way a perfect generator fails: 70%, not 80%
+
+Milestone 1 asks that the field's t<70 fall inside the 10th-90th percentile of a person's generated runs for 80% of
+donors. Every coverage figure so far took the band as `np.percentile(runs, [10, 90])` over 15 runs (5 trainings x 3
+seeds). numpy's default puts those at order positions 2.4 and 13.6 of 15. A sixteenth draw from the *same*
+distribution falls in one of 16 equally likely gaps, so it lands inside with probability 0.8 x 14 / 16 = **70%**.
+Simulated: 70.8%. The generator scored against itself (each run against the other 14, 313 windows): t<70 70.4%, TIR
+70.2%. **So the published 61% was 9 points short of what any generator could score, not 19.**
+
+Plotting positions p(n+1) (`method="weibull"`) put the band at 1.6 and 14.4 and give a perfect generator 81.5% at 15
+runs. Two checks that it is the right estimator and not merely a more generous one:
+
+- **It could have failed on real data and did not.** Each person's record cut into consecutive 13-day windows (474
+  people, 4,352 windows, people with at least 6): a window falls inside the band of the person's *other* windows
+  80% of the time for t<70, 79% for TIR, 81% for median glucose. So 80% is what a real person scores against
+  themselves, and the bar keeps its anchor.
+- **The generator scores 81-86% against itself** with it, on every row.
+
+The 2026-12-04 scorecard (mu, `scorecard_mu.csv`, 310 windows with 15 runs), field inside / below / above the band:
+
+| row | numpy default | plotting positions |
+|---|---|---|
+| t<70 | 61 / 33 / 6 | **69 / 27 / 4** |
+| t<54 | 68 / 31 / 1 | 73 / 26 / 1 |
+| TIR | 60 / 19 / 22 | 68 / 14 / 18 |
+| median glucose | 68 / 11 / 21 | 77 / 8 / 15 |
+| mean glucose | 67 / 9 / 24 | 75 / 7 / 18 |
+| insulin per day | 43 / 14 / 43 | 57 / 8 / 35 |
+
+**What limits it is the center, not the width.** Within-person SD of t<70 across real 13-day windows: median 0.91
+(0.32 on a square-root scale). Generator across seeds within one training: 0.96 (0.32). For TIR and median glucose
+one training is too narrow (3.07 against 4.34; 4.44 against 7.09) and the five trainings together make it up (4.18;
+7.92), which is model uncertainty standing in for real window-to-window variation and not something to rely on.
+Removing the pooled t<70 bias uniformly does not help (inside 53% shifted, 54% scaled, on the default estimator):
+the misses change side. LESSONS 334's untested channel, that each person's band is too narrow, is closed for t<70.
+The worst row is insulin delivered: the field is above the band in 35% of windows.
+
+This moves a milestone number in my favor, so it goes to review to re-derive before anything is built on it.
+`ice_gen.stats.predictive_band` is the estimator, with its two known answers in the docstring. **The one-line check
+for any "inside the generated range" figure: score the generator against itself the same way first; if that does not
+come back at the nominal rate, the estimator is the finding.**
