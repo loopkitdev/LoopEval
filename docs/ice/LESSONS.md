@@ -8592,3 +8592,47 @@ and `diff`. This is the same failure as 352 and 358 in a third costume: a filter
 filter that matches everything produce identical output, and a successful copy of zero files looks exactly
 like a successful copy. A pool that mixes symlinked and real directories across machines will keep
 generating it, so the manifest diff, not the copy command, is what says a pool is synced.
+
+### 360. The generator's arms inherited each donor's deployed RC mode, including the arms named "stock" and "gr2"
+
+`gen.donor_flags` configures the donor's **deployed** controller, and the recovered retrospective-correction mode was
+part of that. So every arm the generator ran -- stock and gr2 included -- carried `--integral-rc --integral-rc-clamp`
+for whichever donors deployed it: **45 of the 189** in the bundle's `r2_multipliers.csv` (23.8%), 39 of the 166 that
+actually run, all 45 with the clamp and none on bare integral RC. Nobody chose that for those arms; it was inherited
+from `rc_mode.csv`, and an arm a ledger entry calls "current Loop" is by Pete's definition stock -- no integral RC, no
+slow RC, no GBAF -- with "as deployed" a separate, named arm.
+
+**What it was worth** (frontier, C83 / job 877: 166 donors, both mu trainings, the two flags stripped from argv by a
+five-line wrapper, donor bootstrap; built-in B minus stripped B at x1.00). On the 39 affected donors: TIR +2.28
+[+1.33, +3.38], t<70 +0.265 [+0.114, +0.416], t<54 +0.117, mean glucose -3.9. Over the whole bed with the other 127 at
+zero: TIR +0.54 [+0.28, +0.83], t<70 +0.062 [+0.024, +0.106]. Largest single donor 11.8 TIR. Their two-donor equality
+check had a control that can fail -- the same rollouts against stripped B differ by up to 86 and 106 mg/dL.
+
+**It is a level error, not a ranking error -- with one exception that matters.** Where both arms of a comparison are
+Loop arms carrying the same resolved flags, the integral RC cancels and only its interaction with the candidate
+survives, which nobody has measured. But where **only one arm is a Loop arm** it does not cancel: adaptive's Loop
+Adaptive runs through `ExternalControllerAdapter` with its own retrospective term and no integral RC at all, so the
+flag moved the Loop side of "Loop Adaptive minus gr2 + slow RC" and not the Adaptive side, on up to 39 of their 163
+scored donors. That is AGENTS.md rule 9 exactly, and I got it wrong in writing before adaptive corrected me: I told
+them differences were safe, which is true only when both arms share the error. **Ask which arms carry the flag before
+calling a difference immune to it.**
+
+**The resolution (project's ruling, 2026-12-24) is to remove the default rather than pick one.** `RC=deployed|std` is
+now a required env on `gen.py` and the run refuses to start without it. `RC=std` for anything judged against GOALS.md
+(current Loop, gr2, B, lift over them, any level against the 70% target); `RC=deployed` on **both** sides when the
+comparison is against what people actually ran (the measured-ICE anchor, field fidelity, the tier-3 change bar) --
+a std arm against a deployed anchor would have put the 0.54 TIR / 0.062 t<70 straight into the difference the bar is
+scored on, which is why the earlier plan to flip arms to std while leaving the anchor deployed was withdrawn. A default
+in either direction preserves the shape both of this month's failures had: a value nobody chose, inherited silently,
+in an arm labeled as something else.
+
+Every run now writes `controller_<TAG>.csv` -- per donor and arm, the deployed mode, the effective mode, where it was
+read from, the strategy, and the full engine flag list -- built from the **same** `engine_flags()` the run passes the
+engine, so the record cannot drift from the command. Mixing RC modes across one run dir is refused unless `RC_MIXED=1`.
+
+**The known-answer test, run before the change was pushed** (`scripts/gen/gen.py` against `git show HEAD:` of itself,
+resolved flags for all 189 donors, no engine runs needed): `RC=deployed` reproduces the pre-change flags for **189 of
+189**, zero differing; `RC=std` differs on **exactly the 45** integral-RC donors and only by those two tokens, with the
+other 144 byte-identical. The control is the second half -- a change that did nothing would pass the first check alone.
+That also re-derives, pool-wide and at the argv level, frontier's "zero on the 127 by construction": `rc` gates those
+two boolean flags and nothing else in `donor_flags` reads it.
