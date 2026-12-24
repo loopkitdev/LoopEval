@@ -3975,7 +3975,28 @@ for Pete's open one-tap meal flag decision: what rough entries of unentered meal
   - **Limits:** a uniform dial, not `one_setting`'s per-group placement; the person taps every logged meal; t<54
     understated on this body; the placement sits between run points (×0.90 and ×0.95 with no entries) and is linear
     between them.
-- **Status: C54c scored as run and at equal t<70. A tapped entry with no bolus is a small gain over `B` at equal t<70
+- **C54c daytime payback — REGISTERED 2026-12-24 before any replay (project's direction; not queued until the box
+  is decided).** The placement above pays for the taps with a dial that removes insulin at all hours, and the night
+  loses. This run pays in the daytime only: `Lx` and `S` at needs ×1.00 with the correction range raised by +15, +30
+  and +45 mg/dL in the local hours 07–20 a dose is decided in (`--candidate-target-hourly`, decision-time form, C80:
+  it acts on glucose about one hour later, 08–21), no entries, the same engine pin, bed and taps as jobs 869 and 871,
+  whose ×1.00 arms are the zero-offset point. 6,330 replays.
+  - **Read-out:** as job 871, along the offset instead of the needs dial: each arm placed where its weighted mean
+    t<70 equals `B` ×1.00's (linear between run points, inside their range only; otherwise not reached), arm minus
+    `B`, 95 % donor bootstrap with the placement redone on every resample; the same resamples give the difference
+    from the uniform-dial placement. t<54, LBGI / HBGI, mean, the night block, wake-up, newly over 4 % and the
+    depth-band and hour premise check beside it.
+  - **Test, each able to fail, all required:** at equal t<70 with no entries (1) the TIR gain is at or above the
+    uniform dial's (+0.94 `Lx`, +0.80 `S`, point estimates); (2) waking in range and (3) 00:00–08:00 TIR are not
+    below `B`'s (the 95 % interval of arm − `B` not wholly below zero; the uniform dial gave −0.78 and −1.34).
+  - **Predictions:** 2 and 3 hold (night TIR +0.2 to +0.4, as the taps gave as run). 1 is the open one: C80 found a
+    daytime target move priced like the needs dial, and here all the payback comes from the hours that hold the
+    highs, so +0.5 to +1.0 and more likely under +0.94 than over. The placement lands at +30 to +45; it may not be
+    reached.
+  - **Limits:** no entries only (half entries and the stress mix follow only if this passes); a raised daytime
+    target also weakens daytime corrections with no meal behind them; the person taps every logged meal; t<54
+    understated on this body.
+- **Status: C54c scored as run and at equal t<70; daytime payback registered, not queued. A tapped entry with no bolus is a small gain over `B` at equal t<70
   (+0.9 TIR with no entries, +0.3 in the stress mix), three buttons keep 85 % of it, and with no entries it costs
   0.8 points of waking in range unless the insulin given back is taken from the day only.**
 
