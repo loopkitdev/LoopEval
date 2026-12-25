@@ -8789,3 +8789,41 @@ is the scorecard's field rows) in `runs/2026-12-24-review-coverage/`. `ice_gen.s
 estimator, with its two known answers in the docstring. **The one-line check for any "inside the generated range"
 figure: score the generator against itself the same way first; if that does not come back at the nominal rate, the
 estimator is the finding.**
+
+### 365. After an entry of 30 g or more the generated meal is too small for its insulin, measured on the entry and not on the low; a probe registered before it runs
+
+Every profile of the post-meal lows so far was aligned on the low (279, 363), which selects on the outcome. Aligned
+instead on the carb entry (`runs/2026-12-24-ice-descent/entryprof.py`: entries with no other entry in the prior 3 h,
+production recipe training 0, same windows, field clean mask, person-mean over people with the bin on both sides):
+
+| entered | people | glucose at 0 / 60 / 120 / 180 min, field | generator | ICE at 15 / 30 / 60 min, field | generator | IOB at 60 min, field / gen | entries followed within 5 h by <70, field / gen | by <54 |
+|---|---|---|---|---|---|---|---|---|
+| 15-30 g | 204 | 132 / 158 / 154 / 152 | 134 / 155 / 152 / 146 | 87 / 117 / 103 | 74 / 101 / 94 | 5.0 / 4.5 | 28.3 / 30.9 | 8.2 / 11.7 |
+| 30-60 g | 206 | 137 / 166 / 162 / 160 | 130 / 149 / 141 / 138 | 100 / 139 / 129 | 80 / 115 / 111 | 6.5 / 6.3 | 27.3 / 37.6 | 7.7 / 15.1 |
+| >60 g | 81 | 133 / 168 / 162 / 171 | 132 / 151 / 132 / 128 | 111 / 156 / 155 | 88 / 143 / 136 | 9.3 / 10.4 | 23.1 / 43.2 | 5.8 / 22.2 |
+
+For the same insulin the generated glucose peaks 15-20 mg/dL lower and sits 20-40 lower two to three hours on. The
+labelled size per gram entered agrees in direction (`sizeratio.py`, field labels against generated meals started by
+an entry): 30-60 g, 42.9 g of meal for 45.4 entered against 36.3 for 41.4; >60 g, 49.0 for 84.0 against 40.2 for
+75.8. The generator also starts more meals from entries (3.52 a day against 2.78) with the same total grams in them
+(112 against 114), so each entry's meal is smaller while its bolus is sized by the entry. LESSONS 279 had the counts
+and ruled the timing out on a per-window correlation of 0.01; it never looked at what follows an entry.
+
+**An association until someone moves it (check 11), so the probe moves it.** `PLANT_ENTRY_SIZE_GAIN="15:1.15"` scales
+the pulse of a meal started by an entry of at least 15 g; entry and bolus untouched. Off by default. Gate, tree
+ice-349c against ice-365a (one file apart, two windows): unset, trace and actions byte-identical; set, they differ
+and entry-started meals grow 34.4 -> 38.3 and 34.1 -> 36.3 g. Two arms, x1.15 and x1.30, training 0, the 355 windows.
+
+**Registered before either runs. Baseline: glucose 120-180 min after a 30-60 g entry 138-141 against the field's
+160-162; t<54 within 3 h of a carb entry 0.96% of all time against 0.23; t<70 4.10, TIR 76.49, mean 141.6.**
+
+- *Mechanism.* Glucose 120-180 min after a 30-60 g entry rises by at least 5 mg/dL at x1.15 and 10 at x1.30. Under 3
+  at x1.30 means Loop's response absorbs the extra and size per entry is not the lever, whatever the table says.
+- *Outcome.* t<54 within 3 h of an entry falls by at least 0.10 at x1.15 and 0.25 at x1.30 (a third of the 0.73
+  excess). Mechanism passing and this moving under 0.10 at x1.30 means the depth is not the meal's size, and the
+  hour-scale trough of 363 is next.
+- *Guard.* Mean no higher than 148.7, TIR no lower than 73.6.
+
+Not a candidate for adoption either way: the network drew its background knowing its own meal sizes, so a plant-only
+scale counts some of the meal twice. If both pass, the training-side target is how many entries start a meal and how
+big that meal is for the grams entered, registered separately.

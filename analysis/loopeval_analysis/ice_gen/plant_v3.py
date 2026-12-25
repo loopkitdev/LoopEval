@@ -298,6 +298,11 @@ class PlantV3:
         # PLANT_SIZE_HOUR (ice LESSONS 241): per-person meal-size-by-hour log offsets ({alias: [24]}, size_hour.py), applied to every
         # pulse size; centered on the person's meal hours so their overall size (PLANT_SIZE_PERSON) is unchanged
         sh_ = os.environ.get("PLANT_SIZE_HOUR"); self.size_hour = (json.load(open(sh_)).get(alias) if (sh_ and not self.drawn) else None)
+        # PLANT_ENTRY_SIZE_GAIN="15:1.15[,60:1.1]" (ice LESSONS 365, a probe, off by default): scale the pulse of a meal STARTED BY AN
+        # ENTRY by the grams entered (factor of the highest threshold the entry reaches). Entry and bolus are untouched, so it moves
+        # glucose appearance per gram entered and nothing else.
+        eg_ = os.environ.get("PLANT_ENTRY_SIZE_GAIN", "")
+        self.entry_size_gain = sorted(((float(a_), float(b_)) for a_, b_ in (kv.split(":") for kv in eg_.split(",") if kv)), reverse=True)
         self.hour_now = 12.0
         self.announce = float(os.environ.get("ANNOUNCE", "1")); self.rng_ann = np.random.default_rng(seed + 15485863)
         if self.drawn:
@@ -562,6 +567,9 @@ class PlantV3:
                     u_ = float(np.clip(np.interp(size / g_e, sm["gen"], sm["q"]), 0.01, 0.99))
                     size = float(np.clip(g_e * np.interp(u_, sm["q"], sm["field"]), 5, 250))
                 size = float(np.clip(size * self.size_person, 5, 250)) * self._size_hour()   # per-person pulse / entry scale (build_size_person.py)
+                if self.entry_size_gain:
+                    ge_ = float(np.clip(np.exp(float(s["e_lg"][0])), 1, 250))
+                    size *= next((f_ for thr_, f_ in self.entry_size_gain if ge_ >= thr_), 1.0)
                 peak = float(np.clip(np.exp(float(s["e_lpeak"][0])), 5 / 60, 4)); dur = float(np.clip(np.exp(float(s["e_ldur"][0])), 0.25, 10))
                 m, sd = params(peak, dur)
                 off_ = float(np.clip(np.expm1(float(s["e_off"][0])), 0, 120))
