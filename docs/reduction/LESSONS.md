@@ -2149,7 +2149,7 @@ sibling directory leaves every downstream script reading the old files without a
    - `runs/2026-12-25-adaptive-gen-training-fit/` (`EXPECTED.md` written first, `fit.py`, `fit.txt`).
 
 62. **The person's own hour-by-hour schedule shape, given to Loop Adaptive, is real and worth about a tenth of a TIR point
-   (2026-12-25, the user's question; simbox job 883; at review).** Broad bed, own entries, 1,025 weighted people; flat,
+   (2026-12-25, the user's question; simbox job 883; review re-derived).** Broad bed, own entries, 1,025 weighted people; flat,
    own shape (basal shape on the basal rate, geometric mean of the ISF-need and carb-ratio-need shapes on the total daily
    dose, by local hour, mean 1), and the same shape 12 hours off, all fresh in one job on f5bd59d5 plus bf675bbf (branch
    adaptive/hour-shape, not merged; no shape = unpatched engine bit for bit on 3 people).
@@ -2165,11 +2165,21 @@ sibling directory leaves every downstream script reading the old files without a
      failing people (`grep FAILED <stored log>`), not zero.
    - **Refit size, clean:** flat g 1.00 fresh against stored E78 under one mask: TIR +0.0000 [-0.0030, +0.0032], 291 of
      1,025 people differ at any step, worst -1.14. My earlier +0.012 to +0.016 was a mask difference.
+   - **Review re-derived all of it (own code, `runs/` under its name) and changed the reading three ways.**
+     (a) The hours effect is not special to people below 140: own minus wrong is +0.27 at 140 and over, below minus
+     over +0.065 [-0.110, +0.246]; a lever that works equally in the group that gains does not explain why the other
+     loses. (b) The 12-hour shift is no control for a shape that is nearly symmetric across 12 hours: by how far the
+     shift moves the shape, own minus wrong is +0.006 / +0.159 / +0.734 across thirds, so for the top third the hours
+     are worth about 0.7. (c) **I wrote "lows unchanged" for everyone having read the below-140 row only.** At 140 and
+     over own hours raise t<70 +0.030 [+0.019, +0.041] and t<54 +0.009 [+0.003, +0.014]; it was in my own output.
+     Check: before a summary says "unchanged" for a population, read that population's row, not a subgroup's.
    - `runs/2026-12-25-adaptive-hour-shape/`.
 
-63. **Loop Adaptive's representative-cohort row, measured rather than extrapolated (2026-12-25, simbox job 886; at
-   review).** Every arm fresh on pin 8f705f36, current Loop in all three cases inside the job (own and no entries equal
+63. **Loop Adaptive's representative-cohort row, measured rather than extrapolated (2026-12-25, simbox job 886; review
+   re-derived).** Every arm fresh on pin 8f705f36, current Loop in all three cases inside the job (own and no entries equal
    replay's job 881, 310 pairs, 0 differ). Setting 0.675, inside every grid. Median TIR against current Loop: own entries
    70.23 / 68.07 (+2.17 [-3.98, +5.70]), stress 68.06 / 64.75, no entries 64.55 / 60.44 (+4.10 [-1.09, +7.28]). The
    extrapolated row had 71.74 own entries. Every median interval includes zero; without the two people lacking an
-   announce share the setting is 0.621. Placement by frontier's `one_setting` only. `runs/2026-12-25-adaptive-rep-measured/`.
+   announce share the setting is 0.621. Review placed it with its own code and got 0.675 and 0.621; it adds: 43 % of weight
+   loses TIR with own entries, worst person -23.5 (p41); mean central gain +1.71 is [-0.93, +3.28] with placement
+   redone in each resample and [+0.06, +3.12] with the setting fixed. `runs/2026-12-25-adaptive-rep-measured/`.
