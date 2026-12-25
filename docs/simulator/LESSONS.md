@@ -2051,3 +2051,101 @@ The same morning's pool comparison needed the matching habit on its report: list
 and, separately, the pools not compared and why. "Not listed as differing" and "not compared" read the
 same to anyone who was not there; the current generator bundle was in the second group and the first
 summary could not show it.
+
+**52. `bodyTreatments` was one term of a difference, read for two weeks as the whole.** The default
+body applies `response(replayed glucose) - response(recorded glucose)`. The trace field written on
+2026-12-20 held the first term only; its description said "what the body did". Three analyses summed it
+as response mass (a "possible double count", a night response "15 to 24% smaller", a floor on detected
+responses). Review found it from the glucose: 76 mg/dL of recorded "treatment" around an approach had
+moved glucose by 4.3.
+
+**The one-line check:** on a replay at the person's own needs, sum the field. If it means "added to
+glucose" it must be about zero, because that replay sits on the record. It read 2,091 to 5,780 mg/dL a
+month on four people. The trace now carries the second term as `bodyTreatmentsRecorded` (205bd32a), and
+the same replay reads 5,780 against 5,813, net -33. A field that is populated and the right size is not
+thereby a field that means what its name says; the check is a case where the meaning fixes the value.
+
+**53. A substring test for "this flag names an output" also matched `--outages-csv`.** The new
+`inputs.argFiles` (205bd32a) skipped the value of any flag containing "out", "dump" or "export", and so
+never hashed the one input file nearly every bed passes by flag. Nothing failed: the field was present,
+a dictionary, and empty.
+
+**The one-line check:** read the field on a run known to pass that flag. Failing value `{}`; passing
+value `{disruptions_v37.csv: 4855e0fe...}` with the dump file from the same command line absent
+(b351f343, whole-word match). An empty collection needs one input that must appear in it.
+
+**54. "Which commit moved these rows" is settled by two builds, not by reading thirty-four messages.**
+Job 881's current-body arm differed from the stored rows for 158 of 170 pairs among people with no
+recorded decisions and for 1 of 140 among the rest (worst 0.67 TIR). The commit list named a suspect by
+its description. The measurement was four replays on that commit and four on its parent: the parent
+reproduced every stored row exactly and the commit every new row exactly; a person outside the group
+was identical on both. Before that I had suspected the host, from three people whose rows differed on
+another machine; the same three replays run on the stored rows' machine came out identical to four
+decimals, so it was never the host. Both checks cost minutes, and each could have come out the other
+way.
+
+**55. Replayed glucose has no floor, and a replay that stays low keeps losing the person's recorded
+treatments.** The body treats once per approach and not again until the replayed glucose recovers; the
+recorded side treats on its own schedule and each of its treatments is subtracted. A replay still low
+from an earlier episode gets the subtraction and nothing back. On the current body 3 of 155 people go
+below 0 mg/dL (worst -38); with the pull-back term removed 17 do, the worst to -2,524. On one person
+with the term off, from the first step under 40 to the month's end: replayed side +0 mg/dL, recorded
+side -1,316 in 182 entries, glucose -1,342.
+
+**The one-line check:** the minimum of `counter` per replay. Passing looks like a value at or above
+the sensor's floor of 40 or a little under; failing was negative. A summary in percent below 54 cannot
+show it: a replay at -1,400 and one at 50 score the same step. Found only because the trace had gained
+both sides of the response that morning; with one side recorded, the subtraction was invisible.
+
+**56. Two statements about a window that named the wrong start.** The scorer drops 22 h from the
+trace's `intervalStart`, which is itself 16 h after `--start`, so the first scored step is 38 h after
+the command line's `--start`. I wrote "the replay's start plus 22 h" and built a mask-share table on
+`--start` + 22 h; review measured 38 from the kept steps. **The check:** print the first scored
+timestamp beside `--start` for one person; `2026-09-08T16:04Z` against `2026-09-07T02:00Z`. Related,
+same day: "carry the masked steps at their field values" covered a third of the masked time, because
+while the controller was off there are no recorded decisions and so no replay steps to carry. Count
+the readings inside the mask, not the steps.
+
+**57. A count of "overrides with no recorded end" that was five people and should have been one.**
+2026-12-25. One person's replay recommended 30 U where Loop had recorded 109 U; the cause was an
+indefinite override with no end record, exported as running nine days to the export's end. To size it
+across the cohort I filtered on "indefinite, and ending on or after the last day", reported 12 people
+with 5 overlapping their scored window, and the lead began planning five re-exports. The criterion was
+"its end IS the export's end". The two differ exactly for an override the person replaced seconds
+later, which ends on the last day at a real, recorded end. Right count: 4 people, 1 overlapping.
+
+**The one-line check:** print each flagged row's end beside the export's end. The failing rows read
+`2026-10-06T07:16:46Z` against `2026-10-07T00:00:00Z`; a passing row reads the same value twice. I
+found it only by going to test the second person on the list. A filter written as an inequality
+where the definition is an equality returns a plausible, larger count.
+
+**58. What "the deployed Loop recommends more than the replay on the same inputs" was not, for two
+people, with the one run that removed each.** Decision-time replay against Loop's recorded
+recommendations, automatic bolus within 0.025 U: match 0.66 and 0.69, replay total 171 U and 357 U
+against 526 U and 528 U recorded, the recorded dose rising with glucose where the replay's falls. The
+cause is still unknown; each line below is one re-run in which the match stayed at or under 0.70.
+
+| Explanation | What removed it |
+|---|---|
+| integral RC, with or without the clamp | match unchanged; total closer, sign of the error mixed |
+| a different deployed version (three version flags, each and all) | match within 0.01 |
+| controller insulin curve (child, ultra-rapid, custom 3 h) | the 3 h curve gets the total and lowers the match |
+| one insulin-needs setting (x1.1 to x2.0) | total passes through the recorded one while the match falls |
+| one sensitivity multiplier | **per glucose band the multiplier that fits differs: about x0.6 above 180, x1.0 or more at 100 to 140. No single setting error produces that** |
+| a lower target | match falls to 0.58 and 0.38 |
+| basal schedule wrong | the pump's scheduled-basal records of 15 min or more are within 10% of the export's schedule, all of them |
+| duplicate or missing doses | **delivered automatic boluses sum to the recorded recommendations (517 U against 526 U), and no two boluses within 4 min** |
+| a different controller | bolus sizes, 5-minute spacing and no bolus during a temp basal match a known stock person run through the same check |
+| unannounced meals | same pattern in a person with 1 carb entry in the window and one with 78 |
+
+The two in bold are nearly free on any person and each removes a whole family: a settings error
+cannot need a different size in each glucose band, and a dose-record error cannot leave delivered
+equal to recommended. What remains needs Loop's recorded forecast and recorded insulin on board.
+
+**The control that makes the override finding (lesson 57's person) credible:** deleting the override
+on a day it was really on drops the match from 0.95 to 0.50; deleting it on the days after its real
+end raises the match from 0.56-0.87 to 0.93-0.98. A test that only ever improved the match when the
+override was removed would also pass if overrides were simply being applied wrongly. And the
+"schedule ratios of 1.05 to 1.12 after the override" that looked like a clock shift were pump-pulse
+rounding on records of 15 to 40 minutes: no shift of the schedule by an hour either way raised the
+share within 3%, and records of an hour sit at 1.00.
