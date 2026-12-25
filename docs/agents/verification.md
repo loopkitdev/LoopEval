@@ -1503,6 +1503,41 @@ should. See **[docs/CASE_STUDIES.md](docs/CASE_STUDIES.md)**; the renderer is
   interrogated for what the flag did, which is the better evidence anyway** (review, 2026-12-18): the output of
   the thing the flag changes is a fact about the run, where a flag line is a claim about it. Look for the column
   the flag acts on before asking for a re-run.
+- **Arms of one comparison share machine, binary and every input named on the command line, and the two rows
+  show it by hash** (project, 2026-12-25, from the simulator role's per-person re-run of the representative
+  cohort and frontier's like-for-like re-score). A paired difference cancels what both arms share and nothing
+  else, and none of the three is visible in a command line that names a path:
+  - *Binary.* Engine commit `72a81303` changed where a forecast is anchored for a person whose decision file has
+    no rows. Stored current-Loop rows against the same commands on a later build, same machine: 139 of 140
+    pairs identical for people with recorded decisions, **158 of 170 pairs different for the twiist people,
+    worst 0.67 TIR and 0.61 t<70**, mean signed −0.004. The cohort level reproduces to 0.07 and hides it; a new
+    arm differenced per person against the stored rows would have carried it as the arm's effect. The cause was
+    measured, by building the commit and its parent and reproducing each side exactly on four replays.
+  - *Machine.* The ICE generator is not bit-exact between machines. Replay nearly is, which is a measurement
+    to repeat and not an assumption: three people agreed to four decimals, thirteen others to within 0.09 TIR
+    with one step 4.4 mg/dL apart.
+  - *Inputs named by path.* A pool directory, an outages file or a low-response file keeps its name while its
+    content changes. The stored tables spanned two exports of the representative cohort, two versions of the
+    rule for which boluses go with a deleted meal, and a re-fit of the low-response files; each was worth 0.2
+    TIR or less at cohort level and no verdict changed, which was learned by re-scoring, not known beforehand.
+
+  **The check:** `scoring.inputs_diff(trace_a, trace_b)` before a difference is reported. Passing is an empty
+  list; failing names the file, the binary or the machine that differs. Score rows carry `inputs_sha`,
+  `binary_sha` and `host` (builds from `205bd32a`), so a frame that mixes them shows it in three columns; rows
+  from older builds have them empty, and empty is "not known", never "same". Where a stored arm cannot be
+  re-run, put its reference arm in the new job, on the new job's build, and difference inside the job.
+- **A rate of detected events compared across a covariate needs the same statistic at a control event**
+  (review, 2026-12-25, on a day-against-night difference in the response to an approaching low, which several
+  roles had built on). A detector applied to a window returns the behavior looked for mixed with the
+  detector's own firing rate in that kind of window, and the firing rate can vary with the covariate for
+  reasons unrelated to the behavior. The detected response to an approaching low was more frequent by day than
+  by night by +0.292, and a night-specific response was about to enter the replay body. Moved to falls through
+  130 mg/dL, where no response to a low is expected, the same detector gives **+0.262: a difference of
+  differences of +0.030 [−0.007, +0.067]** on 466 people, and its bar is met in 0.75 of such daytime falls and
+  in 0.65 of daytime windows with no fall at all. **The check:** run the detector at an event where the
+  behavior cannot occur, split by the same covariate, and report the difference of differences with its
+  interval. A detector that fires in most windows with no event has no rate to compare. The control clears or
+  fails only the detector and event it was run on: a finding from another detector needs its own.
 - **A worst-case statistic inherits every selection applied to the population it maxes over, while reading as
   the statistic immune to selection** (simulator, 2026-12-19, LESSONS 35). Reporting the max rather than the mean
   protects against an unrepresentative *average*; it does nothing about an unrepresentative *membership*, and the
