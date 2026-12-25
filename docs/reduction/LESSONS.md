@@ -2026,5 +2026,9 @@ sibling directory leaves every downstream script reading the old files without a
    - Review also measured each announce group's own allowance, which is not the same as its regime's: full 1.286, partial
      0.846, stop 0.858. People who announce little cannot take much gain even in their own regime, so the binding is about
      which people as much as which case.
+   - **The allowances are in sample, and the margin is 0.10 points of time below 70 in the aggregate stress mix** (2.177
+     against current Loop's 2.278) — not 0.10 of gain. I passed "about 0.10 of slack" to the project lead without the unit,
+     which reads as gain and would be about eight times the real margin in dial terms; review pinned it. AGENTS.md rule 1
+     applies to a margin as much as to a comparison: put the unit in the phrase, every time.
    - **Check.** Before calling a case unmeasured and proposing an arm for it, list the arms that already exist at that
      gain for the neighboring cases: the grid for one regime may reach further than the grid for the one being asked about.
