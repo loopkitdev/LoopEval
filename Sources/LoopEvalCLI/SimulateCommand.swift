@@ -1296,8 +1296,11 @@ struct SimulateCommand: AsyncParsableCommand {
         let argv = Array(CommandLine.arguments.dropFirst())
         for (i, raw) in argv.enumerated() where !raw.hasPrefix("--") {
             // Outputs are not inputs: a trace or dump left by an earlier run would otherwise be hashed.
+            // Matched on whole hyphen-separated words: a substring test for "out" also matched
+            // `--outages-csv` and left the one file every bed passes by flag unhashed (2026-12-25; the
+            // check that caught it was reading `argFiles` on a run known to pass that flag: it was empty).
             if i > 0, argv[i - 1].hasPrefix("--"),
-               ["out", "dump", "export"].contains(where: { argv[i - 1].lowercased().contains($0) }) { continue }
+               !Set(argv[i - 1].lowercased().split(separator: "-").map(String.init)).isDisjoint(with: ["out", "dump", "export"]) { continue }
             let path = raw.hasPrefix("@") ? String(raw.dropFirst()) : raw
             guard path.contains("/") || path.contains(".") else { continue }
             let std = URL(fileURLWithPath: path).standardizedFileURL.path
