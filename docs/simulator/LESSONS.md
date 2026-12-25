@@ -2185,3 +2185,45 @@ of 3,620. The same screen found seven people whose delivered automatic boluses a
 of the recommended units, which is a different thing (recommendations not delivered) and is not a
 record gap. A decision-time match says the controller is right; it says nothing about whether the
 doses it will be compared with are all there.
+
+**61. A registered design that can return nobody is not a null result; count the units before
+registering.** 2026-12-25, the field check of the pull-back term (TIDEPOOL-381). The design
+matched each person's replayed meals to their real unannounced meals in cells of size, time block
+and onset glucose, on meals with no other labelled meal for 5 h. The median gap to the next
+labelled meal is 55 minutes, so that rule keeps 6 to 10% of meals, and 80 cells per person cannot
+be filled from 3 to 5 meals a side: nobody matched. The design was changed (3 h, a regression with
+a term per person, a placebo and a planted effect) and posted before any replay-against-field
+figure was read, with a list of what had been seen by then.
+
+**The one-line check:** before registering, print how many units survive each exclusion and how
+many people reach the minimum per cell. It needs no outcome and would have read 0.
+
+**62. Five cohort people replayed on the wrong controller settings, each ruled "stock" by screens
+that changed one setting at a time.** 2026-12-25 (TIDEPOOL-402). h03 runs integral RC and the
+glucose-based application factor; d08 a custom 180-minute insulin curve and the factor; d15 the
+factor; g04 and d03 the custom curve with standard RC, where the cohort had them as integral RC.
+On h03 integral RC alone gives a recommendation match of 0.671 and the factor alone 0.667 against
+0.661 on neither; together 0.917. A screen that adds one setting to an otherwise wrong
+configuration sees no gain and calls the person stock, and so did I, the same afternoon, in a
+table of nine things "ruled out". For g04 and d03 the wrong curve was read as integral RC.
+
+**The checks that do not depend on the other settings**, each one line per person:
+- recorded forecast length: 39 points for the three custom-curve people, 75 to 81 for the other 67;
+- Loop's recorded insulin on board minus the replay's: bias +0.31 to +1.49 U for those three,
+  under 0.15 for everyone else;
+- median recorded / replayed dose where both dose, below 130 and above 190 mg/dL: 0.6 and 2.0 to
+  2.8 for the three factor people, 1.0 and 1.0 for everyone on the right setting.
+
+Two more things from the same hunt. The curve screen's output file held a header and no rows,
+because the recorded values it needed had never been pulled, and was read as "no suspects" for
+weeks: **an output file with no rows needs a line saying how many people were tested.** And a
+match of 1.000 for two people was empty (no recommendation recorded or replayed in the window):
+print the number of dosing cycles beside any match rate.
+
+**63. A query on one fixed window returned nothing for the people whose window is another month.**
+2026-12-25. The forecast-length query used the cohort's usual September window; 17 of 70 Loop
+people are scored on other months, 8 of them had no decisions in September and dropped out of the
+result without a message, d08 (the known custom-curve person) among them. The table looked
+complete at 64 rows and its shortest forecasts were someone else's. **The check:** the known
+answer has to be in the output (d08 at 39 points), and the row count has to equal the number
+asked for (70). Rebuilt on each person's own window it found d08 and one more.
