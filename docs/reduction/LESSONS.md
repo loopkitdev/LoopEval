@@ -2183,3 +2183,19 @@ sibling directory leaves every downstream script reading the old files without a
    announce share the setting is 0.621. Review placed it with its own code and got 0.675 and 0.621; it adds: 43 % of weight
    loses TIR with own entries, worst person -23.5 (p41); mean central gain +1.71 is [-0.93, +3.28] with placement
    redone in each resample and [+0.06, +3.12] with the setting fixed. `runs/2026-12-25-adaptive-rep-measured/`.
+
+64. **The bottom tenth of Loop Adaptive's per-person gain is people it runs at a higher glucose level, and for
+   low-TIR people the cause is the per-person scale's floor (2026-12-25, job 886 rows; mine, not re-derived).** Own
+   entries, setting 0.675, 145 people: mean +1.71, 10th percentile -5.28 [-11.83, -2.75] (setting fixed), 15 % of
+   weight loses more than 3 TIR points. All 24 such people have a higher mean glucose under Loop Adaptive (weighted
+   +19.7 mg/dL); per-person TIR change against mean-glucose change correlates -0.92. Of 47 people under 60 TIR on
+   current Loop, 31 gain more than 3, 6 lose more than 3 (3.2 % of cohort weight). Four of those six give the identical
+   result from g 0.60 up to 0.75 or 0.90: `clip(g*m_i, 0.5, 1.6)` holds them at half their prior total daily dose,
+   because m_i falls with prior TIR. The scale cannot tell a low-TIR person who runs high (mean 182, t<70 0.1 %) from
+   one with many lows; prior TIR enters with one sign for both.
+   - **I called all six "under-dosed, not trading" from the group's mean t<70 change (+0.01).** Three of them start at
+     5.8 to 7.8 % below 70 and cut it by 1.5 to 2.6. Check: before saying a named set of people gets nothing on the low
+     side, print each person's row; a group mean near zero does not describe the six inside it.
+   - Check for a clipped dial: print the dose parameter (`tdd` in the command JSON) across the grid per person; an
+     identical value at several g means that person is on a clip and the dial is not acting on them.
+   - `runs/2026-12-25-adaptive-rep-measured/` tenth.txt, losers.txt, under60.txt.
