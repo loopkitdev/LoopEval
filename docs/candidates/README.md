@@ -43,6 +43,28 @@ comparison, never a level** — the arms carry the artifact equally, which is th
 touch. Where a low-side level is wanted, it comes from replay or the field, with replay's own 5–10× Δt<54
 overstatement above applying to changes rather than levels.
 
+**A setting placed as "the largest dial that satisfies the guard" reports a sound gain and a guard with no margin,
+whichever arm it is** (adaptive, 2026-12-25, `runs/2026-12-25-adaptive-why-tight/refdial.txt`; re-derived by review,
+`runs/2026-12-25-review-why-tight/sel.txt`; E78 broad bed, 1,025 donors, replay). `one_setting` chooses the placement
+on the same donors whose outcomes the entry then reports. Everything below is about transfer to another draw of the
+same replay, not to the field.
+- **The gain owes no correction, for a candidate or a reference arm, down to 145 donors.** Placement on one random half
+  and the own-entries median TIR gain over current Loop read on the other; and the same with the placement chosen on
+  145 donors and read on 145 others (the broad bed subsampled to rep_v33's size, not the rep_v33 bed). For Loop
+  Adaptive per-person, gr2 + slow RC B + needs rule, and gr2 with standard RC on the needs dial, the optimism (in
+  sample minus held out) is **under about 0.1 TIR on halves and under about 0.2 at 145 donors, consistent with zero in
+  every case** (two independent runs of 600 splits; a single split scatters by 1.0 TIR, 1.9 at 145, so the point
+  values are not quotable). Those arms were placed under a three-regime rule (−0.016 and ×1.017); under the shared
+  five-group rule review places them at −0.027 and ×1.014.
+- **The guard sits exactly on its own constraint (binding margin 0.0000 for every arm), so at the placement it holds
+  on a fresh sample half the time.** That one half is exact by symmetry for any arm, bed and size, not a finding: the
+  rule is monotone in the dial and the halves are exchangeable. Read "guard held" at such a placement as "held at the
+  boundary, on this sample", never as a margin.
+- **A placement that transfers costs TIR.** For Loop Adaptive on the broad bed, g 0.80 holds on 93.6 % of 4,000
+  resampled halves at a cost of 0.44 TIR, and g 0.78 on 99.3 % at 0.64 (against +4.62 at 0.836; review 94.0 % and
+  99.2 %). These are rates over
+  resamples of this bed, not over new beds. The back-off for the reference arms is not measured.
+
 Families: **dose-more** = act sooner/harder when a meal is under way; **pull-back** = withhold
 in a situation class that makes lows (lets needs go up); **dial-like** = moves along the
 reference; **learned** = fitted from patient history (must carry data-needed / drift /
@@ -6415,7 +6437,7 @@ current Loop's weighted t<70 on its own g grid, with no extrapolation.
   and x305.
 - **Decision.** Not adopted. Lesson 30 (gr's guard + runway values) stands. Stop and partial are not run.
 - **Same run, measured stress row.** With the full group at equal t<70 inside the grid (g 1.300; E78's grid stopped at 1.20),
-  per-person Loop Adaptive's stress case is 73.63 against current Loop's 65.94 (+7.69). t<54 is 0.513 against 0.455.
+  per-person Loop Adaptive's stress case is 73.63 against current Loop's 65.94 (+7.69). t<54 is 0.513 against 0.455. *(Noted 2026-12-25, adaptive: this row pools groups replayed on two versions of a body input. The stop and partial groups are on the low-response trigger files as they stood on 2026-12-11 (job 722), the full group, arm and reference both, on those refit 2026-12-14 (job 782). Inside each group arm and reference share files. Size of the refit on the baseline: under 0.02 weighted mean TIR and 0.01 t<70, about 1 TIR on the worst donor.)*
   - Stop and partial come from E78, full from 782.
   - The full group's 5.03 % newly over 4 % is just over the 5 % guard; the extrapolated estimate was 5.4 %.
   - At g 1.20 the full group holds the guard at 2.7 % with t<70 below current Loop's, for +7.16.
@@ -6424,6 +6446,7 @@ Evidence: `runs/2026-12-14-adaptive-stress/` (`score_full.py` → `score_full.tx
 `stress_measured.txt`, `mk_full.py`, `mk_c74.py`, `traces/lows*.py`).
 
 ## E84 · Loop Adaptive single g on the ICE generator: burden condition and per-regime guard
+> **Selected on the donors it is reported over (2026-12-25).** The one g, and so every gain, guard and burden figure in this entry at that g, is placed on the same 163 generator donors it is read on. The gain needs no correction where that was measured (broad bed, replay); the guard at the placement holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". Not measured on this bed.
 > **Generator figures corrected in [E103](#e103--correction-2026-12-24-loop-adaptives-generator-figures-e84-e77-with-the-loop-arms-on-standard-rc) (2026-12-24).** The Loop arms carried deployed integral RC for 39 of the 163 donors; stored and corrected values are side by side there.
 adaptive (2026-12-14, TIDEPOOL-109). Registered before it ran (1f263dee). **Result: burden met and guard held in both trainings; the
 central gain is smaller than on replay.** It checks body dependence for E78's
@@ -6473,6 +6496,7 @@ the GOALS rule, on CGM metrics. Donors are unweighted. 18 donors have no broad-b
   `784_adaptive_gen_single.sh`); job 720 is in `runs/2026-12-11-adaptive-gen-pp/`.
 
 ## E85 · C61–C73 rescored under the one-setting rule
+> **Selected on the donors it is reported over (2026-12-25).** Every placement in this entry, the reference arms' included, is chosen on the same 145 weighted rep_v33 donors its gains and guard readings are reported over. Each arm's guard holds at the boundary with no margin; see the ledger's preamble, "A setting placed as the largest dial that satisfies the guard". The gain's optimism is measured on the broad bed, including subsamples of this bed's size (at most 0.04 TIR for the three arms tested), not on this bed itself.
 frontier (2026-12-14, TIDEPOOL-302). GOALS now places a candidate's dial once, at the largest setting where every case and
 regime holds the guard (f84a89c9). C61–C73, E82 and E83 were placed under an earlier rule, in which only the three stress
 regimes (stop, partial, full) could bind. This entry places them again under the GOALS rule. Both rules are in
@@ -9191,6 +9215,20 @@ reading (a TIR gain paid for in t<70) stands; its placement is now extrapolated 
 - No flagged command file keeps a name a builder would reach for: m1rep's are in `prefix_irc/jobs/`, the three runs'
   in `prefix_irc_jobs/`, and `2026-12-12-c56` carries a `README_SUPERSEDED.md`.
 - The generator side of the same defect (gen.py carries a donor's deployed RC into every arm) is C83's second leg.
+- **Two more inputs a stored arm does not record, noted 2026-12-25 (no published pair is mixed on either):**
+  - *The half-entries thinning rule changed in `9b628587` (2026-12-14).* Before it a dropped meal took any manual bolus
+    inside its window; from it a bolus goes only if its own nearest meal is dropped, so a thinned arm keeps more of the
+    person's boluses. Every stored half-entry arm behind the published stress rows (E78 broad, pin f5bd59d5; rep_v33
+    m1rep f5bd59d5 and its ircfix re-runs f3231a65) is on the earlier rule. C75, C54c, C82 and C83 ran on engines that
+    contain the commit and carry their own reference arm. **No half-entry arm from an engine at or after `9b628587`
+    may be paired with a stored one**: current Loop at ×1.00 with half entries differs between C75's job and E78's by
+    +0.24 to +0.34 unweighted mean TIR (1,055 donors, largest donor 12.8).
+    *Check:* `git merge-base --is-ancestor 9b628587 <pin>` on both sides of any half-entry pair.
+  - *The broad pools' `low_response_trigger.json` were refit in place on 2026-12-14 16:32Z* (earlier content kept as
+    `low_response_trigger_v35.json`). E78 and everything rescored from it is on the earlier files; C75 and C54c on
+    the refit ones, each with its own reference. Effect on current Loop ×1.00, donors whose file changed (295) minus
+    donors whose file did not (441): −0.002 TIR / +0.002 t<70 with own entries, −0.005 / +0.005 with no entries;
+    largest donor 1.0 TIR. It matters for one person's identity check, not for a bed headline.
 
 ## E91 · Does C61 survive TIDEPOOL-304's exact slow RC?
 > **Corrected in [E102](#e102--correction-2026-12-24-entries-scored-on-the-19-field-irc-donors-pre-fix-replays) (2026-12-24).** The rep_v33 figures in this entry were scored on pre-fix replays of the 19 field-IRC donors; old and corrected values are side by side there.

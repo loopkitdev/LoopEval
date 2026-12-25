@@ -2034,3 +2034,20 @@ could not.
 ledgers from one expression, so they cannot diverge again. Six paired appends written separately is what
 let two of them pre-multiply and two not; the invariant is now stated in one place and enforced by there
 being nowhere else to write.
+
+**51. An empty result from a search that was killed looks exactly like an empty result from a search that
+finished.** 2026-12-25, checking whether any run on the second machine had replayed five donors whose
+`replay_config.json` was missing there: a recursive `grep -l` over the run tree, wrapped in `timeout` and
+piped to `head`, printed nothing, and "no run names them" was one message away from being sent. The
+re-run found 32 command files in 21 run dirs. The first search had been cut by its own timeout while
+still walking the tree; the pipe to `head` discarded the exit status that would have said so.
+
+**The one-line check:** print the search's exit status beside its output, and read it before the
+output. `grep` exits 0 for a match, 1 for a clean no-match, and `timeout` exits 124 when it kills the
+command. The passing value for "none" is `1`; what the first run would have shown is `124`. A pipeline
+ending in `head` reports `head`'s status, so capture the status of the search itself.
+
+The same morning's pool comparison needed the matching habit on its report: list the pools compared
+and, separately, the pools not compared and why. "Not listed as differing" and "not compared" read the
+same to anyone who was not there; the current generator bundle was in the second group and the first
+summary could not show it.
