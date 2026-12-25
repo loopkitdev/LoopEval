@@ -2009,3 +2009,22 @@ sibling directory leaves every downstream script reading the old files without a
      the no-entry regime at g 1.00–1.20 (about 1,025 donors times three gains), not the withdrawn `m_i` arm of 59c.
    - **Check.** Before calling a shared setting too conservative for a subgroup, name the case that sets it and ask what
      the subgroup's own setting does in that case; if the arms do not cover it, say it is unmeasured and run them.
+
+59e. **The thin-entry failure mode was already measured and I had called it unmeasured (2026-12-25, review).**
+   - I said a full announcer dialed to their own case's allowance (g 1.171) on a day they enter nothing was off the grid,
+     and proposed running the no-entry arms. Review pointed out the **half-entry arms run to g 1.20**, so the intermediate
+     day is inside the grid already. Confirmed with my own code (`halfday.py`; agrees with review to 0.005): the 610 full
+     announcers at g 1.171, entering half their meals, run **t<70 2.38 against their current Loop's 2.11** (+0.27 [+0.14,
+     +0.38]), t<54 0.51 against 0.40, 4.0 % newly over 4 %. Entering nothing, at that grid's top of 0.90, they are already
+     +0.11 [+0.01, +0.19]; 1.171 extrapolates near 2.04. So dialing a full announcer up to what their own case allows is
+     measured unsafe on their own thinner days, and the no-entry arms are now a question of size, not direction.
+   - **And the stress-mix pass was by netting, which I reported as a pass.** Review: allowances are fitted per regime on all
+     donors and applied to one announce group, so it is not circular, but per group at its regime's allowance the change in
+     t<70 against current Loop is stop −0.027 [−0.158, +0.089], partial **+0.170 [−0.018, +0.329]**, full −0.242 [−0.421,
+     −0.076]. GOALS holds each group, not the mix, so the partial group is over at 0.955. Wording on the card is now
+     "passes in aggregate but by netting; the partial group is over on its own".
+   - Review also measured each announce group's own allowance, which is not the same as its regime's: full 1.286, partial
+     0.846, stop 0.858. People who announce little cannot take much gain even in their own regime, so the binding is about
+     which people as much as which case.
+   - **Check.** Before calling a case unmeasured and proposing an arm for it, list the arms that already exist at that
+     gain for the neighboring cases: the grid for one regime may reach further than the grid for the one being asked about.
