@@ -339,7 +339,15 @@ from . import cgm_streams as _cgm
 #      `insulinType` was read from a known insulinFormulation brand, fell back to the rapid default because no brand
 #      was recorded, or was passed in by the caller. ADDITIVE. Until now only the export log said which, and a
 #      defaulted rapidActingAdult could not be told from a recorded one (rep_v33: 87 of 138) (TIDEPOOL-380).
-DATA_VERSION = 44
+#  45  an override with NO end record is ended from the pump's scheduled rate (_shorten_open_override_ends). Such an
+#      override ran to the next enactment, or to the end of the export when there was none; the scheduled-rate pass
+#      only ever moved an end LATER. h22 (rep_v33): indefinite x0.75, target 130-150, enacted 09-23 04:06Z, exported
+#      as running nine days to the export's end; Loop's recorded recommendations put its end on 09-24 between 12:00Z
+#      and 15:00Z (match 0.91-1.00 with it before, 0.97-1.00 without it after) and the first scheduled-basal record
+#      back at the schedule is 09-24 12:37Z. 308 scored hours were replayed at 0.75 of the person's needs. Applies
+#      only where the factor is 0.15 or more from 1 and the pump's readings are known to follow overrides; of 155
+#      rep_v33 people one has such an override inside a replay window. Tests: analysis/tests/test_open_override_end.py.
+DATA_VERSION = 45
 TWIIST_ORIGIN = "com.dekaresearch.twiist"
 ALL_GUARD_MIN_MS = 3 * 3600000
 
@@ -650,14 +658,14 @@ def _time_batched_edits(user, ivals, basal_segments, evidence):
     return out
 
 
-def _extend_missing_override_ends(user, ivals, basal_segments, stubs, e_win_ms):
+def _extend_missing_override_ends(user, ivals, basal_segments, stubs, e_win_ms, evidence=None):
     """For enactment-final override intervals whose end came from the mod/next
     FALLBACK (no end-version upload), reconstruct the real end from the stub-ratio
     timeline: while stub_rate/base ≈ the recorded basal factor, the override is still
     running; it ends at the first stub back at ratio ≈ 1 (or a different state /
     the next override / window end)."""
     import bisect
-    if not stubs or not ivals:
+    if (not stubs and not evidence) or not ivals:
         return [iv[:3] for iv in ivals]
     bst = [_iso_to_ms(b["startDate"]) for b in basal_segments]
     bval = [float(b["value"]) for b in basal_segments]
@@ -699,6 +707,63 @@ def _extend_missing_override_ends(user, ivals, basal_segments, stubs, e_win_ms):
         out.append((st, en, d))
     if n_ext:
         print(f"{user}: {n_ext} missing-end override(s) extended via stub-ratio timeline")
+    # Shortening reads every scheduled-rate reading (`evidence`: the markers plus each scheduled segment's
+    # start), since an automatic-bolus user can go a day without a marker.
+    return _shorten_open_override_ends(user, out, [iv[3] for iv in ivals], base, sorted(evidence or stubs))
+
+
+OPEN_END_MIN_FACTOR_GAP = 0.15   # |basal factor - 1| below this cannot be told from the schedule in pump records
+OPEN_END_OFF_RUN = 3             # consecutive scheduled-rate readings at the schedule that end an open override
+
+
+def _shorten_open_override_ends(user, ivals, srcs, base, stubs):
+    """An override with NO end record at all (src "next") runs to the next enactment, or to the end
+    of the export when there is none: h22 (rep_v33) had an indefinite x0.75 override enacted
+    09-23 04:06Z whose end upload is missing, exported as running nine days to the export's end. Loop's
+    recorded recommendations and the pump's scheduled rate both put its real end on 09-24 between
+    12:00Z and 15:00Z, so for 308 h the replay dosed at three quarters of the person's needs.
+
+    The pump's scheduled-basal rate over the base schedule is the basal factor in force. Such an
+    override ends at the first of OPEN_END_OFF_RUN consecutive readings that are nearer the schedule
+    (ratio 1) than the override's factor. Only where the evidence can speak: the factor differs from 1
+    by OPEN_END_MIN_FACTOR_GAP or more, and this pump's readings are known to follow an override,
+    either inside this one before the run or inside the person's overrides whose end IS recorded
+    (at least 3 readings there, 80% of them nearer the factor). A pump whose scheduled records do
+    not carry the factor would otherwise end every open override at its first reading."""
+    import bisect
+    if not stubs or not ivals:
+        return ivals
+    stub_t = [t for t, _ in stubs]
+
+    def readings(st, en, bsf):
+        """[(t, True if nearer the factor than the schedule)] for readings strictly inside (st, en)."""
+        out = []
+        for k in range(bisect.bisect_right(stub_t, st + 60_000), bisect.bisect_left(stub_t, en)):
+            t, rate = stubs[k]
+            b = base(t)
+            if b:
+                r = rate / b
+                out.append((t, abs(r - bsf) < abs(r - 1.0)))
+        return out
+
+    told = lambda d: d.get("basal_sf") is not None and abs(d["basal_sf"] - 1.0) >= OPEN_END_MIN_FACTOR_GAP
+    known = [on for (st, en, d), src in zip(ivals, srcs) if src == "dur" and told(d)
+             for _, on in readings(st, en, d["basal_sf"])]
+    pump_follows = len(known) >= 3 and sum(known) / len(known) >= 0.8
+    out, n = [], 0
+    for (st, en, d), src in zip(ivals, srcs):
+        if src == "next" and told(d):
+            rd = readings(st, en, d["basal_sf"])
+            for i in range(len(rd) - OPEN_END_OFF_RUN + 1):
+                if not any(on for _, on in rd[i:i + OPEN_END_OFF_RUN]):
+                    if pump_follows or any(on for _, on in rd[:i]):
+                        print(f"{user}: open override (no end record) ended from the pump's scheduled rate: "
+                              f"{_iso(en)} -> {_iso(rd[i][0])} (factor {d['basal_sf']}, preset {d.get('preset')})")
+                        en = rd[i][0]; n += 1
+                    break
+        out.append((st, en, d))
+    if n:
+        print(f"{user}: {n} open override(s) shortened to the pump's scheduled-rate evidence")
     return out
 
 def _overlay_overrides(base, overrides, apply_fn):
@@ -2424,8 +2489,9 @@ def _therapy(user, s_ms, e_ms, insulin_type="rapidActingAdult"):
     # OverrideWindow.factor = insulinNeedsScaleFactor (basal×f, ISF÷f, CR÷f); target in mg/dL.
     ovs = _overrides(user, s_ms, e_ms, e_ms)
     stubs = _scheduled_stubs(user, s_ms, e_ms)
-    ovs = _extend_missing_override_ends(user, ovs, basal, stubs, e_ms)
-    ovs = _time_batched_edits(user, ovs, basal, stubs + _scheduled_rate_evidence(user, s_ms, e_ms))
+    evidence = stubs + _scheduled_rate_evidence(user, s_ms, e_ms)
+    ovs = _extend_missing_override_ends(user, ovs, basal, stubs, e_ms, evidence=evidence)
+    ovs = _time_batched_edits(user, ovs, basal, evidence)
     # An EDITED override (several versions in one enactment) is emitted as one window per
     # version, each spanning the WHOLE override, keyed by enactment and visible from its save:
     # Loop keeps the original start on an edit and deletes the previous version from its

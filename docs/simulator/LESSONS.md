@@ -2105,3 +2105,47 @@ timestamp beside `--start` for one person; `2026-09-08T16:04Z` against `2026-09-
 same day: "carry the masked steps at their field values" covered a third of the masked time, because
 while the controller was off there are no recorded decisions and so no replay steps to carry. Count
 the readings inside the mask, not the steps.
+
+**57. A count of "overrides with no recorded end" that was five people and should have been one.**
+2026-12-25. One person's replay recommended 30 U where Loop had recorded 109 U; the cause was an
+indefinite override with no end record, exported as running nine days to the export's end. To size it
+across the cohort I filtered on "indefinite, and ending on or after the last day", reported 12 people
+with 5 overlapping their scored window, and the lead began planning five re-exports. The criterion was
+"its end IS the export's end". The two differ exactly for an override the person replaced seconds
+later, which ends on the last day at a real, recorded end. Right count: 4 people, 1 overlapping.
+
+**The one-line check:** print each flagged row's end beside the export's end. The failing rows read
+`2026-10-06T07:16:46Z` against `2026-10-07T00:00:00Z`; a passing row reads the same value twice. I
+found it only by going to test the second person on the list. A filter written as an inequality
+where the definition is an equality returns a plausible, larger count.
+
+**58. What "the deployed Loop recommends more than the replay on the same inputs" was not, for two
+people, with the one run that removed each.** Decision-time replay against Loop's recorded
+recommendations, automatic bolus within 0.025 U: match 0.66 and 0.69, replay total 171 U and 357 U
+against 526 U and 528 U recorded, the recorded dose rising with glucose where the replay's falls. The
+cause is still unknown; each line below is one re-run in which the match stayed at or under 0.70.
+
+| Explanation | What removed it |
+|---|---|
+| integral RC, with or without the clamp | match unchanged; total closer, sign of the error mixed |
+| a different deployed version (three version flags, each and all) | match within 0.01 |
+| controller insulin curve (child, ultra-rapid, custom 3 h) | the 3 h curve gets the total and lowers the match |
+| one insulin-needs setting (x1.1 to x2.0) | total passes through the recorded one while the match falls |
+| one sensitivity multiplier | **per glucose band the multiplier that fits differs: about x0.6 above 180, x1.0 or more at 100 to 140. No single setting error produces that** |
+| a lower target | match falls to 0.58 and 0.38 |
+| basal schedule wrong | the pump's scheduled-basal records of 15 min or more are within 10% of the export's schedule, all of them |
+| duplicate or missing doses | **delivered automatic boluses sum to the recorded recommendations (517 U against 526 U), and no two boluses within 4 min** |
+| a different controller | bolus sizes, 5-minute spacing and no bolus during a temp basal match a known stock person run through the same check |
+| unannounced meals | same pattern in a person with 1 carb entry in the window and one with 78 |
+
+The two in bold are nearly free on any person and each removes a whole family: a settings error
+cannot need a different size in each glucose band, and a dose-record error cannot leave delivered
+equal to recommended. What remains needs Loop's recorded forecast and recorded insulin on board.
+
+**The control that makes the override finding (lesson 57's person) credible:** deleting the override
+on a day it was really on drops the match from 0.95 to 0.50; deleting it on the days after its real
+end raises the match from 0.56-0.87 to 0.93-0.98. A test that only ever improved the match when the
+override was removed would also pass if overrides were simply being applied wrongly. And the
+"schedule ratios of 1.05 to 1.12 after the override" that looked like a clock shift were pump-pulse
+rounding on records of 15 to 40 minutes: no shift of the schedule by an hour either way raised the
+share within 3%, and records of an hour sit at 1.00.
