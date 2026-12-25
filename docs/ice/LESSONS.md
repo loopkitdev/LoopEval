@@ -8854,3 +8854,31 @@ for the lows, which it would not have fixed.
 
 Still one training, one seed; the level shift (2.2 TIR points, 4.3 mg/dL) is well beyond the range across trainings
 at fixed recipe (1.3 TIR points, 2.3 mg/dL, job 810), the t<54 shift (0.05 of all time) is inside it (0.16).
+
+### 367. What follows an entry of 30 g or more is not more variable in the generator; it is lower everywhere, by the same factor whatever the glucose at the entry or the meal's size per gram
+
+Follow-up to 366, which left "the spread of what follows an entry" as the reading. Measured, it is not the spread
+(`runs/2026-12-24-ice-descent/spread.py`, `spread2.py`; production recipe training 0, isolated entries, pooled over
+entries, not person-weighted):
+
+- **Same spread, lower center.** Change in glucose from a 30-60 g entry to +180 min: SD 69.6 field, 67.2 generator;
+  median +21 against +4, 10th percentile -54 against -71. The whole distribution sits about 17 mg/dL lower.
+- **The 5-hour minimum has a longer tail.** 30-60 g: 10th percentile 55 field, 46 generator; 5th 50 against 30.
+  Over 60 g: 10th 55 against 29. The field's sensor reads no lower than 40, so its tail cannot go there, but 46
+  against 55 at the 10th percentile is above that floor.
+- **Uniform in the state at the entry.** Entries over 30 g followed within 5 h by a reading below 54, by glucose at
+  the entry (<=90 / 90-120 / 120-160 / >160): field 15.7 / 8.7 / 5.9 / 6.6%, generator 32.8 / 18.6 / 15.2 / 10.9%.
+  About double in each; the share of entries made in each state is the same within 3.5 points.
+- **Meal size per gram entered predicts lows in the generator and not in the field.** By labelled size over grams
+  entered (no meal / 0-0.4 / 0.4-0.7 / 0.7-1.0 / 1.0-1.5 / >1.5): field 8.3 / 12.8 / 9.2 / 7.6 / 6.5 / 7.6%,
+  generator 22.5 / 26.1 / 21.1 / 15.7 / 11.8 / 7.5%. The generator has more entries under 0.7 (44% against 26%), but
+  putting the field's mix of ratios on the generator's rates gives 17.1% against its own 18.8 and the field's 8.3: the
+  mix is 1.7 of the 10.5 points, which is why the probe of 366 moved so little. Where no meal starts at the entry the
+  generator is at 22.5% against 8.3 with the same ICE summed over 5 h (490 against 495 mg/dL).
+
+That last line is the lead: with ICE equal in total and IOB within 0.5 U, generated glucose two hours on is 125
+against 152. The difference is in when: generated ICE dips at 60 min (90 against 109 mg/dL/h) while insulin pull is
+9-12 mg/dL/h higher from 60 to 120 min. Not yet a cause; next is the net of ICE and insulin pull after an entry at
+matched IOB, with its bar written first.
+
+Check for this kind of claim: before saying an excess is "in the spread", print the SD on both sides. It was one line.
