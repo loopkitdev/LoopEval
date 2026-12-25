@@ -2149,3 +2149,39 @@ override was removed would also pass if overrides were simply being applied wron
 "schedule ratios of 1.05 to 1.12 after the override" that looked like a clock shift were pump-pulse
 rounding on records of 15 to 40 minutes: no shift of the schedule by an hour either way raised the
 share within 3%, and records of an hour sit at 1.00.
+
+**59. Two summaries the same afternoon were wrong in a way a known answer caught, and one that only a
+control did.** 2026-12-25.
+
+*A join by person where the row was a switch.* The summary of the 67 delivery-strategy switches took
+each switch's direction from a table keyed by person after `drop_duplicates("alias")`. Four people
+switched twice, once each way, so four switches got the other switch's direction. Output: 32 against
+35 by direction, a field change of +0.32, and the current body inside the field's interval, which
+was the opposite of the finding. **The check:** the field side of the table has a published value
+(+0.16 on the card). It read +0.32; joined by switch id it reads +0.15 with 34 against 33. Before
+trusting the predicted column of any table, reproduce the column somebody else already computed.
+
+*A commanded rate summed as delivered insulin.* To ask whether a replay doses more than the record,
+I summed `rateUhr x duration` over the trace's delivery list. On the record side that is what was
+delivered. On the replay side `rateUhr` is the rate the controller commanded and `amountU` is what
+the pump model delivered (whole pulses, temps cut short), and the two differ by 8 to 35%. The
+replay read 6% over the record for the group in question. **The check was the control:** six people
+known to be faithful replays, run through the same script, read 10% over. A method that says a
+faithful replay over-doses is measuring something else. In delivered units: 0.995 for the control,
+0.982 for the group. Without the control the 6% would have been reported as a finding about that
+group's controller.
+
+**60. A dose record with no temp basals for a month, behind 3,620 recorded decisions to set one.**
+One person's export has scheduled-basal records, suspends and manual boluses for the scored month
+and no temp basal after a date six weeks before its end; basal records cover 31% of the window.
+Decision-time replay matched Loop's recommendations (0.825 within 0.026 U/h), so the per-decision
+screen passed, and the closed-loop replay read 7 TIR above the record, because the record side held
+about half the insulin that was really delivered.
+
+**The one-line check:** per person and window, count the decisions where Loop recorded setting a
+temp beside the temp-basal dose records, and the recommended automatic-bolus units beside the
+delivered ones. Passing looks like 0.9 to 1.0 (cohort median 0.97 and 0.96); this person read 0
+of 3,620. The same screen found seven people whose delivered automatic boluses are 0.52 to 0.68
+of the recommended units, which is a different thing (recommendations not delivered) and is not a
+record gap. A decision-time match says the controller is right; it says nothing about whether the
+doses it will be compared with are all there.

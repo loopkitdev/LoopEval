@@ -4,6 +4,41 @@
 **Evidence:** `runs/2026-12-20-trigger-clock/` — `approaches_fixed.csv`, `analyze_fixed.log`,
 `probit.log`, `analyze_onset.log`, and the scripts. Full account in `docs/simulator/LESSONS.md` 36, 39.
 
+## Correction, 2026-12-25: neither defect below is shown. Do not build on them.
+
+Both defects in this note rest on one count: how often a rise in glucose is detected after a descent
+through 90 mg/dL. Review and simulator found on 2026-12-23 to 12-25 that the count cannot carry either
+claim (TIDEPOOL-364; `runs/2026-12-25-review-daysigma/`, `runs/2026-12-25-step1/score884/`).
+
+- **The day/night difference is there with no low in sight.** A rise is detected after 0.88 of daytime
+  descents through 90 and 0.59 of night ones; after the same descent through 130 it is 0.75 and 0.49.
+  The day-minus-night gap is +0.29 at a low and +0.26 at 130. So "responds like a sleeping person" was
+  the detector's own day/night difference, not a shortfall in responding to a low.
+- **The depth claim compared detections with responses.** A rise is detected about 0.65 of the time by
+  day at arbitrary moments, so the range of depths over which the field shows detected rises says
+  little about the person's response.
+- **The detector cannot see the body at all.** On 439 people at needs x1.15 it fires after 0.845 of
+  daytime descents with the body's low response on and 0.835 with it off; at the control crossing of
+  130, 0.751 and 0.742.
+- **Measured directly, the body's applied response is graded by depth and the same by day and night.**
+  Glucose added 60 minutes after a descent through 90, by how much deeper the replay goes than the
+  record: +1.4 mg/dL within 5, +5.7 for 5 to 15, +10.4 for 15 to 30, +19.6 for 30 or more; night
+  +1.6, +6.1, +11.4.
+
+"Not shown" is not "absent": a control at a non-event was missing, and with it the measurement has no
+power either way. **The one-line check that would have caught it:** run the same detector at a
+crossing where no low response is expected (130 mg/dL) and print the day and night rates beside the
+ones at 90. Anything built on a day/night or depth premise taken from this note (frontier's C80: a
+descent through 90 defended 41% by night against 78% by day) used the same detector and event, so the
+control applies to it.
+
+What does stand about this body as of 2026-12-25 is on TIDEPOOL-364: it over-predicts the rise in
+time below 70 after a delivery-strategy switch (+0.70 against a field +0.15, interval -0.31 to +0.61,
+67 switches), no one of its three parts carries that, and about a third of it is a separate defect
+(a replay that stays low keeps losing the person's recorded treatments; simulator lesson 55).
+
+The text below is kept as written on 2026-12-20.
+
 ## What this is about
 
 `--low-response trigger` has been the default counterfactual body since **2026-12-11**. It decides
